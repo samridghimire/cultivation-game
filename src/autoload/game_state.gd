@@ -3983,7 +3983,8 @@ func join_outing() -> void:
 		var favor_before := int(npc_favor.get(mate_id, 0))
 		npc_favor[mate_id] = clampi(favor_before + int(def.get("favor", 0)), 0, 100)
 		favor_gain = int(npc_favor[mate_id]) - favor_before
-		EventBus.post("%s walks the road beside you and shares the sect's rice cakes." % npcs[mate_id].name, "progress", "", false, mate_id)
+		var own_line := Folk.outing_line(data.npcs.get(mate_id, {}), GameClock.total_days, player.name, place)  # C-438
+		EventBus.post(own_line if own_line != "" else "%s walks the road beside you and shares the sect's rice cakes." % npcs[mate_id].name, "progress", "", false, mate_id)
 	_set_region(dest)
 	Exploration.visit(player, dest)
 	_explore_day([], false)
@@ -4030,6 +4031,9 @@ func explore_with_mate() -> void:
 	npc_favor[mate_id] = clampi(int(npc_favor.get(mate_id, 0)) + gain, 0, 100)
 	var place := Exploration.region_name(data, dest)
 	EventBus.post("You and %s head out to %s together. (+%d favor)" % [mate.name, place, gain], "progress", "", false, mate_id)
+	var own_line := Folk.outing_line(data.npcs.get(mate_id, {}), GameClock.total_days, player.name, place)  # C-438
+	if own_line != "":
+		EventBus.post(own_line, "progress", "", false, mate_id)
 	var before := player.inventory.duplicate()
 	_set_region(dest)
 	Exploration.visit(player, dest)

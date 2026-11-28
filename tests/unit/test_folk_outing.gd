@@ -55,3 +55,41 @@ func test_explore_with_mate_action() -> void:
 	var days1: int = GameClock.total_days
 	gs.explore_with_mate()
 	assert_eq(GameClock.total_days, days1, "cooldown refuses a second outing")
+
+
+## C-438: a friend with outing_lines speaks in their own voice on a day out.
+func test_explore_with_mate_own_line() -> void:
+	var gs := _start()
+	gs.invite_friend_to_sect("xiao_ling")
+	var seen: Array = []
+	var cb := func(text: String, _cat: String = "") -> void: seen.append(text)
+	EventBus.message_posted.connect(cb)
+	gs.explore_with_mate()
+	EventBus.message_posted.disconnect(cb)
+	var hit := false
+	for t in seen:
+		for l in gs.data.npcs["xiao_ling"]["outing_lines"]:
+			var head := String(l).split("{place}")[0].replace("{player}", gs.player.name)
+			if String(t).begins_with(head):
+				hit = true
+	assert_true(hit, "one of Xiao Ling's outing lines was posted: %s" % str(seen))
+	gs.end_session()
+
+
+func test_outing_line_pick_and_validation() -> void:
+	var d := data()
+	var def: Dictionary = d.npcs["hunter_ma"]
+	var a := Folk.outing_line(def, 10, "Han", "Misty Forest")
+	assert_true(a != "" and not a.contains("{"), a)
+	assert_eq(a, Folk.outing_line(def, 10, "Han", "Misty Forest"), "stable pick")
+	assert_eq(Folk.outing_line({"id": "x"}, 10, "Han", "Y"), "", "no lines, no pick")
+	var old: Array = def["outing_lines"]
+	def["outing_lines"] = ["a", "b", "c"]
+	d.load_errors.clear()
+	d._validate()
+	assert_true("\n".join(d.load_errors).contains("'hunter_ma' outing_lines needs 1-2"), "\n".join(d.load_errors))
+	def["outing_lines"] = ["x".repeat(141)]
+	d.load_errors.clear()
+	d._validate()
+	assert_true("\n".join(d.load_errors).contains("'hunter_ma' outing_lines entries"), "\n".join(d.load_errors))
+	def["outing_lines"] = old

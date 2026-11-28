@@ -2493,6 +2493,15 @@ static func meditation_line(npc_def: Dictionary, day: int, player_name: String, 
 	return String(pool[absi(hash("%s/%d/sit" % [id, day])) % pool.size()]).replace("{player}", player_name).replace("{place}", place)
 
 
+## C-438: a sect-mate friend's own line for an outing (`outing_lines`), "" when none. Stable pick, no rng.
+static func outing_line(npc_def: Dictionary, day: int, player_name: String, place: String) -> String:
+	var pool: Array = npc_def.get("outing_lines", [])
+	if pool.is_empty():
+		return ""
+	var id := String(npc_def.get("id", ""))
+	return String(pool[absi(hash("%s/%d/out" % [id, day])) % pool.size()]).replace("{player}", player_name).replace("{place}", place)
+
+
 ## C-433: the welcome-home line of the highest-favor Qingshi friend (favor >= 25), "" when none. Stable pick, no rng.
 ## Only friends alive and still living in Qingshi welcome you (one who joined your sect lives at the sect home).
 static func welcome_home_line(data: GameData, favors: Dictionary, player_name: String, today: int, away_days: int, people: Dictionary = {}) -> String:
