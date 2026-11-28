@@ -16,6 +16,7 @@ extends SceneTree
 ## WU-655: `--friend-news-far=<npc_id>` queues that friend's news and opens the journal page from azure_peak: friend_news_far.png.
 ## WU-654: `--log-faces` posts face and no-face log rows (one wrapped) and renders log_faces_hud.png and log_faces_screen.png.
 ## WU-652: `--home-letter` shows a home-news letter with "Travel home (10 days)": letter_home.png.
+## WU-661: `--outing-letter` shows the sect's outing notice with its Join button: letter_outing.png.
 ## WU-643: `-- --letter=<greeting|request>` opens the letter card: letter.png.
 ## WU-642: `-- --friend-thanks=<npc_id>` opens the thank-you gift card: friend_thanks.png.
 ## WU-637: `-- --friend-aid=<npc_id>` opens the friend's request card: friend_aid.png.
@@ -593,6 +594,12 @@ func _start() -> void:
 			hud.get("_banner").visible = false
 			var today: int = gs.get_node("/root/GameClock").total_days
 			(hud.get("_letter_card") as Control).call("open", "xiao_ling", "Xiao Ling", "Xiao Ling writes from Qingshi Village: \"I began Qi Refining. Come by when the sect lets you go.\"", {}, today, "qingshi_village", 10)
+			hud.call("_update_modal"), "close": func() -> void: (hud.get("_letter_card") as Control).visible = false})
+		special = true
+	if OS.get_cmdline_user_args().has("--outing-letter"):  # WU-661
+		shots.append({"name": "letter_outing", "open": func() -> void:
+			hud.get("_banner").visible = false
+			(hud.get("_letter_card") as Control).call("open_notice", "Autumn outing to Misty Forest: join at the hall (7 days, 40 days left).", {"kind": "travel", "region": "azure_peak", "days": 4})
 			hud.call("_update_modal"), "close": func() -> void: (hud.get("_letter_card") as Control).visible = false})
 		special = true
 	for a in OS.get_cmdline_user_args():  # WU-643: a letter on paper

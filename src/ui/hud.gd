@@ -463,6 +463,7 @@ func _ready() -> void:
 	EventBus.festival_started.connect(_on_festival_started)
 	EventBus.bounty_claimed.connect(_on_bounty_claimed)
 	EventBus.letter_arrived.connect(_on_letter_arrived)
+	EventBus.sect_notice.connect(_on_sect_notice)
 	EventBus.friendship_reached.connect(_on_friendship_reached)
 	EventBus.secret_realm_notice.connect(_on_secret_realm_notice)
 	EventBus.renown_tier_reached.connect(_on_renown_tier_reached)
@@ -1964,6 +1965,22 @@ func _on_letter_arrived(npc_name: String, text: String = "", npc_id: String = ""
 	_open_letter(npc_id, npc_name, text)
 
 
+## WU-661: the sect's outing notice as a letter with a Join / Travel button (the log already has the text).
+func _on_sect_notice(text: String) -> void:
+	if Settings.get_value("letters_quiet") == true:
+		return
+	if _moments_must_wait():
+		_pending_moments.append({"kind": "notice", "text": text})
+		return
+	_open_notice(text)
+
+
+func _open_notice(text: String) -> void:
+	var action := Sects.outing_letter_action(GameState.player, GameState.data, GameClock.total_days, GameState.current_region)
+	_letter_card.open_notice(text, action)
+	_update_modal()
+
+
 ## WU-643: the letter card, with the request line when the writer has an open request.
 func _open_letter(npc_id: String, npc_name: String, text: String) -> void:
 	var today: int = GameClock.total_days
@@ -2023,6 +2040,8 @@ func _drain_moments() -> void:
 			_play_oath(String(m["npc_id"]))
 		"tend":
 			_play_tend(String(m["npc_id"]), int(m["days_healed"]), String(m.get("line", "")))
+		"notice":
+			_open_notice(String(m["text"]))
 		"letter":
 			_open_letter(String(m["npc_id"]), String(m["name"]), String(m["text"]))
 		"thanks":

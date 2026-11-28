@@ -99,6 +99,8 @@ signal contest_finished(result: Dictionary)
 signal bounty_claimed(enemy_name: String, stones: int)
 ## A friend's letter arrived (WU-081); the HUD shows a banner.
 signal letter_arrived(npc_name: String, text: String, npc_id: String)  ## WU-643: text + id feed the LetterCard
+## WU-661: the sect's outing notice (the same text that goes to the message log); the HUD shows it as a letter.
+signal sect_notice(text: String)
 ## WU-418: a villager reached a new friendship tier (banner with their portrait).
 signal friendship_reached(npc_id: String, text: String)
 ## GFX-225: a villager crossed into friendship tier `tier` (index); the world plays hearts over them.

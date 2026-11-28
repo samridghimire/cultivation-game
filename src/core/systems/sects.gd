@@ -836,6 +836,23 @@ static func outing_phase(c: CharacterData, data: GameData, total_days: int) -> S
 const OUTING_NOTICE_DAYS := 14
 
 
+## WU-661: what the sect's outing notice letter offers now: {kind: "join"|"travel"|"", region, days}. "join" at the
+## hall with the window open, "travel" (to the sect's home region) when away and a road leads there, else "".
+static func outing_letter_action(c: CharacterData, data: GameData, total_days: int, region_id: String) -> Dictionary:
+	var none := {"kind": "", "region": "", "days": 0}
+	if outing_phase(c, data, total_days) != "open":
+		return none
+	if check_outing(c, data, total_days, region_id) == "":
+		return {"kind": "join", "region": region_id, "days": 0}
+	var home := home_region(data, String(c.sect.get("id", "")))
+	if home == "" or home == region_id:
+		return none
+	var days := Guidance.route_days(c, data, region_id, home)
+	if days < 1:
+		return none
+	return {"kind": "travel", "region": home, "days": days}
+
+
 ## The region this year's outing visits (a stable pick from region_pool by year and sect, never rng).
 static func outing_region(c: CharacterData, data: GameData, total_days: int) -> String:
 	var pool: Array = []

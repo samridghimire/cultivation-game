@@ -21,6 +21,9 @@ var _later: Button
 var _continue: Button
 var _travel: Button  # WU-652
 var _travel_to := ""
+var _outing: Button  # WU-661
+var _outing_kind := ""
+var _outing_to := ""
 
 
 func _init() -> void:
@@ -61,6 +64,10 @@ func _init() -> void:
 	_travel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_travel.visible = false
 	row.add_child(_travel)
+	_outing = UIStyle.button("Join the outing", _on_outing)
+	_outing.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_outing.visible = false
+	row.add_child(_outing)
 	_continue = UIStyle.button("Continue", close)
 	_continue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_continue)
@@ -96,6 +103,8 @@ func open(npc_id: String, npc_name: String, text: String, request: Dictionary = 
 		var nm := String(data.items[iid].get("name", iid)) if data != null and data.items.has(iid) else iid
 		_ask.text = ask_line(nm, int(request.get("count", 1)), maxi(0, int(request.get("until", today)) - today))
 	_travel_to = travel_to
+	_outing_kind = ""
+	_outing.visible = false
 	_travel.visible = travel_to != "" and travel_days > 0
 	_travel.text = "Travel home (%d %s)" % [travel_days, "day" if travel_days == 1 else "days"]
 	visible = true
@@ -122,6 +131,36 @@ func _slide_step(remaining: float) -> void:
 	if parent == null or not visible:
 		return
 	position.y = (parent.size.y - size.y) / 2.0 + SLIDE_PX * remaining
+
+
+## WU-661: the sect's outing notice: no writer, a button from Sects.outing_letter_action ({kind, region, days}).
+func open_notice(text: String, action: Dictionary) -> void:
+	open("", "the sect", text)
+	_title.text = "A notice from the sect"
+	_outing_kind = String(action.get("kind", ""))
+	_outing_to = String(action.get("region", ""))
+	_outing.visible = _outing_kind != ""
+	if _outing_kind == "travel":
+		var d := int(action.get("days", 0))
+		_outing.text = "Travel to the hall (%d %s)" % [d, "day" if d == 1 else "days"]
+	else:
+		_outing.text = "Join the outing"
+	if _outing.visible:
+		_outing.grab_focus.call_deferred()
+
+
+func _on_outing() -> void:
+	var kind := _outing_kind
+	var to := _outing_to
+	close()
+	if kind == "join":
+		GameState.join_outing()
+	elif kind == "travel" and to != "":
+		GameState.travel(to)
+
+
+func outing_button() -> Button:
+	return _outing
 
 
 func close() -> void:

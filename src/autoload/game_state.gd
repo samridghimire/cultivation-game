@@ -5876,6 +5876,7 @@ func _on_days_advanced(days: int) -> void:
 	if outing_notice != "" and int(world_flags.get("outing_noted_year", -1)) != Calendar.year_of(GameClock.total_days):
 		world_flags["outing_noted_year"] = Calendar.year_of(GameClock.total_days)
 		EventBus.post("A notice from the sect: " + outing_notice, "info", "sect")
+		EventBus.sect_notice.emit(outing_notice)
 	var action_topic := EventBus.topic
 	EventBus.topic = "cultivation"
 	var age_before := player.age_days
