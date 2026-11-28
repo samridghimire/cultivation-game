@@ -212,6 +212,24 @@ func test_sect_mate_asks_a_favor_at_the_hall() -> void:
 	assert_true(Letters.request_lines(gs.player, gs.data, gs.npcs, 100)[0].contains("Xiao Ling"))
 
 
+## C-439: a sect's own sect_mate_asks win over family.json's list.
+func test_sect_own_asks_win() -> void:
+	var gs := _start()
+	gs.invite_friend_to_sect("xiao_ling")
+	var rules: Dictionary = gs.data.family["folk_requests"]
+	rules["monthly_chance"] = 1.0
+	rules["sect_mate_chance"] = 1.0
+	var own: Array = gs.data.sects[String(gs.player.sect["id"])].sect_mate_asks
+	assert_false(own.is_empty(), "sect has its own asks")
+	for i in 5:
+		gs.player.letter_requests.clear()
+		var e := Folk.monthly_request(gs.player, gs.npcs, gs.data, seeded_rng(i + 1), "qingshi_village", gs.npc_favor, 100, gs.world_flags)
+		var listed := false
+		for a: Dictionary in own:
+			listed = listed or a["item"] == e["item"]
+		assert_true(listed, "drawn from the sect's own list")
+
+
 func test_sect_mate_chance_zero_and_no_mate_keep_villager_rule() -> void:
 	var gs := _start()
 	var rules: Dictionary = gs.data.family["folk_requests"]

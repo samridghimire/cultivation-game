@@ -33,6 +33,7 @@ var home_region := ""
 var court_drill: Dictionary = {}
 ## SECT-032: what the steward gives a new disciple at the home hall: {line, items}; {} = none.
 var welcome: Dictionary = {}
+var sect_mate_asks: Array = []  ## C-439: this sect's own favor asks (family.json asks shape)
 
 
 static func from_dict(d: Dictionary) -> SectDef:
@@ -59,6 +60,7 @@ static func from_dict(d: Dictionary) -> SectDef:
 	s.outing = d.get("outing", {})
 	s.home_region = String(d.get("home_region", ""))
 	s.welcome = d.get("welcome", {})
+	s.sect_mate_asks = d.get("sect_mate_asks", [])
 	return s
 
 

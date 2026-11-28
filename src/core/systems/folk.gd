@@ -964,6 +964,9 @@ static func sect_mate_askers(c: CharacterData, npcs: Dictionary, data: GameData,
 
 static func _sect_mate_request(c: CharacterData, npc: CharacterData, data: GameData, rng: RandomNumberGenerator, today: int, r: Dictionary) -> Dictionary:
 	var asks: Array = r.get("sect_mate_asks", r.get("asks", []))
+	var sect_def: SectDef = data.sects.get(String(c.sect.get("id", "")))  # C-439: the sect's own list wins
+	if sect_def != null and not sect_def.sect_mate_asks.is_empty():
+		asks = sect_def.sect_mate_asks
 	if asks.is_empty():
 		return {}
 	var ask: Dictionary = asks[rng.randi_range(0, asks.size() - 1)]
@@ -998,6 +1001,9 @@ static func validate_requests(data: GameData) -> PackedStringArray:
 		all_asks.append([a, "ask"])
 	for a: Dictionary in r.get("sect_mate_asks", []):
 		all_asks.append([a, "sect_mate_ask"])
+	for sect_def: SectDef in data.sects.values():
+		for a: Dictionary in sect_def.sect_mate_asks:
+			all_asks.append([a, "sect %s sect_mate_ask" % sect_def.id])
 	for i in all_asks.size():
 		var ask: Dictionary = all_asks[i][0]
 		var where := "family.json folk_requests %s %d" % [all_asks[i][1], i]
