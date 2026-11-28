@@ -247,3 +247,8 @@ signal friend_aid_card(npc_id: String, npc_name: String, item_name: String, held
 ## GFX-262: a friend's own news (FolkNews.queue_own) was queued; `kind` is "qi_start" or "breakthrough". The region plays a light column if they stand in it.
 @warning_ignore("unused_signal")
 signal friend_rose(npc_id: String, kind: String, realm: String)
+
+
+## SECT-056: the sect outing ended. {region, days, items: {id: n}, foes_won, contribution, mate_id, favor}.
+@warning_ignore("unused_signal")
+signal outing_finished(summary: Dictionary)

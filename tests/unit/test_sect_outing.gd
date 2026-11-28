@@ -60,3 +60,30 @@ func test_save_roundtrip_keeps_outing_year() -> void:
 	Sects.take_outing(c, data(), 250)
 	var back := CharacterData.from_dict(c.to_dict())
 	assert_eq(int(back.sect["outing_year"]), 1)
+
+
+func test_outing_days_is_the_road_both_ways_plus_the_stay() -> void:
+	var c := _disciple()
+	var home := Sects.home_region(data(), "azure_cloud_sect")
+	var dest := Sects.outing_region(c, data(), 250)
+	var road := Guidance.route_days(c, data(), home, dest)
+	assert_true(road > 0)
+	assert_eq(Sects.outing_days(c, data(), home, dest), 2 * road + int(Sects.outing_def(c, data())["days"]))
+	assert_eq(Sects.outing_days(c, data(), home, home), 0, "no road, no outing")
+	assert_eq(Sects.outing_days(c, data(), home, "nowhere"), 0)
+
+
+func test_unreachable_region_is_skipped() -> void:
+	var c := _disciple()
+	var d := data()
+	var home := Sects.home_region(d, "azure_cloud_sect")
+	var def: Dictionary = (d.sects["azure_cloud_sect"] as SectDef).outing
+	var saved: Array = def["region_pool"]
+	def["region_pool"] = [home, "misty_forest"]  # the home itself has route_days 0
+	for day in [250, 610, 970]:
+		assert_eq(Sects.outing_region(c, d, day), "misty_forest")
+	def["region_pool"] = [home]
+	assert_eq(Sects.outing_region(c, d, 250), "")
+	assert_true(Sects.check_outing(c, d, 250, home) != "")
+	assert_eq(Sects.outing_line(c, d, 250), "")
+	def["region_pool"] = saved

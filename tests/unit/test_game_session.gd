@@ -163,9 +163,18 @@ func _collect_lecture(_sect_id: String, result: Dictionary) -> void:
 	_lecture_events.append(result)
 
 
+var _outings: Array = []
+
+
+func _collect_outing(summary: Dictionary) -> void:
+	_outings.append(summary)
+
+
 func test_join_outing() -> void:
 	var c := _start()
 	var gs := _game_state()
+	_outings.clear()
+	_root().get_node("EventBus").outing_finished.connect(_collect_outing)
 	var clock := _root().get_node("GameClock")
 	c.alignment = 0
 	gs.join_sect("blood_lotus_sect")
@@ -176,7 +185,13 @@ func test_join_outing() -> void:
 	var before := Sects.contribution_balance(c)
 	gs.join_outing()
 	assert_eq(gs.current_region, "withered_bone_marsh", "back at the hall")
-	assert_true(clock.total_days >= 254)
+	var days: int = Sects.outing_days(c, gs.data, "withered_bone_marsh", Sects.outing_region(c, gs.data, 250))
+	assert_true(days > int(Sects.outing_def(c, gs.data)["days"]), "the road adds days")
+	assert_eq(clock.total_days, 250 + days, "road both ways plus the stay")
+	assert_eq(_outings.size(), 1)
+	assert_eq(String(_outings[0]["region"]), Sects.outing_region(c, gs.data, 250))
+	assert_eq(int(_outings[0]["days"]), days)
+	assert_eq(int(_outings[0]["contribution"]), int(Sects.outing_def(c, gs.data)["contribution"]))
 	assert_eq(Sects.contribution_balance(c), before + int(Sects.outing_def(c, gs.data)["contribution"]))
 	var day: int = clock.total_days
 	gs.join_outing()  # once a year

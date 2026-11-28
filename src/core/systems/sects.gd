@@ -838,10 +838,25 @@ const OUTING_NOTICE_DAYS := 14
 
 ## The region this year's outing visits (a stable pick from region_pool by year and sect, never rng).
 static func outing_region(c: CharacterData, data: GameData, total_days: int) -> String:
-	var pool: Array = outing_def(c, data).get("region_pool", [])
+	var pool: Array = []
+	var home := home_region(data, String(c.sect.get("id", "")))
+	for r: Variant in outing_def(c, data).get("region_pool", []):
+		if home == "" or Guidance.route_days(c, data, home, String(r)) > 0:  # SECT-056: only places reachable by road
+			pool.append(r)
 	if pool.is_empty():
 		return ""
 	return String(pool[absi(("%s|outing|%d" % [c.sect["id"], Calendar.year_of(total_days)]).hash()) % pool.size()])
+
+
+## SECT-056: days the outing takes: the road there and back plus the stay (`outing.days`); 0 when unreachable.
+static func outing_days(c: CharacterData, data: GameData, home_id: String, dest_id: String) -> int:
+	var def := outing_def(c, data)
+	if def.is_empty():
+		return 0
+	var road := Guidance.route_days(c, data, home_id, dest_id)
+	if road <= 0:
+		return 0
+	return 2 * road + int(def["days"])
 
 
 ## Why `c` cannot go on the outing now, or "".
@@ -856,6 +871,8 @@ static func check_outing(c: CharacterData, data: GameData, total_days: int, regi
 	var home := home_region(data, String(c.sect["id"]))
 	if home != "" and region_id != home:
 		return "The outing leaves from the sect's home region."
+	if outing_region(c, data, total_days) == "":
+		return "No road leads to this year's outing."
 	return ""
 
 
@@ -865,10 +882,14 @@ static func outing_line(c: CharacterData, data: GameData, total_days: int) -> St
 	if phase != "notice" and phase != "open":
 		return ""
 	var def := outing_def(c, data)
-	var place := Exploration.region_name(data, outing_region(c, data, total_days))
+	var dest := outing_region(c, data, total_days)
+	if dest == "":
+		return ""
+	var place := Exploration.region_name(data, dest)
+	var span := Calendar.format_duration(maxi(outing_days(c, data, home_region(data, String(c.sect["id"])), dest), int(def["days"])))
 	if phase == "notice":
-		return "The hall posts an autumn outing to %s in %d days (%s)." % [place, int(def["day_min"]) - _year_day(total_days), Calendar.format_duration(int(def["days"]))]
-	return "Autumn outing to %s: join at the hall (%s, %d days left)." % [place, Calendar.format_duration(int(def["days"])), int(def["day_max"]) - _year_day(total_days) + 1]
+		return "The hall posts an autumn outing to %s in %d days (%s)." % [place, int(def["day_min"]) - _year_day(total_days), span]
+	return "Autumn outing to %s: join at the hall (%s, %d days left)." % [place, span, int(def["day_max"]) - _year_day(total_days) + 1]
 
 
 ## Marks the outing taken this year and pays its contribution.

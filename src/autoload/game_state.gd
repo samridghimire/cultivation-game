@@ -3969,21 +3969,36 @@ func join_outing() -> void:
 	var def := Sects.outing_def(player, data)
 	var dest := Sects.outing_region(player, data, GameClock.total_days)
 	var home := current_region
+	var total := maxi(1, Sects.outing_days(player, data, home, dest))
+	var items_before: Dictionary = player.inventory.duplicate()
+	var contribution_before := Sects.contribution_balance(player)
+	var favor_gain := 0
+	var foes_before := LifeStats.get_stat(player, "fights_won")
 	_start_time_skip()
 	var pay := Sects.take_outing(player, data, GameClock.total_days)
 	var place := Exploration.region_name(data, dest)
 	EventBus.post("You set out with the sect's disciples for %s." % place, "progress")
 	var mate_id := Sects.lecture_mate(player, data, npcs, world_flags)
 	if mate_id != "":
-		npc_favor[mate_id] = clampi(int(npc_favor.get(mate_id, 0)) + int(def.get("favor", 0)), 0, 100)
+		var favor_before := int(npc_favor.get(mate_id, 0))
+		npc_favor[mate_id] = clampi(favor_before + int(def.get("favor", 0)), 0, 100)
+		favor_gain = int(npc_favor[mate_id]) - favor_before
 		EventBus.post("%s walks the road beside you and shares the sect's rice cakes." % npcs[mate_id].name, "progress", "", false, mate_id)
 	_set_region(dest)
 	Exploration.visit(player, dest)
 	_explore_day([], false)
 	if _can_act():
 		_set_region(home)
-		_pass_time(maxi(0, int(def["days"]) - 1), "The sect outing to %s" % place)
+		_pass_time(maxi(0, total - 1), "The sect outing to %s" % place)
 		EventBus.post("You return to the hall from %s. (+%d contribution)" % [place, pay], "progress")
+		var gained: Dictionary = {}
+		for item_id: String in player.inventory:
+			var diff := int(player.inventory[item_id]) - int(items_before.get(item_id, 0))
+			if diff > 0:
+				gained[item_id] = diff
+		var foes_after := LifeStats.get_stat(player, "fights_won")
+		EventBus.outing_finished.emit({"region": dest, "days": total, "items": gained, "foes_won": maxi(0, foes_after - foes_before),
+			"contribution": Sects.contribution_balance(player) - contribution_before, "mate_id": mate_id, "favor": favor_gain})
 	EventBus.player_changed.emit()
 	SaveManager.autosave()
 
