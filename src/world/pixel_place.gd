@@ -256,21 +256,36 @@ static func roof_kind(kind: String) -> bool:
 	return kind in ["shop", "shop_smithy", "shop_scrolls", "workshop", "sect_hall", "clinic", "orphanage", "family_home", "auction", "coop"]
 
 
-## GFX-270: snow on a roof: in every column the top roof pixel (and a second one below a tall roof) turns snow-white.
-## WU-655: every separate roof run in a column gets it, so a tiered hall carries snow on each tier.
+## GFX-270, WU-655, GFX-276: snow on a roof: every separate roof run in a column (so each tier of a tiered hall) gets a solid
+## cap, 3 px under a run of 8+ rows and 2 px under a shorter one, the pixels white ("n") and, under a 3 px cap, a pale-blue
+## underside ("b") on every 3rd column of its last row; a few drip pixels sit on the eaves. A gold ridge ("g") lying on the roof top counts as roof.
 static func snow_roof(c: Array) -> void:
 	var w: int = c[0].size()
+	var h: int = c.size()
 	for x in w:
-		var in_roof := false
-		for y in c.size():
-			var is_roof: bool = c[y][x] in ["h", "r", "R"]
-			if is_roof and not in_roof:
-				c[y][x] = "n"
-				if y + 1 < c.size() and c[y + 1][x] in ["h", "r"] and x % 3 != 0:
-					c[y + 1][x] = "n"
-				in_roof = true
-			elif not is_roof and c[y][x] != "n":
-				in_roof = false
+		var y := 0
+		while y < h:
+			if not _roof_cell(c, x, y):
+				y += 1
+				continue
+			var y1 := y
+			while y1 + 1 < h and _roof_cell(c, x, y1 + 1):
+				y1 += 1
+			var depth := 3 if y1 - y + 1 >= 8 else 2
+			for i in depth:
+				if y + i <= y1:
+					c[y + i][x] = "b" if (depth == 3 and i == 2 and x % 3 == 0) else "n"
+			if x % 4 == 1 and y1 - y + 1 > depth:
+				c[y1][x] = "n"  # a drip hanging at the eaves
+			y = y1 + 1
+
+
+## True where `c[y][x]` is a roof pixel; a gold ridge row counts when roof lies directly under it.
+static func _roof_cell(c: Array, x: int, y: int) -> bool:
+	var ch: String = c[y][x]
+	if ch in ["h", "r", "R"]:
+		return true
+	return ch == "g" and y + 1 < c.size() and c[y + 1][x] in ["h", "r"] and (y == 0 or not (c[y - 1][x] in ["h", "r", "R"]))
 
 
 ## GFX-114, GFX-189: the crown colour of a woods site in winter: greyer, never darker than the region's own pines.

@@ -442,3 +442,43 @@ func test_snow_roof_covers_each_tier() -> void:
 	assert_eq(c[0][0], "n", "top tier snowed")
 	assert_eq(c[3][0], "n", "lower tier snowed")
 	assert_eq(c[5][0], "w", "walls untouched")
+
+
+## GFX-276: every roof run gets a solid cap of 2-3 px (white on top), a gold ridge on the top counts, walls stay.
+func test_snow_roof_cap_is_solid() -> void:
+	var tall: Array = []
+	for i in 9:
+		tall.append(["r"])
+	tall.append(["w"])
+	PixelPlace.snow_roof(tall)
+	assert_eq(tall[0][0], "n", "white top")
+	assert_eq(tall[1][0], "n", "second row snow")
+	assert_eq(tall[2][0], "b", "third row is the pale underside on column 0")
+	var short: Array = [["r"], ["r"], ["r"], ["w"]]
+	PixelPlace.snow_roof(short)
+	assert_eq(short[1][0], "n", "a short roof's 2 px cap is all white")
+	assert_eq(tall[3][0], "r", "below the cap stays roof")
+	assert_eq(tall[9][0], "w", "wall untouched")
+	var ridge: Array = [["g"], ["r"], ["r"], ["r"], ["w"]]
+	PixelPlace.snow_roof(ridge)
+	assert_eq(ridge[0][0], "n", "the gold ridge is snowed")
+	var window: Array = [["w"], ["g"], ["w"]]
+	PixelPlace.snow_roof(window)
+	assert_eq(window[1][0], "g", "a window is not a roof")
+
+
+## GFX-276: every building kind with a roof has a cap in every column that has roof, in every building style.
+func test_every_roof_kind_has_full_snow_cap() -> void:
+	for kind in ["shop", "shop_smithy", "shop_scrolls", "workshop", "sect_hall", "clinic", "orphanage", "family_home", "auction", "coop"]:
+		for style in ["thatch", "tile", "stone", "stilt", "log"]:
+			var summer := PixelPlace.rows(kind, true, false, false, style, false)
+			var winter := PixelPlace.rows(kind, true, false, false, style, true)
+			for x in summer[0].length():
+				var top := -1
+				for y in summer.size():
+					if summer[y][x] in "hrR":
+						top = y
+						break
+				if top < 0:
+					continue
+				assert_true(winter[top][x] == "n" or winter[top][x] == "o", "%s/%s column %d: roof top snowed" % [kind, style, x])
