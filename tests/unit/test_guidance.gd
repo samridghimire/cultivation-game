@@ -8152,3 +8152,33 @@ func test_hint_place_names_a_place_in_the_region() -> void:  # GFX-274
 	assert_eq(Guidance.hint_place("Try the Clinic.", data, "a"), "Clinic")
 	assert_eq(Guidance.hint_place("Lecture at the Azure Cloud Hall.", data, "a"), "")
 	assert_eq(Guidance.hint_place("Lecture at the Azure Cloud Hall.", data, "b"), "Azure Cloud Hall")
+
+
+## SIM-048: the helper the hints-policy sim reads equals what the HUD's Next steps card shows (goal, hunt, season line, 2 hints).
+func test_visible_next_steps_matches_the_hud() -> void:
+	var hud: GDScript = load("res://src/ui/hud.gd")
+	var c := _fresh()
+	var d := data()
+	var density := 1.0
+	var day := 5
+	var region := "qingshi_village"
+	var expected := PackedStringArray()
+	var goal: String = hud.goal_text(c, d, {}, null, density, region, day)
+	if goal != "":
+		expected.append(goal)
+	var hunt: String = hud.hunt_line(c, d, day)
+	if hunt != "":
+		expected.append(hunt)
+	var tasks: Array = SeasonTasks.list(c, d, day)
+	var one_left: String = hud.season_one_left_line(tasks, SeasonTasks.season_name(day))
+	if one_left == "":
+		one_left = SeasonBoard.season_line(tasks, SeasonTasks.season_name(day))
+	if one_left != "":
+		expected.append(one_left)
+	var hints := Guidance.hints(c, d, density, 4, {}, {}, region, day, {}, true)
+	for h: String in Guidance.drop_goal_echoes(goal, hints).slice(0, 2):
+		expected.append(h)
+	var got := Guidance.visible_next_steps(c, d, null, density, {}, {}, region, day, {}, tasks)
+	assert_eq(got, expected)
+	assert_true(got.size() >= 2)
+	assert_eq(Guidance.visible_next_steps(c, d, null, density, {}, {}, region, day, {}, tasks, 0).size(), 0)

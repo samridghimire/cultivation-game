@@ -164,3 +164,39 @@ Follow-ups (proposals for missed targets):
 - Congratulation 0/6: the "Write to"/"Congratulate" lines never show in the hints sim (no friend news reaches the player in 12 months); a content/system task should make a sect-mate's first stage-up news arrive by letter.
 - Full season set 0/6: SIM-047 names the blockers (hunt/contest/sell_wanted); C-437 content task.
 - Dead stretch: act on "Unseal Storage Space" once (a 1-day action) so it stops sitting first, and give the sim an Autumn outing branch (SECT-055 `join_outing`) so days 240-300 are not dead.
+
+
+## SIM-048: the test player sees what the HUD shows
+
+The hints policy now acts only on `first_hour.visible_lines` (= `Guidance.visible_next_steps`, the HUD's Next steps card: goal, hunt, season line, first 2 hints), plus the sect rank/duty/contest lines (the hall's own prompts) and, after a 1-day lend or tea, hint lines 3-5 that are 1-day errands (lend, tea, spar, chat). The SIM-044 home branch, the SIM-045 "Meditate beside" extra, the prepended friend / Goal / Easy-fight / birthday head lines are gone. `--firsts 6 12 --hint-rank --hints-at=60,120,240` (seeds 1-6; the seeds differ little).
+
+| first | before (SIM-046) | now (seeds) | change |
+|---|---|---|---|
+| first technique | 10 | 10 (all) | same |
+| first Acquaintance | - | 82-89 | - |
+| first Friend | 182 (157-198) | **never 0/6** | worse |
+| first trip home | 6/6, days 82-90 | 5/6 before day 200 (172-179), seed 3 day 265 | later (no shortcut) |
+| first congratulation | never | never | same |
+| first shared meditation | 5/6, 202-213 | **never 0/6** | worse |
+| first full season set | never | never | same |
+| first spar | 5/6 by day 138 | **never 0/6** | worse |
+| first practice level | 284 | **never** | worse |
+| longest dead stretch (per seed) | 137, 105, 97, 94, 78, 77 | 79, 75, 68, 61, 61, 52 (<= 70 in 4/6) | shorter, but only because fewer firsts exist to be late |
+
+Five longest dead stretches (seed, days, length): 6: 280-359 (79), 3: 286-361 (75), 1: 248-316 (68), 6: 219-280 (61), 4: 21-82 (61). Mostly meditation plus a 20-day trip.
+
+Hint rank with the HUD's Goal line not counted (`Guidance.hints` list): Home to Qingshi 24 days shown, rank 1 on 9, rank 2 on 6, rank 3+ on 9 (62% in the first 2). "Make a friend: lend ..." 68 days, always rank 3+; "Become friends: lend ..." 224 days, always rank 3+. "Meditate beside", "Write to", "Congratulate", "Grow closer", "Practise" never showed at all (no friend forms to produce them).
+
+What the player would have needed (each is a `Follow-ups:` task idea):
+- First Friend never: "Become friends: lend Bai Qingwu a hand (favor 26/40)" is rank 3 on days 124/240 behind "Lecture at ..." and "<name> here would spar with you" (and the Goal row takes the card's first slot). The sim only reads it after a 1-day lend or tea, which never happens, so favor stalls at 24-28/40.
+- Shared meditation never: it needs a sect-mate friend, so it follows from the line above.
+- First spar never: "Bai Qingwu (...) here would spar with you" is rank 2 on day 124 (visible), but the Lecture line is rank 1 and the sim acts on it first each month; GUIDE-306's once-a-week spar branch no longer fires because spar is only read when the first line it sees is not acted on. A real player reading rank 2 would spar: needs a check that the visible spar line is acted on after the lecture.
+- Practice level never: "Good for practice: work on Basic Breathing Method" is rank 8-9 on days 63/124/240; the "Practise <style> on the Techniques screen" line never shows in the first 2.
+- Trip home: "Home to Qingshi (" ranks 3+ on 9 of 24 days; the home call is first only on 9.
+
+Follow-ups:
+- GUIDE task: "Become friends: lend <sect-mate> a hand" ranks 3 while "Lecture at ..." and the spar line hold the first 2; a sect-mate friend (and so shared meditation, letters) never forms in a first year of the visible card.
+- GUIDE task: the practice line ranks 8+ while errands hold the first 2; first practice level never.
+- GUIDE task: "Home to Qingshi" ranks 3+ on 9 of 24 days shown.
+- SIM task: investigate why the visible spar line (rank 2 on day 124) is never acted on (first spar 5/6 -> never).
+- Planner: `docs/balance_*.md` sections that use the hints policy (first-year / sect pacing / friend sections) now measure a different player: refresh them.

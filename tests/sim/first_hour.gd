@@ -26,7 +26,7 @@ static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list 
 static var hints_at_log: Array = []
 static var hints_at_done := {}
 static var hints_at_seed := 0
-const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate "]
+const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise "]  # SIM-048: friend and practice lines added
 static var fight_origin := "other"
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
 static var follow_defence := false
@@ -2281,16 +2281,6 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		var steps: Array[String] = []
 		if acted == "":
 			steps = _next_steps(gs, c, day)
-		# SIM-044: a "Home to Qingshi" line that names a season task beats the weekly tea/lend errands ranked above it:
-		# the season window is short and the road home takes ~10 days, so a player who sees it goes at once.
-		if acted == "":
-			for line: String in steps:
-				if line.begins_with("Home to Qingshi (") and line.contains(" task") and int(tries.get(line, 0)) < HINT_MAX_TRIES:
-					acted = _act_on_hint(gs, c, done, line, day)
-					tries[line] = int(tries.get(line, 0)) + 1
-					if acted != "":
-						acted_line = line
-					break
 		# SIM-042: the practice line sits mid-list behind errands the sim always takes first (case (a): it never practised, so
 		# no style ever levelled). A player who reads it practises that style, at most once per 3 weeks, from day 120 on, after the early
 		# friend and sect errands (practising from day 15 delayed the first Friend by ~55 days).
@@ -2376,12 +2366,17 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			# GUIDE-297: a member who finished a mission or report at the hall also reads its lecture line (second in the list).
 			var at_hall: bool = not c.is_rogue() and gs.current_region == Sects.home_region(gs.data, String(c.sect["id"]))
 			if weekly_extras and c.alive and (acted == "lend" or acted == "tea" or (at_hall and (acted == "mission" or acted == "sect_report"))):
+				var extras: Array[String] = []
 				for extra: String in steps:
-					if extra.begins_with("Lecture at ") or extra.contains("can teach you") or extra.begins_with("Season task: ") or extra.begins_with("Season task for Qingshi: ") or extra.begins_with("Meditate beside "):  # SIM-045: also the sect-mate sitting line
-						var extra_kind := _act_on_hint(gs, c, done, extra, gs.get_node("/root/GameClock").total_days)
-						if extra_kind != "":
-							kinds[extra_kind] = true
-							break
+					if extra.begins_with("Lecture at ") or extra.contains("can teach you") or extra.begins_with("Season task: ") or extra.begins_with("Season task for Qingshi: "):
+						extras.append(extra)
+				if acted == "lend" or acted == "tea":
+					extras.append_array(hidden_errands)
+				for extra: String in extras:
+					var extra_kind := _act_on_hint(gs, c, done, extra, gs.get_node("/root/GameClock").total_days)
+					if extra_kind != "":
+						kinds[extra_kind] = true
+						break
 			# An action that took less than the week leaves the rest of it to meditation.
 			var left: int = 7 - (gs.get_node("/root/GameClock").total_days - day)
 			if left > 0 and c.alive:
@@ -2453,20 +2448,21 @@ static func _duty_mission_line(gs: Node, c: CharacterData, day: int) -> String:
 	return line if line.ends_with("covers it.") else ""
 
 
-## SIM-010: what the HUD's Next steps card lists, top first: the goal line, the easy-fight line, then the hints.
+## SIM-048: hint lines 3-5 that are 1-day errands; the only hidden lines the hints policy reads (after a 1-day action).
+static var hidden_errands: Array[String] = []
+
+
+## SIM-048: what the HUD's Next steps card shows with default settings (hud_hints = 2), top first, mirroring hud.gd's
+## `_refresh`: the goal line, the hunt line, the season one-left line near the village, then the first 2 hints.
+static func visible_lines(gs: Node, c: CharacterData, day: int) -> PackedStringArray:
+	return Guidance.visible_next_steps(c, gs.data, gs.clan, gs.hint_density(), gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, gs.season_tasks())
+
+
+## SIM-010: what the HUD's Next steps card lists (see visible_lines), with the sect rank/duty/contest lines first.
 static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	var lines: Array[String] = []
-	# SIM-021: the make-a-friend line sits past the HUD's 5-line cap; a player who knows the NPC menu's "Lend a hand" does it
-	# first each week it is on offer (a weekly kindness, 1 day), so the sim reads it uncapped and puts it first.
 	var t0 := Time.get_ticks_usec()
-	var friend := Guidance.make_friend_hint(c, gs.data, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor)
-	if friend != "":
-		lines.append(friend)
-	else:
-		# FOLK-037: like the lend line, a weekly cup of tea with a Friend is done first each week it is on offer.
-		var closer := Guidance.grow_closer_hint(c, gs.data, gs.npcs, gs.current_region, gs.npc_favor, gs.world_flags, day)
-		if closer.begins_with("Grow closer: share tea at "):
-			lines.append(closer)
+	var t1 := t0
 	# SECT-041: a rank-0 member still earning the next rank's contribution does a ready mission before the weekly kindness (an
 	# action takes the sim's whole week step; a player does both): the line is the hint's own wording, so Guidance still names it.
 	var sect_mission := _promotion_mission_line(gs, c)
@@ -2480,33 +2476,17 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	# SIM-035: a member whose sect contest is open this month (and who is not away from the hall too long) goes and enters it.
 	if enter_contests and not c.is_rogue() and Sects.contest_open(c, gs.data, day):
 		lines.insert(0, Guidance._contest_hint(c, gs.data, day))
-	# FOLK-042: a friend's birthday is once a year and the line shows 14 days ahead: the player keeps the day, so it goes first
-	# (the HUD's 5-line cap and the fight lines above it hid it from the sim in every seed).
-	var birthday := Guidance.birthday_gift_hint(c, gs.data, gs.npcs, gs.current_region, gs.npc_favor, gs.world_flags, day)
-	if birthday != "":
-		lines.insert(0, birthday)
-	# GUIDE-275: the HUD's own goal text (GUIDE-271's skipped rows included), so a goal's named first step reaches the policy.
-	var t1 := Time.get_ticks_usec()
-	var goal := Guidance.hud_goal_text(c, gs.data, gs.world_flags, gs.current_region, day, null, gs.hint_density())
-	if goal != "":
-		# GUIDE-281: an affordable first-technique buy (once the first fight is won) goes before the weekly friend line, as the HUD's Goal row does.
-		if goal.begins_with("Report at the"):  # SECT-036: the report leads the Goal row, so it goes first
-			lines.insert(0, "Goal: " + goal)
-		elif goal.begins_with("Learn your first technique: buy ") and LifeStats.get_stat(c, "fights_won") >= 1:
-			lines.insert(0, "Goal: " + goal)
-		else:
-			lines.append("Goal: " + goal)
+	# SIM-048: exactly what the HUD's Next steps card shows (goal, hunt, season line, first 2 hints), nothing it hides.
 	var t2 := Time.get_ticks_usec()
-	for f: Dictionary in Guidance.fair_fights(c, gs.data, gs.world_flags, day, gs.current_region, gs.npcs, gs.npc_favor):
-		lines.append(with_easy_fight_prefix(String(f.get("text", ""))))
-		break
+	for shown: String in visible_lines(gs, c, day):
+		lines.append(shown)
 	var t3 := Time.get_ticks_usec()
-	# GUIDE-279: until the first win, the Easy fight in reach goes before the friend and manual lines (as Guidance.hints orders them).
-	if LifeStats.get_stat(c, "fights_won") < 1 and lines.size() > 0 and lines[-1].begins_with("Easy fight:"):
-		lines.insert(0, lines.pop_back())
 	var ranked := Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor)
-	for h: String in ranked:
-		lines.append(h)
+	# SIM-048: hint lines 3-5 are hidden; only the 1-day errands among them are read (see weekly_extras).
+	hidden_errands.clear()
+	for h: String in ranked.slice(2):
+		if h.begins_with("Make a friend: lend ") or h.begins_with("Become friends: lend ") or h.begins_with("Grow closer: share tea at ") or h.contains(" here would spar with you") or h.begins_with("Chat with "):
+			hidden_errands.append(h)
 	for target: int in hints_at:
 		if day >= target and not hints_at_done.has(target):
 			hints_at_done[target] = true

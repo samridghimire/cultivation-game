@@ -1427,13 +1427,7 @@ static func first_sentence(text: String) -> String:
 
 ## "Goal: ..." line: the first unfinished first goal, then the realm goal ladder's next step, then the generic goal ("" = none).
 static func goal_text(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData, density: float, region_id: String = "", today: int = -1) -> String:
-	var text := Guidance.hud_goal_text(c, data, flags, region_id, today, clan, density)
-	if text == "":
-		return ""
-	var note := ""
-	if not (Guidance.first_goals_done(c, data, flags) or c.realm_index >= 2):
-		note = Guidance.goal_trip_note(c, data, text, region_id)
-	return "Goal: " + text + note
+	return Guidance.goal_line(c, data, flags, clan, density, region_id, today)
 
 
 ## "~N days to the next layer here" ("" at a bottleneck, with no qi rate, or beyond ten years).
@@ -2110,12 +2104,7 @@ static func bounty_banner(enemy_name: String, stones: int) -> PackedStringArray:
 
 ## "Hunting: <enemy> in <region> (N days left)" for the active bounty, "" when none (WU-082).
 static func hunt_line(c: CharacterData, data: GameData, today: int) -> String:
-	var b := Bounties.active(c, data, today)
-	if b.is_empty():
-		return ""
-	var left := int(b["until_day"]) - today
-	var enemy: String = data.enemies.get(String(b["enemy"]), {}).get("name", String(b["enemy"]))
-	return "Hunting: %s in %s (%d day%s left)" % [enemy, Exploration.region_name(data, String(b["region"])), left, "" if left == 1 else "s"]
+	return Guidance.hunt_status_line(c, data, today)
 
 
 ## New-feature notices (WU-042): a banner besides the log line; hidden when hints are off.

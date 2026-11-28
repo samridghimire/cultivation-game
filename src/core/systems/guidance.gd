@@ -8150,3 +8150,62 @@ static func home_badge(c: CharacterData, data: GameData, people: Dictionary, tod
 	if news:
 		parts.append("news")
 	return " · ".join(parts)
+
+
+## SIM-048: the HUD's "Goal: ..." line (hud.gd goal_text delegates here so the sim can read the same text).
+static func goal_line(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData, density: float, region_id: String = "", today: int = -1) -> String:
+	var text := hud_goal_text(c, data, flags, region_id, today, clan, density)
+	if text == "":
+		return ""
+	var note := ""
+	if not (first_goals_done(c, data, flags) or c.realm_index >= 2):
+		note = goal_trip_note(c, data, text, region_id)
+	return "Goal: " + text + note
+
+
+## SIM-048: "Hunting: <foe> in <region> (N days left)" for the active bounty ("" when none); hud.gd hunt_line delegates here.
+static func hunt_status_line(c: CharacterData, data: GameData, today: int) -> String:
+	var b := Bounties.active(c, data, today)
+	if b.is_empty():
+		return ""
+	var left := int(b["until_day"]) - today
+	var enemy: String = data.enemies.get(String(b["enemy"]), {}).get("name", String(b["enemy"]))
+	return "Hunting: %s in %s (%d day%s left)" % [enemy, Exploration.region_name(data, String(b["region"])), left, "" if left == 1 else "s"]
+
+
+## SIM-048: the season line the HUD shows near the village: "One more for <season>: ..." or "<Season> tasks n/N: ..." ("" otherwise).
+static func season_status_line(data: GameData, region_id: String, tasks: Array, season_name: String) -> String:
+	if not (region_id == SeasonTasks.REGION or Exploration.is_nearby(data, region_id, SeasonTasks.REGION)):
+		return ""
+	var left: Array = tasks.filter(func(t: Dictionary) -> bool: return not bool(t["done"]))
+	if tasks.is_empty() or left.is_empty():
+		return ""
+	if left.size() == 1:
+		var text := SeasonTasks.with_where(String(left[0]["text"]), String(left[0].get("where", "")))
+		return "One more for %s: %s" % [season_name, text]
+	var done := tasks.size() - left.size()
+	var short := String(left[0]["text"])
+	if short.length() > 28:
+		short = short.substr(0, 27).strip_edges() + "…"
+	return "%s tasks %d/%d: %s" % [season_name.substr(0, 1).to_upper() + season_name.substr(1), done, tasks.size(), short]
+
+
+## SIM-048: what the HUD's Next steps card shows with `hint_count` lines (default 2): the goal, the hunt, the season line, then the
+## first hints without goal echoes. Mirrors hud.gd `_refresh`; the hints-policy sim acts only on these lines.
+static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData, density: float, people: Dictionary, flags: Dictionary, region_id: String, today: int, favor: Dictionary, season_tasks: Array, hint_count: int = 2) -> PackedStringArray:
+	var out := PackedStringArray()
+	if hint_count <= 0:
+		return out
+	var goal := goal_line(c, data, flags, clan, density, region_id, today)
+	if goal != "":
+		out.append(goal)
+	var hunt := hunt_status_line(c, data, today)
+	if hunt != "":
+		out.append(hunt)
+	var season := season_status_line(data, region_id, season_tasks, SeasonTasks.season_name(today))
+	if season != "":
+		out.append(season)
+	var hints := hints(c, data, density, hint_count + 2, people, flags, region_id, today, favor, true)
+	for h: String in drop_goal_echoes(goal, hints).slice(0, hint_count):
+		out.append(h)
+	return out
