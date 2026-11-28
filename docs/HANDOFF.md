@@ -1530,3 +1530,9 @@ Fixed in `screenshot_first_hour.gd`: `--hud-panel` crop now scales by window/vie
 - 3f34bcb (before PERF-029): 9538 total; hints 3252, fair_fights 2179, hud_goal_text 426, make_friend_hint 3; 779 full win-chance ratings.
 - origin/main 42442e9 (after PERF-029 and later): 7541 total; hints 2535, fair_fights 1396, hud_goal_text 284, make_friend_hint 7; 214 ratings.
 Hints are 2.5 s per long seed, under the 5 s bar, so no cache was added. Top remaining: hints (2.5 s), fair_fights (1.4 s).
+
+## WU-662 shot pass (world-ui worker, 2026-11-28)
+Opened at 1280x720 (800 run of the lecture-day shot exited 134 after its shots, environmental): member_azure_cloud_sect.png, hud_arrival.png, journal.png (Azure Peak), region_qingshi_village.png, region_fallen_star_market.png.
+Fine: Qingshi right-edge labels whole; Cloud-Stair Pedlar label clears the Next steps card; jade marker hidden while standing at the hall (by design).
+Small nits not fixed: "Hunter Ma (Village Hunter)" label dimmed under the player at spawn; "Cloud-Piercing Grotto (abode)" label partly covered by seated lecture figures; Fallen Star "Pavilion Clerk" and "Sect Envoy Hall" labels overlapped by NPC sprites.
+Not checked: the journal's other pages at 1280x720, the jade marker away from the hall.
