@@ -296,3 +296,37 @@ func test_far_friend_news_row_has_send_button() -> void:
 	assert_false(gs.player.friend_news.has("xiao_ling"), "the note was sent")
 	assert_true(journal.find_child("Send_xiao_ling", true, false) == null, "row removed")
 	journal.queue_free()
+
+
+## WU-660: focusing a row's button scrolls the whole row (every line) into view, not only the button.
+func test_focused_row_is_fully_visible() -> void:
+	var root: Node = Engine.get_main_loop().root
+	var gs: Node = root.get_node("GameState")
+	gs.start_session(new_character())
+	gs.pending_event = ""
+	FolkNews.queue_own(gs.player, gs.data, {"xiao_ling": 50}, gs.npcs["xiao_ling"], "qi_start", "Qi Refining", GameClock.total_days)
+	gs.npc_favor["xiao_ling"] = 50
+	gs.current_region = "withered_bone_marsh"
+	var journal := JournalScreen.new()
+	root.add_child(journal)
+	await root.get_tree().process_frame
+	journal.open()
+	journal.set_page("journal")
+	var pad := Control.new()
+	pad.custom_minimum_size = Vector2(10, 1500)
+	journal._cards.add_child(pad)
+	journal._cards.move_child(pad, 0)
+	for _i in 3:
+		await root.get_tree().process_frame
+	var btn := journal.find_child("Send_xiao_ling", true, false) as Button
+	assert_true(btn != null)
+	journal._scroll.scroll_vertical = 0
+	journal.show_row(btn)
+	for _i in 3:
+		await root.get_tree().process_frame
+	var row := btn.get_parent() as Control
+	var top := row.global_position.y - journal._scroll.global_position.y
+	assert_true(top >= -1.0, "row top in view")
+	assert_true(top + row.size.y <= journal._scroll.size.y + 1.0, "row bottom in view")
+	assert_true(journal._scroll.scroll_vertical > 0)
+	journal.queue_free()

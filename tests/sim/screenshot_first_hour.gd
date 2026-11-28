@@ -656,8 +656,9 @@ func _start() -> void:
 				if send_btn == null:
 					print("friend-news-far: no Send button (is the friend in another region?)")
 				else:
-					(fscreen.get("_scroll") as ScrollContainer).ensure_control_visible(send_btn)
-					send_btn.grab_focus(), "close": fscreen.close})
+					send_btn.grab_focus()
+					for _j in 3:
+						await process_frame, "close": fscreen.close})
 			special = true
 	for a in OS.get_cmdline_user_args():  # WU-609: the staged promotion trial card
 		if a.begins_with("--sect-trial="):

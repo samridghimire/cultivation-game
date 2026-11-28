@@ -622,6 +622,8 @@ func _build_cards(list: Array) -> void:
 			book.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			var cal := UIStyle.button("Calendar", func() -> void: calendar_requested.emit())
 			cal.name = "CalendarButton"
+			book.focus_entered.connect(show_row.bind(book))
+			cal.focus_entered.connect(show_row.bind(cal))
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
 			row.add_child(book)
@@ -665,8 +667,27 @@ func _row(e: Dictionary) -> Control:
 		var send := UIStyle.button("Send congratulations", func() -> void: _send_congratulations(id))
 		send.name = "Send_" + id
 		send.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		send.focus_entered.connect(show_row.bind(send))
 		row.add_child(send)
 	return row
+
+
+## WU-660: scroll so the focused control's whole row (all its lines, not only the button) is visible.
+func show_row(ctrl: Control) -> void:
+	var row: Control = ctrl.get_parent() as Control if ctrl.get_parent() is HBoxContainer else ctrl
+	_scroll_to_show.call_deferred(row)
+
+
+func _scroll_to_show(row: Control) -> void:
+	if not is_instance_valid(row) or not row.is_inside_tree():
+		return
+	var top := int(row.global_position.y - _scroll.global_position.y) + _scroll.scroll_vertical
+	var bottom := top + int(row.size.y)
+	var view := int(_scroll.size.y)
+	if bottom > _scroll.scroll_vertical + view:
+		_scroll.scroll_vertical = bottom - view + 4
+	if top < _scroll.scroll_vertical:
+		_scroll.scroll_vertical = top - 4
 
 
 ## WU-653: write to a far friend, then rebuild the cards (the row is gone) and keep the focus on a tab.
