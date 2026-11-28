@@ -17,6 +17,7 @@ extends SceneTree
 ## WU-654: `--log-faces` posts face and no-face log rows (one wrapped) and renders log_faces_hud.png and log_faces_screen.png.
 ## WU-652: `--home-letter` shows a home-news letter with "Travel home (10 days)": letter_home.png.
 ## WU-659: `--outing` shows the outing summary card (3 items and a sect-mate): outing_card.png.
+## WU-663: `--outing=mate` shows the day-out variant: outing_card_mate.png.
 ## WU-661: `--outing-letter` shows the sect's outing notice with its Join button: letter_outing.png.
 ## WU-643: `-- --letter=<greeting|request>` opens the letter card: letter.png.
 ## WU-642: `-- --friend-thanks=<npc_id>` opens the thank-you gift card: friend_thanks.png.
@@ -600,11 +601,12 @@ func _start() -> void:
 			(hud.get("_letter_card") as Control).call("open", "xiao_ling", "Xiao Ling", "Xiao Ling writes from Qingshi Village: \"I began Qi Refining. Come by when the sect lets you go.\"", {}, today, "qingshi_village", 10)
 			hud.call("_update_modal"), "close": func() -> void: (hud.get("_letter_card") as Control).visible = false})
 		special = true
-	if OS.get_cmdline_user_args().has("--outing"):  # WU-659
-		shots.append({"name": "outing_card", "open": func() -> void:
+	if OS.get_cmdline_user_args().has("--outing") or OS.get_cmdline_user_args().has("--outing=mate"):  # WU-659, WU-663
+		var day_kind := OS.get_cmdline_user_args().has("--outing=mate")
+		shots.append({"name": "outing_card_mate" if day_kind else "outing_card", "open": func() -> void:
 			hud.get("_banner").visible = false
 			var mate := "xiao_ling"
-			(hud.get("_outing_card") as Control).call("open", {"region": "misty_forest", "days": 7, "items": {"spirit_herb": 3, "qi_gathering_pill": 2, "iron_ore": 1}, "foes_won": 2, "contribution": 15, "mate_id": mate, "favor": 3})
+			(hud.get("_outing_card") as Control).call("open", {"region": "misty_forest", "days": 1 if day_kind else 7, "items": {"spirit_herb": 3, "qi_gathering_pill": 2, "iron_ore": 1}, "foes_won": 2, "contribution": 0 if day_kind else 15, "mate_id": mate, "favor": 3, "kind": "mate_day" if day_kind else ""})
 			hud.call("_update_modal"), "close": func() -> void: (hud.get("_outing_card") as Control).visible = false})
 		special = true
 	if OS.get_cmdline_user_args().has("--outing-letter"):  # WU-661

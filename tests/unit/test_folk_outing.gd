@@ -93,3 +93,19 @@ func test_outing_line_pick_and_validation() -> void:
 	d._validate()
 	assert_true("\n".join(d.load_errors).contains("'hunter_ma' outing_lines entries"), "\n".join(d.load_errors))
 	def["outing_lines"] = old
+
+
+## WU-663: the day out emits outing_finished with kind mate_day.
+func test_explore_with_mate_emits_summary() -> void:
+	var gs := _start()
+	gs.invite_friend_to_sect("xiao_ling")
+	var got: Array = []
+	var cb := func(summary: Dictionary) -> void: got.append(summary)
+	EventBus.outing_finished.connect(cb)
+	gs.explore_with_mate()
+	EventBus.outing_finished.disconnect(cb)
+	assert_eq(got.size(), 1)
+	assert_eq(String(got[0]["kind"]), "mate_day")
+	assert_eq(String(got[0]["mate_id"]), "xiao_ling")
+	assert_eq(int(got[0]["contribution"]), 0)
+	assert_eq(int(got[0]["days"]), 1)

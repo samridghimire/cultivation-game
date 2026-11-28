@@ -4035,6 +4035,7 @@ func explore_with_mate() -> void:
 	if own_line != "":
 		EventBus.post(own_line, "progress", "", false, mate_id)
 	var before := player.inventory.duplicate()
+	var foes_before := LifeStats.get_stat(player, "fights_won")
 	_set_region(dest)
 	Exploration.visit(player, dest)
 	_explore_day([], false)
@@ -4048,6 +4049,13 @@ func explore_with_mate() -> void:
 		if not loot.is_empty():
 			EventBus.post("%s helps carry the haul: %s." % [mate.name, ", ".join(loot)], "progress", "", false, mate_id)
 		EventBus.post("You return to the hall with %s." % mate.name, "progress")
+		var gained: Dictionary = {}  # WU-663
+		for id: String in player.inventory:
+			var diff := int(player.inventory[id]) - int(before.get(id, 0))
+			if diff > 0:
+				gained[id] = diff
+		EventBus.outing_finished.emit({"kind": "mate_day", "region": dest, "days": 1, "items": gained, "contribution": 0,
+			"foes_won": maxi(0, LifeStats.get_stat(player, "fights_won") - foes_before), "mate_id": mate_id, "favor": gain})
 	EventBus.player_changed.emit()
 	SaveManager.autosave()
 

@@ -65,6 +65,10 @@ static func title_for(region_name: String) -> String:
 	return "The sect outing to %s" % region_name
 
 
+static func mate_day_title(region_name: String, mate_name: String) -> String:
+	return "A day in %s with %s" % [region_name, mate_name]
+
+
 static func days_line(days: int) -> String:
 	return "%d %s away" % [days, "day" if days == 1 else "days"]
 
@@ -87,7 +91,14 @@ static func shown_items(items: Dictionary) -> Dictionary:
 func open(summary: Dictionary) -> void:
 	var data: GameData = GameState.data
 	_band.color = SEASON_COLORS.get(Calendar.season_of(GameClock.total_days), Color(0.5, 0.5, 0.5))
-	_title.text = title_for(Exploration.region_name(data, String(summary.get("region", ""))))
+	var region_name := Exploration.region_name(data, String(summary.get("region", "")))
+	var is_day := String(summary.get("kind", "")) == "mate_day"  # WU-663
+	var mate_npc: CharacterData = GameState.npcs.get(String(summary.get("mate_id", "")))
+	if is_day:
+		var mid := String(summary.get("mate_id", ""))
+		_title.text = mate_day_title(region_name, mate_npc.name if mate_npc != null else mid)
+	else:
+		_title.text = title_for(region_name)
 	_days.text = days_line(int(summary.get("days", 1)))
 	for c in _items_row.get_children():
 		c.free()
@@ -109,6 +120,7 @@ func open(summary: Dictionary) -> void:
 	_items_text.text = "Nothing worth carrying home." if items.is_empty() else ""
 	_foes.text = "Foes defeated: %d" % int(summary.get("foes_won", 0))
 	_contribution.text = "+%d contribution" % int(summary.get("contribution", 0))
+	_contribution.visible = not is_day
 	var mate_id := String(summary.get("mate_id", ""))
 	_mate_row.visible = mate_id != ""
 	var old := _mate_row.get_node_or_null("Face")
@@ -142,6 +154,10 @@ func title_text() -> String:
 
 func contribution_text() -> String:
 	return _contribution.text
+
+
+func contribution_visible() -> bool:
+	return _contribution.visible
 
 
 func foes_text() -> String:

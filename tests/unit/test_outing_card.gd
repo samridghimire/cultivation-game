@@ -65,3 +65,17 @@ func test_cancel_closes_once() -> void:
 	card.close()
 	assert_eq(fired[0], 1)
 	card.queue_free()
+
+
+## WU-663: the mate_day kind has its own title and no contribution row.
+func test_mate_day_title() -> void:
+	var card := _card()
+	var s := _summary("xiao_ling")
+	s["kind"] = "mate_day"
+	s["contribution"] = 0
+	card.open(s)
+	var npc: CharacterData = GameState.npcs.get("xiao_ling")
+	var who: String = npc.name if npc != null else "xiao_ling"
+	assert_eq(card.title_text(), OutingCard.mate_day_title(Exploration.region_name(data(), "misty_forest"), who))
+	assert_false(card.contribution_visible())
+	card.queue_free()
