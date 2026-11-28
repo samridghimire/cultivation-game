@@ -6,12 +6,16 @@ extends Node2D
 
 const GOLD := Color(0.98, 0.82, 0.25)
 const SILVER := Color(0.78, 0.82, 0.88)  ## WU-570: the easy-fight marker, dimmer than the goal's gold
+const JADE := Color(0.55, 0.92, 0.75)  ## WU-658: the next-step marker, neither goal gold nor fight silver
+const HINT_NEAR := 48.0  ## px: the next-step marker hides once the player stands on the place
+const KEY_BAR_H := 34.0  ## the HUD key bar's height (hud.gd), the edge arrow stays above it
 const OUTLINE := Color(0.1, 0.07, 0.02, 0.9)
 const SIZE := Vector2(9, 7)
 const EDGE_MARGIN := 36.0
 
 var target: Dictionary = {}  ## {"npc": id} or {"place": display name}, {} = none
 var _node: Interactable = null
+var hint := false  ## WU-658: marking the place the first Next steps line names (nothing else has a target here)
 var silver := false  ## WU-570: marking the easy fight's giver because the goal has no target in this region
 var _t := 0.0
 var _edge := _EdgeArrow.new()
@@ -100,7 +104,34 @@ func _ready() -> void:
 	EventBus.region_changed.connect(_on_region)
 	GameClock.days_advanced.connect(_on_days)
 	EventBus.ui_modal_changed.connect(_on_modal)
+	Settings.changed.connect(_on_setting)
+	call_deferred("_hook_hud")
 	refresh()
+
+
+func _hook_hud() -> void:
+	var hud := get_parent().get_node_or_null("HUD") if get_parent() != null else null
+	if hud != null and hud.has_signal("hints_changed") and not hud.hints_changed.is_connected(refresh):
+		hud.hints_changed.connect(refresh)
+		refresh()
+
+
+func _on_setting(key: String, _value: Variant) -> void:
+	if key == "guide_marker":
+		refresh()
+
+
+## WU-658: the place the HUD's first Next steps line names in this region, as a target ({} when none).
+static func hint_target(first_line: String) -> Dictionary:
+	if first_line == "" or not GameState.has_session():
+		return {}
+	var place := Guidance.hint_place(first_line, GameState.data, GameState.current_region)
+	return {"place": place} if place != "" else {}
+
+
+## WU-658: the marker's edge arrow position kept above the HUD key bar.
+static func clamp_above_key_bar(pos: Vector2, view: Rect2) -> Vector2:
+	return Vector2(pos.x, minf(pos.y, view.end.y - KEY_BAR_H - 28.0))
 
 
 func _on_modal(is_open: bool) -> void:
@@ -122,6 +153,7 @@ func refresh() -> void:
 	var parent := get_parent()
 	_node = find_node(parent.get_children(), target) if parent != null and not target.is_empty() else null
 	silver = false
+	hint = false
 	if _node == null and parent != null:  # the goal is elsewhere: point at the easy fight instead, never both
 		var fight := current_fight_target()
 		var fnode := find_node(parent.get_children(), fight) if not fight.is_empty() else null
@@ -129,10 +161,27 @@ func refresh() -> void:
 			target = fight
 			_node = fnode
 			silver = true
-	_edge.color = SILVER if silver else GOLD
+	if _node == null and parent != null and Settings.get_value("guide_marker") == true:
+		var hud := parent.get_node_or_null("HUD")
+		var ht := hint_target(String(hud.first_hint())) if hud != null and hud.has_method("first_hint") else {}
+		var hnode := find_node(parent.get_children(), ht) if not ht.is_empty() else null
+		if hnode != null:
+			target = ht
+			_node = hnode
+			hint = true
+	_edge.color = _color()
 	_edge.info = {"visible": false}
 	_edge.queue_redraw()
 	queue_redraw()
+
+
+func _color() -> Color:
+	return JADE if hint else (SILVER if silver else GOLD)
+
+
+func _near_player() -> bool:
+	var pl: Variant = get_parent().get("player") if get_parent() != null else null
+	return pl != null and _node != null and (pl as Node2D).position.distance_to(_node.position) <= HINT_NEAR
 
 
 func _process(delta: float) -> void:
@@ -146,6 +195,10 @@ func _process(delta: float) -> void:
 	var screen := get_viewport().get_visible_rect()
 	var canvas_pos: Vector2 = (get_parent() as Node2D).get_canvas_transform() * _node.position
 	var info: Dictionary = BeastArrow.edge_arrow(canvas_pos, screen, EDGE_MARGIN)
+	if bool(info["visible"]):
+		info["position"] = clamp_above_key_bar(info["position"], screen)
+	if hint and _near_player():
+		info = {"visible": false}
 	_edge.info = info
 	_edge.label = _node.display_name.get_slice(" (", 0)
 	_edge.queue_redraw()
@@ -165,9 +218,9 @@ func _bob() -> float:
 
 
 func _draw() -> void:
-	if _node == null or not _node.visible:
+	if _node == null or not _node.visible or (hint and _near_player()):
 		return
 	var tip := tip_for(_node, _view()) + Vector2(0, _bob())
 	var pts := PackedVector2Array([tip, tip + Vector2(-SIZE.x / 2.0, -SIZE.y), tip + Vector2(SIZE.x / 2.0, -SIZE.y)])
 	draw_colored_polygon(PackedVector2Array([tip + Vector2(0, 1.5), tip + Vector2(-SIZE.x / 2.0 - 1.5, -SIZE.y - 1.0), tip + Vector2(SIZE.x / 2.0 + 1.5, -SIZE.y - 1.0)]), OUTLINE)
-	draw_colored_polygon(pts, SILVER if silver else GOLD)
+	draw_colored_polygon(pts, _color())

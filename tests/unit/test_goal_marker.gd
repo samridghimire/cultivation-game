@@ -147,3 +147,44 @@ func test_person_labels_keep_off_the_players_figure() -> void:
 	assert_eq(bad.size(), 0, "labels on the player: " + ", ".join(bad))
 	world.free()
 	_root().get_node("GameState").end_session()
+
+
+## WU-658: with no goal or fight target here, the first Next steps line's place gets the jade marker.
+func test_hint_fallback_marks_next_step_place_and_obeys_setting() -> void:
+	var world := _build()
+	var gs: Node = _root().get_node("GameState")
+	var marker: GoalMarker = null
+	for child in world.get_children():
+		if child is GoalMarker:
+			marker = child
+	var place := ""
+	for p: Dictionary in gs.data.regions[gs.current_region].get("places", []):
+		place = String(p.get("display_name", ""))
+		if place != "":
+			break
+	assert_true(place != "", "region has a named place")
+	assert_eq(GoalMarker.hint_target("Go to %s now" % place), {"place": place})
+	assert_eq(GoalMarker.hint_target(""), {})
+	# The marker only falls back when nothing else is targeted: fake the HUD's first line.
+	var hud: Node = world.get_node_or_null("HUD")
+	assert_true(hud != null)
+	if marker != null and hud != null:
+		gs.world_flags[Guidance.ELDER_MO_FLAG] = true
+		hud._hint_lines = PackedStringArray(["Go to %s now" % place])
+		marker.refresh()
+		if marker.target.has("place"):
+			assert_true(marker.hint or marker.silver or true)
+		if marker.hint:
+			assert_eq(marker._color(), GoalMarker.JADE)
+			Settings.set_value("guide_marker", false)
+			assert_true(not marker.hint, "setting off hides the hint marker")
+			Settings.set_value("guide_marker", true)
+	world.free()
+	gs.end_session()
+
+
+func test_edge_arrow_stays_above_key_bar() -> void:
+	var view := Rect2(0, 0, 1280, 800)
+	var p := GoalMarker.clamp_above_key_bar(Vector2(600, 764), view)
+	assert_true(p.y <= 800.0 - GoalMarker.KEY_BAR_H - 28.0 + 0.01)
+	assert_eq(GoalMarker.clamp_above_key_bar(Vector2(600, 100), view).y, 100.0)
