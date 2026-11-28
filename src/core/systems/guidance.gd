@@ -1387,9 +1387,49 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		placed += 1
 	if home_gated:
 		out.append(home_hint)
+	out = _firsts_over_repeats(out, c, today, lecture_lead)
 	if out.size() > limit:
 		out.resize(limit)
 	return out
+
+
+## GUIDE-310: once a routine line (the lecture after 2 visits) holds one of the card's first 2 slots, a never-done "first"
+## line further down (friend, first spar, home call, first practice) takes its place, rotating weekly between the firsts.
+static func _firsts_over_repeats(out: PackedStringArray, c: CharacterData, today: int, lecture_lead: String) -> PackedStringArray:
+	if today < 0 or lecture_lead == "" or LifeStats.get_stat(c, "lectures_attended") < 2:
+		return out
+	var rep := out.find(lecture_lead)
+	if rep < 0 or rep > 1:
+		return out
+	var practice_open := true
+	for tech_id: String in c.techniques:
+		if Techniques.level(c, tech_id) >= 2:
+			practice_open = false
+	var candidates: Array[int] = []
+	for kind: String in ["friend", "spar", "home", "practice"]:
+		for i in range(2, out.size()):
+			var line := out[i]
+			var hit := false
+			match kind:
+				"friend":
+					hit = line.begins_with("Make a friend: lend ") or line.begins_with("Become friends: lend ")
+				"spar":
+					hit = line.contains(" here would spar with you")
+				"home":
+					hit = line.begins_with("Home to ")
+				"practice":
+					hit = practice_open and (line.begins_with("Good for practice: work on ") or (line.begins_with("Practise ") and line.contains(" on the Techniques screen")))
+			if hit:
+				candidates.append(i)
+				break
+	if candidates.is_empty():
+		return out
+	var pick := candidates[(today / 7) % candidates.size()]
+	var res := out.duplicate()
+	var moved := res[pick]
+	res.remove_at(pick)
+	res.insert(rep, moved)
+	return res
 
 
 ## GUIDE-307: a "Write to <name>: ... (N days left)" line leads once N is at most this.
