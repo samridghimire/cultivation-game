@@ -1039,6 +1039,7 @@ static func validate(data: GameData) -> PackedStringArray:
 	errors.append_array(validate_item_token(data))
 	errors.append_array(validate_tend(data))
 	errors.append_array(validate_companions(data))
+	errors.append_array(validate_outing(data))
 	errors.append_array(validate_quarrels(data))
 	errors.append_array(validate_gifts(data))
 	errors.append_array(validate_tiers(data))
@@ -1996,6 +1997,72 @@ static func finish_companion(c: CharacterData, people: Dictionary, favors: Dicti
 	if not won and people.has(npc_id) and rng.randf() < float(r["injury_chance"]):
 		Injuries.inflict(people[npc_id], data, String(r["injury"]))
 	return delta
+
+
+# --- Exploring with a sect-mate (FOLK-061) ---
+
+const OUTING_KEY := "__outing"
+
+
+## data/family.json folk_outing ({} = feature off).
+static func outing_rules(data: GameData) -> Dictionary:
+	return data.family.get("folk_outing", {})
+
+
+static func validate_outing(data: GameData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var r: Dictionary = outing_rules(data)
+	if r.is_empty():
+		return errors
+	if not (r.get("favor", -1) is int or r.get("favor", -1) is float) or int(r.get("favor", -1)) < 0:
+		errors.append("family.json folk_outing: favor must be a whole number >= 0")
+	if not (r.get("cooldown_days", 0) is int or r.get("cooldown_days", 0) is float) or int(r.get("cooldown_days", 0)) < 1:
+		errors.append("family.json folk_outing: cooldown_days must be a whole number >= 1")
+	return errors
+
+
+## The region the outing explores: the sect's outing region_pool, rotating by season ("" = none).
+static func outing_dest(c: CharacterData, data: GameData, today: int) -> String:
+	var pool: Array = Sects.outing_def(c, data).get("region_pool", [])
+	if pool.is_empty() or today < 0:
+		return ""
+	return String(pool[(Calendar.month_of(today) - 1) / 3 % pool.size()])
+
+
+## Days until the next outing may be asked (0 = ready).
+static func outing_wait(c: CharacterData, data: GameData, today: int) -> int:
+	var r: Dictionary = outing_rules(data)
+	return maxi(0, int(c.folk_companion_day.get(OUTING_KEY, -100000)) + int(r.get("cooldown_days", 90)) - today)
+
+
+## The sect-mate friend who can be asked along ("" = nobody): a living sect-mate (FriendInvite.sect_mates) standing in
+## the sect's home region, once per cooldown_days. Pure.
+static func outing_mate(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int) -> String:
+	if outing_rules(data).is_empty() or c == null or c.is_rogue() or today < 0:
+		return ""
+	if region_id != Sects.home_region(data, String(c.sect.get("id", ""))) or outing_dest(c, data, today) == "":
+		return ""
+	if outing_wait(c, data, today) > 0 or companion_today(c, today) != "":
+		return ""
+	var ids: Array[String] = []
+	for m in FriendInvite.sect_mates(c, people, data, flags):
+		ids.append(String(m["id"]))
+	ids.sort()
+	return "" if ids.is_empty() else ids[0]
+
+
+## "Explore <region> with <name>" or "" when nobody can come.
+static func outing_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int) -> String:
+	var mate := outing_mate(c, data, people, flags, region_id, today)
+	if mate == "":
+		return ""
+	return "Explore %s with %s" % [Exploration.region_name(data, outing_dest(c, data, today)), people[mate].name]
+
+
+## Record the outing: the mate fights beside the player today and the cooldown starts.
+static func start_outing(c: CharacterData, mate_id: String, today: int) -> void:
+	invite(c, mate_id, today)
+	c.folk_companion_day[OUTING_KEY] = today
 
 
 ## FOLK-013: the first unseen scene due for `npc_id` at `favor` ({} = none). A scene for this villager comes

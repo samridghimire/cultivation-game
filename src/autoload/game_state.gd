@@ -4003,6 +4003,43 @@ func join_outing() -> void:
 	SaveManager.autosave()
 
 
+## FOLK-061: explore the outing region for a day with a sect-mate friend fighting beside you (once per cooldown).
+func explore_with_mate() -> void:
+	EventBus.topic = "sect"
+	if not _can_act():
+		return
+	var mate_id := Folk.outing_mate(player, data, npcs, world_flags, current_region, GameClock.total_days)
+	if mate_id == "":
+		var wait := Folk.outing_wait(player, data, GameClock.total_days)
+		EventBus.post("No sect-mate can come exploring with you now." if wait <= 0 else "You explored with a sect-mate lately; ask again in %d days." % wait, "warning")
+		return
+	var dest := Folk.outing_dest(player, data, GameClock.total_days)
+	var home := current_region
+	var mate: CharacterData = npcs[mate_id]
+	_start_time_skip()
+	Folk.start_outing(player, mate_id, GameClock.total_days)
+	var gain := int(Folk.outing_rules(data).get("favor", 0))
+	npc_favor[mate_id] = clampi(int(npc_favor.get(mate_id, 0)) + gain, 0, 100)
+	var place := Exploration.region_name(data, dest)
+	EventBus.post("You and %s head out to %s together. (+%d favor)" % [mate.name, place, gain], "progress", "", false, mate_id)
+	var before := player.inventory.duplicate()
+	_set_region(dest)
+	Exploration.visit(player, dest)
+	_explore_day([], false)
+	if _can_act():
+		_set_region(home)
+		var loot: PackedStringArray = []
+		for id: String in player.inventory:
+			var n := int(player.inventory[id]) - int(before.get(id, 0))
+			if n > 0 and id != "spirit_stone":
+				loot.append("%d %s" % [n, Items.item_plural(data, id, n)])
+		if not loot.is_empty():
+			EventBus.post("%s helps carry the haul: %s." % [mate.name, ", ".join(loot)], "progress", "", false, mate_id)
+		EventBus.post("You return to the hall with %s." % mate.name, "progress")
+	EventBus.player_changed.emit()
+	SaveManager.autosave()
+
+
 ## Attend the sect elder's monthly lecture (sects.json `lecture`): qi, maybe a Dao glimpse.
 func attend_lecture() -> void:
 	EventBus.topic = "sect"

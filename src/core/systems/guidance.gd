@@ -1207,6 +1207,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		sit = friend_meditation_hint(c, data, people, favor, flags, region_id, today)
 		if sit != "":
 			out.append(sit)
+		var along := Folk.outing_hint(c, data, people, flags, region_id, today)  # FOLK-061
+		if along != "":
+			out.append(along)
 		var bout := first_spar_hint(c, data, people, favor, region_id, today, flags)  # GUIDE-306
 		if bout != "":
 			out.append(bout)
