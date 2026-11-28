@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-28 [FOLK-061] A sect-mate friend can come exploring with you for a day, fighting at your side.
+- 2026-11-28 [SECT-056] The sect outing takes the real road there and back, and skips places you cannot reach.
+- 2026-11-28 [WU-660] Journal rows scroll fully into view at 720p.
+- 2026-11-28 [GFX-276] In winter every roof carries snow, sect halls included.
+- 2026-11-28 [GFX-275] Place labels never sit on the heads of disciples seated at a lecture.
+- 2026-11-28 [SIM-048] Balance tooling: the test player only acts on what the HUD's Next steps card shows.
+- 2026-11-28 [GUIDE-308] Away from home, Next steps point to Qingshi's season tasks you can do where you are.
+- 2026-11-28 [WU-658] A jade marker bobs over the place your next step names.
+- 2026-11-28 [SIM-046] Balance tooling prints the full Next steps list on chosen days.
+- 2026-11-28 [QA-240] The screenshot run no longer shows the sect join card over the fight report.
+- 2026-11-28 [C-436] Friends speak in their own voice when you meditate together.
 - 2026-11-28 [SECT-055] Sects hold a yearly autumn outing for outer disciples, announced by letter and joined at the hall.
 - 2026-11-28 [FOLK-060] A friend who joined your sect may ask you a favor for their sect work.
 - 2026-11-28 [QA-249] The morning cards checked at Steam Deck and 720p sizes; nothing clipped.
