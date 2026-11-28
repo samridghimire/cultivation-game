@@ -3989,13 +3989,7 @@ func join_outing() -> void:
 	Exploration.visit(player, dest)
 	_explore_day([], false)
 	if _can_act():
-		# RV-020: the disciples hurry you past whatever the roll opened, so nothing is left pending at home.
-		if pending_encounter != "" or pending_threat != "" or in_dialogue():
-			pending_encounter = ""
-			pending_threat = ""
-			if in_dialogue():
-				end_dialogue()
-			EventBus.post("The disciples hurry you past it and the road goes on.", "info")
+		_leave_nothing_pending("The disciples hurry you past it and the road goes on.")  # RV-020
 		_set_region(home)
 		_start_time_skip()
 		_pass_time(maxi(0, total - 1), "The sect outing to %s" % place)
@@ -4010,6 +4004,18 @@ func join_outing() -> void:
 			"contribution": Sects.contribution_balance(player) - contribution_before, "mate_id": mate_id, "favor": favor_gain})
 	EventBus.player_changed.emit()
 	SaveManager.autosave()
+
+
+## RV-020: a trip that rolls one exploration day and then returns home clears whatever card, threat or story the roll
+## opened (posting `line`), so it is never answered back at the hall.
+func _leave_nothing_pending(line: String) -> void:
+	if pending_encounter == "" and pending_threat == "" and not in_dialogue():
+		return
+	pending_encounter = ""
+	pending_threat = ""
+	if in_dialogue():
+		end_dialogue()
+	EventBus.post(line, "info")
 
 
 ## FOLK-061: explore the outing region for a day with a sect-mate friend fighting beside you (once per cooldown).
@@ -4040,6 +4046,7 @@ func explore_with_mate() -> void:
 	Exploration.visit(player, dest)
 	_explore_day([], false)
 	if _can_act():
+		_leave_nothing_pending("%s tugs your sleeve: time to head back to the hall." % mate.name)  # RV-020 (review)
 		_set_region(home)
 		var loot: PackedStringArray = []
 		for id: String in player.inventory:

@@ -109,3 +109,23 @@ func test_explore_with_mate_emits_summary() -> void:
 	assert_eq(String(got[0]["mate_id"]), "xiao_ling")
 	assert_eq(int(got[0]["contribution"]), 0)
 	assert_eq(int(got[0]["days"]), 1)
+
+
+## RV-020 (review): an encounter card opened by the day out is not left pending back at the hall.
+func test_explore_with_mate_leaves_nothing_pending() -> void:
+	var gs := _start()
+	gs.invite_friend_to_sect("xiao_ling")
+	var dest := Folk.outing_dest(gs.player, gs.data, GameClock.total_days)
+	var old: Variant = gs.data.regions[dest].get("discovery", null)
+	gs.data.regions[dest]["discovery"] = "village_elders_dispute"
+	gs.world_flags.erase("discovered_" + dest)
+	gs.explore_with_mate()
+	if old == null:
+		gs.data.regions[dest].erase("discovery")
+	else:
+		gs.data.regions[dest]["discovery"] = old
+	assert_eq(gs.current_region, HOME, "back at the hall")
+	assert_eq(gs.pending_encounter, "")
+	assert_eq(gs.pending_threat, "")
+	assert_false(gs.in_dialogue())
+	gs.end_session()

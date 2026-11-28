@@ -58,3 +58,16 @@ func test_card_button() -> void:
 	card.open("xiao_ling", "Xiao Ling", "Hi.")
 	assert_false(card.outing_button().visible)
 	card.queue_free()
+
+
+## Review: the notice arrives 14 days before the window, so away from the hall it already offers the road there.
+func test_travel_during_notice() -> void:
+	var c := _member()
+	var home := Sects.home_region(data(), String(c.sect["id"]))
+	var notice_day := _open_day(c) - 7
+	assert_eq(Sects.outing_phase(c, data(), notice_day), "notice")
+	assert_eq(Sects.outing_letter_action(c, data(), notice_day, home)["kind"], "", "at the hall: nothing to join yet")
+	for rid: String in data().regions:
+		if rid != home and Guidance.route_days(c, data(), rid, home) >= 1:
+			assert_eq(Sects.outing_letter_action(c, data(), notice_day, rid)["kind"], "travel")
+			break

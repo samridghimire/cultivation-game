@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 60682df
+Last reviewed commit: 767bdf9
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2704,3 +2704,20 @@ Last reviewed commit: 60682df
     outing (disabled) during the 14-day notice too, with the stay length that SECT-056 will change to road + stay.
     SIM-048 moves hud.gd goal/hunt lines into Guidance (hud delegates) so the sim reads the HUD's text; the season status
     line is a copy of hud's logic rather than shared, so they can drift. GFX-275/GFX-276/WU-658 renders not re-viewed by me.
+- 2026-11-28 (reviewer, 4th run): reviewed 60682df..767bdf9 (WU-660, SECT-056, FOLK-061, WU-661, RV-020, WU-659, WU-662,
+  GUIDE-310, C-438, SIM-050, GFX-277, WU-663; [PLAN]/[REVIEW] skipped). Main green before and after (tools/test.sh ALL
+  CHECKS PASSED). No BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change (FOLK-061 keeps its
+  cooldown under the `__outing` key of the existing `folk_companion_day`; C-438's `outing_lines` optional and validated).
+  - Fixed (one [REVIEW] commit): FOLK-061's `explore_with_mate()` had RV-020's bug: the day's exploration roll could open
+    an encounter card, sensed threat or story and the player was moved home with it pending. RV-020's clearing block is now
+    `GameState._leave_nothing_pending(line)`, used by both trips; test added. WU-661's letter button only appeared in the
+    "open" window, but the notice is sent 14 days before it, so the usual letter had no button: it now offers "Travel to
+    the hall" during the notice too (join still only in the window); test added. The sect hall's "Join the autumn outing"
+    label still showed the stay (`outing.days`), not SECT-056's road + stay; it now uses `Sects.outing_days`.
+  - Notes (not filed): FOLK-061 jumps to the outing region and back in one day with no travel and no reachability check
+    (`Folk.outing_dest` ignores SECT-056's road filter); a design call for the planner. GFX-277's friend-meditation
+    double-connect guard compares bound Callables, which Godot treats as equal when the bind count matches, so a second
+    request for a different friend while the card is open would meditate with the first one (rare). SECT-056 found a
+    balance diff it traced to SIM-048 (SIM-051 baseline refresh is queued). SIM-050: the sim never invites a friend into
+    its sect, so the mate day is never measured. RV-020's retaken `_start_time_skip()` means the outing summary covers only
+    the return leg, not the exploration day. Renders (WU-659/661/663, GFX-277) not re-viewed by me.
