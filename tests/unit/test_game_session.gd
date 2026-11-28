@@ -199,6 +199,37 @@ func test_join_outing() -> void:
 	gs.end_session()
 
 
+var _skips: Array = []
+
+
+func _collect_skip(_days: int, summary: Dictionary) -> void:
+	_skips.append(summary)
+
+
+## RV-020: an encounter card opened by the outing roll is not left pending at the hall.
+func test_outing_leaves_nothing_pending() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var clock := _root().get_node("GameClock")
+	_skips.clear()
+	_root().get_node("EventBus").time_skipped.connect(_collect_skip)
+	c.alignment = 0
+	gs.join_sect("blood_lotus_sect")
+	gs.current_region = "withered_bone_marsh"
+	clock.total_days = 250
+	var dest := Sects.outing_region(c, gs.data, 250)
+	gs.data.regions[dest]["discovery"] = "village_elders_dispute"
+	gs.world_flags.erase("discovered_" + dest)
+	gs.join_outing()
+	assert_eq(gs.current_region, "withered_bone_marsh", "back at the hall")
+	assert_eq(gs.pending_encounter, "")
+	assert_eq(gs.pending_threat, "")
+	assert_false(gs.in_dialogue())
+	assert_eq(_skips.size(), 1, "the outing summary shows once")
+	_root().get_node("EventBus").time_skipped.disconnect(_collect_skip)
+	gs.end_session()
+
+
 func test_attend_lecture_once_a_month() -> void:
 	var c := _start()
 	var gs := _game_state()

@@ -3988,7 +3988,15 @@ func join_outing() -> void:
 	Exploration.visit(player, dest)
 	_explore_day([], false)
 	if _can_act():
+		# RV-020: the disciples hurry you past whatever the roll opened, so nothing is left pending at home.
+		if pending_encounter != "" or pending_threat != "" or in_dialogue():
+			pending_encounter = ""
+			pending_threat = ""
+			if in_dialogue():
+				end_dialogue()
+			EventBus.post("The disciples hurry you past it and the road goes on.", "info")
 		_set_region(home)
+		_start_time_skip()
 		_pass_time(maxi(0, total - 1), "The sect outing to %s" % place)
 		EventBus.post("You return to the hall from %s. (+%d contribution)" % [place, pay], "progress")
 		var gained: Dictionary = {}
