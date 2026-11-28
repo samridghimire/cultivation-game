@@ -78,6 +78,9 @@ func open(npc_id: String, npc_name: String) -> void:
 			if not _colors.has(c):
 				_colors.append(c)
 	_line.text = line_for(npc_name)
+	var own := Folk.meditation_line(GameState.data.npcs.get(npc_id, {}), GameClock.total_days, p.name, Exploration.region_name(data, GameState.current_region))
+	if own != "":
+		_line.text += "\n" + own
 	_reduce = MotionFx.reduced()
 	_phase = 0.0
 	visible = true

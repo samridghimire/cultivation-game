@@ -2417,6 +2417,15 @@ static func meditation_block(player: CharacterData, data: GameData, npc: Charact
 	return ""
 
 
+## C-436: the friend's own line for the seated-together card, "" when absent. Stable pick by npc id and day, never rng.
+static func meditation_line(npc_def: Dictionary, day: int, player_name: String, place: String) -> String:
+	var pool: Array = npc_def.get("meditation_lines", [])
+	if pool.is_empty():
+		return ""
+	var id := String(npc_def.get("id", ""))
+	return String(pool[absi(hash("%s/%d/sit" % [id, day])) % pool.size()]).replace("{player}", player_name).replace("{place}", place)
+
+
 ## C-433: the welcome-home line of the highest-favor Qingshi friend (favor >= 25), "" when none. Stable pick, no rng.
 ## Only friends alive and still living in Qingshi welcome you (one who joined your sect lives at the sect home).
 static func welcome_home_line(data: GameData, favors: Dictionary, player_name: String, today: int, away_days: int, people: Dictionary = {}) -> String:

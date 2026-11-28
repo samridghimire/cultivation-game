@@ -373,3 +373,18 @@ func test_face_cache_and_journal_row_face() -> void:  # WU-657
 			assert_true(row.find_child("Face", true, false) != null, "row has a face node")
 			row.free()
 	assert_true(found, "journal entry carries the friend's face")
+
+
+## C-436: meditation_line is a stable pick, fills placeholders and is "" when absent.
+func test_meditation_line_stable_and_filled() -> void:
+	var def := {"id": "x", "meditation_lines": ["A {player} in {place}.", "B {player} in {place}."]}
+	var a := Folk.meditation_line(def, 10, "Lin", "the Peak")
+	assert_eq(a, Folk.meditation_line(def, 10, "Lin", "the Peak"), "stable")
+	assert_true(a in ["A Lin in the Peak.", "B Lin in the Peak."], "placeholders filled")
+	assert_eq(Folk.meditation_line({"id": "x"}, 10, "Lin", "the Peak"), "", "absent")
+
+
+func test_meditation_lines_data_covers_sitters() -> void:
+	var gs := _gs()
+	for id: String in ["xiao_ling", "hunter_ma", "swordsman_yun"]:
+		assert_true(gs.data.npcs[id].has("meditation_lines"), id)
