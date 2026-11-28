@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 50dd5d1
+Last reviewed commit: 60682df
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2690,3 +2690,17 @@ Last reviewed commit: 50dd5d1
     acceptance and GFX-274's renders were not run by their workers; GUIDE-307 could not drop the SIM-044/045 sim
     shortcuts (head-line policy rewrite needed, worker Follow-up). WU-657 adds the LogFace texture cache I noted last run.
     Renders not re-viewed by me.
+- 2026-11-28 (reviewer, 3rd run): reviewed 50dd5d1..60682df (QA-249, FOLK-060, SECT-055, C-436, QA-240, SIM-046, WU-658,
+  GUIDE-308, SIM-048, GFX-275, GFX-276; [PLAN]/[REVIEW] skipped). Main green (tools/test.sh ALL CHECKS PASSED). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change (SECT-055's `sect.outing_year` and
+  `world_flags.outing_noted_year` default when absent; C-436's `meditation_lines` and FOLK-060's `sect_mate_*` keys optional
+  and validated). Nothing fixed.
+  - Filed RV-020 (P0, systems, after SECT-056): `GameState.join_outing()` rolls one `_explore_day` in the outing region and
+    then moves the player home and passes days, so an encounter card, sensed threat or story dialogue from that roll is left
+    pending and answered at the sect hall days later. The "nothing" path's `_pass_time(1)` also clears `_skip_before`, so
+    the outing's time-skip summary never shows. SECT-056 (claimed, commit 1fb3f87 on its branch) keeps both problems, so
+    I filed rather than fixed, to avoid a conflict with it.
+  - Notes (not filed): SECT-055 skipped `tools/balance.sh --check` (SECT-056 is told to run it). The sect hall lists the
+    outing (disabled) during the 14-day notice too, with the stay length that SECT-056 will change to road + stay.
+    SIM-048 moves hud.gd goal/hunt lines into Guidance (hud delegates) so the sim reads the HUD's text; the season status
+    line is a copy of hud's logic rather than shared, so they can drift. GFX-275/GFX-276/WU-658 renders not re-viewed by me.
