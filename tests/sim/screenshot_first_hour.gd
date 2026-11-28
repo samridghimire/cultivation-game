@@ -910,6 +910,8 @@ func _start() -> void:
 			if gs.in_dialogue():  # WU-558: the rival's first meeting must not cover the HUD
 				gs.end_dialogue()
 			hud.get("_dialogue").close()
+			(hud.get("_pending_moments") as Array).clear()  # QA-240: the join card must not cover later shots
+			(hud.get("_sect_card") as Control).close()
 			root.get_node("EventBus").player_changed.emit(), "close": func() -> void:
 				c.sect = sect_saved[0]
 				c.realm_index = sect_saved[1]
