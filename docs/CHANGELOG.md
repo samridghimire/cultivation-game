@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-28 [SECT-055] Sects hold a yearly autumn outing for outer disciples, announced by letter and joined at the hall.
+- 2026-11-28 [FOLK-060] A friend who joined your sect may ask you a favor for their sect work.
+- 2026-11-28 [QA-249] The morning cards checked at Steam Deck and 720p sizes; nothing clipped.
+- 2026-11-28 [GFX-274] A "Guide marker" setting; the marker on your next step hides once you are there.
+- 2026-11-28 [WU-657] Friends' faces in the journal's news and on their news letters.
+- 2026-11-28 [SIM-047] Next steps name season contests and market tasks; balance tooling shows each season task's progress.
+- 2026-11-28 [C-435] Friends reply in their own voice when you congratulate them by letter.
+- 2026-11-28 [GUIDE-307] The call home, a sect-mate's offer to meditate together and a closing letter now lead Next steps.
+- 2026-11-28 [GUIDE-306] Next steps suggest sparring with a sect-mate who would spar with you.
+- 2026-11-28 [WU-655] Every tier of the Azure Cloud Hall's roof carries snow in winter.
+- 2026-11-28 [GFX-273] Place labels keep their trees and herbs clear using the real label width.
 - 2026-11-28 [WU-653] The journal's friends' news has a "Send congratulations" button for friends far away.
 - 2026-11-28 [GUIDE-305] Once the first stage goal is met, Next steps name the next sect rank as the goal for the rest of the year.
 - 2026-11-28 [SIM-045] Balance tooling: the test player meditates beside a sect-mate.
