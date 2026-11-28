@@ -2377,7 +2377,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			var at_hall: bool = not c.is_rogue() and gs.current_region == Sects.home_region(gs.data, String(c.sect["id"]))
 			if weekly_extras and c.alive and (acted == "lend" or acted == "tea" or (at_hall and (acted == "mission" or acted == "sect_report"))):
 				for extra: String in steps:
-					if extra.begins_with("Lecture at ") or extra.contains("can teach you") or extra.begins_with("Season task: ") or extra.begins_with("Meditate beside "):  # SIM-045: also the sect-mate sitting line
+					if extra.begins_with("Lecture at ") or extra.contains("can teach you") or extra.begins_with("Season task: ") or extra.begins_with("Season task for Qingshi: ") or extra.begins_with("Meditate beside "):  # SIM-045: also the sect-mate sitting line
 						var extra_kind := _act_on_hint(gs, c, done, extra, gs.get_node("/root/GameClock").total_days)
 						if extra_kind != "":
 							kinds[extra_kind] = true
@@ -2760,7 +2760,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		home_trips["count"] = int(home_trips["count"]) + 1
 		var here_day: int = gs.get_node("/root/GameClock").total_days
 		for errand: String in _next_steps(gs, c, here_day).slice(0, 5):
-			if errand.begins_with("Congratulate ") or errand.begins_with("Season task: "):
+			if errand.begins_with("Congratulate ") or errand.begins_with("Season task: ") or errand.begins_with("Season task for Qingshi: "):
 				_act_on_hint(gs, c, done, errand, here_day)
 		if c.alive and hall_home != "" and gs.current_region != hall_home:
 			_walk_to(gs, c, hall_home)
@@ -2786,11 +2786,11 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		if c.alive and hall_back != "" and gs.current_region != hall_back:
 			_walk_to(gs, c, hall_back)
 		return "stage_goal"
-	if line.begins_with("Season task: "):
+	if line.begins_with("Season task: ") or line.begins_with("Season task for Qingshi: "):
 		# GUIDE-296: the line names an open catch/gather task a Qingshi place serves; work at it for the week.
 		for t: Dictionary in SeasonTasks.tasks_for(gs.data, day):
 			# GUIDE-300's hunt line drops the text's final "." (catch/gather lines keep it): match without it.
-			if line.begins_with("Season task: %s" % String(t["text"]).trim_suffix(".")) and _season_task_left(gs, c, t) > 0:
+			if (line.begins_with("Season task: %s" % String(t["text"]).trim_suffix(".")) or line.begins_with("Season task for Qingshi: %s" % String(t["text"]).trim_suffix("."))) and _season_task_left(gs, c, t) > 0:
 				_season_tries = 0
 				if String(t["kind"]) == "hunt":
 					# SIM-043: GUIDE-300's hunt line (shown at >= 40 in 100 or "too strong"): go to the foe's region, fight, walk back to the hall.

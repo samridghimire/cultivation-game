@@ -660,6 +660,14 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 	var congrats := re.search(line)
 	if congrats != null:
 		return "Congratulate %s" % congrats.get_string(1)
+	# GUIDE-308: "Season task for Qingshi: Catch a summer bass at the Cloud Pond (0/1), ..." -> "Season (Qingshi): Catch a summer bass 0/1"
+	re.compile("^Season task for Qingshi: (.+?) at the (.+?) \\((\\d+/\\d+)\\)")
+	var away := re.search(line)
+	if away != null:
+		for t: String in ["Season (Qingshi): %s at %s %s" % [away.get_string(1), away.get_string(2), away.get_string(3)], "Season (Qingshi): %s %s" % [away.get_string(1), away.get_string(3)]]:
+			if t.length() <= SHORT_HINT_CHARS:
+				return t
+		return "Season (Qingshi): %s" % away.get_string(3)
 	re.compile("^Meditate beside (.+?) at ")
 	var sit := re.search(line)
 	if sit != null:
@@ -1187,6 +1195,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		home_pre = out.duplicate()
 		if home_call != "":
 			out.append(home_call)
+		var away_task := season_task_away_hint(c, data, region_id, today)  # GUIDE-308
+		if away_task != "" and (home_call == "" or not home_call.contains("task")):
+			out.append(away_task)
 		var congrats := congratulate_hint(c, data, people, region_id, today)
 		if congrats != "":
 			out.append(congrats)
@@ -2703,6 +2714,29 @@ static func season_task_hint(c: CharacterData, data: GameData, region_id: String
 	var where := SeasonTasks.where(hunt, c, data, today)
 	var place := "" if where == "" else " " + where
 	return "Season task: %s%s, %s (%d in 100) (%d/%d)%s" % [text, place, Combat.odds_word(chance), roundi(chance * 100.0), done, int(hunt["count"]), tail]
+
+
+## GUIDE-308: away from Qingshi, "Season task for Qingshi: Catch a summer bass at the Cloud Pond (0/1)" for the first open
+## catch/gather season task that a place in this region serves in season. "" in Qingshi, with no such place, or when done. Pure.
+static func season_task_away_hint(c: CharacterData, data: GameData, region_id: String, today: int) -> String:
+	if region_id == "" or region_id == SeasonTasks.REGION or today < 0 or c == null:
+		return ""
+	var left := Calendar.days_left_in_season(today)
+	var tail := "" if left > 21 else ", %d day%s left in %s" % [left, "" if left == 1 else "s", Calendar.season_of(today).to_lower()]
+	var progress: Dictionary = c.season_tasks.get("progress", {}) if String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today) else {}
+	var season := Calendar.season_of(today).to_lower()
+	var places: Array = data.regions.get(region_id, {}).get("places", [])
+	for t: Dictionary in SeasonTasks.tasks_for(data, today):
+		var kind := String(t.get("kind", ""))
+		var n := int(progress.get(String(t["id"]), 0))
+		if n >= int(t["count"]) or not ["catch", "gather"].has(kind):
+			continue
+		var table_key := "catch_table" if kind == "catch" else "gather_table"
+		for pl: Dictionary in places:
+			for e: Dictionary in pl.get(table_key, []):
+				if String(e.get("item", "")) == String(t.get("target", "")) and Exploration.in_season(e, season):
+					return "Season task for Qingshi: %s at the %s (%d/%d)%s" % [String(t["text"]).trim_suffix("."), pl["display_name"], n, int(t["count"]), tail]
+	return ""
 
 
 ## SIM-047: the first open contest or sell_wanted season task with where it is served ("Season task: Join the Qingming

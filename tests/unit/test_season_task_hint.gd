@@ -122,3 +122,50 @@ func test_contest_and_sell_wanted_tasks_are_named() -> void:
 			assert_eq(line, "", "%s: no place serves it, no line" % season)
 		else:
 			assert_true(line.begins_with("Season task: ") and line.contains(where) and line.contains("(0/"), line)
+
+
+## GUIDE-308: away from Qingshi, an open catch/gather task a place here serves gets "Season task for Qingshi: ...".
+func _away_region(gs: Node, day: int) -> Array:
+	var season := Calendar.season_of(day).to_lower()
+	for t: Dictionary in SeasonTasks.tasks_for(gs.data, day):
+		if not ["catch", "gather"].has(String(t["kind"])):
+			continue
+		var key := "catch_table" if String(t["kind"]) == "catch" else "gather_table"
+		for rid: String in gs.data.regions:
+			if rid == "qingshi_village":
+				continue
+			for pl: Dictionary in gs.data.regions[rid].get("places", []):
+				for e: Dictionary in pl.get(key, []):
+					if String(e.get("item", "")) == String(t["target"]) and Exploration.in_season(e, season):
+						return [rid, pl["display_name"], t]
+	return []
+
+
+func test_away_line_names_place_and_unchanged_home() -> void:
+	var c := _start()
+	var gs := _gs()
+	var found: Array = []
+	var day := 3
+	for d in [3, 100, 190, 280]:
+		found = _away_region(gs, d)
+		if not found.is_empty():
+			day = d
+			break
+	if found.is_empty():
+		return
+	var line := Guidance.season_task_away_hint(c, gs.data, String(found[0]), day)
+	assert_true(line.begins_with("Season task for Qingshi: "), line)
+	assert_true(line.contains(String(found[1])), line)
+	assert_eq(Guidance.season_task_away_hint(c, gs.data, "qingshi_village", day), "")
+	assert_eq(Guidance.season_task_away_hint(c, gs.data, "no_such_region", day), "")
+	var short := Guidance.short_hint(line, gs.data)
+	assert_true(short.begins_with("Season (Qingshi)"), short)
+	var t: Dictionary = found[2]
+	SeasonTasks.note(c, gs.data, String(t["kind"]), String(t["target"]), int(t["count"]), day)
+	assert_false(Guidance.season_task_away_hint(c, gs.data, String(found[0]), day).contains(String(t["text"]).trim_suffix(".")))
+	var lines := _hints(c, String(found[0]), day)
+	var n := 0
+	for l in lines:
+		if l.begins_with("Season task for Qingshi: ") or (l.begins_with("Home to Qingshi") and l.contains("task")):
+			n += 1
+	assert_true(n <= 1, str(lines))
