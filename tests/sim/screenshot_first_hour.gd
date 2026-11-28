@@ -28,6 +28,7 @@ extends SceneTree
 ## GFX-261: `--inner-contest-month` does the same for the inner contest's month.
 ## WU-645: add `--map-home` to --map-sect to select Qingshi (its badge and tooltip).
 ## WU-638: `--friend-joined` with --member=<sect_id> brings Xiao Ling into the sect (she stands at its hall).
+## GFX-277: add `--outing-window` to --member=<sect_id> to start inside the sect's outing window (the party waits at the gate).
 ## WU-641: `--lecture-day` with --member=<sect_id> renders the open-lecture scene (member_<sect>.png).
 ## GFX-253: add `--contest-month` to --member=<sect> to start on the first day of that sect's contest month (the contest stage shows).
 ## GFX-247: `-- --member=<sect_id>` joins that sect and renders its home region's arrival as member_<sect_id>.png.
@@ -229,6 +230,8 @@ func _start() -> void:
 		gs.current_region = cur
 	if OS.get_cmdline_user_args().has("--lecture-day") and member_shot != "":  # WU-641: the lecture is open (not yet attended this month)
 		c.sect["lecture_month"] = -1
+	if OS.get_cmdline_user_args().has("--outing-window") and member_shot != "":  # GFX-277
+		root.get_node("GameClock").total_days = Calendar.DAYS_PER_YEAR + int(gs.data.sects[member_shot].outing["day_min"]) + 3
 	_festival_clock(gs)  # QA-198: --festival/--contest/--practice/--regular/--journal pick the day before the world is built
 	if not region_list.is_empty():
 		_drop_start_line()

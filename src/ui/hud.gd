@@ -2696,7 +2696,9 @@ func _on_friend_aid_card(npc_id: String, npc_name: String, item_name: String, he
 func _on_friend_meditation_requested(npc_id: String, npc_name: String, density: float) -> void:
 	_choice_menu.close()
 	_friend_med_card.open(npc_id, npc_name)
-	_friend_med_card.done.connect(GameState.meditate_with_friend.bind(npc_id, density), CONNECT_ONE_SHOT)
+	var go := GameState.meditate_with_friend.bind(npc_id, density)
+	if not _friend_med_card.done.is_connected(go):  # a repeat request must not connect twice
+		_friend_med_card.done.connect(go, CONNECT_ONE_SHOT)
 	_update_modal()
 
 

@@ -70,6 +70,7 @@ var _market_life: MarketLife  # GFX-119
 var _court_drill: CourtDrill  # GFX-241
 var _contest_stage: ContestStage  # GFX-253
 var _lecture_scene: LectureHallScene  # WU-641
+var _outing_gathering: OutingGathering  # GFX-277
 var _stage_month := -1  # GFX-255
 var _water_life: WaterLife
 var _rain_puddles: RainPuddles  ## GFX-184
@@ -235,6 +236,7 @@ func _on_days_advanced(_days: int) -> void:
 		_stage_month = month
 		_refresh_court_drill()
 		_refresh_contest_stage()
+	_refresh_outing_gathering()
 	_refresh_lecture_scene()  # WU-641: the lecture window opens with the month and closes once attended
 	queue_redraw()  # WU-494: the jetty project may have moved on
 	_build_roamers()
@@ -307,6 +309,7 @@ func _refresh_ambient() -> void:
 	_refresh_court_drill()
 	_refresh_contest_stage()
 	_refresh_lecture_scene()
+	_refresh_outing_gathering()
 	_stage_month = Calendar.month_of(GameClock.total_days)
 	if _ambient != null:
 		_ambient.queue_free()
@@ -409,6 +412,20 @@ func _refresh_contest_stage() -> void:
 	_contest_stage.setup(def, SectCourt.court_rect(place, _region), hall, blockers, map_size, GameClock.total_days,
 		SectCourt.court_style(place) == "planks", not MotionFx.reduced() and bool(Settings.get_value("ambient_effects")), avoid,
 		Sects.staged_contest(GameState.data, String(found["sect"]), GameClock.total_days))
+
+
+## GFX-277: the outing party at the gate while the member's outing window is open.
+func _refresh_outing_gathering() -> void:
+	if _outing_gathering == null:
+		_outing_gathering = OutingGathering.new()
+		_outing_gathering.name = "OutingGathering"
+		add_child(_outing_gathering)
+		move_child(_outing_gathering, 0)
+	var rid := String(_region.get("id", GameState.current_region))
+	var on := OutingGathering.staged(GameState.player, GameState.data, rid, GameClock.total_days)
+	var sect: SectDef = GameState.data.sects[String(GameState.player.sect["id"])] if on else null
+	_outing_gathering.setup(on, sect, SectCourt.gate(_region))
+	_spread_on_screen()
 
 
 ## WU-641: the lecturing elder and seated disciples in front of the member's home hall while the lecture is open.
@@ -1455,6 +1472,8 @@ func _spread_on_screen() -> void:
 	var seats: Array[Rect2] = []
 	if _lecture_scene != null:
 		seats = _lecture_scene.seat_rects()  # GFX-275
+	if _outing_gathering != null:
+		seats.append_array(_outing_gathering.blocker_rects())  # GFX-277
 	Interactable.spread_on_screen(nodes, view, occupied, player.position if player != null else Vector2.ZERO, seats)
 	_fade_labels(nodes, view, chip_world)
 
