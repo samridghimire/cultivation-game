@@ -668,6 +668,17 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 			if t.length() <= SHORT_HINT_CHARS:
 				return t
 		return "Season (Qingshi): %s" % away.get_string(3)
+	# SIM-050: "<Name> (<realm>) here would spar with you: ..." was cut to "<Name> (<realm>) here", the same as the pointers line.
+	re.compile("^(.+?) \\(.+?\\) here would spar with you")
+	var spar := re.search(line)
+	if spar != null:
+		return "Spar with %s" % spar.get_string(1)
+	re.compile("^(.+?) \\(.+?\\) here could point out flaws in your (.+?)\\.")
+	var flaws := re.search(line)
+	if flaws != null:
+		for t: String in ["Pointers: %s on %s" % [flaws.get_string(1), flaws.get_string(2)], "Pointers from %s" % flaws.get_string(1)]:
+			if t.length() <= SHORT_HINT_CHARS:
+				return t
 	re.compile("^Meditate beside (.+?) at ")
 	var sit := re.search(line)
 	if sit != null:

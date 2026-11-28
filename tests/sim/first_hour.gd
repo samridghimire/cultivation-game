@@ -26,7 +26,7 @@ static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list 
 static var hints_at_log: Array = []
 static var hints_at_done := {}
 static var hints_at_seed := 0
-const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise "]  # SIM-048: friend and practice lines added
+const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", "Autumn outing to ", "Explore "]  # SIM-048: friend and practice lines added
 static var fight_origin := "other"
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
 static var follow_defence := false
@@ -2296,7 +2296,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# a player who reads it spars once, from day 120 on, once a week at most.
 		if acted == "" and day >= 120 and day - int(done.get("last_spar_day", -999)) >= 7:
 			for line: String in steps:
-				if line.contains(" here would spar with you"):
+				if line.contains(" here would spar with you") or line.begins_with("Spar with "):
 					acted = _act_on_hint(gs, c, done, line, day)
 					if acted != "":
 						acted_line = line
@@ -2880,7 +2880,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		var won: int = LifeStats.get_stat(c, "fights_won")
 		_explore(gs)
 		return "fight" if LifeStats.get_stat(c, "fights_won") > won else ""
-	if line.contains("would spar with you"):
+	if line.contains("would spar with you") or line.begins_with("Spar with "):
 		var spar_before := int(spar_log["bouts"])
 		var was := spar_hint
 		spar_hint = true
@@ -3003,6 +3003,21 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				var known := c.techniques.size()
 				gs.use_item(item_id)
 				return "study" if c.techniques.size() > known else ""
+		return ""
+	if line.begins_with("Autumn outing to ") and not c.is_rogue():
+		# SECT-056/SIM-050: the hall line; join when the game says it is allowed here, else walk to the hall first.
+		var outing_hall := Sects.home_region(gs.data, String(c.sect["id"]))
+		if outing_hall != "" and gs.current_region != outing_hall:
+			_walk_to(gs, c, outing_hall)
+		if gs.current_region == outing_hall and Sects.check_outing(c, gs.data, gs.get_node("/root/GameClock").total_days, gs.current_region) == "":
+			gs.join_outing()
+			return "outing"
+		return ""
+	if line.begins_with("Explore ") and line.contains(" with ") and not c.is_rogue():
+		# FOLK-061/SIM-050: a day out with the sect-mate friend the line names.
+		if Folk.outing_mate(c, gs.data, gs.npcs, gs.world_flags, gs.current_region, gs.get_node("/root/GameClock").total_days) != "":
+			gs.explore_with_mate()
+			return "mate_outing"
 		return ""
 	if line.begins_with("Unseal "):
 		var ready := ArtifactFunctions.ready_to_unseal(c, gs.data, gs.world_flags)

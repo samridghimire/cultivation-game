@@ -200,3 +200,31 @@ Follow-ups:
 - GUIDE task: "Home to Qingshi" ranks 3+ on 9 of 24 days shown.
 - SIM task: investigate why the visible spar line (rank 2 on day 124) is never acted on (first spar 5/6 -> never).
 - Planner: `docs/balance_*.md` sections that use the hints policy (first-year / sect pacing / friend sections) now measure a different player: refresh them.
+
+## SIM-050
+
+**Why the visible spar line was never acted on.** Not the policy's branch order: the card never showed the words the policy
+looks for. `Guidance.hints(..., short=true)` cut both "<Name> (<realm>) here would spar with you: ..." and "<Name> (<realm>)
+here could point out flaws ..." to the same 42 characters, "Bai Qingwu (Foundation Establishment) here", and de-duplicated
+them. A real player also saw an unreadable line there. Fix (Guidance, `_short_hint_base`): "Spar with <name>" and
+"Pointers: <name> on <technique>" (or "Pointers from <name>"). The weekly spar branch and `_act_on_hint` now match "Spar with ".
+
+`--firsts 6 12 --hint-rank`, seeds 1-6, before -> after (day of the first):
+
+| first | before (seeds 1-6) | after (seeds 1-6) |
+|---|---|---|
+| first spar | never, 138, never, 138, never, never | 117, 124, 117, 124, 117, 117 (6/6) |
+| first Friend | 153 146 157 146 155 160 | 153 146 151 132 132 160 (medians 155 -> 151) |
+| first outing (new row) | not measured | 280, 246, 282, 246, 245, 243 (6/6) |
+| first day out with a sect-mate (new row) | not measured | never (0/6) |
+
+New sim branches: the hall's "Autumn outing to ..." line (`join_outing()` when `Sects.check_outing` is "" at the hall, walking
+there first) and "Explore <region> with <name>" (`explore_with_mate()`); "Unseal ..." was already handled. `--hint-rank` also
+tallies "Autumn outing to " (shown 13 days: rank 2 on 8, rank 3+ on 5) and "Explore " (0 days).
+
+"Explore <region> with <name>" is never generated in a first year: `Folk.outing_mate` needs a friend who has joined the player's
+sect (`FriendInvite.sect_mates`), and the sim never invites a friend to the sect. No balance refresh here (SIM-051).
+
+Follow-ups:
+- GUIDE/SIM task: have the hints player invite a friend into the sect (if any card line offers it) so the day out with a sect-mate can be measured; else add a Next steps line for the invitation.
+- The short-hint cut may still collapse other long "<Name> (<realm>) here ..." lines; audit `short_hint` for lines that start with a name and a realm.

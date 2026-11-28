@@ -604,7 +604,7 @@ func _run() -> void:
 	quit()
 
 
-const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar"]
+const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar", "first outing", "first day out with a sect-mate"]
 const DEAD_DAYS := 14
 
 
@@ -652,6 +652,8 @@ func _firsts_now(gs: Node, c: CharacterData, start_stage: int, flags: Dictionary
 		FIRSTS[13]: int(FirstHour.home_trips["first"]) >= 0,
 		FIRSTS[14]: _practice_level_up(c),
 		FIRSTS[15]: Guidance._has_sparred(c),
+		FIRSTS[16]: int(c.sect.get("outing_year", -1)) >= 0,
+		FIRSTS[17]: c.folk_companion_day.has(Folk.OUTING_KEY),
 	}
 
 

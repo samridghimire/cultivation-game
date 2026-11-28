@@ -26,3 +26,13 @@ func test_first_spar_hint_names_a_willing_partner_here() -> void:
 	assert_eq(Guidance.first_spar_hint(c, d, people, favor, "other_region", 100, {}), "", "not here")
 	c.npc_action_days["spar:" + rival.id] = 90
 	assert_eq(Guidance.first_spar_hint(c, d, people, favor, "qingshi_village", 100, {}), "", "only the first bout")
+
+
+## SIM-050: the Next steps card's short forms keep what the spar and pointers lines say (both were cut to "<Name> (<realm>) here").
+func test_short_forms_of_spar_and_pointers_lines() -> void:
+	var spar := Guidance.short_hint("Bai Qingwu (Foundation Establishment) here would spar with you: a friendly bout trains your techniques.", data())
+	assert_eq(spar, "Spar with Bai Qingwu")
+	var pointers := Guidance.short_hint("Bai Qingwu (Foundation Establishment) here could point out flaws in your Basic Breathing Method.", data())
+	assert_true(pointers.begins_with("Pointers"), pointers)
+	assert_true(pointers.length() <= Guidance.SHORT_HINT_CHARS, pointers)
+	assert_true(pointers != spar)
