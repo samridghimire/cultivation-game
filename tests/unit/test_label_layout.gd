@@ -358,3 +358,23 @@ func test_resolve_shared_typed_covers_match_untyped_and_are_not_changed() -> voi
 		var b := LabelLayout.resolve(rects, SCREEN, [], {}, untyped)
 		assert_eq(a, b, "round %d" % round)
 		assert_eq(shared, before, "shared covers untouched")
+
+
+func test_label_over_seat_blocker_moves_off_it() -> void:  # GFX-275
+	var seat := Rect2(100, 100, 40, 50)
+	var label := Rect2(90, 110, 80, 16)
+	var out := LabelLayout.resolve([label], Rect2(0, 0, 400, 400), [seat])
+	var moved := Rect2(label.position + Vector2(0, float(out[0]["offset"])), label.size)
+	assert_false(moved.intersects(seat) and not bool(out[0]["faded"]))
+	var boxed := LabelLayout.resolve([label], Rect2(0, 100, 400, 20), [seat])
+	assert_true(bool(boxed[0]["faded"]), "boxed in: faded, not hidden")
+
+
+func test_two_labels_clamped_against_the_right_edge_do_not_overlap() -> void:  # GFX-275
+	var view := Rect2(0, 0, 400, 400)
+	var a := Rect2(Interactable.clamp_label_left(390.0, 100.0, 0.0, 400.0), 100, 100, 16)
+	var b := Rect2(Interactable.clamp_label_left(380.0, 100.0, 0.0, 400.0), 104, 100, 16)
+	assert_true(a.intersects(b))
+	var out := LabelLayout.resolve([a, b], view)
+	var bm := Rect2(b.position + Vector2(0, float(out[1]["offset"])), b.size)
+	assert_true(bool(out[1]["faded"]) or not bm.intersects(a))

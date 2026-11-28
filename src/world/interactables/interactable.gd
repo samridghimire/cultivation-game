@@ -524,7 +524,7 @@ static func person_figure_rect(node: Interactable) -> Rect2:
 
 
 
-static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] = [], player_pos: Vector2 = Vector2.ZERO) -> void:
+static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] = [], player_pos: Vector2 = Vector2.ZERO, figure_blockers: Array[Rect2] = []) -> void:
 	var shown: Array = []
 	var was_lift := {}
 	for node: Interactable in nodes:
@@ -588,6 +588,7 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 			r.position.x += dx
 		rects.append(r)
 	var blockers: Array[Rect2] = occupied.duplicate()
+	blockers.append_array(figure_blockers)  # GFX-275: seated figures are never sat on by a label
 	var own: Dictionary = {}
 	for i in ranked.size():  # GFX-071: a great beast's body is a blocker for every label but its own
 		var gn: Interactable = ranked[i]

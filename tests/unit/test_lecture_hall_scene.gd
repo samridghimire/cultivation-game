@@ -112,3 +112,17 @@ func test_layout_hall_160_above_bottom_goes_beside() -> void:  # GFX-272: Azure 
 	var mat: Rect2 = lay["mat"]
 	assert_true(mat.end.x <= hall.position.x or mat.position.x >= hall.end.x, "mat beside the hall")
 	assert_true((lay["seats"] as Array).size() >= 3)
+
+
+func test_seat_rects_cover_each_seat_and_hide_with_the_scene() -> void:  # GFX-275
+	var m := _member()
+	var sect: SectDef = (m[1] as GameData).sects["azure_cloud_sect"]
+	var scene := LectureHallScene.new()
+	scene.setup(true, sect, Rect2(360, 210, 180, 50), [], Vector2(1000, 800), false)
+	var plain := scene.seat_rects()
+	assert_eq(plain.size(), scene.seat_count())
+	scene.setup(true, sect, Rect2(360, 210, 180, 50), [], Vector2(1000, 800), false, "xiao_ling", "Xiao Ling")
+	assert_eq(scene.seat_rects().size(), scene.seat_count() + 1, "the mate's name strip too")
+	scene.setup(false, null, Rect2(), [], Vector2(1000, 800), false)
+	assert_true(scene.seat_rects().is_empty())
+	scene.free()

@@ -109,6 +109,20 @@ func mate_seat_pos() -> Vector2:
 	return _seats[_mate_seat] if _mate_seat >= 0 else Vector2(-1, -1)
 
 
+## GFX-275: the seated figures' head+body boxes (and the sect-mate's name strip) in world coordinates; place labels treat them as blockers.
+func seat_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not visible:
+		return out
+	for i in _seats.size():
+		var ts := Vector2(PixelFigure.frame(_looks[i], "up", 0).get_size()) * _scale
+		var p := _seats[i]
+		out.append(Rect2(p + Vector2(-ts.x / 2.0, -ts.y + 7.0), ts))
+		if i == _mate_seat:
+			out.append(Rect2(p + Vector2(-60.0, 0.0), Vector2(120.0, 16.0)))
+	return out
+
+
 func mat_rect() -> Rect2:
 	return _mat
 

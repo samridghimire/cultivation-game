@@ -443,6 +443,7 @@ func _refresh_lecture_scene() -> void:
 	_lecture_scene.setup(true, GameState.data.sects[String(GameState.player.sect["id"])], hall, blockers, map_size, not MotionFx.reduced() and bool(Settings.get_value("ambient_effects")), mate_id, mate_name)
 	_lecture_mate_id = mate_id
 	_sync_lecture_mate_node()
+	_spread_on_screen()  # GFX-275: labels clear the newly seated figures
 
 
 var _lecture_mate_id := ""  ## WU-651: the sect-mate seated in the lecture; their walking node is hidden meanwhile
@@ -1451,7 +1452,10 @@ func _spread_on_screen() -> void:
 			var box := Rect2(node.position - node.size / 2.0, node.size).grow(8.0)
 			if not box.intersects(node.drawn_label_rect(view)):
 				occupied.append(box)
-	Interactable.spread_on_screen(nodes, view, occupied, player.position if player != null else Vector2.ZERO)
+	var seats: Array[Rect2] = []
+	if _lecture_scene != null:
+		seats = _lecture_scene.seat_rects()  # GFX-275
+	Interactable.spread_on_screen(nodes, view, occupied, player.position if player != null else Vector2.ZERO, seats)
 	_fade_labels(nodes, view, chip_world)
 
 
