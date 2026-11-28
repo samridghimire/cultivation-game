@@ -221,6 +221,7 @@ var _friend_card: FriendSceneCard  # WU-467
 var _friend_med_card: FriendMeditationCard  # WU-635
 var _friend_aid_card: FriendAidCard  # WU-637
 var _friend_thanks_card: FriendThanksCard  # WU-642
+var _outing_card: OutingCard  # WU-659
 var _letter_card: LetterCard  # WU-643
 var _season_card: SeasonCard  # WU-495
 var _sect_card: SectCard  # WU-602
@@ -352,6 +353,10 @@ func _ready() -> void:
 	_friend_thanks_card.closed.connect(_update_modal)
 	add_child(UIStyle.centered(_friend_thanks_card))
 	EventBus.friend_thanks.connect(_on_friend_thanks)
+	_outing_card = OutingCard.new()  # WU-659
+	_outing_card.closed.connect(_update_modal)
+	add_child(UIStyle.centered(_outing_card))
+	EventBus.outing_finished.connect(_on_outing_finished)
 	_letter_card = LetterCard.new()  # WU-643
 	_letter_card.closed.connect(_update_modal)
 	add_child(UIStyle.centered(_letter_card))
@@ -488,7 +493,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _choice_menu.visible or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _choice_menu.visible or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
 		return
 	if event.is_action_pressed("pause_menu"):
 		# Consumed here so the world's own Esc handling never runs mid-session.
@@ -1646,7 +1651,7 @@ func _refresh_key_hints() -> void:
 
 
 func _on_menu_requested(source: Node) -> void:
-	if _any_screen_open() or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _any_screen_open() or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
 		return
 	_last_source = source
 	_choice_menu.open_for(source)
@@ -2026,6 +2031,15 @@ func _play_oath(npc_id: String) -> void:
 
 
 ## WU-601: true while a friendship moment must queue (a modal, time-skip card or the oath is up).
+## WU-659: the outing summary card; waits behind whatever is open (and the time skip).
+func _on_outing_finished(summary: Dictionary) -> void:
+	if _moments_must_wait():
+		_pending_moments.append({"kind": "outing", "summary": summary})
+		return
+	_outing_card.open(summary)
+	_update_modal()
+
+
 func _moments_must_wait() -> bool:
 	return _is_blocking() or _time_skip.visible or _sworn_oath.visible
 
@@ -2040,6 +2054,9 @@ func _drain_moments() -> void:
 			_play_oath(String(m["npc_id"]))
 		"tend":
 			_play_tend(String(m["npc_id"]), int(m["days_healed"]), String(m.get("line", "")))
+		"outing":
+			_outing_card.open(m["summary"])
+			_update_modal()
 		"notice":
 			_open_notice(String(m["text"]))
 		"letter":
@@ -2917,7 +2934,7 @@ func _is_blocking() -> bool:
 
 
 func _blocking_except_encounter() -> bool:
-	return _choice_menu.visible or _dialogue.visible or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible
+	return _choice_menu.visible or _dialogue.visible or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible
 
 
 func _update_modal() -> void:
