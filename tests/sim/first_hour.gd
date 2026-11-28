@@ -22,6 +22,10 @@ const SPRING_DENSITY := 2.0  # Spirit Spring, see data/regions.json
 ## GUIDE-307: --hint-rank: per tracked line prefix, days shown and how often it ranked 1st, 2nd, 3rd or lower in Guidance.hints.
 static var hint_rank := false
 static var hint_rank_log := {}
+static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list on the first weekly sample at or after these days
+static var hints_at_log: Array = []
+static var hints_at_done := {}
+static var hints_at_seed := 0
 const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate "]
 static var fight_origin := "other"
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
@@ -2503,6 +2507,10 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	var ranked := Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor)
 	for h: String in ranked:
 		lines.append(h)
+	for target: int in hints_at:
+		if day >= target and not hints_at_done.has(target):
+			hints_at_done[target] = true
+			hints_at_log.append({"seed": hints_at_seed, "target": target, "day": day, "lines": Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor)})
 	if hint_rank:
 		for prefix: String in HINT_RANK_PREFIXES:
 			for i in ranked.size():

@@ -133,3 +133,34 @@ Blockers, per season (for C-437):
 - **Spring y1** (bream, petals, boar): bream done 6/6 (day <= 24). `spring_petals` (gather 3) reached 1 in one seed only: the sect is joined around day 28-35 and the player leaves Qingshi. `spring_stag` (hunt wild_boar): not rated 40+ in 100 in time, case (c).
 - **Summer y1 to winter y1**: 0 progress in every seed. After joining the sect the hints player lives at the sect hall. `Guidance.season_task_hint` shows only in Qingshi, and the "Home to Qingshi" line names catch/gather counts and fair-odds hunts only (case (a)); the season's contest (summer_boats, winter_lanterns, spring_qingming) and sell_wanted (autumn_market, winter_market) tasks were never named anywhere. SIM-047 now names them in Qingshi (contest: place and month; sell_wanted: where a stall wants goods today).
 - **(c) content follow-ups**: every year-1 set holds a hunt (spring_stag, autumn_fox, winter_wolf all `wild_boar`) that a Qi Refining newcomer rates under 40 in 100, plus a contest or sell_wanted task that needs a trip to a festival region or stall. C-437 should make one task per set doable inside Qingshi (a catch or gather that Qingshi places serve in season) and drop the boar hunts to count 1 at an easier foe, or move festival contests into Qingshi.
+
+## SIM-046: after SIM-044..GUIDE-306
+
+`--firsts 6 12 --hint-rank --hints-at=240,300` on main (seeds 1-6; `--firsts 6 6` gives the same days up to day 180, spar 138/135/128/135/never/135, practice level never within 6 months).
+
+| first | before (SIM-041) | now (median; seeds) | target | met |
+|---|---|---|---|---|
+| first Friend | 117 | 182 (157-198; seed 5: 37) | - | later: the friend line now waits for the hall friend |
+| first trip home | 2/6, after day 350 | 6/6, days 82-90 | before day 200 in >= 4/6 | yes (via the SIM-044 shortcut) |
+| first congratulation | never | never 0/6 | >= 3/6 | **no** |
+| first shared meditation | never | 5/6, days 202-213 | - | (SIM-045 shortcut) |
+| first full season set | never | never 0/6 | >= 2/6 | **no** (only `spring_bream` is ever done; see SIM-047) |
+| first spar | - | 5/6 by day 138, seed 5 day 309 | >= 4/6 (GUIDE-306) | yes |
+| first practice level | 234 | 284 (232-325) | - | later than SIM-042's 234 |
+| longest dead stretch <= 70 days | 80-97 days at ~220-358 | 0/6 seeds (longest per seed 137, 105, 97, 94, 78, 77, all after day 276) | >= 4/6 | **no** |
+
+Five longest dead stretches (seed, days, length): 4: 276-413 (137), 1: 309-414 (105), 6: 325-422 (97), 3: 297-391 (94), 5: 309-387 (78). The old 80-97 stretch at days 220-358 is now split into 64-70 day stretches at 226-318 (seeds 1, 3, 6: travel 20d, meditation ~35d, `call_on` 5d) plus a new one after day ~276-337 that is the end of the run (the 12-month sim stops acting once the sect trial is the only goal).
+
+Next steps on days 240 and 300 (HUD shows the first 2):
+- Seed 1, day 246: Lecture; Treat your injuries; (then) Unseal Storage Space; Grow closer: tea at Yun Feng's; Autumn outing (SECT-055); Home to Qingshi; Meditate beside Yun Feng; Goal; Moon Cake; Practise Iron Fist.
+- Seed 1, day 302: Unseal Storage Space; Lecture; Home to Qingshi; Meditate beside Yun Feng; Grow closer; Goal: Rank 2 (325/3000); Practise; treasury manual; best mission.
+- Seed 4, day 241: Unseal Storage Space; Lecture; Grow closer; Autumn outing; Meditate beside Yun Feng; Goal; Moon Cake; Practise; manual; inner trial.
+- Seed 4, day 305: Unseal Storage Space; Lecture; Meditate beside Yun Feng; Goal; Buy Qi Gathering Pills; Practise; manual; trial.
+The "Unseal Storage Space" line is first on 3 of 4 samples (and stays there until acted on) and pushes the home call / shared meditation to rank 3-4 on days 246 and 241.
+
+Hint rank (see GUIDE-307 table above, now with the ordering fix): Home to Qingshi and Meditate beside rank 1-2 on most days they show.
+
+Follow-ups (proposals for missed targets):
+- Congratulation 0/6: the "Write to"/"Congratulate" lines never show in the hints sim (no friend news reaches the player in 12 months); a content/system task should make a sect-mate's first stage-up news arrive by letter.
+- Full season set 0/6: SIM-047 names the blockers (hunt/contest/sell_wanted); C-437 content task.
+- Dead stretch: act on "Unseal Storage Space" once (a 1-day action) so it stops sitting first, and give the sim an Autumn outing branch (SECT-055 `join_outing`) so days 240-300 are not dead.

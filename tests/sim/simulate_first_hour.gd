@@ -1,6 +1,6 @@
 extends SceneTree
 ## First-hour sim (QA-016): scripted newcomers in Qingshi Village (tests/sim/first_hour.gd).
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--hints-at=D,D]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const FORCED_ODDS := 0.2
@@ -728,6 +728,10 @@ func _run_firsts(args: Array) -> void:
 	FirstHour.sect_report = true
 	FirstHour.record_weeks = args.has("--firsts-trace")  # GUIDE-296: print each week's top lines and action (seed 1 only)
 	FirstHour.hint_rank = args.has("--hint-rank")  # GUIDE-307
+	for a: String in args:  # SIM-046: --hints-at=240,300 prints the full Next steps list on those days (use with --firsts 6 N)
+		if a.begins_with("--hints-at="):
+			for d in a.substr(11).split(","):
+				FirstHour.hints_at.append(int(d))
 	FirstHour.weekly_extras = true  # GUIDE-295: a player who reads the style / lecture line acts on it in a free part of the week
 	var gs: Node = root.get_node("GameState")
 	var clock: Node = root.get_node("GameClock")
@@ -743,6 +747,8 @@ func _run_firsts(args: Array) -> void:
 		var st := {"day0": -1, "start_stage": -1, "found": {}, "events": [0], "last": {}, "acts": [], "tasks": {}}
 		var flags := {}
 		FirstHour.home_trips = {"first": -1, "count": 0}
+		FirstHour.hints_at_done = {}
+		FirstHour.hints_at_seed = s
 		var on_congrat := func(_id: String, _n: String, _t: String) -> void: flags["congrat"] = true
 		var on_season := func(_s: String, _r: String) -> void: flags["season"] = true
 		bus.friend_congratulated.connect(on_congrat)
@@ -865,6 +871,10 @@ func _run_firsts(args: Array) -> void:
 		for prefix: String in FirstHour.HINT_RANK_PREFIXES:
 			var row: Array = FirstHour.hint_rank_log.get(prefix, [0, 0, 0, 0])
 			lines.append("| %s | %d | %d | %d | %d | %d%% |" % [prefix, row[0], row[1], row[2], row[3], 100 * (int(row[1]) + int(row[2])) / maxi(1, int(row[0]))])
+	if not FirstHour.hints_at.is_empty():
+		for e: Dictionary in FirstHour.hints_at_log:
+			lines.append("")
+			lines.append("Seed %d, next steps on day >= %d (sampled day %d): %s" % [e["seed"], e["target"], e["day"], " || ".join(e["lines"])])
 	var text := "\n".join(lines) + "\n"
 	print(text)
 	var f := FileAccess.open("res://docs/specs/SIM-037-result.md", FileAccess.WRITE)
