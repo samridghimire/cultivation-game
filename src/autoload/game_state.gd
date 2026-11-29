@@ -3975,6 +3975,7 @@ func join_outing() -> void:
 	var favor_gain := 0
 	var foes_before := LifeStats.get_stat(player, "fights_won")
 	_start_time_skip()
+	var skip_start := _skip_before  # the exploring day clears it; one summary spans the whole trip (SECT-057)
 	var pay := Sects.take_outing(player, data, GameClock.total_days)
 	var place := Exploration.region_name(data, dest)
 	EventBus.post("You set out with the sect's disciples for %s." % place, "progress")
@@ -3991,8 +3992,8 @@ func join_outing() -> void:
 	if _can_act():
 		_leave_nothing_pending("The disciples hurry you past it and the road goes on.")  # RV-020
 		_set_region(home)
-		_start_time_skip()
-		_pass_time(maxi(0, total - 1), "The sect outing to %s" % place)
+		_skip_before = skip_start
+		_pass_time(maxi(0, total - 1), "The sect outing to %s" % place, total)
 		EventBus.post("You return to the hall from %s. (+%d contribution)" % [place, pay], "progress")
 		var gained: Dictionary = {}
 		for item_id: String in player.inventory:
@@ -4029,9 +4030,11 @@ func explore_with_mate() -> void:
 		EventBus.post("No sect-mate can come exploring with you now." if wait <= 0 else "You explored with a sect-mate lately; ask again in %d days." % wait, "warning")
 		return
 	var dest := Folk.outing_dest(player, data, GameClock.total_days)
+	var total := Folk.outing_trip_days(player, data, GameClock.total_days)  # SECT-057
 	var home := current_region
 	var mate: CharacterData = npcs[mate_id]
 	_start_time_skip()
+	var skip_start := _skip_before
 	Folk.start_outing(player, mate_id, GameClock.total_days)
 	var gain := int(Folk.outing_rules(data).get("favor", 0))
 	npc_favor[mate_id] = clampi(int(npc_favor.get(mate_id, 0)) + gain, 0, 100)
@@ -4048,6 +4051,9 @@ func explore_with_mate() -> void:
 	if _can_act():
 		_leave_nothing_pending("%s tugs your sleeve: time to head back to the hall." % mate.name)  # RV-020 (review)
 		_set_region(home)
+		if total > 1:
+			_skip_before = skip_start
+			_pass_time(total - 1, "The day out to %s" % place, total)
 		var loot: PackedStringArray = []
 		for id: String in player.inventory:
 			var n := int(player.inventory[id]) - int(before.get(id, 0))
@@ -4061,7 +4067,7 @@ func explore_with_mate() -> void:
 			var diff := int(player.inventory[id]) - int(before.get(id, 0))
 			if diff > 0:
 				gained[id] = diff
-		EventBus.outing_finished.emit({"kind": "mate_day", "region": dest, "days": 1, "items": gained, "contribution": 0,
+		EventBus.outing_finished.emit({"kind": "mate_day", "region": dest, "days": total, "items": gained, "contribution": 0,
 			"foes_won": maxi(0, LifeStats.get_stat(player, "fights_won") - foes_before), "mate_id": mate_id, "favor": gain})
 	EventBus.player_changed.emit()
 	SaveManager.autosave()
@@ -5524,7 +5530,7 @@ func _can_act() -> bool:
 
 ## Advance the clock. A non-empty `skip_title` (e.g. "Meditating") also emits
 ## EventBus.time_skipped with a summary against _start_time_skip()'s snapshot.
-func _pass_time(days: int, skip_title: String = "") -> void:
+func _pass_time(days: int, skip_title: String = "", summary_days: int = -1) -> void:
 	var posted_before := EventBus.posted_count
 	var age_before := player.age_days if player != null else 0
 	last_digest = {}
@@ -5539,13 +5545,14 @@ func _pass_time(days: int, skip_title: String = "") -> void:
 	if player != null and _month_of(player.age_days) > _month_of(age_before):
 		SaveManager.autosave()
 	if skip_title != "" and _can_act() and not _skip_before.is_empty():
-		var summary := TimeSkip.summarize(skip_title, days, _skip_before, TimeSkip.snapshot(player),
+		var shown_days := summary_days if summary_days > 0 else days  # SECT-057: a trip's summary spans all its days
+		var summary := TimeSkip.summarize(skip_title, shown_days, _skip_before, TimeSkip.snapshot(player),
 				Cultivation.realm_label(player, data), EventBus.posted_count - posted_before)
 		if not _skip_lend.is_empty():
 			summary = TimeSkip.lend_summary(summary, String(_skip_lend["name"]), String(_skip_lend["verb"]), String(_skip_lend["npc_id"]))
 		if not _skip_tea.is_empty():
 			summary = TimeSkip.tea_summary(summary, String(_skip_tea["name"]), String(_skip_tea["npc_id"]))
-		EventBus.time_skipped.emit(days, summary)
+		EventBus.time_skipped.emit(shown_days, summary)
 	_skip_lend = {}
 	_skip_tea = {}
 	_skip_before = {}

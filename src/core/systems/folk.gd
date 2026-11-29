@@ -2024,15 +2024,40 @@ static func validate_outing(data: GameData) -> PackedStringArray:
 		errors.append("family.json folk_outing: favor must be a whole number >= 0")
 	if not (r.get("cooldown_days", 0) is int or r.get("cooldown_days", 0) is float) or int(r.get("cooldown_days", 0)) < 1:
 		errors.append("family.json folk_outing: cooldown_days must be a whole number >= 1")
+	if r.has("max_road_days"):  # SECT-057
+		var m: Variant = r["max_road_days"]
+		if not (m is int or (m is float and float(m) == floorf(float(m)))) or int(m) < 0:
+			errors.append("family.json folk_outing: max_road_days must be a whole number >= 0")
 	return errors
 
 
-## The region the outing explores: the sect's outing region_pool, rotating by season ("" = none).
+## The region the outing explores: the sect's outing region_pool regions within `max_road_days` of the home region,
+## rotating by season. None close enough: the home region itself ("" = no outing def or no home). SECT-057.
 static func outing_dest(c: CharacterData, data: GameData, today: int) -> String:
 	var pool: Array = Sects.outing_def(c, data).get("region_pool", [])
 	if pool.is_empty() or today < 0:
 		return ""
-	return String(pool[(Calendar.month_of(today) - 1) / 3 % pool.size()])
+	var home := Sects.home_region(data, String(c.sect.get("id", "")))
+	if home == "":
+		return ""
+	var max_road := int(outing_rules(data).get("max_road_days", 2))
+	var near: Array = []
+	for r: Variant in pool:
+		var d := Guidance.route_days(c, data, home, String(r))
+		if d >= 1 and d <= max_road:
+			near.append(String(r))
+	if near.is_empty():
+		return home
+	return String(near[(Calendar.month_of(today) - 1) / 3 % near.size()])
+
+
+## Days the day out takes: the road there, one day exploring, the road back (1 at the home region).
+static func outing_trip_days(c: CharacterData, data: GameData, today: int) -> int:
+	var dest := outing_dest(c, data, today)
+	var home := Sects.home_region(data, String(c.sect.get("id", "")))
+	if dest == "" or dest == home:
+		return 1
+	return 1 + 2 * maxi(0, Guidance.route_days(c, data, home, dest))
 
 
 ## Days until the next outing may be asked (0 = ready).
@@ -2062,7 +2087,9 @@ static func outing_hint(c: CharacterData, data: GameData, people: Dictionary, fl
 	var mate := outing_mate(c, data, people, flags, region_id, today)
 	if mate == "":
 		return ""
-	return "Explore %s with %s" % [Exploration.region_name(data, outing_dest(c, data, today)), people[mate].name]
+	var days := outing_trip_days(c, data, today)
+	var tail := " (%d days)" % days if days > 1 else ""
+	return "Explore %s with %s%s" % [Exploration.region_name(data, outing_dest(c, data, today)), people[mate].name, tail]
 
 
 ## Record the outing: the mate fights beside the player today and the cooldown starts.

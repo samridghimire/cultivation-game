@@ -43,7 +43,7 @@ func get_options() -> Array[Dictionary]:
 			options.append({"label": "Join the autumn outing to %s (%s)" % [Exploration.region_name(GameState.data, Sects.outing_region(player, GameState.data, GameClock.total_days)), Calendar.format_duration(maxi(int(Sects.outing_def(player, GameState.data)["days"]), Sects.outing_days(player, GameState.data, GameState.current_region, Sects.outing_region(player, GameState.data, GameClock.total_days))))], "action": GameState.join_outing, "disabled": outing_reason != "", "reason": outing_reason, "keep_open": true})
 		var along := Folk.outing_hint(player, GameState.data, GameState.npcs, GameState.world_flags, GameState.current_region, GameClock.total_days)  # FOLK-061
 		if along != "":
-			options.append({"label": along + " (1 day)", "action": GameState.explore_with_mate})
+			options.append({"label": along if along.ends_with(" days)") else along + " (1 day)", "action": GameState.explore_with_mate})
 		if not Sects.contest_def(player, GameState.data).is_empty():
 			var contest_reason := Sects.check_contest(player, GameState.data, GameClock.total_days)
 			options.append({"label": "Enter the %s" % Sects.contest_name(player, GameState.data), "action": GameState.offer_sect_contest, "disabled": contest_reason != "", "reason": contest_reason})
