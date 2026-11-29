@@ -20,6 +20,7 @@ var _contribution: Label
 var _mate_row: HBoxContainer
 var _mate_text: Label
 var _ok: Button
+var _caption: Label
 
 
 func _init() -> void:
@@ -43,6 +44,9 @@ func _init() -> void:
 	_items_row = HBoxContainer.new()
 	_items_row.add_theme_constant_override("separation", 10)
 	box.add_child(_items_row)
+	_caption = UIStyle.label("", 16, Color(0.8, 0.8, 0.7))
+	_caption.custom_minimum_size = Vector2(0, 22)
+	box.add_child(_caption)
 	_items_text = UIStyle.label("", 17)
 	_items_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_items_text)
@@ -105,17 +109,29 @@ func open(summary: Dictionary) -> void:
 	var items: Dictionary = summary.get("items", {})
 	var picked := shown_items(items)
 	for pair: Array in picked["shown"]:
-		var cell := HBoxContainer.new()
-		cell.add_theme_constant_override("separation", 3)
+		var cell := PanelContainer.new()  # focusable so a gamepad can read the name (WU-665)
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 3)
+		cell.add_child(hb)
+		var iid := String(pair[0])
+		var iname := String(data.items[iid].get("name", iid)) if data != null and data.items.has(iid) else iid
+		var cap := "%d %s" % [int(pair[1]), iname]
+		cell.tooltip_text = cap
+		cell.focus_mode = Control.FOCUS_ALL
+		cell.add_theme_stylebox_override("panel", _cell_style(false))
+		cell.focus_entered.connect(_on_cell_focus.bind(cell, cap, true))
+		cell.focus_exited.connect(_on_cell_focus.bind(cell, cap, false))
 		var icon := TextureRect.new()
 		icon.texture = ItemIcon.for_id(data, String(pair[0]))
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.stretch_mode = TextureRect.STRETCH_KEEP
-		cell.add_child(icon)
-		cell.add_child(UIStyle.label("x%d" % int(pair[1]), 16))
+		hb.add_child(icon)
+		hb.add_child(UIStyle.label("x%d" % int(pair[1]), 16))
 		_items_row.add_child(cell)
 	if int(picked["more"]) > 0:
 		_items_row.add_child(UIStyle.label("+%d more" % int(picked["more"]), 16))
+	_caption.text = ""
+	_caption.visible = not items.is_empty()
 	_items_text.visible = items.is_empty()
 	_items_text.text = "Nothing worth carrying home." if items.is_empty() else ""
 	_foes.text = "Foes defeated: %d" % int(summary.get("foes_won", 0))
@@ -135,6 +151,25 @@ func open(summary: Dictionary) -> void:
 		_mate_text.text = mate_line(npc.name if npc != null else mate_id, int(summary.get("favor", 0)))
 	visible = true
 	_ok.grab_focus.call_deferred()
+
+
+static func _cell_style(focused: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1, 0.12) if focused else Color(0, 0, 0, 0)
+	sb.set_border_width_all(2 if focused else 0)
+	sb.border_color = Color(0.95, 0.8, 0.35)
+	sb.set_content_margin_all(3)
+	return sb
+
+
+func _on_cell_focus(cell: PanelContainer, cap: String, focused: bool) -> void:
+	cell.add_theme_stylebox_override("panel", _cell_style(focused))
+	_caption.text = cap if focused else ""
+
+
+## The caption line under the icons: "<count> <name>" of the focused item.
+func caption_text() -> String:
+	return _caption.text
 
 
 func close() -> void:

@@ -219,6 +219,7 @@ var _realm_card: RealmCard
 var _contest_card: ContestCard  # WU-454
 var _friend_card: FriendSceneCard  # WU-467
 var _friend_med_card: FriendMeditationCard  # WU-635
+var _friend_med_pending: Dictionary = {}  # WU-665: {npc, density} of the open request
 var _friend_aid_card: FriendAidCard  # WU-637
 var _friend_thanks_card: FriendThanksCard  # WU-642
 var _outing_card: OutingCard  # WU-659
@@ -343,6 +344,7 @@ func _ready() -> void:
 	add_child(UIStyle.centered(_friend_card))
 	_friend_med_card = FriendMeditationCard.new()
 	_friend_med_card.done.connect(_update_modal)
+	_friend_med_card.done.connect(_on_friend_meditation_done)
 	add_child(UIStyle.centered(_friend_med_card))
 	EventBus.friend_meditation_requested.connect(_on_friend_meditation_requested)
 	_friend_aid_card = FriendAidCard.new()  # WU-637
@@ -1982,7 +1984,8 @@ func _on_sect_notice(text: String) -> void:
 
 func _open_notice(text: String) -> void:
 	var action := Sects.outing_letter_action(GameState.player, GameState.data, GameClock.total_days, GameState.current_region)
-	_letter_card.open_notice(text, action)
+	var writer := Sects.notice_writer(GameState.npcs, String(GameState.player.sect.get("id", "")))
+	_letter_card.open_notice(text, action, writer)
 	_update_modal()
 
 
@@ -2696,10 +2699,17 @@ func _on_friend_aid_card(npc_id: String, npc_name: String, item_name: String, he
 func _on_friend_meditation_requested(npc_id: String, npc_name: String, density: float) -> void:
 	_choice_menu.close()
 	_friend_med_card.open(npc_id, npc_name)
-	var go := GameState.meditate_with_friend.bind(npc_id, density)
-	if not _friend_med_card.done.is_connected(go):  # a repeat request must not connect twice
-		_friend_med_card.done.connect(go, CONNECT_ONE_SHOT)
+	_friend_med_pending = {"npc": npc_id, "density": density}  # a repeat request replaces the pending friend (WU-665)
 	_update_modal()
+
+
+## The seated card closed: meditate with whoever was requested last, once.
+func _on_friend_meditation_done() -> void:
+	if _friend_med_pending.is_empty():
+		return
+	var p := _friend_med_pending
+	_friend_med_pending = {}
+	GameState.meditate_with_friend(String(p["npc"]), float(p["density"]))
 
 
 ## WU-467: the friend scene card; waits for the conversation (and a road card) that triggered it to finish.

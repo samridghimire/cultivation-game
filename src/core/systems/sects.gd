@@ -141,6 +141,24 @@ static func npc_rank(data: GameData, sect_id: String, realm_index: int) -> int:
 	return rank
 
 
+## WU-665: the living NPC who "writes" a sect's notice: the highest-ranked living member of `sect_id`
+## (ties by id), or "" when the sect has none.
+static func notice_writer(npcs: Dictionary, sect_id: String) -> String:
+	var best := ""
+	var best_rank := -1
+	var ids: Array = npcs.keys()
+	ids.sort()
+	for id: String in ids:
+		var c: CharacterData = npcs[id]
+		if c == null or not c.alive or c.is_rogue() or String(c.sect.get("id", "")) != sect_id:
+			continue
+		var r := int(c.sect.get("rank", 0))
+		if r > best_rank:
+			best_rank = r
+			best = id
+	return best
+
+
 ## Puts NPC `c` into `sect_id` at the rank their realm earns.
 static func npc_join(c: CharacterData, data: GameData, sect_id: String) -> void:
 	c.sect = {"id": sect_id, "rank": npc_rank(data, sect_id, c.realm_index), "contribution": 0}

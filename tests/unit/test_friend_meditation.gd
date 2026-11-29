@@ -149,3 +149,26 @@ func test_motes_still_when_reduced() -> void:
 	for i in FriendMeditationCard.MOTES:
 		var p := FriendMeditationCard.mote_pos(i, 3.0)
 		assert_true(p.x >= FriendMeditationCard.SEAT_L and p.x <= FriendMeditationCard.SEAT_R)
+
+
+## WU-665: a second request for another friend while the card is open meditates with the second, once.
+func test_second_request_meditates_with_the_second_friend() -> void:
+	var gs := _start()
+	_friend(gs, "xiao_ling", 1, 50)
+	_friend(gs, "hunter_ma", 1, 50)
+	var hud: CanvasLayer = load("res://src/ui/hud.tscn").instantiate()
+	_root().add_child(hud)
+	for i in 3:
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	var card: FriendMeditationCard = hud.get("_friend_med_card")
+	hud.get("_dialogue").visible = false
+	gs.request_friend_meditation("xiao_ling", 1.0)
+	gs.request_friend_meditation("hunter_ma", 1.0)
+	card.close()
+	assert_eq(int(gs.npc_favor["xiao_ling"]), 50, "the first request was replaced")
+	assert_eq(int(gs.npc_favor["hunter_ma"]), 52, "the second friend meditated once")
+	card.close()  # a stray second close does nothing
+	assert_eq(int(gs.npc_favor["hunter_ma"]), 52)
+	_root().remove_child(hud)
+	hud.free()
+	gs.end_session()

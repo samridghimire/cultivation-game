@@ -134,9 +134,14 @@ func _slide_step(remaining: float) -> void:
 
 
 ## WU-661: the sect's outing notice: no writer, a button from Sects.outing_letter_action ({kind, region, days}).
-func open_notice(text: String, action: Dictionary) -> void:
+func open_notice(text: String, action: Dictionary, writer_id: String = "") -> void:
 	open("", "the sect", text)
 	_title.text = "A notice from the sect"
+	if writer_id != "":  # WU-665: the sect's senior disciple signs it
+		var face := LogFace.face_rect(writer_id)
+		if face != null:
+			face.position = Vector2(0, 3)
+			_title.add_child(face)
 	_outing_kind = String(action.get("kind", ""))
 	_outing_to = String(action.get("region", ""))
 	_outing.visible = _outing_kind != ""
@@ -188,6 +193,10 @@ func continue_button() -> Button:
 
 func later_button() -> Button:
 	return _later
+
+
+func has_face() -> bool:
+	return _title.get_node_or_null("Face") != null
 
 
 func text_value() -> String:

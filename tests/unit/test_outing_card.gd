@@ -79,3 +79,16 @@ func test_mate_day_title() -> void:
 	assert_eq(card.title_text(), OutingCard.mate_day_title(Exploration.region_name(data(), "misty_forest"), who))
 	assert_false(card.contribution_visible())
 	card.queue_free()
+
+
+## WU-665: icons have names for a tooltip and a gamepad caption.
+func test_item_names_on_focus() -> void:
+	var card := _card()
+	card.open(_summary())
+	var cell := card.get("_items_row").get_child(0) as Control
+	assert_true(cell.tooltip_text.length() > 2 and cell.tooltip_text[1] == " ", cell.tooltip_text)
+	assert_eq(card.caption_text(), "")
+	cell.grab_focus()
+	assert_eq(card.caption_text(), cell.tooltip_text)
+	assert_true(card.button().is_inside_tree())
+	card.queue_free()
