@@ -58,7 +58,7 @@
         [
           {"id": "spring_bream", "first_year": true, "text": "Land a Peach-Blossom Bream from the village pond.", "kind": "catch", "target": "peach_blossom_bream", "count": 1},
           {"id": "spring_petals", "text": "Gather 3 Peach Blossom Petals for the shrine.", "kind": "gather", "target": "peach_blossom_petal", "count": 3},
-          {"id": "spring_stag", "text": "Drive off a Wild Boar that is rooting up the fields.", "kind": "hunt", "target": "wild_boar", "count": 1}
+          {"id": "spring_stag", "text": "Drive off a Den Wolf that is slinking round the lambing pens.", "kind": "hunt", "target": "den_wolf", "count": 1}
         ],
         [
           {"id": "spring_carp", "text": "Land 2 Silver Carp for the Qingming offering table.", "kind": "catch", "target": "silver_carp", "count": 2},
@@ -97,7 +97,7 @@
       "sets": [
         [
           {"id": "autumn_roach", "first_year": true, "text": "Land a Maple Roach for the harvest table.", "kind": "catch", "target": "maple_roach", "count": 1},
-          {"id": "autumn_fox", "text": "Hunt a Wild Boar that raids the granaries.", "kind": "hunt", "target": "wild_boar", "count": 1},
+          {"id": "autumn_fox", "text": "Hunt a Den Wolf that raids the granaries.", "kind": "hunt", "target": "den_wolf", "count": 1},
           {"id": "autumn_market", "text": "Sell 2 of a stall's wanted goods.", "kind": "sell_wanted", "target": "", "count": 2}
         ],
         [
