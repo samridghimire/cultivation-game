@@ -1232,7 +1232,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var bout := first_spar_hint(c, data, people, favor, region_id, today, flags)  # GUIDE-306
 		if bout != "":
 			out.append(bout)
-		var invite := friend_invite_hint(c, data, people, favor, flags, region_id)  # GUIDE-311
+		var invite := friend_invite_hint(c, data, people, favor, flags, region_id, today)  # GUIDE-311
 		if invite != "":
 			out.append(invite)
 		var quiet_first := quiet_first_hint(c, data, region_id, today, flags)  # GUIDE-309
@@ -1389,6 +1389,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			leaders.append(lead)
 	if letter != "" and _letter_days_left(letter) <= LETTER_LEAD_DAYS:
 		leaders.append(letter)
+	for line in out:  # GUIDE-315: the candidate's tea or in-bag gift line (never the "on sale here" one)
+		if line.begins_with("Grow closer:") and line.ends_with("so they would join your sect.") and not line.contains("on sale here"):
+			leaders.append(line)
 	var placed := 0
 	for lead: String in leaders:
 		var lead_at := out.find(lead)
@@ -3009,13 +3012,26 @@ static func grow_closer_hint(c: CharacterData, data: GameData, people: Dictionar
 		if npc != null and npc.alive and f >= lowest and f < limit and f > best_favor:
 			best = id
 			best_favor = f
+	# GUIDE-315: the friend the sect would take once favor reaches min_favor is the one to grow closer to.
+	var candidate := FriendInvite.invite_candidate(c, data, flags, people, favor)
+	var cand_limit := int(FriendInvite.rules(data).get("min_favor", 60))
+	if candidate != "" and int(favor.get(candidate, 0)) >= lowest and not (has_close and int(favor.get(candidate, 0)) < close_min):
+		best = candidate
+		best_favor = int(favor.get(candidate, 0))
+		limit = cand_limit
+	else:
+		candidate = ""
 	if best == "":
 		return ""
 	var npc: CharacterData = people[best]
+	var suffix := " so they would join your sect"
 	# FOLK-037: a weekly cup of tea at their door comes first.
 	if Folk.call_on_check(c, npc, data, flags, today, best_favor, region_id) == "":
-		return "Grow closer: share tea at %s's (favor %d/%d)." % [npc.name, best_favor, limit]
-	if has_close:
+		var tea := "Grow closer: share tea at %s's (favor %d/%d)." % [npc.name, best_favor, limit]
+		if candidate != "" and (tea + suffix).length() <= 96:
+			return tea.trim_suffix(".") + suffix + "."
+		return tea
+	if has_close and candidate == "":
 		return ""
 	var bag := ""
 	var shop := ""
@@ -3029,7 +3045,10 @@ static func grow_closer_hint(c: CharacterData, data: GameData, people: Dictionar
 	var item_id := bag if bag != "" else shop
 	if item_id == "":
 		return ""
-	return "Grow closer: give %s the %s they like%s (favor %d/%d)." % [npc.name, String(data.items[item_id].get("name", item_id)), "" if bag != "" else ", on sale here", best_favor, close_min]
+	var gift := "Grow closer: give %s the %s they like%s (favor %d/%d)." % [npc.name, String(data.items[item_id].get("name", item_id)), "" if bag != "" else ", on sale here", best_favor, close_min if candidate == "" else limit]
+	if candidate != "" and (gift + suffix).length() <= 96:
+		return gift.trim_suffix(".") + suffix + "."
+	return gift
 
 
 ## FOLK-040: a named villager past the gift cap but not yet a Sworn friend has a birthday within 14 days (or today) and a liked
@@ -3337,7 +3356,7 @@ static func _any_practised(c: CharacterData, data: GameData) -> bool:
 ## GUIDE-311: "Invite <name> into the <sect>[ in <region>]: you would train together" for the first named friend
 ## (npcs.json order) FriendInvite offers and the sect would accept, else (GUIDE-312) the waiting line of the friend with the
 ## highest favor. "" for rogues or nobody. Pure.
-static func friend_invite_hint(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary, flags: Dictionary, region_id: String) -> String:
+static func friend_invite_hint(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary, flags: Dictionary, region_id: String, today: int = 0) -> String:
 	if c.is_rogue() or people.is_empty():
 		return ""
 	for id: String in data.npcs:
@@ -3352,10 +3371,14 @@ static func friend_invite_hint(c: CharacterData, data: GameData, people: Diction
 		return "Invite %s into the %s%s: you would train together" % [npc.name, sect_name, at]
 	var best := ""
 	var best_favor := -1
+	var cand := FriendInvite.invite_candidate(c, data, flags, people, favor)  # GUIDE-315: the grow-closer line speaks for them
+	var cand_line := grow_closer_hint(c, data, people, region_id, favor, flags, today) if cand != "" else ""
+	if not cand_line.contains("so they would join"):
+		cand_line = ""
 	for id: String in data.npcs:  # GUIDE-312: nobody can be invited yet: say what the best friend waits for
 		var friend: CharacterData = people.get(id)
 		var f := int(favor.get(id, 0))
-		if friend == null or f <= best_favor:
+		if friend == null or f <= best_favor or (id == cand and cand_line.contains(friend.name)):
 			continue
 		var wait := FriendInvite.waiting_reason(c, data, flags, friend, f)
 		if wait != "":

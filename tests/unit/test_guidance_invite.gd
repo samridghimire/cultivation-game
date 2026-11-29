@@ -75,3 +75,32 @@ func test_short_forms_with_names_are_distinct() -> void:
 		assert_true(not seen.has(s), "duplicate short form: " + s)
 		assert_true(not s.ends_with(") here"), s)
 		seen[s] = true
+
+
+## GUIDE-315: the friend the sect would take is the one to grow closer to
+func _closer(gs: Node) -> String:
+	return Guidance.grow_closer_hint(gs.player, gs.data, gs.npcs, "qingshi_village", gs.npc_favor, gs.world_flags, 400)
+
+
+func test_candidate_chosen_with_suffix() -> void:
+	var gs := _start()
+	gs.npc_favor["xiao_ling"] = 42
+	var other := "elder_mo"
+	gs.npc_favor[other] = 44
+	gs.npcs[other].sect = {"id": "azure_cloud_sect", "rank": 1, "contribution": 0}  # already in a sect: cannot join
+	assert_eq(FriendInvite.invite_candidate(gs.player, gs.data, gs.world_flags, gs.npcs, gs.npc_favor), "xiao_ling")
+	var line := _closer(gs)
+	assert_true(line.begins_with("Grow closer: share tea at Xiao Ling's (favor 42/60)"), line)
+	assert_true(line.ends_with(" so they would join your sect.") and line.length() <= 96, line)
+	assert_eq(Guidance.friend_invite_hint(gs.player, gs.data, gs.npcs, gs.npc_favor, gs.world_flags, "qingshi_village", 400), "", "no second line about the same friend")
+
+
+func test_no_candidate_when_rank_low_or_favor_enough() -> void:
+	var gs := _start()
+	gs.npc_favor["xiao_ling"] = 42
+	gs.player.sect["rank"] = 0
+	assert_eq(FriendInvite.invite_candidate(gs.player, gs.data, gs.world_flags, gs.npcs, gs.npc_favor), "")
+	assert_false(_closer(gs).contains("join your sect"))
+	gs.player.sect["rank"] = 1
+	gs.npc_favor["xiao_ling"] = 60
+	assert_eq(FriendInvite.invite_candidate(gs.player, gs.data, gs.world_flags, gs.npcs, gs.npc_favor), "")

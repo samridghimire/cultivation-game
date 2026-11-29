@@ -68,6 +68,24 @@ static func waiting_reason(player: CharacterData, data: GameData, flags: Diction
 	return ""
 
 
+## GUIDE-315: the npc id the waiting line would name when favor is the ONLY thing missing (a Friend-tier favor below
+## min_favor; rank, realm, alignment and the rest already fine). Highest favor wins, ties by npcs.json order. "" otherwise.
+static func invite_candidate(player: CharacterData, data: GameData, flags: Dictionary, people: Dictionary, favor: Dictionary) -> String:
+	var min_favor := int(rules(data).get("min_favor", 60))
+	var best := ""
+	var best_favor := -1
+	for id: String in data.npcs:
+		var npc: CharacterData = people.get(id)
+		var f := int(favor.get(id, 0))
+		if npc == null or f >= min_favor or f <= best_favor:
+			continue
+		if waiting_reason(player, data, flags, npc, f) == "" or waiting_reason(player, data, flags, npc, min_favor) != "":
+			continue
+		best = id
+		best_favor = f
+	return best
+
+
 ## Invites `npc`: returns {ok, reason, favor}. On success the friend is an outer disciple in the sect's home region.
 static func invite(player: CharacterData, data: GameData, flags: Dictionary, npc: CharacterData, favor: int) -> Dictionary:
 	if not offered(player, data, flags, npc, favor):
