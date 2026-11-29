@@ -2951,7 +2951,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		_walk_to(gs, c, "misty_forest")
 		return "travel" if gs.get_node("/root/GameClock").total_days != day_before else ""
 	if line.begins_with("Practise ") and line.contains(" on the Techniques screen"):
-		var practise_id := Techniques.practice_target(c, gs.data)
+		var practise_id := Techniques.practice_pick(c, gs.data)
 		if practise_id == "":
 			return ""
 		gs.practice_technique(practise_id, 7)

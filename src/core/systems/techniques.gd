@@ -46,6 +46,22 @@ static func practice_target(c: CharacterData, data: GameData) -> String:
 	return best
 
 
+## GUIDE-314: `practice_target`, else the known combat technique with the lowest level below its max (ties: the one
+## learned first), so a disciple past the newcomer filter still has something to practise. "" when none is left.
+static func practice_pick(c: CharacterData, data: GameData) -> String:
+	var target := practice_target(c, data)
+	if target != "":
+		return target
+	var best := ""
+	for tech_id: String in c.techniques:
+		var def: TechniqueDef = data.techniques.get(tech_id)
+		if def == null or def.kind != "combat" or is_mastered(c, data, tech_id):
+			continue
+		if best == "" or level(c, tech_id) < level(c, best):
+			best = tech_id
+	return best
+
+
 static func can_learn(c: CharacterData, data: GameData, tech_id: String) -> String:
 	var def: TechniqueDef = data.techniques.get(tech_id)
 	if def == null:

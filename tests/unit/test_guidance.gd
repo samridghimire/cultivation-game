@@ -727,6 +727,28 @@ func test_quiet_first_hint_offers_an_open_realm_while_the_stage_is_far() -> void
 	d.secret_realms.erase("test_realm")
 
 
+func test_quiet_first_hint_falls_back_to_the_lowest_fighting_style() -> void:  # GUIDE-314
+	var c := _veteran()
+	c.realm_index = 1
+	c.stage = 3
+	c.qi = 0.0
+	c.life_stats["realm_floors_cleared"] = 1
+	c.life_stats["items_crafted"] = 1
+	var d := data()
+	c.techniques = {"iron_fist": {"level": 1, "xp": 0.0}}
+	assert_true(Techniques.practice_pick(c, d) == "iron_fist")
+	assert_true(Guidance.quiet_first_hint(c, d, "misty_forest", 100).begins_with("Practise Iron Fist"), "quiet week")
+	c.life_stats["items_crafted"] = 0  # a craft first would win only with ingredients; the practice line stays
+	c.life_stats["items_crafted"] = 1
+	c.techniques["iron_fist"]["level"] = 2
+	assert_eq(Guidance.quiet_first_hint(c, d, "misty_forest", 100), "", "already practised")
+	c.techniques["iron_fist"]["level"] = d.techniques["iron_fist"].max_level
+	assert_eq(Techniques.practice_pick(c, d), "", "mastered")
+	c.techniques = {"iron_fist": {"level": 4, "xp": 0.0}}
+	assert_eq(Techniques.practice_target(c, d), "", "newcomer filter unchanged")
+	assert_eq(Techniques.practice_pick(c, d), "iron_fist", "fallback lowest below max")
+
+
 func test_untried_hint_does_not_duplicate_and_respects_limit() -> void:
 	var c := _veteran()
 	c.life_stats["encounters"] = 0

@@ -3256,7 +3256,17 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 				var line := _secret_realm_line(c, data, def, region_id, today)
 				if line != "":
 					return line
+	if not _any_practised(c):  # GUIDE-314: then the first practice level, for any learned fighting style
+		return practice_hint(c, data, region_id, today, flags, true)
 	return ""
+
+
+## GUIDE-314: true once any known technique has reached level 2 (a practice level was gained).
+static func _any_practised(c: CharacterData) -> bool:
+	for tech_id: String in c.techniques:
+		if Techniques.level(c, tech_id) >= 2:
+			return true
+	return false
 
 
 ## GUIDE-311: "Invite <name> into the <sect>[ in <region>]: you would train together" for the first named friend
@@ -5378,8 +5388,8 @@ static func practice_payoff(c: CharacterData, data: GameData, tech_id: String, r
 
 
 ## "Practise <style> on the Techniques screen..." for a newcomer with a low-level fighting style, or "" (GUIDE-020).
-static func practice_hint(c: CharacterData, data: GameData, region_id: String = "", today: int = -1, flags: Dictionary = {}) -> String:
-	var id := Techniques.practice_target(c, data)
+static func practice_hint(c: CharacterData, data: GameData, region_id: String = "", today: int = -1, flags: Dictionary = {}, fallback: bool = false) -> String:
+	var id := Techniques.practice_pick(c, data) if fallback else Techniques.practice_target(c, data)
 	if id == "":
 		return ""
 	var days := Techniques.days_to_next(c, data, id)
