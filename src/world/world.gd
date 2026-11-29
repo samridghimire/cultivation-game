@@ -1492,6 +1492,10 @@ func _decor_figure_rects() -> Array[Rect2]:
 
 
 ## Lifts labels that the screen-edge clamp pushed together (WU-281).
+## GFX-283: world px between a HUD panel's edge and the nearest world label.
+const HUD_LABEL_GAP := 4.0
+
+
 func _spread_on_screen() -> void:
 	if not is_inside_tree():
 		return
@@ -1503,7 +1507,7 @@ func _spread_on_screen() -> void:
 	if hud != null and hud.has_method("occupied_rects"):
 		var to_world := get_canvas_transform().affine_inverse()
 		for r: Rect2 in hud.occupied_rects():
-			occupied.append(to_world * r)
+			occupied.append((to_world * r).grow(HUD_LABEL_GAP))  # GFX-283: a label keeps a gap off every HUD panel edge
 		if hud.has_method("current_prompt_rect"):  # GFX-069: the [E] chip covers no label
 			var chip: Rect2 = hud.current_prompt_rect()
 			if chip.size != Vector2.ZERO:

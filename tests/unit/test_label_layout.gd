@@ -392,3 +392,14 @@ func test_person_label_avoids_other_figures() -> void:
 	var res2 := LabelLayout.resolve([label] as Array[Rect2], SCREEN, [] as Array[Rect2], {}, {0: alone}, {0: 0})
 	assert_eq(res2[0]["offset"], 0.0, "own figure is ignored")
 	assert_false(res2[0]["faded"], "not faded")
+
+
+## GFX-283: a label 2 px under a HUD panel clears it once the panel is grown by the world's label gap.
+func test_label_keeps_gap_off_hud_panel() -> void:
+	var panel := Rect2(900, 20, 300, 140)
+	var label := Rect2(1000, 162, 120, 16)
+	var rects: Array[Rect2] = [label]
+	var padded: Array[Rect2] = [panel.grow(4.0)]
+	var res := LabelLayout.resolve(rects, SCREEN, padded)
+	var moved := Rect2(label.position + Vector2(0, res[0]["offset"]), label.size)
+	assert_false(moved.intersects(padded[0]) and not res[0]["faded"])
