@@ -59,6 +59,23 @@ static func practice_pick(c: CharacterData, data: GameData) -> String:
 			continue
 		if best == "" or level(c, tech_id) < level(c, best):
 			best = tech_id
+		elif level(c, tech_id) == level(c, best) and tech_id == c.last_style:
+			best = tech_id  # GUIDE-317: among equals, the style you fight with
+	return best
+
+
+## GUIDE-317: the known combat technique carrying the most attack (bonus x level; ties: id ascending), "" if none.
+static func fighting_style(c: CharacterData, data: GameData) -> String:
+	var best := ""
+	var best_score := 0.0
+	for tech_id: String in c.techniques:
+		var def: TechniqueDef = data.techniques.get(tech_id)
+		if def == null or def.kind != "combat":
+			continue
+		var score := float(def.bonuses.get("attack", 0.0)) * level(c, tech_id)
+		if score > best_score or (score == best_score and best != "" and score > 0.0 and tech_id < best):
+			best = tech_id
+			best_score = score
 	return best
 
 

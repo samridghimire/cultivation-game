@@ -109,3 +109,41 @@ func test_is_faster_method() -> void:
 	assert_false(Techniques.is_faster_method(c, data(), "no_such_art"))
 	Techniques.learn(c, data(), "azure_cloud_heart_sutra")
 	assert_false(Techniques.is_faster_method(c, data(), "azure_cloud_heart_sutra"), "already known")
+
+
+func test_practice_pick_prefers_last_style_on_a_tie() -> void:  # GUIDE-317
+	var c := new_character()
+	c.techniques = {"iron_fist": {"level": 3, "xp": 0.0}, "burning_cinder_fist": {"level": 3, "xp": 0.0}}
+	assert_eq(Techniques.practice_pick(c, data()), "iron_fist", "learn order without a last style")
+	c.last_style = "burning_cinder_fist"
+	assert_eq(Techniques.practice_pick(c, data()), "burning_cinder_fist", "the style you fight with wins the tie")
+
+
+func test_practice_pick_lower_level_beats_last_style() -> void:  # GUIDE-317
+	var c := new_character()
+	c.techniques = {"iron_fist": {"level": 3, "xp": 0.0}, "burning_cinder_fist": {"level": 4, "xp": 0.0}}
+	c.last_style = "burning_cinder_fist"
+	assert_eq(Techniques.practice_pick(c, data()), "iron_fist")
+
+
+func test_practice_pick_skips_mastered_last_style() -> void:  # GUIDE-317
+	var c := new_character()
+	c.techniques = {"iron_fist": {"level": 3, "xp": 0.0}, "burning_cinder_fist": {"level": 10, "xp": 0.0}}
+	c.last_style = "burning_cinder_fist"
+	assert_eq(Techniques.practice_pick(c, data()), "iron_fist")
+
+
+func test_last_style_round_trips_and_old_dicts_load_empty() -> void:  # GUIDE-317 (optional key: no SAVE_VERSION bump)
+	var c := new_character()
+	c.last_style = "iron_fist"
+	assert_eq(CharacterData.from_dict(c.to_dict()).last_style, "iron_fist")
+	var d := c.to_dict()
+	d.erase("last_style")
+	assert_eq(CharacterData.from_dict(d).last_style, "")
+
+
+func test_fighting_style_is_the_top_attack_style() -> void:  # GUIDE-317
+	var c := new_character()
+	assert_eq(Techniques.fighting_style(c, data()), "")
+	c.techniques = {"iron_fist": {"level": 1, "xp": 0.0}, "metal_edge_sword": {"level": 1, "xp": 0.0}, "wind_step": {"level": 9, "xp": 0.0}}
+	assert_eq(Techniques.fighting_style(c, data()), "metal_edge_sword", "4x1 beats 2x1; no-attack styles never count")

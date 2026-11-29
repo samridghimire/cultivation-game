@@ -73,6 +73,8 @@ var equipment: Dictionary = {}
 var techniques: Dictionary = {}  # technique id -> {"level": int, "xp": float}
 ## Active main cultivation method (a known "method" technique); "" = the starter method.
 var main_method := ""
+## GUIDE-317: the combat style that carried the player's last fight ("" = none yet); optional key, old saves load as "".
+var last_style := ""
 ## Recipe ids learned from scrolls (data/recipes.json "starter" recipes are known without learning).
 var known_recipes: Array[String] = []
 var injuries: Dictionary = {}  # injury id -> days left to heal
@@ -311,6 +313,7 @@ func to_dict() -> Dictionary:
 		"equipment": equipment.duplicate(),
 		"techniques": techniques.duplicate(true),
 		"main_method": main_method,
+		"last_style": last_style,
 		"known_recipes": known_recipes.duplicate(),
 		"injuries": injuries.duplicate(),
 		"buffs": buffs.duplicate(true),
@@ -665,6 +668,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	for insight_id in saved_dao:
 		c.dao[String(insight_id)] = {"level": int(saved_dao[insight_id].get("level", 0)), "progress": float(saved_dao[insight_id].get("progress", 0))}
 	c.main_method = String(d.get("main_method", ""))
+	c.last_style = String(d.get("last_style", ""))
 	var techs: Dictionary = d.get("techniques", {})
 	for tech_id in techs:
 		c.techniques[tech_id] = {"level": int(techs[tech_id].get("level", 1)), "xp": float(techs[tech_id].get("xp", 0))}

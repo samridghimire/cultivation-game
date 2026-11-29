@@ -5029,6 +5029,8 @@ func fight_enemy(enemy: Dictionary, start_hp: int = -1, prefix: String = "") -> 
 	var pre_odds := Combat.win_chance(player, data, enemy) if start_hp < 0 and allies.is_empty() else -1.0
 	EventBus.combat_started.emit(enemy)
 	var result := Combat.resolve(player, data, enemy, rng, allies, start_hp)
+	if bool(result["victory"]):
+		player.last_style = Techniques.fighting_style(player, data)
 	last_fight_hp = int(result["player_hp"])
 	last_fight_summary = Combat.summary(result, Combat.foe_name(enemy), pre_odds) if pre_odds >= 0.0 and not bool(enemy.get("friendly", false)) else ([] as Array[String])
 	last_fight_playback = {"trace": result["trace"], "player_max": result["player_max_hp"], "enemy_max": result["enemy_max_hp"]}

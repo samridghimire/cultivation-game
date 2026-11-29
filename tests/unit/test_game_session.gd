@@ -5062,3 +5062,13 @@ func test_trial_prep_day_is_recorded_on_advance() -> void:
 	assert_eq(int(gs.world_flags[key]), 50, "not due again before 7 days")
 	Guidance.note_trial_prep(c, gs.data, 57, gs.world_flags)
 	assert_eq(int(gs.world_flags[key]), 57)
+
+
+func test_won_fight_records_last_style() -> void:  # GUIDE-317
+	var c := _start()
+	var gs := _game_state()
+	c.techniques = {"iron_fist": {"level": 10, "xp": 0.0}}
+	gs.fight("wild_boar")
+	assert_true(c.alive)
+	assert_eq(c.last_style, "iron_fist", "a won fight records the style")
+	gs.end_session()
