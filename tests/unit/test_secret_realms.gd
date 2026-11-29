@@ -38,6 +38,21 @@ func test_opening_schedule() -> void:
 
 
 ## WU-487: the screenshot helper finds a day a region's realm is open.
+func test_offset_days_shifts_the_opening() -> void:
+	var def := _def()
+	def["offset_years"] = 0
+	def["offset_days"] = 200
+	var y := Calendar.DAYS_PER_YEAR
+	assert_false(SecretRealms.is_open(def, 199))
+	assert_true(SecretRealms.is_open(def, 200))
+	assert_true(SecretRealms.is_open(def, 259))
+	assert_false(SecretRealms.is_open(def, 260))
+	assert_true(SecretRealms.is_open(def, 200 + 5 * y))
+	var vr := SecretRealms.realm(data(), "verdant_remnant")
+	assert_true(SecretRealms.is_open(vr, 200))
+	assert_false(SecretRealms.is_open(vr, 199))
+
+
 func test_next_open_day_in_region() -> void:
 	var data := GameData.new()
 	data.secret_realms = {"test_realm": _def()}
@@ -260,7 +275,7 @@ func test_realm_rivals() -> void:
 func test_closing_and_lost_inheritance() -> void:
 	var d := data()
 	var def := SecretRealms.realm(d, "verdant_remnant")
-	var open_day := int(def["offset_years"]) * Calendar.DAYS_PER_YEAR
+	var open_day := int(def["offset_years"]) * Calendar.DAYS_PER_YEAR + int(def.get("offset_days", 0))
 	var close_day := open_day + int(def["open_days"])
 	assert_false(SecretRealms.closed_between(def, open_day, close_day - 1))
 	assert_true(SecretRealms.closed_between(def, close_day - 1, close_day))
@@ -393,7 +408,7 @@ func test_game_state_posts_the_notice() -> void:
 	gs.start_session(c)
 	c.realm_index = gs.data.realm_index_of("qi_refining")
 	var def := SecretRealms.realm(gs.data, "verdant_remnant")
-	clock.total_days = int(def.get("offset_years", 0)) * Y - 40
+	clock.total_days = int(def.get("offset_years", 0)) * Y + int(def.get("offset_days", 0)) - 40
 	var before: int = bus.history.size()
 	gs.cultivate(20)
 	var found := false

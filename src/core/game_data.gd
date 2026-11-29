@@ -445,6 +445,10 @@ func _check_unique_ids(rows: Array, file: String) -> void:
 
 ## Cross-reference checks so broken content fails loudly in tests.
 func _validate() -> void:
+	for realm_id: String in secret_realms:
+		var od := int(secret_realms[realm_id].get("offset_days", 0))
+		if od < 0 or od > 359:
+			load_errors.append("secret realm %s: offset_days %d must be 0..359" % [realm_id, od])
 	if trial_lesson_per_loss < 0.0 or trial_lesson_per_loss > trial_lesson_max or trial_lesson_max > 0.5:
 		load_errors.append("sects.json trial_lessons needs 0 <= per_loss <= max <= 0.5")
 	var mate_line := String(lecture_mate.get("line", ""))

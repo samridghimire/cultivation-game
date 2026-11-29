@@ -18,7 +18,7 @@ static func _period_days(def: Dictionary) -> int:
 
 
 static func _offset_days(def: Dictionary) -> int:
-	return int(def.get("offset_years", 0)) * Calendar.DAYS_PER_YEAR
+	return int(def.get("offset_years", 0)) * Calendar.DAYS_PER_YEAR + int(def.get("offset_days", 0))
 
 
 ## Which opening `total_days` falls in (0 = the first), or -1 before the first.

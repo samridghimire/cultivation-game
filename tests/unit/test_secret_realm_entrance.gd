@@ -31,7 +31,7 @@ func _start(realm_id: String = "qi_refining") -> CharacterData:
 
 func _open_day() -> int:
 	var def := SecretRealms.realm(_gs().data, REALM)
-	return int(def.get("offset_years", 0)) * Calendar.DAYS_PER_YEAR
+	return int(def.get("offset_years", 0)) * Calendar.DAYS_PER_YEAR + int(def.get("offset_days", 0))
 
 
 func _labels(options: Array[Dictionary]) -> PackedStringArray:
@@ -44,7 +44,7 @@ func _labels(options: Array[Dictionary]) -> PackedStringArray:
 func test_opened_between_and_opening_news() -> void:
 	var d := data()
 	var def := SecretRealms.realm(d, REALM)
-	var start := int(def.get("offset_years", 0)) * Calendar.DAYS_PER_YEAR
+	var start := int(def.get("offset_years", 0)) * Calendar.DAYS_PER_YEAR + int(def.get("offset_days", 0))
 	assert_true(SecretRealms.opened_between(def, start - 30, start + 5))
 	assert_false(SecretRealms.opened_between(def, start + 1, start + 5), "already open before")
 	assert_false(SecretRealms.opened_between(def, start - 60, start - 30), "still sealed")
