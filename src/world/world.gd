@@ -1444,6 +1444,20 @@ var _walk_clear_pos := Vector2.INF
 
 
 ## Lifts labels that the screen-edge clamp pushed together (WU-281).
+## GFX-278: every drawn (non-Interactable) figure group's bodies: lecture rows, outing party, contest stage, court drill.
+func _decor_figure_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if _lecture_scene != null:
+		out.append_array(_lecture_scene.seat_rects())  # GFX-275
+	if _outing_gathering != null:
+		out.append_array(_outing_gathering.blocker_rects())  # GFX-277
+	if _contest_stage != null:
+		out.append_array(_contest_stage.figure_rects())
+	if _court_drill != null:
+		out.append_array(_court_drill.figure_rects())
+	return out
+
+
 func _spread_on_screen() -> void:
 	if not is_inside_tree():
 		return
@@ -1469,11 +1483,7 @@ func _spread_on_screen() -> void:
 			var box := Rect2(node.position - node.size / 2.0, node.size).grow(8.0)
 			if not box.intersects(node.drawn_label_rect(view)):
 				occupied.append(box)
-	var seats: Array[Rect2] = []
-	if _lecture_scene != null:
-		seats = _lecture_scene.seat_rects()  # GFX-275
-	if _outing_gathering != null:
-		seats.append_array(_outing_gathering.blocker_rects())  # GFX-277
+	var seats := _decor_figure_rects()
 	Interactable.spread_on_screen(nodes, view, occupied, player.position if player != null else Vector2.ZERO, seats)
 	_fade_labels(nodes, view, chip_world)
 

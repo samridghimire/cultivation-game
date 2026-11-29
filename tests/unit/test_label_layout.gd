@@ -378,3 +378,17 @@ func test_two_labels_clamped_against_the_right_edge_do_not_overlap() -> void:  #
 	var out := LabelLayout.resolve([a, b], view)
 	var bm := Rect2(b.position + Vector2(0, float(out[1]["offset"])), b.size)
 	assert_true(bool(out[1]["faded"]) or not bm.intersects(a))
+
+
+## GFX-278: a person's label moves off another person's body, but not off their own.
+func test_person_label_avoids_other_figures() -> void:
+	var label := Rect2(100, 100, 60, 16)
+	var other := Rect2(110, 96, 32, 40)  # B's body under A's label
+	var own := Rect2(100, 110, 32, 40)  # A's own body
+	var covers: Array[Rect2] = [other, own]
+	var res := LabelLayout.resolve([label] as Array[Rect2], SCREEN, [] as Array[Rect2], {}, {0: covers}, {0: 1})
+	assert_true(res[0]["offset"] != 0.0 or res[0]["dx"] != 0.0, "label moved off the other figure")
+	var alone: Array[Rect2] = [own]
+	var res2 := LabelLayout.resolve([label] as Array[Rect2], SCREEN, [] as Array[Rect2], {}, {0: alone}, {0: 0})
+	assert_eq(res2[0]["offset"], 0.0, "own figure is ignored")
+	assert_false(res2[0]["faded"], "not faded")

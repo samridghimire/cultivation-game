@@ -621,6 +621,9 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 			figure_rects.append(person_figure_rect(other))
 	var person_covers: Array[Rect2] = place_rects.duplicate()  # PERF-021: one list shared by every person who is not a roof themselves
 	person_covers.append_array(roof_rects)
+	var figure_base := person_covers.size()  # GFX-278: a person's name also clears every other person's body
+	person_covers.append_array(figure_rects)
+	var own_cover := {}
 	for i in ranked.size():
 		var me: Interactable = ranked[i]
 		if me.is_person():  # WU-483, WU-511: nor on the roof of a building behind them, nor on a place's name
@@ -632,6 +635,9 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 				covers[i] = roofs
 			else:
 				covers[i] = person_covers
+				var fi := figure_nodes.find(me)
+				if fi >= 0:
+					own_cover[i] = figure_base + fi
 		else:  # WU-562: a place's name never slides down onto its own art when a HUD panel pushes it
 			var own_covers: Array[Rect2] = []
 			if me.size.x >= 40.0 and me.size.y >= 40.0 and me.get("great") != true and me.art_kind != "travel":
@@ -641,7 +647,7 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 					own_covers.append(figure_rects[j])
 			if not own_covers.is_empty():
 				covers[i] = own_covers
-	var result := LabelLayout.resolve(rects, view, blockers, own, covers)
+	var result := LabelLayout.resolve(rects, view, blockers, own, covers, own_cover)
 	for i in ranked.size():
 		var node: Interactable = ranked[i]
 		var lift: float = result[i]["offset"]

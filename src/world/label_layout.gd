@@ -10,13 +10,15 @@ const MAX_STEPS := 2
 ## (or a `blockers` rect) is nudged down then up by its height (max MAX_STEPS tries each way,
 ## and never off `screen`); if it still overlaps it is marked faded and left in place.
 ## `own_blocker` (GFX-071) maps a rect index to the blocker index that rect belongs to; that one is ignored for it.
+## GFX-278: `own_cover` maps a rect index to the index in its `covers` list that is that label's own figure (ignored for it).
 ## WU-483: `covers` maps a rect index to extra rects (building sprites) only that label must clear; it then moves down first.
-static func resolve(rects: Array[Rect2], screen: Rect2, blockers: Array[Rect2] = [], own_blocker: Dictionary = {}, covers: Dictionary = {}) -> Array[Dictionary]:
+static func resolve(rects: Array[Rect2], screen: Rect2, blockers: Array[Rect2] = [], own_blocker: Dictionary = {}, covers: Dictionary = {}, own_cover: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var placed: Array[Rect2] = blockers.duplicate()
 	for ri in rects.size():
 		var rect := rects[ri]
 		var skip: int = int(own_blocker.get(ri, -1))
+		var cskip: int = int(own_cover.get(ri, -1))
 		var chosen := rect
 		var offset := 0.0
 		var dx := 0.0
@@ -27,7 +29,7 @@ static func resolve(rects: Array[Rect2], screen: Rect2, blockers: Array[Rect2] =
 			extra = given
 		else:
 			extra.assign(given)
-		if _hits(rect, placed, skip) or _hits(rect, extra):
+		if _hits(rect, placed, skip) or _hits(rect, extra, cskip):
 			faded = true
 			var step := rect.size.y + 2.0
 			var tries: Array[float] = []
@@ -39,7 +41,7 @@ static func resolve(rects: Array[Rect2], screen: Rect2, blockers: Array[Rect2] =
 				var moved := Rect2(rect.position + Vector2(0, dy), rect.size)
 				if screen.size != Vector2.ZERO and not screen.encloses(moved):
 					continue
-				if not _hits(moved, placed, skip) and not _hits(moved, extra):
+				if not _hits(moved, placed, skip) and not _hits(moved, extra, cskip):
 					chosen = moved
 					offset = dy
 					faded = false
@@ -51,7 +53,7 @@ static func resolve(rects: Array[Rect2], screen: Rect2, blockers: Array[Rect2] =
 						var moved := Rect2(rect.position + Vector2(dir * 12.0 * k, 0), rect.size)
 						if screen.size != Vector2.ZERO and not screen.encloses(moved):
 							continue
-						if not _hits(moved, placed, skip) and not _hits(moved, extra):
+						if not _hits(moved, placed, skip) and not _hits(moved, extra, cskip):
 							chosen = moved
 							dx = dir * 12.0 * k
 							faded = false

@@ -3,7 +3,7 @@ extends TestCase
 
 const NPC_SCRIPT := preload("res://src/world/interactables/npc.gd")
 const VIEW := Rect2(0, 0, 1280, 800)
-const GOLDEN := "1a22ffe72489f5036e6ba9e0ebd7b144"  # WU-595: re-pinned, a person's label also keeps off the player's figure
+const GOLDEN := "4139eb8017c7c4cc836c9821032272d5"  # GFX-278: re-pinned, a person's label also keeps off other persons' figures (WU-595: and the player's)
 
 
 func _scene_hash() -> String:

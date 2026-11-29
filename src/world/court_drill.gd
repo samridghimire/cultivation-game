@@ -138,6 +138,17 @@ static func pose_at(clock: float, row: int) -> int:
 	return posmod(int(floorf((clock - ROW_LAG * float(row)) / POSE_SECS)), 3)
 
 
+## GFX-278: the bodies of the drilling figures, so no person's name label sits on them.
+func figure_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not visible:
+		return out
+	for f: Dictionary in _figures:
+		var ts := Vector2(PixelFigure.frame(f["look"], "down", 0).get_size()) * _scale
+		out.append(Rect2(position + (f["pos"] as Vector2) + Vector2(-ts.x / 2.0, -ts.y), ts))
+	return out
+
+
 func figure_count() -> int:
 	return _figures.size()
 

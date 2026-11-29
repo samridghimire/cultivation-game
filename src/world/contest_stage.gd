@@ -139,6 +139,17 @@ func is_inner() -> bool:
 	return _inner
 
 
+## GFX-278: the bodies of the stage's figures, so no person's name label sits on them.
+func figure_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not visible:
+		return out
+	for i in _figures.size():
+		var ts := Vector2(PixelFigure.frame(_fig_looks[i], "down", 0).get_size()) * _scale
+		out.append(Rect2(position + _figures[i] + Vector2(-ts.x / 2.0, -ts.y), ts))
+	return out
+
+
 func figure_count() -> int:
 	return _figures.size()
 

@@ -306,7 +306,7 @@ func test_generated_villager_label_fades_but_hinted_one_stays() -> void:
 
 func test_spread_on_screen_ignores_labels_faded_to_nothing() -> void:
 	var view := Rect2(0, 0, 1000, 800)
-	var hidden := _npc("Same Name", Vector2(300, 300))
+	var hidden := _npc("Same Name", Vector2(390, 300))
 	var shown := _npc("Same Name", Vector2(300, 300))
 	hidden.label_fade = 0.0
 	Interactable.spread_on_screen([hidden, shown], view)
