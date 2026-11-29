@@ -185,7 +185,7 @@ static func ground_image(base: Color, rid: String, size_px: Vector2i, flowers: b
 		_scree_slopes(img, base, rid)  # GFX-159
 		_prof("scree_slopes", t0)
 		t0 = Time.get_ticks_usec() if profiling else 0
-		_alpine_life(img, rid, season, meadow_density(life.get("alpine_meadow", false)))  # GFX-175, GFX-187
+		_alpine_life(img, rid, season, meadow_density(life.get("alpine_meadow", false)), life.get("trails", []))  # GFX-175, GFX-187
 		_prof("alpine_life", t0)
 	var summer: Image = img.duplicate() if season == "Winter" and style == "paved" and not zones.is_empty() else null
 	t0 = Time.get_ticks_usec() if profiling else 0
@@ -626,7 +626,7 @@ static func meadow_density(v: Variant) -> float:
 	return 0.0
 
 
-static func _alpine_life(img: Image, rid: String, season: String, meadow: float = 0.0) -> void:
+static func _alpine_life(img: Image, rid: String, season: String, meadow: float = 0.0, trails: Array = []) -> void:
 	var size_px := Vector2i(img.get_width(), img.get_height())
 	var area := float(size_px.x * size_px.y) / 1000000.0
 	var n := maxi(4, int(area * 14.0))
@@ -639,18 +639,24 @@ static func _alpine_life(img: Image, rid: String, season: String, meadow: float 
 		var ly := int(b.y)
 		for o in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-2, 1), Vector2i(2, 1), Vector2i(0, 2)]:
 			_set_clipped(img, lx + o.x, ly + o.y, Color("8d9a5a") if (o.x + o.y) % 2 == 0 else Color("a3a86a"))
+	_alpine_outcrops(img, rid, n)
+	_alpine_trails(img, rid, trails)
 	var grass := Color("6b8248")
 	if season == "Autumn":
 		grass = Color("a8602f")
+	var tones := [grass, grass.lightened(0.14), grass.darkened(0.2)]  # GFX-279: three tones of alpine grass
 	for b in alpine_blobs(rid, "tuft", n * 8, size_px):
 		var x := int(b.x)
 		var y := int(b.y)
+		var tone: Color = tones[int(b.z) % 3]
 		for o in [Vector2i(0, 0), Vector2i(-1, -1), Vector2i(1, -2), Vector2i(0, -2)]:
-			_set_clipped(img, x + o.x, y + o.y, grass.darkened(0.12 * float(o.y == 0)))
+			_set_clipped(img, x + o.x, y + o.y, tone.darkened(0.12 * float(o.y == 0)))
 	if meadow > 0.0:
 		_alpine_meadow(img, rid, season, n, meadow)
 	match season:
 		"Spring":
+			for b in alpine_blobs(rid, "sflower", n * 3, size_px):  # GFX-279: a few small mountain flowers
+				_set_clipped(img, int(b.x), int(b.y), [Color("c6dcff"), Color("f6f8ff"), Color("f2d24b")][int(b.z) % 3])
 			# GFX-220: a sparse ridge has no white melt blobs (they read as a stray white ellipse); the turf carries the season
 			var snow_n := maxi(3, n / 2) if meadow >= 1.0 or meadow <= 0.0 else 0
 			for b in alpine_blobs(rid, "snow", snow_n, size_px):
@@ -658,6 +664,49 @@ static func _alpine_life(img: Image, rid: String, season: String, meadow: float 
 		"Summer":
 			for b in alpine_blobs(rid, "flower", n * 6, size_px):
 				_set_clipped(img, int(b.x), int(b.y), FLOWER_COLORS[int(b.z) % FLOWER_COLORS.size()])
+
+
+## GFX-279: stone outcrop patches toward the map edges: crisp grey-brown pebble clusters on a dithered darker pad, low contrast.
+static func _alpine_outcrops(img: Image, rid: String, n: int) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	if w < 200 or h < 200:
+		return
+	for i in maxi(6, n):
+		var r := absi(hash("%s|outcrop|%d" % [rid, i]))
+		var edge := r % 4
+		var along := absi(hash("%s|outcrop|%d|a" % [rid, i]))
+		var depth := 8 + absi(hash("%s|outcrop|%d|d" % [rid, i])) % 70
+		var cx := (along % w) if edge < 2 else (depth if edge == 2 else w - depth)
+		var cy := (along % h) if edge >= 2 else (depth if edge == 0 else h - depth)
+		var rad := 10 + r % 12
+		var pad := Color("55606a")
+		var stone := Color("7d8890")
+		for k in rad * 3:
+			var kh := absi(hash("%s|outcrop|%d|%d" % [rid, i, k]))
+			var px := cx + (kh % (rad * 2 + 1)) - rad
+			var py := cy + ((kh / 64) % (rad + 1)) - rad / 2
+			if Vector2(float(px - cx) / rad, float(py - cy) / (rad * 0.5)).length() > 1.0:
+				continue
+			var c := pad if kh % 3 else stone.lightened(0.08 * float(kh % 2))
+			_set_clipped(img, px, py, c)
+			if kh % 5 == 0:
+				_set_clipped(img, px + 1, py, c)
+				_set_clipped(img, px, py + 1, stone.darkened(0.25))
+
+
+## GFX-279: packed-earth side paths (life.trails, ground px rects): a 1 px darker rim, grit, no flat fill.
+static func _alpine_trails(img: Image, rid: String, trails: Array) -> void:
+	var earth := Color("7d8478")  # low contrast: a trodden strip, not a stick
+	for t: Rect2 in trails:
+		for y in range(int(t.position.y), int(t.end.y)):
+			for x in range(int(t.position.x), int(t.end.x)):
+				var hh := _ihash(_seed_of(rid, "|trail"), x, y)
+				var edge := x == int(t.position.x) or x == int(t.end.x) - 1
+				if edge and hh % 2 == 0:
+					continue  # a ragged rim
+				var c := earth.darkened(0.12) if edge else (earth.lightened(0.1) if hh % 7 == 0 else earth)
+				_set_clipped(img, x, y, c)
 
 
 ## GFX-187: a grassy mountain slope (map.alpine_meadow): moss mats, brown pine-needle drifts and short

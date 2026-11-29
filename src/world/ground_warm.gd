@@ -25,7 +25,39 @@ static func life_for(region: Dictionary, sc: float) -> Dictionary:
 			worn.append(Rect2(e.position / sc, e.size / sc))
 	for r in worn:
 		avoid.append(r)
-	return {"avoid": avoid, "worn": worn, "path_color": Color(map.get("path_color", "8a7350")), "speckle": float(map.get("speckle", 1.0)), "alpine_meadow": map.get("alpine_meadow", false)}
+	var trails: Array = []
+	if str(map.get("ground_style", "grass")) == "scree":
+		trails = _trails(map, region.get("places", []), sc)  # GFX-279
+	return {"avoid": avoid, "worn": worn, "trails": trails, "path_color": Color(map.get("path_color", "8a7350")), "speckle": float(map.get("speckle", 1.0)), "alpine_meadow": map.get("alpine_meadow", false)}
+
+
+## GFX-279: a thin packed-earth strip from the nearest road rect to each place's door (a vertical strip at the place's x,
+## ground px). Skips places that already touch a road.
+static func _trails(map: Dictionary, places: Array, sc: float) -> Array:
+	var roads: Array[Rect2] = []
+	for r in map.get("paths", []):
+		roads.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])))
+	var out: Array = []
+	if roads.is_empty():
+		return out
+	for pl in places:
+		var k := Npcs.place_keepout(pl)
+		var cx := k.get_center().x
+		var best := Rect2()
+		var best_gap := INF
+		for rd in roads:
+			if cx < rd.position.x or cx > rd.end.x:
+				continue
+			var gap := maxf(maxf(rd.position.y - k.end.y, k.position.y - rd.end.y), 0.0)
+			if gap < best_gap:
+				best_gap = gap
+				best = rd
+		if best_gap == INF or best_gap < 4.0 or best_gap > 110.0:
+			continue
+		var y0 := best.end.y if k.position.y > best.end.y else k.end.y
+		var y1 := k.position.y if k.position.y > best.end.y else best.position.y
+		out.append(Rect2((cx - 8.0) / sc, minf(y0, y1) / sc, 16.0 / sc, absf(y1 - y0) / sc))
+	return out
 
 
 ## The ground_texture arguments region `region` draws in `season` (calendar season), or {} when a sprite replaces the ground.

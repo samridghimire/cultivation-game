@@ -85,3 +85,18 @@ func test_ground_patches_have_few_colours_and_are_deterministic() -> void:
 		for x in 192:
 			seen[a.get_pixel(x, y).to_html()] = true
 	assert_true(seen.size() < 400, "no alpha gradient: %d colours" % seen.size())
+
+
+## GFX-279: scree regions get side-path strips to place doors; grass regions get none; the strips are deterministic.
+func test_scree_region_has_trails() -> void:
+	var gd := GameData.load_from_dir()
+	var azure: Dictionary = gd.regions["azure_peak"] if gd.regions.has("azure_peak") else {}
+	if azure.is_empty():
+		return
+	var a := GroundWarm.life_for(azure, 1.0)
+	var b := GroundWarm.life_for(azure, 1.0)
+	assert_true((a["trails"] as Array).size() > 0, "azure_peak has side paths")
+	assert_eq(a["trails"], b["trails"])
+	var qingshi: Dictionary = gd.regions.get("qingshi_village", {})
+	if not qingshi.is_empty():
+		assert_eq((GroundWarm.life_for(qingshi, 1.0)["trails"] as Array).size(), 0)
