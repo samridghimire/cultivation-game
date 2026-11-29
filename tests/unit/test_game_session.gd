@@ -218,8 +218,18 @@ func test_attend_year_end() -> void:
 	gs.world_flags[FriendInvite.flag_key(mate)] = true
 	clock.total_days = 335
 	var before := Sects.contribution_balance(c)
+	var got: Array = []
+	var cb := func(summary: Dictionary) -> void: got.append(summary)
+	EventBus.year_end_attended.connect(cb)
 	gs.attend_year_end()
+	EventBus.year_end_attended.disconnect(cb)
 	var def := Sects.year_end_def(c, gs.data)
+	assert_eq(got.size(), 1, "WU-669: one summary emitted")  # WU-669
+	assert_eq(int(got[0]["contribution"]), int(def["contribution"]))
+	assert_eq(String(got[0]["text"]), String(def["text"]))
+	assert_eq(got[0]["guests"].size(), 1)
+	assert_eq(String(got[0]["guests"][0]["id"]), mate)
+	assert_true(String(got[0]["guests"][0]["line"]) != "")
 	assert_eq(Sects.contribution_balance(c), before + int(def["contribution"]))
 	assert_eq(int(gs.npc_favor.get(mate, 0)), int(def["favor"]))
 	assert_eq(clock.total_days, 335 + int(def["days"]))

@@ -31,6 +31,7 @@ extends SceneTree
 ## QA-247: `--practice-level=<tech_id>` renders practice_level.png (a session that levels the art: the level-up card) and practice_row.png (a second, non-levelling session's log row).
 ## QA-247: `--reported` with --member reports to the sect through GameState (the calendar then shows duties).
 ## WU-638: `--friend-joined` with --member=<sect_id> brings Xiao Ling into the sect (she stands at its hall).
+## WU-669: `--year-end` with --member=<sect_id> (and --friend-joined): year_end_letter.png, year_end_hall.png, year_end_card.png.
 ## GFX-277: add `--outing-window` to --member=<sect_id> to start inside the sect's outing window (the party waits at the gate).
 ## WU-641: `--lecture-day` with --member=<sect_id> renders the open-lecture scene (member_<sect>.png).
 ## GFX-253: add `--contest-month` to --member=<sect> to start on the first day of that sect's contest month (the contest stage shows).
@@ -237,6 +238,8 @@ func _start() -> void:
 		c.sect["lecture_month"] = -1
 	if OS.get_cmdline_user_args().has("--outing-window") and member_shot != "":  # GFX-277
 		root.get_node("GameClock").total_days = Calendar.DAYS_PER_YEAR + int(gs.data.sects[member_shot].outing["day_min"]) + 3
+	if OS.get_cmdline_user_args().has("--year-end") and member_shot != "":  # WU-669: inside the year-end window
+		root.get_node("GameClock").total_days = Calendar.DAYS_PER_YEAR + int(gs.data.sects[member_shot].year_end["day_min"]) + 1
 	_festival_clock(gs)  # QA-198: --festival/--contest/--practice/--regular/--journal pick the day before the world is built
 	if not region_list.is_empty():
 		_drop_start_line()
@@ -612,6 +615,28 @@ func _start() -> void:
 			var mate := "xiao_ling"
 			(hud.get("_outing_card") as Control).call("open", {"region": "misty_forest", "days": 1 if day_kind else 7, "items": {"spirit_herb": 3, "qi_gathering_pill": 2, "iron_ore": 1}, "foes_won": 2, "contribution": 0 if day_kind else 15, "mate_id": mate, "favor": 3, "kind": "mate_day" if day_kind else ""})
 			hud.call("_update_modal"), "close": func() -> void: (hud.get("_outing_card") as Control).visible = false})
+		special = true
+	if OS.get_cmdline_user_args().has("--year-end") and member_shot != "":  # WU-669
+		shots.append({"name": "year_end_letter", "open": func() -> void:
+			hud.get("_banner").visible = false
+			(hud.get("_letter_card") as Control).call("open_notice", Sects.year_end_line(gs.player, gs.data, root.get_node("GameClock").total_days), {}, "xiao_ling")
+			hud.call("_update_modal"), "close": func() -> void: (hud.get("_letter_card") as Control).visible = false})
+		shots.append({"name": "year_end_hall", "open": func() -> void:
+			hud.get("_banner").visible = false
+			var hall: Node = null
+			var stack: Array[Node] = [world]
+			while not stack.is_empty() and hall == null:
+				var n: Node = stack.pop_back()
+				stack.append_array(n.get_children())
+				if n.get_script() != null and String(n.get_script().resource_path).ends_with("sect_hall.gd"):
+					hall = n
+			if hall != null:
+				(hud.get("_choice_menu") as Control).call("open_for", hall)
+			, "close": func() -> void: (hud.get("_choice_menu") as Control).call("close")})
+		shots.append({"name": "year_end_card", "open": func() -> void:
+			hud.get("_banner").visible = false
+			gs.attend_year_end()
+			hud.call("_update_modal"), "close": func() -> void: (hud.get("_year_end_card") as Control).visible = false})
 		special = true
 	if OS.get_cmdline_user_args().has("--outing-letter"):  # WU-661
 		shots.append({"name": "letter_outing", "open": func() -> void:

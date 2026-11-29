@@ -4024,12 +4024,16 @@ func attend_year_end() -> void:
 	var pay := Sects.take_year_end(player, data, GameClock.total_days)
 	EventBus.post("%s (+%d contribution)" % [String(def.get("text", "")), pay], "progress")
 	var gain := int(def.get("favor", 0))
+	var seen: Array = []
 	for g in Sects.year_end_guests(player, data, npcs, world_flags):
 		var id := String(g["id"])
 		npc_favor[id] = clampi(int(npc_favor.get(id, 0)) + gain, 0, 100)
 		var own_line := FriendInvite.sect_mate_greeting(player, data, world_flags, npcs[id], GameClock.total_days)
-		EventBus.post(own_line if own_line != "" else "%s raises a cup to you and the year." % g["name"], "progress", "", false, id)
+		var guest_line: String = own_line if own_line != "" else "%s raises a cup to you and the year." % g["name"]
+		EventBus.post(guest_line, "progress", "", false, id)
+		seen.append({"id": id, "name": String(g["name"]), "line": guest_line})
 	_pass_time(int(def.get("days", 1)), "The year-end gathering", int(def.get("days", 1)))
+	EventBus.year_end_attended.emit({"text": String(def.get("text", "")), "contribution": pay, "guests": seen})
 	EventBus.player_changed.emit()
 	SaveManager.autosave()
 

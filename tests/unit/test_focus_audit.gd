@@ -1261,6 +1261,16 @@ func test_outing_and_friend_cards_by_gamepad() -> void:
 	outing.open({"kind": "mate_day", "region": "qingshi_village", "days": 1, "items": {}, "foes_won": 0, "contribution": 0})
 	await _check_card(outing, "outing card (day out)")
 
+	var ye: YearEndCard = hud.get("_year_end_card")
+	for n in [0, 1, 3]:  # WU-669
+		var guests: Array = []
+		for i in n:
+			guests.append({"id": "friend_%d" % i, "name": "Friend %d" % i, "line": "Raises a cup."})
+		ye.open({"text": "Lamplight and wine.", "contribution": 5, "guests": guests})
+		assert_eq(ye.guest_count(), n, "year-end card shows %d guests" % n)
+		assert_eq(ye.contribution_text(), "+5 contribution")
+		await _check_card(ye, "year-end card (%d guests)" % n)
+
 	var letter: Control = hud.get("_letter_card")
 	letter.open_notice("The outing leaves at dawn.", {"kind": "join"}, "")
 	await _check_card(letter, "notice letter (join)")
