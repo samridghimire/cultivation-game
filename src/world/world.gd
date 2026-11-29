@@ -71,6 +71,7 @@ var _court_drill: CourtDrill  # GFX-241
 var _contest_stage: ContestStage  # GFX-253
 var _lecture_scene: LectureHallScene  # WU-641
 var _outing_gathering: OutingGathering  # GFX-277
+var _year_end_courtyard: YearEndCourtyard  # GFX-285
 var _follower: Follower  # GFX-280
 var _stage_month := -1  # GFX-255
 var _water_life: WaterLife
@@ -238,6 +239,7 @@ func _on_days_advanced(_days: int) -> void:
 		_refresh_court_drill()
 		_refresh_contest_stage()
 	_refresh_outing_gathering()
+	_refresh_year_end_courtyard()
 	_refresh_follower()
 	_refresh_lecture_scene()  # WU-641: the lecture window opens with the month and closes once attended
 	queue_redraw()  # WU-494: the jetty project may have moved on
@@ -312,6 +314,7 @@ func _refresh_ambient() -> void:
 	_refresh_contest_stage()
 	_refresh_lecture_scene()
 	_refresh_outing_gathering()
+	_refresh_year_end_courtyard()
 	_refresh_follower()
 	_stage_month = Calendar.month_of(GameClock.total_days)
 	if _ambient != null:
@@ -429,6 +432,23 @@ func _refresh_outing_gathering() -> void:
 	var sect: SectDef = GameState.data.sects[String(GameState.player.sect["id"])] if on else null
 	_outing_gathering.setup(on, sect, SectCourt.gate(_region))
 	_spread_on_screen()
+
+
+## GFX-285: lanterns and the friend guests in the hall courtyard while the year-end gathering is open.
+func _refresh_year_end_courtyard() -> void:
+	if _year_end_courtyard == null:
+		_year_end_courtyard = YearEndCourtyard.new()
+		_year_end_courtyard.name = "YearEndCourtyard"
+		add_child(_year_end_courtyard)
+		move_child(_year_end_courtyard, 0)
+	var rid := String(_region.get("id", GameState.current_region))
+	var on := YearEndCourtyard.staged(GameState.player, GameState.data, rid, GameClock.total_days)
+	var found := _contest_hall(rid) if on else {}
+	if found.is_empty():
+		_year_end_courtyard.setup(false, null, Rect2(), 0)
+		return
+	var guests := Sects.year_end_guests(GameState.player, GameState.data, GameState.npcs, GameState.world_flags)
+	_year_end_courtyard.setup(true, GameState.data.sects[String(found["sect"])], SectCourt.court_rect(found["place"], _region), guests.size())
 
 
 ## GFX-280: today's companion friend walks behind the player; their own NPC node hides meanwhile.
@@ -1484,6 +1504,8 @@ func _decor_figure_rects() -> Array[Rect2]:
 		out.append_array(_lecture_scene.seat_rects())  # GFX-275
 	if _outing_gathering != null:
 		out.append_array(_outing_gathering.blocker_rects())  # GFX-277
+	if _year_end_courtyard != null:
+		out.append_array(_year_end_courtyard.figure_rects())  # GFX-285
 	if _contest_stage != null:
 		out.append_array(_contest_stage.figure_rects())
 	if _court_drill != null:

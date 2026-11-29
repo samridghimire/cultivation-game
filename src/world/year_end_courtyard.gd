@@ -1,0 +1,113 @@
+class_name YearEndCourtyard
+extends Node2D
+## GFX-285: while a member's sect year-end gathering is open (Sects.year_end_phase == "open") and they stand in the
+## sect's home region, the hall courtyard hangs 2-4 red paper lanterns on posts (a slow sway unless reduce-motion)
+## and the sect-mate friends who are guests (Sects.year_end_guests) stand in it. Decoration only; staged() and
+## layout() are pure, the node only draws.
+
+const MAX_GUESTS := 3
+const POST_H := 54.0
+
+var _lanterns: Array[Vector2] = []  # post foot positions
+var _guests: Array[Dictionary] = []  # {pos, look}
+var _scale := 3.0
+var _t := 0.0
+var _sway := true
+
+
+## True when `c` is a member whose year-end gathering is open and the sect's home is `region_id`.
+static func staged(c: CharacterData, data: GameData, region_id: String, total_days: int) -> bool:
+	if c == null or c.is_rogue() or not data.sects.has(String(c.sect["id"])):
+		return false
+	if (data.sects[String(c.sect["id"])] as SectDef).home_region != region_id:
+		return false
+	return Sects.year_end_phase(c, data, total_days) == "open"
+
+
+## {posts: Array[Vector2], guests: Array[Vector2]}: posts stand along the court's south edge (4 when it is wide
+## enough, else 2); guests stand a row above them, centred, `guest_count` capped at MAX_GUESTS.
+static func layout(court: Rect2, guest_count: int) -> Dictionary:
+	var y := court.end.y - 8.0
+	var xs: Array[float] = [court.position.x + 12.0, court.end.x - 12.0]
+	if court.size.x >= 160.0:
+		xs.insert(1, court.position.x + court.size.x * 0.33)
+		xs.insert(2, court.position.x + court.size.x * 0.67)
+	var posts: Array[Vector2] = []
+	for x in xs:
+		posts.append(Vector2(x, y))
+	var n := clampi(guest_count, 0, MAX_GUESTS)
+	var guests: Array[Vector2] = []
+	for i in n:
+		guests.append(Vector2(court.get_center().x + (float(i) - (n - 1) / 2.0) * 34.0, y - 14.0))
+	return {"posts": posts, "guests": guests}
+
+
+func setup(on: bool, sect_def: SectDef, court: Rect2, guest_count: int) -> void:
+	_lanterns.clear()
+	_guests.clear()
+	visible = on and sect_def != null and court.size != Vector2.ZERO
+	set_process(false)
+	if not visible:
+		queue_redraw()
+		return
+	_scale = float(Sprites.scale())
+	_sway = not MotionFx.reduced()
+	var robe := Color(sect_def.robe_color) if sect_def.robe_color != "" else PixelFigure.DEFAULT_ROBE
+	var lay := layout(court, guest_count)
+	_lanterns.assign(lay["posts"])
+	for i in (lay["guests"] as Array).size():
+		var look := PlaceLooks.figure_look({"robe": robe.to_html(false), "style": "bun" if i % 2 == 0 else "hood"}, Color.GRAY)
+		_guests.append({"pos": lay["guests"][i], "look": look})
+	set_process(_sway)
+	queue_redraw()
+
+
+func lantern_count() -> int:
+	return _lanterns.size() if visible else 0
+
+
+func guest_count() -> int:
+	return _guests.size() if visible else 0
+
+
+## World rects place labels must clear: each guest's body.
+func figure_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not visible:
+		return out
+	for g: Dictionary in _guests:
+		var ts := Vector2(PixelFigure.frame(g["look"], "down", 0).get_size()) * _scale
+		out.append(Rect2((g["pos"] as Vector2) + Vector2(-ts.x / 2.0, -ts.y), ts))
+	return out
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not visible:
+		return
+	var line := Color("2b2118")
+	for i in _lanterns.size():
+		var foot := _lanterns[i]
+		var top := foot + Vector2(0, -POST_H)
+		var swing := sin(_t * 1.4 + float(i)) * 2.5 if _sway else 0.0
+		draw_line(foot, top, Color("6b4e2e"), 3.0)
+		draw_line(top, top + Vector2(10, 0), Color("6b4e2e"), 3.0)
+		var hang := top + Vector2(10, 0)
+		var body := hang + Vector2(swing, 6.0)
+		draw_line(hang, body, line, 1.0)
+		var r := Rect2(body + Vector2(-7, 0), Vector2(14, 18))
+		draw_rect(r.grow(3.0), Color(1.0, 0.45, 0.2, 0.18))
+		draw_rect(r, Color("c4362c"))
+		draw_rect(r, line, false, 1.0)
+		draw_line(r.position + Vector2(0, 9), r.position + Vector2(14, 9), Color("f2c14e"), 1.0)
+		draw_line(body + Vector2(0, 18), body + Vector2(0, 24), Color("f2c14e"), 1.0)
+	for g: Dictionary in _guests:
+		var p: Vector2 = g["pos"]
+		var tex := PixelFigure.frame(g["look"], "down", 0)
+		var ts := Vector2(tex.get_size()) * _scale
+		PlaceArt.ellipse(self, p + Vector2(0, 1), Vector2(ts.x * 0.35, 3.0), Color(0, 0, 0, 0.22))
+		draw_texture_rect(tex, Rect2(p - Vector2(ts.x / 2.0, ts.y), ts), false)

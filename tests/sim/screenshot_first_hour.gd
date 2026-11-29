@@ -31,7 +31,7 @@ extends SceneTree
 ## QA-247: `--practice-level=<tech_id>` renders practice_level.png (a session that levels the art: the level-up card) and practice_row.png (a second, non-levelling session's log row).
 ## QA-247: `--reported` with --member reports to the sect through GameState (the calendar then shows duties).
 ## WU-638: `--friend-joined` with --member=<sect_id> brings Xiao Ling into the sect (she stands at its hall).
-## WU-669: `--year-end` with --member=<sect_id> (and --friend-joined): year_end_letter.png, year_end_hall.png, year_end_card.png.
+## WU-669: `--year-end` with --member=<sect_id> (and --friend-joined): year_end_letter.png, year_end_hall.png, year_end_court.png (GFX-285: lanterns and guests), year_end_card.png.
 ## GFX-277: add `--outing-window` to --member=<sect_id> to start inside the sect's outing window (the party waits at the gate).
 ## WU-641: `--lecture-day` with --member=<sect_id> renders the open-lecture scene (member_<sect>.png).
 ## GFX-253: add `--contest-month` to --member=<sect> to start on the first day of that sect's contest month (the contest stage shows).
@@ -633,6 +633,16 @@ func _start() -> void:
 			if hall != null:
 				(hud.get("_choice_menu") as Control).call("open_for", hall)
 			, "close": func() -> void: (hud.get("_choice_menu") as Control).call("close")})
+		shots.append({"name": "year_end_court", "open": func() -> void:  # GFX-285: lanterns and guests in the courtyard
+			hud.get("_banner").visible = false
+			var stack2: Array[Node] = [world]
+			while not stack2.is_empty():
+				var n2: Node = stack2.pop_back()
+				stack2.append_array(n2.get_children())
+				if n2.get_script() != null and String(n2.get_script().resource_path).ends_with("sect_hall.gd"):
+					world.get_node("Player").position = (n2 as Node2D).position + Vector2(0, 150)
+					break
+			, "close": func() -> void: pass})
 		shots.append({"name": "year_end_card", "open": func() -> void:
 			hud.get("_banner").visible = false
 			gs.attend_year_end()
