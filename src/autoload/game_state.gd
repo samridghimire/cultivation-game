@@ -2868,6 +2868,9 @@ func spar_with(npc_id: String) -> void:
 			text += " " + grad
 			grad_line = grad
 	EventBus.post(text, "progress")
+	var own_spar := Folk.spar_line(data.npcs.get(npc_id, {}), GameClock.total_days, player.name)  # C-440
+	if own_spar != "":
+		EventBus.post(own_spar, "progress")
 	var spar_terms_days := int(Mentorship.teacher_bout_terms(data)["practice_days"]) if style != "" else int(Mentorship.spar_terms(data)["practice_days"])
 	var bout_levels: PackedStringArray = result["levels"]
 	EventBus.spar_resolved.emit(Mentorship.spar_result_lines(npc.name, won, result["practiced"], spar_terms_days, int(result["favor"]), bout_levels, grad_line))
