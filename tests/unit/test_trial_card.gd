@@ -189,6 +189,16 @@ func test_lost_lines_pure() -> void:
 	assert_eq(unhurt[2], "You come away unhurt.")
 
 
+## WU-670: the lost card prints the advice once (as the Prepare row), even after an offer card filled the rows.
+func test_lost_card_advice_once() -> void:
+	var card := TrialCard.new()
+	card._fill_prep(PackedStringArray(["Old advice."]))
+	card.open_lost("Azure Cloud Sect", {"examiner": "Elder Wen", "advice": "Heal first: you are injured.", "chance": 0.25})
+	assert_eq(card.all_text().count("Heal first: you are injured."), 1, card.all_text())
+	assert_eq(card.prep_text(), "Heal first: you are injured.")
+	card.free()
+
+
 ## WU-624: the lesson lines show only once something was learned.
 func test_lesson_lines_only_when_learned() -> void:
 	assert_eq(TrialCard.lost_lesson_line({"lesson": 0.0}), "")

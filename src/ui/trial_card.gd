@@ -180,10 +180,11 @@ func open_lost(sect_name: String, info: Dictionary, color: Color = UIStyle.ACCEN
 	arena.queue_redraw()
 	var lines := lost_lines(info)
 	_foe.text = lines[0]
-	_odds.text = lines[1]
+	_odds.text = lines[3]  # WU-670: the advice is shown once, as the Prepare row below
 	_odds.remove_theme_color_override("font_color")
+	_fill_prep(PackedStringArray([lines[1]]) if lines[1] != "" else PackedStringArray())
 	_safe.text = lines[2]
-	_perks.text = lines[3]
+	_perks.text = ""
 	var learned := lost_lesson_line(info)  # WU-624
 	if learned != "":
 		_perks.text = (_perks.text + "\n" + learned).strip_edges()
@@ -253,7 +254,15 @@ func wait_button() -> Button:
 
 
 func all_text() -> String:
-	return "\n".join([_title.text, _subtitle.text, _foe.text, _odds.text, _safe.text, _perks.text])
+	return "\n".join([_title.text, _subtitle.text, _foe.text, _odds.text, prep_text(), _safe.text, _perks.text])
+
+
+## WU-670: the text of every "Prepare" row.
+func prep_text() -> String:
+	var out: PackedStringArray = []
+	for row in _prep.get_children():
+		out.append((row.get_child(1) as Label).text)
+	return "\n".join(out)
 
 
 func _unhandled_input(event: InputEvent) -> void:
