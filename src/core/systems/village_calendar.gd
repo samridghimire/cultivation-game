@@ -6,7 +6,7 @@ extends RefCounted
 const MAX_REMINDERS := 3
 ## SKIP-001: dated kinds that cut a long meditation short (not markets, forage, seasons, almanac or festival months).
 const WAKE_KINDS := ["festival_day", "festival_active", "hunt", "great_beast", "field", "rent", "request", "secret_realm", "event", "birthday"]
-const KIND_ORDER := ["market", "lecture", "sect_contest", "duty", "hunt", "festival_active", "festival_day", "festival_month", "birthday", "field", "rent", "request", "secret_realm", "event", "forage", "season", "almanac"]
+const KIND_ORDER := ["market", "lecture", "sect_contest", "year_end", "outing", "duty", "hunt", "festival_active", "festival_day", "festival_month", "birthday", "field", "rent", "request", "secret_realm", "event", "forage", "season", "almanac"]
 
 
 ## CAL-009: "Your birthday" plus the birthdays of a living spouse and children in [start, start + span), region "" (anywhere).
@@ -231,6 +231,27 @@ static func _sect_dates(out: Array[Dictionary], data: GameData, c: CharacterData
 			if Sects.check_contest(c, data, day2) == "":
 				out.append({"day": day2, "kind": "sect_contest", "region": region, "hall": Sects.hall_name(data, region, c), "text": "%s (all month, at the hall)" % ("Inner-sect contest" if Sects.is_inner_contest(c, data) else "Outer-sect contest")})
 		m0 += Calendar.DAYS_PER_MONTH
+	_yearly_windows(out, data, c, start, end, region)
+
+
+## WU-671: the year-end gathering and the autumn outing windows inside [start, end), skipping a year already attended.
+static func _yearly_windows(out: Array[Dictionary], data: GameData, c: CharacterData, start: int, end: int, region: String) -> void:
+	var rows := [
+		["year_end", Sects.year_end_def(c, data), "year_end_year", "Year-end gathering (at the hall)"],
+		["outing", Sects.outing_def(c, data), "outing_year", "Autumn outing (join at the hall)"],
+	]
+	for row: Array in rows:
+		var def: Dictionary = row[1]
+		if def.is_empty() or (row[0] == "year_end" and Sects.needs_report(c)):
+			continue
+		for year in range(start / Calendar.DAYS_PER_YEAR, maxi(start, end - 1) / Calendar.DAYS_PER_YEAR + 1):
+			if int(c.sect.get(row[2], -1)) == year + 1:  # Calendar.year_of is 1-based
+				continue
+			var first := year * Calendar.DAYS_PER_YEAR + int(def["day_min"])
+			var last := year * Calendar.DAYS_PER_YEAR + int(def["day_max"])
+			if last < start or first >= end:
+				continue
+			out.append({"day": maxi(first, start), "kind": row[0], "region": region, "last_day": last, "text": row[3]})
 
 
 ## CAL-002: the player's own dated things inside [start, end).

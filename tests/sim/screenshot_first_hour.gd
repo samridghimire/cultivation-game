@@ -32,6 +32,7 @@ extends SceneTree
 ## QA-247: `--reported` with --member reports to the sect through GameState (the calendar then shows duties).
 ## WU-638: `--friend-joined` with --member=<sect_id> brings Xiao Ling into the sect (she stands at its hall).
 ## WU-669: `--year-end` with --member=<sect_id> (and --friend-joined): year_end_letter.png, year_end_hall.png, year_end_court.png (GFX-285: lanterns and guests), year_end_card.png.
+## WU-671: `--coming-up` with --member=<sect_id>: 20 days before the year-end window; coming_up_hud.png (the card line) and coming_up_calendar.png (after the calendar key).
 ## GFX-277: add `--outing-window` to --member=<sect_id> to start inside the sect's outing window (the party waits at the gate).
 ## WU-641: `--lecture-day` with --member=<sect_id> renders the open-lecture scene (member_<sect>.png).
 ## GFX-253: add `--contest-month` to --member=<sect> to start on the first day of that sect's contest month (the contest stage shows).
@@ -240,6 +241,10 @@ func _start() -> void:
 		root.get_node("GameClock").total_days = Calendar.DAYS_PER_YEAR + int(gs.data.sects[member_shot].outing["day_min"]) + 3
 	if OS.get_cmdline_user_args().has("--year-end") and member_shot != "":  # WU-669: inside the year-end window
 		root.get_node("GameClock").total_days = Calendar.DAYS_PER_YEAR + int(gs.data.sects[member_shot].year_end["day_min"]) + 1
+	if OS.get_cmdline_user_args().has("--coming-up") and member_shot != "":  # WU-671
+		c.sect["reported"] = true
+		c.sect["lecture_month"] = Sects._month_index(Calendar.DAYS_PER_YEAR + int(gs.data.sects[member_shot].year_end["day_min"]) - 20)
+		root.get_node("GameClock").total_days = Calendar.DAYS_PER_YEAR + int(gs.data.sects[member_shot].year_end["day_min"]) - 20
 	_festival_clock(gs)  # QA-198: --festival/--contest/--practice/--regular/--journal pick the day before the world is built
 	if not region_list.is_empty():
 		_drop_start_line()
@@ -615,6 +620,21 @@ func _start() -> void:
 			var mate := "xiao_ling"
 			(hud.get("_outing_card") as Control).call("open", {"region": "misty_forest", "days": 1 if day_kind else 7, "items": {"spirit_herb": 3, "qi_gathering_pill": 2, "iron_ore": 1}, "foes_won": 2, "contribution": 0 if day_kind else 15, "mate_id": mate, "favor": 3, "kind": "mate_day" if day_kind else ""})
 			hud.call("_update_modal"), "close": func() -> void: (hud.get("_outing_card") as Control).visible = false})
+		special = true
+	if OS.get_cmdline_user_args().has("--coming-up") and member_shot != "":  # WU-671
+		shots.append({"name": "coming_up_hud", "open": func() -> void:
+			hud.get("_banner").visible = false
+			hud.call("_refresh")
+			# The shot's card is not "quiet" (Today/Season lines), so the line is fed through the HUD's own formatting.
+			var ev: Dictionary = Guidance.coming_up_event(gs.player, gs.data, gs.npcs, gs.world_flags, gs.current_region, root.get_node("GameClock").total_days, gs.npc_favor)
+			print("coming_up_event: ", ev)
+			hud.call("_set_hint_text", hud.call("_mark_coming_up", PackedStringArray([String(ev.get("line", ""))]))), "close": func() -> void: pass})
+		shots.append({"name": "coming_up_calendar", "open": func() -> void:
+			hud.get("_banner").visible = false
+			var key := InputEventAction.new()
+			key.action = "open_calendar"
+			key.pressed = true
+			hud.call("_unhandled_input", key), "close": func() -> void: (hud.get("_built_screens")["open_calendar"] as Control).call("close")})
 		special = true
 	if OS.get_cmdline_user_args().has("--year-end") and member_shot != "":  # WU-669
 		shots.append({"name": "year_end_letter", "open": func() -> void:

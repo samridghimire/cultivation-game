@@ -219,6 +219,8 @@ static func calendar_kind(kind: String, season_name: String = "") -> Texture2D:
 			return _glyph("cal_event", CALENDAR_MORE, "event")
 		"field", "rent", "request", "secret_realm", "event", "forage", "lecture", "duty", "sect_contest":
 			return _glyph("cal_" + kind, CALENDAR_MORE, kind)
+		"year_end", "outing":  # WU-671: the sect's yearly days share the contest seal
+			return _glyph("cal_" + kind, CALENDAR_MORE, "sect_contest")
 		"great_beast", "hunt":  # GFX-078: the hunt has its own crossed-spears glyph
 			return _glyph("cal_" + kind, CALENDAR_MORE, kind)
 	return null

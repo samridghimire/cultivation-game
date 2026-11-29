@@ -16,7 +16,7 @@ const ICON_PX := 20
 const LEGEND_PX := 12
 const KIND_NAMES := {"market": "Market", "festival_active": "Festival", "festival_day": "Festival", "festival_month": "Festival month", "birthday": "Birthday",
 	"field": "Crop", "rent": "Rent", "request": "Request", "secret_realm": "Secret realm", "event": "Event", "great_beast": "Great beast", "hunt": "Village hunt", "forage": "Forage", "season": "Season",
-	"lecture": "Lecture", "duty": "Sect duty", "sect_contest": "Contest"}
+	"lecture": "Lecture", "duty": "Sect duty", "sect_contest": "Contest", "year_end": "Gathering", "outing": "Outing"}
 const SEASON_TINT := {"Spring": Color("f2a7c3"), "Summer": Color("f0c33c"), "Autumn": Color("e0873a"), "Winter": Color("9fd0f0")}
 const DIM := Color(0.5, 0.5, 0.55)
 const FESTIVAL_BG := Color(0.55, 0.22, 0.2, 0.35)
@@ -31,7 +31,9 @@ var _detail: Label
 var _legend: HBoxContainer
 var _omen_legend: HBoxContainer  ## WU-513: the almanac glyph legend row
 var _close_button: Button
-var _offset := 0  ## 0 = this month, 1 = next month
+var _offset := 0  ## 0 = this month, 1 = next month (2 only through open_on)
+var _target_day := 0  ## WU-671: the day open_on focuses (0 = the default)
+const MAX_OFFSET := 2
 var _grid_entries: Dictionary = {}
 var _menu: ChoiceMenu
 var _mark_source: MarkSource
@@ -104,6 +106,17 @@ static func _is_shoulder(event: InputEvent, button: int) -> bool:
 
 func open() -> void:
 	_offset = 0
+	_target_day = 0
+	_build()
+	visible = true
+	_grab_focus_day.call_deferred()
+
+
+## WU-671: opens on the month holding total day `day` (this month to two months ahead) with that day focused.
+func open_on(day: int) -> void:
+	var rel := (VillageCalendar.month_start(day) - VillageCalendar.month_start(GameClock.total_days)) / Calendar.DAYS_PER_MONTH
+	_offset = clampi(rel, 0, MAX_OFFSET)
+	_target_day = Calendar.day_of(day) if rel >= 0 and rel <= MAX_OFFSET else 0
 	_build()
 	visible = true
 	_grab_focus_day.call_deferred()
@@ -122,6 +135,7 @@ func set_month_offset(offset: int) -> void:
 	if offset == _offset:
 		return
 	_offset = offset
+	_target_day = 0
 	_build()
 	_grab_focus_day.call_deferred()
 
@@ -134,7 +148,7 @@ func _grab_focus_day() -> void:
 	if not visible or not is_inside_tree() or _grid.get_child_count() == 0:
 		return
 	var today := GameClock.total_days
-	var day := Calendar.day_of(today) if _offset == 0 else 1
+	var day := _target_day if _target_day > 0 else (Calendar.day_of(today) if _offset == 0 else 1)
 	_cell(day).grab_focus()
 
 
@@ -262,7 +276,7 @@ func _build() -> void:
 		_cells[d] = cell
 	_build_legend(season)
 	_add_omen_legend()
-	_show_day(Calendar.day_of(today) if _offset == 0 else 1)
+	_show_day(_target_day if _target_day > 0 else (Calendar.day_of(today) if _offset == 0 else 1))
 
 
 ## Legend under the grid: one icon + name per kind present this month (festival kinds share a glyph and a name).
@@ -419,6 +433,7 @@ func _on_cell_pressed(d: int) -> void:
 
 func _refresh_keep_focus(d: int) -> void:
 	_focus_day = d
+	_target_day = 0
 	_build()
 	_show_day(d)
 

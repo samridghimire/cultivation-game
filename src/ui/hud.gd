@@ -48,6 +48,7 @@ var _lives_badge: Label  # WU-340: the same gold "!" beside the Lives label whil
 var _hint_icons: Control  # WU-471: the icon column left of the hint label
 var _hint_badge: Label  # WU-284: gold "!" over the first hint when it names a place here
 var _hint_lines: PackedStringArray = []
+var _coming_day := -1  ## WU-671: the day of the Next steps card's "Coming up" line, or -1
 var _hint_full := ""  ## GFX-016: the hint text before the line cap.
 var _goal: Label
 var _hunt: Label
@@ -524,7 +525,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				screen.close()
 			else:
 				_close_screens()
-				screen.open()
+				if action == "open_calendar" and _coming_day >= 0:  # WU-671
+					(screen as CalendarScreen).open_on(_coming_day)
+				else:
+					screen.open()
 				_update_modal()
 			return
 
@@ -969,6 +973,7 @@ func _refresh() -> void:
 		# GUIDE-031: ask for a few extra so hints that repeat the goal can be dropped without leaving the panel short.
 		hints = Guidance.hints(p, data, GameState.hint_density(), hint_count + 2, GameState.npcs, GameState.world_flags, GameState.current_region, GameClock.total_days, GameState.npc_favor, true)
 		hints = Guidance.drop_goal_echoes(goal, hints).slice(0, hint_count)
+	hints = _mark_coming_up(hints)
 	var hunt := hunt_line(p, data, GameClock.total_days)
 	_hunt.text = Guidance.short_fight_line(hunt, data)
 	_hunt.tooltip_text = hunt
@@ -995,6 +1000,23 @@ func _on_setting_changed(key: String, _v: Variant) -> void:
 		_queue_fair_fight()
 	elif key == "key_help":
 		_refresh_key_hints()
+
+
+## WU-671: the "Coming up" line gets the calendar key ("... in 3 weeks. (Y)") and remembers its day for `open_on`.
+func _mark_coming_up(lines: PackedStringArray) -> PackedStringArray:
+	_coming_day = -1
+	for i in lines.size():
+		if not lines[i].begins_with("Coming up:"):
+			continue
+		var ev := Guidance.coming_up_event(GameState.player, GameState.data, GameState.npcs, GameState.world_flags, GameState.current_region, GameClock.total_days, GameState.npc_favor)
+		if ev.is_empty():
+			break
+		_coming_day = int(ev["day"])
+		var key := InputConfig.current_label("open_calendar")
+		if key != "":
+			lines[i] = "%s (%s)" % [lines[i], key]
+		break
+	return lines
 
 
 ## Coalesces the signals one action emits (player_changed, days_advanced...) into one recompute per frame.

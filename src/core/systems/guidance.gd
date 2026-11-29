@@ -3293,8 +3293,17 @@ const COMING_UP_MAX_CHARS := 80
 ## tasks, a Friend+ birthday, a secret realm opening). "" when `quiet_card` is false (a stronger line is already on the card)
 ## or nothing is near. Every date comes from the event's own system. Pure.
 static func coming_up_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int, favor: Dictionary = {}, quiet_card: bool = true) -> String:
-	if not quiet_card or today < 0:
+	if not quiet_card:
 		return ""
+	var ev := coming_up_event(c, data, people, flags, region_id, today, favor)
+	return String(ev.get("line", ""))
+
+
+## WU-671: the nearest event `coming_up_hint` names, as {"day", "days", "text", "line"} (`text` = the event, `line` = the
+## card line), or {} when nothing is near. The calendar opens on `day`. Pure.
+static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int, favor: Dictionary = {}) -> Dictionary:
+	if today < 0:
+		return {}
 	var best_days := COMING_UP_DAYS + 1
 	var best := ""
 	var hall := ""
@@ -3328,11 +3337,11 @@ static func coming_up_hint(c: CharacterData, data: GameData, people: Dictionary,
 		best_days = days
 		best = String(event[1])
 	if best == "":
-		return ""
+		return {}
 	var line := "Coming up: %s in %s." % [best, Calendar.format_rough(best_days)]
 	if line.length() > COMING_UP_MAX_CHARS and best.contains(" at "):
 		line = "Coming up: %s in %s." % [best.get_slice(" at ", 0), Calendar.format_rough(best_days)]
-	return line
+	return {"day": today + best_days, "days": best_days, "text": best, "line": line}
 
 
 ## SECT-059: true when every line is a goal, meditation or fight line (nothing stronger for the player to do).
