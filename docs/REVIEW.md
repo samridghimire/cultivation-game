@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 767bdf9
+Last reviewed commit: e4671bd
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2721,3 +2721,16 @@ Last reviewed commit: 767bdf9
     balance diff it traced to SIM-048 (SIM-051 baseline refresh is queued). SIM-050: the sim never invites a friend into
     its sect, so the mate day is never measured. RV-020's retaken `_start_time_skip()` means the outing summary covers only
     the return leg, not the exploration day. Renders (WU-659/661/663, GFX-277) not re-viewed by me.
+- 2026-11-29 (reviewer): reviewed 767bdf9..e4671bd (SIM-051, C-439, GUIDE-309, WU-665, GUIDE-311, SECT-057, GFX-278, SIM-049,
+  C-440; [PLAN]/[REVIEW] skipped). Main green before and after (tools/test.sh ALL CHECKS PASSED). No BACKLOG/CHANGELOG edits
+  by workers; no new binary assets; no SAVE_VERSION change (C-439's `sect_mate_asks`, C-440's `spar_lines` and SECT-057's
+  `max_road_days` are optional and validated). WU-665's friend-meditation pending dict fixes GFX-277's bound-Callable
+  double-connect note from last run.
+  - Fixed (one [REVIEW] commit): GFX-278 inserted `_decor_figure_rects()` between `_spread_on_screen()` and its `##` doc
+    comment, so the WU-281 comment documented the wrong function; moved back.
+  - Notes (not filed): SECT-057's default `max_road_days` 2 with 6-10 day roads means every sect's day out (and FOLK-061's
+    mate day) now explores the home region for one day; the worker flagged it as a follow-up for the owner/planner. The
+    outing notice shows the senior member's face but the letter's figure stays the generic one. GUIDE-309 measured that
+    its three new firsts never fire for the sim player in year 1 (no recipe, no realm open, requests unanswered), so the
+    hint is untested in the sim. GUIDE-311 and GFX-278 skipped their renders/24-month measurement (listed as follow-ups).
+    C-439 asks use stand-in items because the spec's items don't exist.

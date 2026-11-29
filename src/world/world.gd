@@ -1443,7 +1443,6 @@ var _walk_clear_clock := 0.0  ## WU-569
 var _walk_clear_pos := Vector2.INF
 
 
-## Lifts labels that the screen-edge clamp pushed together (WU-281).
 ## GFX-278: every drawn (non-Interactable) figure group's bodies: lecture rows, outing party, contest stage, court drill.
 func _decor_figure_rects() -> Array[Rect2]:
 	var out: Array[Rect2] = []
@@ -1458,6 +1457,7 @@ func _decor_figure_rects() -> Array[Rect2]:
 	return out
 
 
+## Lifts labels that the screen-edge clamp pushed together (WU-281).
 func _spread_on_screen() -> void:
 	if not is_inside_tree():
 		return
