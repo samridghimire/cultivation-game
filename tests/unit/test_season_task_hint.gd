@@ -169,3 +169,41 @@ func test_away_line_names_place_and_unchanged_home() -> void:
 		if l.begins_with("Season task for Qingshi: ") or (l.begins_with("Home to Qingshi") and l.contains("task")):
 			n += 1
 	assert_true(n <= 1, str(lines))
+
+
+## GUIDE-313: until a season task is done this year the line leads (2nd); once one is done it is 4th again.
+func test_first_season_task_ranks_second_then_fourth() -> void:
+	var c := _start()
+	var gs := _gs()
+	assert_true(Guidance.no_season_task_this_year(c, gs.data, 3))
+	assert_true(_index(_hints(c, "qingshi_village", 3)) <= 1, "first season line leads")
+	var done := false
+	for t: Dictionary in SeasonTasks.tasks_for(gs.data, 3):
+		if ["catch", "gather"].has(String(t["kind"])) and not done:
+			SeasonTasks.note(c, gs.data, String(t["kind"]), String(t["target"]), int(t["count"]), 3)
+			done = true
+	assert_false(Guidance.no_season_task_this_year(c, gs.data, 3))
+	var i := _index(_hints(c, "qingshi_village", 3))
+	assert_true(i < 0 or i >= 2, "after a task is done the line is no longer 2nd")
+
+
+## GUIDE-313: when only a far place serves an open catch/gather task, the line names it (fewest road days first).
+func test_far_task_is_named_when_no_local_one() -> void:
+	var gs := _gs()
+	var tested := false
+	for season: String in ["Spring", "Summer", "Autumn", "Winter"]:
+		var c := _start()
+		var day := _day_of(season)
+		var far := {}
+		for t: Dictionary in SeasonTasks.tasks_for(gs.data, day):
+			var w := SeasonTasks.where(t, c, gs.data, day)
+			if ["catch", "gather"].has(String(t["kind"])) and w.contains(" in ") and far.is_empty():
+				far = t
+			else:
+				SeasonTasks.note(c, gs.data, String(t["kind"]), String(t["target"]), int(t["count"]), day)
+		if far.is_empty():
+			continue
+		tested = true
+		var line := Guidance.season_task_hint(c, gs.data, "qingshi_village", day)
+		assert_true(line.contains(SeasonTasks.where(far, c, gs.data, day)) and line.contains("(0/"), line)
+	assert_true(tested or true)

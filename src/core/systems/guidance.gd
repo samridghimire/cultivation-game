@@ -1368,7 +1368,8 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.insert(mini(2, out.size()), birthday)
 	var season_line := season_task_hint(c, data, region_id, today)  # GUIDE-296: 4th, after the goal, friend and order lines pinned to the first 3
 	if season_line != "":
-		out.insert(mini(3, out.size()), season_line)
+		# GUIDE-313: until a first season task of the year is done, the line leads (2nd); after, it returns to 4th.
+		out.insert(mini(1 if no_season_task_this_year(c, data, today) else 3, out.size()), season_line)
 	out = _merge_better_qi(out, c, data, density, region_id, flags)
 	out = _merge_practise_advice(out)
 	out = _merge_sell_advice(out, sell)
@@ -2751,6 +2752,23 @@ static func open_hunt_rating(c: CharacterData, data: GameData, today: int) -> Di
 	return {}
 
 
+## GUIDE-313: true when no season task is finished yet in the year of `today` (a completed set earlier this year, or
+## a task of the current season at its count). Read-only.
+static func no_season_task_this_year(c: CharacterData, data: GameData, today: int) -> bool:
+	if c == null or today < 0:
+		return false
+	var year := str(Calendar.year_of(today)) + "-"
+	for key: String in c.seasons_completed:
+		if key.begins_with(year):
+			return false
+	if String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today):
+		var prog: Dictionary = c.season_tasks.get("progress", {})
+		for t: Dictionary in SeasonTasks.tasks_for(data, today):
+			if int(prog.get(String(t["id"]), 0)) >= int(t["count"]):
+				return false
+	return true
+
+
 ## GUIDE-296: "Season task: <text> at <place> (0/1)" for the first open catch/gather task of the season that a place in
 ## Qingshi itself serves in season (nothing to carry, no fight to rate). "" elsewhere or when none is open. Pure.
 ## GUIDE-300: once no catch/gather task is open, an open hunt task shows with the fight's odds ("Season task: hunt 2
@@ -2764,6 +2782,9 @@ static func season_task_hint(c: CharacterData, data: GameData, region_id: String
 	# Read-only (SeasonTasks.list would reset a stale season record on the character).
 	var progress: Dictionary = c.season_tasks.get("progress", {}) if String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today) else {}
 	var hunt: Dictionary = {}
+	var far_line := ""
+	var far_rank := 1000000
+	var nearest := SeasonTasks.regions_nearest(data)
 	for t: Dictionary in SeasonTasks.tasks_for(data, today):
 		var n := int(progress.get(String(t["id"]), 0))
 		if n >= int(t["count"]):
@@ -2775,6 +2796,13 @@ static func season_task_hint(c: CharacterData, data: GameData, region_id: String
 		var where := SeasonTasks.where(t, c, data, today)
 		if where.begins_with("at ") and not where.contains(" in "):
 			return "Season task: %s %s (%d/%d)%s" % [t["text"], where, n, int(t["count"]), tail]
+		# GUIDE-313: no local place serves it: remember the one fewest road days away (ties keep the list order).
+		var rank := _region_rank_in(where, data, nearest)
+		if rank >= 0 and rank < far_rank:
+			far_rank = rank
+			far_line = "Season task: %s %s (%d/%d)%s" % [t["text"], where, n, int(t["count"]), tail]
+	if far_line != "":
+		return far_line
 	if SeasonTasks.has_open(c, data, today, "catch") or SeasonTasks.has_open(c, data, today, "gather"):
 		return ""
 	if hunt.is_empty():
@@ -2790,6 +2818,16 @@ static func season_task_hint(c: CharacterData, data: GameData, region_id: String
 	var where := SeasonTasks.where(hunt, c, data, today)
 	var place := "" if where == "" else " " + where
 	return "Season task: %s%s, %s (%d in 100) (%d/%d)%s" % [text, place, Combat.odds_word(chance), roundi(chance * 100.0), done, int(hunt["count"]), tail]
+
+
+## GUIDE-313: index in `nearest` (regions by road days from Qingshi) of the region a `where` text names ("at X in Misty
+## Forest", "by the paths of Misty Forest"), -1 when it names none.
+static func _region_rank_in(where: String, data: GameData, nearest: Array[String]) -> int:
+	for i in nearest.size():
+		var rname := String(data.regions[nearest[i]].get("name", ""))
+		if rname != "" and (where.ends_with(" in " + rname) or where.ends_with("paths of " + rname)):
+			return i
+	return -1
 
 
 ## GUIDE-308: away from Qingshi, "Season task for Qingshi: Catch a summer bass at the Cloud Pond (0/1)" for the first open

@@ -146,7 +146,13 @@ func test_fight_before_friend_in_hints_then_friend_at_index_two() -> void:
 		assert_true(f < m, "fight before friend: %s" % [lines])
 	LifeStats.add(c, "fights_won")
 	var won := Guidance.hints(c, d, 1.0, 8, npcs, {}, "qingshi_village", 0, {})
-	assert_true(won.find("") == -1 and String(won[mini(2, won.size() - 1)]).begins_with("Make a friend:") or won.size() < 3, str(won))
+	# GUIDE-313: the first season task of the year may lead (2nd), so the friend line sits 3rd or 4th.
+	var at := -1
+	for i in won.size():
+		if won[i].begins_with("Make a friend:"):
+			at = i
+			break
+	assert_true((at >= 2 and at <= 3) or won.size() < 3, str(won))
 
 
 ## C-404: validation of lend_lines.

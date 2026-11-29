@@ -568,6 +568,11 @@ static func _where(task: Dictionary, c: CharacterData, data: GameData, day: int)
 	return ""
 
 
+## GUIDE-313: public alias of `_regions_nearest`.
+static func regions_nearest(data: GameData) -> Array[String]:
+	return _regions_nearest(data)
+
+
 ## Region ids ordered by travel days from Qingshi (Qingshi first, unreachable ones last).
 static func _regions_nearest(data: GameData) -> Array[String]:
 	var dist := {REGION: 0}
