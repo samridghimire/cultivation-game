@@ -71,7 +71,7 @@ extends SceneTree
 ## region); with one id the normal shot set is rendered in that region and the arrival shot is also named region_<id>.png.
 ## FOLK-016: append `-- --friend-scene` for friend_scene.png (a friend scene card with a gift line).  GFX-234: `--friend-scene=<npc_id>[,<favor>]` stages that villager's scene (favor default 60), e.g. old_monster_gui.
 ## QA-187: append `-- --companion` (a Qingshi friend invited along, WU-413): companion.png (the HUD chip) and
-## field_menu.png (the rented field's menu with the tool icons).
+## field_menu.png (the rented field's menu with the tool icons).  GFX-280: companion_follow.png shows the friend walking behind you.
 ## WU-452: `-- --road-card [--road-encounter]` renders road_card.png (and road_encounter.png).
 ## WU-644: `--home-after=<days>` (with --arrival-card, in Qingshi) shows the "what waits at home" lines after that many days away.
 ## GFX-065: append `-- --arrival-card` for arrival_card.png, right after a new game starts, the card still up.
@@ -1225,6 +1225,10 @@ func _companion_shots(gs: Node, c: CharacterData) -> void:
 		Folk.invite(c, friend.id, today)
 		hud.get("_banner").visible = false
 		root.get_node("EventBus").player_changed.emit(), "close": func() -> void: pass})
+	shots.append({"name": "companion_follow", "open": func() -> void:  # GFX-280: the friend trails the player
+		hud.get("_banner").visible = false
+		var pl: Node2D = world.get_node("Player")
+		pl.position += Vector2(90, 20), "close": func() -> void: pass})
 	var place := FieldPlots.place_def(gs.data, "qingshi_village")
 	c.field_plots[FieldPlots.key("qingshi_village", place)] = {"paid_until": 90, "crops": [{"item": "spirit_herb", "days_left": 20}]}
 	var field := _find_script("field_plot.gd")

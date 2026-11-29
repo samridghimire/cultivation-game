@@ -71,6 +71,7 @@ var _court_drill: CourtDrill  # GFX-241
 var _contest_stage: ContestStage  # GFX-253
 var _lecture_scene: LectureHallScene  # WU-641
 var _outing_gathering: OutingGathering  # GFX-277
+var _follower: Follower  # GFX-280
 var _stage_month := -1  # GFX-255
 var _water_life: WaterLife
 var _rain_puddles: RainPuddles  ## GFX-184
@@ -237,6 +238,7 @@ func _on_days_advanced(_days: int) -> void:
 		_refresh_court_drill()
 		_refresh_contest_stage()
 	_refresh_outing_gathering()
+	_refresh_follower()
 	_refresh_lecture_scene()  # WU-641: the lecture window opens with the month and closes once attended
 	queue_redraw()  # WU-494: the jetty project may have moved on
 	_build_roamers()
@@ -310,6 +312,7 @@ func _refresh_ambient() -> void:
 	_refresh_contest_stage()
 	_refresh_lecture_scene()
 	_refresh_outing_gathering()
+	_refresh_follower()
 	_stage_month = Calendar.month_of(GameClock.total_days)
 	if _ambient != null:
 		_ambient.queue_free()
@@ -428,6 +431,36 @@ func _refresh_outing_gathering() -> void:
 	_spread_on_screen()
 
 
+## GFX-280: today's companion friend walks behind the player; their own NPC node hides meanwhile.
+func _refresh_follower() -> void:
+	var id := ""
+	if GameState.player != null and player != null:
+		id = Folk.companion_today(GameState.player, GameClock.total_days)
+		if id != "" and (not GameState.npcs.has(id) or not GameState.npcs[id].alive):
+			id = ""
+	if id == "":
+		if _follower != null:
+			_follower.queue_free()
+			_follower = null
+	elif _follower == null or _follower.npc_id != id:
+		if _follower != null:
+			_follower.queue_free()
+		_follower = Follower.new()
+		_follower.name = "Follower"
+		var color := Color("e6bf99")
+		for node in get_children():
+			if node is Interactable and node.get("npc_id") == id:
+				color = node.color
+		_follower.setup(id, String(GameState.npcs[id].name), player, color)
+		add_child(_follower)
+		move_child(_follower, player.get_index())
+	_sync_lecture_mate_node()
+
+
+func follower_id() -> String:
+	return _follower.npc_id if _follower != null and is_instance_valid(_follower) and not _follower.is_queued_for_deletion() else ""
+
+
 ## WU-641: the lecturing elder and seated disciples in front of the member's home hall while the lecture is open.
 func _refresh_lecture_scene() -> void:
 	if _lecture_scene == null:
@@ -470,7 +503,7 @@ var _lecture_mate_id := ""  ## WU-651: the sect-mate seated in the lecture; thei
 func _sync_lecture_mate_node() -> void:
 	for node in get_children():
 		if node is Interactable and node.get("npc_id") != null:
-			var seated: bool = _lecture_mate_id != "" and node.npc_id == _lecture_mate_id
+			var seated: bool = (_lecture_mate_id != "" and node.npc_id == _lecture_mate_id) or (follower_id() != "" and node.npc_id == follower_id())
 			node.visible = not seated
 			node.set_deferred("monitorable", not seated)
 			node.set_deferred("monitoring", not seated)
@@ -967,6 +1000,7 @@ var _tag_key := Vector2i(-1, -1)
 func _on_player_changed_tags() -> void:
 	if GameState.player == null:
 		return
+	_refresh_follower()
 	var key := Vector2i(GameState.player.realm_index, GameState.player.stage)
 	if key == _tag_key:
 		return
@@ -1484,6 +1518,8 @@ func _spread_on_screen() -> void:
 			if not box.intersects(node.drawn_label_rect(view)):
 				occupied.append(box)
 	var seats := _decor_figure_rects()
+	if follower_id() != "":
+		seats.append(Rect2(_follower.position + Vector2(-60, -20), Vector2(120, 56)))  # GFX-280
 	Interactable.spread_on_screen(nodes, view, occupied, player.position if player != null else Vector2.ZERO, seats)
 	_fade_labels(nodes, view, chip_world)
 
