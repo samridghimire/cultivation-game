@@ -604,7 +604,7 @@ func _run() -> void:
 	quit()
 
 
-const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar", "first outing", "first day out with a sect-mate"]
+const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar", "first outing", "first day out with a sect-mate", "first craft", "first secret realm", "first sect-mate request done"]
 const DEAD_DAYS := 14
 
 
@@ -654,6 +654,9 @@ func _firsts_now(gs: Node, c: CharacterData, start_stage: int, flags: Dictionary
 		FIRSTS[15]: Guidance._has_sparred(c),
 		FIRSTS[16]: int(c.sect.get("outing_year", -1)) >= 0,
 		FIRSTS[17]: c.folk_companion_day.has(Folk.OUTING_KEY),
+		FIRSTS[18]: LifeStats.get_stat(c, "items_crafted") >= 1,  # GUIDE-309
+		FIRSTS[19]: LifeStats.get_stat(c, "realm_floors_cleared") >= 1,
+		FIRSTS[20]: bool(flags.get("request", false)),
 	}
 
 
@@ -755,6 +758,10 @@ func _run_firsts(args: Array) -> void:
 		var on_season := func(_s: String, _r: String) -> void: flags["season"] = true
 		bus.friend_congratulated.connect(on_congrat)
 		bus.season_tasks_done.connect(on_season)
+		var on_post := func(text: String, _cat: String) -> void:  # GUIDE-309: a request answered ("You give <name> N <items>. (favor...)")
+			if text.begins_with("You give "):
+				flags["request"] = true
+		bus.message_posted.connect(on_post)
 		var on_days := func(n: int) -> void:
 			var c: CharacterData = gs.player
 			if c == null:
@@ -811,6 +818,7 @@ func _run_firsts(args: Array) -> void:
 				print("day %3d | %-10s | %s || %s" % [w["day"], w["acted"], str(w["line"]).substr(0, 40), " | ".join(w["top"]).substr(0, 260)])
 		bus.friend_congratulated.disconnect(on_congrat)
 		bus.season_tasks_done.disconnect(on_season)
+		bus.message_posted.disconnect(on_post)
 		task_seeds.append(st["tasks"])
 		var end_day: int = clock.total_days - int(st["day0"])
 		var events: Array = st["events"]

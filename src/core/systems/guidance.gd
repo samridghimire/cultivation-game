@@ -1224,6 +1224,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var bout := first_spar_hint(c, data, people, favor, region_id, today, flags)  # GUIDE-306
 		if bout != "":
 			out.append(bout)
+		var quiet_first := quiet_first_hint(c, data, region_id, today, flags)  # GUIDE-309
+		if quiet_first != "" and not out.has(quiet_first):
+			out.append(quiet_first)
 	var mortal_nudge := mortal_crafter_hint(c, data, region_id, today, flags)
 	if mortal_nudge != "":
 		out.append(mortal_nudge)
@@ -3218,6 +3221,29 @@ static func _untried_feature_hint(c: CharacterData, data: GameData, today: int, 
 				if line != "":
 					return line
 	return first_spar_hint(c, data, people, favor, region_id, today, flags)
+
+
+## GUIDE-309: while the next stage is STAGE_GOAL_MIN_DAYS+ days of meditation away (the quiet half-year), the best never-done
+## activity gets a slot right after the friends block: a craft with ingredients in the bag first, then a secret realm that
+## is open now and affordable. "" once both are done, with a near stage, a mortal, or when nothing qualifies. Pure.
+static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String, today: int, flags: Dictionary = {}) -> String:
+	if c.realm_index < 1 or today < 0 or stage_goal_hint(c, data, region_id, flags) == "":
+		return ""
+	if LifeStats.get_stat(c, "items_crafted") == 0:
+		for recipe_id: String in craftable_now(c, data):
+			var place := workshop_place(data, region_id)
+			var recipe_name := String(data.recipes[recipe_id].get("name", recipe_id))
+			return "You have what %s needs: craft it at %s." % [recipe_name, place if place != "" else "a workshop"]
+	if LifeStats.get_stat(c, "realm_floors_cleared") == 0:
+		var realm_ids: Array = data.secret_realms.keys()
+		realm_ids.sort()
+		for realm_id: String in realm_ids:
+			var def: Dictionary = data.secret_realms[realm_id]
+			if SecretRealms.admits(c, data, def) and SecretRealms.is_open(def, today):
+				var line := _secret_realm_line(c, data, def, region_id, today)
+				if line != "":
+					return line
+	return ""
 
 
 ## GUIDE-306: "<Name> (<realm>) here would spar with you: ..." for the first bout, when someone here (a friend or sect-mate at

@@ -228,3 +228,21 @@ sect (`FriendInvite.sect_mates`), and the sim never invites a friend to the sect
 Follow-ups:
 - GUIDE/SIM task: have the hints player invite a friend into the sect (if any card line offers it) so the day out with a sect-mate can be measured; else add a Next steps line for the invitation.
 - The short-hint cut may still collapse other long "<Name> (<realm>) here ..." lines; audit `short_hint` for lines that start with a name and a realm.
+
+
+## GUIDE-309: something to do in the quiet half-year
+
+`--firsts 6 12 --hint-rank` (SIM-048 test player) gained rows "first craft", "first secret realm" and "first sect-mate request done".
+Result before and after the new `Guidance.quiet_first_hint`: all three rows are `never` in 6/6 seeds. The line is not ranked low; it is
+never generated for this player in a first year:
+
+| first | why it never happens |
+|---|---|
+| first craft | the test player knows no recipe and has no profession, so `craftable_now` is empty and `idle_crafter_hint` / the "You have what X needs" line cannot appear |
+| first secret realm | the only Qi Refining realms open at year 1 (Verdant Remnant, `offset_years` 1) and year 2 (Peach Blossom Grotto, `offset_years` 2, period 3), so none is open in days 0-360 |
+| first sect-mate request done | the test policy never calls `answer_letter_request`; the request line is also not in the visible first 2 |
+
+Longest dead stretch per seed (14+ days, no first and no stage change): 81, 67, 61, 61, 60, 56 days, so 5/6 seeds are under 70 already
+(meditation 36-59 days plus the outing walk and travel). `quiet_first_hint` (craft with ingredients first, then an open affordable
+secret realm, only while `stage_goal_hint` is shown, i.e. the stage is 30+ days away) is in place for when a recipe or a realm exists.
+It changes nothing in this sim.

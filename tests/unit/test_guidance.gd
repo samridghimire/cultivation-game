@@ -708,6 +708,25 @@ func test_untried_secret_realm_hint_and_done_character() -> void:
 	assert_eq(Guidance._untried_hint(c, d, open_day), "", "someone who has done everything gets nothing")
 
 
+func test_quiet_first_hint_offers_an_open_realm_while_the_stage_is_far() -> void:  # GUIDE-309
+	var c := _veteran()
+	c.realm_index = 1
+	c.stage = 3
+	c.qi = 0.0
+	c.life_stats["realm_floors_cleared"] = 0
+	c.life_stats["items_crafted"] = 1
+	var d := data()
+	d.secret_realms["test_realm"] = {"id": "test_realm", "name": "Test Realm", "region": "misty_forest", "period_years": 5, "offset_years": 1, "open_days": 60,
+		"min_realm": "qi_refining", "max_realm": "qi_refining", "floors": []}
+	var open_day := Calendar.DAYS_PER_YEAR
+	assert_true(Guidance.stage_goal_hint(c, d, "misty_forest", {}) != "", "the stage is far")
+	assert_true(Guidance.quiet_first_hint(c, d, "misty_forest", open_day).contains("Test Realm is open here"))
+	assert_eq(Guidance.quiet_first_hint(c, d, "misty_forest", open_day + 100), "", "closed")
+	c.life_stats["realm_floors_cleared"] = 1
+	assert_eq(Guidance.quiet_first_hint(c, d, "misty_forest", open_day), "", "done once")
+	d.secret_realms.erase("test_realm")
+
+
 func test_untried_hint_does_not_duplicate_and_respects_limit() -> void:
 	var c := _veteran()
 	c.life_stats["encounters"] = 0
