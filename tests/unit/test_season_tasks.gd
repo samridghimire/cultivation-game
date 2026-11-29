@@ -154,6 +154,35 @@ func test_hunt_targets_roam_for_both_realms() -> void:
 				assert_true(found, "%s hunt %s roams for realm %d" % [season, task["target"], realm_index])
 
 
+## C-437: every first-year hunt foe is a fair fight (60+ in 100) for a Qi Refining 1st-layer newcomer and roams within
+## one road of Qingshi during its own season.
+func test_first_year_hunt_foes_are_fair_and_near() -> void:
+	var gd: GameData = _gs().data
+	var c := CharacterFactory.create("Newcomer", gd, seeded_rng(5))
+	c.realm_index = gd.realm_index_of("qi_refining")
+	c.stage = 0
+	var seasons: Array = ["spring", "summer", "autumn", "winter"]
+	var hunts := 0
+	for si in range(seasons.size()):
+		var day := 5 + 90 * si
+		for task: Dictionary in SeasonTasks.tasks_for(gd, day):
+			if String(task["kind"]) != "hunt":
+				continue
+			hunts += 1
+			var chance := Combat.win_chance(c, gd, gd.enemies[String(task["target"])])
+			assert_true(chance >= 0.6, "%s: %s rated %d in 100" % [task["id"], task["target"], roundi(chance * 100.0)])
+			var near := false
+			for region_id: String in gd.regions:
+				if region_id != SeasonTasks.REGION and not Exploration.is_nearby(gd, region_id, SeasonTasks.REGION):
+					continue
+				for d in range(day, day + 80):
+					for r in Wildlife.roamers(gd, region_id, d, c.realm_index, {}):
+						if String(r["enemy"]) == String(task["target"]):
+							near = true
+			assert_true(near, "%s: %s roams in or next to Qingshi in %s" % [task["id"], task["target"], seasons[si]])
+	assert_eq(hunts, 3, "year 1 has a spring, autumn and winter hunt")
+
+
 ## SEASON-007: incense at the restored shrine.
 func _restore(gs: Node, c: CharacterData) -> void:
 	for day in [5, 95, 185, 275]:

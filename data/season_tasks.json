@@ -117,7 +117,7 @@
       "sets": [
         [
           {"id": "winter_perch", "first_year": true, "text": "Land an Ice Perch for the winter feast.", "kind": "catch", "target": "ice_perch", "count": 1},
-          {"id": "winter_wolf", "text": "Hunt a Wild Boar that prowls near the village.", "kind": "hunt", "target": "wild_boar", "count": 1},
+          {"id": "winter_wolf", "text": "Hunt a Den Wolf that prowls near the village.", "kind": "hunt", "target": "den_wolf", "count": 1},
           {"id": "winter_lanterns", "text": "Join the Lantern Festival contest.", "kind": "contest", "target": "lantern_festival", "count": 1}
         ],
         [
