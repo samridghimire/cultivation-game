@@ -1204,3 +1204,88 @@ func test_wu274_techniques_screen_focus_and_actions() -> void:
 	hud.free()
 	gs.end_session()
 	await _frames()
+
+
+## Every Button under `node` that is visible in the tree.
+func _visible_buttons(node: Node, out: Array[Button]) -> void:
+	for ch in node.get_children():
+		if ch is Button and (ch as Button).is_visible_in_tree() and (ch as Button).focus_mode != Control.FOCUS_NONE:
+			out.append(ch as Button)
+		_visible_buttons(ch, out)
+
+
+## WU-667: the focus owner is in `card`, every visible button is reachable from it
+## through ui_up/down/left/right neighbours, ui_cancel closes it, and the focus is gone from it.
+func _check_card(card: Control, label: String, closes_on_cancel: bool = true) -> void:
+	await _frames(3)
+	assert_true(card.is_visible_in_tree(), "%s opens" % label)
+	var owner := _tree().root.gui_get_focus_owner()
+	assert_true(owner is Button and card.is_ancestor_of(owner), "%s: a button inside has focus (got %s)" % [label, owner.name if owner != null else "nothing"])
+	var buttons: Array[Button] = []
+	_visible_buttons(card, buttons)
+	assert_gt(buttons.size(), 0, "%s: has buttons" % label)
+	if owner is Button:
+		var seen: Dictionary = {owner: true}
+		var queue: Array[Control] = [owner]
+		while not queue.is_empty():
+			var cur: Control = queue.pop_front()
+			for side: Side in [SIDE_TOP, SIDE_BOTTOM, SIDE_LEFT, SIDE_RIGHT]:
+				var nxt := cur.find_valid_focus_neighbor(side)
+				if nxt != null and not seen.has(nxt) and card.is_ancestor_of(nxt):
+					seen[nxt] = true
+					queue.append(nxt)
+		for b in buttons:
+			assert_true(seen.has(b), "%s: button '%s' is reachable by the d-pad" % [label, b.text])
+	if closes_on_cancel:
+		_press("ui_cancel")
+		await _frames(2)
+		assert_false(card.visible, "%s: ui_cancel closes it" % label)
+		var after := _tree().root.gui_get_focus_owner()
+		assert_true(after == null or not card.is_ancestor_of(after), "%s: focus has left the card" % label)
+
+
+func test_outing_and_friend_cards_by_gamepad() -> void:
+	var root := _tree().root
+	var gs: Node = root.get_node("GameState")
+	var c := new_character()
+	c.add_item("qi_gathering_pill", 2)
+	gs.start_session(c)
+	gs.pending_event = ""
+	var hud: CanvasLayer = load("res://src/ui/hud.tscn").instantiate()
+	root.add_child(hud)
+	await _frames()
+
+	var outing: Control = hud.get("_outing_card")
+	outing.open({"region": "qingshi_village", "days": 2, "items": {"herb": 2}, "foes_won": 1, "contribution": 3})
+	await _check_card(outing, "outing card (outing)")
+	outing.open({"kind": "mate_day", "region": "qingshi_village", "days": 1, "items": {}, "foes_won": 0, "contribution": 0})
+	await _check_card(outing, "outing card (day out)")
+
+	var letter: Control = hud.get("_letter_card")
+	letter.open_notice("The outing leaves at dawn.", {"kind": "join"}, "")
+	await _check_card(letter, "notice letter (join)")
+	letter.open_notice("The hall calls.", {"kind": "travel", "region": "qingshi_village", "days": 2}, "")
+	await _check_card(letter, "notice letter (travel)")
+
+	var med: Control = hud.get("_friend_med_card")
+	med.open("friend_test", "Friend")
+	await _check_card(med, "friend meditation card")
+
+	var aid: Control = hud.get("_friend_aid_card")
+	aid.open("friend_test", "Friend", "Qi Gathering Pill", true)
+	await _check_card(aid, "friend aid card (held)")
+	aid.open("friend_test", "Friend", "Qi Gathering Pill", false)
+	await _check_card(aid, "friend aid card (not held)")
+
+	var thanks: Control = hud.get("_friend_thanks_card")
+	thanks.open("friend_test", "Friend", "qi_gathering_pill")
+	await _check_card(thanks, "friend thanks card")
+
+	var congrats: Control = hud.get("_friend_card")
+	congrats.open("friend_test", "Friend", "Congratulations!", "", "", "", true)
+	await _check_card(congrats, "congratulate card")
+
+	root.remove_child(hud)
+	hud.free()
+	gs.end_session()
+	await _frames()
