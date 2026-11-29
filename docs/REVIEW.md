@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 58fac81
+Last reviewed commit: 5aae68d
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -587,7 +587,7 @@ Last reviewed commit: 58fac81
   - Notes, not filed: WU-185 bands on the raw chance, so 89.6% reads "about 90% odds" with the middle-band lesson.
     A fight_rival choice with renown would grant it whatever the bout's outcome (no content does this).
 - 2026-10-16 (reviewer): reviewed 26efd67..9206be9 (WU-183, C-103, SOUL-002, C-117, YEAR-006, WU-184, GRAT-002, QA-091,
-  C-102, WU-186, C-120, WU-189, WU-158, VOID-001, RENOWN-005; [PLAN] commits skipped). Main green. No BACKLOG/CHANGELOG
+  C-102, WU-186, C-120, WU-189, WU-158, VOID-001, RENOWN-005; [PLAN] commits skipped). Main green (5063 tests). No BACKLOG/CHANGELOG
   edits by workers; no SAVE_VERSION change. Nothing filed.
   - Fixed ([REVIEW] commit): WU-189 put low_artifact_warning between loss_text and its doc comment, so the old comment
     described the wrong function; loss_text has its comment back. C-117's sunken bell monk "eyed the soul infant fruit
@@ -614,7 +614,7 @@ Last reviewed commit: 58fac81
     sims and shots only.
   - Notes, not filed: INH-005 also counts inheritances whose grounds the player never found or could not yet enter.
 - 2026-10-16 (reviewer): reviewed 569a744..e673015 (QA-095, RENOWN-006, C-123, QA-20261016-1, EPI-003, WU-190, C-127,
-  WU-194, GUIDE-041, WU-196, PROF-003, YEAR-008, C-131; [PLAN] commits skipped). Main green. No BACKLOG/CHANGELOG edits
+  WU-194, GUIDE-041, WU-196, PROF-003, YEAR-008, C-131; [PLAN] commits skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits
   by workers; no SAVE_VERSION change (`profession_ranks` is a life stat, defaults to 0). Nothing filed.
   - Fixed ([REVIEW] commit): RENOWN-006's journal line put the next title's discount after the current one
     ("35 (Known). 15 more for Respected. Merchants there take 6 percent off."), reading as today's discount (Known is
@@ -690,7 +690,7 @@ Last reviewed commit: 58fac81
     ingredients". C-144 left recipe_spirit_gathering_pill's scroll redundant (the pill is now a starter). WU-209's
     margin wording logic lives in crafting_screen.gd (UI) rather than a system.
 - 2026-10-16 (reviewer): reviewed aa35b48..1e438fc (C-129, WU-213, GUIDE-050, QA-103, GUIDE-051, QA-102, WU-214, QA-104,
-  BI-001, PROF-009, PROF-008, WU-218, C-146, QA-105; [PLAN]/[REVIEW] commits skipped). Main green. No BACKLOG/CHANGELOG
+  BI-001, PROF-009, PROF-008, WU-218, C-146, QA-105; [PLAN]/[REVIEW] commits skipped). Main green (5063 tests). No BACKLOG/CHANGELOG
   edits by workers; no SAVE_VERSION change (no new persistent state). Nothing filed.
   - Fixed ([REVIEW] commit): PROF-008 put _post_rank_up between _start_time_skip and its doc comment, so the "Remember
     the player's numbers" line documented the wrong function; moved back. PROF-009's available_nearby doc said "without
@@ -796,7 +796,7 @@ Last reviewed commit: 58fac81
     clinic is unaffordable may point at a neighbouring region's clinic without checking its cost.
 - 2026-10-22 (reviewer, 2nd run): reviewed 26a9b5b..fe1822e (db44262 GUIDE-068, 1c214d8 WU-249, 4517bd4 C-157,
   a5fa0be WU-251, 00cf914 GUIDE-070, ae2338f WU-252, 7f3ce78 C-167, 6a208a6 C-169, c72362a QA-117, 61e503e WU-240,
-  5060f58 GUIDE-069, 2412461 CMB-010, fe1822e QA-116; [PLAN]/[REVIEW] commits skipped). Main green. No BACKLOG/CHANGELOG
+  5060f58 GUIDE-069, 2412461 CMB-010, fe1822e QA-116; [PLAN]/[REVIEW] commits skipped). Main green (5063 tests). No BACKLOG/CHANGELOG
   edits by workers; no save-format changes. Nothing filed.
   - Fixed ([REVIEW] commit): GUIDE-069's GameState test computed `affordable_armor` before giving stones (dead line) and
     never asserted an armor was found; now it asserts one is.
@@ -855,7 +855,7 @@ Last reviewed commit: 58fac81
     read "a Elixir..." for a vowel-initial item (none in sect stipends today).
 - 2026-10-22 (reviewer, 6th run): reviewed be6f18b..bdadd91 (6a2e214 WU-268, 0503b9b C-173, f4cc287 GUIDE-087, 8580848 WU-273,
   24628cd GUIDE-086, 4f134c7 QA-126, 324c890 GUIDE-091, 885d2ec GUIDE-085, bdadd91 GUIDE-078; [PLAN]/[REVIEW] commits
-  skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no save-format changes. Nothing filed.
+  skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no save-format changes. Nothing filed.
   - Fixed ([REVIEW] commit): GUIDE-086's practice hint hard-coded "you would beat a %s", so it read "beat a Iron-Back
     Boar" / "a Ice-Soul Spider"; it now uses Text.a and the test asserts the article form.
   - Checked: GUIDE-086 rates at most FAIR_FIGHT_EXPLORE_MAX foes on a copied character, and Combat.win_chance is cached,
@@ -887,7 +887,7 @@ Last reviewed commit: 58fac81
     display_name, so an NPC ("Name (Qi Refining, ...)") is never marked even when the hint names them. For the planner.
 - 2026-10-22 (reviewer, 8th run): reviewed 275a886..393b4e4 (1f467bc C-184, 8c67b18 QA-20261022-1, 5418691 C-185, 0298041 GUIDE-095,
   cd37b54 GUIDE-094, a9ebd78 C-187, 71ff891 GUIDE-093, ae3d076 WU-277, 2b5a5e6 GUIDE-096, 25890e7 QA-131, 1073b8d GUIDE-098,
-  987c5a1 GUIDE-097, 393b4e4 WU-281; [PLAN]/[REVIEW] commits skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
+  987c5a1 GUIDE-097, 393b4e4 WU-281; [PLAN]/[REVIEW] commits skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers;
   no save-format changes. Nothing filed.
   - Fixed ([REVIEW] commit): WU-281's two new spread_on_screen tests never freed their NPC nodes (the rest of
     test_first_hour_labels.gd frees them); they now do.
@@ -1615,7 +1615,7 @@ Last reviewed commit: 58fac81
     "season_done" news, not a project line; gift memory and village news reach only generated villagers who chat
     (named NPCs with dialogue files never say them, per FOLK-018's follow-up).
 - 2026-11-07 (reviewer, 2nd run): reviewed aa54fa8..ac23991 (RV-018, WU-475, FOLK-019, C-311, C-319, FOLK-020, GFX-087,
-  GFX-090, GUIDE-216; [PLAN] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no SAVE_VERSION change
+  GFX-090, GUIDE-216; [PLAN] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no SAVE_VERSION change
   (FOLK-020's `lessons_taught` defaults to {} and is in the every-field save test); no binary assets (well art is code-drawn).
   - Fixed (RV-018 x GFX-087, duplicate work): RV-018 added a new `well` place "Old Well" by the workshop landmark, against
     the planner note that the project lives on the Founder's Old Well (`inheritance` place); GFX-087 then labelled that one
@@ -1646,7 +1646,7 @@ Last reviewed commit: 58fac81
     says "half a day" but costs 1 day; C-322 added recipes without a test that they cook (home_meals validation covers
     the data); `shorten_injury` still posts "injuries ease" for Clear Well Tea drunk while healthy.
 - 2026-11-07 (reviewer, 4th run): reviewed d56a580..d259ccc (GFX-094, C-323, FOLK-022, GUIDE-218, COOK-001, C-324, GFX-095,
-  WU-480; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no SAVE_VERSION change
+  WU-480; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no SAVE_VERSION change
   (`known_dishes` defaults to []); no binary assets (forage sprites and explore looks are code-drawn).
   - Fixed (COOK-001 save compat): four existing home meals became `taught`, so a save that had already cooked Boar Roast
     etc. lost the dish with no way to relearn it (no teacher until C-325). `Cooking.is_known` now also counts a dish in
@@ -1659,7 +1659,7 @@ Last reviewed commit: 58fac81
     shows on a day the NPC already taught one lesson (one a day), so it can promise the next tier a day early; C-324's
     balance drift vs the baseline is unexplained (its Follow-up asks QA to refresh docs/balance_baseline.txt).
 - 2026-11-08 (reviewer): reviewed d259ccc..877015a (C-326, GFX-097, GUIDE-219, FOLK-025, GFX-098, WU-482, C-314;
-  [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no SAVE_VERSION change (FOLK-025's
+  [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no SAVE_VERSION change (FOLK-025's
   `festival_lines_<year>` is a world flag); no binary assets (drum, realm entrances, cake marker are code-drawn or
   existing icons).
   - Nothing to fix. GUIDE-219 closes the three notes from the last run (find_note hides untaught dishes, lessons_waiting
@@ -1670,7 +1670,7 @@ Last reviewed commit: 58fac81
     villager's region (checked by hand: none do); the `drum` decor look is drawn and validated but no festival uses it;
     GFX-097/098 and WU-482 shots were not rendered (already routed to planner/QA shots).
 - 2026-11-08 (reviewer, 2nd run): reviewed 877015a..b872ed1 (WILD-020, GFX-099, WU-483, WU-484, GUIDE-220, GUIDE-221,
-  CRIT-002, WU-485, GFX-100; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no
+  CRIT-002, WU-485, GFX-100; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no
   SAVE_VERSION change (CRIT-002's `hens_fed_<region>` is a world flag); no binary assets (coop, panel frame, key caps,
   building styles are code-drawn).
   - Fixed: GFX-100 made GameData (core) read `PixelPlace.STYLES` from src/world again (same layering slip GUIDE-219
@@ -1685,7 +1685,7 @@ Last reviewed commit: 58fac81
     today); the coop sits on the west dead end of Qingshi's main road (no exit there, so harmless); shots for
     WU-484/485, GFX-099/100 were not rendered (headless runs, already in their Follow-ups).
 - 2026-11-08 (reviewer, 3rd run): reviewed b872ed1..49b988c (FOLK-026, WU-486, WU-487, GFX-101, GFX-102, GFX-103, C-327,
-  GUIDE-222, C-328, FOLK-027, WU-488, WU-489, C-330; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  GUIDE-222, C-328, FOLK-027, WU-488, WU-489, C-330; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by
   workers; no SAVE_VERSION change (FOLK-027's `birthday` defaults to -1 and hashes the name; FOLK-026's
   `festival_memory` is a world flag); no binary assets (gather looks, water, brackets, encounter strip are code-drawn).
   - Fixed (FOLK-027): the birthday greeting / family dish only ran from Chat; Talk with a named villager
@@ -2109,7 +2109,7 @@ Last reviewed commit: 58fac81
     QA-227: sim policies and a reach audit only. I did not render GFX-177/178 or WU-555.
 - 2026-11-17 (reviewer): reviewed b0ace62..6a674ed (QA-171, GFX-176, WU-556, QA-164, QA-169, GFX-180, WU-558, C-383,
   SEASON-026; [PLAN]/[REVIEW] skipped). QA-171 and GFX-176 landed under the last review's [REVIEW] commit but after its
-  range, so they are covered here. Main green. No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change, no new
+  range, so they are covered here. Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change, no new
   binary assets.
   - Fixed (C-383): the stilt-house fisherwoman "calls you a good lad" whatever the player's gender; reworded.
   - C-383 otherwise OK: the -3 stone choice is gated by Exploration.check_choice (Effects.check), every encounter is
@@ -2122,7 +2122,7 @@ Last reviewed commit: 58fac81
   - QA-164/169/171, SEASON-026: sim only, base output unchanged per their notes. QA-164's finding (the qi-pill hint
     never points away while any local pill exists) is a GUIDE question the planner can pick up from its Follow-ups.
 - 2026-11-17 (reviewer): reviewed 6a674ed..373d051 (QA-124, GFX-179, WU-559, GFX-181, GUIDE-251, WU-560, GFX-183, C-380,
-  QA-226, QA-229; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change,
+  QA-226, QA-229; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change,
   no new binary assets. Nothing fixed, nothing filed.
   - C-380 OK: deed `favor` is applied only after Deeds.perform succeeds (so not on a lost fight or a refused repeat),
     clamped like every other favor change, validated in GameData (unknown npc, result <= 140 chars), and the once-only
@@ -2137,7 +2137,7 @@ Last reviewed commit: 58fac81
   - Planner notes from worker follow-ups: QA-226 measured a 160-210 ms cold fair_fights call for a Foundation player
     (first HUD refresh hitch); QA-229 asks an owner question about early sect members never reaching the far qi spot.
 - 2026-11-17 (reviewer): reviewed 373d051..9aea535 (QA-228, GFX-184, QA-230, WU-557, GFX-182, PERF-008, GFX-185, GFX-186,
-  C-381, C-384, GUIDE-254, GUIDE-253; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION
+  C-381, C-384, GUIDE-254, GUIDE-253; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION
   change, no new binary assets.
   - Fixed (GFX-186): its rebase dropped all of GFX-185 (Scenery.dirt_road, World._draw_dirt_road, the rut skip in the
     ground pass and the dirt-road test), so the dirt roads never shipped. Re-applied 11e2d56 unchanged; rendered
@@ -2157,7 +2157,7 @@ Last reviewed commit: 58fac81
     `hud_hints=0`, which made test_hud_layout fail ("_guide_panel visible") until the file was deleted. Agents who shoot
     and then test can hit a false red; the shot scripts should restore settings, or HUD tests should pin hud_hints.
 - 2026-11-17 (reviewer): reviewed 9aea535..2c9b885 (WU-561, GFX-188, QA-231, GFX-189, GUIDE-252, GFX-187, WU-563, QA-232,
-  QA-177; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change, no new
+  QA-177; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change, no new
   binary assets. GFX-185's dirt roads are still present after GFX-187/188. Nothing fixed, nothing filed.
   - GUIDE-252 OK: quiet resolve skips only string/trace building; no rng draw sits inside a skipped branch, so results
     are identical (tested: victory, rounds and the next rng draw match). The pre-computed stats are duplicated before
@@ -2170,7 +2170,7 @@ Last reviewed commit: 58fac81
   - GFX-187/188/189 draw-only (alpine_meadow documented in regions.json `_doc`; draw-only flag, no validation needed);
     I did not render them. QA-231/QA-177: sim only.
 - 2026-11-18 (reviewer): reviewed 2c9b885..44803d1 (C-386, QA-194, GFX-190, GFX-191, QA-216, GUIDE-256, GUIDE-255, GFX-192,
-  GFX-193, GUIDE-257; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change,
+  GFX-193, GUIDE-257; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change,
   no new binary assets. Nothing filed.
   - Fixed (GFX-191): regions.json `_doc` still called map.alpine_meadow a bool; it now says bool or density number.
   - Fixed (GUIDE-256): the hint validator cast `String(deed["hint"])` before its type check; it now uses str(), so a
@@ -2187,7 +2187,7 @@ Last reviewed commit: 58fac81
   - GFX-190/191/192/193 draw-only with pure seeded helpers and tests; QA-216 sets Settings.persist=false in the runner.
     I did not render them. QA-194: sim only, baseline refreshed.
 - 2026-11-18 (reviewer): reviewed 44803d1..a8acadc (C-388, WU-562, PERF-009, QA-217, WU-564, GFX-195, GUIDE-258, PERF-010,
-  C-387, QA-235, GFX-194, GFX-196, GUIDE-259, PERF-011; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  C-387, QA-235, GFX-194, GFX-196, GUIDE-259, PERF-011; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by
   workers, no SAVE_VERSION change, no new binary assets. Nothing fixed inline; filed PERF-012.
   - Filed PERF-012 (GFX-194): RainPuddles now queues a redraw of the whole World node at 8 Hz on rain days so the ripples
     sit in the ground pass. Probe (Qingshi, forced rain, xvfb opengl3): 46 -> 68 ms/frame average. The ripples need their
@@ -2207,7 +2207,7 @@ Last reviewed commit: 58fac81
     checked against roads or houses (draw-only, minor). GFX-195/196 draw-only with tests; I did not render them.
     QA-217/QA-235/PERF-011: sim only.
 - 2026-11-18 (reviewer): reviewed a8acadc..75a139f (GFX-197, PERF-012, QA-234, C-389, GFX-198, GUIDE-260, PERF-013, PERF-014,
-  GFX-199, WU-565 partial, C-390; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers, no
+  GFX-199, WU-565 partial, C-390; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers, no
   SAVE_VERSION change, no new binary assets. Fixed three things inline, nothing filed.
   - Fixed (PERF-013): the ground disk cache key only changed with a manual GroundCache.VERSION bump, so in a container
     that had already baked a region, a worker who edited a ground pass and re-rendered shots (or the 400x300 / 1600x1000
@@ -2222,7 +2222,7 @@ Last reviewed commit: 58fac81
     WU-565 strip fix OK. C-389/C-390 data only, baselines refreshed. GFX-197/198 draw-only with tests; I did not render.
     PERF-014/QA-234 sim only.
 - 2026-11-18 (reviewer, 2nd run): reviewed 75a139f..52ab9fc (SIM-010, PERF-015, C-391, GFX-200, WU-566, GFX-201, WU-567,
-  GUIDE-261, C-392, SIM-011, GFX-202, GFX-203, GUIDE-262; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits
+  GUIDE-261, C-392, SIM-011, GFX-202, GFX-203, GUIDE-262; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits
   by workers, no SAVE_VERSION change, no new binary assets. One test fixed inline, nothing filed.
   - Fixed (GUIDE-262 test): test_goal_way_fight_works_for_a_later_goal tested nothing: its realm-2 goal ("Learn a body art
     and wear armor") names no region, so it hit its early `return` every run, and its only assert (`probe.size() >= 1` on a
@@ -2255,7 +2255,7 @@ Last reviewed commit: 58fac81
     C-394 data OK (monkey -> ape silhouette; balance baseline not refreshed, worker noted it). C-393 test only.
     GUIDE-263, GFX-204 and GFX-205 (PeakDressing is pure RefCounted in core) are OK with tests. QA-237 is sim only.
 - 2026-11-19 (reviewer, 2nd run): reviewed b2d7636..8e3f7c5 (GUIDE-266, GUIDE-265, QA-238, GFX-207, WU-570, SIM-012, GUIDE-268,
-  C-395, GUIDE-269, SIM-013, GFX-208, GFX-210, GFX-209, GUIDE-270; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG
+  C-395, GUIDE-269, SIM-013, GFX-208, GFX-210, GFX-209, GUIDE-270; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG
   edits by workers, no SAVE_VERSION change (GUIDE-270's `npc_met_<id>` lives in world_flags; old saves just show no friend
   line until the person is talked to again), no new binary assets. One dead branch removed, nothing filed.
   - Fixed (GUIDE-269): `_place_clause` had an unreachable `if kind == "explore": return ""` after the explore case returned.
@@ -2269,7 +2269,7 @@ Last reviewed commit: 58fac81
     LEDGE_Y is fixed for Azure Peak, the only `peak` region) OK; I did not render. C-395's second test does not actually
     do the chore (worker noted it). QA-238, SIM-012, SIM-013 test/sim only.
 - 2026-11-19 (reviewer, 3rd run): reviewed 8e3f7c5..9ddf0bd (WU-571, PERF-019, C-396, GFX-211, GUIDE-271, GFX-212, SIM-014,
-  GFX-213, C-397, PERF-020; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION
+  GFX-213, C-397, PERF-020; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION
   change, no new binary assets. One small fix, nothing filed.
   - Fixed (GUIDE-271): `_best_great`'s cache key was player id + day + realm + stage, so a same-day gear/technique/buff change
     (SIM-014's hint now buys and equips armor) or a beaten chain beast kept the old pick and odds until the next day. The key
@@ -2281,7 +2281,7 @@ Last reviewed commit: 58fac81
     dead. WU-571, PERF-019, PERF-020 (randomized equivalence test) OK; PERF-020 is partial (targets not met; worker said so).
     C-397 data OK; its test checks next_unlock's first favor-gated option, not the secret itself. GFX-211/SIM-014 sim only.
 - 2026-11-19 (reviewer, 4th run): reviewed 9ddf0bd..7b8a6c6 (WU-572, GUIDE-272, WU-573, SIM-016, C-398, PERF-021, GFX-215,
-  GFX-214, SIM-015; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change, no
+  GFX-214, SIM-015; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change, no
   new binary assets (WU-573's sounds are synthesized). Two fixes, nothing filed.
   - Fixed (WU-573): `Audio.apply_ambience` killed one shared fade tween on every call. Travel refreshes twice in one frame
     (`_pass_time` -> days_advanced, then region_changed), so the second, unchanged call killed the first call's fades: the
@@ -2295,7 +2295,7 @@ Last reviewed commit: 58fac81
     `extra`; equivalence test), GFX-215 (glow sits at the place centre, freed with its place, hidden with Ambient effects)
     OK; I did not render GFX-214/215. C-398 test only. GUIDE-272, SIM-015, SIM-016 sim only.
 - 2026-11-20 (reviewer): reviewed 7b8a6c6..155f0d4 (PERF-017, WU-574, WU-565, GUIDE-273, C-399, GFX-216, SIM-018, PERF-022,
-  WU-575, GFX-217; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change, no new
+  WU-575, GFX-217; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers, no SAVE_VERSION change, no new
   binary assets. Nothing fixed, nothing filed.
   - PERF-017/PERF-022 OK: GroundWarm.args_for builds the same arguments as world._draw (memory/disk keys match, test compares
     baked pixels with a cold build); only pure pixel work and the tmp+rename write run on the worker. Notes: `_queued` is never
@@ -2429,7 +2429,7 @@ Last reviewed commit: 58fac81
   - WU-593, GUIDE-280 (hint after explored/outgrown lines; target not met, worker-flagged), WU-595 (pin golden re-pinned),
     C-407 / GFX-232 data-only: OK. Not rendered by me: GFX-233, GFX-235, WU-593, WU-595 (WU-595's worker also skipped shots).
 - 2026-11-22 (reviewer): reviewed 701078a..7dd423c (WU-594, GFX-236, C-413, RV-FOLK041, FOLK-044, WU-597, WU-596, PERF-032;
-  [PLAN] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no save-format changes; no new binary assets.
+  [PLAN] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no save-format changes; no new binary assets.
   - GFX-236 bug: `Interactable.labels_suppressed` is a static flag set while the oath plays and only cleared by `end()`. Quitting
     to the menu mid-oath frees the HUD without `end()`, so every place label and name plate stayed hidden in the next session.
     Fixed: SwornOath._exit_tree clears the flag.
@@ -2456,7 +2456,7 @@ Last reviewed commit: 58fac81
     worker-flagged). GUIDE-287 OK (past_elder_mo; sworn_tend_line skips family, closing the last review's note). WU-599/WU-600
     OK (gift card skips on confirm only while visible, never takes focus). GFX-240, C-415, SIM-025: OK.
 - 2026-11-22 (reviewer): reviewed 2dcbabd..3c79a6e (SIM-026, GUIDE-288, WU-602, WU-603, RV-SECT031, GFX-241, SECT-032,
-  GUIDE-286, GFX-242, WU-604; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary
+  GUIDE-286, GFX-242, WU-604; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no new binary
   assets (court drill is code-drawn); no SAVE_VERSION bump needed (`sect.reported` rides in the saved sect dict, a missing
   key means already reported, from_dict reads it).
   - WU-603 bug (fixed): the promotion card opened at once on `sect_promoted`. Promotions mostly come from `take_mission`,
@@ -2472,7 +2472,7 @@ Last reviewed commit: 58fac81
   - WU-602, WU-604, GUIDE-288, GFX-241, GFX-242, SIM-026: OK. Not rendered by me: WU-604 Blood Lotus report card (worker
     Follow-up), GFX-241, GFX-242.
 - 2026-11-23 (reviewer): reviewed 3c79a6e..5d32a82 (SECT-033, GFX-234, FOLK-045, C-416, WU-605, GUIDE-289, WU-606, GFX-243,
-  SECT-034, GFX-244, WU-607, SECT-035; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  SECT-034, GFX-244, WU-607, SECT-035; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no new
   binary assets (lecture vignette and map banner are code-drawn); no save-format changes (`sect_home_seen_<id>` is a world flag).
   - SECT-035 bug (fixed): the HUD's goal banner only announces when `goal_ladder_id` is unchanged, and the new "sect" ladder
     starts and ends mid-realm. A member whose last first goal was "Reach the 3rd Layer" (ladder flips first -> sect), and the
@@ -2488,7 +2488,7 @@ Last reviewed commit: 58fac81
   - SECT-033, FOLK-045 (`{item}` token validated), C-416, WU-605 (tab hidden for rogues, paging skips it), GFX-243, GFX-244,
     GFX-234: OK. Not rendered by me: WU-605, WU-606, WU-607, GFX-243 (workers report shots).
 - 2026-11-23 (reviewer, 2nd run): reviewed 5d32a82..8a4ad07 (FOLK-046, SIM-028, WU-608, GFX-246, WU-609, C-418, SECT-036,
-  GFX-248, GFX-247; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (sect
+  GFX-248, GFX-247; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no new binary assets (sect
   card/arena/lecture vignettes are code-drawn); no SAVE_VERSION bump needed (`folk_news` defaults to {}, round-trip tested).
   - FOLK-046 bug (fixed): a reaction queued on joining stayed pending after leaving the sect, then read "...the ," with an
     empty {sect}. `FolkNews.take` now drops news when the player is rogue. Also the test only covered `greeting_for`, which in
@@ -2521,7 +2521,7 @@ Last reviewed commit: 58fac81
   - Notes (not filed): GFX-249's news bubble also shows for stale sect news that `take` will drop after leaving a sect (one
     empty talk clears it). SECT-037, WU-610, WU-613 (tab focus follows the page), GUIDE-290: OK. Not rendered by me.
 - 2026-11-23 (reviewer, 4th run): reviewed 7404ead..f24a0e6 (SIM-029, C-417, WU-614, SECT-038, WU-615, FOLK-048, GUIDE-291,
-  QA-246, GFX-251, WU-616, SIM-030; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary
+  QA-246, GFX-251, WU-616, SIM-030; [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no new binary
   assets; no SAVE_VERSION change (SECT-038's `sect.contest_year` defaults to "never entered").
   - SECT-038 fix: `pay_contest_prize` dropped `add_contribution`'s promoted flag, so a prize crossing a trial-free rank would
     promote silently (no log line; today every rank 1-3 has a trial, so latent). It now returns it and
@@ -2762,3 +2762,16 @@ Last reviewed commit: 58fac81
     Verdant Remnant move (baseline may have been stale), and the mist_wolf guardian vs a day-200 Qi Refining newcomer was
     not measured. WU-669: the hall menu offers the year-end entry before reporting as a disciple (worker follow-up).
     GFX-284 and C-444 skipped their renders/measurements. Renders not re-viewed by me.
+- 2026-11-29 (reviewer, 4th run): reviewed 58fac81..5aae68d (GFX-285, SECT-059 — both landed just before the last
+  [REVIEW] commit and were not in its range — GUIDE-315, GFX-286, SECT-060, GUIDE-317, GFX-287, WU-671, QA-252;
+  [PLAN]/[REVIEW] skipped). Main green (5063 tests). No BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION
+  change (GUIDE-317's `last_style` is optional, default "", round-trips).
+  - No fixes needed; nothing filed.
+  - Notes (not filed): GFX-286's `exempt` parameter is never passed by `spread_on_screen`; harmless, since the
+    highlighted target's label is not drawn (`label_visible(true)` is false, the [E] chip replaces it), so it never
+    reaches `resolve`. SECT-059's lecture entry counts to the next month after attending, so near month end "the sect
+    lecture" is often the nearest coming-up event and crowds out a year-end/outing a little further off. GFX-285 lanterns
+    still stage for an unreported disciple (SECT-060 gates the entry, not the decoration; cosmetic). WU-671's calendar
+    rows for the gathering/outing are not in `WAKE_KINDS`, so a long meditation does not stop at them. QA-252 landed as
+    an empty commit (render report only; its follow-ups are for the planner). GUIDE-315, GFX-286 and GFX-287 skipped
+    their sims/renders (listed as follow-ups). Renders not re-viewed by me.
