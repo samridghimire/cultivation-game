@@ -1019,6 +1019,8 @@ static func check_year_end(c: CharacterData, data: GameData, total_days: int, re
 	var phase := year_end_phase(c, data, total_days)
 	if phase == "":
 		return "Your sect holds no year-end gathering."
+	if needs_report(c):  # SECT-060
+		return "Report to the hall first."
 	if phase == "done":
 		return "This year's gathering is over."
 	if phase != "open":
@@ -1032,7 +1034,7 @@ static func check_year_end(c: CharacterData, data: GameData, total_days: int, re
 ## The Next steps / notice line for the gathering, or "" when there is nothing to announce now.
 static func year_end_line(c: CharacterData, data: GameData, total_days: int) -> String:
 	var phase := year_end_phase(c, data, total_days)
-	if phase != "notice" and phase != "open":
+	if (phase != "notice" and phase != "open") or needs_report(c):  # SECT-060: the report line leads
 		return ""
 	var def := year_end_def(c, data)
 	if phase == "notice":
@@ -1055,7 +1057,7 @@ static func _days_to_window(def: Dictionary, total_days: int) -> int:
 ## already attended this year counts from next year's window.
 static func days_until_year_end(c: CharacterData, data: GameData, total_days: int) -> int:
 	var def := year_end_def(c, data)
-	if def.is_empty():
+	if def.is_empty() or needs_report(c):  # SECT-060
 		return -1
 	if int(c.sect.get("year_end_year", -1)) == Calendar.year_of(total_days):
 		return Calendar.DAYS_PER_YEAR - _year_day(total_days) + int(def["day_min"])

@@ -217,6 +217,12 @@ func test_attend_year_end() -> void:
 	npc.id = mate
 	gs.world_flags[FriendInvite.flag_key(mate)] = true
 	clock.total_days = 335
+	var unreported_before := Sects.contribution_balance(c)  # SECT-060: a new disciple must report first
+	c.sect["reported"] = false
+	gs.attend_year_end()
+	assert_eq(clock.total_days, 335, "unreported: no time passes")
+	assert_eq(Sects.contribution_balance(c), unreported_before, "unreported: nothing paid")
+	c.sect["reported"] = true
 	var before := Sects.contribution_balance(c)
 	var got: Array = []
 	var cb := func(summary: Dictionary) -> void: got.append(summary)

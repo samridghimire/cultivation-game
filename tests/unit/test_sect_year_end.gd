@@ -7,7 +7,23 @@ func _disciple(sect_id: String = "azure_cloud_sect") -> CharacterData:
 	c.spiritual_roots = {"fire": 80}
 	c.realm_index = 1
 	Sects.join(c, data(), sect_id)
+	c.sect["reported"] = true
 	return c
+
+
+func test_report_first() -> void:  # SECT-060
+	var c := _disciple()
+	c.sect["reported"] = false
+	var o := Sects.year_end_def(c, data())
+	var day := int(o["day_min"])
+	var home := Sects.home_region(data(), String(c.sect["id"]))
+	assert_eq(Sects.check_year_end(c, data(), day, home), "Report to the hall first.")
+	assert_eq(Sects.year_end_line(c, data(), day), "")
+	assert_eq(Sects.year_end_line(c, data(), day - 3), "")
+	assert_eq(Sects.days_until_year_end(c, data(), day), -1)
+	c.sect["reported"] = true
+	assert_eq(Sects.check_year_end(c, data(), day, home), "")
+	assert_true(Sects.year_end_line(c, data(), day) != "")
 
 
 func test_rogue_and_phases() -> void:

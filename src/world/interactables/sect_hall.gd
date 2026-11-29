@@ -41,7 +41,7 @@ func get_options() -> Array[Dictionary]:
 		if Sects.outing_phase(player, GameState.data, GameClock.total_days) in ["notice", "open"]:  # SECT-055
 			var outing_reason := Sects.check_outing(player, GameState.data, GameClock.total_days, GameState.current_region)
 			options.append({"label": "Join the autumn outing to %s (%s)" % [Exploration.region_name(GameState.data, Sects.outing_region(player, GameState.data, GameClock.total_days)), Calendar.format_duration(maxi(int(Sects.outing_def(player, GameState.data)["days"]), Sects.outing_days(player, GameState.data, GameState.current_region, Sects.outing_region(player, GameState.data, GameClock.total_days))))], "action": GameState.join_outing, "disabled": outing_reason != "", "reason": outing_reason, "keep_open": true})
-		if Sects.year_end_phase(player, GameState.data, GameClock.total_days) in ["notice", "open"]:  # SECT-058
+		if not Sects.needs_report(player) and Sects.year_end_phase(player, GameState.data, GameClock.total_days) in ["notice", "open"]:  # SECT-058, SECT-060
 			var ye_reason := Sects.check_year_end(player, GameState.data, GameClock.total_days, GameState.current_region)
 			options.append({"label": "Attend the year-end gathering (1 day)", "action": GameState.attend_year_end, "disabled": ye_reason != "", "reason": ye_reason, "keep_open": true})
 		var along := Folk.outing_hint(player, GameState.data, GameState.npcs, GameState.world_flags, GameState.current_region, GameClock.total_days)  # FOLK-061

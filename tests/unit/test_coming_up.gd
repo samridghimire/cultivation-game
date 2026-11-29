@@ -7,6 +7,7 @@ func _disciple() -> CharacterData:
 	c.spiritual_roots = {"fire": 80}
 	c.realm_index = 1
 	Sects.join(c, data(), "azure_cloud_sect")
+	c.sect["reported"] = true  # SECT-060: the gathering needs a reported disciple
 	c.sect["lecture_month"] = Sects._month_index(0)  # set per test day below
 	return c
 
