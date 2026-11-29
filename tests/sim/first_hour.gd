@@ -2494,7 +2494,7 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	if hint_rank:
 		for prefix: String in HINT_RANK_PREFIXES:
 			for i in ranked.size():
-				if ranked[i].begins_with(prefix):
+				if ranked[i].begins_with(prefix) or (prefix == "Invite " and ranked[i].contains(" would join")):  # GUIDE-312: waiting line counts
 					var row: Array = hint_rank_log.get_or_add(prefix, [0, 0, 0, 0])
 					row[0] += 1
 					row[mini(i, 2) + 1] += 1

@@ -3260,7 +3260,8 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 
 
 ## GUIDE-311: "Invite <name> into the <sect>[ in <region>]: you would train together" for the first named friend
-## (npcs.json order) FriendInvite offers and the sect would accept. "" for rogues, a declining sect or nobody. Pure.
+## (npcs.json order) FriendInvite offers and the sect would accept, else (GUIDE-312) the waiting line of the friend with the
+## highest favor. "" for rogues or nobody. Pure.
 static func friend_invite_hint(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary, flags: Dictionary, region_id: String) -> String:
 	if c.is_rogue() or people.is_empty():
 		return ""
@@ -3274,7 +3275,18 @@ static func friend_invite_hint(c: CharacterData, data: GameData, people: Diction
 		var where := Npcs.region_of(npc, data)
 		var at := "" if where == "" or where == region_id else " in " + Exploration.region_name(data, where)
 		return "Invite %s into the %s%s: you would train together" % [npc.name, sect_name, at]
-	return ""
+	var best := ""
+	var best_favor := -1
+	for id: String in data.npcs:  # GUIDE-312: nobody can be invited yet: say what the best friend waits for
+		var friend: CharacterData = people.get(id)
+		var f := int(favor.get(id, 0))
+		if friend == null or f <= best_favor:
+			continue
+		var wait := FriendInvite.waiting_reason(c, data, flags, friend, f)
+		if wait != "":
+			best = wait
+			best_favor = f
+	return best
 
 
 ## GUIDE-306: "<Name> (<realm>) here would spar with you: ..." for the first bout, when someone here (a friend or sect-mate at

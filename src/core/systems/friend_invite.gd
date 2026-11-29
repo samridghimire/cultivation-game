@@ -38,6 +38,36 @@ static func decline_reason(player: CharacterData, data: GameData, npc: Character
 	return ""
 
 
+## GUIDE-312: a short waiting hint for a friend (favor, rogue, cultivating, not yet invited) the sect would take except that
+## the player's rank is too low ("<name> would join the <sect> once you are rank N") or the friend's realm is ("<name> would
+## join once they reach <realm>"), or favor is short of min_favor but at the Friend tier ("... once you are closer friends"). "" for a rogue player, below the Friend tier, an alignment mismatch, an invited friend, or when
+## the invitation is already possible. Rank wins over realm. Pure.
+static func waiting_reason(player: CharacterData, data: GameData, flags: Dictionary, npc: CharacterData, favor: int) -> String:
+	if player == null or npc == null or not npc.alive or not data.npcs.has(npc.id) or player.is_rogue():
+		return ""
+	var min_favor := int(rules(data).get("min_favor", 60))
+	var tiers: Array = data.family.get("folk_tiers", [])
+	var friend_from := int(tiers[1].get("min", 40)) if tiers.size() > 1 else 40  # the "Friend" tier
+	if favor < mini(friend_from, min_favor) or not npc.is_rogue() or flags.get(flag_key(npc.id), false) or not Npcs.cultivates(npc, data):
+		return ""
+	var sect_id := String(player.sect.get("id", ""))
+	if not data.sects.has(sect_id):
+		return ""
+	var sect: SectDef = data.sects[sect_id]
+	if npc.alignment < sect.min_alignment or npc.alignment > sect.max_alignment:
+		return ""
+	if favor < min_favor:  # the sim's friends stop near favor 42: the invite waits for Close friend
+		var near := "%s would join the %s once you are closer friends" % [npc.name, sect.name]
+		return near if near.length() <= 72 else "%s would join once you are closer friends" % npc.name
+	var need := int(rules(data).get("min_player_rank", 1))
+	if int(player.sect.get("rank", 0)) < need:
+		var line := "%s would join the %s once you are rank %d" % [npc.name, sect.name, need]
+		return line if line.length() <= 72 else "%s would join once you are rank %d" % [npc.name, need]
+	if npc.realm_index < data.realm_index_of(sect.min_realm):
+		return "%s would join once they reach %s" % [npc.name, data.realms[data.realm_index_of(sect.min_realm)].name]
+	return ""
+
+
 ## Invites `npc`: returns {ok, reason, favor}. On success the friend is an outer disciple in the sect's home region.
 static func invite(player: CharacterData, data: GameData, flags: Dictionary, npc: CharacterData, favor: int) -> Dictionary:
 	if not offered(player, data, flags, npc, favor):

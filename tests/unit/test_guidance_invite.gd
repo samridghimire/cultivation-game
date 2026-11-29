@@ -39,7 +39,7 @@ func test_no_line_when_sect_declines() -> void:
 	var gs := _start()
 	gs.npcs["xiao_ling"].realm_index = 0
 	assert_true(FriendInvite.decline_reason(gs.player, gs.data, gs.npcs["xiao_ling"]) != "")
-	assert_eq(_line(gs), "")
+	assert_true(not _line(gs).begins_with("Invite"), "GUIDE-312: a waiting line, never the invite")
 
 
 func test_no_line_for_rogue_low_rank_or_low_favor() -> void:
@@ -48,7 +48,7 @@ func test_no_line_for_rogue_low_rank_or_low_favor() -> void:
 	assert_eq(_line(gs), "")
 	gs.npc_favor["xiao_ling"] = 60
 	gs.player.sect["rank"] = 0
-	assert_eq(_line(gs), "")
+	assert_true(not _line(gs).begins_with("Invite"), "GUIDE-312: waiting line instead")
 	gs.player.sect = {}
 	assert_eq(_line(gs), "")
 

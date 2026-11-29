@@ -261,3 +261,31 @@ func test_giving_a_sect_mate_the_item_adds_favor() -> void:
 	gs.answer_letter_request("xiao_ling")
 	assert_eq(gs.player.item_count("spirit_herb"), 0)
 	assert_eq(int(gs.npc_favor["xiao_ling"]), before + 6)
+
+
+## GUIDE-312
+func test_waiting_reason_rank_realm_and_empty() -> void:
+	var gs := _start()
+	var npc: CharacterData = gs.npcs["xiao_ling"]
+	assert_eq(FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 60), "", "possible now")
+	gs.player.sect["rank"] = 0
+	var line := FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 60)
+	assert_true(line.contains("Xiao Ling") and line.contains("once you are rank 1") and line.length() <= 72, line)
+	assert_true(FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 45).contains("closer friends"))
+	assert_eq(FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 30), "", "below the Friend tier")
+	gs.player.sect["rank"] = 1
+	npc.realm_index = 0
+	assert_true(FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 60).contains("once they reach"))
+	npc.realm_index = 1
+	gs.world_flags[FriendInvite.flag_key("xiao_ling")] = true
+	assert_eq(FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 60), "")
+
+
+func test_hint_waits_then_turns_into_invite() -> void:
+	var gs := _start()
+	gs.player.sect["rank"] = 0
+	var wait := Guidance.friend_invite_hint(gs.player, gs.data, gs.npcs, gs.npc_favor, gs.world_flags, "qingshi_village")
+	assert_true(wait.contains("would join"), wait)
+	gs.player.sect["rank"] = 1
+	var inv := Guidance.friend_invite_hint(gs.player, gs.data, gs.npcs, gs.npc_favor, gs.world_flags, "qingshi_village")
+	assert_true(inv.begins_with("Invite Xiao Ling"), inv)
