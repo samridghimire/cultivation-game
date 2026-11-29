@@ -189,7 +189,7 @@ func test_trial_hint_when_every_combat_style_is_mastered() -> void:
 		c.attributes[k] = 1
 	var combat_id := ""
 	for id: String in d.techniques:
-		if d.techniques[id].kind == "combat" and d.techniques[id].max_level > 1:
+		if d.techniques[id].kind == "combat" and d.techniques[id].max_level > 3:
 			combat_id = id
 			break
 	assert_true(combat_id != "", "no combat tech")
@@ -747,6 +747,38 @@ func test_quiet_first_hint_falls_back_to_the_lowest_fighting_style() -> void:  #
 	c.techniques = {"iron_fist": {"level": 4, "xp": 0.0}}
 	assert_eq(Techniques.practice_target(c, d), "", "newcomer filter unchanged")
 	assert_eq(Techniques.practice_pick(c, d), "iron_fist", "fallback lowest below max")
+
+
+func test_practise_line_ignores_cultivation_method_levels() -> void:  # GUIDE-316
+	var c := _veteran()
+	c.realm_index = 1
+	c.stage = 3
+	c.qi = 0.0
+	c.life_stats["realm_floors_cleared"] = 1
+	c.life_stats["items_crafted"] = 1
+	var d := data()
+	var method_id := ""
+	for id: String in d.techniques:
+		if d.techniques[id].kind == "method":
+			method_id = id
+			break
+	assert_true(method_id != "", "a method exists")
+	c.techniques = {method_id: {"level": 2, "xp": 0.0}, "iron_fist": {"level": 1, "xp": 0.0}}
+	assert_true(Guidance.quiet_first_hint(c, d, "misty_forest", 100).begins_with("Practise Iron Fist"), "method level 2 does not hide it")
+	c.techniques["iron_fist"]["level"] = 2
+	assert_eq(Guidance.quiet_first_hint(c, d, "misty_forest", 100), "", "a style at level 2 ends it")
+
+
+func test_practice_pick_tie_keeps_learn_order() -> void:  # GUIDE-316: combat records no last style, so learn order
+	var c := _veteran()
+	var d := data()
+	var combat: Array = []
+	for id: String in d.techniques:
+		if d.techniques[id].kind == "combat" and d.techniques[id].max_level > 3:
+			combat.append(id)
+	assert_true(combat.size() >= 2, "two trainable styles exist")
+	c.techniques = {combat[1]: {"level": 3, "xp": 0.0}, combat[0]: {"level": 3, "xp": 0.0}}
+	assert_eq(Techniques.practice_pick(c, d), combat[1], "earlier learned wins a tie")
 
 
 func test_untried_hint_does_not_duplicate_and_respects_limit() -> void:

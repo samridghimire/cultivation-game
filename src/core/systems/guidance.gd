@@ -3256,15 +3256,16 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 				var line := _secret_realm_line(c, data, def, region_id, today)
 				if line != "":
 					return line
-	if not _any_practised(c):  # GUIDE-314: then the first practice level, for any learned fighting style
+	if not _any_practised(c, data):  # GUIDE-314: then the first practice level, for any learned fighting style
 		return practice_hint(c, data, region_id, today, flags, true)
 	return ""
 
 
-## GUIDE-314: true once any known technique has reached level 2 (a practice level was gained).
-static func _any_practised(c: CharacterData) -> bool:
+## GUIDE-314/316: true once any known fighting style (kind "combat", as `Techniques.practice_pick` considers) has reached level 2.
+static func _any_practised(c: CharacterData, data: GameData) -> bool:
 	for tech_id: String in c.techniques:
-		if Techniques.level(c, tech_id) >= 2:
+		var def: TechniqueDef = data.techniques.get(tech_id)
+		if def != null and def.kind == "combat" and Techniques.level(c, tech_id) >= 2:
 			return true
 	return false
 
