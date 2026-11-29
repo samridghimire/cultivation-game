@@ -27,6 +27,8 @@ var contest: Dictionary = {}
 var inner_contest: Dictionary = {}
 ## SECT-055: the yearly autumn outing {day_min, day_max, days, contribution, favor, region_pool}; {} = none.
 var outing: Dictionary = {}
+## SECT-058: the year-end gathering {day_min, day_max, days, contribution, favor, text}; {} = none.
+var year_end: Dictionary = {}
 ## Region the sect calls home (TRAV-004); "" = none (any hall serves).
 var home_region := ""
 ## GFX-241: {count, form} of disciples drilling on the hall court; {} = none.
@@ -58,6 +60,7 @@ static func from_dict(d: Dictionary) -> SectDef:
 	s.contest = d.get("contest", {})
 	s.inner_contest = d.get("inner_contest", {})
 	s.outing = d.get("outing", {})
+	s.year_end = d.get("year_end", {})
 	s.home_region = String(d.get("home_region", ""))
 	s.welcome = d.get("welcome", {})
 	s.sect_mate_asks = d.get("sect_mate_asks", [])

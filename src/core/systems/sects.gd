@@ -966,6 +966,105 @@ static func validate_outings(data: GameData) -> PackedStringArray:
 	return errors
 
 
+# --- The year-end gathering (SECT-058) ---------------------------------------
+
+const YEAR_END_NOTICE_DAYS := 7
+
+
+## The sect's year-end gathering {day_min, day_max, days, contribution, favor, text}; {} = none (rogues, other sects).
+static func year_end_def(c: CharacterData, data: GameData) -> Dictionary:
+	if c.is_rogue() or not data.sects.has(String(c.sect["id"])):
+		return {}
+	return (data.sects[c.sect["id"]] as SectDef).year_end
+
+
+## "" with no gathering, "wait", "notice" (announced, 7 days ahead), "open", or "done" (attended this year / window over).
+static func year_end_phase(c: CharacterData, data: GameData, total_days: int) -> String:
+	var def := year_end_def(c, data)
+	if def.is_empty():
+		return ""
+	if int(c.sect.get("year_end_year", -1)) == Calendar.year_of(total_days):
+		return "done"
+	var day := _year_day(total_days)
+	if day > int(def["day_max"]):
+		return "done"
+	if day >= int(def["day_min"]):
+		return "open"
+	if day >= int(def["day_min"]) - YEAR_END_NOTICE_DAYS:
+		return "notice"
+	return "wait"
+
+
+## Why `c` cannot attend the gathering now, or "".
+static func check_year_end(c: CharacterData, data: GameData, total_days: int, region_id: String) -> String:
+	var phase := year_end_phase(c, data, total_days)
+	if phase == "":
+		return "Your sect holds no year-end gathering."
+	if phase == "done":
+		return "This year's gathering is over."
+	if phase != "open":
+		return "The gathering has not begun (%d days)." % (int(year_end_def(c, data)["day_min"]) - _year_day(total_days))
+	var home := home_region(data, String(c.sect["id"]))
+	if home != "" and region_id != home:
+		return "The gathering is held at the sect's home hall."
+	return ""
+
+
+## The Next steps / notice line for the gathering, or "" when there is nothing to announce now.
+static func year_end_line(c: CharacterData, data: GameData, total_days: int) -> String:
+	var phase := year_end_phase(c, data, total_days)
+	if phase != "notice" and phase != "open":
+		return ""
+	var def := year_end_def(c, data)
+	if phase == "notice":
+		return "The hall posts a year-end gathering in %d days." % (int(def["day_min"]) - _year_day(total_days))
+	return "Year-end gathering: attend at the hall (%d days left)." % (int(def["day_max"]) - _year_day(total_days) + 1)
+
+
+## Sect-mate friends present at the home hall: [{id, name}] (FriendInvite.sect_mates living at the sect's home region).
+static func year_end_guests(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var home := home_region(data, String(c.sect.get("id", "")))
+	for m in FriendInvite.sect_mates(c, people, data, flags):
+		var npc: CharacterData = people.get(String(m["id"]))
+		if npc != null and (home == "" or npc.home_region == "" or npc.home_region == home):
+			out.append({"id": m["id"], "name": m["name"]})
+	return out
+
+
+## Marks the gathering attended this year and pays its contribution; returns the contribution paid.
+static func take_year_end(c: CharacterData, data: GameData, total_days: int) -> int:
+	var def := year_end_def(c, data)
+	c.sect["year_end_year"] = Calendar.year_of(total_days)
+	var pay := int(def.get("contribution", 0))
+	add_contribution(c, data, pay)
+	return pay
+
+
+## Load errors for the sects.json `year_end` blocks.
+static func validate_year_ends(data: GameData) -> PackedStringArray:
+	var errors := PackedStringArray()
+	for sect_id: String in data.sects:
+		var o: Dictionary = (data.sects[sect_id] as SectDef).year_end
+		if o.is_empty():
+			continue
+		var label := "Sect '%s' year_end" % sect_id
+		var lo := int(o.get("day_min", -1))
+		var hi := int(o.get("day_max", -1))
+		if lo < YEAR_END_NOTICE_DAYS or hi < lo or hi >= Calendar.DAYS_PER_YEAR:
+			errors.append("%s needs %d <= day_min <= day_max < %d" % [label, YEAR_END_NOTICE_DAYS, Calendar.DAYS_PER_YEAR])
+		if int(o.get("days", 0)) < 1 or int(o.get("days", 0)) > 10:
+			errors.append("%s needs days 1..10" % label)
+		if int(o.get("contribution", -1)) < 0:
+			errors.append("%s needs contribution >= 0" % label)
+		if int(o.get("favor", -1)) < 0 or int(o.get("favor", 0)) > 10:
+			errors.append("%s needs favor 0..10" % label)
+		var text := String(o.get("text", ""))
+		if text.is_empty() or text.length() > 200:
+			errors.append("%s needs text of 1-200 chars" % label)
+	return errors
+
+
 # --- The elder's monthly lecture (SECT-005) ----------------------------------
 
 ## year * 12 + month index of `total_days`, for once-a-month checks.

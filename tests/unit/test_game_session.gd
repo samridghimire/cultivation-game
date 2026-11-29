@@ -199,6 +199,37 @@ func test_join_outing() -> void:
 	gs.end_session()
 
 
+func test_attend_year_end() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var clock := _root().get_node("GameClock")
+	c.alignment = 0
+	gs.join_sect("blood_lotus_sect")
+	gs.current_region = "withered_bone_marsh"
+	gs.attend_year_end()  # day 0: not open yet
+	assert_eq(clock.total_days, 0)
+	var mate := "__test_mate"
+	var npc := new_character()
+	npc.name = "Test Mate"
+	npc.sect = {"id": "blood_lotus_sect", "rank": 0, "contribution": 0}
+	gs.npcs[mate] = npc
+	gs.data.npcs[mate] = {"id": mate}
+	npc.id = mate
+	gs.world_flags[FriendInvite.flag_key(mate)] = true
+	clock.total_days = 335
+	var before := Sects.contribution_balance(c)
+	gs.attend_year_end()
+	var def := Sects.year_end_def(c, gs.data)
+	assert_eq(Sects.contribution_balance(c), before + int(def["contribution"]))
+	assert_eq(int(gs.npc_favor.get(mate, 0)), int(def["favor"]))
+	assert_eq(clock.total_days, 335 + int(def["days"]))
+	var day: int = clock.total_days
+	gs.attend_year_end()  # once a year
+	assert_eq(clock.total_days, day)
+	gs.data.npcs.erase(mate)
+	gs.end_session()
+
+
 var _skips: Array = []
 
 

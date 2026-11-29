@@ -4010,6 +4010,30 @@ func join_outing() -> void:
 	SaveManager.autosave()
 
 
+## SECT-058: attend the sect's year-end gathering at the home hall (sects.json `year_end`): contribution, favor with
+## every sect-mate friend present, one day.
+func attend_year_end() -> void:
+	EventBus.topic = "sect"
+	if not _can_act():
+		return
+	var reason := Sects.check_year_end(player, data, GameClock.total_days, current_region)
+	if reason != "":
+		EventBus.post(reason, "warning")
+		return
+	var def := Sects.year_end_def(player, data)
+	var pay := Sects.take_year_end(player, data, GameClock.total_days)
+	EventBus.post("%s (+%d contribution)" % [String(def.get("text", "")), pay], "progress")
+	var gain := int(def.get("favor", 0))
+	for g in Sects.year_end_guests(player, data, npcs, world_flags):
+		var id := String(g["id"])
+		npc_favor[id] = clampi(int(npc_favor.get(id, 0)) + gain, 0, 100)
+		var own_line := FriendInvite.sect_mate_greeting(player, data, world_flags, npcs[id], GameClock.total_days)
+		EventBus.post(own_line if own_line != "" else "%s raises a cup to you and the year." % g["name"], "progress", "", false, id)
+	_pass_time(int(def.get("days", 1)), "The year-end gathering", int(def.get("days", 1)))
+	EventBus.player_changed.emit()
+	SaveManager.autosave()
+
+
 ## RV-020: a trip that rolls one exploration day and then returns home clears whatever card, threat or story the roll
 ## opened (posting `line`), so it is never answered back at the hall.
 func _leave_nothing_pending(line: String) -> void:
@@ -5914,6 +5938,11 @@ func _on_days_advanced(days: int) -> void:
 		world_flags["outing_noted_year"] = Calendar.year_of(GameClock.total_days)
 		EventBus.post("A notice from the sect: " + outing_notice, "info", "sect")
 		EventBus.sect_notice.emit(outing_notice)
+	var year_end_notice := Sects.year_end_line(player, data, GameClock.total_days)  # SECT-058
+	if year_end_notice != "" and int(world_flags.get("year_end_noted_year", -1)) != Calendar.year_of(GameClock.total_days):
+		world_flags["year_end_noted_year"] = Calendar.year_of(GameClock.total_days)
+		EventBus.post("A notice from the sect: " + year_end_notice, "info", "sect")
+		EventBus.sect_notice.emit(year_end_notice)
 	var action_topic := EventBus.topic
 	EventBus.topic = "cultivation"
 	var age_before := player.age_days

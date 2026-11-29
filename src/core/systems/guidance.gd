@@ -1191,6 +1191,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var outing_line := Sects.outing_line(c, data, today) if today >= 0 else ""  # SECT-055
 	if outing_line != "":
 		out.append(outing_line)
+	var year_end_line := Sects.year_end_line(c, data, today) if today >= 0 else ""  # SECT-058
+	if year_end_line != "":
+		out.append(year_end_line)
 	var thin := thin_defence_hint(c, data, region_id, flags)
 	var method_offer := sect_method_hint(c, data)
 	# GUIDE-196: a claimable method that nearly doubles qi leads the thin-defence line.

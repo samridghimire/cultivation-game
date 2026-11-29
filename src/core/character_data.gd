@@ -480,6 +480,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 			c.sect["lecture_month"] = int(s["lecture_month"])
 		if s.has("outing_year"):
 			c.sect["outing_year"] = int(s["outing_year"])
+		if s.has("year_end_year"):
+			c.sect["year_end_year"] = int(s["year_end_year"])
 		if s.has("reported"):
 			c.sect["reported"] = bool(s["reported"])
 		if s.has("duty_grace"):
