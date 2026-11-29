@@ -114,3 +114,29 @@ func test_prompt_rect_keeps_off_the_player_figure() -> void:  # GFX-281
 	var target := Vector2(550, 340)
 	var f: Rect2 = HUD.prompt_rect(label, screen, blocked, Vector2(180, 30), target)
 	assert_true(f.end.y <= target.y, "fallback sits above the target")
+
+
+## GFX-284: a target right beside the player gets a chip off the player (beside the label or bottom-centre).
+func test_prompt_rect_beside_when_target_adjacent_to_player() -> void:
+	var screen := Rect2(0, 0, 1280, 720)
+	var label := Rect2(600, 300, 100, 18)
+	var target := Vector2(650, 340)
+	var player := HUD.figure_rect(target + Vector2(30, 0))
+	var figs: Array[Rect2] = [player]
+	var blocked: Array[Rect2] = [Rect2(560, 240, 200, 120), player]  # above and below the label are taken
+	var r: Rect2 = HUD.prompt_rect(label, screen, blocked, Vector2(180, 30), target, figs)
+	assert_false(r.intersects(player), "chip clear of the player")
+	assert_true(screen.encloses(r), "inside the screen")
+
+
+## GFX-284: a crowded label set falls to a side or the bottom-centre spot, off the figures.
+func test_prompt_rect_crowded_falls_to_side_or_bottom() -> void:
+	var screen := Rect2(0, 0, 1280, 720)
+	var label := Rect2(600, 300, 100, 18)
+	var target := Vector2(650, 340)
+	var player := HUD.figure_rect(target)
+	var figs: Array[Rect2] = [player]
+	var avoid: Array[Rect2] = [Rect2(0, 0, 1280, 400), player]  # everything near the label is occupied
+	var r: Rect2 = HUD.prompt_rect(label, screen, avoid, Vector2(180, 30), target, figs)
+	assert_false(r.intersects(player), "chip clear of the player")
+	assert_true(screen.encloses(r), "inside the screen")

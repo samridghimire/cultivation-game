@@ -1167,7 +1167,7 @@ func current_prompt_rect() -> Rect2:
 
 ## WU-441: where the "[E] <name>" chip goes: just above the target's name label, else just below it, clamped
 ## inside `screen` and clear of `avoid` rects whenever a free spot exists (else the clamped spot above).
-static func prompt_rect(target_label_rect: Rect2, screen: Rect2, avoid: Array[Rect2], chip_size: Vector2 = Vector2(190, 30), figure: Vector2 = NO_FIGURE) -> Rect2:
+static func prompt_rect(target_label_rect: Rect2, screen: Rect2, avoid: Array[Rect2], chip_size: Vector2 = Vector2(190, 30), figure: Vector2 = NO_FIGURE, figures: Array[Rect2] = []) -> Rect2:
 	var x := target_label_rect.get_center().x - chip_size.x / 2.0
 	var above_y := target_label_rect.position.y - chip_size.y - 2.0
 	var below_y := target_label_rect.end.y + 2.0
@@ -1186,6 +1186,20 @@ static func prompt_rect(target_label_rect: Rect2, screen: Rect2, avoid: Array[Re
 				break
 		if not hit and _near_figure(r, figure):
 			return r
+	# GFX-284: beside the label (left, right), then the bottom-centre spot; never on a figure rect.
+	var cy := target_label_rect.get_center().y - chip_size.y / 2.0
+	var sides: Array[Rect2] = [
+		Rect2(Vector2(target_label_rect.position.x - chip_size.x - 4.0, cy), chip_size),
+		Rect2(Vector2(target_label_rect.end.x + 4.0, cy), chip_size),
+		Rect2(Vector2((screen.size.x - chip_size.x) / 2.0 + screen.position.x, screen.end.y - 170.0), chip_size),
+	]
+	for strict in [true, false] if not figures.is_empty() else []:
+		for r in sides:
+			if not screen.encloses(r) or _hits_any(r, figures):
+				continue
+			if strict and _hits_any(r, avoid):
+				continue
+			return r
 	# WU-475: no free spot by the label: sit just above the figure (may overlap faded labels).
 	if figure != NO_FIGURE:
 		var r := Rect2(figure + Vector2(-chip_size.x / 2.0, -chip_size.y - 24.0), chip_size)
@@ -1193,6 +1207,13 @@ static func prompt_rect(target_label_rect: Rect2, screen: Rect2, avoid: Array[Re
 		r.position.y = clampf(r.position.y, screen.position.y, maxf(screen.position.y, screen.end.y - chip_size.y))
 		return r
 	return first
+
+
+static func _hits_any(r: Rect2, rects: Array[Rect2]) -> bool:
+	for a in rects:
+		if r.intersects(a):
+			return true
+	return false
 
 
 const NO_FIGURE := Vector2(-1.0e9, -1.0e9)
@@ -1232,9 +1253,10 @@ func _place_prompt() -> void:
 		if oi == null or oi == target or oi.is_person():
 			continue
 		avoid.append(xf * Rect2(oi.position - oi.size / 2.0, oi.size))
-	for fr in _figure_screen_rects(parent):  # GFX-281: the chip never sits on the player or the friend behind
+	var figs := _figure_screen_rects(parent)
+	for fr in figs:  # GFX-281: the chip never sits on the player or the friend behind
 		avoid.append(fr)
-	var rect := prompt_rect(label_rect, screen, avoid, chip, figure)
+	var rect := prompt_rect(label_rect, screen, avoid, chip, figure, figs)
 	if _prompt_floating == false:
 		_prompt.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		_prompt_floating = true
