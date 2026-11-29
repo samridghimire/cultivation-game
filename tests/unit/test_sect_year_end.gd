@@ -48,3 +48,20 @@ func test_data_validates() -> void:
 	assert_eq(Sects.validate_year_ends(data()).size(), 0)
 	for sect_id: String in data().sects:
 		assert_false((data().sects[sect_id] as SectDef).year_end.is_empty(), sect_id)
+
+
+## Review: the year-end notice letter offers the road to the hall when the player is away (the outing is over by then).
+func test_notice_letter_travel_when_away() -> void:
+	var c := _disciple()
+	var home := Sects.home_region(data(), String(c.sect["id"]))
+	var notice_day := int(Sects.year_end_def(c, data())["day_min"]) - 3
+	assert_eq(Sects.outing_letter_action(c, data(), notice_day, home)["kind"], "")
+	assert_eq(Sects.notice_letter_action(c, data(), notice_day, home)["kind"], "", "at the hall: no button")
+	for rid: String in data().regions:
+		if rid != home and Guidance.route_days(c, data(), rid, home) >= 1:
+			var a := Sects.notice_letter_action(c, data(), notice_day, rid)
+			assert_eq(a["kind"], "travel")
+			assert_eq(a["region"], home)
+			break
+	c.sect["year_end_year"] = Calendar.year_of(notice_day)
+	assert_eq(Sects.notice_letter_action(c, data(), notice_day, "qingshi_village")["kind"], "", "attended: no button")

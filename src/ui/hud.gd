@@ -2003,7 +2003,7 @@ func _on_sect_notice(text: String) -> void:
 
 
 func _open_notice(text: String) -> void:
-	var action := Sects.outing_letter_action(GameState.player, GameState.data, GameClock.total_days, GameState.current_region)
+	var action := Sects.notice_letter_action(GameState.player, GameState.data, GameClock.total_days, GameState.current_region)
 	var writer := Sects.notice_writer(GameState.npcs, String(GameState.player.sect.get("id", "")))
 	_letter_card.open_notice(text, action, writer)
 	_update_modal()

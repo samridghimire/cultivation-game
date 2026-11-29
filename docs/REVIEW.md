@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: e4671bd
+Last reviewed commit: 55dc0c8
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2734,3 +2734,18 @@ Last reviewed commit: e4671bd
     its three new firsts never fire for the sim player in year 1 (no recipe, no realm open, requests unanswered), so the
     hint is untested in the sim. GUIDE-311 and GFX-278 skipped their renders/24-month measurement (listed as follow-ups).
     C-439 asks use stand-in items because the spec's items don't exist.
+- 2026-11-29 (reviewer, 2nd run): reviewed e4671bd..55dc0c8 (FOLK-062, GFX-280, GFX-279, GFX-281, SECT-058, GUIDE-312,
+  WU-668, QA-247, GUIDE-314; [PLAN]/[REVIEW] skipped). Main green before and after (5026+ tests). No BACKLOG/CHANGELOG edits
+  by workers; no new binary assets; no SAVE_VERSION change (SECT-058's `sect.year_end_year` is optional and round-trips;
+  `year_end_noted_year` is a world flag).
+  - Fixed (one [REVIEW] commit): SECT-058's year-end notice reuses WU-661's sect letter, but the letter's button came from
+    `Sects.outing_letter_action`, whose outing window is over by day 323, so the year-end letter never offered "Travel to
+    the hall" to a player away from home. New `Sects.notice_letter_action` (outing action, else year-end travel while the
+    gathering is announced/open and the player is away; never "join") used by the HUD; test added.
+  - Notes (not filed): `year_end_year` lives in `c.sect`, so leaving and joining another sect in the same year allows a
+    second gathering (needs a trip and a new sect; negligible). GUIDE-314's `_any_practised` counts every technique,
+    including the cultivation method, so a method at level 2 hides the Practise fallback; the worker did not measure the
+    --firsts acceptance. GUIDE-312's own sim says the first friend still never reaches favor 60 in year 1 (pacing/owner
+    call, already a follow-up). FOLK-062 small news can fall to any Acquaintance+ named NPC (family included). WU-668
+    flagged the GFX-281 fallback chip can still cover the player when the target stands beside them. QA-247 saw the
+    sect_trial_lost card show its advice line twice. Renders not re-viewed by me.

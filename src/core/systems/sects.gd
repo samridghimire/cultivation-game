@@ -873,6 +873,25 @@ static func outing_letter_action(c: CharacterData, data: GameData, total_days: i
 	return {"kind": "travel", "region": home, "days": days}
 
 
+## Review (SECT-058): the button for a sect notice letter: the outing's Join / Travel (outing_letter_action), else, while the
+## year-end gathering is announced or open and the player is away from the home hall, Travel to the hall. Never "join"
+## for the gathering (the hall has its own entry).
+static func notice_letter_action(c: CharacterData, data: GameData, total_days: int, region_id: String) -> Dictionary:
+	var action := outing_letter_action(c, data, total_days, region_id)
+	if String(action["kind"]) != "":
+		return action
+	var phase := year_end_phase(c, data, total_days)
+	if phase != "open" and phase != "notice":
+		return action
+	var home := home_region(data, String(c.sect.get("id", "")))
+	if home == "" or home == region_id:
+		return action
+	var days := Guidance.route_days(c, data, region_id, home)
+	if days < 1:
+		return action
+	return {"kind": "travel", "region": home, "days": days}
+
+
 ## The region this year's outing visits (a stable pick from region_pool by year and sect, never rng).
 static func outing_region(c: CharacterData, data: GameData, total_days: int) -> String:
 	var pool: Array = []
