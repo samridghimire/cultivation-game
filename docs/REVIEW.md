@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 55dc0c8
+Last reviewed commit: 58fac81
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2749,3 +2749,16 @@ Last reviewed commit: 55dc0c8
     call, already a follow-up). FOLK-062 small news can fall to any Acquaintance+ named NPC (family included). WU-668
     flagged the GFX-281 fallback chip can still cover the player when the target stands beside them. QA-247 saw the
     sect_trial_lost card show its advice line twice. Renders not re-viewed by me.
+- 2026-11-29 (reviewer, 3rd run): reviewed 55dc0c8..58fac81 (WU-667, GFX-282, C-444 x2, GFX-284, WU-669, GFX-283, WU-670,
+  GUIDE-316; [PLAN]/[REVIEW] skipped). No BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change
+  (C-444's `offset_days` is optional and validated 0..359). GUIDE-316 fixes last run's `_any_practised` note; WU-670 fixes
+  QA-247's doubled trial-lost advice.
+  - Fixed (one [REVIEW] commit): GFX-283 put its `HUD_LABEL_GAP` const between `_spread_on_screen()` and its WU-281 `##`
+    doc comment (the same slip as GFX-278 last run); moved back.
+  - Notes (not filed): GFX-282's jogged side paths have no unit test of the new shape (three connected strips); only the
+    existing "azure_peak has trails / deterministic" test covers it. GFX-284's non-strict side/bottom-centre pass now wins
+    over WU-475's "just above the figure" fallback, so when every spot is taken the chip may sit on a faded label or at the
+    screen's bottom centre, far from the target. C-444's worker saw a large balance-baseline diff not all explained by the
+    Verdant Remnant move (baseline may have been stale), and the mist_wolf guardian vs a day-200 Qi Refining newcomer was
+    not measured. WU-669: the hall menu offers the year-end entry before reporting as a disciple (worker follow-up).
+    GFX-284 and C-444 skipped their renders/measurements. Renders not re-viewed by me.
