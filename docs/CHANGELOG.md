@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-29 [SECT-059] Next steps name what is coming within two months (gathering, outing, contest, lecture, birthday, secret realm) when the card is quiet.
+- 2026-11-29 [GFX-285] Red lanterns and your friends in the hall courtyard during the year-end gathering.
+- 2026-11-29 [GUIDE-316] The Practise line looks only at fighting styles.
+- 2026-11-29 [WU-670] The lost-trial card gives its advice once.
+- 2026-11-29 [GFX-283] World labels keep clear of the HUD panels.
+- 2026-11-29 [WU-669] The year-end gathering gets its own card: the sect's words, contribution and each friend present.
+- 2026-11-29 [C-444] Verdant Remnant opens in the first year (days 200-260), a delve for Qi Refining newcomers.
+- 2026-11-29 [GFX-284] The [E] prompt moves beside the label when the spot above is taken, never onto you.
+- 2026-11-29 [GFX-282] Mountain side paths bend from the road to each door.
 - 2026-11-29 [WU-667] Gamepad focus checked on the new outing, notice letter and friend cards.
 - 2026-11-29 [GUIDE-314] Every disciple is shown a "Practise" line until a fighting style reaches level 2.
 - 2026-11-29 [QA-247] Shot tooling: practice-level and reported-member shots; the new sect cards rendered.
