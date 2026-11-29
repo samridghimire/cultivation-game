@@ -1191,20 +1191,34 @@ static func prompt_rect(target_label_rect: Rect2, screen: Rect2, avoid: Array[Re
 				break
 		if not hit and _near_figure(r, figure):
 			return r
-	# GFX-284: beside the label (left, right), then the bottom-centre spot; never on a figure rect.
+	# GFX-284/GFX-287: beside the label, then just above the figure, nearest to the label first (strict = also off
+	# `avoid`); the bottom-centre spot only when no near candidate is free of the figures.
 	var cy := target_label_rect.get_center().y - chip_size.y / 2.0
-	var sides: Array[Rect2] = [
+	var near: Array[Rect2] = [
 		Rect2(Vector2(target_label_rect.position.x - chip_size.x - 4.0, cy), chip_size),
 		Rect2(Vector2(target_label_rect.end.x + 4.0, cy), chip_size),
-		Rect2(Vector2((screen.size.x - chip_size.x) / 2.0 + screen.position.x, screen.end.y - 170.0), chip_size),
 	]
-	for strict in [true, false] if not figures.is_empty() else []:
-		for r in sides:
-			if not screen.encloses(r) or _hits_any(r, figures):
-				continue
-			if strict and _hits_any(r, avoid):
-				continue
-			return r
+	if figure != NO_FIGURE:
+		near.append(Rect2(figure + Vector2(-chip_size.x / 2.0, -chip_size.y - 24.0), chip_size))
+	var bottom := Rect2(Vector2((screen.size.x - chip_size.x) / 2.0 + screen.position.x, screen.end.y - 170.0), chip_size)
+	if not figures.is_empty():
+		var lc := target_label_rect.get_center()
+		for strict in [true, false]:
+			var best := Rect2()
+			var best_d := INF
+			for r in near:
+				if not screen.encloses(r) or _hits_any(r, figures):
+					continue
+				if strict and _hits_any(r, avoid):
+					continue
+				var d := r.get_center().distance_to(lc)
+				if d < best_d:
+					best_d = d
+					best = r
+			if best_d < INF:
+				return best
+		if screen.encloses(bottom) and not _hits_any(bottom, figures):
+			return bottom
 	# WU-475: no free spot by the label: sit just above the figure (may overlap faded labels).
 	if figure != NO_FIGURE:
 		var r := Rect2(figure + Vector2(-chip_size.x / 2.0, -chip_size.y - 24.0), chip_size)

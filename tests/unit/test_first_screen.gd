@@ -140,3 +140,29 @@ func test_prompt_rect_crowded_falls_to_side_or_bottom() -> void:
 	var r: Rect2 = HUD.prompt_rect(label, screen, avoid, Vector2(180, 30), target, figs)
 	assert_false(r.intersects(player), "chip clear of the player")
 	assert_true(screen.encloses(r), "inside the screen")
+
+
+## GFX-287: with every spot beside the label taken, the spot just above the target figure beats the bottom centre.
+func test_prompt_rect_prefers_above_figure_over_bottom_centre() -> void:
+	var screen := Rect2(0, 0, 1280, 720)
+	var label := Rect2(600, 300, 100, 18)
+	var target := Vector2(650, 340)
+	var player := HUD.figure_rect(target + Vector2(0, 60))
+	var figs: Array[Rect2] = [player]
+	var avoid: Array[Rect2] = [Rect2(500, 200, 300, 200), player]  # label slots and both sides taken
+	var r: Rect2 = HUD.prompt_rect(label, screen, avoid, Vector2(180, 30), target, figs)
+	assert_false(r.intersects(player), "chip clear of the player")
+	assert_true(r.position.y < 400, "stays near the target, not at the bottom centre")
+
+
+## GFX-287: when every near spot touches a figure, the bottom centre is used.
+func test_prompt_rect_bottom_centre_when_near_spots_touch_figures() -> void:
+	var screen := Rect2(0, 0, 1280, 720)
+	var label := Rect2(600, 300, 100, 18)
+	var target := Vector2(650, 340)
+	var figs: Array[Rect2] = [Rect2(380, 150, 540, 300)]
+	var blocked: Array[Rect2] = [Rect2(0, 0, 1280, 450)]
+	var r: Rect2 = HUD.prompt_rect(label, screen, blocked, Vector2(180, 30), target, figs)
+	assert_true(r.position.y > 450, "bottom centre")
+	for f in figs:
+		assert_false(r.intersects(f), "chip never on a figure")
