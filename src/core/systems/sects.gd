@@ -1040,6 +1040,62 @@ static func year_end_line(c: CharacterData, data: GameData, total_days: int) -> 
 	return "Year-end gathering: attend at the hall (%d days left)." % (int(def["day_max"]) - _year_day(total_days) + 1)
 
 
+## SECT-059: days until the next window opens, for a yearly {day_min} block: -1 with no block, 0 while the window is open
+## now (or the day it opens), else the days to day_min this year, or next year's once this year's is over.
+static func _days_to_window(def: Dictionary, total_days: int) -> int:
+	if def.is_empty():
+		return -1
+	var day := _year_day(total_days)
+	if day <= int(def["day_max"]):
+		return maxi(0, int(def["day_min"]) - day)
+	return Calendar.DAYS_PER_YEAR - day + int(def["day_min"])
+
+
+## SECT-059: days until the sect's year-end gathering can next be attended; -1 for none, 0 when open now, and a gathering
+## already attended this year counts from next year's window.
+static func days_until_year_end(c: CharacterData, data: GameData, total_days: int) -> int:
+	var def := year_end_def(c, data)
+	if def.is_empty():
+		return -1
+	if int(c.sect.get("year_end_year", -1)) == Calendar.year_of(total_days):
+		return Calendar.DAYS_PER_YEAR - _year_day(total_days) + int(def["day_min"])
+	return _days_to_window(def, total_days)
+
+
+## SECT-059: the same for the autumn outing (-1 for none, 0 when open now, the window of next year once this year's is over).
+static func days_until_outing(c: CharacterData, data: GameData, total_days: int) -> int:
+	var def := outing_def(c, data)
+	if def.is_empty():
+		return -1
+	if int(c.sect.get("outing_year", -1)) == Calendar.year_of(total_days):
+		return Calendar.DAYS_PER_YEAR - _year_day(total_days) + int(def["day_min"])
+	return _days_to_window(def, total_days)
+
+
+## SECT-059: days until the sect's next contest month opens (-1 for none or not allowed to enter, 0 when the month is
+## open and entry is allowed, 0..: the first day of the contest month; next year's once this year's entry is made).
+static func days_until_contest(c: CharacterData, data: GameData, total_days: int) -> int:
+	var contest := contest_def(c, data)
+	if contest.is_empty() or needs_report(c):
+		return -1
+	if int(c.sect.get("rank", 0)) > 1 and not is_inner_contest(c, data):
+		return -1
+	var month := int(contest.get("month", 1))
+	var target := total_days - total_days % Calendar.DAYS_PER_YEAR + (month - 1) * Calendar.DAYS_PER_MONTH
+	if Calendar.month_of(total_days) == month and entered_year(c, data) != Calendar.year_of(total_days):
+		return 0
+	if target <= total_days:
+		target += Calendar.DAYS_PER_YEAR
+	return target - total_days
+
+
+## SECT-059: days until the next lecture month starts (-1 for none, 0 when this month's is still open to attend).
+static func days_until_lecture(c: CharacterData, data: GameData, total_days: int) -> int:
+	if lecture_def(c, data).is_empty():
+		return -1
+	return 0 if check_lecture(c, data, total_days) == "" else days_left_in_month(total_days)
+
+
 ## Sect-mate friends present at the home hall: [{id, name}] (FriendInvite.sect_mates living at the sect's home region).
 static func year_end_guests(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

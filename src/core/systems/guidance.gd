@@ -1413,6 +1413,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if home_gated:
 		out.append(home_hint)
 	out = _firsts_over_repeats(out, c, today, lecture_lead)
+	var coming := coming_up_hint(c, data, people, flags, region_id, today, favor, _quiet_card(out))  # SECT-059: last
+	if coming != "":
+		out.append(coming)
 	if out.size() > limit:
 		out.resize(limit)
 	return out
@@ -3259,6 +3262,67 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 	if not _any_practised(c, data):  # GUIDE-314: then the first practice level, for any learned fighting style
 		return practice_hint(c, data, region_id, today, flags, true)
 	return ""
+
+
+## SECT-059: days within which an event is named by `coming_up_hint`.
+const COMING_UP_DAYS := 60
+const COMING_UP_MAX_CHARS := 80
+
+
+## SECT-059: "Coming up: the year-end gathering at Azure Cloud Hall in 12 days." The nearest dated event within
+## COMING_UP_DAYS the player can take part in (lecture day, outing, contest month, year-end gathering, the next season's
+## tasks, a Friend+ birthday, a secret realm opening). "" when `quiet_card` is false (a stronger line is already on the card)
+## or nothing is near. Every date comes from the event's own system. Pure.
+static func coming_up_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int, favor: Dictionary = {}, quiet_card: bool = true) -> String:
+	if not quiet_card or today < 0:
+		return ""
+	var best_days := COMING_UP_DAYS + 1
+	var best := ""
+	var hall := ""
+	if not c.is_rogue() and data.sects.has(String(c.sect["id"])):
+		var hall_name := Sects.hall_name(data, Sects.home_region(data, String(c.sect["id"])), c)
+		hall = " at " + hall_name if hall_name != "" else ""
+	var events: Array[Array] = [
+		[Sects.days_until_year_end(c, data, today), "the year-end gathering" + hall],
+		[Sects.days_until_outing(c, data, today), "the autumn outing" + hall],
+		[Sects.days_until_contest(c, data, today), "the %s%s" % [Sects.contest_name(c, data), hall]],
+		[Sects.days_until_lecture(c, data, today), "the sect lecture" + hall],
+		[Calendar.days_left_in_season(today), "the next season's tasks at the elder"],
+	]
+	var tiers: Array = data.family.get("folk_tiers", [])
+	var friend_min := int(tiers[1]["min"]) if tiers.size() > 1 else 40
+	for id: String in data.npcs:
+		var npc: CharacterData = people.get(id)
+		if npc == null or not npc.alive or int(favor.get(id, 0)) < friend_min:
+			continue
+		events.append([Folk.days_to_birthday(npc, data, today), "%s's birthday" % npc.name])
+	var realm_ids: Array = data.secret_realms.keys()
+	realm_ids.sort()
+	for realm_id: String in realm_ids:
+		var def: Dictionary = data.secret_realms[realm_id]
+		if SecretRealms.admits(c, data, def):
+			events.append([SecretRealms.days_until_open(def, today), "the %s opening" % String(def.get("name", realm_id))])
+	for event: Array in events:
+		var days := int(event[0])
+		if days < 1 or days >= best_days:
+			continue
+		best_days = days
+		best = String(event[1])
+	if best == "":
+		return ""
+	var line := "Coming up: %s in %s." % [best, Calendar.format_rough(best_days)]
+	if line.length() > COMING_UP_MAX_CHARS and best.contains(" at "):
+		line = "Coming up: %s in %s." % [best.get_slice(" at ", 0), Calendar.format_rough(best_days)]
+	return line
+
+
+## SECT-059: true when every line is a goal, meditation or fight line (nothing stronger for the player to do).
+static func _quiet_card(out: PackedStringArray) -> bool:
+	for line in out:
+		if not (line.begins_with("Gather ") or line.begins_with("You are ready to break through") or line.begins_with("You stand at the peak") \
+				or line.begins_with("Easy fight") or line.begins_with("Fair fight") or line.begins_with("Hunting:")):
+			return false
+	return true
 
 
 ## GUIDE-314/316: true once any known fighting style (kind "combat", as `Techniques.practice_pick` considers) has reached level 2.
