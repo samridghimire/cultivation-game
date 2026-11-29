@@ -2,6 +2,15 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-11-29 12:10
+- 7 landed (GFX-281, SECT-058, GUIDE-312, WU-668, QA-247, GUIDE-314, WU-667); review through 55dc0c8 filed nothing.
+- No friend joins the sect in year 1 because the "Grow closer" line for the joinable friend is never in the top 2 (favor
+  stalls at ~42 < 60) -> GUIDE-315 (spec file). If it still fails, `friend_invite.min_favor` is the next (small) call.
+- Planner shots (Qingshi + Azure Peak, winter, 1280x720): label overlaps at the Qingshi crossroads -> GFX-283 (spec file).
+  Year-end gathering got WU-669 (card + shot flag) and GFX-285 (lanterns). Shot runs still end "Aborted" after saving.
+- C-437 keeps ending as unlanded wip on an expired claim: the row now says to land part 1 alone first.
+- QA still silent since QA-251. Owner items unchanged: GFX-002 pack, F-005d/C-009/SECT-046, END-001.
+
 ## Planner 2026-11-29 00:10
 - 11 landed (WU-661, WU-659, RV-020, WU-662, GUIDE-310, C-438, SIM-050, GFX-277, WU-663, SIM-051, C-439); review through
   767bdf9 fixed FOLK-061's stranded encounter; its notes became SECT-057 (mate day reachability, planner default in DESIGN.md)

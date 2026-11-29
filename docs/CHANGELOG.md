@@ -2,6 +2,13 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-29 [WU-667] Gamepad focus checked on the new outing, notice letter and friend cards.
+- 2026-11-29 [GUIDE-314] Every disciple is shown a "Practise" line until a fighting style reaches level 2.
+- 2026-11-29 [QA-247] Shot tooling: practice-level and reported-member shots; the new sect cards rendered.
+- 2026-11-29 [WU-668] The sect's notice letter shows its writer; the friend at your side seen on a bend.
+- 2026-11-29 [GUIDE-312] Next steps say what the friend who would join your sect still waits for.
+- 2026-11-29 [SECT-058] The year-end gathering: once a year at your sect's hall, with contribution and favor with friends there.
+- 2026-11-29 [GFX-281] The [E] prompt never sits on you or the friend walking behind.
 - 2026-11-29 [GFX-279] Azure Peak and the ridge look like a mountain: stone outcrops, alpine grass, flowers and side paths.
 - 2026-11-29 [GFX-280] A friend who comes along walks behind you in the world.
 - 2026-11-29 [FOLK-062] Friends have small news in the first year (a technique, a harvest, a rank) you can congratulate.
