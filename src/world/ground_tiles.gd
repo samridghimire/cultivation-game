@@ -702,7 +702,8 @@ static func _alpine_trails(img: Image, rid: String, trails: Array) -> void:
 		for y in range(int(t.position.y), int(t.end.y)):
 			for x in range(int(t.position.x), int(t.end.x)):
 				var hh := _ihash(_seed_of(rid, "|trail"), x, y)
-				var edge := x == int(t.position.x) or x == int(t.end.x) - 1
+				var wide := t.size.x > t.size.y  # GFX-282: the cross piece of a jog rims along its long sides
+				var edge := (y == int(t.position.y) or y == int(t.end.y) - 1) if wide else (x == int(t.position.x) or x == int(t.end.x) - 1)
 				if edge and hh % 2 == 0:
 					continue  # a ragged rim
 				var c := earth.darkened(0.12) if edge else (earth.lightened(0.1) if hh % 7 == 0 else earth)

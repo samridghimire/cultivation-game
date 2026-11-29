@@ -31,7 +31,7 @@ static func life_for(region: Dictionary, sc: float) -> Dictionary:
 	return {"avoid": avoid, "worn": worn, "trails": trails, "path_color": Color(map.get("path_color", "8a7350")), "speckle": float(map.get("speckle", 1.0)), "alpine_meadow": map.get("alpine_meadow", false)}
 
 
-## GFX-279: a thin packed-earth strip from the nearest road rect to each place's door (a vertical strip at the place's x,
+## GFX-279: a thin packed-earth strip from the nearest road rect to each place's door (a short jog of three strips,
 ## ground px). Skips places that already touch a road.
 static func _trails(map: Dictionary, places: Array, sc: float) -> Array:
 	var roads: Array[Rect2] = []
@@ -56,7 +56,21 @@ static func _trails(map: Dictionary, places: Array, sc: float) -> Array:
 			continue
 		var y0 := best.end.y if k.position.y > best.end.y else k.end.y
 		var y1 := k.position.y if k.position.y > best.end.y else best.position.y
-		out.append(Rect2((cx - 8.0) / sc, minf(y0, y1) / sc, 16.0 / sc, absf(y1 - y0) / sc))
+		var top := minf(y0, y1)
+		var span := absf(y1 - y0)
+		if span < 28.0:
+			out.append(Rect2((cx - 8.0) / sc, top / sc, 16.0 / sc, span / sc))
+			continue
+		# GFX-282: a jog: the road-side leg sits `dx` to one side, a cross piece at mid height, the door-side leg at the door.
+		var h := absi(hash("%s|jog" % str(pl.get("id", cx)))) % 4
+		var dx := (20.0 + 6.0 * float(h)) * (1.0 if h % 2 == 0 else -1.0)
+		var rx := clampf(cx + dx, best.position.x + 10.0, best.end.x - 10.0)
+		var mid := top + span * 0.5
+		var road_side_top := top if y0 < y1 else mid
+		var door_side_top := mid if y0 < y1 else top
+		out.append(Rect2((rx - 8.0) / sc, road_side_top / sc, 16.0 / sc, span * 0.5 / sc))
+		out.append(Rect2((minf(rx, cx) - 8.0) / sc, (mid - 8.0) / sc, (absf(rx - cx) + 16.0) / sc, 16.0 / sc))
+		out.append(Rect2((cx - 8.0) / sc, door_side_top / sc, 16.0 / sc, span * 0.5 / sc))
 	return out
 
 
