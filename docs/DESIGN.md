@@ -195,6 +195,11 @@ Void Refinement → Body Integration → Mahayana → Tribulation Transcendence.
   regions within 2 road days of the sect's home region qualify (`folk_outing.max_road_days`), it costs the road there, 1 day
   exploring and the road back, and with no region close enough the two explore the home region for a day. Say if it should
   instead be a free one-day jump anywhere in the pool.
+  *Result (SECT-057 landed):* every map road is 6-10 days, so with 2 the day out always stays in the sect's home region.
+  Raise `folk_outing.max_road_days` in data/family.json (e.g. to 10) if you want it to travel.
+- **Planner default (C-444, small, 2026-11-29):** the Qi Refining secret realm Verdant Remnant first opens in year 1, days 200-260
+  (new optional `offset_days`), then every 5 years as before, so the first year has one delve. Say if secret realms should stay
+  rare events that a first-year player never sees.
 - **Planner default (SECT-058, small, 2026-11-29):** each sect holds a 1-day year-end gathering at its home hall in the last
   month (once a year, +5 contribution, +3 favor with each sect-mate friend present), announced by letter 7 days ahead, to
   give the quiet first winter something social. Say if sects should not hold one, or if it should be bigger (gifts, a rank review).

@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-29 [GFX-279] Azure Peak and the ridge look like a mountain: stone outcrops, alpine grass, flowers and side paths.
+- 2026-11-29 [GFX-280] A friend who comes along walks behind you in the world.
+- 2026-11-29 [FOLK-062] Friends have small news in the first year (a technique, a harvest, a rank) you can congratulate.
+- 2026-11-29 [C-440] Friends say a line of their own after a spar.
+- 2026-11-29 [SIM-049] Balance tooling: the first year measured with the HUD-following test player.
+- 2026-11-29 [GFX-278] Name labels never sit on another person.
+- 2026-11-29 [SECT-057] The day out with a sect-mate only goes where you can walk in a couple of days, and costs the road.
+- 2026-11-29 [GUIDE-311] Next steps suggest inviting a friend into your sect when the sect would take them.
+- 2026-11-29 [WU-665] The sect's outing letter shows its senior member; outing card items work with a gamepad.
+- 2026-11-29 [GUIDE-309] In quiet months Next steps suggest crafting or an open secret realm.
 - 2026-11-28 [C-439] Each sect has its own favors a sect-mate friend may ask of you.
 - 2026-11-28 [SIM-051] Balance tooling: the balance baseline matches main again.
 - 2026-11-28 [WU-663] A day out with a sect-mate ends with its own summary card.
