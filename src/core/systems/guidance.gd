@@ -668,6 +668,11 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 			if t.length() <= SHORT_HINT_CHARS:
 				return t
 		return "Season (Qingshi): %s" % away.get_string(3)
+	# GUIDE-311: "Invite <name> into the <sect>[ in <region>]: you would train together" -> "Invite <name> to your sect"
+	re.compile("^Invite (.+?) into the .+?: you would train together")
+	var invite := re.search(line)
+	if invite != null:
+		return "Invite %s to your sect" % invite.get_string(1)
 	# SIM-050: "<Name> (<realm>) here would spar with you: ..." was cut to "<Name> (<realm>) here", the same as the pointers line.
 	re.compile("^(.+?) \\(.+?\\) here would spar with you")
 	var spar := re.search(line)
@@ -1224,6 +1229,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var bout := first_spar_hint(c, data, people, favor, region_id, today, flags)  # GUIDE-306
 		if bout != "":
 			out.append(bout)
+		var invite := friend_invite_hint(c, data, people, favor, flags, region_id)  # GUIDE-311
+		if invite != "":
+			out.append(invite)
 		var quiet_first := quiet_first_hint(c, data, region_id, today, flags)  # GUIDE-309
 		if quiet_first != "" and not out.has(quiet_first):
 			out.append(quiet_first)
@@ -1420,7 +1428,7 @@ static func _firsts_over_repeats(out: PackedStringArray, c: CharacterData, today
 		if Techniques.level(c, tech_id) >= 2:
 			practice_open = false
 	var candidates: Array[int] = []
-	for kind: String in ["friend", "spar", "home", "practice"]:
+	for kind: String in ["friend", "spar", "invite", "home", "practice"]:
 		for i in range(2, out.size()):
 			var line := out[i]
 			var hit := false
@@ -1429,6 +1437,8 @@ static func _firsts_over_repeats(out: PackedStringArray, c: CharacterData, today
 					hit = line.begins_with("Make a friend: lend ") or line.begins_with("Become friends: lend ")
 				"spar":
 					hit = line.contains(" here would spar with you")
+				"invite":
+					hit = line.begins_with("Invite ") and line.contains(": you would train together")
 				"home":
 					hit = line.begins_with("Home to ")
 				"practice":
@@ -3243,6 +3253,24 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 				var line := _secret_realm_line(c, data, def, region_id, today)
 				if line != "":
 					return line
+	return ""
+
+
+## GUIDE-311: "Invite <name> into the <sect>[ in <region>]: you would train together" for the first named friend
+## (npcs.json order) FriendInvite offers and the sect would accept. "" for rogues, a declining sect or nobody. Pure.
+static func friend_invite_hint(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary, flags: Dictionary, region_id: String) -> String:
+	if c.is_rogue() or people.is_empty():
+		return ""
+	for id: String in data.npcs:
+		var npc: CharacterData = people.get(id)
+		if npc == null or not FriendInvite.offered(c, data, flags, npc, int(favor.get(id, 0))):
+			continue
+		if FriendInvite.decline_reason(c, data, npc) != "":
+			continue
+		var sect_name := String(data.sects[String(c.sect["id"])].name)
+		var where := Npcs.region_of(npc, data)
+		var at := "" if where == "" or where == region_id else " in " + Exploration.region_name(data, where)
+		return "Invite %s into the %s%s: you would train together" % [npc.name, sect_name, at]
 	return ""
 
 

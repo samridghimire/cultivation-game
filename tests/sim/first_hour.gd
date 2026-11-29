@@ -26,7 +26,7 @@ static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list 
 static var hints_at_log: Array = []
 static var hints_at_done := {}
 static var hints_at_seed := 0
-const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", "Autumn outing to ", "Explore "]  # SIM-048: friend and practice lines added
+const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", "Autumn outing to ", "Explore ", "Invite "]  # SIM-048: friend and practice lines added
 static var fight_origin := "other"
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
 static var follow_defence := false
@@ -3012,6 +3012,18 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		if gs.current_region == outing_hall and Sects.check_outing(c, gs.data, gs.get_node("/root/GameClock").total_days, gs.current_region) == "":
 			gs.join_outing()
 			return "outing"
+		return ""
+	if line.begins_with("Invite ") and not c.is_rogue():
+		# GUIDE-311: walk to the friend the line names and invite them into the sect.
+		for npc_id: String in gs.npcs:
+			var friend: CharacterData = gs.npcs[npc_id]
+			if line.begins_with("Invite %s " % friend.name) and gs.can_invite_friend(npc_id):
+				var where := Npcs.region_of(friend, gs.data)
+				if where != "" and gs.current_region != where:
+					_walk_to(gs, c, where)
+				if gs.current_region == where:
+					gs.invite_friend_to_sect(npc_id)
+				return "invite" if bool(gs.world_flags.get(FriendInvite.flag_key(npc_id), false)) else ""
 		return ""
 	if line.begins_with("Explore ") and line.contains(" with ") and not c.is_rogue():
 		# FOLK-061/SIM-050: a day out with the sect-mate friend the line names.

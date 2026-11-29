@@ -604,7 +604,7 @@ func _run() -> void:
 	quit()
 
 
-const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar", "first outing", "first day out with a sect-mate", "first craft", "first secret realm", "first sect-mate request done"]
+const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar", "first outing", "first day out with a sect-mate", "first craft", "first secret realm", "first sect-mate request done", "first friend joins your sect"]
 const DEAD_DAYS := 14
 
 
@@ -657,6 +657,7 @@ func _firsts_now(gs: Node, c: CharacterData, start_stage: int, flags: Dictionary
 		FIRSTS[18]: LifeStats.get_stat(c, "items_crafted") >= 1,  # GUIDE-309
 		FIRSTS[19]: LifeStats.get_stat(c, "realm_floors_cleared") >= 1,
 		FIRSTS[20]: bool(flags.get("request", false)),
+		FIRSTS[21]: not FriendInvite.sect_mates(c, gs.npcs, gs.data, gs.world_flags).is_empty(),  # GUIDE-311
 	}
 
 
