@@ -388,3 +388,59 @@ func test_meditation_lines_data_covers_sitters() -> void:
 	var gs := _gs()
 	for id: String in ["xiao_ling", "hunter_ma", "swordsman_yun"]:
 		assert_true(gs.data.npcs[id].has("meditation_lines"), id)
+
+
+## FOLK-062: small monthly news for Acquaintance+ friends.
+func test_small_news_needs_tier_and_no_pending_entry() -> void:
+	var c := _start()
+	var gs := _gs()
+	gs.data.family["folk_news"]["small_news"]["chance"] = 1.0
+	for id: String in gs.data.npcs:
+		gs.npc_favor[id] = 0
+	assert_eq(FolkNews.roll_small_news(c, gs.data, gs.npc_favor, gs.npcs, seeded_rng(1), 100), "", "nobody at Acquaintance")
+	gs.npc_favor["xiao_ling"] = 25
+	assert_eq(FolkNews.roll_small_news(c, gs.data, gs.npc_favor, gs.npcs, seeded_rng(1), 100), "xiao_ling")
+	assert_true(c.friend_news["xiao_ling"]["kind"] in FolkNews.small_kinds(gs.data))
+	assert_eq(FolkNews.roll_small_news(c, gs.data, gs.npc_favor, gs.npcs, seeded_rng(1), 101), "", "one pending entry per friend")
+	gs.data.family["folk_news"]["small_news"]["chance"] = 0.3
+
+
+func test_small_news_is_deterministic_and_chance_gated() -> void:
+	var gs := _gs()
+	var c1 := _start()
+	gs.npc_favor["xiao_ling"] = 25
+	gs.data.family["folk_news"]["small_news"]["chance"] = 1.0
+	var a := FolkNews.roll_small_news(c1, gs.data, gs.npc_favor, gs.npcs, seeded_rng(9), 100)
+	var kind_a := String(c1.friend_news[a]["kind"])
+	var c2 := CharacterData.new()
+	var b := FolkNews.roll_small_news(c2, gs.data, gs.npc_favor, gs.npcs, seeded_rng(9), 100)
+	assert_eq(a, b)
+	assert_eq(kind_a, String(c2.friend_news[b]["kind"]))
+	gs.data.family["folk_news"]["small_news"]["chance"] = 0.0
+	assert_eq(FolkNews.roll_small_news(CharacterData.new(), gs.data, gs.npc_favor, gs.npcs, seeded_rng(9), 100), "")
+	gs.data.family["folk_news"]["small_news"]["chance"] = 0.3
+
+
+func test_small_news_line_journal_letter_and_congratulation() -> void:
+	var c := _start()
+	var gs := _gs()
+	gs.npc_favor["xiao_ling"] = 25
+	for kind: String in FolkNews.small_kinds(gs.data):
+		c.friend_news["xiao_ling"] = {"kind": kind, "realm": "", "day": GameClock.total_days, "told": false}
+		var rows := FolkNews.journal_rows(c, gs.data, gs.npcs, GameClock.total_days)
+		assert_true(String(rows[0]["text"]).contains(String(FolkNews.small_kinds(gs.data)[kind]["what"])), kind)
+		var entry: Dictionary = c.friend_news["xiao_ling"]
+		assert_true(Letters._home_news_text(gs.data, "xiao_ling", "Xiao Ling", entry).contains(String(FolkNews.small_kinds(gs.data)[kind]["news"])) or not gs.data.npcs["xiao_ling"].get("home_news_lines", []).is_empty())
+		var line := FolkNews.take_own(c, gs.data, "xiao_ling", GameClock.total_days)
+		assert_true(line != "" and not line.contains("{"), "%s: %s" % [kind, line])
+		assert_true(FolkNews.congratulate(c, gs.data, "xiao_ling", GameClock.total_days) > 0)
+
+
+func test_game_state_month_rolls_small_news() -> void:
+	var c := _start()
+	var gs := _gs()
+	gs.npc_favor["xiao_ling"] = 25
+	gs.data.family["folk_news"]["small_news"]["chance"] = 1.0
+	GameClock.advance(35)
+	assert_true(c.friend_news.size() >= 1, "a month passed and a friend has news")
+	gs.data.family["folk_news"]["small_news"]["chance"] = 0.3

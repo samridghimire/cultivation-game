@@ -6059,6 +6059,9 @@ func _on_days_advanced(days: int) -> void:
 		var asked := Folk.monthly_request(player, npcs, data, rng, current_region, npc_favor, GameClock.total_days, world_flags)
 		if not asked.is_empty():
 			EventBus.post(String(asked["text"]) + " (Give it to them in person within %d days.)" % int(Folk.request_rules(data).get("days", 20)), "info")
+		var small_id := FolkNews.roll_small_news(player, data, npc_favor, npcs, rng, GameClock.total_days)  # FOLK-062
+		if small_id != "":
+			EventBus.post("%s has news. Visit or write to congratulate %s." % [npcs[small_id].name, npcs[small_id].name], "info", "", false, small_id)
 		var quarrel := Folk.monthly_quarrel(player, npcs, data, rng, current_region, GameClock.total_days, world_flags)
 		if not quarrel.is_empty():
 			EventBus.post(Folk.quarrel_text(quarrel, npcs, data) + " (Either of them would welcome a word from you.)", "info")

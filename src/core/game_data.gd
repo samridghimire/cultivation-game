@@ -1512,6 +1512,26 @@ func _validate_folk_news() -> void:
 	if cfg.has("letter_favor") and (not (cfg["letter_favor"] is int or cfg["letter_favor"] is float) or int(cfg["letter_favor"]) < 0 or int(cfg["letter_favor"]) > 10):  # FOLK-059
 		load_errors.append("family.folk_news.letter_favor must be an int 0-10")
 	_validate_own_lines(cfg.get("own_fallback", {}), "family.folk_news.own_fallback", true)
+	var small: Variant = cfg.get("small_news", {})  # FOLK-062
+	if not small is Dictionary:
+		load_errors.append("family.folk_news.small_news must be an object")
+	elif not (small as Dictionary).is_empty():
+		var sn: Dictionary = small
+		if float(sn.get("chance", -1.0)) < 0.0 or float(sn.get("chance", 2.0)) > 1.0:
+			load_errors.append("family.folk_news.small_news.chance must be 0..1")
+		if int(sn.get("min_tier", 0)) < 0 or int(sn.get("min_tier", 0)) >= family.get("folk_tiers", []).size():
+			load_errors.append("family.folk_news.small_news.min_tier must index folk_tiers")
+		if not sn.get("kinds", null) is Dictionary or (sn["kinds"] as Dictionary).is_empty():
+			load_errors.append("family.folk_news.small_news.kinds must be a non-empty object")
+		else:
+			for kind: String in sn["kinds"]:
+				var row: Variant = sn["kinds"][kind]
+				if not row is Dictionary or String(row.get("what", "")) == "" or String(row.get("news", "")) == "":
+					load_errors.append("family.folk_news.small_news.kinds.%s needs what and news" % kind)
+					continue
+				var ls: Variant = row.get("lines", [])
+				if not ls is Array or (ls as Array).is_empty() or (ls as Array).size() > 3:
+					load_errors.append("family.folk_news.small_news.kinds.%s.lines needs 1-3 lines" % kind)
 	for id: String in npcs:
 		var tl: Variant = npcs[id].get("thanks_line", "")  # WU-642
 		if not tl is String or String(tl).length() > 120:

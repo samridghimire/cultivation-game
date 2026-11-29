@@ -161,6 +161,8 @@ static func take_own(player: CharacterData, data: GameData, npc_id: String, day:
 	if pool.is_empty():
 		pool = cfg.get("own_fallback", {}).get(kind, [])
 	if pool.is_empty():
+		pool = small_kinds(data).get(kind, {}).get("lines", [])  # FOLK-062
+	if pool.is_empty():
 		return ""
 	var line := String(pool[absi(("%s|own|%d" % [npc_id, day]).hash()) % pool.size()])
 	return line.replace("{player}", player.name).replace("{realm}", String(entry.get("realm", "")))
@@ -211,9 +213,42 @@ static func journal_rows(player: CharacterData, data: GameData, npcs: Dictionary
 		var npc: CharacterData = npcs.get(id)
 		var name: String = npc.name if npc != null else String(data.npcs.get(id, {}).get("name", id))
 		var what := "began Qi Refining" if String(entry.get("kind", "")) == "qi_start" else "broke through to %s" % String(entry.get("realm", "a new realm"))
+		if small_kinds(data).has(String(entry.get("kind", ""))):  # FOLK-062
+			what = String(small_kinds(data)[String(entry["kind"])].get("what", "has news"))
 		var left := maxi(1, own_days - (day - int(entry.get("day", 0))))
 		rows.append({"npc_id": id, "name": name, "region": Npcs.region_of(npc, data) if npc != null else String(data.npcs.get(id, {}).get("region", "")), "days_left": left,
 			"text": "%s %s: congratulate them (%d days left)" % [name, what, left]})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["days_left"]) < int(b["days_left"]) or (int(a["days_left"]) == int(b["days_left"]) and String(a["npc_id"]) < String(b["npc_id"])))
 	return rows
+
+
+## FOLK-062: family.json folk_news.small_news.kinds ({} when absent).
+static func small_kinds(data: GameData) -> Dictionary:
+	return data.family.get("folk_news", {}).get("small_news", {}).get("kinds", {})
+
+
+## FOLK-062: once a month, with `small_news.chance`, one living named NPC at friendship tier `min_tier` or above (and with no
+## pending news) has small news (a technique level, a harvest, a rank): a friend_news entry of that kind, so the journal row,
+## the "Write to" hint, the home letter and the congratulate button work as for a breakthrough. Returns the npc id or "".
+static func roll_small_news(player: CharacterData, data: GameData, favor: Dictionary, npcs: Dictionary, rng: RandomNumberGenerator, day: int) -> String:
+	var cfg: Dictionary = data.family.get("folk_news", {}).get("small_news", {})
+	var kinds: Dictionary = cfg.get("kinds", {})
+	if player == null or cfg.is_empty() or kinds.is_empty():
+		return ""
+	var ids: Array[String] = []
+	for id: String in data.npcs:
+		var npc: CharacterData = npcs.get(id)
+		if npc == null or not npc.alive or player.friend_news.has(id):
+			continue
+		if Folk.tier_index(data, int(favor.get(id, int(data.npcs[id].get("favor", 0))))) < int(cfg.get("min_tier", 0)):
+			continue
+		ids.append(id)
+	if ids.is_empty() or rng.randf() >= float(cfg.get("chance", 0.0)):
+		return ""
+	ids.sort()
+	var kind_ids: Array = kinds.keys()
+	kind_ids.sort()
+	var picked: String = ids[rng.randi() % ids.size()]
+	player.friend_news[picked] = {"kind": String(kind_ids[rng.randi() % kind_ids.size()]), "realm": "", "day": day, "told": false}
+	return picked

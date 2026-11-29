@@ -108,6 +108,9 @@ static func home_news(c: CharacterData, npcs: Dictionary, data: GameData, flags:
 ## The text of `id`'s home-news letter for their friend_news `entry` (stable per entry, no rng).
 static func _home_news_text(data: GameData, id: String, name: String, entry: Dictionary) -> String:
 	var news := "I began Qi Refining." if String(entry.get("kind", "")) == "qi_start" else "I broke through to %s." % String(entry.get("realm", "a new realm"))
+	var small: Dictionary = FolkNews.small_kinds(data).get(String(entry.get("kind", "")), {})  # FOLK-062
+	if not small.is_empty():
+		news = String(small.get("news", news))
 	var region := String(data.regions.get(SeasonTasks.REGION, {}).get("name", "home"))
 	var own: Array = data.npcs.get(id, {}).get("home_news_lines", [])  # C-429
 	var text := String(rules(data).get("home_news_text", "{name} writes from {region}: \"{news} Come by when the sect lets you go.\"")).replace("{name}", name).replace("{region}", region).replace("{news}", news)
