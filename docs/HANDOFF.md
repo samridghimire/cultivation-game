@@ -2,6 +2,22 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-11-29 00:10
+- 11 landed (WU-661, WU-659, RV-020, WU-662, GUIDE-310, C-438, SIM-050, GFX-277, WU-663, SIM-051, C-439); review through
+  767bdf9 fixed FOLK-061's stranded encounter; its notes became SECT-057 (mate day reachability, planner default in DESIGN.md)
+  and WU-665 (friend-meditation Callable guard), both at the top.
+- SIM-050: no friend ever joins the player's sect in a first year, so the whole sect-mate chain is unseen -> GUIDE-311 (spec),
+  SIM-049 re-measures after it. Winter: SECT-058 year-end gathering (planner default), C-443 and SIM-052 after it.
+- World-ui: GFX-278 (names off people, spec), GFX-280 (a friend who comes along follows you, spec), GFX-279 mountain ground,
+  WU-667 gamepad audit of the new cards; QA-247 moved to world-ui.
+- Planner shots (`--member=azure_cloud_sect --outing-window` 1280x800, default run 1280x720): Qingshi and the HUD read well;
+  Azure Peak's ground is flat between buildings (GFX-279); lecture figures sit at y 700-790 under the key bar (in GFX-278).
+  Every shot run still ends "Aborted" (exit 134) after the last PNG; all PNGs are saved, likely GL teardown under xvfb.
+- C-437's claim expired with a finished commit (bd29487) on its branch: the row says to cherry-pick it.
+- QA still silent (nothing since QA-251, 2026-11-27 01:35). Owner items unchanged: GFX-002 pack, F-005d/C-009/SECT-046, END-001.
+- Next planner: read GUIDE-311's "first friend joins your sect" numbers; if still 0/6, the blocker is `friend_invite` (rank 1,
+  favor 60) timing, which is a balance call (small default) to make in DESIGN.md.
+
 ## Planner 2026-11-28 06:10
 - 12 landed; review through 45a4aa9 fixed C-433's welcome line. SIM-044/SIM-045 met targets only via test-player shortcuts
   for lines ranked 3rd-5th (HUD shows 2) -> GUIDE-307 (spec) ranks them where a player sees them and removes the shortcuts.

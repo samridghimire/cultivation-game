@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-28 [C-439] Each sect has its own favors a sect-mate friend may ask of you.
+- 2026-11-28 [SIM-051] Balance tooling: the balance baseline matches main again.
+- 2026-11-28 [WU-663] A day out with a sect-mate ends with its own summary card.
+- 2026-11-28 [GFX-277] While the sect's outing is open, its party waits at the gate with packs and a pennant.
+- 2026-11-28 [SIM-050] Next steps say "Spar with <name>" instead of a cut-off name; the test player acts on spar and outing lines.
+- 2026-11-28 [C-438] Sect-mate friends speak in their own voice on the outing and the day out.
+- 2026-11-28 [GUIDE-310] Once the lecture is routine, Next steps make room for things you have never done.
+- 2026-11-28 [WU-662] Markers and labels checked in screenshots.
+- 2026-11-28 [RV-020] The sect outing never leaves an encounter waiting for you back at the hall.
+- 2026-11-28 [WU-659] The sect outing ends with a summary card: where, how long, what you found and who came along.
+- 2026-11-28 [WU-661] The sect's outing notice arrives as a letter you can act on: join, or travel to the hall.
 - 2026-11-28 [FOLK-061] A sect-mate friend can come exploring with you for a day, fighting at your side.
 - 2026-11-28 [SECT-056] The sect outing takes the real road there and back, and skips places you cannot reach.
 - 2026-11-28 [WU-660] Journal rows scroll fully into view at 720p.
