@@ -28,6 +28,8 @@ extends SceneTree
 ## WU-633: `--journal-sect --sect-rank=2 --contest-records` shows both contest records.
 ## GFX-261: `--inner-contest-month` does the same for the inner contest's month.
 ## WU-645: add `--map-home` to --map-sect to select Qingshi (its badge and tooltip).
+## QA-247: `--practice-level=<tech_id>` renders practice_level.png (a session that levels the art: the level-up card) and practice_row.png (a second, non-levelling session's log row).
+## QA-247: `--reported` with --member reports to the sect through GameState (the calendar then shows duties).
 ## WU-638: `--friend-joined` with --member=<sect_id> brings Xiao Ling into the sect (she stands at its hall).
 ## GFX-277: add `--outing-window` to --member=<sect_id> to start inside the sect's outing window (the party waits at the gate).
 ## WU-641: `--lecture-day` with --member=<sect_id> renders the open-lecture scene (member_<sect>.png).
@@ -215,6 +217,8 @@ func _start() -> void:
 				gs.current_region = Sects.home_region(gs.data, mid)
 				region_list = [gs.current_region]
 				member_shot = mid
+				if OS.get_cmdline_user_args().has("--reported"):  # QA-247
+					gs.report_to_sect()
 	if (OS.get_cmdline_user_args().has("--contest-month") or OS.get_cmdline_user_args().has("--inner-contest-month")) and member_shot != "":  # GFX-253
 		var cm := int(gs.data.sects[member_shot].contest.get("month", 1))
 		if OS.get_cmdline_user_args().has("--inner-contest-month"):  # GFX-261
@@ -679,6 +683,21 @@ func _start() -> void:
 					send_btn.grab_focus()
 					for _j in 3:
 						await process_frame, "close": fscreen.close})
+			special = true
+	for a in OS.get_cmdline_user_args():  # QA-247: a practice session that levels a technique, then one that does not
+		if a.begins_with("--practice-level="):
+			var ptid := a.substr(17)
+			shots.append({"name": "practice_level", "open": func() -> void:
+				hud.get("_banner").visible = false
+				Techniques.learn(c, gs.data, ptid)
+				(hud.get("_pending_moments") as Array).clear()
+				var need: float = Techniques.xp_to_next(c, gs.data, ptid)
+				c.techniques[ptid]["xp"] = float(c.techniques[ptid]["xp"]) + need - 0.01
+				gs.practice_technique(ptid, 1)
+				hud.call("_drain_moments"), "close": (hud.get("_sect_card") as Control).close})
+			shots.append({"name": "practice_row", "open": func() -> void:
+				(hud.get("_sect_card") as Control).close()
+				gs.practice_technique(ptid, 1), "close": func() -> void: pass})
 			special = true
 	for a in OS.get_cmdline_user_args():  # WU-609: the staged promotion trial card
 		if a.begins_with("--sect-trial="):
