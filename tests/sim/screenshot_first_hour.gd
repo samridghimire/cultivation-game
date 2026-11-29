@@ -612,7 +612,7 @@ func _start() -> void:
 	if OS.get_cmdline_user_args().has("--outing-letter"):  # WU-661
 		shots.append({"name": "letter_outing", "open": func() -> void:
 			hud.get("_banner").visible = false
-			(hud.get("_letter_card") as Control).call("open_notice", "Autumn outing to Misty Forest: join at the hall (7 days, 40 days left).", {"kind": "travel", "region": "azure_peak", "days": 4})
+			(hud.get("_letter_card") as Control).call("open_notice", "Autumn outing to Misty Forest: join at the hall (7 days, 40 days left).", {"kind": "travel", "region": "azure_peak", "days": 4}, "xiao_ling")
 			hud.call("_update_modal"), "close": func() -> void: (hud.get("_letter_card") as Control).visible = false})
 		special = true
 	for a in OS.get_cmdline_user_args():  # WU-643: a letter on paper
@@ -1228,7 +1228,16 @@ func _companion_shots(gs: Node, c: CharacterData) -> void:
 	shots.append({"name": "companion_follow", "open": func() -> void:  # GFX-280: the friend trails the player
 		hud.get("_banner").visible = false
 		var pl: Node2D = world.get_node("Player")
-		pl.position += Vector2(90, 20), "close": func() -> void: pass})
+		var fol: Node2D = world.get("_follower")
+		pl.position += Vector2(-330, 60)  # onto the open west road, clear of the bounty board and villagers
+		if fol != null:
+			fol.call("setup", fol.get("npc_id"), fol.get("display_name"), pl, Color("9a8f7a"))
+		# WU-668: walk 10 tiles east then 3 south steps in small steps so the friend trails round the corner
+		for step in range(43):
+			pl.position += Vector2(4, 0) if step < 40 else Vector2(0, 4)
+			if fol != null:
+				fol.call("_process", 0.016)
+		(pl.get_node("Camera2D") as Camera2D).reset_smoothing(), "close": func() -> void: pass})
 	var place := FieldPlots.place_def(gs.data, "qingshi_village")
 	c.field_plots[FieldPlots.key("qingshi_village", place)] = {"paid_until": 90, "crops": [{"item": "spirit_herb", "days_left": 20}]}
 	var field := _find_script("field_plot.gd")

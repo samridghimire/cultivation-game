@@ -138,6 +138,9 @@ func open_notice(text: String, action: Dictionary, writer_id: String = "") -> vo
 	open("", "the sect", text)
 	_title.text = "A notice from the sect"
 	if writer_id != "":  # WU-665: the sect's senior disciple signs it
+		var look: Dictionary = preload("res://src/world/interactables/npc.gd").look_of(writer_id, Color("9a8f7a"))  # WU-668: and holds the pen
+		if look.size() > 0:
+			_figure.texture = PixelFigure.frame(look, "down", 0)
 		var face := LogFace.face_rect(writer_id)
 		if face != null:
 			face.position = Vector2(0, 3)
