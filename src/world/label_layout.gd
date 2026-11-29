@@ -11,8 +11,9 @@ const MAX_STEPS := 2
 ## and never off `screen`); if it still overlaps it is marked faded and left in place.
 ## `own_blocker` (GFX-071) maps a rect index to the blocker index that rect belongs to; that one is ignored for it.
 ## GFX-278: `own_cover` maps a rect index to the index in its `covers` list that is that label's own figure (ignored for it).
+## GFX-286: a rect not inside `screen` (2 px in) is tried above `tops[i]` (its art's top y), else the result has `hidden`; `exempt` indices are never hidden.
 ## WU-483: `covers` maps a rect index to extra rects (building sprites) only that label must clear; it then moves down first.
-static func resolve(rects: Array[Rect2], screen: Rect2, blockers: Array[Rect2] = [], own_blocker: Dictionary = {}, covers: Dictionary = {}, own_cover: Dictionary = {}) -> Array[Dictionary]:
+static func resolve(rects: Array[Rect2], screen: Rect2, blockers: Array[Rect2] = [], own_blocker: Dictionary = {}, covers: Dictionary = {}, own_cover: Dictionary = {}, tops: Dictionary = {}, exempt: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var placed: Array[Rect2] = blockers.duplicate()
 	for ri in rects.size():
@@ -61,8 +62,19 @@ static func resolve(rects: Array[Rect2], screen: Rect2, blockers: Array[Rect2] =
 							break
 					if done:
 						break
+		var hidden := false
+		if screen.size != Vector2.ZERO and not exempt.has(ri) and not screen.grow(-2.0).encloses(chosen):
+			# GFX-286: a label the blocker pass left off the screen goes above its art, else it is not drawn.
+			hidden = true
+			if tops.has(ri):
+				var up := Rect2(chosen.position.x, float(tops[ri]) - chosen.size.y + 4.0, chosen.size.x, chosen.size.y)
+				if screen.grow(-2.0).encloses(up) and not _hits(up, placed, skip):
+					offset += up.position.y - chosen.position.y
+					chosen = up
+					hidden = false
+					faded = false
 		placed.append(chosen)
-		out.append({"offset": offset, "faded": faded, "dx": dx})
+		out.append({"offset": offset, "faded": faded, "dx": dx, "hidden": hidden})
 	return out
 
 

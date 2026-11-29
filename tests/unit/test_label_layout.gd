@@ -403,3 +403,32 @@ func test_label_keeps_gap_off_hud_panel() -> void:
 	var res := LabelLayout.resolve(rects, SCREEN, padded)
 	var moved := Rect2(label.position + Vector2(0, res[0]["offset"]), label.size)
 	assert_false(moved.intersects(padded[0]) and not res[0]["faded"])
+
+
+func test_label_off_screen_under_blocker_is_hidden() -> void:  # GFX-286
+	var keybar: Array[Rect2] = [Rect2(0, 764, 1280, 28)]
+	var rects: Array[Rect2] = [Rect2(1100, 790, 150, 16)]
+	var res := LabelLayout.resolve(rects, SCREEN, keybar)
+	assert_true(res[0]["hidden"])
+
+
+func test_label_off_screen_goes_above_its_art_when_free() -> void:  # GFX-286
+	var keybar: Array[Rect2] = [Rect2(0, 764, 1280, 28)]
+	var rects: Array[Rect2] = [Rect2(1100, 790, 150, 16)]
+	var res := LabelLayout.resolve(rects, SCREEN, keybar, {}, {}, {}, {0: 700.0})
+	assert_false(res[0]["hidden"])
+	assert_true(SCREEN.encloses(Rect2(1100, 790 + float(res[0]["offset"]), 150, 16)))
+
+
+func test_label_inside_screen_is_not_hidden() -> void:  # GFX-286
+	var rects: Array[Rect2] = [Rect2(600, 400, 80, 16)]
+	var res := LabelLayout.resolve(rects, SCREEN)
+	assert_false(res[0]["hidden"])
+	assert_eq(res[0]["offset"], 0.0)
+
+
+func test_exempt_label_is_not_hidden() -> void:  # GFX-286
+	var keybar: Array[Rect2] = [Rect2(0, 764, 1280, 28)]
+	var rects: Array[Rect2] = [Rect2(1100, 790, 150, 16)]
+	var res := LabelLayout.resolve(rects, SCREEN, keybar, {}, {}, {}, {}, {0: true})
+	assert_false(res[0]["hidden"])

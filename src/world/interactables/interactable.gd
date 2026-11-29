@@ -647,9 +647,20 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 					own_covers.append(figure_rects[j])
 			if not own_covers.is_empty():
 				covers[i] = own_covers
-	var result := LabelLayout.resolve(rects, view, blockers, own, covers, own_cover)
+	var tops := {}
+	for i in ranked.size():  # GFX-286: where a place's name goes when it cannot stay on screen
+		var tn: Interactable = ranked[i]
+		if not tn.is_person():
+			tops[i] = tn.position.y - tn.size.y / 2.0
+	var result := LabelLayout.resolve(rects, view, blockers, own, covers, own_cover, tops)
 	for i in ranked.size():
 		var node: Interactable = ranked[i]
+		if result[i].get("hidden", false):
+			node.crowd_hidden = true
+			node.screen_lift = 0.0
+			node.label_covered = false
+			node._redraw_label()
+			continue
 		var lift: float = result[i]["offset"]
 		var covered: bool = result[i]["faded"]
 		var prev: float = was_lift[node]
