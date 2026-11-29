@@ -1232,12 +1232,32 @@ func _place_prompt() -> void:
 		if oi == null or oi == target or oi.is_person():
 			continue
 		avoid.append(xf * Rect2(oi.position - oi.size / 2.0, oi.size))
+	for fr in _figure_screen_rects(parent):  # GFX-281: the chip never sits on the player or the friend behind
+		avoid.append(fr)
 	var rect := prompt_rect(label_rect, screen, avoid, chip, figure)
 	if _prompt_floating == false:
 		_prompt.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		_prompt_floating = true
 	_prompt.position = rect.position
 	_prompt.size = chip
+
+
+## GFX-281: screen rects (about 32x48, feet-up) of the player and of GFX-280's follower, if one is shown.
+func _figure_screen_rects(parent: CanvasItem) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var xf := parent.get_global_transform_with_canvas()
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player != null:
+		out.append(figure_rect(xf * player.position))
+	var follower := parent.get_node_or_null("Follower") as Node2D
+	if follower != null and not follower.is_queued_for_deletion():
+		out.append(figure_rect(xf * follower.position))
+	return out
+
+
+## GFX-281: the 32x48 box of a figure standing at `pos` (screen space).
+static func figure_rect(pos: Vector2) -> Rect2:
+	return Rect2(pos + Vector2(-16.0, -40.0), Vector2(32.0, 48.0))
 
 
 ## WU-474: the fallback is still a compact chip sized to its text, centred above the bottom HUD.

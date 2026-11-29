@@ -99,3 +99,18 @@ func test_prompt_rect_keeps_off_a_sprite_rect() -> void:
 	var r: Rect2 = HUD.prompt_rect(label, screen, [sprite], chip)
 	assert_false(r.intersects(sprite), "chip clear of the sprite")
 	assert_true(r.position.y > label.position.y, "uses the slot below the label")
+
+
+func test_prompt_rect_keeps_off_the_player_figure() -> void:  # GFX-281
+	var screen := Rect2(0, 0, 1280, 720)
+	var label := Rect2(500, 300, 100, 18)
+	var first: Rect2 = HUD.prompt_rect(label, screen, [], Vector2(180, 30))
+	var player: Rect2 = HUD.figure_rect(first.get_center())
+	var avoid: Array[Rect2] = [player]
+	var r: Rect2 = HUD.prompt_rect(label, screen, avoid, Vector2(180, 30))
+	assert_false(r.intersects(player), "the next free spot is chosen")
+	# every spot blocked: falls back above the target, not over the player
+	var blocked: Array[Rect2] = [Rect2(0, 0, 1280, 720)]
+	var target := Vector2(550, 340)
+	var f: Rect2 = HUD.prompt_rect(label, screen, blocked, Vector2(180, 30), target)
+	assert_true(f.end.y <= target.y, "fallback sits above the target")
