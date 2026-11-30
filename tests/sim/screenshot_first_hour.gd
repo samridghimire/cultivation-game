@@ -553,6 +553,7 @@ func _start() -> void:
 	if OS.get_cmdline_user_args().has("--season-tasks"):  # WU-639
 		shots.append({"name": "season_tasks", "open": func() -> void:
 			hud.get("_banner").visible = false
+			Engine.get_main_loop().root.get_node("Settings").call("set_value", "hud_hints", 1)  # WU-673: the soft "Spring tasks n/m" line yields to a crowded card; one hint leaves it room
 			var gclock: Node = Engine.get_main_loop().root.get_node("GameClock")
 			gclock.total_days = 3
 			var first: Dictionary = SeasonTasks.tasks_for(gs.data, 3)[1]

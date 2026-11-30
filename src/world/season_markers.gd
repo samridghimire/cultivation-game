@@ -3,7 +3,9 @@ extends Node2D
 ## WU-639: a small dim leaf over each place that serves an open season task (SeasonBoard.task_spots), in Qingshi only.
 ## Hidden when a place is the GoalMarker's target already. reduce_motion: no bob. Lives in the World.
 
-const COLOR := Color(0.72, 0.95, 0.55, 0.7)  ## the goal chevron's look at ~60% alpha, green
+const COLOR := Color(0.72, 0.95, 0.55, 0.9)  ## the goal chevron's look, green (WU-673: more opaque so it reads at 1280x720)
+const SCALE := 1.4  ## WU-673: leaf size factor
+const PULSE := 0.12  ## WU-673: size swing of the pulse (none with reduce_motion)
 const OUTLINE := Color(0.05, 0.1, 0.03, 0.75)
 
 var _nodes: Array[Interactable] = []
@@ -61,15 +63,17 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var bob := 0.0 if MotionFx.reduced() else roundf(sin(_t * 3.0) * 1.5)
+	var pulse := 1.0 if MotionFx.reduced() else 1.0 + PULSE * sin(_t * 3.0)
 	for node in _nodes:
 		if not is_instance_valid(node) or not node.visible:
 			continue
 		# GFX-271: the leaf floats above the name label, never across it
-		var c := Vector2(node.position.x, node.label_rect().position.y - 14.0 + bob)
-		var leaf := PackedVector2Array([c + Vector2(0, 9), c + Vector2(-8, 0), c + Vector2(0, -10), c + Vector2(8, 0)])
+		var k := SCALE * pulse
+		var c := Vector2(node.position.x, node.label_rect().position.y - 8.0 - 9.0 * k + bob)
+		var leaf := PackedVector2Array([c + Vector2(0, 9) * k, c + Vector2(-8, 0) * k, c + Vector2(0, -10) * k, c + Vector2(8, 0) * k])
 		var shadow := PackedVector2Array()
 		for p in leaf:
 			shadow.append(p + Vector2(1, 1))
 		draw_colored_polygon(shadow, OUTLINE)
 		draw_colored_polygon(leaf, COLOR)
-		draw_line(c + Vector2(0, 9), c + Vector2(0, -7), Color(0.3, 0.5, 0.25, 0.6), 1.0)
+		draw_line(c + Vector2(0, 9) * k, c + Vector2(0, -7) * k, Color(0.3, 0.5, 0.25, 0.6), 1.0)

@@ -121,3 +121,19 @@ func test_season_line_wording() -> void:
 	assert_eq(SeasonBoard.season_line([t.call(true, "A"), t.call(true, "B"), t.call(false, "C")], "spring"), "", "one left keeps WU-462's wording")
 	assert_eq(SeasonBoard.season_line([], "spring"), "")
 	assert_true(SeasonBoard.season_line([t.call(false, "x".repeat(80)), t.call(false, "B")], "spring").length() < 50)
+
+
+func test_task_spots_skip_done_tasks() -> void:
+	var data: GameData = (Engine.get_main_loop() as SceneTree).root.get_node("GameState").data
+	var tasks := SeasonTasks.tasks_for(data, 3)
+	var all := SeasonBoard.task_spots(data, SeasonTasks.REGION, tasks, {}, SeasonTasks.season_name(3), 3)
+	var progress := {}
+	for t: Dictionary in tasks:
+		progress[String(t["id"])] = int(t["count"])
+	assert_eq(SeasonBoard.task_spots(data, SeasonTasks.REGION, tasks, progress, SeasonTasks.season_name(3), 3).size(), 0, "a done task draws no marker")
+	assert_true(all.size() >= 1, "open tasks get markers")
+
+
+func test_marker_size_constants_readable() -> void:
+	assert_true(SeasonMarkers.SCALE >= 1.3, "WU-673: the leaf is larger than the first cut")
+	assert_true(SeasonMarkers.PULSE < 0.3)
