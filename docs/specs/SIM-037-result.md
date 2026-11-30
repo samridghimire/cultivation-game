@@ -145,3 +145,80 @@ Same command as C-445 (`--firsts 6 12`, day-200 rating, 120 samples); the sim ha
 
 No value put 5 of 6 seeds in 55-85: seeds 4 and 6 are weak newcomers that fail at any value, seed 5 is a sure thing at any value.
 Landed **0.75** (3 of 6 seeds in 53-78, one sure thing, two underdogs). Floors 2/3 unchanged.
+
+
+## SIM-052: the winter, measured
+
+`--firsts 6 12 --hint-rank` on main after GUIDE-320/321/322, C-445, SECT-062 (new rows: first year-end gathering, first winter season task). Days from day 0.
+
+| first | seed 1 | seed 2 | seed 3 | seed 4 | seed 5 | seed 6 | median |
+|---|---|---|---|---|---|---|---|
+| talk to Elder Mo | 3 | 3 | 3 | 3 | 3 | 3 | 3 |
+| first chore paid | 3 | 3 | 3 | 3 | 3 | 3 | 3 |
+| first fight won | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| first technique | 10 | 10 | 10 | 10 | 10 | 10 | 10 |
+| first Acquaintance | 82 | 89 | 82 | 89 | 82 | 82 | 82 |
+| first Friend | 138 | 159 | 138 | 159 | 145 | 138 | 145 |
+| first stage up | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
+| sect joined | 21 | 21 | 21 | 21 | 21 | 21 | 21 |
+| first lecture | 75 | 82 | 75 | 82 | 75 | 75 | 75 |
+| first congratulation | never | never | never | never | never | never | never |
+| first shared meditation | never | never | never | never | never | never | never |
+| first full season set | never | never | never | never | never | never | never |
+| first season task | never | never | never | never | never | never | never |
+| first trip home | 123 | 123 | 123 | 123 | 123 | 123 | 123 |
+| first practice level | never | never | never | never | never | never | never |
+| first spar | 137 | 151 | 137 | 151 | 137 | 137 | 137 |
+| first outing | 241 | 248 | 242 | 241 | 255 | never | 242 |
+| first day out with a sect-mate | never | never | never | never | never | never | never |
+| first craft | never | never | never | never | never | never | never |
+| first secret realm | never | never | never | never | never | never | never |
+| first sect-mate request done | never | never | never | never | never | never | never |
+| first friend joins your sect | never | never | never | never | never | never | never |
+| first year-end gathering | never | never | never | never | never | never | never |
+| first winter season task | never | never | never | never | never | never | never |
+
+Dead stretches inside days 270-360 (winter)
+
+| seed | days | length in winter | top action kinds |
+|---|---|---|---|
+| 6 | 270-358 | 88 | meditation 81d, travel 22d, fights 1d |
+| 3 | 270-354 | 84 | meditation 55d, travel 22d, lectures 4d |
+| 1 | 309-360 | 51 | meditation 56d, travel 20d, missions 4d |
+| 1 | 270-309 | 39 | meditation 28d, travel 22d, other:join_outing 18d |
+| 4 | 270-302 | 32 | travel 22d, meditation 21d, other:join_outing 18d |
+| 4 | 302-360 | 58 | meditation 61d |
+| 5 | 270-314 | 44 | travel 20d, other:join_outing 18d, meditation 17d |
+| 2 | 270-302 | 32 | travel 22d, other:join_outing 18d, meditation 14d |
+| 2 | 349-360 | 11 | meditation 22d, travel 20d, missions 4d |
+| 3 | 354-360 | 6 | meditation 20d, travel 20d, missions 4d |
+| 2 | 302-349 | 47 | meditation 46d, fights 1d |
+| 5 | 314-356 | 42 | meditation 38d, missions 2d, lectures 2d |
+| 6 | 358-360 | 2 | travel 20d, meditation 10d, missions 2d |
+| 5 | 356-360 | 4 | travel 16d, meditation 10d, missions 2d |
+
+The test player never attends the year-end gathering or does a season task, so both rows are `never` in 6/6 seeds. The sim player
+has no action for the gathering (`attend_year_end` is not called anywhere in tests/sim), and season tasks only run with
+`FirstHour.season_tasks` on (not set by `--firsts`).
+
+Card lines by days shown (`--hint-rank`):
+
+| line | days shown | rank 1 | rank 2 | rank 3+ | rank 1-2 |
+|---|---|---|---|---|---|
+| Home to Qingshi ( | 46 | 16 | 22 | 8 | 82% |
+| Meditate beside  | 158 | 23 | 24 | 111 | 29% |
+| Write to  | 1 | 0 | 0 | 1 | 0% |
+| Congratulate  | 50 | 0 | 15 | 35 | 30% |
+| Make a friend | 68 | 0 | 0 | 68 | 0% |
+| Become friends | 51 | 8 | 6 | 37 | 27% |
+| Grow closer | 183 | 3 | 17 | 163 | 10% |
+| Practise  | 0 | 0 | 0 | 0 | 0% |
+|  can teach you  | 138 | 6 | 2 | 130 | 5% |
+| You know no fighting style | 0 | 0 | 0 | 0 | 0% |
+| Autumn outing to  | 16 | 0 | 5 | 11 | 31% |
+| Explore  | 0 | 0 | 0 | 0 | 0% |
+| Invite  | 151 | 3 | 25 | 123 | 18% |
+
+Follow-ups:
+- SIM: teach the `--firsts` test player to attend the year-end gathering when the card line says so, and to do season tasks (`FirstHour.season_tasks`), then re-measure winter.
+- Dead stretches > 30 days in winter: seed 6 (254-358, meditation 81d), seed 3 (269-354), seed 1 (309-392), seed 4 (302-363, pure meditation 61d), seed 2 (302-349); the card should offer something (gathering, outing, season task) in each.

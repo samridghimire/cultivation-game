@@ -604,7 +604,7 @@ func _run() -> void:
 	quit()
 
 
-const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar", "first outing", "first day out with a sect-mate", "first craft", "first secret realm", "first sect-mate request done", "first friend joins your sect"]
+const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar", "first outing", "first day out with a sect-mate", "first craft", "first secret realm", "first sect-mate request done", "first friend joins your sect", "first year-end gathering", "first winter season task"]
 const DEAD_DAYS := 14
 
 
@@ -658,6 +658,8 @@ func _firsts_now(gs: Node, c: CharacterData, start_stage: int, flags: Dictionary
 		FIRSTS[19]: LifeStats.get_stat(c, "realm_floors_cleared") >= 1,
 		FIRSTS[20]: bool(flags.get("request", false)),
 		FIRSTS[21]: not FriendInvite.sect_mates(c, gs.npcs, gs.data, gs.world_flags).is_empty(),  # GUIDE-311
+		FIRSTS[22]: bool(flags.get("year_end", false)),  # SIM-052
+		FIRSTS[23]: Calendar.season_of(int(gs.get_node("/root/GameClock").total_days)) == "Winter" and _any_season_task_done(gs, c),
 	}
 
 
@@ -758,6 +760,8 @@ func _run_firsts(args: Array) -> void:
 		FirstHour.hints_at_seed = s
 		var on_congrat := func(_id: String, _n: String, _t: String) -> void: flags["congrat"] = true
 		var on_season := func(_s: String, _r: String) -> void: flags["season"] = true
+		var on_year_end := func(_sum: Dictionary) -> void: flags["year_end"] = true
+		bus.year_end_attended.connect(on_year_end)
 		bus.friend_congratulated.connect(on_congrat)
 		bus.season_tasks_done.connect(on_season)
 		var on_post := func(text: String, _cat: String) -> void:  # GUIDE-309: a request answered ("You give <name> N <items>. (favor...)")
@@ -824,6 +828,7 @@ func _run_firsts(args: Array) -> void:
 		if FirstHour.record_weeks:
 			for w: Dictionary in FirstHour.week_trace.slice(0, 60):
 				print("day %3d | %-10s | %s || %s" % [w["day"], w["acted"], str(w["line"]).substr(0, 40), " | ".join(w["top"]).substr(0, 260)])
+		bus.year_end_attended.disconnect(on_year_end)
 		bus.friend_congratulated.disconnect(on_congrat)
 		bus.season_tasks_done.disconnect(on_season)
 		bus.message_posted.disconnect(on_post)
@@ -883,6 +888,20 @@ func _run_firsts(args: Array) -> void:
 		lines.append("| - | - | - | none |")
 	lines.append("")
 	lines.append("%s" % "\n".join(_firsts_summary(stretch_rows, seeds)))
+	lines.append("")
+	lines.append("## SIM-052: dead stretches inside days 270-360 (winter)")
+	lines.append("")
+	lines.append("| seed | days | length in winter | top action kinds |")
+	lines.append("|---|---|---|---|")
+	var winter_rows := 0
+	for r: Dictionary in stretch_rows:
+		var wa: int = maxi(int(r["start"]), 270)
+		var wb: int = mini(int(r["end"]), 360)
+		if wb > wa:
+			winter_rows += 1
+			lines.append("| %d | %d-%d | %d | %s |" % [r["seed"], wa, wb, wb - wa, r["top"]])
+	if winter_rows == 0:
+		lines.append("| - | - | - | none |")
 	lines.append("")
 	lines.append("## SIM-054: Verdant Remnant guardians on day 200 (win odds in 100)")
 	lines.append("")
