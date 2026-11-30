@@ -3359,6 +3359,8 @@ const COMING_UP_DAYS := 60
 const COMING_UP_LECTURE_DAYS := 7
 const COMING_UP_BIG_DAYS := 30
 const COMING_UP_MAX_CHARS := 80
+## GUIDE-322: a secret realm is named in the coming-up line this many days before it opens.
+const SECRET_REALM_NAMED_DAYS := 14
 
 
 ## SECT-059: "Coming up: the year-end gathering at Azure Cloud Hall in 12 days." The nearest dated event within
@@ -3379,6 +3381,7 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 		return {}
 	var best_days := COMING_UP_DAYS + 1
 	var best := ""
+	var best_full := false  # GUIDE-322: the event text already carries its own "in N days"
 	var hall := ""
 	if not c.is_rogue() and data.sects.has(String(c.sect["id"])):
 		var hall_name := Sects.hall_name(data, Sects.home_region(data, String(c.sect["id"])), c)
@@ -3397,6 +3400,29 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 		[d_contest, "the %s%s" % [Sects.contest_name(c, data), hall]],
 		[Calendar.days_left_in_season(today), "the next season's tasks at the elder"],
 	]
+	# GUIDE-322: a secret realm that admits the player (opens within 14 days, or open now with nothing cleared) ranks above the lecture
+	var realm_ids: Array = data.secret_realms.keys()
+	realm_ids.sort()
+	var realm_open_line := ""
+	for realm_id: String in realm_ids:
+		var def: Dictionary = data.secret_realms[realm_id]
+		if not SecretRealms.admits(c, data, def):
+			continue
+		var rname := "the %s" % String(def.get("name", realm_id))
+		var rid := String(def.get("region", ""))
+		var where := " in " + Exploration.region_name(data, rid) if rid != "" else ""
+		var d_open := SecretRealms.days_until_open(def, today)
+		if d_open == 0:
+			if big_soon or realm_open_line != "" or SecretRealms.floors_cleared(c, def, today) > 0:
+				continue
+			realm_open_line = "Coming up: %s is open%s for %d more days." % [rname, where, SecretRealms.days_until_close(def, today)]
+		elif d_open <= SECRET_REALM_NAMED_DAYS:
+			var walk := ""
+			if rid != "" and region_id != "" and rid != region_id:
+				var w := route_days(c, data, region_id, rid)
+				if w > 0:
+					walk = " (%d day%s' walk)" % [w, "" if w == 1 else "s"]
+			events.append([d_open, "%s opens%s in %s%s" % [rname, where, Calendar.format_rough(d_open), walk], true])
 	if d_lecture <= COMING_UP_LECTURE_DAYS and not big_soon:
 		events.append([d_lecture, "the sect lecture" + hall])
 	var tiers: Array = data.family.get("folk_tiers", [])
@@ -3406,21 +3432,20 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 		if npc == null or not npc.alive or int(favor.get(id, 0)) < friend_min:
 			continue
 		events.append([Folk.days_to_birthday(npc, data, today), "%s's birthday" % npc.name])
-	var realm_ids: Array = data.secret_realms.keys()
-	realm_ids.sort()
-	for realm_id: String in realm_ids:
-		var def: Dictionary = data.secret_realms[realm_id]
-		if SecretRealms.admits(c, data, def):
-			events.append([SecretRealms.days_until_open(def, today), "the %s opening" % String(def.get("name", realm_id))])
 	for event: Array in events:
 		var days := int(event[0])
 		if days < 1 or days >= best_days:
 			continue
 		best_days = days
 		best = String(event[1])
+		best_full = event.size() > 2
+	if realm_open_line != "" and (best == "" or best_days > 1):
+		return {"day": today + 1, "days": 1, "text": realm_open_line.trim_prefix("Coming up: ").trim_suffix("."), "line": realm_open_line}
 	if best == "":
 		return {}
 	var line := "Coming up: %s in %s." % [best, Calendar.format_rough(best_days)]
+	if best_full:
+		line = "Coming up: %s." % best
 	if line.length() > COMING_UP_MAX_CHARS and best.contains(" at "):
 		line = "Coming up: %s in %s." % [best.get_slice(" at ", 0), Calendar.format_rough(best_days)]
 	return {"day": today + best_days, "days": best_days, "text": best, "line": line}

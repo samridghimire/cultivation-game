@@ -119,3 +119,45 @@ func test_lecture_named_when_close_and_alone() -> void:
 	var far := near - 7  # 12 days before the lecture
 	c.sect["lecture_month"] = Sects._month_index(far)
 	assert_false(Guidance.coming_up_hint(c, data(), {}, {}, "azure_peak", far).contains("lecture"))
+
+
+## GUIDE-322: the secret realm on the calendar.
+func _qr_rogue() -> CharacterData:
+	var c := new_character()
+	c.realm_index = data().realm_index_of("qi_refining")
+	return c
+
+
+func test_secret_realm_named_before_opening() -> void:
+	var c := _qr_rogue()
+	var line := Guidance.coming_up_hint(c, data(), {}, {}, "qingshi_village", 190)
+	assert_true(line.contains("Verdant Remnant") and line.contains("Misty Forest") and line.contains("in 10 days") and line.contains("walk"), line)
+
+
+func test_secret_realm_not_named_far_or_when_barred() -> void:
+	var c := _qr_rogue()
+	assert_false(Guidance.coming_up_hint(c, data(), {}, {}, "qingshi_village", 150).contains("Verdant"))
+	var mortal := new_character()
+	assert_false(Guidance.coming_up_hint(mortal, data(), {}, {}, "qingshi_village", 190).contains("Verdant"))
+	var found := _qr_rogue()
+	found.realm_index = data().realm_index_of("foundation_establishment")
+	assert_false(Guidance.coming_up_hint(found, data(), {}, {}, "qingshi_village", 190).contains("Verdant"))
+
+
+func test_secret_realm_open_with_nothing_cleared_then_cleared() -> void:
+	var c := _qr_rogue()
+	var line := Guidance.coming_up_hint(c, data(), {}, {}, "qingshi_village", 225)
+	assert_true(line.contains("Verdant Remnant is open in Misty Forest for 35 more days"), line)
+	var def: Dictionary = data().secret_realms["verdant_remnant"]
+	c.secret_realms["verdant_remnant"] = {"opening": SecretRealms.opening_index(def, 225), "floor": 3}
+	assert_false(Guidance.coming_up_hint(c, data(), {}, {}, "qingshi_village", 225).contains("Verdant"))
+
+
+func test_calendar_lists_window_and_meditation_wakes_on_opening() -> void:
+	var c := _qr_rogue()
+	var ev := VillageCalendar.upcoming(data(), {}, {}, [], "misty_forest", 190, 30, c)
+	var opens := ev.filter(func(x: Dictionary) -> bool: return String(x["text"]) == "Verdant Remnant opens")
+	assert_eq(opens.size(), 1)
+	assert_eq(int(opens[0]["day"]), 200)
+	var wake := VillageCalendar.wake_day(data(), {}, {}, [], "misty_forest", 190, 30, c, {})
+	assert_eq(int(wake.get("day", -1)), 200)
