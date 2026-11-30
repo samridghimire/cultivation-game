@@ -7,6 +7,7 @@ extends SceneTree
 ## journal Commissions, Deliver) as crafter_*.png.
 ## WU-487: add `-- --realm-open` (with --region=) to jump to a day the region's secret realm is open; shots are named region_<id>_open.png.
 ## WU-496: `-- --trophies` hangs three trophies at the Family Home.
+## WU-672: `--day=<n>` sets GameClock.total_days directly (overrides --realm-open's day).
 ## WU-605: `-- --journal-sect` renders journal_sect.png (the journal's Sect page).
 ## WU-607: `-- --map-sect=<sect_id>` renders map_sect.png (the world map as a member of that sect, report still owed).
 ## GFX-264: `-- --friend-realm=<npc_id>:<realm_index>` shows the friend's aura: friend_realm_<n>.png.
@@ -206,6 +207,9 @@ func _start() -> void:
 		var open_day: int = SecretRealms.next_open_day_in_region(gs.data, gs.current_region, clock_r.total_days)
 		if open_day >= 0:
 			clock_r.total_days = open_day
+	for arg_d in OS.get_cmdline_user_args():  # WU-672: --day=<n> sets the clock's total_days directly (after --realm-open)
+		if arg_d.begins_with("--day="):
+			root.get_node("GameClock").total_days = int(arg_d.substr(6))
 	for arg in OS.get_cmdline_user_args():  # GFX-247: a member of the sect, standing in its home region
 		if arg.begins_with("--member="):
 			var mid := arg.substr(9)
