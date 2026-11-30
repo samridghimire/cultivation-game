@@ -7,6 +7,8 @@ extends Node2D
 
 const MAX_GUESTS := 3
 const POST_H := 72.0
+const POST_INSET := Vector2(20.0, 14.0)  # GFX-290: posts stand inside the court, off its rim
+const FOOT_SIZE := Vector2(24.0, 12.0)
 const LANTERN_SIZE := Vector2(22, 28)  # GFX-288: readable at 1280x720
 
 var _lanterns: Array[Vector2] = []  # post foot positions
@@ -27,15 +29,19 @@ static func staged(c: CharacterData, data: GameData, region_id: String, total_da
 
 ## {posts: Array[Vector2], guests: Array[Vector2]}: posts stand along the court's south edge (4 when it is wide
 ## enough, else 2); guests stand a row above them, centred, `guest_count` capped at MAX_GUESTS.
-static func layout(court: Rect2, guest_count: int) -> Dictionary:
-	var y := court.end.y - 8.0
-	var xs: Array[float] = [court.position.x + 12.0, court.end.x - 12.0]
+static func layout(court: Rect2, guest_count: int, avoid: Array[Rect2] = []) -> Dictionary:
+	var y := court.end.y - POST_INSET.y
+	var xs: Array[float] = [court.position.x + POST_INSET.x, court.end.x - POST_INSET.x]
 	if court.size.x >= 160.0:
 		xs.insert(1, court.position.x + court.size.x * 0.33)
 		xs.insert(2, court.position.x + court.size.x * 0.67)
 	var posts: Array[Vector2] = []
 	for x in xs:
-		posts.append(Vector2(x, y))
+		var foot := Vector2(x, y)
+		if post_on_ground(foot, court, avoid):
+			posts.append(foot)
+	if posts.size() < 2:  # never hang fewer than two: fall back to the inset spots at both ends
+		posts = [Vector2(xs[0], y), Vector2(xs[xs.size() - 1], y)]
 	var n := clampi(guest_count, 0, MAX_GUESTS)
 	var guests: Array[Vector2] = []
 	for i in n:
@@ -43,7 +49,19 @@ static func layout(court: Rect2, guest_count: int) -> Dictionary:
 	return {"posts": posts, "guests": guests}
 
 
-func setup(on: bool, sect_def: SectDef, court: Rect2, guest_count: int) -> void:
+## GFX-290: a post's footprint (FOOT_SIZE around its foot) lies wholly inside the court (the platform's interior,
+## not its rim) and touches no other place or abode in `avoid`.
+static func post_on_ground(foot: Vector2, court: Rect2, avoid: Array[Rect2]) -> bool:
+	var fp := Rect2(foot - Vector2(FOOT_SIZE.x / 2.0, FOOT_SIZE.y), FOOT_SIZE)
+	if not court.grow(-4.0).encloses(fp):
+		return false
+	for r in avoid:
+		if r.intersects(fp):
+			return false
+	return true
+
+
+func setup(on: bool, sect_def: SectDef, court: Rect2, guest_count: int, avoid: Array[Rect2] = []) -> void:
 	_lanterns.clear()
 	_guests.clear()
 	visible = on and sect_def != null and court.size != Vector2.ZERO
@@ -54,7 +72,7 @@ func setup(on: bool, sect_def: SectDef, court: Rect2, guest_count: int) -> void:
 	_scale = float(Sprites.scale())
 	_sway = not MotionFx.reduced()
 	var robe := Color(sect_def.robe_color) if sect_def.robe_color != "" else PixelFigure.DEFAULT_ROBE
-	var lay := layout(court, guest_count)
+	var lay := layout(court, guest_count, avoid)
 	_lanterns.assign(lay["posts"])
 	for i in (lay["guests"] as Array).size():
 		var look := PlaceLooks.figure_look({"robe": robe.to_html(false), "style": "bun" if i % 2 == 0 else "hood"}, Color.GRAY)

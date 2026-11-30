@@ -52,3 +52,28 @@ func test_node_builds_with_0_1_3_guests() -> void:
 
 func test_lantern_size_readable() -> void:
 	assert_true(YearEndCourtyard.LANTERN_SIZE.x >= 20.0 and YearEndCourtyard.LANTERN_SIZE.y >= 26.0, "GFX-288: lanterns readable at 1280x720")
+
+
+func test_posts_stay_on_solid_ground() -> void:
+	var court := Rect2(100, 100, 300, 200)
+	var blocker: Array[Rect2] = [Rect2(90, 250, 80, 80)]
+	var lay := YearEndCourtyard.layout(court, 0, blocker)
+	assert_true((lay["posts"] as Array).size() >= 2)
+	for p: Vector2 in lay["posts"]:
+		assert_true(court.encloses(Rect2(p - Vector2(12, 12), Vector2(24, 12))), "footprint inside the court, off its rim")
+	assert_false(YearEndCourtyard.post_on_ground(Vector2(court.position.x + 2.0, court.end.y - 8.0), court, []), "a post on the rim is rejected")
+	assert_false(YearEndCourtyard.post_on_ground(Vector2(120, 290), court, blocker), "a post under another place is rejected")
+
+
+func test_blood_lotus_home_posts_on_the_platform() -> void:
+	var data := GameData.load_from_dir()
+	var home: String = (data.sects["blood_lotus_sect"] as SectDef).home_region
+	var region: Dictionary = data.regions.get(home, {})
+	assert_false(region.is_empty())
+	for pl: Dictionary in region["places"]:
+		if String(pl.get("sect", "")) == "blood_lotus_sect" and String(pl["type"]) == "sect_hall":
+			var court := SectCourt.court_rect(pl, region)
+			var lay := YearEndCourtyard.layout(court, 3)
+			assert_true((lay["posts"] as Array).size() >= 2)
+			for p: Vector2 in lay["posts"]:
+				assert_true(YearEndCourtyard.post_on_ground(p, court, []), "post fully inside the court")

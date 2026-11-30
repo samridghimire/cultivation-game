@@ -448,7 +448,15 @@ func _refresh_year_end_courtyard() -> void:
 		_year_end_courtyard.setup(false, null, Rect2(), 0)
 		return
 	var guests := Sects.year_end_guests(GameState.player, GameState.data, GameState.npcs, GameState.world_flags)
-	_year_end_courtyard.setup(true, GameState.data.sects[String(found["sect"])], SectCourt.court_rect(found["place"], _region), guests.size())
+	var avoid: Array[Rect2] = []  # GFX-290: posts keep off other places and abodes
+	for other: Dictionary in _region.get("places", []):
+		if other != found["place"]:
+			var osz := _vec(other.get("size", [64, 64]))
+			avoid.append(Rect2(_vec(other["pos"]) - osz / 2.0, osz))
+	for abode: Dictionary in _region.get("abodes", []):
+		var asz := _vec(abode.get("size", [80, 60]))
+		avoid.append(Rect2(_vec(abode.get("pos", [0, 0])) - asz / 2.0, asz))
+	_year_end_courtyard.setup(true, GameState.data.sects[String(found["sect"])], SectCourt.court_rect(found["place"], _region), guests.size(), avoid)
 
 
 ## GFX-280: today's companion friend walks behind the player; their own NPC node hides meanwhile.
