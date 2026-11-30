@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 10603b2
+Last reviewed commit: 929ba2f
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2786,3 +2786,17 @@ Last reviewed commit: 10603b2
     adds year_end/outing/contest to WAKE_KINDS for any region; a long meditation now also stops at them before the
     disciple has reported (the entries are sect-gated upstream, so likely fine). GUIDE-318's first-year call can show the
     hunt-task reason outside the usual last-21-days window when no catch/gather task is open. Renders not re-viewed by me.
+- 2026-11-30 (reviewer, 2nd run): reviewed 10603b2..929ba2f (WU-672, GFX-289, GUIDE-320, GFX-290, WU-677, GUIDE-321,
+  GUIDE-322; [PLAN]/[REVIEW] skipped). Main green (5093 tests). No BACKLOG/CHANGELOG edits by workers; no new binary assets;
+  no SAVE_VERSION change (GUIDE-320's `home_call_season`/`home_call_arrived` are world flags, already saved). WU-677's delve
+  card is registered in all three HUD blocking lists, waits behind the combat report and is in the focus audit.
+  - Fixed (one [REVIEW] commit): GUIDE-320's `test_season_task_leads_after_trip_home` only asserted inside
+    `if i >= 0` (the third run in a row with a guarded assert); it now asserts the setup and that the line stops
+    leading after the 21-day stay.
+  - Notes (not filed): GUIDE-320 sets the trip flags in `_set_region`, so an artifact respawn into Qingshi also counts as
+    "home this season" (new game and load assign `current_region` directly, so they do not). GUIDE-320 and GUIDE-321
+    did not meet / did not measure their sim acceptance (GUIDE-321: first practice level still never in 6/6 seeds, the
+    sim never earns the teacher's favor); both listed as follow-ups for the planner/SIM-052. GUIDE-322's 14-day window
+    duplicates the literal 14 in GFX-289's `SecretRealms.label_suffix`; keep them in step. GUIDE-322's "open now" realm
+    line returns `days: 1` as a placeholder and outranks every event 2+ days off except the big ones (`big_soon`).
+    WU-677 shows no card when a rival takes the floor (worker follow-up). GFX-289/290 renders not re-viewed by me.

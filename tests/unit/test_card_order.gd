@@ -83,5 +83,7 @@ func test_season_task_leads_after_trip_home() -> void:
 	gs.world_flags["home_call_arrived"] = day
 	var lines := _card("qingshi_village", day)
 	var i := _index(lines, "Season task")
-	if i >= 0:  # the line exists only when a Qingshi place serves an open task
-		assert_eq(i, 0, str(lines))
+	assert_true(i >= 0, "setup: an open Qingshi season task: %s" % str(lines))  # REVIEW: the test must not pass vacuously
+	assert_eq(i, 0, str(lines))
+	gs.world_flags["home_call_arrived"] = day - Guidance.HOME_STAY_DAYS - 1
+	assert_true(_index(_card("qingshi_village", day), "Season task") != 0, "after the 21-day stay the line no longer leads")
