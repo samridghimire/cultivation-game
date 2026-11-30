@@ -887,6 +887,8 @@ func _start() -> void:
 			c.alignment = 0
 			c.realm_index = maxi(c.realm_index, 1)
 			gs.join_sect("azure_cloud_sect")
+			if OS.get_cmdline_user_args().has("--contest-month") and member_shot == "":  # WU-680: no --member, so set the contest day here
+				root.get_node("GameClock").total_days = (int(gs.data.sects["azure_cloud_sect"].contest.get("month", 1)) - 1) * Calendar.DAYS_PER_MONTH
 			(hud.get("_pending_moments") as Array).clear()
 			(hud.get("_sect_card") as Control).close()
 			Sects.add_contribution(c, gs.data, 60)
