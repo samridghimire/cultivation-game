@@ -48,3 +48,7 @@ func test_node_builds_with_0_1_3_guests() -> void:
 		assert_eq(node.lantern_count(), 4)
 		assert_eq(node.figure_rects().size(), n)
 	node.free()
+
+
+func test_lantern_size_readable() -> void:
+	assert_true(YearEndCourtyard.LANTERN_SIZE.x >= 20.0 and YearEndCourtyard.LANTERN_SIZE.y >= 26.0, "GFX-288: lanterns readable at 1280x720")

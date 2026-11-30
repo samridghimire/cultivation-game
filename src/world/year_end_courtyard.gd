@@ -6,7 +6,8 @@ extends Node2D
 ## layout() are pure, the node only draws.
 
 const MAX_GUESTS := 3
-const POST_H := 54.0
+const POST_H := 72.0
+const LANTERN_SIZE := Vector2(22, 28)  # GFX-288: readable at 1280x720
 
 var _lanterns: Array[Vector2] = []  # post foot positions
 var _guests: Array[Dictionary] = []  # {pos, look}
@@ -99,12 +100,16 @@ func _draw() -> void:
 		var hang := top + Vector2(10, 0)
 		var body := hang + Vector2(swing, 6.0)
 		draw_line(hang, body, line, 1.0)
-		var r := Rect2(body + Vector2(-7, 0), Vector2(14, 18))
-		draw_rect(r.grow(3.0), Color(1.0, 0.45, 0.2, 0.18))
+		var r := Rect2(body + Vector2(-LANTERN_SIZE.x / 2.0, 0), LANTERN_SIZE)
+		draw_circle(r.get_center(), LANTERN_SIZE.y * 1.1, Color(1.0, 0.55, 0.2, 0.10))
+		draw_rect(r.grow(4.0), Color(1.0, 0.45, 0.2, 0.22))
 		draw_rect(r, Color("c4362c"))
-		draw_rect(r, line, false, 1.0)
-		draw_line(r.position + Vector2(0, 9), r.position + Vector2(14, 9), Color("f2c14e"), 1.0)
-		draw_line(body + Vector2(0, 18), body + Vector2(0, 24), Color("f2c14e"), 1.0)
+		draw_rect(r.grow(-4.0), Color("e8643c"))
+		draw_rect(r, line, false, 2.0)
+		for k in 2:
+			var ly := r.position.y + LANTERN_SIZE.y * (0.33 + 0.33 * k)
+			draw_line(Vector2(r.position.x, ly), Vector2(r.end.x, ly), Color("f2c14e"), 2.0)
+		draw_line(body + Vector2(0, LANTERN_SIZE.y), body + Vector2(0, LANTERN_SIZE.y + 9.0), Color("f2c14e"), 2.0)
 	for g: Dictionary in _guests:
 		var p: Vector2 = g["pos"]
 		var tex := PixelFigure.frame(g["look"], "down", 0)
