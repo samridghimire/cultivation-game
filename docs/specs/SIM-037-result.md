@@ -222,3 +222,23 @@ Card lines by days shown (`--hint-rank`):
 Follow-ups:
 - SIM: teach the `--firsts` test player to attend the year-end gathering when the card line says so, and to do season tasks (`FirstHour.season_tasks`), then re-measure winter.
 - Dead stretches > 30 days in winter: seed 6 (254-358, meditation 81d), seed 3 (269-354), seed 1 (309-392), seed 4 (302-363, pure meditation 61d), seed 2 (302-349); the card should offer something (gathering, outing, season task) in each.
+
+## SIM-057: the test player follows the card
+
+`--firsts 6 12 --hint-rank` after `FirstHour._follow_card` (flag `follow_card`, on in `--firsts`) gained three actions: stay at the hall
+the week before the year-end gathering and call `attend_year_end()`; walk to a secret realm that is open, admits the player and whose
+next floor is rated >= 40 in 100, then `enter_secret_realm()`; with no craft made, gather the first missing ingredient of a known
+in-rank recipe and craft once. `season_tasks` is now on in `--firsts`. (Note: the `--firsts` run rewrites this file's tables; the
+tables above are that run's output.)
+
+Rows that moved: first year-end gathering is day 337-343 in 6/6 seeds (was never); first secret realm day 245 in seed 3 (was never in 6/6).
+
+Reasons for rows still `never`:
+- first secret realm (seeds 1, 2, 4, 5, 6): `acted, failed` or not offered: floor-1 guardian odds on day 200 are 0-9 in 100 for seeds 4 and 6 and 53-68 for seeds 1-2 (SIM-054), so the >= 40 gate mostly lets them in only when a realm is open (unverified per seed).
+- first season task, first full season set, first winter season task: `acted, failed`: the player works the line but SIM-047 shows best 1/3 petals and 0 elsewhere, 0/6 seeds done ("too few lucky days" or "no place in reach"; per-task reasons are not printed).
+- first craft: `no action` in 6/6 seeds, most likely the test player holds no profession so no known recipe (unverified).
+- first congratulation, first shared meditation, first day out with a sect-mate, first sect-mate request done, first friend joins your sect: `no action` (SIM-058).
+- first practice level: still `never` here; see GUIDE-324 (landed after the run's baseline).
+- first outing: seeds 2 and 4 only; the others never joined it.
+
+Follow-ups: print the per-task season "why" in `--firsts`; check whether any seed holds a profession, else give the test player one (GUIDE-327); season-task gather yields (1/3 petals in a week) look low: QA task.
