@@ -2920,6 +2920,15 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 	if line.begins_with("Sell your"):
 		_sell_loot_here(gs, c, gs.current_region)
 		return "sell" if c.item_count("spirit_stone") > stones_before else ""
+	if (line.begins_with("Buy the ") or line.contains(", or buy the ")) and not Techniques.knows_kind(c, gs.data, "combat"):
+		# GUIDE-324: a player who can pay buys the manual sold here and studies it; otherwise courts the teacher below.
+		var manual_id := cheapest_combat_manual(gs, c)
+		if manual_id != "" and c.item_count("spirit_stone") >= int(gs.data.items[manual_id].get("price", 0)):
+			gs.buy_item(manual_id)
+			if c.item_count(manual_id) > 0:
+				gs.use_item(manual_id)
+			if Techniques.knows_kind(c, gs.data, "combat"):
+				return "manual"
 	if line.contains("can teach you") or line == "Goal: Learn a fighting style":
 		# SIM-011: a player who reads the hint walks to the teacher, runs his favor errand, gifts, and asks for the lesson.
 		var favor_before: Dictionary = gs.npc_favor.duplicate()

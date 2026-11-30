@@ -5459,11 +5459,25 @@ static func _liked_item(c: CharacterData, data: GameData, npc_id: String, region
 	return ""
 
 
+## GUIDE-324: a near teacher's favor gap above this also offers the manual sold in the same region.
+const TEACHER_FAVOR_PATIENCE := 6
+
+
 ## GUIDE-238: the no-fighting-style hint: a teacher first (style_teacher), else the manual with any stones gap. "" when a combat technique is known.
 static func fighting_hint(c: CharacterData, data: GameData, region_id: String, people: Dictionary = {}, favor: Dictionary = {}, flags: Dictionary = {}, today: int = -1) -> String:
 	var teacher := style_teacher(c, people, data, region_id, favor, today, flags)
 	var locked := _realm_locked_clause(c, people, data, region_id)
 	if not teacher.is_empty() and not (bool(teacher.get("far", false)) and String(first_combat_manual(c, data, region_id).get("merchant", "")) != ""):
+		# GUIDE-324: a near teacher whose favor is far off also hears about the manual sold here (it leads when affordable).
+		var found := first_combat_manual(c, data, region_id)
+		var gap := int(teacher["need"]) - int(teacher["favor"])
+		if not bool(teacher.get("far", false)) and gap > TEACHER_FAVOR_PATIENCE and String(found.get("merchant", "")) != "":
+			var manual_name := String(data.items[found["item"]]["name"])
+			var more := _manual_gap(c, data, region_id)
+			var teacher_line := style_teacher_hint(teacher)
+			if more == "":
+				return "Buy the %s at %s for %d stones, or %s" % [manual_name, found["merchant"], int(found["price"]), teacher_line] + locked
+			return teacher_line.trim_suffix(".") + ", or buy the %s at %s for %d stones%s." % [manual_name, found["merchant"], int(found["price"]), more] + locked
 		return style_teacher_hint(teacher) + locked  # a far teacher yields to a manual sold right here
 	var manual := first_combat_hint(c, data, region_id)
 	if manual == "":

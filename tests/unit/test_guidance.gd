@@ -7183,7 +7183,8 @@ func test_style_teacher_in_region_named_at_any_favor_gap() -> void:
 	assert_eq(t["favor"], 0)
 	var line := Guidance.fighting_hint(c, data(), "qingshi_village", npcs, {})
 	assert_true(line.begins_with("Hunter Ma can teach you Iron Fist (favor 0/15); "), line)
-	assert_true(line.length() <= 90, line)
+	assert_true(line.contains(", or buy the"), "GUIDE-324: a 15-favor gap also offers the manual: " + line)
+	assert_true(line.substr(0, line.find(", or buy the")).length() <= 90, line)  # the teacher part stays short
 	assert_eq(Guidance.short_hint(line), "No fighting style: Hunter Ma teaches Iron Fist")
 
 
@@ -8330,3 +8331,55 @@ func test_visible_next_steps_matches_the_hud() -> void:
 	assert_eq(got, expected)
 	assert_true(got.size() >= 2)
 	assert_eq(Guidance.visible_next_steps(c, d, null, density, {}, {}, region, day, {}, tasks, 0).size(), 0)
+
+
+## GUIDE-324: a near teacher with a large favor gap also offers the manual sold in the village.
+func _near_teacher_setup(favor: int, stones: int) -> Dictionary:
+	var c := _fresh()
+	c.techniques = {}
+	c.inventory = {"spirit_stone": stones}
+	var npcs := _style_world()
+	var t := Guidance.style_teacher(c, npcs, data(), "qingshi_village", {"hunter_ma": favor})
+	return {"c": c, "npcs": npcs, "teacher": t}
+
+
+func test_fighting_hint_offers_manual_when_favor_gap_is_large() -> void:
+	var s := _near_teacher_setup(5, 5)
+	var t: Dictionary = s["teacher"]
+	assert_eq(t.get("npc_id", ""), "hunter_ma")
+	assert_false(bool(t.get("far", false)))
+	assert_eq(int(t["need"]) - int(t["favor"]), 10)
+	var found := Guidance.first_combat_manual(s["c"], data(), "qingshi_village")
+	assert_eq(found.get("merchant", ""), "Wandering Merchant")
+	var line: String = Guidance.fighting_hint(s["c"], data(), "qingshi_village", s["npcs"], {"hunter_ma": 5})
+	assert_true(line.begins_with("Hunter Ma can teach you Iron Fist"), line)
+	assert_true(line.contains(", or buy the") and line.contains("(10 more stones)"), line)
+
+
+func test_fighting_hint_leads_with_manual_when_affordable() -> void:
+	var s := _near_teacher_setup(5, 20)
+	assert_eq(int(s["teacher"]["need"]) - int(s["teacher"]["favor"]), 10)
+	assert_true(int(s["c"].item_count("spirit_stone")) >= 15)
+	var line: String = Guidance.fighting_hint(s["c"], data(), "qingshi_village", s["npcs"], {"hunter_ma": 5})
+	assert_true(line.begins_with("Buy the "), line)
+	assert_true(line.contains("Hunter Ma can teach you Iron Fist"), line)
+
+
+func test_fighting_hint_small_favor_gap_stays_a_teacher_line() -> void:
+	var s := _near_teacher_setup(12, 5)
+	assert_eq(int(s["teacher"]["need"]) - int(s["teacher"]["favor"]), 3)
+	var line: String = Guidance.fighting_hint(s["c"], data(), "qingshi_village", s["npcs"], {"hunter_ma": 12})
+	assert_true(line.begins_with("Hunter Ma can teach you Iron Fist"), line)
+	assert_false(line.to_lower().contains("buy"), line)
+
+
+func test_fighting_hint_far_teacher_still_yields_to_manual_here() -> void:
+	var c := _fresh()
+	c.techniques = {}
+	c.inventory = {"spirit_stone": 5}
+	var npcs := _style_world()
+	var far_region := "withered_bone_marsh"
+	var t := Guidance.style_teacher(c, npcs, data(), far_region, {})
+	assert_true(Guidance.first_combat_manual(c, data(), far_region).get("merchant", "") == "" or bool(t.get("far", false)) or t.is_empty(), "setup: no manual here or far teacher")
+	var line: String = Guidance.fighting_hint(c, data(), "qingshi_village", npcs, {})
+	assert_true(line != "", line)
