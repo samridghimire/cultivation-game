@@ -68,14 +68,22 @@ static func verdict_for(result: Dictionary, guardian_name: String) -> String:
 	match String(result.get("outcome", "")):
 		"closed":
 			return "The realm closes around you and hurls you out."
+		"rival_lost":
+			return "%s claims the floor before you." % String(result.get("rival", "A rival"))
 		"expelled":
 			return "%s drives you out. The floor is still waiting." % (guardian_name.substr(0, 1).to_upper() + guardian_name.substr(1))
 		_:
-			return "You beat %s and claim the floor." % guardian_name if guardian_name != "" else "Nothing guards this floor."
+			var line := "You beat %s and claim the floor." % guardian_name if guardian_name != "" else "Nothing guards this floor."
+			if String(result.get("rival", "")) != "":
+				line = "You beat %s, then %s." % [result["rival"], line.substr(0, 1).to_lower() + line.substr(1)]
+			return line
 
 
 ## The footer line: the next floor and its guardian with the odds, or that every floor is plundered.
 static func next_line(result: Dictionary, c: CharacterData, data: GameData) -> String:
+	if String(result.get("outcome", "")) == "rival_lost":
+		var left := int(result.get("days_left", 0))
+		return "Try again tomorrow (%d days left)." % left if left > 1 else "Try again tomorrow, before the realm closes." if left == 1 else "The realm has closed."
 	if bool(result.get("cleared_all", false)):
 		return "Every floor plundered."
 	var nxt: Dictionary = result.get("next", {})
@@ -97,8 +105,12 @@ func open(result: Dictionary) -> void:
 	var gid := String(result.get("guardian_id", ""))
 	var foe: Dictionary = data.enemies.get(gid, {}) if data != null else {}
 	var guardian_name := Combat.foe_name(foe) if not foe.is_empty() else ""
-	_stage.visible = not foe.is_empty()
-	if not foe.is_empty():
+	var rival_lost := String(result.get("outcome", "")) == "rival_lost"
+	_stage.visible = not foe.is_empty() or rival_lost
+	if rival_lost:  # the contest with the rival: a robed cultivator, you on the ground
+		_stage.setup("", [])
+		_stage.show_end_pose(false, false)
+	elif not foe.is_empty():
 		_stage.setup(gid, foe.get("tags", []))
 		_stage.show_end_pose(bool(result.get("won", false)), false)
 	_verdict.text = verdict_for(result, guardian_name)

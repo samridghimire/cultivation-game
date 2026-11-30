@@ -1414,6 +1414,9 @@ func face_threat(fight_it: bool) -> void:
 ## floor's guardian, then claim one of its treasures. Losing drives you out,
 ## and so does a realm that closes before the floor is done (W-005d). Clearing
 ## the last floor grants the realm's inheritance once per life.
+var _delve_rival: String = ""  ## WU-679: the rival met on this delve, for the delve card
+
+
 func enter_secret_realm(realm_id: String) -> void:
 	EventBus.topic = "world"
 	if not _can_act():
@@ -1438,7 +1441,8 @@ func enter_secret_realm(realm_id: String) -> void:
 		_emit_delve(def, floor_def, "closed", "", false, {}, 0, String(expelled["injury"]))
 		_pass_time(expelled["days"])
 		return
-	if SecretRealms.roll_rival(data, rng) and not _contest_realm_rival(def):
+	_delve_rival = ""
+	if SecretRealms.roll_rival(data, rng) and not _contest_realm_rival(def, floor_def):
 		return
 	var guardian := String(floor_def.get("guardian", ""))
 	if guardian != "" and not fight_enemy(data.enemies[guardian]):
@@ -1472,26 +1476,31 @@ func _emit_delve(def: Dictionary, floor_def: Dictionary, outcome: String, guardi
 		if String(place.get("type", "")) == "secret_realm":
 			look = String(place.get("look", "rift"))
 			break
-	EventBus.secret_realm_floor.emit({
+	var report := {
 		"realm_id": String(def.get("id", "")), "realm_name": String(def.get("name", "")), "look": look,
 		"floor_index": floors.find(floor_def) + 1, "floor_count": floors.size(),
 		"floor_name": String(floor_def.get("name", "")), "floor_text": String(floor_def.get("text", "")),
 		"outcome": outcome, "guardian_id": guardian, "won": won, "items": items, "qi": qi_gain,
 		"injury": Injuries.injury_name(data, injury_id) if injury_id != "" else "", "cleared_all": cleared_all,
 		"next": {"name": String(upcoming.get("name", "")), "guardian_id": String(upcoming.get("guardian", ""))} if not upcoming.is_empty() else {},
-	})
+		"rival": _delve_rival, "days_left": SecretRealms.days_until_close(def, GameClock.total_days),
+	}
+	EventBus.secret_realm_floor.emit(report)
 
 
 ## A rival cultivator contests the floor (W-005f): beat them and spare them
 ## (gratitude; rob or kill them later from their menu), or lose the floor.
 ## Returns true if the delve goes on.
-func _contest_realm_rival(def: Dictionary) -> bool:
+func _contest_realm_rival(def: Dictionary, floor_def: Dictionary = {}) -> bool:
 	var rival := SecretRealms.spawn_rival(npcs, data, def, rng)
 	EventBus.post("%s, a %s cultivator, is here for the same treasure and attacks!" % [rival.name, Cultivation.realm_label(rival, data)], "danger")
 	if not fight_enemy(Karma.npc_enemy(rival, data, player)):
 		if _can_act():
 			EventBus.post("%s claims the floor's treasure and leaves you in the dust." % rival.name, "warning")
+			_delve_rival = rival.name
+			_emit_delve(def, floor_def, "rival_lost", "", false, {}, 0, "")
 		return false
+	_delve_rival = rival.name
 	var gratitude := int(data.secret_realm_rivals.get("spare_gratitude", 0))
 	if gratitude > 0:
 		Karma.add_gratitude(player, data, rival.id, gratitude)

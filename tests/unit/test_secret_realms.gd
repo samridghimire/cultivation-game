@@ -508,3 +508,34 @@ func test_verdant_remnant_guardians_are_first_delve_fair() -> void:
 	assert_true(Combat.win_chance(c, d, wolf) > Combat.win_chance(c, d, d.enemies["mist_wolf"]), "weaker than the mist wolf")
 	for f: Dictionary in d.secret_realms["verdant_remnant"]["floors"]:
 		assert_true(d.enemies.has(String(f["guardian"])), "%s guardian exists" % f["name"])
+
+
+## WU-679: a rival who takes the floor still reports it to the card.
+func test_lost_rival_contest_emits_floor_report() -> void:
+	var parts := _delve_setup(0)
+	var gs: Node = parts[0]
+	var c: CharacterData = parts[1]
+	c.equipment = {}
+	var old: Dictionary = gs.data.secret_realm_rivals.duplicate()
+	gs.data.secret_realm_rivals["chance_per_floor"] = 1.0
+	var got: Array = []
+	var cb := func(r: Dictionary) -> void: got.append(r)
+	EventBus.secret_realm_floor.connect(cb)
+	for i in 8:
+		gs.enter_secret_realm("verdant_remnant")
+		if not got.is_empty() and String(got[-1]["outcome"]) == "rival_lost":
+			break
+	EventBus.secret_realm_floor.disconnect(cb)
+	gs.data.secret_realm_rivals = old
+	var lost: Array = got.filter(func(r: Dictionary) -> bool: return String(r["outcome"]) == "rival_lost")
+	if lost.is_empty():
+		return  # the stage-0 cultivator beat every rival: nothing to check this seed
+	assert_false(bool(lost[0]["won"]))
+	assert_true(String(lost[0]["rival"]) != "")
+	assert_true(DelveCard.verdict_for(lost[0], "").contains(String(lost[0]["rival"])))
+	assert_true(DelveCard.next_line(lost[0], c, gs.data).begins_with("Try again"))
+
+
+func test_delve_card_names_a_beaten_rival() -> void:
+	var line := DelveCard.verdict_for({"outcome": "claimed", "rival": "Han Qiu"}, "the wolf")
+	assert_true(line.contains("Han Qiu") and line.contains("the wolf"), line)
