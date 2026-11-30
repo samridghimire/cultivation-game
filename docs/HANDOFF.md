@@ -2,6 +2,16 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-11-30 12:10
+- 9 landed (WU-672, GFX-289, GUIDE-320, GFX-290, WU-677, GUIDE-321, GUIDE-322, C-445, SECT-062); review through 929ba2f
+  fixed one guarded assert; its GUIDE-320/322 notes -> GUIDE-325.
+- GUIDE-321 missed acceptance (teacher favor never earned) -> GUIDE-324 (docs/specs/GUIDE-324.md). C-445 overshot -> C-446.
+  GUIDE-320's sim numbers were not measured; SIM-052 still owes them.
+- Planner shots (1280x720): Qingshi arrival looks good, but the status card is plain text -> GFX-292 (docs/specs/GFX-292.md);
+  the `--delve` shot shows the delve card stacked over another card -> WU-679. Shot runs still end "Aborted" after saving.
+- New: GUIDE-326 (next floor), SIM-056 (year two measured), GFX-291 (per-realm rift looks), WU-680 (shot pass).
+- Owner items unchanged: GFX-002 pack, F-005d/C-009/SECT-046, END-001.
+
 ## Planner 2026-11-30 06:10
 - 11 landed (C-442, SIM-054, GFX-288, QA-193, WU-676, SECT-061, GUIDE-318, WU-673, WU-674, SIM-053, GUIDE-319); review through
   10603b2 fixed two always-passing tests. QA is running again (QA-193).

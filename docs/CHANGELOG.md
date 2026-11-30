@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-30 [SECT-062] A sect's errand ask says where its goods are gathered or sold, and when that seller is next open.
+- 2026-11-30 [C-445] The Verdant Remnant's first floor is a fight a first-year cultivator can win.
+- 2026-11-30 [GUIDE-322] The coming-up line tells you when a secret realm that admits you opens.
+- 2026-11-30 [GUIDE-321] With no fighting style yet, the card points you to a teacher or a manual instead of "Practise".
+- 2026-11-30 [WU-677] Each secret-realm floor ends on a card: the guardian duel, the loot and the next floor's odds.
+- 2026-11-30 [GFX-290] Year-end lanterns stand on solid ground inside the court.
+- 2026-11-30 [GUIDE-320] The season task calls you home once per season, and leads the card while you are there.
+- 2026-11-30 [GFX-289] An open rift glows with a light column and drifting motes; its label shows the days left.
+- 2026-11-30 [WU-672] Shot pass over Azure Peak, an open rift and the sect cards; shots can start on any day.
 - 2026-11-30 [GUIDE-319] The Next steps order is pinned by tests; "Grow closer" for the friend who could join your sect ranks higher.
 - 2026-11-30 [SIM-053] First year measured after GUIDE-318: the home call sends you back and forth too often.
 - 2026-11-30 [WU-674] The sect lecture and a friend's aura sit fully in frame.
