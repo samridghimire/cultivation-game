@@ -185,3 +185,43 @@ func test_open_realm_ranks_by_days_left() -> void:
 
 func test_notice_days_shared() -> void:
 	assert_eq(Guidance.SECRET_REALM_NAMED_DAYS, SecretRealms.NOTICE_DAYS)
+
+
+## GUIDE-326: after floor 1 the line names floor 2 with odds, a raise-the-odds step, or nothing.
+func _delved(floors: int) -> CharacterData:
+	var c := _qr_rogue()
+	var def: Dictionary = data().secret_realms["verdant_remnant"]
+	c.secret_realms["verdant_remnant"] = {"opening": SecretRealms.opening_index(def, 225), "floor": floors}
+	return c
+
+
+func test_next_floor_named_with_odds_when_fair() -> void:
+	var c := _delved(1)
+	var def: Dictionary = data().secret_realms["verdant_remnant"]
+	var foe: Dictionary = data().enemies[String(def["floors"][1]["guardian"])]
+	var pct := roundi(Combat.win_chance(c, data(), foe) * 100.0)
+	var line := Guidance._next_floor_line(c, data(), def, 225)
+	if pct >= Guidance.SECRET_FLOOR_FAIR_PERCENT:
+		assert_true(line.begins_with("Floor 2 of the Verdant Remnant: the "), line)
+		assert_true(line.contains("%d)" % pct) and line.contains("left"), line)
+	else:
+		assert_true(line.contains("beyond you"), line)
+
+
+func test_next_floor_unfair_names_a_step() -> void:
+	var c := _delved(1)
+	var def: Dictionary = (data().secret_realms["verdant_remnant"] as Dictionary).duplicate(true)
+	def["floors"][1]["guardian"] = "jade_python"
+	var pct := roundi(Combat.win_chance(c, data(), data().enemies["jade_python"]) * 100.0)
+	assert_true(pct < Guidance.SECRET_FLOOR_FAIR_PERCENT, "setup: the python is unfair (%d)" % pct)
+	var line := Guidance._next_floor_line(c, data(), def, 225)
+	assert_true(line.begins_with("Floor 2 of the Verdant Remnant is beyond you"), line)
+	assert_true(line.contains("practise") or line.contains("grow a stage") or line.contains("comes back in 5 years"), line)
+	c.techniques.clear()
+	assert_true(Guidance._next_floor_line(c, data(), def, 225).contains("comes back in 5 years"))
+
+
+func test_next_floor_nothing_when_closed_or_all_cleared() -> void:
+	var def: Dictionary = data().secret_realms["verdant_remnant"]
+	assert_eq(Guidance._next_floor_line(_delved(1), data(), def, 100), "", "closed realm")
+	assert_eq(Guidance._next_floor_line(_delved(3), data(), def, 225), "", "all floors cleared")

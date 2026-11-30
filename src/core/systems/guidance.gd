@@ -3438,8 +3438,13 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 		var rid := String(def.get("region", ""))
 		var where := " in " + Exploration.region_name(data, rid) if rid != "" else ""
 		var d_open := SecretRealms.days_until_open(def, today)
-		if d_open == 0:
-			if big_soon or realm_open_line != "" or realm_open_left > 0 or SecretRealms.floors_cleared(c, def, today) > 0:
+		if d_open == 0 and SecretRealms.floors_cleared(c, def, today) > 0:
+			# GUIDE-326: back for the next floor of a realm already delved
+			var back := _next_floor_line(c, data, def, today)
+			if back != "":
+				events.append([SecretRealms.days_until_close(def, today), back, true])
+		elif d_open == 0:
+			if big_soon or realm_open_line != "" or realm_open_left > 0:
 				continue
 			var left := SecretRealms.days_until_close(def, today)
 			realm_open_line = "Coming up: %s is open%s for %d more days." % [rname, where, left]
@@ -3480,6 +3485,38 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 	if line.length() > COMING_UP_MAX_CHARS and best.contains(" at "):
 		line = "Coming up: %s in %s." % [best.get_slice(" at ", 0), Calendar.format_rough(best_days)]
 	return {"day": today + best_days, "days": best_days, "text": best, "line": line}
+
+
+## GUIDE-326: "Floor 2 of the Verdant Remnant: the Remnant Poacher (Risky 52), 12 days left" for an open realm whose next
+## floor is unclaimed and the guardian is rated >= SECRET_FLOOR_FAIR_PERCENT in 100; below that, the cheapest way to raise
+## the odds (a stage within SECRET_FLOOR_STAGE_DAYS of qi, else a fighting style to practise) or when it comes back. "" when
+## the realm is closed, every floor is cleared or `c` is not admitted. Pure.
+const SECRET_FLOOR_FAIR_PERCENT := 40
+const SECRET_FLOOR_STAGE_DAYS := 20
+static func _next_floor_line(c: CharacterData, data: GameData, def: Dictionary, today: int) -> String:
+	if not SecretRealms.is_open(def, today) or not SecretRealms.admits(c, data, def):
+		return ""
+	var floor_def := SecretRealms.next_floor(c, def, today)
+	if floor_def.is_empty():
+		return ""
+	var left := SecretRealms.days_until_close(def, today)
+	var rname := "the %s" % String(def.get("name", ""))
+	var floor_no := SecretRealms.floors_cleared(c, def, today) + 1
+	var gid := String(floor_def.get("guardian", ""))
+	var foe: Dictionary = data.enemies.get(gid, {})
+	var chance := Combat.win_chance(c, data, foe) if not foe.is_empty() else 1.0
+	var pct := roundi(chance * 100.0)
+	if pct >= SECRET_FLOOR_FAIR_PERCENT:
+		var who := "the %s (%s %d), " % [Combat.foe_name(foe), Combat.odds_word(chance), pct] if not foe.is_empty() else ""
+		return "Floor %d of %s: %s%s left" % [floor_no, rname, who, Calendar.format_duration(left)]
+	var head := "Floor %d of %s is beyond you (%s %d)" % [floor_no, rname, Combat.odds_word(chance), pct]
+	var stage_days := Cultivation.days_to_next_stage(c, data)
+	if stage_days > 0 and stage_days <= SECRET_FLOOR_STAGE_DAYS and _can_grow_stage(c, data):
+		return "%s: grow a stage first" % head
+	var best := _best_unmastered_combat(c, data)
+	if best != "":
+		return "%s: practise %s" % [head, data.techniques[best].name]
+	return "%s; it comes back in %d years" % [head, int(def.get("period_years", 0))]
 
 
 ## SECT-059: true when every line is a goal, meditation or fight line (nothing stronger for the player to do).
