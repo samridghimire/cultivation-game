@@ -450,7 +450,7 @@ func test_delve_signal_fires_once_on_a_claim() -> void:
 		assert_eq(int(got[0]["floor_index"]), 1)
 		assert_eq(int(got[0]["floor_count"]), 3)
 		assert_eq(String(got[0]["outcome"]), "claimed")
-		assert_eq(String(got[0]["guardian_id"]), "mist_wolf")
+		assert_eq(String(got[0]["guardian_id"]), "verdant_wolf")
 		assert_false((got[0]["next"] as Dictionary).is_empty())
 		assert_true(DelveCard.next_line(got[0], parts[1], gs.data).begins_with("Next: Collapsed Library"))
 
@@ -496,3 +496,15 @@ func test_delve_card_builds_for_each_outcome() -> void:
 	done["cleared_all"] = true
 	assert_eq(DelveCard.next_line(done, c, gs.data), "Every floor plundered.")
 	card.free()
+
+
+func test_verdant_remnant_guardians_are_first_delve_fair() -> void:
+	var d: GameData = _root().get_node("GameState").data
+	var c := CharacterFactory.create("Newcomer", d, seeded_rng(5))
+	c.realm_index = d.realm_index_of("qi_refining")
+	c.stage = 3
+	var wolf: Dictionary = d.enemies["verdant_wolf"]
+	assert_false(bool(wolf.get("lethal", true)), "the garden wolf is not lethal")
+	assert_true(Combat.win_chance(c, d, wolf) > Combat.win_chance(c, d, d.enemies["mist_wolf"]), "weaker than the mist wolf")
+	for f: Dictionary in d.secret_realms["verdant_remnant"]["floors"]:
+		assert_true(d.enemies.has(String(f["guardian"])), "%s guardian exists" % f["name"])
