@@ -242,3 +242,29 @@ Reasons for rows still `never`:
 - first outing: seeds 2 and 4 only; the others never joined it.
 
 Follow-ups: print the per-task season "why" in `--firsts`; check whether any seed holds a profession, else give the test player one (GUIDE-327); season-task gather yields (1/3 petals in a week) look low: QA task.
+
+## SIM-059: why some newcomers stay weak
+
+`--firsts 6 8 --hint-rank --newcomer-report` (new flag, stdout only; the result file is not rewritten) prints each seed's day-200 build.
+
+| seed | stage | attack / defense / hp | injuries | style, gear, talismans | Verdant floor 1 / 2 / 3 (in 100) |
+|---|---|---|---|---|---|
+| 1 | 4 | 50 / 23 / 195 | none | none, none, 0 | 53 / 92 / 18 |
+| 2 | 6 | 50 / 25 / 207 | none | none, none, 0 | 68 / 95 / 19 |
+| 3 | 5 | 49 / 28 / 235 | none | none, none, 0 | 78 / 97 / 42 |
+| 4 | 3 | 39 / 19 / 158 | none | none, none, 0 | 9 / 28 / 0 |
+| 5 | 9 | 65 / 32 / 270 | none | none, none, 0 | 100 / 100 / 97 |
+| 6 | 4 | 28 / 14 / 113 | broken bones, 26 days left | none, none, 0 | 0 / 0 / 0 |
+
+All six seeds know only Basic Breathing L1 and hold no fighting style, no gear and no talisman on day 200, so none of those separates the seeds.
+
+- Seed 6 (and its "every floor 0"): a **broken-bones injury with 26 days left** on day 200 (attack 28 against ~50 for seeds 1-3 at the same stage; its constitution 14 and spirit 15 are the best of the six). The rating is 0 only while injured; the gap is temporary. A clinic visit (Medicine) or waiting 26 days restores it.
+- Seed 4: **slow cultivation**: stage 3 on day 200 (others 4-9), with the lowest attributes (constitution 7, spirit 7, comprehension 8) and five roots of mixed purity (81 / 75 / 41 / 32 / 26). Attack 39, defense 19 put floor 1 at 9.
+- Seed 5 is strong because of a two-root body (water 56, earth 80) at stage 9; fewer, purer roots cultivate faster.
+
+Did the card point at the missing piece? Hint days shown (all six seeds together, rank 1-2 / days shown): "can teach you" (a fighting-style teacher) 8 of 102 days at rank 1-2 (94 days at rank 3+); the "Practise" and "You know no fighting style" lines were shown 0 days (every seed has a style teacher line ranked low, not the no-style line). Nothing on the card mentions the injury cure for seed 6 in the data above (not measured per seed: `hint_rank_log` is pooled over seeds).
+
+Follow-ups:
+- GUIDE: when an injury drops the odds of a rated fight/realm floor to ~0, the Next steps line should name the clinic or the days left (check whether `Guidance` already does this for a seed-6-like case).
+- GUIDE: "<teacher> can teach you ..." ranks 3+ on 94 of 102 days while every seed holds no fighting style on day 200; rank it higher for a no-style player.
+- SIM: make `hint_rank_log` per seed so the card can be compared per seed.

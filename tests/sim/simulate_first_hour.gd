@@ -751,6 +751,8 @@ func _run_firsts(args: Array) -> void:
 	for f in FIRSTS:
 		table[f] = []
 	var stretch_rows: Array = []  # {seed, start, end, kinds}
+	var newcomer_report := args.has("--newcomer-report")  # SIM-059: print each seed's day-200 build, write no result file
+	var newcomer_rows: Array = []
 	var delve_rows: Array = []  # SIM-054: per seed the day-200 stage and win odds (percent) against each Verdant Remnant guardian
 	var task_seeds: Array = []  # SIM-047: per seed {season key: {task id: [best count, target count, kind]}}
 	var sorted_all: Array = []
@@ -787,6 +789,8 @@ func _run_firsts(args: Array) -> void:
 					var g := String(fl.get("guardian", ""))
 					rows.append("%s %.0f" % [g, 100.0 * Combat.win_chance(c, gs.data, gs.data.enemies[g])] if g != "" else "-")
 				st["delve"] = "stage %d, %s" % [c.stage + 1, ", ".join(rows)]
+				if newcomer_report:
+					st["newcomer"] = _newcomer_row(gs, c, rows)
 			_note_season_progress(gs, c, st["tasks"])  # SIM-047
 			if trace_favor:
 				# FOLK-057: favor with every named NPC the day the sect is joined and on day 120, plus the make-a-friend line then.
@@ -836,6 +840,7 @@ func _run_firsts(args: Array) -> void:
 		bus.message_posted.disconnect(on_post)
 		task_seeds.append(st["tasks"])
 		delve_rows.append("| %d | %s |" % [s, String(st.get("delve", "not reached"))])
+		newcomer_rows.append("| %d | %s |" % [s, String(st.get("newcomer", "not reached"))])
 		var end_day: int = clock.total_days - int(st["day0"])
 		var events: Array = st["events"]
 		events.append(end_day)
@@ -921,6 +926,17 @@ func _run_firsts(args: Array) -> void:
 		for e: Dictionary in FirstHour.hints_at_log:
 			lines.append("")
 			lines.append("Seed %d, next steps on day >= %d (sampled day %d): %s" % [e["seed"], e["target"], e["day"], " || ".join(e["lines"])])
+	if newcomer_report:  # SIM-059: stdout only; the result file keeps its appended sections
+		print("| seed | day-200 build (roots; techniques; style; gear; talismans; atk/def; qi stage; Verdant guardians) |")
+		for r in newcomer_rows:
+			print(r)
+		for e: Dictionary in FirstHour.hints_at_log:
+			print("hints day %d seed %d: %s" % [e["day"], e["seed"], " || ".join(e["lines"])])
+		if FirstHour.hint_rank:
+			for prefix: String in FirstHour.HINT_RANK_PREFIXES:
+				print("hint %s: %s" % [prefix, str(FirstHour.hint_rank_log.get(prefix, [0, 0, 0, 0]))])
+		quit()
+		return
 	var text := "\n".join(lines) + "\n"
 	print(text)
 	var f := FileAccess.open("res://docs/specs/SIM-037-result.md", FileAccess.WRITE)
@@ -930,6 +946,24 @@ func _run_firsts(args: Array) -> void:
 
 
 ## Names the two longest median dead stretches: stretches are grouped by (rounded start day / 30) bucket across seeds.
+## SIM-059: one line describing a day-200 player: roots, techniques with levels, style, gear, talismans, attack/defense, qi stage, floor odds.
+func _newcomer_row(gs: Node, c: CharacterData, floor_odds: Array) -> String:
+	var roots: Array[String] = []
+	for el: String in c.spiritual_roots:
+		roots.append("%s %d" % [el, int(c.spiritual_roots[el])])
+	var techs: Array[String] = []
+	for t: String in c.techniques:
+		techs.append("%s L%d" % [t, int(c.techniques[t].get("level", 0))])
+	var gear: Array[String] = []
+	for slot: String in c.equipment:
+		gear.append("%s=%s" % [slot, str(c.equipment[slot])])
+	var st: Dictionary = Combat.stats(c, gs.data)
+	var attrs: Array[String] = []
+	for a: String in c.attributes:
+		attrs.append("%s %d" % [a, int(c.attributes[a])])
+	return "attrs %s; %s; %s; style %s; %s; talismans %d; injuries %s; atk %s def %s hp %s; stage %d; %s" % [", ".join(attrs), ", ".join(roots), ", ".join(techs) if not techs.is_empty() else "none", Techniques.fighting_style(c, gs.data), ", ".join(gear) if not gear.is_empty() else "no gear", c.readied_talismans.size(), str(c.injuries), str(snappedf(float(st.get("attack", 0)), 0.1)), str(snappedf(float(st.get("defense", 0)), 0.1)), str(st.get("hp", st.get("max_hp", "?"))), c.stage + 1, ", ".join(floor_odds)]
+
+
 func _firsts_summary(rows: Array, seeds: int) -> Array[String]:
 	var buckets := {}
 	for r: Dictionary in rows:
