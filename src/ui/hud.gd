@@ -907,6 +907,14 @@ static func season_banner_subtitle(region: String, highlights: Array[Dictionary]
 	return sub + " In season: " + "; ".join(parts) + "."
 
 
+## GFX-289: "Rift open: 38 days" while a realm entrance here is open, else "".
+static func rift_open_text(data: GameData, region_id: String, total_days: int) -> String:
+	var days := 0
+	for realm_id in SecretRealms.in_region(data, region_id):
+		days = maxi(days, SecretRealms.days_until_close(SecretRealms.realm(data, realm_id), total_days))
+	return "Rift open: " + SecretRealms.days_text(days) if days > 0 else ""
+
+
 ## "   Beast Tide!" for each world event under way in `region_id` (LW-001b), plus
 ## " (you can enter)" when `c` can take part in one (WU-005).
 static func region_event_suffix(data: GameData, events: Array, region_id: String, c: CharacterData = null) -> String:
@@ -949,12 +957,18 @@ func _refresh() -> void:
 	_fit_region_name()
 	_region_chip.add_theme_color_override("font_color", region_chip_color(density))
 	var extra := region_event_suffix(data, GameState.world_events, GameState.current_region, p).strip_edges()
-	if SecretRealms.open_in_region(data, GameState.current_region, GameClock.total_days):
-		extra += "   (Secret realm open)"
+	var rift := rift_open_text(data, GameState.current_region, GameClock.total_days)
+	if rift != "":
+		extra += "   " + rift
 	if qi_why != "":
 		extra = (qi_why + "   " + extra).strip_edges()
 	var estimate := next_stage_short(GameState.days_to_next_stage(density), p, data)
-	_region_extra.text = (estimate + "   " + extra).strip_edges()
+	# GFX-289: the estimate and the region's extra text sit on separate lines, so no parenthesis wraps mid-phrase.
+	var lines: Array[String] = []
+	for t: String in [estimate.strip_edges(), extra.strip_edges()]:
+		if t != "":
+			lines.append(t)
+	_region_extra.text = "\n".join(lines)
 	_region_extra.visible = _region_extra.text != ""
 	_qi_bar.max_value = maxf(Cultivation.qi_required(p, data), 1.0)
 	_qi_bar.value = p.qi

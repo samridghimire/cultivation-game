@@ -64,6 +64,31 @@ static func days_until_open(def: Dictionary, total_days: int) -> int:
 	return _period_days(def) - since % _period_days(def)
 
 
+## GFX-289: "N day(s)" for the rift label and the HUD line.
+static func days_text(days: int) -> String:
+	return "%d day%s" % [days, "" if days == 1 else "s"]
+
+
+## GFX-289: the suffix on the entrance's world label: " (open 38 days)" while a realm here is open, " (opens in 9 days)"
+## within 14 days of a realm opening that admits `c`, else "".
+static func label_suffix(c: CharacterData, data: GameData, region_id: String, total_days: int) -> String:
+	var best_close := -1
+	var best_open := -1
+	for realm_id in in_region(data, region_id):
+		var def := realm(data, realm_id)
+		if is_open(def, total_days):
+			best_close = maxi(best_close, days_until_close(def, total_days))
+		elif c != null and admits(c, data, def):
+			var d := days_until_open(def, total_days)
+			if d <= 14 and (best_open < 0 or d < best_open):
+				best_open = d
+	if best_close > 0:
+		return " (open %s)" % days_text(best_close)
+	if best_open > 0:
+		return " (opens in %s)" % days_text(best_open)
+	return ""
+
+
 ## Days left before an open realm closes (0 when closed).
 static func days_until_close(def: Dictionary, total_days: int) -> int:
 	if not is_open(def, total_days):

@@ -10,6 +10,32 @@ func art_active() -> bool:
 	return GameState.data != null and SecretRealms.open_in_region(GameState.data, GameState.current_region, GameClock.total_days)
 
 
+## GFX-289: the label says how long the rift stays open, or how soon it opens for this player.
+func label_text() -> String:
+	if GameState.data == null:
+		return display_name
+	return display_name + SecretRealms.label_suffix(GameState.player, GameState.data, GameState.current_region, GameClock.total_days)
+
+
+func _ready() -> void:
+	super._ready()
+	set_process(true)  # GFX-289: the open rift's motes and pulse keep moving (see _process)
+
+
+func _process(delta: float) -> void:
+	_pulse_time += delta
+	if art_active() and not MotionFx.reduced():
+		queue_redraw()
+	_redraw_label()
+
+
+## GFX-289: an open rift is a standing tear of light with motes drifting up (static pose when motion is reduced).
+func _draw_art_overlay() -> void:
+	if not art_active():
+		return
+	PlaceArt.draw_open_rift(self, size, color, 0.0 if MotionFx.reduced() else _pulse_time)
+
+
 func get_options() -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
 	var c := GameState.player

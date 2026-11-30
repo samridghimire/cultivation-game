@@ -914,6 +914,11 @@ func art_active() -> bool:
 	return false
 
 
+## GFX-289: subclasses draw live effects over the art here (e.g. the open rift's motes).
+func _draw_art_overlay() -> void:
+	pass
+
+
 func _draw() -> void:
 	if anchor_id != "":
 		# Artifact anchor places sit on worn earth (GFX-137: a ragged fill; the thin gold ring shows only while highlighted).
@@ -931,6 +936,7 @@ func _draw() -> void:
 		draw_texture_rect(art, Rect2(-tex_size * k / 2.0, tex_size * k), false)
 	elif not draw_generated_art():
 		PlaceArt.draw(self, art_kind, size, color, art_active(), display_name, building_style, winter)
+	_draw_art_overlay()
 	if art_kind == "family_home" or (art_kind == "abode" and has_method("is_owned") and call("is_owned")):
 		_draw_trophies()  # WU-494
 	if highlighted:

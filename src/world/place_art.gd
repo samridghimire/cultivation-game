@@ -298,6 +298,24 @@ static func _rift(ci: CanvasItem, h: Vector2, c: Color, active: bool) -> void:
 	ellipse(ci, Vector2.ZERO, h * 0.2, Color(1, 1, 1, 0.8 if active else 0.25))
 
 
+## GFX-289: the open entrance's live effect, drawn over any realm look: a pulsing halo, a thin column of light
+## rising from the entrance and 8 motes drifting upward. `t` is seconds (0 = a still pose, for reduce_motion).
+static func draw_open_rift(ci: CanvasItem, size: Vector2, c: Color, t: float) -> void:
+	var h := size / 2.0
+	var pulse := 0.5 + 0.5 * sin(t * 2.0)
+	ellipse(ci, Vector2.ZERO, h * (1.1 + 0.08 * pulse), Color(c.r, c.g, c.b, 0.12 + 0.1 * pulse).lightened(0.3))
+	var col_h := h.y * 2.6
+	for i in 3:
+		var w := h.x * (0.12 - i * 0.03)
+		ci.draw_rect(Rect2(Vector2(-w, -h.y * 0.2 - col_h), Vector2(w * 2.0, col_h)), Color(1, 0.97, 1, 0.1 + 0.05 * i + 0.06 * pulse))
+	for i in 8:
+		var phase := fposmod(t * 0.35 + i * 0.125, 1.0)
+		var x := sin(i * 2.4 + t * 0.8) * h.x * 0.55
+		var y := h.y * 0.4 - phase * h.y * 3.0
+		var a := sin(phase * PI)
+		ci.draw_rect(Rect2(Vector2(x - 1.5, y - 1.5), Vector2(3, 3)), Color(1, 0.95, 1, 0.3 + 0.6 * a))
+
+
 ## A grand hall with three hanging banners.
 static func _auction_hall(ci: CanvasItem, h: Vector2, c: Color) -> void:
 	var wall := Rect2(Vector2(-h.x, -h.y * 0.25), Vector2(h.x * 2.0, h.y * 1.25))
