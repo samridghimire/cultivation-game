@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-29 [GUIDE-313] The Season task line leads until your first season task of the year, and names the nearest region when no Qingshi place serves it.
+- 2026-11-29 [QA-252] Render pass of the friend, season-task and lecture-day cards.
+- 2026-11-29 [WU-671] The calendar shows the year-end gathering and autumn outing; the Coming-up line opens it on that day.
+- 2026-11-29 [GFX-287] The [E] prompt stays beside its target and never lands on anyone.
+- 2026-11-29 [GUIDE-317] Practise suggests the fighting style you last won with.
+- 2026-11-29 [SECT-060] New disciples report to the hall before the year-end gathering.
+- 2026-11-29 [GFX-286] No place label prints half off the screen edge.
+- 2026-11-29 [GUIDE-315] "Grow closer" names the friend who would join your sect once favor is high enough.
 - 2026-11-29 [SECT-059] Next steps name what is coming within two months (gathering, outing, contest, lecture, birthday, secret realm) when the card is quiet.
 - 2026-11-29 [GFX-285] Red lanterns and your friends in the hall courtyard during the year-end gathering.
 - 2026-11-29 [GUIDE-316] The Practise line looks only at fighting styles.

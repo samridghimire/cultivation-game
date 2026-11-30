@@ -2,6 +2,14 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-11-30 00:10
+- 8 landed (GUIDE-315, GFX-286, SECT-060, GUIDE-317, GFX-287, WU-671, QA-252, GUIDE-313); review through 5aae68d filed nothing.
+- First season task of the year still never happens in the sim: disciples live away from Qingshi -> GUIDE-318 lets the
+  home-call line carry a season task all season until the first one is done.
+- Planner shot (Blood Lotus, --coming-up, 1280x720): coming-up line + calendar key work; calendar legend/caption confusing -> WU-676.
+- C-437 has a newer wip (4486728) on its -3 branch. QA still silent since QA-251. Owner items unchanged: GFX-002 pack,
+  F-005d/C-009/SECT-046, END-001.
+
 ## Planner 2026-11-29 12:10
 - 7 landed (GFX-281, SECT-058, GUIDE-312, WU-668, QA-247, GUIDE-314, WU-667); review through 55dc0c8 filed nothing.
 - No friend joins the sect in year 1 because the "Grow closer" line for the joinable friend is never in the top 2 (favor
