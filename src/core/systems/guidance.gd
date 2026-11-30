@@ -3326,6 +3326,26 @@ static func _untried_feature_hint(c: CharacterData, data: GameData, today: int, 
 	return first_spar_hint(c, data, people, favor, region_id, today, flags)
 
 
+## GUIDE-323: a practising crafter with a known, in-rank recipe short of ingredients hears where to get the first
+## missing one that a gather place yields: "Gather 2 Spirit Herb at the Village Herb Slope to make <recipe>." "" otherwise. Pure.
+static func first_craft_gather_hint(c: CharacterData, data: GameData, region_id: String, today: int = -1) -> String:
+	for prof_id: String in data.professions:
+		if not c.professions.has(prof_id):
+			continue
+		for recipe_id: String in Alchemy.known_recipes(c, data, prof_id):
+			var recipe: Dictionary = data.recipes[recipe_id]
+			if int(recipe.get("min_rank", 0)) > Professions.rank_of(c, prof_id):
+				continue
+			for ing: String in recipe["ingredients"]:
+				var lack := int(recipe["ingredients"][ing]) - c.item_count(ing)
+				if ing == "spirit_stone" or lack <= 0:
+					continue
+				var place := herb_place(c, data, ing, region_id, today)
+				if place != "":
+					return "Gather %s at %s to make %s." % [Items.item_plural(data, ing, lack), place, String(recipe.get("name", recipe_id))]
+	return ""
+
+
 ## GUIDE-309: while the next stage is STAGE_GOAL_MIN_DAYS+ days of meditation away (the quiet half-year), the best never-done
 ## activity gets a slot right after the friends block: a craft with ingredients in the bag first, then a secret realm that
 ## is open now and affordable. "" once both are done, with a near stage, a mortal, or when nothing qualifies. Pure.
@@ -3337,6 +3357,9 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 			var place := workshop_place(data, region_id)
 			var recipe_name := String(data.recipes[recipe_id].get("name", recipe_id))
 			return "You have what %s needs: craft it at %s." % [recipe_name, place if place != "" else "a workshop"]
+		var gather := first_craft_gather_hint(c, data, region_id, today)  # GUIDE-323
+		if gather != "":
+			return gather
 	if LifeStats.get_stat(c, "realm_floors_cleared") == 0:
 		var realm_ids: Array = data.secret_realms.keys()
 		realm_ids.sort()

@@ -728,6 +728,22 @@ func test_quiet_first_hint_offers_an_open_realm_while_the_stage_is_far() -> void
 	d.secret_realms.erase("test_realm")
 
 
+func test_quiet_first_hint_names_where_to_gather_a_missing_ingredient() -> void:  # GUIDE-323
+	var c := _veteran()
+	c.realm_index = 1
+	c.stage = 3
+	c.qi = 0.0
+	c.life_stats["realm_floors_cleared"] = 1
+	c.life_stats["items_crafted"] = 0
+	c.professions["alchemist"] = {"rank": 0, "xp": 0.0}
+	c.inventory = {}
+	var d := data()
+	var line := Guidance.quiet_first_hint(c, d, "qingshi_village", 100)
+	assert_true(line.begins_with("Gather ") and line.contains(" to make "), "names a gather place: " + line)
+	c.life_stats["items_crafted"] = 1
+	assert_false(Guidance.quiet_first_hint(c, d, "qingshi_village", 100).begins_with("Gather "), "only until a first craft")
+
+
 func test_quiet_first_hint_falls_back_to_the_lowest_fighting_style() -> void:  # GUIDE-314
 	var c := _veteran()
 	c.realm_index = 1
