@@ -2,6 +2,20 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-11-30 18:10
+- 10 landed (GUIDE-323, GFX-292, WU-678, WU-679, GFX-291, GUIDE-325, C-446, GUIDE-326, WU-680, SIM-052); review through
+  9fe20b3 fixed a guarded assert and misplaced doc comments; its notes went into WU-681/WU-682 and QA-225.
+- SIM-052: ten first-year rows `never` in 6/6 seeds, largely because the `--firsts` test player has no action for them ->
+  SIM-057 (docs/specs/SIM-057.md) first, then SIM-058 (friend lines); SIM-056 (year two) waits for both. SIM-059 asks why
+  seeds 4/6 stay weak (C-446 follow-up).
+- Unlanded finished commits: GUIDE-324 c971650 (claude/GUIDE-324-first-fighting-style; a reclaim is active),
+  C-437 part 1 bd7cace (claude/C-437-season-sets-first-year-5). Rows say to cherry-pick and land.
+- Planner shot (Qingshi `--season=Winter`, 1280x720): looks good overall; season task twice on the card + cut + a stray
+  ". at" -> WU-681 (spec); flat winter ground -> GFX-293 (spec file); GFX-294 warm windows/breath; WU-683 journal season
+  rows. Shot run still ends "Aborted" after saving every PNG.
+- Owner items unchanged: GFX-002 pack, F-005d/C-009/SECT-046, END-001.
+- Next planner: read SIM-057's per-row reasons; rows marked `never offered`/`acted, failed` are real game gaps to task.
+
 ## Planner 2026-11-30 12:10
 - 9 landed (WU-672, GFX-289, GUIDE-320, GFX-290, WU-677, GUIDE-321, GUIDE-322, C-445, SECT-062); review through 929ba2f
   fixed one guarded assert; its GUIDE-320/322 notes -> GUIDE-325.

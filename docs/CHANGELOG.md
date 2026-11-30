@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-30 [WU-680] Shot pass of the year-end hall, the marsh rift and the contest month; region load times stay under budget.
+- 2026-11-30 [SIM-052] The first winter measured: long quiet stretches, and the test player never reaches the gathering or a winter task.
+- 2026-11-30 [GUIDE-326] After a floor is cleared, the card tells you when the next floor of the secret realm is worth trying.
+- 2026-11-30 [C-446] The Verdant Remnant's first guardian is a real fight again, not a free win.
+- 2026-11-30 [GUIDE-325] The rift label and the coming-up line agree on when a secret realm is near; an open realm closing soon leads the card.
+- 2026-11-30 [GFX-291] Each secret realm opens with its own coloured light and motif.
+- 2026-11-30 [WU-679] When a rival takes a secret-realm floor before you, a card says so and when to try again.
+- 2026-11-30 [WU-678] Coming home to Qingshi, the arrival card leads with the season task waiting for you.
+- 2026-11-30 [GFX-292] The status card gets a portrait, a realm badge and a qi bar in the realm's colour that glows when full.
+- 2026-11-30 [GUIDE-323] Before your first craft, the card says where to gather the missing ingredient for a recipe you know.
 - 2026-11-30 [SECT-062] A sect's errand ask says where its goods are gathered or sold, and when that seller is next open.
 - 2026-11-30 [C-445] The Verdant Remnant's first floor is a fight a first-year cultivator can win.
 - 2026-11-30 [GUIDE-322] The coming-up line tells you when a secret realm that admits you opens.
