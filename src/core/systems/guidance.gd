@@ -1235,7 +1235,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var invite := friend_invite_hint(c, data, people, favor, flags, region_id, today)  # GUIDE-311
 		if invite != "":
 			out.append(invite)
-		var quiet_first := quiet_first_hint(c, data, region_id, today, flags)  # GUIDE-309
+		var quiet_first := quiet_first_hint(c, data, region_id, today, flags, people, favor)  # GUIDE-309
 		if quiet_first != "" and not out.has(quiet_first):
 			out.append(quiet_first)
 	var mortal_nudge := mortal_crafter_hint(c, data, region_id, today, flags)
@@ -3329,7 +3329,7 @@ static func _untried_feature_hint(c: CharacterData, data: GameData, today: int, 
 ## GUIDE-309: while the next stage is STAGE_GOAL_MIN_DAYS+ days of meditation away (the quiet half-year), the best never-done
 ## activity gets a slot right after the friends block: a craft with ingredients in the bag first, then a secret realm that
 ## is open now and affordable. "" once both are done, with a near stage, a mortal, or when nothing qualifies. Pure.
-static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String, today: int, flags: Dictionary = {}) -> String:
+static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String, today: int, flags: Dictionary = {}, people: Dictionary = {}, favor: Dictionary = {}) -> String:
 	if c.realm_index < 1 or today < 0 or stage_goal_hint(c, data, region_id, flags) == "":
 		return ""
 	if LifeStats.get_stat(c, "items_crafted") == 0:
@@ -3346,6 +3346,8 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 				var line := _secret_realm_line(c, data, def, region_id, today)
 				if line != "":
 					return line
+	if not Techniques.knows_kind(c, data, "combat"):  # GUIDE-321: no style learned in year 1: point to the cheapest teacher or manual
+		return fighting_hint(c, data, region_id, people, favor, flags, today)
 	if not _any_practised(c, data):  # GUIDE-314: then the first practice level, for any learned fighting style
 		return practice_hint(c, data, region_id, today, flags, true)
 	return ""

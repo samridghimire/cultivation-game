@@ -26,7 +26,7 @@ static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list 
 static var hints_at_log: Array = []
 static var hints_at_done := {}
 static var hints_at_seed := 0
-const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", "Autumn outing to ", "Explore ", "Invite "]  # SIM-048: friend and practice lines added
+const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Explore ", "Invite "]  # SIM-048: friend and practice lines added
 static var fight_origin := "other"
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
 static var follow_defence := false
@@ -2494,7 +2494,7 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	if hint_rank:
 		for prefix: String in HINT_RANK_PREFIXES:
 			for i in ranked.size():
-				if ranked[i].begins_with(prefix) or (prefix == "Invite " and ranked[i].contains(" would join")):  # GUIDE-312: waiting line counts
+				if ranked[i].begins_with(prefix) or (prefix == " can teach you " and ranked[i].contains(" can teach you ")) or (prefix == "Invite " and ranked[i].contains(" would join")):  # GUIDE-312: waiting line counts
 					var row: Array = hint_rank_log.get_or_add(prefix, [0, 0, 0, 0])
 					row[0] += 1
 					row[mini(i, 2) + 1] += 1

@@ -715,6 +715,7 @@ func test_quiet_first_hint_offers_an_open_realm_while_the_stage_is_far() -> void
 	c.qi = 0.0
 	c.life_stats["realm_floors_cleared"] = 0
 	c.life_stats["items_crafted"] = 1
+	c.techniques = {"iron_fist": {"level": 2, "xp": 0.0}}  # GUIDE-321: a practised style, so only the realm line is left
 	var d := data()
 	d.secret_realms["test_realm"] = {"id": "test_realm", "name": "Test Realm", "region": "misty_forest", "period_years": 5, "offset_years": 1, "open_days": 60,
 		"min_realm": "qi_refining", "max_realm": "qi_refining", "floors": []}
@@ -747,6 +748,24 @@ func test_quiet_first_hint_falls_back_to_the_lowest_fighting_style() -> void:  #
 	c.techniques = {"iron_fist": {"level": 4, "xp": 0.0}}
 	assert_eq(Techniques.practice_target(c, d), "", "newcomer filter unchanged")
 	assert_eq(Techniques.practice_pick(c, d), "iron_fist", "fallback lowest below max")
+
+
+func test_quiet_first_hint_names_a_teacher_when_no_style_is_known() -> void:  # GUIDE-321
+	var c := _veteran()
+	c.realm_index = 1
+	c.stage = 3
+	c.qi = 0.0
+	c.life_stats["realm_floors_cleared"] = 1
+	c.life_stats["items_crafted"] = 1
+	var d := data()
+	c.techniques = {}
+	var npcs := _style_world()
+	var line := Guidance.quiet_first_hint(c, d, "qingshi_village", 100, {}, npcs, {"hunter_ma": 12})
+	assert_true(line.contains("can teach you"), "a teacher is named: " + line)
+	c.techniques = {"iron_fist": {"level": 1, "xp": 0.0}}
+	assert_true(Guidance.quiet_first_hint(c, d, "qingshi_village", 100, {}, npcs, {"hunter_ma": 12}).begins_with("Practise Iron Fist"), "a style at level 1 gets the Practise line")
+	c.techniques["iron_fist"]["level"] = 2
+	assert_eq(Guidance.quiet_first_hint(c, d, "qingshi_village", 100, {}, npcs, {"hunter_ma": 12}), "", "level 2 ends it")
 
 
 func test_practise_line_ignores_cultivation_method_levels() -> void:  # GUIDE-316
