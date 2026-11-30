@@ -126,3 +126,15 @@ func test_seat_rects_cover_each_seat_and_hide_with_the_scene() -> void:  # GFX-2
 	scene.setup(false, null, Rect2(), [], Vector2(1000, 800), false)
 	assert_true(scene.seat_rects().is_empty())
 	scene.free()
+
+
+func test_side_layout_skips_spots_touching_other_places() -> void:  # WU-674
+	var hall := Rect2(900, 675, 160, 110)
+	var map := Vector2(1600, 1000)  # the hall sits near the bottom, so the lecture goes beside it
+	var plain := LectureHallScene.layout(hall, map)
+	var avoid: Array[Rect2] = [(plain["mat"] as Rect2).grow(30.0)]
+	var lay := LectureHallScene.layout(hall, map, [], avoid)
+	assert_false((lay["mat"] as Rect2).intersects(avoid[0]), "the mat moves off the other place")
+	assert_eq((lay["seats"] as Array).size(), 4)
+	for p: Vector2 in lay["seats"]:
+		assert_false(avoid[0].has_point(p))

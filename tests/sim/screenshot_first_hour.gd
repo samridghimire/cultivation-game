@@ -546,8 +546,9 @@ func _start() -> void:
 			shots.append({"name": "friend_realm_%d" % fr, "open": func() -> void:
 				hud.get("_banner").visible = false
 				gs.current_region = String(gs.data.npcs[fid].get("region", "qingshi_village"))
-				for n in Engine.get_main_loop().get_nodes_in_group("npc"):
-					if n.get("npc_id") == fid and n.has_node("FriendAura"):
+				for n in world.find_children("*", "Interactable", true, false):  # WU-674
+					if str(n.get("npc_id")) == fid and n.has_node("FriendAura"):
+						_teleport_player((n as Node2D).position + Vector2(0, 90))  # the friend and the aura in frame
 						n.get_node("FriendAura").override_realm = fr, "close": func() -> void: pass})
 			special = true
 	if OS.get_cmdline_user_args().has("--season-tasks"):  # WU-639
@@ -958,6 +959,9 @@ func _start() -> void:
 	if region_list.size() == 1:
 		shots.append({"name": ("member_" + member_shot) if member_shot != "" else "region_" + region_list[0] + ("_open" if OS.get_cmdline_user_args().has("--realm-open") else ""), "open": func() -> void:
 			_first_visit_card(gs, region_list[0])
+			var lec: Node = world.get("_lecture_scene")
+			if OS.get_cmdline_user_args().has("--lecture-day") and lec != null and lec.visible:  # WU-674: frame the open lecture
+				_teleport_player((lec.call("mat_rect") as Rect2).get_center() + Vector2(0, -70))
 			_focus_on(), "close": func() -> void: pass})
 	# WU-406: a generated villager's greeting bubble, and one with the gold "!" for a folk request.
 	var villager := _generated_villager()

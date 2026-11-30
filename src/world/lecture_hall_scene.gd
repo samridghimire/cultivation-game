@@ -35,17 +35,34 @@ static func staged(c: CharacterData, data: GameData, region_id: String, total_da
 
 ## {mat, elder, seats, bell}: the mat centred on the hall door just south of the hall, the elder on it, the seats in a
 ## row south of the mat, all on the map and clear of `blockers`. Deterministic.
-static func layout(hall: Rect2, map_size: Vector2, blockers: Array[Vector2] = []) -> Dictionary:
+## WU-674: `avoid` are other places' rects; a side spot whose mat or seats touch one is skipped.
+static func layout(hall: Rect2, map_size: Vector2, blockers: Array[Vector2] = [], avoid: Array[Rect2] = []) -> Dictionary:
 	var bounds := Rect2(Vector2.ZERO, map_size).grow(-12.0)
 	var centre := Vector2(hall.get_center().x, hall.end.y + 16.0 + MAT_SIZE.y / 2.0)
 	if centre.y + MAT_SIZE.y / 2.0 + 26.0 > map_size.y - BAR_CLEAR:  # WU-648 / GFX-272: too near the bottom edge, sit beside the hall
 		var side_y := minf(centre.y, map_size.y - EDGE_CLEAR - 26.0 - MAT_SIZE.y / 2.0)
+		for extra in [0.0, 90.0, 180.0]:
+			for sy in [side_y, side_y - 70.0, side_y - 140.0]:
+				for sx in [hall.position.x - 16.0 - MAT_SIZE.x / 2.0 - 54.0 - extra, hall.end.x + 16.0 + MAT_SIZE.x / 2.0 + 54.0 + extra]:
+					var lay := _build(Vector2(sx, sy), bounds, blockers)
+					if (lay["seats"] as Array).size() == 4 and _clear_of(lay, avoid):
+						return lay
 		for sx in [hall.position.x - 16.0 - MAT_SIZE.x / 2.0 - 54.0, hall.end.x + 16.0 + MAT_SIZE.x / 2.0 + 54.0]:
-			var sc := Vector2(sx, side_y)
-			var lay := _build(sc, bounds, blockers)
-			if (lay["seats"] as Array).size() == 4:
-				return lay
+			var lay2 := _build(Vector2(sx, side_y), bounds, blockers)
+			if (lay2["seats"] as Array).size() == 4:
+				return lay2
 	return _build(centre, bounds, blockers)
+
+
+## True when neither the mat nor a seat (with a margin) touches an `avoid` rect.
+static func _clear_of(lay: Dictionary, avoid: Array[Rect2]) -> bool:
+	for r in avoid:
+		if (lay["mat"] as Rect2).grow(14.0).intersects(r):
+			return false
+		for p: Vector2 in lay["seats"]:
+			if r.grow(14.0).has_point(p):
+				return false
+	return true
 
 
 static func _build(centre: Vector2, bounds: Rect2, blockers: Array[Vector2]) -> Dictionary:
@@ -65,7 +82,7 @@ static func _build(centre: Vector2, bounds: Rect2, blockers: Array[Vector2]) -> 
 
 ## Rebuilds for one hall; hidden unless `on`.
 ## WU-647: `mate_id` (Sects.lecture_mate) sits in the front row beside the elder's mat with their name label.
-func setup(on: bool, sect_def: SectDef, hall: Rect2, blockers: Array[Vector2], map_size: Vector2, moving: bool, mate_id: String = "", mate_name: String = "") -> void:
+func setup(on: bool, sect_def: SectDef, hall: Rect2, blockers: Array[Vector2], map_size: Vector2, moving: bool, mate_id: String = "", mate_name: String = "", avoid: Array[Rect2] = []) -> void:
 	_mate_seat = -1
 	_mate_name = ""
 	_seats.clear()
@@ -79,7 +96,7 @@ func setup(on: bool, sect_def: SectDef, hall: Rect2, blockers: Array[Vector2], m
 		queue_redraw()
 		return
 	_robe = Color(sect_def.robe_color) if sect_def.robe_color != "" else PixelFigure.DEFAULT_ROBE
-	var lay := layout(hall, map_size, blockers)
+	var lay := layout(hall, map_size, blockers, avoid)
 	_mat = lay["mat"]
 	_elder = lay["elder"]
 	for p: Vector2 in lay["seats"]:

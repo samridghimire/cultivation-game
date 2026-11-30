@@ -503,14 +503,20 @@ func _refresh_lecture_scene() -> void:
 		return
 	var hall := Rect2(_vec(place["pos"]) - _vec(place.get("size", [64, 64])) / 2.0, _vec(place.get("size", [64, 64])))
 	var blockers: Array[Vector2] = []
+	var avoid: Array[Rect2] = []  # WU-674
 	for spot: Array in _region.get("npc_spots", []):
 		blockers.append(Vector2(float(spot[0]), float(spot[1])))
 	for other: Dictionary in _region.get("places", []):
 		if other != place:
 			blockers.append(_vec(other["pos"]))
+			var osz := _vec(other.get("size", [64, 64]))
+			avoid.append(Rect2(_vec(other["pos"]) - osz / 2.0, osz))
+	for abode: Dictionary in _region.get("abodes", []):
+		var asz := _vec(abode.get("size", [80, 60]))
+		avoid.append(Rect2(_vec(abode.get("pos", [0, 0])) - asz / 2.0, asz))
 	var mate_id := Sects.lecture_mate(GameState.player, GameState.data, GameState.npcs, GameState.world_flags)
 	var mate_name: String = GameState.npcs[mate_id].name if mate_id != "" else ""
-	_lecture_scene.setup(true, GameState.data.sects[String(GameState.player.sect["id"])], hall, blockers, map_size, not MotionFx.reduced() and bool(Settings.get_value("ambient_effects")), mate_id, mate_name)
+	_lecture_scene.setup(true, GameState.data.sects[String(GameState.player.sect["id"])], hall, blockers, map_size, not MotionFx.reduced() and bool(Settings.get_value("ambient_effects")), mate_id, mate_name, avoid)
 	_lecture_mate_id = mate_id
 	_sync_lecture_mate_node()
 	_spread_on_screen()  # GFX-275: labels clear the newly seated figures
