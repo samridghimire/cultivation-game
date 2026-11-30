@@ -3487,12 +3487,15 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 	return {"day": today + best_days, "days": best_days, "text": best, "line": line}
 
 
+## GUIDE-326: the guardian odds (in 100) at which the next-floor line names the fight, and the stage window it suggests.
+const SECRET_FLOOR_FAIR_PERCENT := 40
+const SECRET_FLOOR_STAGE_DAYS := 20
+
+
 ## GUIDE-326: "Floor 2 of the Verdant Remnant: the Remnant Poacher (Risky 52), 12 days left" for an open realm whose next
 ## floor is unclaimed and the guardian is rated >= SECRET_FLOOR_FAIR_PERCENT in 100; below that, the cheapest way to raise
 ## the odds (a stage within SECRET_FLOOR_STAGE_DAYS of qi, else a fighting style to practise) or when it comes back. "" when
 ## the realm is closed, every floor is cleared or `c` is not admitted. Pure.
-const SECRET_FLOOR_FAIR_PERCENT := 40
-const SECRET_FLOOR_STAGE_DAYS := 20
 static func _next_floor_line(c: CharacterData, data: GameData, def: Dictionary, today: int) -> String:
 	if not SecretRealms.is_open(def, today) or not SecretRealms.admits(c, data, def):
 		return ""

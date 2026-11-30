@@ -528,8 +528,9 @@ func test_lost_rival_contest_emits_floor_report() -> void:
 	EventBus.secret_realm_floor.disconnect(cb)
 	gs.data.secret_realm_rivals = old
 	var lost: Array = got.filter(func(r: Dictionary) -> bool: return String(r["outcome"]) == "rival_lost")
+	assert_false(lost.is_empty(), "a stage-0 cultivator loses a rival contest within 8 delves (setup)")
 	if lost.is_empty():
-		return  # the stage-0 cultivator beat every rival: nothing to check this seed
+		return
 	assert_false(bool(lost[0]["won"]))
 	assert_true(String(lost[0]["rival"]) != "")
 	assert_true(DelveCard.verdict_for(lost[0], "").contains(String(lost[0]["rival"])))

@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 929ba2f
+Last reviewed commit: 9fe20b3
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2800,3 +2800,19 @@ Last reviewed commit: 929ba2f
     duplicates the literal 14 in GFX-289's `SecretRealms.label_suffix`; keep them in step. GUIDE-322's "open now" realm
     line returns `days: 1` as a placeholder and outranks every event 2+ days off except the big ones (`big_soon`).
     WU-677 shows no card when a rival takes the floor (worker follow-up). GFX-289/290 renders not re-viewed by me.
+- 2026-11-30 (reviewer, 3rd run): reviewed 929ba2f..9fe20b3 (C-445, SECT-062, GUIDE-323, GFX-292, WU-678, WU-679, GFX-291,
+  GUIDE-325, C-446, GUIDE-326; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (GFX-292's portrait chip is drawn from PixelFigure); no SAVE_VERSION change (no new persistent state). GUIDE-325
+  addresses last run's notes (shared NOTICE_DAYS, open-realm ranking, home-trip flags only on travel).
+  - Fixed (one [REVIEW] commit): WU-679's `test_lost_rival_contest_emits_floor_report` returned early when no rival won
+    (the fourth run in a row with a guarded assert); it now asserts its setup. WU-679 put `var _delve_rival` between
+    `enter_secret_realm`'s `##` doc comment and the function, and GUIDE-326 put its two consts between
+    `_next_floor_line`'s doc comment and the function (the GFX-278/283 slip again); both moved. `_delve_rival` was reset
+    only after the "closed" early return, so a realm-closing card carried the previous delve's rival name (unused by the
+    "closed" verdict today); now reset first.
+  - Notes (not filed): C-446 did not run balance.sh --check (verdant_wolf odds lines will drift at the next refresh); seed 6
+    still rates every Verdant floor 0. GUIDE-323 did part (a) only (no recipe teacher/seller line; --firsts not measured).
+    WU-678 leads the arrival card with the season-task hint while `home_waiting` also adds "Season tasks n/m done", so the
+    card can say the task twice in two forms. GFX-292 builds a new StyleBoxFlat and re-reads PlayerLook on every HUD
+    `_refresh`; cheap, but could be cached on realm change. GFX-291 calls the private `PixelPlace._realm_look` from the
+    entrance. Renders (GFX-291/292, WU-678/679 shots) not re-viewed by me.

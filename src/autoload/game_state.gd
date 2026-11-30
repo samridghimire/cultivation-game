@@ -1409,14 +1409,14 @@ func face_threat(fight_it: bool) -> void:
 	_pass_time(1)
 
 
+var _delve_rival: String = ""  ## WU-679: the rival met on this delve, for the delve card
+
+
 ## Delve one floor deeper into an open secret realm in the current region
 ## (data/secret_realms.json): pay the entry cost once per opening, beat the
 ## floor's guardian, then claim one of its treasures. Losing drives you out,
 ## and so does a realm that closes before the floor is done (W-005d). Clearing
 ## the last floor grants the realm's inheritance once per life.
-var _delve_rival: String = ""  ## WU-679: the rival met on this delve, for the delve card
-
-
 func enter_secret_realm(realm_id: String) -> void:
 	EventBus.topic = "world"
 	if not _can_act():
@@ -1431,6 +1431,7 @@ func enter_secret_realm(realm_id: String) -> void:
 	var cost := SecretRealms.pay_entry(player, def, today)
 	if cost > 0:
 		EventBus.post("You pour %d spirit stones into the barrier of the %s and slip inside." % [cost, def["name"]], "info")
+	_delve_rival = ""  # before any _emit_delve, so a "closed" card never carries the last delve's rival
 	var floor_def := SecretRealms.next_floor(player, def, today)
 	EventBus.post("%s: %s" % [floor_def.get("name", ""), floor_def.get("text", "")], "info")
 	_artifact_whisper("first_secret_realm")
@@ -1441,7 +1442,6 @@ func enter_secret_realm(realm_id: String) -> void:
 		_emit_delve(def, floor_def, "closed", "", false, {}, 0, String(expelled["injury"]))
 		_pass_time(expelled["days"])
 		return
-	_delve_rival = ""
 	if SecretRealms.roll_rival(data, rng) and not _contest_realm_rival(def, floor_def):
 		return
 	var guardian := String(floor_def.get("guardian", ""))
