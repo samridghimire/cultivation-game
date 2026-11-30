@@ -51,7 +51,7 @@ static func effective_style(kind: String, style: String) -> String:
 
 
 static func supports(kind: String) -> bool:
-	return KINDS.has(kind) or NATURE_KINDS.has(kind) or kind.begins_with("shop") or kind == "explore_woods_herbs" or _explore_look(kind) != "" or _gather_look(kind) != "" or _realm_look(kind) != ""
+	return KINDS.has(kind) or NATURE_KINDS.has(kind) or kind.begins_with("shop") or kind == "explore_woods_herbs" or _explore_look(kind) != "" or _gather_look(kind) != "" or realm_look(kind) != ""
 
 
 ## The art kind for an explore place with `look`: plain "explore" for cave or an unknown look.
@@ -77,7 +77,7 @@ static func realm_kind(look: String) -> String:
 	return "secret_realm_" + look if look != "rift" and REALM_LOOKS.has(look) else "secret_realm"
 
 
-static func _realm_look(kind: String) -> String:
+static func realm_look(kind: String) -> String:
 	if kind.begins_with("secret_realm_") and REALM_LOOKS.has(kind.substr(13)):
 		return kind.substr(13)
 	return ""

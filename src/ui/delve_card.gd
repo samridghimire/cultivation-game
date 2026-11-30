@@ -188,6 +188,9 @@ class DelveBand extends Control:
 	func _draw() -> void:
 		var c := PlaceArt.realm_tint(look)
 		draw_rect(Rect2(Vector2.ZERO, size), c.darkened(0.7))
+		var tex := PixelPlace.texture(PixelPlace.realm_kind(look), Vector2(96, 64), c, false)  # the entrance art under the light
+		if tex != null:
+			draw_texture_rect(tex, Rect2(Vector2(size.x / 2.0 - 76.8, size.y * 0.55 - 51.2), Vector2(153.6, 102.4)), false)
 		var k := 0.8
 		draw_set_transform(Vector2(size.x / 2.0, size.y * 0.55), 0.0, Vector2(k, k))
 		PlaceArt.draw_open_rift(self, Vector2(96, 64), c, 0.0, look)
