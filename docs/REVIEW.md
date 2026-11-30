@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 9fe20b3
+Last reviewed commit: 2744793
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2816,3 +2816,17 @@ Last reviewed commit: 9fe20b3
     card can say the task twice in two forms. GFX-292 builds a new StyleBoxFlat and re-reads PlayerLook on every HUD
     `_refresh`; cheap, but could be cached on realm change. GFX-291 calls the private `PixelPlace._realm_look` from the
     entrance. Renders (GFX-291/292, WU-678/679 shots) not re-viewed by me.
+- 2026-11-30 (reviewer, 4th run): reviewed 9fe20b3..2744793 (WU-680, SIM-052, GUIDE-324, SIM-057 x2, WU-681, WU-682,
+  GFX-293, SIM-059, WU-675 part 1; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (GFX-293's snow is drawn); no SAVE_VERSION change (no new persistent state). WU-681 addresses last run's
+  double season-task note; WU-682 makes `PixelPlace.realm_look` public (last run's note).
+  - Fixed (one [REVIEW] commit): GUIDE-324's `test_fighting_hint_far_teacher_still_yields_to_manual_here` could not fail
+    (an `or`-chain assert, and it called `fighting_hint` with Qingshi instead of the far region); it now checks every region
+    whose teacher is far and that sells a manual. WU-681's `test_arrival_lines_name_the_season_task_once` returned early on an
+    empty hint (fifth run in a row with a guarded assert); it now asserts its setup. SIM-059 put `_newcomer_row` between
+    `_firsts_summary`'s `##` doc comment and its function (the same slip again); moved.
+  - Notes (not filed): WU-681's sim matchers now use `begins_with("Season task")`, which also matches the
+    "Season tasks n/m done" arrival line (no harm today: no task text matches it). GUIDE-324 and SIM-057 did not measure their
+    --firsts acceptance (worker follow-ups). SIM-057's `_follow_card` adds year-end/realm/craft actions to the --firsts
+    player, so --firsts numbers before/after 9cf392a are not comparable. GFX-293 recomputes `WinterSnow.layout` on every
+    world `_draw()` in Winter (cheap per the worker's load numbers, but could be cached per region). Renders not re-viewed by me.

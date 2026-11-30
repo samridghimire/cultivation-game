@@ -8374,12 +8374,18 @@ func test_fighting_hint_small_favor_gap_stays_a_teacher_line() -> void:
 
 
 func test_fighting_hint_far_teacher_still_yields_to_manual_here() -> void:
+	# [REVIEW] was a tautology run in the wrong region: every region whose teacher is far but sells a manual keeps the manual line.
 	var c := _fresh()
 	c.techniques = {}
 	c.inventory = {"spirit_stone": 5}
 	var npcs := _style_world()
-	var far_region := "withered_bone_marsh"
-	var t := Guidance.style_teacher(c, npcs, data(), far_region, {})
-	assert_true(Guidance.first_combat_manual(c, data(), far_region).get("merchant", "") == "" or bool(t.get("far", false)) or t.is_empty(), "setup: no manual here or far teacher")
-	var line: String = Guidance.fighting_hint(c, data(), "qingshi_village", npcs, {})
-	assert_true(line != "", line)
+	var checked := 0
+	for rid: String in data().regions:
+		var t := Guidance.style_teacher(c, npcs, data(), rid, {})
+		if t.is_empty() or not bool(t.get("far", false)) or String(Guidance.first_combat_manual(c, data(), rid).get("merchant", "")) == "":
+			continue
+		checked += 1
+		var line: String = Guidance.fighting_hint(c, data(), rid, npcs, {})
+		assert_false(line.contains("can teach you"), rid + ": " + line)
+		assert_true(line.contains(String(data().items[Guidance.first_combat_manual(c, data(), rid)["item"]]["name"])), rid + ": " + line)
+	print("GUIDE-324 far-teacher regions checked: %d" % checked)

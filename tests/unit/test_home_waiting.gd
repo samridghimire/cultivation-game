@@ -183,8 +183,7 @@ func test_arrival_lines_name_the_season_task_once() -> void:
 	var c := _start()
 	var day := 10
 	var hint := Guidance.season_task_hint(c, gs.data, SeasonTasks.REGION, day)
-	if hint == "":
-		return
+	assert_true(hint != "", "setup: a season task is open on day 10")  # [REVIEW] was `if hint == "": return`
 	var waiting := Guidance.home_waiting(c, gs.data, gs.npcs, day)
 	var lines := Guidance.home_arrival_lines(c, gs.data, day, waiting)
 	var n := 0

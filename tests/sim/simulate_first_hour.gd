@@ -946,7 +946,6 @@ func _run_firsts(args: Array) -> void:
 	quit()
 
 
-## Names the two longest median dead stretches: stretches are grouped by (rounded start day / 30) bucket across seeds.
 ## SIM-059: one line describing a day-200 player: roots, techniques with levels, style, gear, talismans, attack/defense, qi stage, floor odds.
 func _newcomer_row(gs: Node, c: CharacterData, floor_odds: Array) -> String:
 	var roots: Array[String] = []
@@ -965,6 +964,7 @@ func _newcomer_row(gs: Node, c: CharacterData, floor_odds: Array) -> String:
 	return "attrs %s; %s; %s; style %s; %s; talismans %d; injuries %s; atk %s def %s hp %s; stage %d; %s" % [", ".join(attrs), ", ".join(roots), ", ".join(techs) if not techs.is_empty() else "none", Techniques.fighting_style(c, gs.data), ", ".join(gear) if not gear.is_empty() else "no gear", c.readied_talismans.size(), str(c.injuries), str(snappedf(float(st.get("attack", 0)), 0.1)), str(snappedf(float(st.get("defense", 0)), 0.1)), str(st.get("hp", st.get("max_hp", "?"))), c.stage + 1, ", ".join(floor_odds)]
 
 
+## Names the two longest median dead stretches: stretches are grouped by (rounded start day / 30) bucket across seeds.
 func _firsts_summary(rows: Array, seeds: int) -> Array[String]:
 	var buckets := {}
 	for r: Dictionary in rows:
