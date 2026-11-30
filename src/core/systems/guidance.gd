@@ -2706,13 +2706,20 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 		reasons.append("congratulate %s on %s" % [row["name"], realm if realm != "" else "Qi Refining"])
 		break
 	var left := Calendar.days_left_in_season(today)
-	if left <= int(cfg.get("season_days_left", 21)) and left >= days:
+	# GUIDE-318: with no task done this year, the season reason shows whenever the season outlasts the road by 2 days.
+	var first_year_call := no_season_task_this_year(c, data, today) and left >= days + 2
+	if (left <= int(cfg.get("season_days_left", 21)) and left >= days) or first_year_call:
 		var open := 0
+		var first_text := ""
 		var progress: Dictionary = c.season_tasks.get("progress", {}) if String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today) else {}
 		for t: Dictionary in SeasonTasks.tasks_for(data, today):
 			if ["catch", "gather"].has(String(t["kind"])) and int(progress.get(String(t["id"]), 0)) < int(t["count"]):
 				open += 1
-		if open > 0:
+				if first_text == "":
+					first_text = String(t.get("text", "")).trim_suffix(".")
+		if open > 0 and first_year_call and first_text != "":
+			reasons.append("%s task: %s" % [SeasonTasks.season_name(today).capitalize(), first_text])
+		elif open > 0 and left <= int(cfg.get("season_days_left", 21)) and left >= days:
 			reasons.append("%d %s task%s left (%d days)" % [open, SeasonTasks.season_name(today), "" if open == 1 else "s", left])
 		else:
 			# GUIDE-302: only a fair-odds hunt task is left.

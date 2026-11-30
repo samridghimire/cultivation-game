@@ -11,6 +11,7 @@ func _start() -> CharacterData:
 	var c := CharacterFactory.create("Homesick", gs.data, seeded_rng(5))
 	c.spiritual_roots = {"fire": 80}
 	gs.start_session(c)
+	c.seasons_completed.append("%d-winter" % Calendar.year_of(0))  # GUIDE-318: a task done this year (old rules apply)
 	return c
 
 
@@ -82,7 +83,17 @@ func test_season_task_reason_and_both() -> void:
 	var day := _day_with_left(10)
 	var line := Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, day)
 	assert_true(line.contains("spring task") and line.contains("(10 days)"), line)
-	assert_eq(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, _day_with_left(40)), "", "season far from its end")
+	# GUIDE-318: with no task done this year the season reason names the first open task even early in the season.
+	c.seasons_completed.clear()
+	var early := Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, _day_with_left(70))
+	assert_true(early.contains("Spring task: ") and not early.ends_with("."), early)
+	assert_false(early.contains("tasks left"), early)
+	# One task done: the early-season reason is gone.
+	var first: Dictionary = SeasonTasks.tasks_for(gs.data, _day_with_left(70))[0]
+	c.season_tasks = {"season_key": SeasonTasks.season_key(_day_with_left(70)), "progress": {String(first["id"]): int(first["count"])}}
+	assert_eq(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, _day_with_left(70)), "", "task done: season far from its end")
+	c.season_tasks = {}
+	c.seasons_completed.append("%d-winter" % Calendar.year_of(0))
 	_news(c, day)
 	line = Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, day)
 	assert_true(line.find("congratulate") < line.find("spring task") and line.find("congratulate") > 0, "congratulation first: " + line)
