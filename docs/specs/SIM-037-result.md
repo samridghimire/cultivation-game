@@ -128,3 +128,20 @@ floors 2/3 are realm-only copies `remnant_poacher` (0.65) and `remnant_ape` (0.8
 | 6 | 4 | 100 | 100 | 51 |
 
 Floor 1 >= 40 in **6 of 6** seeds (target 4 of 6); floor 3 < 40 in 4 of 6. Floor 1 is now easy; if the reviewer wants a real fight, raise `verdant_wolf` `power_mult` toward 0.7.
+
+## C-446: a real fight on floor 1
+
+Same command as C-445 (`--firsts 6 12`, day-200 rating, 120 samples); the sim has changed since C-445, so seeds differ from that table
+(seed 6 rates every floor 0, seed 4 is stage 3). Floor 1 `verdant_wolf` win odds in 100 by `power_mult`:
+
+| seed | stage | 0.70 | 0.75 | 0.80 | 0.85 |
+|---|---|---|---|---|---|
+| 1 | 4 | 73 | 53 | 27 | 28 |
+| 2 | 6 | 85 | 68 | 40 | 28 |
+| 3 | 5 | 92 | 78 | 65 | 49 |
+| 4 | 3 | 13 | 9 | 2 | 0 |
+| 5 | 9 | 100 | 100 | 96 | 94 |
+| 6 | 4 | 0 | 0 | 0 | 0 |
+
+No value put 5 of 6 seeds in 55-85: seeds 4 and 6 are weak newcomers that fail at any value, seed 5 is a sure thing at any value.
+Landed **0.75** (3 of 6 seeds in 53-78, one sure thing, two underdogs). Floors 2/3 unchanged.
