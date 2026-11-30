@@ -4610,7 +4610,44 @@ static func _deliver_clause(c: CharacterData, data: GameData, mission_id: String
 			var plural := Items.item_plural(data, item_id, 2)
 			var verb := "grow at" if (data.items.get(item_id, {}).get("tags", []) as Array).has("herb") else "can be found at"
 			return text + " %s %s %s here." % [plural, verb, here[item_id]]
+	if today >= 0:
+		for item_id: String in needed:
+			var short := int(needed[item_id]) - c.item_count(item_id)
+			if short > 0:
+				var source := errand_source(c, data, item_id, region_id, today)
+				if source != "":
+					return "%s Bring %d %s: %s." % [text, short, Items.item_plural(data, item_id, short), source]
 	return text
+
+
+## SECT-062: where an errand item can be had outside the region the player stands in: "gathered at <place> in
+## <region>", else "sold at <seller> in <region>" (a seller with open days adds its next open day). "" when unknown.
+static func errand_source(c: CharacterData, data: GameData, item_id: String, region_id: String, today: int) -> String:
+	var order: Array[String] = []
+	if region_id != "":
+		order.append(region_id)
+	for rid: String in data.regions:
+		if rid != region_id:
+			order.append(rid)
+	var season := Calendar.season_of(today)
+	for rid: String in order:
+		var spot := String(_gatherable_items(c, data, rid, season).get(item_id, ""))
+		if spot != "":
+			return "gathered at %s in %s" % [spot, Exploration.region_name(data, rid)]
+	for rid: String in order:
+		var stall := merchant_place(data, rid, item_id, false, today)
+		var when := ""
+		if stall.is_empty():
+			stall = timed_stall(data, rid, item_id, today)
+			if stall.is_empty():
+				continue
+			var ahead := Places.days_until_open(stall, today)
+			if ahead == 0:
+				when = " (open today)"
+			elif ahead > 0:
+				when = " (next open day %d, in %s)" % [Calendar.day_of(today + ahead), Calendar.format_duration(ahead)]
+		return "sold at %s in %s%s" % [String(stall.get("display_name", "a merchant")), Exploration.region_name(data, rid), when]
+	return ""
 
 
 ## GUIDE-128: the faster spot outside the player's best spot here, as {region, region_name, place, away, days_far, days_here},

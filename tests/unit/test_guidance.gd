@@ -4259,6 +4259,46 @@ func test_deliver_clause_respects_the_season() -> void:
 	assert_true(unknown.contains("%s here" % place), unknown)
 
 
+## SECT-062: an errand item sold only by a market-day stall names the seller, region and next open day.
+func test_deliver_clause_names_the_errand_seller() -> void:
+	var d := data()
+	var c := _deliver_only(d)
+	var skiff: Dictionary = {}
+	for p: Dictionary in d.regions["withered_bone_marsh"]["places"]:
+		if String(p.get("display_name", "")) == "Corpse Peddler's Skiff":
+			skiff = p
+	assert_true(not skiff.is_empty(), "skiff exists")
+	d.items["tmp_goods"] = {"id": "tmp_goods", "name": "Marsh Charm", "price": 5, "tags": ["tmp_tag"]}
+	(skiff["stock_tags"] as Array).append("tmp_tag")
+	d.sect_missions["tmp_errand"] = {"name": "Blood Paste", "contribution": 10, "requires": {"items": {"tmp_goods": 2}}}
+	var expect := {5: "next open day 6, in 1 day", 6: "open today", 7: "next open day 21, in ", 22: "next open day 6, in "}
+	var texts := {}
+	var totals := {}
+	for today: int in expect:
+		var total := 0
+		while Calendar.day_of(total) != today:
+			total += 1
+		totals[today] = total
+		texts[today] = Guidance._deliver_clause(c, d, "tmp_errand", "qingshi_village", total)
+	(skiff["stock_tags"] as Array).erase("tmp_tag")
+	d.sect_missions.erase("tmp_errand")
+	d.items.erase("tmp_goods")
+	for today: int in expect:
+		var text := String(texts[today])
+		assert_true(text.contains("Bring 2 Marsh Charms: sold at Corpse Peddler's Skiff in Withered Bone Marsh"), text)
+		assert_true(text.contains(String(expect[today])), "%d: %s" % [today, text])
+
+
+## SECT-062: a herb that grows somewhere else names the gather place and region.
+func test_deliver_clause_names_the_errand_gather_place() -> void:
+	var d := data()
+	var c := _deliver_only(d)
+	d.sect_missions["tmp_errand"] = {"name": "Herb Tithe", "contribution": 10, "requires": {"items": {"spirit_herb": 1}}}
+	var text := Guidance._deliver_clause(c, d, "tmp_errand", "", 10)
+	d.sect_missions.erase("tmp_errand")
+	assert_true(text.contains("Bring 1 Spirit Herb: gathered at "), text)
+
+
 func test_deliver_mission_held_none_is_silent() -> void:
 	var d := data()
 	var c := _deliver_only(d)
