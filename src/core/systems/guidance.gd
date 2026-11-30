@@ -1385,14 +1385,15 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	# nearly-closed "Write to" line below the tea and lend lines; while they fire they sit right after the urgent block
 	# (the lines that were above them) and any breakthrough line, so they show in the first 2 whenever no urgent line does.
 	var leaders: PackedStringArray = []
-	for lead: String in [home_call, sit]:
-		if lead != "":
-			leaders.append(lead)
-	if letter != "" and _letter_days_left(letter) <= LETTER_LEAD_DAYS:
-		leaders.append(letter)
-	for line in out:  # GUIDE-315: the candidate's tea or in-bag gift line (never the "on sale here" one)
+	if home_call != "":
+		leaders.append(home_call)
+	for line in out:  # GUIDE-315/319: the candidate's tea or in-bag gift line (never the "on sale here" one), before the sitting line
 		if line.begins_with("Grow closer:") and line.ends_with("so they would join your sect.") and not line.contains("on sale here"):
 			leaders.append(line)
+	if sit != "":
+		leaders.append(sit)
+	if letter != "" and _letter_days_left(letter) <= LETTER_LEAD_DAYS:
+		leaders.append(letter)
 	var placed := 0
 	for lead: String in leaders:
 		var lead_at := out.find(lead)
