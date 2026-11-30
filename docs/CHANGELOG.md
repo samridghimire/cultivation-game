@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-30 [GUIDE-319] The Next steps order is pinned by tests; "Grow closer" for the friend who could join your sect ranks higher.
+- 2026-11-30 [SIM-053] First year measured after GUIDE-318: the home call sends you back and forth too often.
+- 2026-11-30 [WU-674] The sect lecture and a friend's aura sit fully in frame.
+- 2026-11-30 [WU-673] Season task leaf markers are larger and pulse.
+- 2026-11-30 [GUIDE-318] Until your first season task of the year, the home-call line names it.
+- 2026-11-30 [SECT-061] The coming-up line names the bigger event first; the gathering, outing and contest wake you from meditation.
+- 2026-11-30 [WU-676] The calendar's legend and captions read at a glance.
+- 2026-11-30 [QA-193] Village foraging and armor-loot sales re-measured.
+- 2026-11-30 [GFX-288] Larger, glowing year-end lanterns in every sect hall.
+- 2026-11-30 [SIM-054] Measured the first-year secret realm's guardians against a newcomer.
+- 2026-11-30 [C-442] Each sect's errands ask for its own goods, sold near its hall.
 - 2026-11-29 [GUIDE-313] The Season task line leads until your first season task of the year, and names the nearest region when no Qingshi place serves it.
 - 2026-11-29 [QA-252] Render pass of the friend, season-task and lecture-day cards.
 - 2026-11-29 [WU-671] The calendar shows the year-end gathering and autumn outing; the Coming-up line opens it on that day.

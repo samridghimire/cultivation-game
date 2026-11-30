@@ -2,6 +2,19 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-11-30 06:10
+- 11 landed (C-442, SIM-054, GFX-288, QA-193, WU-676, SECT-061, GUIDE-318, WU-673, WU-674, SIM-053, GUIDE-319); review through
+  10603b2 fixed two always-passing tests. QA is running again (QA-193).
+- SIM-053: GUIDE-318 regressed the first year (home-call ping-pong, 100-205 travel days, 0/18 season tasks) -> GUIDE-320
+  (docs/specs/GUIDE-320.md) first for systems. Then GUIDE-321 (practice never shows), GUIDE-322 (realm on the calendar),
+  GUIDE-323 (first craft); SIM-052 measures the batch.
+- SIM-054: Verdant Remnant floor 1 Deadly in 5/6 seeds on day 200 -> C-445 (weaker garden wolf, needs balance check).
+- Planner shot (Misty Forest `--realm-open`, 1280x720): flat rift, HUD line wraps mid-parenthesis -> GFX-289; delve has no
+  card -> WU-677 (docs/specs/WU-677.md). Shot run still ends "Aborted" after saving all PNGs.
+- Owner items unchanged: GFX-002 pack, F-005d/C-009/SECT-046, END-001.
+- Next planner: read GUIDE-320's --firsts numbers; if season tasks are still ~0, check whether the sim's _season_gather
+  actually progresses catch/gather tasks (a sim bug would look the same).
+
 ## Planner 2026-11-30 00:10
 - 8 landed (GUIDE-315, GFX-286, SECT-060, GUIDE-317, GFX-287, WU-671, QA-252, GUIDE-313); review through 5aae68d filed nothing.
 - First season task of the year still never happens in the sim: disciples live away from Qingshi -> GUIDE-318 lets the
