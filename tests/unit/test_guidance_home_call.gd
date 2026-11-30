@@ -335,6 +335,6 @@ func test_travel_home_sets_flag() -> void:
 	var gs := _gs()
 	var away := _away(gs.player, gs.data)
 	gs.current_region = away
-	gs._set_region(SeasonTasks.REGION)
+	gs._set_region(SeasonTasks.REGION, true)
 	assert_eq(String(gs.world_flags.get("home_call_season", "")), SeasonTasks.season_key(GameClock.total_days))
 	assert_eq(int(gs.world_flags.get("home_call_arrived", -1)), GameClock.total_days)

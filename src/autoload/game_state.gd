@@ -855,7 +855,7 @@ func travel(region_id: String) -> void:
 	last_travel_from = current_region
 	last_travel_days = int(check["days"])
 	last_travel_snow = snow_days
-	_set_region(region_id)
+	_set_region(region_id, true)
 	last_arrival_first_visit = Exploration.visit(player, region_id)
 	world_flags["notice_road_" + region_id] = true  # you are already here (TRAV-001)
 	var how := Exploration.travel_how(player, data)
@@ -966,10 +966,10 @@ func _post_arrival_line() -> void:
 
 
 ## GUIDE-304: every real region change goes through here, so leaving Qingshi by any road is noted (WU-644).
-func _set_region(region_id: String) -> void:
+func _set_region(region_id: String, travelled: bool = false) -> void:
 	if current_region == SeasonTasks.REGION and region_id != SeasonTasks.REGION:
 		world_flags["home_left_day"] = GameClock.total_days
-	if region_id == SeasonTasks.REGION and current_region != SeasonTasks.REGION and player != null:
+	if region_id == SeasonTasks.REGION and current_region != SeasonTasks.REGION and player != null and travelled:
 		# GUIDE-320: remember the trip home, so the card does not call you back for the same season.
 		world_flags["home_call_season"] = SeasonTasks.season_key(GameClock.total_days)
 		world_flags["home_call_arrived"] = GameClock.total_days

@@ -161,3 +161,27 @@ func test_calendar_lists_window_and_meditation_wakes_on_opening() -> void:
 	assert_eq(int(opens[0]["day"]), 200)
 	var wake := VillageCalendar.wake_day(data(), {}, {}, [], "misty_forest", 190, 30, c, {})
 	assert_eq(int(wake.get("day", -1)), 200)
+
+
+## GUIDE-325: an open realm is ranked by days left; within CLOSING_SOON_DAYS it leads.
+func test_open_realm_ranks_by_days_left() -> void:
+	var c := _disciple()
+	var def: Dictionary = data().secret_realms["verdant_remnant"]
+	var far_day := -1
+	var near_day := -1
+	for day in range(200, 261):
+		var close := SecretRealms.days_until_close(def, day)
+		var lec := Sects.days_left_in_month(day)
+		if far_day < 0 and close > Guidance.CLOSING_SOON_DAYS + 3 and lec >= 1 and lec <= 3:
+			far_day = day
+		if near_day < 0 and close >= 1 and close <= Guidance.CLOSING_SOON_DAYS and lec >= 2:
+			near_day = day
+	assert_true(far_day > 0 and near_day > 0, "setup found days %d %d" % [far_day, near_day])
+	var far_line := _at(c, far_day)
+	assert_true(far_line.contains("lecture"), far_line)
+	var near_line := _at(c, near_day)
+	assert_true(near_line.contains("Verdant Remnant is open"), near_line)
+
+
+func test_notice_days_shared() -> void:
+	assert_eq(Guidance.SECRET_REALM_NAMED_DAYS, SecretRealms.NOTICE_DAYS)

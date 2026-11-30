@@ -5072,3 +5072,17 @@ func test_won_fight_records_last_style() -> void:  # GUIDE-317
 	assert_true(c.alive)
 	assert_eq(c.last_style, "iron_fist", "a won fight records the style")
 	gs.end_session()
+
+
+## GUIDE-325: only a real journey home counts as the season's trip home.
+func test_home_trip_flags_only_on_travel() -> void:
+	var gs := _game_state()
+	_start()
+	gs.current_region = "misty_forest"
+	gs.world_flags.erase("home_call_season")
+	gs.world_flags.erase("home_call_arrived")
+	gs._set_region(SeasonTasks.REGION)  # respawn-like change
+	assert_false(gs.world_flags.has("home_call_arrived"), "respawn leaves flags")
+	gs.current_region = "misty_forest"
+	gs._set_region(SeasonTasks.REGION, true)
+	assert_true(gs.world_flags.has("home_call_arrived") and gs.world_flags.has("home_call_season"), "travel sets flags")

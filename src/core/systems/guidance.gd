@@ -3383,7 +3383,9 @@ const COMING_UP_LECTURE_DAYS := 7
 const COMING_UP_BIG_DAYS := 30
 const COMING_UP_MAX_CHARS := 80
 ## GUIDE-322: a secret realm is named in the coming-up line this many days before it opens.
-const SECRET_REALM_NAMED_DAYS := 14
+## GUIDE-325: an open realm closing within this many days leads the coming-up line.
+const CLOSING_SOON_DAYS := 7
+const SECRET_REALM_NAMED_DAYS := SecretRealms.NOTICE_DAYS
 
 
 ## SECT-059: "Coming up: the year-end gathering at Azure Cloud Hall in 12 days." The nearest dated event within
@@ -3427,6 +3429,7 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 	var realm_ids: Array = data.secret_realms.keys()
 	realm_ids.sort()
 	var realm_open_line := ""
+	var realm_open_left := 0
 	for realm_id: String in realm_ids:
 		var def: Dictionary = data.secret_realms[realm_id]
 		if not SecretRealms.admits(c, data, def):
@@ -3436,9 +3439,14 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 		var where := " in " + Exploration.region_name(data, rid) if rid != "" else ""
 		var d_open := SecretRealms.days_until_open(def, today)
 		if d_open == 0:
-			if big_soon or realm_open_line != "" or SecretRealms.floors_cleared(c, def, today) > 0:
+			if big_soon or realm_open_line != "" or realm_open_left > 0 or SecretRealms.floors_cleared(c, def, today) > 0:
 				continue
-			realm_open_line = "Coming up: %s is open%s for %d more days." % [rname, where, SecretRealms.days_until_close(def, today)]
+			var left := SecretRealms.days_until_close(def, today)
+			realm_open_line = "Coming up: %s is open%s for %d more days." % [rname, where, left]
+			realm_open_left = left
+			if left > CLOSING_SOON_DAYS:  # GUIDE-325: ranked by days left like any event
+				events.append([left, realm_open_line.trim_prefix("Coming up: ").trim_suffix("."), true])
+				realm_open_line = ""
 		elif d_open <= SECRET_REALM_NAMED_DAYS:
 			var walk := ""
 			if rid != "" and region_id != "" and rid != region_id:
@@ -3463,7 +3471,7 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 		best = String(event[1])
 		best_full = event.size() > 2
 	if realm_open_line != "" and (best == "" or best_days > 1):
-		return {"day": today + 1, "days": 1, "text": realm_open_line.trim_prefix("Coming up: ").trim_suffix("."), "line": realm_open_line}
+		return {"day": today + 1, "days": maxi(realm_open_left, 1), "text": realm_open_line.trim_prefix("Coming up: ").trim_suffix("."), "line": realm_open_line}
 	if best == "":
 		return {}
 	var line := "Coming up: %s in %s." % [best, Calendar.format_rough(best_days)]
