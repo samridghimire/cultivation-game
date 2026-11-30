@@ -300,8 +300,9 @@ static func _rift(ci: CanvasItem, h: Vector2, c: Color, active: bool) -> void:
 
 ## GFX-289: the open entrance's live effect, drawn over any realm look: a pulsing halo, a thin column of light
 ## rising from the entrance and 8 motes drifting upward. `t` is seconds (0 = a still pose, for reduce_motion).
-static func draw_open_rift(ci: CanvasItem, size: Vector2, c: Color, t: float) -> void:
+static func draw_open_rift(ci: CanvasItem, size: Vector2, c: Color, t: float, look: String = "rift") -> void:
 	var h := size / 2.0
+	c = realm_tint(look, c)
 	var pulse := 0.5 + 0.5 * sin(t * 2.0)
 	ellipse(ci, Vector2.ZERO, h * (1.1 + 0.08 * pulse), Color(c.r, c.g, c.b, 0.12 + 0.1 * pulse).lightened(0.3))
 	var col_h := h.y * 2.6
@@ -314,6 +315,41 @@ static func draw_open_rift(ci: CanvasItem, size: Vector2, c: Color, t: float) ->
 		var y := h.y * 0.4 - phase * h.y * 3.0
 		var a := sin(phase * PI)
 		ci.draw_rect(Rect2(Vector2(x - 1.5, y - 1.5), Vector2(3, 3)), Color(1, 0.95, 1, 0.3 + 0.6 * a))
+	_realm_motif(ci, h, c, t, look)
+
+
+## GFX-291: each realm look's own light colour (the rift keeps the place colour).
+const REALM_TINTS := {"cleft": Color(0.95, 0.55, 0.7), "seal": Color(0.95, 0.35, 0.3), "gate": Color(0.85, 0.8, 0.55), "tomb": Color(0.5, 0.85, 0.95), "pavilion": Color(0.75, 0.6, 1.0)}
+
+
+static func realm_tint(look: String, fallback: Color = Color(0.48, 0.37, 0.75)) -> Color:
+	return REALM_TINTS.get(look, fallback)
+
+
+## GFX-291: the one shape each look adds to its open light: cleft = a jagged crack of light, seal = four turning rune
+## squares, gate = two light posts with a lintel, tomb = a sword-scar slash, pavilion = a lightning bolt. The rift has none.
+static func _realm_motif(ci: CanvasItem, h: Vector2, c: Color, t: float, look: String) -> void:
+	var bright := Color(minf(c.r + 0.3, 1.0), minf(c.g + 0.3, 1.0), minf(c.b + 0.3, 1.0), 0.75)
+	match look:
+		"cleft":
+			var pts := PackedVector2Array()
+			for i in 7:
+				pts.append(Vector2((i % 2 - 0.5) * h.x * 0.35, -h.y * 0.9 + i * h.y * 0.3))
+			ci.draw_polyline(pts, bright, 2.5)
+		"seal":
+			for i in 4:
+				var a := t * 0.8 + i * PI / 2.0
+				var p := Vector2.from_angle(a) * h * 0.85
+				ci.draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), bright)
+		"gate":
+			ci.draw_rect(Rect2(Vector2(-h.x * 0.6, -h.y * 0.9), Vector2(3, h.y * 1.7)), bright)
+			ci.draw_rect(Rect2(Vector2(h.x * 0.6 - 3, -h.y * 0.9), Vector2(3, h.y * 1.7)), bright)
+			ci.draw_rect(Rect2(Vector2(-h.x * 0.6, -h.y * 0.9), Vector2(h.x * 1.2, 3)), bright)
+		"tomb":
+			ci.draw_line(Vector2(-h.x * 0.5, -h.y * 0.9), Vector2(h.x * 0.5, h.y * 0.8), bright, 3.0)
+			ci.draw_line(Vector2(-h.x * 0.5, -h.y * 0.9), Vector2(-h.x * 0.3, -h.y * 0.5), bright.lightened(0.3), 2.0)
+		"pavilion":
+			ci.draw_polyline(PackedVector2Array([Vector2(h.x * 0.2, -h.y), Vector2(-h.x * 0.15, -h.y * 0.2), Vector2(h.x * 0.15, -h.y * 0.1), Vector2(-h.x * 0.2, h.y * 0.8)]), bright, 3.0)
 
 
 ## A grand hall with three hanging banners.

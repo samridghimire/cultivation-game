@@ -199,6 +199,20 @@ func test_realm_looks_are_well_formed() -> void:
 	assert_eq(PixelPlace.realm_kind("castle"), "secret_realm")
 
 
+## GFX-291: every non-rift look has its own tint and motif branch; the rift keeps the place colour.
+func test_every_realm_look_has_tint_and_motif() -> void:
+	var src := FileAccess.get_file_as_string("res://src/world/place_art.gd")
+	var tints := {}
+	for look: String in PixelPlace.REALM_LOOKS:
+		if look == "rift":
+			assert_false(PlaceArt.REALM_TINTS.has(look), "rift keeps the place colour")
+			continue
+		assert_true(PlaceArt.REALM_TINTS.has(look), look + " tint")
+		assert_true(src.contains('\t\t"%s":\n' % look), look + " motif branch")
+		tints[PlaceArt.realm_tint(look)] = true
+	assert_eq(tints.size(), PixelPlace.REALM_LOOKS.size() - 1, "tints are distinct")
+
+
 func test_every_secret_realm_place_has_a_look() -> void:
 	var data := GameData.load_from_dir()
 	var n := 0

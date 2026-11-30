@@ -656,8 +656,10 @@ func _start() -> void:
 			for n_e: String in ["_encounter", "_dialogue", "_quarrel"]:  # WU-679: a road encounter fired by the delve's time passing
 				(hud.get(n_e) as Control).visible = false
 			(hud.get("_pending_moments") as Array).clear()
-			if not captured.is_empty():
-				(hud.get("_delve_card") as Control).call("open", captured[0])
+			(hud.get("_dialogue") as Control).visible = false  # GFX-291: the rival's first meeting must not stack under the card
+			if captured.is_empty():  # a rival took the floor (WU-679): show a floor by hand so the band can be looked at
+				captured.append({"realm_id": "verdant_remnant", "realm_name": "Verdant Remnant", "look": "gate" if OS.get_cmdline_user_args().has("--look-gate") else "rift", "floor_index": 1, "floor_count": 3, "floor_name": "Overgrown Gardens", "floor_text": "Spirit herbs choke the old terraces.", "guardian_id": "verdant_wolf", "won": true, "outcome": "claimed", "items": {}})
+			(hud.get("_delve_card") as Control).call("open", captured[0])
 			hud.call("_update_modal"), "close": func() -> void: (hud.get("_delve_card") as Control).visible = false})
 		special = true
 	if OS.get_cmdline_user_args().has("--outing") or OS.get_cmdline_user_args().has("--outing=mate"):  # WU-659, WU-663

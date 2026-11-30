@@ -33,7 +33,8 @@ func _process(delta: float) -> void:
 func _draw_art_overlay() -> void:
 	if not art_active():
 		return
-	PlaceArt.draw_open_rift(self, size, color, 0.0 if MotionFx.reduced() else _pulse_time)
+	var look := PixelPlace._realm_look(art_kind)
+	PlaceArt.draw_open_rift(self, size, color, 0.0 if MotionFx.reduced() else _pulse_time, look if look != "" else "rift")
 
 
 func get_options() -> Array[Dictionary]:

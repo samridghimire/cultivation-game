@@ -9,9 +9,9 @@ signal closed
 
 const W := 520
 const MAX_ITEMS := 6
-const LOOK_COLORS := {"rift": Color(0.48, 0.37, 0.75), "cleft": Color(0.45, 0.4, 0.35), "seal": Color(0.7, 0.35, 0.35), "gate": Color(0.5, 0.45, 0.3), "tomb": Color(0.35, 0.35, 0.45), "pavilion": Color(0.35, 0.4, 0.6)}
+const BAND_H := 56
 
-var _band: ColorRect
+var _band: DelveBand
 var _title: Label
 var _text: Label
 var _stage: DuelStage
@@ -31,8 +31,8 @@ func _init() -> void:
 	box.add_theme_constant_override("separation", 8)
 	box.custom_minimum_size = Vector2(W, 0)
 	add_child(box)
-	_band = ColorRect.new()
-	_band.custom_minimum_size = Vector2(0, 8)
+	_band = DelveBand.new()
+	_band.custom_minimum_size = Vector2(0, BAND_H)
 	box.add_child(_band)
 	_title = UIStyle.label("", 22, Color(0.95, 0.8, 0.35))
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -99,7 +99,8 @@ static func next_line(result: Dictionary, c: CharacterData, data: GameData) -> S
 
 func open(result: Dictionary) -> void:
 	var data: GameData = GameState.data
-	_band.color = LOOK_COLORS.get(String(result.get("look", "rift")), LOOK_COLORS["rift"])
+	_band.look = String(result.get("look", "rift"))
+	_band.queue_redraw()
 	_title.text = title_for(result)
 	_text.text = String(result.get("floor_text", ""))
 	var gid := String(result.get("guardian_id", ""))
@@ -175,3 +176,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
+
+
+## GFX-291: the header band: the realm's entrance light drawn small (PlaceArt.draw_open_rift, scaled), on a dark ground.
+class DelveBand extends Control:
+	var look := "rift"
+
+	func _init() -> void:
+		clip_contents = true
+
+	func _draw() -> void:
+		var c := PlaceArt.realm_tint(look)
+		draw_rect(Rect2(Vector2.ZERO, size), c.darkened(0.7))
+		var k := 0.8
+		draw_set_transform(Vector2(size.x / 2.0, size.y * 0.55), 0.0, Vector2(k, k))
+		PlaceArt.draw_open_rift(self, Vector2(96, 64), c, 0.0, look)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
