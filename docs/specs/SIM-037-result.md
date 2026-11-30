@@ -268,3 +268,25 @@ Follow-ups:
 - GUIDE: when an injury drops the odds of a rated fight/realm floor to ~0, the Next steps line should name the clinic or the days left (check whether `Guidance` already does this for a seed-6-like case).
 - GUIDE: "<teacher> can teach you ..." ranks 3+ on 94 of 102 days while every seed holds no fighting style on day 200; rank it higher for a no-style player.
 - SIM: make `hint_rank_log` per seed so the card can be compared per seed.
+
+## SIM-058: the test player keeps its friends
+
+`--firsts 6 12 --hint-rank` after `FirstHour._follow_friend_line` (runs first each week with `follow_card`, i.e. in `--firsts`): the top 2 ranked hints
+(the list `--hint-rank` counts) are acted on when they are a friend line: congratulate, meditate beside, grow closer (tea), the sect-mate day out, the invite, the autumn outing.
+Root cause of the `never` rows: (1) the HUD shortens the line to "Congratulate <name>", but the test player matched only "Congratulate <name> on ...", so it never congratulated;
+(2) friend lines rank 1-2 among the hints but sat behind the goal, errand and kindness lines in the test player's per-week order, so they were rarely reached. (The `--firsts` run rewrites the tables at the top of this file and drops later sections; they were kept by hand, so this section lists only the rows that moved.)
+
+| row | before (6 seeds) | after (day per seed 1-6) |
+|---|---|---|
+| first congratulation | never x6 | 172, never, 116, 179, never, never |
+| first shared meditation | never x6 | 151, 170, 164, 170, never, 151 |
+| first day out with a sect-mate | never x6 | never, 433, 350, never, never, never |
+| first friend joins your sect | never x6 | 357, 418, 232, never, 232, never |
+| first sect-mate request done | never x6 | never x6 |
+
+Reasons for rows still `never`:
+- first sect-mate request done: `no action` (never offered): the card line is "<Name> sits at the gate of a new realm and needs a <item>" and shows only once per ask; the test player holds no such item and has no step that fetches it.
+- first friend joins your sect (seeds 4, 6) and the sect-mate day out (seeds 1, 4-6): `acted, waiting`: the card shows "<Name> would join ... once you are rank N" / "closer friends", which the player cannot act on until promotion; the day out only shows once the friend is a sect-mate.
+- first congratulation (seeds 2, 5, 6): their friend's news never appears in the card's top 2 in those seeds (not offered).
+
+Follow-ups: let the test player fetch the item a "sits at the gate" line names (FriendAid) when it is sold in reach; check whether the invite waits on rank in seeds 4 and 6 for a long stretch (a card line naming the rank).

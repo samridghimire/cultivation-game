@@ -22,6 +22,9 @@ const SPRING_DENSITY := 2.0  # Spirit Spring, see data/regions.json
 ## GUIDE-307: --hint-rank: per tracked line prefix, days shown and how often it ranked 1st, 2nd, 3rd or lower in Guidance.hints.
 static var hint_rank := false
 static var hint_rank_log := {}
+## SIM-058: set while the card is re-read only to act on it, so the rank tally counts each week once.
+static var rank_muted := false
+static var friend_debug := false
 static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list on the first weekly sample at or after these days
 static var hints_at_log: Array = []
 static var hints_at_done := {}
@@ -2251,6 +2254,10 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		var acted_line := ""
 		var skipped: Array[String] = []
 		var tries: Dictionary = done.get_or_add("hint_tries", {})
+		if follow_card and c.alive:
+			acted = _follow_friend_line(gs, c, done, day)  # SIM-058
+			if acted != "":
+				acted_line = "(card) " + acted
 		if mission_report_on and c.alive and not c.is_rogue() and int(c.sect.get("rank", 0)) == 0:
 			_mission_ready_week = false
 			_note_missions(gs, c)  # SECT-041: one reading per weekly step of the hints player
@@ -2314,6 +2321,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			# A line acted on HINT_MAX_TRIES times that is still there is one the policy cannot finish: a player moves on.
 			if int(tries.get(line, 0)) < HINT_MAX_TRIES:
 				acted = _act_on_hint(gs, c, done, line, day)
+				if friend_debug and (line.begins_with("Congratulate ") or line.begins_with("Meditate beside ") or line.begins_with("Invite ") or line.begins_with("Write to ")):
+					print("  [SIM-058] day %d (main loop) %s -> %s" % [day, line.substr(0, 90), acted if acted != "" else "no action"])
 			if acted != "":
 				acted_line = line
 				tries[line] = int(tries.get(line, 0)) + 1
@@ -2393,6 +2402,25 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		_mission_ready_week = false
 		note_milestones(gs, c)
 	return kinds
+
+
+## SIM-058: a friend line that ranks 1-2 on the card is acted on first (congratulate, meditate beside, a day out, the invite).
+static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, day: int) -> String:
+	if not c.injuries.is_empty():
+		return ""
+	var card_top: Array = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor).slice(0, 2)  # the ranked hints, as --hint-rank counts them
+	if friend_debug:
+		for l: String in Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor).slice(0, 5):
+			if l.contains("join") or l.begins_with("Invite") or l.begins_with("Explore") or l.contains("request") or l.contains("sect-mate"):
+				print("  [SIM-058] day %d: card: %s" % [day, l.substr(0, 150)])
+	for line: String in card_top:
+		if line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
+			var did := _act_on_hint(gs, c, done, line, day)
+			if friend_debug:
+				print("  [SIM-058] day %d: %s -> %s" % [day, line.substr(0, 90), did if did != "" else "no action"])
+			if did != "":
+				return "friend_" + did
+	return ""
 
 
 ## SIM-057: acts on the card lines the line dispatch has no action for. Returns the action's name or "".
@@ -2566,7 +2594,7 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 		if day >= target and not hints_at_done.has(target):
 			hints_at_done[target] = true
 			hints_at_log.append({"seed": hints_at_seed, "target": target, "day": day, "lines": Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor)})
-	if hint_rank:
+	if hint_rank and not rank_muted:
 		for prefix: String in HINT_RANK_PREFIXES:
 			for i in ranked.size():
 				if ranked[i].begins_with(prefix) or (prefix == " can teach you " and ranked[i].contains(" can teach you ")) or (prefix == "Invite " and ranked[i].contains(" would join")):  # GUIDE-312: waiting line counts
@@ -2877,7 +2905,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		# GUIDE-294: the line names the friend in this region; congratulate them.
 		for id: String in gs.data.npcs:
 			var npc: CharacterData = gs.npcs.get(id)
-			if npc != null and line.begins_with("Congratulate %s on " % npc.name) and gs.can_congratulate(id):
+			if npc != null and (line == "Congratulate %s" % npc.name or line.begins_with("Congratulate %s on " % npc.name)) and gs.can_congratulate(id):  # SIM-058: the short card line has no " on ..."
 				gs.congratulate(id)
 				if friend_tally["first_congrat"] < 0:
 					friend_tally["first_congrat"] = day
