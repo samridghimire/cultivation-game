@@ -305,3 +305,32 @@ no first of any kind remains to happen.
    to be shown to a player with no profession, e.g. a starter "Practise <skill>" in Guidance that every disciple has.
 
 Measurement only: no game code, no balance check.
+
+## SIM-054: the first-year delve, measured
+
+`--firsts 6 12` (HUD-following test player, Qingshi start). On day 200 of each run the sim rates the three Verdant Remnant guardians
+(opens days 200-260, Qi Refining only) with `Combat.win_chance` (120 samples) against that seed's own character:
+
+| seed | stage | floor 1 mist_wolf | floor 2 garden_poacher | floor 3 moss_back_ape |
+|---|---|---|---|---|
+| 1 | 5 | 7 | 3 | 0 |
+| 2 | 6 | 2 | 1 | 0 |
+| 3 | 5 | 5 | 2 | 1 |
+| 4 | 3 | 0 | 0 | 0 |
+| 5 | 9 | 65 | 52 | 38 |
+| 6 | 4 | 21 | 11 | 2 |
+
+(win odds in 100). Floor 1 is Dangerous or better (>= 40) in **1 of 6** seeds: the target (4 of 6) is missed. Only seed 5, the one furthest along (stage 9), can delve;
+seeds 1-4 are Deadly (< 15) on floor 1 already.
+
+Firsts: "first secret realm" (floors cleared >= 1) is `never` in all 6 seeds in 12 months; the test player never delved (it acts only on the card, and the
+rating-gated policy would refuse these odds anyway). The row already existed in FIRSTS (GUIDE-309); the day-200 rating is new (`st["delve"]` in `_run_firsts`).
+Whether the coming-up line ever names the realm was not logged.
+
+Cause: floor 1's `mist_wolf` is the full wild wolf (attack 2, lethal, no `power_mult`), while the starter-area `den_wolf` is the same wolf at `power_mult` 0.5, and the floor
+guardians climb steeply (poacher stage 2, ape stage 3 with defense 3).
+
+Follow-ups (content, data not changed here):
+- data/enemies.json: add a `verdant_wolf` (mist_wolf with `power_mult` ~0.5, non-lethal) as the floor-1 guardian of verdant_remnant, and give floor 2/3 guardians `power_mult` ~0.6/0.8, then re-run this section; aim for floor 1 >= 40 in 4 of 6 seeds on day 200.
+- Alternatively move the realm's `offset_days` to ~300 so the player is a stage or two further (seeds 1-4 are stage 3-6 on day 200).
+- Sim: log in the coming-up line whether it names the realm during days 200-260.

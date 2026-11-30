@@ -747,6 +747,7 @@ func _run_firsts(args: Array) -> void:
 	for f in FIRSTS:
 		table[f] = []
 	var stretch_rows: Array = []  # {seed, start, end, kinds}
+	var delve_rows: Array = []  # SIM-054: per seed the day-200 stage and win odds (percent) against each Verdant Remnant guardian
 	var task_seeds: Array = []  # SIM-047: per seed {season key: {task id: [best count, target count, kind]}}
 	var sorted_all: Array = []
 	for s in range(1, seeds + 1):
@@ -774,6 +775,12 @@ func _run_firsts(args: Array) -> void:
 			st["acts"].append([rel - n, rel, FirstHour._activity_of(get_stack())])
 			var now := _firsts_now(gs, c, int(st["start_stage"]), flags)
 			var new_event := false
+			if rel >= 200 and not st.has("delve"):  # SIM-054: rate the Verdant Remnant guardians for this player on day 200
+				var rows: Array = []
+				for fl: Dictionary in SecretRealms.realm(gs.data, "verdant_remnant").get("floors", []):
+					var g := String(fl.get("guardian", ""))
+					rows.append("%s %.0f" % [g, 100.0 * Combat.win_chance(c, gs.data, gs.data.enemies[g])] if g != "" else "-")
+				st["delve"] = "stage %d, %s" % [c.stage + 1, ", ".join(rows)]
 			_note_season_progress(gs, c, st["tasks"])  # SIM-047
 			if trace_favor:
 				# FOLK-057: favor with every named NPC the day the sect is joined and on day 120, plus the make-a-friend line then.
@@ -821,6 +828,7 @@ func _run_firsts(args: Array) -> void:
 		bus.season_tasks_done.disconnect(on_season)
 		bus.message_posted.disconnect(on_post)
 		task_seeds.append(st["tasks"])
+		delve_rows.append("| %d | %s |" % [s, String(st.get("delve", "not reached"))])
 		var end_day: int = clock.total_days - int(st["day0"])
 		var events: Array = st["events"]
 		events.append(end_day)
@@ -875,6 +883,12 @@ func _run_firsts(args: Array) -> void:
 		lines.append("| - | - | - | none |")
 	lines.append("")
 	lines.append("%s" % "\n".join(_firsts_summary(stretch_rows, seeds)))
+	lines.append("")
+	lines.append("## SIM-054: Verdant Remnant guardians on day 200 (win odds in 100)")
+	lines.append("")
+	lines.append("| seed | stage, floor 1 / 2 / 3 guardians |")
+	lines.append("|---|---|")
+	lines.append_array(delve_rows)
 	if FirstHour.hint_rank:
 		lines.append("")
 		lines.append("| line | days shown | rank 1 | rank 2 | rank 3+ | rank 1-2 |")
