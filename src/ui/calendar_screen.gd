@@ -12,11 +12,13 @@ const COLUMNS := Calendar.DAYS_PER_WEEK
 const CELL_SIZE := Vector2(126, 58)
 const GOLD := Color("e8c76a")
 const MAX_ICONS := 2
+## WU-676: which kind a day's caption and its (MAX_ICONS) icons favour, most important first; the rest follow VillageCalendar.KIND_ORDER.
+const CAPTION_ORDER := ["year_end", "sect_contest", "outing", "festival_active", "festival_day", "secret_realm", "great_beast", "birthday"]
 const ICON_PX := 20
 const LEGEND_PX := 12
 const KIND_NAMES := {"market": "Market", "festival_active": "Festival", "festival_day": "Festival", "festival_month": "Festival month", "birthday": "Birthday",
 	"field": "Crop", "rent": "Rent", "request": "Request", "secret_realm": "Secret realm", "event": "Event", "great_beast": "Great beast", "hunt": "Village hunt", "forage": "Forage", "season": "Season",
-	"lecture": "Lecture", "duty": "Sect duty", "sect_contest": "Contest", "year_end": "Gathering", "outing": "Outing"}
+	"lecture": "Lecture", "duty": "Sect duty", "sect_contest": "Contest", "year_end": "Year-end", "outing": "Outing"}
 const SEASON_TINT := {"Spring": Color("f2a7c3"), "Summer": Color("f0c33c"), "Autumn": Color("e0873a"), "Winter": Color("9fd0f0")}
 const DIM := Color(0.5, 0.5, 0.55)
 const FESTIVAL_BG := Color(0.55, 0.22, 0.2, 0.35)
@@ -235,7 +237,7 @@ func _build() -> void:
 			orect.set_meta("omen", String(omen.get("id", "")))
 			icons.add_child(orect)
 		var shown := 0
-		for e: Dictionary in day_entries:
+		for e: Dictionary in by_priority(day_entries):
 			if shown >= MAX_ICONS:
 				break
 			var tex := HudIcons.calendar_kind(String(e["kind"]), season)
@@ -327,10 +329,24 @@ static func festival_in_span(entries: Array) -> bool:
 ## The label a cell prints: the first entry's short word, but nothing for a later day of a running festival
 ## (WU-470: the name sits on the first day only; the tint and band join the rest).
 static func day_label(entries: Array) -> String:
-	for e: Dictionary in entries:
+	for e: Dictionary in by_priority(entries):
 		if String(e.get("kind", "")) != "festival_day":
 			return short_label(String(e["kind"]))
 	return ""
+
+
+## WU-676: entries sorted by CAPTION_ORDER first, then the calendar's own kind order (stable).
+static func by_priority(entries: Array) -> Array:
+	var out: Array = entries.duplicate()
+	var rank := func(e: Dictionary) -> int:
+		var k := String(e.get("kind", ""))
+		var i := CAPTION_ORDER.find(k)
+		if i >= 0:
+			return i
+		var j := VillageCalendar.KIND_ORDER.find(k)
+		return CAPTION_ORDER.size() + (j if j >= 0 else 99)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return rank.call(a) < rank.call(b))
+	return out
 
 
 func _festival_style() -> StyleBoxFlat:

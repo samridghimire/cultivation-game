@@ -296,6 +296,17 @@ func test_festival_span_tints_every_day_and_labels_the_first() -> void:
 	assert_eq(CalendarScreen.day_label([{"day": 3, "kind": "market"}]), "Market", "other kinds keep their label")
 
 
+func test_caption_and_icons_favour_the_year_end() -> void:
+	var day: Array = [{"day": 1, "kind": "lecture"}, {"day": 1, "kind": "year_end"}, {"day": 1, "kind": "market"}]
+	assert_eq(CalendarScreen.day_label(day), "Year-end")
+	var kinds: Array = []
+	for e: Dictionary in CalendarScreen.by_priority(day):
+		kinds.append(e["kind"])
+	assert_eq(kinds.slice(0, 2), ["year_end", "market"], "year_end then KIND_ORDER's first")
+	assert_eq(CalendarScreen.day_label([{"day": 2, "kind": "festival_day"}]), "")
+	assert_true(CalendarScreen.short_label("year_end") != CalendarScreen.short_label("forage"))
+
+
 func test_cell_label_fits_inside_the_cell() -> void:
 	var s := _screen()
 	var screen: CalendarScreen = s[1]
