@@ -1699,6 +1699,10 @@ func _draw() -> void:
 				draw_texture_rect(ptex, Rect2(rect.position, Vector2(ptex.get_size()) * psc), false)
 			_draw_road(rect, path_color, GroundTiles.ground_season(_season, map) == "Winter")
 	_draw_yard_ground()
+	var winter_snow := Scenery.is_snowy(_season) and not bool(map.get("no_snow", false))
+	var snow_layout: Dictionary = WinterSnow.layout(_region, map_size) if winter_snow else {}
+	if winter_snow:
+		_draw_snow_patches(snow_layout)
 	_draw_market_ground()
 	if _rain_puddles != null:
 		_rain_puddles.paint_puddles(self)  # GFX-190: above the paths and yards, below every prop and figure
@@ -1712,6 +1716,9 @@ func _draw() -> void:
 	_draw_marsh_pools()
 	for lm: Dictionary in map.get("landmarks", []):
 		_draw_landmark(lm)
+	if winter_snow:
+		_draw_snow_drifts(snow_layout)
+		_draw_pond_rims(map)
 	_draw_field_scarecrow(map)
 	_draw_marsh_life(map)
 	_draw_marsh_decor()
@@ -1741,6 +1748,40 @@ func _draw() -> void:
 			_draw_tiled(border_tile, strip)
 	else:
 		draw_rect(Rect2(Vector2.ZERO, map_size), Color(map.get("border", "2a3a20")), false, 6.0)
+
+
+## GFX-293: scattered snow patches on open ground, a few with bare earth showing through the biggest.
+func _draw_snow_patches(layout: Dictionary) -> void:
+	for p: Dictionary in layout["patches"]:
+		var r: Rect2 = p["rect"]
+		_fill_poly(Scenery.ragged_outline(r.grow(1.0), int(p["seed"]), minf(r.size.y, 10.0), 3.0), Color(0.62, 0.7, 0.82, 0.35))
+		_fill_poly(Scenery.ragged_outline(r, int(p["seed"]), minf(r.size.y, 10.0), 3.0), Color(0.95, 0.97, 1.0, 0.75))
+		for sp: Rect2 in p["specks"]:
+			draw_rect(sp, Color("6a5a40"))
+
+
+## GFX-293: soft white banks against walls, fences and road edges: stacked rounded mounds with a blue-grey lower edge.
+func _draw_snow_drifts(layout: Dictionary) -> void:
+	for d: Dictionary in layout["drifts"]:
+		var r: Rect2 = d["rect"]
+		draw_rect(Rect2(r.position + Vector2(1, 2), r.size - Vector2(2, 1)), Color(0.55, 0.64, 0.8, 0.8))
+		draw_rect(Rect2(r.position + Vector2(1, 0), r.size - Vector2(2, 3)), Color(0.95, 0.97, 1.0))
+		draw_rect(Rect2(r.position + Vector2(r.size.x * 0.2, -1), Vector2(r.size.x * 0.55, maxf(r.size.y * 0.5, 2.0))), Color(1, 1, 1))
+
+
+## GFX-293: a white rim and a broken pale-blue inner line round the frozen pond.
+func _draw_pond_rims(map: Dictionary) -> void:
+	for lm: Dictionary in map.get("landmarks", []):
+		if str(lm.get("kind", "")) != "pond":
+			continue
+		var sz := _vec(lm["size"])
+		draw_set_transform(_vec(lm["pos"]), 0.0, Vector2(1.0, sz.y / maxf(sz.x, 1.0)))
+		var rad := sz.x / 2.0
+		draw_arc(Vector2.ZERO, rad + 1.0, 0.0, TAU, 48, Color(0.96, 0.98, 1.0), 2.0)
+		for i in 10:
+			var a := TAU * float(i) / 10.0
+			draw_arc(Vector2.ZERO, rad - 3.0, a, a + 0.38, 5, Color(0.7, 0.84, 0.95, 0.8), 1.0)
+		draw_set_transform(Vector2.ZERO)
 
 
 ## GFX-131: the village square's packed earth (under the roads).
