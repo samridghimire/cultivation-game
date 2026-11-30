@@ -189,6 +189,8 @@ static var record_weeks := false
 static var home_trips := {"first": -1, "count": 0}
 ## SIM-033: the hints player acts on the lecture / style-teacher line in the same week as a 1-day friend kindness (rogue_season.gd).
 static var weekly_extras := false
+## SIM-057: a player who reads the card also attends the year-end gathering, delves a fair secret realm floor and crafts once.
+static var follow_card := false
 static var hints_log := {"acted": {}, "idle_weeks": 0, "weeks": 0, "unmatched": {}}
 ## QA-145: once a month, before meditating, move to the faster spot Guidance.far_qi_offer names when it saves >= 30 days
 ## net of the round trip, and stay there (the new region is home from then on).
@@ -2278,6 +2280,10 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				acted_line = "Train for the sect trial"
 				done["trial_train_weeks"] = int(done.get("trial_train_weeks", 0)) + 1
 				trial_train_total += 1
+		if acted == "" and follow_card and c.alive:
+			acted = _follow_card(gs, c, day, done)
+			if acted != "":
+				acted_line = "(card) " + acted
 		var steps: Array[String] = []
 		if acted == "":
 			steps = _next_steps(gs, c, day)
@@ -2387,6 +2393,75 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		_mission_ready_week = false
 		note_milestones(gs, c)
 	return kinds
+
+
+## SIM-057: acts on the card lines the line dispatch has no action for. Returns the action's name or "".
+static func _follow_card(gs: Node, c: CharacterData, day: int, done: Dictionary) -> String:
+	var today: int = gs.get_node("/root/GameClock").total_days
+	# Year-end gathering: stay at the hall in the week before, attend when open.
+	if not c.is_rogue():
+		var d := Sects.days_until_year_end(c, gs.data, today)
+		var hall := Sects.home_region(gs.data, String(c.sect["id"]))
+		if d >= 0 and d <= 7 and hall != "":
+			_walk_to(gs, c, hall)
+			if gs.current_region == hall:
+				if d == 0 and Sects.check_year_end(c, gs.data, today, hall) == "":
+					gs.attend_year_end()
+					return "year_end"
+				if d > 0:
+					gs.cultivate(7, gs.hint_density())
+					return "year_end_wait"
+	# Secret realm: a floor rated >= 40 in 100, at most once a day per realm.
+	if c.injuries.is_empty():
+		for realm_id: String in gs.data.secret_realms:
+			var def: Dictionary = gs.data.secret_realms[realm_id]
+			if not SecretRealms.is_open(def, today) or not SecretRealms.admits(c, gs.data, def):
+				continue
+			var key := "realm_%s_%d" % [realm_id, today]
+			if done.has(key):
+				continue
+			var floor_def := SecretRealms.next_floor(c, def, today)
+			if floor_def.is_empty():
+				continue
+			var guardian := String(floor_def.get("guardian", ""))
+			if guardian != "" and Combat.win_chance(c, gs.data, gs.data.enemies[guardian]) < 0.4:
+				continue
+			var home: String = gs.current_region
+			_walk_to(gs, c, String(def.get("region", "")))
+			if SecretRealms.check_enter(c, gs.data, realm_id, gs.current_region, today) == "":
+				done[key] = true
+				gs.enter_secret_realm(realm_id)
+				if home != gs.current_region and c.alive:
+					_walk_to(gs, c, home)
+				return "secret_realm"
+			if home != gs.current_region and c.alive:
+				_walk_to(gs, c, home)
+	# First craft: gather the first missing ingredient of a known in-rank recipe, then craft once.
+	if LifeStats.get_stat(c, "items_crafted") == 0:
+		for recipe_id: String in Guidance.craftable_now(c, gs.data):
+			gs.refine(recipe_id)
+			return "first_craft"
+		for prof_id: String in gs.data.professions:
+			if not c.professions.has(prof_id):
+				continue
+			for recipe_id: String in Alchemy.known_recipes(c, gs.data, prof_id):
+				var recipe: Dictionary = gs.data.recipes[recipe_id]
+				if int(recipe.get("min_rank", 0)) > Professions.rank_of(c, prof_id):
+					continue
+				for ing: String in recipe["ingredients"]:
+					if ing == "spirit_stone" or c.item_count(ing) >= int(recipe["ingredients"][ing]):
+						continue
+					var season := Calendar.season_of(today)
+					for rid in _near_regions(gs, c):
+						for place: Dictionary in gs.data.regions[rid].get("places", []):
+							for e: Dictionary in place.get("gather_table", []):
+								if String(e.get("item", "")) == ing and Exploration.in_season(e, season.to_lower()) and _go_to(gs, c, rid):
+									for _t in 4:
+										if c.item_count(ing) >= int(recipe["ingredients"][ing]) or not c.alive:
+											break
+										gs.gather(place.get("gather_table", []), int(place.get("gather_days", 2)))
+									return "first_craft_gather"
+	return ""
 
 
 ## SIM-017: records the day and press count of each milestone the first time it holds.

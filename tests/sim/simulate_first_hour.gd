@@ -740,6 +740,8 @@ func _run_firsts(args: Array) -> void:
 		if a.begins_with("--hints-at="):
 			for d in a.substr(11).split(","):
 				FirstHour.hints_at.append(int(d))
+	FirstHour.season_tasks = true  # SIM-057
+	FirstHour.follow_card = true  # SIM-057
 	FirstHour.weekly_extras = true  # GUIDE-295: a player who reads the style / lecture line acts on it in a free part of the week
 	var gs: Node = root.get_node("GameState")
 	var clock: Node = root.get_node("GameClock")
