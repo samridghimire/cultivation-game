@@ -54,7 +54,8 @@ func test_note_home_lines_uses_the_left_day_flag() -> void:
 	gs.current_region = SeasonTasks.REGION
 	gs.world_flags["home_left_day"] = GameClock.total_days - 3
 	gs._note_home_lines()
-	assert_false(gs.world_flags.has("home_lines"), "3 days is a short trip")
+	var short: Array = gs.world_flags.get("home_lines", [])  # WU-678: only the season task, never the ripe crop
+	assert_true(short.size() <= 1 and not "\n".join(PackedStringArray(short)).contains("ripe"), "3 days is a short trip")
 	gs.world_flags["home_left_day"] = GameClock.total_days - 50
 	gs._note_home_lines()
 	assert_true(gs.world_flags.has("home_lines"))
@@ -104,10 +105,12 @@ func test_welcome_home_line_comes_from_the_best_friend() -> void:
 	gs.world_flags["home_left_day"] = GameClock.total_days - 40
 	gs._note_home_lines()
 	var first := String(gs.world_flags["home_lines"][0])
+	var second := String(gs.world_flags["home_lines"][1])  # WU-678: the season task, when open, leads
 	var ok := false
 	for l: String in gs.data.npcs["xiao_ling"]["welcome_home_lines"]:
-		ok = ok or first == l.replace("{player}", gs.player.name).replace("{days}", "40")
-	assert_true(ok, first)
+		var want := l.replace("{player}", gs.player.name).replace("{days}", "40")
+		ok = ok or first == want or second == want
+	assert_true(ok, first + " / " + second)
 	assert_true(gs.world_flags["home_lines"].size() <= Guidance.HOME_LINES_MAX)
 
 
@@ -143,3 +146,32 @@ func test_welcome_home_skips_friends_who_moved_or_died() -> void:
 	var back := Folk.welcome_home_line(gs.data, gs.npc_favor, "P", 5, 40, gs.npcs)
 	assert_true(back in Array(gs.data.npcs["xiao_ling"]["welcome_home_lines"]).map(func(l: String) -> String: return l.replace("{player}", "P").replace("{days}", "40")), back)
 	gs.npcs["hunter_ma"].alive = true
+
+
+func test_season_task_leads_the_arrival_lines_only_when_open() -> void:
+	var gs := _gs()
+	var c := _start()
+	var day := 10  # spring
+	var lines := Guidance.home_arrival_lines(c, gs.data, day, PackedStringArray(["B", "C", "D"]))
+	var hint := Guidance.season_task_hint(c, gs.data, SeasonTasks.REGION, day)
+	if hint == "":
+		assert_eq(lines.size(), 3, "no task open: lines unchanged")
+		return
+	assert_eq(lines[0], hint)
+	assert_eq(lines.size(), Guidance.HOME_LINES_MAX, "capped")
+	assert_false(lines.has("D"), "the last line made room")
+	c.season_tasks = {"season_key": SeasonTasks.season_key(day), "done": true, "progress": {}}
+	assert_eq(Guidance.home_arrival_lines(c, gs.data, day, PackedStringArray(["B"])).size() >= 1, true)
+
+
+func test_note_home_lines_short_trip_still_leads_with_task() -> void:
+	var gs := _gs()
+	var c := _start()
+	gs.current_region = SeasonTasks.REGION
+	gs.world_flags["home_left_day"] = GameClock.total_days - 3
+	gs._note_home_lines()
+	var hint := Guidance.season_task_hint(c, gs.data, SeasonTasks.REGION, GameClock.total_days)
+	if hint == "":
+		assert_false(gs.world_flags.has("home_lines"))
+	else:
+		assert_eq(String(gs.world_flags["home_lines"][0]), hint)

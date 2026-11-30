@@ -80,6 +80,7 @@ extends SceneTree
 ## field_menu.png (the rented field's menu with the tool icons).  GFX-280: companion_follow.png shows the friend walking behind you.
 ## WU-452: `-- --road-card [--road-encounter]` renders road_card.png (and road_encounter.png).
 ## WU-644: `--home-after=<days>` (with --arrival-card, in Qingshi) shows the "what waits at home" lines after that many days away.
+## WU-678: `--home-task` (with --arrival-card) arrives home on day 10 of spring after a short trip: the card leads with the season task (home_task.png).
 ## GFX-065: append `-- --arrival-card` for arrival_card.png, right after a new game starts, the card still up.
 ## GFX-081: `-- --shrine=N` sets the old shrine's stage (0..4).
 ## QA-198: `-- --festival` (festival_qingshi), `--contest` (contest_card), `--practice` (practice_menu), `--regular` (shop_regular), `--journal` (journal_today); one flag per run.
@@ -261,6 +262,11 @@ func _start() -> void:
 			gs.player.field_plots["qingshi_village:Spirit Field"] = {"crops": [{"item": "spirit_grass", "days_left": 0}]}
 			gs.world_flags["home_left_day"] = gs.get_node("/root/GameClock").total_days - int(arg.substr(13))
 			gs.call("_note_home_lines")
+	if OS.get_cmdline_user_args().has("--home-task"):  # WU-678
+		gs.get_node("/root/GameClock").total_days = 10
+		gs.current_region = "qingshi_village"
+		gs.world_flags["home_left_day"] = 5
+		gs.call("_note_home_lines")
 	if OS.get_cmdline_user_args().has("--arrival-card"):
 		gs.arrival_banner_pending = true  # GFX-065: as a new game from the title screen sets it
 	var party := OS.get_cmdline_user_args().has("--celebration")
@@ -284,7 +290,7 @@ func _start() -> void:
 		return
 	var special := false
 	if OS.get_cmdline_user_args().has("--arrival-card"):  # GFX-065: the new-game region card, before it fades
-		shots.append({"name": "arrival_card", "open": func() -> void: pass, "close": func() -> void: pass})
+		shots.append({"name": "home_task" if OS.get_cmdline_user_args().has("--home-task") else "arrival_card", "open": func() -> void: pass, "close": func() -> void: pass})
 		return
 	var threat_ids: Array[String] = []  # WU-550
 	var enc_ids: Array[String] = []
@@ -1810,7 +1816,7 @@ func _process(_d: float) -> bool:
 		frames = 0
 		return false
 	# WU-386: after a fight a milestone banner is still fading; wait it out (at most ~3 s) so it never dims a screen shot.
-	if frames >= SETTLE_FRAMES and hud.get("_banner").visible and not shot.get("keep_banner", false) and (shot.get("wait_banner", false) or shot["name"] not in ["hud_arrival", "arrival_card"]) and not (OS.get_cmdline_user_args().has("--first-visit") and String(shot["name"]).begins_with("region_")):  # QA-182: queued notices covered the modals
+	if frames >= SETTLE_FRAMES and hud.get("_banner").visible and not shot.get("keep_banner", false) and (shot.get("wait_banner", false) or shot["name"] not in ["hud_arrival", "arrival_card", "home_task"]) and not (OS.get_cmdline_user_args().has("--first-visit") and String(shot["name"]).begins_with("region_")):  # QA-182: queued notices covered the modals
 		if banner_wait_start < 0:
 			banner_wait_start = Time.get_ticks_msec()
 		if Time.get_ticks_msec() - banner_wait_start < BANNER_WAIT_MSEC:

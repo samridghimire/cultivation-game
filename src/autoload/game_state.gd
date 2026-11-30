@@ -988,6 +988,7 @@ func _note_home_lines() -> void:
 		var welcome := Folk.welcome_home_line(data, npc_favor, player.name, GameClock.total_days, away, npcs)
 		if welcome != "":
 			lines.insert(0, welcome)
+	lines = Guidance.home_arrival_lines(player, data, GameClock.total_days, lines)  # WU-678: the season task leads
 	if not lines.is_empty():
 		world_flags["home_lines"] = Array(lines).slice(0, Guidance.HOME_LINES_MAX)
 

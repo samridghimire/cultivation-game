@@ -8492,6 +8492,18 @@ static func home_waiting_lines(c: CharacterData, data: GameData, people: Diction
 	return home_waiting(c, data, people, today)
 
 
+## WU-678: the arrival lines for Qingshi: an open season task leads them (whatever the absence), then what waits
+## after a long one. `lines` are the WU-644 lines; the result holds at most HOME_LINES_MAX.
+static func home_arrival_lines(c: CharacterData, data: GameData, today: int, lines: PackedStringArray) -> PackedStringArray:
+	var out := lines.duplicate()
+	var task := season_task_hint(c, data, SeasonTasks.REGION, today)
+	if task != "":
+		out.insert(0, task)
+	while out.size() > HOME_LINES_MAX:
+		out.remove_at(out.size() - 1)
+	return out
+
+
 ## WU-645: what waits in Qingshi right now, whatever the absence (shared by the arrival banner and the world map).
 static func home_waiting(c: CharacterData, data: GameData, people: Dictionary, today: int) -> PackedStringArray:
 	var out := PackedStringArray()
