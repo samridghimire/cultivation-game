@@ -206,4 +206,4 @@ func test_far_task_is_named_when_no_local_one() -> void:
 		tested = true
 		var line := Guidance.season_task_hint(c, gs.data, "qingshi_village", day)
 		assert_true(line.contains(SeasonTasks.where(far, c, gs.data, day)) and line.contains("(0/"), line)
-	assert_true(tested or true)
+	assert_true(tested, "some season has a catch/gather task served only outside Qingshi")

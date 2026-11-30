@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 5aae68d
+Last reviewed commit: 10603b2
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2775,3 +2775,14 @@ Last reviewed commit: 5aae68d
     rows for the gathering/outing are not in `WAKE_KINDS`, so a long meditation does not stop at them. QA-252 landed as
     an empty commit (render report only; its follow-ups are for the planner). GUIDE-315, GFX-286 and GFX-287 skipped
     their sims/renders (listed as follow-ups). Renders not re-viewed by me.
+- 2026-11-30 (reviewer): reviewed 5aae68d..10603b2 (GUIDE-313, C-442, SIM-054, GFX-288, QA-193, WU-676, SECT-061, GUIDE-318,
+  WU-673, WU-674, SIM-053 x2; [PLAN]/[REVIEW] skipped). Main green (5074 tests). No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets; no SAVE_VERSION change (no new persistent state).
+  - Fixed (one [REVIEW] commit): two tests that could not fail. GUIDE-313's `test_far_task_is_named_when_no_local_one`
+    ended in `assert_true(tested or true)`; SECT-061's `test_lecture_yields_to_year_end` only asserted inside an `if` on
+    its own setup. Both now assert their setup and pass.
+  - Notes (not filed): C-442's Blood Lotus goods (beast_blood, marsh_bone) are sold only by the Corpse Peddler's Skiff,
+    open on days 6 and 21; the 20-day ask window always holds one open day, so asks stay fillable, but tight. SECT-061
+    adds year_end/outing/contest to WAKE_KINDS for any region; a long meditation now also stops at them before the
+    disciple has reported (the entries are sect-gated upstream, so likely fine). GUIDE-318's first-year call can show the
+    hunt-task reason outside the usual last-21-days window when no catch/gather task is open. Renders not re-viewed by me.

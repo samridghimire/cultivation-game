@@ -96,9 +96,11 @@ func test_lecture_yields_to_year_end() -> void:
 	while Sects.days_until_lecture(c, data(), d5) != 5 and d5 < day + 40:
 		d5 += 1
 		c.sect["lecture_month"] = Sects._month_index(d5)
-	if Sects.days_until_year_end(c, data(), d5) >= 1 and Sects.days_until_year_end(c, data(), d5) <= 30:
-		var line := _at(c, d5)
-		assert_true(line.contains("year-end") and not line.contains("lecture"), line)
+	assert_eq(Sects.days_until_lecture(c, data(), d5), 5, "setup: lecture 5 days off")
+	var d_year := Sects.days_until_year_end(c, data(), d5)
+	assert_true(d_year >= 1 and d_year <= 30, "setup: year-end within 30 days (%d)" % d_year)
+	var line := _at(c, d5)
+	assert_true(line.contains("year-end") and not line.contains("lecture"), line)
 	assert_true(want >= 0)
 
 
