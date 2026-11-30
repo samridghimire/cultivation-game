@@ -73,6 +73,12 @@ var _fade_targets := Vector3.ONE  # status, log, guide
 var _key_bar_fade := 1.0  ## WU-472: the key-hint bar's target alpha.
 var _guide_panel: Control
 var _realm: Label
+var _name: Label
+var _realm_pill: PanelContainer
+var _portrait: PortraitChip
+var _qi_full := false
+var _qi_base_fill := QI_FILL
+var _qi_pulse_t := 0.0
 var _qi_text: Label
 var _currency: Label
 var _last_message_msec := 0
@@ -665,6 +671,41 @@ func _any_screen_open() -> bool:
 	return _breakthrough.visible or _built_screens.values().any(func(s): return s.visible)
 
 
+## GFX-292: pill and bar colour per realm index (Mortal grey, Qi Refining jade, Foundation blue, Core gold, later purple).
+const REALM_TINTS: Dictionary = {
+	0: Color("7d8590"), 1: Color("3fa58a"), 2: Color("4a82c8"), 3: Color("c79a2c"),
+}
+const REALM_TINT_LATER := Color("8f62c4")
+
+
+static func realm_tint(realm_index: int) -> Color:
+	if REALM_TINTS.has(realm_index):
+		return REALM_TINTS[realm_index]
+	return REALM_TINT_LATER if realm_index > 3 else REALM_TINTS[0]
+
+
+static func realm_pill_style(tint: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = tint.darkened(0.25)
+	sb.border_color = tint.lightened(0.3)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(9)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 0
+	sb.content_margin_bottom = 0
+	return sb
+
+
+## GFX-292: a full qi bar (ready to break through) pulses; with reduced motion the fill is just brighter.
+func _pulse_qi_bar(delta: float) -> void:
+	if _qi_bar == null or not _qi_full:
+		return
+	_qi_pulse_t += delta
+	var k := 0.35 if MotionFx.reduced() else 0.2 + 0.2 * sin(_qi_pulse_t * TAU / 1.6)
+	UIStyle.set_bar_fill(_qi_bar, _qi_base_fill.lightened(k))
+
+
 func _build_status_panel() -> void:
 	var panel := UIStyle.panel(Vector2(316, 0))
 	_status_panel = panel
@@ -674,10 +715,28 @@ func _build_status_panel() -> void:
 	panel.position = Vector2(16, 16)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	_age = UIStyle.label("", 14)
-	box.add_child(_age)
-	_realm = UIStyle.label("", 14, UIStyle.ACCENT)
-	box.add_child(_realm)
+	# GFX-292: portrait chip left; name and a realm-tinted pill on one row beside it.
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	box.add_child(top)
+	_portrait = PortraitChip.new()
+	top.add_child(_portrait)
+	var who := HBoxContainer.new()
+	who.add_theme_constant_override("separation", 8)
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(who)
+	_name = UIStyle.label("", 15)
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.add_child(_name)
+	_realm_pill = PanelContainer.new()
+	_realm_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	who.add_child(_realm_pill)
+	_realm = UIStyle.label("", 14, Color.WHITE)
+	_realm.add_theme_constant_override("outline_size", 3)
+	_realm.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08))
+	_realm_pill.add_child(_realm)
 	_qi_bar = UIStyle.bar(Vector2(300, 16), QI_FILL)
 	UIStyle.add_end_cap(_qi_bar)
 	box.add_child(_qi_bar)
@@ -721,6 +780,10 @@ func _build_status_panel() -> void:
 	_date_row.add_child(_weather_icon)
 	_weather_text = UIStyle.label("", 13, Color(0.75, 0.76, 0.8))
 	_date_row.add_child(_weather_text)
+	_age = UIStyle.label("", 13, Color(0.75, 0.76, 0.8))
+	_age.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_age.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_date_row.add_child(_age)
 	_status = UIStyle.label("", 13, Color(0.75, 0.76, 0.8))
 	_status.add_theme_constant_override("line_spacing", -3)
 	_status.custom_minimum_size.x = STATUS_TEXT_WIDTH
@@ -942,10 +1005,15 @@ func _refresh() -> void:
 	var lifespan := Cultivation.lifespan_years(p, data)
 	var years_left := Cultivation.years_left(p, data)
 	var age_cue := lifespan_category(years_left, lifespan)
-	_age.text = "%s   Age %d / %d" % [p.name, p.age_years(), lifespan]
+	_name.text = p.name
+	_age.text = "%d / %d yrs" % [p.age_years(), lifespan]
+	_age.tooltip_text = "Age %d of %d" % [p.age_years(), lifespan]
 	if age_cue != "":
-		_age.text += "   (%d %s left)" % [years_left, "year" if years_left == 1 else "years"]
-	_age.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS.get(age_cue, Color.WHITE))
+		_age.tooltip_text += " (%d %s left)" % [years_left, "year" if years_left == 1 else "years"]
+	_age.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS.get(age_cue, Color(0.75, 0.76, 0.8)))
+	var tint := realm_tint(p.realm_index)
+	_realm_pill.add_theme_stylebox_override("panel", realm_pill_style(tint))
+	_portrait.refresh(p, data, tint)
 	_refresh_lives(p)
 	_realm.text = Cultivation.realm_label(p, data)
 	_qi_text.text = "Qi %d / %d" % [int(p.qi), int(Cultivation.qi_required(p, data))]
@@ -979,7 +1047,9 @@ func _refresh() -> void:
 	_qi_bar.value = p.qi
 	_bottleneck.text = bottleneck_hint(p, data)
 	_bottleneck.visible = _bottleneck.text != ""
-	UIStyle.set_bar_fill(_qi_bar, UIStyle.ACCENT if _bottleneck.visible else QI_FILL)
+	_qi_full = _bottleneck.visible
+	_qi_base_fill = UIStyle.ACCENT if _qi_full else realm_tint(p.realm_index).lightened(0.3)
+	UIStyle.set_bar_fill(_qi_bar, _qi_base_fill)
 	_injuries.visible = Injuries.has_any(p)
 	_injuries.text = "Injured: " + ", ".join(Injuries.describe(p, data))
 	var hint_count := int(Settings.get_value("hud_hints"))
@@ -2980,6 +3050,7 @@ static func panel_alpha(panel_rect: Rect2, covered: Array[Rect2]) -> float:
 
 func _process(delta: float) -> void:
 	_poll_digest()
+	_pulse_qi_bar(delta)
 	_fade_timer -= delta
 	if _fade_timer <= 0.0:
 		_fade_timer = 0.1
