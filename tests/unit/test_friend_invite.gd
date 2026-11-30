@@ -206,7 +206,8 @@ func test_sect_mate_asks_a_favor_at_the_hall() -> void:
 	assert_eq(String(e["npc_id"]), "xiao_ling")
 	assert_false(String(e["text"]).contains("{"))
 	var listed := false
-	for a: Dictionary in rules["sect_mate_asks"]:
+	var sect_asks: Array = gs.data.sects[String(gs.player.sect["id"])].sect_mate_asks
+	for a: Dictionary in (sect_asks if not sect_asks.is_empty() else rules["sect_mate_asks"]):
 		listed = listed or a["item"] == e["item"]
 	assert_true(listed, "drawn from sect_mate_asks")
 	assert_true(Letters.request_lines(gs.player, gs.data, gs.npcs, 100)[0].contains("Xiao Ling"))
@@ -289,3 +290,25 @@ func test_hint_waits_then_turns_into_invite() -> void:
 	gs.player.sect["rank"] = 1
 	var inv := Guidance.friend_invite_hint(gs.player, gs.data, gs.npcs, gs.npc_favor, gs.world_flags, "qingshi_village")
 	assert_true(inv.begins_with("Invite Xiao Ling"), inv)
+
+
+## C-442: every item a sect's sect_mate_asks wants is sold or gathered in the
+## sect's home region or one road from it.
+func test_sect_asks_are_obtainable_near_the_hall() -> void:
+	var d := data()
+	for sect: SectDef in d.sects.values():
+		assert_false(sect.sect_mate_asks.is_empty(), sect.id)
+		for ask: Dictionary in sect.sect_mate_asks:
+			var item_id := String(ask["item"])
+			var found := false
+			for rid: String in d.regions:
+				if not Exploration.is_nearby(d, sect.home_region, rid):
+					continue
+				for place: Dictionary in d.regions[rid].get("places", []):
+					var kind := String(place.get("type", ""))
+					if kind == "merchant" and not place.has("festival_only") and Items.merchant_sells(d, d.items[item_id], place.get("stock_tags", []), int(place.get("max_price", 0))):
+						found = true
+					elif kind == "gather":
+						for entry: Dictionary in place.get("gather_table", []):
+							found = found or String(entry.get("item", "")) == item_id
+			assert_true(found, "%s ask '%s' is not obtainable near %s" % [sect.id, item_id, sect.home_region])
