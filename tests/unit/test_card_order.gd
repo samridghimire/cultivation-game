@@ -71,3 +71,17 @@ func test_quiet_card_ends_with_coming_up() -> void:
 	assert_true(Guidance._quiet_card(quiet))
 	var line := Guidance.coming_up_hint(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", day, gs.npc_favor, true)
 	assert_true(line.begins_with("Coming up: the year-end gathering"), line)
+
+
+## GUIDE-320: in Qingshi right after a trip home, the open season task leads the card.
+func test_season_task_leads_after_trip_home() -> void:
+	_start_pavilion()
+	var gs := _gs()
+	gs.player.seasons_completed.clear()
+	gs.player.season_tasks = {}
+	var day := 400
+	gs.world_flags["home_call_arrived"] = day
+	var lines := _card("qingshi_village", day)
+	var i := _index(lines, "Season task")
+	if i >= 0:  # the line exists only when a Qingshi place serves an open task
+		assert_eq(i, 0, str(lines))

@@ -1366,10 +1366,15 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var birthday := birthday_gift_hint(c, data, people, region_id, favor, flags, today)  # FOLK-040
 	if birthday != "":
 		out.insert(mini(2, out.size()), birthday)
+	var stay_lead := ""
 	var season_line := season_task_hint(c, data, region_id, today)  # GUIDE-296: 4th, after the goal, friend and order lines pinned to the first 3
 	if season_line != "":
 		# GUIDE-313: until a first season task of the year is done, the line leads (2nd); after, it returns to 4th.
-		out.insert(mini(1 if no_season_task_this_year(c, data, today) else 3, out.size()), season_line)
+		var season_at := 1 if no_season_task_this_year(c, data, today) else 3
+		if home_stay_active(flags, region_id, today):
+			season_at = 0  # GUIDE-320: stay until the task is done
+			stay_lead = season_line
+		out.insert(mini(season_at, out.size()), season_line)
 	out = _merge_better_qi(out, c, data, density, region_id, flags)
 	out = _merge_practise_advice(out)
 	out = _merge_sell_advice(out, sell)
@@ -1380,7 +1385,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var lecture_at := out.find(lecture_lead)
 		if lecture_at > 1:
 			out.remove_at(lecture_at)
-			out.insert(mini(1 if report != "" else 0, out.size()), lecture_lead)
+			out.insert(mini(1 if (report != "" or stay_lead != "") else 0, out.size()), lecture_lead)
 	# GUIDE-303/307: the friend, season and lecture inserts above pushed the home call, the sect-mate sitting line and a
 	# nearly-closed "Write to" line below the tea and lend lines; while they fire they sit right after the urgent block
 	# (the lines that were above them) and any breakthrough line, so they show in the first 2 whenever no urgent line does.
@@ -2708,8 +2713,11 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 		break
 	var left := Calendar.days_left_in_season(today)
 	# GUIDE-318: with no task done this year, the season reason shows whenever the season outlasts the road by 2 days.
-	var first_year_call := no_season_task_this_year(c, data, today) and left >= days + 2
-	if (left <= int(cfg.get("season_days_left", 21)) and left >= days) or first_year_call:
+	# GUIDE-320: and only once per season (home_visited_this_season).
+	var in_window: bool = left <= int(cfg.get("season_days_left", 21)) and left >= days
+	var visited := home_visited_this_season(flags, today)
+	var first_year_call := no_season_task_this_year(c, data, today) and left >= days + 2 and not visited
+	if (in_window and not visited) or first_year_call:
 		var open := 0
 		var first_text := ""
 		var progress: Dictionary = c.season_tasks.get("progress", {}) if String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today) else {}
@@ -2722,8 +2730,8 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 			reasons.append("%s task: %s" % [SeasonTasks.season_name(today).capitalize(), first_text])
 		elif open > 0 and left <= int(cfg.get("season_days_left", 21)) and left >= days:
 			reasons.append("%d %s task%s left (%d days)" % [open, SeasonTasks.season_name(today), "" if open == 1 else "s", left])
-		else:
-			# GUIDE-302: only a fair-odds hunt task is left.
+		elif in_window:
+			# GUIDE-302: only a fair-odds hunt task is left (GUIDE-320: inside the 21-day window only).
 			var rating := open_hunt_rating(c, data, today)
 			if not rating.is_empty() and float(rating["chance"]) >= HUNT_TASK_MIN_CHANCE:
 				var hunt_task: Dictionary = rating["task"]
@@ -2744,6 +2752,20 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 
 
 const HUNT_TASK_MIN_CHANCE := 0.4
+const HOME_STAY_DAYS := 21
+
+
+## GUIDE-320: true when the player already arrived in Qingshi this season (world flag home_call_season). Pure.
+static func home_visited_this_season(flags: Dictionary, today: int) -> bool:
+	return today >= 0 and String(flags.get("home_call_season", "")) == SeasonTasks.season_key(today)
+
+
+## GUIDE-320: true in Qingshi during the first 21 days after arriving from another region.
+static func home_stay_active(flags: Dictionary, region_id: String, today: int) -> bool:
+	if region_id != SeasonTasks.REGION or not flags.has("home_call_arrived"):
+		return false
+	var since := today - int(flags["home_call_arrived"])
+	return since >= 0 and since <= HOME_STAY_DAYS
 
 ## GUIDE-302: the first open hunt season task with its foe and the player's odds: {task, enemy, chance, done}, or {}
 ## when none is open or its foe is unknown. Read-only; shared by season_task_hint and home_call_hint.

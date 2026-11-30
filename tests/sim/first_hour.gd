@@ -2739,9 +2739,18 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		home_trips["first"] = int(home_trips["first"]) if int(home_trips["first"]) >= 0 else day
 		home_trips["count"] = int(home_trips["count"]) + 1
 		var here_day: int = gs.get_node("/root/GameClock").total_days
-		for errand: String in _next_steps(gs, c, here_day).slice(0, 5):
-			if errand.begins_with("Congratulate ") or errand.begins_with("Season task: ") or errand.begins_with("Season task for Qingshi: "):
-				_act_on_hint(gs, c, done, errand, here_day)
+		# GUIDE-320: stay in 7-day blocks (at most 28 days) while a Season task / Congratulate line is in the top 5.
+		var stayed := 0
+		while c.alive and stayed <= 28:
+			here_day = gs.get_node("/root/GameClock").total_days
+			var errand_line := ""
+			for errand: String in _next_steps(gs, c, here_day).slice(0, 5):
+				if errand.begins_with("Congratulate ") or errand.begins_with("Season task: ") or errand.begins_with("Season task for Qingshi: "):
+					errand_line = errand
+					break
+			if errand_line == "" or _act_on_hint(gs, c, done, errand_line, here_day) == "":
+				break
+			stayed += 7
 		if c.alive and hall_home != "" and gs.current_region != hall_home:
 			_walk_to(gs, c, hall_home)
 		return "home_call"

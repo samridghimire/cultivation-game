@@ -302,3 +302,39 @@ func test_letter_days_left_parses_line() -> void:
 	assert_eq(Guidance._letter_days_left("Write to Xiao Ling: congratulations on Qi Refining (4 days left)"), 4)
 	assert_eq(Guidance._letter_days_left("Write to Xiao Ling: congratulations on Qi Refining (1 day left)"), 1)
 	assert_eq(Guidance._letter_days_left("Something else"), 999)
+
+
+## GUIDE-320: one trip home per season.
+func test_one_trip_per_season() -> void:
+	var c := _start()
+	var gs := _gs()
+	var away := _away(c, gs.data)
+	var day := _day_with_left(70)
+	c.seasons_completed.clear()
+	c.season_tasks = {}
+	var flags: Dictionary = {}
+	assert_true(Guidance.home_call_hint(c, gs.data, gs.npcs, flags, away, day).contains("Spring task: "), "reason shown")
+	flags["home_call_season"] = SeasonTasks.season_key(day)
+	assert_true(Guidance.home_visited_this_season(flags, day))
+	assert_eq(Guidance.home_call_hint(c, gs.data, gs.npcs, flags, away, day), "", "already home this season")
+	flags["home_call_season"] = "0-winter"
+	assert_false(Guidance.home_visited_this_season(flags, day))
+	assert_true(Guidance.home_call_hint(c, gs.data, gs.npcs, flags, away, day).contains("Spring task: "), "next season: back")
+
+
+func test_home_stay_window() -> void:
+	var flags: Dictionary = {"home_call_arrived": 100}
+	assert_true(Guidance.home_stay_active(flags, SeasonTasks.REGION, 100))
+	assert_true(Guidance.home_stay_active(flags, SeasonTasks.REGION, 121))
+	assert_false(Guidance.home_stay_active(flags, SeasonTasks.REGION, 122))
+	assert_false(Guidance.home_stay_active(flags, "misty_forest", 105))
+	assert_false(Guidance.home_stay_active({}, SeasonTasks.REGION, 105))
+
+
+func test_travel_home_sets_flag() -> void:
+	var gs := _gs()
+	var away := _away(gs.player, gs.data)
+	gs.current_region = away
+	gs._set_region(SeasonTasks.REGION)
+	assert_eq(String(gs.world_flags.get("home_call_season", "")), SeasonTasks.season_key(GameClock.total_days))
+	assert_eq(int(gs.world_flags.get("home_call_arrived", -1)), GameClock.total_days)

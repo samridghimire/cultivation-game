@@ -969,6 +969,10 @@ func _post_arrival_line() -> void:
 func _set_region(region_id: String) -> void:
 	if current_region == SeasonTasks.REGION and region_id != SeasonTasks.REGION:
 		world_flags["home_left_day"] = GameClock.total_days
+	if region_id == SeasonTasks.REGION and current_region != SeasonTasks.REGION and player != null:
+		# GUIDE-320: remember the trip home, so the card does not call you back for the same season.
+		world_flags["home_call_season"] = SeasonTasks.season_key(GameClock.total_days)
+		world_flags["home_call_arrived"] = GameClock.total_days
 	current_region = region_id
 
 
