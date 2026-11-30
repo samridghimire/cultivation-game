@@ -224,6 +224,7 @@ var _friend_med_pending: Dictionary = {}  # WU-665: {npc, density} of the open r
 var _friend_aid_card: FriendAidCard  # WU-637
 var _friend_thanks_card: FriendThanksCard  # WU-642
 var _outing_card: OutingCard  # WU-659
+var _delve_card: DelveCard  # WU-677
 var _year_end_card: YearEndCard  # WU-669
 var _letter_card: LetterCard  # WU-643
 var _season_card: SeasonCard  # WU-495
@@ -360,11 +361,15 @@ func _ready() -> void:
 	_outing_card = OutingCard.new()  # WU-659
 	_outing_card.closed.connect(_update_modal)
 	add_child(UIStyle.centered(_outing_card))
+	_delve_card = DelveCard.new()  # WU-677
+	_delve_card.closed.connect(_update_modal)
+	add_child(UIStyle.centered(_delve_card))
 	_year_end_card = YearEndCard.new()  # WU-669
 	_year_end_card.closed.connect(_update_modal)
 	add_child(UIStyle.centered(_year_end_card))
 	EventBus.year_end_attended.connect(_on_year_end_attended)
 	EventBus.outing_finished.connect(_on_outing_finished)
+	EventBus.secret_realm_floor.connect(_on_delve_floor)
 	_letter_card = LetterCard.new()  # WU-643
 	_letter_card.closed.connect(_update_modal)
 	add_child(UIStyle.centered(_letter_card))
@@ -501,7 +506,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _choice_menu.visible or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _year_end_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _choice_menu.visible or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _delve_card.visible or _year_end_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
 		return
 	if event.is_action_pressed("pause_menu"):
 		# Consumed here so the world's own Esc handling never runs mid-session.
@@ -1750,7 +1755,7 @@ func _refresh_key_hints() -> void:
 
 
 func _on_menu_requested(source: Node) -> void:
-	if _any_screen_open() or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _year_end_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _any_screen_open() or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _delve_card.visible or _year_end_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
 		return
 	_last_source = source
 	_choice_menu.open_for(source)
@@ -2140,6 +2145,15 @@ func _on_outing_finished(summary: Dictionary) -> void:
 	_update_modal()
 
 
+## WU-677: the delve card; waits behind the guardian's combat report.
+func _on_delve_floor(result: Dictionary) -> void:
+	if _moments_must_wait():
+		_pending_moments.append({"kind": "delve", "result": result})
+		return
+	_delve_card.open(result)
+	_update_modal()
+
+
 ## WU-669: the year-end gathering card; waits like the outing card.
 func _on_year_end_attended(summary: Dictionary) -> void:
 	if _moments_must_wait():
@@ -2165,6 +2179,9 @@ func _drain_moments() -> void:
 			_play_tend(String(m["npc_id"]), int(m["days_healed"]), String(m.get("line", "")))
 		"outing":
 			_outing_card.open(m["summary"])
+			_update_modal()
+		"delve":
+			_delve_card.open(m["result"])
 			_update_modal()
 		"year_end":
 			_year_end_card.open(m["summary"])
@@ -3055,7 +3072,7 @@ func _is_blocking() -> bool:
 
 
 func _blocking_except_encounter() -> bool:
-	return _choice_menu.visible or _dialogue.visible or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _year_end_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible
+	return _choice_menu.visible or _dialogue.visible or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _delve_card.visible or _year_end_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible
 
 
 func _update_modal() -> void:

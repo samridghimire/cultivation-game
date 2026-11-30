@@ -416,3 +416,83 @@ func test_game_state_posts_the_notice() -> void:
 		found = found or String(entry["text"]).contains("Word spreads that the Verdant Remnant")
 	assert_true(found, "notice posted")
 	gs.end_session()
+
+
+# --- WU-677: the delve card ------------------------------------------------------
+
+func _delve_setup(stage: int) -> Array:
+	var gs := _root().get_node("GameState")
+	var clock := _root().get_node("GameClock")
+	var c := CharacterFactory.create("Delver", gs.data, seeded_rng(9))
+	c.spiritual_roots = {"fire": 80}
+	gs.start_session(c)
+	gs.rng.seed = 1
+	gs.current_region = "misty_forest"
+	c.realm_index = 1
+	c.stage = stage
+	c.equipment = {"weapon": "iron_sword", "armor": "iron_scale_armor"}
+	c.add_item("spirit_stone", 50)
+	var def := SecretRealms.realm(gs.data, "verdant_remnant")
+	clock.total_days = SecretRealms.days_until_open(def, clock.total_days)
+	return [gs, c, def]
+
+
+func test_delve_signal_fires_once_on_a_claim() -> void:
+	var parts := _delve_setup(8)
+	var gs: Node = parts[0]
+	var got: Array = []
+	var cb := func(r: Dictionary) -> void: got.append(r)
+	EventBus.secret_realm_floor.connect(cb)
+	gs.enter_secret_realm("verdant_remnant")
+	EventBus.secret_realm_floor.disconnect(cb)
+	assert_eq(got.size(), 1)
+	if got.size() == 1:
+		assert_eq(int(got[0]["floor_index"]), 1)
+		assert_eq(int(got[0]["floor_count"]), 3)
+		assert_eq(String(got[0]["outcome"]), "claimed")
+		assert_eq(String(got[0]["guardian_id"]), "mist_wolf")
+		assert_false((got[0]["next"] as Dictionary).is_empty())
+		assert_true(DelveCard.next_line(got[0], parts[1], gs.data).begins_with("Next: Collapsed Library"))
+
+
+func test_delve_signal_reports_being_driven_out() -> void:
+	var parts := _delve_setup(0)
+	var gs: Node = parts[0]
+	var c: CharacterData = parts[1]
+	c.equipment = {}
+	var was_lethal: bool = gs.data.enemies["mist_wolf"].get("lethal", false)
+	gs.data.enemies["mist_wolf"]["lethal"] = false
+	var got: Array = []
+	var cb := func(r: Dictionary) -> void: got.append(r)
+	EventBus.secret_realm_floor.connect(cb)
+	for i in 6:  # a stage-0 bare cultivator should lose within a few tries
+		gs.enter_secret_realm("verdant_remnant")
+		if not got.is_empty() and String(got[-1]["outcome"]) == "expelled":
+			break
+	EventBus.secret_realm_floor.disconnect(cb)
+	gs.data.enemies["mist_wolf"]["lethal"] = was_lethal
+	assert_false(got.is_empty())
+	if not got.is_empty() and String(got[-1]["outcome"]) == "expelled":
+		assert_false(bool(got[-1]["won"]))
+
+
+func test_delve_card_builds_for_each_outcome() -> void:
+	var gs := _root().get_node("GameState")
+	var c := CharacterFactory.create("Card", gs.data, seeded_rng(3))
+	gs.start_session(c)
+	var base := {"realm_id": "verdant_remnant", "realm_name": "Verdant Remnant", "look": "rift", "floor_index": 1, "floor_count": 3, "floor_name": "Overgrown Gardens", "floor_text": "Herbs.", "guardian_id": "mist_wolf", "items": {}, "qi": 0, "injury": "", "cleared_all": false, "won": true, "next": {"name": "Collapsed Library", "guardian_id": "garden_poacher"}}
+	var card := DelveCard.new()
+	for outcome in ["claimed", "expelled", "closed"]:
+		var r := base.duplicate()
+		r["outcome"] = outcome
+		r["items"] = {"spirit_herb": 4} if outcome == "claimed" else {}
+		r["injury"] = "Broken bones" if outcome == "closed" else ""
+		card.open(r)
+		assert_true(card.visible)
+		assert_eq(card.title_text(), "Verdant Remnant, floor 1/3: Overgrown Gardens")
+		assert_true(card.next_text().contains("Collapsed Library"))
+	assert_eq(DelveCard.gain_text({"injury": "Broken bones"}), "Injured: Broken bones")
+	var done := base.duplicate()
+	done["cleared_all"] = true
+	assert_eq(DelveCard.next_line(done, c, gs.data), "Every floor plundered.")
+	card.free()

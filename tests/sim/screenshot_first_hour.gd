@@ -19,6 +19,7 @@ extends SceneTree
 ## WU-652: `--home-letter` shows a home-news letter with "Travel home (10 days)": letter_home.png.
 ## WU-659: `--outing` shows the outing summary card (3 items and a sect-mate): outing_card.png.
 ## WU-663: `--outing=mate` shows the day-out variant: outing_card_mate.png.
+## WU-677: `--delve[=lose]` (with --region=misty_forest --realm-open) delves Verdant Remnant's first floor: delve_card.png / delve_card_lose.png.
 ## WU-661: `--outing-letter` shows the sect's outing notice with its Join button: letter_outing.png.
 ## WU-643: `-- --letter=<greeting|request>` opens the letter card: letter.png.
 ## WU-642: `-- --friend-thanks=<npc_id>` opens the thank-you gift card: friend_thanks.png.
@@ -618,6 +619,32 @@ func _start() -> void:
 			var today: int = gs.get_node("/root/GameClock").total_days
 			(hud.get("_letter_card") as Control).call("open", "xiao_ling", "Xiao Ling", "Xiao Ling writes from Qingshi Village: \"I began Qi Refining. Come by when the sect lets you go.\"", {}, today, "qingshi_village", 10)
 			hud.call("_update_modal"), "close": func() -> void: (hud.get("_letter_card") as Control).visible = false})
+		special = true
+	var delve_arg := ""  # WU-677
+	for a_d in OS.get_cmdline_user_args():
+		if a_d == "--delve" or a_d == "--delve=lose":
+			delve_arg = a_d
+	if delve_arg != "":
+		var lose := delve_arg == "--delve=lose"
+		shots.append({"name": "delve_card_lose" if lose else "delve_card", "open": func() -> void:
+			hud.get("_banner").visible = false
+			gs.pending_event = ""
+			for n_d: String in ["_encounter", "_dialogue", "_quarrel"]:
+				(hud.get(n_d) as Control).visible = false
+			gs.player.realm_index = 1
+			gs.player.stage = 0 if lose else 6
+			gs.player.add_item("spirit_stone", 50)
+			gs.current_region = "misty_forest"
+			var captured: Array = []
+			var cb := func(r: Dictionary) -> void: captured.append(r)
+			root.get_node("EventBus").secret_realm_floor.connect(cb)
+			gs.enter_secret_realm("verdant_remnant")
+			root.get_node("EventBus").secret_realm_floor.disconnect(cb)
+			(hud.get("_combat_report") as Control).visible = false
+			(hud.get("_pending_moments") as Array).clear()
+			if not captured.is_empty():
+				(hud.get("_delve_card") as Control).call("open", captured[0])
+			hud.call("_update_modal"), "close": func() -> void: (hud.get("_delve_card") as Control).visible = false})
 		special = true
 	if OS.get_cmdline_user_args().has("--outing") or OS.get_cmdline_user_args().has("--outing=mate"):  # WU-659, WU-663
 		var day_kind := OS.get_cmdline_user_args().has("--outing=mate")

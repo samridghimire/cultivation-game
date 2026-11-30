@@ -1434,6 +1434,7 @@ func enter_secret_realm(realm_id: String) -> void:
 		var expelled := SecretRealms.expel(player, data, def, today)
 		var hurt := " (%s)" % Injuries.injury_name(data, expelled["injury"]) if expelled["injury"] != "" else ""
 		EventBus.post("The %s shudders and begins to close. Its barrier hurls you out before you can claim the %s.%s" % [def["name"], floor_def.get("name", ""), hurt], "danger")
+		_emit_delve(def, floor_def, "closed", "", false, {}, 0, String(expelled["injury"]))
 		_pass_time(expelled["days"])
 		return
 	if SecretRealms.roll_rival(data, rng) and not _contest_realm_rival(def):
@@ -1442,14 +1443,42 @@ func enter_secret_realm(realm_id: String) -> void:
 	if guardian != "" and not fight_enemy(data.enemies[guardian]):
 		if _can_act():
 			EventBus.post("You are driven out of the %s." % def["name"], "warning")
+			_emit_delve(def, floor_def, "expelled", guardian, false, {}, 0, "")
 		return
+	var items_before: Dictionary = player.inventory.duplicate()
+	var qi_before := player.qi
 	var result := SecretRealms.claim_floor(player, data, realm_id, today, world_flags, rng)
 	var notes: PackedStringArray = result["notes"]
 	EventBus.post("You claim the treasure of the %s. (%s)" % [result["floor_name"], ", ".join(notes)], "progress")
 	if result["last"]:
 		EventBus.post("You have plundered every floor of the %s." % def["name"], "progress")
 		_receive_inheritance(realm_id)
+	var gained: Dictionary = {}
+	for iid: Variant in player.inventory:
+		var more := int(player.inventory[iid]) - int(items_before.get(iid, 0))
+		if more > 0:
+			gained[iid] = more
+	_emit_delve(def, floor_def, "claimed", guardian, guardian != "", gained, int(player.qi - qi_before), "", bool(result["last"]))
 	_pass_time(result["days"])
+
+
+## WU-677: tells the delve card how a floor went (EventBus.secret_realm_floor).
+func _emit_delve(def: Dictionary, floor_def: Dictionary, outcome: String, guardian: String, won: bool, items: Dictionary, qi_gain: int, injury_id: String, cleared_all: bool = false) -> void:
+	var floors: Array = def.get("floors", [])
+	var upcoming := SecretRealms.next_floor(player, def, GameClock.total_days)
+	var look := "rift"
+	for place: Dictionary in data.regions.get(String(def.get("region", "")), {}).get("places", []):
+		if String(place.get("type", "")) == "secret_realm":
+			look = String(place.get("look", "rift"))
+			break
+	EventBus.secret_realm_floor.emit({
+		"realm_id": String(def.get("id", "")), "realm_name": String(def.get("name", "")), "look": look,
+		"floor_index": floors.find(floor_def) + 1, "floor_count": floors.size(),
+		"floor_name": String(floor_def.get("name", "")), "floor_text": String(floor_def.get("text", "")),
+		"outcome": outcome, "guardian_id": guardian, "won": won, "items": items, "qi": qi_gain,
+		"injury": Injuries.injury_name(data, injury_id) if injury_id != "" else "", "cleared_all": cleared_all,
+		"next": {"name": String(upcoming.get("name", "")), "guardian_id": String(upcoming.get("guardian", ""))} if not upcoming.is_empty() else {},
+	})
 
 
 ## A rival cultivator contests the floor (W-005f): beat them and spare them

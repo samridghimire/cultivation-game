@@ -254,5 +254,8 @@ signal friend_rose(npc_id: String, kind: String, realm: String)
 ## SECT-056: the sect outing ended. {region, days, items: {id: n}, foes_won, contribution, mate_id, favor}.
 @warning_ignore("unused_signal")
 signal outing_finished(summary: Dictionary)
+## WU-677: a delve floor ended (claimed, expelled or closed); see GameState._emit_delve for the keys.
+@warning_ignore("unused_signal")
+signal secret_realm_floor(result: Dictionary)
 ## WU-669: {text, contribution, guests: [{id, name, line}]} after the sect's year-end gathering.
 signal year_end_attended(summary: Dictionary)

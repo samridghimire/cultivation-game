@@ -1260,6 +1260,9 @@ func test_outing_and_friend_cards_by_gamepad() -> void:
 	await _check_card(outing, "outing card (outing)")
 	outing.open({"kind": "mate_day", "region": "qingshi_village", "days": 1, "items": {}, "foes_won": 0, "contribution": 0})
 	await _check_card(outing, "outing card (day out)")
+	var delve: Control = hud.get("_delve_card")  # WU-677
+	delve.open({"realm_name": "Verdant Remnant", "look": "rift", "floor_index": 1, "floor_count": 3, "floor_name": "Overgrown Gardens", "floor_text": "Herbs.", "outcome": "claimed", "guardian_id": "mist_wolf", "won": true, "items": {"spirit_herb": 4}, "qi": 0, "injury": "", "cleared_all": false, "next": {"name": "Collapsed Library", "guardian_id": "garden_poacher"}})
+	await _check_card(delve, "delve card")
 
 	var ye: YearEndCard = hud.get("_year_end_card")
 	for n in [0, 1, 3]:  # WU-669
