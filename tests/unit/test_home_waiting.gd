@@ -157,7 +157,7 @@ func test_season_task_leads_the_arrival_lines_only_when_open() -> void:
 	if hint == "":
 		assert_eq(lines.size(), 3, "no task open: lines unchanged")
 		return
-	assert_eq(lines[0], hint)
+	assert_eq(lines[0], Guidance.tag_season_line(hint, c, gs.data, day))
 	assert_eq(lines.size(), Guidance.HOME_LINES_MAX, "capped")
 	assert_false(lines.has("D"), "the last line made room")
 	c.season_tasks = {"season_key": SeasonTasks.season_key(day), "done": true, "progress": {}}
@@ -174,4 +174,39 @@ func test_note_home_lines_short_trip_still_leads_with_task() -> void:
 	if hint == "":
 		assert_false(gs.world_flags.has("home_lines"))
 	else:
-		assert_eq(String(gs.world_flags["home_lines"][0]), hint)
+		assert_eq(String(gs.world_flags["home_lines"][0]), Guidance.tag_season_line(hint, c, gs.data, GameClock.total_days))
+
+
+## WU-681: the tagged task line carries the count; the "Season tasks n/m done" line is not repeated.
+func test_arrival_lines_name_the_season_task_once() -> void:
+	var gs := _gs()
+	var c := _start()
+	var day := 10
+	var hint := Guidance.season_task_hint(c, gs.data, SeasonTasks.REGION, day)
+	if hint == "":
+		return
+	var waiting := Guidance.home_waiting(c, gs.data, gs.npcs, day)
+	var lines := Guidance.home_arrival_lines(c, gs.data, day, waiting)
+	var n := 0
+	for l in lines:
+		if String(l).begins_with("Season task"):
+			n += 1
+		assert_false(String(l).begins_with("Season tasks"), str(lines))
+	assert_eq(n, 1, str(lines))
+	assert_true(lines[0].begins_with("Season task ("), lines[0])
+	assert_true(lines[0].contains(" this spring): "), lines[0])
+
+
+func test_tag_season_line_leaves_other_lines_alone() -> void:
+	var gs := _gs()
+	var c := _start()
+	assert_eq(Guidance.tag_season_line("Coming up: x", c, gs.data, 10), "Coming up: x")
+	assert_eq(Guidance.tag_season_line("", c, gs.data, 10), "")
+
+
+func test_no_season_task_line_prints_a_stray_period() -> void:
+	var gs := _gs()
+	var c := _start()
+	for day in [10, 100, 190, 280]:
+		var line := Guidance.season_task_hint(c, gs.data, SeasonTasks.REGION, day)
+		assert_false(line.contains(". at ") or line.contains(". in "), line)

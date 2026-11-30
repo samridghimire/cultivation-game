@@ -2825,12 +2825,12 @@ static func season_task_hint(c: CharacterData, data: GameData, region_id: String
 			continue
 		var where := SeasonTasks.where(t, c, data, today)
 		if where.begins_with("at ") and not where.contains(" in "):
-			return "Season task: %s %s (%d/%d)%s" % [t["text"], where, n, int(t["count"]), tail]
+			return "Season task: %s %s (%d/%d)%s" % [String(t["text"]).trim_suffix("."), where, n, int(t["count"]), tail]
 		# GUIDE-313: no local place serves it: remember the one fewest road days away (ties keep the list order).
 		var rank := _region_rank_in(where, data, nearest)
 		if rank >= 0 and rank < far_rank:
 			far_rank = rank
-			far_line = "Season task: %s %s (%d/%d)%s" % [t["text"], where, n, int(t["count"]), tail]
+			far_line = "Season task: %s %s (%d/%d)%s" % [String(t["text"]).trim_suffix("."), where, n, int(t["count"]), tail]
 	if far_line != "":
 		return far_line
 	if SeasonTasks.has_open(c, data, today, "catch") or SeasonTasks.has_open(c, data, today, "gather"):
@@ -2848,6 +2848,21 @@ static func season_task_hint(c: CharacterData, data: GameData, region_id: String
 	var where := SeasonTasks.where(hunt, c, data, today)
 	var place := "" if where == "" else " " + where
 	return "Season task: %s%s, %s (%d in 100) (%d/%d)%s" % [text, place, Combat.odds_word(chance), roundi(chance * 100.0), done, int(hunt["count"]), tail]
+
+
+## WU-681: "Season task (0/3 this winter): Land an Ice Perch at ..." from "Season task: Land an Ice Perch at ...". Other
+## lines, or a season with no tasks, come back unchanged. Pure.
+static func tag_season_line(line: String, c: CharacterData, data: GameData, today: int) -> String:
+	if not line.begins_with("Season task: ") or c == null:
+		return line
+	var tasks := SeasonTasks.list(c, data, today)
+	if tasks.is_empty():
+		return line
+	var done := 0
+	for t: Dictionary in tasks:
+		if bool(t["done"]):
+			done += 1
+	return "Season task (%d/%d this %s): %s" % [done, tasks.size(), Calendar.season_of(today).to_lower(), line.trim_prefix("Season task: ")]
 
 
 ## GUIDE-313: index in `nearest` (regions by road days from Qingshi) of the region a `where` text names ("at X in Misty
@@ -8558,8 +8573,11 @@ static func home_waiting_lines(c: CharacterData, data: GameData, people: Diction
 ## after a long one. `lines` are the WU-644 lines; the result holds at most HOME_LINES_MAX.
 static func home_arrival_lines(c: CharacterData, data: GameData, today: int, lines: PackedStringArray) -> PackedStringArray:
 	var out := lines.duplicate()
-	var task := season_task_hint(c, data, SeasonTasks.REGION, today)
+	var task := tag_season_line(season_task_hint(c, data, SeasonTasks.REGION, today), c, data, today)
 	if task != "":
+		for i in range(out.size() - 1, -1, -1):  # WU-681: the task line already carries the count
+			if out[i].begins_with("Season tasks "):
+				out.remove_at(i)
 		out.insert(0, task)
 	while out.size() > HOME_LINES_MAX:
 		out.remove_at(out.size() - 1)

@@ -2374,7 +2374,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			if weekly_extras and c.alive and (acted == "lend" or acted == "tea" or (at_hall and (acted == "mission" or acted == "sect_report"))):
 				var extras: Array[String] = []
 				for extra: String in steps:
-					if extra.begins_with("Lecture at ") or extra.contains("can teach you") or extra.begins_with("Season task: ") or extra.begins_with("Season task for Qingshi: "):
+					if extra.begins_with("Lecture at ") or extra.contains("can teach you") or extra.begins_with("Season task") or extra.begins_with("Season task for Qingshi"):
 						extras.append(extra)
 				if acted == "lend" or acted == "tea":
 					extras.append_array(hidden_errands)
@@ -2820,7 +2820,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			here_day = gs.get_node("/root/GameClock").total_days
 			var errand_line := ""
 			for errand: String in _next_steps(gs, c, here_day).slice(0, 5):
-				if errand.begins_with("Congratulate ") or errand.begins_with("Season task: ") or errand.begins_with("Season task for Qingshi: "):
+				if errand.begins_with("Congratulate ") or errand.begins_with("Season task") or errand.begins_with("Season task for Qingshi"):
 					errand_line = errand
 					break
 			if errand_line == "" or _act_on_hint(gs, c, done, errand_line, here_day) == "":
@@ -2850,7 +2850,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		if c.alive and hall_back != "" and gs.current_region != hall_back:
 			_walk_to(gs, c, hall_back)
 		return "stage_goal"
-	if line.begins_with("Season task: ") or line.begins_with("Season task for Qingshi: "):
+	if line.begins_with("Season task") or line.begins_with("Season task for Qingshi"):
 		# GUIDE-296: the line names an open catch/gather task a Qingshi place serves; work at it for the week.
 		for t: Dictionary in SeasonTasks.tasks_for(gs.data, day):
 			# GUIDE-300's hunt line drops the text's final "." (catch/gather lines keep it): match without it.

@@ -48,6 +48,8 @@ var _lives_badge: Label  # WU-340: the same gold "!" beside the Lives label whil
 var _hint_icons: Control  # WU-471: the icon column left of the hint label
 var _hint_badge: Label  # WU-284: gold "!" over the first hint when it names a place here
 var _hint_lines: PackedStringArray = []
+var _pill_realm: int = -1
+var _pill_style: StyleBoxFlat
 var _coming_day := -1  ## WU-671: the day of the Next steps card's "Coming up" line, or -1
 var _hint_full := ""  ## GFX-016: the hint text before the line cap.
 var _goal: Label
@@ -1012,7 +1014,10 @@ func _refresh() -> void:
 		_age.tooltip_text += " (%d %s left)" % [years_left, "year" if years_left == 1 else "years"]
 	_age.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS.get(age_cue, Color(0.75, 0.76, 0.8)))
 	var tint := realm_tint(p.realm_index)
-	_realm_pill.add_theme_stylebox_override("panel", realm_pill_style(tint))
+	if _pill_realm != p.realm_index:  # WU-681: the pill style is rebuilt only when the realm changes
+		_pill_realm = p.realm_index
+		_pill_style = realm_pill_style(tint)
+		_realm_pill.add_theme_stylebox_override("panel", _pill_style)
 	_portrait.refresh(p, data, tint)
 	_refresh_lives(p)
 	_realm.text = Cultivation.realm_label(p, data)
@@ -1073,7 +1078,13 @@ func _refresh() -> void:
 	if hint_count > 0 and SeasonBoard.near_village(data, GameState.current_region):
 		one_left = season_one_left_line(season_tasks, season_name)
 		if one_left == "":
-			one_left = SeasonBoard.season_line(season_tasks, season_name)  # WU-639
+			var tagged := false  # WU-681: a Guidance "Season task" line carries the count, so the board's line goes
+			for i in hints.size():
+				if hints[i].begins_with("Season task: "):
+					hints[i] = Guidance.tag_season_line(hints[i], p, data, GameClock.total_days)
+					tagged = true
+			if not tagged:
+				one_left = SeasonBoard.season_line(season_tasks, season_name)  # WU-639
 	_season_task.text = one_left
 	_season_task.visible = one_left != ""
 	_season_soft = one_left != "" and not one_left.begins_with("One more")  # WU-639
