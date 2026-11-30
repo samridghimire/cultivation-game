@@ -83,3 +83,37 @@ func test_yearly_events_recur_in_year_two() -> void:
 	c.sect["reported"] = true
 	var cm := (int(Sects.contest_def(c, data())["month"]) - 1) * Calendar.DAYS_PER_MONTH
 	assert_eq(Sects.days_until_contest(c, data(), cm + Calendar.DAYS_PER_YEAR), 0)
+
+
+## SECT-061: the lecture is named only when close and nothing bigger is near.
+func test_lecture_yields_to_year_end() -> void:
+	var c := _disciple()
+	var day := int(Sects.year_end_def(c, data())["day_min"]) - 20
+	c.sect["lecture_month"] = Sects._month_index(day - 1)  # attended; next lecture in days_left_in_month
+	var want := Sects.days_left_in_month(day)
+	# put the day 5 days before the next month's lecture
+	var d5 := day
+	while Sects.days_until_lecture(c, data(), d5) != 5 and d5 < day + 40:
+		d5 += 1
+		c.sect["lecture_month"] = Sects._month_index(d5)
+	if Sects.days_until_year_end(c, data(), d5) >= 1 and Sects.days_until_year_end(c, data(), d5) <= 30:
+		var line := _at(c, d5)
+		assert_true(line.contains("year-end") and not line.contains("lecture"), line)
+	assert_true(want >= 0)
+
+
+func test_lecture_named_when_close_and_alone() -> void:
+	var c := _disciple()
+	var day := 20  # early year: no year-end/outing/contest within 30 days
+	var near := day
+	while true:
+		c.sect["lecture_month"] = Sects._month_index(near)
+		if Sects.days_until_lecture(c, data(), near) == 5:
+			break
+		near += 1
+	for d: int in [Sects.days_until_year_end(c, data(), near), Sects.days_until_outing(c, data(), near), Sects.days_until_contest(c, data(), near)]:
+		assert_true(d < 1 or d > 30, "setup: nothing big within 30 days")
+	assert_true(_at(c, near).contains("sect lecture"))
+	var far := near - 7  # 12 days before the lecture
+	c.sect["lecture_month"] = Sects._month_index(far)
+	assert_false(Guidance.coming_up_hint(c, data(), {}, {}, "azure_peak", far).contains("lecture"))

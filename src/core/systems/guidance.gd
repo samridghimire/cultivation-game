@@ -3323,6 +3323,9 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 
 ## SECT-059: days within which an event is named by `coming_up_hint`.
 const COMING_UP_DAYS := 60
+## SECT-061: the monthly lecture is named only this close, and not when a year-end/outing/contest is within COMING_UP_BIG_DAYS.
+const COMING_UP_LECTURE_DAYS := 7
+const COMING_UP_BIG_DAYS := 30
 const COMING_UP_MAX_CHARS := 80
 
 
@@ -3348,13 +3351,22 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 	if not c.is_rogue() and data.sects.has(String(c.sect["id"])):
 		var hall_name := Sects.hall_name(data, Sects.home_region(data, String(c.sect["id"])), c)
 		hall = " at " + hall_name if hall_name != "" else ""
+	var d_year := Sects.days_until_year_end(c, data, today)
+	var d_outing := Sects.days_until_outing(c, data, today)
+	var d_contest := Sects.days_until_contest(c, data, today)
+	var d_lecture := Sects.days_until_lecture(c, data, today)
+	var big_soon := false
+	for d: int in [d_year, d_outing, d_contest]:
+		if d >= 1 and d <= COMING_UP_BIG_DAYS:
+			big_soon = true
 	var events: Array[Array] = [
-		[Sects.days_until_year_end(c, data, today), "the year-end gathering" + hall],
-		[Sects.days_until_outing(c, data, today), "the autumn outing" + hall],
-		[Sects.days_until_contest(c, data, today), "the %s%s" % [Sects.contest_name(c, data), hall]],
-		[Sects.days_until_lecture(c, data, today), "the sect lecture" + hall],
+		[d_year, "the year-end gathering" + hall],
+		[d_outing, "the autumn outing" + hall],
+		[d_contest, "the %s%s" % [Sects.contest_name(c, data), hall]],
 		[Calendar.days_left_in_season(today), "the next season's tasks at the elder"],
 	]
+	if d_lecture <= COMING_UP_LECTURE_DAYS and not big_soon:
+		events.append([d_lecture, "the sect lecture" + hall])
 	var tiers: Array = data.family.get("folk_tiers", [])
 	var friend_min := int(tiers[1]["min"]) if tiers.size() > 1 else 40
 	for id: String in data.npcs:

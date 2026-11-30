@@ -550,3 +550,18 @@ func test_sect_contest_reminder_only_on_opening_day() -> void:
 	r = VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", open + 4, c)
 	for line in r:
 		assert_false(String(line).contains("outer-sect contest"))
+
+
+## SECT-061: a long meditation wakes on the first day of the year-end gathering, even away from the hall.
+func test_wake_day_includes_year_end_anywhere() -> void:
+	assert_true(VillageCalendar.WAKE_KINDS.has("year_end") and VillageCalendar.WAKE_KINDS.has("outing") and VillageCalendar.WAKE_KINDS.has("sect_contest"))
+	var c := new_character()
+	c.spiritual_roots = {"fire": 80}
+	c.realm_index = 1
+	Sects.join(c, data(), "azure_cloud_sect")
+	c.sect["reported"] = true
+	var first := int(Sects.year_end_def(c, data())["day_min"])
+	var start := first - 10
+	var w := VillageCalendar.wake_day(data(), {}, {}, [], "qingshi_village", start, 30, c, {})
+	assert_eq(String(w.get("kind", "")), "year_end")
+	assert_eq(int(w.get("day", -1)), first)

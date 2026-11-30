@@ -5,7 +5,8 @@ extends RefCounted
 
 const MAX_REMINDERS := 3
 ## SKIP-001: dated kinds that cut a long meditation short (not markets, forage, seasons, almanac or festival months).
-const WAKE_KINDS := ["festival_day", "festival_active", "hunt", "great_beast", "field", "rent", "request", "secret_realm", "event", "birthday"]
+const WAKE_KINDS := ["festival_day", "festival_active", "hunt", "great_beast", "field", "rent", "request", "secret_realm", "event", "birthday", "year_end", "outing", "sect_contest"]
+const SECT_WAKE_KINDS := ["year_end", "outing", "sect_contest"]  # SECT-061: told even away from the hall
 const KIND_ORDER := ["market", "lecture", "sect_contest", "year_end", "outing", "duty", "hunt", "festival_active", "festival_day", "festival_month", "birthday", "field", "rent", "request", "secret_realm", "event", "forage", "season", "almanac"]
 
 
@@ -41,7 +42,7 @@ static func wake_day(data: GameData, npcs: Dictionary, favor: Dictionary, active
 		var day := int(e["day"])
 		var kind := String(e["kind"])
 		var rid := String(e.get("region", ""))
-		if day <= start or day >= start + span or not WAKE_KINDS.has(kind) or (rid != "" and rid != region_id):
+		if day <= start or day >= start + span or not WAKE_KINDS.has(kind) or (rid != "" and rid != region_id and not SECT_WAKE_KINDS.has(kind)):
 			continue
 		if (kind == "secret_realm" or kind == "event") and not e.has("last_day"):
 			continue  # a realm closing or an event ending is nothing to wake for (only openings carry last_day)
