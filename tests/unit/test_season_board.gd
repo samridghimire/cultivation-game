@@ -137,3 +137,16 @@ func test_task_spots_skip_done_tasks() -> void:
 func test_marker_size_constants_readable() -> void:
 	assert_true(SeasonMarkers.SCALE >= 1.3, "WU-673: the leaf is larger than the first cut")
 	assert_true(SeasonMarkers.PULSE < 0.3)
+
+
+## WU-693: the leaf also marks a place one road from Qingshi (Misty Pond Jetty for the Lotus Bass), by season.
+func test_markers_names_for_nearby_region() -> void:
+	var data: GameData = (Engine.get_main_loop() as SceneTree).root.get_node("GameState").data
+	var bass: Dictionary = {"id": "bass", "kind": "catch", "target": "lotus_bass", "count": 1}
+	var hunt: Dictionary = {"id": "h", "kind": "hunt", "target": "wild_boar", "count": 1}
+	var summer := SeasonMarkers.names_for(data, "misty_forest", [bass, hunt], {}, "summer", 0)
+	assert_true(summer.has("Misty Pond Jetty"), "summer bass marks the misty pond")
+	assert_eq(summer.size(), 1, "a hunt task marks nothing away from Qingshi")
+	assert_eq(SeasonMarkers.names_for(data, "misty_forest", [bass], {"bass": 1}, "summer", 0).size(), 0, "done unmarks")
+	assert_eq(SeasonMarkers.names_for(data, "misty_forest", [bass], {}, "winter", 0).size(), 0, "no bass in winter")
+	assert_eq(SeasonMarkers.names_for(data, "misty_forest", [bass], {}, "summer", 0, "Misty Pond Jetty").size(), 0, "goal place skipped")

@@ -1,6 +1,6 @@
 class_name SeasonMarkers
 extends Node2D
-## WU-639: a small dim leaf over each place that serves an open season task (SeasonBoard.task_spots), in Qingshi only.
+## WU-639: a small dim leaf over each place that serves an open season task (SeasonBoard.task_spots), in Qingshi and regions one road away (WU-693).
 ## Hidden when a place is the GoalMarker's target already. reduce_motion: no bob. Lives in the World.
 
 const COLOR := Color(0.72, 0.95, 0.55, 0.9)  ## the goal chevron's look, green (WU-673: more opaque so it reads at 1280x720)
@@ -30,15 +30,26 @@ func _on_days(_days: int) -> void:
 
 ## Place names to mark for the current region ({} entries skipped when the goal already points there).
 static func spot_names() -> PackedStringArray:
-	var out: PackedStringArray = []
-	if not GameState.has_session() or GameState.current_region != SeasonTasks.REGION:
-		return out
+	if not GameState.has_session():
+		return PackedStringArray()
 	var day := GameClock.total_days
 	var done: Dictionary = GameState.player.season_tasks.get("progress", {}) if String(GameState.player.season_tasks.get("season_key", "")) == SeasonTasks.season_key(day) else {}
 	var goal := GoalMarker.current_target()
-	for s: Dictionary in SeasonBoard.task_spots(GameState.data, GameState.current_region, SeasonTasks.tasks_for(GameState.data, day), done, SeasonTasks.season_name(day), day):
+	return names_for(GameState.data, GameState.current_region, SeasonTasks.tasks_for(GameState.data, day), done, SeasonTasks.season_name(day), day, String(goal.get("place", "")))
+
+
+## WU-693: pure picker. Qingshi and any region one road away mark the places serving an open catch/gather task in
+## `season`; away from Qingshi hunt tasks mark nothing. `goal_place` is skipped (the goal chevron is already there).
+static func names_for(data: GameData, region_id: String, tasks: Array, progress: Dictionary, season: String, day: int, goal_place: String = "") -> PackedStringArray:
+	var out: PackedStringArray = []
+	if not SeasonBoard.near_village(data, region_id):
+		return out
+	var use: Array = tasks
+	if region_id != SeasonTasks.REGION:
+		use = tasks.filter(func(t: Dictionary) -> bool: return String(t.get("kind", "")) != "hunt")
+	for s: Dictionary in SeasonBoard.task_spots(data, region_id, use, progress, season, day):
 		var nm := String(s["interactable_id"])
-		if String(goal.get("place", "")) != nm and not out.has(nm):
+		if goal_place != nm and not out.has(nm):
 			out.append(nm)
 	return out
 
