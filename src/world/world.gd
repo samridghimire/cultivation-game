@@ -1710,6 +1710,8 @@ func _draw() -> void:
 	var snow_layout: Dictionary = WinterSnow.layout(_region, map_size) if winter_snow else {}
 	if winter_snow:
 		_draw_snow_patches(snow_layout)
+	if _season == "Autumn":
+		_draw_autumn_leaves()  # GFX-296
 	_draw_market_ground()
 	if _rain_puddles != null:
 		_rain_puddles.paint_puddles(self)  # GFX-190: above the paths and yards, below every prop and figure
@@ -1758,6 +1760,12 @@ func _draw() -> void:
 
 
 ## GFX-293: scattered snow patches on open ground, a few with bare earth showing through the biggest.
+## GFX-296: fallen leaves on the ground (litter under trees, drifts at walls, a few on road edges).
+func _draw_autumn_leaves() -> void:
+	for l: Dictionary in AutumnLeaves.layout(_region, map_size, _decor)["leaves"]:
+		draw_rect(l["rect"], l["color"])
+
+
 func _draw_snow_patches(layout: Dictionary) -> void:
 	for p: Dictionary in layout["patches"]:
 		var r: Rect2 = p["rect"]
