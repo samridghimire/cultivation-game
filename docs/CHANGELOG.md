@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-01 [GFX-299] Azure Peak, Misty Forest and the marsh looked at in winter and autumn; season lines cut at a whole word.
+- 2026-12-01 [GUIDE-335] The next floor of an open secret realm you have delved leads the Next steps card.
+- 2026-12-01 [SIM-065] The test report lists long trips in year two; the test player stops repeating empty trips home.
+- 2026-12-01 [GFX-300] Summer has its own look: lotus on the ponds, tall grass by the fences, sunflowers by the houses.
+- 2026-12-01 [WU-688] The jetty prompt, the Meditation Rock label and the winter breath checked on screen.
+- 2026-12-01 [C-448] A test confirms a wild boar roams Misty Forest in every season.
+- 2026-12-01 [GUIDE-332] After your first craft and breakthrough, the card suggests a fighting-style teacher, selling your goods or a friend's company.
+- 2026-12-01 [SIM-062] The test player now works on the season's tasks.
+- 2026-12-01 [WU-689] A shortened season line keeps where the task is done.
 - 2026-12-01 [WU-686] The pond jetty sits on the shore; place labels and the [E] prompt keep off villagers.
 - 2026-12-01 [WU-687] The journal's Today page checked at 1280x720 and 1280x800: it fits and scrolls.
 - 2026-12-01 [SIM-056] The second year measured: long quiet stretches of meditation and travel.
