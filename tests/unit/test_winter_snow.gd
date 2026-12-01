@@ -36,3 +36,41 @@ func test_real_regions_have_snow() -> void:
 			continue
 		var l := WinterSnow.layout(reg, Vector2(float(reg["map"]["size"][0]), float(reg["map"]["size"][1])))
 		assert_true((l["patches"] as Array).size() >= 20, rid + " patches")
+
+
+func test_road_banks_are_continuous() -> void:
+	var r := {"id": "t3", "map": {"paths": [[100, 0, 40, 500], [0, 200, 600, 40]]}, "places": []}
+	var l := WinterSnow.layout(r, Vector2(600, 500))
+	var roads: Array[Rect2] = [Rect2(100, 0, 40, 500), Rect2(0, 200, 600, 40)]
+	for road in roads:
+		var horizontal := road.size.x >= road.size.y
+		var length := road.size.x if horizontal else road.size.y
+		var covered := 0.0
+		var edge_len := 0.0
+		for d: Dictionary in l["drifts"]:
+			var rc: Rect2 = d["rect"]
+			if not d.has("road") or d["horizontal"] != horizontal:
+				continue
+			var on_road := rc.grow(1.0).intersects(road) and not road.intersects(rc)
+			if on_road:
+				edge_len += rc.size.x if horizontal else rc.size.y
+		covered = edge_len / (2.0 * length)
+		assert_true(covered >= 0.6, "road edge coverage %.2f" % covered)
+
+
+func test_layout_cached_and_patch_variety() -> void:
+	var r := {"id": "t4", "map": {"paths": []}, "places": []}
+	var a := WinterSnow.layout(r, Vector2(1280, 720))
+	assert_true(a == WinterSnow.layout(r, Vector2(1280, 720)))
+	var min_w := 999.0
+	var max_w := 0.0
+	for p: Dictionary in a["patches"]:
+		min_w = minf(min_w, (p["rect"] as Rect2).size.x)
+		max_w = maxf(max_w, (p["rect"] as Rect2).size.x)
+	assert_true(max_w - min_w > 15.0, "patch sizes vary")
+
+
+func test_dimmed_label_keeps_backing() -> void:
+	assert_true(Interactable.plate_alpha(0.0) == 0.0)
+	assert_true(Interactable.plate_alpha(0.1) >= 0.4 * 0.6)
+	assert_true(Interactable.plate_alpha(1.0) == 0.4)

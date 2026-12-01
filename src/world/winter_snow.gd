@@ -12,6 +12,20 @@ const SCREEN := Vector2(1280, 720)
 
 ## {drifts: Array[{rect: Rect2, h: float}], patches: Array[{rect: Rect2, seed: int, specks: Array[Rect2]}]}
 static func layout(region: Dictionary, map_size: Vector2) -> Dictionary:
+	var key := str(region.get("id", "")) + "|%d,%d" % [int(map_size.x), int(map_size.y)]
+	if region.get("id", "") != "" and _cache.has(key):
+		return _cache[key]
+	var out := _build(region, map_size)
+	if region.get("id", "") != "":
+		_cache[key] = out
+	return out
+
+
+## GFX-295: layouts cached by region id and map size (a region's map never changes while the game runs).
+static var _cache: Dictionary = {}
+
+
+static func _build(region: Dictionary, map_size: Vector2) -> Dictionary:
 	var rid := str(region.get("id", ""))
 	var map: Dictionary = region.get("map", {})
 	var rng := RandomNumberGenerator.new()
@@ -49,37 +63,46 @@ static func layout(region: Dictionary, map_size: Vector2) -> Dictionary:
 			if not skip and _clear(r, roads, solids, banks[i], spots, map_size):
 				drifts.append({"rect": r, "h": h})
 			x += w + rng.randf_range(4.0, 20.0)
-	for road: Rect2 in roads:  # both edges of every road, a drift every 24-48 px
+	for road: Rect2 in roads:  # GFX-295: a continuous ragged bank along both edges of every road
 		var horizontal := road.size.x >= road.size.y
+		var limit := road.end.x if horizontal else road.end.y
 		for side in [-1, 1]:
-			var t := (road.position.x if horizontal else road.position.y) + rng.randf_range(0.0, 24.0)
-			var limit := road.end.x if horizontal else road.end.y
-			while t < limit - 20.0:
-				var w := rng.randf_range(16.0, 30.0)
-				var h := rng.randf_range(4.0, 9.0)
+			var t := (road.position.x if horizontal else road.position.y) + rng.randf_range(0.0, 8.0)
+			while t < limit - 16.0:
+				var w := minf(rng.randf_range(16.0, 64.0), limit - t)
+				var h := rng.randf_range(3.0, 8.0)
 				var r: Rect2
 				if horizontal:
 					r = Rect2(t, (road.position.y - h) if side < 0 else road.end.y, w, h)
 				else:
 					r = Rect2((road.position.x - h) if side < 0 else road.end.x, t, h, w)
 				if _clear(r, roads, solids, Rect2(), spots, map_size):
-					drifts.append({"rect": r, "h": h})
-				t += rng.randf_range(24.0, 48.0)
+					drifts.append({"rect": r, "h": h, "road": true, "side": side, "horizontal": horizontal, "seed": rng.randi()})
+				t += w - rng.randf_range(0.0, 6.0) + (rng.randf_range(0.0, 12.0) if rng.randf() < 0.3 else 0.0)
 	var count := clampi(roundi(PATCHES_PER_SCREEN * map_size.x * map_size.y / (SCREEN.x * SCREEN.y)), 20, 160)
 	var patches: Array = []
 	var tries := 0
-	while patches.size() < count and tries < count * 6:
+	var cluster_left := 0
+	var anchor := Vector2.ZERO
+	while patches.size() < count and tries < count * 8:
 		tries += 1
-		var size := Vector2(rng.randf_range(18.0, 70.0), rng.randf_range(10.0, 34.0))
-		var pos := Vector2(rng.randf_range(10.0, maxf(11.0, map_size.x - size.x - 10.0)), rng.randf_range(10.0, maxf(11.0, map_size.y - size.y - 10.0)))
+		var size := Vector2(rng.randf_range(8.0, 40.0), rng.randf_range(6.0, 24.0))
+		var pos: Vector2
+		if cluster_left > 0:  # GFX-295: patches come in groups of 2-4 lying near each other
+			pos = anchor + Vector2(rng.randf_range(-50.0, 50.0), rng.randf_range(-30.0, 30.0))
+			cluster_left -= 1
+		else:
+			pos = Vector2(rng.randf_range(10.0, maxf(11.0, map_size.x - size.x - 10.0)), rng.randf_range(10.0, maxf(11.0, map_size.y - size.y - 10.0)))
+			anchor = pos
+			cluster_left = rng.randi_range(1, 3)
 		var r := Rect2(pos, size)
 		if not _clear(r, roads, solids, Rect2(), spots, map_size):
 			continue
 		var specks: Array[Rect2] = []
-		if size.x > 48.0:  # the largest patches show bare earth through
+		if size.x > 24.0:  # the larger patches show bare earth through
 			for k in 2:
 				specks.append(Rect2(pos + Vector2(rng.randf_range(0.25, 0.7) * size.x, rng.randf_range(0.3, 0.6) * size.y), Vector2(3, 2)))
-		patches.append({"rect": r, "seed": rng.randi(), "specks": specks})
+		patches.append({"rect": r, "seed": rng.randi(), "specks": specks, "rim": rng.randf() < 0.4})
 	return {"drifts": drifts, "patches": patches}
 
 

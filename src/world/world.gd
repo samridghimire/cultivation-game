@@ -1761,6 +1761,8 @@ func _draw() -> void:
 func _draw_snow_patches(layout: Dictionary) -> void:
 	for p: Dictionary in layout["patches"]:
 		var r: Rect2 = p["rect"]
+		if bool(p.get("rim", false)):  # GFX-295: old snow with a thin bare-earth rim
+			_fill_poly(Scenery.ragged_outline(r.grow(2.0), int(p["seed"]), minf(r.size.y, 10.0), 3.0), Color(0.42, 0.36, 0.26, 0.4))
 		_fill_poly(Scenery.ragged_outline(r.grow(1.0), int(p["seed"]), minf(r.size.y, 10.0), 3.0), Color(0.62, 0.7, 0.82, 0.35))
 		_fill_poly(Scenery.ragged_outline(r, int(p["seed"]), minf(r.size.y, 10.0), 3.0), Color(0.95, 0.97, 1.0, 0.75))
 		for sp: Rect2 in p["specks"]:
@@ -1768,12 +1770,45 @@ func _draw_snow_patches(layout: Dictionary) -> void:
 
 
 ## GFX-293: soft white banks against walls, fences and road edges: stacked rounded mounds with a blue-grey lower edge.
+## GFX-295: road banks have an irregular top edge (stacked rects) and their shadow falls on the road side only.
 func _draw_snow_drifts(layout: Dictionary) -> void:
 	for d: Dictionary in layout["drifts"]:
 		var r: Rect2 = d["rect"]
+		if d.has("road"):
+			_draw_road_bank(d)
+			continue
 		draw_rect(Rect2(r.position + Vector2(1, 2), r.size - Vector2(2, 1)), Color(0.55, 0.64, 0.8, 0.8))
 		draw_rect(Rect2(r.position + Vector2(1, 0), r.size - Vector2(2, 3)), Color(0.95, 0.97, 1.0))
 		draw_rect(Rect2(r.position + Vector2(r.size.x * 0.2, -1), Vector2(r.size.x * 0.55, maxf(r.size.y * 0.5, 2.0))), Color(1, 1, 1))
+
+
+func _draw_road_bank(d: Dictionary) -> void:
+	var r: Rect2 = d["rect"]
+	var horizontal: bool = d["horizontal"]
+	var side: int = d["side"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(d["seed"])
+	var along := r.size.x if horizontal else r.size.y
+	var depth := r.size.y if horizontal else r.size.x
+	var shadow := 1.5  # the blue shadow hugs the road side
+	var snow := Color(0.95, 0.97, 1.0)
+	var steps := maxi(2, int(along / 14.0))
+	for i in steps:
+		var a0 := along * float(i) / steps
+		var a1 := along * float(i + 1) / steps
+		var dep := depth * rng.randf_range(0.55, 1.0)  # each stacked rect reaches a different depth: a ragged top
+		var road_edge_first := side > 0  # the road lies at the low coordinate for a bank on the high side
+		var lo := 0.0 if road_edge_first else depth - dep
+		var seg: Rect2
+		var sh: Rect2
+		if horizontal:
+			seg = Rect2(r.position + Vector2(a0, lo), Vector2(a1 - a0 + 1.0, dep))
+			sh = Rect2(seg.position.x, seg.position.y + (0.0 if road_edge_first else dep - shadow), seg.size.x, shadow)
+		else:
+			seg = Rect2(r.position + Vector2(lo, a0), Vector2(dep, a1 - a0 + 1.0))
+			sh = Rect2(seg.position.x + (0.0 if road_edge_first else dep - shadow), seg.position.y, shadow, seg.size.y)
+		draw_rect(seg, snow)
+		draw_rect(sh, Color(0.55, 0.64, 0.8, 0.8))
 
 
 ## GFX-293: a white rim and a broken pale-blue inner line round the frozen pond.
