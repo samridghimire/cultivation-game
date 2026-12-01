@@ -104,3 +104,11 @@ func test_overlay_dim_follows_cycle() -> void:
 	o.show_skip({"title": "Resting", "days": 3, "lines": []}, true)
 	assert_true(absf(o._dim.color.a - 0.25) < 0.001)
 	o.queue_free()
+
+
+## GFX-294: house windows glow brighter in Winter.
+func test_night_glow_winter_boost() -> void:
+	var g := NightGlow.new()
+	assert_eq(g.boost, 1.0)
+	assert_true(NightGlow.WINTER_BOOST > 1.0)
+	g.free()

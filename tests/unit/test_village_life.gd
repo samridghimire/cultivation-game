@@ -3,7 +3,7 @@ extends TestCase
 
 
 func test_smoke_is_small_and_thinner_in_summer() -> void:
-	var spring := VillageLife.make_smoke(Vector2.ZERO, "Spring", false)
+	var spring := VillageLife.make_smoke(Vector2.ZERO, "Autumn", false)
 	var summer := VillageLife.make_smoke(Vector2.ZERO, "Summer", false)
 	assert_true(spring.amount <= VillageLife.MAX_SMOKE_AMOUNT)
 	assert_true(summer.amount < spring.amount)
@@ -60,3 +60,34 @@ func test_smithy_chimney_smokes() -> void:
 		vl.free()
 	var off := PixelPlace.smithy_smoke_offset(Vector2(110, 80))
 	assert_true(off.y < 0.0 and off.x > 0.0, "above and right of the shop centre")
+
+
+## GFX-294: chimneys smoke only in Autumn and Winter; spring and summer emitters stay silent.
+func test_smoke_only_in_cold_seasons() -> void:
+	for season: String in ["Autumn", "Winter"]:
+		var p := VillageLife.make_smoke(Vector2.ZERO, season, false)
+		assert_true(p.emitting)
+		p.free()
+	for season: String in ["Spring", "Summer"]:
+		var p := VillageLife.make_smoke(Vector2.ZERO, season, false)
+		assert_false(p.emitting)
+		p.free()
+
+
+## GFX-294: breath puffs are Winter-only, off under reduced motion, 3-5 s apart per figure, and fade within 0.8 s.
+func test_winter_breath_rules() -> void:
+	assert_true(WinterBreath.active(true, false))
+	assert_false(WinterBreath.active(true, true))
+	assert_false(WinterBreath.active(false, false))
+	for id in 30:
+		var g := WinterBreath.gap_for(id, 3)
+		assert_true(g >= 3.0 and g <= 5.0)
+	assert_eq(WinterBreath.gap_for(7, 2), WinterBreath.gap_for(7, 2))
+	assert_true(WinterBreath.alpha_at(0.0) > WinterBreath.alpha_at(0.6))
+	assert_eq(WinterBreath.alpha_at(0.8), 0.0)
+	var b := WinterBreath.new()
+	b.setup(false, false)
+	assert_false(b.is_processing())
+	b.setup(true, false)
+	assert_true(b.is_processing())
+	b.free()

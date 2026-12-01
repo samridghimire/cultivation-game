@@ -66,6 +66,7 @@ var _critters: CritterLayer  # GFX-086: hens, ducks, butterflies
 var _cloud_wisps: CloudWisps  # GFX-113: drifting wisps over a mountain region (map.high.wisps)
 var _mist_bands: MistBands  # GFX-091: drifting mist over misty regions
 var _village_life: VillageLife
+var _winter_breath: WinterBreath  # GFX-294
 var _market_life: MarketLife  # GFX-119
 var _court_drill: CourtDrill  # GFX-241
 var _contest_stage: ContestStage  # GFX-253
@@ -212,6 +213,7 @@ func _on_time_skipped(days: int, _summary: Dictionary) -> void:
 	if _night_glow == null:
 		_night_glow = NightGlow.new()
 		add_child(_night_glow)
+	_night_glow.boost = NightGlow.WINTER_BOOST if _season == "Winter" else 1.0
 	_night_glow.setup(_region.get("map", {}).get("landmarks", []), _region.get("places", []))
 	var cycle_len := total / cycles
 	_day_tween = create_tween()
@@ -582,6 +584,11 @@ func _refresh_village_life() -> void:
 		_village_life.name = "VillageLife"
 		add_child(_village_life)
 	_village_life.setup(_region, _season, _weather_kind, MotionFx.reduced(), map_size)
+	if _winter_breath == null:
+		_winter_breath = WinterBreath.new()
+		_winter_breath.name = "WinterBreath"
+		add_child(_winter_breath)
+	_winter_breath.setup(GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter", MotionFx.reduced())
 	if _water_life == null:
 		_water_life = WaterLife.new()
 		_water_life.name = "WaterLife"

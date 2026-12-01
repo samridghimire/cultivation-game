@@ -30,6 +30,11 @@ var _seed := 0
 var _count := 0
 
 
+## GFX-294: chimneys smoke only when the cold calls for a fire: Autumn and Winter.
+static func smoke_runs(season: String) -> bool:
+	return season == "Autumn" or season == "Winter"
+
+
 ## A smoke emitter at `pos` (a chimney top): few grey puffs rising with a sway; fewer in summer.
 static func make_smoke(pos: Vector2, season: String, reduce_motion: bool) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
@@ -50,7 +55,7 @@ static func make_smoke(pos: Vector2, season: String, reduce_motion: bool) -> CPU
 	fade.set_color(1, Color(1, 1, 1, 0.0))
 	p.color_ramp = fade
 	p.local_coords = false
-	p.emitting = not reduce_motion
+	p.emitting = not reduce_motion and smoke_runs(season)
 	p.z_index = 40
 	return p
 
@@ -108,6 +113,7 @@ func setup(region: Dictionary, season: String, weather: String, reduce_motion: b
 			var smoke := make_smoke(ppos + PixelPlace.smithy_smoke_offset(psize), season, reduce_motion)
 			smoke.name = "SmithySmoke"
 			smoke.amount = 8
+			smoke.emitting = not reduce_motion  # a forge burns in every season
 			add_child(smoke)
 	set_process(not reduce_motion)
 	queue_redraw()

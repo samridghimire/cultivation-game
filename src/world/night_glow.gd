@@ -4,6 +4,9 @@ extends Node2D
 ## Additive blending, so the CanvasModulate night tint does not hide them.
 
 var _spots: Array[Vector3] = []  ## x, y, radius
+## GFX-294: windows burn brighter in Winter (1.0 otherwise).
+const WINTER_BOOST := 1.35
+var boost: float = 1.0
 var strength: float = 0.0:
 	set(v):
 		strength = v
@@ -73,4 +76,4 @@ func _draw() -> void:
 			continue
 		for i in 3:
 			var r := s.z * (1.0 - 0.3 * i)
-			draw_circle(Vector2(s.x, s.y), r, Color(0.55, 0.35, 0.12, 0.5 * strength))
+			draw_circle(Vector2(s.x, s.y), r, Color(0.55, 0.35, 0.12, minf(0.5 * strength * boost, 0.9)))
