@@ -11,20 +11,21 @@ static var _cache: Dictionary = {}
 
 ## {pads: Array[{pos: Vector2, r: float}], lotus: Array[Vector2], clumps: Array[Vector2], sunflowers: Array[Vector2]}
 ## (all empty outside Summer).
-static func layout(region: Dictionary, map_size: Vector2, season: String) -> Dictionary:
+## GFX-301: `stands` are where named people stand (their labels float above); pads keep off the jetty as drawn and off those labels.
+static func layout(region: Dictionary, map_size: Vector2, season: String, stands: Array = []) -> Dictionary:
 	if season != "Summer":
 		return {"pads": [], "lotus": [], "clumps": [], "sunflowers": []}
 	var rid := str(region.get("id", ""))
 	var key := "%s|%d,%d" % [rid, int(map_size.x), int(map_size.y)]
 	if rid != "" and _cache.has(key):
 		return _cache[key]
-	var out := _build(region, map_size)
+	var out := _build(region, map_size, stands)
 	if rid != "":
 		_cache[key] = out
 	return out
 
 
-static func _build(region: Dictionary, map_size: Vector2) -> Dictionary:
+static func _build(region: Dictionary, map_size: Vector2, stands: Array) -> Dictionary:
 	var map: Dictionary = region.get("map", {})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(str(region.get("id", "")) + "|summer_touches")
@@ -43,23 +44,28 @@ static func _build(region: Dictionary, map_size: Vector2) -> Dictionary:
 		match str(lm.get("kind", "")):
 			"jetty":
 				keep.append(r.grow(10.0))
+				keep.append((Scenery.jetty_layout(region, lm)["rect"] as Rect2).grow(12.0))  # GFX-301: the jetty as drawn
+	var labels: Array[Rect2] = []
+	for st in stands:
+		labels.append(Rect2((st as Vector2) + Vector2(-56, -36), Vector2(112, 46)))
 	for lm: Dictionary in map.get("landmarks", []):
 		var r := _rect(lm)
 		match str(lm.get("kind", "")):
 			"pond":
-				var want := 7
+				var want := 8
 				var tries := 0
 				var made := 0
-				while made < want and tries < 80:
+				while made < want and tries < 240:
 					tries += 1
 					var a := rng.randf() * TAU
 					var d := sqrt(rng.randf()) * 0.62
 					var at := r.get_center() + Vector2(cos(a) * r.size.x * 0.5 * d, sin(a) * r.size.y * 0.5 * d)
-					var pr := rng.randf_range(4.0, 6.0)
-					if _hits(Rect2(at - Vector2(pr, pr), Vector2(pr, pr) * 2.0), keep):
+					var pr := rng.randf_range(6.0, 8.0)  # GFX-301: ~1.5x larger so they read
+					var box := Rect2(at - Vector2(pr, pr), Vector2(pr, pr) * 2.0)
+					if _hits(box, keep) or (tries < 160 and _hits(box, labels)):
 						continue
 					pads.append({"pos": at.round(), "r": pr})
-					if lotus.size() < 3 and made % 2 == 1:
+					if lotus.size() < 3 and made % 3 == 1:
 						lotus.append(at.round())
 					made += 1
 			"fence":

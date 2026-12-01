@@ -1776,7 +1776,7 @@ func _draw_autumn_leaves() -> void:
 func _draw_summer_touches() -> void:
 	if _season != "Summer":
 		return
-	var lay := SummerTouches.layout(_region, map_size, _season)
+	var lay := SummerTouches.layout(_region, map_size, _season, _named_stands().values())
 	for p: Dictionary in lay["pads"]:
 		var at: Vector2 = p["pos"]
 		var pr: float = p["r"]
@@ -1862,14 +1862,21 @@ func _draw_pond_rims(map: Dictionary) -> void:
 	for lm: Dictionary in map.get("landmarks", []):
 		if str(lm.get("kind", "")) != "pond":
 			continue
-		var sz := _vec(lm["size"])
-		draw_set_transform(_vec(lm["pos"]), 0.0, Vector2(1.0, sz.y / maxf(sz.x, 1.0)))
-		var rad := sz.x / 2.0
-		draw_arc(Vector2.ZERO, rad + 1.0, 0.0, TAU, 48, Color(0.96, 0.98, 1.0), 2.0)
+		var half := _vec(lm["size"]) / 2.0
+		var c := _vec(lm["pos"])
+		var pseed := hash(str(lm["pos"]))
+		var outer := PackedVector2Array()  # GFX-301: the snow edge hugs the pond's real (irregular) bank, not the landmark ellipse
+		var inner := PackedVector2Array()
+		for i in 49:
+			var ang := TAU * float(i) / 48.0
+			var e := Scenery.pond_edge(ang, pseed)
+			var dir := Vector2(cos(ang), sin(ang))
+			outer.append(c + dir * half * e + dir * 1.5)
+			inner.append(c + dir * half * (e - 0.1))
+		draw_polyline(outer, Color(0.96, 0.98, 1.0), 2.0)
 		for i in 10:
-			var a := TAU * float(i) / 10.0
-			draw_arc(Vector2.ZERO, rad - 3.0, a, a + 0.38, 5, Color(0.7, 0.84, 0.95, 0.8), 1.0)
-		draw_set_transform(Vector2.ZERO)
+			var from := i * 4
+			draw_polyline(inner.slice(from, from + 3), Color(0.7, 0.84, 0.95, 0.8), 1.0)
 
 
 ## GFX-131: the village square's packed earth (under the roads).
@@ -3359,6 +3366,17 @@ func _draw_jetty(lm: Dictionary) -> void:
 	var post := Color("2e2218")
 	for post_rect: Rect2 in Scenery.jetty_posts(_region, lm, _jetty_stage()):  # WU-500: only posts in or at the water
 		draw_rect(post_rect, post)
+	if bool(look["rail"]):  # GFX-301: a rail along both long edges: dark rail with a lit top
+		var rail := Color("3a2a1c")
+		var lit := Color("a88a5c")
+		if vertical:
+			for rx in [r.position.x - 1.0, r.end.x - 1.0]:
+				draw_rect(Rect2(rx, r.position.y, 2.0, r.size.y), rail)
+				draw_rect(Rect2(rx, r.position.y, 2.0, 2.0), lit)
+		else:
+			for ry in [r.position.y - 1.0, r.end.y - 1.0]:
+				draw_rect(Rect2(r.position.x, ry, r.size.x, 2.0), rail)
+				draw_rect(Rect2(r.position.x, ry, 2.0, 2.0), lit)
 	if bool(look["lantern"]):  # a lantern post at the shore end
 		var shore := Vector2(full.get_center().x, full.end.y if toward < 0 else full.position.y) if vertical else Vector2(full.end.x if toward < 0 else full.position.x, full.get_center().y)
 		draw_rect(Rect2(shore + Vector2(-1, -22), Vector2(3, 22)), Color("5a4028"))

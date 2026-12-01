@@ -454,15 +454,15 @@ static func lend_spot(region: Dictionary, npc_pos: Vector2, gap: float = 40.0, r
 ## whether the planks still have gaps, and whether the lantern post stands.
 static func jetty_stage_look(stage: int) -> Dictionary:
 	if stage < 0:  # RV-019: not the village project's jetty: a plain, whole walkway with no lantern post
-		return {"frac": 1.0, "gaps": false, "lantern": false}
+		return {"frac": 1.0, "gaps": false, "lantern": false, "rail": false}
 	match clampi(stage, 0, 3):
 		0:
-			return {"frac": 0.0, "gaps": false, "lantern": false}
+			return {"frac": 0.0, "gaps": false, "lantern": false, "rail": false}
 		1:
-			return {"frac": 0.5, "gaps": false, "lantern": false}
+			return {"frac": 0.5, "gaps": false, "lantern": false, "rail": false}
 		2:
-			return {"frac": 1.0, "gaps": true, "lantern": false}
-	return {"frac": 1.0, "gaps": false, "lantern": true}
+			return {"frac": 1.0, "gaps": true, "lantern": false, "rail": true}  # GFX-301: a rail along the open side from stage 2
+	return {"frac": 1.0, "gaps": false, "lantern": true, "rail": true}
 
 
 ## WU-502: how the Village Herb Slope looks at terrace project `stage` (0..3; -1 = no project): stone `edging` round the bed, stepped

@@ -27,3 +27,20 @@ func test_pads_avoid_jetty_and_cached() -> void:
 	for p: Dictionary in a["pads"]:
 		assert_false(jetty.has_point(p["pos"]))
 	assert_true(a == SummerTouches.layout(_region(), Vector2(600, 500), "Summer"))
+
+
+func test_pads_avoid_standing_people_and_are_larger() -> void:
+	var stands: Array = [Vector2(200, 200)]
+	var a := SummerTouches.layout({"id": "t_region2", "map": _region()["map"], "places": []}, Vector2(600, 500), "Summer", stands)
+	assert_true((a["pads"] as Array).size() >= 3)
+	var label := Rect2(Vector2(200, 200) + Vector2(-56, -36), Vector2(112, 46))
+	var hit := 0
+	for p: Dictionary in a["pads"]:
+		assert_true(float(p["r"]) >= 6.0)
+		if label.has_point(p["pos"]):
+			hit += 1
+	assert_true(hit <= 1)  # the label band is skipped for all but a last-resort pad
+
+
+func test_snowy_plate_is_stronger() -> void:
+	assert_true(Interactable.plate_alpha(1.0, true) > Interactable.plate_alpha(1.0))

@@ -1043,7 +1043,7 @@ func _draw_label() -> void:
 	var mark_w := name_mark_width()
 	if mark_w > 0.0:
 		plate = plate.grow_individual(mark_w + 2.0, 0.0, 0.0, 0.0)
-	_label_node.draw_rect(plate, Color(0.05, 0.05, 0.07, plate_alpha(fade)))
+	_label_node.draw_rect(plate, Color(0.05, 0.05, 0.07, plate_alpha(fade, winter)))
 	# A dark outline first so the name reads on any ground (GFX-015, GFX-052).
 	_label_node.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE, 4, paint["outline"])
 	_label_node.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE, paint["fill"])
@@ -1054,10 +1054,11 @@ func _draw_label() -> void:
 
 ## GFX-295: the dark plate behind a name keeps most of its strength when the label is dimmed (never below 60%),
 ## so a far name stays readable on pale snow.
-static func plate_alpha(fade: float) -> float:
+## GFX-301: on snowy ground the plate is stronger (0.58), since grey text on pale grey was hard to read.
+static func plate_alpha(fade: float, snowy: bool = false) -> float:
 	if fade <= 0.0:
 		return 0.0
-	return 0.4 * lerpf(0.6, 1.0, clampf(fade, 0.0, 1.0))
+	return (0.58 if snowy else 0.4) * lerpf(0.6, 1.0, clampf(fade, 0.0, 1.0))
 
 
 ## Fill and outline colours of a name label at `fade` (0..1): a far label's fill moves toward a muted tone
