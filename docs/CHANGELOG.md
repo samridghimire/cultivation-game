@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-01 [WU-686] The pond jetty sits on the shore; place labels and the [E] prompt keep off villagers.
+- 2026-12-01 [WU-687] The journal's Today page checked at 1280x720 and 1280x800: it fits and scrolls.
+- 2026-12-01 [SIM-056] The second year measured: long quiet stretches of meditation and travel.
+- 2026-12-01 [GUIDE-331] Near the end of a season, the season task line says what finishing the set pays.
+- 2026-12-01 [GFX-298] Autumn leaves pile in clumps, and tufts, pebbles and flowers dot the open grass.
+- 2026-12-01 [GFX-297] Winter roads have ragged snow banks without a bright edge line, and yards look snow-dusted.
+- 2026-12-01 [SIM-061] The test player delivers friends' requests and travels for a first weapon.
+- 2026-12-01 [WU-685] The journal's Today page lists what friends and customers have asked of you.
+- 2026-12-01 [SEASON-028] Away from home, the card tells you which season task waits in Qingshi and how many days the road takes.
+- 2026-12-01 [SIM-060] The test-player report shows each seed's most-shown card lines.
 - 2026-12-01 [WU-684] The [E] chip and the winter checked on screen; the arrival banner no longer covers the status card.
 - 2026-12-01 [GUIDE-329] Without a weapon or armour, the card names a cheap piece sold nearby and how much it improves your odds.
 - 2026-12-01 [GUIDE-330] A friend's request stays on the Next steps card until it is done, with where to find the item.
