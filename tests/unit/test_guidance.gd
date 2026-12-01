@@ -8507,6 +8507,7 @@ func test_first_gear_hint_names_a_piece_with_odds() -> void:  # GUIDE-329
 	d.enemies["crag_goat"] = saved
 	assert_true(line.begins_with("Buy a ") and line.contains(" -> ") and line.ends_with(" in 100."), "names a piece with before -> after odds: " + line)
 	assert_true(line.contains("Ridge Hermit's Stall") and line.contains("stones"), "seller and price: " + line)
+	assert_false(line.begins_with("Buy a ") and "aeiou".contains(line.substr(6, 1).to_lower()), "a/an before the item: " + line)  # REVIEW
 	assert_true(c.equipment.is_empty() and c.item_count("spirit_stone") == 400, "the player is untouched")
 
 

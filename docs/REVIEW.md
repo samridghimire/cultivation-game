@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 7a2782a
+Last reviewed commit: 339dd33
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2845,3 +2845,15 @@ Last reviewed commit: 7a2782a
     deleted test file) means a conflict went wrong. GUIDE-327's line is unreachable with shipped data (every profession has a
     rank-0 starter recipe; worker follow-up). GFX-294 had no render; GFX-296 checks `_season == "Autumn"` directly (fine:
     `ground_season` only remaps Winter). Renders not re-viewed by me.
+- 2026-12-01 (reviewer, 2nd run): reviewed 7a2782a..339dd33 (GUIDE-330, GUIDE-329, WU-684, SIM-060, SEASON-028, WU-685, SIM-061,
+  GFX-297, GFX-298, GUIDE-331; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (yard snow, leaf clumps and ground detail are drawn); no SAVE_VERSION change (no new persistent state). SEASON-027's
+  restored files are intact; no task diff touched files outside its scope this time.
+  - Fixed (one [REVIEW] commit): GUIDE-329's first-gear line read "Buy a Iron Sword" / "Buy a Iron Scale Armor" and
+    GUIDE-330's friend-request line "needs a <item>" for any vowel-initial item; both now use `Text.a`. The --firsts
+    sim matchers accept "a"/"an"; the GUIDE-329 test asserts the article.
+  - Notes (not filed): `asked_of_you` (WU-685) does not drop requests whose friend left the breakthrough gate (like
+    `FriendAid.journal_rows`; the daily `FriendAid.prune` clears them). `first_gear_hint` runs `fair_fights` once per
+    affordable grade-1 offer on every quiet-half-year card build; fine with 8 grade-1 pieces, worth caching if gear grows.
+    SEASON-028 spec steps 4-5 (sim acts on the trip lines, SIM-047 refresh) and GUIDE-329's --firsts measurement are open
+    worker follow-ups. Renders not re-viewed by me.

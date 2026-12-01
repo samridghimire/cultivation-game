@@ -3508,11 +3508,11 @@ static func friend_aid_hint(c: CharacterData, data: GameData, people: Dictionary
 		return String(merchant_place(data, r, item_id).get("display_name", ""))
 	var far := nearest_selling(c, data, region_id, sold)
 	if not far.is_empty():
-		return "%s needs a %s: sold by the %s %s (%d stones), %s." % [npc.name, item_name, far["result"], _far_where(c, data, region_id, far), int(item.get("price", 0)), left_text]
+		return "%s needs %s: sold by the %s %s (%d stones), %s." % [npc.name, Text.a(item_name), far["result"], _far_where(c, data, region_id, far), int(item.get("price", 0)), left_text]
 	var place := herb_place(c, data, item_id, region_id, today)
 	if place != "":
-		return "%s needs a %s: gather it at %s, %s." % [npc.name, item_name, place, left_text]
-	return "%s needs a %s: %s." % [npc.name, item_name, left_text]
+		return "%s needs %s: gather it at %s, %s." % [npc.name, Text.a(item_name), place, left_text]
+	return "%s needs %s: %s." % [npc.name, Text.a(item_name), left_text]
 
 
 ## WU-685: the journal's "Asked of you" rows, soonest deadline first: one per open friend request (FriendAid) and open
@@ -3678,7 +3678,7 @@ static func first_gear_hint(c: CharacterData, data: GameData, region_id: String,
 		return ""
 	var o: Dictionary = winner["offer"]
 	var where := "" if String(o["region"]) == region_id else " in %s" % _region_name(data, String(o["region"]))
-	return "Buy a %s at %s%s (%d stones): %s %d -> %d in 100." % [data.items[o["item"]].get("name", o["item"]), o["seller"], where, int(o["price"]), winner["fight"], winner["before"], winner["after"]]
+	return "Buy %s at %s%s (%d stones): %s %d -> %d in 100." % [Text.a(String(data.items[o["item"]].get("name", o["item"]))), o["seller"], where, int(o["price"]), winner["fight"], winner["before"], winner["after"]]
 
 
 ## GUIDE-309: while the next stage is STAGE_GOAL_MIN_DAYS+ days of meditation away (the quiet half-year), the best never-done

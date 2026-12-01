@@ -34,7 +34,7 @@ static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list 
 static var hints_at_log: Array = []
 static var hints_at_done := {}
 static var hints_at_seed := 0
-const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Explore ", "Invite ", "Bring ", " needs a ", "Buy a "]  # SIM-061: friend-request and first-gear lines; SIM-048: friend and practice lines added
+const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Explore ", "Invite ", "Bring ", " needs a", "Buy a"]  # SIM-061: friend-request and first-gear lines; SIM-048: friend and practice lines added
 static var fight_origin := "other"
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
 static var follow_defence := false
@@ -2501,7 +2501,7 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 			if l.contains("join") or l.begins_with("Invite") or l.begins_with("Explore") or l.contains("request") or l.contains("sect-mate"):
 				print("  [SIM-058] day %d: card: %s" % [day, l.substr(0, 150)])
 	for line: String in card_top:
-		if line.begins_with("Buy a "):  # GUIDE-329: a first weapon or armour the card names
+		if line.begins_with("Buy a ") or line.begins_with("Buy an "):  # GUIDE-329: a first weapon or armour the card names
 			var gear_id := _gear_id_in_line(gs, line)
 			if gear_id != "" and c.item_count("spirit_stone") >= int(gs.data.items[gear_id].get("price", 0)):
 				var home: String = gs.current_region
@@ -2526,7 +2526,7 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 					gear_far_log["acted"] += 0 if shop == home else 1
 					return "first_gear"
 			continue
-		if line.begins_with("Bring ") or line.contains(" needs a "):  # SIM-061: GUIDE-330's friend-request line
+		if line.begins_with("Bring ") or line.contains(" needs a ") or line.contains(" needs an "):  # SIM-061: GUIDE-330's friend-request line
 			var aided := _act_on_friend_request(gs, c, done, line)
 			if aided != "":
 				return aided
@@ -2547,7 +2547,7 @@ static func _act_on_friend_request(gs: Node, c: CharacterData, done: Dictionary,
 	var life := int(FriendAid.rules(gs.data).get("expire_days", 60))
 	for id: String in c.friend_aid:
 		var npc: CharacterData = gs.npcs.get(id)
-		if npc == null or not (line.begins_with("%s needs a " % npc.name) or line.contains(" to %s in " % npc.name)):
+		if npc == null or not (line.begins_with("%s needs a" % npc.name) or line.contains(" to %s in " % npc.name)):
 			continue
 		var item_id := String(c.friend_aid[id].get("item", ""))
 		var left := life - (today - int(c.friend_aid[id].get("day", 0)))
@@ -2582,7 +2582,7 @@ static func _act_on_friend_request(gs: Node, c: CharacterData, done: Dictionary,
 ## GUIDE-329: the item id of the "Buy a <name> at ..." line, "" when none matches.
 static func _gear_id_in_line(gs: Node, line: String) -> String:
 	for id: String in gs.data.items:
-		if Equipment.slot_of(gs.data, id) != "" and line.begins_with("Buy a %s at " % gs.data.items[id].get("name", id)):
+		if Equipment.slot_of(gs.data, id) != "" and line.begins_with("Buy %s at " % Text.a(String(gs.data.items[id].get("name", id)))):
 			return id
 	return ""
 
@@ -2761,7 +2761,7 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	if hint_rank and not rank_muted:
 		for prefix: String in HINT_RANK_PREFIXES:
 			for i in ranked.size():
-				if ranked[i].begins_with(prefix) or (prefix == " can teach you " and ranked[i].contains(" can teach you ")) or (prefix == "Invite " and ranked[i].contains(" would join")) or (prefix == " needs a " and ranked[i].contains(" needs a ")):  # GUIDE-312: waiting line counts
+				if ranked[i].begins_with(prefix) or (prefix == " can teach you " and ranked[i].contains(" can teach you ")) or (prefix == "Invite " and ranked[i].contains(" would join")) or (prefix == " needs a" and ranked[i].contains(" needs a")):  # GUIDE-312: waiting line counts
 					var row: Array = hint_rank_log.get_or_add(prefix, [0, 0, 0, 0])
 					row[0] += 1
 					row[mini(i, 2) + 1] += 1
