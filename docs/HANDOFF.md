@@ -2,6 +2,18 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-01 06:10
+- 10 landed (GFX-294, GFX-295, GUIDE-327, SEASON-027, GUIDE-328, WU-683, GFX-296, GUIDE-330, GUIDE-329, WU-684). Review through
+  7a2782a: GUIDE-328's rebase reverted SEASON-027 (restored); header now tells workers to check `git diff --stat` after rebase.
+- SEASON-027: game counts fine, sim was wrong; sets spring/summer 5/6, autumn 1/6, winter 0/6 -> C-437 (still unlanded,
+  6ff86a2), SEASON-028 (docs/specs/SEASON-028.md: away lines for Qingshi's winter perch and the lanterns), SIM-062 measures.
+- GUIDE-328/329/330 unmeasured -> SIM-061 (spec). GUIDE-329's line never shows in Qingshi (no gear within 2 days): C-447 blocked
+  on the owner's C-009 village-smith question (note added in DESIGN.md).
+- Planner shots (Qingshi Autumn/Winter 1280x720): autumn ground fine but litter invisible, centre empty -> GFX-298; winter road
+  edges still a thin straight white line, yards flat grey rectangles -> GFX-297 (spec); Jetty label floats off the pond,
+  Meditation Rock label on Elder Mo's lectern -> WU-686 (spec). New: GUIDE-331, WU-687, GFX-299.
+- Owner items unchanged: GFX-002 pack, F-005d/C-009 (now also C-447)/SECT-046, END-001.
+
 ## Planner 2026-12-01 00:10
 - 8 landed (GUIDE-324, SIM-057, WU-681, WU-682, GFX-293, SIM-059, WU-675 part 1, SIM-058); review through 2744793 fixed two
   can't-fail tests and a doc comment (notes only).

@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-01 [WU-684] The [E] chip and the winter checked on screen; the arrival banner no longer covers the status card.
+- 2026-12-01 [GUIDE-329] Without a weapon or armour, the card names a cheap piece sold nearby and how much it improves your odds.
+- 2026-12-01 [GUIDE-330] A friend's request stays on the Next steps card until it is done, with where to find the item.
+- 2026-12-01 [GFX-296] Fallen leaves gather under autumn trees and along fences and roads.
+- 2026-12-01 [WU-683] The journal shows the season's tasks with progress, done rows dimmed and the one the card names highlighted.
+- 2026-12-01 [GUIDE-328] A newcomer with no fighting style hears about it early when the next fight looks hard.
+- 2026-12-01 [SEASON-027] Season tasks are tested to count; the test player now finishes most spring and summer sets.
+- 2026-12-01 [GUIDE-327] A crafter who knows no recipe of their rank is told where to buy or learn one.
+- 2026-12-01 [GFX-295] Winter snow banks along roads look natural and snow patches vary in size.
+- 2026-12-01 [GFX-294] Breath clouds in the winter air, warmer windows and chimney smoke in the cold seasons.
 - 2026-11-30 [SIM-058] The test player now acts on friend lines; congratulations, shared meditation and friends joining your sect are measured.
 - 2026-11-30 [WU-675] Place labels and the prompt checked at 1280x720: nothing cut or hidden.
 - 2026-11-30 [SIM-059] Why some newcomers stay weak: an injury in one seed, weak roots in another; nobody has a fighting style by day 200.
