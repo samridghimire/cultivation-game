@@ -2839,6 +2839,51 @@ static func no_season_task_this_year(c: CharacterData, data: GameData, today: in
 ## boars in Misty Forest, Even (75 in 100) (0/2)") when they are >= 40 in 100, else "(too strong for now: Deadly)".
 ## Within 21 days of the season's end the line adds ", N days left in <season>".
 static func season_task_hint(c: CharacterData, data: GameData, region_id: String, today: int) -> String:
+	var line := _season_task_hint_base(c, data, region_id, today)
+	if line == "":
+		return ""
+	var suffix := season_reward_suffix(c, data, today)
+	# GUIDE-331: the line is kept within the HUD width; a suffix that would push it past is left off.
+	return line if suffix == "" or line.length() + suffix.length() > SEASON_LINE_MAX else line + suffix
+
+
+const SEASON_LINE_MAX := 150  ## GUIDE-331: longest season line (with reward suffix) the HUD shows without wrapping.
+const SEASON_SUFFIX_MAX := 30  ## GUIDE-331
+
+
+## GUIDE-331: " (set pays 120 stones + Osmanthus Wine)" shortened to <= 30 chars (stones + item, else item, else stones).
+## "" unless the season's set is open with 1 task left or <= 20 days left in the season. Pure.
+static func season_reward_suffix(c: CharacterData, data: GameData, today: int) -> String:
+	if c == null or today < 0:
+		return ""
+	# Read-only (SeasonTasks.list would reset a stale season record on the character).
+	var tasks := SeasonTasks.tasks_for(data, today)
+	if tasks.is_empty():
+		return ""
+	var progress: Dictionary = c.season_tasks.get("progress", {}) if String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today) else {}
+	var open := 0
+	for t: Dictionary in tasks:
+		if int(progress.get(String(t["id"]), 0)) < int(t["count"]):
+			open += 1
+	if open == 0 or (open > 1 and Calendar.days_left_in_season(today) > 20):
+		return ""
+	var r: Dictionary = SeasonTasks.def(data, today).get("payout", {})
+	var stones := "%d stones" % int(r.get("stones", 0)) if int(r.get("stones", 0)) > 0 else ""
+	var item := String(data.items.get(String(r.get("item", "")), {}).get("name", "")) if r.has("item") else ""
+	var options: Array[String] = []
+	if stones != "" and item != "":
+		options.append("%s + %s" % [stones, item])
+	for o: String in [item, stones]:
+		if o != "":
+			options.append(o)
+	for o: String in options:
+		var text := " (set pays %s)" % o
+		if text.length() <= SEASON_SUFFIX_MAX:
+			return text
+	return ""
+
+
+static func _season_task_hint_base(c: CharacterData, data: GameData, region_id: String, today: int) -> String:
 	if region_id != SeasonTasks.REGION or today < 0 or c == null:
 		return ""
 	var left := Calendar.days_left_in_season(today)

@@ -207,3 +207,23 @@ func test_far_task_is_named_when_no_local_one() -> void:
 		var line := Guidance.season_task_hint(c, gs.data, "qingshi_village", day)
 		assert_true(line.contains(SeasonTasks.where(far, c, gs.data, day)) and line.contains("(0/"), line)
 	assert_true(tested, "some season has a catch/gather task served only outside Qingshi")
+
+
+## GUIDE-331: the set's payout shows on the season line only near its end.
+func test_reward_suffix_shown_late_or_at_one_left_and_hidden_early_and_done() -> void:
+	var c := _start()
+	var d: GameData = _gs().data
+	var early := 3  # spring day 3: ~86 days left in the season
+	assert_eq(Guidance.season_reward_suffix(c, d, early), "", "3 tasks left, early: hidden")
+	var late := 80  # <= 20 days left in the season
+	var s := Guidance.season_reward_suffix(c, d, late)
+	assert_true(s.begins_with(" (set pays "), "late: shown: '%s'" % s)
+	assert_true(s.length() <= 30, "<= 30 chars: '%s'" % s)
+	var tasks := SeasonTasks.tasks_for(d, early)
+	for i in 2:
+		var t: Dictionary = tasks[i]
+		SeasonTasks.note(c, d, String(t["kind"]), String(t["target"]), int(t["count"]), early)
+	assert_true(Guidance.season_reward_suffix(c, d, early).begins_with(" (set pays "), "1 left: shown")
+	var t3: Dictionary = tasks[2]
+	SeasonTasks.note(c, d, String(t3["kind"]), String(t3["target"]), int(t3["count"]), early)
+	assert_eq(Guidance.season_reward_suffix(c, d, early), "", "set done: hidden")
