@@ -2345,6 +2345,12 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			acted = _follow_friend_line(gs, c, done, day)  # SIM-058
 			if acted != "":
 				acted_line = "(card) " + acted
+		if season_tasks and hints_policy and c.alive:
+			# SIM-062: the hints player's weekly step never ran the season-task pass (only _curious_month did), so the
+			# --firsts table showed no season task in any seed.
+			_season_task_month(gs, c)
+			_season_festival_watch(gs, c)
+			day = gs.get_node("/root/GameClock").total_days
 		if mission_report_on and c.alive and not c.is_rogue() and int(c.sect.get("rank", 0)) == 0:
 			_mission_ready_week = false
 			_note_missions(gs, c)  # SECT-041: one reading per weekly step of the hints player

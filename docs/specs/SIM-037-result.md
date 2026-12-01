@@ -463,3 +463,33 @@ Follow-ups:
 - never in >= 4 seeds: first crafted item sold, second secret realm floor, first practice level, first sect-mate request done.
 - dead stretches over 30 days in every seed: one idea per kind: (a) a 100+ day meditation stretch after the first promotion (days 450-700) with no card line at rank 1-2 other than "Home to Qingshi"; (b) 50+ days of travel in a single stretch (seeds 2, 3, 5, 6).
 - "can teach you", "Meditate beside" and "Grow closer" sit at rank 3+ for 100-200 days; consider raising them once nothing bigger is open.
+
+## SIM-062 (2026-12-01): the test player does the season's tasks
+
+**Cause of "first season task: never" in 6/6 seeds.** `first_hour.gd` ran the season-task pass (`_season_task_month`,
+`_season_festival_watch`) only from `_curious_month`. The `--firsts` runner uses the hints policy (`hints_policy`, weekly
+steps), which never calls `_curious_month`, so `FirstHour.season_tasks = true` (SIM-057) did nothing there. Fix: the hints
+player's weekly step now runs both passes before the card is read. Also `first winter season task` counted any earlier
+finished set (`seasons_completed`); it now counts only a task of the current winter set (`_any_season_task_done(..., true)`).
+
+(a) `--firsts 6 12 --hint-rank`, days per seed 1-6 / median:
+
+| first | before (main) | after |
+|---|---|---|
+| first full season set | never x6 | 24 23 33 30 41 31 / 31 |
+| first season task | never x6 | 9 13 19 15 31 17 / 17 |
+| first winter season task | never x6 | never never never 672 never never / never |
+| year-2 first season task | never x6 | 433 never never 430 421 421 / 430 |
+
+(b) SIM-047 year-1 table, SIM-062 block (hints player, `--firsts` run): spring 6/6 on all three tasks; summer_bass and
+summer_grass 2/6, summer_boats 0/6; autumn 0/6 on all three; winter 0/6 on all three.
+`simulate_curious_years.gd 6 12 --season-tasks --season-report` (the other runner): year-1 sets 8 of 24 cells; spring 4/6,
+summer 4/6, autumn 0/6, winter 0/6. The runners agree on spring (both finish it) and on autumn/winter (neither does);
+they differ on summer (hints player 2/6: it spends the weeks on the card's lines, not on fishing/herb days).
+
+(c) Tasks under 3/6, reasons (curious runner, year 1): autumn_fox "no place in reach" 6/6 (the Wild Boar roamer is
+summer-only: C-448 on the backlog); autumn_roach "too few lucky days" 2; autumn_market "stall closed" 3; winter_perch and
+winter_wolf "no place in reach" 5-6/6 (no pond/boar roaming within reach in winter); winter_lanterns "out of season" 5/6
+(the festival opens on winter day 1 and the weekly sampling misses it); summer_boats "out of season" 2/6.
+
+Acceptance misses (not done in this task): winter_perch >= 4/6 and winter_lanterns >= 3/6 are not met; see Follow-ups.

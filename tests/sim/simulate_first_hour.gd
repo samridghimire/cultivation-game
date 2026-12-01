@@ -609,11 +609,13 @@ const DEAD_DAYS := 14
 
 
 ## GUIDE-296: whether any single task of this season's set is complete.
-func _any_season_task_done(gs: Node, c: CharacterData) -> bool:
+func _any_season_task_done(gs: Node, c: CharacterData, this_season_only: bool = false) -> bool:
 	var today: int = gs.get_node("/root/GameClock").total_days
 	for row: Dictionary in SeasonTasks.list(c, gs.data, today):
 		if bool(row["done"]):
 			return true
+	if this_season_only:  # SIM-062: "first winter season task" must not count a set finished in an earlier season
+		return false
 	return bool(c.season_tasks.get("done", false)) or not c.seasons_completed.is_empty()
 
 
@@ -659,7 +661,7 @@ func _firsts_now(gs: Node, c: CharacterData, start_stage: int, flags: Dictionary
 		FIRSTS[20]: bool(flags.get("request", false)),
 		FIRSTS[21]: not FriendInvite.sect_mates(c, gs.npcs, gs.data, gs.world_flags).is_empty(),  # GUIDE-311
 		FIRSTS[22]: bool(flags.get("year_end", false)),  # SIM-052
-		FIRSTS[23]: Calendar.season_of(int(gs.get_node("/root/GameClock").total_days)) == "Winter" and _any_season_task_done(gs, c),
+		FIRSTS[23]: Calendar.season_of(int(gs.get_node("/root/GameClock").total_days)) == "Winter" and _any_season_task_done(gs, c, true),
 		FIRSTS[24]: c.realm_index >= 2 or (c.realm_index == 1 and c.stage >= 4),  # realm 0 is Mortal  # SIM-056
 		FIRSTS[25]: c.realm_index >= 2 or (c.realm_index == 1 and c.stage >= 8 and LifeStats.get_stat(c, "breakthroughs_failed") >= 1),  # SIM-056: a success or a failed try at the layer-9 bottleneck
 		FIRSTS[26]: not c.is_rogue() and int(c.sect.get("rank", 0)) >= 1,
