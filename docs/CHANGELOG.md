@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-11-30 [SIM-058] The test player now acts on friend lines; congratulations, shared meditation and friends joining your sect are measured.
+- 2026-11-30 [WU-675] Place labels and the prompt checked at 1280x720: nothing cut or hidden.
+- 2026-11-30 [SIM-059] Why some newcomers stay weak: an injury in one seed, weak roots in another; nobody has a fighting style by day 200.
+- 2026-11-30 [GFX-293] Winter looks like winter: snow drifts against houses, fences and roads, snow patches and frosted ponds.
+- 2026-11-30 [WU-682] The delve card shows the secret realm's entrance behind its light.
+- 2026-11-30 [WU-681] The season task shows once on the card, with its progress: "Season task (0/3 this winter)".
+- 2026-11-30 [SIM-057] The test player follows the card to the year-end gathering, secret realm floors, a first craft and season tasks.
+- 2026-11-30 [GUIDE-324] When the fighting teacher is far, the card also offers the fighting manual sold nearby.
 - 2026-11-30 [WU-680] Shot pass of the year-end hall, the marsh rift and the contest month; region load times stay under budget.
 - 2026-11-30 [SIM-052] The first winter measured: long quiet stretches, and the test player never reaches the gathering or a winter task.
 - 2026-11-30 [GUIDE-326] After a floor is cleared, the card tells you when the next floor of the secret realm is worth trying.

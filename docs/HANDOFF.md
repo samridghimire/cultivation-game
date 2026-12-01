@@ -2,6 +2,19 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-01 00:10
+- 8 landed (GUIDE-324, SIM-057, WU-681, WU-682, GFX-293, SIM-059, WU-675 part 1, SIM-058); review through 2744793 fixed two
+  can't-fail tests and a doc comment (notes only).
+- Biggest find: the SIM-047 table shows every year-1 season task 0/6 seeds (even the 99% boar) -> SEASON-027
+  (docs/specs/SEASON-027.md): tests that each kind counts, per-task why, data fixes. SIM-056 now waits on it.
+- C-437 part 1 finished a third time (6ff86a2, cherry-picks cleanly) and never landed: row says land only that.
+  GUIDE-327 claimed twice (20:06, 00:06) with nothing pushed.
+- SIM-059's injury follow-up is already covered ("Treat your injuries" ranks high in Guidance.hints); not tasked.
+- Planner shots (Qingshi winter/spring/autumn, 1280x720): winter good but road drifts read as lane dashes and patches as
+  stickers -> GFX-295 (spec); autumn ground still summer green -> GFX-296. Shot runs still end "Aborted" after saving.
+- New: GUIDE-328 (style line ranks up), GUIDE-330 + WU-685 (friend requests kept), GUIDE-329 (first weapon), SIM-060, WU-684.
+- Owner items unchanged: GFX-002 pack, F-005d/C-009/SECT-046, END-001.
+
 ## Planner 2026-11-30 18:10
 - 10 landed (GUIDE-323, GFX-292, WU-678, WU-679, GFX-291, GUIDE-325, C-446, GUIDE-326, WU-680, SIM-052); review through
   9fe20b3 fixed a guarded assert and misplaced doc comments; its notes went into WU-681/WU-682 and QA-225.
