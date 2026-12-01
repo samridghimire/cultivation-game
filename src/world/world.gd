@@ -1710,6 +1710,7 @@ func _draw() -> void:
 	var snow_layout: Dictionary = WinterSnow.layout(_region, map_size) if winter_snow else {}
 	if winter_snow:
 		_draw_snow_patches(snow_layout)
+	_draw_ground_detail()  # GFX-298
 	if _season == "Autumn":
 		_draw_autumn_leaves()  # GFX-296
 	_draw_market_ground()
@@ -1762,7 +1763,15 @@ func _draw() -> void:
 ## GFX-296: fallen leaves on the ground (litter under trees, drifts at walls, a few on road edges).
 func _draw_autumn_leaves() -> void:
 	for l: Dictionary in AutumnLeaves.layout(_region, map_size, _decor)["leaves"]:
-		draw_rect(l["rect"], l["color"])
+		var lr: Rect2 = l["rect"]
+		draw_rect(Rect2(lr.position + Vector2(0, 1), lr.size), Color(0.1, 0.06, 0.02, 0.45))  # GFX-298: a shadow so they read
+		draw_rect(lr, l["color"])
+
+
+## GFX-298: tufts, pebbles, flowers and dry stalks on open grass.
+func _draw_ground_detail() -> void:
+	for it: Dictionary in GroundDetail.layout(_region, map_size, _season, _decor)["items"]:
+		draw_rect(it["rect"], it["color"])
 
 
 ## GFX-293: scattered snow patches on open ground, a few with bare earth showing through the biggest.
