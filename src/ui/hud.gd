@@ -3265,7 +3265,10 @@ static func overflow_cut(lines: PackedStringArray, max_lines: int) -> PackedStri
 ## its leading wrapped lines when at least 3 words survive (ending "..." at a word boundary, never on a bare
 ## preposition), else it is dropped, and so is everything after it. "More in the Journal (J)" closes a cut list
 ## only when it fits `max_lines`. Returns `entries` unchanged when everything fits.
-static func cut_entries(entries: PackedStringArray, font: Font, font_size: int, width: float, max_lines: int) -> PackedStringArray:
+static func cut_entries(entries_in: PackedStringArray, font: Font, font_size: int, width: float, max_lines: int) -> PackedStringArray:
+	var entries := PackedStringArray()
+	for e in entries_in:  # WU-689: a season line keeps its place when it has to shrink to two lines
+		entries.append(shorten_season_line(e, font, font_size, width, 2))
 	var counts: Array[int] = []
 	var total := 0
 	for e in entries:
@@ -3294,6 +3297,50 @@ static func cut_entries(entries: PackedStringArray, font: Font, font_size: int, 
 	elif out.is_empty():
 		out.append(trim_entry(entries[0], font, font_size, width, 1))
 	return out
+
+
+## WU-689: a "Season task ..." line that wraps past `lines` is shortened in order: "this <season>" leaves the progress,
+## then the "(set pays ...)" suffix, then the task text is cut at a word boundary with "..." while the place phrase
+## (" from "/" at "/" in " to the end, with any "(N days' travel)") stays. A line that fits, or any other line, is unchanged.
+static func shorten_season_line(text: String, font: Font, font_size: int, width: float, lines: int) -> String:
+	var body := text.trim_prefix("> ")
+	if not body.begins_with("Season task") or wrapped_lines(text, font, font_size, width).size() <= lines:
+		return text
+	var lead := text.substr(0, text.length() - body.length())
+	var rx := RegEx.new()
+	rx.compile(" this (spring|summer|autumn|winter)\\)")
+	var cand := rx.sub(body, ")")
+	var rx2 := RegEx.new()
+	rx2.compile(" \\(set pays [^)]*\\)")
+	var steps: Array[String] = [cand, rx2.sub(cand, "")]
+	for c in steps:
+		if wrapped_lines(lead + c, font, font_size, width).size() <= lines:
+			return lead + c
+	cand = steps[1]
+	var colon := cand.find("): ")
+	if colon < 0:
+		return lead + cand
+	var head := cand.substr(0, colon + 3)
+	var rest := cand.substr(colon + 3)
+	var place := ""
+	var paren := ""
+	var pi := rest.rfind(" (")
+	if pi > 0 and rest.ends_with(")"):
+		paren = rest.substr(pi)
+		rest = rest.substr(0, pi)
+	for key in [" from ", " at ", " in "]:
+		var k := rest.find(key)
+		if k > 0:
+			place = rest.substr(k)
+			rest = rest.substr(0, k)
+			break
+	var words := Array(rest.split(" ", false))
+	while words.size() > 1:
+		words.remove_at(words.size() - 1)
+		var t := lead + head + " ".join(words).rstrip(",;:.-") + "..." + place + paren
+		if wrapped_lines(t, font, font_size, width).size() <= lines:
+			return t
+	return lead + cand
 
 
 ## WU-626: the whole (compacted) goal when it fits the row's two lines; else the word-cut short form.
