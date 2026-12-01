@@ -78,7 +78,7 @@ static func _build(region: Dictionary, map_size: Vector2) -> Dictionary:
 					r = Rect2((road.position.x - h) if side < 0 else road.end.x, t, h, w)
 				if _clear(r, roads, solids, Rect2(), spots, map_size):
 					drifts.append({"rect": r, "h": h, "road": true, "side": side, "horizontal": horizontal, "seed": rng.randi()})
-				t += w - rng.randf_range(0.0, 6.0) + (rng.randf_range(0.0, 12.0) if rng.randf() < 0.3 else 0.0)
+				t += w + (rng.randf_range(8.0, 30.0) if rng.randf() < 0.6 else rng.randf_range(0.0, 4.0))  # GFX-297: gaps break the line
 	var count := clampi(roundi(PATCHES_PER_SCREEN * map_size.x * map_size.y / (SCREEN.x * SCREEN.y)), 20, 160)
 	var patches: Array = []
 	var tries := 0

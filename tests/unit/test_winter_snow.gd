@@ -38,7 +38,8 @@ func test_real_regions_have_snow() -> void:
 		assert_true((l["patches"] as Array).size() >= 20, rid + " patches")
 
 
-func test_road_banks_are_continuous() -> void:
+## GFX-297: banks keep gaps, no unbroken bright line.
+func test_road_banks_are_broken_not_continuous() -> void:
 	var r := {"id": "t3", "map": {"paths": [[100, 0, 40, 500], [0, 200, 600, 40]]}, "places": []}
 	var l := WinterSnow.layout(r, Vector2(600, 500))
 	var roads: Array[Rect2] = [Rect2(100, 0, 40, 500), Rect2(0, 200, 600, 40)]
@@ -55,7 +56,7 @@ func test_road_banks_are_continuous() -> void:
 			if on_road:
 				edge_len += rc.size.x if horizontal else rc.size.y
 		covered = edge_len / (2.0 * length)
-		assert_true(covered >= 0.6, "road edge coverage %.2f" % covered)
+		assert_true(covered >= 0.35 and covered <= 0.85, "road edge coverage %.2f" % covered)
 
 
 func test_layout_cached_and_patch_variety() -> void:

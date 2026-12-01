@@ -1804,9 +1804,10 @@ func _draw_road_bank(d: Dictionary) -> void:
 	for i in steps:
 		var a0 := along * float(i) / steps
 		var a1 := along * float(i + 1) / steps
-		var dep := depth * rng.randf_range(0.55, 1.0)  # each stacked rect reaches a different depth: a ragged top
+		var dep := depth * rng.randf_range(0.4, 1.0)  # each stacked rect reaches a different depth: a ragged top
 		var road_edge_first := side > 0  # the road lies at the low coordinate for a bank on the high side
-		var lo := 0.0 if road_edge_first else depth - dep
+		var gap := float(rng.randi_range(0, 2))  # GFX-297: each step sits 0-2 px off the road edge, so no straight bright line
+		var lo := gap if road_edge_first else depth - dep - gap
 		var seg: Rect2
 		var sh: Rect2
 		if horizontal:
@@ -1924,13 +1925,42 @@ func _draw_yard_ground() -> void:
 	var base := Color(_region.get("map", {}).get("path_color", "8a7350"))
 	var fill := _ground_fill(base.lightened(0.06), snowy)
 	var edge := fill.darkened(0.05) if snowy else base.darkened(0.12)
+	var yard_i := 0
 	for y: Dictionary in _yards["yards"]:
+		if snowy:  # GFX-297: a snow-dusted yard: half the earth tint, snow specks, edges bitten by the surrounding snow
+			_draw_snowy_yard(y["outline"], base, fill, yard_i)
+			yard_i += 1
+			continue
 		_fill_poly(_grow_poly(y["outline"], 2.0), edge)
 		_fill_poly(y["outline"], fill)
 	for f: Dictionary in _yards["footpaths"]:
 		draw_rect((f["rect"] as Rect2).grow(1.0), edge)
 	for f: Dictionary in _yards["footpaths"]:
 		draw_rect(f["rect"], fill)
+
+
+## GFX-297: a Winter yard: the packed earth shows at ~50% under snow, 6-12 specks per 64x64, edge bites of 4-8 px.
+## Deterministic from the region id and the yard's index.
+func _draw_snowy_yard(outline: PackedVector2Array, earth: Color, ground: Color, index: int) -> void:
+	var dusted := earth.lerp(ground, 0.5)
+	_fill_poly(_grow_poly(outline, 2.0), dusted.darkened(0.04))
+	_fill_poly(outline, dusted)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s|yard_snow|%d" % [_region.get("id", ""), index])
+	var bounds := Rect2(outline[0], Vector2.ZERO)
+	for v in outline:
+		bounds = bounds.expand(v)
+	var specks := clampi(roundi(rng.randf_range(6.0, 12.0) * bounds.get_area() / 4096.0), 4, 120)
+	var snow := Color(0.95, 0.97, 1.0, 0.85)
+	for i in specks:
+		var p := bounds.position + Vector2(rng.randf() * bounds.size.x, rng.randf() * bounds.size.y)
+		if Geometry2D.is_point_in_polygon(p, outline):
+			draw_rect(Rect2(p.floor(), Vector2(rng.randi_range(2, 5), rng.randi_range(1, 3))), snow)
+	var n := outline.size()
+	for i in clampi(n / 2, 3, 14):  # bites: ground-coloured notches along the outline
+		var a := outline[rng.randi() % n]
+		var bite := Vector2(rng.randi_range(4, 8), rng.randi_range(4, 8))
+		draw_rect(Rect2((a - bite * 0.5).floor(), bite), ground)
 
 
 ## GFX-127: woodpiles, water jars, vegetable rows, washing lines and benches beside the houses.
