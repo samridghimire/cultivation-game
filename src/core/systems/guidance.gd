@@ -1363,6 +1363,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var closer := grow_closer_hint(c, data, people, region_id, favor, flags, today)  # GUIDE-278
 		if closer != "":
 			out.insert(mini(2, out.size()), closer)
+	var aid_line := friend_aid_hint(c, data, people, region_id, today)  # GUIDE-330
+	if aid_line != "":
+		out.insert(mini(2, out.size()), aid_line)
 	var birthday := birthday_gift_hint(c, data, people, region_id, favor, flags, today)  # FOLK-040
 	if birthday != "":
 		out.insert(mini(2, out.size()), birthday)
@@ -3390,6 +3393,48 @@ static func first_craft_gather_hint(c: CharacterData, data: GameData, region_id:
 				if place != "":
 					return "Gather %s at %s to make %s." % [Items.item_plural(data, ing, lack), place, String(recipe.get("name", recipe_id))]
 	return ""
+
+
+## GUIDE-330: while a friend's FriendAid request is open, a line each day (not on the day of the ask, which has its own
+## card): "Bring <item> to <Name> in <region> (d days left)" when held, else where it is sold or gathered, else the
+## days left. The soonest-expiring open request. "" when none is open. Pure.
+static func friend_aid_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String, today: int) -> String:
+	if today < 0 or region_id == "" or c.friend_aid.is_empty():
+		return ""
+	var life := int(FriendAid.rules(data).get("expire_days", 60))
+	var best_id := ""
+	var best_left := 1000000
+	for id: String in c.friend_aid:
+		var npc: CharacterData = people.get(id)
+		var e: Dictionary = c.friend_aid[id]
+		if npc == null or not npc.alive or not Cultivation.can_attempt_breakthrough(npc, data):
+			continue
+		var left := life - (today - int(e.get("day", 0)))
+		if left < 0 or int(e.get("day", 0)) == today:
+			continue
+		if left < best_left or (left == best_left and id < best_id):
+			best_left = left
+			best_id = id
+	if best_id == "":
+		return ""
+	var npc: CharacterData = people[best_id]
+	var item_id := String(c.friend_aid[best_id].get("item", ""))
+	var item_name := String(data.items.get(item_id, {}).get("name", item_id))
+	var days := maxi(1, best_left)
+	var left_text := "%d day%s left" % [days, "" if days == 1 else "s"]
+	var where := _region_name(data, Npcs.region_of(npc, data))
+	if c.item_count(item_id) > 0:
+		return "Bring %s to %s in %s (%s)." % [item_name, npc.name, where, left_text]
+	var item: Dictionary = data.items.get(item_id, {})
+	var sold := func(r: String) -> String:
+		return String(merchant_place(data, r, item_id).get("display_name", ""))
+	var far := nearest_selling(c, data, region_id, sold)
+	if not far.is_empty():
+		return "%s needs a %s: sold by the %s %s (%d stones), %s." % [npc.name, item_name, far["result"], _far_where(c, data, region_id, far), int(item.get("price", 0)), left_text]
+	var place := herb_place(c, data, item_id, region_id, today)
+	if place != "":
+		return "%s needs a %s: gather it at %s, %s." % [npc.name, item_name, place, left_text]
+	return "%s needs a %s: %s." % [npc.name, item_name, left_text]
 
 
 ## GUIDE-327: a practising crafter (nothing crafted yet) who knows no recipe of rank to make hears the nearest way to
