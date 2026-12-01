@@ -604,7 +604,7 @@ func _run() -> void:
 	quit()
 
 
-const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar", "first outing", "first day out with a sect-mate", "first craft", "first secret realm", "first sect-mate request done", "first friend joins your sect", "first year-end gathering", "first winter season task"]
+const FIRSTS: Array[String] = ["talk to Elder Mo", "first chore paid", "first fight won", "first technique", "first Acquaintance", "first Friend", "first stage up", "sect joined", "first lecture", "first congratulation", "first shared meditation", "first full season set", "first season task", "first trip home", "first practice level", "first spar", "first outing", "first day out with a sect-mate", "first craft", "first secret realm", "first sect-mate request done", "first friend joins your sect", "first year-end gathering", "first winter season task", "Qi Refining stage 5", "first Foundation attempt", "first sect promotion", "year-2 first season task", "second secret realm floor", "first crafted item sold"]
 const DEAD_DAYS := 14
 
 
@@ -660,6 +660,12 @@ func _firsts_now(gs: Node, c: CharacterData, start_stage: int, flags: Dictionary
 		FIRSTS[21]: not FriendInvite.sect_mates(c, gs.npcs, gs.data, gs.world_flags).is_empty(),  # GUIDE-311
 		FIRSTS[22]: bool(flags.get("year_end", false)),  # SIM-052
 		FIRSTS[23]: Calendar.season_of(int(gs.get_node("/root/GameClock").total_days)) == "Winter" and _any_season_task_done(gs, c),
+		FIRSTS[24]: c.realm_index >= 2 or (c.realm_index == 1 and c.stage >= 4),  # realm 0 is Mortal  # SIM-056
+		FIRSTS[25]: c.realm_index >= 2 or (c.realm_index == 1 and c.stage >= 8 and LifeStats.get_stat(c, "breakthroughs_failed") >= 1),  # SIM-056: a success or a failed try at the layer-9 bottleneck
+		FIRSTS[26]: not c.is_rogue() and int(c.sect.get("rank", 0)) >= 1,
+		FIRSTS[27]: bool(flags.get("season_y2", false)),
+		FIRSTS[28]: LifeStats.get_stat(c, "realm_floors_cleared") >= 2,
+		FIRSTS[29]: bool(flags.get("crafted_sold", false)),
 	}
 
 
@@ -764,7 +770,10 @@ func _run_firsts(args: Array) -> void:
 		FirstHour.hints_at_done = {}
 		FirstHour.hints_at_seed = s
 		var on_congrat := func(_id: String, _n: String, _t: String) -> void: flags["congrat"] = true
-		var on_season := func(_s: String, _r: String) -> void: flags["season"] = true
+		var on_season := func(_s: String, _r: String) -> void:
+			flags["season"] = true
+			if int(st["day0"]) >= 0 and clock.total_days - int(st["day0"]) >= 360:
+				flags["season_y2"] = true  # SIM-056
 		var on_year_end := func(_sum: Dictionary) -> void: flags["year_end"] = true
 		bus.year_end_attended.connect(on_year_end)
 		bus.friend_congratulated.connect(on_congrat)
@@ -772,6 +781,11 @@ func _run_firsts(args: Array) -> void:
 		var on_post := func(text: String, _cat: String) -> void:  # GUIDE-309: a request answered ("You give <name> N <items>. (favor...)")
 			if text.begins_with("You give "):
 				flags["request"] = true
+			if text.begins_with("You sell ") and gs.player != null and LifeStats.get_stat(gs.player, "items_crafted") >= 1:  # SIM-056: a recipe's output sold
+				for rid: String in gs.data.recipes:
+					var out_item := String((gs.data.recipes[rid].get("output", {}) as Dictionary).get("item", ""))
+					if out_item != "" and text.contains(String((gs.data.items.get(out_item, {}) as Dictionary).get("name", out_item))):
+						flags["crafted_sold"] = true
 		bus.message_posted.connect(on_post)
 		var on_days := func(n: int) -> void:
 			var c: CharacterData = gs.player

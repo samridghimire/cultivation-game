@@ -424,3 +424,42 @@ Follow-ups:
 - never shown: friend-request line (no FriendAid ask in year 1). Find when asks first happen (a seed sweep past day 360, or a forced ask in a unit test of the sim policy).
 - never shown: "Buy a" first-gear line. Needs near gear for the Qingshi start (C-447, blocked on the owner's C-009).
 - never shown: held-item "Bring" line, same cause as the first.
+
+## SIM-056: the second year, measured
+
+`simulate_first_hour.gd -- --firsts 6 22 --hint-rank` on main (6 seeds, 22 months; the runs end on day 720-780). The runner gained six
+year-2 rows (days from day 0; `never` = not reached by the run's end):
+
+| first | seed 1 | seed 2 | seed 3 | seed 4 | seed 5 | seed 6 | median |
+|---|---|---|---|---|---|---|---|
+| Qi Refining stage 5 | 186 | 158 | 178 | 240 | 103 | 215 | 186 |
+| first Foundation attempt (layer-9 bottleneck) | 694 | 442 | 593 | never | 306 | 454 | 454 |
+| first sect promotion | 322 | 329 | 188 | 552 | 144 | 172 | 322 |
+| year-2 first season task | never | never | never | never | never | never | never |
+| second secret realm floor | never | never | never | never | 244 | 237 | never |
+| first crafted item sold | never | never | never | never | never | never | never |
+
+Also still `never` in year 2: first practice level and first sect-mate request done (all 6), first craft (4 of 6; seeds 5 and 6 craft on days 640 and 663).
+
+Three longest dead stretches inside days 360-720 (clipped to the window), with the test player's activity:
+
+| seed | stretches (days, length, activity) |
+|---|---|
+| 1 | 567-694 (127; meditation 71, travel 21, join_outing 18); 453-525 (72; meditation 41, travel 20); 397-453 (56; meditation 50) |
+| 2 | 519-629 (110; meditation 65, join_outing 18, travel 16); 629-720 (91; meditation 75, travel 52); 442-519 (77; meditation 57) |
+| 3 | 608-720 (112; meditation 61, travel 52, join_outing 18); 404-487 (83; meditation 53); 523-593 (70; meditation 41, breakthrough try 7) |
+| 4 | 559-675 (116; meditation 44, travel 41, join_outing 18); 397-482 (85; meditation 65); 482-552 (70; meditation 65) |
+| 5 | 432-619 (187; meditation 95, travel 58, breakthrough try 14); 640-692 (52); 386-432 (46) |
+| 6 | 454-581 (127; meditation 65, travel 50); 360-454 (94; meditation 59, travel 20); 603-663 (60; work 25, join_outing 18) |
+
+Top card lines by days shown (pooled, `--hint-rank`): "<Name> can teach you ..." 214 (2% at rank 1-2), "Meditate beside ..." 172 (0%), "Grow closer" 118 (0%),
+"Explore ..." 76 (0%), "Home to Qingshi (" 72 (87%). The first three are shown for hundreds of days and never lead.
+
+Findings: year 2 is almost all meditation plus travel; no seed does a season task (0/6 in both years, although SEASON-027/028 made them finishable,
+so the --firsts player is not working them), crafts a first item before day 640, or sells a crafted item.
+
+Follow-ups:
+- never in 6/6: year-2 first season task and winter task. Check why `--firsts` records no season task at all (SEASON-027/028 sim path vs this runner: `--season-tasks` is set but best counts stay 0-1).
+- never in >= 4 seeds: first crafted item sold, second secret realm floor, first practice level, first sect-mate request done.
+- dead stretches over 30 days in every seed: one idea per kind: (a) a 100+ day meditation stretch after the first promotion (days 450-700) with no card line at rank 1-2 other than "Home to Qingshi"; (b) 50+ days of travel in a single stretch (seeds 2, 3, 5, 6).
+- "can teach you", "Meditate beside" and "Grow closer" sit at rank 3+ for 100-200 days; consider raising them once nothing bigger is open.
