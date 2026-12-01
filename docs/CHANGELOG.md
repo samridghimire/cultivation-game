@@ -2,6 +2,7 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-01 [GUIDE-334] A long season task line is shortened at a word so what finishing the set pays still shows.
 - 2026-12-01 [GFX-299] Azure Peak, Misty Forest and the marsh looked at in winter and autumn; season lines cut at a whole word.
 - 2026-12-01 [GUIDE-335] The next floor of an open secret realm you have delved leads the Next steps card.
 - 2026-12-01 [SIM-065] The test report lists long trips in year two; the test player stops repeating empty trips home.
