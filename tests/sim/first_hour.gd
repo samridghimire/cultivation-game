@@ -22,6 +22,9 @@ const SPRING_DENSITY := 2.0  # Spirit Spring, see data/regions.json
 ## GUIDE-307: --hint-rank: per tracked line prefix, days shown and how often it ranked 1st, 2nd, 3rd or lower in Guidance.hints.
 static var hint_rank := false
 static var hint_rank_log := {}
+## SIM-061: friend-request deliveries and far-gear trips the test player made.
+static var friend_aid_log := {"delivered": 0}
+static var gear_far_log := {"acted": 0}
 ## SIM-060: --hint-rank per seed: seed_card_log[seed] = {"lines": {key: [days shown, days at rank 1-2, days at rank 3+]}, "join": {rank needed: [first day, last day, days shown]}}.
 static var seed_card_log := {}
 ## SIM-058: set while the card is re-read only to act on it, so the rank tally counts each week once.
@@ -31,7 +34,7 @@ static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list 
 static var hints_at_log: Array = []
 static var hints_at_done := {}
 static var hints_at_seed := 0
-const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Explore ", "Invite "]  # SIM-048: friend and practice lines added
+const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Explore ", "Invite ", "Bring ", " needs a ", "Buy a "]  # SIM-061: friend-request and first-gear lines; SIM-048: friend and practice lines added
 static var fight_origin := "other"
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
 static var follow_defence := false
@@ -2501,13 +2504,32 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 		if line.begins_with("Buy a "):  # GUIDE-329: a first weapon or armour the card names
 			var gear_id := _gear_id_in_line(gs, line)
 			if gear_id != "" and c.item_count("spirit_stone") >= int(gs.data.items[gear_id].get("price", 0)):
-				var seller := Guidance.merchant_selling(gs.data, gs.current_region, gear_id)
-				if seller == "":
+				var home: String = gs.current_region
+				var shop := home  # SIM-061: the seller here, else the nearest one within 2 days
+				if Guidance.merchant_selling(gs.data, home, gear_id) == "":
+					shop = ""
+					var best_days := 3
+					for rid: String in gs.data.regions:
+						var d := Guidance.route_days(c, gs.data, home, rid)
+						if d >= 0 and d < best_days and Guidance.merchant_selling(gs.data, rid, gear_id) != "":
+							best_days = d
+							shop = rid
+				if shop == "":
 					continue
-				gs.buy_item(gear_id)
-				if c.item_count(gear_id) > 0:
-					gs.equip_item(gear_id)
+				if _go_to(gs, c, shop):
+					gs.buy_item(gear_id)
+					if c.item_count(gear_id) > 0:
+						gs.equip_item(gear_id)
+				if c.alive and gs.current_region != home:
+					_walk_to(gs, c, home)
+				if c.item_count(gear_id) == 0 and not c.equipment.is_empty():
+					gear_far_log["acted"] += 0 if shop == home else 1
 					return "first_gear"
+			continue
+		if line.begins_with("Bring ") or line.contains(" needs a "):  # SIM-061: GUIDE-330's friend-request line
+			var aided := _act_on_friend_request(gs, c, done, line)
+			if aided != "":
+				return aided
 			continue
 		if line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
 			var did := _act_on_hint(gs, c, done, line, day)
@@ -2515,6 +2537,45 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 				print("  [SIM-058] day %d: %s -> %s" % [day, line.substr(0, 90), did if did != "" else "no action"])
 			if did != "":
 				return "friend_" + did
+	return ""
+
+
+## SIM-061: acts on GUIDE-330's friend-request line: deliver when held, else buy where it is sold (here, or in another
+## region when the route fits the days left), then deliver. Returns "friend_aid" or "" (no action).
+static func _act_on_friend_request(gs: Node, c: CharacterData, done: Dictionary, line: String) -> String:
+	var today: int = gs.get_node("/root/GameClock").total_days
+	var life := int(FriendAid.rules(gs.data).get("expire_days", 60))
+	for id: String in c.friend_aid:
+		var npc: CharacterData = gs.npcs.get(id)
+		if npc == null or not (line.begins_with("%s needs a " % npc.name) or line.contains(" to %s in " % npc.name)):
+			continue
+		var item_id := String(c.friend_aid[id].get("item", ""))
+		var left := life - (today - int(c.friend_aid[id].get("day", 0)))
+		var home: String = gs.current_region
+		var dest := Npcs.region_of(npc, gs.data)
+		if c.item_count(item_id) == 0:
+			if done.get("saving", false):
+				return ""
+			var shop := ""
+			var best := 1000
+			for rid: String in gs.data.regions:
+				var d := 0 if rid == home else Guidance.route_days(c, gs.data, home, rid)
+				if d >= 0 and d < best and d <= left and Guidance.merchant_selling(gs.data, rid, item_id) != "":
+					best = d
+					shop = rid
+			if shop == "" or c.item_count("spirit_stone") < int(gs.data.items[item_id].get("price", 0)):
+				return ""
+			if _go_to(gs, c, shop):
+				gs.buy_item(item_id)
+		if c.item_count(item_id) > 0 and c.alive:
+			_walk_to(gs, c, dest)
+			gs.give_friend_aid(id)
+		if c.alive and gs.current_region != home:
+			_walk_to(gs, c, home)
+		if not c.friend_aid.has(id):
+			friend_aid_log["delivered"] += 1
+			return "friend_aid"
+		return ""
 	return ""
 
 
@@ -2700,7 +2761,7 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	if hint_rank and not rank_muted:
 		for prefix: String in HINT_RANK_PREFIXES:
 			for i in ranked.size():
-				if ranked[i].begins_with(prefix) or (prefix == " can teach you " and ranked[i].contains(" can teach you ")) or (prefix == "Invite " and ranked[i].contains(" would join")):  # GUIDE-312: waiting line counts
+				if ranked[i].begins_with(prefix) or (prefix == " can teach you " and ranked[i].contains(" can teach you ")) or (prefix == "Invite " and ranked[i].contains(" would join")) or (prefix == " needs a " and ranked[i].contains(" needs a ")):  # GUIDE-312: waiting line counts
 					var row: Array = hint_rank_log.get_or_add(prefix, [0, 0, 0, 0])
 					row[0] += 1
 					row[mini(i, 2) + 1] += 1

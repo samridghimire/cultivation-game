@@ -923,6 +923,9 @@ func _run_firsts(args: Array) -> void:
 		for prefix: String in FirstHour.HINT_RANK_PREFIXES:
 			var row: Array = FirstHour.hint_rank_log.get(prefix, [0, 0, 0, 0])
 			lines.append("| %s | %d | %d | %d | %d | %d%% |" % [prefix, row[0], row[1], row[2], row[3], 100 * (int(row[1]) + int(row[2])) / maxi(1, int(row[0]))])
+	if FirstHour.hint_rank:
+		lines.append("")
+		lines.append("SIM-061 actions: friend requests delivered %d, far-gear trips %d" % [int(FirstHour.friend_aid_log["delivered"]), int(FirstHour.gear_far_log["acted"])])
 	if FirstHour.hint_rank:  # SIM-060
 		lines.append_array(_seed_card_lines())
 	if not FirstHour.hints_at.is_empty():

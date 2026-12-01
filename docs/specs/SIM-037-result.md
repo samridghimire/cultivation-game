@@ -399,3 +399,28 @@ Answers:
 - Lines at rank 3+ on most reads while the player's only way forward: the style teacher line ("can teach you", 14-21 reads at rank 3+ in seeds 1, 2, 4, 6; all reads in seeds 1-6 are 0 at rank 1-2) and "Grow closer: share tea" (9-18 reads, 0 at rank 1-2).
 
 Follow-ups: the style-teacher line never ranks 1-2 in any seed although no seed holds a style (GUIDE-328 only moves it when a rated fight is under 60 in 100); "Grow closer: share tea" and "Make a friend: lend" sit at rank 3+ on every read (hidden, only acted on via the hidden-errands path).
+
+## SIM-061: the test player follows the friend-request and first-gear lines
+
+`simulate_first_hour.gd -- --firsts 6 12 --hint-rank` on main + SIM-061 (6 seeds, 12 months). The test player now acts on
+GUIDE-330's friend-request line ("Bring X to Name ..." / "Name needs a X ...": deliver when held, else buy where sold within the days
+left, then deliver through `give_friend_aid`) and on GUIDE-329's "Buy a ..." line at a seller up to 2 days away (travel, buy, equip, return).
+
+| line | days shown | rank 1-2 | rank 3+ | acted on |
+|---|---|---|---|---|
+| "Bring " (friend request, item held) | 0 | 0 | 0 | 0 deliveries |
+| " needs a " (friend request, item to fetch) | 0 | 0 | 0 | 0 deliveries |
+| "Buy a " (first gear) | 0 | 0 | 0 | 0 far trips |
+
+Firsts (per seed, all 6): first practice level never, first sect-mate request done never, first season task never, first craft never;
+the SIM-058 rows (congratulation, shared meditation, friend joins sect) are unchanged: 3-5 of 6 seeds. SIM-057 changed the player, so only
+post-9cf392a rows compare.
+
+Why not acted on: none of the three lines is ever shown in 12 months in any seed. No friend asks for aid (no friend reaches a breakthrough
+the game lets them attempt in this window), and no seed has an empty gear slot with a grade-1 piece that gains >= 10 in 100 within 2 days
+(seed 4 has weak odds but nothing near sells gear; see C-447). The code paths are in place but unexercised by measurement.
+
+Follow-ups:
+- never shown: friend-request line (no FriendAid ask in year 1). Find when asks first happen (a seed sweep past day 360, or a forced ask in a unit test of the sim policy).
+- never shown: "Buy a" first-gear line. Needs near gear for the Qingshi start (C-447, blocked on the owner's C-009).
+- never shown: held-item "Bring" line, same cause as the first.
