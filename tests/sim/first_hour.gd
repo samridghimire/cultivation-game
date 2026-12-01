@@ -1717,6 +1717,7 @@ static func _season_festival_watch(gs: Node, c: CharacterData) -> void:
 	var today := _day(gs)
 	if bool(c.season_tasks.get("done", false)) and String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today):
 		return
+	_season_watch_next(gs, c, today)
 	for t: Dictionary in SeasonTasks.tasks_for(gs.data, today):
 		if String(t["kind"]) != "contest" or _season_task_left(gs, c, t) <= 0:
 			continue
@@ -1778,6 +1779,10 @@ static func _season_gather(gs: Node, c: CharacterData, t: Dictionary) -> void:
 	var season := Calendar.season_of(_day(gs))
 	var why := "no place in reach"
 	for rid in _near_regions(gs, c):
+		if kind == "gather" and _season_forage(gs, c, t, rid, season):
+			why = "too few lucky days"
+			if _season_task_left(gs, c, t) <= 0 or not c.alive or not _season_more(gs, c, t):
+				return
 		for place: Dictionary in gs.data.regions[rid].get("places", []):
 			var table: Array = place.get("catch_table", []) if kind == "catch" else place.get("gather_table", [])
 			var hit := false
@@ -1804,6 +1809,32 @@ static func _season_gather(gs: Node, c: CharacterData, t: Dictionary) -> void:
 			if not _season_more(gs, c, t):
 				return
 	_season_why(gs, t, why)
+
+
+## SEASON-027: a gather task whose item is only forage (the spring petals) is picked from the region's path pickups:
+## go there and pick matching nodes, waiting a day at a time (up to SEASON_FORAGE_DAYS) for a node to show.
+const SEASON_FORAGE_DAYS := 10
+
+
+static func _season_forage(gs: Node, c: CharacterData, t: Dictionary, rid: String, season: String) -> bool:
+	var forage: Dictionary = gs.data.regions[rid].get("forage", {})
+	var listed := false
+	for e: Dictionary in forage.get("items", []):
+		if String(e.get("item", "")) == String(t["target"]) and Exploration.in_season(e, season.to_lower()):
+			listed = true
+	if not listed or not _go_to(gs, c, rid):
+		return false
+	season_task_log["trips"] += 1
+	for day in SEASON_FORAGE_DAYS:
+		if not c.alive or _season_task_left(gs, c, t) <= 0:
+			break
+		for n: Dictionary in gs.forage_here():
+			if String(n["item"]) == String(t["target"]):
+				gs.pick_forage(int(n["slot"]))
+		if _season_task_left(gs, c, t) > 0:
+			gs.cultivate(1)
+			season_task_log["gather_days"] += 1
+	return true
 
 
 ## SIM-043: --firsts-trace line for a hunt the hints player went on.
@@ -1866,6 +1897,57 @@ static func _season_contest(gs: Node, c: CharacterData, t: Dictionary) -> void:
 			season_task_log["contests"] += 1
 		if not _season_more(gs, c, t):
 			return
+	_season_wait_festival(gs, c, t)
+
+
+## SEASON-027: a contest task of the season that starts within SEASON_FESTIVAL_WAIT days: wait for its festival now.
+static func _season_watch_next(gs: Node, c: CharacterData, today: int) -> void:
+	var next_start := (today / (3 * Calendar.DAYS_PER_MONTH) + 1) * 3 * Calendar.DAYS_PER_MONTH
+	if next_start - today > SEASON_FESTIVAL_WAIT:
+		return
+	for t: Dictionary in SeasonTasks.tasks_for(gs.data, next_start):
+		if String(t["kind"]) == "contest" and c.alive:
+			_season_wait_festival(gs, c, t)
+
+
+## SEASON-027: no festival is on yet: a player who knows the calendar (the festival's month is fixed, it opens on day 1 and
+## runs 5-10 days) walks to its region and meditates there until it opens, if that is within SEASON_FESTIVAL_WAIT days.
+const SEASON_FESTIVAL_WAIT := 31
+
+
+static func _season_wait_festival(gs: Node, c: CharacterData, t: Dictionary) -> void:
+	var event_id := String(t["target"])
+	var def: Dictionary = gs.data.world_events.get(event_id, {})
+	var months: Array = def.get("months", [])
+	if months.is_empty() or not c.alive:
+		return
+	var today := _day(gs)
+	var wait := -1
+	for d in range(1, SEASON_FESTIVAL_WAIT + 1):
+		if Calendar.day_of(today + d) == 1 and months.any(func(m: Variant) -> bool: return int(m) == Calendar.month_of(today + d)):
+			wait = d
+			break
+	# A task of the coming season is entered on the festival's first day, which may be the season's first day.
+	var same_season := wait >= 0 and SeasonTasks.season_key(today + wait) == SeasonTasks.season_key(today)
+	if wait < 0 or (same_season and _season_task_left(gs, c, t) <= 0):
+		return
+	var regions: Array = def.get("regions", [])
+	if wait < 0 or regions.is_empty() or not _near_regions(gs, c).has(String(regions[0])):
+		return
+	var rid := String(regions[0])
+	var walk := 0 if rid == gs.current_region else Guidance.route_days(c, gs.data, gs.current_region, rid)
+	if walk < 0 or not _go_to(gs, c, rid):
+		return
+	_season_why(gs, t, "festival not open yet")
+	var left_days := maxi(0, wait - walk)
+	while left_days > 0 and c.alive:
+		var step := mini(left_days, 5)
+		gs.cultivate(step)
+		left_days -= step
+	if c.alive and not WorldEvents.instance_in(gs.world_events, event_id, rid).is_empty() and gs.check_festival_contest(event_id) == "":
+		gs.festival_contest(event_id)
+		season_task_log["contests"] += 1
+		_season_why(gs, t, "" if _season_task_left(gs, c, t) <= 0 else "lost the contest")
 
 
 static func _season_sell(gs: Node, c: CharacterData, t: Dictionary) -> void:
