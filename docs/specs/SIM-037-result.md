@@ -1,25 +1,21 @@
 # SIM-047: season tasks finished per seed
 
-| season | task | kind | count | seeds done | best count per seed |
-|---|---|---|---|---|---|
-| 1-spring | spring_bream | catch | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-spring | spring_petals | gather | 3 | 0/6 | [1, 1, 1, 1, 1, 1] |
-| 1-spring | spring_stag | hunt | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-summer | summer_bass | catch | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-summer | summer_grass | gather | 2 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-summer | summer_boats | contest | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-autumn | autumn_roach | catch | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-autumn | autumn_fox | hunt | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-autumn | autumn_market | sell_wanted | 2 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-winter | winter_perch | catch | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-winter | winter_wolf | hunt | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 1-winter | winter_lanterns | contest | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 2-spring | spring_carp | catch | 2 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 2-spring | spring_mugwort | gather | 4 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 2-spring | spring_qingming | contest | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 2-summer | summer_koi | catch | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 2-summer | summer_herb | gather | 3 | 0/6 | [0, 0, 0, 0, 0, 0] |
-| 2-summer | summer_boar | hunt | 1 | 0/6 | [0, 0, 0, 0, 0, 0] |
+| season | task | kind | count | seeds done |
+|---|---|---|---|---|
+| 1-spring | spring_bream | catch | 1 | 6/6 |
+| 1-spring | spring_petals | gather | 3 | 6/6 |
+| 1-spring | spring_stag | hunt | 1 | 5/6 |
+| 1-summer | summer_bass | catch | 1 | 5/6 |
+| 1-summer | summer_grass | gather | 2 | 5/6 |
+| 1-summer | summer_boats | contest | 1 | 5/6 |
+| 1-autumn | autumn_roach | catch | 1 | 5/6 |
+| 1-autumn | autumn_fox | hunt | 1 | 1/6 |
+| 1-autumn | autumn_market | sell_wanted | 2 | 4/6 |
+| 1-winter | winter_perch | catch | 1 | 4/6 |
+| 1-winter | winter_wolf | hunt | 1 | 0/6 |
+| 1-winter | winter_lanterns | contest | 1 | 2/6 |
+
+*SEASON-027: re-measured with `simulate_curious_years.gd -- 6 12 --season-tasks --season-report --village`; whole sets finished in year 1: spring 5/6, summer 5/6, autumn 1/6, winter 0/6 (year-2 rows no longer listed, see the report's per-set lines).*
 
 # SIM-037: the first season as a list of firsts
 
@@ -290,3 +286,11 @@ Reasons for rows still `never`:
 - first congratulation (seeds 2, 5, 6): their friend's news never appears in the card's top 2 in those seeds (not offered).
 
 Follow-ups: let the test player fetch the item a "sits at the gate" line names (FriendAid) when it is sold in reach; check whether the invite waits on rank in seeds 4 and 6 for a long stretch (a card line naming the rank).
+
+
+## SEASON-027: season tasks a newcomer finishes
+
+- The game counts every kind correctly: `tests/unit/test_season_task_progress.gd` drives catch (all four seasons), gather (every unit), hunt (incl. a real explore fight), contest, sell_wanted and a year-2 task through GameState, all pass. So the 0/6 was sim-side plus data reach.
+- Sim bug 1: the spring petals exist only as forage pickups (`regions.json` forage), never in a `gather_table`, so `_season_gather` answered "no place in reach" in 6/6 seeds. The player now walks to the forage region and picks matching nodes for up to 10 days (`_season_forage`).
+- Sim bug 2: festivals open on day 1 of their month and run 5-10 days, but the player only looked at the card 4 times a ~60-day month, so it missed both contests ("out of season"). The player now waits for the festival if it opens within 31 days, including the festival that opens on the first day of next season (`_season_wait_festival`, `_season_watch_next`).
+- Still short (hunts): the year-1 boar roams only Misty Forest in summer and the marsh in autumn (beyond reach), so spring/autumn/winter hunts have "no place in reach" or "foe did not show"; C-437 re-targets these. Winter lanterns (festival opens on the season's first day) and winter perch (ponds iced) also still miss in some seeds.

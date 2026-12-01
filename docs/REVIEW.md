@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 2744793
+Last reviewed commit: 7a2782a
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2830,3 +2830,18 @@ Last reviewed commit: 2744793
     --firsts acceptance (worker follow-ups). SIM-057's `_follow_card` adds year-end/realm/craft actions to the --firsts
     player, so --firsts numbers before/after 9cf392a are not comparable. GFX-293 recomputes `WinterSnow.layout` on every
     world `_draw()` in Winter (cheap per the worker's load numbers, but could be cached per region). Renders not re-viewed by me.
+- 2026-12-01 (reviewer, 1st run): reviewed 2744793..7a2782a (SIM-058, GFX-294, GFX-295, GUIDE-327, SEASON-027, GUIDE-328,
+  WU-683, GFX-296; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (breath,
+  snow banks and leaves are drawn); no SAVE_VERSION change (no new persistent state).
+  - Fixed (one [REVIEW] commit): **GUIDE-328 (2f86234) silently reverted all of SEASON-027 (c3e6f0a)**: its commit deletes
+    `tests/unit/test_season_task_progress.gd` and the sim's forage/festival-wait code and rolls back the SIM-047 year-1 table
+    in `docs/specs/SIM-037-result.md` (a bad rebase/conflict resolution that kept its own stale copies). SEASON-027's diff is
+    re-applied unchanged. GUIDE-328's `test_no_style_but_the_fights_are_easy_keeps_the_old_order` guarded its key assert with
+    `if chance >= ...` and the rating was 0.125, so the "easy fight" half never ran (sixth run in a row with a guarded assert);
+    it now raises the player's realm until the boar is easy and asserts it. SEASON-027's `test_hunt_win_counts` asserted only
+    `if won:`; now asserts the win. GFX-296 put `_draw_autumn_leaves` between `_draw_snow_patches`'s `##` doc comment and its
+    function (the same slip again); moved.
+  - Notes (not filed): workers must check `git show --stat` after a rebase: a diff touching files outside the task (here a
+    deleted test file) means a conflict went wrong. GUIDE-327's line is unreachable with shipped data (every profession has a
+    rank-0 starter recipe; worker follow-up). GFX-294 had no render; GFX-296 checks `_season == "Autumn"` directly (fine:
+    `ground_season` only remaps Winter). Renders not re-viewed by me.

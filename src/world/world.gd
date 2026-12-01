@@ -1759,13 +1759,13 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, map_size), Color(map.get("border", "2a3a20")), false, 6.0)
 
 
-## GFX-293: scattered snow patches on open ground, a few with bare earth showing through the biggest.
 ## GFX-296: fallen leaves on the ground (litter under trees, drifts at walls, a few on road edges).
 func _draw_autumn_leaves() -> void:
 	for l: Dictionary in AutumnLeaves.layout(_region, map_size, _decor)["leaves"]:
 		draw_rect(l["rect"], l["color"])
 
 
+## GFX-293: scattered snow patches on open ground, a few with bare earth showing through the biggest.
 func _draw_snow_patches(layout: Dictionary) -> void:
 	for p: Dictionary in layout["patches"]:
 		var r: Rect2 = p["rect"]

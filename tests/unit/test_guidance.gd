@@ -8456,12 +8456,16 @@ func test_no_style_but_the_fights_are_easy_keeps_the_old_order() -> void:  # GUI
 	assert_false(Guidance._fight_matters_soon(c, d, 10), "no hunt, no bounty, no trial: nothing matters")
 	var plain := _style_card(c, npcs)
 	assert_true(_style_index(plain) >= 0, "the style line still shows somewhere")
-	c.realm_index = 1
-	c.stage = 9
 	Bounties.take(c, d, "iron_back_boar_bounty", 10)
-	var chance := Combat.win_chance(c, d, d.enemies["iron_back_boar"])
-	if chance >= Guidance.FIGHT_MATTERS_BELOW:
-		assert_false(Guidance._fight_matters_soon(c, d, 10), "rated %f: not urgent" % chance)
+	var chance := 0.0
+	for realm in range(1, d.realms.size()):  # raise the player until the boar is an easy fight
+		c.realm_index = realm
+		c.stage = d.realms[realm].stage_names.size() - 1
+		chance = Combat.win_chance(c, d, d.enemies["iron_back_boar"])
+		if chance >= Guidance.FIGHT_MATTERS_BELOW:
+			break
+	assert_true(chance >= Guidance.FIGHT_MATTERS_BELOW, "setup: the hunt is rated high (%f)" % chance)
+	assert_false(Guidance._fight_matters_soon(c, d, 10), "rated %f: not urgent" % chance)
 
 
 func test_injury_line_stays_above_the_early_style_line() -> void:  # GUIDE-328
