@@ -536,3 +536,40 @@ The brief's "never in 4/6" is stale: on main "second secret realm floor" is day 
 Biggest fixable cause: the "Back for the next floor" line (GUIDE-326) only lived in the quiet-card "Coming up" slot, so it showed in 0 of 6 seeds' cards (rank 0 on every sampled day; with the untried-feature slot it would sit at rank 10-12). Fixed in `Guidance`: `open_next_floor_line` puts a fair (>= 40 in 100) next floor of an open, delved realm at the top of the card (after an injury line), rank 1-3 in the trace. Also removed a doubled "the the" in that line.
 
 Not fixed here (Follow-ups): seeds 1-3 miss floor 1 itself, through the 10-stone entry (seed 3) and expulsion/fight injuries in the window (seeds 1, 2, 5, 6); the guardian odds are not the limit (>= 60 in 5/6 seeds on the day the realm opens).
+
+## SIM-064 (2026-12-01): year two, again
+
+`simulate_first_hour.gd -- --firsts 6 22 --hint-rank` on main (same command as SIM-056; the runs end on days 1000+ now that the player does tasks, so the stretches below are clipped to days 360-720). Targets: no dead stretch over 90 days in >= 4 seeds (**missed: 0/6**); year-2 season task in >= 4 seeds (**met: 4/6**).
+
+| first (day) | seed 1 | seed 2 | seed 3 | seed 4 | seed 5 | seed 6 | SIM-056 median |
+|---|---|---|---|---|---|---|---|
+| year-2 first season task | 433 | never | never | 430 | 421 | 421 | never |
+| first winter season task | 686 | 666 | 645 | 672 | 659 | 676 | n/a |
+| first year-end gathering | 338 | 342 | 342 | 339 | 339 | 340 | n/a |
+| first foundation attempt | 797 | 515 | 900 | 743 | 353 | 1018 | 454 |
+| first sect promotion | 395 | 197 | 205 | 244 | 200 | 165 | 322 |
+| second secret realm floor | never | never | never | 230 | 230 | 231 | never |
+| first crafted item sold | never | never | never | never | never | never | never |
+| first practice level / sect-mate request done | never | never | never | never | never | never | never |
+
+Three longest dead stretches in days 360-720 (clipped):
+
+| seed | stretches (days, length, activity) |
+|---|---|
+| 1 | 499-590 (91; meditation 89, missions 2); 433-499 (66; meditation 35, travel 20); 636-686 (50; work 22, join_outing 18) |
+| 2 | 515-606 (91; meditation 67, travel 16); 427-515 (88; meditation 69, work 12, breakthrough try 7); 606-666 (60; meditation 36, work 22) |
+| 3 | 537-645 (108; meditation 76, travel 20, work 8); 450-537 (87; meditation 68, work 15); 363-421 (58; meditation 40) |
+| 4 | 447-672 (**225**; work 135, meditation 83, refine 6); 360-430 (70; work 50, meditation 35); 675-720 (45) |
+| 5 | 548-659 (111; meditation 80, join_outing 18, work 6); 421-505 (84; meditation 38, work 20, travel 18); 659-720 (61) |
+| 6 | 495-592 (97; meditation 95, missions 2); 592-676 (84; meditation 46, work 32); 421-484 (63) |
+
+Versus SIM-056 the longest stretch fell in seeds 1 (127 -> 91), 2 (110 -> 91), 3 (112 -> 108), 5 (187 -> 111) and 6 (127 -> 97) and rose in seed 4 (116 -> 225). Seeds 1, 2 and 6 miss by 1-7 days.
+
+Top card lines (SIM-060, pooled "days shown", % at rank 1-2): "Practise ..." 359 (72%), "Grow closer" 166 (1%), "Make a friend" 153 (13%), "Invite ..." 150 (1%), "Meditate beside ..." 140 (0%), "Home to Qingshi (" 127 (33%), "Become friends" 116 (37%). "Meditate beside", "Invite" and "Grow closer" still sit at rank 3+ for 140-166 days.
+
+Follow-ups (one per miss):
+- Seed 4, days 447-672 (225 days; work 135, meditation 83): the player grinds paid work for 135 days; check whether a work-loop sim artefact (work chosen over any card line) or a real card gap (nothing else on the card days 447-672) keeps it there.
+- Seeds 1, 2, 6 (91, 91, 97 days; meditation 67-95): all just over the line, all pure meditation after the first promotion; the "Meditate beside", "Invite" and "Grow closer" lines are shown 140-166 days each at rank 3+. Raise one of them to rank 2 when nothing bigger is open and measure.
+- Seeds 3 and 5 (108, 111; meditation 76-80 plus travel/outing): same pattern, plus an 18-day join_outing in seed 5.
+- Year-2 season task misses in seeds 2 and 3 (never): the first winter task is done on days 645-686 in all seeds, so these two skip the spring-autumn sets; check what keeps seeds 2 and 3 from the autumn/spring tasks (sim or card).
+- Still never in 6/6: first crafted item sold, first practice level, first sect-mate request done; second secret realm floor in seeds 1-3 (GUIDE-335 Follow-ups).
