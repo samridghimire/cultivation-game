@@ -192,3 +192,20 @@ func test_friend_unlock_line_once_for_met_people() -> void:
 	var line := Guidance.friend_unlock_line(c, data(), flags, npcs, favor, "qingshi_village", 11)
 	assert_eq(line, "Elder Mo will tell you more as a friend (favor 2/5).")
 	assert_eq(Guidance.friend_unlock_line(c, data(), flags, npcs, favor, "withered_bone_marsh", 11), "", "other region")
+
+
+## WU-683: caption, row states and the pointed-at row.
+func test_season_task_glance() -> void:
+	var tasks: Array = [
+		{"text": "Land an Ice Perch.", "n": 1, "count": 1, "done": true},
+		{"text": "Gather 3 Spirit Herbs.", "n": 1, "count": 3, "done": false},
+		{"text": "Drive off a boar.", "n": 0, "count": 1, "done": false}]
+	assert_eq(JournalScreen.season_caption(tasks, 12), "1 of 3 done, 12 days left")
+	assert_eq(JournalScreen.season_caption(tasks, 1), "1 of 3 done, 1 day left")
+	var hint := "Season task (1/3 this winter): gather 3 spirit herbs at the Herb Garden (1/3)"
+	var p := JournalScreen.pointed_task_index(tasks, hint)
+	assert_eq(p, 1)
+	assert_eq(JournalScreen.season_row_state(tasks[0], false), "done")
+	assert_eq(JournalScreen.season_row_state(tasks[1], p == 1), "pointed")
+	assert_eq(JournalScreen.season_row_state(tasks[2], p == 2), "open")
+	assert_eq(JournalScreen.pointed_task_index(tasks, ""), -1)

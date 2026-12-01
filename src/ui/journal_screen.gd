@@ -470,11 +470,22 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 		var sh := UIStyle.label(season_header(GameState.current_region), 15, UIStyle.ACCENT)
 		sh.name = "SeasonHeader"
 		inner.add_child(sh)
+		var cap := UIStyle.label(season_caption(tasks, Calendar.days_left_in_season(GameClock.total_days)), 14, DIM)
+		cap.name = "SeasonCaption"
+		inner.add_child(cap)
+		var pointed := pointed_task_index(tasks, Guidance.season_task_hint(GameState.player, GameState.data, GameState.current_region, GameClock.total_days))
 		var shown := 0
-		for t: Dictionary in tasks:
+		for i in tasks.size():
 			if shown >= BLOCK_CAP:
 				break
-			inner.add_child(_today_row(season_task_text(t), HudIcons.today_glyph("check" if bool(t["done"]) else "dot"), "season_row"))
+			var t: Dictionary = tasks[i]
+			var row := _today_row(season_task_text(t), HudIcons.today_glyph("check" if bool(t["done"]) else "dot"), "season_row")
+			var state := season_row_state(t, i == pointed)
+			row.set_meta("season_state", state)
+			for ch in row.get_children():
+				if ch is RichTextLabel and state != "open":
+					(ch as RichTextLabel).add_theme_color_override("default_color", UIStyle.ACCENT if state == "pointed" else DIM)
+			inner.add_child(row)
 			shown += 1
 		if tasks.size() > BLOCK_CAP:
 			inner.add_child(_more_label(tasks.size() - BLOCK_CAP))
@@ -562,6 +573,37 @@ func _today_card(card_name: String, title: String, lines: PackedStringArray, ico
 ## The Today page's season section title; says where the tasks are done when the player is elsewhere (WU-466).
 static func season_header(region_id: String) -> String:
 	return "The season's tasks" if region_id == SeasonTasks.REGION else "The season's tasks (in Qingshi Village)"
+
+
+## WU-683: "2 of 3 done, 12 days left" for the season section's caption.
+static func season_caption(tasks: Array, days_left: int) -> String:
+	var done := 0
+	for t: Dictionary in tasks:
+		if bool(t.get("done", false)):
+			done += 1
+	return "%d of %d done, %d day%s left" % [done, tasks.size(), days_left, "" if days_left == 1 else "s"]
+
+
+## WU-683: "done" (dimmed), "pointed" (the row the Next steps season line names, accent) or "open" (partial or untouched).
+static func season_row_state(t: Dictionary, is_pointed: bool) -> String:
+	if bool(t.get("done", false)):
+		return "done"
+	return "pointed" if is_pointed else "open"
+
+
+## WU-683: index of the open task the Next steps season hint names (its text appears in the line), -1 for none.
+static func pointed_task_index(tasks: Array, hint_line: String) -> int:
+	if hint_line == "":
+		return -1
+	var low := hint_line.to_lower()
+	for i in tasks.size():
+		var t: Dictionary = tasks[i]
+		if bool(t.get("done", false)):
+			continue
+		var text := String(t.get("text", "")).trim_suffix(".").to_lower()
+		if text != "" and low.contains(text):
+			return i
+	return -1
 
 
 ## "<text> (n/count)" for a season task row (the count only when more than one is needed).
