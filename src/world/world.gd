@@ -1706,6 +1706,8 @@ func _draw() -> void:
 			elif not scree_road:
 				draw_texture_rect(ptex, Rect2(rect.position, Vector2(ptex.get_size()) * psc), false)
 			_draw_road(rect, path_color, GroundTiles.ground_season(_season, map) == "Winter")
+			if _season == "Summer" and dirt_style:
+				draw_rect(rect, SummerTouches.ROAD_TINT)  # GFX-300: sun-bleached
 	_draw_yard_ground()
 	var winter_snow := Scenery.is_snowy(_season) and not bool(map.get("no_snow", false))
 	var snow_layout: Dictionary = WinterSnow.layout(_region, map_size) if winter_snow else {}
@@ -1727,6 +1729,7 @@ func _draw() -> void:
 	_draw_marsh_pools()
 	for lm: Dictionary in map.get("landmarks", []):
 		_draw_landmark(lm)
+	_draw_summer_touches()  # GFX-300
 	if winter_snow:
 		_draw_snow_drifts(snow_layout)
 		_draw_pond_rims(map)
@@ -1767,6 +1770,30 @@ func _draw_autumn_leaves() -> void:
 		var lr: Rect2 = l["rect"]
 		draw_rect(Rect2(lr.position + Vector2(0, 1), lr.size), Color(0.1, 0.06, 0.02, 0.45))  # GFX-298: a shadow so they read
 		draw_rect(lr, l["color"])
+
+
+## GFX-300: lotus pads and flowers on ponds, tall grass clumps at fences and fields, sunflowers by houses.
+func _draw_summer_touches() -> void:
+	if _season != "Summer":
+		return
+	var lay := SummerTouches.layout(_region, map_size, _season)
+	for p: Dictionary in lay["pads"]:
+		var at: Vector2 = p["pos"]
+		var pr: float = p["r"]
+		draw_rect(Rect2(at - Vector2(pr, pr * 0.6), Vector2(pr * 2.0, pr * 1.2)), Color("2f6a34"))
+		draw_rect(Rect2(at - Vector2(pr - 1.0, pr * 0.6 - 1.0), Vector2(pr * 2.0 - 2.0, 2)), Color("4a8a46"))
+	for l: Vector2 in lay["lotus"]:
+		draw_rect(Rect2(l + Vector2(-3, -4), Vector2(6, 4)), Color("f0a0c0"))
+		draw_rect(Rect2(l + Vector2(-1, -6), Vector2(2, 3)), Color("f8c8dc"))
+		draw_rect(Rect2(l + Vector2(-1, -3), Vector2(2, 2)), Color("f0d040"))
+	for c: Vector2 in lay["clumps"]:
+		for i in 4:
+			var h := 8.0 + float(i % 3) * 2.0
+			draw_line(c + Vector2(float(i) * 2.0 - 3.0, 0), c + Vector2(float(i) * 2.0 - 4.0 + float(i % 2) * 2.0, -h), Color("4f8a3a") if i % 2 == 0 else Color("3f7030"), 1.0)
+	for s: Vector2 in lay["sunflowers"]:
+		draw_line(s, s + Vector2(0, -12), Color("3f7030"), 2.0)
+		draw_rect(Rect2(s + Vector2(-4, -17), Vector2(8, 7)), Color("f0c030"))
+		draw_rect(Rect2(s + Vector2(-2, -15), Vector2(4, 3)), Color("5a3a1a"))
 
 
 ## GFX-298: tufts, pebbles, flowers and dry stalks on open grass.
