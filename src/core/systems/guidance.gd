@@ -1379,6 +1379,18 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	out = _merge_practise_advice(out)
 	out = _merge_sell_advice(out, sell)
 	out = _fight_before_friend(out, c)
+	if today >= 0 and not Techniques.knows_kind(c, data, "combat") and _fight_matters_soon(c, data, today):
+		# GUIDE-328: no style and a fight the card rates is under FIGHT_MATTERS_BELOW: the style line comes early.
+		var style_line := fighting_hint(c, data, region_id, people, favor, flags, today)
+		if style_line != "":
+			var old_at := out.find(style_line)
+			if old_at >= 0:
+				out.remove_at(old_at)
+			var floor_at := 0
+			for i in mini(out.size(), 3):
+				if out[i].begins_with("Treat your injuries") or out[i].begins_with("Only ") or out[i] == lives_hint:
+					floor_at = i + 1
+			out.insert(mini(maxi(2, floor_at), out.size()), style_line)
 	# GUIDE-297: the friend, goal and fight lines inserted above pushed the hall's open lecture to 5th (the hints player
 	# never attended one in 6 months); standing in the hall, it leads (second behind a report line).
 	if lecture_lead != "":
@@ -1429,6 +1441,25 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if out.size() > limit:
 		out.resize(limit)
 	return out
+
+
+## GUIDE-328: a fight the card rates at or under this (in 100) makes a missing fighting style urgent.
+const FIGHT_MATTERS_BELOW := 0.6
+
+
+## GUIDE-328: true when the open season hunt task, the taken Hunters' bounty or the open sect trial is rated below
+## FIGHT_MATTERS_BELOW. Read-only.
+static func _fight_matters_soon(c: CharacterData, data: GameData, today: int) -> bool:
+	var rating := open_hunt_rating(c, data, today)
+	if not rating.is_empty() and float(rating["chance"]) < FIGHT_MATTERS_BELOW:
+		return true
+	var hunt := Bounties.active(c, data, today)
+	if not hunt.is_empty():
+		var foe: Dictionary = data.enemies.get(String(hunt.get("enemy", "")), {})
+		if not foe.is_empty() and Combat.win_chance(c, data, foe) < FIGHT_MATTERS_BELOW:
+			return true
+	var trial := trial_odds(c, data)
+	return trial >= 0.0 and trial < FIGHT_MATTERS_BELOW
 
 
 ## GUIDE-310: once a routine line (the lecture after 2 visits) holds one of the card's first 2 slots, a never-done "first"

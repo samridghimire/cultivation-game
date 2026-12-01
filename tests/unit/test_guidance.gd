@@ -8418,3 +8418,62 @@ func test_fighting_hint_far_teacher_still_yields_to_manual_here() -> void:
 		assert_false(line.contains("can teach you"), rid + ": " + line)
 		assert_true(line.contains(String(data().items[Guidance.first_combat_manual(c, data(), rid)["item"]]["name"])), rid + ": " + line)
 	print("GUIDE-324 far-teacher regions checked: %d" % checked)
+
+
+func _style_card(c: CharacterData, npcs: Dictionary, today: int = 10) -> PackedStringArray:
+	return Guidance.hints(c, data(), 1.0, 8, npcs, {}, "qingshi_village", today, {"hunter_ma": 5})
+
+
+func _style_index(lines: PackedStringArray) -> int:
+	for i in lines.size():
+		if lines[i].contains("can teach you") or lines[i].contains("Iron Fist"):
+			return i
+	return -1
+
+
+func test_no_style_and_a_hard_fight_puts_the_style_line_early() -> void:  # GUIDE-328
+	var c := _fresh()
+	c.realm_index = 1
+	c.stage = 2
+	c.techniques = {}
+	var d := data()
+	var npcs := _style_world()
+	Bounties.take(c, d, "iron_back_boar_bounty", 10)
+	var foe: Dictionary = d.enemies["iron_back_boar"]
+	var chance := Combat.win_chance(c, d, foe)
+	assert_true(chance < Guidance.FIGHT_MATTERS_BELOW, "setup: the hunt is rated low (%f)" % chance)
+	var at := _style_index(_style_card(c, npcs))
+	assert_true(at >= 0 and at <= 2, "style line within the first 3 hints: %d" % at)
+	c.techniques = {"iron_fist": {"level": 1, "xp": 0.0}}
+	assert_false(_has(_style_card(c, npcs), "can teach you Iron Fist"), "style known: no teacher line")
+
+
+func test_no_style_but_the_fights_are_easy_keeps_the_old_order() -> void:  # GUIDE-328
+	var c := _fresh()
+	c.techniques = {}
+	var d := data()
+	var npcs := _style_world()
+	assert_false(Guidance._fight_matters_soon(c, d, 10), "no hunt, no bounty, no trial: nothing matters")
+	var plain := _style_card(c, npcs)
+	assert_true(_style_index(plain) >= 0, "the style line still shows somewhere")
+	c.realm_index = 1
+	c.stage = 9
+	Bounties.take(c, d, "iron_back_boar_bounty", 10)
+	var chance := Combat.win_chance(c, d, d.enemies["iron_back_boar"])
+	if chance >= Guidance.FIGHT_MATTERS_BELOW:
+		assert_false(Guidance._fight_matters_soon(c, d, 10), "rated %f: not urgent" % chance)
+
+
+func test_injury_line_stays_above_the_early_style_line() -> void:  # GUIDE-328
+	var c := _fresh()
+	c.realm_index = 1
+	c.stage = 2
+	c.techniques = {}
+	var d := data()
+	var npcs := _style_world()
+	Bounties.take(c, d, "iron_back_boar_bounty", 10)
+	Injuries.inflict(c, d, "torn_shoulder")
+	assert_true(Injuries.has_any(c), "setup: injured")
+	var lines := _style_card(c, npcs)
+	assert_true(lines[0].begins_with("Treat your injuries"), lines[0])
+	assert_true(_style_index(lines) >= 1, "style line sits below the injury line")
