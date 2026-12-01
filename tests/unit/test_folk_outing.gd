@@ -205,3 +205,23 @@ func test_max_road_days_validation() -> void:
 		rules.erase("max_road_days")
 	else:
 		rules["max_road_days"] = old
+
+
+## C-443: year_end_lines pick is stable, empty without lines, validated 1-2 strings of <= 140 chars.
+func test_year_end_line_pick_and_validation() -> void:
+	var d := data()
+	var def: Dictionary = d.npcs["hunter_ma"]
+	var a := Folk.year_end_line(def, 340, "Han")
+	assert_true(a != "" and not a.contains("{"), a)
+	assert_eq(a, Folk.year_end_line(def, 340, "Han"), "stable pick")
+	assert_eq(Folk.year_end_line({"id": "x"}, 340, "Han"), "", "no lines, no pick")
+	var old: Array = def["year_end_lines"]
+	def["year_end_lines"] = ["a", "b", "c"]
+	d.load_errors.clear()
+	d._validate()
+	assert_true("\n".join(d.load_errors).contains("'hunter_ma' year_end_lines needs 1-2"), "\n".join(d.load_errors))
+	def["year_end_lines"] = ["x".repeat(141)]
+	d.load_errors.clear()
+	d._validate()
+	assert_true("\n".join(d.load_errors).contains("'hunter_ma' year_end_lines entries"), "\n".join(d.load_errors))
+	def["year_end_lines"] = old

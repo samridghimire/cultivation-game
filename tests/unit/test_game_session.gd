@@ -246,6 +246,35 @@ func test_attend_year_end() -> void:
 	gs.end_session()
 
 
+## C-443: a guest with year_end_lines posts one of them at the gathering.
+func test_attend_year_end_guest_own_line() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var clock := _root().get_node("GameClock")
+	c.alignment = 0
+	gs.join_sect("blood_lotus_sect")
+	gs.current_region = "withered_bone_marsh"
+	var mate := "__test_mate2"
+	var npc := new_character()
+	npc.name = "Test Mate"
+	npc.sect = {"id": "blood_lotus_sect", "rank": 0, "contribution": 0}
+	gs.npcs[mate] = npc
+	gs.data.npcs[mate] = {"id": mate, "year_end_lines": ["A toast to you, {player}."]}
+	npc.id = mate
+	gs.world_flags[FriendInvite.flag_key(mate)] = true
+	clock.total_days = 335
+	c.sect["reported"] = true
+	var got: Array = []
+	var cb := func(summary: Dictionary) -> void: got.append(summary)
+	EventBus.year_end_attended.connect(cb)
+	gs.attend_year_end()
+	EventBus.year_end_attended.disconnect(cb)
+	assert_eq(got.size(), 1)
+	assert_eq(String(got[0]["guests"][0]["line"]), "A toast to you, %s." % c.name)
+	gs.data.npcs.erase(mate)
+	gs.end_session()
+
+
 var _skips: Array = []
 
 

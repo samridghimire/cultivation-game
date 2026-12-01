@@ -4071,7 +4071,8 @@ func attend_year_end() -> void:
 	for g in Sects.year_end_guests(player, data, npcs, world_flags):
 		var id := String(g["id"])
 		npc_favor[id] = clampi(int(npc_favor.get(id, 0)) + gain, 0, 100)
-		var own_line := FriendInvite.sect_mate_greeting(player, data, world_flags, npcs[id], GameClock.total_days)
+		var ye_line := Folk.year_end_line(data.npcs.get(id, {}), GameClock.total_days, player.name)  # C-443
+		var own_line := ye_line if ye_line != "" else FriendInvite.sect_mate_greeting(player, data, world_flags, npcs[id], GameClock.total_days)
 		var guest_line: String = own_line if own_line != "" else "%s raises a cup to you and the year." % g["name"]
 		EventBus.post(guest_line, "progress", "", false, id)
 		seen.append({"id": id, "name": String(g["name"]), "line": guest_line})

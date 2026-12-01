@@ -2535,6 +2535,15 @@ static func outing_line(npc_def: Dictionary, day: int, player_name: String, plac
 	return String(pool[absi(hash("%s/%d/out" % [id, day])) % pool.size()]).replace("{player}", player_name).replace("{place}", place)
 
 
+## C-443: a sect-mate friend's own line at the year-end gathering (`year_end_lines`), "" when none. Stable pick, no rng.
+static func year_end_line(npc_def: Dictionary, day: int, player_name: String) -> String:
+	var pool: Array = npc_def.get("year_end_lines", [])
+	if pool.is_empty():
+		return ""
+	var id := String(npc_def.get("id", ""))
+	return String(pool[absi(hash("%s/%d/ye" % [id, day])) % pool.size()]).replace("{player}", player_name)
+
+
 ## C-440: a friend's own line about the bout (`spar_lines`), "" when none. Stable pick, no rng.
 static func spar_line(npc_def: Dictionary, day: int, player_name: String) -> String:
 	var pool: Array = npc_def.get("spar_lines", [])
