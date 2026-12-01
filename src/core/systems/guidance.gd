@@ -1207,6 +1207,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var home_call := ""
 	var sit := ""
 	var letter := ""
+	var congrats := ""
 	var home_pre: PackedStringArray = []
 	if today >= 0:
 		# GUIDE-294: friends in the Next steps, below the sect/breakthrough lines and above the gathering/work lines.
@@ -1217,7 +1218,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var away_task := season_task_away_hint(c, data, region_id, today)  # GUIDE-308
 		if away_task != "" and (home_call == "" or not home_call.contains("task")) and not (home_call != "" and away_task.contains(" days' travel")):  # SEASON-028: one reason to go home
 			out.append(away_task)
-		var congrats := congratulate_hint(c, data, people, region_id, today)
+		congrats = congratulate_hint(c, data, people, region_id, today)
 		if congrats != "":
 			out.append(congrats)
 		letter = congratulate_letter_hint(c, data, people, region_id, today)
@@ -1422,6 +1423,8 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	for line in out:  # GUIDE-315/319: the candidate's tea or in-bag gift line (never the "on sale here" one), before the sitting line
 		if line.begins_with("Grow closer:") and line.ends_with("so they would join your sect.") and not line.contains("on sale here"):
 			leaders.append(line)
+	if congrats != "":  # SIM-066: a free, once-only act the home trip promised; it leads on arrival instead of sitting at rank 6
+		leaders.append(congrats)  # SIM-066: the home trip promised this line; it must not sit below the arrival lines
 	if sit != "":
 		leaders.append(sit)
 	if letter != "" and _letter_days_left(letter) <= LETTER_LEAD_DAYS:

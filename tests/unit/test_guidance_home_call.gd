@@ -338,3 +338,19 @@ func test_travel_home_sets_flag() -> void:
 	gs._set_region(SeasonTasks.REGION, true)
 	assert_eq(String(gs.world_flags.get("home_call_season", "")), SeasonTasks.season_key(GameClock.total_days))
 	assert_eq(int(gs.world_flags.get("home_call_arrived", -1)), GameClock.total_days)
+
+
+## SIM-066: standing in Qingshi, a friend's fresh news leads the card (home trips promised it; it used to rank 6th).
+func test_congratulate_leads_on_arrival() -> void:
+	var c := _start()
+	var gs := _gs()
+	var day := _day_with_left(40)
+	c.friend_news["hunter_ma"] = {"kind": "qi_start", "realm": "Qi Refining", "day": day, "told": false}
+	var hints := Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, SeasonTasks.REGION, day, gs.npc_favor)
+	var at := -1
+	for i in hints.size():
+		if hints[i].begins_with("Congratulate Hunter Ma"):
+			at = i
+	assert_true(at >= 0 and at <= 1, "congratulate is in the first 2: %s" % str(hints))
+	assert_eq(FolkNews.congratulate(c, gs.data, "hunter_ma", day) > 0, true, "congratulating pays favor")
+	assert_false(FolkNews.can_congratulate(c, gs.data, "hunter_ma", day), "and clears the news")

@@ -573,3 +573,12 @@ Follow-ups (one per miss):
 - Seeds 3 and 5 (108, 111; meditation 76-80 plus travel/outing): same pattern, plus an 18-day join_outing in seed 5.
 - Year-2 season task misses in seeds 2 and 3 (never): the first winter task is done on days 645-686 in all seeds, so these two skip the spring-autumn sets; check what keeps seeds 2 and 3 from the autumn/spring tasks (sim or card).
 - Still never in 6/6: first crafted item sold, first practice level, first sect-mate request done; second secret realm floor in seeds 1-3 (GUIDE-335 Follow-ups).
+
+## SIM-066
+
+Cause (traced with a debug print of `Guidance.hints` on arrival, seed 2 days 532-714): the game, not the sim. The friend's
+"Congratulate Hunter Ma on Qi Refining (22 days left)" line was in the hints but ranked 6th-7th (behind the season task,
+"Today in Qingshi", lecture, grow closer, "defence is thin"), and the card shows only the first 2 hints, so the sim's errand
+scan (and a player) never saw it, while `home_call_hint` kept promising it. `FolkNews.congratulate` itself clears the entry.
+Fix: `Guidance.hints` now moves the in-region congratulate line into the leaders block (right after the urgent lines).
+Unit test `test_congratulate_leads_on_arrival`. Not re-measured here (the 6x24 `--trips` run takes ~25 min): re-run it in SIM-064.
