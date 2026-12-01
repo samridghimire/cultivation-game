@@ -1002,7 +1002,12 @@ func _start() -> void:
 					world.get_node("Player").position = node.position + Vector2(0, 50), "close": func() -> void: pass})
 	if special:
 		return
-	shots.append({"name": "hud_arrival", "open": func() -> void:
+	var arrival_name := "hud_arrival"
+	if OS.get_cmdline_user_args().has("--near"):  # WU-684: `--focus=<id> --near` renders prompt_<id>.png with the player at the target
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--focus="):
+				arrival_name = "prompt_" + a.substr(8)
+	shots.append({"name": arrival_name, "open": func() -> void:
 		_walk_along()
 		_focus_on(), "close": func() -> void: pass})
 	if region_list.size() == 1:
@@ -1165,7 +1170,7 @@ func _focus_on() -> void:
 	for node in world.find_children("*", "Interactable", true, false):
 		var slug := str((node as Node).get("display_name")).to_lower().replace(" ", "_").replace("-", "_").replace("'", "")
 		if str(node.get("npc_id")) == want or slug == want:
-			_teleport_player((node as Node2D).position + Vector2(0, 90))
+			_teleport_player((node as Node2D).position + Vector2(0, 24 if OS.get_cmdline_user_args().has("--near") else 90))
 			return
 	print("focus: nothing named %s here" % want)
 
@@ -1828,7 +1833,7 @@ func _process(_d: float) -> bool:
 		frames = 0
 		return false
 	# WU-386: after a fight a milestone banner is still fading; wait it out (at most ~3 s) so it never dims a screen shot.
-	if frames >= SETTLE_FRAMES and hud.get("_banner").visible and not shot.get("keep_banner", false) and (shot.get("wait_banner", false) or shot["name"] not in ["hud_arrival", "arrival_card", "home_task"]) and not (OS.get_cmdline_user_args().has("--first-visit") and String(shot["name"]).begins_with("region_")):  # QA-182: queued notices covered the modals
+	if frames >= SETTLE_FRAMES and hud.get("_banner").visible and not shot.get("keep_banner", false) and (shot.get("wait_banner", false) or shot["name"] not in ["hud_arrival", "arrival_card", "home_task"] and not String(shot["name"]).begins_with("prompt_")) and not (OS.get_cmdline_user_args().has("--first-visit") and String(shot["name"]).begins_with("region_")):  # QA-182: queued notices covered the modals
 		if banner_wait_start < 0:
 			banner_wait_start = Time.get_ticks_msec()
 		if Time.get_ticks_msec() - banner_wait_start < BANNER_WAIT_MSEC:

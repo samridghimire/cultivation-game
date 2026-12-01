@@ -9,9 +9,9 @@ const QUEUED_HOLD_SECONDS := 1.0
 ## Widest the ribbon grows (the 960 px column minus its padding).
 const MAX_TEXT_WIDTH := 920.0
 ## WU-546: the slim (arrival) banner sits between the status card (right edge ~332 px) and the Next-steps card (left ~925 px).
-const SLIM_LEFT := 0.265
+const SLIM_LEFT := 0.3  # WU-684: the status card grows to ~372 px with a long date
 const SLIM_RIGHT := 0.718
-const SLIM_TEXT_WIDTH := 540.0
+const SLIM_TEXT_WIDTH := 500.0
 const FADE_SECONDS := 0.6
 const MAX_QUEUE := 4
 ## GFX-233: the icon pulse for a friend who is off screen: 1.0 -> 1.3 -> 1.0 over this long.
