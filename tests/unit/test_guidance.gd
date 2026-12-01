@@ -8573,7 +8573,10 @@ func test_quiet_first_hint_offers_crafted_goods_for_sale() -> void:  # GUIDE-332
 	c.inventory = {"qi_gathering_pill": 4}
 	c.friend_aid["xiao_ling"] = {"realm": 2, "item": "qi_gathering_pill", "day": 90}
 	var kept := Guidance.quiet_first_hint(c, d, "qingshi_village", 100)
-	assert_true(kept == "" or kept.begins_with("Sell your 3 "), "one pill is kept for the friend: " + kept)
+	if Items.sell_price(d, "qi_gathering_pill", Calendar.season_of(100)) * 3 >= Guidance.QUIET_SELL_MIN:
+		assert_true(kept.begins_with("Sell your 3 "), "one pill is kept for the friend: " + kept)
+	else:
+		assert_eq(kept, "", "three pills are under the floor")
 	c.friend_aid.clear()
 	c.life_stats["items_crafted"] = 0
 	assert_false(Guidance.quiet_first_hint(c, d, "qingshi_village", 100).begins_with("Sell"), "nothing crafted yet")
@@ -8588,4 +8591,17 @@ func test_quiet_first_hint_is_empty_when_the_stage_is_near() -> void:  # GUIDE-3
 	c.inventory = {"qi_gathering_pill": 4}
 	c.qi = 1.0e9
 	assert_eq(Guidance.quiet_first_hint(c, d, "qingshi_village", 100), "")
+	d.regions["qingshi_village"]["places"].erase(place)
+
+
+func test_quiet_sell_hint_offers_only_crafted_goods() -> void:  # GUIDE-332 review: herbs are not crafted goods
+	var c := _quiet_veteran()
+	var d := data()
+	c.techniques = {"iron_fist": {"level": 2, "xp": 0.0}}
+	var place := {"type": "merchant", "display_name": "Herb Buyer", "buy_tags": ["herb"]}
+	d.regions["qingshi_village"]["places"].append(place)
+	c.inventory = {"spirit_herb": 200}
+	assert_true(Guidance.crafted_item_ids(d).has("qi_gathering_pill"))
+	assert_false(Guidance.crafted_item_ids(d).has("spirit_herb"))
+	assert_eq(Guidance.quiet_sell_hint(c, d, "qingshi_village", {}, {}, 100), "", "raw herbs are not offered as crafted goods")
 	d.regions["qingshi_village"]["places"].erase(place)

@@ -3739,9 +3739,21 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 	return friend_invite_hint(c, data, people, favor, flags, region_id, today)
 
 
-## GUIDE-332: a quiet-year style teacher further than this many days away is skipped.
+## GUIDE-332: a quiet-year sell line needs crafted goods worth at least this many stones.
 const QUIET_SELL_MIN := 20
+## GUIDE-332: a quiet-year style teacher further than this many days away is skipped.
 const QUIET_TEACHER_MAX_DAYS := 6
+
+
+## GUIDE-332: ids of items some crafting recipe makes (its output or great output).
+static func crafted_item_ids(data: GameData) -> Dictionary:
+	var out := {}
+	for rid: String in data.recipes:
+		for key: String in ["output", "great_output"]:
+			var item_id := String(data.recipes[rid].get(key, {}).get("item", ""))
+			if item_id != "":
+				out[item_id] = true
+	return out
 
 
 ## GUIDE-332: "Sell your 3 Qi Gathering Pills at Herb Stall for about 45 stones." Crafted goods (items some recipe makes) in
@@ -3751,6 +3763,7 @@ static func quiet_sell_hint(c: CharacterData, data: GameData, region_id: String,
 	if region_id == "" or not data.regions.has(region_id) or LifeStats.get_stat(c, "items_crafted") < 1:
 		return ""
 	var keep := sell_keep(c, data, flags)
+	var crafted := crafted_item_ids(data)
 	for id: String in c.friend_aid:
 		var item_id := String(c.friend_aid[id].get("item", ""))
 		if item_id != "":
@@ -3771,15 +3784,17 @@ static func quiet_sell_hint(c: CharacterData, data: GameData, region_id: String,
 				continue
 			var ids: Array = Items.buyback_ids(c, data, place.get("stock_tags", []), place.get("buy_tags", []))
 			ids = ids.filter(func(id: String) -> bool:
-				return Items.material_value(data, id) >= 0.0 and not c.equipment.values().has(id) and not c.readied_talismans.has(id) \
+				return crafted.has(id) and Items.material_value(data, id) >= 0.0 and not c.equipment.values().has(id) and not c.readied_talismans.has(id) \
 					and float(data.items[id].get("effects", {}).get("breakthrough_bonus", 0.0)) <= 0.0)
 			var total := 0
 			var count := 0
 			var top := ""
+			var kinds := 0
 			for id: String in ids:
 				var held := c.item_count(id) - int(keep.get(id, 0))
 				if held <= 0:
 					continue
+				kinds += 1
 				total += Items.sell_price(data, id, season) * held
 				count += held
 				if top == "" or Items.sell_price(data, id, season) * held > Items.sell_price(data, top, season) * (c.item_count(top) - int(keep.get(top, 0))):
@@ -3787,7 +3802,7 @@ static func quiet_sell_hint(c: CharacterData, data: GameData, region_id: String,
 			if total < QUIET_SELL_MIN or total <= best_total:
 				continue
 			var what := "crafted goods"
-			if ids.size() == 1 and top != "":
+			if kinds == 1 and top != "":
 				what = "%d %s" % [count, Items.item_plural(data, top, count)]
 			var where := String(place.get("display_name", "a merchant"))
 			if rid != region_id:

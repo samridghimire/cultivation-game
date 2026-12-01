@@ -348,7 +348,5 @@ func test_shorten_season_line_keeps_the_place() -> void:
 	var pays := "Season task (0/3 this summer): Land a Lotus Bass from the forest pond (set pays 120 stones)"
 	var s2 := HudScript.shorten_season_line(pays, font, 14, 230.0, 2)
 	assert_true(s2.contains("forest pond") and not s2.contains("set pays"), s2)
-	var far := "Season task for Qingshi: Land a Lotus Bass and then another from the forest pond (4 days' travel) (0/3)"
 	var s3 := HudScript.shorten_season_line("Season task (0/3 this summer): Land a Lotus Bass and then another large one from the forest pond (4 days' travel)", font, 14, 300.0, 2)
 	assert_true(s3.contains("forest pond") and s3.ends_with("(4 days' travel)"), s3)
-	assert_eq(far.begins_with("Season"), true)

@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 339dd33
+Last reviewed commit: 146f281
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2857,3 +2857,21 @@ Last reviewed commit: 339dd33
     affordable grade-1 offer on every quiet-half-year card build; fine with 8 grade-1 pieces, worth caching if gear grows.
     SEASON-028 spec steps 4-5 (sim acts on the trip lines, SIM-047 refresh) and GUIDE-329's --firsts measurement are open
     worker follow-ups. Renders not re-viewed by me.
+- 2026-12-01 (reviewer, 3rd run): reviewed 339dd33..146f281 (SIM-056, WU-687, WU-686, WU-689, SIM-062, GUIDE-332, C-448,
+  WU-688, GFX-300, SIM-065; [PLAN]/[REVIEW] skipped). Main green (5171 tests after the fix). No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (summer pads, lotus, grass clumps and sunflowers are drawn); no SAVE_VERSION change (no new persistent state).
+  No task diff touched files outside its scope.
+  - Fixed (one [REVIEW] commit): **GUIDE-332's sell line offered anything a shop buys, not crafted goods**: `quiet_sell_hint`
+    took `Items.buyback_ids` with no recipe filter, so 200 foraged Spirit Herbs at a herb buyer read "Sell your crafted
+    goods ..." (and could steer the player to sell fish, hides or ore). It now only counts recipe outputs / great outputs
+    (`Guidance.crafted_item_ids`, as the spec says); test added. "<N> <item>" naming now counts the kinds actually held
+    after keeps, not every buyable id. `QUIET_SELL_MIN` sat under `QUIET_TEACHER_MAX_DAYS`'s `##` doc comment (again);
+    each now has its own. The friend-request keep test was `kept == "" or ...` (guarded assert, seventh run in a row); it
+    now asserts the line whenever three pills clear the floor. WU-689's test had a dead `far` variable with a tautological
+    assert; removed.
+  - Notes (not filed): WU-689 part 2 (exit-sign over the merchant stall, forage diamond over "Outskirts", renders) is open
+    per the worker; planner should re-file it. GUIDE-332's required --firsts measurement was not run (SIM-064 should cover
+    it). C-448 found its premise wrong (boar already roams all seasons) and landed a test only, fine. WU-689 now shortens a
+    3-line season row to 2 even when the card has room (cut_entries' "unchanged when everything fits" no longer strictly
+    holds); acceptable. SIM-065's trip log uses `get_stack()`, which is empty in release builds (sim-only, fine).
+    Renders not re-viewed by me.
