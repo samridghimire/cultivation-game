@@ -3711,10 +3711,78 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 	if first_gear != "":
 		return first_gear
 	if not Techniques.knows_kind(c, data, "combat"):  # GUIDE-321: no style learned in year 1: point to the cheapest teacher or manual
-		return fighting_hint(c, data, region_id, people, favor, flags, today)
-	if not _any_practised(c, data):  # GUIDE-314: then the first practice level, for any learned fighting style
+		var teacher := style_teacher(c, people, data, region_id, favor, today, flags)
+		if teacher.is_empty() or int(teacher.get("days", 0)) <= QUIET_TEACHER_MAX_DAYS:  # GUIDE-332: a far teacher yields to the next candidate
+			var style_line := fighting_hint(c, data, region_id, people, favor, flags, today)
+			if style_line != "":
+				return style_line
+	elif not _any_practised(c, data):  # GUIDE-314: then the first practice level, for any learned fighting style
 		return practice_hint(c, data, region_id, today, flags, true)
-	return ""
+	var sell_line := quiet_sell_hint(c, data, region_id, people, flags, today)  # GUIDE-332
+	if sell_line != "":
+		return sell_line
+	var sit := friend_meditation_hint(c, data, people, favor, flags, region_id, today)
+	if sit != "":
+		return sit
+	return friend_invite_hint(c, data, people, favor, flags, region_id, today)
+
+
+## GUIDE-332: a quiet-year style teacher further than this many days away is skipped.
+const QUIET_SELL_MIN := 20
+const QUIET_TEACHER_MAX_DAYS := 6
+
+
+## GUIDE-332: "Sell your 3 Qi Gathering Pills at Herb Stall for about 45 stones." Crafted goods (items some recipe makes) in
+## the bag, minus what an open order, friend request or sect mission needs, sold at the best merchant here or one road away;
+## "" until something was crafted or when the total is under QUIET_SELL_MIN stones. Pure.
+static func quiet_sell_hint(c: CharacterData, data: GameData, region_id: String, people: Dictionary, flags: Dictionary, today: int) -> String:
+	if region_id == "" or not data.regions.has(region_id) or LifeStats.get_stat(c, "items_crafted") < 1:
+		return ""
+	var keep := sell_keep(c, data, flags)
+	for id: String in c.friend_aid:
+		var item_id := String(c.friend_aid[id].get("item", ""))
+		if item_id != "":
+			keep[item_id] = int(keep.get(item_id, 0)) + 1
+	var regions: Array = [region_id]
+	var near: Dictionary = _route_day_map(c, data, region_id, 1)["days"]
+	var near_ids: Array = near.keys()
+	near_ids.sort()
+	for rid: String in near_ids:
+		if rid != region_id and int(near[rid]) <= 1 and data.regions.has(rid):
+			regions.append(rid)
+	var season := Calendar.season_of(today) if today >= 0 else ""
+	var best_total := 0
+	var best_line := ""
+	for rid: String in regions:
+		for place: Dictionary in data.regions[rid].get("places", []):
+			if String(place.get("type", "")) != "merchant":
+				continue
+			var ids: Array = Items.buyback_ids(c, data, place.get("stock_tags", []), place.get("buy_tags", []))
+			ids = ids.filter(func(id: String) -> bool:
+				return Items.material_value(data, id) >= 0.0 and not c.equipment.values().has(id) and not c.readied_talismans.has(id) \
+					and float(data.items[id].get("effects", {}).get("breakthrough_bonus", 0.0)) <= 0.0)
+			var total := 0
+			var count := 0
+			var top := ""
+			for id: String in ids:
+				var held := c.item_count(id) - int(keep.get(id, 0))
+				if held <= 0:
+					continue
+				total += Items.sell_price(data, id, season) * held
+				count += held
+				if top == "" or Items.sell_price(data, id, season) * held > Items.sell_price(data, top, season) * (c.item_count(top) - int(keep.get(top, 0))):
+					top = id
+			if total < QUIET_SELL_MIN or total <= best_total:
+				continue
+			var what := "crafted goods"
+			if ids.size() == 1 and top != "":
+				what = "%d %s" % [count, Items.item_plural(data, top, count)]
+			var where := String(place.get("display_name", "a merchant"))
+			if rid != region_id:
+				where += " in %s" % _region_name(data, rid)
+			best_total = total
+			best_line = "Sell your %s at %s for about %d stones." % [what, where, total]
+	return best_line
 
 
 ## SECT-059: days within which an event is named by `coming_up_hint`.

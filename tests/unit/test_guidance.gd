@@ -8525,3 +8525,67 @@ func test_first_gear_hint_silent_when_geared_poor_or_small_gain() -> void:  # GU
 	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "qingshi_village", {}, 100), "", "the nearest seller is over two days away")
 	d.enemies["crag_goat"] = saved
 	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "myriad_peaks_ridge", {}, 100), "", "every rated fight already won: gain < 10")
+
+
+func _quiet_veteran() -> CharacterData:  # GUIDE-332: crafted and a realm done; the quiet half-year
+	var c := _veteran()
+	c.realm_index = 1
+	c.stage = 3
+	c.qi = 0.0
+	c.life_stats["realm_floors_cleared"] = 1
+	c.life_stats["items_crafted"] = 1
+	c.inventory = {}
+	return c
+
+
+func _with_pill_buyer(d: GameData) -> Dictionary:
+	var place := {"type": "merchant", "display_name": "Pill Stall", "buy_tags": ["qi_gathering_pill"]}
+	d.regions["qingshi_village"]["places"].append(place)
+	return place
+
+
+func test_quiet_first_hint_skips_a_far_teacher_and_offers_a_near_one() -> void:  # GUIDE-332
+	var c := _quiet_veteran()
+	var d := data()
+	c.techniques = {}
+	var npcs := _style_world()
+	var near := Guidance.quiet_first_hint(c, d, "qingshi_village", 100, {}, npcs, {"hunter_ma": 12})
+	assert_true(near.contains("can teach you"), near)
+	var far_region := ""
+	for rid: String in d.regions:
+		var t := Guidance.style_teacher(c, npcs, d, rid, {"hunter_ma": 12}, 100)
+		if not t.is_empty() and int(t.get("days", 0)) > Guidance.QUIET_TEACHER_MAX_DAYS:
+			far_region = rid
+	assert_true(far_region != "", "some region is more than 6 days from every teacher")
+	assert_false(Guidance.quiet_first_hint(c, d, far_region, 100, {}, npcs, {"hunter_ma": 12}).contains("can teach you"), "a far teacher yields")
+
+
+func test_quiet_first_hint_offers_crafted_goods_for_sale() -> void:  # GUIDE-332
+	var c := _quiet_veteran()
+	var d := data()
+	c.techniques = {"iron_fist": {"level": 2, "xp": 0.0}}
+	var place := _with_pill_buyer(d)
+	c.inventory = {"qi_gathering_pill": 4}
+	var line := Guidance.quiet_first_hint(c, d, "qingshi_village", 100)
+	assert_true(line.begins_with("Sell your 4 Qi Gathering Pills at Pill Stall for about "), line)
+	c.inventory = {"qi_gathering_pill": 1}
+	assert_eq(Guidance.quiet_first_hint(c, d, "qingshi_village", 100), "", "one pill is under the floor")
+	c.inventory = {"qi_gathering_pill": 4}
+	c.friend_aid["xiao_ling"] = {"realm": 2, "item": "qi_gathering_pill", "day": 90}
+	var kept := Guidance.quiet_first_hint(c, d, "qingshi_village", 100)
+	assert_true(kept == "" or kept.begins_with("Sell your 3 "), "one pill is kept for the friend: " + kept)
+	c.friend_aid.clear()
+	c.life_stats["items_crafted"] = 0
+	assert_false(Guidance.quiet_first_hint(c, d, "qingshi_village", 100).begins_with("Sell"), "nothing crafted yet")
+	d.regions["qingshi_village"]["places"].erase(place)
+
+
+func test_quiet_first_hint_is_empty_when_the_stage_is_near() -> void:  # GUIDE-332
+	var c := _quiet_veteran()
+	var d := data()
+	c.techniques = {"iron_fist": {"level": 2, "xp": 0.0}}
+	var place := _with_pill_buyer(d)
+	c.inventory = {"qi_gathering_pill": 4}
+	c.qi = 1.0e9
+	assert_eq(Guidance.quiet_first_hint(c, d, "qingshi_village", 100), "")
+	d.regions["qingshi_village"]["places"].erase(place)
