@@ -2855,8 +2855,29 @@ static func season_task_hint(c: CharacterData, data: GameData, region_id: String
 	if line == "":
 		return ""
 	var suffix := season_reward_suffix(c, data, today)
-	# GUIDE-331: the line is kept within the HUD width; a suffix that would push it past is left off.
-	return line if suffix == "" or line.length() + suffix.length() > SEASON_LINE_MAX else line + suffix
+	if suffix == "" or line.length() + suffix.length() <= SEASON_LINE_MAX:
+		return line + suffix
+	# GUIDE-334: shorten the task text first (word boundary, "..."), so the payout and the (n/m) progress still show.
+	var cut := line.length() + suffix.length() - SEASON_LINE_MAX
+	var short := _season_task_hint_base(c, data, region_id, today, cut)
+	return short + suffix if short.length() + suffix.length() <= SEASON_LINE_MAX else line
+
+
+## GUIDE-334: `text` shortened by about `cut` characters at a word boundary, ending in "...". Unchanged when `cut` <= 0
+## or the result would be under SEASON_TEXT_MIN characters.
+static func _cut_text(text: String, cut: int) -> String:
+	if cut <= 0:
+		return text
+	var target := text.length() - cut - 3
+	if target < SEASON_TEXT_MIN:
+		return text
+	var space := text.rfind(" ", target)
+	if space < SEASON_TEXT_MIN:
+		return text
+	return text.left(space) + "..."
+
+
+const SEASON_TEXT_MIN := 12  ## GUIDE-334
 
 
 const SEASON_LINE_MAX := 150  ## GUIDE-331: longest season line (with reward suffix) the HUD shows without wrapping.
@@ -2895,7 +2916,7 @@ static func season_reward_suffix(c: CharacterData, data: GameData, today: int) -
 	return ""
 
 
-static func _season_task_hint_base(c: CharacterData, data: GameData, region_id: String, today: int) -> String:
+static func _season_task_hint_base(c: CharacterData, data: GameData, region_id: String, today: int, cut: int = 0) -> String:
 	if region_id != SeasonTasks.REGION or today < 0 or c == null:
 		return ""
 	var left := Calendar.days_left_in_season(today)
@@ -2916,12 +2937,12 @@ static func _season_task_hint_base(c: CharacterData, data: GameData, region_id: 
 			continue
 		var where := SeasonTasks.where(t, c, data, today)
 		if where.begins_with("at ") and not where.contains(" in "):
-			return "Season task: %s %s (%d/%d)%s" % [String(t["text"]).trim_suffix("."), where, n, int(t["count"]), tail]
+			return "Season task: %s %s (%d/%d)%s" % [_cut_text(String(t["text"]).trim_suffix("."), cut), where, n, int(t["count"]), tail]
 		# GUIDE-313: no local place serves it: remember the one fewest road days away (ties keep the list order).
 		var rank := _region_rank_in(where, data, nearest)
 		if rank >= 0 and rank < far_rank:
 			far_rank = rank
-			far_line = "Season task: %s %s (%d/%d)%s" % [String(t["text"]).trim_suffix("."), where, n, int(t["count"]), tail]
+			far_line = "Season task: %s %s (%d/%d)%s" % [_cut_text(String(t["text"]).trim_suffix("."), cut), where, n, int(t["count"]), tail]
 	if far_line != "":
 		return far_line
 	if SeasonTasks.has_open(c, data, today, "catch") or SeasonTasks.has_open(c, data, today, "gather"):
@@ -2932,7 +2953,7 @@ static func _season_task_hint_base(c: CharacterData, data: GameData, region_id: 
 	if rating.is_empty():
 		return ""
 	var chance := float(rating["chance"])
-	var text := String(hunt["text"]).trim_suffix(".")
+	var text := _cut_text(String(hunt["text"]).trim_suffix("."), cut)
 	var done := int(progress.get(String(hunt["id"]), 0))
 	if chance < HUNT_TASK_MIN_CHANCE:
 		return "Season task: %s (too strong for now: %s) (%d/%d)%s" % [text, Combat.label_for_chance(chance), done, int(hunt["count"]), tail]

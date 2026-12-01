@@ -89,7 +89,8 @@ func test_days_left_suffix_near_season_end() -> void:
 	assert_true(left <= 21)
 	_finish_gathers(c, late)
 	var line := Guidance.season_task_hint(c, gs.data, "qingshi_village", late)
-	assert_true(line.ends_with("%d days left in %s" % [left, Calendar.season_of(late).to_lower()]) or line == "", line)
+	var tail := "%d days left in %s" % [left, Calendar.season_of(late).to_lower()]  # GUIDE-334: the payout may follow it
+	assert_true(line.ends_with(tail) or line.contains(tail + " (set pays ") or line == "", line)
 
 
 func _day_of(season: String) -> int:
@@ -227,3 +228,43 @@ func test_reward_suffix_shown_late_or_at_one_left_and_hidden_early_and_done() ->
 	var t3: Dictionary = tasks[2]
 	SeasonTasks.note(c, d, String(t3["kind"]), String(t3["target"]), int(t3["count"]), early)
 	assert_eq(Guidance.season_reward_suffix(c, d, early), "", "set done: hidden")
+
+
+## GUIDE-334: a long task text is cut at a word boundary so the payout and (n/m) still show within 150 chars.
+func test_cut_text_word_boundary() -> void:
+	var t := "Land an Ice Perch for the harvest table at the Misty Pond Jetty"
+	var cut := Guidance._cut_text(t, 20)
+	assert_true(cut.ends_with("..."), cut)
+	assert_true(cut.length() <= t.length() - 20 + 3 and t.begins_with(cut.trim_suffix("...")), cut)
+	assert_eq(Guidance._cut_text(t, 0), t)
+	assert_eq(Guidance._cut_text("Short text", 30), "Short text", "too short to cut stays whole")
+
+
+func test_long_task_keeps_payout_and_progress() -> void:
+	var c := _start()
+	var d: GameData = _gs().data
+	var late := 80
+	var saved: Array[String] = []
+	var tasks := SeasonTasks.tasks_for(d, late)
+	for t: Dictionary in tasks:
+		saved.append(String(t["text"]))
+		t["text"] = "Land the rare and shy fish that only the oldest anglers of the whole village ever speak of, and bring it to the harvest table by the pond " + "so that every neighbour can share it."
+	var line := Guidance.season_task_hint(c, d, "qingshi_village", late)
+	for i in tasks.size():
+		(tasks[i] as Dictionary)["text"] = saved[i]
+	assert_true(line.contains("(set pays "), line)
+	assert_true(line.contains("...") and line.contains("/"), line)
+	assert_true(line.length() <= Guidance.SEASON_LINE_MAX, "%d: %s" % [line.length(), line])
+
+
+func test_arrival_names_the_season_task_once() -> void:
+	var c := _start()
+	var d: GameData = _gs().data
+	var day := 3
+	var waiting := PackedStringArray(["Season tasks 0/3 done (87 days left)"])
+	var lines := Guidance.home_arrival_lines(c, d, day, waiting)
+	var named := 0
+	for l in lines:
+		if l.begins_with("Season task"):
+			named += 1
+	assert_eq(named, 1, str(lines))
