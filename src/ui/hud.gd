@@ -1081,6 +1081,10 @@ func _refresh() -> void:
 			var tagged := false  # WU-681: a Guidance "Season task" line carries the count, so the board's line goes
 			for i in hints.size():
 				if hints[i].begins_with("Season task: "):
+					# WU-692: the 42-character short form lost the place; the card shapes the full line itself
+					var full_line := Guidance.season_task_hint(p, data, GameState.current_region, GameClock.total_days)
+					if full_line != "":
+						hints[i] = full_line
 					hints[i] = Guidance.tag_season_line(hints[i], p, data, GameClock.total_days)
 					tagged = true
 			if not tagged:
@@ -1587,6 +1591,8 @@ func _shrink_hint(limit: float) -> bool:
 ## lines in the status panel); the journal keeps the full text.
 static func cap_hint(text: String, max_chars: int = HINT_MAX_CHARS) -> String:
 	text = short_today(text)
+	if text.begins_with("Season task"):  # WU-692: cut_entries/shorten_season_line shape it, keeping the place
+		return text
 	if text.length() <= max_chars:
 		return text
 	var cut := text.substr(0, max_chars)

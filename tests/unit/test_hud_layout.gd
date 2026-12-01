@@ -350,3 +350,28 @@ func test_shorten_season_line_keeps_the_place() -> void:
 	assert_true(s2.contains("forest pond") and not s2.contains("set pays"), s2)
 	var s3 := HudScript.shorten_season_line("Season task (0/3 this summer): Land a Lotus Bass and then another large one from the forest pond (4 days' travel)", font, 14, 300.0, 2)
 	assert_true(s3.contains("forest pond") and s3.ends_with("(4 days' travel)"), s3)
+
+
+## WU-692: the season line the card really gets (short hints, cap, cut) keeps its place, two lines at most, no dangling preposition.
+func test_real_card_season_line_keeps_its_place() -> void:
+	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var font := ThemeDB.fallback_font
+	for day in [92, 182]:  # summer, autumn
+		var c := CharacterFactory.create("Seasonal", gs.data, RandomNumberGenerator.new())
+		gs.start_session(c)
+		c.home_region = "qingshi_village"
+		gs.current_region = "qingshi_village"
+		var lines := Guidance.hints(c, gs.data, 1.0, 12, gs.npcs, gs.world_flags, "qingshi_village", day, gs.npc_favor, false)
+		var found := false
+		for l in lines:
+			if not l.begins_with("Season task"):
+				continue
+			found = true
+			var tagged := Guidance.tag_season_line(l, c, gs.data, day)
+			var shown := HudScript.cut_entries(PackedStringArray([HudScript.cap_hint(tagged)]), font, 14, HudScript.HINT_W, 5)[0]
+			assert_true(HudScript.wrapped_lines(shown, font, 14, HudScript.HINT_W).size() <= 2, shown)
+			for bad in [" from", " at", " in"]:
+				assert_false(shown.ends_with(bad), shown)
+			assert_true(shown.contains(" at ") or shown.contains(" from ") or shown.contains(" in "), "place kept: " + shown)
+		assert_true(found, "a season task line on day %d" % day)
+		gs.end_session()
