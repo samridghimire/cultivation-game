@@ -923,6 +923,8 @@ func _run_firsts(args: Array) -> void:
 		for prefix: String in FirstHour.HINT_RANK_PREFIXES:
 			var row: Array = FirstHour.hint_rank_log.get(prefix, [0, 0, 0, 0])
 			lines.append("| %s | %d | %d | %d | %d | %d%% |" % [prefix, row[0], row[1], row[2], row[3], 100 * (int(row[1]) + int(row[2])) / maxi(1, int(row[0]))])
+	if FirstHour.hint_rank:  # SIM-060
+		lines.append_array(_seed_card_lines())
 	if not FirstHour.hints_at.is_empty():
 		for e: Dictionary in FirstHour.hints_at_log:
 			lines.append("")
@@ -986,4 +988,26 @@ func _firsts_summary(rows: Array, seeds: int) -> Array[String]:
 		for r: Dictionary in group:
 			acts[r["top"]] = true
 		out.append("- starting around day %d-%d: median %.0f days in %d seeds; the sim was doing: %s." % [k * 30, k * 30 + 29, _median(lens.duplicate()), group.size(), " / ".join(acts.keys().slice(0, 2))])
+	return out
+
+
+## SIM-060: per seed the ten lines shown on most days (days at rank 1-2 / rank 3+) and each "would join once you are rank N" stretch.
+func _seed_card_lines() -> Array[String]:
+	var out: Array[String] = []
+	for sd: int in FirstHour.seed_card_log:
+		var entry: Dictionary = FirstHour.seed_card_log[sd]
+		out.append("")
+		out.append("### SIM-060 seed %d: the card's top 10 lines by days shown" % sd)
+		out.append("")
+		out.append("| line | days shown | days at rank 1-2 | days at rank 3+ |")
+		out.append("|---|---|---|---|")
+		var keys: Array = entry["lines"].keys()
+		keys.sort_custom(func(a: String, b: String) -> bool: return int(entry["lines"][a][0]) > int(entry["lines"][b][0]))
+		for k: String in keys.slice(0, 10):
+			var r: Array = entry["lines"][k]
+			out.append("| %s | %d | %d | %d |" % [k, r[0], r[1], r[2]])
+		for need: String in entry["join"]:
+			var j: Array = entry["join"][need]
+			out.append("")
+			out.append("\"would join ... once you are rank %s\" showed %d days between day %d and day %d" % [need, j[2], j[0], j[1]])
 	return out

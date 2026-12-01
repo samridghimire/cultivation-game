@@ -22,6 +22,8 @@ const SPRING_DENSITY := 2.0  # Spirit Spring, see data/regions.json
 ## GUIDE-307: --hint-rank: per tracked line prefix, days shown and how often it ranked 1st, 2nd, 3rd or lower in Guidance.hints.
 static var hint_rank := false
 static var hint_rank_log := {}
+## SIM-060: --hint-rank per seed: seed_card_log[seed] = {"lines": {key: [days shown, days at rank 1-2, days at rank 3+]}, "join": {rank needed: [first day, last day, days shown]}}.
+static var seed_card_log := {}
 ## SIM-058: set while the card is re-read only to act on it, so the rank tally counts each week once.
 static var rank_muted := false
 static var friend_debug := false
@@ -2703,10 +2705,40 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 					row[0] += 1
 					row[mini(i, 2) + 1] += 1
 					break
+	if hint_rank and not rank_muted:
+		_log_seed_card(ranked, day)
 	var t4 := Time.get_ticks_usec()
 	for pair: Array in [["make_friend_hint", t1 - t0], ["hud_goal_text", t2 - t1], ["fair_fights", t3 - t2], ["hints", t4 - t3]]:
 		step_usec[pair[0]] = int(step_usec.get(pair[0], 0)) + int(pair[1])
 	return lines
+
+
+## SIM-060: counts each ranked line (key = its first words, digits dropped) for the current seed, and the "would join once you are rank N" stretch.
+static func _log_seed_card(ranked: Array, day: int) -> void:
+	var entry: Dictionary = seed_card_log.get_or_add(hints_at_seed, {"lines": {}, "join": {}})
+	var seen := {}
+	for i in ranked.size():
+		var line: String = ranked[i]
+		var key := ""
+		for ch in line:
+			if ch >= "0" and ch <= "9":
+				continue
+			key += ch
+			if key.length() >= 28:
+				break
+		if seen.has(key):
+			continue
+		seen[key] = true
+		var row: Array = entry["lines"].get_or_add(key, [0, 0, 0])
+		row[0] += 1
+		row[1 if i < 2 else 2] += 1
+		var at := line.find(" would join")
+		var rk := line.find("once you are rank ")
+		if at >= 0 and rk >= 0:
+			var need := line.substr(rk + 18)
+			var j: Array = entry["join"].get_or_add(need, [day, day, 0])
+			j[1] = day
+			j[2] += 1
 
 
 ## SIM-026: lines that only inform (the almanac's fishing omen with no fishing goal open): a player reads them and moves on.

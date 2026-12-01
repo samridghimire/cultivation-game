@@ -294,3 +294,108 @@ Follow-ups: let the test player fetch the item a "sits at the gate" line names (
 - Sim bug 1: the spring petals exist only as forage pickups (`regions.json` forage), never in a `gather_table`, so `_season_gather` answered "no place in reach" in 6/6 seeds. The player now walks to the forage region and picks matching nodes for up to 10 days (`_season_forage`).
 - Sim bug 2: festivals open on day 1 of their month and run 5-10 days, but the player only looked at the card 4 times a ~60-day month, so it missed both contests ("out of season"). The player now waits for the festival if it opens within 31 days, including the festival that opens on the first day of next season (`_season_wait_festival`, `_season_watch_next`).
 - Still short (hunts): the year-1 boar roams only Misty Forest in summer and the marsh in autumn (beyond reach), so spring/autumn/winter hunts have "no place in reach" or "foe did not show"; C-437 re-targets these. Winter lanterns (festival opens on the season's first day) and winter perch (ponds iced) also still miss in some seeds.
+
+
+## SIM-060: per-seed card log
+
+`--firsts 6 12 --hint-rank` now prints per seed the card's ten most shown lines (a "day" here is one card read by the test player, about weekly; counts are small). Line key = first 28 chars, digits dropped.
+
+### Seed seed 1: the card's top 10 lines by days shown
+
+| line | days shown | days at rank 1-2 | days at rank 3+ |
+|---|---|---|---|
+| Lecture at the Azure Cloud H | 26 | 23 | 3 |
+| Bai Qingwu can teach you Rip | 16 | 0 | 16 |
+| Grow closer: share tea at Ba | 11 | 0 | 11 |
+| Season task: Land a Peach-Bl | 10 | 6 | 4 |
+| Make a friend: lend Elder Mo | 10 | 0 | 10 |
+| Meditate beside Bai Qingwu a | 10 | 0 | 10 |
+| Elder Mo (Foundation Establi | 9 | 4 | 5 |
+| Buy the Manual: Iron Fist at | 8 | 1 | 7 |
+| Become friends: lend Bai Qin | 8 | 2 | 6 |
+| Report at the Azure Cloud Ha | 6 | 6 | 0 |
+
+### Seed seed 2: the card's top 10 lines by days shown
+
+| line | days shown | days at rank 1-2 | days at rank 3+ |
+|---|---|---|---|
+| Lecture at the Azure Cloud H | 22 | 20 | 2 |
+| Bai Qingwu can teach you Rip | 17 | 0 | 17 |
+| Season task: Land a Peach-Bl | 11 | 6 | 5 |
+| Make a friend: lend Elder Mo | 11 | 0 | 11 |
+| Grow closer: share tea at Ba | 10 | 0 | 10 |
+| Become friends: lend Bai Qin | 8 | 4 | 4 |
+| Treat your injuries: the Cli | 7 | 6 | 1 |
+| Unseal Storage Space in the  | 6 | 3 | 3 |
+| Meditate beside Bai Qingwu a | 6 | 0 | 6 |
+| Report at the Azure Cloud Ha | 6 | 2 | 4 |
+
+### Seed seed 3: the card's top 10 lines by days shown
+
+| line | days shown | days at rank 1-2 | days at rank 3+ |
+|---|---|---|---|
+| Lecture at the Azure Cloud H | 25 | 22 | 3 |
+| Season task: Land a Peach-Bl | 10 | 6 | 4 |
+| Make a friend: lend Elder Mo | 10 | 0 | 10 |
+| Grow closer: share tea at Ba | 10 | 0 | 10 |
+| Bai Qingwu can teach you Rip | 9 | 0 | 9 |
+| Elder Mo (Foundation Establi | 8 | 3 | 5 |
+| Become friends: lend Bai Qin | 8 | 1 | 7 |
+| Buy the Manual: Iron Fist at | 7 | 1 | 6 |
+| Autumn outing to Misty Fores | 7 | 0 | 7 |
+| Report at the Azure Cloud Ha | 6 | 6 | 0 |
+
+### Seed seed 4: the card's top 10 lines by days shown
+
+| line | days shown | days at rank 1-2 | days at rank 3+ |
+|---|---|---|---|
+| Lecture at the Azure Cloud H | 24 | 22 | 2 |
+| Bai Qingwu can teach you Rip | 21 | 0 | 21 |
+| Season task: Land a Peach-Bl | 11 | 6 | 5 |
+| Make a friend: lend Elder Mo | 11 | 0 | 11 |
+| Grow closer: share tea at Ba | 11 | 0 | 11 |
+| Become friends: lend Bai Qin | 8 | 3 | 5 |
+| Bai Qingwu would join the Az | 7 | 5 | 2 |
+| Treat your injuries: the Cli | 7 | 6 | 1 |
+| Buy the Manual: Iron Fist at | 7 | 1 | 6 |
+| Report at the Azure Cloud Ha | 6 | 2 | 4 |
+
+"would join ... once you are rank 1" showed 3 days between day 344 and day 375
+
+### Seed seed 5: the card's top 10 lines by days shown
+
+| line | days shown | days at rank 1-2 | days at rank 3+ |
+|---|---|---|---|
+| Lecture at the Azure Cloud H | 28 | 25 | 3 |
+| Grow closer: share tea at Ba | 18 | 0 | 18 |
+| Meditate beside Bai Qingwu a | 13 | 0 | 13 |
+| Season task: Land a Peach-Bl | 10 | 6 | 4 |
+| Make a friend: lend Elder Mo | 10 | 0 | 10 |
+| Your defence is thin. Wear a | 9 | 4 | 5 |
+| Elder Mo (Foundation Establi | 9 | 4 | 5 |
+| Become friends: lend Bai Qin | 7 | 2 | 5 |
+| Bai Qingwu can teach you Rip | 7 | 0 | 7 |
+| Buy the Manual: Iron Fist at | 7 | 1 | 6 |
+
+### Seed seed 6: the card's top 10 lines by days shown
+
+| line | days shown | days at rank 1-2 | days at rank 3+ |
+|---|---|---|---|
+| Lecture at the Azure Cloud H | 23 | 18 | 5 |
+| Bai Qingwu can teach you Rip | 14 | 0 | 14 |
+| Season task: Land a Peach-Bl | 10 | 6 | 4 |
+| Make a friend: lend Elder Mo | 10 | 0 | 10 |
+| Elder Mo (Foundation Establi | 9 | 4 | 5 |
+| Grow closer: share tea at Ba | 9 | 0 | 9 |
+| Buy the Manual: Iron Fist at | 8 | 1 | 7 |
+| Become friends: lend Bai Qin | 8 | 3 | 5 |
+| Report at the Azure Cloud Ha | 6 | 6 | 0 |
+| Meditate beside Bai Qingwu a | 6 | 0 | 6 |
+
+
+Answers:
+- Seed 6 (injured): no injury line in its top 10 (the injury line is not among its most shown); its card is the lecture, the style teacher ("Bai Qingwu can teach you Rip...", 14 reads, all at rank 3+), friend errands and the manual. Seed 2 shows "Treat your injuries" 7 reads (6 at rank 1-2), so injuries do lead when shown.
+- Seed 4 (slow): "Bai Qingwu would join ... once you are rank 1" showed on 3 reads between day 344 and 375 (rank 1 reached soon after); seed 6 never shows it. SIM-058's question: it is a short stretch, not a long wait.
+- Lines at rank 3+ on most reads while the player's only way forward: the style teacher line ("can teach you", 14-21 reads at rank 3+ in seeds 1, 2, 4, 6; all reads in seeds 1-6 are 0 at rank 1-2) and "Grow closer: share tea" (9-18 reads, 0 at rank 1-2).
+
+Follow-ups: the style-teacher line never ranks 1-2 in any seed although no seed holds a style (GUIDE-328 only moves it when a rated fight is under 60 in 100); "Grow closer: share tea" and "Make a friend: lend" sit at rank 3+ on every read (hidden, only acted on via the hidden-errands path).
