@@ -2769,6 +2769,10 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 		var progress: Dictionary = c.season_tasks.get("progress", {}) if String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today) else {}
 		for t: Dictionary in SeasonTasks.tasks_for(data, today):
 			if ["catch", "gather"].has(String(t["kind"])) and int(progress.get(String(t["id"]), 0)) < int(t["count"]):
+				# GUIDE-336: a task done in another region is no reason to go home.
+				var task_region := SeasonTasks.where_region(t, c, data, today)
+				if task_region != "" and task_region != SeasonTasks.REGION:
+					continue
 				open += 1
 				if first_text == "":
 					first_text = String(t.get("text", "")).trim_suffix(".")
@@ -9139,6 +9143,12 @@ static func season_status_line(data: GameData, region_id: String, tasks: Array, 
 	var left: Array = tasks.filter(func(t: Dictionary) -> bool: return not bool(t["done"]))
 	if tasks.is_empty() or left.is_empty():
 		return ""
+	# GUIDE-336: a task whose place is in this very region says so.
+	if region_id != SeasonTasks.REGION:
+		for t: Dictionary in left:
+			if String(t.get("region", "")) == region_id:
+				var here_text := SeasonTasks.with_where(String(t["text"]), String(t.get("where", "")))
+				return "%s task here: %s" % [season_name.substr(0, 1).to_upper() + season_name.substr(1), here_text]
 	if left.size() == 1:
 		var text := SeasonTasks.with_where(String(left[0]["text"]), String(left[0].get("where", "")))
 		return "One more for %s: %s" % [season_name, text]
@@ -9164,5 +9174,8 @@ static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData,
 		out.append(season)
 	var hints := hints(c, data, density, hint_count + 2, people, flags, region_id, today, favor, true)
 	for h: String in drop_goal_echoes(goal, hints).slice(0, hint_count):
+		# GUIDE-336: the "task here" status line already says it; no second "Season task ..." line for the same task.
+		if season.contains(" task here: ") and h.begins_with("Season task"):
+			continue
 		out.append(h)
 	return out

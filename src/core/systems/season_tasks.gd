@@ -457,7 +457,7 @@ static func list(c: CharacterData, data: GameData, day: int) -> Array[Dictionary
 	var progress: Dictionary = _state(c, day)["progress"]
 	for t: Dictionary in tasks_for(data, day):
 		var n := int(progress.get(String(t["id"]), 0))
-		out.append({"text": String(t["text"]), "where": where(t, c, data, day), "note": hunt_note(c, data, t, day), "n": n, "count": int(t["count"]), "done": n >= int(t["count"])})
+		out.append({"text": String(t["text"]), "where": where(t, c, data, day), "region": where_region(t, c, data, day), "note": hunt_note(c, data, t, day), "n": n, "count": int(t["count"]), "done": n >= int(t["count"])})
 	return out
 
 
@@ -500,6 +500,15 @@ static func with_where(text: String, where: String) -> String:
 ## GUIDE-214: where to do a task ("at Village Pond Jetty", "Misty Forest Pond in Misty Forest", "" when nothing fits).
 ## Pure. Qingshi's places come first, then regions by travel days from Qingshi.
 static func where(task: Dictionary, c: CharacterData, data: GameData, day: int) -> String:
+	return String(_where_cached(task, c, data, day)["text"])
+
+
+## GUIDE-336: the region id `where` found the place in ("" when none).
+static func where_region(task: Dictionary, c: CharacterData, data: GameData, day: int) -> String:
+	return String(_where_cached(task, c, data, day)["region"])
+
+
+static func _where_cached(task: Dictionary, c: CharacterData, data: GameData, day: int) -> Dictionary:
 	var key := "%d|%s|%s|%s|%d|%d" % [data.get_instance_id(), String(task.get("id", "")), String(task.get("kind", "")), String(task.get("target", "")), day, c.realm_index if c != null else 0]
 	if _where_day != day:
 		_where_cache.clear()
@@ -507,9 +516,8 @@ static func where(task: Dictionary, c: CharacterData, data: GameData, day: int) 
 	if _where_cache.has(key):
 		return _where_cache[key]
 	where_scans += 1
-	var text := _where(task, c, data, day)
-	_where_cache[key] = text
-	return text
+	_where_cache[key] = _where(task, c, data, day)
+	return _where_cache[key]
 
 
 ## FOLK-014: memoized `where` results for _where_day, and how many were really computed (test hook).
@@ -518,7 +526,7 @@ static var _where_day := -1
 static var where_scans := 0
 
 
-static func _where(task: Dictionary, c: CharacterData, data: GameData, day: int) -> String:
+static func _where(task: Dictionary, c: CharacterData, data: GameData, day: int) -> Dictionary:
 	var season := Calendar.season_of(day).to_lower()
 	var target := String(task.get("target", ""))
 	var kind := String(task.get("kind", ""))
@@ -530,26 +538,26 @@ static func _where(task: Dictionary, c: CharacterData, data: GameData, day: int)
 					var table: Array = place.get("catch_table", []) if kind == "catch" else place.get("gather_table", [])
 					for e: Dictionary in table:
 						if String(e.get("item", "")) == target and Exploration.in_season(e, season):
-							return "at %s" % place["display_name"] if rid == REGION else "at %s in %s" % [place["display_name"], region["name"]]
+							return {"text": "at %s" % place["display_name"] if rid == REGION else "at %s in %s" % [place["display_name"], region["name"]], "region": rid}
 				if kind == "gather":
 					for e: Dictionary in region.get("forage", {}).get("items", []):
 						if String(e.get("item", "")) == target and Exploration.in_season(e, season):
-							return "by the paths of %s" % region["name"] if rid != REGION else "by the village paths"
+							return {"text": "by the paths of %s" % region["name"] if rid != REGION else "by the village paths", "region": rid}
 		"hunt":
 			var realm := c.realm_index if c != null else 0
 			var foe_c: CharacterData = c if c != null else CharacterData.new()
 			for rid in _regions_nearest(data):
 				for r in _roamer_days(data, rid, day, realm):
 					if String(r) == target:
-						return "in %s" % data.regions[rid]["name"]
+						return {"text": "in %s" % data.regions[rid]["name"], "region": rid}
 				# SEASON-021/022: else an explore site whose encounters can bring the foe up.
 				var sites := Exploration.sites_with_foe(foe_c, data, rid, target, season, day)
 				if not sites.is_empty():
 					var site := String(sites[0].get("display_name", "wilds"))
 					# [REVIEW] outside Qingshi the site alone ("the Beast Ridge") does not say where to travel
-					return "(explore the %s)" % site if rid == REGION else "(explore the %s in %s)" % [site, data.regions[rid]["name"]]
+					return {"text": "(explore the %s)" % site if rid == REGION else "(explore the %s in %s)" % [site, data.regions[rid]["name"]], "region": rid}
 			if VillageHunt.quarry(data, REGION, day) == target:
-				return "at the village hunt"
+				return {"text": "at the village hunt", "region": REGION}
 		"contest":
 			var ev: Dictionary = data.world_events.get(target, {})
 			if not ev.is_empty():
@@ -558,14 +566,14 @@ static func _where(task: Dictionary, c: CharacterData, data: GameData, day: int)
 				for rid: String in ev.get("regions", []):
 					rnames.append(String(data.regions.get(rid, {}).get("name", rid)))
 				if not months.is_empty() and not rnames.is_empty():
-					return "at the %s in %s, month %d" % [ev.get("name", target), ", ".join(rnames), int(months[0])]
+					return {"text": "at the %s in %s, month %d" % [ev.get("name", target), ", ".join(rnames), int(months[0])], "region": String((ev.get("regions", []) as Array)[0])}
 		"sell_wanted":
 			# SEASON-023: where a stall really wants something today, nearest first ("" when none does).
 			for rid in _regions_nearest(data):
 				for place: Dictionary in data.regions[rid].get("places", []):
 					if not Places.wanted_today(place, day).is_empty():
-						return "at %s" % place["display_name"] if rid == REGION else "in %s" % data.regions[rid]["name"]
-	return ""
+						return {"text": "at %s" % place["display_name"] if rid == REGION else "in %s" % data.regions[rid]["name"], "region": rid}
+	return {"text": "", "region": ""}
 
 
 ## GUIDE-313: public alias of `_regions_nearest`.
