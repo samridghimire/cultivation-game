@@ -457,7 +457,8 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 		else:
 			here.append(line)
 	# WU-509: no empty main card; the date heading moves to the first card that has lines.
-	var main_empty: bool = tasks.is_empty() and here.is_empty() and village.is_empty() and not lines.is_empty()
+	var asked := Guidance.asked_of_you(GameState.player, GameState.data, GameState.npcs, GameState.current_region, GameClock.total_days)
+	var main_empty: bool = tasks.is_empty() and asked.is_empty() and here.is_empty() and village.is_empty() and not lines.is_empty()
 	if not main_empty:
 		_add_head(inner)
 	if lines.is_empty():
@@ -491,6 +492,25 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 			inner.add_child(_more_label(tasks.size() - BLOCK_CAP))
 		if reward_line != "":
 			inner.add_child(_today_row(reward_line, HudIcons.today_glyph("leaf"), "season_reward"))
+	if not asked.is_empty():
+		var ah := UIStyle.label("Asked of you", 15, UIStyle.ACCENT)
+		ah.name = "AskedHeader"
+		inner.add_child(ah)
+		for i in mini(asked.size(), BLOCK_CAP):
+			var a: Dictionary = asked[i]
+			var arow := _today_row(String(a["text"]), HudIcons.today_glyph("check" if bool(a["held"]) else "dot"), "asked_row")
+			inner.add_child(arow)
+			if String(a["sub"]) != "":
+				var sub := UIStyle.label(String(a["sub"]), 14, DIM)
+				sub.name = "AskedSub"
+				sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				sub.custom_minimum_size.x = 400
+				var pad := MarginContainer.new()
+				pad.add_theme_constant_override("margin_left", 32)
+				pad.add_child(sub)
+				inner.add_child(pad)
+		if asked.size() > BLOCK_CAP:
+			inner.add_child(_more_label(asked.size() - BLOCK_CAP))
 	_block(inner, "VillageBlock", "Around the village", village, null, "today_row")
 	if not main_empty:
 		_today.add_child(card)

@@ -764,6 +764,20 @@ func _start() -> void:
 				pbook.open()
 				pbook.call("set_page", "people"), "close": func() -> void: (hud.get("_village_book") as Control).call("close")})
 			special = true
+	for a in OS.get_cmdline_user_args():  # WU-685: `--asked=<npc_id>` opens the journal Today page with that friend's request and a crafting order
+		if a.begins_with("--asked="):
+			var askid := a.substr(8)
+			var ascreen: Control = hud.get("_screens")["toggle_journal"]
+			shots.append({"name": "asked_of_you", "open": func() -> void:
+				hud.get("_banner").visible = false
+				var today2: int = Engine.get_main_loop().root.get_node("GameClock").total_days
+				c.friend_aid[askid] = {"realm": 2, "item": "qi_gathering_pill", "day": today2 - 5}
+				c.commissions.append({"profession": "alchemist", "recipe": "", "item": "qi_gathering_pill", "count": 3, "reward": 54, "xp": 30, "due_day": today2 + 20})
+				ascreen.open()
+				ascreen.set_page("today")
+				for _i in 3:
+					await process_frame, "close": ascreen.close})
+			special = true
 	for a in OS.get_cmdline_user_args():  # WU-655: a friend's own news while the player is far away: the journal's Today page
 		if a.begins_with("--friend-news-far="):
 			var fid := a.substr(18)

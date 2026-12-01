@@ -3470,6 +3470,48 @@ static func friend_aid_hint(c: CharacterData, data: GameData, people: Dictionary
 	return "%s needs a %s: %s." % [npc.name, item_name, left_text]
 
 
+## WU-685: the journal's "Asked of you" rows, soonest deadline first: one per open friend request (FriendAid) and open
+## commission. Each {"text": "<Name>: <item> (d days left)", "sub": where to get it (may be ""), "held": bool}.
+## Requests whose friend is gone or lapsed are skipped. Pure; empty when nothing is asked.
+static func asked_of_you(c: CharacterData, data: GameData, people: Dictionary, region_id: String, today: int) -> Array[Dictionary]:
+	var keyed: Array = []
+	var life := int(FriendAid.rules(data).get("expire_days", 60))
+	for id: String in c.friend_aid:
+		var npc: CharacterData = people.get(id)
+		if npc == null or not npc.alive:
+			continue
+		var e: Dictionary = c.friend_aid[id]
+		var left := life - (today - int(e.get("day", 0)))
+		if left < 0:
+			continue
+		var item_id := String(e.get("item", ""))
+		var held := c.item_count(item_id) > 0
+		var sub := ""
+		if not held:
+			sub = source_phrase(c, data, item_id, region_id, today)
+			if sub != "":
+				sub = sub.substr(0, 1).to_upper() + sub.substr(1) + "."
+		keyed.append([left, id, {"text": "%s: %s (%s)" % [npc.name, String(data.items.get(item_id, {}).get("name", item_id)), _days_left_text(left)], "sub": sub, "held": held}])
+	for i in c.commissions.size():
+		var order: Dictionary = c.commissions[i]
+		var item_id := String(order.get("item", ""))
+		var count := int(order.get("count", 1))
+		var left := Commissions.days_left(order, today)
+		var held := c.item_count(item_id) >= count
+		keyed.append([left, "~%03d" % i, {"text": "Order: %d %s (%s)" % [count, Items.item_plural(data, item_id, count), _days_left_text(left)],
+			"sub": "" if held else Commissions.missing_line(c, data, order, region_id, today), "held": held}])
+	keyed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var out: Array[Dictionary] = []
+	for k: Array in keyed:
+		out.append(k[2])
+	return out
+
+
+static func _days_left_text(days: int) -> String:
+	var d := maxi(1, days)
+	return "%d day%s left" % [d, "" if d == 1 else "s"]
+
+
 ## GUIDE-327: a practising crafter (nothing crafted yet) who knows no recipe of rank to make hears the nearest way to
 ## get one: a merchant selling a recipe scroll (this region, then the sect's region, then the nearest by travel days),
 ## or a friend whose lesson teaches one. "Learn a first recipe: <recipe> from <seller> in <region> (<N> stones)."
