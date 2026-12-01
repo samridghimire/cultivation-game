@@ -1,6 +1,6 @@
 extends SceneTree
 ## First-hour sim (QA-016): scripted newcomers in Qingshi Village (tests/sim/first_hour.gd).
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--hints-at=D,D]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--floor-trace] [--hints-at=D,D]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const FORCED_ODDS := 0.2
@@ -816,6 +816,23 @@ func _run_firsts(args: Array) -> void:
 				st["delve"] = "stage %d, %s" % [c.stage + 1, ", ".join(rows)]
 				if newcomer_report:
 					st["newcomer"] = _newcomer_row(gs, c, rows)
+			if args.has("--floor-trace"):  # GUIDE-335: every 5 days the Verdant Remnant is open: floors, poacher odds, the card's floor line and its rank
+				var vr: Dictionary = SecretRealms.realm(gs.data, "verdant_remnant")
+				var day_abs: int = clock.total_days
+				if SecretRealms.is_open(vr, day_abs) and SecretRealms.admits(c, gs.data, vr) and (rel / 5 != int(st.get("floor_mark", -1))):
+					st["floor_mark"] = rel / 5
+					var nf := SecretRealms.next_floor(c, vr, day_abs)
+					var gid := String(nf.get("guardian", ""))
+					var odds := roundi(100.0 * Combat.win_chance(c, gs.data, gs.data.enemies[gid])) if gid != "" else -1
+					var card: PackedStringArray = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day_abs, gs.npc_favor)
+					var rank := 0
+					var line_txt := ""
+					for i in card.size():
+						if card[i].contains("Floor ") and card[i].contains("Verdant"):
+							rank = i + 1
+							line_txt = card[i]
+							break
+					print("floor seed %d day %d in %s: cleared %d, stage %d, guardian %s odds %d, injuries %d, stones %d, line rank %d %s | top: %s" % [s, rel, gs.current_region, SecretRealms.floors_cleared(c, vr, day_abs), c.stage + 1, gid, odds, c.injuries.size(), c.item_count("spirit_stone"), rank, line_txt.substr(0, 90), " / ".join(card.slice(0, 3)).substr(0, 200)])
 			_note_season_progress(gs, c, st["tasks"])  # SIM-047
 			if trace_favor:
 				# FOLK-057: favor with every named NPC the day the sect is joined and on day 120, plus the make-a-friend line then.

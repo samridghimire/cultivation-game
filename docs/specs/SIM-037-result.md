@@ -517,3 +517,22 @@ home again and repeated. Now a home trip that did nothing at Qingshi sets `First
 - "Home to Qingshi (10 days): <season task>" names a fishing/hunt task the player cannot do on arrival, only at a pond/den elsewhere; the line should name where to do it or stay quiet (GUIDE).
 - "Home to Qingshi (10 days): congratulate" persists after the congratulation was tried and failed; check why `Folk.congratulate` leaves the line up (GUIDE).
 - "Your defence is thin" sends to Fallen Star Market (9 days) with nothing affordable/in grade there (content: C-447 blocked).
+
+## GUIDE-335
+
+`simulate_first_hour.gd -- --firsts 6 22 --floor-trace` (new flag: every ~5 days the Verdant Remnant is open and admits the player, one line per seed: floors cleared, next guardian odds, injuries, stones, rank of the card's "Floor n of the Verdant Remnant" line).
+
+The brief's "never in 4/6" is stale: on main "second secret realm floor" is day 230/231 in seeds 4, 5, 6 (3/6) and never in seeds 1-3. The realm opens once in two years (days 200-260 of year 1; the next opening is day 2025), so every miss is a miss of that single 60-day window.
+
+| Seed | Floors cleared at close | Why not floor 2 |
+| --- | --- | --- |
+| 1 | 0 | Wolf odds 61 on day 201-218, never entered; a broken-bones injury on day 226 (odds 0) lasts to day 254 |
+| 2 | 0 | Injured on day 219 (odds 3-12) for the rest of the window; stage 6-7 |
+| 3 | 0 | Wolf odds 78 but only 3-9 stones against the 10-stone entry; injured on day 245 |
+| 4 | 3 | Floor 2 on day 230; floor 3 at odds 59 on day 257 |
+| 5 | 2 | Floor 2 on day 230; injured on day 245 (ape odds 68 -> 0) |
+| 6 | 2 | Floor 2 on day 230; injured on day 253 (ape odds 68 -> 0) |
+
+Biggest fixable cause: the "Back for the next floor" line (GUIDE-326) only lived in the quiet-card "Coming up" slot, so it showed in 0 of 6 seeds' cards (rank 0 on every sampled day; with the untried-feature slot it would sit at rank 10-12). Fixed in `Guidance`: `open_next_floor_line` puts a fair (>= 40 in 100) next floor of an open, delved realm at the top of the card (after an injury line), rank 1-3 in the trace. Also removed a doubled "the the" in that line.
+
+Not fixed here (Follow-ups): seeds 1-3 miss floor 1 itself, through the 10-stone entry (seed 3) and expulsion/fight injuries in the window (seeds 1, 2, 5, 6); the guardian odds are not the limit (>= 60 in 5/6 seeds on the day the realm opens).

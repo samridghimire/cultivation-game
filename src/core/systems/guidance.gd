@@ -1394,6 +1394,18 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 				if out[i].begins_with("Treat your injuries") or out[i].begins_with("Only ") or out[i] == lives_hint:
 					floor_at = i + 1
 			out.insert(mini(maxi(2, floor_at), out.size()), style_line)
+	if today >= 0:
+		# GUIDE-335: a fair next floor of an open, delved realm leads the card (second at most, after an injury line)
+		var floor_line := open_next_floor_line(c, data, today)
+		if floor_line != "":
+			var old_floor := out.find(floor_line)
+			if old_floor >= 0:
+				out.remove_at(old_floor)
+			var floor_pos := 0
+			for i in mini(out.size(), 2):
+				if out[i].begins_with("Treat your injuries") or out[i].begins_with("Only "):
+					floor_pos = i + 1
+			out.insert(mini(floor_pos, out.size()), floor_line)
 	# GUIDE-297: the friend, goal and fight lines inserted above pushed the hall's open lecture to 5th (the hints player
 	# never attended one in 6 months); standing in the hall, it leads (second behind a report line).
 	if lecture_lead != "":
@@ -3896,6 +3908,20 @@ static func coming_up_event(c: CharacterData, data: GameData, people: Dictionary
 	return {"day": today + best_days, "days": best_days, "text": best, "line": line}
 
 
+## GUIDE-335: the next-floor line of the first open realm `c` has already delved, only when its guardian is fair. "" otherwise. Pure.
+static func open_next_floor_line(c: CharacterData, data: GameData, today: int) -> String:
+	var realm_ids: Array = data.secret_realms.keys()
+	realm_ids.sort()
+	for realm_id: String in realm_ids:
+		var def: Dictionary = data.secret_realms[realm_id]
+		if not (SecretRealms.admits(c, data, def) and SecretRealms.is_open(def, today)) or SecretRealms.floors_cleared(c, def, today) == 0:
+			continue
+		var back := _next_floor_line(c, data, def, today)
+		if back != "" and not back.contains(" is beyond you"):
+			return back
+	return ""
+
+
 ## GUIDE-326: the guardian odds (in 100) at which the next-floor line names the fight, and the stage window it suggests.
 const SECRET_FLOOR_FAIR_PERCENT := 40
 const SECRET_FLOOR_STAGE_DAYS := 20
@@ -3919,7 +3945,7 @@ static func _next_floor_line(c: CharacterData, data: GameData, def: Dictionary, 
 	var chance := Combat.win_chance(c, data, foe) if not foe.is_empty() else 1.0
 	var pct := roundi(chance * 100.0)
 	if pct >= SECRET_FLOOR_FAIR_PERCENT:
-		var who := "the %s (%s %d), " % [Combat.foe_name(foe), Combat.odds_word(chance), pct] if not foe.is_empty() else ""
+		var who := "%s (%s %d), " % [Combat.foe_name(foe), Combat.odds_word(chance), pct] if not foe.is_empty() else ""
 		return "Floor %d of %s: %s%s left" % [floor_no, rname, who, Calendar.format_duration(left)]
 	var head := "Floor %d of %s is beyond you (%s %d)" % [floor_no, rname, Combat.odds_word(chance), pct]
 	var stage_days := Cultivation.days_to_next_stage(c, data)

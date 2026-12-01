@@ -225,3 +225,18 @@ func test_next_floor_nothing_when_closed_or_all_cleared() -> void:
 	var def: Dictionary = data().secret_realms["verdant_remnant"]
 	assert_eq(Guidance._next_floor_line(_delved(1), data(), def, 100), "", "closed realm")
 	assert_eq(Guidance._next_floor_line(_delved(3), data(), def, 225), "", "all floors cleared")
+
+
+## GUIDE-335: a fair next floor of a delved, open realm leads the card, once, without a doubled "the".
+func test_next_floor_leads_the_card() -> void:
+	var c := _delved(1)
+	var def: Dictionary = data().secret_realms["verdant_remnant"]
+	var want := Guidance._next_floor_line(c, data(), def, 225)
+	var line := Guidance.open_next_floor_line(c, data(), 225)
+	assert_false(want.contains("the the"), want)
+	if want != "" and not want.contains(" is beyond you"):
+		assert_eq(line, want)
+	else:
+		assert_eq(line, "")
+	assert_eq(Guidance.open_next_floor_line(_delved(1), data(), 100), "", "closed realm")
+	assert_eq(Guidance.open_next_floor_line(_delved(0), data(), 225), "", "nothing delved yet")
