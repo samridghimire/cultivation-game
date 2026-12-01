@@ -195,6 +195,8 @@ static var week_trace: Array = []
 static var record_weeks := false
 ## SIM-040: the first day and the number of home_call trips (reset by the --firsts runner).
 static var home_trips := {"first": -1, "count": 0}
+## SIM-065: total_days before which a home_call whose errands all failed is not tried again (a 20-day round trip for nothing).
+static var home_call_cooldown := -1
 ## SIM-033: the hints player acts on the lecture / style-teacher line in the same week as a 1-day friend kindness (rogue_season.gd).
 static var weekly_extras := false
 ## SIM-057: a player who reads the card also attends the year-end gathering, delves a fair secret realm floor and crafts once.
@@ -3036,6 +3038,8 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 	if line.begins_with("Home to Qingshi (") and not c.is_rogue():
 		# SIM-040: walk home, do the errands the Qingshi lines name (congratulate, season task), then walk back to the hall.
 		var hall_home := Sects.home_region(gs.data, String(c.sect["id"]))
+		if gs.get_node("/root/GameClock").total_days < home_call_cooldown and gs.current_region != SeasonTasks.REGION:
+			return ""
 		_walk_to(gs, c, SeasonTasks.REGION)
 		if gs.current_region != SeasonTasks.REGION:
 			return ""
@@ -3051,7 +3055,12 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				if errand.begins_with("Congratulate ") or errand.begins_with("Season task") or errand.begins_with("Season task for Qingshi"):
 					errand_line = errand
 					break
-			if errand_line == "" or _act_on_hint(gs, c, done, errand_line, here_day) == "":
+			var errand_res := "" if errand_line == "" else _act_on_hint(gs, c, done, errand_line, here_day)
+			if record_weeks:  # SIM-065: what the home trip did at Qingshi
+				print("  home_call day %d in %s: errand '%s' -> '%s'" % [here_day, gs.current_region, errand_line.substr(0, 70), errand_res])
+			if errand_res == "":
+				if stayed == 0:
+					home_call_cooldown = here_day + 45  # SIM-065: the trip did nothing; do not repeat it for 45 days
 				break
 			stayed += 7
 		if c.alive and hall_home != "" and gs.current_region != hall_home:

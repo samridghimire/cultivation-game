@@ -742,7 +742,8 @@ func _run_firsts(args: Array) -> void:
 	FirstHour.hints_policy = true
 	FirstHour.start_region = ""
 	FirstHour.sect_report = true
-	FirstHour.record_weeks = args.has("--firsts-trace")  # GUIDE-296: print each week's top lines and action (seed 1 only)
+	var trips_on := args.has("--trips")  # SIM-065: list every trip of 5+ days in days 360-720 (from, to, the card line, what came next)
+	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on  # GUIDE-296: print each week's top lines and action (seed 1 only)
 	FirstHour.hint_rank = args.has("--hint-rank")  # GUIDE-307
 	for a: String in args:  # SIM-046: --hints-at=240,300 prints the full Next steps list on those days (use with --firsts 6 N)
 		if a.begins_with("--hints-at="):
@@ -769,6 +770,7 @@ func _run_firsts(args: Array) -> void:
 		var st := {"day0": -1, "start_stage": -1, "found": {}, "events": [0], "last": {}, "acts": [], "tasks": {}}
 		var flags := {}
 		FirstHour.home_trips = {"first": -1, "count": 0}
+		FirstHour.home_call_cooldown = -1
 		FirstHour.hints_at_done = {}
 		FirstHour.hints_at_seed = s
 		var on_congrat := func(_id: String, _n: String, _t: String) -> void: flags["congrat"] = true
@@ -789,10 +791,16 @@ func _run_firsts(args: Array) -> void:
 					if out_item != "" and text.contains(String((gs.data.items.get(out_item, {}) as Dictionary).get("name", out_item))):
 						flags["crafted_sold"] = true
 		bus.message_posted.connect(on_post)
+		FirstHour.week_trace.clear()
+		var trips: Array = []  # SIM-065: {rel, from, to, days, wt} per trip of 5+ days
 		var on_days := func(n: int) -> void:
 			var c: CharacterData = gs.player
 			if c == null:
 				return
+			if trips_on and n >= 5 and int(st["day0"]) >= 0 and FirstHour._activity_of(get_stack()) == "travel":
+				var rel_t: int = clock.total_days - int(st["day0"])
+				if rel_t - n >= 360 and rel_t - n < 720:
+					trips.append({"rel": rel_t - n, "from": String(gs.last_travel_from), "to": String(gs.current_region), "days": n, "wt": FirstHour.week_trace.size()})
 			if int(st["day0"]) < 0:
 				st["day0"] = clock.total_days - n
 				st["start_stage"] = c.realm_index * 100 + c.stage
@@ -848,7 +856,12 @@ func _run_firsts(args: Array) -> void:
 		gs.get_node("/root/GameClock").days_advanced.connect(on_days)
 		var out: Dictionary = FirstHour.play(gs, clock, s, months, false)
 		gs.get_node("/root/GameClock").days_advanced.disconnect(on_days)
-		if FirstHour.record_weeks:
+		for t: Dictionary in trips:  # SIM-065
+			var wt: Array = FirstHour.week_trace
+			var sent: Dictionary = wt[int(t["wt"])] if int(t["wt"]) < wt.size() else {}
+			var after: Dictionary = wt[int(t["wt"]) + 1] if int(t["wt"]) + 1 < wt.size() else {}
+			print("trip seed %d day %d: %s -> %s (%d days) | sent by [%s] %s | next [%s] %s" % [s, int(t["rel"]), t["from"], t["to"], int(t["days"]), sent.get("acted", "?"), String(sent.get("line", "")).substr(0, 60), after.get("acted", "?"), String(after.get("line", "")).substr(0, 60)])
+		if FirstHour.record_weeks and args.has("--firsts-trace"):
 			for w: Dictionary in FirstHour.week_trace.slice(0, 60):
 				print("day %3d | %-10s | %s || %s" % [w["day"], w["acted"], str(w["line"]).substr(0, 40), " | ".join(w["top"]).substr(0, 260)])
 		bus.year_end_attended.disconnect(on_year_end)

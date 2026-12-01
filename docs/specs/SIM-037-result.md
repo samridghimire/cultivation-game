@@ -493,3 +493,27 @@ winter_wolf "no place in reach" 5-6/6 (no pond/boar roaming within reach in wint
 (the festival opens on winter day 1 and the weekly sampling misses it); summer_boats "out of season" 2/6.
 
 Acceptance misses (not done in this task): winter_perch >= 4/6 and winter_lanterns >= 3/6 are not met; see Follow-ups.
+
+## SIM-065 (2026-12-01): fifty days on the road
+
+`simulate_first_hour.gd -- --firsts 6 24 --trips` lists every trip of 5+ days starting in days 360-720 (from, to, the card
+line that sent it, the next week's action). Trips are 2-leg walks (the first leg shown; the second leg to/from Qingshi is under
+5 days). Before (main): 20 legs, 11 in seed 2 alone (about 110 days of walking); 17 of 20 legs were `home_call`
+("Home to Qingshi (10 days)").
+
+| seed | trips (legs) | sent by | on arrival |
+|---|---|---|---|
+| 1 | 433, 446 | home_call "Zhao Ruyi" | nothing: Qingshi errand list empty |
+| 2 | 363, 522/535, 600/611, 616/627, 674/686, 709/719 | home_call "1 summer task", "congratulate" x4; idle walk to Fallen Star Market | errands return "" (the season-task pass, not the card errand, does fishing/hunting); the congratulate line stays on the card, so the same 20-day round trip repeats every ~16 days |
+| 3 | 363 | home_call "1 winter task" | none |
+| 5 | 427, 436 | `armor` "Your defence is thin" to Fallen Star Market | bought nothing it could use |
+
+**Sim artefact (fixed in tests/sim):** `home_call` walked to Qingshi, found no errand it could act on (`_act_on_hint` returns "" for
+"Season task: Land ..." fishing/hunting lines, which only the season pass works), and the card line stayed, so it walked
+home again and repeated. Now a home trip that did nothing at Qingshi sets `FirstHour.home_call_cooldown` (45 days). After:
+11 legs; seed 2 dropped from 11 to 8 legs, and the idle market walk and the repeated congratulate loop (616/627, 674/686) are gone.
+
+**Real card lines with no payoff (Follow-ups):**
+- "Home to Qingshi (10 days): <season task>" names a fishing/hunt task the player cannot do on arrival, only at a pond/den elsewhere; the line should name where to do it or stay quiet (GUIDE).
+- "Home to Qingshi (10 days): congratulate" persists after the congratulation was tried and failed; check why `Folk.congratulate` leaves the line up (GUIDE).
+- "Your defence is thin" sends to Fallen Star Market (9 days) with nothing affordable/in grade there (content: C-447 blocked).
