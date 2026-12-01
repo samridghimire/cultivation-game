@@ -3361,6 +3361,63 @@ static func first_craft_gather_hint(c: CharacterData, data: GameData, region_id:
 	return ""
 
 
+## GUIDE-327: a practising crafter (nothing crafted yet) who knows no recipe of rank to make hears the nearest way to
+## get one: a merchant selling a recipe scroll (this region, then the sect's region, then the nearest by travel days),
+## or a friend whose lesson teaches one. "Learn a first recipe: <recipe> from <seller> in <region> (<N> stones)."
+## "" when a known recipe is within rank, a craft was made, nothing is on offer, or no profession is practised. Pure.
+static func first_recipe_hint(c: CharacterData, data: GameData, region_id: String, favor: Dictionary = {}) -> String:
+	if region_id == "" or c.professions.is_empty() or LifeStats.get_stat(c, "items_crafted") > 0:
+		return ""
+	for prof_id: String in c.professions:
+		for recipe_id: String in Alchemy.known_recipes(c, data, prof_id):
+			if int(data.recipes[recipe_id].get("min_rank", 0)) <= Professions.rank_of(c, prof_id):
+				return ""
+	var days_map: Dictionary = _route_day_map(c, data, region_id, -1)["days"]
+	var sect_region := Sects.home_region(data, String(c.sect.get("id", ""))) if not c.sect.is_empty() else ""
+	var best: Dictionary = {}
+	var best_key: Array = []
+	var scrolls: Array = data.items.keys()
+	scrolls.sort()
+	for item_id: String in scrolls:
+		var item: Dictionary = data.items[item_id]
+		var recipe_id := String(item.get("effects", {}).get("learn_recipe", ""))
+		if recipe_id == "" or not data.recipes.has(recipe_id) or Alchemy.knows(c, data, recipe_id):
+			continue
+		var recipe: Dictionary = data.recipes[recipe_id]
+		var prof_id := String(recipe["profession"])
+		if not c.professions.has(prof_id) or int(recipe.get("min_rank", 0)) > Professions.rank_of(c, prof_id):
+			continue
+		for rid: String in days_map:
+			var place := merchant_place(data, rid, item_id)
+			if place.is_empty():
+				continue
+			var key := [0 if rid == region_id else (1 if rid == sect_region else 2), int(days_map[rid]), int(item.get("price", 0)), item_id]
+			if best.is_empty() or key < best_key:
+				best_key = key
+				best = {"text": "%s from %s in %s (%d stones)" % [recipe.get("name", recipe_id), place.get("display_name", "a merchant"), _region_name(data, rid), int(item.get("price", 0))]}
+	for npc_id: String in data.npcs:
+		var def: Dictionary = data.npcs[npc_id]
+		var rid := String(def.get("region", ""))
+		if not days_map.has(rid):
+			continue
+		for lesson: Dictionary in def.get("lessons", []):
+			var recipe_id := String(lesson.get("effects", {}).get("learn_recipe", ""))
+			if recipe_id == "" or not data.recipes.has(recipe_id) or Alchemy.knows(c, data, recipe_id):
+				continue
+			var recipe: Dictionary = data.recipes[recipe_id]
+			var prof_id := String(recipe["profession"])
+			if not c.professions.has(prof_id) or int(recipe.get("min_rank", 0)) > Professions.rank_of(c, prof_id):
+				continue
+			var need := int(data.family.get("folk_tiers", [])[int(lesson.get("tier", 1))]["min"])
+			var key := [0 if rid == region_id else (1 if rid == sect_region else 2), int(days_map[rid]), 1000000 + need, npc_id]
+			if best.is_empty() or key < best_key:
+				best_key = key
+				best = {"text": "%s from %s in %s (favor %d/%d)" % [recipe.get("name", recipe_id), def.get("name", npc_id), _region_name(data, rid), int(favor.get(npc_id, 0)), need]}
+	if best.is_empty():
+		return ""
+	return "Learn a first recipe: %s." % best["text"]
+
+
 ## GUIDE-309: while the next stage is STAGE_GOAL_MIN_DAYS+ days of meditation away (the quiet half-year), the best never-done
 ## activity gets a slot right after the friends block: a craft with ingredients in the bag first, then a secret realm that
 ## is open now and affordable. "" once both are done, with a near stage, a mortal, or when nothing qualifies. Pure.
@@ -3375,6 +3432,9 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 		var gather := first_craft_gather_hint(c, data, region_id, today)  # GUIDE-323
 		if gather != "":
 			return gather
+		var first_recipe := first_recipe_hint(c, data, region_id, favor)  # GUIDE-327
+		if first_recipe != "":
+			return first_recipe
 	if LifeStats.get_stat(c, "realm_floors_cleared") == 0:
 		var realm_ids: Array = data.secret_realms.keys()
 		realm_ids.sort()

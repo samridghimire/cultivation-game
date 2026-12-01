@@ -744,6 +744,35 @@ func test_quiet_first_hint_names_where_to_gather_a_missing_ingredient() -> void:
 	assert_false(Guidance.quiet_first_hint(c, d, "qingshi_village", 100).begins_with("Gather "), "only until a first craft")
 
 
+func test_first_recipe_hint_names_the_nearest_recipe_seller() -> void:  # GUIDE-327
+	var d := data()
+	var c := _veteran()
+	c.realm_index = 1
+	c.stage = 3
+	c.professions["talisman_master"] = {"rank": 3, "xp": 0.0}
+	c.life_stats["items_crafted"] = 0
+	c.known_recipes.clear()
+	# Every shipped profession has a rank-0 starter recipe, so lift the flag on talismans for this test.
+	var lifted: Array[String] = []
+	for r: Dictionary in d.recipes.values():
+		if r["profession"] == "talisman_master" and bool(r.get("starter", false)):
+			r["starter"] = false
+			lifted.append(String(r["id"]))
+	assert_false(lifted.is_empty(), "setup: starters lifted")
+	var line := Guidance.first_recipe_hint(c, d, "qingshi_village")
+	assert_true(line.begins_with("Learn a first recipe: "), "names a way to learn: " + line)
+	assert_true(line.contains("stones") or line.contains("favor"), "price or favor: " + line)
+	c.life_stats["items_crafted"] = 1
+	assert_eq(Guidance.first_recipe_hint(c, d, "qingshi_village"), "", "crafted once")
+	c.life_stats["items_crafted"] = 0
+	c.professions = {}
+	assert_eq(Guidance.first_recipe_hint(c, d, "qingshi_village"), "", "no profession")
+	c.professions["alchemist"] = {"rank": 0, "xp": 0.0}
+	assert_eq(Guidance.first_recipe_hint(c, d, "qingshi_village"), "", "a starter recipe is known")
+	for id: String in lifted:
+		d.recipes[id]["starter"] = true
+
+
 func test_quiet_first_hint_falls_back_to_the_lowest_fighting_style() -> void:  # GUIDE-314
 	var c := _veteran()
 	c.realm_index = 1
