@@ -8477,3 +8477,46 @@ func test_injury_line_stays_above_the_early_style_line() -> void:  # GUIDE-328
 	var lines := _style_card(c, npcs)
 	assert_true(lines[0].begins_with("Treat your injuries"), lines[0])
 	assert_true(_style_index(lines) >= 1, "style line sits below the injury line")
+
+
+func _gearless_fighter() -> CharacterData:  # GUIDE-329
+	var c := _veteran()
+	c.realm_index = 0
+	c.stage = 0
+	c.equipment = {}
+	c.inventory = {"spirit_stone": 400}
+	return c
+
+
+func _harden_goat(d: GameData) -> Dictionary:  # GUIDE-329: a tougher foe so gear matters; returns the saved def
+	var saved: Dictionary = d.enemies["crag_goat"].duplicate()
+	d.enemies["crag_goat"]["attack"] = -2
+	d.enemies["crag_goat"]["hp"] = -8
+	return saved
+
+
+func test_first_gear_hint_names_a_piece_with_odds() -> void:  # GUIDE-329
+	var d := data()
+	var saved := _harden_goat(d)
+	var c := _gearless_fighter()
+	var line := Guidance.first_gear_hint(c, d, "myriad_peaks_ridge", {}, 100)
+	d.enemies["crag_goat"] = saved
+	assert_true(line.begins_with("Buy a ") and line.contains(" -> ") and line.ends_with(" in 100."), "names a piece with before -> after odds: " + line)
+	assert_true(line.contains("Ridge Hermit's Stall") and line.contains("stones"), "seller and price: " + line)
+	assert_true(c.equipment.is_empty() and c.item_count("spirit_stone") == 400, "the player is untouched")
+
+
+func test_first_gear_hint_silent_when_geared_poor_or_small_gain() -> void:  # GUIDE-329
+	var d := data()
+	var saved := _harden_goat(d)
+	var c := _gearless_fighter()
+	c.equipment = {"weapon": "iron_sword", "armor": "iron_scale_armor"}
+	assert_eq(Guidance.first_gear_hint(c, d, "myriad_peaks_ridge", {}, 100), "", "both slots filled")
+	c = _gearless_fighter()
+	c.inventory = {"spirit_stone": 5}
+	assert_eq(Guidance.first_gear_hint(c, d, "myriad_peaks_ridge", {}, 100), "", "cannot afford 60% of stones")
+	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "", {}, 100), "", "no region")
+	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "myriad_peaks_ridge", {}, -1), "", "no day")
+	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "qingshi_village", {}, 100), "", "the nearest seller is over two days away")
+	d.enemies["crag_goat"] = saved
+	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "myriad_peaks_ridge", {}, 100), "", "every rated fight already won: gain < 10")

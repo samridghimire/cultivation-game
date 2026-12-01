@@ -3494,6 +3494,73 @@ static func first_recipe_hint(c: CharacterData, data: GameData, region_id: Strin
 	return "Learn a first recipe: %s." % best["text"]
 
 
+## GUIDE-329: a grade-1 piece must cost at most this share of the stones in hand, and be sold within this many travel days.
+const FIRST_GEAR_BUDGET_SHARE := 0.6
+const FIRST_GEAR_MAX_DAYS := 2
+## GUIDE-329: the odds gain (in 100) some rated fight must show before a first piece of gear is named.
+const FIRST_GEAR_MIN_GAIN := 10
+
+
+## GUIDE-329: a player with an empty weapon or armour slot hears of a grade-1 piece sold within FIRST_GEAR_MAX_DAYS for
+## <= FIRST_GEAR_BUDGET_SHARE of their stones, with a fight the card rates before -> after (in 100), e.g.
+## "Buy a Cloth Armor at the Pedlar (20 stones): Bounty: Wolf 35 -> 52 in 100." The odds come from a probe with the piece
+## equipped (the player is restored). "" when no slot is empty, nothing is affordable, or no rated fight gains
+## FIRST_GEAR_MIN_GAIN. Pure.
+static func first_gear_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
+	if region_id == "" or today < 0:
+		return ""
+	var stones := c.item_count("spirit_stone")
+	var days_map: Dictionary = _route_day_map(c, data, region_id, -1)["days"]
+	var season := _season_in(flags)
+	var offers: Array[Dictionary] = []
+	for item_id: String in data.items:
+		var slot := Equipment.slot_of(data, item_id)
+		if slot == "" or String(c.equipment.get(slot, "")) != "":
+			continue
+		if int(data.items[item_id].get("equip", {}).get("grade", 1)) != 1:
+			continue
+		var best: Dictionary = {}
+		for rid: String in days_map:
+			if int(days_map[rid]) > FIRST_GEAR_MAX_DAYS:
+				continue
+			var place := merchant_place(data, rid, item_id)
+			if place.is_empty() or not seller_open(place, flags):
+				continue
+			var price := _place_price(c, data, rid, item_id, place, season)
+			if float(price) > float(stones) * FIRST_GEAR_BUDGET_SHARE:
+				continue
+			if best.is_empty() or [int(days_map[rid]), price] < [int(best["days"]), int(best["price"])]:
+				best = {"item": item_id, "slot": slot, "region": rid, "days": int(days_map[rid]), "price": price, "seller": String(place.get("display_name", "a merchant"))}
+		if not best.is_empty():
+			offers.append(best)
+	if offers.is_empty():
+		return ""
+	var base := fair_fights(c, data, flags, today, region_id, people, favor)
+	var winner: Dictionary = {}
+	for offer: Dictionary in offers:
+		var probe: Dictionary = c.equipment.duplicate()
+		probe[offer["slot"]] = offer["item"]
+		var after: Array = _with_probe(c, "equipment", probe, func() -> Variant: return fair_fights(c, data, flags, today, region_id, people, favor))
+		for f: Dictionary in after:
+			var foe: Dictionary = data.enemies.get(String(f.get("enemy_id", "")), {})
+			if foe.is_empty():
+				continue
+			var before := -1.0
+			for b: Dictionary in base:
+				if String(b.get("enemy_id", "")) == String(f["enemy_id"]) and String(b.get("kind", "")) == String(f.get("kind", "")):
+					before = float(b["chance"])
+			if before < 0.0:
+				before = float(Combat.win_chance(c, data, foe))
+			var gain := roundi(float(f["chance"]) * 100.0) - roundi(before * 100.0)
+			if gain >= FIRST_GEAR_MIN_GAIN and (winner.is_empty() or gain > int(winner["gain"])):
+				winner = {"offer": offer, "fight": String(f.get("short", "")) if String(f.get("short", "")) != "" else String(f.get("label", "")), "before": roundi(before * 100.0), "after": roundi(float(f["chance"]) * 100.0), "gain": gain}
+	if winner.is_empty():
+		return ""
+	var o: Dictionary = winner["offer"]
+	var where := "" if String(o["region"]) == region_id else " in %s" % _region_name(data, String(o["region"]))
+	return "Buy a %s at %s%s (%d stones): %s %d -> %d in 100." % [data.items[o["item"]].get("name", o["item"]), o["seller"], where, int(o["price"]), winner["fight"], winner["before"], winner["after"]]
+
+
 ## GUIDE-309: while the next stage is STAGE_GOAL_MIN_DAYS+ days of meditation away (the quiet half-year), the best never-done
 ## activity gets a slot right after the friends block: a craft with ingredients in the bag first, then a secret realm that
 ## is open now and affordable. "" once both are done, with a near stage, a mortal, or when nothing qualifies. Pure.
@@ -3520,6 +3587,9 @@ static func quiet_first_hint(c: CharacterData, data: GameData, region_id: String
 				var line := _secret_realm_line(c, data, def, region_id, today)
 				if line != "":
 					return line
+	var first_gear := first_gear_hint(c, data, region_id, flags, today, people, favor)  # GUIDE-329
+	if first_gear != "":
+		return first_gear
 	if not Techniques.knows_kind(c, data, "combat"):  # GUIDE-321: no style learned in year 1: point to the cheapest teacher or manual
 		return fighting_hint(c, data, region_id, people, favor, flags, today)
 	if not _any_practised(c, data):  # GUIDE-314: then the first practice level, for any learned fighting style
