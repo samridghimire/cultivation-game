@@ -106,9 +106,7 @@ static func season_line(tasks: Array, season_name: String) -> String:
 	if tasks.is_empty() or left.size() < 2:
 		return ""
 	var done := tasks.size() - left.size()
-	var text := String(left[0]["text"])
-	if text.length() > 28:
-		text = text.substr(0, 27).strip_edges() + "…"
+	var text := Guidance.cut_at_word(String(left[0]["text"]), 28)  # GFX-299: word boundary, never mid-word
 	return "%s tasks %d/%d: %s" % [season_name.substr(0, 1).to_upper() + season_name.substr(1), done, tasks.size(), text]
 
 

@@ -8605,3 +8605,10 @@ func test_quiet_sell_hint_offers_only_crafted_goods() -> void:  # GUIDE-332 revi
 	assert_false(Guidance.crafted_item_ids(d).has("spirit_herb"))
 	assert_eq(Guidance.quiet_sell_hint(c, d, "qingshi_village", {}, {}, 100), "", "raw herbs are not offered as crafted goods")
 	d.regions["qingshi_village"]["places"].erase(place)
+
+
+func test_cut_at_word_never_cuts_mid_word() -> void:  # GFX-299
+	assert_eq(Guidance.cut_at_word("Land an Ice Perch for the winter feast.", 28), "Land an Ice Perch…")
+	assert_eq(Guidance.cut_at_word("Catch a Carp", 28), "Catch a Carp")
+	var s := Guidance.cut_at_word("Gather three bundles of frost mint", 28)
+	assert_true(s.ends_with("…") and not s.contains("fro…"), s)

@@ -9097,6 +9097,20 @@ static func hunt_status_line(c: CharacterData, data: GameData, today: int) -> St
 	return "Hunting: %s in %s (%d day%s left)" % [enemy, Exploration.region_name(data, String(b["region"])), left, "" if left == 1 else "s"]
 
 
+## GFX-299: `text` cut at a word boundary to at most `limit` characters (including the "…"), never mid-word and never
+## ending on a dangling "for/the/to/of..." ("Land an Ice Perch for the winter feast." -> "Land an Ice Perch…"). Unchanged when it fits.
+static func cut_at_word(text: String, limit: int) -> String:
+	if text.length() <= limit:
+		return text
+	var words := Array(text.substr(0, limit - 1).split(" ", false))
+	if text[limit - 1] != " " and words.size() > 1:
+		words.remove_at(words.size() - 1)  # the last word was cut open
+	var danglers := ["a", "an", "the", "to", "of", "for", "from", "at", "in", "on", "and", "or", "with", "by"]
+	while words.size() > 1 and String(words[-1]).to_lower().rstrip(",;:.-") in danglers:
+		words.remove_at(words.size() - 1)
+	return " ".join(words).rstrip(",;:.-") + "…"
+
+
 ## SIM-048: the season line the HUD shows near the village: "One more for <season>: ..." or "<Season> tasks n/N: ..." ("" otherwise).
 static func season_status_line(data: GameData, region_id: String, tasks: Array, season_name: String) -> String:
 	if not (region_id == SeasonTasks.REGION or Exploration.is_nearby(data, region_id, SeasonTasks.REGION)):
@@ -9108,9 +9122,7 @@ static func season_status_line(data: GameData, region_id: String, tasks: Array, 
 		var text := SeasonTasks.with_where(String(left[0]["text"]), String(left[0].get("where", "")))
 		return "One more for %s: %s" % [season_name, text]
 	var done := tasks.size() - left.size()
-	var short := String(left[0]["text"])
-	if short.length() > 28:
-		short = short.substr(0, 27).strip_edges() + "…"
+	var short := cut_at_word(String(left[0]["text"]), 28)
 	return "%s tasks %d/%d: %s" % [season_name.substr(0, 1).to_upper() + season_name.substr(1), done, tasks.size(), short]
 
 
