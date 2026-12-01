@@ -166,3 +166,30 @@ func test_prompt_rect_bottom_centre_when_near_spots_touch_figures() -> void:
 	assert_true(r.position.y > 450, "bottom centre")
 	for f in figs:
 		assert_false(r.intersects(f), "chip never on a figure")
+
+
+## WU-686: a place label over a villager's figure or prop drops below the place; a free one stays.
+func test_place_label_below_when_on_villager() -> void:
+	var place := Rect2(500, 320, 80, 60)
+	var label := Rect2(520, 290, 90, 18)
+	var obstacles: Array[Rect2] = [Rect2(510, 280, 84, 60)]
+	var dy: float = LabelLayout.below_place_if_blocked(label, place, obstacles)
+	assert_eq(label.position.y + dy, place.end.y + 2.0, "label moved below its place")
+	var free: Array[Rect2] = [Rect2(900, 100, 84, 60)]
+	assert_eq(LabelLayout.below_place_if_blocked(label, place, free), 0.0, "free label stays")
+
+
+func test_place_label_stays_when_below_is_blocked_too() -> void:
+	var place := Rect2(500, 320, 80, 60)
+	var label := Rect2(520, 290, 90, 18)
+	var obstacles: Array[Rect2] = [Rect2(510, 280, 84, 60), Rect2(500, 380, 120, 40)]
+	assert_eq(LabelLayout.below_place_if_blocked(label, place, obstacles), 0.0)
+
+
+## WU-686: the [E] chip keeps off a villager's name label.
+func test_prompt_rect_avoids_villager_label() -> void:
+	var screen := Rect2(0, 0, 1280, 720)
+	var label := Rect2(600, 300, 100, 18)
+	var villager: Array[Rect2] = [Rect2(590, 266, 120, 32)]
+	var r: Rect2 = HUD.prompt_rect(label, screen, villager, Vector2(180, 30))
+	assert_false(r.intersects(villager[0]), "chip off the villager label")

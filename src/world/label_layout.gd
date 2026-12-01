@@ -241,3 +241,23 @@ static func clear_of(label: Rect2, avoid: Rect2, bounds: Rect2) -> float:
 		if bounds.size == Vector2.ZERO or bounds.encloses(moved):
 			return dy
 	return 0.0
+
+
+## WU-686: the y shift that drops a place's `label` below its own `place` rect when it overlaps any of `obstacles`
+## (standing villagers with their lecterns and stalls). 0 when it is already clear, or when below would not be clear either.
+static func below_place_if_blocked(label: Rect2, place: Rect2, obstacles: Array[Rect2]) -> float:
+	var hit := false
+	for o in obstacles:
+		if label.intersects(o):
+			hit = true
+			break
+	if not hit:
+		return 0.0
+	var dy := place.end.y + 2.0 - label.position.y
+	if dy <= 0.0:
+		return 0.0
+	var moved := Rect2(label.position + Vector2(0, dy), label.size)
+	for o in obstacles:
+		if moved.intersects(o):
+			return 0.0
+	return dy

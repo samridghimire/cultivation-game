@@ -1391,7 +1391,11 @@ func _place_prompt() -> void:
 			avoid.append(cr)
 	for other: Node in parent.get_children():  # GFX-240: the chip keeps off other places' sprites
 		var oi := other as Interactable
-		if oi == null or oi == target or oi.is_person():
+		if oi == null or oi == target:
+			continue
+		if oi.is_person():  # WU-686: the chip keeps off standing villagers' name labels too
+			if oi.label_text() != "" and oi.label_drawn_ignoring_target():
+				avoid.append(xf * oi.label_rect(oi.label_text()))
 			continue
 		avoid.append(xf * Rect2(oi.position - oi.size / 2.0, oi.size))
 	var figs := _figure_screen_rects(parent)

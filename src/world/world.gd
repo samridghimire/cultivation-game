@@ -1248,6 +1248,7 @@ func _build_npcs() -> void:
 	_sync_lecture_mate_node()
 	var all: Array = get_children().filter(func(n: Node) -> bool: return n is Interactable)
 	Interactable.clear_person_labels(all)  # WU-511
+	Interactable.clear_place_labels_from_figures(all)  # WU-686
 	Interactable.spread_labels(all)
 	Interactable.clamp_labels(all, Rect2(Vector2.ZERO, map_size))
 	Interactable.clear_player_labels(all, Rect2(player.position - Vector2(16, 34), Vector2(32, 50)), Rect2(Vector2.ZERO, map_size))  # GFX-201

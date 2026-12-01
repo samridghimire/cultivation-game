@@ -342,6 +342,25 @@ static func clear_person_labels(nodes: Array) -> void:
 	_yield_place_labels(nodes)
 
 
+## WU-686: a place label that still sits on a standing villager's figure, prop (lectern, stall) or name drops below its place.
+## Skips places with a hand-set label_offset only when below is not clear either (see LabelLayout.below_place_if_blocked).
+static func clear_place_labels_from_figures(nodes: Array) -> void:
+	var obstacles: Array[Rect2] = []
+	for node: Interactable in nodes:
+		if node.is_person() and node.visible:
+			obstacles.append(Rect2(node.position + Vector2(-28.0, -34.0), Vector2(84.0, 60.0)))
+	if obstacles.is_empty():
+		return
+	for node: Interactable in nodes:
+		if node.is_person() or node.label_text() == "":
+			continue
+		var place := Rect2(node.position - node.size / 2.0, node.size)
+		var dy := LabelLayout.below_place_if_blocked(node.label_rect(node.label_text()), place, obstacles)
+		if dy != 0.0:
+			node.label_offset.y += dy
+			node._label_target = node.label_offset
+
+
 ## GFX-206: a named villager whose label still hits a place label after `person_offset` makes the place label yield:
 ## it moves clear of the person's label (up if the person is below it, else down).
 static func _yield_place_labels(nodes: Array) -> void:
