@@ -11,6 +11,7 @@ extends SceneTree
 ## WU-605: `-- --journal-sect` renders journal_sect.png (the journal's Sect page).
 ## WU-607: `-- --map-sect=<sect_id>` renders map_sect.png (the world map as a member of that sect, report still owed).
 ## GFX-264: `-- --friend-realm=<npc_id>:<realm_index>` shows the friend's aura: friend_realm_<n>.png.
+## WU-687: `--journal-today` (1280x720 and 1280x800): journal_today.png with a season task done, a friend request and a commission.
 ## WU-639: `-- --season-tasks` day 3 with one task done: world leaf markers and the HUD's season line: season_tasks.png.
 ## WU-640: `-- --reduce-motion` turns the reduce_motion setting on for any shot.
 ## GFX-262: `-- --friend-rose=<npc_id>` plays the friend's light column in their region: friend_rose.png.
@@ -778,6 +779,25 @@ func _start() -> void:
 				for _i in 3:
 					await process_frame, "close": ascreen.close})
 			special = true
+	if OS.get_cmdline_user_args().has("--journal-today"):  # WU-687: day 3, one season task done, a friend request and a commission on the Today page
+		var jtscreen: Control = hud.get("_screens")["toggle_journal"]
+		shots.append({"name": "journal_today", "open": func() -> void:
+			hud.get("_banner").visible = false
+			var jclock: Node = Engine.get_main_loop().root.get_node("GameClock")
+			jclock.total_days = 3
+			var jfirst: Dictionary = SeasonTasks.tasks_for(gs.data, 3)[1]
+			SeasonTasks.note(gs.player, gs.data, String(jfirst["kind"]), String(jfirst["target"]), int(jfirst["count"]), 3)
+			var jaid := "xiao_ling"
+			for a2 in OS.get_cmdline_user_args():
+				if a2.begins_with("--friend-aid="):
+					jaid = a2.substr(13)
+			c.friend_aid[jaid] = {"realm": 2, "item": "qi_gathering_pill", "day": 0}
+			c.commissions.append({"profession": "alchemist", "recipe": "", "item": "qi_gathering_pill", "count": 3, "reward": 54, "xp": 30, "due_day": 23})
+			jtscreen.open()
+			jtscreen.set_page("today")
+			for _i in 3:
+				await process_frame, "close": jtscreen.close})
+		special = true
 	for a in OS.get_cmdline_user_args():  # WU-655: a friend's own news while the player is far away: the journal's Today page
 		if a.begins_with("--friend-news-far="):
 			var fid := a.substr(18)
