@@ -1215,7 +1215,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		if home_call != "":
 			out.append(home_call)
 		var away_task := season_task_away_hint(c, data, region_id, today)  # GUIDE-308
-		if away_task != "" and (home_call == "" or not home_call.contains("task")):
+		if away_task != "" and (home_call == "" or not home_call.contains("task")) and not (home_call != "" and away_task.contains(" days' travel")):  # SEASON-028: one reason to go home
 			out.append(away_task)
 		var congrats := congratulate_hint(c, data, people, region_id, today)
 		if congrats != "":
@@ -2929,6 +2929,39 @@ static func season_task_away_hint(c: CharacterData, data: GameData, region_id: S
 			for e: Dictionary in pl.get(table_key, []):
 				if String(e.get("item", "")) == String(t.get("target", "")) and Exploration.in_season(e, season):
 					return "Season task for Qingshi: %s at the %s (%d/%d)%s" % [String(t["text"]).trim_suffix("."), pl["display_name"], n, int(t["count"]), tail]
+	return _season_task_trip_hint(c, data, region_id, today, progress, left, tail)
+
+
+## SEASON-028: no place here serves an open season task, but Qingshi does and the trip fits the season
+## ("Season task for Qingshi: Land an Ice Perch at the Village Pond Jetty (4 days' travel) (0/1)"), or an open contest's
+## festival is on in Qingshi or opens within the road days + 7 ("... Join the Lantern Festival contest, month 10 (6 days' travel)"). Pure.
+static func _season_task_trip_hint(c: CharacterData, data: GameData, region_id: String, today: int, progress: Dictionary, left: int, tail: String) -> String:
+	var days := route_days(c, data, region_id, SeasonTasks.REGION)
+	if days < 1 or days + 2 > left:
+		return ""
+	for t: Dictionary in SeasonTasks.tasks_for(data, today):
+		var kind := String(t.get("kind", ""))
+		var n := int(progress.get(String(t["id"]), 0))
+		if n >= int(t["count"]):
+			continue
+		var text := String(t["text"]).trim_suffix(".")
+		if ["catch", "gather"].has(kind):
+			var where := SeasonTasks.where(t, c, data, today)
+			if where.begins_with("at ") and not where.contains(" in "):
+				return "Season task for Qingshi: %s at the %s (%d days' travel) (%d/%d)%s" % [text, where.trim_prefix("at "), days, n, int(t["count"]), tail]
+		elif kind == "contest":
+			var ev: Dictionary = data.world_events.get(String(t.get("target", "")), {})
+			var months: Array = ev.get("months", [])
+			if months.is_empty() or not (ev.get("regions", []) as Array).has(SeasonTasks.REGION):
+				continue
+			var into := (today % Calendar.DAYS_PER_YEAR) - (int(months[0]) - 1) * Calendar.DAYS_PER_MONTH
+			var until := -into  # days to the festival's first day (negative: it is on)
+			if until < 0:
+				if -until >= int(ev.get("min_days", 7)) - days:
+					continue  # over before you could arrive
+				until = 0
+			if until <= days + 7:
+				return "Season task for Qingshi: %s, month %d (%d days' travel) (%d/%d)%s" % [text, int(months[0]), days, n, int(t["count"]), tail]
 	return ""
 
 
