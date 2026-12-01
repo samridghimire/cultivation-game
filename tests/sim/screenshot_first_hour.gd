@@ -1203,8 +1203,10 @@ func _focus_on() -> void:
 		return
 	for node in world.find_children("*", "Interactable", true, false):
 		var slug := str((node as Node).get("display_name")).to_lower().replace(" ", "_").replace("-", "_").replace("'", "")
-		if str(node.get("npc_id")) == want or slug == want:
-			_teleport_player((node as Node2D).position + Vector2(0, 24 if OS.get_cmdline_user_args().has("--near") else 90))
+		var tags: Array = node.get("tags") if node.get("tags") != null else []
+		if str(node.get("npc_id")) == want or slug == want or tags.has(want):  # WU-688: a place's data tag (jetty) also matches
+			var half: Vector2 = (node.get("size") as Vector2) * 0.5  # beside the place's rect read from data, not a hard-coded point
+			_teleport_player((node as Node2D).position + Vector2(0, half.y + 24 if OS.get_cmdline_user_args().has("--near") else 90))
 			return
 	print("focus: nothing named %s here" % want)
 

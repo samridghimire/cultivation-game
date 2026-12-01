@@ -7,6 +7,12 @@ const LIFE := 0.8
 const GAP_MIN := 3.0
 const GAP_MAX := 5.0
 
+## WU-688: where a puff starts, relative to a figure's origin: the head's last art row (the mouth/chin,
+## row 7 of PixelFigure.HEAD) at sprite scale `s`; the body rect's top is 12 - SIZE.y * s.
+static func mouth_offset(s: float) -> Vector2:
+	return Vector2(3.0 * s, 12.0 - float(PixelFigure.SIZE.y) * s + float(PixelFigure.HEAD["down"].size() - 1) * s)
+
+
 var _on := false
 var _next: Dictionary = {}  ## instance id -> seconds until its next puff
 var _puffs: Array[Dictionary] = []  ## {"pos": Vector2, "t": float}
@@ -54,7 +60,7 @@ func _process(delta: float) -> void:
 			var id := f.get_instance_id()
 			var left: float = float(_next.get(id, gap_for(id, 0) * 0.5)) - delta
 			if left <= 0.0:
-				_puffs.append({"pos": f.global_position + Vector2(3.0 * s, 12.0 - 13.0 * s), "t": 0.0})
+				_puffs.append({"pos": f.global_position + mouth_offset(s), "t": 0.0})
 				left = gap_for(id, _puffs.size())
 			_next[id] = left
 	for p in _puffs:

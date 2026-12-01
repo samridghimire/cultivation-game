@@ -91,3 +91,13 @@ func test_winter_breath_rules() -> void:
 	b.setup(true, false)
 	assert_true(b.is_processing())
 	b.free()
+
+
+## WU-688: a breath puff starts at the figure's mouth (head top + the head's art rows), not above or beside the head.
+func test_winter_breath_starts_at_the_mouth() -> void:
+	for s in [1.0, 2.0, 3.0]:
+		var off := WinterBreath.mouth_offset(s)
+		var head_top: float = 12.0 - float(PixelFigure.SIZE.y) * s
+		assert_true(off.y > head_top and off.y <= head_top + float(PixelFigure.HEAD["down"].size()) * s)
+		assert_eq(off.y, 12.0 - 13.0 * s)  # unchanged from GFX-294
+		assert_true(absf(off.x) <= float(PixelFigure.SIZE.x) * s * 0.5)
