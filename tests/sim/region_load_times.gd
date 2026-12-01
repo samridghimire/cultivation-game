@@ -4,7 +4,8 @@ extends SceneTree
 ## tools/godot.sh --headless --path . -s res://tests/sim/region_load_times.gd [-- --region=a,b --runs=3]
 ## Writes no saves. Budget: 250 ms cold per region.
 
-const SEASON_DAYS := {"Summer": 90, "Winter": 270}
+const ALL_SEASON_DAYS := {"Spring": 0, "Summer": 90, "Autumn": 180, "Winter": 270}
+var SEASON_DAYS := {"Summer": 90, "Winter": 270}
 var started := false
 var frames := 0
 
@@ -43,11 +44,19 @@ func _run() -> void:
 				only.append(id)
 	if OS.get_cmdline_user_args().has("--no-disk-cache"):
 		GroundCache.enabled = false
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--season="):  # WU-690: any of Spring,Summer,Autumn,Winter (comma list)
+			SEASON_DAYS = {}
+			for sn in arg.substr(9).split(",", false):
+				SEASON_DAYS[sn] = ALL_SEASON_DAYS[sn]
 	var passes := OS.get_cmdline_user_args().has("--passes")
 	var ids: Array = gs.data.regions.keys()
 	ids.sort()
 	if OS.get_cmdline_user_args().has("--full"):
 		_print_full(gs, ids, only, runs)
+		return
+	if OS.get_cmdline_user_args().has("--layouts"):
+		_print_layouts(gs, ids, only)
 		return
 	if passes:
 		_print_passes(gs, ids, only)
@@ -188,5 +197,40 @@ func _print_passes(gs: Node, ids: Array, only: Array[String]) -> void:
 			for k in keys:
 				line += "  %s %.0f" % [k, float(GroundTiles.profile[k]) / 1000.0]
 			print(line)
+			root.remove_child(w)
+			w.free()
+
+
+## WU-690 `--layouts`: cold build vs cached lookup (ms) of the season ground layouts per region and season.
+## A season's _draw pays only the cached column; the cold column is paid once per region+season.
+func _print_layouts(gs: Node, ids: Array, only: Array[String]) -> void:
+	print("%-26s %-6s %-12s %9s %9s" % ["region", "season", "layout", "cold ms", "cached ms"])
+	for id: String in ids:
+		if not only.is_empty() and not only.has(id):
+			continue
+		for season: String in SEASON_DAYS:
+			root.get_node("GameClock").total_days = SEASON_DAYS[season]
+			gs.current_region = id
+			var w := _build()
+			var rg: Dictionary = w._region
+			var ms: Vector2 = w.map_size
+			var decor: Array = w._decor
+			WinterSnow.clear_cache()
+			GroundDetail.clear_cache()
+			AutumnLeaves.clear_cache()
+			var jobs := {
+				"snow": func() -> void: WinterSnow.layout(rg, ms),
+				"detail": func() -> void: GroundDetail.layout(rg, ms, season, decor),
+				"leaves": func() -> void: AutumnLeaves.layout(rg, ms, decor),
+			}
+			for name: String in jobs:
+				if (name == "snow" and season != "Winter") or (name == "leaves" and season != "Autumn"):
+					continue
+				var t0 := Time.get_ticks_usec()
+				jobs[name].call()
+				var cold := _ms(t0)
+				t0 = Time.get_ticks_usec()
+				jobs[name].call()
+				print("%-26s %-6s %-12s %9.2f %9.3f" % [id, season, name, cold, _ms(t0)])
 			root.remove_child(w)
 			w.free()

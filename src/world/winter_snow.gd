@@ -25,6 +25,11 @@ static func layout(region: Dictionary, map_size: Vector2) -> Dictionary:
 static var _cache: Dictionary = {}
 
 
+## WU-690: drop the cached layouts (tests and the load-time sim).
+static func clear_cache() -> void:
+	_cache.clear()
+
+
 static func _build(region: Dictionary, map_size: Vector2) -> Dictionary:
 	var rid := str(region.get("id", ""))
 	var map: Dictionary = region.get("map", {})

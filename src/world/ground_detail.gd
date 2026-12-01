@@ -11,6 +11,11 @@ const FLOWER_TONES: PackedStringArray = ["f2e9a0", "f4f0f0", "e8a0c0", "c0a0e8"]
 static var _cache: Dictionary = {}
 
 
+## WU-690: drop the cached layouts (tests and the load-time sim).
+static func clear_cache() -> void:
+	_cache.clear()
+
+
 ## {items: Array[{rect: Rect2, color: Color}]} (empty in Winter or off grass).
 static func layout(region: Dictionary, map_size: Vector2, season: String, decor: Array = []) -> Dictionary:
 	var rid := str(region.get("id", ""))

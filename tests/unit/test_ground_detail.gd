@@ -28,3 +28,15 @@ func test_none_in_winter_or_off_grass() -> void:
 	scree["id"] = "t_gd2"
 	scree["map"]["ground_style"] = "scree"
 	assert_eq((GroundDetail.layout(scree, Vector2(480, 480), "Summer")["items"] as Array).size(), 0)
+
+
+## WU-690: layouts are cached per (region, season): the same key returns the same object, a season change rebuilds.
+func test_layout_cache_key_per_season() -> void:
+	var r := {"id": "wu690", "map": {"ground_style": "grass", "paths": []}, "places": []}
+	var sz := Vector2(960, 640)
+	var a := GroundDetail.layout(r, sz, "Spring")
+	assert_true(a == GroundDetail.layout(r, sz, "Spring"), "same season: same object")
+	var s := GroundDetail.layout(r, sz, "Summer")
+	assert_true(not is_same(a, s), "a season change rebuilds")
+	GroundDetail.clear_cache()
+	assert_true(not is_same(a, GroundDetail.layout(r, sz, "Spring")), "clear_cache drops it")

@@ -33,3 +33,11 @@ func test_no_litter_under_pines() -> void:
 		if (l["rect"] as Rect2).get_center().distance_to(Vector2(500, 264)) < 30.0:
 			near_pine += 1
 	assert_eq(near_pine, 0)
+
+
+func test_layout_cached_until_cleared() -> void:
+	var r := {"id": "wu690", "map": {"ground_style": "grass", "paths": []}, "places": []}
+	var a := AutumnLeaves.layout(r, Vector2(960, 640))
+	assert_true(is_same(a, AutumnLeaves.layout(r, Vector2(960, 640))), "same region: same object")
+	AutumnLeaves.clear_cache()
+	assert_true(not is_same(a, AutumnLeaves.layout(r, Vector2(960, 640))), "cleared: rebuilt")

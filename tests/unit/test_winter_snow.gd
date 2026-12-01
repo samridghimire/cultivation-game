@@ -62,7 +62,7 @@ func test_road_banks_are_broken_not_continuous() -> void:
 func test_layout_cached_and_patch_variety() -> void:
 	var r := {"id": "t4", "map": {"paths": []}, "places": []}
 	var a := WinterSnow.layout(r, Vector2(1280, 720))
-	assert_true(a == WinterSnow.layout(r, Vector2(1280, 720)))
+	assert_true(is_same(a, WinterSnow.layout(r, Vector2(1280, 720))))
 	var min_w := 999.0
 	var max_w := 0.0
 	for p: Dictionary in a["patches"]:
