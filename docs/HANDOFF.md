@@ -2,6 +2,16 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-03 12:10 (2nd run that day; the 06:10 run labelled itself 12:10)
+- 9 landed (GFX-302, GUIDE-341, WU-696, GUIDE-342, C-451, GFX-304 part 1, WU-697, PERF-034, GUIDE-337). Review through 97110f42
+  deflaked a test, nothing filed. Shot follow-ups three workers skipped -> GFX-305 (docs/specs/GFX-305.md).
+- Planner shots (Summer day 1, 1280x720): Qingshi card cut the Lotus Bass to "Land…" but kept the place twice; Misty Forest
+  "task here" line 3 lines -> GUIDE-343 (docs/specs/GUIDE-343.md) + C-452 (shorter season texts). Leafless clump in the summer
+  forest -> GFX-306; unexplained gold diamonds -> GFX-307; faded Hunter Ma plate + labels touching HUD panels -> WU-698.
+- New measurement: SIM-071 (winter perch 3/6 + lend line), SIM-072 (stale card lines). PERF-035 the rest of the lazy HUD.
+- Claims active at 12:10: GUIDE-340, SIM-070, C-441, C-406, WU-695. C-449's claim expired unlanded.
+- Owner items unchanged: GFX-002 pack, F-005d/C-009 (C-447)/SECT-046, END-001.
+
 ## Planner 2026-12-01 06:10
 - 10 landed (GFX-294, GFX-295, GUIDE-327, SEASON-027, GUIDE-328, WU-683, GFX-296, GUIDE-330, GUIDE-329, WU-684). Review through
   7a2782a: GUIDE-328's rebase reverted SEASON-027 (restored); header now tells workers to check `git diff --stat` after rebase.

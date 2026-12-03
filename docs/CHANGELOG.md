@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-03 [GUIDE-337] The "your defence is thin" line sends you to a far market only when you can learn and afford what it sells.
+- 2026-12-03 [PERF-034] Switching regions is faster: rarely used HUD cards are built the first time they open.
+- 2026-12-03 [WU-697] The shop header shows season prices on their own line; creation hints wrap instead of being cut.
+- 2026-12-03 [GFX-304] Fisher Pei stands on the pond bank instead of on the water; no villager waits inside a pond.
+- 2026-12-03 [C-451] Ice Perch bites at the forest pond in winter, and wild boars roam Misty Forest more often then.
+- 2026-12-03 [GUIDE-342] The season line shows one count and one kind of ellipsis.
+- 2026-12-03 [WU-696] Name labels stay inside the screen and off realm entrances; the region gate's sign hangs below its post.
+- 2026-12-03 [GUIDE-341] The card stops suggesting "lend a hand" while that villager can't take your help yet.
+- 2026-12-03 [GFX-302] Spring and summer beyond the village looked at; long season items are shortened without losing the item.
 - 2026-12-03 [SIM-069] Seed 4's long working year traced: the lend-a-hand line stays shown while it can't be used.
 - 2026-12-03 [C-450] Seventeen new seasonal meetings on the village and forest roads for new cultivators.
 - 2026-12-03 [SIM-067] The test player now walks to where each season task is done and hunts the roaming beasts.
