@@ -57,3 +57,43 @@ func test_every_season_has_four_village_and_four_forest_newcomer_encounters() ->
 					continue
 				n += 1
 			assert_true(n >= 4, "%s has >= 4 %s qi_refining encounters (%d)" % [season, tag, n])
+
+
+const MOUNTAIN_IDS: Array[String] = [
+	"mountain_spring_tea_pickers", "mountain_spring_crane_nest", "mountain_spring_melt_rubble",
+	"mountain_summer_struck_pine", "mountain_summer_lost_basket", "mountain_summer_fireflies",
+	"mountain_autumn_red_maples", "mountain_autumn_stag_warning", "mountain_autumn_grave_sweeping",
+	"mountain_winter_icy_stair", "mountain_winter_hermit_wine", "mountain_winter_wolf_tracks",
+]
+
+
+func test_every_season_has_three_new_mountain_encounters() -> void:
+	for season: String in ["spring", "summer", "autumn", "winter"]:
+		var n := 0
+		for id: String in MOUNTAIN_IDS:
+			var e: Dictionary = data().encounters[id]
+			assert_eq((e["seasons"] as Array).size(), 1, "%s is in exactly one season" % id)
+			if (e["seasons"] as Array).has(season):
+				n += 1
+		assert_eq(n, 3, "%s has 3 new mountain encounters" % season)
+		var valid := 0
+		for e: Dictionary in data().encounters.values():
+			if (e.get("seasons", []) as Array).has(season) and (e.get("tags", []) as Array).has("mountain") \
+					and data().realm_index_of(String(e.get("min_realm", "mortal"))) <= data().realm_index_of("qi_refining"):
+				valid += 1
+		assert_true(valid >= 3, "%s has >= 3 mountain encounters for qi_refining (%d)" % [season, valid])
+
+
+func test_new_mountain_encounters_stay_small() -> void:
+	for id: String in MOUNTAIN_IDS:
+		var e: Dictionary = data().encounters[id]
+		assert_true((e["tags"] as Array).has("mountain"), "%s is a mountain encounter" % id)
+		assert_true(String(e.get("blocked_by_flag", "")) != "", "%s happens once" % id)
+		assert_eq(data().realm_index_of(String(e["max_realm"])), data().realm_index_of("qi_refining"), "%s is for qi_refining" % id)
+		var choices: Array = e["choices"]
+		assert_true(choices.size() >= 2 and choices.size() <= 3, "%s has 2-3 choices" % id)
+		for choice: Dictionary in choices:
+			assert_false(choice.has("enemy"), "%s has no fight" % id)
+			var fx: Dictionary = choice.get("effects", {})
+			assert_true(absi(int(fx.get("alignment", 0))) <= 5, "%s alignment stays small" % id)
+			assert_true(int(fx.get("items", {}).get("spirit_stone", 0)) <= 10, "%s stones stay small" % id)
