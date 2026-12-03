@@ -757,7 +757,7 @@ func _run_firsts(args: Array) -> void:
 	FirstHour.start_region = ""
 	FirstHour.sect_report = true
 	var trips_on := args.has("--trips")  # SIM-065: list every trip of 5+ days in days 360-720 (from, to, the card line, what came next)
-	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on  # GUIDE-296: print each week's top lines and action (seed 1 only)
+	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on or args.has("--winter")  # GUIDE-296: print each week's top lines and action (seed 1 only)
 	FirstHour.hint_rank = args.has("--hint-rank")  # GUIDE-307
 	for a: String in args:  # SIM-046: --hints-at=240,300 prints the full Next steps list on those days (use with --firsts 6 N)
 		if a.begins_with("--hints-at="):
@@ -806,6 +806,7 @@ func _run_firsts(args: Array) -> void:
 						flags["crafted_sold"] = true
 		bus.message_posted.connect(on_post)
 		FirstHour.week_trace.clear()
+		FirstHour.lend_log = {"shown": 0, "refused": 0}
 		var trips: Array = []  # SIM-065: {rel, from, to, days, wt} per trip of 5+ days
 		var on_days := func(n: int) -> void:
 			var c: CharacterData = gs.player
@@ -892,6 +893,11 @@ func _run_firsts(args: Array) -> void:
 			var sent: Dictionary = wt[int(t["wt"])] if int(t["wt"]) < wt.size() else {}
 			var after: Dictionary = wt[int(t["wt"]) + 1] if int(t["wt"]) + 1 < wt.size() else {}
 			print("trip seed %d day %d: %s -> %s (%d days) | sent by [%s] %s | next [%s] %s" % [s, int(t["rel"]), t["from"], t["to"], int(t["days"]), sent.get("acted", "?"), String(sent.get("line", "")).substr(0, 60), after.get("acted", "?"), String(after.get("line", "")).substr(0, 60)])
+		if args.has("--winter"):  # SIM-071: year-1 winter weeks (days 270-359 of the run): region, top card lines, action
+			print("lend line seed %d: shown %d weeks, refused by lend_check %d" % [s, int(FirstHour.lend_log["shown"]), int(FirstHour.lend_log["refused"])])
+			for w: Dictionary in FirstHour.week_trace:
+				if int(w["day"]) - int(st["day0"]) >= 270 and int(w["day"]) - int(st["day0"]) < 360:
+					print("winter seed %d day %d %s | %-10s | %s || %s" % [s, int(w["day"]) - int(st["day0"]), w.get("region", "?"), w["acted"], str(w["line"]).substr(0, 50), " | ".join(w["top"]).substr(0, 300)])
 		if FirstHour.record_weeks and args.has("--firsts-trace"):
 			for w: Dictionary in FirstHour.week_trace.slice(0, 60):
 				print("day %3d | %-10s | %s || %s" % [w["day"], w["acted"], str(w["line"]).substr(0, 40), " | ".join(w["top"]).substr(0, 260)])

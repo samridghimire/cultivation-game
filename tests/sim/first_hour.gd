@@ -193,6 +193,8 @@ static var trace_friend := false
 ## GUIDE-280: when set, every hints week appends {day, acted, line, top} here (quiet_stretches.gd --weeks prints the longest stretch's weeks).
 static var week_trace: Array = []
 static var record_weeks := false
+## SIM-071: weekly card checks of the lend line: {"shown": weeks a "lend X a hand" line showed, "refused": of those, weeks Folk.lend_check refused it}.
+static var lend_log := {"shown": 0, "refused": 0}
 ## SIM-040: the first day and the number of home_call trips (reset by the --firsts runner).
 static var home_trips := {"first": -1, "count": 0}
 ## SIM-065: total_days before which a home_call whose errands all failed is not tried again (a 20-day round trip for nothing).
@@ -2428,6 +2430,17 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		var steps: Array[String] = []
 		if acted == "":
 			steps = _next_steps(gs, c, day)
+		if record_weeks:
+			for line: String in steps:  # SIM-071 (checked before the week acts: acting starts the cooldown)
+				if not (line.begins_with("Make a friend: lend ") or line.begins_with("Become friends: lend ")) or line.contains(" tomorrow"):
+					continue
+				for lend_id: String in gs.data.npcs:
+					var lend_npc: CharacterData = gs.npcs.get(lend_id)
+					if lend_npc != null and line.contains("lend %s a hand" % lend_npc.name):
+						lend_log["shown"] = int(lend_log["shown"]) + 1
+						if Folk.lend_check(c, lend_npc, gs.data, gs.world_flags, day, int(gs.npc_favor.get(lend_id, 0)), gs.current_region) != "":
+							lend_log["refused"] = int(lend_log["refused"]) + 1
+						break
 		# SIM-042: the practice line sits mid-list behind errands the sim always takes first (case (a): it never practised, so
 		# no style ever levelled). A player who reads it practises that style, at most once per 3 weeks, from day 120 on, after the early
 		# friend and sect errands (practising from day 15 delayed the first Friend by ~55 days).
@@ -2481,7 +2494,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			var top: Array[String] = []
 			for line: String in _next_steps(gs, c, day).slice(0, 5):
 				top.append(line.substr(0, 80))
-			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top})
+			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region)})
 		if trace_first_win and (LifeStats.get_stat(c, "fights_won") < 1 or c.techniques.is_empty() or not press_log["first"].has("first_friend")):  # GUIDE-281/282: traced on to the first technique and the first friend
 			var shown: Array[String] = []
 			for line: String in _next_steps(gs, c, day).slice(0, 4):

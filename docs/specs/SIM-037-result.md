@@ -432,3 +432,27 @@ Follow-ups:
 - Count a taken season task, a crafted item or a trip home as an event in the stretch measure, or the 90-day target is unreachable by design.
 - Seed 6 days 522-709 (187): meditation 62, work 52, travel 42; check what on the card keeps it away from promotion.
 - Trace days 0-35 for seed 3 (technique day 34) and seed 5 (day 31); the week trace starts at day 144.
+
+## SIM-071 (2026-12-03): the winter perch and the lend line
+
+`simulate_first_hour.gd -- --firsts 6 24 --trips --winter` (new `--winter` flag: lend-line counts per seed, and year-1 winter weeks with region, action and top card lines; new `FirstHour.lend_log`, counted before the week acts).
+
+**(1) Winter perch (3/6).** Seeds 2 and 3 were in Qingshi on day 293 and the card's rank 1 read "Season task: Land an Ice Perch for the winter feast at Village Pond Jetty"; the sim went home_call (seed 2: "Home to Qingshi (10 days): congratulate"; seed 3: "Yu Gang invited") and was at Azure Peak from day ~281-300 on. From then the card showed no season line at all (days 300-363, seeds 2, 3, 5): `_season_task_trip_hint` returns "" when `days + 2 > left` (Azure Peak is 10 road days from Qingshi, so it needs 12 days of winter left), and the line is also dropped when a home_call is showing ("one reason to go home"). Seed 5 never had the line at Azure Peak either (trial week 281, year_end 339).
+Verdict per seed: 2 and 3: **the game** - the card named a reachable jetty on day 293 but the sim followed the home-call/sect line first, and later the card stops naming the task from the sect hall. 5: sect member at Azure Peak all winter, same cause (the "too few lucky days" in SIM-047 is the sim's Azure Peak ice-fishing at Cloud-Stream Ford, not the perch jetties). No catch weight looks wrong (ice_perch weight 1 at Village Pond and Misty Pond jetties). No fix landed: the cause is the deliberate SEASON-028 gating, not a wording slip.
+
+**(2) Lend line.** Weeks the "lend X a hand" line showed (the sim samples once a week and acts weekly, so the weekly cooldown has always lapsed), and weeks `Folk.lend_check` refused it:
+
+| seed | before 8ebb4fd4^ shown / refused | main shown / refused |
+|---|---|---|
+| 1 | 17 / 0 | 17 / 0 |
+| 2 | 28 / 0 | 36 / 0 |
+| 3 | 7 / 0 | 15 / 0 |
+| 4 | 29 / 0 | 38 / 0 |
+| 5 | 20 / 0 | 31 / 0 |
+| 6 | 17 / 0 | 25 / 0 |
+
+Target 0 refused: met, but it was also 0 before: a weekly sampler never hits the 7-day cooldown, so this sim cannot show the GUIDE-341 bug (a daily player would). The line now shows more often (more weeks as the best line once the cooldown no longer hides it).
+
+Follow-ups:
+- Game: name the winter perch (any open catch task) from a sect hall when `days + 2 > left` fails only because the season is nearly over; consider showing the task with the road days at least while 20+ days of the season remain and no home_call is showing (guidance.gd `_season_task_trip_hint`, ~15 lines).
+- Sim: a daily-sampling pass (or a unit test over the cooldown) is needed to measure lend-line refusals; the weekly player cannot.
