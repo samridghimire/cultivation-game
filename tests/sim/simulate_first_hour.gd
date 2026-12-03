@@ -705,6 +705,20 @@ func _season_task_table(task_seeds: Array) -> Array[String]:
 		var parts := k.split("|")
 		out.append("| %s | %s | %s | %d | %d/%d | %s |" % [parts[0], parts[1], total[k]["kind"], int(total[k]["count"]), int(total[k]["done"]), task_seeds.size(), str(total[k]["best"])])
 	out.append("")
+	# SIM-067: why each unfinished task failed (last reason the season pass recorded), per seed
+	out.append("# SIM-067: why season tasks stayed open (seed: reason)")
+	out.append("")
+	for k in order:
+		var parts := k.split("|")
+		var why: Array[String] = []
+		for si in task_seeds.size():
+			var row: Array = task_seeds[si].get(parts[0], {}).get(parts[1], [])
+			if row.is_empty() or int(row[0]) >= int(row[1]):
+				continue
+			why.append("%d: %s" % [si + 1, String(FirstHour.season_why.get("%d|%s|%s" % [si + 1, parts[0], parts[1]], "not tried"))])
+		if not why.is_empty():
+			out.append("- %s %s: %s" % [parts[0], parts[1], "; ".join(why)])
+	out.append("")
 	return out
 
 

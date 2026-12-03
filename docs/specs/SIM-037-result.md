@@ -582,3 +582,38 @@ Cause (traced with a debug print of `Guidance.hints` on arrival, seed 2 days 532
 scan (and a player) never saw it, while `home_call_hint` kept promising it. `FolkNews.congratulate` itself clears the entry.
 Fix: `Guidance.hints` now moves the in-region congratulate line into the leaders block (right after the urgent lines).
 Unit test `test_congratulate_leads_on_arrival`. Not re-measured here (the 6x24 `--trips` run takes ~25 min): re-run it in SIM-064.
+
+## SIM-067 (2026-12-03): the season tasks the hints player missed
+
+`simulate_first_hour.gd -- --firsts 6 12` (hints player, 6 seeds), seeds finishing each year-1 task. The new "SIM-067: why season
+tasks stayed open" list in the report gives the last reason per seed.
+
+| task | before | after |
+|---|---|---|
+| summer_bass | 2/6 | 6/6 |
+| summer_grass | 2/6 | 6/6 |
+| summer_boats | 0/6 | 6/6 |
+| autumn_roach | 0/6 | 6/6 |
+| autumn_fox | 0/6 | 6/6 |
+| autumn_market | 0/6 | 6/6 |
+| winter_perch | 0/6 | 5/6 |
+| winter_wolf | 0/6 | 3/6 |
+| winter_lanterns | 0/6 | 6/6 |
+
+(Spring unchanged 6/6. Year 2: summer_koi 0->6/6, summer_boar 0->6/6, autumn 0-3 -> 4-6/6, winter 1 -> 5-6/6.)
+
+**Every miss was the sim, not the game** (each task has a non-empty `SeasonTasks.where` in every season):
+1. The hints player joins a sect and lives at Azure Peak, and the pass only looked within 6 days of where they stood ("no place in
+   reach" for the Qingshi jetty, stall and festival). It now also goes to the place `where_region` names (up to 12 days away).
+2. `_go_to` used a single `travel` call, which fails on a two-leg road (Azure Peak to Qingshi); it now walks leg by leg.
+3. Roaming beasts were never fought (autumn_fox: the boar roams the marsh in autumn). The pass now walks the region's paths a day
+   at a time (8 days) and engages the roamer.
+4. The festival watch returned early once the season's set was "done", so the next season's festival (lanterns on winter day 1,
+   boats on summer day 1) was never planned; the stall wait counted days from before the walk (the stall was shut on arrival).
+5. winter_wolf: the year-1 boar is only found by exploring Village Outskirts in winter (an encounter, not a roamer); 3 explore trips a week
+   found it in 1/6, 16 in 3/6. If it should be easier for a real player, that is content (weight of the boar encounter in winter).
+
+Side effect to note: the pass now spends more days early, so "first technique" moved from median day 24 to 29 (the weekly pass
+walks and explores before the card is read); first fight won (6) and first stage up (46 -> 45) did not move.
+
+Follow-up for the planner: winter_wolf at 3/6 sits on the target; a content task could raise the winter boar encounter weight.

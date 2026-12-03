@@ -1722,13 +1722,13 @@ static func _season_task_month(gs: Node, c: CharacterData) -> void:
 static func _season_festival_watch(gs: Node, c: CharacterData) -> void:
 	var home: String = gs.current_region
 	var today := _day(gs)
+	_season_watch_next(gs, c, today)  # SIM-067: also when this season's set is done: the next one may open with a festival
 	if bool(c.season_tasks.get("done", false)) and String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today):
 		return
-	_season_watch_next(gs, c, today)
 	for t: Dictionary in SeasonTasks.tasks_for(gs.data, today):
 		if String(t["kind"]) != "contest" or _season_task_left(gs, c, t) <= 0:
 			continue
-		for rid in _near_regions(gs, c):
+		for rid in _market_regions(gs, c):
 			var inst := WorldEvents.instance_in(gs.world_events, String(t["target"]), rid)
 			if inst.is_empty():
 				continue
@@ -1775,9 +1775,34 @@ static func _near_regions(gs: Node, c: CharacterData) -> Array[String]:
 	return out
 
 
+## SIM-067: the task's regions: those in reach, then the place SeasonTasks.where names when it is a longer walk (a player who lives
+## at the sect walks home for the elder's task, as the card tells them to), up to SEASON_FAR_DAYS away.
+const SEASON_FAR_DAYS := 12
+
+
+static func _task_regions(gs: Node, c: CharacterData, t: Dictionary) -> Array[String]:
+	var out := _near_regions(gs, c)
+	var rid := SeasonTasks.where_region(t, c, gs.data, _day(gs))
+	if rid != "" and not out.has(rid) and gs.data.regions.has(rid):
+		var d := Guidance.route_days(c, gs.data, gs.current_region, rid)
+		if d >= 0 and d <= SEASON_FAR_DAYS:
+			out.append(rid)
+	return out
+
+
+## SIM-067: regions in reach plus the village (the elder's travelling stall), up to SEASON_FAR_DAYS away.
+static func _market_regions(gs: Node, c: CharacterData) -> Array[String]:
+	var out := _near_regions(gs, c)
+	if not out.has("qingshi_village") and gs.data.regions.has("qingshi_village"):
+		var d := Guidance.route_days(c, gs.data, gs.current_region, "qingshi_village")
+		if d >= 0 and d <= SEASON_FAR_DAYS:
+			out.append("qingshi_village")
+	return out
+
+
 static func _go_to(gs: Node, c: CharacterData, rid: String) -> bool:
 	if gs.current_region != rid and c.alive:
-		gs.travel(rid)
+		_walk_to(gs, c, rid)  # SIM-067: a multi-leg road (sect home to Qingshi) is walked leg by leg
 	return c.alive and gs.current_region == rid
 
 
@@ -1785,7 +1810,7 @@ static func _season_gather(gs: Node, c: CharacterData, t: Dictionary) -> void:
 	var kind := String(t["kind"])
 	var season := Calendar.season_of(_day(gs))
 	var why := "no place in reach"
-	for rid in _near_regions(gs, c):
+	for rid in _task_regions(gs, c, t):
 		if kind == "gather" and _season_forage(gs, c, t, rid, season):
 			why = "too few lucky days"
 			if _season_task_left(gs, c, t) <= 0 or not c.alive or not _season_more(gs, c, t):
@@ -1821,6 +1846,8 @@ static func _season_gather(gs: Node, c: CharacterData, t: Dictionary) -> void:
 ## SEASON-027: a gather task whose item is only forage (the spring petals) is picked from the region's path pickups:
 ## go there and pick matching nodes, waiting a day at a time (up to SEASON_FORAGE_DAYS) for a node to show.
 const SEASON_FORAGE_DAYS := 10
+const SEASON_ROAM_DAYS := 8  # SIM-067
+const SEASON_EXPLORE_ROUNDS := 16  # SIM-067: explore trips per week for a foe an explore site can bring up (was 3)
 
 
 static func _season_forage(gs: Node, c: CharacterData, t: Dictionary, rid: String, season: String) -> bool:
@@ -1858,16 +1885,28 @@ static func _season_hunt(gs: Node, c: CharacterData, t: Dictionary) -> void:
 		return
 	_season_why(gs, t, "no place in reach")
 	var season := Calendar.season_of(_day(gs)).to_lower()
-	for rid in _near_regions(gs, c):
+	for rid in _task_regions(gs, c, t):
 		var quarry := VillageHunt.quarry(gs.data, rid, _day(gs))
 		var by_hunt := quarry == target
 		var sites := Exploration.sites_with_foe(c, gs.data, rid, target, season, _day(gs))
-		if not by_hunt and sites.is_empty():
+		var roams := SeasonTasks.where_region(t, c, gs.data, _day(gs)) == rid  # SIM-067: the beast roams the region this season
+		if not by_hunt and sites.is_empty() and not roams:
 			continue
 		if not _go_to(gs, c, rid):
 			return
 		_season_why(gs, t, "foe did not show")
 		season_task_log["trips"] += 1
+		if roams:
+			for wait in SEASON_ROAM_DAYS:  # SIM-067: walk the paths a day at a time until the beast shows, then fight it
+				if not c.alive or _season_task_left(gs, c, t) <= 0:
+					return
+				for r: Dictionary in gs.roamers_here():
+					if String(r["enemy"]) == target:
+						gs.engage_roamer(int(r["slot"]))
+						season_task_log["hunts"] += 1
+						break
+				if _season_task_left(gs, c, t) > 0:
+					gs.cultivate(1)
 		if by_hunt and gs.village_hunt_quarry() == target:
 			gs.join_village_hunt()
 			season_task_log["hunts"] += 1
@@ -1877,7 +1916,7 @@ static func _season_hunt(gs: Node, c: CharacterData, t: Dictionary) -> void:
 			if _season_more(gs, c, t):
 				continue
 			return
-		for round in 3:
+		for round in SEASON_EXPLORE_ROUNDS:
 			if not c.alive or _season_task_left(gs, c, t) <= 0:
 				return
 			_explore(gs)
@@ -1893,7 +1932,7 @@ static func _season_hunt(gs: Node, c: CharacterData, t: Dictionary) -> void:
 static func _season_contest(gs: Node, c: CharacterData, t: Dictionary) -> void:
 	var event_id := String(t["target"])
 	_season_why(gs, t, "out of season")
-	for rid in _near_regions(gs, c):
+	for rid in _task_regions(gs, c, t):
 		if WorldEvents.instance_in(gs.world_events, event_id, rid).is_empty():
 			continue
 		if not _go_to(gs, c, rid):
@@ -1939,11 +1978,11 @@ static func _season_wait_festival(gs: Node, c: CharacterData, t: Dictionary) -> 
 	if wait < 0 or (same_season and _season_task_left(gs, c, t) <= 0):
 		return
 	var regions: Array = def.get("regions", [])
-	if wait < 0 or regions.is_empty() or not _near_regions(gs, c).has(String(regions[0])):
+	if wait < 0 or regions.is_empty():
 		return
 	var rid := String(regions[0])
 	var walk := 0 if rid == gs.current_region else Guidance.route_days(c, gs.data, gs.current_region, rid)
-	if walk < 0 or not _go_to(gs, c, rid):
+	if walk < 0 or walk > SEASON_FAR_DAYS or not _go_to(gs, c, rid):  # SIM-067: a sect player walks home for the festival too
 		return
 	_season_why(gs, t, "festival not open yet")
 	var left_days := maxi(0, wait - walk)
@@ -1960,7 +1999,7 @@ static func _season_wait_festival(gs: Node, c: CharacterData, t: Dictionary) -> 
 static func _season_sell(gs: Node, c: CharacterData, t: Dictionary) -> void:
 	var why := "no place in reach"
 	var waiting := {}  # nearest closed stall that wants goods: {rid, place, wait}
-	for rid in _near_regions(gs, c):
+	for rid in _market_regions(gs, c):
 		for place: Dictionary in gs.data.regions[rid].get("places", []):
 			if not place.has("wanted"):
 				continue
@@ -1989,7 +2028,7 @@ static func _season_sell(gs: Node, c: CharacterData, t: Dictionary) -> void:
 	# SEASON-025: nothing is wanted today: wait at the nearest stall for its open day, then sell what we can afford.
 	if not waiting.is_empty() and int(waiting["wait"]) <= SEASON_STALL_WAIT_DAYS and _go_to(gs, c, String(waiting["rid"])):
 		season_task_log["stall_waits"] += 1
-		var left_days := int(waiting["wait"])
+		var left_days := maxi(0, Places.days_until_open(waiting["place"], _day(gs)))  # SIM-067: recount after the walk
 		while left_days > 0 and c.alive:
 			var step := mini(left_days, 5)
 			gs.cultivate(step)
