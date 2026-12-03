@@ -3347,7 +3347,11 @@ static func shorten_season_line(text: String, font: Font, font_size: int, width:
 	var words := Array(rest.split(" ", false))
 	while words.size() > 1:
 		words.remove_at(words.size() - 1)
-		var t := lead + head + " ".join(words).rstrip(",;:.-") + "..." + place + paren
+		# WU-691: never end the kept text on "a/an/the/..." ("Land a... from the pond")
+		var kept := Array(words)
+		while kept.size() > 1 and String(kept[-1]).to_lower().rstrip(",;:.-") in ["a", "an", "the", "to", "of", "for", "from", "at", "in", "on", "and", "or", "with", "by", "some"]:
+			kept.remove_at(kept.size() - 1)
+		var t := lead + head + " ".join(kept).rstrip(",;:.-") + "..." + place + paren
 		if wrapped_lines(t, font, font_size, width).size() <= lines:
 			return t
 	return lead + cand

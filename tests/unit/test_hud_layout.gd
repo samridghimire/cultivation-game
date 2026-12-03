@@ -352,6 +352,16 @@ func test_shorten_season_line_keeps_the_place() -> void:
 	assert_true(s3.contains("forest pond") and s3.ends_with("(4 days' travel)"), s3)
 
 
+## WU-691: the cut text never ends on an article ("Land a... from the village pond").
+func test_shorten_season_line_never_ends_on_an_article() -> void:
+	var font := ThemeDB.fallback_font
+	var t := "Season task (0/3): Land a Peach-Blossom Bream from the village pond at Village Pond Jetty (0/1)"
+	for w in [200.0, 240.0, 280.0, 320.0]:
+		var s := HudScript.shorten_season_line(t, font, 14, w, 2)
+		assert_false(s.contains(" a..."), s)
+		assert_false(s.contains(" the..."), s)
+
+
 ## WU-692: the season line the card really gets (short hints, cap, cut) keeps its place, two lines at most, no dangling preposition.
 func test_real_card_season_line_keeps_its_place() -> void:
 	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
