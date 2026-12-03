@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-03 [WU-692] Place labels stay off merchant stalls, and the card's season line keeps where the task is done.
+- 2026-12-03 [WU-693] Places one road from Qingshi where a season task can be done carry the season marker.
+- 2026-12-03 [GFX-301] Summer lotus pads show on open water, the winter snow rim follows the bank, and the jetty grows a rail.
+- 2026-12-02 [SIM-066] The "congratulate your friend" line leads the card when you arrive, so trips home for it pay off.
+- 2026-12-02 [GUIDE-336] A season task done in another region is shown there as "task here" instead of a trip home.
+- 2026-12-02 [C-443] Each sect's year-end gathering speaks in its own voice, and sect-mates bring their own toasts.
+- 2026-12-02 [WU-690] Seasonal ground details are computed once per region and season instead of every frame.
+- 2026-12-02 [SIM-064] The second year measured again: quiet stretches are shorter but still over 90 days.
 - 2026-12-01 [GUIDE-334] A long season task line is shortened at a word so what finishing the set pays still shows.
 - 2026-12-01 [GFX-299] Azure Peak, Misty Forest and the marsh looked at in winter and autumn; season lines cut at a whole word.
 - 2026-12-01 [GUIDE-335] The next floor of an open secret realm you have delved leads the Next steps card.
