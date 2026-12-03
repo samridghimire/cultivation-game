@@ -649,6 +649,8 @@ static func validate(data: GameData) -> Array[String]:
 			var id := String(t.get("id", ""))
 			if id == "" or ids.has(id) or String(t.get("text", "")) == "":
 				errs.append("season_tasks.json task needs a unique id and text (got '%s')" % id)
+			elif String(t.get("text", "")).length() > 40:
+				errs.append("season_tasks.json task '%s' text is over 40 chars (lead with the thing, no place)" % id)
 			ids[id] = true
 			var count := int(t.get("count", 0))
 			if count < 1 or count > 5:
