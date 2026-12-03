@@ -112,6 +112,9 @@ static func companion_line(friend: String) -> String:
 	return "%s fights at your side" % friend if friend != "" else ""
 
 
+const LOG_PAD := 6.0
+
+
 ## Height of the fight log for `rows` lines: short fights get a short panel (WU-087).
 static func log_height(rows: int) -> float:
 	return clampf(rows * 22.0 + 14.0, 96.0, 360.0)
@@ -320,6 +323,7 @@ func show_every_blow() -> void:
 		_shown += 1
 	_log.custom_minimum_size.y = minf(log_height(_lines.size() + _spoils.size() + (2 if _advice != "" else 0)), log_room(get_viewport_rect().size.y if is_inside_tree() else 800.0))
 	_append_endnotes()
+	fit_log()
 	_close_button.grab_focus.call_deferred()
 
 
@@ -363,8 +367,15 @@ func _finish() -> void:
 	if _stage.visible:
 		_stage.show_end_pose(_victory, _friendly, was_playing)
 	_append_endnotes()
+	fit_log()
 	_show_devour(_victory)
 	_close_button.grab_focus.call_deferred()
+
+
+## WU-700: once the report is complete the log shrinks to its text, so no empty band sits above the buttons.
+func fit_log() -> void:
+	var room := log_room(get_viewport_rect().size.y if is_inside_tree() else 800.0)
+	_log.custom_minimum_size.y = clampf(float(_log.get_content_height()) + LOG_PAD, 48.0, minf(maxf(room, 48.0), 360.0))
 
 
 ## "Devour their cultivation (+N qi, alignment -100, heart demon risk 25%)".

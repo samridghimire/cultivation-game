@@ -28,3 +28,22 @@ func test_spar_report_shows_stage_result_and_kneel() -> void:
 	assert_true(r._log.custom_minimum_size.y <= CombatReport.log_room(720.0) + 1.0, "fits 1280x720")
 	r.queue_free()
 	(Engine.get_main_loop() as SceneTree).root.get_node("Settings").set_value("animate_fights", old)
+
+
+## WU-700: a finished report's log is as tall as its text (+ padding), for 3 and 6 lines.
+func test_log_shrinks_to_content() -> void:
+	var settings: Node = (Engine.get_main_loop() as SceneTree).root.get_node("Settings")
+	var old: Variant = settings.get_value("animate_fights")
+	settings.set_value("animate_fights", false)
+	for n in [3, 6]:
+		var r := CombatReport.new()
+		(Engine.get_main_loop() as SceneTree).root.add_child(r)
+		var lines := PackedStringArray()
+		for i in n:
+			lines.append("Round %d: you strike the boar." % (i + 1))
+		r.show_fight("Boar", true, lines, "", PackedStringArray(["+1 Boar Hide"]), [], 0, 0, false)
+		var want := float(r._log.get_content_height()) + CombatReport.LOG_PAD
+		assert_true(absf(r._log.custom_minimum_size.y - maxf(want, 48.0)) < 1.0, "log fits %d lines: %s vs %s" % [n, r._log.custom_minimum_size.y, want])
+		assert_true(r._log.custom_minimum_size.y < CombatReport.log_height(n + 5), "tighter than the row estimate")
+		r.queue_free()
+	settings.set_value("animate_fights", old)
