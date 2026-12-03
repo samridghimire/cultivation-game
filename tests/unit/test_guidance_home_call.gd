@@ -354,3 +354,21 @@ func test_congratulate_leads_on_arrival() -> void:
 	assert_true(at >= 0 and at <= 1, "congratulate is in the first 2: %s" % str(hints))
 	assert_eq(FolkNews.congratulate(c, gs.data, "hunter_ma", day) > 0, true, "congratulating pays favor")
 	assert_false(FolkNews.can_congratulate(c, gs.data, "hunter_ma", day), "and clears the news")
+
+
+## GUIDE-340: friends keep to their home region every day (no NPC schedule moves them out), so the congratulate
+## reason follows the friend's region: at home it shows on any arrival day, a friend living elsewhere gives none.
+func test_congratulate_reason_follows_the_friends_region() -> void:
+	var c := _start()
+	var gs := _gs()
+	var away := _away(c, gs.data)
+	var day := _day_with_left(40)
+	_news(c, day)
+	var npc: CharacterData = gs.npcs["xiao_ling"]
+	for offset in [0, 3, 7]:
+		assert_eq(Npcs.region_of(npc, gs.data), SeasonTasks.REGION, "home region is fixed")
+		assert_true(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, day + offset).contains("congratulate"), "at home on day +%d" % offset)
+	var saved := npc.home_region
+	npc.home_region = away
+	assert_eq(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, day), "", "a friend living in another region gives no home reason")
+	npc.home_region = saved
