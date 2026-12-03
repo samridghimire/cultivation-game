@@ -1,6 +1,6 @@
 extends SceneTree
 ## First-hour sim (QA-016): scripted newcomers in Qingshi Village (tests/sim/first_hour.gd).
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--floor-trace] [--hints-at=D,D]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--floor-trace] [--hints-at=D,D] [--stale]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const FORCED_ODDS := 0.2
@@ -746,6 +746,36 @@ func _run_friends(args: Array) -> void:
 	quit()
 
 
+## SIM-072: the 5 longest runs of weeks where top line [0] stayed the same while the week's action was on another line.
+func _print_stale(seed_id: int, day0: int, trace: Array) -> void:
+	var runs: Array = []  # {start, end, line, did: {action: count}}
+	var cur: Dictionary = {}
+	for w: Dictionary in trace:
+		var top: Array = w["top"] if w["top"] is Array else []
+		var top0: String = String(top[0]) if top.size() > 0 else ""
+		var acted_line: String = String(w["line"]).replace("(card) ", "")
+		var unacted: bool = top0 != "" and not top0.begins_with(acted_line.substr(0, 40)) and not acted_line.begins_with(top0.substr(0, 40))
+		var day: int = int(w["day"]) - day0
+		if unacted and not cur.is_empty() and cur["line"] == top0:
+			cur["end"] = day
+			var did: Dictionary = cur["did"]
+			var key: String = "%s: %s" % [w["acted"], String(w["line"]).substr(0, 45)]
+			did[key] = int(did.get(key, 0)) + 1
+		else:
+			if not cur.is_empty():
+				runs.append(cur)
+			cur = {}
+			if unacted:
+				cur = {"start": day, "end": day, "line": top0, "did": {String(w["acted"]) + ": " + String(w["line"]).substr(0, 45): 1}}
+	if not cur.is_empty():
+		runs.append(cur)
+	runs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["end"]) - int(a["start"]) > int(b["end"]) - int(b["start"]))
+	for r: Dictionary in runs.slice(0, 5):
+		var kinds: Array = r["did"].keys()
+		kinds.sort_custom(func(x: String, y: String) -> bool: return r["did"][x] > r["did"][y])
+		print("stale seed %d days %d-%d (%d) | %s | did: %s" % [seed_id, r["start"], r["end"], int(r["end"]) - int(r["start"]), String(r["line"]).substr(0, 80), " ; ".join(kinds.slice(0, 3))])
+
+
 func _run_firsts(args: Array) -> void:
 	var nums: Array[int] = []
 	for a in args:
@@ -757,7 +787,7 @@ func _run_firsts(args: Array) -> void:
 	FirstHour.start_region = ""
 	FirstHour.sect_report = true
 	var trips_on := args.has("--trips")  # SIM-065: list every trip of 5+ days in days 360-720 (from, to, the card line, what came next)
-	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on or args.has("--winter")  # GUIDE-296: print each week's top lines and action (seed 1 only)
+	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on or args.has("--winter") or args.has("--stale")  # GUIDE-296: print each week's top lines and action (seed 1 only)
 	FirstHour.hint_rank = args.has("--hint-rank")  # GUIDE-307
 	for a: String in args:  # SIM-046: --hints-at=240,300 prints the full Next steps list on those days (use with --firsts 6 N)
 		if a.begins_with("--hints-at="):
@@ -893,6 +923,8 @@ func _run_firsts(args: Array) -> void:
 			var sent: Dictionary = wt[int(t["wt"])] if int(t["wt"]) < wt.size() else {}
 			var after: Dictionary = wt[int(t["wt"]) + 1] if int(t["wt"]) + 1 < wt.size() else {}
 			print("trip seed %d day %d: %s -> %s (%d days) | sent by [%s] %s | next [%s] %s" % [s, int(t["rel"]), t["from"], t["to"], int(t["days"]), sent.get("acted", "?"), String(sent.get("line", "")).substr(0, 60), after.get("acted", "?"), String(after.get("line", "")).substr(0, 60)])
+		if args.has("--stale"):  # SIM-072: runs of weeks where the card's top line stayed the same text and the player acted on another line
+			_print_stale(s, int(st["day0"]), FirstHour.week_trace)
 		if args.has("--winter"):  # SIM-071: year-1 winter weeks (days 270-359 of the run): region, top card lines, action
 			print("lend line seed %d: shown %d weeks, refused by lend_check %d" % [s, int(FirstHour.lend_log["shown"]), int(FirstHour.lend_log["refused"])])
 			for w: Dictionary in FirstHour.week_trace:

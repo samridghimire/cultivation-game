@@ -485,3 +485,53 @@ Follow-ups:
 `simulate_first_hour.gd -- --firsts 6 24 --trips` with SIM-065's 45-day home_call cooldown temporarily set to 0 (run stopped after seeds 1-3 of 6):
 - Seed 2: no trip sent by `[home_call]` in days 522-719 (trips there are lend / idle / year_end); the old repeated home trips are gone (SIM-066 made the line land on arrival).
 - Seed 1: still home_call trips azure_peak <-> misty_forest on days 372-401, 428-441 and 530-543, ending "(idle)" after arriving with nothing to do; seed 3 has one on day 448. So the cooldown can NOT be removed yet: it still stops the sim repeating a home trip the card keeps offering. Left in place.
+
+## SIM-072 (2026-12-03): a stale card
+
+`simulate_first_hour.gd -- --firsts 6 24 --stale` (new flag: `_print_stale`, weekly samples of the card's top visible line after the week's action; a run is consecutive weeks with the same top text where the week acted on a different line). Main at 5068f97e + the flag. 24 months, seeds 1-6; the 5 longest runs per seed (seed, days from day 0, length, top line, what the player did instead):
+
+| seed | days | len | top line | did instead (top 3 kinds) |
+|---|---|---|---|---|
+| 1 | 447-790 | 343 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | mission: Your sect duty is 0 / 30 contribution with 3  ; home_call: Home to Qingshi (10 days): Sun Haoran ; mission: Your sect duty is 0 / 30 contribution with 4  |
+| 1 | 144-281 | 137 | Goal: Rise to Inner Disciple: win a trial against Azure Cloud Sword Examiner | home_call: Home to Qingshi (10 days): Sun Haoran ; lecture: Lecture at the Azure Cloud Hall: this ; unseal: Unseal Storage Space in the artifact (O) |
+| 1 | 1887-1975 | 88 | Goal: Learn a body art and wear armor | mission: Your sect duty is 0 / 30 contribution with 3  ; mission: Your sect duty is 0 / 30 contribution with 6  ; mission: Your sect duty is 0 / 30 contribution with 5  |
+| 1 | 348-420 | 72 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | lend: Become friends: lend Yun Feng a hand ; trial: Sect rank trial |
+| 1 | 1346-1412 | 66 | Goal: Reach Foundation Establishment Middle | mission: Your sect duty is 0 / 30 contribution with 4  ; year_end: (card) year_end |
+| 2 | 168-428 | 260 | Goal: Rise to Inner Disciple: win a trial against Azure Cloud Sword Examiner | lend: Become friends: lend Yun Feng a hand ; unseal: Unseal Storage Space in the artifact (O) ; lecture: Lecture at the Azure Cloud Hall: this |
+| 2 | 79-161 | 82 | Goal: Reach the 3rd Layer of Qi Refining | sect_report: Goal: Report at the Azure Cloud Hall in Azure ; lecture: Lecture at the Azure Cloud Hall: this ; first_craft: (card) first_craft |
+| 2 | 1077-1155 | 78 | Goal: Reach Foundation Establishment Middle | mission: Your sect duty is 5 / 30 contribution with 3  ; mission: Your sect duty is 0 / 30 contribution with 2  ; unseal: Unseal Inner World in the artifact (O) |
+| 2 | 626-695 | 69 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | mission: Your sect duty is 0 / 30 contribution with 4  ; year_end: (card) year_end |
+| 2 | 714-761 | 47 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | mission: Your sect duty is 5 / 30 contribution with 6  ; secret_realm: (card) secret_realm |
+| 3 | 160-427 | 267 | Goal: Rise to Inner Disciple: win a trial against Azure Cloud Sword Examiner | home_call: Home to Qingshi (10 days): Yu Gang invited ; secret_realm: (card) secret_realm ; lend: Become friends: lend Yun Feng a hand |
+| 3 | 1418-1586 | 168 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | mission: Your sect duty is 0 / 30 contribution with 7  ; year_end: (card) year_end ; home_call: Home to Qingshi (10 days): Spring task |
+| 3 | 607-702 | 95 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | lecture: Lecture at the Azure Cloud Hall: this ; friend_outing: (card) friend_outing ; year_end: (card) year_end |
+| 3 | 1794-1879 | 85 | Goal: Reach Foundation Establishment Middle | mission: Your sect duty is 5 / 30 contribution with 6  ; mission: Your sect duty is 0 / 30 contribution with 2  ; heal: Treat your injuries: the Cliffside Hermit |
+| 3 | 716-759 | 43 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | mission: Your sect duty is 5 / 30 contribution with 4  ; lend: Become friends: lend Yun Feng a hand |
+| 4 | 897-1054 | 157 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | mission: Your sect duty is 0 / 30 contribution with 3  ; home_call: Home to Qingshi (10 days): congratulate ; year_end_wait: (card) year_end_wait |
+| 4 | 83-224 | 141 | Goal: Reach the 3rd Layer of Qi Refining | sect_report: Goal: Report at the Azure Cloud Hall in Azure ; first_craft: (card) first_craft ; lecture: Lecture at the Azure Cloud Hall: this |
+| 4 | 304-420 | 116 | Goal: Rise to Inner Disciple: win a trial against Azure Cloud Sword Examiner | lecture: Lecture at the Azure Cloud Hall: this ; unseal: Unseal Storage Space in the artifact (O) |
+| 4 | 628-716 | 88 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | mission: Your sect duty is 0 / 30 contribution with 2  ; year_end: (card) year_end ; mission: Your sect duty is 5 / 30 contribution with 4  |
+| 4 | 505-519 | 14 | Goal: Rise to Inner Disciple: win a trial against Azure Cloud Sword Examiner | lend: Become friends: lend Yun Feng a hand ; armor: Armor keeps you standing · 12d |
+| 5 | 281-646 | 365 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | lend: Become friends: lend Yun Feng a hand ; trial: Sect rank trial ; year_end: (card) year_end |
+| 5 | 1479-1716 | 237 | Goal: Learn a body art and wear armor | home_call: Home to Qingshi (10 days): Qin Mo invited ; mission: Your sect duty is 0 / 30 contribution with 3  ; mission: Your sect duty is 0 / 30 contribution with 1  |
+| 5 | 1319-1418 | 99 | Goal: Learn a body art and wear armor | mission: Your sect duty is 0 / 30 contribution with 1  ; home_call: Home to Qingshi (10 days): congratulate ; year_end: (card) year_end |
+| 5 | 1074-1138 | 64 | Goal: Learn a body art and wear armor | mission: Your sect duty is 5 / 30 contribution with 6  ; mission: Your sect duty is 0 / 30 contribution with 2  |
+| 5 | 1797-1858 | 61 | Goal: Learn a body art and wear armor | mission: Your sect duty is 5 / 30 contribution with 3  ; mission: Your sect duty is 0 / 30 contribution with 2  |
+| 6 | 86-358 | 272 | Goal: Reach the 3rd Layer of Qi Refining | lecture: Lecture at the Azure Cloud Hall: this ; sect_report: Goal: Report at the Azure Cloud Hall in Azure ; first_craft: (card) first_craft |
+| 6 | 893-1054 | 161 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | mission: Your sect duty is 0 / 30 contribution with 7  ; home_call: Home to Qingshi (10 days): congratulate ; year_end_wait: (card) year_end_wait |
+| 6 | 607-702 | 95 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | lend: Become friends: lend Yun Feng a hand ; friend_outing: (card) friend_outing ; year_end: (card) year_end |
+| 6 | 1343-1410 | 67 | Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution) | mission: Your sect duty is 0 / 30 contribution with 7  ; year_end: (card) year_end |
+| 6 | 1793-1858 | 65 | Goal: Reach Foundation Establishment Middle | mission: Your sect duty is 5 / 30 contribution with 7  ; mission: Your sect duty is 0 / 30 contribution with 2  |
+
+Reading (24 months is days 0-1440 by the sim clock plus the run's later days; every row of 20+ days is explained):
+
+- **"Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution)"** (seeds 1-6, 43-365 days; longest 365 on seed 5): unaffordable. The sim does sect missions that pay a few contribution ("Your sect duty is 0 / 30") and the year-end/outing weeks; 200 contribution takes months. A real game question: a standing goal that stays top for a year while the player earns ~1-2 contribution a week reads as stale. Not a sim gap.
+- **"Goal: Rise to Inner Disciple: win a trial against Azure Cloud Sword Examiner"** (seeds 1-4, 137-267 days): too strong. Same cause as SECT-050 (rank-2 trial rated 0 in 100); blocked on the owner's question, so no new task.
+- **"Goal: Reach the 3rd Layer of Qi Refining"** (seed 6 days 86-358, 272; seed 4 83-224; seed 2 79-161): slow qi, the player meditates/does sect errands; the line is correct (it is the goal) but nothing on it tells what to do. Sim: the weekly player picks lecture / report / craft first.
+- **"Goal: Learn a body art and wear armor"** (seed 5 days 1479-1716, 1319-1418; seed 1 1887-1975): wrong region / unaffordable (a body manual costs more than the player has at that time); sim policy never walks to the far market for it. GUIDE-337 limits the line to what you can learn and pay for, so this is the sim not buying (policy gap) or the goal line outliving the affordability.
+- **"Goal: Reach Foundation Establishment Middle"** (seeds 1, 2, 3, 6, 61-88 days): too strong / pills; same as the 3rd-layer row.
+- Every top line here is a standing "Goal:" line: the top visible line is nearly always a Goal, so "stale" mostly means the goal is long. No concrete action line (Congratulate, lend, season task) stayed top for 20+ days unacted.
+
+Follow-ups:
+- Game: a "Goal: Claim Manual ... (200 contribution)" line that stays top for 40+ days should show the contribution gap and the best earner ("you have 35, missions pay ~5"), or drop below the earnable action lines (guidance.gd); seeds 1-6, 43-365 days.
+- Sim: the hints player never walks to a far market for "Learn a body art and wear armor" (seed 5 days 1479-1716): add the walk or note the cost.
