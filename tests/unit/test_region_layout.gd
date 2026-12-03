@@ -606,3 +606,20 @@ func test_market_city_dressing() -> void:
 			assert_false(rd.intersects(p), "planter off the streets")
 		for pl: Dictionary in region["places"]:
 			assert_false(Npcs.place_keepout(pl).intersects(p), "planter off places")
+
+
+## PERF-033: the label-clearing pass accepts a candidate with a precomputed gate keep-out and arrival points;
+## that must agree with SectCourt.settle_stand(p) == p everywhere on a grid of every region.
+func test_fast_stand_check_matches_settle_stand() -> void:
+	for region: Dictionary in data().regions.values():
+		var keep := SectCourt.gate_keep(SectCourt.gate(region))
+		var arrivals := Npcs.arrival_points(region)
+		var size: Array = region.get("map", {}).get("size", [1280, 800])
+		for ix in range(0, int(size[0]), 70):
+			for iy in range(0, int(size[1]), 70):
+				var p := Vector2(ix, iy)
+				var fast := not keep.has_point(p) and Npcs.stop_is_clear(p, region)
+				for a in arrivals:
+					if p.distance_to(a) < Npcs.ARRIVAL_CLEAR:
+						fast = false
+				assert_eq(fast, SectCourt.settle_stand(p, region, false) == p, "%s at %s" % [region["id"], p])

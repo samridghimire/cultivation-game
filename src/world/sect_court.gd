@@ -500,11 +500,16 @@ static func gate_rect(g: Dictionary) -> Rect2:
 	return r
 
 
+## PERF-033: the zone nudge_off_gate pushes people out of (an empty rect when `g` is empty).
+static func gate_keep(g: Dictionary) -> Rect2:
+	return Rect2() if g.is_empty() else gate_rect(g).grow(GATE_KEEP)
+
+
 ## GFX-076: `pos` pushed out of the gate's keep-out zone (gate_rect grown by GATE_KEEP), along the shortest way out.
 static func nudge_off_gate(pos: Vector2, g: Dictionary) -> Vector2:
 	if g.is_empty():
 		return pos
-	var keep := gate_rect(g).grow(GATE_KEEP)
+	var keep := gate_keep(g)
 	if not keep.has_point(pos):
 		return pos
 	var options: Array[Vector2] = [

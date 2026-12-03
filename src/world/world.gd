@@ -1384,8 +1384,17 @@ func _clear_generated_labels(neighbours: Array[CharacterData], stands: Dictionar
 			elif n.label_text() != "":
 				blockers.append(n.label_rect(n.label_text()))
 	var region := _region
+	# PERF-033: settle_stand(p) == p, with the gate keep-out and arrival points worked out once instead of per candidate.
+	var gate_keep := SectCourt.gate_keep(SectCourt.gate(region))
+	var arrivals := Npcs.arrival_points(region)
+	var inner := Rect2(Vector2(16, 16), map_size - Vector2(32, 32))
 	var ok := func(p: Vector2) -> bool:
-		return SectCourt.settle_stand(p, region, false) == p and Npcs.stop_is_clear(p, region) and Rect2(Vector2(16, 16), map_size - Vector2(32, 32)).has_point(p)
+		if not inner.has_point(p) or gate_keep.has_point(p) or not Npcs.stop_is_clear(p, region):
+			return false
+		for a in arrivals:
+			if p.distance_to(a) < Npcs.ARRIVAL_CLEAR:
+				return false
+		return true
 	var moved := Npcs.clear_label_overlaps(list, figures, sizes, player.position, ok, blockers)
 	for i in ids.size():
 		stands[ids[i]] = moved[i]
