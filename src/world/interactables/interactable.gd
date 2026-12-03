@@ -472,9 +472,8 @@ static func label_visible(is_target: bool) -> bool:
 ## The rect the label is drawn at in the parent's coordinates once clamped inside `view` (WU-281).
 func drawn_label_rect(view: Rect2) -> Rect2:
 	var rect := label_rect()
-	rect.position.x = clamp_label_left(rect.position.x, rect.size.x, view.position.x, view.end.x, 8.0, plate_pad_left(), plate_pad_right())
+	rect.position.x = clamp_label_left(rect.position.x + screen_shift_x, rect.size.x, view.position.x, view.end.x, 8.0, plate_pad_left(), plate_pad_right())  # WU-699: clamp after the shift
 	rect.position.y += screen_lift
-	rect.position.x += screen_shift_x
 	if shows_badge():
 		# The "!" badge sits above the label: a 20px circle centered on it, 14px over the baseline.
 		var base := position.y - size.y / 2.0 - 8.0 + label_offset.y + screen_lift
@@ -794,7 +793,7 @@ static func _pin_person_labels(ranked: Array, view: Rect2, occupied: Array[Rect2
 				if absf(cx - node.position.x) > PIN_SIDE + 0.01:
 					continue
 				var moved := Rect2(r.position + Vector2(want.x + dx, dy), r.size).grow(gap / 2.0)
-				var hit := false
+				var hit := not view.grow(8.0).encloses(moved)  # WU-699: a candidate off the screen edge is no spot
 				for o in obstacles:
 					if o.intersects(moved):
 						hit = true
@@ -1067,8 +1066,9 @@ func _draw_label() -> void:
 	var left := -text_width / 2.0 + label_offset.x
 	if is_inside_tree():
 		var view := _view_rect_local()
-		left = clamp_label_left(left, text_width, view.position.x, view.end.x, 8.0, plate_pad_left(), plate_pad_right())
-	left += screen_shift_x
+		left = clamp_label_left(left + screen_shift_x, text_width, view.position.x, view.end.x, 8.0, plate_pad_left(), plate_pad_right())
+	else:
+		left += screen_shift_x
 	if label_offscreen:
 		return
 	if shows_badge() and not badge_in_strip():

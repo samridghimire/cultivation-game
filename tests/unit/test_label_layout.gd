@@ -432,3 +432,13 @@ func test_exempt_label_is_not_hidden() -> void:  # GFX-286
 	var rects: Array[Rect2] = [Rect2(1100, 790, 150, 16)]
 	var res := LabelLayout.resolve(rects, SCREEN, keybar, {}, {}, {}, {}, {0: true})
 	assert_false(res[0]["hidden"])
+
+
+func test_shifted_plate_stays_inside_the_screen() -> void:  # WU-699: the pin shift came after the edge clamp
+	var n := _walk_node(Vector2(1240, 300))
+	for view: Rect2 in [Rect2(0, 0, 1280, 720), Rect2(0, 0, 1280, 800)]:
+		for shift: float in [0.0, 12.0, 30.0, -30.0]:
+			n.screen_shift_x = shift
+			var r := n.drawn_label_rect(view)
+			assert_true(r.end.x <= view.end.x - 8.0 + 0.01 and r.position.x >= view.position.x + 8.0 - 0.01, "shift %s rect %s" % [shift, r])
+	n.free()
