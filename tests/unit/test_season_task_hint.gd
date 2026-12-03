@@ -59,7 +59,7 @@ func test_hunt_line_shows_odds_or_too_strong() -> void:
 	_finish_gathers(c, 3)
 	var line := Guidance.season_task_hint(c, gs.data, "qingshi_village", 3)
 	assert_true(line.begins_with("Season task: "), line)
-	assert_true(line.contains(" in 100) (0/"), line)
+	assert_true(line.contains(" in 100)") and not line.contains("(0/1)"), line)
 	var t: Dictionary = {}
 	for x: Dictionary in SeasonTasks.tasks_for(gs.data, 3):
 		if String(x["kind"]) == "hunt":
@@ -206,7 +206,7 @@ func test_far_task_is_named_when_no_local_one() -> void:
 			continue
 		tested = true
 		var line := Guidance.season_task_hint(c, gs.data, "qingshi_village", day)
-		assert_true(line.contains(SeasonTasks.where(far, c, gs.data, day)) and line.contains("(0/"), line)
+		assert_true(line.contains(SeasonTasks.where(far, c, gs.data, day)) and not line.contains("(0/1)"), line)
 	assert_true(tested, "some season has a catch/gather task served only outside Qingshi")
 
 
@@ -230,14 +230,31 @@ func test_reward_suffix_shown_late_or_at_one_left_and_hidden_early_and_done() ->
 	assert_eq(Guidance.season_reward_suffix(c, d, early), "", "set done: hidden")
 
 
-## GUIDE-334: a long task text is cut at a word boundary so the payout and (n/m) still show within 150 chars.
-func test_cut_text_word_boundary() -> void:
+## GUIDE-342: a long task text is cut at a word boundary with "…" (cut_at_word) so payout and count still fit.
+func test_fit_item_word_boundary() -> void:
 	var t := "Land an Ice Perch for the harvest table at the Misty Pond Jetty"
-	var cut := Guidance._cut_text(t, 20)
-	assert_true(cut.ends_with("..."), cut)
-	assert_true(cut.length() <= t.length() - 20 + 3 and t.begins_with(cut.trim_suffix("...")), cut)
-	assert_eq(Guidance._cut_text(t, 0), t)
-	assert_eq(Guidance._cut_text("Short text", 30), "Short text", "too short to cut stays whole")
+	var cut := Guidance._fit_item(t, 20)
+	assert_true(cut.ends_with("…") and not cut.contains("..."), cut)
+	assert_true(cut.length() <= t.length() - 20, cut)
+	assert_eq(Guidance._fit_item(t, 0), t)
+	assert_eq(Guidance._fit_item("Short text", 30), "Short text", "too short to cut stays whole")
+
+
+func test_task_count_and_compact_where() -> void:
+	assert_eq(Guidance._task_count(0, 1), "")
+	assert_eq(Guidance._task_count(1, 3), " (1/3)")
+	assert_eq(Guidance._compact_where("at Misty Pond Jetty in Misty Forest", 5), "at Misty Pond Jetty (Misty Forest)")
+	assert_eq(Guidance._compact_where("at Misty Pond Jetty in Misty Forest", 0), "at Misty Pond Jetty in Misty Forest")
+
+
+func test_tag_season_line_one_count() -> void:
+	var c := _start()
+	var d: GameData = _gs().data
+	var one := Guidance.tag_season_line("Season task: Land a Maple Roach at Misty Pond Jetty (Misty Forest)", c, d, 80)
+	assert_true(one.begins_with("Season task (0/"), one)
+	assert_false(one.contains("(0/1)"), one)
+	var many := Guidance.tag_season_line("Season task: Hunt 3 boars at Pine Ridge (1/3)", c, d, 80)
+	assert_eq(many, "Season task: Hunt 3 boars at Pine Ridge (1/3)")
 
 
 func test_long_task_keeps_payout_and_progress() -> void:
@@ -253,7 +270,7 @@ func test_long_task_keeps_payout_and_progress() -> void:
 	for i in tasks.size():
 		(tasks[i] as Dictionary)["text"] = saved[i]
 	assert_true(line.contains("(set pays "), line)
-	assert_true(line.contains("...") and line.contains("/"), line)
+	assert_true(line.contains("…") and not line.contains("..."), line)
 	assert_true(line.length() <= Guidance.SEASON_LINE_MAX, "%d: %s" % [line.length(), line])
 
 

@@ -2931,18 +2931,27 @@ static func season_task_hint(c: CharacterData, data: GameData, region_id: String
 	return short + suffix if short.length() + suffix.length() <= SEASON_LINE_MAX else line
 
 
-## GUIDE-334: `text` shortened by about `cut` characters at a word boundary, ending in "...". Unchanged when `cut` <= 0
-## or the result would be under SEASON_TEXT_MIN characters.
-static func _cut_text(text: String, cut: int) -> String:
-	if cut <= 0:
+## GUIDE-342: `text` shortened by about `cut` characters with `cut_at_word` ("…"). Unchanged when `cut` <= 0 or the
+## result would be under SEASON_TEXT_MIN characters.
+static func _fit_item(text: String, cut: int) -> String:
+	var limit := text.length() - cut
+	if cut <= 0 or limit < SEASON_TEXT_MIN:
 		return text
-	var target := text.length() - cut - 3
-	if target < SEASON_TEXT_MIN:
-		return text
-	var space := text.rfind(" ", target)
-	if space < SEASON_TEXT_MIN:
-		return text
-	return text.left(space) + "..."
+	return cut_at_word(text, limit)
+
+
+## GUIDE-342: " (n/count)" only when the task itself needs more than one; a one-step task shows the set count instead.
+static func _task_count(n: int, count: int) -> String:
+	return "" if count <= 1 else " (%d/%d)" % [n, count]
+
+
+## GUIDE-342: "at Misty Pond Jetty in Misty Forest" as "at Misty Pond Jetty (Misty Forest)" when the line must be cut,
+## so the place overflowing does not eat the item.
+static func _compact_where(where: String, cut: int) -> String:
+	if cut <= 0 or not where.contains(" in "):
+		return where
+	var i := where.rfind(" in ")
+	return "%s (%s)" % [where.left(i), where.substr(i + 4)]
 
 
 const SEASON_TEXT_MIN := 12  ## GUIDE-334
@@ -3005,12 +3014,14 @@ static func _season_task_hint_base(c: CharacterData, data: GameData, region_id: 
 			continue
 		var where := SeasonTasks.where(t, c, data, today)
 		if where.begins_with("at ") and not where.contains(" in "):
-			return "Season task: %s %s (%d/%d)%s" % [_cut_text(String(t["text"]).trim_suffix("."), cut), where, n, int(t["count"]), tail]
+			return "Season task: %s %s%s%s" % [_fit_item(String(t["text"]).trim_suffix("."), cut), where, _task_count(n, int(t["count"])), tail]
 		# GUIDE-313: no local place serves it: remember the one fewest road days away (ties keep the list order).
 		var rank := _region_rank_in(where, data, nearest)
 		if rank >= 0 and rank < far_rank:
 			far_rank = rank
-			far_line = "Season task: %s %s (%d/%d)%s" % [_cut_text(String(t["text"]).trim_suffix("."), cut), where, n, int(t["count"]), tail]
+			var shown_where := _compact_where(where, cut)
+			var item_cut := maxi(0, cut - (where.length() - shown_where.length()))
+			far_line = "Season task: %s %s%s%s" % [_fit_item(String(t["text"]).trim_suffix("."), item_cut), shown_where, _task_count(n, int(t["count"])), tail]
 	if far_line != "":
 		return far_line
 	if SeasonTasks.has_open(c, data, today, "catch") or SeasonTasks.has_open(c, data, today, "gather"):
@@ -3021,13 +3032,13 @@ static func _season_task_hint_base(c: CharacterData, data: GameData, region_id: 
 	if rating.is_empty():
 		return ""
 	var chance := float(rating["chance"])
-	var text := _cut_text(String(hunt["text"]).trim_suffix("."), cut)
+	var text := _fit_item(String(hunt["text"]).trim_suffix("."), cut)
 	var done := int(progress.get(String(hunt["id"]), 0))
 	if chance < HUNT_TASK_MIN_CHANCE:
-		return "Season task: %s (too strong for now: %s) (%d/%d)%s" % [text, Combat.label_for_chance(chance), done, int(hunt["count"]), tail]
+		return "Season task: %s (too strong for now: %s)%s%s" % [text, Combat.label_for_chance(chance), _task_count(done, int(hunt["count"])), tail]
 	var where := SeasonTasks.where(hunt, c, data, today)
 	var place := "" if where == "" else " " + where
-	return "Season task: %s%s, %s (%d in 100) (%d/%d)%s" % [text, place, Combat.odds_word(chance), roundi(chance * 100.0), done, int(hunt["count"]), tail]
+	return "Season task: %s%s, %s (%d in 100)%s%s" % [text, place, Combat.odds_word(chance), roundi(chance * 100.0), _task_count(done, int(hunt["count"])), tail]
 
 
 ## WU-681: "Season task (0/3 this winter): Land an Ice Perch at ..." from "Season task: Land an Ice Perch at ...". Other
@@ -3042,6 +3053,11 @@ static func tag_season_line(line: String, c: CharacterData, data: GameData, toda
 	for t: Dictionary in tasks:
 		if bool(t["done"]):
 			done += 1
+	# GUIDE-342: one count per line: a task needing several steps carries its own (n/m); the set count goes.
+	var own := RegEx.create_from_string("\\(\\d+/(\\d+)\\)")
+	for m in own.search_all(line):
+		if int(m.get_string(1)) > 1:
+			return line
 	return "Season task (%d/%d this %s): %s" % [done, tasks.size(), Calendar.season_of(today).to_lower(), line.trim_prefix("Season task: ")]
 
 
