@@ -2,6 +2,19 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-03 18:10
+- 12 landed (GUIDE-340, PERF-035, SIM-068, C-452, GFX-307, GFX-306, SIM-071, GUIDE-343, GFX-305, SIM-070, WU-695, C-406);
+  C-441 dropped (C-406 found it already covered). No review since 97110f42 (reviewer runs next at 21:40).
+- Biggest number: SIM-068's hints player attempts Foundation at a median day 1484 (was 797) since SIM-067's season walks ->
+  SIM-073 (trace + fix card rank or sim policy; target <= 900).
+- Planner shots (1280x720): Qingshi Summer and Misty Forest Autumn look good; Azure Peak Winter card "Home to Qingshi
+  (10 days): Winter task" lost the task -> GUIDE-344 (docs/specs/GUIDE-344.md, with the idle home trips); right-edge plates
+  stack at Azure Peak + WU-695/GFX-305 label follow-ups -> WU-699 (docs/specs/WU-699.md); beaten boar a blob + empty band in
+  the combat report -> WU-700; C-455 per-foe defeat lines.
+- New larger tasks: GFX-308/GFX-309 (Azure Peak and the marsh by season), C-453/C-454 (seasonal mountain/marsh meetings),
+  GUIDE-345 (season task from the sect hall), SIM-074/SIM-075, PERF-036.
+- Owner items unchanged: GFX-002 pack, F-005d/C-009 (C-447)/SECT-046, END-001.
+
 ## Planner 2026-12-03 12:10 (2nd run that day; the 06:10 run labelled itself 12:10)
 - 9 landed (GFX-302, GUIDE-341, WU-696, GUIDE-342, C-451, GFX-304 part 1, WU-697, PERF-034, GUIDE-337). Review through 97110f42
   deflaked a test, nothing filed. Shot follow-ups three workers skipped -> GFX-305 (docs/specs/GFX-305.md).

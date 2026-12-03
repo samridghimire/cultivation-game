@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-03 [GUIDE-340] A friend's home-call reason is pinned to where the friend really is (a test; no game change).
+- 2026-12-03 [PERF-035] The dialogue, encounter, combat report and pause menu are built the first time they open.
+- 2026-12-03 [SIM-068] The first hour measured again: unchanged presses; first technique and Foundation attempt come later in the sim.
+- 2026-12-03 [C-452] Season task texts lead with the thing: "Land a Lotus Bass", "Gather 3 Peach Blossom Petals".
+- 2026-12-03 [GFX-307] The gold diamonds (Creation Artifact anchors) sit by their place's art, and the F1 help explains them.
+- 2026-12-03 [GFX-306] The summer forest no longer shows a clump of leafless trees.
+- 2026-12-03 [SIM-071] The winter perch and the lend line measured.
+- 2026-12-03 [GUIDE-343] The season line keeps the fish and names its place once.
+- 2026-12-03 [GFX-305] The village jetty's four repair stages now show (it was hidden under the pond); a no-labels shot flag.
+- 2026-12-03 [SIM-070] The quiet months after the company line measured.
+- 2026-12-03 [WU-695] The sect year-end letter and card looked at for three sects; they fit at both screen sizes.
+- 2026-12-03 [C-406] Calling on a friend for tea brings a line of their own talk.
 - 2026-12-03 [GUIDE-337] The "your defence is thin" line sends you to a far market only when you can learn and afford what it sells.
 - 2026-12-03 [PERF-034] Switching regions is faster: rarely used HUD cards are built the first time they open.
 - 2026-12-03 [WU-697] The shop header shows season prices on their own line; creation hints wrap instead of being cut.
