@@ -1755,7 +1755,9 @@ static func thin_defence_hint(c: CharacterData, data: GameData, region_id: Strin
 					if cost > stones and cost <= stones + int(offer["total"]):
 						line += _sell_first_clause(offer)
 			else:
-				var far := nearest_selling(c, data, region_id, func(r: String) -> String: return String(_body_manual_merchant(c, data, r, true).get("item_id", "")))
+				# GUIDE-337: a far market is named only when its manual is usable now and paid for by stones plus sellable loot.
+				var manual_budget := c.item_count("spirit_stone") + int(offer.get("total", 0))
+				var far := nearest_selling(c, data, region_id, func(r: String) -> String: return _usable_far_manual(c, data, r, manual_budget))
 				if not far.is_empty():
 					var manual: String = far["result"]
 					line += " %s (%s, %s, %s%s) teaches one." % [data.items[manual]["name"], merchant_selling_when(data, far["region_id"], manual, int(flags.get("_today", -1))), far["region_name"], Calendar.format_duration(int(far["days"])), _by_way_of(c, data, region_id, far)]
@@ -1958,6 +1960,17 @@ static func body_manual_source(c: CharacterData, data: GameData, region_id: Stri
 		if tech_id != "" and data.techniques[tech_id].kind == "body" and not Techniques.knows(c, tech_id):
 			return "%s (sect shop, %d contribution)" % [data.items[entry["item_id"]]["name"], int(entry["contribution"])]
 	return ""
+
+
+## GUIDE-337: the id of a body-art manual sold in `region_id` that `c` may learn now and can pay for with `budget` stones, else "".
+static func _usable_far_manual(c: CharacterData, data: GameData, region_id: String, budget: int) -> String:
+	var found := _body_manual_merchant(c, data, region_id, true)
+	if found.is_empty():
+		return ""
+	var item_id := String(found["item_id"])
+	if Techniques.can_learn(c, data, Items.manual_technique(data, item_id)) != "" or merchant_price(c, data, region_id, item_id) > budget:
+		return ""
+	return item_id
 
 
 ## GUIDE-144: the sect shop entry for a body-art manual `c` lacks and can buy right now ({} if none).

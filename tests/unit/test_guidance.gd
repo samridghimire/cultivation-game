@@ -8618,3 +8618,25 @@ func test_cut_at_word_never_cuts_mid_word() -> void:  # GFX-299
 	assert_eq(Guidance.cut_at_word("Catch a Carp", 28), "Catch a Carp")
 	var s := Guidance.cut_at_word("Gather three bundles of frost mint", 28)
 	assert_true(s.ends_with("…") and not s.contains("fro…"), s)
+
+
+## GUIDE-337: the far body-manual clause names a market only when its manual is usable and paid for by stones plus loot.
+func test_thin_defence_far_manual_needs_stones() -> void:
+	var c := _fresh()
+	c.realm_index = Guidance.THIN_DEFENCE_REALM
+	c.techniques = {}
+	c.equipment = {"armor": "jade_scale_armor"}
+	c.inventory = {"spirit_stone": 200}
+	var region := "misty_forest"
+	assert_eq(Guidance.body_manual_source(c, data(), region), "", "no manual sold or taught here")
+	var line := Guidance.thin_defence_hint(c, data(), region)
+	assert_true(line.contains("teaches one"), line)
+	var far := Guidance.nearest_selling(c, data(), region, func(r: String) -> String: return String(Guidance._body_manual_merchant(c, data(), r, true).get("item_id", "")))
+	var price := Guidance.merchant_price(c, data(), String(far["region_id"]), String(far["result"]))
+	assert_true(line.contains("%s (" % data().items[far["result"]]["name"]), line)
+	c.inventory = {"spirit_stone": price - 1}
+	assert_false(Guidance.thin_defence_hint(c, data(), region).contains("teaches one"), "short of the price: no far market named")
+	c.inventory = {"spirit_stone": price}
+	assert_true(Guidance.thin_defence_hint(c, data(), region).contains("teaches one"), "exact price is enough")
+	c.inventory = {"spirit_stone": 3}
+	assert_false(Guidance.thin_defence_hint(c, data(), region).contains("teaches one"), "3 stones")
