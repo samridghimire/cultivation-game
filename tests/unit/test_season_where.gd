@@ -96,3 +96,42 @@ func test_guide_338_status_line_names_place_and_card_has_one_season_line() -> vo
 	var fake: Array = [{"text": "Land a Peach-Blossom Carp.", "done": false, "region": "x", "where": "at the Village Pond Jetty"}, {"text": "B", "done": true}, {"text": "C", "done": true}]
 	var st := Guidance.season_status_line(gs.data, SeasonTasks.REGION, fake, "spring")
 	assert_true(st.contains("Village Pond Jetty"), st)
+
+
+## [REVIEW] GUIDE-338: the HUD and visible_next_steps share one rule, so the real card has one season line too.
+func test_one_season_line_rule() -> void:
+	var away := "Season (Qingshi): Land a Peach-Blossom 0/1"
+	var soft := Guidance.one_season_line("Spring tasks 1/3: Land a Peach-Blossom Carp at Village Pond Jetty", PackedStringArray([away, "Gather herbs"]))
+	assert_eq(String(soft["season"]), "", "the soft status line yields to a visible season hint")
+	assert_eq((soft["hints"] as PackedStringArray).size(), 2)
+	var here := Guidance.one_season_line("Summer task here: Land a Lotus Bass at Misty Pond Jetty", PackedStringArray([away, "Season task: x (0/1)", "Gather herbs"]))
+	assert_eq(String(here["season"]), "Summer task here: Land a Lotus Bass at Misty Pond Jetty")
+	assert_eq(here["hints"] as PackedStringArray, PackedStringArray(["Gather herbs"]), "the task-here line drops the season hints")
+	var plain := Guidance.one_season_line("Spring tasks 1/3: Land a carp", PackedStringArray(["Gather herbs"]))
+	assert_eq(String(plain["season"]), "Spring tasks 1/3: Land a carp", "kept when no season hint shows")
+
+
+## [REVIEW] GUIDE-338: the HUD's real card (not only the sim mirror) shows at most one season line in Misty Forest.
+func test_hud_card_has_one_season_line() -> void:
+	var c := _start()
+	var gs := _gs()
+	var clock := (Engine.get_main_loop() as SceneTree).root.get_node("GameClock")
+	var hud: CanvasLayer = load("res://src/ui/hud.tscn").instantiate()
+	clock.total_days = _summer()
+	gs.current_region = FOREST
+	(Engine.get_main_loop() as SceneTree).root.add_child(hud)
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	hud.call("_refresh")
+	var n := 0
+	var lines: Array = []
+	var season_label: Label = hud.get("_season_task")
+	if season_label.visible:
+		lines.append(season_label.text)
+	lines.append_array(Array(hud.get("_hint_lines")))
+	for l: String in lines:
+		if l.begins_with("Season") or l.contains(" task here") or l.contains(" tasks "):
+			n += 1
+	hud.free()
+	gs.end_session()
+	assert_true(c != null and lines.size() > 0, str(lines))
+	assert_true(n <= 1, "season lines on the real card: %s" % str(lines))

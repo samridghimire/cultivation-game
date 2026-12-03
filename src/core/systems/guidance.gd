@@ -1426,7 +1426,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		if line.begins_with("Grow closer:") and line.ends_with("so they would join your sect.") and not line.contains("on sale here"):
 			leaders.append(line)
 	if congrats != "":  # SIM-066: a free, once-only act the home trip promised; it leads on arrival instead of sitting at rank 6
-		leaders.append(congrats)  # SIM-066: the home trip promised this line; it must not sit below the arrival lines
+		leaders.append(congrats)
 	if sit != "":
 		leaders.append(sit)
 	if letter != "" and _letter_days_left(letter) <= LETTER_LEAD_DAYS:
@@ -9235,18 +9235,27 @@ static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData,
 		out.append(hunt)
 	var season := season_status_line(data, region_id, season_tasks, SeasonTasks.season_name(today))
 	var hints := hints(c, data, density, hint_count + 2, people, flags, region_id, today, favor, true)
-	var shown: Array = drop_goal_echoes(goal, hints).slice(0, hint_count)
-	# GUIDE-338: one season line. The soft "<Season> tasks n/m" status line yields to a visible season hint.
-	if season != "" and " tasks " in season and not season.contains(" task here: "):
-		for h: String in shown:
-			if h.begins_with("Season task") or h.begins_with("Season ("):
-				season = ""
-				break
-	if season != "":
-		out.append(season)
-	for h: String in shown:
-		# GUIDE-336: the "task here" status line already says it; no second "Season task ..." line for the same task.
-		if season.contains(" task here: ") and (h.begins_with("Season task") or h.begins_with("Season (")):
-			continue
-		out.append(h)
+	var shown: PackedStringArray = drop_goal_echoes(goal, hints).slice(0, hint_count)
+	var one := one_season_line(season, shown)
+	if String(one["season"]) != "":
+		out.append(String(one["season"]))
+	out.append_array(one["hints"] as PackedStringArray)
 	return out
+
+
+## GUIDE-338 ([REVIEW]: shared by the HUD and visible_next_steps): at most one season line on the card. The soft
+## "<Season> tasks n/m" status line yields to a visible season hint ("Season task..." / "Season (Qingshi)..."), and a
+## "<Season> task here: ..." line drops those hints instead (GUIDE-336). Returns {"season": String, "hints": PackedStringArray}.
+static func one_season_line(season: String, shown: PackedStringArray) -> Dictionary:
+	var is_season := func(h: String) -> bool: return h.begins_with("Season task") or h.begins_with("Season (")
+	if season.contains(" task here: "):
+		var kept := PackedStringArray()
+		for h in shown:
+			if not is_season.call(h):
+				kept.append(h)
+		return {"season": season, "hints": kept}
+	if season != "" and " tasks " in season:
+		for h in shown:
+			if is_season.call(h):
+				return {"season": "", "hints": shown}
+	return {"season": season, "hints": shown}

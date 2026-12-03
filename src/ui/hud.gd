@@ -1088,11 +1088,16 @@ func _refresh() -> void:
 					hints[i] = Guidance.tag_season_line(hints[i], p, data, GameClock.total_days)
 					tagged = true
 			if not tagged:
-				one_left = SeasonBoard.season_line(season_tasks, season_name)  # WU-639
-	if hint_count > 0 and GameState.current_region != SeasonTasks.REGION:  # WU-694: GUIDE-336's "Summer task here: ..." reaches the real card
-		var here := Guidance.season_status_line(data, GameState.current_region, season_tasks, season_name)
-		if here.contains(" task here: "):
-			one_left = here
+				# WU-639; [REVIEW] GUIDE-338's status line (names the place, or "<Season> task here: ...") reaches the real card
+				one_left = Guidance.season_status_line(data, GameState.current_region, season_tasks, season_name)
+		if GameState.current_region != SeasonTasks.REGION:  # WU-694: GUIDE-336's "Summer task here: ..." reaches the real card
+			var here := Guidance.season_status_line(data, GameState.current_region, season_tasks, season_name)
+			if here.contains(" task here: "):
+				one_left = here
+		# [REVIEW] GUIDE-338: one season line on the card, the same rule as Guidance.visible_next_steps
+		var one := Guidance.one_season_line(one_left, hints)
+		one_left = String(one["season"])
+		hints = one["hints"]
 	_season_task.text = one_left
 	_season_task.visible = one_left != ""
 	_season_soft = one_left != "" and not one_left.begins_with("One more")  # WU-639

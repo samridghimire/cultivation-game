@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 146f281
+Last reviewed commit: 38a658f
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2875,3 +2875,19 @@ Last reviewed commit: 146f281
     3-line season row to 2 even when the card has room (cut_entries' "unchanged when everything fits" no longer strictly
     holds); acceptable. SIM-065's trip log uses `get_stack()`, which is empty in release builds (sim-only, fine).
     Renders not re-viewed by me.
+- 2026-12-03 (reviewer): reviewed 146f281..38a658f (GUIDE-335, GFX-299, GUIDE-334, SIM-064, WU-690, WU-692 part 1 + labels,
+  C-443, GUIDE-336, SIM-066, GFX-301, WU-693, WU-694, GUIDE-338, GUIDE-339, GFX-303, PERF-033; [PLAN]/[REVIEW] skipped).
+  Main green (5193 tests before the fix). No BACKLOG/CHANGELOG edits by workers; no new binary assets (rails, pond rims,
+  pads are drawn); no SAVE_VERSION change (GUIDE-339's quiet stretch is derived from existing state; C-443 is data only).
+  - Fixed (one [REVIEW] commit): **GUIDE-338 never reached the real card.** It changed only `Guidance.visible_next_steps`
+    (the sim's mirror of the HUD); `hud.gd _refresh` still used `SeasonBoard.season_line` and never dropped the duplicate.
+    On main, Misty Forest in summer showed "Summer task here: Land a Lotus Bass ..." AND "Season (Qingshi): Land a Lotus
+    Bass… 0/1". The rule now lives in `Guidance.one_season_line`, used by both, and the HUD uses `season_status_line`
+    (names the place). New HUD-instancing test fails on the old hud.gd. `ROAMER_FEET_PAD` (GFX-303) sat between
+    `label_offset` and its `##` doc comment (third time this pattern); moved. SIM-066 had a doubled comment.
+  - Notes (not filed): GUIDE-334's `_cut_text` ends in "..." while GFX-299's `cut_at_word` ends in "…": two cut helpers in
+    guidance.gd with different ellipses; worth merging when next touched. GUIDE-335's new test is guarded
+    (`if want != "" ...`, eighth run in a row this pattern shows up) and does not test the card placement in `hints()`.
+    GUIDE-339's --hint-rank measurement, GFX-303's jetty re-render and WU-694's Winter re-renders are open worker
+    follow-ups. b7c0ab58 (WU-692 part 1) has no "[WU-692]" subject, by design (task was not done then). Renders not
+    re-viewed by me.

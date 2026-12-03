@@ -32,9 +32,8 @@ var highlighted := false:
 		_redraw_label()
 
 var _pulse_time := 0.0
+const ROAMER_FEET_PAD := 6.0  ## GFX-303: px a beast's art runs past its box below the feet.
 ## Added to the name label's position; World.spread_labels lifts labels that would overlap (WU-087).
-const ROAMER_FEET_PAD := 6.0  # GFX-303
-
 var label_offset := Vector2.ZERO
 const LABEL_FONT_SIZE := 14
 const PLACE_NEAR := 220.0
