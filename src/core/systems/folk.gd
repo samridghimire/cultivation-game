@@ -2265,6 +2265,13 @@ static func lend_verb(data: GameData, npc_id: String) -> String:
 	return String(verbs.get(activity, verbs.get("", "with their chores")))
 
 
+## GUIDE-343: days until `c` may lend `npc` a hand again (0 when the weekly cooldown has run out). `flags` holds the lend_<id> days.
+static func lend_days_left(npc: CharacterData, data: GameData, flags: Dictionary, today: int) -> int:
+	var rules: Dictionary = data.family.get("lend_a_hand", {})
+	var last := int(flags.get("lend_" + npc.id, -100000))
+	return maxi(0, int(rules.get("cooldown_days", 7)) - (today - last))
+
+
 ## FOLK-035: why `c` cannot lend `npc` a hand today ("" when they can). `flags` holds the lend_<id> days.
 static func lend_check(c: CharacterData, npc: CharacterData, data: GameData, flags: Dictionary, today: int, favor: int, region_id: String = "") -> String:
 	var rules: Dictionary = data.family.get("lend_a_hand", {})
@@ -2276,8 +2283,7 @@ static func lend_check(c: CharacterData, npc: CharacterData, data: GameData, fla
 		return "%s is not here." % npc.name
 	if favor >= int(rules.get("max_favor", 0)):
 		return "%s is glad of the help, but friendship now grows from what you share, not chores." % npc.name
-	var last := int(flags.get("lend_" + npc.id, -100000))
-	var wait := int(rules.get("cooldown_days", 7)) - (today - last)
+	var wait := lend_days_left(npc, data, flags, today)
 	if wait > 0:
 		return "Again in %d day%s." % [wait, "" if wait == 1 else "s"]
 	return ""

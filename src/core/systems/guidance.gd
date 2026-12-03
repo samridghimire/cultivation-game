@@ -680,6 +680,13 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		# GUIDE-338: never the bare count; keep the task cut at a word and the n/m.
 		var away_budget := SHORT_HINT_CHARS - "Season (Qingshi):  ".length() - away.get_string(3).length()
 		return "Season (Qingshi): %s %s" % [cut_at_word(away.get_string(1), away_budget), away.get_string(3)]
+	# GUIDE-343: "Season task: Land a Lotus Bass at Misty Pond Jetty in Misty Forest" keeps the item and the place, drops the region.
+	re.compile("^Season task: (.+?) (at [^(,]+?)(?: in [A-Z][A-Za-z ]+?)?(?: \\(\\d+/\\d+\\))?(?:, \\d+ days? left.*)?$")
+	var task_line := re.search(line)
+	if task_line != null:
+		for t: String in ["Season task: %s %s" % [task_line.get_string(1), task_line.get_string(2)], "%s %s" % [task_line.get_string(1), task_line.get_string(2)]]:
+			if t.length() <= SHORT_HINT_CHARS:
+				return t
 	# GUIDE-311: "Invite <name> into the <sect>[ in <region>]: you would train together" -> "Invite <name> to your sect"
 	re.compile("^Invite (.+?) into the .+?: you would train together")
 	var invite := re.search(line)
@@ -2950,7 +2957,31 @@ static func _fit_item(text: String, cut: int) -> String:
 	var limit := text.length() - cut
 	if cut <= 0 or limit < SEASON_TEXT_MIN:
 		return text
-	return cut_at_word(text, limit)
+	var out := cut_at_word(text, limit)
+	# GUIDE-343: never a lone verb + "…": keep the whole item when the cut would eat the noun.
+	if not out.trim_suffix("…").contains(" "):
+		return text
+	return out
+
+
+## GUIDE-343: a season task sentence shortened for a line that also names its place: "Land a Lotus Bass from the forest pond."
+## with where "at Misty Pond Jetty in Misty Forest" -> "Land a Lotus Bass at Misty Pond Jetty" (the trailing " from the <words>"
+## clause only repeats the place; " in <here_region_name>" is dropped when the player stands there). A parenthesised or empty
+## `where` keeps the text. No trailing period. Pure.
+static func season_task_short(text: String, where: String, here_region_name: String = "") -> String:
+	var t := text.trim_suffix(".")
+	if where == "":
+		return t
+	if where.begins_with("("):
+		return "%s %s" % [t, where]
+	var rx := RegEx.create_from_string(" (from|at|in) the [a-z' -]+$")
+	var m := rx.search(t)
+	if m != null and t.length() - m.get_string().length() >= SEASON_TEXT_MIN:
+		t = t.left(m.get_start())
+	var w := where
+	if here_region_name != "" and w.ends_with(" in " + here_region_name):
+		w = w.left(w.length() - here_region_name.length() - 4)
+	return "%s %s" % [t, w]
 
 
 ## GUIDE-342: " (n/count)" only when the task itself needs more than one; a one-step task shows the set count instead.
@@ -3027,14 +3058,15 @@ static func _season_task_hint_base(c: CharacterData, data: GameData, region_id: 
 			continue
 		var where := SeasonTasks.where(t, c, data, today)
 		if where.begins_with("at ") and not where.contains(" in "):
-			return "Season task: %s %s%s%s" % [_fit_item(String(t["text"]).trim_suffix("."), cut), where, _task_count(n, int(t["count"])), tail]
+			return "Season task: %s%s%s" % [_fit_item(season_task_short(String(t["text"]), where), cut), _task_count(n, int(t["count"])), tail]
 		# GUIDE-313: no local place serves it: remember the one fewest road days away (ties keep the list order).
 		var rank := _region_rank_in(where, data, nearest)
 		if rank >= 0 and rank < far_rank:
 			far_rank = rank
 			var shown_where := _compact_where(where, cut)
 			var item_cut := maxi(0, cut - (where.length() - shown_where.length()))
-			far_line = "Season task: %s %s%s%s" % [_fit_item(String(t["text"]).trim_suffix("."), item_cut), shown_where, _task_count(n, int(t["count"])), tail]
+			var item_only := season_task_short(String(t["text"]), where).trim_suffix(" " + where)
+			far_line = "Season task: %s %s%s%s" % [_fit_item(item_only, item_cut), shown_where, _task_count(n, int(t["count"])), tail]
 	if far_line != "":
 		return far_line
 	if SeasonTasks.has_open(c, data, today, "catch") or SeasonTasks.has_open(c, data, today, "gather"):
@@ -3269,7 +3301,7 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 			if f > best_favor:
 				best = id
 				best_favor = f
-		elif lend_why == "Again in 1 day." and f > soon_favor:
+		elif Folk.lend_days_left(npc, data, flags, today) == 1 and f > soon_favor:
 			soon = id
 			soon_favor = f
 		if lend_why != "" and any_acq and f > gift_best_favor and Npcs.region_of(npc, data) == region_id:  # FOLK-057: a gift needs them here
@@ -9249,8 +9281,9 @@ static func season_status_line(data: GameData, region_id: String, tasks: Array, 
 	if region_id != SeasonTasks.REGION:
 		for t: Dictionary in left:
 			if String(t.get("region", "")) == region_id:
-				var here_text := SeasonTasks.with_where(String(t["text"]), String(t.get("where", "")))
-				return "%s task here: %s" % [season_name.substr(0, 1).to_upper() + season_name.substr(1), here_text]
+				var here_name := String(data.regions.get(region_id, {}).get("name", ""))
+				var here_text := season_task_short(String(t["text"]), String(t.get("where", "")), here_name)
+				return "%s task here: %s." % [season_name.substr(0, 1).to_upper() + season_name.substr(1), here_text]
 	if left.size() == 1:
 		var text := SeasonTasks.with_where(String(left[0]["text"]), String(left[0].get("where", "")))
 		return "One more for %s: %s" % [season_name, text]
