@@ -35,7 +35,7 @@ extends SceneTree
 ## QA-247: `--practice-level=<tech_id>` renders practice_level.png (a session that levels the art: the level-up card) and practice_row.png (a second, non-levelling session's log row).
 ## QA-247: `--reported` with --member reports to the sect through GameState (the calendar then shows duties).
 ## WU-638: `--friend-joined` with --member=<sect_id> brings Xiao Ling into the sect (she stands at its hall).
-## WU-669: `--year-end` with --member=<sect_id> (and --friend-joined): year_end_letter.png, year_end_hall.png, year_end_court.png (GFX-285: lanterns and guests), year_end_card.png.
+## WU-669: `--year-end` with --member=<sect_id> (and --friend-joined): year_end_letter.png, year_end_hall.png, year_end_court.png (GFX-285: lanterns and guests), year_end_card.png. WU-695: also pass `--reported`, otherwise the notice text is empty and the card is not shown (needs_report leads).
 ## WU-671: `--coming-up` with --member=<sect_id>: 20 days before the year-end window; coming_up_hud.png (the card line) and coming_up_calendar.png (after the calendar key).
 ## GFX-277: add `--outing-window` to --member=<sect_id> to start inside the sect's outing window (the party waits at the gate).
 ## WU-641: `--lecture-day` with --member=<sect_id> renders the open-lecture scene (member_<sect>.png).
