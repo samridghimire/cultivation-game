@@ -456,3 +456,25 @@ Target 0 refused: met, but it was also 0 before: a weekly sampler never hits the
 Follow-ups:
 - Game: name the winter perch (any open catch task) from a sect hall when `days + 2 > left` fails only because the season is nearly over; consider showing the task with the road days at least while 20+ days of the season remain and no home_call is showing (guidance.gd `_season_task_trip_hint`, ~15 lines).
 - Sim: a daily-sampling pass (or a unit test over the cooldown) is needed to measure lend-line refusals; the weekly player cannot.
+
+## SIM-068 (2026-12-03): the first hour, measured again
+
+Main at 5068f97e. `tools/balance.sh --section first_hour_presses --check`: **matches** the baseline (first_stage day 30, first_win 10, first_technique 10, first_breakthrough 30, sect_joined 30, all 10/10; the only line that moved since 3bddf96a is friend_tier2, C-450's new encounter draws: presses 43/46 -> 46/53, days 114/180 -> 107/141, i.e. -6% / -22% days, no regression). The presses player uses the plain hints policy, so it did not see the season-task walks below.
+
+`simulate_first_hour.gd -- 6 24 --firsts` (hints player with season-task walks), medians, seeds 1-6. Note: the older table in this file (technique 10, stage up 20) was stale; the real previous numbers, checked by running 3bddf96a / 146f281b / 53cb308b, are in the "before" column.
+
+| first | before (3bddf96a..53cb308b) | after SIM-067 (87248abf) | main now | moved > 10%? |
+|---|---|---|---|---|
+| first fight won | 6 | 6 | 6 | no |
+| first technique | 24 (15 20 25 22 25 24) | 29 | 27 (19 20 34 24 31 27) | **+12%, later**: SIM-067 |
+| first stage up (breakthrough) | 46 (51 36 46 43 54 44) | 45 | 43 | -7%, earlier |
+| first lecture | 111 | 133 | 143 | **+29%**: SIM-067 (133), C-450's draws (143) |
+| first Foundation attempt | 797 | 1477 | 1484 | **+86%**: SIM-067 |
+
+Commits (by running the sim on each side): SIM-067 (87248abf) alone moves first technique 24 -> 29, first lecture 111 -> 133 and first Foundation attempt 797 -> 1477; the seeds now spend the early days walking to season-task places. GUIDE-338/339 and C-450 moved the technique back to 27, lecture to 143.
+
+Targets: first fight won no later: met. First breakthrough no later: met (43 vs 46). First technique no later: **missed** (27 vs 24).
+
+Follow-ups:
+- First technique day 27 vs 24 (seed 3: 25 -> 34, seed 5: 25 -> 31, seed 1: 15 -> 19): trace days 0-35 for seeds 3 and 5 (card line + action); if a season walk is chosen over a technique the player can afford, rank the technique first in the sim policy while the player has none (SIM-070 already filed the trace).
+- First Foundation attempt median 797 -> 1484 (seed 5: 353 -> 853, seed 1: 797 -> 1330) is the largest regression: trace seed 1 days 400-1330 and seed 5 days 353-853 to see which card line keeps the player from attempting it (sim walk, pill/lecture requirement, or the hint order). Not a game rule change, so no balance baseline refresh.
