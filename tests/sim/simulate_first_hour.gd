@@ -1,6 +1,6 @@
 extends SceneTree
 ## First-hour sim (QA-016): scripted newcomers in Qingshi Village (tests/sim/first_hour.gd).
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--floor-trace] [--hints-at=D,D] [--stale]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--floor-trace] [--hints-at=D,D] [--stale] [--early]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const FORCED_ODDS := 0.2
@@ -787,7 +787,7 @@ func _run_firsts(args: Array) -> void:
 	FirstHour.start_region = ""
 	FirstHour.sect_report = true
 	var trips_on := args.has("--trips")  # SIM-065: list every trip of 5+ days in days 360-720 (from, to, the card line, what came next)
-	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on or args.has("--winter") or args.has("--stale")  # GUIDE-296: print each week's top lines and action (seed 1 only)
+	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on or args.has("--winter") or args.has("--stale") or args.has("--early")  # GUIDE-296: print each week's top lines and action (seed 1 only)
 	FirstHour.hint_rank = args.has("--hint-rank")  # GUIDE-307
 	for a: String in args:  # SIM-046: --hints-at=240,300 prints the full Next steps list on those days (use with --firsts 6 N)
 		if a.begins_with("--hints-at="):
@@ -934,6 +934,11 @@ func _run_firsts(args: Array) -> void:
 			print("trip seed %d day %d: %s -> %s (%d days) | sent by [%s] %s | next [%s] %s" % [s, int(t["rel"]), t["from"], t["to"], int(t["days"]), sent.get("acted", "?"), String(sent.get("line", "")).substr(0, 60), after.get("acted", "?"), String(after.get("line", "")).substr(0, 60)])
 		if args.has("--stale"):  # SIM-072: runs of weeks where the card's top line stayed the same text and the player acted on another line
 			_print_stale(s, int(st["day0"]), FirstHour.week_trace)
+		if args.has("--early"):  # SIM-074: days 0-42 of every seed, and seed 6 days 520-710: region, stones, action, card top 3
+			for w: Dictionary in FirstHour.week_trace:
+				var rel_e: int = int(w["day"]) - int(st["day0"])
+				if rel_e <= 42 or (s == 6 and rel_e >= 520 and rel_e <= 710):
+					print("early seed %d day %d %s stones %d | %-10s | %s || %s" % [s, rel_e, w.get("region", "?"), int(w.get("stones", 0)), w["acted"], str(w["line"]).substr(0, 50), " | ".join((w["top"] as Array).slice(0, 3)).substr(0, 260)])
 		if args.has("--winter"):  # SIM-071: year-1 winter weeks (days 270-359 of the run): region, top card lines, action
 			print("lend line seed %d: shown %d weeks, refused by lend_check %d" % [s, int(FirstHour.lend_log["shown"]), int(FirstHour.lend_log["refused"])])
 			for w: Dictionary in FirstHour.week_trace:
