@@ -83,6 +83,25 @@ func test_make_friend_hint() -> void:
 	assert_eq(Guidance.make_friend_hint(c, d, npcs, {}, "qingshi_village", 0, {"elder_mo": 41}), "")
 
 
+## GUIDE-341: no lend line while every candidate is cooling down, except "tomorrow" on the last day.
+func test_make_friend_waits_for_cooldown() -> void:
+	var d := data()
+	var npcs := _npcs(d)
+	var c := new_character()
+	var flags := {}
+	for id: String in d.npcs:
+		flags["lend_" + id] = 10  # lent today
+	assert_eq(Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 10, {}), "")
+	for id: String in d.npcs:
+		flags["lend_" + id] = 4  # 6 days ago, cooldown 7
+	var tomorrow := Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 10, {})
+	assert_true(tomorrow.begins_with("Make a friend: lend ") and tomorrow.contains(" a hand tomorrow ("), tomorrow)
+	for id: String in d.npcs:
+		flags["lend_" + id] = 3  # 7 days ago
+	var ready := Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 10, {})
+	assert_true(ready.begins_with("Make a friend: lend ") and not ready.contains("tomorrow"), ready)
+
+
 func test_make_friend_gift_form() -> void:
 	var d := data()
 	var npcs := _npcs(d)

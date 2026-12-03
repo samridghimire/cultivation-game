@@ -3228,16 +3228,22 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 	var gift_best := ""
 	var gift_best_favor := -1
 	var gift_item := ""
+	var soon := ""  # GUIDE-341: the villager whose weekly lend cooldown ends tomorrow
+	var soon_favor := -1
 	for id: String in data.npcs:
 		var f := int(favor.get(id, 0))
 		var npc: CharacterData = people.get(id)
 		if npc == null or f >= goal:
 			continue
-		if Folk.lend_check(c, npc, data, flags, today, f, region_id) == "":
+		var lend_why := Folk.lend_check(c, npc, data, flags, today, f, region_id)
+		if lend_why == "":
 			if f > best_favor:
 				best = id
 				best_favor = f
-		elif any_acq and f > gift_best_favor and Npcs.region_of(npc, data) == region_id:  # FOLK-057: a gift needs them here
+		elif lend_why == "Again in 1 day." and f > soon_favor:
+			soon = id
+			soon_favor = f
+		if lend_why != "" and any_acq and f > gift_best_favor and Npcs.region_of(npc, data) == region_id:  # FOLK-057: a gift needs them here
 			for item_id: String in c.inventory:
 				# GUIDE-292: never suggest giving away the only pill held (it may be the next breakthrough's).
 				if _is_cultivation_pill(data, item_id) and c.item_count(item_id) <= 1:
@@ -3252,6 +3258,9 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 		return "%s: lend %s a hand (%s, %s, favor %d/%d)." % ["Become friends" if any_acq else "Make a friend", people[best].name, Folk.lend_verb(data, best), Calendar.format_duration(days), best_favor, goal]
 	if gift_best != "":
 		return "Become friends: give %s the %s they like (favor %d/%d)." % [people[gift_best].name, String(data.items[gift_item].get("name", gift_item)), gift_best_favor, goal]
+	if soon != "":
+		var days_soon := int(data.family["lend_a_hand"].get("days", 1))
+		return "%s: lend %s a hand tomorrow (%s, %s, favor %d/%d)." % ["Become friends" if any_acq else "Make a friend", people[soon].name, Folk.lend_verb(data, soon), Calendar.format_duration(days_soon), soon_favor, goal]
 	return ""
 
 
