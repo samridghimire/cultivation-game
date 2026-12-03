@@ -135,3 +135,9 @@ func test_hud_card_has_one_season_line() -> void:
 	gs.end_session()
 	assert_true(c != null and lines.size() > 0, str(lines))
 	assert_true(n <= 1, "season lines on the real card: %s" % str(lines))
+
+
+func test_away_hint_keeps_long_item_name_whole() -> void:  # GFX-302
+	var line := "Season task for Qingshi: Gather 2 Qi Condensing Grass for the elder's tonic. at the Qi Pond (0/2), more"
+	var s := Guidance.short_hint(line, null)
+	assert_eq(s, "Season: Gather 2 Qi Condensing Grass 0/2")

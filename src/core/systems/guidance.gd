@@ -667,6 +667,16 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		for t: String in ["Season (Qingshi): %s at %s %s" % [away.get_string(1), away.get_string(2), away.get_string(3)], "Season (Qingshi): %s %s" % [away.get_string(1), away.get_string(3)]]:
 			if t.length() <= SHORT_HINT_CHARS:
 				return t
+		# GFX-302: a long item name ("Gather 2 Qi Condensing Grass") was cut to "Gather 2 Qi…": drop the "for the ..." tail and the
+		# home place before cutting words out of the item.
+		var core_task := away.get_string(1)
+		for tail: String in [" for ", " from "]:
+			var at := core_task.find(tail)
+			if at > 0:
+				core_task = core_task.substr(0, at)
+		var compact := "Season: %s %s" % [core_task.rstrip("."), away.get_string(3)]
+		if compact.length() <= SHORT_HINT_CHARS and core_task.length() > SHORT_HINT_CHARS - "Season (Qingshi):  ".length() - away.get_string(3).length():
+			return compact
 		# GUIDE-338: never the bare count; keep the task cut at a word and the n/m.
 		var away_budget := SHORT_HINT_CHARS - "Season (Qingshi):  ".length() - away.get_string(3).length()
 		return "Season (Qingshi): %s %s" % [cut_at_word(away.get_string(1), away_budget), away.get_string(3)]
@@ -9247,7 +9257,7 @@ static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData,
 ## "<Season> tasks n/m" status line yields to a visible season hint ("Season task..." / "Season (Qingshi)..."), and a
 ## "<Season> task here: ..." line drops those hints instead (GUIDE-336). Returns {"season": String, "hints": PackedStringArray}.
 static func one_season_line(season: String, shown: PackedStringArray) -> Dictionary:
-	var is_season := func(h: String) -> bool: return h.begins_with("Season task") or h.begins_with("Season (")
+	var is_season := func(h: String) -> bool: return h.begins_with("Season task") or h.begins_with("Season (") or h.begins_with("Season: ")
 	if season.contains(" task here: "):
 		var kept := PackedStringArray()
 		for h in shown:
