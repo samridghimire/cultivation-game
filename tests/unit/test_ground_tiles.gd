@@ -112,6 +112,20 @@ func test_spring_adds_flower_pixels() -> void:
 	assert_true(_bytes(_season_ground("Spring")) != _bytes(_season_ground("Summer")))
 
 
+func test_spring_ground_is_tinted_toward_green() -> void:
+	# GFX-308: spring grass is tinted toward fresh green, so its mean hue differs from summer's.
+	assert_true(absf(_mean(_season_ground("Spring"))["h"] - _mean(_season_ground("Summer"))["h"]) > 0.0005, "spring hue differs")
+
+
+func test_frozen_stream_keeps_dark_bank_lines() -> void:
+	# GFX-308: the outer pixel on each bank is a dark line, so the ice reads against snow.
+	var wide := PixelLandmark.frozen_stream(Vector2i(120, 20)).get_image()
+	assert_true(wide.get_pixel(60, 0) == PixelLandmark.BANK_LINE and wide.get_pixel(60, 19) == PixelLandmark.BANK_LINE, "horizontal stream: both banks dark")
+	var tall := PixelLandmark.frozen_stream(Vector2i(20, 120)).get_image()
+	assert_true(tall.get_pixel(0, 60) == PixelLandmark.BANK_LINE and tall.get_pixel(19, 60) == PixelLandmark.BANK_LINE, "vertical stream: both banks dark")
+	assert_true(wide.get_pixel(60, 10).get_luminance() > PixelLandmark.BANK_LINE.get_luminance(), "ice paler than bank")
+
+
 func test_season_ground_is_deterministic_and_cached_per_season() -> void:
 	for s in ["Spring", "Summer", "Autumn", "Winter"]:
 		var a := GroundTiles.ground_texture(BASE, "misty_forest", Vector2i(96, 80), false, s)

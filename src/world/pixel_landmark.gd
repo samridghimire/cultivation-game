@@ -262,6 +262,9 @@ static func frozen_pond(px: Vector2i, water: Color) -> ImageTexture:
 
 
 ## GFX-116: a stream frozen over: pale ice, a few 1-px white crack lines along its length, snow lips on both banks.
+const BANK_LINE := Color("6d8aa6")
+
+
 static func frozen_stream(px: Vector2i) -> ImageTexture:
 	var key := "frozen_stream|%s" % px
 	if _cache.has(key):
@@ -278,7 +281,9 @@ static func frozen_stream(px: Vector2i) -> ImageTexture:
 	for y in h:
 		for x in w:
 			var across := y if along_x else x
-			if across < 2 or across >= thick - 2:
+			if across < 1 or across >= thick - 1:
+				img.set_pixel(x, y, BANK_LINE)  # GFX-308: a dark outer bank line, so the ice keeps its banks on snow
+			elif across < 2 or across >= thick - 2:
 				img.set_pixel(x, y, lip)
 			elif across == 2 or across == thick - 3:
 				img.set_pixel(x, y, shade)

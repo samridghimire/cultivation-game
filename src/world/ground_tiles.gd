@@ -1088,6 +1088,8 @@ static func _fill_clipped(img: Image, r: Rect2i, c: Color) -> void:
 
 const OCHRE := Color("b59a4a")
 const AUTUMN_TINT := 0.4
+const SPRING_GREEN := Color("7fae4a")  ## GFX-308: spring grass is tinted toward fresh green, so it differs from summer
+const SPRING_TINT := 0.16
 const SNOW := Color("dfe6ee")
 const PATH_SNOW := Color("cfd6de")
 const WINTER_SNOW := 0.7  ## how far winter ground is tinted toward SNOW
@@ -1110,6 +1112,7 @@ static func _apply_season(img: Image, rid: String, season: String, snow_amount: 
 	var h := img.get_height()
 	match season:
 		"Spring":
+			_tint_image(img, SPRING_GREEN, SPRING_TINT)
 			for cy in ceili(float(h) / SIZE):
 				for cx in ceili(float(w) / SIZE):
 					var roll := absi(hash("%s|%d|%d|spring" % [rid, cx, cy]))
