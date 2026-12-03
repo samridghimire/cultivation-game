@@ -193,3 +193,13 @@ func test_prompt_rect_avoids_villager_label() -> void:
 	var villager: Array[Rect2] = [Rect2(590, 266, 120, 32)]
 	var r: Rect2 = HUD.prompt_rect(label, screen, villager, Vector2(180, 30))
 	assert_false(r.intersects(villager[0]), "chip off the villager label")
+
+
+## WU-692: a merchant is a stall (its roof blocks other labels); a plain place is not.
+func test_merchant_is_a_stall() -> void:
+	var m: Interactable = load("res://src/world/interactables/merchant.gd").new()
+	var plain := Interactable.new()
+	assert_true(m.is_stall(), "merchant is a stall")
+	assert_false(plain.is_stall(), "plain place is not")
+	m.free()
+	plain.free()

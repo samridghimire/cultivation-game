@@ -199,3 +199,8 @@ func _take_part(event_id: String) -> void:
 		return
 	GameState.festival_activity(event_id)
 	Audio.play("chime_progress")
+
+
+## WU-692: the stall's roof blocks other places' labels (Interactable.clear_place_labels_from_figures).
+func is_stall() -> bool:
+	return true

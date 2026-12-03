@@ -99,6 +99,11 @@ func get_options() -> Array[Dictionary]:
 	return []
 
 
+## WU-692: true for a merchant's stall (its roof blocks other places' labels).
+func is_stall() -> bool:
+	return false
+
+
 ## WU-427: true when interacting acts at once (no menu), e.g. a forage pickup. Called when the interact key is pressed.
 func use_directly() -> bool:
 	return false
@@ -349,13 +354,21 @@ static func clear_place_labels_from_figures(nodes: Array) -> void:
 	for node: Interactable in nodes:
 		if node.is_person() and node.visible:
 			obstacles.append(Rect2(node.position + Vector2(-28.0, -34.0), Vector2(84.0, 60.0)))
-	if obstacles.is_empty():
+	var stalls: Array[Rect2] = []  # WU-692: a merchant's stall roof is an obstacle for every other place's label
+	for node: Interactable in nodes:
+		if node.is_stall() and node.visible:
+			stalls.append(Rect2(node.position - node.size / 2.0, node.size))
+	if obstacles.is_empty() and stalls.is_empty():
 		return
 	for node: Interactable in nodes:
 		if node.is_person() or node.label_text() == "":
 			continue
 		var place := Rect2(node.position - node.size / 2.0, node.size)
-		var dy := LabelLayout.below_place_if_blocked(node.label_rect(node.label_text()), place, obstacles)
+		var blockers := obstacles.duplicate()
+		for st in stalls:
+			if st != place:
+				blockers.append(st)
+		var dy := LabelLayout.below_place_if_blocked(node.label_rect(node.label_text()), place, blockers)
 		if dy != 0.0:
 			node.label_offset.y += dy
 			node._label_target = node.label_offset
@@ -664,6 +677,9 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 			for j in figure_nodes.size():  # WU-567: nor onto a person's figure
 				if figure_nodes[j] != me:
 					own_covers.append(figure_rects[j])
+			for other: Interactable in nodes:  # WU-692: nor onto another merchant's stall roof
+				if other != me and other.is_stall() and other.visible:
+					own_covers.append(Rect2(other.position - other.size / 2.0, other.size))
 			if not own_covers.is_empty():
 				covers[i] = own_covers
 	var tops := {}
