@@ -93,6 +93,11 @@ func test_modals_build_on_first_use() -> void:
 	await _frames()
 	assert_eq((hud.get("_built_screens") as Dictionary).size(), 0)
 	assert_true(hud.get("_shop_n") == null and hud.get("_village_book_n") == null)
+	# PERF-034: the rare cards are not built either; touching one builds it once and it is a child.
+	for f: String in ["_respawn_n", "_tribulation_n", "_season_card_n", "_year_end_card_n", "_sect_card_n", "_friend_card_n"]:
+		assert_true(hud.get(f) == null, f + " not built on a fresh HUD")
+	var card: Control = hud.get("_season_card")
+	assert_true(card != null and card == hud.get("_season_card_n") and card.is_inside_tree())
 	var inv: Control = hud.call("_screen", "toggle_inventory")
 	assert_true(inv == hud.call("_screen", "toggle_inventory"), "built once")
 	assert_eq((hud.get("_built_screens") as Dictionary).size(), 1)

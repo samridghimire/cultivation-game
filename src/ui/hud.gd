@@ -223,31 +223,121 @@ var _pending_season: Array = []  # [season, year, lines] (SEASON-012)
 ## triggers so the new HUD can finish showing it ({} = none).
 static var _showing_skip: Dictionary = {}
 static var _skip_player: CharacterData = null  # QA-241: a skip never outlives its session (a freed HUD leaked it into the next one)
-var _respawn: RespawnScreen
-var _realm_card: RealmCard
-var _contest_card: ContestCard  # WU-454
-var _friend_card: FriendSceneCard  # WU-467
-var _friend_med_card: FriendMeditationCard  # WU-635
+var _respawn_n: RespawnScreen
+var _respawn: RespawnScreen:
+	get:
+		if _respawn_n == null:
+			_respawn_n = _make_respawn()
+		return _respawn_n
+var _realm_card_n: RealmCard
+var _realm_card: RealmCard:
+	get:
+		if _realm_card_n == null:
+			_realm_card_n = _make_realm_card()
+		return _realm_card_n
+var _contest_card_n: ContestCard  # WU-454
+var _contest_card: ContestCard:
+	get:
+		if _contest_card_n == null:
+			_contest_card_n = _make_contest_card()
+		return _contest_card_n
+var _friend_card_n: FriendSceneCard  # WU-467
+var _friend_card: FriendSceneCard:
+	get:
+		if _friend_card_n == null:
+			_friend_card_n = _make_friend_card()
+		return _friend_card_n
+var _friend_med_card_n: FriendMeditationCard  # WU-635
+var _friend_med_card: FriendMeditationCard:
+	get:
+		if _friend_med_card_n == null:
+			_friend_med_card_n = _make_friend_med_card()
+		return _friend_med_card_n
 var _friend_med_pending: Dictionary = {}  # WU-665: {npc, density} of the open request
-var _friend_aid_card: FriendAidCard  # WU-637
-var _friend_thanks_card: FriendThanksCard  # WU-642
-var _outing_card: OutingCard  # WU-659
-var _delve_card: DelveCard  # WU-677
-var _year_end_card: YearEndCard  # WU-669
-var _letter_card: LetterCard  # WU-643
-var _season_card: SeasonCard  # WU-495
-var _sect_card: SectCard  # WU-602
-var _trial_card: TrialCard  # WU-609
-var _sect_contest_card: SectContestCard  # WU-611
+var _friend_aid_card_n: FriendAidCard  # WU-637
+var _friend_aid_card: FriendAidCard:
+	get:
+		if _friend_aid_card_n == null:
+			_friend_aid_card_n = _make_friend_aid_card()
+		return _friend_aid_card_n
+var _friend_thanks_card_n: FriendThanksCard  # WU-642
+var _friend_thanks_card: FriendThanksCard:
+	get:
+		if _friend_thanks_card_n == null:
+			_friend_thanks_card_n = _make_friend_thanks_card()
+		return _friend_thanks_card_n
+var _outing_card_n: OutingCard  # WU-659
+var _outing_card: OutingCard:
+	get:
+		if _outing_card_n == null:
+			_outing_card_n = _make_outing_card()
+		return _outing_card_n
+var _delve_card_n: DelveCard  # WU-677
+var _delve_card: DelveCard:
+	get:
+		if _delve_card_n == null:
+			_delve_card_n = _make_delve_card()
+		return _delve_card_n
+var _year_end_card_n: YearEndCard  # WU-669
+var _year_end_card: YearEndCard:
+	get:
+		if _year_end_card_n == null:
+			_year_end_card_n = _make_year_end_card()
+		return _year_end_card_n
+var _letter_card_n: LetterCard  # WU-643
+var _letter_card: LetterCard:
+	get:
+		if _letter_card_n == null:
+			_letter_card_n = _make_letter_card()
+		return _letter_card_n
+var _season_card_n: SeasonCard  # WU-495
+var _season_card: SeasonCard:
+	get:
+		if _season_card_n == null:
+			_season_card_n = _make_season_card()
+		return _season_card_n
+var _sect_card_n: SectCard  # WU-602
+var _sect_card: SectCard:
+	get:
+		if _sect_card_n == null:
+			_sect_card_n = _make_sect_card()
+		return _sect_card_n
+var _trial_card_n: TrialCard  # WU-609
+var _trial_card: TrialCard:
+	get:
+		if _trial_card_n == null:
+			_trial_card_n = _make_trial_card()
+		return _trial_card_n
+var _sect_contest_card_n: SectContestCard  # WU-611
+var _sect_contest_card: SectContestCard:
+	get:
+		if _sect_contest_card_n == null:
+			_sect_contest_card_n = _make_sect_contest_card()
+		return _sect_contest_card_n
 var _contest_return := false
 var _pending_friend_scenes: Array = []
-var _season_board: SeasonBoard  # WU-466
+var _season_board_n: SeasonBoard  # WU-466
+var _season_board: SeasonBoard:
+	get:
+		if _season_board_n == null:
+			_season_board_n = _make_season_board()
+		return _season_board_n
 ## [frame, text] of recent feature notices, so a realm card can list the ones its breakthrough caused.
 var _recent_notices: Array = []
 ## [realm name, description, details, notices] of a realm card waiting for the tribulation screen to close ([] = none).
 var _pending_realm_card: Array = []
-var _tribulation: TribulationScreen
-var _breakthrough: BreakthroughScreen
+var _tribulation_n: TribulationScreen
+var _tribulation: TribulationScreen:
+	get:
+		if _tribulation_n == null:
+			_tribulation_n = _make_tribulation()
+		return _tribulation_n
+var _breakthrough_n: BreakthroughScreen
+var _breakthrough: BreakthroughScreen:
+	get:
+		if _breakthrough_n == null:
+			_breakthrough_n = _make_breakthrough()
+		return _breakthrough_n
 var _death_screen: Control
 
 
@@ -259,6 +349,163 @@ var _hint_row: HBoxContainer
 func _sync_hint_row() -> void:
 	if is_instance_valid(_hint_row) and is_instance_valid(_hint):
 		_hint_row.visible = _hint.visible
+
+
+func _make_respawn() -> RespawnScreen:  # PERF-034: built on first use
+	var c := RespawnScreen.new()
+	c.closed.connect(_update_modal)
+	c.closed.connect(_flush_year_review)
+	_respawn_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_tribulation() -> TribulationScreen:  # PERF-034: built on first use
+	var c := TribulationScreen.new()
+	c.closed.connect(_update_modal)
+	c.closed.connect(_open_pending_respawn)
+	c.closed.connect(_open_pending_realm_card)
+	c.closed.connect(_flush_year_review, CONNECT_DEFERRED)  # review: the season card waits for the waves
+	_tribulation_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_breakthrough() -> BreakthroughScreen:  # PERF-034: built on first use
+	var c := BreakthroughScreen.new()
+	c.closed.connect(_update_modal)
+	_breakthrough_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_realm_card() -> RealmCard:  # PERF-034: built on first use
+	var c := RealmCard.new()
+	c.closed.connect(_update_modal)
+	c.closed.connect(_flush_year_review)  # review: a season that turned during a breakthrough waits for the realm card
+	_realm_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_contest_card() -> ContestCard:  # PERF-034: built on first use
+	var c := ContestCard.new()
+	c.closed.connect(_update_modal)
+	c.closed.connect(_flush_friend_scenes, CONNECT_DEFERRED)  # FOLK-016
+	c.closed.connect(_flush_year_review)
+	_contest_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_friend_card() -> FriendSceneCard:  # PERF-034: built on first use
+	var c := FriendSceneCard.new()
+	c.closed.connect(_update_modal)
+	c.closed.connect(_flush_friend_scenes)
+	c.closed.connect(_flush_year_review)
+	_friend_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_friend_med_card() -> FriendMeditationCard:  # PERF-034: built on first use
+	var c := FriendMeditationCard.new()
+	c.done.connect(_update_modal)
+	c.done.connect(_on_friend_meditation_done)
+	_friend_med_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_friend_aid_card() -> FriendAidCard:  # PERF-034: built on first use
+	var c := FriendAidCard.new()  # WU-637
+	c.closed.connect(_update_modal)
+	_friend_aid_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_friend_thanks_card() -> FriendThanksCard:  # PERF-034: built on first use
+	var c := FriendThanksCard.new()  # WU-642
+	c.closed.connect(_update_modal)
+	_friend_thanks_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_outing_card() -> OutingCard:  # PERF-034: built on first use
+	var c := OutingCard.new()  # WU-659
+	c.closed.connect(_update_modal)
+	_outing_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_delve_card() -> DelveCard:  # PERF-034: built on first use
+	var c := DelveCard.new()  # WU-677
+	c.closed.connect(_update_modal)
+	_delve_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_year_end_card() -> YearEndCard:  # PERF-034: built on first use
+	var c := YearEndCard.new()  # WU-669
+	c.closed.connect(_update_modal)
+	_year_end_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_letter_card() -> LetterCard:  # PERF-034: built on first use
+	var c := LetterCard.new()  # WU-643
+	c.closed.connect(_update_modal)
+	_letter_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_season_card() -> SeasonCard:  # PERF-034: built on first use
+	var c := SeasonCard.new()
+	c.closed.connect(_update_modal)
+	c.closed.connect(_flush_year_review)
+	_season_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_sect_card() -> SectCard:  # PERF-034: built on first use
+	var c := SectCard.new()  # WU-602
+	c.closed.connect(_update_modal)
+	_sect_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_trial_card() -> TrialCard:  # PERF-034: built on first use
+	var c := TrialCard.new()  # WU-609
+	c.closed.connect(_on_trial_card_closed)
+	c.confirmed.connect(_on_trial_confirmed)
+	_trial_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_sect_contest_card() -> SectContestCard:  # PERF-034: built on first use
+	var c := SectContestCard.new()  # WU-611
+	c.closed.connect(_on_sect_contest_card_closed)
+	c.confirmed.connect(_on_sect_contest_confirmed)
+	_sect_contest_card_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_season_board() -> SeasonBoard:  # PERF-034: built on first use
+	var c := SeasonBoard.new()
+	c.closed.connect(_update_modal)
+	_season_board_n = c
+	add_child(UIStyle.centered(c))
+	return c
 
 
 func _exit_tree() -> void:
@@ -327,75 +574,13 @@ func _ready() -> void:
 	_pause_menu.load_requested.connect(_open_load)
 	_pause_menu.help_requested.connect(_open_help)
 	_pause_menu.journal_requested.connect(_open_journal)
-	_respawn = RespawnScreen.new()
-	_respawn.closed.connect(_update_modal)
-	_respawn.closed.connect(_flush_year_review)
-	add_child(UIStyle.centered(_respawn))
 	_combat_report.closed.connect(_open_pending_respawn)
-	_tribulation = TribulationScreen.new()
-	_tribulation.closed.connect(_update_modal)
-	_tribulation.closed.connect(_open_pending_respawn)
-	_tribulation.closed.connect(_open_pending_realm_card)
-	_tribulation.closed.connect(_flush_year_review, CONNECT_DEFERRED)  # review: the season card waits for the waves
-	add_child(UIStyle.centered(_tribulation))
-	_breakthrough = BreakthroughScreen.new()
-	_breakthrough.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_breakthrough))
-	_realm_card = RealmCard.new()
-	_realm_card.closed.connect(_update_modal)
-	_realm_card.closed.connect(_flush_year_review)  # review: a season that turned during a breakthrough waits for the realm card
-	add_child(UIStyle.centered(_realm_card))
-	_contest_card = ContestCard.new()
-	_contest_card.closed.connect(_update_modal)
-	_contest_card.closed.connect(_flush_friend_scenes, CONNECT_DEFERRED)  # FOLK-016
-	add_child(UIStyle.centered(_contest_card))
-	_friend_card = FriendSceneCard.new()
-	_friend_card.closed.connect(_update_modal)
-	_friend_card.closed.connect(_flush_friend_scenes)
-	add_child(UIStyle.centered(_friend_card))
-	_friend_med_card = FriendMeditationCard.new()
-	_friend_med_card.done.connect(_update_modal)
-	_friend_med_card.done.connect(_on_friend_meditation_done)
-	add_child(UIStyle.centered(_friend_med_card))
 	EventBus.friend_meditation_requested.connect(_on_friend_meditation_requested)
-	_friend_aid_card = FriendAidCard.new()  # WU-637
-	_friend_aid_card.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_friend_aid_card))
 	EventBus.friend_aid_card.connect(_on_friend_aid_card)
-	_friend_thanks_card = FriendThanksCard.new()  # WU-642
-	_friend_thanks_card.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_friend_thanks_card))
 	EventBus.friend_thanks.connect(_on_friend_thanks)
-	_outing_card = OutingCard.new()  # WU-659
-	_outing_card.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_outing_card))
-	_delve_card = DelveCard.new()  # WU-677
-	_delve_card.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_delve_card))
-	_year_end_card = YearEndCard.new()  # WU-669
-	_year_end_card.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_year_end_card))
 	EventBus.year_end_attended.connect(_on_year_end_attended)
 	EventBus.outing_finished.connect(_on_outing_finished)
 	EventBus.secret_realm_floor.connect(_on_delve_floor)
-	_letter_card = LetterCard.new()  # WU-643
-	_letter_card.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_letter_card))
-	_season_card = SeasonCard.new()
-	_season_card.closed.connect(_update_modal)
-	_season_card.closed.connect(_flush_year_review)
-	add_child(UIStyle.centered(_season_card))
-	_sect_card = SectCard.new()  # WU-602
-	_sect_card.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_sect_card))
-	_trial_card = TrialCard.new()  # WU-609
-	_trial_card.closed.connect(_on_trial_card_closed)
-	_trial_card.confirmed.connect(_on_trial_confirmed)
-	add_child(UIStyle.centered(_trial_card))
-	_sect_contest_card = SectContestCard.new()  # WU-611
-	_sect_contest_card.closed.connect(_on_sect_contest_card_closed)
-	_sect_contest_card.confirmed.connect(_on_sect_contest_confirmed)
-	add_child(UIStyle.centered(_sect_contest_card))
 	EventBus.promotion_trial_offered.connect(_on_promotion_trial_offered)
 	EventBus.promotion_trial_lost.connect(_on_promotion_trial_lost)
 	EventBus.sect_contest_offered.connect(_on_sect_contest_offered)
@@ -405,11 +590,6 @@ func _ready() -> void:
 	EventBus.sect_lecture_attended.connect(_on_sect_lecture_attended)  # WU-606
 	EventBus.technique_leveled.connect(_on_technique_leveled)  # WU-617
 	EventBus.sect_reported.connect(_on_sect_reported)  # WU-604
-	_friend_card.closed.connect(_flush_year_review)
-	_contest_card.closed.connect(_flush_year_review)
-	_season_board = SeasonBoard.new()
-	_season_board.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_season_board))
 	EventBus.contest_finished.connect(_on_contest_finished)
 	EventBus.friend_scene.connect(_on_friend_scene)
 	EventBus.friend_congratulated.connect(_on_friend_congratulated)  # WU-629
@@ -514,7 +694,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _choice_menu.visible or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _delve_card.visible or _year_end_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _choice_menu.visible or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
 		return
 	if event.is_action_pressed("pause_menu"):
 		# Consumed here so the world's own Esc handling never runs mid-session.
@@ -594,7 +774,8 @@ func _close_screens() -> void:
 	for node: Control in [_village_book_n, _crafting_n, _shop_n, _mission_board_n, _auction_n, _sect_balance_n, _gossip_n, _child_training_n]:
 		if node != null:
 			node.close()
-	_breakthrough.close()
+	if _breakthrough_n != null:
+		_breakthrough_n.close()
 
 
 func _on_crafting_requested(prof_id: String) -> void:
@@ -670,7 +851,7 @@ func _any_screen_open() -> bool:
 	for node: Control in [_crafting_n, _shop_n, _mission_board_n, _auction_n, _sect_balance_n, _gossip_n, _child_training_n, _village_book_n]:
 		if _up(node):
 			return true
-	return _breakthrough.visible or _built_screens.values().any(func(s): return s.visible)
+	return _up(_breakthrough_n) or _built_screens.values().any(func(s): return s.visible)
 
 
 ## GFX-292: pill and bar colour per realm index (Mortal grey, Qi Refining jade, Foundation blue, Core gold, later purple).
@@ -1855,7 +2036,7 @@ func _refresh_key_hints() -> void:
 
 
 func _on_menu_requested(source: Node) -> void:
-	if _any_screen_open() or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _delve_card.visible or _year_end_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _any_screen_open() or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
 		return
 	_last_source = source
 	_choice_menu.open_for(source)
@@ -1880,8 +2061,10 @@ func _on_player_died(cause: String) -> void:
 	_choice_menu.close()
 	_close_screens()
 	_combat_report.close()
-	_respawn.close()
-	_tribulation.close()
+	if _respawn_n != null:
+		_respawn_n.close()
+	if _tribulation_n != null:
+		_tribulation_n.close()
 	_dialogue.close()
 	_encounter.close()
 	_quarrel.close()
@@ -1955,7 +2138,7 @@ func _on_tribulation_endured(realm_name: String, result: Dictionary) -> void:
 ## The artifact saved the player: once the fight report is read, let them
 ## choose which anchor to awaken at.
 func _open_pending_respawn() -> void:
-	if GameState.pending_respawn.is_empty() or _combat_report.visible or _tribulation.visible or _death_screen.visible:
+	if GameState.pending_respawn.is_empty() or _combat_report.visible or _up(_tribulation_n) or _death_screen.visible:
 		return
 	_choice_menu.close()
 	_close_screens()
@@ -2417,7 +2600,7 @@ func _flush_season() -> void:
 func _on_time_skipped(days: int, summary: Dictionary) -> void:
 	if not TimeSkip.should_show(days, Settings.get_value("fast_time_skips"), bool(summary.get("always", false))):
 		return
-	if _combat_report.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _dialogue.visible or _respawn.visible or _death_screen.visible:
+	if _combat_report.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _dialogue.visible or _up(_respawn_n) or _death_screen.visible:
 		return
 	_show_time_skip(summary)
 
@@ -2499,7 +2682,7 @@ func _flush_year_review() -> void:
 		return
 	if not _pending_year.is_empty():
 		return
-	if _time_skip.visible or _respawn.visible or _death_screen.visible or not GameState.pending_respawn.is_empty():
+	if _time_skip.visible or _up(_respawn_n) or _death_screen.visible or not GameState.pending_respawn.is_empty():
 		return
 	if GameState.player == null or not GameState.player.alive:
 		_pending_kickoff = []
@@ -2719,13 +2902,13 @@ func _season_card_blocked() -> bool:
 		_dialogue.closed.connect(_flush_year_review, CONNECT_ONE_SHOT)
 	if is_instance_valid(RoadCard.current) and not RoadCard.current.finished.is_connected(_flush_year_review):
 		RoadCard.current.finished.connect(_flush_year_review, CONNECT_ONE_SHOT)
-	return _dialogue.visible or is_instance_valid(RoadCard.current) or _friend_card.visible or _contest_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _encounter.visible or _combat_report.visible \
-			or _realm_card.visible or _tribulation.visible or _any_screen_open()
+	return _dialogue.visible or is_instance_valid(RoadCard.current) or _up(_friend_card_n) or _up(_contest_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _encounter.visible or _combat_report.visible \
+			or _up(_realm_card_n) or _up(_tribulation_n) or _any_screen_open()
 
 
 ## The year review stays a banner (WU-031); the season recap now rides on the season card.
 func _flush_recap_banner() -> void:
-	if _pending_year.is_empty() or _time_skip.visible or _respawn.visible or _death_screen.visible or not GameState.pending_respawn.is_empty():
+	if _pending_year.is_empty() or _time_skip.visible or _up(_respawn_n) or _death_screen.visible or not GameState.pending_respawn.is_empty():
 		return
 	if GameState.player == null or not GameState.player.alive:
 		return
@@ -2847,7 +3030,7 @@ func _show_arrival(region_id: String) -> void:
 
 
 func _on_breakthrough(success: bool, realm_name: String) -> void:
-	if _breakthrough.is_attempting() and _breakthrough.visible:
+	if _breakthrough.is_attempting() and _up(_breakthrough_n):
 		# GFX-258: the stage plays its beat first; the card or banner follows when the window closes.
 		if _breakthrough_frame < 0:
 			_breakthrough_frame = Engine.get_process_frames()
@@ -2864,7 +3047,7 @@ func _on_breakthrough(success: bool, realm_name: String) -> void:
 	if details != "" and GameState.player != null and GameState.data != null:
 		# GFX-260: a failed gate opens a card (stage, qi lost, injury, lessons) through the realm-card path.
 		_pending_realm_card = [realm_name, "", details, [], "", true]
-		if not _tribulation.visible:
+		if not _up(_tribulation_n):
 			_open_pending_realm_card()
 	else:
 		_banner.announce("Breakthrough Failed", "Your qi scatters before the gate of %s." % realm_name, UIStyle.CATEGORY_COLORS["danger"])
@@ -2887,12 +3070,12 @@ func _show_realm_card(realm_name: String, details: String, surpassed: String = "
 				notices.append(String(entry[1]))
 	_pending_realm_card = [realm_name, data.realms[p.realm_index].description, details, notices, surpassed]
 	# After a tribulation, the card waits until its waves have been watched and closed.
-	if not _tribulation.visible:
+	if not _up(_tribulation_n):
 		_open_pending_realm_card()
 
 
 func _open_pending_realm_card() -> void:
-	if _pending_realm_card.is_empty() or _tribulation.visible:
+	if _pending_realm_card.is_empty() or _up(_tribulation_n):
 		return
 	var card := _pending_realm_card
 	_pending_realm_card = []
@@ -2955,7 +3138,7 @@ func _on_lesson_taught(npc_id: String, npc_name: String, text: String, effect_li
 
 func _queue_friend_card(entry: Array) -> void:
 	_pending_friend_scenes.append(entry)
-	if _contest_card.visible:
+	if _up(_contest_card_n):
 		pass  # FOLK-016: shown when the contest card closes (_flush_friend_scenes is connected to its `closed`)
 	elif _dialogue.visible:
 		if not _dialogue.closed.is_connected(_flush_friend_scenes):
@@ -2968,7 +3151,7 @@ func _queue_friend_card(entry: Array) -> void:
 
 
 func _flush_friend_scenes() -> void:
-	if _pending_friend_scenes.is_empty() or _friend_card.visible or _season_card.visible or _contest_card.visible:
+	if _pending_friend_scenes.is_empty() or _up(_friend_card_n) or _up(_season_card_n) or _up(_contest_card_n):
 		return
 	if _dialogue.visible:  # review: queued just before start_dialogue opened it; show once it closes
 		if not _dialogue.closed.is_connected(_flush_friend_scenes):
@@ -3173,7 +3356,7 @@ func _is_blocking() -> bool:
 
 
 func _blocking_except_encounter() -> bool:
-	return _choice_menu.visible or _dialogue.visible or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _combat_report.visible or _tribulation.visible or _respawn.visible or _realm_card.visible or _contest_card.visible or _friend_card.visible or _friend_med_card.visible or _friend_aid_card.visible or _friend_thanks_card.visible or _outing_card.visible or _delve_card.visible or _year_end_card.visible or _letter_card.visible or _season_card.visible or _sect_card.visible or _trial_card.visible or _sect_contest_card.visible or _season_board.visible or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible
+	return _choice_menu.visible or _dialogue.visible or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _combat_report.visible or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible
 
 
 func _update_modal() -> void:
