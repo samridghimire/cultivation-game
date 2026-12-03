@@ -127,18 +127,38 @@ var _village_book: VillageBook:  # PERF-031: this and the modals below build on 
 			add_child(UIStyle.centered(_village_book_n))
 		return _village_book_n
 var _book_from: String = ""
-var _combat_report: CombatReport
+var _combat_report_n: CombatReport  # PERF-035: built on first use
+var _combat_report: CombatReport:
+	get:
+		if _combat_report_n == null:
+			_combat_report_n = _make_combat_report()
+		return _combat_report_n
 var _fight_rating: String = ""
 var _fight_enemy: Dictionary = {}
-var _dialogue: DialogueWindow
+var _dialogue_n: DialogueWindow  # PERF-035: built on first use
+var _dialogue: DialogueWindow:
+	get:
+		if _dialogue_n == null:
+			_dialogue_n = _make_dialogue()
+		return _dialogue_n
 ## The interactable whose menu was opened last: its portrait shows in the dialogue it starts (WU-408).
 var _last_source: Node
-var _encounter: EncounterWindow
+var _encounter_n: EncounterWindow  # PERF-035: built on first use
+var _encounter: EncounterWindow:
+	get:
+		if _encounter_n == null:
+			_encounter_n = _make_encounter()
+		return _encounter_n
 var _quarrel: QuarrelWindow
 var _cast_bar: CastBar
 var _arrival_title: String = ""  # WU-491: title of the region name card, so a modal can dismiss it
 var _arrival_waiting: String = ""  # arrival card held back while a road encounter window is open (WU-080)
-var _pause_menu: PauseMenu
+var _pause_menu_n: PauseMenu  # PERF-035: built on first use
+var _pause_menu: PauseMenu:
+	get:
+		if _pause_menu_n == null:
+			_pause_menu_n = _make_pause_menu()
+		return _pause_menu_n
 var _settings: SettingsScreen
 var _load_screen: LoadScreen
 var _help: HelpScreen
@@ -508,6 +528,51 @@ func _make_season_board() -> SeasonBoard:  # PERF-034: built on first use
 	return c
 
 
+func _make_combat_report() -> CombatReport:  # PERF-035
+	var c := CombatReport.new()
+	c.closed.connect(_update_modal)
+	c.closed.connect(_flush_year_review, CONNECT_DEFERRED)  # WU-495
+	c.closed.connect(_open_pending_respawn)
+	_combat_report_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_dialogue() -> DialogueWindow:  # PERF-035
+	var c := DialogueWindow.new()
+	c.closed.connect(_update_modal)
+	_dialogue_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_encounter() -> EncounterWindow:  # PERF-035
+	var c := EncounterWindow.new()
+	c.closed.connect(_update_modal)
+	c.closed.connect(_flush_year_review, CONNECT_DEFERRED)  # WU-495
+	c.closed.connect(_show_waiting_arrival)
+	_encounter_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _make_pause_menu() -> PauseMenu:  # PERF-035
+	var c := PauseMenu.new()
+	c.closed.connect(_update_modal)
+	c.settings_requested.connect(_open_settings)
+	c.load_requested.connect(_open_load)
+	c.help_requested.connect(_open_help)
+	c.journal_requested.connect(_open_journal)
+	_pause_menu_n = c
+	add_child(UIStyle.centered(c))
+	return c
+
+
+func _on_encounter_resolved() -> void:
+	if _encounter_n != null:
+		_encounter_n.close()
+
+
 func _exit_tree() -> void:
 	GameState.combat_report_shown = false
 
@@ -549,32 +614,12 @@ func _ready() -> void:
 		return journal
 	_screen_makers["open_calendar"] = func() -> Control: return CalendarScreen.new()  # WU-419
 	_screen_makers["toggle_family"] = func() -> Control: return FamilyScreen.new()
-	_combat_report = CombatReport.new()
-	_combat_report.closed.connect(_update_modal)
-	_combat_report.closed.connect(_flush_year_review, CONNECT_DEFERRED)  # WU-495
-	add_child(UIStyle.centered(_combat_report))
-	_dialogue = DialogueWindow.new()
-	_dialogue.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_dialogue))
-	_encounter = EncounterWindow.new()
-	_encounter.closed.connect(_update_modal)
-	_encounter.closed.connect(_flush_year_review, CONNECT_DEFERRED)  # WU-495
-	_encounter.closed.connect(_show_waiting_arrival)
-	add_child(UIStyle.centered(_encounter))
 	_quarrel = QuarrelWindow.new()
 	_quarrel.closed.connect(_update_modal)
 	add_child(UIStyle.centered(_quarrel))
 	_cast_bar = CastBar.new()
 	_cast_bar.closed.connect(_update_modal)
 	add_child(UIStyle.centered(_cast_bar))
-	_pause_menu = PauseMenu.new()
-	_pause_menu.closed.connect(_update_modal)
-	add_child(UIStyle.centered(_pause_menu))
-	_pause_menu.settings_requested.connect(_open_settings)
-	_pause_menu.load_requested.connect(_open_load)
-	_pause_menu.help_requested.connect(_open_help)
-	_pause_menu.journal_requested.connect(_open_journal)
-	_combat_report.closed.connect(_open_pending_respawn)
 	EventBus.friend_meditation_requested.connect(_on_friend_meditation_requested)
 	EventBus.friend_aid_card.connect(_on_friend_aid_card)
 	EventBus.friend_thanks.connect(_on_friend_thanks)
@@ -655,7 +700,7 @@ func _ready() -> void:
 	EventBus.dialogue_requested.connect(_on_dialogue_requested)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
 	EventBus.encounter_choice_requested.connect(_on_encounter_choice_requested)
-	EventBus.encounter_choice_resolved.connect(_encounter.close)
+	EventBus.encounter_choice_resolved.connect(_on_encounter_resolved)
 	EventBus.quarrel_requested.connect(_on_quarrel_requested)
 	EventBus.cast_requested.connect(_on_cast_requested)
 	EventBus.threat_sensed.connect(_on_threat_sensed)
@@ -694,7 +739,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _choice_menu.visible or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _choice_menu.visible or _up(_dialogue_n) or _up(_encounter_n) or _quarrel.visible or _cast_bar.visible or _up(_combat_report_n) or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _up(_pause_menu_n) or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
 		return
 	if event.is_action_pressed("pause_menu"):
 		# Consumed here so the world's own Esc handling never runs mid-session.
@@ -2036,7 +2081,7 @@ func _refresh_key_hints() -> void:
 
 
 func _on_menu_requested(source: Node) -> void:
-	if _any_screen_open() or _dialogue.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _combat_report.visible or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _any_screen_open() or _up(_dialogue_n) or _up(_encounter_n) or _quarrel.visible or _cast_bar.visible or _up(_combat_report_n) or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _up(_pause_menu_n) or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
 		return
 	_last_source = source
 	_choice_menu.open_for(source)
@@ -2060,16 +2105,20 @@ func _death_vignette() -> void:
 func _on_player_died(cause: String) -> void:
 	_choice_menu.close()
 	_close_screens()
-	_combat_report.close()
+	if _combat_report_n != null:
+		_combat_report_n.close()
 	if _respawn_n != null:
 		_respawn_n.close()
 	if _tribulation_n != null:
 		_tribulation_n.close()
-	_dialogue.close()
-	_encounter.close()
+	if _dialogue_n != null:
+		_dialogue_n.close()
+	if _encounter_n != null:
+		_encounter_n.close()
 	_quarrel.close()
 	_cast_bar.close()
-	_pause_menu.close()
+	if _pause_menu_n != null:
+		_pause_menu_n.close()
 	if _settings != null:
 		_settings.close()
 	if _help != null:
@@ -2138,7 +2187,7 @@ func _on_tribulation_endured(realm_name: String, result: Dictionary) -> void:
 ## The artifact saved the player: once the fight report is read, let them
 ## choose which anchor to awaken at.
 func _open_pending_respawn() -> void:
-	if GameState.pending_respawn.is_empty() or _combat_report.visible or _up(_tribulation_n) or _death_screen.visible:
+	if GameState.pending_respawn.is_empty() or _up(_combat_report_n) or _up(_tribulation_n) or _death_screen.visible:
 		return
 	_choice_menu.close()
 	_close_screens()
@@ -2600,7 +2649,7 @@ func _flush_season() -> void:
 func _on_time_skipped(days: int, summary: Dictionary) -> void:
 	if not TimeSkip.should_show(days, Settings.get_value("fast_time_skips"), bool(summary.get("always", false))):
 		return
-	if _combat_report.visible or _encounter.visible or _quarrel.visible or _cast_bar.visible or _dialogue.visible or _up(_respawn_n) or _death_screen.visible:
+	if _up(_combat_report_n) or _up(_encounter_n) or _quarrel.visible or _cast_bar.visible or _up(_dialogue_n) or _up(_respawn_n) or _death_screen.visible:
 		return
 	_show_time_skip(summary)
 
@@ -2626,7 +2675,7 @@ func _on_friend_gift_left(npc_id: String, item_id: String, count: int, line: Str
 
 ## WU-599: a Sworn friend tends the player: the tea card pattern, skippable, never pausing time.
 func _on_friend_tended(npc_id: String, days_healed: int) -> void:
-	if _moments_must_wait() or _encounter.visible:
+	if _moments_must_wait() or _up(_encounter_n):
 		# the line is captured now: a second tending on the same arrival overwrites last_tend_line
 		_pending_moments.append({"kind": "tend", "npc_id": npc_id, "days_healed": days_healed, "line": GameState.last_tend_line})
 		return
@@ -2898,11 +2947,11 @@ func _play_sect_lecture(sect_id: String, result: Dictionary) -> void:
 
 
 func _season_card_blocked() -> bool:
-	if _dialogue.visible and not _dialogue.closed.is_connected(_flush_year_review):
+	if _up(_dialogue_n) and not _dialogue.closed.is_connected(_flush_year_review):
 		_dialogue.closed.connect(_flush_year_review, CONNECT_ONE_SHOT)
 	if is_instance_valid(RoadCard.current) and not RoadCard.current.finished.is_connected(_flush_year_review):
 		RoadCard.current.finished.connect(_flush_year_review, CONNECT_ONE_SHOT)
-	return _dialogue.visible or is_instance_valid(RoadCard.current) or _up(_friend_card_n) or _up(_contest_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _encounter.visible or _combat_report.visible \
+	return _up(_dialogue_n) or is_instance_valid(RoadCard.current) or _up(_friend_card_n) or _up(_contest_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_encounter_n) or _up(_combat_report_n) \
 			or _up(_realm_card_n) or _up(_tribulation_n) or _any_screen_open()
 
 
@@ -2980,7 +3029,7 @@ func _on_arrival(region_id: String) -> void:
 		return # killed on the road with no lives left: the death screen is up
 	if not GameState.pending_respawn.is_empty():
 		return # the respawn screen is up; the card shows once the player picks where to wake
-	if _encounter.visible and GameState.last_travel_road_encounter != "":
+	if _up(_encounter_n) and GameState.last_travel_road_encounter != "":
 		_arrival_waiting = region_id
 		return
 	_show_arrival(region_id)
@@ -3140,7 +3189,7 @@ func _queue_friend_card(entry: Array) -> void:
 	_pending_friend_scenes.append(entry)
 	if _up(_contest_card_n):
 		pass  # FOLK-016: shown when the contest card closes (_flush_friend_scenes is connected to its `closed`)
-	elif _dialogue.visible:
+	elif _up(_dialogue_n):
 		if not _dialogue.closed.is_connected(_flush_friend_scenes):
 			_dialogue.closed.connect(_flush_friend_scenes, CONNECT_ONE_SHOT)
 	elif is_instance_valid(RoadCard.current):
@@ -3153,7 +3202,7 @@ func _queue_friend_card(entry: Array) -> void:
 func _flush_friend_scenes() -> void:
 	if _pending_friend_scenes.is_empty() or _up(_friend_card_n) or _up(_season_card_n) or _up(_contest_card_n):
 		return
-	if _dialogue.visible:  # review: queued just before start_dialogue opened it; show once it closes
+	if _up(_dialogue_n):  # review: queued just before start_dialogue opened it; show once it closes
 		if not _dialogue.closed.is_connected(_flush_friend_scenes):
 			_dialogue.closed.connect(_flush_friend_scenes, CONNECT_ONE_SHOT)
 		return
@@ -3176,20 +3225,23 @@ func _show_contest_card(result: Dictionary) -> void:
 
 ## Settings replaces the pause menu while open, then returns to it.
 func _open_settings() -> void:
-	_pause_menu.visible = false
+	if _pause_menu_n != null:
+		_pause_menu_n.visible = false
 	_settings_screen().open()
 
 
 ## Help replaces the pause menu while open, then returns to it.
 func _open_help() -> void:
 	_help_from_key = false
-	_pause_menu.visible = false
+	if _pause_menu_n != null:
+		_pause_menu_n.visible = false
 	_help_screen().open()
 
 
 ## The journal opens from the pause menu (no free gamepad button), closing it first.
 func _open_journal() -> void:
-	_pause_menu.close()
+	if _pause_menu_n != null:
+		_pause_menu_n.close()
 	var journal: Control = _screen("toggle_journal")
 	journal.open()
 	_update_modal()
@@ -3221,7 +3273,8 @@ func _on_book_closed() -> void:
 
 ## Load replaces the pause menu while open, then returns to it.
 func _open_load() -> void:
-	_pause_menu.visible = false
+	if _pause_menu_n != null:
+		_pause_menu_n.visible = false
 	_load_screen_node().open()
 
 
@@ -3352,11 +3405,11 @@ func digest_blocked() -> bool:
 
 ## WU-491: true while any HUD modal is open (the name card never draws over one).
 func _is_blocking() -> bool:
-	return _blocking_except_encounter() or _encounter.visible
+	return _blocking_except_encounter() or _up(_encounter_n)
 
 
 func _blocking_except_encounter() -> bool:
-	return _choice_menu.visible or _dialogue.visible or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _combat_report.visible or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _pause_menu.visible or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible
+	return _choice_menu.visible or _up(_dialogue_n) or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _up(_combat_report_n) or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _up(_pause_menu_n) or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible
 
 
 func _update_modal() -> void:
@@ -3635,7 +3688,8 @@ func _on_breakthrough_details(text: String) -> void:
 
 
 func _on_dialogue_ended(_id: String) -> void:
-	_dialogue.close()
+	if _dialogue_n != null:
+		_dialogue_n.close()
 
 
 func _on_session_started_season() -> void:
