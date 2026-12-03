@@ -42,3 +42,18 @@ func test_new_season_encounters_are_small_and_once_only() -> void:
 			assert_eq(String(fx.get("set_flag", "")), String(e["blocked_by_flag"]), "%s choice sets its flag" % id)
 			assert_true(int(fx.get("villager_favor", 0)) <= 3, "%s favor stays small" % id)
 			assert_true(int(fx.get("items", {}).get("spirit_stone", 0)) <= 10, "%s stones stay small" % id)
+
+
+func test_every_season_has_four_village_and_four_forest_newcomer_encounters() -> void:
+	for season: String in ["spring", "summer", "autumn", "winter"]:
+		for tag: String in ["village", "forest"]:
+			var n := 0
+			for e: Dictionary in data().encounters.values():
+				if not (e.get("seasons", []) as Array).has(season) or not (e.get("tags", []) as Array).has(tag):
+					continue
+				if data().realm_index_of(String(e.get("min_realm", "mortal"))) > data().realm_index_of("qi_refining"):
+					continue
+				if e.has("max_realm") and data().realm_index_of(String(e["max_realm"])) < data().realm_index_of("qi_refining"):
+					continue
+				n += 1
+			assert_true(n >= 4, "%s has >= 4 %s qi_refining encounters (%d)" % [season, tag, n])
