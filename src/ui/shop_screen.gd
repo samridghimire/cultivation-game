@@ -60,7 +60,7 @@ func _init() -> void:
 	custom_minimum_size = Vector2(920, 0)
 	visible = false
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 8)
 	add_child(box)
 	var header := HBoxContainer.new()
 	box.add_child(header)
@@ -72,16 +72,19 @@ func _init() -> void:
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.custom_minimum_size.x = 200
 	title_box.add_child(_title)
+	_season_line = UIStyle.label("", 13, Color(0.6, 0.6, 0.6))
+	_season_line.name = "SeasonLine"
+	title_box.add_child(_season_line)
 	_title_notes = UIStyle.label("", 15, Color(0.75, 0.75, 0.75))
 	_title_notes.name = "TitleNotes"
 	_title_notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title_notes.custom_minimum_size.x = 200
+	_title_notes.add_theme_font_size_override("font_size", 13)
 	title_box.add_child(_title_notes)
-	_season_line = UIStyle.label("", 15, Color(0.75, 0.75, 0.75))
-	_season_line.name = "SeasonLine"
-	_season_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	header.add_child(_season_line)
 	_stones = UIStyle.label("", 18)
+	_stones.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_stones.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_stones.custom_minimum_size.x = 180
 	header.add_child(_stones)
 
 	var tabs := HBoxContainer.new()

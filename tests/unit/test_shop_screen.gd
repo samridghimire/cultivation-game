@@ -518,3 +518,22 @@ func test_failed_buy_plays_no_coin_and_a_good_one_does() -> void:
 	screen.close()
 	screen.free()
 	gs.end_session()
+
+
+func test_header_season_line_and_stones_do_not_overlap() -> void:  # WU-697
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var c := new_character()
+	c.inventory = {"spirit_stone": 100}
+	root.get_node("GameState").start_session(c)
+	var screen := ShopScreen.new()
+	root.add_child(screen)
+	screen.open("Herb Stall", 0, ["herb"])
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var season: Label = screen._season_line
+	var stones: Label = screen._stones
+	assert_true(season != stones)
+	assert_false(season.get_global_rect().intersects(stones.get_global_rect()), "%s vs %s" % [season.get_global_rect(), stones.get_global_rect()])
+	assert_false(season.get_global_rect().intersects(screen._title.get_global_rect()))
+	assert_true(stones.text.begins_with("Spirit Stones"))
+	screen.queue_free()

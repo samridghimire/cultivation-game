@@ -102,9 +102,10 @@ func test_attribute_bars_align_and_hints_trim() -> void:
 	for c in scene._attr_box.get_children():
 		if c is ProgressBar:
 			xs[snappedf(c.global_position.x, 0.5)] = true
-		elif c is Label and c.clip_text:
-			assert_eq(c.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS)
-			assert_eq(c.autowrap_mode, TextServer.AUTOWRAP_OFF)
+		elif c is Label and c.autowrap_mode != TextServer.AUTOWRAP_OFF:  # WU-697: hints wrap, never "..."
+			assert_false(c.text.ends_with("..."), c.text)
+			assert_eq(c.text_overrun_behavior, TextServer.OVERRUN_NO_TRIMMING)
+			assert_true(c.get_line_count() <= 2 and c.size.x >= 100.0, "%s lines %d sized %s" % [c.text, c.get_line_count(), c.size])
 	assert_eq(xs.size(), 1, str(xs.keys()))
 	assert_true(scene._attr_about.text != "")
 	scene.queue_free()
