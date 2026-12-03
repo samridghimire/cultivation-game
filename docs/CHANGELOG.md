@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-03 [SIM-069] Seed 4's long working year traced: the lend-a-hand line stays shown while it can't be used.
+- 2026-12-03 [C-450] Seventeen new seasonal meetings on the village and forest roads for new cultivators.
+- 2026-12-03 [SIM-067] The test player now walks to where each season task is done and hunts the roaming beasts.
+- 2026-12-03 [WU-691] The first ten minutes looked at again; the season line no longer ends on "a" or "the".
+- 2026-12-03 [PERF-033] Switching regions spends less time placing villagers' name labels.
+- 2026-12-03 [GFX-303] Beast name labels keep off ponds and off the beast itself.
+- 2026-12-03 [GUIDE-339] In a long quiet stretch of meditation the card suggests a friend's company.
+- 2026-12-03 [GUIDE-338] The card shows one season line, and it says where the task is done.
+- 2026-12-03 [WU-694] Season-task screenshots now show the right season; the "task here" line reaches the real card.
 - 2026-12-03 [WU-692] Place labels stay off merchant stalls, and the card's season line keeps where the task is done.
 - 2026-12-03 [WU-693] Places one road from Qingshi where a season task can be done carry the season marker.
 - 2026-12-03 [GFX-301] Summer lotus pads show on open water, the winter snow rim follows the bank, and the jetty grows a rail.
