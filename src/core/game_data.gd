@@ -872,6 +872,14 @@ func _validate_world() -> void:
 				for l in ll:
 					if not l is String or String(l) == "" or String(l).length() > 140:
 						load_errors.append("NPC '%s' lend_lines entries must be strings of 1-140 chars" % npc["id"])
+		if npc.has("call_lines"):  # C-406
+			var cl: Variant = npc["call_lines"]
+			if not (cl is Array) or (cl as Array).is_empty() or (cl as Array).size() > 3:
+				load_errors.append("NPC '%s' call_lines needs 1-3 strings" % npc["id"])
+			else:
+				for l in cl:
+					if not l is String or String(l) == "" or String(l).length() > 140:
+						load_errors.append("NPC '%s' call_lines entries must be strings of 1-140 chars" % npc["id"])
 		if npc.has("welcome_home_lines"):  # C-433
 			var wh: Variant = npc["welcome_home_lines"]
 			if not (wh is Array) or (wh as Array).is_empty() or (wh as Array).size() > 2:

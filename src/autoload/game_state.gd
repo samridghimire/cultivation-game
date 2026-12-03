@@ -2685,6 +2685,9 @@ func call_on(npc_id: String) -> void:
 	var season := Calendar.season_of(GameClock.total_days)
 	EventBus.post(Folk.tea_line(data, String(npc.name), _favor_text(npc_id), GameClock.total_days, season, false), "progress")
 	_post_attitude_change(before)
+	var call_text := Folk.call_line(data.npcs.get(npc_id, {}), GameClock.total_days, player.name)  # C-406
+	if call_text != "":
+		EventBus.post(call_text)
 	_friend_scene(npc_id)
 	_note_teacher_seen(npc_id)
 	_teach_lessons(npc_id)

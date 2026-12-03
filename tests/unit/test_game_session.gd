@@ -4988,6 +4988,51 @@ func test_call_on_married_villager_never_mentions_proposing() -> void:
 	gs.end_session()
 
 
+## C-406: the call posts one of the NPC's call_lines after the tea line; an NPC without them posts only the tea line.
+func test_call_on_posts_a_call_line() -> void:
+	var gs := _root().get_node("GameState")
+	gs.start_session(new_character())
+	gs.current_region = "qingshi_village"
+	gs.npc_favor["elder_mo"] = 58
+	var lines: Array = Array(gs.data.npcs["elder_mo"]["call_lines"]).map(func(l: String) -> String: return l.replace("{player}", gs.player.name))
+	_zero_round_posts.clear()
+	EventBus.message_posted.connect(_collect_post)
+	gs.call_on("elder_mo")
+	EventBus.message_posted.disconnect(_collect_post)
+	assert_eq(_zero_round_posts.filter(func(t: String) -> bool: return lines.has(t)).size(), 1, str(_zero_round_posts))
+	var saved: Array = gs.data.npcs["elder_mo"]["call_lines"]
+	gs.data.npcs["elder_mo"].erase("call_lines")
+	gs.world_flags.erase("tea_elder_mo")
+	_zero_round_posts.clear()
+	EventBus.message_posted.connect(_collect_post)
+	gs.call_on("elder_mo")
+	EventBus.message_posted.disconnect(_collect_post)
+	gs.data.npcs["elder_mo"]["call_lines"] = saved
+	assert_eq(_zero_round_posts.filter(func(t: String) -> bool: return lines.has(t)).size(), 0, str(_zero_round_posts))
+	gs.end_session()
+
+
+## C-406: GameData rejects 4 call_lines or a 141-char line.
+func test_call_lines_validation() -> void:
+	var d := GameData.load_from_dir()
+	var mo: Array = d.npcs["elder_mo"]["call_lines"]
+	var ma: Array = d.npcs["hunter_ma"]["call_lines"]
+	d.npcs["elder_mo"]["call_lines"] = ["a", "b", "c", "d"]
+	d.npcs["hunter_ma"]["call_lines"] = ["x".repeat(141)]
+	d.load_errors.clear()
+	d._validate()
+	var text := "\n".join(d.load_errors)
+	assert_true(text.contains("'elder_mo' call_lines needs 1-3"), text)
+	assert_true(text.contains("'hunter_ma' call_lines entries"), text)
+	d.npcs["elder_mo"]["call_lines"] = mo
+	d.npcs["hunter_ma"]["call_lines"] = ma
+	d.load_errors.clear()
+	d._validate()
+	assert_eq(d.load_errors.size(), 0, "\n".join(d.load_errors))
+	for id: String in d.npcs:
+		assert_eq(Array(d.npcs[id].get("call_lines", [])).size(), 2, id)
+
+
 ## FOLK-042: a cheap liked gift on the birthday gives at least birthday_min_gain: a friend at tea's cap (80) ends at 90.
 func test_birthday_min_gain_floor() -> void:
 	var c := _start()

@@ -2544,6 +2544,15 @@ static func year_end_line(npc_def: Dictionary, day: int, player_name: String) ->
 	return String(pool[absi(hash("%s/%d/ye" % [id, day])) % pool.size()]).replace("{player}", player_name)
 
 
+## C-406: the line a friend says over tea at their place (`call_lines`), "" when none. Stable pick, no rng.
+static func call_line(npc_def: Dictionary, day: int, player_name: String) -> String:
+	var pool: Array = npc_def.get("call_lines", [])
+	if pool.is_empty():
+		return ""
+	var id := String(npc_def.get("id", ""))
+	return String(pool[absi(hash("%s/%d/call" % [id, day])) % pool.size()]).replace("{player}", player_name)
+
+
 ## C-440: a friend's own line about the bout (`spar_lines`), "" when none. Stable pick, no rng.
 static func spar_line(npc_def: Dictionary, day: int, player_name: String) -> String:
 	var pool: Array = npc_def.get("spar_lines", [])
