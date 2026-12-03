@@ -906,8 +906,8 @@ static func clamp_labels(nodes: Array, bounds: Rect2, margin: float = 6.0) -> vo
 			node.label_offset.x += under
 
 
-## Left edge for a label of `width` so it stays inside [view_left, view_right] (WU-269).
-static func clamp_label_left(left: float, width: float, view_left: float, view_right: float, margin: float = 4.0) -> float:
+## Left edge for a label of `width` so it stays inside [view_left, view_right] (WU-269); WU-694: 8 px margin so the name plate never touches the screen edge.
+static func clamp_label_left(left: float, width: float, view_left: float, view_right: float, margin: float = 8.0) -> float:
 	var lo := view_left + margin
 	var hi := view_right - margin - width
 	if hi < lo:

@@ -1089,6 +1089,10 @@ func _refresh() -> void:
 					tagged = true
 			if not tagged:
 				one_left = SeasonBoard.season_line(season_tasks, season_name)  # WU-639
+	if hint_count > 0 and GameState.current_region != SeasonTasks.REGION:  # WU-694: GUIDE-336's "Summer task here: ..." reaches the real card
+		var here := Guidance.season_status_line(data, GameState.current_region, season_tasks, season_name)
+		if here.contains(" task here: "):
+			one_left = here
 	_season_task.text = one_left
 	_season_task.visible = one_left != ""
 	_season_soft = one_left != "" and not one_left.begins_with("One more")  # WU-639

@@ -20,5 +20,5 @@ func test_full_fade_keeps_colour() -> void:
 
 
 func test_clamp_wide_label_near_edges() -> void:
-	assert_eq(Interactable.clamp_label_left(1200.0, 200.0, 0.0, 1280.0), 1076.0)
-	assert_eq(Interactable.clamp_label_left(-50.0, 200.0, 0.0, 1280.0), 4.0)
+	assert_eq(Interactable.clamp_label_left(1200.0, 200.0, 0.0, 1280.0), 1072.0)
+	assert_eq(Interactable.clamp_label_left(-50.0, 200.0, 0.0, 1280.0), 8.0)

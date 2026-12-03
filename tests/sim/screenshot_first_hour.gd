@@ -12,7 +12,7 @@ extends SceneTree
 ## WU-607: `-- --map-sect=<sect_id>` renders map_sect.png (the world map as a member of that sect, report still owed).
 ## GFX-264: `-- --friend-realm=<npc_id>:<realm_index>` shows the friend's aura: friend_realm_<n>.png.
 ## WU-687: `--journal-today` (1280x720 and 1280x800): journal_today.png with a season task done, a friend request and a commission.
-## WU-639: `-- --season-tasks` day 3 with one task done: world leaf markers and the HUD's season line: season_tasks.png.
+## WU-639/WU-694: `-- --season-tasks` day 3 (or 3 days into `--season=`) with one non-jetty task done: world leaf markers and the HUD's season line: season_tasks.png.
 ## WU-640: `-- --reduce-motion` turns the reduce_motion setting on for any shot.
 ## GFX-262: `-- --friend-rose=<npc_id>` plays the friend's light column in their region: friend_rose.png.
 ## WU-655: `--friend-news-far=<npc_id>` queues that friend's news and opens the journal page from azure_peak: friend_news_far.png.
@@ -569,9 +569,15 @@ func _start() -> void:
 			hud.get("_banner").visible = false
 			Engine.get_main_loop().root.get_node("Settings").call("set_value", "hud_hints", 1)  # WU-673: the soft "Spring tasks n/m" line yields to a crowded card; one hint leaves it room
 			var gclock: Node = Engine.get_main_loop().root.get_node("GameClock")
-			gclock.total_days = 3
-			var first: Dictionary = SeasonTasks.tasks_for(gs.data, 3)[1]
-			SeasonTasks.note(gs.player, gs.data, String(first["kind"]), String(first["target"]), int(first["count"]), 3)
+			var day: int = (gclock.total_days if _has_season_arg() else 0) + 3  # WU-694: keep the --season= start, add 3 days
+			gclock.total_days = day
+			var tasks: Array = SeasonTasks.tasks_for(gs.data, day)
+			var first: Dictionary = tasks[1]
+			for t in tasks:  # the done task is never a catch, so the jetty catch stays open
+				if String(t["kind"]) != "catch":
+					first = t
+					break
+			SeasonTasks.note(gs.player, gs.data, String(first["kind"]), String(first["target"]), int(first["count"]), day)
 			Engine.get_main_loop().root.get_node("EventBus").player_changed.emit(), "close": func() -> void: pass})
 		special = true
 	for a in OS.get_cmdline_user_args():  # GFX-262: a friend rises in sight
@@ -1848,6 +1854,13 @@ func _find_explore() -> Node:
 				and String(node.get_script().resource_path).ends_with("explore_site.gd"):
 			return node
 	return null
+
+
+func _has_season_arg() -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--season="):
+			return true
+	return false
 
 
 func _process(_d: float) -> bool:
