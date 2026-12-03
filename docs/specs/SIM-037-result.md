@@ -404,3 +404,31 @@ Follow-ups:
 - Game/content: "Become friends: lend X a hand" holds rank 1 for ~150 days at ~+1 favor per 6 days; consider showing it only once per
   cooldown (hide it while the weekly lend is on cooldown) so another line can lead on the off days.
 - Seed 4 still has 144- and 117-day stretches (target 90): travel to Fallen Star/Qingshi and slow qi (weak roots), see SIM-059.
+
+## SIM-070 (2026-12-03): the quiet months and the first technique, after the company line
+
+`simulate_first_hour.gd -- --firsts 6 22 --hint-rank` (SIM-064's command) and `-- --firsts 6 24` on main after GUIDE-339, GUIDE-338, SIM-067 and C-450. Target: no stretch over 90 days in days 360-720 (**missed**).
+
+Longest "dead" stretch (no first, no stage change) clipped to days 360-720 (SIM-064 in the last column):
+
+| seed | longest stretch now | SIM-064 (length, meditation days) |
+|---|---|---|
+| 1 | 421-555 (134; travel 61, work 44, meditation 24) | 91, med 89 |
+| 2 | 591-702 (111; meditation 47, work 36, travel 22) | 91, med 67 |
+| 3 | 441-527 (86) | 108 |
+| 4 | 448-592 (144; travel 58, meditation 50, work 28) | 225 |
+| 5 | 545-738, clipped 175 (work 58, travel 54, meditation 38) | 111 |
+| 6 | 522-709 (187; meditation 62, work 52, travel 42) | 97, med 95 |
+
+Reading: the stretches are no longer meditate-only. Meditation inside the longest stretch of seeds 1, 2, 6 fell from 67-95 days to 24-62, because the player now travels, works and does season tasks; but the measure counts only "firsts" and stage changes, and in year two nothing new is reachable (first Friend never in 3/6 seeds, first shared meditation never in 6/6). Seeds 3 and 4 improved (108 -> 86, 225 -> 144); seeds 1, 2, 5, 6 got longer by the strict measure.
+
+Company lines (SIM-060 tables, seeds 1-6): "Meditate beside" and "Invite" are shown 0 days in every seed; "Grow closer" 20-26 days (seed 1), always rank 3+. GUIDE-339's lift to rank 2 cannot fire: no friend of tier 2+ exists in the quiet months (first Friend: day 1330, never, 1873, never, 2290, never).
+
+First technique (`--firsts 6 24`): median day 27 (19, 20, 34, 24, 31, 27); SIM-067 said 29, the older baseline 24. Seed 3 (34) did a season task on day 19 and seed 5 (31) on day 31, the same day as its technique; seeds 1, 2, 4, 6 did season tasks on days 9-17 and still had the technique by day 19-27, so no season walk is the single cause. First lecture median 143 (90-226). No sim policy change made.
+
+`tools/balance.sh --check`: the only diff was GUIDE-342's wording (two seed-1 HUD hint lines lost their "(0/1)"); baseline lines hand-edited, every number matched. Note: `simulate_first_hour.gd` rewrites this file when it runs; restore it before appending.
+
+Follow-ups:
+- Count a taken season task, a crafted item or a trip home as an event in the stretch measure, or the 90-day target is unreachable by design.
+- Seed 6 days 522-709 (187): meditation 62, work 52, travel 42; check what on the card keeps it away from promotion.
+- Trace days 0-35 for seed 3 (technique day 34) and seed 5 (day 31); the week trace starts at day 144.

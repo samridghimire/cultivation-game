@@ -351,7 +351,7 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
     HUD hints for seed 1 at that moment:
       - Report at the Azure Cloud Hall in Azure Peak (10d): new disciples get their issue there.
       - Lecture at the Azure Cloud Hall: this month (30 days left).
-      - Season task: Land a Peach-Blossom Bream from the village pond at Village Pond Jetty (0/1)
+      - Season task: Land a Peach-Blossom Bream from the village pond at Village Pond Jetty
       - Unseal Storage Space in the artifact (O)
       - Your sect treasury hands out the Azure Cloud Heart Sutra (qi x1.9, yours x1.0) for 700 contribution (you have 7835). Claim it at the sect treasury and learn it there.
       - Your defence is thin. Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution, you have 7835). The Heavenforge Smithy in Fallen Star Market (10 days) sells Stone Ape Bracers for 160 stones. Foundation foes hit hard.
@@ -655,7 +655,7 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
     HUD hints for seed 1 at that moment:
       - Report at the Azure Cloud Hall in Azure Peak (10d): new disciples get their issue there.
       - Lecture at the Azure Cloud Hall: this month (30 days left).
-      - Season task: Land a Peach-Blossom Bream from the village pond at Village Pond Jetty (0/1)
+      - Season task: Land a Peach-Blossom Bream from the village pond at Village Pond Jetty
       - Unseal Storage Space in the artifact (O)
       - Your sect treasury hands out the Azure Cloud Heart Sutra (qi x1.9, yours x1.0) for 700 contribution (you have 7835). Claim it at the sect treasury and learn it there.
       - Your defence is thin. Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution, you have 7835). The Heavenforge Smithy in Fallen Star Market (10 days) sells Stone Ape Bracers for 160 stones. Foundation foes hit hard.
