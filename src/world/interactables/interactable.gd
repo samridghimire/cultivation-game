@@ -1116,11 +1116,17 @@ static func label_paint(fade: float, base: Color) -> Dictionary:
 	return {"fill": fill, "outline": Color(0, 0, 0, 0.85)}
 
 
+## GFX-307: where the anchor diamond sits relative to the place centre: the top-right corner of a small place, but
+## never more than 44 px right or 34 px up, so a big place's marker stays beside its art instead of in empty ground.
+static func anchor_marker_offset(place_size: Vector2) -> Vector2:
+	return Vector2(minf(place_size.x / 2.0 - 2.0, 44.0), -minf(place_size.y / 2.0 - 2.0, 34.0))
+
+
 ## A small diamond in the top-right corner of artifact anchor places: hollow
 ## when unbound, filled when bound, ringed when it is the respawn point.
 func _draw_anchor_marker() -> void:
 	var anchors: Array = GameState.player.anchors if GameState.player != null else []
-	var center := Vector2(size.x / 2.0 - 2.0, -size.y / 2.0 + 2.0)
+	var center := anchor_marker_offset(size)
 	var r := 8.0
 	var points := PackedVector2Array([center + Vector2(0, -r), center + Vector2(r, 0), center + Vector2(0, r), center + Vector2(-r, 0), center + Vector2(0, -r)])
 	var gold := UIStyle.ACCENT
