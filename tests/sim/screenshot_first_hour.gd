@@ -65,6 +65,7 @@ extends SceneTree
 ## WU-450: `-- --great --tracks` starts the day before it, so the trail of prints shows.
 ## GFX-033: append `-- --storm` to render the first-hour shots under a storm.  GFX-051: `-- --rain` forces rain.  GFX-120: `-- --fog` forces fog.
 ## GFX-212: `-- --walk=<px>` walks the player along the first road before the arrival shot (footprints show).
+## GFX-305: `--no-labels` hides every name plate and place label (Interactable.labels_suppressed) so the art shows bare.
 ## GFX-303: `--crop=x,y,w,h [--zoom=3]` saves just that window rect (nearest-filter enlarged) for every shot.
 ## GFX-037: append `-- --season=Winter` (Spring/Summer/Autumn/Winter) to start on that season's first day.
 ## GFX-029: append `-- --field` for field.png (a growing field).
@@ -158,6 +159,7 @@ func _start() -> void:
 			gs.player.seasons_completed.clear()
 			for i in clampi(int(arg.substr(9)), 0, 4):
 				gs.player.seasons_completed.append("shot_%d" % i)
+	(load("res://src/world/interactables/interactable.gd") as GDScript).set("labels_suppressed", OS.get_cmdline_user_args().has("--no-labels"))  # GFX-305 (loaded late: autoloads are not resolvable at compile time)
 	for arg in OS.get_cmdline_user_args():  # GFX-087: --jetty=N (WU-494), --well=N sets the Founder's Old Well stage (0..3)
 		if arg.begins_with("--well="):
 			gs.player.seasons_completed.clear()

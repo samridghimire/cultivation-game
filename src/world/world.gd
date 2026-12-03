@@ -1737,7 +1737,11 @@ func _draw() -> void:
 	_draw_terrace_places()
 	_draw_marsh_pools()
 	for lm: Dictionary in map.get("landmarks", []):
-		_draw_landmark(lm)
+		if str(lm.get("kind", "")) != "jetty":
+			_draw_landmark(lm)
+	for lm: Dictionary in map.get("landmarks", []):  # GFX-305: jetties last, so the pond (listed after it in the data) does not paint over its planks
+		if str(lm.get("kind", "")) == "jetty":
+			_draw_landmark(lm)
 	_draw_summer_touches()  # GFX-300
 	if winter_snow:
 		_draw_snow_drifts(snow_layout)
