@@ -335,15 +335,21 @@ func tick_walk_lift(delta: float) -> bool:
 ## GFX-303: `landmarks` (ponds, rocks...) are obstacles for beasts' labels, and a beast's label never sits on its own figure.
 static func clear_person_labels(nodes: Array, landmarks: Array[Rect2] = []) -> void:
 	var places: Array[Rect2] = []
+	var bodies: Array[Rect2] = []  # WU-696: a place's art (rift, pond rock) is an obstacle for a villager's label
 	for node: Interactable in nodes:
 		if not node.is_person() and node.label_text() != "":
 			places.append(node.label_rect(node.label_text()))
+			if node is SecretRealmEntrance:  # rifts and gates are big rock art; other places keep their old rules
+				bodies.append(Rect2(node.position - node.size / 2.0, node.size))
 	for node: Interactable in nodes:
 		if node.is_person() and node.label_text() != "":
-			var blockers: Array[Rect2] = places
+			var blockers: Array[Rect2] = places.duplicate()
 			if node is Roamer:
-				blockers = places.duplicate()
-				blockers.append_array(landmarks)  # these stay put, so the walking relayout keeps them (the figure moves, so not it)
+				blockers.append_array(landmarks)
+			if node.get("npc_id") != null:
+				for body in bodies:
+					if not body.has_point(node.position):  # not the place the villager works at
+						blockers.append(body)  # WU-696: villagers too. These stay put, so the walking relayout keeps them (the figure moves, so not it)
 			var own: Array[Rect2] = blockers.duplicate()
 			if node is Roamer:
 				own.append(Rect2(node.position - node.size / 2.0, node.size))
@@ -466,7 +472,7 @@ static func label_visible(is_target: bool) -> bool:
 ## The rect the label is drawn at in the parent's coordinates once clamped inside `view` (WU-281).
 func drawn_label_rect(view: Rect2) -> Rect2:
 	var rect := label_rect()
-	rect.position.x = clamp_label_left(rect.position.x, rect.size.x, view.position.x, view.end.x)
+	rect.position.x = clamp_label_left(rect.position.x, rect.size.x, view.position.x, view.end.x, 8.0, plate_pad_left(), plate_pad_right())
 	rect.position.y += screen_lift
 	rect.position.x += screen_shift_x
 	if shows_badge():
@@ -917,9 +923,10 @@ static func clamp_labels(nodes: Array, bounds: Rect2, margin: float = 6.0) -> vo
 
 
 ## Left edge for a label of `width` so it stays inside [view_left, view_right] (WU-269); WU-694: 8 px margin so the name plate never touches the screen edge.
-static func clamp_label_left(left: float, width: float, view_left: float, view_right: float, margin: float = 8.0) -> float:
-	var lo := view_left + margin
-	var hi := view_right - margin - width
+## WU-696: `pad_left` / `pad_right` are what the plate draws beyond the text (mark, pips, marker), so the whole plate stays inside.
+static func clamp_label_left(left: float, width: float, view_left: float, view_right: float, margin: float = 8.0, pad_left: float = 0.0, pad_right: float = 0.0) -> float:
+	var lo := view_left + margin + pad_left
+	var hi := view_right - margin - pad_right - width
 	if hi < lo:
 		return lo
 	return clampf(left, lo, hi)
@@ -1018,6 +1025,16 @@ func _draw_label_extras(_at: Vector2, _fade: float) -> void:
 	pass
 
 
+## WU-696: how far the drawn plate reaches left / right of the name text (plate padding, mark, pips, marker).
+func plate_pad_left() -> float:
+	var mw := name_mark_width()
+	return PLATE_PAD + (mw + 2.0 if mw > 0.0 else 0.0)
+
+
+func plate_pad_right() -> float:
+	return maxf(PLATE_PAD, strip_extras_width())
+
+
 ## GFX-238: width (px) of a mark drawn before the name inside the plate (0 = none).
 func name_mark_width() -> float:
 	return 0.0
@@ -1045,7 +1062,7 @@ func _draw_label() -> void:
 	var left := -text_width / 2.0 + label_offset.x
 	if is_inside_tree():
 		var view := _view_rect_local()
-		left = clamp_label_left(left, text_width, view.position.x, view.end.x)
+		left = clamp_label_left(left, text_width, view.position.x, view.end.x, 8.0, plate_pad_left(), plate_pad_right())
 	left += screen_shift_x
 	if label_offscreen:
 		return

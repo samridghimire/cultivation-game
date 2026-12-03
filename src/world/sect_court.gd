@@ -486,7 +486,7 @@ static func gate_parts(g: Dictionary) -> Dictionary:
 	return {
 		"roof": Rect2(gx - ROOF_W / 2.0, top, ROOF_W, roof_end - top),
 		"posts": [Rect2(gx - 13.0, top, 26.0, POST_H + POST_BASE), Rect2(gx - 13.0, roof_end, 26.0, POST_H + POST_BASE)],
-		"stele": Rect2(gx - board_w / 2.0, roof_end + 10.0, board_w, 22.0),
+		"stele": Rect2(gx - board_w / 2.0, roof_end + POST_H + POST_BASE + 4.0, board_w, 22.0),  # WU-696: below the south post, not over it
 	}
 
 

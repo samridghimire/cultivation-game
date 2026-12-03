@@ -450,3 +450,24 @@ func test_roamer_label_clears_landmark_and_figure() -> void:
 	assert_false(r.intersects(pond), "label sits on the pond")
 	assert_false(r.intersects(Rect2(beast.position - beast.size / 2.0, beast.size)), "label sits on the beast")
 	beast.free()
+
+
+## WU-696: a villager's label keeps off a secret-realm entrance's rock.
+func test_villager_label_clears_realm_rock() -> void:
+	var npc := _npc("Yun Feng", Vector2(400, 300))
+	var rift := SecretRealmEntrance.new()
+	rift.display_name = "Rift"
+	rift.position = npc.position + Vector2(0, -50)
+	rift.size = Vector2(90, 80)
+	var all := [npc, rift]
+	Interactable.clear_person_labels(all)
+	assert_false(npc.label_rect().intersects(Rect2(rift.position - rift.size / 2.0, rift.size)), "villager label sits on the rift")
+	npc.free()
+	rift.free()
+
+
+## WU-696: the clamp counts the pips/marker strip, so the whole plate ends at view_right - 8.
+func test_person_plate_pad_keeps_whole_plate_inside() -> void:
+	var left := Interactable.clamp_label_left(1250.0, 60.0, 0.0, 1280.0, 8.0, 3.0, 30.0)
+	assert_eq(left + 60.0 + 30.0, 1272.0)
+	assert_eq(Interactable.clamp_label_left(-20.0, 60.0, 0.0, 1280.0, 8.0, 10.0, 3.0), 18.0)
