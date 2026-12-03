@@ -535,3 +535,13 @@ Reading (24 months is days 0-1440 by the sim clock plus the run's later days; ev
 Follow-ups:
 - Game: a "Goal: Claim Manual ... (200 contribution)" line that stays top for 40+ days should show the contribution gap and the best earner ("you have 35, missions pay ~5"), or drop below the earnable action lines (guidance.gd); seeds 1-6, 43-365 days.
 - Sim: the hints player never walks to a far market for "Learn a body art and wear armor" (seed 5 days 1479-1716): add the walk or note the cost.
+
+## SIM-073
+
+Command: `simulate_first_hour.gd -- --firsts 6 48 --foundation-trace` (new flag: every 10 days from Qi Refining 9, day, region, qi / needed, can attempt, odds, failed tries, stones, action, card top 3).
+Median first Foundation attempt (seeds 1-6, days): before the fix 1330, 857, 1593, 1484, 853, 1587 (median 1484); after 1518, 708, 1580, 1477, 593, 1493 (median 1493). **Target <= 900 not met.**
+
+Causes found:
+1. **The card (fixed).** Seed 5 stood at the gate with full qi (5364/5364) from day 755 and did not attempt for 90+ days: the "You are ready to break through" line sat below "Practise ...", "Lecture ..." and "Home to Qingshi" lines, and the card-following player only attempts when it is the top line. Fix: `Guidance._breakthrough_leads` puts a ready breakthrough right below the urgent block (arrival, lifespan, injuries, report). Seeds 2 and 5 moved 857 -> 708 and 853 -> 593.
+2. **Qi pace before the gate (not fixed; sim policy + balance).** In seeds 1, 3, 4, 6 the player only reaches Qi Refining 9 on day ~1090-1500 (first trace line), and the trace shows 96 travel and 48 work weeks against 101 meditation weeks: walks (season tasks, home calls, outings) replace meditation. This is the same SIM-067 effect, not the card.
+3. **Odds 36-48% with no pill.** The players hold 750-1700 stones at the gate and still try at 36-45%, failing 1-3 times (each fail costs qi: seed 1 fell from 5270 to 3755) before a success; the pill is never bought in this run (stones unspent). Game balance or sim shopping policy.

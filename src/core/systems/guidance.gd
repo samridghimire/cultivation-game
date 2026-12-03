@@ -1473,11 +1473,32 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if home_gated:
 		out.append(home_hint)
 	out = _firsts_over_repeats(out, c, today, lecture_lead)
+	out = _breakthrough_leads(out, report)  # SIM-073
 	var coming := coming_up_hint(c, data, people, flags, region_id, today, favor, _quiet_card(out))  # SECT-059: last
 	if coming != "":
 		out.append(coming)
 	if out.size() > limit:
 		out.resize(limit)
+	return out
+
+
+## SIM-073: a breakthrough you can attempt now outranks season tasks, home calls, friend, lecture and practice lines: it sits
+## right below the urgent block (arrival, lifespan, injuries, the sect report line).
+static func _breakthrough_leads(out: PackedStringArray, report: String) -> PackedStringArray:
+	var at := -1
+	for i in out.size():
+		if out[i].begins_with("You are ready to break through"):
+			at = i
+			break
+	if at <= 0:
+		return out
+	var line := out[at]
+	out.remove_at(at)
+	var pos := 0
+	for i in out.size():
+		if i < at and (out[i].begins_with("Treat your injuries") or out[i].begins_with("Only ") or out[i] == report or out[i].begins_with("Your Creation Artifact")):
+			pos = i + 1
+	out.insert(pos, line)
 	return out
 
 

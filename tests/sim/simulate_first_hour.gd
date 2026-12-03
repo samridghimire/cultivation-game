@@ -801,6 +801,7 @@ func _run_firsts(args: Array) -> void:
 	var clock: Node = root.get_node("GameClock")
 	var bus: Node = root.get_node("EventBus")
 	var trace_favor := args.has("--firsts-trace")
+	var foundation_trace := args.has("--foundation-trace")  # SIM-073: every 10 days from Qi Refining 9: qi, odds, card top 3, action
 	var table: Dictionary = {}  # first -> [day per seed or -1]
 	for f in FIRSTS:
 		table[f] = []
@@ -879,6 +880,14 @@ func _run_firsts(args: Array) -> void:
 							break
 					print("floor seed %d day %d in %s: cleared %d, stage %d, guardian %s odds %d, injuries %d, stones %d, line rank %d %s | top: %s" % [s, rel, gs.current_region, SecretRealms.floors_cleared(c, vr, day_abs), c.stage + 1, gid, odds, c.injuries.size(), c.item_count("spirit_stone"), rank, line_txt.substr(0, 90), " / ".join(card.slice(0, 3)).substr(0, 200)])
 			_note_season_progress(gs, c, st["tasks"])  # SIM-047
+			if foundation_trace and c.realm_index == 1 and c.stage >= 8 and rel / 10 != int(st.get("fnd_mark", -1)):  # SIM-073
+				st["fnd_mark"] = rel / 10
+				var fcard: PackedStringArray = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, clock.total_days, gs.npc_favor)
+				var lines: Array = []
+				for i in mini(3, fcard.size()):
+					lines.append(String(fcard[i]).substr(0, 70))
+				var last_act: String = String(st["acts"][st["acts"].size() - 1][2])
+				print("foundation seed %d day %d in %s: qi %.0f/%.0f, can attempt %s, odds %.0f%%, failed %d, stones %d, acted %s | %s" % [s, rel, gs.current_region, c.qi, Cultivation.qi_required(c, gs.data), str(Cultivation.can_attempt_breakthrough(c, gs.data)), 100.0 * Cultivation.breakthrough_chance(c, gs.data), LifeStats.get_stat(c, "breakthroughs_failed"), c.item_count("spirit_stone"), last_act, " / ".join(lines)])
 			if trace_favor:
 				# FOLK-057: favor with every named NPC the day the sect is joined and on day 120, plus the make-a-friend line then.
 				for snap: Array in [[FIRSTS[7], "join"], ["", "day120"]]:

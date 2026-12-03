@@ -53,3 +53,19 @@ func test_breakthrough_line_stays_first() -> void:
 func test_no_day_returns_unchanged() -> void:
 	var c := _char(3)
 	assert_eq(Guidance._firsts_over_repeats(_list(), c, -1, LECTURE), _list())
+
+
+## SIM-073: a breakthrough you can attempt now sits below the urgent block and above season, home, friend and lecture lines.
+func test_breakthrough_leads_over_season_and_home_lines() -> void:
+	var list := PackedStringArray(["Practise Iron Fist.", "Season task: Hunt a Wild Boar.", "Home to Qingshi (10 days): task.", "You are ready to break through to Foundation (42% chance)."])
+	var out := Guidance._breakthrough_leads(list, "")
+	assert_eq(out[0], "You are ready to break through to Foundation (42% chance).")
+	assert_eq(out.size(), 4)
+
+
+func test_breakthrough_stays_below_injuries_and_report() -> void:
+	var list := PackedStringArray(["Treat your injuries: rest.", "Report to the hall.", "Season task: x.", "You are ready to break through to Foundation (42% chance)."])
+	var out := Guidance._breakthrough_leads(list, "Report to the hall.")
+	assert_eq(out[2], "You are ready to break through to Foundation (42% chance).")
+	assert_eq(out[0], "Treat your injuries: rest.")
+	assert_eq(Guidance._breakthrough_leads(PackedStringArray(["a", "b"]), ""), PackedStringArray(["a", "b"]))
