@@ -65,6 +65,7 @@ extends SceneTree
 ## WU-450: `-- --great --tracks` starts the day before it, so the trail of prints shows.
 ## GFX-033: append `-- --storm` to render the first-hour shots under a storm.  GFX-051: `-- --rain` forces rain.  GFX-120: `-- --fog` forces fog.
 ## GFX-212: `-- --walk=<px>` walks the player along the first road before the arrival shot (footprints show).
+## GFX-303: `--crop=x,y,w,h [--zoom=3]` saves just that window rect (nearest-filter enlarged) for every shot.
 ## GFX-037: append `-- --season=Winter` (Spring/Summer/Autumn/Winter) to start on that season's first day.
 ## GFX-029: append `-- --field` for field.png (a growing field).
 ## GFX-023: append `-- --celebration` for celebration.png (wedding lanterns and red sashes).
@@ -1908,6 +1909,17 @@ func _process(_d: float) -> bool:
 			r = Rect2(r.position * k, r.size * k)
 			img = img.get_region(Rect2i(r).intersection(Rect2i(Vector2i.ZERO, img.get_size())))
 			img.resize(img.get_width() * 2, img.get_height() * 2, Image.INTERPOLATE_NEAREST)
+		for a in OS.get_cmdline_user_args():  # GFX-303: `--crop=x,y,w,h [--zoom=3]` saves that window rect, enlarged with nearest filter
+			if a.begins_with("--crop=") and not shot.get("crop", false):
+				var p := a.substr(7).split_floats(",")
+				if p.size() == 4:
+					var k2: float = float(img.get_width()) / maxf(root.get_viewport().get_visible_rect().size.x, 1.0)
+					img = img.get_region(Rect2i(int(p[0] * k2), int(p[1] * k2), int(p[2] * k2), int(p[3] * k2)).intersection(Rect2i(Vector2i.ZERO, img.get_size())))
+					var z := 1
+					for b in OS.get_cmdline_user_args():
+						if b.begins_with("--zoom="):
+							z = maxi(1, int(b.substr(7)))
+					img.resize(img.get_width() * z, img.get_height() * z, Image.INTERPOLATE_NEAREST)
 		img.save_png(file)
 		print("saved %s" % ProjectSettings.globalize_path(file))
 		(shot["close"] as Callable).call()

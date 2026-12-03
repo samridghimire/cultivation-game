@@ -435,3 +435,18 @@ func test_guide_marker_hides_near_the_player_and_with_the_setting_off() -> void:
 	assert_false(n.shows_badge())
 	Settings.set_value("guide_marker", true)
 	n.queue_free()
+
+
+## GFX-303: a beast's label keeps off a landmark (pond) rect and off its own figure.
+func test_roamer_label_clears_landmark_and_figure() -> void:
+	var beast := Roamer.new()
+	beast.setup(0, "wolf", Vector2(400, 300), 1)
+	beast.display_name = "Mist Fox (Deadly)"
+	var pond := Rect2(beast.position + Vector2(-80, 20), Vector2(200, 100))  # right under the beast
+	var all := [beast]
+	var lm: Array[Rect2] = [pond]
+	Interactable.clear_person_labels(all, lm)
+	var r := beast.label_rect()
+	assert_false(r.intersects(pond), "label sits on the pond")
+	assert_false(r.intersects(Rect2(beast.position - beast.size / 2.0, beast.size)), "label sits on the beast")
+	beast.free()

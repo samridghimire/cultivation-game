@@ -33,6 +33,8 @@ var highlighted := false:
 
 var _pulse_time := 0.0
 ## Added to the name label's position; World.spread_labels lifts labels that would overlap (WU-087).
+const ROAMER_FEET_PAD := 6.0  # GFX-303
+
 var label_offset := Vector2.ZERO
 const LABEL_FONT_SIZE := 14
 const PLACE_NEAR := 220.0
@@ -331,16 +333,25 @@ func tick_walk_lift(delta: float) -> bool:
 
 
 ## WU-511: a person's name label (NPC or roamer) never sits on a place's label: it drops below their feet or slides.
-static func clear_person_labels(nodes: Array) -> void:
+## GFX-303: `landmarks` (ponds, rocks...) are obstacles for beasts' labels, and a beast's label never sits on its own figure.
+static func clear_person_labels(nodes: Array, landmarks: Array[Rect2] = []) -> void:
 	var places: Array[Rect2] = []
 	for node: Interactable in nodes:
 		if not node.is_person() and node.label_text() != "":
 			places.append(node.label_rect(node.label_text()))
 	for node: Interactable in nodes:
 		if node.is_person() and node.label_text() != "":
-			var avoid := LabelLayout.person_offset(node.label_rect(node.label_text()), node.position.y + node.size.y / 2.0, places)
+			var blockers: Array[Rect2] = places
+			if node is Roamer:
+				blockers = places.duplicate()
+				blockers.append_array(landmarks)  # these stay put, so the walking relayout keeps them (the figure moves, so not it)
+			var own: Array[Rect2] = blockers.duplicate()
+			if node is Roamer:
+				own.append(Rect2(node.position - node.size / 2.0, node.size))
+			var feet_y: float = node.position.y + node.size.y / 2.0 + (ROAMER_FEET_PAD if node is Roamer else 0.0)  # a beast's art runs past its box
+			var avoid := LabelLayout.person_offset(node.label_rect(node.label_text()), feet_y, own)
 			node.label_offset += avoid
-			node._place_rects = places
+			node._place_rects = blockers
 			node._label_avoid = avoid
 			node._label_anchor = node.position
 			node._label_target = node.label_offset
