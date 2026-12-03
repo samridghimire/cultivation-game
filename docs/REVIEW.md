@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 38a658f
+Last reviewed commit: 97110f42
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2891,3 +2891,17 @@ Last reviewed commit: 38a658f
     GUIDE-339's --hint-rank measurement, GFX-303's jetty re-render and WU-694's Winter re-renders are open worker
     follow-ups. b7c0ab58 (WU-692 part 1) has no "[WU-692]" subject, by design (task was not done then). Renders not
     re-viewed by me.
+- 2026-12-03 (reviewer, 2nd run): reviewed 38a658f..97110f42 (WU-691, SIM-067, C-450, SIM-069, GFX-302, GUIDE-341, WU-696,
+  GUIDE-342, C-451, GFX-304, WU-697; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets; no SAVE_VERSION change (all derived state or data).
+  - Fixed (one [REVIEW] commit): the flaky `test_aura_matches_dominant_root_after_rerolls` (GUIDE-342 reported it) was a
+    test bug: with 3+ roots tied for best, `dominant_colors` keeps the first two in `root_elements` order but the test
+    built its expected pair in dictionary order. The test now walks `root_elements`.
+  - Checked: C-451's winter boar entry uses `seasons` (filtered by `Exploration.in_season` in the roamer pool), correct;
+    C-450's 17 encounters all set their `blocked_by_flag` on every choice; GUIDE-341's "tomorrow" candidate is safe
+    because `Folk.lend_check` tests cooldown last (region/favor/family fail first), though it matches the literal
+    "Again in 1 day." string (fragile if that wording changes); GFX-302's "Season: " compact form is recognised by
+    `one_season_line`; WU-696's lowered gate board is still covered by test_region_layout's board checks.
+  - Notes (not filed): GUIDE-342 merged the two cut helpers (last run's note), good. GUIDE-341's --firsts measurement,
+    GFX-304 part 2 (jetty stages seen), WU-696's Winter re-renders and WU-697's shop/creation renders were not done by
+    the workers; planner should keep them open. Renders not re-viewed by me.

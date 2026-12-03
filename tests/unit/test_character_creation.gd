@@ -120,8 +120,9 @@ func test_aura_matches_dominant_root_after_rerolls() -> void:
 		for id in roots:
 			best = maxi(best, int(roots[id]))
 		var expected: Array[Color] = []
-		for id in roots:
-			if int(roots[id]) == best and expected.size() < 2:
+		for e: Dictionary in data().root_elements:  # [REVIEW] same order as dominant_colors: 3+ tied roots flaked in dict order
+			var id := String(e["id"])
+			if int(roots.get(id, 0)) == best and expected.size() < 2:
 				expected.append(CharacterSheet.ELEMENT_COLORS[id] if CharacterSheet.ELEMENT_COLORS.has(id) else Color.WHITE)
 		assert_eq(scene._aura_colors.size(), expected.size())
 		assert_true(scene._aura_colors.size() >= 1)
