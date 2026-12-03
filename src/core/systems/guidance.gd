@@ -2844,7 +2844,7 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 	var left := Calendar.days_left_in_season(today)
 	# GUIDE-318: with no task done this year, the season reason shows whenever the season outlasts the road by 2 days.
 	# GUIDE-320: and only once per season (home_visited_this_season).
-	var in_window: bool = left <= int(cfg.get("season_days_left", 21)) and left >= days
+	var in_window: bool = left <= int(cfg.get("season_days_left", 21)) and left >= days + 2  # GUIDE-344: the season must outlast the road
 	var visited := home_visited_this_season(flags, today)
 	var first_year_call := no_season_task_this_year(c, data, today) and left >= days + 2 and not visited
 	if (in_window and not visited) or first_year_call:
@@ -2861,13 +2861,17 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 				if first_text == "":
 					first_text = String(t.get("text", "")).trim_suffix(".")
 		if open > 0 and first_year_call and first_text != "":
-			reasons.append("%s task: %s" % [SeasonTasks.season_name(today).capitalize(), first_text])
-		elif open > 0 and left <= int(cfg.get("season_days_left", 21)) and left >= days:
+			# GUIDE-344: the item must survive the card's 84-char cut (HINT_MAX_CHARS), which cuts at ": ".
+			var label := "%s task: " % SeasonTasks.season_name(today).capitalize()
+			var budget := HOME_LINE_MAX - ("Home to Qingshi (%d days): " % days).length() - label.length()
+			reasons.append(label + cut_at_word(first_text, maxi(budget, SEASON_TEXT_MIN)))
+		elif open > 0 and left <= int(cfg.get("season_days_left", 21)) and left >= days + 2:
 			reasons.append("%d %s task%s left (%d days)" % [open, SeasonTasks.season_name(today), "" if open == 1 else "s", left])
 		elif in_window:
 			# GUIDE-302: only a fair-odds hunt task is left (GUIDE-320: inside the 21-day window only).
 			var rating := open_hunt_rating(c, data, today)
-			if not rating.is_empty() and float(rating["chance"]) >= HUNT_TASK_MIN_CHANCE:
+			# GUIDE-344: a hunt is only a reason to go home when the foe is met in Qingshi (season_task_hint names the rest).
+			if not rating.is_empty() and float(rating["chance"]) >= HUNT_TASK_MIN_CHANCE and SeasonTasks.where_region(rating["task"], c, data, today) == SeasonTasks.REGION:
 				var hunt_task: Dictionary = rating["task"]
 				reasons.append("hunt %d %s (%s)" % [int(hunt_task["count"]) - int(rating["done"]), String(rating["enemy"].get("name", "")), Combat.label_for_chance(float(rating["chance"]))])
 	if reasons.size() < 2:
@@ -2886,6 +2890,7 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 
 
 const HUNT_TASK_MIN_CHANCE := 0.4
+const HOME_LINE_MAX := 84  ## GUIDE-344: the card cuts a hint past this (HUD.HINT_MAX_CHARS).
 const HOME_STAY_DAYS := 21
 
 

@@ -200,6 +200,9 @@ func test_hunt_only_reason() -> void:
 	var line := Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, day)
 	var rating := Guidance.open_hunt_rating(c, gs.data, day)
 	assert_false(rating.is_empty())
+	if SeasonTasks.where_region(hunt, c, gs.data, day) != SeasonTasks.REGION:  # GUIDE-344: not met in Qingshi
+		assert_eq(line, "", "a hunt elsewhere is no reason to go home")
+		return
 	if float(rating["chance"]) >= Guidance.HUNT_TASK_MIN_CHANCE:
 		assert_true(line.contains("hunt %d" % int(hunt["count"])) and line.contains(Combat.label_for_chance(float(rating["chance"]))), line)
 	else:
@@ -372,3 +375,34 @@ func test_congratulate_reason_follows_the_friends_region() -> void:
 	npc.home_region = away
 	assert_eq(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, day), "", "a friend living in another region gives no home reason")
 	npc.home_region = saved
+
+
+## GUIDE-344: the home line keeps the item through the card's cut, and needs the season to outlast the road.
+func test_home_line_keeps_the_item_on_the_card() -> void:
+	var c := _start()
+	var gs := _gs()
+	var hud := preload("res://src/ui/hud.gd")
+	c.seasons_completed.clear()
+	c.season_tasks = {}
+	var away := _away(c, gs.data)
+	var day := _day_with_left(70)
+	var line := Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, day)
+	var shown := String(hud.cap_hint(line))
+	assert_true(shown.contains("task: ") and not shown.ends_with("task") and not shown.ends_with(":") and not shown.ends_with(" (J)"), shown)
+	# a winter day with the perch open, read through the same card cut
+	for d in range(0, 400):
+		if SeasonTasks.season_name(d).to_lower() == "winter" and Calendar.days_left_in_season(d) > 50:
+			day = d
+			break
+	var winter := String(hud.cap_hint(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, day)))
+	assert_true(winter.contains("Ice Perch") and not winter.ends_with("task") and not winter.ends_with(":"), winter)
+
+
+func test_no_season_reason_when_the_season_ends_on_the_way() -> void:
+	var c := _start()
+	var gs := _gs()
+	var away := _away(c, gs.data)
+	var days := Guidance.route_days(c, gs.data, away, SeasonTasks.REGION)
+	c.season_tasks = {}
+	assert_eq(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, _day_with_left(days + 1)), "", "season flips on the way")
+	assert_true(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, _day_with_left(days + 2)).contains("task"), "arrives with 2 days left")
