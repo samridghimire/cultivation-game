@@ -18,11 +18,13 @@ func _start() -> CharacterData:
 
 
 ## A region 1..max_days road days from Qingshi, or "".
-func _far_region(c: CharacterData, min_days: int, max_days: int) -> String:
+func _far_region(c: CharacterData, min_days: int, max_days: int, skip_forest := false) -> String:
 	var gs := _gs()
 	var ids: Array = gs.data.regions.keys()
 	ids.sort()
 	for rid: String in ids:
+		if skip_forest and rid == "misty_forest":
+			continue  # C-451: the forest pond serves the ice perch itself
 		var d := Guidance.route_days(c, gs.data, rid, SeasonTasks.REGION)
 		if d >= min_days and d <= max_days:
 			return rid
@@ -39,7 +41,7 @@ func _finish_except(c: CharacterData, kinds: Array, day: int) -> void:
 func test_perch_line_from_a_far_region() -> void:
 	var c := _start()
 	var gs := _gs()
-	var far := _far_region(c, 1, 8)
+	var far := _far_region(c, 1, 30, true)
 	assert_true(far != "", "a far region exists")
 	var days := Guidance.route_days(c, gs.data, far, SeasonTasks.REGION)
 	var day := 270 + 1  # winter, 59 days left
@@ -52,7 +54,7 @@ func test_perch_line_from_a_far_region() -> void:
 func test_perch_line_absent_when_done_or_trip_does_not_fit() -> void:
 	var c := _start()
 	var gs := _gs()
-	var far := _far_region(c, 1, 8)
+	var far := _far_region(c, 1, 30, true)
 	var days := Guidance.route_days(c, gs.data, far, SeasonTasks.REGION)
 	var day := 270 + 1
 	# season_ends with fewer than days + 2 days left: the last days of winter

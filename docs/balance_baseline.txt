@@ -998,6 +998,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Qi Refini well_bandit            choice road_highwayman/Refus forced                   entry  81%  peak 100%  talisman 100%  bare   0%  veteran on appearance  92%  OK
   Qi Refini well_bandit            trial village_founder_well s forced                   entry  81%  peak 100%  talisman 100%  bare   0%  veteran on appearance  92%  OK
   Qi Refini wild_boar              roamer misty_forest          evadable                 entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
+  Qi Refini wild_boar              roamer misty_forest          evadable                 entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
   Qi Refini wild_boar              roamer withered_bone_marsh   evadable                 entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
   Foundatio azure_cloud_enforcer   choice road_token_patrol/Bru forced                   entry  59%  peak  78%  talisman  98%  bare   0%  veteran on appearance 100%  OK
   Foundatio azure_cloud_enforcer   encounter city_righteous_enf forced                   entry  59%  peak  78%  talisman  98%  bare   0%  veteran on appearance 100%  OK
@@ -1544,9 +1545,9 @@ Stones per fishing day (trip = 2 days, 100 trips per cell, ordinary casts, storm
   qingshi_village        Angler   jetty 3: 2.52/day avg (Spr 3.31, Sum 2.35, Aut 2.06, Win 2.38), rare in 72% of trips
   qingshi_village        Old Hand jetty 3: 3.12/day avg (Spr 3.80, Sum 2.65, Aut 3.00, Win 3.02), rare in 81% of trips
   gathering in qingshi_village: 2.26 stones/day at the best gather place (Mortal)
-  misty_forest           Novice   jetty 0: 1.50/day avg (Spr 1.49, Sum 1.64, Aut 1.83, Win 1.02), rare in 56% of trips
-  misty_forest           Angler   jetty 0: 1.83/day avg (Spr 1.79, Sum 1.96, Aut 2.28, Win 1.30), rare in 64% of trips
-  misty_forest           Old Hand jetty 0: 2.24/day avg (Spr 2.06, Sum 2.50, Aut 2.81, Win 1.59), rare in 72% of trips
+  misty_forest           Novice   jetty 0: 1.55/day avg (Spr 1.49, Sum 1.64, Aut 1.83, Win 1.26), rare in 58% of trips
+  misty_forest           Angler   jetty 0: 1.89/day avg (Spr 1.79, Sum 1.96, Aut 2.28, Win 1.54), rare in 66% of trips
+  misty_forest           Old Hand jetty 0: 2.36/day avg (Spr 2.06, Sum 2.50, Aut 2.81, Win 2.08), rare in 74% of trips
   gathering in misty_forest: 1.86 stones/day at the best gather place (Mortal)
   azure_peak             Novice   jetty 0: 1.48/day avg (Spr 1.52, Sum 1.31, Aut 1.22, Win 1.85), rare in 32% of trips
   azure_peak             Angler   jetty 0: 1.72/day avg (Spr 1.70, Sum 1.65, Aut 1.39, Win 2.15), rare in 38% of trips

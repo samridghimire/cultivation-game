@@ -141,3 +141,25 @@ func test_away_hint_keeps_long_item_name_whole() -> void:  # GFX-302
 	var line := "Season task for Qingshi: Gather 2 Qi Condensing Grass for the elder's tonic. at the Qi Pond (0/2), more"
 	var s := Guidance.short_hint(line, null)
 	assert_eq(s, "Season: Gather 2 Qi Condensing Grass 0/2")
+
+
+## C-451: the winter Ice Perch also bites at the forest pond, and the winter boar is a common roamer there.
+func test_winter_perch_bites_at_forest_jetty() -> void:
+	var c := _start()
+	var data: GameData = _gs().data
+	var line := Guidance.season_task_away_hint(c, data, FOREST, 275)
+	assert_true(line.contains("Ice Perch") and line.contains("Misty Pond Jetty"), line)
+
+
+func test_winter_boar_weight_in_forest() -> void:
+	var data: GameData = _gs().data
+	var total := 0.0
+	var boar := 0.0
+	for e: Dictionary in data.regions[FOREST]["roamers"]["enemies"]:
+		if e.has("min_realm") or (e.has("seasons") and not (e["seasons"] as Array).has("winter")):
+			continue
+		total += float(e["weight"])
+		if String(e["enemy"]) == "wild_boar":
+			boar += float(e["weight"])
+	assert_eq(boar, 8.0)
+	assert_true(boar / total > 0.5, "boar is over half of the winter pool")
