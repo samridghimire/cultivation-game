@@ -1224,6 +1224,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if method_offer != "" and not method_leads:
 		out.append(method_offer)
 	var home_call := ""
+	var hall_season := ""  # GUIDE-345
 	var sit := ""
 	var letter := ""
 	var congrats := ""
@@ -1237,6 +1238,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var away_task := season_task_away_hint(c, data, region_id, today)  # GUIDE-308
 		if away_task != "" and (home_call == "" or not home_call.contains("task")) and not (home_call != "" and away_task.contains(" days' travel")):  # SEASON-028: one reason to go home
 			out.append(away_task)
+			hall_season = away_task if _hall_season_lead(c, data, region_id, today) else ""
 		congrats = congratulate_hint(c, data, people, region_id, today)
 		if congrats != "":
 			out.append(congrats)
@@ -1439,6 +1441,8 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var leaders: PackedStringArray = []
 	if home_call != "":
 		leaders.append(home_call)
+	if hall_season != "" and home_call == "":
+		leaders.append(hall_season)  # GUIDE-345: right after the duties and the breakthrough line
 	for line in out:  # GUIDE-315/319: the candidate's tea or in-bag gift line (never the "on sale here" one), before the sitting line
 		if line.begins_with("Grow closer:") and line.ends_with("so they would join your sect.") and not line.contains("on sale here"):
 			leaders.append(line)
@@ -3163,6 +3167,18 @@ static func season_task_away_hint(c: CharacterData, data: GameData, region_id: S
 				if String(e.get("item", "")) == String(t.get("target", "")) and Exploration.in_season(e, season):
 					return "Season task for Qingshi: %s at the %s (%d/%d)%s" % [String(t["text"]).trim_suffix("."), pl["display_name"], n, int(t["count"]), tail]
 	return _season_task_trip_hint(c, data, region_id, today, progress, left, tail)
+
+
+## GUIDE-345: a sect member standing in their sect hall's region, with 20+ days of the season left and Qingshi within
+## family.json home_call.max_route_days, lifts the season-task line above friend and outing lines. Pure.
+static func _hall_season_lead(c: CharacterData, data: GameData, region_id: String, today: int) -> bool:
+	if c.is_rogue() or region_id == "" or region_id == SeasonTasks.REGION:
+		return false
+	if Sects.home_region(data, String(c.sect.get("id", ""))) != region_id or Calendar.days_left_in_season(today) < 20:
+		return false
+	var cfg: Dictionary = data.family.get("home_call", {})
+	var days := route_days(c, data, region_id, SeasonTasks.REGION)
+	return days >= 1 and days <= int(cfg.get("max_route_days", 12))
 
 
 ## SEASON-028: no place here serves an open season task, but Qingshi does and the trip fits the season
