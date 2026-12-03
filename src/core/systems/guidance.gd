@@ -1452,6 +1452,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 				at = i + 1
 		out.insert(mini(at + placed, out.size()), moved)
 		placed += 1
+	out = _lift_company_line(out, c, today)  # GUIDE-339
 	if home_gated:
 		out.append(home_hint)
 	out = _firsts_over_repeats(out, c, today, lecture_lead)
@@ -1460,6 +1461,54 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.append(coming)
 	if out.size() > limit:
 		out.resize(limit)
+	return out
+
+
+## GUIDE-339: life stats that show the player did something besides meditate (the derived "quiet stretch" check).
+const QUIET_ACTIVITY_STATS: Array[String] = ["fights_won", "fights_lost", "items_crafted", "missions_done", "commissions_done", "harvests", "foraged", "beasts_hunted", "lectures_attended", "festival_activities", "discoveries", "encounters", "realm_floors_cleared", "regions_visited", "breakthroughs", "bounties_done"]
+## GUIDE-339: a quiet stretch needs this many days into the season (the stats baseline is the season start).
+const QUIET_STRETCH_DAYS := 20
+## GUIDE-339: a meditation this recent (days) counts as "still meditating".
+const QUIET_RECENT_MEDITATION := 3
+
+
+## GUIDE-339: true when the player has done nothing but meditate since the season began (>= QUIET_STRETCH_DAYS in) and
+## meditated within QUIET_RECENT_MEDITATION days. Derived from last_meditated_day and the season-start stats: no new saved state.
+static func quiet_meditating(c: CharacterData, today: int) -> bool:
+	if today < 0 or c.last_meditated_day < today - QUIET_RECENT_MEDITATION:
+		return false
+	var into_season := 3 * Calendar.DAYS_PER_MONTH - 1 - Calendar.days_left_in_season(today)
+	if into_season < QUIET_STRETCH_DAYS or c.season_start_stats.is_empty():
+		return false
+	for key: String in QUIET_ACTIVITY_STATS:
+		if LifeStats.get_stat(c, key) != int(c.season_start_stats.get(key, 0)):
+			return false
+	return true
+
+
+## GUIDE-339: true when a line is a leader (urgent, season task, mission, floor, breakthrough, congratulate).
+static func _is_leader_line(line: String) -> bool:
+	for p: String in ["Treat your", "Only ", "You are ready to break through", "Season task", "Congratulate", "Take the mission", "Take a mission", "Report at", "Finish ", "Claim "]:
+		if line.begins_with(p):
+			return true
+	return line.contains(" task here") or line.contains(" tasks ") or line.contains("floor")
+
+
+## GUIDE-339: in a quiet meditating stretch with no leader line, lifts the best company line (Meditate beside > Grow closer
+## > Invite) to rank 2 (index 1). Never above rank 2, never when a leader line exists.
+static func _lift_company_line(out: PackedStringArray, c: CharacterData, today: int) -> PackedStringArray:
+	if out.size() < 3 or not quiet_meditating(c, today):
+		return out
+	for line in out:
+		if _is_leader_line(line):
+			return out
+	for prefix: String in ["Meditate beside", "Grow closer", "Invite "]:
+		for i in range(2, out.size()):
+			if out[i].begins_with(prefix):
+				var moved := out[i]
+				out.remove_at(i)
+				out.insert(1, moved)
+				return out
 	return out
 
 
