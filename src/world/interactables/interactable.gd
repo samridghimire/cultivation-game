@@ -706,7 +706,7 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 	var result := LabelLayout.resolve(rects, view, blockers, own, covers, own_cover, tops)
 	for i in ranked.size():
 		var node: Interactable = ranked[i]
-		if result[i].get("hidden", false):
+		if result[i].get("hidden", false) or hides_unplaced(node.is_person(), result[i]["faded"]):
 			node.crowd_hidden = true
 			node.screen_lift = 0.0
 			node.label_covered = false
@@ -924,6 +924,11 @@ static func clamp_labels(nodes: Array, bounds: Rect2, margin: float = 6.0) -> vo
 
 ## Left edge for a label of `width` so it stays inside [view_left, view_right] (WU-269); WU-694: 8 px margin so the name plate never touches the screen edge.
 ## WU-696: `pad_left` / `pad_right` are what the plate draws beyond the text (mark, pips, marker), so the whole plate stays inside.
+## WU-698: a person's plate that found no free spot is not drawn (a half-faded name across the road reads as a bug).
+static func hides_unplaced(is_person: bool, faded: bool) -> bool:
+	return is_person and faded
+
+
 static func clamp_label_left(left: float, width: float, view_left: float, view_right: float, margin: float = 8.0, pad_left: float = 0.0, pad_right: float = 0.0) -> float:
 	var lo := view_left + margin + pad_left
 	var hi := view_right - margin - pad_right - width

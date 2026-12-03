@@ -91,6 +91,7 @@ var _target_name := ""
 var _prompt_floating := false
 ## Labels keep this many px above the key strip (WU-441).
 const KEY_STRIP_CLEARANCE := 28.0
+const PANEL_LABEL_GAP := 8.0  # WU-698
 
 ## [action, caption] pairs shown in the key bar.
 const KEY_HINTS := [
@@ -1506,6 +1507,11 @@ static func lives_color(lives: int) -> Color:
 
 ## Screen-space rects of the visible status, Next-steps, log and key-bar panels (GFX-025):
 ## the world keeps place and NPC labels out from under them.
+## WU-698: labels keep 8 px clear of every HUD panel.
+static func padded_panel_rect(r: Rect2) -> Rect2:
+	return r.grow(PANEL_LABEL_GAP)
+
+
 func occupied_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for c: Control in [_status_panel, _guide_panel, _log_panel, _key_bar]:
@@ -1513,7 +1519,7 @@ func occupied_rects() -> Array[Rect2]:
 			var r := c.get_global_rect()
 			if c == _key_bar:
 				r = r.grow_side(SIDE_TOP, KEY_STRIP_CLEARANCE)  # WU-441: labels keep off the key strip
-			rects.append(r)
+			rects.append(padded_panel_rect(r))
 	if banner_showing():  # GFX-206: a label never hides behind the announcement ribbon
 		rects.append(_banner.ribbon_rect())
 	return rects
