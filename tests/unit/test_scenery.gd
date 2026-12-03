@@ -1133,3 +1133,34 @@ func test_label_band_width_is_measured() -> void:  # GFX-273
 	var wl := Scenery.label_bands(long)[0].size.x
 	assert_gt(wl, ws + 60.0, "a long name gets a much wider band")
 	assert_almost_eq(wl, Scenery.label_text_width("Grand Meditation Rock Pavilion") + 28.0, 0.01)
+
+
+## GFX-306: summer forests are green: few bare trees, dead trees never clump; the marsh keeps its dead trees.
+func test_dead_trees_do_not_clump_in_misty_forest() -> void:
+	var misty: Dictionary = data().regions["misty_forest"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("misty_forest")
+	var bare: Array[Vector2] = []
+	var trees := 0
+	for d in Scenery.place(misty, rng):
+		if d["kind"] != "tree":
+			continue
+		trees += 1
+		if Scenery.tree_look("Summer", 1, Color("183427"), String(d.get("tree_kind", "round")), false)["bare"]:
+			bare.append(d["pos"])
+	assert_true(float(bare.size()) / float(trees) <= 0.08, "bare fraction %d/%d" % [bare.size(), trees])
+	for i in bare.size():
+		for j in range(i + 1, bare.size()):
+			assert_true(bare[i].distance_to(bare[j]) >= 64.0, "two bare trees within 64 px")
+
+
+func test_spread_dead_trees_converts_close_ones() -> void:
+	var items: Array[Dictionary] = [
+		{"kind": "tree", "pos": Vector2(100, 100), "tree_kind": "dead"},
+		{"kind": "tree", "pos": Vector2(150, 100), "tree_kind": "dead"},
+		{"kind": "tree", "pos": Vector2(600, 100), "tree_kind": "dead"},
+	]
+	Scenery.spread_dead_trees(items, {"pine": 12, "dead": 1})
+	assert_eq(items[0]["tree_kind"], "dead")
+	assert_eq(items[1]["tree_kind"], "pine")
+	assert_eq(items[2]["tree_kind"], "dead")

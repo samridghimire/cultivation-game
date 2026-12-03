@@ -107,7 +107,39 @@ static func place(region: Dictionary, rng: RandomNumberGenerator) -> Array[Dicti
 	var rows := clampi(int(cfg.get("edge_belt", 0)), 0, MAX_EDGE_BELT)
 	if rows > 0:
 		_place_edge_belt(out, cfg, Color(String(cfg["tree_color"])), rows, size, blocked, spots, rng)
+	spread_dead_trees(out, cfg.get("tree_kinds", {}))
 	return out
+
+
+## GFX-306: dead trees never clump. A "dead" tree within DEAD_TREE_GAP of an earlier dead tree becomes the region's most
+## common other kind (no rng draw, so layouts stay stable). Regions whose kinds are all dead (none do) are left alone.
+const DEAD_TREE_GAP: float = 200.0
+
+static func spread_dead_trees(items: Array[Dictionary], kinds: Variant) -> void:
+	if not (kinds is Dictionary):
+		return
+	var fallback := ""
+	var best := -1.0
+	for k: Variant in (kinds as Dictionary).keys():
+		if String(k) != "dead" and float(kinds[k]) > best:
+			best = float(kinds[k])
+			fallback = String(k)
+	if fallback == "":
+		return
+	var kept: Array[Vector2] = []
+	for it in items:
+		if String(it.get("tree_kind", "")) != "dead":
+			continue
+		var pos: Vector2 = it["pos"]
+		var near := false
+		for q in kept:
+			if q.distance_to(pos) < DEAD_TREE_GAP:
+				near = true
+				break
+		if near:
+			it["tree_kind"] = fallback
+		else:
+			kept.append(pos)
 
 
 ## GFX-089: rows of trees hugging all four map edges so a forest closes in; skips blocked spots (path gaps).
