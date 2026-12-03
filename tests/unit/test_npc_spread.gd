@@ -104,3 +104,21 @@ func test_clear_label_overlaps_keeps_off_the_player() -> void:
 	var out := Npcs.clear_label_overlaps(stands, [] as Array[Vector2], sz, player)
 	assert_true(out[0] != stands[0])
 	assert_true(not Npcs.label_collides(out[0], sz[0], out, player))
+
+
+## GFX-304: nobody's haunt (not even Fisher Pei's by the Village Pond Jetty) lands inside a pond landmark.
+func test_no_haunt_inside_a_pond() -> void:
+	var bad: Array[String] = []
+	for rid: String in data().regions:
+		var region: Dictionary = data().regions[rid]
+		for lm: Dictionary in region.get("map", {}).get("landmarks", []):
+			if str(lm.get("kind", "")) != "pond":
+				continue
+			var sz: Array = lm["size"]
+			var rect := Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - Vector2(float(sz[0]), float(sz[1])) / 2.0, Vector2(float(sz[0]), float(sz[1])))
+			for day in [1, 7, 10, 40]:
+				var stands := Npcs.haunt_positions(_people(12), region, day, 16)
+				for id: String in stands:
+					if rect.has_point(stands[id]):
+						bad.append("%s d%d %s" % [rid, day, id])
+	assert_eq(bad.size(), 0, "; ".join(bad.slice(0, 6)))

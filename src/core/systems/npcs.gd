@@ -984,6 +984,11 @@ static func _haunt_blocked(region: Dictionary) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for r in Scenery.landmark_rects(region, true):
 		out.append(r.grow(HAUNT_KEEP_OUT))
+	for lm: Dictionary in region.get("map", {}).get("landmarks", []):  # GFX-304: nobody stands in a pond
+		if String(lm.get("kind", "")) == "pond":
+			var sz: Array = lm["size"]
+			var size := Vector2(float(sz[0]), float(sz[1]))
+			out.append(Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - size / 2.0, size).grow(4.0))
 	for p: Dictionary in region.get("places", []) + region.get("abodes", []):
 		out.append(_rect_of(p).grow(HAUNT_KEEP_OUT))
 	if region.has("family_home"):
