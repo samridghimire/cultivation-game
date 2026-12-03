@@ -143,6 +143,14 @@ static func blow_phrase(damage: int, max_hp: int) -> String:
 	return ": a " + BLOW_WORD_CRUSHING
 
 
+## C-455: the line that ends a won fight; enemies.json `defeat_line` ({foe} = capitalised name) or the plain fallback.
+static func defeat_line(enemy: Dictionary, foe_cap: String) -> String:
+	var line: String = String(enemy.get("defeat_line", ""))
+	if line == "":
+		return "%s collapses." % foe_cap
+	return line.replace("{foe}", foe_cap)
+
+
 ## Fights to the end. Returns {victory, draw, escaped, rounds, log, player_hp,
 ## player_max_hp, enemy_hp, enemy_max_hp, talismans_used}. Readied combat
 ## talismans (CombatTalismans) strike first, shield the player, or turn a
@@ -254,7 +262,7 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 				lines.append("%s yields." % foe_cap)
 		else:
 			if not quiet:
-				lines.append("%s collapses." % foe_cap)
+				lines.append(defeat_line(enemy, foe_cap))
 	elif draw:
 		if not quiet:
 			lines.append("Neither side can finish the fight. You disengage.")
