@@ -667,7 +667,9 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		for t: String in ["Season (Qingshi): %s at %s %s" % [away.get_string(1), away.get_string(2), away.get_string(3)], "Season (Qingshi): %s %s" % [away.get_string(1), away.get_string(3)]]:
 			if t.length() <= SHORT_HINT_CHARS:
 				return t
-		return "Season (Qingshi): %s" % away.get_string(3)
+		# GUIDE-338: never the bare count; keep the task cut at a word and the n/m.
+		var away_budget := SHORT_HINT_CHARS - "Season (Qingshi):  ".length() - away.get_string(3).length()
+		return "Season (Qingshi): %s %s" % [cut_at_word(away.get_string(1), away_budget), away.get_string(3)]
 	# GUIDE-311: "Invite <name> into the <sect>[ in <region>]: you would train together" -> "Invite <name> to your sect"
 	re.compile("^Invite (.+?) into the .+?: you would train together")
 	var invite := re.search(line)
@@ -9156,8 +9158,18 @@ static func season_status_line(data: GameData, region_id: String, tasks: Array, 
 		var text := SeasonTasks.with_where(String(left[0]["text"]), String(left[0].get("where", "")))
 		return "One more for %s: %s" % [season_name, text]
 	var done := tasks.size() - left.size()
+	var head := "%s tasks %d/%d: " % [season_name.substr(0, 1).to_upper() + season_name.substr(1), done, tasks.size()]
 	var short := cut_at_word(String(left[0]["text"]), 28)
-	return "%s tasks %d/%d: %s" % [season_name.substr(0, 1).to_upper() + season_name.substr(1), done, tasks.size(), short]
+	# GUIDE-338: name the place when the task has one; the place survives before the item does.
+	var where := String(left[0].get("where", ""))
+	if where != "" and not where.begins_with("("):
+		var place := where.trim_prefix("at the ").trim_prefix("at ")
+		var full := "%s%s at %s" % [head, String(left[0]["text"]).trim_suffix("."), place]
+		if full.length() <= 70:
+			return full
+		var item := cut_at_word(String(left[0]["text"]).trim_suffix("."), maxi(10, 70 - head.length() - place.length() - 4))
+		return "%s%s at %s" % [head, item, place]
+	return head + short
 
 
 ## SIM-048: what the HUD's Next steps card shows with `hint_count` lines (default 2): the goal, the hunt, the season line, then the
@@ -9173,12 +9185,19 @@ static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData,
 	if hunt != "":
 		out.append(hunt)
 	var season := season_status_line(data, region_id, season_tasks, SeasonTasks.season_name(today))
+	var hints := hints(c, data, density, hint_count + 2, people, flags, region_id, today, favor, true)
+	var shown: Array = drop_goal_echoes(goal, hints).slice(0, hint_count)
+	# GUIDE-338: one season line. The soft "<Season> tasks n/m" status line yields to a visible season hint.
+	if season != "" and " tasks " in season and not season.contains(" task here: "):
+		for h: String in shown:
+			if h.begins_with("Season task") or h.begins_with("Season ("):
+				season = ""
+				break
 	if season != "":
 		out.append(season)
-	var hints := hints(c, data, density, hint_count + 2, people, flags, region_id, today, favor, true)
-	for h: String in drop_goal_echoes(goal, hints).slice(0, hint_count):
+	for h: String in shown:
 		# GUIDE-336: the "task here" status line already says it; no second "Season task ..." line for the same task.
-		if season.contains(" task here: ") and h.begins_with("Season task"):
+		if season.contains(" task here: ") and (h.begins_with("Season task") or h.begins_with("Season (")):
 			continue
 		out.append(h)
 	return out

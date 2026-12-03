@@ -72,3 +72,27 @@ func test_next_steps_show_the_task_once() -> void:
 		if l.contains("Lotus Bass"):
 			n += 1
 	assert_true(n <= 1, "Lotus Bass shown %d times: %s" % [n, str(lines)])
+
+
+func test_guide_338_away_short_form_keeps_task_and_count() -> void:
+	var line := "Season task for Qingshi: Land a Peach-Blossom Carp for the spring feast at the Village Pond Jetty (0/1), 12 days left"
+	var s := Guidance.short_hint(line, _gs().data)
+	assert_true(s.length() <= Guidance.SHORT_HINT_CHARS, s)
+	assert_true(s.ends_with(" 0/1"), s)
+	assert_true(s.length() > "Season (Qingshi):  0/1".length() + 3, s)
+
+
+func test_guide_338_status_line_names_place_and_card_has_one_season_line() -> void:
+	var c := _start()
+	var gs := _gs()
+	var day := _summer()
+	var tasks: Array = SeasonTasks.list(c, gs.data, day)
+	var lines := Guidance.visible_next_steps(c, gs.data, null, 1.0, gs.npcs, gs.world_flags, FOREST, day, {}, tasks, 4)
+	var n := 0
+	for l: String in lines:
+		if l.begins_with("Season") or l.contains(" task here") or l.contains(" tasks "):
+			n += 1
+	assert_true(n <= 1, "season lines: %s" % str(lines))
+	var fake: Array = [{"text": "Land a Peach-Blossom Carp.", "done": false, "region": "x", "where": "at the Village Pond Jetty"}, {"text": "B", "done": true}, {"text": "C", "done": true}]
+	var st := Guidance.season_status_line(gs.data, SeasonTasks.REGION, fake, "spring")
+	assert_true(st.contains("Village Pond Jetty"), st)

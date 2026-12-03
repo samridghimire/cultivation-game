@@ -8354,7 +8354,13 @@ func test_visible_next_steps_matches_the_hud() -> void:
 	if one_left != "":
 		expected.append(one_left)
 	var hints := Guidance.hints(c, d, density, 4, {}, {}, region, day, {}, true)
-	for h: String in Guidance.drop_goal_echoes(goal, hints).slice(0, 2):
+	var shown: Array = Guidance.drop_goal_echoes(goal, hints).slice(0, 2)
+	# GUIDE-338: a visible "Season task" hint replaces the soft status line (the HUD does the same).
+	for h: String in shown:
+		if h.begins_with("Season task") and one_left.contains(" tasks "):
+			expected.remove_at(expected.find(one_left))
+			break
+	for h: String in shown:
 		expected.append(h)
 	var got := Guidance.visible_next_steps(c, d, null, density, {}, {}, region, day, {}, tasks)
 	assert_eq(got, expected)
