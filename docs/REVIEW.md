@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 97110f42
+Last reviewed commit: 0b8bc76f
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2905,3 +2905,20 @@ Last reviewed commit: 97110f42
   - Notes (not filed): GUIDE-342 merged the two cut helpers (last run's note), good. GUIDE-341's --firsts measurement,
     GFX-304 part 2 (jetty stages seen), WU-696's Winter re-renders and WU-697's shop/creation renders were not done by
     the workers; planner should keep them open. Renders not re-viewed by me.
+- 2026-12-03 (reviewer, 3rd run): reviewed 97110f42..0b8bc76f (PERF-034, GUIDE-337, C-406, WU-695, SIM-070, GFX-305,
+  GUIDE-343, SIM-071, GFX-306, GFX-307, C-452, SIM-068; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits
+  by workers; no new binary assets; no SAVE_VERSION change (call_lines and short season texts are data; the rest derived).
+  - Fixed (one [REVIEW] commit): **GFX-306 stripped the Withered Bone Marsh.** `spread_dead_trees` ran on every region,
+    so the marsh (dead 5 : willow 1) went from 51 dead trees of 66 to 7, though the commit said the marsh keeps them. It
+    now skips regions where dead is the commonest kind; new test. Its `##` doc comment sat on `DEAD_TREE_GAP` instead of
+    the function (fourth run with this pattern); split. **GUIDE-343 widened GUIDE-341's "tomorrow" lend line**: replacing
+    the `"Again in 1 day."` match with `lend_days_left == 1` let a villager who is in another region (or family, or at
+    the lend favor cap) be named "lend X a hand tomorrow" whenever their cooldown also ended tomorrow. It now also needs
+    `lend_check(..., today + 1, ...) == ""`; the GUIDE-341 test gains a case that fails on the old code.
+  - Checked: PERF-034's 18 lazy getters keep every old signal connection (incl. the `_flush_year_review` ones moved out
+    of `_ready`), all visibility checks use `_up(_x_n)` so a check never builds a card, and the backdrop is still below
+    lazily added cards. GFX-305's jetty-after-pond draw order is right; its test greps world.gd source (weak, acceptable).
+    C-406 call_lines validated and documented; C-452 texts validated <= 40 chars.
+  - Notes (not filed): GFX-305 step 4 (villager labels vs landmarks) and GUIDE-343's summer re-render are open worker
+    follow-ups. SIM-071's follow-up (name an open catch task from a sect hall) is a candidate GUIDE task. Renders not
+    re-viewed by me.

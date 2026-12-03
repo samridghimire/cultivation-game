@@ -111,10 +111,13 @@ static func place(region: Dictionary, rng: RandomNumberGenerator) -> Array[Dicti
 	return out
 
 
-## GFX-306: dead trees never clump. A "dead" tree within DEAD_TREE_GAP of an earlier dead tree becomes the region's most
-## common other kind (no rng draw, so layouts stay stable). Regions whose kinds are all dead (none do) are left alone.
+## GFX-306: how close two dead trees may stand before the later one is turned into a living kind.
 const DEAD_TREE_GAP: float = 200.0
 
+
+## GFX-306: dead trees never clump. A "dead" tree within DEAD_TREE_GAP of an earlier dead tree becomes the region's most
+## common other kind (no rng draw, so layouts stay stable). Regions where dead is the commonest kind (the Withered Bone
+## Marsh) or the only kind are left alone: their bare trees are the look.
 static func spread_dead_trees(items: Array[Dictionary], kinds: Variant) -> void:
 	if not (kinds is Dictionary):
 		return
@@ -124,7 +127,7 @@ static func spread_dead_trees(items: Array[Dictionary], kinds: Variant) -> void:
 		if String(k) != "dead" and float(kinds[k]) > best:
 			best = float(kinds[k])
 			fallback = String(k)
-	if fallback == "":
+	if fallback == "" or float((kinds as Dictionary).get("dead", 0.0)) >= best:  # review: a dead-heavy marsh keeps its bare trees
 		return
 	var kept: Array[Vector2] = []
 	for it in items:

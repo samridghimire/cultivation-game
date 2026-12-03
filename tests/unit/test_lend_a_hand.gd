@@ -96,6 +96,17 @@ func test_make_friend_waits_for_cooldown() -> void:
 		flags["lend_" + id] = 4  # 6 days ago, cooldown 7
 	var tomorrow := Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 10, {})
 	assert_true(tomorrow.begins_with("Make a friend: lend ") and tomorrow.contains(" a hand tomorrow ("), tomorrow)
+	# review: the "tomorrow" villager must be one only the cooldown blocks (here, not family, under the favor cap).
+	var named := ""
+	for id: String in d.npcs:
+		if tomorrow.contains("lend %s a hand" % npcs[id].name):
+			named = id
+	assert_eq(Npcs.region_of(npcs[named], d), "qingshi_village", tomorrow)
+	for id: String in d.npcs:
+		flags["lend_" + id] = 4 if Npcs.region_of(npcs[id], d) != "qingshi_village" else 10
+	assert_eq(Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 10, {}), "", "a villager elsewhere is never 'tomorrow'")
+	for id: String in d.npcs:
+		flags["lend_" + id] = 4
 	for id: String in d.npcs:
 		flags["lend_" + id] = 3  # 7 days ago
 	var ready := Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 10, {})

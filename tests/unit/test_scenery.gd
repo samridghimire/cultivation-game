@@ -1164,3 +1164,24 @@ func test_spread_dead_trees_converts_close_ones() -> void:
 	assert_eq(items[0]["tree_kind"], "dead")
 	assert_eq(items[1]["tree_kind"], "pine")
 	assert_eq(items[2]["tree_kind"], "dead")
+
+
+## review (GFX-306): the Withered Bone Marsh (dead 5 : willow 1) keeps its bare trees; spreading is for green regions only.
+func test_marsh_keeps_its_dead_trees() -> void:
+	var marsh: Dictionary = data().regions["withered_bone_marsh"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("withered_bone_marsh")
+	var dead := 0
+	var trees := 0
+	for d in Scenery.place(marsh, rng):
+		if d.has("tree_kind"):
+			trees += 1
+			if String(d["tree_kind"]) == "dead":
+				dead += 1
+	assert_true(trees > 0 and float(dead) / float(trees) >= 0.5, "dead %d/%d" % [dead, trees])
+	var items: Array[Dictionary] = [
+		{"kind": "tree", "pos": Vector2(100, 100), "tree_kind": "dead"},
+		{"kind": "tree", "pos": Vector2(150, 100), "tree_kind": "dead"},
+	]
+	Scenery.spread_dead_trees(items, {"dead": 5, "willow": 1})
+	assert_eq(items[1]["tree_kind"], "dead")

@@ -3301,7 +3301,7 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 			if f > best_favor:
 				best = id
 				best_favor = f
-		elif Folk.lend_days_left(npc, data, flags, today) == 1 and f > soon_favor:
+		elif Folk.lend_days_left(npc, data, flags, today) == 1 and Folk.lend_check(c, npc, data, flags, today + 1, f, region_id) == "" and f > soon_favor:  # review: only the cooldown blocks today
 			soon = id
 			soon_favor = f
 		if lend_why != "" and any_acq and f > gift_best_favor and Npcs.region_of(npc, data) == region_id:  # FOLK-057: a gift needs them here
