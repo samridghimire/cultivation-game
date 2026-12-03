@@ -261,10 +261,10 @@ static func frozen_pond(px: Vector2i, water: Color) -> ImageTexture:
 	return tex
 
 
+const BANK_LINE := Color("6d8aa6")  ## GFX-308: the dark outer bank line of a frozen stream
+
+
 ## GFX-116: a stream frozen over: pale ice, a few 1-px white crack lines along its length, snow lips on both banks.
-const BANK_LINE := Color("6d8aa6")
-
-
 static func frozen_stream(px: Vector2i) -> ImageTexture:
 	var key := "frozen_stream|%s" % px
 	if _cache.has(key):

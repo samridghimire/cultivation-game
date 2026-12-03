@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 0b8bc76f
+Last reviewed commit: b98ed58b
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2922,3 +2922,19 @@ Last reviewed commit: 0b8bc76f
   - Notes (not filed): GFX-305 step 4 (villager labels vs landmarks) and GUIDE-343's summer re-render are open worker
     follow-ups. SIM-071's follow-up (name an open catch task from a sect hall) is a candidate GUIDE task. Renders not
     re-viewed by me.
+- 2026-12-03 (reviewer, 4th run): reviewed 0b8bc76f..b98ed58b (PERF-035, GUIDE-340, SIM-072, WU-699 part 1, WU-698,
+  GUIDE-344, C-453, SIM-073, C-455, WU-700, GFX-308, GUIDE-345; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets; no SAVE_VERSION change (defeat_line, label_offset and encounters are data).
+  - Fixed (one [REVIEW] commit): misplaced `##` doc comments again (fifth run with this pattern): WU-698 put
+    `padded_panel_rect` and `hides_unplaced` between `occupied_rects` / `clamp_label_left` and their doc comments, GFX-308
+    put `BANK_LINE` between `frozen_stream` and its doc comment. Each doc comment is back on its own function.
+  - Checked: PERF-035 keeps every old signal connection of the four lazy modals (incl. `_open_pending_respawn` and the
+    deferred `_flush_year_review`), every visibility check uses `_up(_x_n)`, close calls are null-guarded and
+    `encounter_choice_resolved` no longer builds the window just to close it. C-453's 12 encounters each set their
+    `blocked_by_flag` on every choice. C-455 `defeat_line` validated (<= 90 chars) and documented; every line starts with
+    {foe}. SIM-073's `_breakthrough_leads` keeps injuries/lifespan/artifact/report lines above it. GUIDE-345's hall line is
+    moved by the existing leaders pass, never duplicated. GUIDE-344's budgeted cut uses HUD.HINT_MAX_CHARS (84).
+  - Notes (not filed): WU-698 hides a faded person plate; a highlighted NPC under a HUD panel now loses its plate rather
+    than drawing faded (the target prompt still names them). WU-700's `fit_log` reads `get_content_height()` right after
+    appending text, before layout; if it reads stale the log is just shorter and scrolls. Open worker follow-ups: WU-699
+    items 1-3, WU-698/WU-700/GUIDE-344 renders, PERF-035 before/after numbers, SIM-073 target (median ~1490 vs 900) not met.

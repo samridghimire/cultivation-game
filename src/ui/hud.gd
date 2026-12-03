@@ -1505,13 +1505,13 @@ static func lives_color(lives: int) -> Color:
 	return UIStyle.CATEGORY_COLORS["warning"] if lives == 1 else Color.WHITE
 
 
-## Screen-space rects of the visible status, Next-steps, log and key-bar panels (GFX-025):
-## the world keeps place and NPC labels out from under them.
 ## WU-698: labels keep 8 px clear of every HUD panel.
 static func padded_panel_rect(r: Rect2) -> Rect2:
 	return r.grow(PANEL_LABEL_GAP)
 
 
+## Screen-space rects of the visible status, Next-steps, log and key-bar panels (GFX-025):
+## the world keeps place and NPC labels out from under them.
 func occupied_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for c: Control in [_status_panel, _guide_panel, _log_panel, _key_bar]:
