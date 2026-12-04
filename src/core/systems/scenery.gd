@@ -2086,6 +2086,8 @@ static func tree_look(season: String, seed_value: int, base: Color = Color("2e5a
 	var h := absi(seed_value * 2654435761) % 1000
 	match kind:
 		"dead":
+			if season == "Autumn" and dead_tree_amber(seed_value):
+				return {"canopy": Color("b8802e"), "bare": true, "snow": false, "blossoms": 0, "leaves": 0}  # GFX-311
 			return {"canopy": Color("8a7f6a"), "bare": true, "snow": season == "Winter", "blossoms": 0, "leaves": 0}
 		"pine", "bamboo":
 			var evergreen := base.lightened(0.12) if season == "Spring" else base
@@ -2107,6 +2109,21 @@ static func tree_look(season: String, seed_value: int, base: Color = Color("2e5a
 		"Winter":
 			return {"canopy": Color("6b5a48"), "bare": true, "snow": true, "blossoms": 0, "leaves": 0}
 	return {"canopy": base, "bare": false, "snow": false, "blossoms": 0, "leaves": 0}
+
+
+## GFX-311: in autumn about half the bare trees keep amber twigs (deterministic by position seed, no rng).
+static func dead_tree_amber(seed_value: int) -> bool:
+	return (absi(seed_value * 2654435761) / 7) % 2 == 0
+
+
+## GFX-311: a pond's water by season: spring fresher green, autumn browner (tea-coloured), else unchanged.
+static func pond_season_tint(base: Color, season: String) -> Color:
+	match season:
+		"Spring":
+			return base.lerp(Color("5fae6a"), 0.25)
+		"Autumn":
+			return base.lerp(Color("8a6a3a"), 0.4)
+	return base
 
 
 ## Crop-row colour of the big field in `season` (alpha 0 in winter: bare furrows).

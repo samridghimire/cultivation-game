@@ -1215,3 +1215,20 @@ func test_sect_gate_has_posts_and_crossbeams() -> void:
 	for b: Rect2 in parts["beams"]:
 		assert_true(b.size.x > (parts["roof"] as Rect2).size.x, "beam wider than the roof")
 		assert_true(gr.encloses(b), "gate rect holds the beam")
+
+
+## GFX-311: marsh ponds are greener in spring and tea-brown in autumn; about half the bare trees go amber in autumn.
+func test_pond_season_tint_and_amber_dead_trees() -> void:
+	var base := Color("3f7fa8")
+	assert_true(Scenery.pond_season_tint(base, "Summer") == base)
+	assert_true(Scenery.pond_season_tint(base, "Spring").g > base.g)
+	assert_true(Scenery.pond_season_tint(base, "Autumn").r > base.r)
+	assert_true(Scenery.pond_season_tint(base, "Autumn").b < base.b)
+	var amber := 0
+	for i in 100:
+		var look := Scenery.tree_look("Autumn", i * 31, Color("2e5a2a"), "dead")
+		assert_true(bool(look["bare"]))
+		if (look["canopy"] as Color).is_equal_approx(Color("b8802e")):
+			amber += 1
+		assert_true(Scenery.tree_look("Summer", i, Color("2e5a2a"), "dead")["canopy"] == Color("8a7f6a"))
+	assert_true(amber > 20 and amber < 80, "amber %d" % amber)

@@ -3106,6 +3106,7 @@ func _draw_landmark(lm: Dictionary) -> void:
 				water = _yards["roof"][li]  # GFX-127: a house takes its roof colour through the tint
 		var shape: Dictionary = {}
 		if lm["kind"] == "pond":
+			water = Scenery.pond_season_tint(water, _season)  # GFX-311
 			shape = {"seed": hash(str(lm["pos"]))}  # GFX-135: a ragged, per-pond shoreline
 		elif lm["kind"] == "stream":
 			var horizontal := size.x >= size.y
