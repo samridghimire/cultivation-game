@@ -72,6 +72,7 @@ extends SceneTree
 ## GFX-023: append `-- --celebration` for celebration.png (wedding lanterns and red sashes).
 ## WU-223: append `-- --gather-note` for the Village Herb Slope menu in each season: gather_note_<season>.png.
 ## WU-404: shots open through the HUD's _update_modal, so the dim backdrop and hidden prompt show.
+## WU-702: `--combat-lose` also renders combat_report_lose.png (a lost roamer fight).
 ## append `-- --fight=cultivator` for combat_report_cultivator.png (GFX-020); GFX-211: `--fight=<enemy_id>[,<id>...]` renders combat_report_<id>.png per foe.
 ## GFX-221: `--lend=<npc_id>[,<id>...]` renders lend_<id>.png, the "Helping ..." card with the player beside the villager.
 ## GFX-213: `--meditate` renders meditate.png, mid time-skip overlay (seated player, qi motes, glow).
@@ -1164,6 +1165,13 @@ func _start() -> void:
 					report.tick()
 				return
 			report.skip(),  # WU-262: close() refuses while the playback runs, so the report covered later shots
+			"close": report.close})
+	if OS.get_cmdline_user_args().has("--combat-lose"):  # WU-702: a lost roamer fight: combat_report_lose.png
+		shots.append({"name": "combat_report_lose", "open": func() -> void:
+			gs.rng.seed = 11
+			gs.player.injuries.clear()
+			gs.fight("blood_eyed_wolf")
+			report.skip(),
 			"close": report.close})
 	for action: String in ["toggle_journal", "toggle_inventory", "toggle_character_sheet"]:
 		if hud.get("_screens").has(action):

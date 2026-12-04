@@ -432,7 +432,7 @@ func _draw() -> void:
 			pc.a = 0.8
 			draw_rect(plate, pc)
 			var font := ThemeDB.fallback_font
-			draw_string(font, Vector2(plate.position.x + 4.0, plate.end.y - 8.0), "Defeated", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("e8d9b0"))
+			draw_string(font, Vector2(plate.position.x + 4.0, plate.end.y - 8.0), "Defeated", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, defeated_tag_color(who))
 
 
 ## WU-561: the ground shadow of fighter `who` as a rect (x = its extent): under the body where it stands, and
@@ -471,6 +471,11 @@ func lying_pad() -> float:
 	if img == null:
 		return 0.0
 	return float(img.get_used_rect().position.y) * z * BEAST_LIE_SCALE
+
+
+## WU-702: the "Defeated" tag's text colour: the loss colour when it is you who lies there, parchment for a beast or foe.
+static func defeated_tag_color(who: int) -> Color:
+	return UIStyle.CATEGORY_COLORS["danger"] if who == 0 else Color("e8d9b0")
 
 
 ## The "Defeated" plate: centred on the lying body, its bottom TAG_GAP above the body's top (WU-547).

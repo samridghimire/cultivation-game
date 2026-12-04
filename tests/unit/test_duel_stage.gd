@@ -411,3 +411,9 @@ func test_fallen_beast_rests_on_shadow() -> void:
 	assert_true(absf(sh.get_center().y - (base - st.lying_pad())) <= 4.0)
 	assert_true(st.lying_pad() >= 0.0)
 	st.free()
+
+
+## WU-702: the player's "Defeated" tag is in the loss colour; the foe's stays parchment.
+func test_defeated_tag_color_marks_the_player_loss() -> void:
+	assert_eq(DuelStage.defeated_tag_color(0), UIStyle.CATEGORY_COLORS["danger"])
+	assert_eq(DuelStage.defeated_tag_color(1), Color("e8d9b0"))
