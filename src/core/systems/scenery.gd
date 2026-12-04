@@ -2255,6 +2255,43 @@ static func terrace_plant_colors(variant: String, plant: Color, tint: Color) -> 
 	return [tint.lerp(plant, 0.25), plant.darkened(0.1)]
 
 
+## GFX-310: the Orchid Terraces' growth stage for a ground season ("Spring"/"Summer"/"Autumn"/"Winter"): buds, bloom, stalks, bare.
+static func orchid_stage(ground_season: String) -> String:
+	match ground_season:
+		"Spring":
+			return "buds"
+		"Autumn":
+			return "stalks"
+		"Winter":
+			return "bare"
+	return "bloom"
+
+
+## GFX-310: the pixels one orchid crop at `p` draws in `stage`, as [{rect: Rect2, color: Color}] (empty when bare). Bloom is
+## the long-standing two-tuft look with a violet heart; buds are small pale-green tufts with a pink pixel on every tinted one;
+## stalks are thin dry straw lines.
+static func orchid_crop_rects(p: Vector2, tinted: bool, stage: String, plant: Color) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	match stage:
+		"bloom":
+			var cols := terrace_plant_colors("orchid", plant, Color.WHITE)
+			var col: Color = cols[0] if tinted else cols[1]
+			out.append({"rect": Rect2(p.x, p.y - 2.0, 2.0, 3.0), "color": col})
+			out.append({"rect": Rect2(p.x + 2.0, p.y - 3.0, 2.0, 3.0), "color": col.lightened(0.25)})
+			if tinted:
+				out.append({"rect": Rect2(p.x + 2.0, p.y - 3.0, 1.0, 1.0), "color": Color("a678d8")})
+		"buds":
+			var green := Color("a9c98a") if tinted else Color("86ac6c")
+			out.append({"rect": Rect2(p.x, p.y - 1.0, 2.0, 2.0), "color": green})
+			if tinted:
+				out.append({"rect": Rect2(p.x + 1.0, p.y - 2.0, 1.0, 1.0), "color": Color("e9a8c0")})
+		"stalks":
+			out.append({"rect": Rect2(p.x, p.y - 3.0, 1.0, 4.0), "color": Color("a08a5a") if tinted else Color("8a7650")})
+			if tinted:
+				out.append({"rect": Rect2(p.x + 2.0, p.y - 2.0, 1.0, 3.0), "color": Color("8a7650")})
+	return out
+
+
 ## GFX-167: the x extents (left, right) of each band, for tests and the renderer.
 static func terrace_band_spans(bands: Array[PackedVector2Array]) -> Array[Vector2]:
 	var out: Array[Vector2] = []

@@ -424,6 +424,7 @@ const STELE_SIZES: Array[int] = [13, 12, 11]  ## font sizes tried, largest first
 const POST_H := 64.0  ## post height above its foot line (GFX-076)
 const POST_BASE := 8.0  ## plinth below the foot line
 const ROOF_W := 40.0
+const BEAM_W := 52.0  ## GFX-310: the crossbeams are wider than the roof, so the gate reads as two posts and a lintel
 const GATE_KEEP := 24.0  ## decor and idle villagers stay this far off the gate
 const DECOR_KEEP := 40.0  ## GFX-082: trees and rocks stay this far off the gate and every travel place
 
@@ -484,6 +485,7 @@ static func gate_parts(g: Dictionary) -> Dictionary:
 	var roof_end := south_foot - POST_H
 	var board_w := float(board_layout(String(g.get("name", "")), ThemeDB.fallback_font)["w"])
 	return {
+		"beams": [Rect2(gx - BEAM_W / 2.0, top - 2.0, BEAM_W, 7.0), Rect2(gx - BEAM_W / 2.0, roof_end - 2.0, BEAM_W, 7.0)],  # GFX-310: a crossbeam over each post
 		"roof": Rect2(gx - ROOF_W / 2.0, top, ROOF_W, roof_end - top),
 		"posts": [Rect2(gx - 13.0, top, 26.0, POST_H + POST_BASE), Rect2(gx - 13.0, roof_end, 26.0, POST_H + POST_BASE)],
 		"stele": Rect2(gx - board_w / 2.0, roof_end + POST_H + POST_BASE + 4.0, board_w, 22.0),  # WU-696: below the south post, not over it
@@ -497,6 +499,8 @@ static func gate_rect(g: Dictionary) -> Rect2:
 	r = r.merge(parts["stele"])
 	for p: Rect2 in parts["posts"]:
 		r = r.merge(p)
+	for b: Rect2 in parts["beams"]:
+		r = r.merge(b)
 	return r
 
 
@@ -546,6 +550,12 @@ static func draw_gate(ci: CanvasItem, g: Dictionary, font: Font) -> void:
 			ci.draw_rect(Rect2(ex, ey, 6.0, 4.0), roof.lightened(0.3))
 	for post: Rect2 in posts:
 		_draw_post(ci, post, wood, dark)
+	ci.draw_line(Vector2(band.get_center().x, band.position.y + 2.0), Vector2(band.get_center().x, band.end.y - 8.0), roof.lightened(0.4), 2.0)  # GFX-310: the roof ridge
+	for beam: Rect2 in parts["beams"]:  # GFX-310: a lintel over each post, with its sect-coloured end caps
+		ci.draw_rect(beam.grow(1.0), dark)
+		ci.draw_rect(beam, wood.lightened(0.1))
+		ci.draw_rect(Rect2(beam.position.x, beam.position.y, 6.0, beam.size.y), roof.lightened(0.2))
+		ci.draw_rect(Rect2(beam.end.x - 6.0, beam.position.y, 6.0, beam.size.y), roof.lightened(0.2))
 	var board: Rect2 = parts["stele"]
 	ci.draw_rect(board.grow(2.0), dark)
 	ci.draw_rect(board, wood.darkened(0.2))

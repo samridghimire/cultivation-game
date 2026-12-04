@@ -1185,3 +1185,33 @@ func test_marsh_keeps_its_dead_trees() -> void:
 	]
 	Scenery.spread_dead_trees(items, {"dead": 5, "willow": 1})
 	assert_eq(items[1]["tree_kind"], "dead")
+
+
+## GFX-310: the Orchid Terraces by season: winter has no flower pixels, summer blooms more than spring's buds.
+func test_orchid_terrace_stages_by_season() -> void:
+	var plant := Color("6a9a4a")
+	var area := {}
+	for season: String in ["Spring", "Summer", "Autumn", "Winter"]:
+		var stage := Scenery.orchid_stage(season)
+		var total := 0.0
+		for tinted: bool in [true, false]:
+			for px: Dictionary in Scenery.orchid_crop_rects(Vector2(10, 10), tinted, stage, plant):
+				var r: Rect2 = px["rect"]
+				total += r.size.x * r.size.y
+		area[season] = total
+	assert_eq(Scenery.orchid_stage("Winter"), "bare", "winter beds are bare")
+	assert_eq(area["Winter"], 0.0, "no flower pixels in winter")
+	assert_true(area["Summer"] > area["Spring"], "summer blooms more than spring buds")
+	assert_true(area["Spring"] > 0.0 and area["Autumn"] > 0.0, "buds and dry stalks still draw")
+
+
+## GFX-310: the sect gate is two posts under a crossbeam each, wider than the roof, and still inside gate_rect.
+func test_sect_gate_has_posts_and_crossbeams() -> void:
+	var g := {"path": Rect2(0, 480, 600, 40), "x": 250.0, "name": "Azure Peak", "color": Color("3f6fb5"), "map_w": 1600.0}
+	var parts := SectCourt.gate_parts(g)
+	assert_eq((parts["posts"] as Array).size(), 2, "two posts")
+	assert_eq((parts["beams"] as Array).size(), 2, "two crossbeams")
+	var gr := SectCourt.gate_rect(g)
+	for b: Rect2 in parts["beams"]:
+		assert_true(b.size.x > (parts["roof"] as Rect2).size.x, "beam wider than the roof")
+		assert_true(gr.encloses(b), "gate rect holds the beam")

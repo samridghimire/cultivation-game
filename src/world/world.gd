@@ -2867,6 +2867,11 @@ func _draw_terrace_places() -> void:
 			draw_polyline_colors(lip, lip_cols, 4.0)  # GFX-167: the riser under each band's lit top
 			for crop: Dictionary in Scenery.terrace_crops(poly, seed_value + i * 101):
 				var p: Vector2 = crop["pos"]
+				if variant == "orchid":  # GFX-310: buds, bloom, dry stalks, bare beds by season
+					var stage := Scenery.orchid_stage(String(GroundTiles.ground_season(_season, _region.get("map", {}))))
+					for px: Dictionary in Scenery.orchid_crop_rects(p, bool(crop["tinted"]), stage, plant):
+						draw_rect(px["rect"], px["color"])
+					continue
 				if snowy:  # GFX-166: only the tinted tufts show through the snow, as small buried humps
 					if bool(crop["tinted"]):
 						draw_rect(Rect2(p.x, p.y - 1.0, 3.0, 2.0), Color("e9f1f8"))
