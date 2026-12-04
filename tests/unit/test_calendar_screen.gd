@@ -91,6 +91,7 @@ func test_journal_button_and_key() -> void:
 	await _frames()
 	var journal: Control = hud.get("_screens")["toggle_journal"]
 	journal.open()
+	journal.call("set_page", "journal")
 	await _frames()
 	var button := journal.find_child("CalendarButton", true, false) as Button
 	assert_true(button != null, "journal has the Calendar button")

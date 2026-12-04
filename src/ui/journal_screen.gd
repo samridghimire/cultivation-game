@@ -19,6 +19,7 @@ var _cards: VBoxContainer
 const BLOCK_CAP := 5  ## WU-517: rows per Today block
 const PAGES: Array[String] = ["today", "sect", "journal"]  # WU-605: "sect" only shows for members
 var _page := "today"
+var _built: Dictionary = {}  ## PERF-037: page -> true once built since open()
 var _today: VBoxContainer
 const TREASURY_SHOWN := 8  ## WU-613: rows shown before "+N more", so This month fits the first screen
 var _sect: VBoxContainer  ## WU-605: the Sect page
@@ -99,6 +100,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Shows "today" or "journal".
 func set_page(page: String) -> void:
 	_page = page
+	_ensure_page(page)
 	_today.visible = page == "today"
 	_sect.visible = page == "sect"
 	_cards.visible = page == "journal"
@@ -121,15 +123,45 @@ func _process(delta: float) -> void:
 
 
 func open() -> void:
-	var list := entries()
-	_text.clear()
-	_text.append_text(format_entries(list))
-	_build_cards(list)
-	_build_today(GameState.today_lines(), GameState.season_tasks(), GameState.season_reward_line(), GameState.earning_lines_here(), GameState.people_today_lines(), GameState.almanac_lines())
-	_build_sect()
+	# PERF-037: only the first page is built now; the others build when their tab is first shown.
+	_built.clear()
+	_update_sect_tab()
 	set_page("today")
 	visible = true
 	focus_page()
+
+
+## PERF-037: build `page` if it has not been built since open(). Every path that shows or refreshes a page calls this first.
+func _ensure_page(page: String) -> void:
+	if _built.get(page, false):
+		return
+	match page:
+		"today":
+			_build_today(GameState.today_lines(), GameState.season_tasks(), GameState.season_reward_line(), GameState.earning_lines_here(), GameState.people_today_lines(), GameState.almanac_lines())
+		"sect":
+			_build_sect()
+		"journal":
+			var list := entries()
+			_text.clear()
+			_text.append_text(format_entries(list))
+			_build_cards(list)
+
+
+## Test hook: a refresh before any page exists must not crash (PERF-037).
+func refresh_nothing_built_is_safe() -> void:
+	for page: String in PAGES:
+		if page != "sect" or (_tabs.get_node("Tab_sect") as Button).visible:
+			_ensure_page(page)
+	_built.clear()
+	for c in _cards.get_children():
+		c.queue_free()
+	_cards.visible = false
+
+
+## The Sect tab shows for members only (cheap; the page itself builds lazily).
+func _update_sect_tab() -> void:
+	var p := GameState.player
+	(_tabs.get_node("Tab_sect") as Button).visible = not p.is_rogue() and GameState.data.sects.has(p.sect["id"])
 
 
 ## WU-608: focus the first control of the current page (the tab button).
@@ -143,6 +175,7 @@ func _focus_current_tab() -> void:  ## resolves the page when it runs, so open()
 
 ## WU-605: the Sect page: banner header, this month, the rank ladder. Members only; the tab hides for rogues.
 func _build_sect() -> void:
+	_built["sect"] = true
 	for c in _sect.get_children():
 		_sect.remove_child(c)
 		c.queue_free()
@@ -438,6 +471,7 @@ static func parse_goal(text: String) -> Dictionary:
 
 ## WU-458: the date, weather and one icon row per Today line (a quiet-day line when there are none).
 func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: String = "", earning: PackedStringArray = PackedStringArray(), people: PackedStringArray = PackedStringArray(), almanac: PackedStringArray = PackedStringArray()) -> void:
+	_built["today"] = true
 	_almanac = almanac
 	for c in _today.get_children():
 		_today.remove_child(c)
@@ -665,6 +699,7 @@ func _today_row(line: String, tex: Texture2D, meta: String) -> HBoxContainer:
 
 
 func _build_cards(list: Array) -> void:
+	_built["journal"] = true
 	for c in _cards.get_children():
 		_cards.remove_child(c)
 		c.queue_free()

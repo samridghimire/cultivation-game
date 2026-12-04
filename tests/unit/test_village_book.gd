@@ -42,6 +42,7 @@ func test_book_opens_focused_and_closes() -> void:
 	await _frames()
 	var journal: Control = hud.get("_screens")["toggle_journal"]
 	journal.open()
+	journal.set_page("journal")
 	await _frames()
 	var button := journal.find_child("VillageBookButton", true, false) as Button
 	assert_true(button != null, "journal has the Village book button")

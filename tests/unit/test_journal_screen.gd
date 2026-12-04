@@ -27,6 +27,7 @@ func test_hud_registers_journal_key_and_pause_entry() -> void:
 	hud.call("_open_journal")
 	assert_true(journal.visible)
 	assert_false((hud.get("_pause_menu") as Control).visible)
+	journal.set_page("journal")  # PERF-037: built on first show
 	assert_true(journal._text.get_parsed_text().contains("Breakthrough"))
 	journal.close()
 	hud.queue_free()
@@ -268,8 +269,8 @@ func test_sect_page_trial_preview_row() -> void:
 	var expect := not Guidance.trial_preview(gs.player, gs.data).is_empty()
 	assert_eq(journal._sect.find_child("TrialPreview", true, false) != null, expect)
 	gs.player.sect["contribution"] = 0
-	journal.set_page("sect")
 	journal.open()
+	journal.set_page("sect")
 	assert_true(journal._sect.find_child("TrialPreview", true, false) == null)
 	hud.queue_free()
 
@@ -287,9 +288,11 @@ func test_far_friend_news_row_has_send_button() -> void:
 	await root.get_tree().process_frame
 	gs.current_region = "qingshi_village"
 	journal.open()
+	journal.set_page("journal")
 	assert_true(journal.find_child("Send_xiao_ling", true, false) == null, "friend is here: congratulate in person")
 	gs.current_region = "withered_bone_marsh"
 	journal.open()
+	journal.set_page("journal")
 	var btn := journal.find_child("Send_xiao_ling", true, false) as Button
 	assert_true(btn != null, "far friend gets a button")
 	btn.pressed.emit()
@@ -330,3 +333,29 @@ func test_focused_row_is_fully_visible() -> void:
 	assert_true(top + row.size.y <= journal._scroll.size.y + 1.0, "row bottom in view")
 	assert_true(journal._scroll.scroll_vertical > 0)
 	journal.queue_free()
+
+
+func test_pages_build_lazily_and_focus_lands() -> void:  # PERF-037
+	var root: Node = Engine.get_main_loop().root
+	var gs: Node = root.get_node("GameState")
+	gs.start_session(new_character())
+	var j := JournalScreen.new()
+	root.add_child(j)
+	j.open()
+	assert_true(j._built.get("today", false))
+	assert_false(j._built.get("journal", false), "journal page not built on open")
+	assert_eq(j._cards.get_child_count(), 0)
+	j.refresh_nothing_built_is_safe()
+	for page: String in JournalScreen.PAGES:
+		if page == "sect" and not (j._tabs.get_node("Tab_sect") as Button).visible:
+			continue
+		j.set_page(page)
+		assert_true(j._built.get(page, false), page)
+	assert_true(j._cards.get_child_count() > 0)
+	assert_true(j._today.get_child_count() > 0)
+	await root.get_tree().process_frame
+	await root.get_tree().process_frame
+	assert_true(root.get_viewport().gui_get_focus_owner() is Button, "focus lands on a tab")
+	j.open()
+	assert_false(j._built.get("journal", false), "reopen resets")
+	j.queue_free()
