@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: b98ed58b
+Last reviewed commit: 51fa3032
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2938,3 +2938,18 @@ Last reviewed commit: b98ed58b
     than drawing faded (the target prompt still names them). WU-700's `fit_log` reads `get_content_height()` right after
     appending text, before layout; if it reads stale the log is just shorter and scrolls. Open worker follow-ups: WU-699
     items 1-3, WU-698/WU-700/GUIDE-344 renders, PERF-035 before/after numbers, SIM-073 target (median ~1490 vs 900) not met.
+- 2026-12-04 (reviewer): reviewed b98ed58b..51fa3032 (SIM-074, WU-699 parts 2-3, PERF-036, SIM-075, C-449, WU-701,
+  GUIDE-346, GUIDE-347, GFX-310; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets; no SAVE_VERSION change. Nothing needed fixing or filing.
+  - Checked: WU-699 part 2 now clamps after `screen_shift_x` in both `drawn_label_rect` and `_draw_label`, and the pin
+    pass rejects off-screen spots. Part 3's `plate_rect_for` is pure and tested; `seat_rects` (fed to
+    `_decor_figure_rects`) and `_draw` share it, and `_place_label_rects` reads only non-person labels, so no feedback
+    loop with the person pin pass. GUIDE-346's `perk_goal_text` keeps the 84-char budget; no other code parsed the old
+    "(N contribution)" goal text. GUIDE-347's "(Nd)" form: the only other reader (`begins_with("Home to ")`) and tests
+    still match. GFX-310's bloom passes `Color.WHITE` as tint, harmless because the orchid variant ignores tint (summer
+    unchanged); the `continue` skips the old snowy humps on purpose. C-449 (10 -> 6 entry stones) can't move balance
+    numbers (the sim never delves), so skipping balance.sh is fine.
+  - Notes (not filed): the mate plate is pushed below a place label without a bottom-edge check (only a hall near the
+    map's bottom edge could push it off screen). Open worker follow-ups: WU-699 renders + Patriarch Lin/Bai Qingwu head
+    clearance, PERF-036 targets missed (status panel ~21 ms, journal first open 133 ms), C-449 sim player never delves so
+    the floor target is unmeasured, GUIDE-346 stale-run numbers. Renders not re-viewed by me.
