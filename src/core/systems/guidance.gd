@@ -2888,8 +2888,8 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 		if open > 0 and first_year_call and first_text != "":
 			# GUIDE-344: the item must survive the card's 84-char cut (HINT_MAX_CHARS), which cuts at ": ".
 			var label := "%s task: " % SeasonTasks.season_name(today).capitalize()
-			var budget := HOME_LINE_MAX - ("Home to Qingshi (%d days): " % days).length() - label.length()
-			reasons.append(label + cut_at_word(first_text, maxi(budget, SEASON_TEXT_MIN)))
+			var budget := HOME_LINE_MAX - ("Home to Qingshi (%dd): " % days).length() - label.length()
+			reasons.append(label + cut_at_word(home_task_item(first_text), maxi(budget, SEASON_TEXT_MIN)))
 		elif open > 0 and left <= int(cfg.get("season_days_left", 21)) and left >= days + 2:
 			reasons.append("%d %s task%s left (%d days)" % [open, SeasonTasks.season_name(today), "" if open == 1 else "s", left])
 		elif in_window:
@@ -2911,7 +2911,23 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 				break
 	if reasons.is_empty():
 		return ""
-	return "Home to Qingshi (%d days): %s" % [days, "; ".join(reasons.slice(0, 2))]
+	return "Home to Qingshi (%dd): %s" % [days, "; ".join(reasons.slice(0, 2))]
+
+
+## GUIDE-347: a season task sentence cut down to its item for the home line: "Land a Peach-Blossom Bream at Village
+## Pond Jetty" -> "Peach-Blossom Bream" (leading verb + article and a trailing " at/from/in <place>" go; counts stay:
+## "Gather 3 Spirit Herbs" is unchanged). Never empty.
+static func home_task_item(text: String) -> String:
+	var t := text.trim_suffix(".")
+	var lead := RegEx.create_from_string("^[A-Z][a-z]+ (?:an?|the) ")
+	var m := lead.search(t)
+	if m != null:
+		t = t.substr(m.get_end())
+	var tail := RegEx.create_from_string(" (?:at|from|in) [A-Z].*$")
+	var m2 := tail.search(t)
+	if m2 != null and m2.get_start() >= SEASON_TEXT_MIN:
+		t = t.left(m2.get_start())
+	return t if t != "" else text
 
 
 const HUNT_TASK_MIN_CHANCE := 0.4
