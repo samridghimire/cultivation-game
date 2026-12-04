@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-04 [C-458] Misty Forest has eight new once-only meetings, two for each season.
+- 2026-12-04 [SIM-080] The first-friend delay traced: the make-a-friend line sits below the card's two hints; the test player now lends a hand (first Friend median day 123).
+- 2026-12-04 [WU-702] A lost fight looks like one: the defeated player's tag is in the loss colour.
+- 2026-12-04 [SIM-079] The test player delves the Verdant Remnant's first floor when it is open and fair.
+- 2026-12-04 [PERF-037] The journal opens without a hitch: only the Today page is built on open.
+- 2026-12-04 [WU-704] The Cloud-Stair Pedlar's shop rendered; prices you cannot afford are grey.
+- 2026-12-04 [C-454] The marsh has eight new once-only meetings, two for each season.
+- 2026-12-04 [SIM-078] The Foundation body-art goal says where to learn it (the treasury or a merchant here).
 - 2026-12-04 [C-456] The Cloud-Stair Pedlar on Azure Peak now sells a qi pill, iron scale armor and a body-tempering manual.
 - 2026-12-04 [SIM-077] The test player learns its first technique before running season errands (median day 10).
 - 2026-12-04 [GFX-309] The marsh in four seasons looked at; the Bog Pond Shore plate moves off the jetty planks.
