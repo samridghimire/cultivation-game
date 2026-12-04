@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-04 [C-456] The Cloud-Stair Pedlar on Azure Peak now sells a qi pill, iron scale armor and a body-tempering manual.
+- 2026-12-04 [SIM-077] The test player learns its first technique before running season errands (median day 10).
+- 2026-12-04 [GFX-309] The marsh in four seasons looked at; the Bog Pond Shore plate moves off the jetty planks.
+- 2026-12-04 [GFX-310] Azure Peak's gate reads as a gate, and the Orchid Terraces bud, bloom, dry and sleep by season.
+- 2026-12-04 [WU-699] Part 3: a sect-mate's plate in the hall stays on screen and off the place labels.
+- 2026-12-04 [GUIDE-347] The trip-home line names the season task's item: "Home to Qingshi (3d): Spring task: Peach-Blossom Bream".
+- 2026-12-04 [GUIDE-346] The sect treasury goal shows how far you are ("64/200") and where to earn the rest.
+- 2026-12-04 [WU-701] A test keeps the log panel among the HUD rects that name plates avoid.
+- 2026-12-04 [C-449] The Verdant Remnant's entry costs 6 stones instead of 10.
+- 2026-12-04 [SIM-075] The quiet-stretch measure counts season tasks, crafts, trips and promotions, not only firsts.
+- 2026-12-04 [PERF-036] The lazy HUD measured; a per-part HUD timer added.
 - 2026-12-04 [WU-699] Part 2: shifted name plates stay inside the screen (part 1: the Misty Pond Jetty plate sits on the bank).
 - 2026-12-04 [SIM-074] The first technique and seed 6's long year traced (`--early`).
 - 2026-12-04 [GUIDE-345] A sect member at their hall sees the season task when Qingshi is within reach.

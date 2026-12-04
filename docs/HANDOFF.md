@@ -2,6 +2,17 @@
 
 Short-lived context for the next session. Update or trim it when you finish a session; durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-04 06:10
+- 11 landed (SIM-075, C-449, WU-701, GUIDE-346, GUIDE-347, WU-699 part 3, GFX-310, GFX-309, SIM-077, C-456, PERF-036);
+  WU-699 closed, its rest moved to WU-703. Review through 51fa3032: nothing filed. SIM-076 and SIM-078 claimed at 06:10.
+- Planner shots (1280x720, day 1): Azure Peak Winter home line still "Winter task" with no item, and the marsh's "No
+  fighting style: Iron Fist" line -> GUIDE-348 (spec); right-edge plate stack + Patriarch's plate on his head + marsh
+  Scroll Seller plate -> WU-703 (docs/specs/WU-703.md). Qingshi Autumn looks good.
+- New: SIM-079 (sim delves; C-449 target), SIM-080 (first friend ~1420 days), SIM-081 (first hour after SIM-076),
+  PERF-037 (journal 133 ms first open), WU-704 (render the new Azure Peak shop), GFX-311 (marsh autumn), GFX-312 (Misty
+  Forest by season), C-458 (forest seasonal encounters), C-459 (stones sinks in the other first regions).
+- Owner items unchanged: GFX-002 pack, F-005d/C-009 (C-447)/SECT-046, END-001.
+
 ## Planner 2026-12-03 18:10
 - 12 landed (GUIDE-340, PERF-035, SIM-068, C-452, GFX-307, GFX-306, SIM-071, GUIDE-343, GFX-305, SIM-070, WU-695, C-406);
   C-441 dropped (C-406 found it already covered). No review since 97110f42 (reviewer runs next at 21:40).
