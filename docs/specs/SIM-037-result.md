@@ -335,3 +335,18 @@ Summary: the two stretches that recur most across 6 seeds (by median length, see
 | 6 | 329 | 71 |
 
 The 90-day target is now met in 5 of 6 seeds. Seed 5 has one 94-day stretch (days 1733-1827, deep in the Foundation grind, not the first two years): meditation on every 10-day block with `attempt_breakthrough` repeated in four of them (days 1743-1763, 1773-1783), one clinic visit, one mission, one work block, one trip. That is a player failing breakthroughs and meditating again, not a missing game feature; no Follow-up filed (SIM-073 covers the Foundation wait). Runs over 90 days print a `long stretch seed N days a-b: {kinds}` line per 10 days.
+
+## SIM-077: the first technique by day 24
+
+`simulate_first_hour.gd -- 6 12 --firsts --early` now prints an `opening seed N day D <step>` row after each scripted opening step (talk, three chores) with the card's top 3, and a "week began day X, card step day Y" line when the weekly step's season-task / friend passes ran before its card step.
+
+**Trace, seeds 3 and 5 (all six alike).** Day 0 after the talk with Elder Mo the card's top line is "Goal: Learn your first technique" and stays first through the chores (days 3, 5, 7). The line was never outranked. The delay was the sim: `_hints_month` ran the season-task pass (fishing, gathering, hunting) before reading the card, so the first weekly step began day 7 and reached its card step on day 16 / 17 / 31 / 21 / 28 / 24 (seeds 1-6): 9-24 days went to season tasks while the card said "Learn your first technique". Seed 3 is the 24-day case, seed 5 the 21-day one.
+
+**Fix (sim only, no Guidance change).** A player who reads the top line learns the technique first: the season-task pass waits until the character knows one technique.
+
+| first technique | seed 1 | seed 2 | seed 3 | seed 4 | seed 5 | seed 6 | median |
+|---|---|---|---|---|---|---|---|
+| before | 19 | 20 | 34 | 24 | 31 | 27 | 27 |
+| after | 10 | 10 | 10 | 10 | 10 | 10 | 10 |
+
+Side effects in the same `--firsts 6 24` run: first season task median 17 -> 20, first Foundation attempt median 1493 -> 1341, first sect promotion 469 -> 288, first Friend 1478 -> 1422. Guidance ranking did not move, so no balance check.

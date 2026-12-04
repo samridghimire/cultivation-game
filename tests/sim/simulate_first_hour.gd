@@ -851,6 +851,7 @@ func _run_firsts(args: Array) -> void:
 						flags["crafted_sold"] = true
 		bus.message_posted.connect(on_post)
 		FirstHour.week_trace.clear()
+		FirstHour.opening_log.clear()
 		FirstHour.lend_log = {"shown": 0, "refused": 0}
 		var trips: Array = []  # SIM-065: {rel, from, to, days, wt} per trip of 5+ days
 		var on_days := func(n: int) -> void:
@@ -952,10 +953,16 @@ func _run_firsts(args: Array) -> void:
 			print("trip seed %d day %d: %s -> %s (%d days) | sent by [%s] %s | next [%s] %s" % [s, int(t["rel"]), t["from"], t["to"], int(t["days"]), sent.get("acted", "?"), String(sent.get("line", "")).substr(0, 60), after.get("acted", "?"), String(after.get("line", "")).substr(0, 60)])
 		if args.has("--stale"):  # SIM-072: runs of weeks where the card's top line stayed the same text and the player acted on another line
 			_print_stale(s, int(st["day0"]), FirstHour.week_trace)
+		if args.has("--early"):  # SIM-077: the scripted opening (day 0 to the first weekly step), step by step
+			for o: Dictionary in FirstHour.opening_log:
+				if int(o["seed"]) == s:
+					print("opening seed %d day %d %-40s stones %d%s || %s" % [s, int(o["day"]) - int(st["day0"]) if int(st["day0"]) >= 0 else 0, o["step"], int(o["stones"]), " injured" if o["injured"] else "", " | ".join(o["top"]).substr(0, 240)])
 		if args.has("--early"):  # SIM-074: days 0-42 of every seed, and seed 6 days 520-710: region, stones, action, card top 3
 			for w: Dictionary in FirstHour.week_trace:
 				var rel_e: int = int(w["day"]) - int(st["day0"])
 				if rel_e <= 42 or (s == 6 and rel_e >= 520 and rel_e <= 710):
+					if int(w.get("start_day", w["day"])) < int(w["day"]) and rel_e <= 42:  # SIM-077: days the week's season/friend passes took before its card step
+						print("early seed %d: week began day %d, card step day %d (%d days went to the season-task / friend passes first)" % [s, int(w["start_day"]) - int(st["day0"]), rel_e, int(w["day"]) - int(w["start_day"])])
 					print("early seed %d day %d %s stones %d | %-10s | %s || %s" % [s, rel_e, w.get("region", "?"), int(w.get("stones", 0)), w["acted"], str(w["line"]).substr(0, 50), " | ".join((w["top"] as Array).slice(0, 3)).substr(0, 260)])
 		if args.has("--winter"):  # SIM-071: year-1 winter weeks (days 270-359 of the run): region, top card lines, action
 			print("lend line seed %d: shown %d weeks, refused by lend_check %d" % [s, int(FirstHour.lend_log["shown"]), int(FirstHour.lend_log["refused"])])

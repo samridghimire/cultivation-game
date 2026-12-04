@@ -329,9 +329,12 @@ static func play(gs: Node, clock: Node, seed_value: int, months: int, curious: b
 		ArtifactFunctions.gain_observer = func(source: String, amount: int) -> void:
 			var tally: Dictionary = art_rec["energy"]
 			tally[source] = int(tally.get(source, 0)) + amount
+	_note_opening(gs, c, "start", seed_value)
 	_talk_to_elder_mo(gs)
+	_note_opening(gs, c, "talked to Elder Mo (no teaching asked)", seed_value)
 	for chore in CHORES:
 		gs.perform_deed(chore)
+		_note_opening(gs, c, chore, seed_value)
 	_use_qi_items(gs, c)
 	for month in months:
 		if not c.alive:
@@ -2364,6 +2367,19 @@ static func _game_asks_trial_prep(gs: Node, c: CharacterData, day: int) -> bool:
 	return false
 
 
+## SIM-077: the scripted opening (talk, three chores) as rows {seed, day, step, top} for `--early`; filled only while record_weeks.
+static var opening_log: Array = []
+
+
+static func _note_opening(gs: Node, c: CharacterData, step: String, seed_value: int) -> void:
+	if not record_weeks or not hints_policy:
+		return
+	var top: Array[String] = []
+	for line: String in _next_steps(gs, c, gs.get_node("/root/GameClock").total_days).slice(0, 3):
+		top.append(line.substr(0, 80))
+	opening_log.append({"seed": seed_value, "day": gs.get_node("/root/GameClock").total_days, "step": step, "stones": c.item_count("spirit_stone"), "injured": not c.injuries.is_empty(), "top": top})
+
+
 ## SIM-010: one sim month of the hints player: four weekly steps (see hints_policy). Returns the kinds of action taken.
 static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: int, density: float) -> Dictionary:
 	var kinds := {}
@@ -2371,6 +2387,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		if not c.alive:
 			break
 		var day: int = gs.get_node("/root/GameClock").total_days
+		var week_start_day := day  # SIM-077
 		# FOLK-042: a player sees a friend's birthday line the day it appears (14 days ahead), not on a weekly step: wait for it.
 		if hints_policy and c.alive and Guidance.birthday_gift_hint(c, gs.data, gs.npcs, gs.current_region, gs.npc_favor, gs.world_flags, day) == "":
 			for k in range(1, 7):
@@ -2388,7 +2405,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			acted = _follow_friend_line(gs, c, done, day)  # SIM-058
 			if acted != "":
 				acted_line = "(card) " + acted
-		if season_tasks and hints_policy and c.alive:
+		# SIM-077: the card puts "Learn your first technique" first from day 0; a player does it before spending 9-24 days on season tasks.
+		if season_tasks and hints_policy and c.alive and not c.techniques.is_empty():
 			# SIM-062: the hints player's weekly step never ran the season-task pass (only _curious_month did), so the
 			# --firsts table showed no season task in any seed.
 			_season_task_month(gs, c)
@@ -2494,7 +2512,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			var top: Array[String] = []
 			for line: String in _next_steps(gs, c, day).slice(0, 5):
 				top.append(line.substr(0, 80))
-			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone")})
+			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day})
 		if trace_first_win and (LifeStats.get_stat(c, "fights_won") < 1 or c.techniques.is_empty() or not press_log["first"].has("first_friend")):  # GUIDE-281/282: traced on to the first technique and the first friend
 			var shown: Array[String] = []
 			for line: String in _next_steps(gs, c, day).slice(0, 4):
