@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-04 [C-459] Misty Forest's charcoal stall and the marsh's peddler skiff now sell pills, light armor and (marsh) a manual for 40-90 stones.
+- 2026-12-04 [GUIDE-350] The open-realm line names floor 1's guardian and its odds before you walk there.
+- 2026-12-04 [SIM-082] The 97-day walk traced: the test player's delve and season walks no longer double back.
+- 2026-12-04 [GFX-312] Misty Forest in four seasons: spring is a fresher green than summer.
+- 2026-12-04 [WU-705] The fight stage draws people twice as large; the shop list scrolls to the focused row.
+- 2026-12-04 [GUIDE-349] Until you have a first Friend, the make-a-friend line gets a visible slot on the card.
+- 2026-12-04 [GUIDE-348] The trip-home line keeps the season task's item when the line is cut.
+- 2026-12-04 [QA-254] The first-hour balance baseline refreshed after the delving, friendly test player.
+- 2026-12-04 [WU-703] Name plates never cover their owner's face, the player or another plate.
+- 2026-12-04 [GFX-311] Marsh ponds change colour with the season, and bare trees keep amber twigs in autumn.
 - 2026-12-04 [C-458] Misty Forest has eight new once-only meetings, two for each season.
 - 2026-12-04 [SIM-080] The first-friend delay traced: the make-a-friend line sits below the card's two hints; the test player now lends a hand (first Friend median day 123).
 - 2026-12-04 [WU-702] A lost fight looks like one: the defeated player's tag is in the loss colour.
