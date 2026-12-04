@@ -727,6 +727,8 @@ func label_text() -> String:
 			text = short_name
 	elif display_name.ends_with(" (Mortal)"):
 		text = display_name.trim_suffix(" (Mortal)")  # GFX-085: a mortal has no realm to show
+		if GameState.data != null and GameState.data.npcs.get(npc_id, {}).is_empty():
+			text = Npcs.folk_role_text(text, GameState.data.regions.get(GameState.current_region, {}))  # WU-707
 	if _is_my_rival():
 		text += " (rival)"
 	return text

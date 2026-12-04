@@ -1045,6 +1045,12 @@ static func world_title_short(c: CharacterData, player: CharacterData, data: Gam
 	return text.substr(0, LABEL_MAX)
 
 
+## WU-707: the near plate of a generated mortal adult: "Name (Forager)" when the region has a `folk_role`, else "Name".
+static func folk_role_text(name: String, region: Dictionary) -> String:
+	var role := String(region.get("folk_role", ""))
+	return name if role == "" else "%s (%s)" % [name, role]
+
+
 ## One sentence describing a generated NPC as the player sees them.
 static func describe(c: CharacterData, data: GameData) -> String:
 	var adult := c.age_years() >= int(data.family.get("adult_age", 16))
