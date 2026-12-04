@@ -145,3 +145,43 @@ func test_new_marsh_encounters_stay_small_and_lean_both_ways() -> void:
 	assert_true(demonic >= 2, "at least 2 demonic choices (%d)" % demonic)
 	assert_true(righteous >= 2, "at least 2 righteous choices (%d)" % righteous)
 	assert_true(favor <= 1, "at most one favor-bearing marsh encounter (%d)" % favor)
+
+
+const FOREST_IDS: Array[String] = [
+	"forest_spring_rain_mushrooms", "forest_spring_caught_fawn",
+	"forest_summer_lost_axe", "forest_summer_pond_fireflies",
+	"forest_autumn_chestnut_drop", "forest_autumn_snare_fox",
+	"forest_winter_fresh_tracks", "forest_winter_frozen_pond_fisher",
+]
+
+
+func test_every_season_has_two_new_forest_encounters() -> void:
+	for season: String in ["spring", "summer", "autumn", "winter"]:
+		var n := 0
+		for id: String in FOREST_IDS:
+			var e: Dictionary = data().encounters[id]
+			assert_eq((e["seasons"] as Array).size(), 1, "%s is in exactly one season" % id)
+			if (e["seasons"] as Array).has(season):
+				n += 1
+		assert_eq(n, 2, "%s has 2 new forest encounters" % season)
+
+
+func test_new_forest_encounters_are_small_and_flagged() -> void:
+	var favor := 0
+	for id: String in FOREST_IDS:
+		var e: Dictionary = data().encounters[id]
+		assert_true((e["tags"] as Array).has("forest"), "%s is a forest encounter" % id)
+		assert_true(String(e.get("scene", "")) != "", "%s has a scene" % id)
+		assert_eq(data().realm_index_of(String(e["max_realm"])), data().realm_index_of("qi_refining"), "%s is for qi_refining" % id)
+		var has_favor := false
+		for choice: Dictionary in e["choices"]:
+			assert_false(choice.has("enemy"), "%s has no fight" % id)
+			var fx: Dictionary = choice.get("effects", {})
+			assert_eq(String(fx.get("set_flag", "")), String(e["blocked_by_flag"]), "%s choice sets its flag" % id)
+			assert_true(absi(int(fx.get("alignment", 0))) <= 3, "%s alignment within 3" % id)
+			assert_true(int(fx.get("items", {}).get("spirit_stone", 0)) <= 15, "%s stones <= 15" % id)
+			if int(fx.get("villager_favor", 0)) > 0:
+				has_favor = true
+		if has_favor:
+			favor += 1
+	assert_true(favor <= 1, "at most one favor-bearing forest encounter (%d)" % favor)
