@@ -90,6 +90,7 @@ extends SceneTree
 ## GFX-081: `-- --shrine=N` sets the old shrine's stage (0..4).
 ## WU-704: `--shop=<place display name>` (with --region=) opens that merchant's shop.
 ## QA-198: `-- --festival` (festival_qingshi), `--contest` (contest_card), `--practice` (practice_menu), `--regular` (shop_regular), `--journal` (journal_today); one flag per run.
+## WU-705: `--shop-last` (with --shop=) focuses the shop's last row before the shot, to check the scroll follows it.
 ## WU-565: `-- --shop-manual` opens the shop selling the first fighting-style manual (shop_manual.png).
 ## QA-200: `-- --calendar-month=N` (calendar_month_N, month N of year 1).
 ## QA-215: `--focus=<id>` centres the camera on the villager whose npc_id is <id>, or the place whose display name slug is <id>
@@ -1580,7 +1581,12 @@ func _festival_shots(gs: Node) -> void:
 			var shop_n: Control = hud.get("_shop")
 			shots.append({"name": "shop_" + shop_name.to_lower().replace(" ", "_").replace("-", "_"), "open": func() -> void:
 				hud.get("_banner").visible = false
-				root.get_node("EventBus").shop_requested.emit(shop_name, 0, [], "", []), "close": shop_n.close})
+				root.get_node("EventBus").shop_requested.emit(shop_name, 0, [], "", [])
+				if args.has("--shop-last"):  # WU-705
+					await root.get_tree().process_frame
+					var rows: Array = (shop_n.get("_list") as Control).get_children().filter(func(n: Node) -> bool: return n is Button and (n as Button).visible)
+					if not rows.is_empty():
+						(rows[rows.size() - 1] as Button).grab_focus(), "close": shop_n.close})
 	if args.has("--journal"):
 		var journal: Control = hud.get("_screens")["toggle_journal"]
 		shots.append({"name": "journal_today", "open": func() -> void:

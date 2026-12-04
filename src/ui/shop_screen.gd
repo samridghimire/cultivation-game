@@ -17,6 +17,7 @@ var _stones: Label
 var _buy_tab: Button
 var _sell_tab: Button
 var _list: VBoxContainer
+var _scroll: ScrollContainer
 var _name: Label
 var _description: Label
 var _season_line: Label
@@ -118,6 +119,8 @@ func _init() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(LIST_WIDTH, 380)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true  # WU-705: a focused row scrolls into view (the Pedlar's armor row sits below the fold)
+	_scroll = scroll
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 6)
 	columns.add_child(left)

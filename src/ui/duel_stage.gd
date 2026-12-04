@@ -30,6 +30,8 @@ const BEAST_FALLEN_DARKEN := 0.18
 const DUST_SECONDS := 0.5
 const DUST_SPECKS := 6
 const TAG_GAP := 5.0
+## WU-705: people are drawn at this integer multiple of their old zoom when the standing body still fits the stage band.
+const FIGURE_SCALE := 2
 const RIM_LIGHTEN := 0.45
 ## Enemy id keywords -> PixelFigure beast kind, checked in order (GFX-028).
 const BEAST_KEYWORDS := [
@@ -517,13 +519,28 @@ static func fallen_rect(tex_size: Vector2, feet: Vector2, beast: bool) -> Rect2:
 	return Rect2(feet.x - tex_size.y / 2.0, feet.y - tex_size.x, tex_size.y, tex_size.x)
 
 
+## WU-705: the drawn pixels per texture pixel of a person (pure): `base` times FIGURE_SCALE if `tex_h` then fits above the feet, else `base`.
+static func person_zoom(base: float, tex_h: float, stage_h: float = STAGE_HEIGHT) -> float:
+	var room := stage_h - FEET_INSET - 8.0
+	if tex_h * base * float(FIGURE_SCALE) <= room:
+		return base * float(FIGURE_SCALE)
+	return base
+
+
+## The zoom a fighter's texture is drawn at: beasts keep their own, people use person_zoom (mapped sprites start from Sprites.scale() * 2).
+func _zoom_of(who: int, tex: Texture2D, generated: bool) -> float:
+	if who == 1 and _foe_beast:
+		return _foe_zoom if generated else float(Sprites.scale()) * 2.0
+	return person_zoom(3.0 if generated else float(Sprites.scale()) * 2.0, float(tex.get_height()), size.y if size.y > 0.0 else STAGE_HEIGHT)
+
+
 ## The standing body size in drawn pixels (mapped sprite, generated texture, or the shape fallback).
 func _body_size(who: int) -> Vector2:
 	var tex: Texture2D = _foe_texture if who == 1 else Sprites.texture("player_right")
 	if tex == null:
 		tex = _pixel_texture(who)
-		return Vector2(tex.get_size()) * (_foe_zoom if who == 1 and _foe_beast else 3.0)
-	return Vector2(tex.get_size()) * float(Sprites.scale()) * 2.0
+		return Vector2(tex.get_size()) * _zoom_of(who, tex, true)
+	return Vector2(tex.get_size()) * _zoom_of(who, tex, false)
 
 
 ## The backdrop silhouette kind for a region id: pines, roofs, reeds, or the default hills.
@@ -1137,7 +1154,7 @@ func _draw_fighter(who: int, feet: Vector2) -> void:
 	if generated:
 		tex = _pixel_texture(who)
 	if tex != null:
-		var z := (_foe_zoom if who == 1 and _foe_beast else 3.0) if generated else float(Sprites.scale()) * 2.0
+		var z := _zoom_of(who, tex, generated)
 		var w := tex.get_width() * z
 		var h := tex.get_height() * z
 		if generated and who == 1:  # the foe faces left: a mirrored copy (WU-561: a negative-width rect drew a lying body off its spot)
