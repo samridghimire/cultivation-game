@@ -3714,11 +3714,60 @@ static func _secret_realm_line(c: CharacterData, data: GameData, def: Dictionary
 	var left := SecretRealms.days_until_close(def, today)
 	var cost := " stones, open %s more" % Calendar.format_duration(left)
 	if String(def.get("region", "")) == region_id:
+		var here := _first_floor_line(c, data, def, "%s is open here" % name, stones, left, region_id, today)
+		if here != "":
+			return here
 		return "%s is open here (entry %d%s): delve for treasure." % [name, stones, cost]
 	var trip := route_days(c, data, region_id, String(def.get("region", "")))
 	if trip < 0 or trip > left:
 		return ""
+	var far := _first_floor_line(c, data, def, "%s is open in %s (%s)" % [name, Exploration.region_name(data, String(def.get("region", ""))), Calendar.format_duration(trip)], stones, left, region_id, today)
+	if far != "":
+		return far
 	return "%s is open in %s (%s away): delve for treasure (entry %d%s)." % [name, Exploration.region_name(data, String(def.get("region", ""))), Calendar.format_duration(trip), stones, cost]
+
+
+## GUIDE-350: a realm's first-floor odds (in 100) below which the line gives a tip instead of the walk; matches the test
+## player's gate (`FirstHour.DELVE_MIN_ODDS`).
+const FIRST_FLOOR_FAIR_CHANCE := 0.5
+
+
+## GUIDE-350: "<head>: floor 1 Remnant Wolf (Even 64), entry 6, 41 days left" for a realm whose floor 1 is still to claim,
+## so the player knows the guardian before the walk. Below FIRST_FLOOR_FAIR_CHANCE the entry and days give way to the quickest
+## tip ("...(Risky 25): learn a style first"). Always <= HOME_LINE_MAX: the head sheds its trip/region wording, then the days. The rating is never cut.
+## "" when floor 1 has no known guardian or is already cleared this opening (GUIDE-326's next-floor line speaks then).
+static func _first_floor_line(c: CharacterData, data: GameData, def: Dictionary, head: String, stones: int, left: int, region_id: String, today: int) -> String:
+	if SecretRealms.floors_cleared(c, def, today) > 0:
+		return ""
+	var floor_def := SecretRealms.next_floor(c, def, today)
+	var foe: Dictionary = data.enemies.get(String(floor_def.get("guardian", "")), {})
+	if foe.is_empty():
+		return ""
+	var chance := Combat.win_chance(c, data, foe)
+	var who := "floor %d %s (%s %d)" % [SecretRealms.floors_cleared(c, def, today) + 1, Combat.foe_name(foe).trim_prefix("the "), Combat.odds_word(chance), roundi(chance * 100.0)]
+	var entry := "entry %d stones" % stones
+	var tip := ""
+	if chance < FIRST_FLOOR_FAIR_CHANCE:
+		tip = even_prep_clause(c, data, String(foe.get("id", "")), region_id, today, {})
+	var short_head := head
+	if head.contains(" ("):  # the trip stays, the region goes
+		short_head = "%s open%s" % [head.get_slice(" is open", 0), head.substr(head.rfind(" ("))]
+	var candidates: Array[String] = []
+	for h: String in [head, short_head]:
+		if tip != "":
+			candidates.append("%s: %s, %s: %s" % [h, who, entry, tip])
+			candidates.append("%s: %s: %s" % [h, who, tip])
+		elif chance < FIRST_FLOOR_FAIR_CHANCE:
+			candidates.append("%s: %s, %s" % [h, who, entry])
+		else:
+			candidates.append("%s: %s, %s, %s left" % [h, who, entry, Calendar.format_rough(left)])
+			candidates.append("%s: %s, %s" % [h, who, entry])
+	candidates.append("%s: %s, %s" % [short_head, who, entry])  # too long even without the tip: keep the rating and the cost
+	candidates.append("%s: %s" % [short_head, who])
+	for line: String in candidates:
+		if line.length() <= HOME_LINE_MAX:
+			return line
+	return candidates[candidates.size() - 1]
 
 
 static func _untried_feature_hint(c: CharacterData, data: GameData, today: int, people: Dictionary = {}, favor: Dictionary = {}, region_id: String = "", flags: Dictionary = {}) -> String:

@@ -5103,7 +5103,7 @@ func test_secret_realm_hint_names_place_and_cost() -> void:
 	var open_day := 2 * Calendar.DAYS_PER_YEAR + 5
 	c.inventory = {"spirit_stone": 300}
 	var line := Guidance._untried_feature_hint(c, d, open_day, {}, {}, "qingshi_village")
-	assert_true(line.contains("Fallen Star Market") and line.contains("200 stones"), line)
+	assert_true(line.contains("Fallen Star Vault") and line.contains("floor 1 ") and line.length() <= Guidance.HOME_LINE_MAX, line)
 	c.inventory = {"spirit_stone": 100}
 	assert_false(Guidance._untried_feature_hint(c, d, open_day, {}, {}, "qingshi_village").contains("Fallen Star Vault"), "cannot pay the entry")
 	c.inventory = {"spirit_stone": 300}
@@ -5114,7 +5114,7 @@ func test_secret_realm_hint_names_place_and_cost() -> void:
 	c.secret_realms["fallen_star_vault"] = {"opening": SecretRealms.opening_index(def, open_day), "floor": 0}
 	c.inventory = {"spirit_stone": 10}
 	line = Guidance._untried_feature_hint(c, d, open_day, {}, {}, "fallen_star_market")
-	assert_true(line.contains("Fallen Star Vault is open here (entry 0 stones"), line)
+	assert_true(line.contains("Fallen Star Vault is open here") and line.contains("floor 1 "), line)
 
 
 ## GUIDE-146: a Foundation player who wins every home fight is pointed at a fair fight one route away.
@@ -8683,3 +8683,68 @@ func test_friend_card_slot() -> void:
 	assert_eq(Guidance._friend_card_slot(late, c, d, fav), late, "urgent letter")
 	var shown := PackedStringArray(["Goal line.", "Make a friend: x.", "Tail."])
 	assert_eq(Guidance._friend_card_slot(shown, c, d, fav), shown, "already visible")
+
+
+## GUIDE-350: an undelved realm's line names floor 1's guardian and rating before the walk.
+func _realm_char(stage: int) -> CharacterData:
+	var c := _veteran()
+	c.realm_index = data().realm_index_of("qi_refining")
+	c.stage = stage
+	c.techniques = {}
+	c.life_stats["realm_floors_cleared"] = 0
+	c.add_item("spirit_stone", 50)
+	return c
+
+
+func _remnant_day() -> int:
+	var def: Dictionary = data().secret_realms["verdant_remnant"]
+	return int(def.get("offset_years", 0)) * Calendar.DAYS_PER_YEAR + int(def.get("offset_days", 0)) + 2
+
+
+func test_open_realm_line_names_floor_one_guardian_and_rating() -> void:
+	var d := data()
+	var def: Dictionary = d.secret_realms["verdant_remnant"]
+	var c := _realm_char(8)
+	var foe: Dictionary = d.enemies[String(def["floors"][0]["guardian"])]
+	var odds := Combat.win_chance(c, d, foe)
+	assert_true(odds >= Guidance.FIRST_FLOOR_FAIR_CHANCE, "strong enough (%.2f)" % odds)
+	for region: String in ["misty_forest", "qingshi_village"]:
+		var line := Guidance._secret_realm_line(c, d, def, region, _remnant_day())
+		assert_true(line.contains("floor 1 %s (%s %d)" % [Combat.foe_name(foe).trim_prefix("the "), Combat.odds_word(odds), roundi(odds * 100.0)]), line)
+		assert_true(line.contains("entry 6"), line)
+		assert_true(line.length() <= Guidance.HOME_LINE_MAX, "%d chars: %s" % [line.length(), line])
+	c.inventory = {}
+	assert_eq(Guidance._secret_realm_line(c, d, def, "misty_forest", _remnant_day()), "", "cannot pay")
+
+
+func test_open_realm_line_below_fair_gives_a_tip_not_the_walk() -> void:
+	var d := data()
+	var def: Dictionary = d.secret_realms["verdant_remnant"]
+	var c := _realm_char(0)
+	var foe: Dictionary = d.enemies[String(def["floors"][0]["guardian"])]
+	var odds := Combat.win_chance(c, d, foe)
+	assert_true(odds < Guidance.FIRST_FLOOR_FAIR_CHANCE, "underdog (%.2f)" % odds)
+	var line := Guidance._secret_realm_line(c, d, def, "qingshi_village", _remnant_day())
+	assert_true(line.contains("%s %d" % [Combat.odds_word(odds), roundi(odds * 100.0)]), line)
+	assert_true(line.ends_with(" first") or line.contains("entry"), line)
+	assert_true(line.length() <= Guidance.HOME_LINE_MAX, "%d chars: %s" % [line.length(), line])
+
+
+func test_open_realm_line_agrees_with_the_sim_delve_gate() -> void:
+	var FirstHour := preload("res://tests/sim/first_hour.gd")
+	assert_eq(Guidance.FIRST_FLOOR_FAIR_CHANCE, FirstHour.DELVE_MIN_ODDS)
+	var d := data()
+	var def: Dictionary = d.secret_realms["verdant_remnant"]
+	for stage in [0, 2, 4, 6, 8]:
+		var c := _realm_char(stage)
+		var line := Guidance._secret_realm_line(c, d, def, "misty_forest", _remnant_day())
+		var fair := not (line.contains("Dangerous") or line.contains("Deadly"))
+		assert_eq(fair, FirstHour.should_delve(c, d, "verdant_remnant", _remnant_day(), 0), "stage %d: %s" % [stage, line])
+
+
+func test_delved_realm_keeps_the_next_floor_line() -> void:
+	var d := data()
+	var def: Dictionary = d.secret_realms["verdant_remnant"]
+	var c := _realm_char(8)
+	c.secret_realms["verdant_remnant"] = {"opening": SecretRealms.opening_index(def, _remnant_day()), "floor": 1}
+	assert_false(Guidance._secret_realm_line(c, d, def, "misty_forest", _remnant_day()).contains("floor 1 "))
