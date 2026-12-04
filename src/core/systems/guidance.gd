@@ -6370,8 +6370,10 @@ static func style_source(c: CharacterData, data: GameData, region_id: String, pe
 				if data.realm_index_of(tech.min_realm) > c.realm_index:
 					continue
 				var item: Dictionary = data.items[tech.manual_item]
-				var price := int(item.get("price", 0))
-				if price > stones or not Items.merchant_sells(data, item, place.get("stock_tags", []), int(place.get("max_price", 0))):
+				if not Items.merchant_sells(data, item, place.get("stock_tags", []), int(place.get("max_price", 0))):
+					continue
+				var price := _place_price(c, data, r, tech.manual_item, place, _season_in(flags))  # [REVIEW] the price the shop asks (reputation, renown)
+				if price > stones:
 					continue
 				var key := [int(map["days"][r]), price, String(place.get("display_name", "")), tech.id]
 				if best_key.is_empty() or key < best_key:
