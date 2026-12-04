@@ -8665,3 +8665,21 @@ func test_body_art_goal_names_its_source() -> void:
 	c.sect["contribution"] = 5000
 	c.techniques["stone_skin"] = {"level": 1, "xp": 0.0}
 	assert_eq(Guidance.hud_goal_text(c, d, {}, "qingshi_village", 10), "Learn a body art and wear armor", "knows a body art: text unchanged")
+
+
+## GUIDE-349: the make-a-friend line takes the card's last visible slot until a first Friend exists.
+func test_friend_card_slot() -> void:
+	var d := data()
+	var c := new_character()
+	var fav := {"elder_mo": 25}
+	var base := PackedStringArray(["Goal line.", "Other line.", "Make a friend: x.", "Tail."])
+	assert_eq(Guidance._friend_card_slot(base, c, d, fav), base, "no fight won yet")
+	LifeStats.add(c, "fights_won")
+	assert_eq(Guidance._friend_card_slot(base, c, d, fav)[1], "Make a friend: x.")
+	assert_eq(Guidance._friend_card_slot(base, c, d, {"elder_mo": 45}), base, "a Friend exists")
+	var prot := PackedStringArray(["Goal line.", "Season task: Catch a bass.", "Make a friend: x."])
+	assert_eq(Guidance._friend_card_slot(prot, c, d, fav), prot, "last slot protected")
+	var late := PackedStringArray(["Goal line.", "Write to Mo: hi (3 days left).", "Become friends: y."])
+	assert_eq(Guidance._friend_card_slot(late, c, d, fav), late, "urgent letter")
+	var shown := PackedStringArray(["Goal line.", "Make a friend: x.", "Tail."])
+	assert_eq(Guidance._friend_card_slot(shown, c, d, fav), shown, "already visible")

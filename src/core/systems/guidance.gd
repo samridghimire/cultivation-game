@@ -1493,9 +1493,50 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var coming := coming_up_hint(c, data, people, flags, region_id, today, favor, _quiet_card(out))  # SECT-059: last
 	if coming != "":
 		out.append(coming)
+	out = _friend_card_slot(out, c, data, favor)  # GUIDE-349
 	if out.size() > limit:
 		out.resize(limit)
 	return out
+
+
+## GUIDE-349: hint slots the HUD card shows.
+const CARD_VISIBLE_HINTS := 2
+
+
+## GUIDE-349: a line the friend pass never displaces (urgent or time-bound).
+static func _friend_slot_protected(line: String) -> bool:
+	for lead: String in ["Treat your injuries", "Only ", "Season task", "Home to ", "No fighting style", "No style", "You know no fighting style"]:
+		if line.begins_with(lead):
+			return true
+	if line.contains(" is open in "):
+		return true
+	return line.begins_with("Write to") and _letter_days_left(line) <= LETTER_LEAD_DAYS
+
+
+## GUIDE-349: until the first Friend (favor tier 1) and after a first fight win, a make-a-friend line hidden below the
+## card's visible hints moves into its last visible slot, unless the line there is urgent (never the first hint).
+static func _friend_card_slot(out: PackedStringArray, c: CharacterData, data: GameData, favor: Dictionary) -> PackedStringArray:
+	if LifeStats.get_stat(c, "fights_won") < 1:
+		return out
+	for id: String in favor:
+		if Folk.tier_index(data, int(favor[id])) >= 1:
+			return out
+	var at := -1
+	for i in out.size():
+		if out[i].begins_with("Make a friend:") or out[i].begins_with("Become friends:"):
+			at = i
+			break
+	if at < CARD_VISIBLE_HINTS:
+		return out  # absent, or already visible
+	var slot := CARD_VISIBLE_HINTS - 1
+	while slot >= 1 and _friend_slot_protected(out[slot]):
+		slot -= 1
+	if slot < 1:
+		return out
+	var moved := out.duplicate()
+	moved.remove_at(at)
+	moved.insert(slot, out[at])
+	return moved
 
 
 ## SIM-073: a breakthrough you can attempt now outranks season tasks, home calls, friend, lecture and practice lines: it sits
@@ -3392,6 +3433,22 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 	if soon != "":
 		var days_soon := int(data.family["lend_a_hand"].get("days", 1))
 		return "%s: lend %s a hand tomorrow (%s, %s, favor %d/%d)." % ["Become friends" if any_acq else "Make a friend", people[soon].name, Folk.lend_verb(data, soon), Calendar.format_duration(days_soon), soon_favor, goal]
+	if any_acq:
+		# GUIDE-349: nobody here can be helped: name the closest-to-friend villager elsewhere, with the trip.
+		var far := ""
+		var far_favor := -1
+		for id: String in data.npcs:
+			var f := int(favor.get(id, 0))
+			var npc: CharacterData = people.get(id)
+			if npc == null or f >= goal or f <= far_favor or Folk.lend_check(c, npc, data, flags, today, f) != "":
+				continue
+			if route_days(c, data, region_id, Npcs.region_of(npc, data)) < 0:
+				continue
+			far = id
+			far_favor = f
+		if far != "":
+			var far_region := Npcs.region_of(people[far], data)
+			return "Become friends: %s in %s (%dd), favor %d/%d." % [people[far].name, String(data.regions[far_region].get("name", far_region)), route_days(c, data, region_id, far_region), far_favor, goal]
 	return ""
 
 

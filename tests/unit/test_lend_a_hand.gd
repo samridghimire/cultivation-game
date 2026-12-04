@@ -504,3 +504,29 @@ func test_make_friend_gift_needs_them_here() -> void:
 	var local := Guidance.make_friend_hint(c, d, npcs, {}, "azure_peak", 0, favor)
 	assert_true(local.begins_with("Become friends: lend "), local)
 	assert_false(local.contains("Elder Mo"), local)
+
+
+## GUIDE-349: nobody here can be helped: the make-friend line names the far villager with region and trip.
+func test_make_friend_names_far_villager() -> void:
+	var d := data()
+	var npcs := _npcs(d)
+	var c := new_character()
+	var favor := {}
+	var far_id := ""
+	for id: String in d.npcs:
+		if Npcs.region_of(npcs[id], d) != "qingshi_village" and Guidance.route_days(c, d, "qingshi_village", Npcs.region_of(npcs[id], d)) > 0:
+			far_id = id
+			break
+	assert_true(far_id != "", "a reachable villager outside Qingshi")
+	var far_region := Npcs.region_of(npcs[far_id], d)
+	# stand in a region with nobody to help: use the far villager's neighbour-less check via a bogus empty region
+	favor["elder_mo"] = 25
+	favor[far_id] = 39
+	var flags := {}
+	for id: String in d.npcs:
+		if Npcs.region_of(npcs[id], d) == "qingshi_village":
+			flags["lend_" + id] = 0  # cooling down locally
+	var line := Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 1, favor)
+	assert_true(line.begins_with("Become friends: %s in " % npcs[far_id].name), line)
+	assert_true(line.contains("favor 39/40") and line.contains("d)"), line)
+	assert_true(far_region != "")
