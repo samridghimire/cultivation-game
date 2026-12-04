@@ -87,6 +87,7 @@ extends SceneTree
 ## WU-678: `--home-task` (with --arrival-card) arrives home on day 10 of spring after a short trip: the card leads with the season task (home_task.png).
 ## GFX-065: append `-- --arrival-card` for arrival_card.png, right after a new game starts, the card still up.
 ## GFX-081: `-- --shrine=N` sets the old shrine's stage (0..4).
+## WU-704: `--shop=<place display name>` (with --region=) opens that merchant's shop.
 ## QA-198: `-- --festival` (festival_qingshi), `--contest` (contest_card), `--practice` (practice_menu), `--regular` (shop_regular), `--journal` (journal_today); one flag per run.
 ## WU-565: `-- --shop-manual` opens the shop selling the first fighting-style manual (shop_manual.png).
 ## QA-200: `-- --calendar-month=N` (calendar_month_N, month N of year 1).
@@ -1451,6 +1452,9 @@ func _has_festival_flag() -> bool:
 	for f in ["--festival", "--contest", "--practice", "--regular", "--shop-manual", "--journal"]:
 		if OS.get_cmdline_user_args().has(f):
 			return true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shop="):
+			return true
 	return false
 
 
@@ -1562,6 +1566,13 @@ func _festival_shots(gs: Node) -> void:
 			shots.append({"name": "shop_manual", "open": func() -> void:
 				hud.get("_banner").visible = false
 				root.get_node("EventBus").shop_requested.emit(String(found["merchant"]), 0, [], "", []), "close": shop_m.close})
+	for a in args:  # WU-704: `--shop=<place display name>` opens that merchant's shop (shop_<slug>.png)
+		if a.begins_with("--shop="):
+			var shop_name := a.substr(7)
+			var shop_n: Control = hud.get("_shop")
+			shots.append({"name": "shop_" + shop_name.to_lower().replace(" ", "_").replace("-", "_"), "open": func() -> void:
+				hud.get("_banner").visible = false
+				root.get_node("EventBus").shop_requested.emit(shop_name, 0, [], "", []), "close": shop_n.close})
 	if args.has("--journal"):
 		var journal: Control = hud.get("_screens")["toggle_journal"]
 		shots.append({"name": "journal_today", "open": func() -> void:

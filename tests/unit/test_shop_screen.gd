@@ -537,3 +537,10 @@ func test_header_season_line_and_stones_do_not_overlap() -> void:  # WU-697
 	assert_false(season.get_global_rect().intersects(screen._title.get_global_rect()))
 	assert_true(stones.text.begins_with("Spirit Stones"))
 	screen.queue_free()
+
+
+func test_can_afford_price() -> void:  # WU-704
+	var c := CharacterData.new()
+	c.add_item("spirit_stone", 10)
+	assert_true(ShopScreen.can_afford(c, 10), "exactly enough")
+	assert_false(ShopScreen.can_afford(c, 11), "one short")

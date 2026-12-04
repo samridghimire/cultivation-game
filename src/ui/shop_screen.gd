@@ -186,6 +186,14 @@ func _init() -> void:
 	EventBus.player_changed.connect(_on_player_changed_rebuild)
 
 
+const UNAFFORDABLE_PRICE := Color(0.5, 0.5, 0.55)  ## WU-704: price badge colour when you lack the stones
+
+
+## WU-704: whether `c` holds the spirit stones for one unit at `price`.
+static func can_afford(c: CharacterData, price: int) -> bool:
+	return c.item_count("spirit_stone") >= price
+
+
 ## WU-415: "Winter prices" under the title; "" without a season.
 static func season_header(season: String) -> String:
 	return "" if season == "" else "%s prices" % season.capitalize()
@@ -605,6 +613,10 @@ func _rebuild() -> void:
 		var trend := Items.season_trend(data, item_id, GameState.price_season())
 		var b := ItemRow.make(data, item_id, 1, "", price, trend)
 		b.text = label
+		if not _selling and not can_afford(p, price):  # WU-704: a price you cannot pay reads grey
+			var badge_label := b.find_child("BadgeLabel", true, false) as Label
+			if badge_label != null:
+				badge_label.add_theme_color_override("font_color", UNAFFORDABLE_PRICE)
 		b.pressed.connect(_select.bind(item_id))
 		if not _selling and item_id == _hinted:
 			b.add_theme_color_override("font_color", UIStyle.ACCENT)
