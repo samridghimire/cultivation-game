@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 6585e02a
+Last reviewed commit: 0df291c3
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2968,3 +2968,19 @@ Last reviewed commit: 6585e02a
     C-454's first commit message says "not yet landed" but it did land, with tests. `refresh_nothing_built_is_safe` is a
     test hook living in journal_screen.gd. Open worker follow-ups: GFX-309 Reed-Mat plate / winter plate stack, WU-704
     armor row below the fold not shot, PERF-037 part 2 (status panel), SIM-079 target 4/6 not met (3/6).
+- 2026-12-04 (reviewer): reviewed 6585e02a..0df291c3 (WU-702, SIM-080, C-458, GFX-311, WU-703 WIP + final, QA-254,
+  GUIDE-348 part 1, GUIDE-349, WU-705; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no
+  new binary assets; no SAVE_VERSION change.
+  - Fixed: WU-703's last pass `_clear_own_faces` built its blockers from places and plain persons only, so it could
+    move a person/beast plate back onto the player's body (WU-595), a seated figure (GFX-275) or a great beast's body or
+    plate (GFX-071), all of which the earlier passes protect. It now takes `player_pos`/`figure_blockers` and adds
+    those rects (great beasts' bodies and plates count as placed). New test `test_no_person_plate_on_the_player` (fails without the fix); golden re-pinned.
+  - Checked: WU-705's `person_zoom` only doubles when the body fits the stage band, `_body_size`/`_draw_fighter` share
+    `_zoom_of`, and `lying_pad` is beast-only so unaffected; `follow_focus` on the shop scroll is harmless. GUIDE-349's
+    friend slot never displaces the first hint or urgent/time-bound lines. C-458's 8 encounters use existing items and
+    each sets its `blocked_by_flag`. GFX-311 is deterministic (seed-based, no rng).
+  - Notes (not filed): `3e59d5e4 WIP WU-703 ... (tests not yet green, not landed)` was pushed to main as a separate
+    commit before the [WU-703] fix; workers must squash/land only green commits. C-458's frozen-pond fisher text says
+    "him" for a {villager} who may be a woman. GUIDE-349's far line ("Become friends: <name> in <region> (Nd) ...")
+    has no length test against the 84-char card cap. Open worker follow-ups: WU-705 renders not taken (combat report,
+    lost delve card, Pedlar last row), GUIDE-348 parts 2-3, WU-703 marsh/azure summer shots. Renders not re-viewed by me.

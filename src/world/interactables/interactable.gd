@@ -726,7 +726,7 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 	_final_separate(ranked, view)
 	_clear_of_bodies(ranked, view, player_pos)
 	_pin_person_labels(ranked, view, occupied, player_pos)
-	_clear_own_faces(ranked, view, occupied)
+	_clear_own_faces(ranked, view, occupied, player_pos, figure_blockers)
 
 
 ## WU-703: where a person's or beast's plate goes so it never sits on its owner's body or on another plate/body.
@@ -766,14 +766,24 @@ static func own_face_shift(label: Rect2, body: Rect2, blockers: Array[Rect2], vi
 
 
 ## WU-703: the last pass over people's and beasts' plates (in rank order, so earlier plates are already placed).
-static func _clear_own_faces(ranked: Array, view: Rect2, occupied: Array[Rect2]) -> void:
+## REVIEW: the player's body, seated figures (GFX-275) and great beasts (body and plate, GFX-071) stay blockers here too,
+## as in the earlier passes, so this pass never moves a plate back onto them.
+static func _clear_own_faces(ranked: Array, view: Rect2, occupied: Array[Rect2], player_pos: Vector2 = Vector2.ZERO, figure_blockers: Array[Rect2] = []) -> void:
 	var placed: Array[Rect2] = occupied.duplicate()
+	placed.append_array(figure_blockers)
+	var player_body := player_body_rect(player_pos)
+	if player_body.size != Vector2.ZERO:
+		placed.append(player_body)
 	var bodies: Array[Rect2] = []
 	for node: Interactable in ranked:
 		if node.is_person() and node.visible and node.get("great") != true:
 			bodies.append(person_figure_rect(node))
-	for node: Interactable in ranked:  # places first: they stay where they are
-		if not node.is_person() and node.label_drawn():
+	for node: Interactable in ranked:  # places and great beasts first: they stay where they are
+		if node.get("great") == true and node.visible:
+			placed.append(Rect2(node.position - GREAT_FIGURE / 2.0, GREAT_FIGURE))
+			if node.label_drawn():
+				placed.append(node.drawn_label_rect(view))
+		elif not node.is_person() and node.label_drawn():
 			placed.append(node.drawn_label_rect(view))
 	for node: Interactable in ranked:
 		if not node.is_person() or not node.label_drawn() or node.get("great") == true:
