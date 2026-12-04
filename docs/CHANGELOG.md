@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-04 [WU-699] Part 2: shifted name plates stay inside the screen (part 1: the Misty Pond Jetty plate sits on the bank).
+- 2026-12-04 [SIM-074] The first technique and seed 6's long year traced (`--early`).
+- 2026-12-04 [GUIDE-345] A sect member at their hall sees the season task when Qingshi is within reach.
+- 2026-12-04 [GFX-308] Azure Peak by season: greener spring grass, and the frozen stream keeps its banks.
+- 2026-12-04 [WU-700] The combat report fits its text, with no empty band above "Show every blow".
+- 2026-12-04 [C-455] 35 beasts and foes fall in their own words at the end of a won fight.
+- 2026-12-04 [SIM-073] A breakthrough you can attempt now ranks right below urgent lines; the Foundation wait traced.
+- 2026-12-04 [C-453] Twelve seasonal meetings on the mountain roads.
+- 2026-12-04 [GUIDE-344] A trip home names its season task in full and only when the season outlasts the road.
+- 2026-12-04 [WU-698] Name plates with no free spot are hidden instead of drawn faded; labels keep clear of HUD panels.
+- 2026-12-04 [SIM-072] The test player's stale card measured (`--stale`).
 - 2026-12-03 [GUIDE-340] A friend's home-call reason is pinned to where the friend really is (a test; no game change).
 - 2026-12-03 [PERF-035] The dialogue, encounter, combat report and pause menu are built the first time they open.
 - 2026-12-03 [SIM-068] The first hour measured again: unchanged presses; first technique and Foundation attempt come later in the sim.
