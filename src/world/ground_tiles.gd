@@ -1090,6 +1090,7 @@ const OCHRE := Color("b59a4a")
 const AUTUMN_TINT := 0.4
 const SPRING_GREEN := Color("7fae4a")  ## GFX-308: spring grass is tinted toward fresh green, so it differs from summer
 const SPRING_TINT := 0.16
+const SPRING_TINT_DARK := 0.32  ## GFX-312: the strongest spring tint, for the darkest (forest-floor) grounds
 const SNOW := Color("dfe6ee")
 const PATH_SNOW := Color("cfd6de")
 const WINTER_SNOW := 0.7  ## how far winter ground is tinted toward SNOW
@@ -1105,6 +1106,22 @@ static func ground_season(season: String, map: Dictionary) -> String:
 	return season
 
 
+## GFX-312: a dark ground (the Misty Forest floor) needs a stronger spring tint than a light one, or spring looks like summer.
+## `luma` is the ground's mean brightness 0..1: at 0.45 and above the plain SPRING_TINT, at 0.15 and below SPRING_TINT_DARK.
+static func spring_tint_amount(luma: float) -> float:
+	return lerpf(SPRING_TINT, SPRING_TINT_DARK, clampf((0.45 - luma) / 0.3, 0.0, 1.0))
+
+
+static func _mean_luma(img: Image) -> float:
+	var total := 0.0
+	var n := 0
+	for y in range(0, img.get_height(), 4):
+		for x in range(0, img.get_width(), 4):
+			total += img.get_pixel(x, y).get_luminance()
+			n += 1
+	return total / maxf(1.0, float(n))
+
+
 ## Recolours a finished ground image for `season` ("Spring", "Autumn", "Winter"; anything else is left alone).
 ## No rng: every choice comes from `variant_for`-style hashes, so the same inputs give the same image.
 static func _apply_season(img: Image, rid: String, season: String, snow_amount: float = WINTER_SNOW) -> void:
@@ -1112,7 +1129,7 @@ static func _apply_season(img: Image, rid: String, season: String, snow_amount: 
 	var h := img.get_height()
 	match season:
 		"Spring":
-			_tint_image(img, SPRING_GREEN, SPRING_TINT)
+			_tint_image(img, SPRING_GREEN, spring_tint_amount(_mean_luma(img)))
 			for cy in ceili(float(h) / SIZE):
 				for cx in ceili(float(w) / SIZE):
 					var roll := absi(hash("%s|%d|%d|spring" % [rid, cx, cy]))

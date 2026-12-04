@@ -354,3 +354,10 @@ func test_spring_ridge_has_fewer_snow_patches_than_azure_peak() -> void:
 					n += 1
 		return n
 	assert_true(count.call(0.3) < count.call(1.0))
+
+
+func test_spring_tint_is_stronger_on_dark_ground() -> void:
+	# GFX-312: the dark Misty Forest floor gets a stronger spring tint than a light meadow; both stay in range.
+	assert_eq(GroundTiles.spring_tint_amount(0.9), GroundTiles.SPRING_TINT, "light ground: base tint")
+	assert_eq(GroundTiles.spring_tint_amount(0.05), GroundTiles.SPRING_TINT_DARK, "dark ground: strongest tint")
+	assert_true(GroundTiles.spring_tint_amount(0.2) > GroundTiles.spring_tint_amount(0.35), "darker is stronger")
