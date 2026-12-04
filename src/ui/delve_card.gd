@@ -64,6 +64,11 @@ static func title_for(result: Dictionary) -> String:
 	return "%s, floor %d/%d: %s" % [result.get("realm_name", ""), int(result.get("floor_index", 1)), int(result.get("floor_count", 1)), result.get("floor_name", "")]
 
 
+## WU-708: a floor not claimed (expelled, closed, rival took it) is a loss; its title wears the danger colour.
+static func is_loss(result: Dictionary) -> bool:
+	return String(result.get("outcome", "claimed")) != "claimed"
+
+
 static func verdict_for(result: Dictionary, guardian_name: String) -> String:
 	match String(result.get("outcome", "")):
 		"closed":
@@ -102,6 +107,7 @@ func open(result: Dictionary) -> void:
 	_band.look = String(result.get("look", "rift"))
 	_band.queue_redraw()
 	_title.text = title_for(result)
+	_title.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["danger"] if is_loss(result) else Color(0.95, 0.8, 0.35))
 	_text.text = String(result.get("floor_text", ""))
 	var gid := String(result.get("guardian_id", ""))
 	var foe: Dictionary = data.enemies.get(gid, {}) if data != null else {}
@@ -162,6 +168,10 @@ func button() -> Button:
 
 func title_text() -> String:
 	return _title.text
+
+
+func title_color() -> Color:
+	return _title.get_theme_color("font_color")
 
 
 func next_text() -> String:
