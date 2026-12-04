@@ -726,6 +726,74 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 	_final_separate(ranked, view)
 	_clear_of_bodies(ranked, view, player_pos)
 	_pin_person_labels(ranked, view, occupied, player_pos)
+	_clear_own_faces(ranked, view, occupied)
+
+
+## WU-703: where a person's or beast's plate goes so it never sits on its owner's body or on another plate/body.
+## Candidates in order: where it is, above the head, below the feet, left, right. Returns the (dx, dy) shift, or
+## Vector2.INF when no spot is free (the plate is then hidden, WU-698's rule). Pure so tests can call it.
+static func own_face_shift(label: Rect2, body: Rect2, blockers: Array[Rect2], view: Rect2) -> Vector2:
+	var pad := PLATE_PAD * 2.0 + 1.0
+	var w := label.size.x
+	var h := label.size.y
+	var cands: Array[Vector2] = [Vector2.ZERO]
+	var cx := body.get_center().x - label.get_center().x
+	cands.append(Vector2(cx, body.position.y - 2.0 - label.end.y))  # above the head
+	cands.append(Vector2(cx, body.end.y + 2.0 - label.position.y))  # below the feet
+	cands.append(Vector2(body.position.x - 4.0 - w - label.position.x, body.get_center().y - label.get_center().y))  # left
+	cands.append(Vector2(body.end.x + 4.0 - label.position.x, body.get_center().y - label.get_center().y))  # right
+	for step: float in [0.0, h + pad]:  # a second row further out
+		for c: Vector2 in cands.duplicate():
+			if step == 0.0 or c == Vector2.ZERO:
+				continue
+			cands.append(c + Vector2(0, -step if c.y < 0.0 else step))
+	for c: Vector2 in cands:
+		var moved := Rect2(label.position + c, label.size)
+		if not view.grow(-4.0).encloses(moved):
+			continue
+		var grown := moved.grow(pad / 2.0)
+		if grown.intersects(body):
+			continue
+		var hit := false
+		for o: Rect2 in blockers:
+			if o.intersects(grown):
+				hit = true
+				break
+		if not hit:
+			return c
+	return Vector2.INF
+
+
+## WU-703: the last pass over people's and beasts' plates (in rank order, so earlier plates are already placed).
+static func _clear_own_faces(ranked: Array, view: Rect2, occupied: Array[Rect2]) -> void:
+	var placed: Array[Rect2] = occupied.duplicate()
+	var bodies: Array[Rect2] = []
+	for node: Interactable in ranked:
+		if node.is_person() and node.visible and node.get("great") != true:
+			bodies.append(person_figure_rect(node))
+	for node: Interactable in ranked:  # places first: they stay where they are
+		if not node.is_person() and node.label_drawn():
+			placed.append(node.drawn_label_rect(view))
+	for node: Interactable in ranked:
+		if not node.is_person() or not node.label_drawn() or node.get("great") == true:
+			continue
+		var r := node.drawn_label_rect(view)
+		var own := person_figure_rect(node)
+		var blockers: Array[Rect2] = placed.duplicate()
+		for b: Rect2 in bodies:
+			if b != own:
+				blockers.append(b)
+		var shift := own_face_shift(r, own, blockers, view)
+		if shift == Vector2.INF:
+			node.crowd_hidden = true
+			node._redraw_label()
+			continue
+		if shift != Vector2.ZERO:
+			node.screen_lift += shift.y
+			node.screen_shift_x += shift.x
+			node._redraw_label()
+			r = node.drawn_label_rect(view)
+		placed.append(r)
 
 
 ## GFX-208: the band a named villager's label must stay in, relative to their body (so the name reads as theirs):
