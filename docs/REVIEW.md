@@ -3,7 +3,7 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 51fa3032
+Last reviewed commit: 6585e02a
 
 ## Entries
 - 2026-10-07: baseline set by the owner's session after the switch to planner/worker/reviewer. Main green (890 tests).
@@ -2953,3 +2953,18 @@ Last reviewed commit: 51fa3032
     map's bottom edge could push it off screen). Open worker follow-ups: WU-699 renders + Patriarch Lin/Bai Qingwu head
     clearance, PERF-036 targets missed (status panel ~21 ms, journal first open 133 ms), C-449 sim player never delves so
     the floor target is unmeasured, GUIDE-346 stale-run numbers. Renders not re-viewed by me.
+- 2026-12-04 (reviewer): reviewed 51fa3032..6585e02a (GFX-309, SIM-077, C-456, SIM-078, C-454 + fix, WU-704, PERF-037,
+  SIM-079; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets; no
+  SAVE_VERSION change. Nothing needed fixing or filing.
+  - Checked: PERF-037's `_ensure_page` runs from `set_page`, so every tab (incl. the gamepad tab cycle) builds its page
+    before it shows; `_built` clears on each open(), so a stale page from the last open is rebuilt; the Sect tab's
+    visibility moved to `_update_sect_tab` and `_send_congratulations` (journal page only) still rebuilds cards.
+    C-454's negative stone costs are gated by `Effects.check`; the follow-up commit removed `villager_favor` from the
+    ferryman (no {villager} in text), so zero marsh encounters bear favor, which the test allows (<= 1). WU-704's
+    `BadgeLabel` lookup matches `ItemRow`; sell mode is untouched. SIM-078's goal rewrite only touches the exact body-art
+    text and keeps the 84-char card budget. C-456 refreshed balance_baseline.txt; its new stock has no breakthrough pill.
+  - Notes (not filed): SIM-079 changes sim behaviour (6 stones + ~3 days per Verdant opening) but balance.sh was not
+    re-run, so the first-hour baseline is stale until someone refreshes it (worker follow-up, planner to schedule).
+    C-454's first commit message says "not yet landed" but it did land, with tests. `refresh_nothing_built_is_safe` is a
+    test hook living in journal_screen.gd. Open worker follow-ups: GFX-309 Reed-Mat plate / winter plate stack, WU-704
+    armor row below the fold not shot, PERF-037 part 2 (status panel), SIM-079 target 4/6 not met (3/6).
