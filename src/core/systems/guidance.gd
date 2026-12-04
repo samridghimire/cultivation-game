@@ -6264,7 +6264,11 @@ static func fighting_hint(c: CharacterData, data: GameData, region_id: String, p
 				return "Buy the %s at %s for %d stones, or %s" % [manual_name, found["merchant"], int(found["price"]), teacher_line] + locked
 			return teacher_line.trim_suffix(".") + ", or buy the %s at %s for %d stones%s." % [manual_name, found["merchant"], int(found["price"]), more] + locked
 		return style_teacher_hint(teacher) + locked  # a far teacher yields to a manual sold right here
-	var manual := first_combat_hint(c, data, region_id)
+	# GUIDE-351: the manual line names a place and a price the player can pay, or there is no line at all.
+	var src := style_source(c, data, region_id, people, favor, flags, today)
+	if not src.is_empty():
+		return style_source_line(src, data, region_id) + locked
+	var manual := first_combat_hint(c, data, region_id)  # unpayable for now: the old wording stays (Follow-up: drop it)
 	if manual == "":
 		return ""
 	return manual.trim_suffix(".") + _manual_gap(c, data, region_id) + "." + locked
@@ -6321,6 +6325,66 @@ static func style_teacher_hint(t: Dictionary) -> String:
 
 
 const TEACHER_HINT_CHARS := 90
+
+
+## GUIDE-351: the cheapest way to a first fighting style `c` can use now, as {kind: "owned"|"teacher"|"shop", style_id,
+## style_name, who, region_id, days, price}, or {} when nothing reachable (<= 2 road days) and payable exists.
+## Order: owned manual, teacher whose favor is met (here first), shop here, then the nearest shop.
+static func style_source(c: CharacterData, data: GameData, region_id: String, people: Dictionary = {}, favor: Dictionary = {}, flags: Dictionary = {}, today: int = -1) -> Dictionary:
+	if Techniques.knows_kind(c, data, "combat") or region_id == "":
+		return {}
+	for tech: TechniqueDef in data.techniques.values():
+		if tech.kind == "combat" and tech.manual_item != "" and tech.activation.is_empty() and c.item_count(tech.manual_item) > 0 and data.realm_index_of(tech.min_realm) <= c.realm_index:
+			return {"kind": "owned", "style_id": tech.id, "style_name": tech.name, "who": String(data.items.get(tech.manual_item, {}).get("name", tech.name)), "region_id": region_id, "days": 0, "price": 0}
+	var teacher := style_teacher(c, people, data, region_id, favor, today, flags)
+	if not teacher.is_empty() and int(teacher["favor"]) >= int(teacher["need"]) and int(teacher["days"]) <= 2:
+		return {"kind": "teacher", "style_id": String(teacher["technique"]), "style_name": String(teacher["tech_name"]), "who": String(teacher["name"]), "region_id": String(teacher["region_id"]), "days": int(teacher["days"]), "price": 0}
+	var stones := c.item_count("spirit_stone")
+	var map := _route_day_map(c, data, region_id, 2)
+	var best: Dictionary = {}
+	var best_key: Array = []
+	for r: String in (map["days"] as Dictionary):
+		for place: Dictionary in data.regions.get(r, {}).get("places", []):
+			if place.get("type", "") != "merchant":
+				continue
+			if c.alignment < int(place.get("min_alignment", -1000000)) or c.alignment > int(place.get("max_alignment", 1000000)):
+				continue
+			for tech: TechniqueDef in data.techniques.values():
+				if tech.kind != "combat" or tech.manual_item == "" or not tech.activation.is_empty() or not data.items.has(tech.manual_item):
+					continue
+				if data.realm_index_of(tech.min_realm) > c.realm_index:
+					continue
+				var item: Dictionary = data.items[tech.manual_item]
+				var price := int(item.get("price", 0))
+				if price > stones or not Items.merchant_sells(data, item, place.get("stock_tags", []), int(place.get("max_price", 0))):
+					continue
+				var key := [int(map["days"][r]), price, String(place.get("display_name", "")), tech.id]
+				if best_key.is_empty() or key < best_key:
+					best_key = key
+					best = {"kind": "shop", "style_id": tech.id, "style_name": tech.name, "who": String(place.get("display_name", "a merchant")), "region_id": r, "days": int(map["days"][r]), "price": price}
+	return best
+
+
+## GUIDE-351: the card line for a `style_source` entry, <= 84 chars; the price and the days are never cut.
+static func style_source_line(src: Dictionary, data: GameData, region_id: String) -> String:
+	var here := String(src["region_id"]) == region_id
+	var region := Places.short_region_name(data, String(src["region_id"]))
+	var days := int(src["days"])
+	var style := String(src["style_name"])
+	match String(src["kind"]):
+		"owned":
+			return "Read your %s manual (bag)" % style
+		"teacher":
+			if here:
+				return "Learn %s from %s (%d day%s)" % [style, src["who"], maxi(days, 1), "" if maxi(days, 1) == 1 else "s"]
+			return "Learn %s: %s, %s (%dd)" % [style, src["who"], region, days]
+	var price := int(src["price"])
+	if here:
+		return "Buy %s manual: %s, %d stones" % [style, src["who"], price]
+	var line := "Buy %s manual: %s, %s (%dd), %d stones" % [style, src["who"], region, days, price]
+	if line.length() > 84:
+		line = "Buy %s manual: %s (%dd), %d stones" % [style, region, days, price]
+	return line
 
 
 ## "You know no fighting style..." naming where to get one, or "" (GUIDE-019).
@@ -6501,7 +6565,7 @@ static func practice_payoff(c: CharacterData, data: GameData, tech_id: String, r
 ## "Practise <style> on the Techniques screen..." for a newcomer with a low-level fighting style, or "" (GUIDE-020).
 static func practice_hint(c: CharacterData, data: GameData, region_id: String = "", today: int = -1, flags: Dictionary = {}, fallback: bool = false) -> String:
 	var id := Techniques.practice_pick(c, data) if fallback else Techniques.practice_target(c, data)
-	if id == "":
+	if id == "" or not Techniques.knows(c, id):  # GUIDE-351: only an art the player has learnt
 		return ""
 	var days := Techniques.days_to_next(c, data, id)
 	var lvl := Techniques.level(c, id)
@@ -8559,7 +8623,8 @@ static func even_prep_clause(c: CharacterData, data: GameData, enemy_id: String,
 	if foe.is_empty():
 		return ""
 	if fighting_hint(c, data, region_id, {}, {}, flags, today) != "":
-		return "learn a style first"
+		var src := style_source(c, data, region_id, {}, {}, flags, today)  # GUIDE-351: name the style
+		return "learn %s first" % String(src["style_name"]) if not src.is_empty() else "learn a style first"
 	var base := Combat.win_chance(c, data, foe)
 	var ids: Array = []
 	for m: Dictionary in Cooking.known_meals(c, data):

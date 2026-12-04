@@ -4908,7 +4908,7 @@ func test_qi_pill_offer_keeps_the_armor_price() -> void:
 
 func test_qi_pill_offer_needs_spare_stones() -> void:
 	assert_true(Guidance.qi_pill_offer(_qr(2, 30), data(), "qingshi_village").is_empty())
-	assert_false(_has(_buy_hints(_qr(2, 30)), "Buy "))
+	assert_false(_has(_buy_hints(_qr(2, 30)), "with spare stones"))  # GUIDE-351: a style manual line also starts "Buy "
 
 
 func test_qi_pill_offer_keeps_the_next_realm_pill_money() -> void:
@@ -4943,7 +4943,7 @@ func test_qi_pill_hint_yields_to_a_held_pill() -> void:
 	var c := _qr(2, 200)
 	c.add_item("qi_gathering_pill", 1)
 	assert_true(_has(_buy_hints(c), "Use your"))
-	assert_false(_has(_buy_hints(c), "Buy "))
+	assert_false(_has(_buy_hints(c), "with spare stones"))  # GUIDE-351
 
 
 func test_qi_pill_offer_silent_at_bottleneck_mortal_and_without_merchant() -> void:
