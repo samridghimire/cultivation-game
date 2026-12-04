@@ -776,6 +776,17 @@ func _print_stale(seed_id: int, day0: int, trace: Array) -> void:
 		print("stale seed %d days %d-%d (%d) | %s | did: %s" % [seed_id, r["start"], r["end"], int(r["end"]) - int(r["start"]), String(r["line"]).substr(0, 80), " ; ".join(kinds.slice(0, 3))])
 
 
+## SIM-075: a string that changes whenever the player finishes a season task, crafts, changes region, gains a friend tier or technique level, or is promoted.
+func _activity_signature(gs: Node, c: CharacterData, flags: Dictionary) -> String:
+	var tiers := 0
+	for nid: String in gs.npc_favor:
+		tiers += Folk.tier_index(gs.data, int(gs.npc_favor[nid])) + 1
+	var tech := 0
+	for tid: String in c.techniques:
+		tech += int(c.techniques[tid].get("level", 1))
+	return "%d|%d|%s|%d|%d|%d" % [int(flags.get("season_n", 0)), LifeStats.get_stat(c, "items_crafted"), String(gs.current_region), tiers, tech, int(c.sect.get("rank", -1)) if not c.sect.is_empty() else -1]
+
+
 func _run_firsts(args: Array) -> void:
 	var nums: Array[int] = []
 	for a in args:
@@ -806,13 +817,15 @@ func _run_firsts(args: Array) -> void:
 	for f in FIRSTS:
 		table[f] = []
 	var stretch_rows: Array = []  # {seed, start, end, kinds}
+	var act_rows: Array = []  # SIM-075: {seed, start, end, len} of stretches with no activity of any kind
+	var longest_rows: Array = []  # SIM-075: "| seed | firsts only | counting activity |"
 	var newcomer_report := args.has("--newcomer-report")  # SIM-059: print each seed's day-200 build, write no result file
 	var newcomer_rows: Array = []
 	var delve_rows: Array = []  # SIM-054: per seed the day-200 stage and win odds (percent) against each Verdant Remnant guardian
 	var task_seeds: Array = []  # SIM-047: per seed {season key: {task id: [best count, target count, kind]}}
 	var sorted_all: Array = []
 	for s in range(1, seeds + 1):
-		var st := {"day0": -1, "start_stage": -1, "found": {}, "events": [0], "last": {}, "acts": [], "tasks": {}}
+		var st := {"day0": -1, "start_stage": -1, "found": {}, "events": [0], "act_events": [0], "last": {}, "acts": [], "tasks": {}}
 		var flags := {}
 		FirstHour.home_trips = {"first": -1, "count": 0}
 		FirstHour.home_call_cooldown = -1
@@ -821,6 +834,7 @@ func _run_firsts(args: Array) -> void:
 		var on_congrat := func(_id: String, _n: String, _t: String) -> void: flags["congrat"] = true
 		var on_season := func(_s: String, _r: String) -> void:
 			flags["season"] = true
+			flags["season_n"] = int(flags.get("season_n", 0)) + 1  # SIM-075
 			if int(st["day0"]) >= 0 and clock.total_days - int(st["day0"]) >= 360:
 				flags["season_y2"] = true  # SIM-056
 		var on_year_end := func(_sum: Dictionary) -> void: flags["year_end"] = true
@@ -921,6 +935,10 @@ func _run_firsts(args: Array) -> void:
 			var stage_now: int = c.realm_index * 100 + c.stage
 			if stage_now > int(st["last"].get("stage", st["start_stage"])):
 				new_event = true
+			var sig: String = _activity_signature(gs, c, flags)  # SIM-075: any of the listed doings also ends an activity stretch
+			if new_event or (st.has("sig") and sig != String(st["sig"])):
+				st["act_events"].append(rel)
+			st["sig"] = sig
 			st["last"]["stage"] = stage_now
 			if new_event:
 				st["events"].append(rel)
@@ -957,6 +975,24 @@ func _run_firsts(args: Array) -> void:
 		var end_day: int = clock.total_days - int(st["day0"])
 		var events: Array = st["events"]
 		events.append(end_day)
+		var aev: Array = st["act_events"]
+		aev.append(end_day)
+		var longest_act := 0
+		for i in range(1, aev.size()):
+			longest_act = maxi(longest_act, int(aev[i]) - int(aev[i - 1]))
+			if int(aev[i]) - int(aev[i - 1]) > 90:  # SIM-075: what the player did each 10 days of a stretch over 90 days
+				for d0 in range(int(aev[i - 1]), int(aev[i]), 10):
+					var kinds10 := {}
+					for act: Array in st["acts"]:
+						if int(act[1]) > d0 and int(act[0]) < d0 + 10:
+							kinds10[act[2]] = int(kinds10.get(act[2], 0)) + int(mini(int(act[1]), d0 + 10) - maxi(int(act[0]), d0))
+					print("long stretch seed %d days %d-%d: %s" % [s, d0, d0 + 10, str(kinds10)])
+			if int(aev[i]) - int(aev[i - 1]) >= DEAD_DAYS:
+				act_rows.append({"seed": s, "start": int(aev[i - 1]), "end": int(aev[i]), "len": int(aev[i]) - int(aev[i - 1])})
+		var longest_first := 0
+		for i in range(1, events.size()):
+			longest_first = maxi(longest_first, int(events[i]) - int(events[i - 1]))
+		longest_rows.append("| %d | %d | %d |" % [s, longest_first, longest_act])
 		for i in range(1, events.size()):
 			var a: int = events[i - 1]
 			var b: int = events[i]
@@ -996,6 +1032,14 @@ func _run_firsts(args: Array) -> void:
 				reached.append(d)
 		var med := "never" if reached.size() * 2 < seeds else "%.0f" % _median(reached.duplicate())
 		lines.append(row + " %s |" % med)
+	lines.append("")
+	lines.append("## SIM-075: longest stretch per seed, firsts only vs counting activity")
+	lines.append("")
+	lines.append("Activity ends a stretch: a first or stage change, a season task finished, an item crafted, a trip to another region, a friend tier up, a technique level, a sect promotion.")
+	lines.append("")
+	lines.append("| seed | firsts only | counting activity |")
+	lines.append("|---|---|---|")
+	lines.append_array(longest_rows)
 	lines.append("")
 	lines.append("## Dead stretches (%d+ days with no first and no stage change)" % DEAD_DAYS)
 	lines.append("")

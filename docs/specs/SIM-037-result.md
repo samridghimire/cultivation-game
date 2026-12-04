@@ -65,9 +65,9 @@
 | 6-spring | spring_carp | catch | 2 | 5/6 | [2, 2, 2, 2, 2] |
 | 6-spring | spring_mugwort | gather | 4 | 5/6 | [4, 4, 4, 4, 4] |
 | 6-spring | spring_qingming | contest | 1 | 4/6 | [1, 1, 1, 1, 0] |
-| 6-summer | summer_koi | catch | 1 | 4/6 | [1, 1, 1, 1] |
-| 6-summer | summer_herb | gather | 3 | 4/6 | [3, 3, 3, 3] |
-| 6-summer | summer_boar | hunt | 1 | 1/6 | [1, 0, 0, 0] |
+| 6-summer | summer_koi | catch | 1 | 4/6 | [1, 1, 1, 0, 1] |
+| 6-summer | summer_herb | gather | 3 | 4/6 | [3, 3, 3, 0, 3] |
+| 6-summer | summer_boar | hunt | 1 | 1/6 | [1, 0, 0, 0, 0] |
 | 6-autumn | autumn_eel | catch | 2 | 4/6 | [2, 2, 2, 2] |
 | 6-autumn | autumn_dew | gather | 3 | 4/6 | [3, 3, 3, 3] |
 | 6-autumn | autumn_moon | gather | 2 | 4/6 | [2, 2, 2, 2] |
@@ -118,7 +118,9 @@
 - 5-autumn autumn_dew_y2: 2: not tried; 4: not tried
 - 5-winter winter_lanterns_y2: 4: out of season; 5: out of season
 - 6-spring spring_qingming: 6: out of season
-- 6-summer summer_boar: 2: foe did not show; 3: foe did not show; 6: foe did not show
+- 6-summer summer_koi: 5: not tried
+- 6-summer summer_herb: 5: not tried
+- 6-summer summer_boar: 2: foe did not show; 3: foe did not show; 5: not tried; 6: foe did not show
 - 7-spring spring_stag_y2: 3: foe did not show
 - 7-summer summer_boats_y3: 1: out of season
 - 7-autumn autumn_fox_y2: 1: no place in reach
@@ -161,6 +163,19 @@ Hints policy, Qingshi start, 6 seeds, 24 months. Days are counted from day 0; `n
 | second secret realm floor | never | never | never | never | never | never | never |
 | first crafted item sold | never | never | never | never | never | never | never |
 
+## SIM-075: longest stretch per seed, firsts only vs counting activity
+
+Activity ends a stretch: a first or stage change, a season task finished, an item crafted, a trip to another region, a friend tier up, a technique level, a sect promotion.
+
+| seed | firsts only | counting activity |
+|---|---|---|
+| 1 | 420 | 82 |
+| 2 | 443 | 63 |
+| 3 | 311 | 89 |
+| 4 | 307 | 83 |
+| 5 | 374 | 94 |
+| 6 | 329 | 71 |
+
 ## Dead stretches (14+ days with no first and no stage change)
 
 | seed | days | length | top action kinds |
@@ -179,7 +194,7 @@ Hints policy, Qingshi start, 6 seeds, 24 months. Days are counted from day 0; `n
 | 2 | 1356-1615 | 259 | meditation 94d, travel 81d, work 58d |
 | 6 | 1256-1493 | 237 | meditation 109d, travel 82d, work 31d |
 | 5 | 1050-1286 | 236 | travel 106d, meditation 89d, work 34d |
-| 5 | 1660-1886 | 226 | meditation 112d, travel 50d, other:join_outing 18d |
+| 5 | 1660-1891 | 231 | meditation 119d, travel 35d, other:attempt_breakthrough 28d |
 | 2 | 1009-1232 | 223 | meditation 93d, travel 73d, work 41d |
 | 6 | 873-1096 | 223 | travel 89d, meditation 88d, work 41d |
 | 3 | 1256-1478 | 222 | meditation 86d, travel 71d, work 60d |
@@ -306,14 +321,17 @@ Summary: the two stretches that recur most across 6 seeds (by median length, see
 | 5 | stage 4, verdant_wolf 96, remnant_poacher 100, remnant_ape 57 |
 | 6 | stage 3, verdant_wolf 84, remnant_poacher 99, remnant_ape 40 |
 
-## SIM-074
+## SIM-075
 
-Command: `simulate_first_hour.gd -- --firsts 6 24 --early` (new flag: weekly region, stones, action and the card's top 3 for days 0-42 of every seed and for seed 6 days 520-710; the trace now records stones).
+`simulate_first_hour.gd -- --firsts 6 24` now prints "longest stretch per seed" twice: **firsts only** (the old SIM-070 number: no first, no stage change) and **counting activity** (also ended by a season task finished, an item crafted, a trip to another region, a friend tier up, a technique level, a sect promotion). Seeds 1, 2, 6 (all six in the table above):
 
-**(1) First technique.** Median over seeds 1-6 is day 27 (19, 20, 34, 24, 31, 27), target <= 24 not met. The weekly trace only holds the weeks the hints player took after its opening scripted days, so seeds 3 and 5 show a single line each before the technique: seed 3 day 31 and seed 5 day 28, both in Qingshi with 32-33 stones, top line "Goal: Learn your first technique", action `talk` (the teacher). So the stones are held and the card is followed: the player is not walking to a season task while holding stones for it. No sim policy change is justified by this trace; the delay is before the first traced week (the opening days), which this flag cannot see. Not changed.
+| seed | firsts only | counting activity |
+|---|---|---|
+| 1 | 420 | 82 |
+| 2 | 443 | 63 |
+| 3 | 311 | 89 |
+| 4 | 307 | 83 |
+| 5 | 374 | 94 |
+| 6 | 329 | 71 |
 
-**(2) Seed 6 days 522-709.** Seed 6 is an Azure Peak outer disciple with 405-542 stones all stretch. The card's top line stays "Goal: Claim Manual: Flowing Water Sutra from the treasury (200 contribution)" the whole time; the player does lecture, lend, sect duty missions ("0 / 30 contribution"), an autumn outing, a friend outing and the year-end gathering, and idles on days 586 and 709. What keeps it from the promotion: contribution (missions pay a few points each; the 200-contribution manual and the rank-2 trial are the goal), the same cause as SIM-072 and SECT-050 (blocked on the owner). Stones are not the limit (400-540 unspent): see SIM-073 cause 3.
-
-Follow-ups:
-- Sim: record the opening days (before the first hints week) in the week trace so the first technique's delay can be traced; target day 24.
-- Game: seed 6 holds 400-540 stones for 190 days with nothing to spend them on at Azure Peak; a stones sink the card names (qi pill, armor) would give the idle weeks an action.
+The 90-day target is now met in 5 of 6 seeds. Seed 5 has one 94-day stretch (days 1733-1827, deep in the Foundation grind, not the first two years): meditation on every 10-day block with `attempt_breakthrough` repeated in four of them (days 1743-1763, 1773-1783), one clinic visit, one mission, one work block, one trip. That is a player failing breakthroughs and meditating again, not a missing game feature; no Follow-up filed (SIM-073 covers the Foundation wait). Runs over 90 days print a `long stretch seed N days a-b: {kinds}` line per 10 days.
