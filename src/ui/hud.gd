@@ -2260,7 +2260,7 @@ static func season_one_left_line(tasks: Array, season_name: String) -> String:
 		return ""
 	var where := String(left[0].get("where", ""))
 	var text := String(left[0]["text"])
-	text = SeasonTasks.with_where(text, where)
+	text = Guidance.with_road_days(SeasonTasks.with_where(text, where), left[0])  # GUIDE-352
 	return "One more for %s: %s" % [season_name, text]
 
 

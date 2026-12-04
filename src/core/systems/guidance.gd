@@ -692,8 +692,20 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		# GUIDE-338: never the bare count; keep the task cut at a word and the n/m.
 		var away_budget := SHORT_HINT_CHARS - "Season (Qingshi):  ".length() - away.get_string(3).length()
 		return "Season (Qingshi): %s %s" % [cut_at_word(away.get_string(1), away_budget), away.get_string(3)]
-	# GUIDE-343: "Season task: Land a Lotus Bass at Misty Pond Jetty in Misty Forest" keeps the item and the place, drops the region.
-	re.compile("^Season task: (.+?) (at [^(,]+?)(?: in [A-Z][A-Za-z ]+?)?(?: \\(\\d+/\\d+\\))?(?:, \\d+ days? left.*)?$")
+	# GUIDE-343/352: "Season task: Land a Lotus Bass at Misty Pond Jetty in Misty Forest (3d)" keeps the item, the region and the
+	# road days; the place goes first when the line is too long.
+	re.compile("^Season task: (.+?) at ([^(,]+?) in ([A-Z][A-Za-z ]+?)(?: \\((\\d+d)\\))?(?: \\(\\d+/\\d+\\))?(?:, \\d+ days? left.*)?$")
+	var far_task := re.search(line)
+	if far_task == null:
+		re.compile("^Season task: (.+?) at ([^(,]+?) \\(([A-Z][A-Za-z ]+?), (\\d+d)\\)(?: \\(\\d+/\\d+\\))?(?:, \\d+ days? left.*)?$")
+		far_task = re.search(line)
+	if far_task != null:
+		var days_txt := " (%s)" % far_task.get_string(4) if far_task.get_string(4) != "" else ""
+		for t: String in ["%s: %s, %s%s" % [far_task.get_string(1), far_task.get_string(2), far_task.get_string(3), days_txt], "%s: %s%s" % [far_task.get_string(1), far_task.get_string(3), days_txt]]:
+			if t.length() <= SHORT_FAR_CHARS:
+				return t
+		return "%s: %s%s" % [cut_at_word(far_task.get_string(1), maxi(10, SHORT_FAR_CHARS - far_task.get_string(3).length() - days_txt.length() - 2)), far_task.get_string(3), days_txt]
+	re.compile("^Season task: (.+?) (at [^(,]+?)(?: \\(\\d+/\\d+\\))?(?:, \\d+ days? left.*)?$")
 	var task_line := re.search(line)
 	if task_line != null:
 		for t: String in ["Season task: %s %s" % [task_line.get_string(1), task_line.get_string(2)], "%s %s" % [task_line.get_string(1), task_line.get_string(2)]]:
@@ -3163,7 +3175,10 @@ static func _season_task_hint_base(c: CharacterData, data: GameData, region_id: 
 		if rank >= 0 and rank < far_rank:
 			far_rank = rank
 			var shown_where := _compact_where(where, cut)
-			var item_cut := maxi(0, cut - (where.length() - shown_where.length()))
+			var days := SeasonTasks.road_days(data, nearest[rank])  # GUIDE-352: the road is part of the line
+			if days > 0:
+				shown_where = (shown_where.trim_suffix(")") + ", %dd)" % days) if shown_where.ends_with(")") else "%s (%dd)" % [shown_where, days]
+			var item_cut := 0 if cut <= 0 else maxi(0, cut - (where.length() - shown_where.length()))
 			var item_only := season_task_short(String(t["text"]), where).trim_suffix(" " + where)
 			far_line = "Season task: %s %s%s%s" % [_fit_item(item_only, item_cut), shown_where, _task_count(n, int(t["count"])), tail]
 	if far_line != "":
@@ -9549,6 +9564,18 @@ static func cut_at_word(text: String, limit: int) -> String:
 	return " ".join(words).rstrip(",;:.-") + "…"
 
 
+## GUIDE-352: " (3d)" after the region of a far season task's place ("... in Misty Forest." -> "... in Misty Forest (3d)."); other text unchanged.
+static func with_road_days(text: String, task: Dictionary) -> String:
+	var days := int(task.get("days", -1))
+	var where := String(task.get("where", ""))
+	if days < 1 or not where.contains(" in "):
+		return text
+	var region := where.substr(where.rfind(" in ") + 4)
+	if not text.trim_suffix(".").ends_with(region):
+		return text
+	return "%s (%dd)%s" % [text.trim_suffix("."), days, "." if text.ends_with(".") else ""]
+
+
 ## SIM-048: the season line the HUD shows near the village: "One more for <season>: ..." or "<Season> tasks n/N: ..." ("" otherwise).
 static func season_status_line(data: GameData, region_id: String, tasks: Array, season_name: String) -> String:
 	if not (region_id == SeasonTasks.REGION or Exploration.is_nearby(data, region_id, SeasonTasks.REGION)):
@@ -9564,7 +9591,7 @@ static func season_status_line(data: GameData, region_id: String, tasks: Array, 
 				var here_text := season_task_short(String(t["text"]), String(t.get("where", "")), here_name)
 				return "%s task here: %s." % [season_name.substr(0, 1).to_upper() + season_name.substr(1), here_text]
 	if left.size() == 1:
-		var text := SeasonTasks.with_where(String(left[0]["text"]), String(left[0].get("where", "")))
+		var text := with_road_days(SeasonTasks.with_where(String(left[0]["text"]), String(left[0].get("where", ""))), left[0])
 		return "One more for %s: %s" % [season_name, text]
 	var done := tasks.size() - left.size()
 	var head := "%s tasks %d/%d: " % [season_name.substr(0, 1).to_upper() + season_name.substr(1), done, tasks.size()]
@@ -9572,11 +9599,11 @@ static func season_status_line(data: GameData, region_id: String, tasks: Array, 
 	# GUIDE-338: name the place when the task has one; the place survives before the item does.
 	var where := String(left[0].get("where", ""))
 	if where != "" and not where.begins_with("("):
-		var place := where.trim_prefix("at the ").trim_prefix("at ")
+		var place := with_road_days(where.trim_prefix("at the ").trim_prefix("at "), left[0])
 		var full := "%s%s at %s" % [head, String(left[0]["text"]).trim_suffix("."), place]
-		if full.length() <= 70:
+		if full.length() <= 84:  # GUIDE-352: was 70; the road days need the room
 			return full
-		var item := cut_at_word(String(left[0]["text"]).trim_suffix("."), maxi(10, 70 - head.length() - place.length() - 4))
+		var item := cut_at_word(String(left[0]["text"]).trim_suffix("."), maxi(10, 84 - head.length() - place.length() - 4))
 		return "%s%s at %s" % [head, item, place]
 	return head + short
 

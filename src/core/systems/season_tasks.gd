@@ -457,7 +457,7 @@ static func list(c: CharacterData, data: GameData, day: int) -> Array[Dictionary
 	var progress: Dictionary = _state(c, day)["progress"]
 	for t: Dictionary in tasks_for(data, day):
 		var n := int(progress.get(String(t["id"]), 0))
-		out.append({"text": String(t["text"]), "where": where(t, c, data, day), "region": where_region(t, c, data, day), "note": hunt_note(c, data, t, day), "n": n, "count": int(t["count"]), "done": n >= int(t["count"])})
+		out.append({"text": String(t["text"]), "where": where(t, c, data, day), "region": where_region(t, c, data, day), "days": road_days(data, where_region(t, c, data, day)), "note": hunt_note(c, data, t, day), "n": n, "count": int(t["count"]), "done": n >= int(t["count"])})
 	return out
 
 
@@ -581,8 +581,8 @@ static func regions_nearest(data: GameData) -> Array[String]:
 	return _regions_nearest(data)
 
 
-## Region ids ordered by travel days from Qingshi (Qingshi first, unreachable ones last).
-static func _regions_nearest(data: GameData) -> Array[String]:
+## GUIDE-352: road days from Qingshi to every reachable region (realm gates ignored).
+static func _road_dist(data: GameData) -> Dictionary:
 	var dist := {REGION: 0}
 	var queue: Array[String] = [REGION]
 	while not queue.is_empty():
@@ -593,6 +593,19 @@ static func _regions_nearest(data: GameData) -> Array[String]:
 			if not dist.has(to) or d < int(dist[to]):
 				dist[to] = d
 				queue.append(to)
+	return dist
+
+
+## GUIDE-352: road days from Qingshi to `region_id` (0 in Qingshi, -1 for "" or an unreachable region).
+static func road_days(data: GameData, region_id: String) -> int:
+	if region_id == "":
+		return -1
+	return int(_road_dist(data).get(region_id, -1))
+
+
+## Region ids ordered by travel days from Qingshi (Qingshi first, unreachable ones last).
+static func _regions_nearest(data: GameData) -> Array[String]:
+	var dist := _road_dist(data)
 	var ids: Array[String] = []
 	for rid: String in data.regions:
 		ids.append(rid)
