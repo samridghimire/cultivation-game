@@ -25,3 +25,19 @@ func test_jetty_plate_clears_the_planks() -> void:
 					checked += 1
 					assert_false(_plate(spot).grow(2.0).intersects(planks), "%s: plate off the planks" % region["id"])
 	assert_eq(checked, 2)
+
+
+## GFX-309: the marsh's Bog Pond Shore plate sits below the jetty, not on its planks.
+func test_marsh_shore_plate_clears_the_planks() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var region: Dictionary = gs.data.regions["withered_bone_marsh"]
+	var checked := 0
+	for lm: Dictionary in region["map"]["landmarks"]:
+		if lm["kind"] != "jetty":
+			continue
+		var planks: Rect2 = Scenery.jetty_layout(region, lm)["rect"]
+		for spot: Dictionary in region["places"]:
+			if spot.get("display_name", "") == "Bog Pond Shore":
+				checked += 1
+				assert_false(_plate(spot).grow(2.0).intersects(planks), "marsh: plate off the planks")
+	assert_eq(checked, 1)
