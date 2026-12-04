@@ -20,7 +20,7 @@ const TREE_KINDS: PackedStringArray = ["round", "pine", "willow", "dead", "bambo
 const MAX_CLUSTERS := 12
 const CLUSTER_RADIUS := 60.0
 ## Decor keys beyond DEFAULTS' counts and colours.
-const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses"]
+const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead"]
 ## map.decor.undergrowth_kinds (GFX-144): weights for what grows under groves (filler kinds; logs always come on top).
 const UNDERGROWTH_KINDS: PackedStringArray = ["fern", "bush", "mushroom", "reed", "stone"]
 const DEFAULT_UNDERGROWTH := {"fern": 6.0, "bush": 4.0}
@@ -2015,6 +2015,9 @@ static func validate(data: GameData) -> PackedStringArray:
 			elif key == "blossoms":
 				if not decor[key] is bool:
 					errors.append("Region '%s' map.decor.blossoms must be true or false" % region["id"])
+			elif key == "lush_dead":
+				if not decor[key] is bool:
+					errors.append("Region '%s' map.decor.lush_dead must be true or false" % region["id"])
 			elif key == "clusters":
 				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 0 or int(decor[key]) > MAX_CLUSTERS:
 					errors.append("Region '%s' map.decor.clusters must be 0-%d" % [region["id"], MAX_CLUSTERS])
@@ -2082,10 +2085,12 @@ static func _is_pair(v: Variant) -> bool:
 ## `blossoms` and `leaves` (fallen) pixel counts. `kind` is a tree_kinds kind: only "round" blossoms (and only when
 ## `blossoms_ok`), pine and bamboo stay green, willow yellows in autumn and bares in winter, dead is always bare.
 ## Pure: the same (season, seed, base, kind) always gives the same look.
-static func tree_look(season: String, seed_value: int, base: Color = Color("2e5a2a"), kind: String = "round", blossoms_ok: bool = true) -> Dictionary:
+static func tree_look(season: String, seed_value: int, base: Color = Color("2e5a2a"), kind: String = "round", blossoms_ok: bool = true, lush_dead: bool = false) -> Dictionary:
 	var h := absi(seed_value * 2654435761) % 1000
 	match kind:
 		"dead":
+			if lush_dead and (season == "Spring" or season == "Summer"):  # GFX-314: a green forest has no dead-looking tree
+				return {"canopy": base.lightened(0.12) if season == "Spring" else base, "bare": false, "snow": false, "blossoms": 0, "leaves": 0}
 			if season == "Autumn" and dead_tree_amber(seed_value):
 				return {"canopy": Color("b8802e"), "bare": true, "snow": false, "blossoms": 0, "leaves": 0}  # GFX-311
 			return {"canopy": Color("8a7f6a"), "bare": true, "snow": season == "Winter", "blossoms": 0, "leaves": 0}

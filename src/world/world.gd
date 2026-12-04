@@ -3395,7 +3395,13 @@ func _draw_jetty(lm: Dictionary) -> void:
 				x += 14.0
 	var post := Color("2e2218")
 	for post_rect: Rect2 in Scenery.jetty_posts(_region, lm, _jetty_stage()):  # WU-500: only posts in or at the water
-		draw_rect(post_rect, post)
+		if frac <= 0.0:  # GFX-314: an unbuilt jetty shows weathered stumps with a lit top and a water ring, not black squares
+			var ring := Rect2(post_rect.position - Vector2(3, 0), post_rect.size + Vector2(6, 4))
+			draw_rect(ring, Color(0.75, 0.85, 0.9, 0.25), false, 1.0)
+			draw_rect(post_rect, Color("6b4e30"))
+			draw_rect(Rect2(post_rect.position, Vector2(post_rect.size.x, minf(3.0, post_rect.size.y))), Color("b89a6a"))
+		else:
+			draw_rect(post_rect, post)
 	if bool(look["rail"]):  # GFX-301: a rail along both long edges: dark rail with a lit top
 		var rail := Color("3a2a1c")
 		var lit := Color("a88a5c")
@@ -3754,7 +3760,8 @@ func _draw_bridge(crossing: Rect2, path_rect: Rect2) -> void:
 func _draw_tree(p: Vector2, k: float, base: Color, kind: String = "round") -> void:
 	var seed_value := int(p.x) * 7 + int(p.y) * 13
 	var blossoms_ok: bool = bool(_region.get("map", {}).get("decor", {}).get("blossoms", true))
-	var look := Scenery.tree_look(_season, seed_value, base, kind, blossoms_ok)
+	var lush_dead: bool = bool(_region.get("map", {}).get("decor", {}).get("lush_dead", false))
+	var look := Scenery.tree_look(_season, seed_value, base, kind, blossoms_ok, lush_dead)
 	var c: Color = look["canopy"]
 	var ground_season := GroundTiles.ground_season(_season, _region.get("map", {}))
 	if Scenery.tree_shadow(ground_season, bool(look["bare"])) == "foot":
@@ -3763,6 +3770,9 @@ func _draw_tree(p: Vector2, k: float, base: Color, kind: String = "round") -> vo
 		_draw_tree_shade(p, k, kind)
 	if look["bare"]:
 		_draw_tree_bare(p, k, c, bool(look["snow"]), kind == "dead")
+		return
+	if kind == "dead":  # GFX-314: leafed in lush seasons
+		_draw_tree_round(p, k, c, look, seed_value)
 		return
 	match kind:
 		"pine":
@@ -3852,7 +3862,10 @@ func _draw_tree_bare(p: Vector2, k: float, c: Color, snowy: bool, broken_stub: b
 	draw_rect(Rect2(p + Vector2(-3, 2) * k, Vector2(6, 14) * k), Color("2a1f16") if broken_stub else Color("4a3524"))
 	if broken_stub:
 		draw_rect(Rect2(p + Vector2(-3, 2) * k, Vector2(1, 14 * k)), Color("b3a684"))
-	for tip: Vector2 in [Vector2(-14, -22), Vector2(0, -30), Vector2(13, -20), Vector2(-8, -12), Vector2(8, -10)]:
+	var tips: Array[Vector2] = [Vector2(-14, -22), Vector2(0, -30), Vector2(13, -20), Vector2(-8, -12), Vector2(8, -10)]
+	if snowy and broken_stub:  # GFX-314: a fuller winter crown, not an antler
+		tips.append_array([Vector2(-20, -14), Vector2(19, -13), Vector2(-6, -24), Vector2(7, -25)])
+	for tip: Vector2 in tips:
 		draw_line(p + Vector2(0, 2) * k, p + tip * k, c, 2.0)
 		if snowy:
 			draw_rect(Rect2(p + tip * k - Vector2(3, 3), Vector2(6, 3)), Color("f4f8ff"))

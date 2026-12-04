@@ -1232,3 +1232,11 @@ func test_pond_season_tint_and_amber_dead_trees() -> void:
 			amber += 1
 		assert_true(Scenery.tree_look("Summer", i, Color("2e5a2a"), "dead")["canopy"] == Color("8a7f6a"))
 	assert_true(amber > 20 and amber < 80, "amber %d" % amber)
+
+
+func test_lush_dead_tree_is_leafed_in_green_seasons() -> void:  # GFX-314
+	for season: String in ["Spring", "Summer"]:
+		assert_false(bool(Scenery.tree_look(season, 600, Color("183427"), "dead", false, true)["bare"]), season + " lush dead tree leafed")
+		assert_true(bool(Scenery.tree_look(season, 600, Color("183427"), "dead", false, false)["bare"]), season + " marsh dead stays bare")
+	for season: String in ["Autumn", "Winter"]:
+		assert_true(bool(Scenery.tree_look(season, 600, Color("183427"), "dead", false, true)["bare"]), season + " stays bare")
