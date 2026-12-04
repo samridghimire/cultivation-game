@@ -361,3 +361,12 @@ func test_spring_tint_is_stronger_on_dark_ground() -> void:
 	assert_eq(GroundTiles.spring_tint_amount(0.9), GroundTiles.SPRING_TINT, "light ground: base tint")
 	assert_eq(GroundTiles.spring_tint_amount(0.05), GroundTiles.SPRING_TINT_DARK, "dark ground: strongest tint")
 	assert_true(GroundTiles.spring_tint_amount(0.2) > GroundTiles.spring_tint_amount(0.35), "darker is stronger")
+
+
+func test_scree_moss_tint_only_in_green_months() -> void:
+	# GFX-313: the Myriad Peaks scree ground greens in summer (most) and spring (a little); other styles and seasons are untouched.
+	assert_eq(GroundTiles.scree_moss_amount("scree", "Summer"), GroundTiles.SCREE_SUMMER_TINT, "summer")
+	assert_true(GroundTiles.scree_moss_amount("scree", "Spring") > 0.0, "spring")
+	assert_eq(GroundTiles.scree_moss_amount("scree", "Winter"), 0.0, "winter")
+	assert_eq(GroundTiles.scree_moss_amount("scree", "Autumn"), 0.0, "autumn")
+	assert_eq(GroundTiles.scree_moss_amount("grass", "Summer"), 0.0, "grass untouched")

@@ -189,6 +189,9 @@ static func ground_image(base: Color, rid: String, size_px: Vector2i, flowers: b
 		_prof("alpine_life", t0)
 	var summer: Image = img.duplicate() if season == "Winter" and style == "paved" and not zones.is_empty() else null
 	t0 = Time.get_ticks_usec() if profiling else 0
+	var moss := scree_moss_amount(style, season)
+	if moss > 0.0:
+		_tint_image(img, SCREE_MOSS, moss)
 	_apply_season(img, rid, season, PAVED_SNOW if style == "paved" else WINTER_SNOW)
 	_prof("season", t0)
 	if summer != null:
@@ -1091,6 +1094,9 @@ const AUTUMN_TINT := 0.4
 const SPRING_GREEN := Color("7fae4a")  ## GFX-308: spring grass is tinted toward fresh green, so it differs from summer
 const SPRING_TINT := 0.16
 const SPRING_TINT_DARK := 0.32  ## GFX-312: the strongest spring tint, for the darkest (forest-floor) grounds
+const SCREE_MOSS := Color("6f9a50")  ## GFX-313: green months tint a bare scree ground toward moss, so the ridge is not grey-blue all year
+const SCREE_SUMMER_TINT := 0.18
+const SCREE_SPRING_EXTRA := 0.08
 const SNOW := Color("dfe6ee")
 const PATH_SNOW := Color("cfd6de")
 const WINTER_SNOW := 0.7  ## how far winter ground is tinted toward SNOW
@@ -1110,6 +1116,18 @@ static func ground_season(season: String, map: Dictionary) -> String:
 ## `luma` is the ground's mean brightness 0..1: at 0.45 and above the plain SPRING_TINT, at 0.15 and below SPRING_TINT_DARK.
 static func spring_tint_amount(luma: float) -> float:
 	return lerpf(SPRING_TINT, SPRING_TINT_DARK, clampf((0.45 - luma) / 0.3, 0.0, 1.0))
+
+
+## GFX-313: extra green tint (toward SCREE_MOSS) a scree ground gets in `season`; 0 for other styles or seasons.
+static func scree_moss_amount(style: String, season: String) -> float:
+	if style != "scree":
+		return 0.0
+	match season:
+		"Summer":
+			return SCREE_SUMMER_TINT
+		"Spring":
+			return SCREE_SPRING_EXTRA
+	return 0.0
 
 
 static func _mean_luma(img: Image) -> float:
