@@ -838,7 +838,7 @@ func _run_firsts(args: Array) -> void:
 	FirstHour.start_region = ""
 	FirstHour.sect_report = true
 	var trips_on := args.has("--trips")  # SIM-065: list every trip of 5+ days in days 360-720 (from, to, the card line, what came next)
-	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on or args.has("--winter") or args.has("--stale") or args.has("--early") or args.has("--body-trace")  # GUIDE-296: print each week's top lines and action (seed 1 only)
+	FirstHour.record_weeks = args.has("--firsts-trace") or args.has("--friend-trace") or trips_on or args.has("--winter") or args.has("--stale") or args.has("--early") or args.has("--body-trace")  # GUIDE-296: print each week's top lines and action (seed 1 only)
 	FirstHour.hint_rank = args.has("--hint-rank")  # GUIDE-307
 	for a: String in args:  # SIM-046: --hints-at=240,300 prints the full Next steps list on those days (use with --firsts 6 N)
 		if a.begins_with("--hints-at="):
@@ -852,6 +852,7 @@ func _run_firsts(args: Array) -> void:
 	var clock: Node = root.get_node("GameClock")
 	var bus: Node = root.get_node("EventBus")
 	var trace_favor := args.has("--firsts-trace")
+	var friend_trace := args.has("--friend-trace")  # SIM-080: favor changes by action, tier changes, days the card showed a company line
 	var foundation_trace := args.has("--foundation-trace")  # SIM-073: every 10 days from Qi Refining 9: qi, odds, card top 3, action
 	var table: Dictionary = {}  # first -> [day per seed or -1]
 	for f in FIRSTS:
@@ -865,7 +866,7 @@ func _run_firsts(args: Array) -> void:
 	var task_seeds: Array = []  # SIM-047: per seed {season key: {task id: [best count, target count, kind]}}
 	var sorted_all: Array = []
 	for s in range(1, seeds + 1):
-		var st := {"day0": -1, "start_stage": -1, "found": {}, "events": [0], "act_events": [0], "last": {}, "acts": [], "tasks": {}}
+		var st := {"ft_seen": {}, "ft_by": {}, "ft_company": 0, "ft_company_other": 0, "day0": -1, "start_stage": -1, "found": {}, "events": [0], "act_events": [0], "last": {}, "acts": [], "tasks": {}}
 		var flags := {}
 		FirstHour.home_trips = {"first": -1, "count": 0}
 		FirstHour.home_call_cooldown = -1
@@ -907,6 +908,31 @@ func _run_firsts(args: Array) -> void:
 				st["start_stage"] = c.realm_index * 100 + c.stage
 			var rel: int = clock.total_days - int(st["day0"])
 			st["acts"].append([rel - n, rel, FirstHour._activity_of(get_stack())])
+			if friend_trace:  # SIM-080: every 30 days the make-a-friend hint, the full card and the lend check for the village's nearest friend candidates
+				for mk: int in range(30, 421, 30):
+					if rel >= mk and not st.has("ftm_%d" % mk):
+						st["ftm_%d" % mk] = true
+						var full: PackedStringArray = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, clock.total_days, gs.npc_favor)
+						var rank := -1
+						for i in full.size():
+							if full[i].begins_with("Make a friend") or full[i].begins_with("Become friends"):
+								rank = i + 1
+								break
+						print("friend-hint seed %d day %d in %s: hint '%s' | card rank %d of %d" % [s, rel, gs.current_region, Guidance.make_friend_hint(c, gs.data, gs.npcs, gs.world_flags, gs.current_region, clock.total_days, gs.npc_favor).substr(0, 70), rank, full.size()])
+			if friend_trace:  # SIM-080: every favor change with the action that caused it; tier changes are flagged
+				var act_ft: String = FirstHour._activity_of(get_stack())
+				var seen_ft: Dictionary = st["ft_seen"]
+				for nid_ft: String in gs.npc_favor:
+					var fv_now: int = int(gs.npc_favor[nid_ft])
+					var fv_was: int = int(seen_ft.get(nid_ft, 0))
+					if fv_now != fv_was:
+						var t_was: int = Folk.tier_index(gs.data, fv_was)
+						var t_now: int = Folk.tier_index(gs.data, fv_now)
+						var by: Dictionary = st["ft_by"]
+						by[act_ft] = int(by.get(act_ft, 0)) + (fv_now - fv_was)
+						if t_now != t_was:
+							print("friend-tier seed %d day %d: %s favor %d -> %d (tier %d -> %d) by %s" % [s, rel, nid_ft, fv_was, fv_now, t_was, t_now, act_ft])
+						seen_ft[nid_ft] = fv_now
 			var now := _firsts_now(gs, c, int(st["start_stage"]), flags)
 			var new_event := false
 			if rel >= 200 and not st.has("delve"):  # SIM-054: rate the Verdant Remnant guardians for this player on day 200
@@ -991,6 +1017,26 @@ func _run_firsts(args: Array) -> void:
 			var sent: Dictionary = wt[int(t["wt"])] if int(t["wt"]) < wt.size() else {}
 			var after: Dictionary = wt[int(t["wt"]) + 1] if int(t["wt"]) + 1 < wt.size() else {}
 			print("trip seed %d day %d: %s -> %s (%d days) | sent by [%s] %s | next [%s] %s" % [s, int(t["rel"]), t["from"], t["to"], int(t["days"]), sent.get("acted", "?"), String(sent.get("line", "")).substr(0, 60), after.get("acted", "?"), String(after.get("line", "")).substr(0, 60)])
+		if friend_trace:  # SIM-080: weeks whose card held a make-a-friend line (any rank), where the player was, and what the sim did
+			var by_region := {}
+			for w: Dictionary in FirstHour.week_trace:
+				var tops: Array = w["top"] if w["top"] is Array else []
+				var shown := false
+				for tl: String in tops:
+					if tl.begins_with("Make a friend") or tl.begins_with("Become friends"):
+						shown = true
+				if shown:
+					st["ft_company"] = int(st["ft_company"]) + 1
+					var took: bool = String(w["line"]).begins_with("Make a friend") or String(w["line"]).begins_with("Become friends")
+					if not took:
+						st["ft_company_other"] = int(st["ft_company_other"]) + 1
+						var key: String = "%s:%s" % [w.get("region", "?"), w["acted"]]
+						by_region[key] = int(by_region.get(key, 0)) + 1
+						if args.has("--friend-lines"):
+							for tl2: String in tops:
+								if tl2.begins_with("Make a friend") or tl2.begins_with("Become friends"):
+									print("friend-line seed %d day %d %s acted %s | %s" % [s, int(w["day"]) - int(st["day0"]), w.get("region", "?"), w["acted"], tl2.substr(0, 110)])
+			print("friend-trace seed %d: weeks the friend line was not the one acted on, by region:action %s" % [s, str(by_region)])
 		if args.has("--floor-trace"):  # SIM-079: the delves the test player made this seed
 			var delved := 0
 			for d: Dictionary in FirstHour.delve_log:
@@ -999,6 +1045,8 @@ func _run_firsts(args: Array) -> void:
 					print("delve seed %d day %d %s %s: floors cleared %d%s" % [s, int(d["day"]) - int(st["day0"]), d["realm"], d["region"], int(d["cleared"]), ", injured after" if bool(d["injured"]) else ""])
 			if delved == 0:
 				print("delve seed %d: never delved" % s)
+		if friend_trace:  # SIM-080
+			print("friend-trace seed %d: favor gained by action %s; card held a make-a-friend line on %d weeks, the sim acted on another line on %d of them" % [s, str(st["ft_by"]), int(st["ft_company"]), int(st["ft_company_other"])])
 		if args.has("--stale"):  # SIM-072: runs of weeks where the card's top line stayed the same text and the player acted on another line
 			_print_stale(s, int(st["day0"]), FirstHour.week_trace)
 		if args.has("--early"):  # SIM-077: the scripted opening (day 0 to the first weekly step), step by step

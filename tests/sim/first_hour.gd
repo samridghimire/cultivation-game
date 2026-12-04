@@ -2630,6 +2630,18 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					if extra_kind != "":
 						kinds[extra_kind] = true
 						break
+			# SIM-080: the make-a-friend line (rank 3-6, so the card hides it; the sim reads it from the ranked hints) is a 1-day errand: a player who just did
+			# something else this week and is still where the villager is adds the lend before the week ends.
+			if weekly_extras and c.alive and acted != "lend" and acted != "tea" and gs.get_node("/root/GameClock").total_days - day <= 5:
+				var friend_lines: Array[String] = []
+				friend_lines.append_array(steps)
+				friend_lines.append_array(hidden_errands)
+				for extra: String in friend_lines:
+					if extra.begins_with("Make a friend: lend ") or extra.begins_with("Become friends: lend "):
+						var friend_kind := _act_on_hint(gs, c, done, extra, gs.get_node("/root/GameClock").total_days)
+						if friend_kind != "":
+							kinds[friend_kind] = true
+						break
 			# An action that took less than the week leaves the rest of it to meditation.
 			var left: int = 7 - (gs.get_node("/root/GameClock").total_days - day)
 			if left > 0 and c.alive:
