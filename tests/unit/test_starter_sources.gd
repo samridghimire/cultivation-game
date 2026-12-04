@@ -84,3 +84,20 @@ func test_every_craft_has_a_reachable_rank_one_recipe() -> void:
 				reach = reach and (item_id == "spirit_stone" or _gatherable(item_id, regions) or _sold(item_id) or _dropped(item_id, regions))
 			ok = ok or reach
 		assert_true(ok, "%s has no reachable rank-1 recipe" % craft)
+
+
+## C-456: the Cloud-Stair Pedlar gives Azure Peak stones a sink: a qi pill, armor and a body art, no breakthrough pill.
+func test_azure_peak_pedlar_sells_pill_armor_body_art() -> void:
+	var sold: Array = []
+	for place: Dictionary in data().regions["azure_peak"].get("places", []):
+		if place.get("type", "") != "merchant" or place.has("festival_only"):
+			continue
+		for item_id: String in data().items:
+			if Items.merchant_sells(data(), data().items[item_id], place.get("stock_tags", []), int(place.get("max_price", 0))):
+				sold.append(item_id)
+	assert_true(sold.has("qi_gathering_pill"), "a qi pill is sold on Azure Peak")
+	assert_true(sold.has("iron_scale_armor"), "armor is sold on Azure Peak")
+	assert_true(sold.has("manual_stone_skin"), "a body art is sold on Azure Peak")
+	for item_id: String in sold:
+		var fx: Dictionary = data().items[item_id].get("effects", {})
+		assert_false(fx.has("breakthrough_bonus"), "%s is a breakthrough pill sold on Azure Peak" % item_id)

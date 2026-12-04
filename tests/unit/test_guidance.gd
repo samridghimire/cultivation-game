@@ -3365,7 +3365,8 @@ func test_thin_defence_hint_points_to_the_nearest_market() -> void:
 	var near := Guidance.nearest_selling(c, data(), "qingshi_village", func(r: String) -> String: return Guidance.affordable_armor(c, data(), r))
 	assert_eq(near["region_id"], "fallen_star_market")
 	assert_eq(int(near["days"]), 10)
-	assert_true(Guidance.thin_defence_hint(c, data(), "misty_forest").contains("8 days"))
+	var misty := Guidance.thin_defence_hint(c, data(), "misty_forest")
+	assert_true(misty.contains("Cloud-Stair Pedlar in Azure Peak (7 days)"), misty)  # C-456
 	c.inventory = {}
 	assert_false(Guidance.thin_defence_hint(c, data(), "qingshi_village").contains("sells"), "no stones, no armor sentence")
 	# Qingshi's own Wandering Merchant sells a body manual, so no far market is named; armor already worn
