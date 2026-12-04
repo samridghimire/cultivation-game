@@ -747,6 +747,46 @@ func _run_friends(args: Array) -> void:
 
 
 ## SIM-072: the 5 longest runs of weeks where top line [0] stayed the same while the week's action was on another line.
+## SIM-078: per seed, the weeks the Foundation thin-defence line showed (with the body art missing): first day, region,
+## whether it named a market ("teaches one"), the first week the Goal row was on the card, and when the body art / armor came.
+func _print_body_trace(seed_id: int, day0: int, trace: Array) -> void:
+	var first_line := -1
+	var first_goal := -1
+	var first_named := -1
+	var learned := -1
+	var armored := -1
+	var weeks := 0
+	var named_weeks := 0
+	var sample := ""
+	for w: Dictionary in trace:
+		var rel: int = int(w["day"]) - day0
+		if int(w.get("realm", 0)) < 2:
+			continue
+		if bool(w.get("body", false)) and learned < 0:
+			learned = rel
+		if bool(w.get("armor", false)) and armored < 0:
+			armored = rel
+		if bool(w.get("body", false)):
+			continue
+		var line := String(w.get("defence", ""))
+		if line != "":
+			weeks += 1
+			if first_line < 0:
+				first_line = rel
+			if line.contains("teaches one") or line.contains("Buy ") or line.contains("Claim "):
+				named_weeks += 1
+				if first_named < 0:
+					first_named = rel
+					sample = line.substr(0, 200)
+		if int(w.get("goal_rank", -1)) >= 0 and first_goal < 0:
+			first_goal = rel
+	if OS.get_cmdline_user_args().has("--body-weeks"):  # SIM-078: every Foundation week the line showed: region, action, the card top 3
+		for w: Dictionary in trace:
+			if int(w.get("realm", 0)) >= 2 and String(w.get("defence", "")) != "" and not bool(w.get("body", false)):
+				print("body-week seed %d day %d %s | %-9s | %s || %s" % [seed_id, int(w["day"]) - day0, w.get("region", "?"), w["acted"], String(w["line"]).substr(0, 40), " | ".join((w["top"] as Array).slice(0, 3)).substr(0, 220)])
+	print("body-art seed %d: Foundation line first day %d (weeks shown %d, naming a source %d, first naming day %d), goal row first day %d, body art learned day %d, armor day %d | %s" % [seed_id, first_line, weeks, named_weeks, first_named, first_goal, learned, armored, sample])
+
+
 func _print_stale(seed_id: int, day0: int, trace: Array) -> void:
 	var runs: Array = []  # {start, end, line, did: {action: count}}
 	var cur: Dictionary = {}
@@ -798,7 +838,7 @@ func _run_firsts(args: Array) -> void:
 	FirstHour.start_region = ""
 	FirstHour.sect_report = true
 	var trips_on := args.has("--trips")  # SIM-065: list every trip of 5+ days in days 360-720 (from, to, the card line, what came next)
-	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on or args.has("--winter") or args.has("--stale") or args.has("--early")  # GUIDE-296: print each week's top lines and action (seed 1 only)
+	FirstHour.record_weeks = args.has("--firsts-trace") or trips_on or args.has("--winter") or args.has("--stale") or args.has("--early") or args.has("--body-trace")  # GUIDE-296: print each week's top lines and action (seed 1 only)
 	FirstHour.hint_rank = args.has("--hint-rank")  # GUIDE-307
 	for a: String in args:  # SIM-046: --hints-at=240,300 prints the full Next steps list on those days (use with --firsts 6 N)
 		if a.begins_with("--hints-at="):
@@ -964,6 +1004,8 @@ func _run_firsts(args: Array) -> void:
 					if int(w.get("start_day", w["day"])) < int(w["day"]) and rel_e <= 42:  # SIM-077: days the week's season/friend passes took before its card step
 						print("early seed %d: week began day %d, card step day %d (%d days went to the season-task / friend passes first)" % [s, int(w["start_day"]) - int(st["day0"]), rel_e, int(w["day"]) - int(w["start_day"])])
 					print("early seed %d day %d %s stones %d | %-10s | %s || %s" % [s, rel_e, w.get("region", "?"), int(w.get("stones", 0)), w["acted"], str(w["line"]).substr(0, 50), " | ".join((w["top"] as Array).slice(0, 3)).substr(0, 260)])
+		if args.has("--body-trace"):  # SIM-078: the first week the thin-defence line / Foundation goal shows, whether it names a place, and when the body art and armor came
+			_print_body_trace(s, int(st["day0"]), FirstHour.week_trace)
 		if args.has("--winter"):  # SIM-071: year-1 winter weeks (days 270-359 of the run): region, top card lines, action
 			print("lend line seed %d: shown %d weeks, refused by lend_check %d" % [s, int(FirstHour.lend_log["shown"]), int(FirstHour.lend_log["refused"])])
 			for w: Dictionary in FirstHour.week_trace:

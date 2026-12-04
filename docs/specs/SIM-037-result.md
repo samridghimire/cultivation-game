@@ -350,3 +350,11 @@ The 90-day target is now met in 5 of 6 seeds. Seed 5 has one 94-day stretch (day
 | after | 10 | 10 | 10 | 10 | 10 | 10 | 10 |
 
 Side effects in the same `--firsts 6 24` run: first season task median 17 -> 20, first Foundation attempt median 1493 -> 1341, first sect promotion 469 -> 288, first Friend 1478 -> 1422. Guidance ranking did not move, so no balance check.
+
+## SIM-078
+
+**1. "Learn a body art and wear armor" (`--firsts 6 36 --body-trace`, new flag; `--body-weeks` lists each week).** The row is a Foundation goal. From the day it first led the card (seed 5 day 1220, seed 1 day 1782, seed 4 day 1976, seed 6 day 1954) it read only "Goal: Learn a body art and wear armor": no place, no price. The thin-defence line below it did name "Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution, you have 520-745)", but it sat at rank 2-3 or lower and the sim acted on other lines first. The Goal row had no sim handler, and the thin-defence handler (armor only) never took the treasury claim. Result before the fix: body art never learned in seeds 1, 4, 5, 6 within 36 months (68-108 weeks with the line showing, 520-745 contribution unspent); learned day 1148 / 1432 in seeds 2 / 3.
+
+Fix (card + sim): `Guidance.hud_goal_text` now says "Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution)" (or "Buy <manual> from the <merchant> here (N stones)") when it can be done now; unchanged otherwise. The sim acts on that Goal line and on the thin-defence line's treasury claim. After: body art learned day 1779 / 1324 / 1491 / 1747 / 601 / 1774 (seeds 1-6): all six learn it. Seeds 2 and 3 learn it later than before (1148 -> 1324, 1432 -> 1491); the sim's route changed with the new line, not examined further.
+
+**2. GUIDE-344's seed-1 idle-trip re-trace** (`--firsts 1 24 --trips`, 45-day cooldown temporarily 0). `--trips` lists only trips of 5+ days, and the last leg into Qingshi from Misty Forest is shorter, so arrivals are not visible. What it shows: seed 1 leaves Azure Peak for "Home to Qingshi (10d): Hunter Ma invited" on days 435, 541, 599 and 619 (4 departures), each listed leg stopping at Misty Forest and the next line being the same home_call or another line. Before GUIDE-344 (its spec): 3 idle trips, days 372-401, 428-441, 530-543. Not proven that any of the 4 ended idle; Follow-up below.

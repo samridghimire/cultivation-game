@@ -2512,7 +2512,14 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			var top: Array[String] = []
 			for line: String in _next_steps(gs, c, day).slice(0, 5):
 				top.append(line.substr(0, 80))
-			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day})
+			var defence := Guidance.thin_defence_hint(c, gs.data, String(gs.current_region), gs.world_flags)  # SIM-078: the thin-defence line as the card shows it here
+			var goal_rank := -1  # SIM-078: where the Foundation goal "Learn a body art and wear armor" sits in the card (-1 = absent)
+			var all_steps := _next_steps(gs, c, day)
+			for i in all_steps.size():
+				if all_steps[i].begins_with("Goal: ") and (all_steps[i].contains("Learn a body art and wear armor") or all_steps[i].contains("from your sect treasury") or all_steps[i].contains(" here (")):
+					goal_rank = i
+					break
+			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day, "defence": defence, "goal_rank": goal_rank, "body": Techniques.knows_kind(c, gs.data, "body"), "armor": String(c.equipment.get("armor", "")) != "", "realm": c.realm_index})
 		if trace_first_win and (LifeStats.get_stat(c, "fights_won") < 1 or c.techniques.is_empty() or not press_log["first"].has("first_friend")):  # GUIDE-281/282: traced on to the first technique and the first friend
 			var shown: Array[String] = []
 			for line: String in _next_steps(gs, c, day).slice(0, 4):
@@ -3328,13 +3335,20 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				gs.fish(p.get("catch_table", []), int(p.get("gather_days", 2)), String(p.get("display_name", "")))
 				break
 		return "fish" if c.catch_log.size() != caught_before or gs.get_node("/root/GameClock").total_days != day_before else ""
-	if line.begins_with("Armor keeps you standing") or line.begins_with("Your defence is thin"):
+	if line.begins_with("Armor keeps you standing") or line.begins_with("Your defence is thin") or line.begins_with("Goal: Learn a body art") or line.begins_with("Goal: Claim Manual") or (line.begins_with("Goal: Buy ") and line.contains(" here (")):  # SIM-078: the Goal row names the source
 		# SIM-014: sell the loot the line names here, then buy and equip the armor as the defence follow-up does.
 		_sell_loot_here(gs, c, gs.current_region)
 		var armor_before: String = String(c.equipment.get("armor", ""))
 		_follow_defence_hint(gs, c)
 		if String(c.equipment.get("armor", "")) == armor_before:
 			_buy_armor_trip(gs, c)
+		if line.contains("from your sect treasury") or line.begins_with("Goal: Claim Manual"):  # SIM-078: the thin-defence line leads with the treasury claim; take it too
+			var body_claim := Guidance._body_manual_treasury(c, gs.data)
+			if not body_claim.is_empty():
+				gs.buy_with_contribution(String(body_claim["item_id"]))
+				gs.use_item(String(body_claim["item_id"]))
+				if Techniques.knows_kind(c, gs.data, "body"):
+					return "treasury"
 		return "armor" if String(c.equipment.get("armor", "")) != armor_before else ""
 	if line.begins_with("Goal: Finish a bounty"):
 		# SIM-016: the board here; the offer with the best rated odds when they are >= 0.7.

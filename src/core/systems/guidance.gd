@@ -8067,7 +8067,7 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 	if first_goals_done(c, data, flags) or c.realm_index >= 2:
 		for row in active_goal_ladder(c, data, flags, clan, maxi(today, 0)):
 			if not row["done"] and not row.get("skip", false) and not _walk_goal_blocked(c, data, region_id, String(row["text"])):
-				return String(row["text"])
+				return _body_art_goal_text(c, data, region_id, flags, String(row["text"]))
 		var lines := goals(c, data, flags, clan, density, region_id, today)
 		return lines[0] if not lines.is_empty() else ""
 	var goal_rows := first_goals(c, data, flags)
@@ -8079,6 +8079,24 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 			continue
 		return _with_manual_step(c, data, flags, region_id, String(goal_rows[i]["text"]))
 	return ""
+
+
+## SIM-078: the Foundation goal "Learn a body art and wear armor" names where to learn it when the sect treasury or a
+## merchant here can sell it now ("Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution)"); any
+## other goal text, and a goal with no source in reach, comes back unchanged.
+static func _body_art_goal_text(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, text: String) -> String:
+	if text != "Learn a body art and wear armor" or Techniques.knows_kind(c, data, "body"):
+		return text
+	var treasury := _body_manual_treasury(c, data)
+	if not treasury.is_empty():
+		return "Claim %s from your sect treasury (%d contribution)" % [data.items[treasury["item_id"]]["name"], int(treasury["contribution"])]
+	if region_id != "":
+		var here := _body_manual_merchant(c, data, region_id)
+		if not here.is_empty():
+			var price := merchant_price(c, data, region_id, String(here["item_id"]), _season_in(flags))
+			if price <= c.item_count("spirit_stone"):
+				return "Buy %s from the %s here (%d stones)" % [data.items[here["item_id"]]["name"], here["merchant"], price]
+	return text
 
 
 ## GUIDE-285: how many travel days away Elder Mo's region may be for goals and hints to send the player to him.

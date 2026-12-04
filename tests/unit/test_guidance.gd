@@ -8641,3 +8641,27 @@ func test_thin_defence_far_manual_needs_stones() -> void:
 	assert_true(Guidance.thin_defence_hint(c, data(), region).contains("teaches one"), "exact price is enough")
 	c.inventory = {"spirit_stone": 3}
 	assert_false(Guidance.thin_defence_hint(c, data(), region).contains("teaches one"), "3 stones")
+
+
+## SIM-078: the Foundation body-art goal names the treasury claim, or a merchant here, instead of a bare "Learn a body art".
+func test_body_art_goal_names_its_source() -> void:
+	var c := _fresh()
+	c.realm_index = 2
+	c.stage = 1
+	assert_eq(Guidance.hud_goal_text(c, data(), {}, "qingshi_village", 10), "Learn a body art and wear armor", "rogue: no source named")
+	var d := data()
+	var sect_id := ""
+	for id: String in d.sects:
+		for entry: Dictionary in d.sects[id].shop:
+			if String(entry["item_id"]) == "manual_stone_skin":
+				sect_id = id
+	assert_true(sect_id != "", "a sect sells Stone Skin Tempering")
+	c.sect = {"id": sect_id, "rank": 0, "contribution": 5000, "spent": 0, "month_earned": 0, "reported": true}
+	var text := Guidance.hud_goal_text(c, d, {}, "qingshi_village", 10)
+	assert_eq(text, "Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution)")
+	assert_true(text.length() <= 84, "fits the card")
+	c.sect["contribution"] = 10
+	assert_eq(Guidance.hud_goal_text(c, d, {}, "qingshi_village", 10), "Learn a body art and wear armor", "too poor: no claim named")
+	c.sect["contribution"] = 5000
+	c.techniques["stone_skin"] = {"level": 1, "xp": 0.0}
+	assert_eq(Guidance.hud_goal_text(c, d, {}, "qingshi_village", 10), "Learn a body art and wear armor", "knows a body art: text unchanged")
