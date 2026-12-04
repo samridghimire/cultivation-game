@@ -261,6 +261,7 @@ static func play_cached(gs: Node, clock: Node, seed_value: int, months: int, cur
 static func play(gs: Node, clock: Node, seed_value: int, months: int, curious: bool = false, month_hook: Callable = Callable(), no_help: bool = false, wait_for_pill: int = 0) -> Dictionary:
 	_qi_seed = seed_value
 	season_seed = seed_value
+	_delved.clear()
 	gs.rng.seed = seed_value
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -904,6 +905,10 @@ static func _walk_to(gs: Node, c: CharacterData, target: String) -> void:
 	for _hop in 8:
 		if gs.current_region == target or not c.alive:
 			return
+		if hints_policy and not _delving:
+			_delve_month(gs, c)  # SIM-079: a long road (97 days to claim a manual) must not eat the realm's window
+			if gs.current_region == target or not c.alive:
+				return
 		var before: String = gs.current_region
 		var next := Guidance.first_hop(c, gs.data, before, target)
 		if next == "":
@@ -1697,6 +1702,61 @@ static func _ask_lesson(gs: Node, npc_id: String) -> void:
 		gs.end_dialogue()
 
 
+## SIM-079: whether a player would walk to this secret realm and delve its first floor now: open, admits them, reachable inside
+## its window (`walk` days to its region, -1 = unreachable), entry fee in hand, not injured, a floor-1 guardian they can beat,
+## floor 1 not yet cleared this opening.
+const DELVE_MIN_ODDS := 0.5
+static func should_delve(c: CharacterData, data: GameData, realm_id: String, day: int, walk: int) -> bool:
+	var def := SecretRealms.realm(data, realm_id)
+	if def.is_empty() or walk < 0 or not c.alive or not c.injuries.is_empty():
+		return false
+	if not SecretRealms.is_open(def, day) or not SecretRealms.admits(c, data, def):
+		return false
+	if SecretRealms.floors_cleared(c, def, day) > 0 or SecretRealms.next_floor(c, def, day).is_empty():
+		return false
+	if SecretRealms.entry_item_needed(c, data, def, day) != "" or c.item_count("spirit_stone") < SecretRealms.entry_cost(c, def, day):
+		return false
+	var floor_def := SecretRealms.next_floor(c, def, day)
+	var guardian := String(floor_def.get("guardian", ""))
+	if guardian != "" and data.enemies.has(guardian) and Combat.win_chance(c, data, data.enemies[guardian]) < DELVE_MIN_ODDS:
+		return false
+	return walk + int(floor_def.get("days", 0)) < SecretRealms.days_until_close(def, day)
+
+
+## SIM-079: once per opening, walk to an open secret realm in reach and delve its first floor through the HUD's action, then walk home.
+static var delve_log: Array = []  # [{seed, realm, day, region, cleared, injured}]
+static var _delved: Dictionary = {}
+const DELVE_REALMS: Array[String] = ["verdant_remnant"]
+
+
+static var _delving := false
+
+
+static func _delve_month(gs: Node, c: CharacterData) -> void:
+	if _delving:
+		return
+	_delving = true
+	var home: String = gs.current_region
+	for realm_id: String in DELVE_REALMS:
+		var def := SecretRealms.realm(gs.data, realm_id)
+		var day := _day(gs)
+		var key := "%d|%s|%d" % [season_seed, realm_id, SecretRealms.opening_index(def, day)]
+		if _delved.has(key):
+			continue
+		var target := String(def.get("region", ""))
+		var walk := 0 if target == gs.current_region else Guidance.route_days(c, gs.data, gs.current_region, target)
+		if not should_delve(c, gs.data, realm_id, day, walk):
+			continue
+		_delved[key] = true
+		if not _go_to(gs, c, target):
+			continue
+		gs.enter_secret_realm(realm_id)
+		delve_log.append({"seed": season_seed, "realm": realm_id, "day": day, "region": target, "cleared": SecretRealms.floors_cleared(c, def, _day(gs)), "injured": not c.injuries.is_empty()})
+	if c.alive and gs.current_region != home:
+		_go_to(gs, c, home)
+	_delving = false
+
+
 ## QA-215: see season_tasks. Does each open task that can be reached, then returns to the region it started in.
 static func _season_task_month(gs: Node, c: CharacterData) -> void:
 	var home: String = gs.current_region
@@ -1709,6 +1769,8 @@ static func _season_task_month(gs: Node, c: CharacterData) -> void:
 		if _season_task_left(gs, c, t) <= 0:
 			continue
 		_season_tries = 0
+		if hints_policy:
+			_delve_month(gs, c)  # SIM-079: a long season walk must not eat the realm's window
 		match String(t["kind"]):
 			"catch", "gather":
 				_season_gather(gs, c, t)
@@ -2395,6 +2457,10 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					gs.cultivate(k, gs.hint_density())
 					day = gs.get_node("/root/GameClock").total_days
 					break
+		# SIM-079: the delve comes before the season/friend passes, which can take 90+ days and eat the realm's 60-day window.
+		if hints_policy and c.alive and not c.techniques.is_empty():
+			_delve_month(gs, c)
+			day = gs.get_node("/root/GameClock").total_days
 		var region_before: String = gs.current_region
 		hints_log["weeks"] += 1
 		var acted := ""

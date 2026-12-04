@@ -991,6 +991,14 @@ func _run_firsts(args: Array) -> void:
 			var sent: Dictionary = wt[int(t["wt"])] if int(t["wt"]) < wt.size() else {}
 			var after: Dictionary = wt[int(t["wt"]) + 1] if int(t["wt"]) + 1 < wt.size() else {}
 			print("trip seed %d day %d: %s -> %s (%d days) | sent by [%s] %s | next [%s] %s" % [s, int(t["rel"]), t["from"], t["to"], int(t["days"]), sent.get("acted", "?"), String(sent.get("line", "")).substr(0, 60), after.get("acted", "?"), String(after.get("line", "")).substr(0, 60)])
+		if args.has("--floor-trace"):  # SIM-079: the delves the test player made this seed
+			var delved := 0
+			for d: Dictionary in FirstHour.delve_log:
+				if int(d["seed"]) == s:
+					delved += 1
+					print("delve seed %d day %d %s %s: floors cleared %d%s" % [s, int(d["day"]) - int(st["day0"]), d["realm"], d["region"], int(d["cleared"]), ", injured after" if bool(d["injured"]) else ""])
+			if delved == 0:
+				print("delve seed %d: never delved" % s)
 		if args.has("--stale"):  # SIM-072: runs of weeks where the card's top line stayed the same text and the player acted on another line
 			_print_stale(s, int(st["day0"]), FirstHour.week_trace)
 		if args.has("--early"):  # SIM-077: the scripted opening (day 0 to the first weekly step), step by step
