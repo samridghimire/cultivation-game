@@ -906,7 +906,7 @@ static func _walk_to(gs: Node, c: CharacterData, target: String) -> void:
 		if gs.current_region == target or not c.alive:
 			return
 		if hints_policy and not _delving:
-			_delve_month(gs, c)  # SIM-079: a long road (97 days to claim a manual) must not eat the realm's window
+			_delve_month(gs, c, false)  # SIM-079: a long road (97 days to claim a manual) must not eat the realm's window
 			if gs.current_region == target or not c.alive:
 				return
 		var before: String = gs.current_region
@@ -1732,7 +1732,7 @@ const DELVE_REALMS: Array[String] = ["verdant_remnant"]
 static var _delving := false
 
 
-static func _delve_month(gs: Node, c: CharacterData) -> void:
+static func _delve_month(gs: Node, c: CharacterData, return_home: bool = true) -> void:
 	if _delving:
 		return
 	_delving = true
@@ -1752,13 +1752,13 @@ static func _delve_month(gs: Node, c: CharacterData) -> void:
 			continue
 		gs.enter_secret_realm(realm_id)
 		delve_log.append({"seed": season_seed, "realm": realm_id, "day": day, "region": target, "cleared": SecretRealms.floors_cleared(c, def, _day(gs)), "injured": not c.injuries.is_empty()})
-	if c.alive and gs.current_region != home:
+	if return_home and c.alive and gs.current_region != home:  # SIM-082: a delve inside a walk goes on from the realm, not back to where the walk paused
 		_go_to(gs, c, home)
 	_delving = false
 
 
 ## QA-215: see season_tasks. Does each open task that can be reached, then returns to the region it started in.
-static func _season_task_month(gs: Node, c: CharacterData) -> void:
+static func _season_task_month(gs: Node, c: CharacterData, return_home: bool = true) -> void:
 	var home: String = gs.current_region
 	var today := _day(gs)
 	for t: Dictionary in SeasonTasks.tasks_for(gs.data, today):
@@ -1780,17 +1780,19 @@ static func _season_task_month(gs: Node, c: CharacterData) -> void:
 				_season_contest(gs, c, t)
 			"sell_wanted":
 				_season_sell(gs, c, t)
-	if c.alive and gs.current_region != home:
+	if return_home and c.alive and gs.current_region != home:
 		_go_to(gs, c, home)
 
 
 ## SEASON-024: a player watches the calendar: when an open contest task's festival is on in reach and its days are not
 ## over before the walk there ends, go now and enter (then walk home).
-static func _season_festival_watch(gs: Node, c: CharacterData) -> void:
-	var home: String = gs.current_region
+static func _season_festival_watch(gs: Node, c: CharacterData, home_region: String = "") -> void:
+	var home: String = gs.current_region if home_region == "" else home_region
 	var today := _day(gs)
 	_season_watch_next(gs, c, today)  # SIM-067: also when this season's set is done: the next one may open with a festival
 	if bool(c.season_tasks.get("done", false)) and String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today):
+		if c.alive and gs.current_region != home:
+			_go_to(gs, c, home)
 		return
 	for t: Dictionary in SeasonTasks.tasks_for(gs.data, today):
 		if String(t["kind"]) != "contest" or _season_task_left(gs, c, t) <= 0:
@@ -2475,8 +2477,9 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		if season_tasks and hints_policy and c.alive and not c.techniques.is_empty():
 			# SIM-062: the hints player's weekly step never ran the season-task pass (only _curious_month did), so the
 			# --firsts table showed no season task in any seed.
-			_season_task_month(gs, c)
-			_season_festival_watch(gs, c)
+			var season_home: String = gs.current_region  # SIM-082: one round trip for the week's task walk and festival, not two
+			_season_task_month(gs, c, false)
+			_season_festival_watch(gs, c, season_home)
 			day = gs.get_node("/root/GameClock").total_days
 		if mission_report_on and c.alive and not c.is_rogue() and int(c.sect.get("rank", 0)) == 0:
 			_mission_ready_week = false

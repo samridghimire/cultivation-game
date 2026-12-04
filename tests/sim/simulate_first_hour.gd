@@ -837,8 +837,19 @@ func _run_firsts(args: Array) -> void:
 	FirstHour.hints_policy = true
 	FirstHour.start_region = ""
 	FirstHour.sect_report = true
-	var trips_on := args.has("--trips")  # SIM-065: list every trip of 5+ days in days 360-720 (from, to, the card line, what came next)
-	FirstHour.record_weeks = args.has("--firsts-trace") or args.has("--friend-trace") or trips_on or args.has("--winter") or args.has("--stale") or args.has("--early") or args.has("--body-trace")  # GUIDE-296: print each week's top lines and action (seed 1 only)
+	var trips_on := args.has("--trips")  # SIM-065/SIM-082: list every leg in the window (from, to, the card line, what came next)
+	var trips_min := 0  # SIM-082: --trips-min=<days> hides shorter legs (default: every leg)
+	var win_from := 360  # SIM-082: --window=A-B limits --trips and --window-trace to days A..B (default 360-720)
+	var win_to := 720
+	for a0: String in args:
+		if a0.begins_with("--trips-min="):
+			trips_min = int(a0.substr(12))
+		elif a0.begins_with("--window="):
+			var parts := a0.substr(9).split("-")
+			if parts.size() == 2:
+				win_from = int(parts[0])
+				win_to = int(parts[1])
+	FirstHour.record_weeks = args.has("--window-trace") or args.has("--firsts-trace") or args.has("--friend-trace") or trips_on or args.has("--winter") or args.has("--stale") or args.has("--early") or args.has("--body-trace")  # GUIDE-296: print each week's top lines and action (seed 1 only)
 	FirstHour.hint_rank = args.has("--hint-rank")  # GUIDE-307
 	for a: String in args:  # SIM-046: --hints-at=240,300 prints the full Next steps list on those days (use with --firsts 6 N)
 		if a.begins_with("--hints-at="):
@@ -899,9 +910,9 @@ func _run_firsts(args: Array) -> void:
 			var c: CharacterData = gs.player
 			if c == null:
 				return
-			if trips_on and n >= 5 and int(st["day0"]) >= 0 and FirstHour._activity_of(get_stack()) == "travel":
+			if trips_on and n >= maxi(trips_min, 1) and int(st["day0"]) >= 0 and FirstHour._activity_of(get_stack()) == "travel":
 				var rel_t: int = clock.total_days - int(st["day0"])
-				if rel_t - n >= 360 and rel_t - n < 720:
+				if rel_t - n >= win_from and rel_t - n < win_to:
 					trips.append({"rel": rel_t - n, "from": String(gs.last_travel_from), "to": String(gs.current_region), "days": n, "wt": FirstHour.week_trace.size()})
 			if int(st["day0"]) < 0:
 				st["day0"] = clock.total_days - n
@@ -1017,6 +1028,14 @@ func _run_firsts(args: Array) -> void:
 			var sent: Dictionary = wt[int(t["wt"])] if int(t["wt"]) < wt.size() else {}
 			var after: Dictionary = wt[int(t["wt"]) + 1] if int(t["wt"]) + 1 < wt.size() else {}
 			print("trip seed %d day %d: %s -> %s (%d days) | sent by [%s] %s | next [%s] %s" % [s, int(t["rel"]), t["from"], t["to"], int(t["days"]), sent.get("acted", "?"), String(sent.get("line", "")).substr(0, 60), after.get("acted", "?"), String(after.get("line", "")).substr(0, 60)])
+		if args.has("--window-trace"):  # SIM-082: every recorded action in the window with its days spent
+			var prev_day := -1
+			for w: Dictionary in FirstHour.week_trace:
+				var d_rel: int = int(w["day"]) - int(st["day0"])
+				if d_rel >= win_from and d_rel < win_to:
+					var gap := "" if prev_day < 0 else " (+%dd)" % (d_rel - prev_day)
+					print("window seed %d day %d%s %s: %s | %s" % [s, d_rel, gap, w.get("region", "?"), w["acted"], String(w.get("line", "")).substr(0, 70)])
+					prev_day = d_rel
 		if friend_trace:  # SIM-080: weeks whose card held a make-a-friend line (any rank), where the player was, and what the sim did
 			var by_region := {}
 			for w: Dictionary in FirstHour.week_trace:
