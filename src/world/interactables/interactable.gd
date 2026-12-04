@@ -734,6 +734,7 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 ## Vector2.INF when no spot is free (the plate is then hidden, WU-698's rule). Pure so tests can call it.
 static func own_face_shift(label: Rect2, body: Rect2, blockers: Array[Rect2], view: Rect2) -> Vector2:
 	var pad := PLATE_PAD * 2.0 + 1.0
+	var core := Rect2(body.position + Vector2(0, 11.0), body.size - Vector2(0, 11.0))  # the face and body; a plate grazing the hat is fine
 	var w := label.size.x
 	var h := label.size.y
 	var cands: Array[Vector2] = [Vector2.ZERO]
@@ -752,7 +753,7 @@ static func own_face_shift(label: Rect2, body: Rect2, blockers: Array[Rect2], vi
 		if not view.grow(-4.0).encloses(moved):
 			continue
 		var grown := moved.grow(pad / 2.0)
-		if grown.intersects(body):
+		if moved.intersects(core):
 			continue
 		var hit := false
 		for o: Rect2 in blockers:
