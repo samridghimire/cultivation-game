@@ -406,3 +406,31 @@ func test_no_season_reason_when_the_season_ends_on_the_way() -> void:
 	c.season_tasks = {}
 	assert_eq(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, _day_with_left(days + 1)), "", "season flips on the way")
 	assert_true(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, away, _day_with_left(days + 2)).contains("task"), "arrives with 2 days left")
+
+
+## GUIDE-348: the card's short form keeps the item of the Azure Peak winter home line (it was cut to "Winter task").
+func test_short_hint_keeps_the_home_line_item() -> void:
+	var gs := _gs()
+	var line := "Home to Qingshi (10d): Winter task: Ice Perch"
+	assert_eq(Guidance.short_hint(line, gs.data), "Home to Qingshi (10d): Winter: Ice Perch", "item kept inside 42 chars")
+	var bream := "Home to Qingshi (10d): Spring task: Peach-Blossom Bream"
+	assert_eq(Guidance.short_hint(bream, gs.data), "Home (10d): Spring: Peach-Blossom Bream", "compact lead keeps the item")
+	var long_line := "Home to Qingshi (10d): Winter task: " + "Silver Carp and more ".repeat(4)
+	var cut := Guidance.short_hint(long_line, gs.data)
+	assert_true(cut.length() <= Guidance.SHORT_HINT_CHARS and cut.contains("Winter: Silver") and cut.ends_with("…"), cut)
+
+
+## GUIDE-348: the far-region home line names the item for every winter catch/gather task and fits 84 chars.
+func test_azure_peak_winter_home_line_names_the_item() -> void:
+	var c := _start()
+	var gs := _gs()
+	c.seasons_completed.clear()
+	c.season_tasks = {}
+	var day := 0
+	for d in range(0, 400):
+		if SeasonTasks.season_name(d).to_lower() == "winter" and Calendar.days_left_in_season(d) > 50:
+			day = d
+			break
+	var line := Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", day)
+	assert_true(line.contains("Winter task: ") and line.length() <= Guidance.HOME_LINE_MAX, line)
+	assert_true(Guidance.short_hint(line, gs.data).ends_with("Ice Perch"), "the card keeps the item")

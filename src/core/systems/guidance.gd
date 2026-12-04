@@ -654,6 +654,18 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 	var fight := _short_fight(line, data)
 	if fight != "":
 		return fight
+	# GUIDE-348: the home line's reason is the point ("Home to Qingshi (10d): Winter task: Ice Perch"); the 42-char cut
+	# dropped the item after the second ": ". Keep the item: the whole line, else without "task", else "Home (10d): ...", else the item cut once.
+	if line.begins_with("Home to Qingshi ("):
+		var compact := "Home " + line.trim_prefix("Home to Qingshi ")
+		for t: String in [line, line.replace(" task: ", ": "), compact.replace(" task: ", ": ")]:
+			if t.length() <= SHORT_HINT_CHARS:
+				return t
+		var colon2 := compact.replace(" task: ", ": ").find(": ")
+		if colon2 > 0:
+			var tight := compact.replace(" task: ", ": ")
+			var head := tight.substr(0, colon2 + 2)
+			return head + cut_at_word(tight.substr(colon2 + 2), SHORT_HINT_CHARS - head.length())
 	var re := RegEx.new()
 	# GUIDE-294: friend lines keep the whole name.
 	re.compile("^Congratulate (.+?) on .+ \\(\\d+ days? left\\)$")
