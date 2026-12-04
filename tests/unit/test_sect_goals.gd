@@ -190,3 +190,39 @@ func test_rank_two_has_no_lifetime_rows() -> void:
 	LifeStats.add(c, "rank_missions_done")
 	for r in Guidance.sect_goals(c, d, {}):
 		assert_false(String(r["key"]) in ["perk", "rank_mission"], String(r["text"]))
+
+
+## GUIDE-346: the treasury goal shows the balance, names the mission place under half, says "now" when affordable.
+func test_perk_goal_shows_balance() -> void:
+	var p := _rank_one()
+	var c: CharacterData = p[0]
+	var d: GameData = p[1]
+	var cost := 0
+	for entry: Dictionary in (d.sects["azure_cloud_sect"] as SectDef).shop:
+		if int(entry.get("min_rank", 0)) == 1 and (cost == 0 or int(entry["contribution"]) < cost):
+			cost = int(entry["contribution"])
+	c.sect["contribution"] = 0
+	var low := String(Guidance.sect_goals(c, d, {})[0]["text"])
+	assert_true(low.contains("(0/%d)" % cost), low)
+	assert_true(low.contains("sect missions at "), low)
+	assert_true(low.length() <= 84, low)
+	c.sect["contribution"] = cost - 1
+	var mid := String(Guidance.sect_goals(c, d, {})[0]["text"])
+	assert_true(mid.contains("(%d/%d)" % [cost - 1, cost]), mid)
+	assert_false(mid.contains("sect missions"), mid)
+	c.sect["contribution"] = cost
+	var full := String(Guidance.sect_goals(c, d, {})[0]["text"])
+	assert_true(full.contains(" now (%d/%d)" % [cost, cost]), full)
+
+
+func test_perk_goal_never_exceeds_hint_budget() -> void:
+	var p := _rank_one()
+	var c: CharacterData = p[0]
+	var d: GameData = p[1]
+	for sect_id: String in d.sects:
+		var sect: SectDef = d.sects[sect_id]
+		for entry: Dictionary in sect.shop:
+			var nm := String(d.items.get(String(entry["item_id"]), {}).get("name", entry["item_id"]))
+			c.sect["contribution"] = 0
+			var t := Guidance.perk_goal_text(c, d, sect, nm, int(entry["contribution"]))
+			assert_true(t.length() <= 84 or not t.contains(":"), t)

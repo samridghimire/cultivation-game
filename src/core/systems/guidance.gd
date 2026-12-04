@@ -6867,6 +6867,26 @@ static func sect_goals(c: CharacterData, data: GameData, _flags: Dictionary, _to
 	return out
 
 
+## GUIDE-346: the treasury goal with the balance ("Claim X from the treasury (64/200)"); under half the cost it names where
+## contribution comes from ("...: sect missions at Azure Cloud Hall"); at full balance it reads "Claim X now (200/200)".
+## Never longer than 84 characters (the HUD hint budget): the place, then the mission clause, is dropped first.
+static func perk_goal_text(c: CharacterData, data: GameData, sect: SectDef, item_name: String, cost: int) -> String:
+	var have := Sects.contribution_balance(c)
+	if have >= cost:
+		return "Claim %s now (%d/%d)" % [item_name, have, cost]
+	var base := "Claim %s from the treasury (%d/%d)" % [item_name, have, cost]
+	if have * 2 >= cost:
+		return base
+	var home := String(sect.home_region)
+	var hall := Sects.hall_name(data, home, c) if home != "" else ""
+	for tail: String in ["sect missions at %s" % hall if hall != "" else "", "sect missions"]:
+		var compact := "Claim %s (%d/%d)" % [item_name, have, cost]  # "from the treasury" goes first when the line is long
+		for head: String in [base, compact]:
+			if tail != "" and head.length() + 2 + tail.length() <= 84:
+				return "%s: %s" % [head, tail]
+	return base
+
+
 ## SECT-042: the goals after the first rank, read from sects.json: the rank's treasury item, a mission of the
 ## rank's tier, the realm and the contribution the next rank asks. Rows the sect's data does not have are skipped.
 static func _rank_goals(c: CharacterData, data: GameData, sect: SectDef) -> Array[Dictionary]:
@@ -6880,7 +6900,7 @@ static func _rank_goals(c: CharacterData, data: GameData, sect: SectDef) -> Arra
 			cheapest = entry
 	if not cheapest.is_empty():
 		var item_name := String(data.items.get(String(cheapest["item_id"]), {}).get("name", cheapest["item_id"]))
-		out.append({"key": "perk", "text": "Claim %s from the treasury (%d contribution)" % [item_name, int(cheapest["contribution"])], "done": LifeStats.get_stat(c, "perk_buys") >= 1})
+		out.append({"key": "perk", "text": perk_goal_text(c, data, sect, item_name, int(cheapest["contribution"])), "done": LifeStats.get_stat(c, "perk_buys") >= 1})
 	var tier_mission := false
 	for mission: Dictionary in data.sect_missions.values():
 		if rank == 1 and int(mission.get("min_rank", 0)) == rank and Sects.mission_offered(c, data, mission, {}) and data.realm_index_of(String(mission.get("min_realm", "mortal"))) <= c.realm_index:
