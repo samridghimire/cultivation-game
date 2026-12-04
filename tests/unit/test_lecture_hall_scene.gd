@@ -138,3 +138,14 @@ func test_side_layout_skips_spots_touching_other_places() -> void:  # WU-674
 	assert_eq((lay["seats"] as Array).size(), 4)
 	for p: Vector2 in lay["seats"]:
 		assert_false(avoid[0].has_point(p))
+
+
+func test_mate_plate_inside_view_and_off_place_label() -> void:  # WU-699
+	var view := Rect2(0, 0, 1280, 800)
+	var r := LectureHallScene.plate_rect_for(Vector2(1250, 400), view, [])
+	assert_true(r.end.x <= 1272.0, "plate ends inside the 8 px margin")
+	var label := Rect2(1100, 408, 160, 20)
+	var r2 := LectureHallScene.plate_rect_for(Vector2(1200, 400), view, [label])
+	assert_false(r2.intersects(label), "plate moved off the place label")
+	var r3 := LectureHallScene.plate_rect_for(Vector2(600, 400), view, [])
+	assert_eq(r3.position, Vector2(540, 412))

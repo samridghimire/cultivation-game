@@ -497,6 +497,7 @@ func _refresh_lecture_scene() -> void:
 		_lecture_scene = LectureHallScene.new()
 		_lecture_scene.name = "LectureHallScene"
 		add_child(_lecture_scene)
+		_lecture_scene.plate_avoid = _place_label_rects  # WU-699
 		move_child(_lecture_scene, 0)
 	var rid := String(_region.get("id", GameState.current_region))
 	var on := LectureHallScene.staged(GameState.player, GameState.data, rid, GameClock.total_days)
@@ -1526,6 +1527,16 @@ func _check_greetings() -> void:
 var _banner_was_showing := false
 var _walk_clear_clock := 0.0  ## WU-569
 var _walk_clear_pos := Vector2.INF
+
+
+## WU-699: where the place labels sit now (world coordinates); the seated mate's plate keeps off them.
+func _place_label_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var view := get_canvas_transform().affine_inverse() * get_viewport_rect()
+	for n in get_children():
+		if n is Interactable and not n.is_person() and n.label_drawn():
+			out.append(n.drawn_label_rect(view).grow(2.0))
+	return out
 
 
 ## GFX-278: every drawn (non-Interactable) figure group's bodies: lecture rows, outing party, contest stage, court drill.

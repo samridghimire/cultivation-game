@@ -9,6 +9,8 @@ const SEATS := 4
 const EDGE_CLEAR := 72.0  # WU-648: side seats stay this far above the map's bottom edge
 const BAR_CLEAR := 200.0  # GFX-272: front rows closer than this to the bottom edge sit under the HUD key bar, so they go beside the hall
 const BLOCKER_CLEAR := 22.0
+const PLATE_W := 120.0
+const PLATE_H := 16.0
 const GOLD := Color("d8b04a")
 
 var _mat := Rect2()
@@ -22,6 +24,8 @@ var _clock := 0.0
 var _scale := 3.0
 var _mate_seat := -1  # WU-647: index in _seats of the sect-mate friend, -1 when none
 var _mate_name := ""
+## WU-699: world supplies a Callable returning the place-label rects (world coordinates) the mate's plate keeps off.
+var plate_avoid: Callable = Callable()
 
 
 ## True when `c` is a member of `sect_id`'s sect, that sect lives in `region_id` and its lecture can be attended on `total_days`.
@@ -113,6 +117,36 @@ func setup(on: bool, sect_def: SectDef, hall: Rect2, blockers: Array[Vector2], m
 	queue_redraw()
 
 
+## WU-699: the sect-mate's name plate (world coordinates): below the seat, nudged inside `view` (8 px margin) and down
+## past any `avoid` rect it would cover. Pure.
+static func plate_rect_for(seat: Vector2, view: Rect2, avoid: Array[Rect2]) -> Rect2:
+	var r := Rect2(seat + Vector2(-PLATE_W / 2.0, 12.0), Vector2(PLATE_W, PLATE_H))
+	if view.size != Vector2.ZERO:
+		r.position.x = Interactable.clamp_label_left(r.position.x, PLATE_W, view.position.x, view.end.x)
+	for _i in 4:
+		var hit := false
+		for a in avoid:
+			if r.intersects(a):
+				r.position.y = a.end.y + 2.0
+				hit = true
+				break
+		if not hit:
+			break
+	return r
+
+
+func mate_plate_rect() -> Rect2:
+	if _mate_seat < 0:
+		return Rect2()
+	var view := Rect2()
+	var avoid: Array[Rect2] = []
+	if is_inside_tree():
+		view = get_global_transform().affine_inverse() * get_canvas_transform().affine_inverse() * get_viewport_rect()
+		if plate_avoid.is_valid():
+			avoid.assign(plate_avoid.call())
+	return plate_rect_for(_seats[_mate_seat], view, avoid)
+
+
 func seat_count() -> int:
 	return _seats.size()
 
@@ -136,7 +170,7 @@ func seat_rects() -> Array[Rect2]:
 		var p := _seats[i]
 		out.append(Rect2(p + Vector2(-ts.x / 2.0, -ts.y + 7.0), ts))
 		if i == _mate_seat:
-			out.append(Rect2(p + Vector2(-60.0, 0.0), Vector2(120.0, 16.0)))
+			out.append(mate_plate_rect())
 	return out
 
 
@@ -163,9 +197,9 @@ func _draw() -> void:
 		_draw_person(p, _looks[i], "up", 7.0)
 		if i == _mate_seat:
 			var font := ThemeDB.fallback_font
-			var at := p + Vector2(-60.0, 12.0)  # GFX-272: clear of the mat strip
-			draw_string(font, at + Vector2(1, 1), _mate_name, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 14, Color(0, 0, 0, 0.8))
-			draw_string(font, at, _mate_name, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 14, Color("f2e3b8"))
+			var at := mate_plate_rect().position  # GFX-272: clear of the mat strip; WU-699: inside the screen, off place labels
+			draw_string(font, at + Vector2(1, 1), _mate_name, HORIZONTAL_ALIGNMENT_CENTER, PLATE_W, 14, Color(0, 0, 0, 0.8))
+			draw_string(font, at, _mate_name, HORIZONTAL_ALIGNMENT_CENTER, PLATE_W, 14, Color("f2e3b8"))
 	var bob := sin(_clock * 2.4) * 2.0 if _moving else 0.0
 	_draw_bell(_elder + Vector2(20.0, -52.0 + bob))
 
