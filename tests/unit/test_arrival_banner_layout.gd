@@ -53,3 +53,25 @@ func test_hud_occupied_rects_include_banner() -> void:
 	tree.root.remove_child(hud)
 	hud.free()
 	await tree.process_frame
+
+
+## WU-701: the bottom-left log ("Today in ...") is in the HUD's blocker rects once it has a line, padded by the panel gap.
+func test_hud_occupied_rects_include_log_panel() -> void:
+	var hud: Node = load("res://src/ui/hud.tscn").instantiate() if ResourceLoader.exists("res://src/ui/hud.tscn") else null
+	if hud == null:
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.add_child(hud)
+	await tree.process_frame
+	EventBus.post("Today in Qingshi Village: Mugwort by the path.", "info")
+	await tree.process_frame
+	await tree.process_frame
+	var log_rect: Rect2 = (hud._log_panel as Control).get_global_rect()
+	var covered := false
+	for r: Rect2 in hud.occupied_rects():
+		if r.encloses(log_rect):
+			covered = true
+	assert_true(covered, "log panel in occupied_rects")
+	tree.root.remove_child(hud)
+	hud.free()
+	await tree.process_frame
