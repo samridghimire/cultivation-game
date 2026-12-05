@@ -863,6 +863,7 @@ func _build_decor() -> void:
 	_decor = Scenery.place(_region, rng)
 	_decor = SectCourt.filter_decor(_region, _decor)  # GFX-071/082: nothing grows on the gate or a travel place
 	_decor = Scenery.filter_label_decor(_region, _decor)  # GFX-271: no tree on a place label
+	_decor = _filter_pack_trees(_decor)  # GFX-322
 	_relief = Scenery.relief_layout(_region)
 	_marsh = {}
 	_yards = Scenery.village_yards(_region, map_size)
@@ -889,6 +890,30 @@ func _build_decor() -> void:
 	_undergrowth = Scenery.filter_label_decor(_region, _undergrowth)  # GFX-271
 	_undergrowth.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
 	_decor.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
+
+
+## GFX-322: the largest pack sprite size a tree decor takes in any season (ZERO when it is a placeholder).
+func _tree_sprite_size(d: Dictionary) -> Vector2:
+	var best := Vector2.ZERO
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:
+		var tex := Sprites.for_place("decor_tree_" + str(d.get("tree_kind", "round")), str(_region.get("id", "")), season)
+		if tex != null:
+			var sz := tex.get_size() * float(maxi(1, roundi(Sprites.scale() * float(d["scale"]))))
+			best = Vector2(maxf(best.x, sz.x), maxf(best.y, sz.y))
+	return best
+
+
+## GFX-322: pack trees whose trunk or lower crown would cover a place, landmark, exit or path are dropped (once per build).
+func _filter_pack_trees(decor: Array[Dictionary]) -> Array[Dictionary]:
+	var blockers := Scenery.tree_blockers(_region)
+	var out: Array[Dictionary] = []
+	for d in decor:
+		if str(d["kind"]) == "tree":
+			var sz := _tree_sprite_size(d)
+			if sz != Vector2.ZERO and not Scenery.tree_clear(d["pos"], sz, blockers):
+				continue
+		out.append(d)
+	return out
 
 
 ## WU-423: one beast node per Wildlife roamer of today, at a seeded spot clear of places, paths and the arrival point.

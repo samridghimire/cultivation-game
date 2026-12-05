@@ -1251,3 +1251,27 @@ func test_ridge_dead_trees_are_lush_in_green_months() -> void:  # GFX-316
 			found = true
 			assert_true(bool(r["map"]["decor"].get("lush_dead", false)), "ridge uses lush_dead")
 	assert_true(found, "ridge exists")
+
+
+func test_tree_clear_checks_the_lower_half() -> void:
+	var blockers: Array[Rect2] = [Rect2(100, 100, 40, 40)]
+	var size := Vector2(144, 144)
+	assert_false(Scenery.tree_clear(Vector2(120, 150), size, blockers), "trunk on the blocker")
+	assert_true(Scenery.tree_clear(Vector2(120, 100 + 144 + 4), size, blockers), "only the upper crown overlaps")
+	assert_true(Scenery.tree_clear(Vector2(600, 150), size, blockers))
+
+
+func test_tree_blockers_cover_places_landmarks_and_paths() -> void:
+	var region: Dictionary = data().regions["qingshi_village"]
+	var blockers := Scenery.tree_blockers(region)
+	assert_true(blockers.has(Rect2(0, 470, 1600, 60)), "path")
+	assert_true(blockers.has(Rect2(Vector2(555, 355) - Vector2(40, 30), Vector2(80, 60))), "place")
+	assert_gt(blockers.size(), Scenery.landmark_rects(region).size() + 2)
+
+
+func test_elder_mo_is_not_under_a_place_label() -> void:
+	# GFX-322: Meditation Rock's label sat on Elder Mo (his work spot), which hid his own plate in Spring.
+	var region: Dictionary = data().regions["qingshi_village"]
+	var figure := Rect2(Vector2(540, 300) + Vector2(-16, -42), Vector2(32, 44))
+	for band in Scenery.label_bands(region):
+		assert_false(band.intersects(figure), "a place label covers Elder Mo")

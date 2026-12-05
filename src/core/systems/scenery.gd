@@ -444,6 +444,30 @@ static func filter_label_decor(region: Dictionary, decor: Array[Dictionary]) -> 
 	return out
 
 
+## GFX-322: the rects a pack tree must keep its trunk and lower crown off (places, landmarks, paths; exits are places).
+static func tree_blockers(region: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for r in region.get("map", {}).get("paths", []):
+		out.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])))
+	for p: Dictionary in region.get("places", []):
+		var pos: Array = p.get("pos", [0, 0])
+		var sz: Array = p.get("size", [64, 64])
+		var size := Vector2(float(sz[0]), float(sz[1]))
+		out.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - size / 2.0, size))
+	out.append_array(landmark_rects(region))
+	return out
+
+
+## GFX-322: a tree sprite drawn at `size` with its bottom centre on `pos` stands clear when its lower half
+## (trunk and lower crown) overlaps no blocker; the upper crown may overlap (it reads as depth).
+static func tree_clear(pos: Vector2, size: Vector2, blockers: Array[Rect2]) -> bool:
+	var lower := Rect2(pos - Vector2(size.x / 2.0, size.y / 2.0), Vector2(size.x, size.y / 2.0))
+	for b in blockers:
+		if lower.intersects(b):
+			return false
+	return true
+
+
 ## Landmark rects of a region: map.landmarks `pos` is the centre, like a place's.
 static func landmark_rects(region: Dictionary, solid_only: bool = false) -> Array[Rect2]:
 	var out: Array[Rect2] = []
