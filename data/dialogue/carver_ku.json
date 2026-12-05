@@ -14,7 +14,7 @@
      "next": "carves"
     },
     {
-     "label": "Help sort bones for half a day. (1 day)",
+     "label": "Help sort bones for a day. (1 day)",
      "next": "help",
      "days": 1,
      "favor": 4,
