@@ -1,0 +1,22 @@
+{
+  "id": "forager_pu",
+  "entries": [{"node": "greet"}],
+  "nodes": {
+    "greet": {"text": "Softly, {player}. Mind the log, there are caps coming up under it. I'm Pu. I forage these woods, mostly the damp parts nobody wants.",
+      "choices": [
+        {"label": "Which mushrooms are safe to eat?", "next": "caps"},
+        {"label": "Help him forage for a day. (1 day)", "next": "help", "days": 1, "favor": 4, "effects": {"items": {"misty_fern": 2}}},
+        {"label": "Ask what the mist hides.", "next": "mist"},
+        {"label": "Ask why he never looks up from the ground.", "next": "first_secret", "if": {"min_favor": 10, "not_flag": "secret_forager_pu"}, "effects": {"items": {"rain_cap_mushroom": 1}, "set_flag": "secret_forager_pu"}},
+        {"label": "Goodbye.", "next": "end"}
+      ]},
+    "first_secret": {"text": "Pu presses a pale cap into your palm. \"Because the good ones hide. There is a log by the Mossy Clearing that never fails after rain. Go early.\"",
+      "choices": [{"label": "Thank you.", "next": "greet"}]},
+    "caps": {"text": "Pale and firm after rain, the rain caps. Bruise blue or smell sweet and you leave them be. The purple ones in autumn are worth a month's rice, if you find one.",
+      "choices": [{"label": "Thank you.", "next": "greet"}]},
+    "help": {"text": "Good hands. Take your share, the ferns are fresh.",
+      "choices": [{"label": "Thank you.", "next": "greet"}]},
+    "mist": {"text": "Foxes, mostly, and boars in summer. The mist cannot hide a hungry belly. Walk slowly and you will see them first.",
+      "choices": [{"label": "Thank you.", "next": "greet"}]}
+  }
+}
