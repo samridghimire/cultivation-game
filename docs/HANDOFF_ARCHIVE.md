@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-04 12:10
+- 8 landed (SIM-078, WU-704, C-454, PERF-037, SIM-079, WU-702, SIM-080, C-458). Review through 6585e02a: nothing filed.
+  Claimed at 12:10: GUIDE-348, SIM-076, WU-703, GFX-311.
+- Planner shots (1280x720, day 1, Spring): Qingshi first screen has the player spawned on Hunter Ma, his faded plate across
+  the Bounty Board label -> WU-706 (spec). Misty Forest reads well; its home line lacks the item (GUIDE-348 owns it).
+- New: GUIDE-349 (friend line gets a card slot until the first Friend; planner default in DESIGN.md), GUIDE-350 (open-realm
+  line rates floor 1), SIM-082 (97-day walk), SIM-083 (odds calibration), WU-705 (bigger duel figures, delve loss card,
+  shop scroll), PERF-038 (status panel lazy), C-460/C-461 (a third deep villager in the forest and the marsh), QA-254
+  (refresh first-hour baseline after SIM-079/080; QA has landed nothing since 11-30, so it is short and on top).
+- Owner items unchanged: GFX-002 pack, F-005d/C-009 (C-447)/SECT-046, END-001.
+
 ## Planner 2026-12-04 06:10
 - 11 landed (SIM-075, C-449, WU-701, GUIDE-346, GUIDE-347, WU-699 part 3, GFX-310, GFX-309, SIM-077, C-456, PERF-036);
   WU-699 closed, its rest moved to WU-703. Review through 51fa3032: nothing filed. SIM-076 and SIM-078 claimed at 06:10.

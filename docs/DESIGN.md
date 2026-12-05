@@ -188,6 +188,9 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   rogue < demonic.
 - SECT-046: rank 1 of every sect (Inner Disciple, Blood Disciple, Steward) is won only by becoming champion of the yearly
   outer contest; its contribution number no longer gates it (SECT-050).
+- Lifespan beyond the cap (owner: only techniques, skills, special bodies, pills and treasures add years): body arts give
+  +1 year per mastery level and one Foundation longevity method +3 per level, each kept under 10% of its realm's cap
+  (LIFE-002). Say if arts should add more, or if special bodies need their own system.
 - END-001: Ascension is one more tribulation at Tribulation Transcendence Peak; failing the waves is a death like any
   lethal tribulation, success ends the save with the epilogue screen (END-001, END-002).
 

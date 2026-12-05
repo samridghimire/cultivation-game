@@ -1,7 +1,112 @@
 # Changelog archive
 
-Entries before 2026-11-01, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-11-05, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-02 [FORAGE-005] Foraging often sharpens your eye: more finds on some days and the odd extra copy.
+- 2026-11-02 [GFX-064] The smithy and the scroll pavilion look like buildings, and the market street's flagstones show through snow.
+- 2026-11-02 [WU-439] Unexplored places on the world map hint at what waits there, and the region your goal points at is marked.
+- 2026-11-02 [MISSION-002] A sect's own hall hands missions only to its own disciples.
+- 2026-11-02 [GOAL-009] More road goals: choose a sect or freedom, take a first mission or bounty, reach the 6th Layer.
+- 2026-11-02 [GFX-065] The first-hour screens were checked again; the key strip is wider and the arrival card has its own screenshot.
+- 2026-11-02 [WILD-011] The great-beast reminder no longer nags about beasts you have already beaten.
+- 2026-11-02 [QA-193] The combat simulation now counts roaming beasts and great beasts.
+- 2026-11-02 [GFX-062] The marsh ground is calmer, and beasts never spawn on top of places.
+- 2026-11-02 [CAL-005] The week has named days, and the great-beast goal says which day the next one walks.
+- 2026-11-02 [C-284] Every named villager has likes and dislikes for gifts.
+- 2026-11-02 [GFX-061] Roads on the world map stop at the towns instead of running through their names.
+- 2026-11-02 [WILD-010] Beating a great beast makes you known in its region.
+- 2026-11-02 [GFX-058] Fallen Star Market's big shops look like buildings, and the town has gardens instead of boulders.
+- 2026-11-02 [GUIDE-211] A forage find says what it is used for and what it sells for.
+- 2026-11-02 [FORAGE-004] Rain brings mushrooms to Misty Forest.
+- 2026-11-02 [GFX-055] Rain reads clearly on screen, rainy days look grey, and winter fields are under snow.
+- 2026-11-02 [QA-191] The balance baseline now reflects sect missions being taken at sect halls.
+- 2026-11-02 [WU-438] Arriving somewhere (or starting a new game) shows the region's name and what is happening there today.
+- 2026-11-02 [WU-437] The village book's Hunts page shows a trophy shelf for the great beasts.
+- 2026-11-02 [WU-435] The Next steps card shows the whole fair-fight line, and no place name hides under a HUD card.
+- 2026-11-02 [C-293] Forage is a snack, not a living: fewer, cheaper finds.
+- 2026-11-02 [GFX-060] The great beasts stand out from the ground they walk on.
+- 2026-11-02 [WILD-009] After a few hunts a beast's menu tells you what it usually leaves and how it behaves.
+- 2026-11-02 [GOAL-008] After the first goals, new goals lead you out of the village.
+- 2026-11-02 [GFX-059] The world map is readable: every region in its place, whole names, clear road labels and land under the roads.
+- 2026-11-02 [QA-190] The village simulation now forages, measuring what forage earns.
+- 2026-11-02 [GUIDE-210] The arrival line belongs to the region you are in and mentions festivals.
+- 2026-11-02 [RV-017] Azure Peak and the Withered Bone Marsh each have a sect hall with a mission board.
+- 2026-11-02 [WU-433] The world map shows where there is forage today and lists it in the region detail.
+- 2026-11-02 [C-292] Hunting spoils from roaming beasts are priced like hides and meat, not treasures.
+- 2026-11-02 [GUIDE-209] Arriving somewhere tells you what is happening there today.
+- 2026-11-02 [FORAGE-003] The calendar announces seasonal forage, and picked herbs go into the herb log.
+- 2026-11-02 [GFX-057] The Cloud Crane, Bog-King Toad and Thunder-Horn Ram each look like what they are.
+- 2026-11-02 [QA-192] The fuzz test names the seed and option if the engine logs an error.
+- 2026-11-02 [WILD-008] Beating a great beast that is your bounty's quarry also pays the bounty.
+- 2026-11-02 [GUIDE-208] Buy hints name market-day stalls, the qi-pill hint looks one road away, chore lines read right.
+- 2026-11-02 [GFX-056] Place and NPC names no longer sit on top of each other.
+- 2026-11-02 [WU-434] Ponds and places are no longer hidden under the HUD cards when you arrive.
+- 2026-11-02 [C-294] Each great beast leaves a trophy the first time you beat it.
+- 2026-11-02 [MISSION-001] Sect missions are taken at a sect hall or in your sect's home region.
+- 2026-11-02 [GOAL-007] The newcomer goals now point at picking forage, catching a fish or harvesting, and cooking a meal.
+- 2026-11-02 [GFX-054] Fallen Star Market looks like a town: paved streets and a plaza, packed earth, trees and street lanterns.
+- 2026-11-02 [WILD-007] Your first win over each great beast gives a trophy, and the hunting log marks it.
+- 2026-11-02 [WU-432] Text fields, dropdowns, checkboxes and sliders share the game's look.
+- 2026-11-02 [FORAGE-002] The game knows what is still by the path in any region today.
+- 2026-11-02 [C-291] Every wild region has its own great beast.
+- 2026-11-02 [GFX-053] Mountain ground is calmer and rocks gather in groups off the roads.
+- 2026-11-02 [GFX-052] Place names stay readable on flagstones and scree.
+- 2026-11-02 [GUIDE-207] Every fair-fight hint says where, and meal names read right ("an Eel Soup").
+- 2026-11-02 [WU-431] Water highlights and rain ripples stay off the jetty planks.
+- 2026-11-02 [GOAL-006] New milestones for foraging, cooking, rain fishing and hunting.
+- 2026-11-02 [QA-189] The village sim sells its spare crop; tending a field pays about twice what fishing does.
+- 2026-11-01 [WU-430] A great beast looks great: bigger, gold-ringed, and marked on the world map and calendar.
+- 2026-11-01 [GFX-048] Character creation gets the title backdrop, a talent verdict and even buttons.
+- 2026-11-01 [GFX-051] The world map uses real coin and paw glyphs; streams no longer double-draw.
+- 2026-11-01 [C-290] The gentle guardian ape is no longer skinned; it leaves a river stone.
+- 2026-11-01 [MARKET-006] Healing and qi-pill hints name market stalls and their next market day.
+- 2026-11-01 [WILD-006] A great beast walks the wilds once a week, announced the day before, with double spoils.
+- 2026-11-01 [GFX-050] Foxes, stags and apes each have their own shape on the map and in duels.
+- 2026-11-01 [COOK-001] Hints suggest a meal before a hard fight, with the odds before and after.
+- 2026-11-01 [QA-187] The screenshot tool renders a list of regions and the companion chip.
+- 2026-11-01 [GFX-049] Jetties stay off the road, dead trees lose their black blots, and forage is easy to see.
+- 2026-11-01 [WU-429] The Next steps card shows whole hints; fleeing beasts no longer run over houses and ponds.
+- 2026-11-01 [C-288] Every region has things to pick up on the way.
+- 2026-11-01 [GUIDE-206] The HUD fair-fight line says where the fight is.
+- 2026-11-01 [WILD-005] The hunting log remembers what each beast actually dropped.
+- 2026-11-01 [GUIDE-205] The fair-fight hint names a winnable beast roaming here today, or one region away.
+- 2026-11-01 [QA-188] Balance baseline refreshed after the village data changes (part 3 of 3).
+- 2026-11-01 [WU-427] Herbs, mushrooms and ore lie on the map to pick up as you walk past.
+- 2026-11-01 [WU-428] The world map shows each region's weather, open market stalls and roaming beasts today.
+- 2026-11-01 [FORAGE-001] Each region has a few free pickups every day (core).
+- 2026-11-01 [MARKET-005] Hints say when a market stall opens next, and which fish only bite in the rain.
+- 2026-11-01 [GFX-047] Streams flow, ponds shimmer and rain rings the water.
+- 2026-11-01 [C-289] Hunted beasts drop meat; two new home meals cook it.
+- 2026-11-01 [GFX-046] Jetties sit on their ponds, the marsh has dead trees, the bog looks wet instead of dirty.
+- 2026-11-01 [CAL-004] Rent and request reminders always fire, and say what is due.
+- 2026-11-01 [WU-426] Bold beasts really charge you, and beasts no longer stack on each other.
+- 2026-11-01 [C-283] Every fishing place has a fish that only bites in the rain, plus a Loach Porridge home meal.
+- 2026-11-01 [WU-425] The village book has a Hunts page for the beasts you have hunted.
+- 2026-11-01 [GFX-045] Ponds have shores, reeds and highlights, streams have banks and stones, fishing places sit on real jetties.
+- 2026-11-01 [WU-424] Wild beasts act on their temper: the weak flee, the wary watch you, the bold charge.
+- 2026-11-01 [MARKET-004] Hints no longer send you to a market stall on a day it is closed.
+- 2026-11-01 [WILD-004] The game keeps a hunting log and a Beast Hunter milestone.
+- 2026-11-01 [GFX-044] Soft round mist, a clearer Misty Forest and a marsh with readable dead trees.
+- 2026-11-01 [WILD-003] The beast your bounty hunts walks the map in its region.
+- 2026-11-01 [WU-422] The calendar shows an icon per kind of day, a legend and what comes next.
+- 2026-11-01 [QA-188] The first-hour sim's gift fallback respects villager tastes (part 2 of 3).
+- 2026-11-01 [CAL-003] Each morning the log reminds you what happens tomorrow.
+- 2026-11-01 [WILD-002] Wild beasts have a temper: they flee, watch or charge depending on how strong you are.
+- 2026-11-01 [WU-423] Wild beasts wander the map; walk up to fight them.
+- 2026-11-01 [C-287] Every wild region has roaming beasts.
+- 2026-11-01 [C-285] Renting the Qingshi field now pays: cheaper rent and bigger harvests.
+- 2026-11-01 [GFX-043] Winter reads as snow: white ground, snow-capped fences and wells, frozen ponds, footprints.
+- 2026-11-01 [GFX-041] Every region grows its own trees: pines, willows, dead trees and bamboo.
+- 2026-11-01 [FISH-006] Rain brings more bites at the pond; nobody fishes in a storm.
+- 2026-11-01 [FOLK-011] Every villager has likes and dislikes for gifts.
+- 2026-11-01 [QA-184] The village sim measures whether tending the field pays (not yet: 0.79 stones a day vs fishing's 1.10).
+- 2026-11-01 [WU-421] Place and people labels in the world no longer pile on top of each other.
+- 2026-11-01 [C-286] Fishing spots in the marsh, on Azure Peak and on Myriad Peaks Ridge, with nine new fish.
+- 2026-11-01 [WILD-001] The game rolls visible wild beasts for each region every day (drawn on the map by WU-423).
+- 2026-11-01 [GFX-042] Regions have their own ground: paved market streets, mountain scree, marsh bog, forest leaf litter.
+- 2026-11-01 [CAL-002] The calendar knows your own dates: crops ripening, rent due, requests, secret realms.
+- 2026-11-01 [MARKET-003] Hints and item sources name a stall's market days.
+- 2026-11-01 [QA-186] Village look checked in screenshots; the village sim measures fishing at ~1.1 stones a day.
 - 2026-10-31 [WU-420] The village book has a People page: who you know, their hearts, birthdays and tastes.
 - 2026-10-31 [WU-419] A village calendar (Y) shows market days, birthdays, festivals and the seasons.
 - 2026-10-31 [C-282] Lightning can leave a mild scorch injury when you explore in a storm.

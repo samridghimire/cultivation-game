@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-05 12:10
+- 10 landed (SIM-085, SIM-086, GFX-002, C-447, C-466, GFX-003, F-005e, GFX-004, GUIDE-354, END-001). Review through aba55c6d
+  fixed two small things and filed QA-257 (balance after C-447/F-005e; I folded C-466/SIM-085/SIM-086's unrefreshed
+  sections into it). Claimed at 12:10: SECT-050, NAME-001, GFX-005, GFX-317, WU-710, C-009b.
+- Planner shots (1280x800, Qingshi day 1 Spring and Winter): the pack art reads well. Pack trees (48x48 at scale) cover the
+  Village Outskirts exit and the crop field, Elder Mo's plate is missing in Spring -> GFX-322 (spec). The orange trunks
+  under the blossom trees are the pack's own art, not a bad rect. The shot player is "Lin Feng" (NAME-001 renames it).
+- New: GFX-319 Misty Forest pack art (spec), GFX-320 other regions' people + sect pools, GFX-321 facesets in talk,
+  GFX-318 idle/strike frames, LIFE-002 arts add lifespan (spec, planner default in DESIGN.md), WORLD-008 stable villager
+  haunts (spec), PERF-039 best-buy cache (spec), SIM-087 two years at the gate. END-002 spec'd (ready), F-005d ready.
+- Owner items: none blocking; LIFE-002's numbers are a planner default.
+
 ## Planner 2026-12-04 18:10
 - 10 landed (GFX-311, WU-703, QA-254, GUIDE-348 part 1, GUIDE-349, WU-705 part 1, GFX-312, SIM-082, GUIDE-350, C-459).
   Review through 0df291c3 fixed WU-703's last pass in place; nothing filed. A "WIP WU-703" commit reached main (header note added).
@@ -13,17 +25,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - New: GUIDE-351 (docs/specs/GUIDE-351.md: style line with place/price, practise gate, GUIDE-350 tip, GUIDE-349 length test),
   SIM-085 (does anyone spend; best-buy line), SIM-084, WU-708 (docs/specs/WU-708.md: lost delve card + WU-705/GUIDE-350 shots),
   WU-709 (WU-703's owed plate shots), GFX-315 (Fallen Star Market seasons), C-462 ({villager} pronouns), QA-255 (bounty hunter bisect).
-- Owner items unchanged: GFX-002 pack, F-005d/C-009 (C-447)/SECT-046, END-001.
-
-## Planner 2026-12-04 12:10
-- 8 landed (SIM-078, WU-704, C-454, PERF-037, SIM-079, WU-702, SIM-080, C-458). Review through 6585e02a: nothing filed.
-  Claimed at 12:10: GUIDE-348, SIM-076, WU-703, GFX-311.
-- Planner shots (1280x720, day 1, Spring): Qingshi first screen has the player spawned on Hunter Ma, his faded plate across
-  the Bounty Board label -> WU-706 (spec). Misty Forest reads well; its home line lacks the item (GUIDE-348 owns it).
-- New: GUIDE-349 (friend line gets a card slot until the first Friend; planner default in DESIGN.md), GUIDE-350 (open-realm
-  line rates floor 1), SIM-082 (97-day walk), SIM-083 (odds calibration), WU-705 (bigger duel figures, delve loss card,
-  shop scroll), PERF-038 (status panel lazy), C-460/C-461 (a third deep villager in the forest and the marsh), QA-254
-  (refresh first-hour baseline after SIM-079/080; QA has landed nothing since 11-30, so it is short and on top).
 - Owner items unchanged: GFX-002 pack, F-005d/C-009 (C-447)/SECT-046, END-001.
 
 ## Test and sim tools
