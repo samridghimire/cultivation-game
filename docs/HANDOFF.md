@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-05 18:10
+- 10 landed (QA-257, GFX-005, WU-710 part 1, NAME-001, LIFE-002, WORLD-008, END-002, GFX-320, C-467, PERF-039). Review
+  through 61b3197f fixed END-002's blocking and GUIDE-354's duty gate in place; nothing filed. P0 reviewer table is empty.
+  Claimed at 18:10: GFX-321, GFX-322, SECT-050 (third claim, a WIP branch exists), SIM-087. C-009b and GFX-317 claims lapsed.
+- Planner shots (1280x800, day 1 Spring: Fallen Star, Azure Peak, Misty Forest): pack people everywhere, but GFX-320 used
+  off-genre sheets (Caveman, Eskimo, Sultan, Knight, Gladiator, Camouflage) -> GFX-323 (spec: allowlist + stale cache).
+  Misty Forest mixes placeholder clumps with pack pines (GFX-319). Fallen Star's card covers the NE stalls at 1280x800.
+- New: GFX-323 (spec), PERF-040 (spec, hints() still 19-68 ms), LIFE-003 years-to-next-realm vs. years left, WU-712
+  report before epilogue, WORLD-009 storm shelters, SECT-051 contest on the card, C-468 keepers' names. F-005d and WU-711 got notes.
+- Owner items: none blocking. The import in a fresh container hangs after "loading_editor_layout" DONE: kill godot and go on.
+
 ## Planner 2026-12-05 12:10
 - 10 landed (SIM-085, SIM-086, GFX-002, C-447, C-466, GFX-003, F-005e, GFX-004, GUIDE-354, END-001). Review through aba55c6d
   fixed two small things and filed QA-257 (balance after C-447/F-005e; I folded C-466/SIM-085/SIM-086's unrefreshed
@@ -14,18 +25,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   GFX-318 idle/strike frames, LIFE-002 arts add lifespan (spec, planner default in DESIGN.md), WORLD-008 stable villager
   haunts (spec), PERF-039 best-buy cache (spec), SIM-087 two years at the gate. END-002 spec'd (ready), F-005d ready.
 - Owner items: none blocking; LIFE-002's numbers are a planner default.
-
-## Planner 2026-12-04 18:10
-- 10 landed (GFX-311, WU-703, QA-254, GUIDE-348 part 1, GUIDE-349, WU-705 part 1, GFX-312, SIM-082, GUIDE-350, C-459).
-  Review through 0df291c3 fixed WU-703's last pass in place; nothing filed. A "WIP WU-703" commit reached main (header note added).
-  Claimed at 18:10: SIM-076, SIM-083, WU-706, GFX-313.
-- Planner shots (1280x720, day 1, Autumn): Qingshi card "Land a Maple Roach at Misty Pond Jetty" has no region/trip next to
-  Qingshi's own jetty -> GUIDE-352 (spec); unbuilt jetty posts are black squares -> GFX-314 (with GFX-312's dead trees).
-  Misty Forest fine apart from WU-707's unnamed figures.
-- New: GUIDE-351 (docs/specs/GUIDE-351.md: style line with place/price, practise gate, GUIDE-350 tip, GUIDE-349 length test),
-  SIM-085 (does anyone spend; best-buy line), SIM-084, WU-708 (docs/specs/WU-708.md: lost delve card + WU-705/GUIDE-350 shots),
-  WU-709 (WU-703's owed plate shots), GFX-315 (Fallen Star Market seasons), C-462 ({villager} pronouns), QA-255 (bounty hunter bisect).
-- Owner items unchanged: GFX-002 pack, F-005d/C-009 (C-447)/SECT-046, END-001.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-04 18:10
+- 10 landed (GFX-311, WU-703, QA-254, GUIDE-348 part 1, GUIDE-349, WU-705 part 1, GFX-312, SIM-082, GUIDE-350, C-459).
+  Review through 0df291c3 fixed WU-703's last pass in place; nothing filed. A "WIP WU-703" commit reached main (header note added).
+  Claimed at 18:10: SIM-076, SIM-083, WU-706, GFX-313.
+- Planner shots (1280x720, day 1, Autumn): Qingshi card "Land a Maple Roach at Misty Pond Jetty" has no region/trip next to
+  Qingshi's own jetty -> GUIDE-352 (spec); unbuilt jetty posts are black squares -> GFX-314 (with GFX-312's dead trees).
+  Misty Forest fine apart from WU-707's unnamed figures.
+- New: GUIDE-351 (docs/specs/GUIDE-351.md: style line with place/price, practise gate, GUIDE-350 tip, GUIDE-349 length test),
+  SIM-085 (does anyone spend; best-buy line), SIM-084, WU-708 (docs/specs/WU-708.md: lost delve card + WU-705/GUIDE-350 shots),
+  WU-709 (WU-703's owed plate shots), GFX-315 (Fallen Star Market seasons), C-462 ({villager} pronouns), QA-255 (bounty hunter bisect).
+- Owner items unchanged: GFX-002 pack, F-005d/C-009 (C-447)/SECT-046, END-001.
+
 ## Planner 2026-12-04 12:10
 - 8 landed (SIM-078, WU-704, C-454, PERF-037, SIM-079, WU-702, SIM-080, C-458). Review through 6585e02a: nothing filed.
   Claimed at 12:10: GUIDE-348, SIM-076, WU-703, GFX-311.

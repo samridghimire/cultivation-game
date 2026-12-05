@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-05 [C-467] Fourteen people you meet by trade now have their own names (Merchant Sun, Pedlar Feng, Clerk Han ...).
+- 2026-12-05 [PERF-039] The next-steps card rebuilds faster.
+- 2026-12-05 [GFX-320] People in every region and sect disciples are drawn in pixel art from the pack.
+- 2026-12-05 [END-002] Ascending shows an epilogue screen that sums up your life.
+- 2026-12-05 [WORLD-008] A new place in a region no longer moves every villager to a new spot.
+- 2026-12-05 [LIFE-002] Body arts and the new Evergreen Pine Breathing method add years to your life.
+- 2026-12-05 [QA-257] Balance baseline refreshed after the Village Smithy and root-grade breakthrough odds (measurement).
+- 2026-12-05 [NAME-001] Generated characters never carry the name of a famous novel protagonist.
+- 2026-12-05 [WU-710] Screenshot flag for checking villagers' trade plates up close (tooling).
+- 2026-12-05 [GFX-005] Menu panels and item icons use the pixel-art pack.
 - 2026-12-05 [END-001] At the top of the ladder a cultivator can attempt Ascension; success ends the life (the epilogue screen comes next).
 - 2026-12-05 [GUIDE-354] The card no longer repeats its goal in a hint line or asks you to practise when a dated task is due.
 - 2026-12-05 [GFX-004] Qingshi's villagers are drawn in pixel art from the Ninja Adventure pack.
