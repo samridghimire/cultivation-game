@@ -8,8 +8,6 @@ func _tex(w: int, h: int) -> ImageTexture:
 
 func test_missing_keys_are_null() -> void:
 	assert_true(Sprites.texture("nope") == null)
-	for dir in ["down", "up", "left", "right"]:
-		assert_true(Sprites.texture("player_" + dir) == null)
 	for kind in PlaceArt.KINDS:
 		assert_true(Sprites.texture("place_" + kind) == null, kind)
 	assert_true(Sprites.frame("nope", 3) == null)
@@ -17,27 +15,45 @@ func test_missing_keys_are_null() -> void:
 
 func test_override_and_clear() -> void:
 	var t := _tex(16, 16)
-	Sprites.override("player_down", t)
-	assert_true(Sprites.texture("player_down") == t)
+	Sprites.override("zz_test", t)
+	assert_true(Sprites.texture("zz_test") == t)
 	Sprites.clear_overrides()
-	assert_true(Sprites.texture("player_down") == null)
+	assert_true(Sprites.texture("zz_test") == null)
 
 
 func test_strip_frames() -> void:
 	var img := Image.create(64, 16, false, Image.FORMAT_RGBA8)
 	var strip := ImageTexture.create_from_image(img)
-	Sprites._set_entry_for_test("player_down", {"frames": 4, "fps": 6.0}, strip)
-	assert_eq(Sprites.frame_count("player_down"), 4)
-	assert_eq(Sprites.fps("player_down"), 6.0)
+	Sprites._set_entry_for_test("zz_strip", {"frames": 4, "fps": 6.0}, strip)
+	assert_eq(Sprites.frame_count("zz_strip"), 4)
+	assert_eq(Sprites.fps("zz_strip"), 6.0)
 	var regions := {}
 	for i in 4:
-		var f := Sprites.frame("player_down", i) as AtlasTexture
+		var f := Sprites.frame("zz_strip", i) as AtlasTexture
 		assert_eq(f.get_size(), Vector2(16, 16))
 		regions[f.region.position.x] = true
 	assert_eq(regions.size(), 4)
-	assert_eq((Sprites.frame("player_down", 5) as AtlasTexture).region.position.x, 16.0)
+	assert_eq((Sprites.frame("zz_strip", 5) as AtlasTexture).region.position.x, 16.0)
 	Sprites.clear_overrides()
-	assert_true(Sprites.texture("player_down") == null)
+	assert_true(Sprites.texture("zz_strip") == null)
+
+
+func test_column_frames_and_scale_for() -> void:
+	Sprites._set_entry_for_test("zz_strip", {"frames": 4, "frame_axis": "y", "scale": 3}, _tex(16, 64))
+	var f := Sprites.frame("zz_strip", 2) as AtlasTexture
+	assert_eq(f.region, Rect2(0, 32, 16, 16))
+	assert_eq(Sprites.scale_for("zz_strip"), 3)
+	assert_eq(Sprites.scale_for("nope"), Sprites.scale())
+	Sprites.clear_overrides()
+
+
+func test_shipped_player_sheets() -> void:
+	for dir in ["down", "up", "left", "right"]:
+		for i in 4:
+			var f := Sprites.frame("player_" + dir, i)
+			assert_true(f != null, dir)
+			if f != null:
+				assert_eq(f.get_size(), Vector2(16, 16))
 
 
 func test_json_shape() -> void:
@@ -101,8 +117,8 @@ func test_gfx013_nine_patch_and_frame_cache() -> void:
 	assert_almost_eq(area, 1200.0)
 	assert_true(Sprites.nine_patch_rects(Vector2(16, 16), Rect2(0, 0, 3, 3), 4.0).size() > 0)
 	var strip := ImageTexture.create_from_image(Image.create(64, 16, false, Image.FORMAT_RGBA8))
-	Sprites._set_entry_for_test("player_down", {"frames": 4}, strip)
-	assert_true(Sprites.frame("player_down", 1) == Sprites.frame("player_down", 1))
-	assert_true(Sprites.frame("player_down", 1) == Sprites.frame("player_down", 5))
-	assert_true(Sprites.frame("player_down", 1) != Sprites.frame("player_down", 2))
+	Sprites._set_entry_for_test("zz_strip", {"frames": 4}, strip)
+	assert_true(Sprites.frame("zz_strip", 1) == Sprites.frame("zz_strip", 1))
+	assert_true(Sprites.frame("zz_strip", 1) == Sprites.frame("zz_strip", 5))
+	assert_true(Sprites.frame("zz_strip", 1) != Sprites.frame("zz_strip", 2))
 	Sprites.clear_overrides()

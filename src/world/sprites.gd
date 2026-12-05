@@ -85,15 +85,17 @@ static func frame(key: String, index: int) -> Texture2D:
 	if cached is Array and (cached as Array)[0] == tex:
 		return (cached as Array)[1]
 	var size := tex.get_size()
-	var w := size.x / n
+	var down := str(_entry(key).get("frame_axis", "x")) == "y"  # GFX-002: frames stacked down a column
+	var cell := Vector2(size.x, size.y / n) if down else Vector2(size.x / n, size.y)
+	var step := Vector2(0, cell.y * slot) if down else Vector2(cell.x * slot, 0)
 	var atlas := AtlasTexture.new()
 	if tex is AtlasTexture:
 		var base := tex as AtlasTexture
 		atlas.atlas = base.atlas
-		atlas.region = Rect2(base.region.position.x + w * slot, base.region.position.y, w, size.y)
+		atlas.region = Rect2(base.region.position + step, cell)
 	else:
 		atlas.atlas = tex
-		atlas.region = Rect2(w * slot, 0, w, size.y)
+		atlas.region = Rect2(step, cell)
 	_frames[cache_key] = [tex, atlas]
 	return atlas
 
@@ -131,6 +133,12 @@ static func fps(key: String) -> float:
 static func scale() -> int:
 	_ensure()
 	return maxi(1, int(_data.get("scale", 2)))
+
+
+## Integer on-screen scale of one sprite: its own "scale" entry field, else the global one (GFX-002).
+static func scale_for(key: String) -> int:
+	var own := int(_entry(key).get("scale", 0))
+	return own if own > 0 else scale()
 
 
 ## Credits for the packs in use: [{id, name, author, license, url}].

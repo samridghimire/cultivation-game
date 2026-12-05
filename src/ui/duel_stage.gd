@@ -536,7 +536,7 @@ func _zoom_of(who: int, tex: Texture2D, generated: bool) -> float:
 
 ## The standing body size in drawn pixels (mapped sprite, generated texture, or the shape fallback).
 func _body_size(who: int) -> Vector2:
-	var tex: Texture2D = _foe_texture if who == 1 else Sprites.texture("player_right")
+	var tex: Texture2D = _foe_texture if who == 1 else Sprites.frame("player_right", 0)
 	if tex == null:
 		tex = _pixel_texture(who)
 		return Vector2(tex.get_size()) * _zoom_of(who, tex, true)
@@ -1132,7 +1132,7 @@ func _stage_offset() -> Vector2:
 func _draw_fighter(who: int, feet: Vector2) -> void:
 	var jitter := _shake[who] * sin(Time.get_ticks_msec() * 0.09)
 	var pos := feet + Vector2(_offset[who] + jitter, 0.0)
-	var tex: Texture2D = _foe_texture if who == 1 else Sprites.texture("player_right")
+	var tex: Texture2D = _foe_texture if who == 1 else Sprites.frame("player_right", 0)
 	var base := 1.0 - _dark[who]
 	var tint := Color(base, base, base, _alpha[who]).lerp(Color(3, 3, 3, _alpha[who]), _flash[who])
 	var fallen := absf(_tilt[who]) > 0.01
