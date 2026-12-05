@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 595cddbb
+Last reviewed commit: aba55c6d
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-04 (reviewer): reviewed b98ed58b..51fa3032 (SIM-074, WU-699 parts 2-3, PERF-036, SIM-075, C-449, WU-701,
-  GUIDE-346, GUIDE-347, GFX-310; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
-  binary assets; no SAVE_VERSION change. Nothing needed fixing or filing.
-  - Checked: WU-699 part 2 now clamps after `screen_shift_x` in both `drawn_label_rect` and `_draw_label`, and the pin
-    pass rejects off-screen spots. Part 3's `plate_rect_for` is pure and tested; `seat_rects` (fed to
-    `_decor_figure_rects`) and `_draw` share it, and `_place_label_rects` reads only non-person labels, so no feedback
-    loop with the person pin pass. GUIDE-346's `perk_goal_text` keeps the 84-char budget; no other code parsed the old
-    "(N contribution)" goal text. GUIDE-347's "(Nd)" form: the only other reader (`begins_with("Home to ")`) and tests
-    still match. GFX-310's bloom passes `Color.WHITE` as tint, harmless because the orchid variant ignores tint (summer
-    unchanged); the `continue` skips the old snowy humps on purpose. C-449 (10 -> 6 entry stones) can't move balance
-    numbers (the sim never delves), so skipping balance.sh is fine.
-  - Notes (not filed): the mate plate is pushed below a place label without a bottom-edge check (only a hall near the
-    map's bottom edge could push it off screen). Open worker follow-ups: WU-699 renders + Patriarch Lin/Bai Qingwu head
-    clearance, PERF-036 targets missed (status panel ~21 ms, journal first open 133 ms), C-449 sim player never delves so
-    the floor target is unmeasured, GUIDE-346 stale-run numbers. Renders not re-viewed by me.
 - 2026-12-04 (reviewer): reviewed 51fa3032..6585e02a (GFX-309, SIM-077, C-456, SIM-078, C-454 + fix, WU-704, PERF-037,
   SIM-079; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets; no
   SAVE_VERSION change. Nothing needed fixing or filing.
@@ -81,3 +66,21 @@ Last reviewed commit: 595cddbb
     C-460/C-461 friends load with zero errors; their secret flags follow the `secret_<id>` pattern.
   - Notes (not filed): GUIDE-353 parts 2-5, WU-709 parts 2+, WU-707 near-plate render, GFX-315 autumn/winter and GFX-316
     renders not taken. Renders not re-viewed by me.
+- 2026-12-05 (reviewer): reviewed 595cddbb..aba55c6d (SIM-076, C-463, SIM-085, SIM-086, GFX-002, C-447, C-466, GFX-003,
+  F-005e, GFX-004; [PLAN]/[REVIEW] and owner commits skipped except for a check). Main green. No BACKLOG/CHANGELOG edits by
+  workers (the owner's doc archive moved them, fine); no SAVE_VERSION change; the only new binaries are the owner's Ninja
+  Adventure pack (CC0, listed in ASSETS.md); workers only map it in data/sprites.json.
+  - Fixed: F-005e inserted `breakthrough_text` between WU-578's doc comment and `root_title_text`, leaving the comment on
+    the wrong function; moved back. Added a best-buy line length test over every region, two realms and three purses
+    (SIM-085 only checked four regions at 600 stones; the last fallback form has no length guarantee).
+  - Filed P0 QA-257: C-447 (new 25-stone sword + Qingshi smithy) and F-005e (root breakthrough_mod) both changed balance
+    numbers and skipped `tools/balance.sh --check` although their specs required it.
+  - Checked: F-005e's term reaches NPCs (npcs.gd uses `attempt_breakthrough`), zero-mod/no-root terms drop out, clamp
+    tested. SIM-076's pill line and SIM-085's best-buy line don't duplicate (name check before append). C-447's soft-lift
+    only applies to person labels; GFX-004's `pack_key` falls back to the placeholder for children, cultivators, sect
+    members and regions without a pool; `pool_pick` uses `String.hash()` (stable across runs).
+  - Also removed an orphan `tests/unit/test_zz_probe.gd.uid` that GUIDE-354 (f246212b, after this range) committed.
+  - Notes (not filed): `best_buy_offer` scans every item x merchant within 2 road days on each `hints()` call (today >= 0);
+    watch the HUD card cost in the next PERF pass. GFX-004 `pack_key()` runs per `_draw`. C-447's follow-up (villager
+    haunts reshuffle when a place is added) is a real layout-stability issue for the planner. SIM-085's baseline refresh
+    was large and mixed with older drift (worker says so).

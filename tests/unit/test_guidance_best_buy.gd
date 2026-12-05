@@ -54,3 +54,15 @@ func test_armor_leads_after_a_lost_fight() -> void:
 
 func test_nothing_when_no_region() -> void:
 	assert_eq(Guidance.best_buy_line(_walker(600), data(), ""), "")
+
+
+## [REVIEW] every region and purse size: the best-buy line fits the 84-char card budget.
+func test_line_fits_the_card_in_every_region() -> void:
+	var d := data()
+	for stones in [Guidance.BEST_BUY_MIN_STONES, 400, 5000]:
+		for region_id: String in d.regions:
+			var c := _walker(stones)
+			for realm in [1, 2]:
+				c.realm_index = realm
+				var line := Guidance.best_buy_line(c, d, region_id, {"_today": 30})
+				assert_true(line.length() <= 84, "%s %d: %s" % [region_id, stones, line])

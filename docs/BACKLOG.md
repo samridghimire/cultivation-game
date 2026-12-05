@@ -11,6 +11,7 @@ Many leftover `claude/*` branches from the old PR flow point at tasks already do
 Filed by the reviewer (see docs/REVIEW.md). Take these before other work for your role.
 | id | role | status | task |
 |---|---|---|---|
+| QA-257 | qa | todo | (Reviewer 2026-12-05; reference: none, balance.) **Balance after C-447 and F-005e.** Both changed balance numbers without `tools/balance.sh --check` although their specs required it: C-447 (81c38233) added the Qingshi Village Smithy and a 25-stone Wooden Practice Sword (first-year fights and spending), F-005e (c9370014) added root-grade `breakthrough_mod` +-0.10 to every breakthrough chance (Foundation attempts, NPC realms). Run `tools/balance.sh --check` on main, refresh each moved section with `--section`, and explain each moved line in one sentence naming the task; paste the first Foundation attempt median before/after F-005e (spec). Anything no landed task explains goes under Follow-ups. |
 
 ## P0: Playable and fun (the first hours)
 Next (planner 2026-12-05 06:10): 9 landed (SIM-076, GUIDE-353 p1, PERF-038, WU-709 p1, GFX-315, GFX-316, C-460, C-461, C-463).

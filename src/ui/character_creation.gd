@@ -239,8 +239,7 @@ func _show_about(text: String) -> void:
 	_attr_about.text = text
 
 
-## WU-578: "Earth Root: two elements" (the grade's element_count as a word).
-## ", breakthroughs +10%" / "-10%" for a grade with a breakthrough_mod, else "".
+## F-005e: ", breakthroughs +10%" / "-10%" for a grade with a breakthrough_mod, else "".
 static func breakthrough_text(grade: Dictionary) -> String:
 	var pct := roundi(float(grade.get("breakthrough_mod", 0.0)) * 100.0)
 	if pct == 0:
@@ -248,6 +247,7 @@ static func breakthrough_text(grade: Dictionary) -> String:
 	return ", breakthroughs %s%d%%" % ["+" if pct > 0 else "-", absi(pct)]
 
 
+## WU-578: "Earth Root: two elements" (the grade's element_count as a word).
 static func root_title_text(grade: Dictionary) -> String:
 	var words := ["", "one", "two", "three", "four", "five"]
 	var n := int(grade.get("element_count", 0))
