@@ -37,11 +37,13 @@ func test_texture_size_and_cache() -> void:
 
 func test_pills_tint_per_item() -> void:
 	var pill := {"usable": true}
+	Sprites.override("icon_pill", null)  # GFX-005: the pack icon would hide the generated glyph under test
 	var a := ItemIcon.texture("pill_a_tint", pill).get_image().get_pixel(10, 8)
 	var found_different := false
 	for id in ["pill_b", "pill_c", "pill_d", "pill_e"]:
 		if ItemIcon.texture(id, pill).get_image().get_pixel(10, 8) != a:
 			found_different = true
+	Sprites.clear_overrides()
 	assert_true(found_different)
 
 
@@ -89,3 +91,14 @@ func test_validation_rejects_unknown_icon() -> void:
 	item["icon"] = "food"
 	d.load_errors.clear()
 	assert_true(found)
+
+
+## GFX-005: every mapped pack icon loads, and the slot scaling is integer only.
+func test_pack_icons_load_and_scale_by_integers() -> void:
+	for kind in ["pill", "herb", "ore", "beast_material", "spirit_stone", "weapon", "armor", "accessory", "talisman", "manual", "scroll", "pouch"]:
+		assert_true(Sprites.texture("icon_" + kind) != null, "icon_%s loads" % kind)
+	for id in ["qi_gathering_pill", "iron_sword", "iron_scale_armor", "manual_iron_fist", "spirit_stone", "village_mugwort", "spirit_herb", "dew_grass", "peach_blossom_petal"]:
+		assert_true(Sprites.texture("icon_" + id) != null, "icon_%s loads" % id)
+	assert_eq(ItemRow.scaled_for_slot(Image.create(16, 16, false, Image.FORMAT_RGBA8), 24).get_width(), 16, "16 px stays 1:1")
+	assert_eq(ItemRow.scaled_for_slot(Image.create(9, 11, false, Image.FORMAT_RGBA8), 24).get_width(), 18, "tiny art doubles")
+	assert_eq(ItemRow.scaled_for_slot(Image.create(24, 24, false, Image.FORMAT_RGBA8), 24).get_width(), 24, "24 px stays")

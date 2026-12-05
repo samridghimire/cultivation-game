@@ -136,7 +136,23 @@ static func _box(bg: Color, border: Color, width: int, radius: int, margin: int)
 
 
 ## GFX-099: the framed look (FramedPanel) every HUD panel and modal uses.
-static func panel_style() -> FramedPanel:
+## GFX-005: when the sprite map has `ui_panel` the frame is that 9-sliced pack texture; else the drawn FramedPanel.
+static func panel_style() -> StyleBox:
+	var tex := Sprites.texture("ui_panel")
+	if tex != null:
+		var tb := StyleBoxTexture.new()
+		tb.texture = tex
+		var m := float(Sprites.margin("ui_panel", 4))
+		tb.set_texture_margin_all(m)
+		tb.set_content_margin_all(12)
+		tb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		tb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		return tb
+	return fallback_panel_style()
+
+
+## The drawn (asset-free) framed panel.
+static func fallback_panel_style() -> FramedPanel:
 	var style := FramedPanel.new()
 	style.bg_color = PANEL
 	style.border_color = ACCENT

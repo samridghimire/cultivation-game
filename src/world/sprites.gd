@@ -71,6 +71,11 @@ static func for_place(base: String, region_id: String, season: String) -> Textur
 	return first(PackedStringArray([base + "_" + region_id + "_" + season.to_lower(), base + "_" + region_id, base]))
 
 
+## GFX-005: the 9-slice border width (source pixels) of a UI frame entry, `fallback` when absent.
+static func margin(key: String, fallback: int) -> int:
+	return int(_entry(key).get("margin", fallback))
+
+
 ## Number of frames in the strip (1 when not animated or missing).
 static func frame_count(key: String) -> int:
 	return maxi(1, int(_entry(key).get("frames", 1)))

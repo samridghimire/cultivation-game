@@ -12,6 +12,15 @@ static var _frames: Dictionary = {}
 
 
 ## A 36 px slot image: dark fill, 1 px border, the item icon centred (nearest).
+## GFX-005: integer scaling only. Generated glyphs (12 px) and tiny pack art (<= 12 px) double; a 16..24 px
+## pack icon stays 1:1 (a 1.5x resize would blur). Square images that are not icon_px wide are doubled when they fit.
+static func scaled_for_slot(src: Image, icon_px: int) -> Image:
+	var side := maxi(src.get_width(), src.get_height())
+	if side * 2 <= icon_px:
+		src.resize(src.get_width() * 2, src.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	return src
+
+
 static func framed(tex: Texture2D) -> Texture2D:
 	if tex == null:
 		return null
@@ -28,10 +37,10 @@ static func framed(tex: Texture2D) -> Texture2D:
 			src.decompress()
 		src.convert(Image.FORMAT_RGBA8)
 		var icon_px := ItemIcon.SIZE * ItemIcon.ZOOM
-		if src.get_width() != icon_px:
-			src.resize(icon_px, icon_px, Image.INTERPOLATE_NEAREST)
-		var at := Vector2i((SLOT - icon_px) / 2, (SLOT - icon_px) / 2)
-		img.blend_rect(src, Rect2i(0, 0, icon_px, icon_px), at)
+		src.crop(mini(src.get_width(), icon_px), mini(src.get_height(), icon_px))
+		src = scaled_for_slot(src, icon_px)
+		var at := Vector2i((SLOT - src.get_width()) / 2, (SLOT - src.get_height()) / 2)
+		img.blend_rect(src, Rect2i(0, 0, src.get_width(), src.get_height()), at)
 	var out := ImageTexture.create_from_image(img)
 	_frames[tex] = out
 	return out
