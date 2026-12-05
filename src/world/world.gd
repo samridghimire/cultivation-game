@@ -3069,9 +3069,11 @@ func _draw_clouds(r: Rect2) -> void:
 func _draw_landmark(lm: Dictionary) -> void:
 	var size := _vec(lm["size"])
 	var r := Rect2(_vec(lm["pos"]) - size / 2.0, size)
-	var tex := Sprites.texture("landmark_" + str(lm["kind"]))
+	var tex := Sprites.for_place("landmark_" + str(lm["kind"]), str(_region.get("id", "")), _season)
 	if tex != null:
 		draw_texture_rect(tex, r, false)
+		if lm["kind"] == "house" and _season == "Winter":
+			_draw_roof_snow(r)  # GFX-003: the pack has no white-roof cottage, so a snow cap over the roof
 		return
 	if lm["kind"] == "pine" and String(lm.get("tree_kind", "pine")) != "pine":
 		# GFX-046: a landmark tree of another kind (a dead tree in the marsh), drawn by the decor tree painters.
@@ -3968,11 +3970,34 @@ func _draw_undergrowth(u: Dictionary) -> void:
 				draw_line(a + Vector2(0, -3.5 * k), b + Vector2(0, -3.5 * k), Color("eef3f7"), 3.0 * k)
 
 
+## GFX-003: a white cap over the top third of a mapped house sprite in Winter.
+func _draw_roof_snow(r: Rect2) -> void:
+	var w := r.size.x
+	var top := r.position.y
+	var cap := PackedVector2Array([
+		Vector2(r.position.x + w * 0.04, top + r.size.y * 0.36), Vector2(r.position.x + w * 0.12, top + r.size.y * 0.04),
+		Vector2(r.position.x + w * 0.88, top + r.size.y * 0.04), Vector2(r.position.x + w * 0.96, top + r.size.y * 0.36),
+		Vector2(r.position.x + w * 0.80, top + r.size.y * 0.30), Vector2(r.position.x + w * 0.62, top + r.size.y * 0.38),
+		Vector2(r.position.x + w * 0.45, top + r.size.y * 0.30), Vector2(r.position.x + w * 0.28, top + r.size.y * 0.38),
+		Vector2(r.position.x + w * 0.16, top + r.size.y * 0.30)])
+	draw_colored_polygon(cap, Color("eef3f7"))
+
+
+## GFX-003: the decor sprite for a region and season, or null (placeholder). Trees map per tree kind.
+func _decor_sprite(d: Dictionary) -> Texture2D:
+	var kind := str(d["kind"])
+	if kind == "tree":
+		kind = "tree_" + str(d.get("tree_kind", "round"))
+	elif _season == "Winter" and (kind == "flower" or kind == "grass"):
+		return null  # the placeholder shows a frost glint / nothing on snow
+	return Sprites.for_place("decor_" + kind, str(_region.get("id", "")), _season)
+
+
 func _draw_decor(d: Dictionary) -> void:
 	var p: Vector2 = d["pos"]
 	var k: float = d["scale"]
 	var c: Color = d["color"]
-	var tex := Sprites.texture("decor_" + str(d["kind"]))
+	var tex := _decor_sprite(d)
 	if tex != null:
 		var z := float(maxi(1, roundi(Sprites.scale() * k)))
 		var sz := tex.get_size() * z

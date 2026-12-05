@@ -122,3 +122,31 @@ func test_gfx013_nine_patch_and_frame_cache() -> void:
 	assert_true(Sprites.frame("zz_strip", 1) == Sprites.frame("zz_strip", 5))
 	assert_true(Sprites.frame("zz_strip", 1) != Sprites.frame("zz_strip", 2))
 	Sprites.clear_overrides()
+
+
+func test_for_place_order() -> void:
+	var a := _tex(16, 16)
+	var b := _tex(16, 16)
+	var c := _tex(16, 16)
+	assert_true(Sprites.for_place("zz_t", "r1", "Winter") == null)
+	Sprites._set_entry_for_test("zz_t", {}, c)
+	assert_true(Sprites.for_place("zz_t", "r1", "Winter") == c)
+	Sprites._set_entry_for_test("zz_t_r1", {}, b)
+	assert_true(Sprites.for_place("zz_t", "r1", "Winter") == b)
+	assert_true(Sprites.for_place("zz_t", "r2", "Winter") == c)
+	Sprites._set_entry_for_test("zz_t_r1_winter", {}, a)
+	assert_true(Sprites.for_place("zz_t", "r1", "Winter") == a)
+	assert_true(Sprites.for_place("zz_t", "r1", "Spring") == b)
+	Sprites.clear_overrides()
+
+
+func test_qingshi_pack_keys_load() -> void:
+	var keys: Array[String] = ["decor_tree_round_qingshi_village_spring", "decor_tree_round_qingshi_village_summer", "decor_tree_round_qingshi_village_autumn", "decor_tree_round_qingshi_village_winter", "decor_tree_bamboo_qingshi_village", "decor_rock_qingshi_village", "decor_grass_qingshi_village", "decor_flower_qingshi_village", "landmark_house_qingshi_village"]
+	for k in keys:
+		var tex := Sprites.texture(k)
+		assert_true(tex != null, k)
+		if tex is AtlasTexture:
+			var at := tex as AtlasTexture
+			assert_true(Rect2(Vector2.ZERO, at.atlas.get_size()).encloses(at.region), k + " region fits")
+	assert_true(Sprites.for_place("decor_tree_round", "qingshi_village", "Spring") != Sprites.for_place("decor_tree_round", "qingshi_village", "Winter"))
+	assert_true(Sprites.for_place("decor_tree_round", "misty_forest", "Spring") == null, "other regions unchanged")

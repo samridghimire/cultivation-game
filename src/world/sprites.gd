@@ -66,6 +66,11 @@ static func first(keys: PackedStringArray) -> Texture2D:
 	return null
 
 
+## GFX-003: the first texture of base_<region>_<season>, base_<region>, base (season lower-cased), or null.
+static func for_place(base: String, region_id: String, season: String) -> Texture2D:
+	return first(PackedStringArray([base + "_" + region_id + "_" + season.to_lower(), base + "_" + region_id, base]))
+
+
 ## Number of frames in the strip (1 when not animated or missing).
 static func frame_count(key: String) -> int:
 	return maxi(1, int(_entry(key).get("frames", 1)))
