@@ -42,7 +42,8 @@ var _weather_icon: TextureRect
 var _weather_text: Label
 var _qi_bar: ProgressBar
 var _bottleneck: Label
-var _injuries: Label
+var _injuries: Label  ## PERF-038: null until first needed (_ensure_injuries)
+var _status_box: VBoxContainer
 var _hint: Label
 var _lives_badge: Label  # WU-340: the same gold "!" beside the Lives label while the first hint is the artifact lives line
 var _hint_icons: Control  # WU-471: the icon column left of the hint label
@@ -66,7 +67,7 @@ var _log_truncated := false  ## WU-531: the label shows only the newest messages
 var _log_ids: Array[int] = []  ## LOG-007: EventBus history id of each HUD log line (parallel to _log_lines).
 var _log_lines: Array[String] = []  ## BBCode of each HUD log line, for collapsing repeats.
 var _status_panel: Control
-var _companion_chip: HBoxContainer  ## WU-413: the friend who fights beside you today.
+var _companion_chip: HBoxContainer  ## PERF-038: null until first needed (_ensure_companion_chip). WU-413: the friend who fights beside you today.
 var _companion_portrait: PortraitBox
 var _companion_label: Label
 var _log_panel: Control
@@ -935,6 +936,32 @@ func _pulse_qi_bar(delta: float) -> void:
 	UIStyle.set_bar_fill(_qi_bar, _qi_base_fill.lightened(k))
 
 
+## PERF-038: the injuries line, built the first time the player is injured (kept after the bottleneck line, before the chip).
+func _ensure_injuries() -> Label:
+	if _injuries == null:
+		_injuries = UIStyle.label("", 14, UIStyle.CATEGORY_COLORS["danger"])
+		_injuries.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_injuries.visible = false
+		_status_box.add_child(_injuries)
+		_status_box.move_child(_injuries, _bottleneck.get_index() + 1)
+	return _injuries
+
+
+## PERF-038: the invited friend's chip, built the first time a companion is shown.
+func _ensure_companion_chip() -> HBoxContainer:
+	if _companion_chip == null:
+		_companion_chip = HBoxContainer.new()
+		_companion_chip.name = "CompanionChip"
+		_companion_chip.add_theme_constant_override("separation", 6)
+		_companion_chip.visible = false
+		_companion_portrait = PortraitBox.new(1)
+		_companion_chip.add_child(_companion_portrait)
+		_companion_label = UIStyle.label("", 13, UIStyle.ACCENT)
+		_companion_chip.add_child(_companion_label)
+		_status_box.add_child(_companion_chip)
+	return _companion_chip
+
+
 func _build_status_panel() -> void:
 	var panel := UIStyle.panel(Vector2(316, 0))
 	_status_panel = panel
@@ -1036,18 +1063,7 @@ func _build_status_panel() -> void:
 	_bottleneck = UIStyle.label("", 14, UIStyle.ACCENT)
 	_bottleneck.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_bottleneck)
-	_injuries = UIStyle.label("", 14, UIStyle.CATEGORY_COLORS["danger"])
-	_injuries.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_injuries)
-	_companion_chip = HBoxContainer.new()
-	_companion_chip.name = "CompanionChip"
-	_companion_chip.add_theme_constant_override("separation", 6)
-	_companion_chip.visible = false
-	_companion_portrait = PortraitBox.new(1)
-	_companion_chip.add_child(_companion_portrait)
-	_companion_label = UIStyle.label("", 13, UIStyle.ACCENT)
-	_companion_chip.add_child(_companion_label)
-	box.add_child(_companion_chip)
+	_status_box = box  # PERF-038: the injuries line and the companion chip are built on first use
 	add_child(panel)
 	_build_guide_panel()
 
@@ -1282,8 +1298,11 @@ func _refresh() -> void:
 	_qi_full = _bottleneck.visible
 	_qi_base_fill = UIStyle.ACCENT if _qi_full else realm_tint(p.realm_index).lightened(0.3)
 	UIStyle.set_bar_fill(_qi_bar, _qi_base_fill)
-	_injuries.visible = Injuries.has_any(p)
-	_injuries.text = "Injured: " + ", ".join(Injuries.describe(p, data))
+	var hurt := Injuries.has_any(p)
+	if hurt or _injuries != null:
+		_ensure_injuries().visible = hurt
+	if hurt:
+		_injuries.text = "Injured: " + ", ".join(Injuries.describe(p, data))
 	var hint_count := int(Settings.get_value("hud_hints"))
 	var goal := goal_text(p, data, GameState.world_flags, GameState.clan, density, GameState.current_region, GameClock.total_days) if hint_count > 0 else ""
 	_goal.text = goal_row(goal, data, _goal.get_theme_font("font"))
@@ -1445,9 +1464,12 @@ static func lives_extra_text(lives: int) -> String:
 func _refresh_companion_chip(p: CharacterData) -> void:
 	var id := Folk.companion_today(p, GameClock.total_days)
 	var friend: CharacterData = GameState.npcs.get(id) if id != "" and GameState.npcs != null else null
-	_companion_chip.visible = friend != null and friend.alive
-	if not _companion_chip.visible:
+	var shown := friend != null and friend.alive
+	if not shown:
+		if _companion_chip != null:
+			_companion_chip.visible = false
 		return
+	_ensure_companion_chip().visible = true
 	_companion_label.text = "%s is with you" % friend.name
 	_companion_portrait.set_portrait(PixelFigure.frame(NPC_SCRIPT.look_of(id, Color("9a8f7a")), "down", 0))
 

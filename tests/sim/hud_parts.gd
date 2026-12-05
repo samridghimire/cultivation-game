@@ -57,6 +57,17 @@ func _run() -> void:
 	_time("TimeSkipOverlay", func() -> Node: return load("res://src/ui/time_skip_overlay.gd").new(), runs)
 	_time("GiftLeftCard", func() -> Node: return load("res://src/ui/gift_left_card.gd").new(), runs)
 	_time("SwornOath", func() -> Node: return load("res://src/ui/sworn_oath.gd").new(), runs)
+	print("== HUD status panel (PERF-038; _build_status_panel only, median of %d) ==" % runs)
+	var xs: Array[float] = []
+	for i in runs:
+		var h: Node = load("res://src/ui/hud.gd").new()
+		root.add_child(h)
+		var t0 := Time.get_ticks_usec()
+		h.call("_build_status_panel")
+		xs.append(_ms(t0))
+		root.remove_child(h)
+		h.free()
+	print("%-22s %7.2f ms" % ["status panel", _median(xs)])
 	print("== first open() of lazy screens (ms; > 50 = hitch) ==")
 	_time("JournalScreen", func() -> Node: return _opened(load("res://src/ui/journal_screen.gd").new()), 1)
 	_time("WorldMapScreen", func() -> Node: return _opened(load("res://src/ui/world_map_screen.gd").new()), 1)

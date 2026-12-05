@@ -148,11 +148,11 @@ func test_guide_card_caps_wrapped_lines() -> void:
 ## WU-413: the invited friend's chip shows on the invite day only.
 func test_companion_chip_only_on_invite_day() -> void:
 	var hud := await _build()
-	var chip: Control = hud.get("_companion_chip")
-	assert_false(chip.visible)
+	assert_true(hud.get("_companion_chip") == null, "PERF-038: not built before a friend is invited")
 	var npc := Npcs.spawn(GameState.npcs, GameState.data, seeded_rng(3), {"age_years": 30, "region": "qingshi_village", "realm": "qi_refining"})
 	Folk.invite(GameState.player, npc.id, GameClock.total_days)
 	hud.call("_refresh")
+	var chip: Control = hud.get("_companion_chip")
 	assert_true(chip.visible)
 	assert_true((hud.get("_companion_label") as Label).text.contains(npc.name))
 	assert_true((hud.get("_companion_portrait") as Control).visible)
@@ -385,3 +385,20 @@ func test_real_card_season_line_keeps_its_place() -> void:
 			assert_true(shown.contains(" at ") or shown.contains(" from ") or shown.contains(" in "), "place kept: " + shown)
 		assert_true(found, "a season task line on day %d" % day)
 		gs.end_session()
+
+
+## PERF-038: the injuries line is built on first injury, sits right after the bottleneck line, and refresh before then is safe.
+func test_injuries_line_builds_lazily_in_place() -> void:
+	var hud := await _build()
+	assert_true(hud.get("_injuries") == null, "no injuries, no label yet")
+	hud.call("_refresh")  # must not crash with the row unbuilt
+	var p: CharacterData = GameState.player
+	p.injuries["torn_shoulder"] = 5
+	hud.call("_refresh")
+	var lbl: Label = hud.get("_injuries")
+	assert_true(lbl != null and lbl.visible and lbl.text.begins_with("Injured:"))
+	assert_eq(lbl.get_index(), (hud.get("_bottleneck") as Label).get_index() + 1)
+	p.injuries.clear()
+	hud.call("_refresh")
+	assert_false(lbl.visible)
+	_done(hud)
