@@ -239,3 +239,19 @@ func test_gfx321_portrait_box_face_layout() -> void:
 	box.set_portrait(_tex(16, 20))
 	assert_eq(box.column_width(), PortraitBox.COLUMN_WIDTH)
 	box.free()
+
+
+func test_gfx318_player_idle_and_attack_keys_load() -> void:
+	for d in ["down", "up", "left", "right"]:
+		assert_true(Sprites.frame("player_idle_" + d, 0) != null, "idle " + d)
+		assert_true(Sprites.frame("player_attack_" + d, 0) != null, "attack " + d)
+
+
+func test_gfx318_idle_key_at_zero_velocity() -> void:
+	assert_eq(Player.sprite_key(Vector2.ZERO, "left"), "player_idle_left")
+	assert_eq(Player.sprite_key(Vector2(5, 0), "right"), "player_right")
+
+
+func test_gfx318_duel_player_key_strike() -> void:
+	assert_eq(DuelStage.player_key(true), "player_attack_right")
+	assert_eq(DuelStage.player_key(false), "player_right")

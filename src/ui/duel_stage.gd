@@ -68,6 +68,7 @@ var look_kind: String = ""
 var season_look: Dictionary = {}
 var _foe_id: String = ""
 var _foe_texture: Texture2D
+var _striking: Array[bool] = [false, false]
 var _offset: Array[float] = [0.0, 0.0]  # [player, foe] x offsets
 var _shake: Array[float] = [0.0, 0.0]
 var _flash: Array[float] = [0.0, 0.0]
@@ -225,6 +226,7 @@ func reset_pose() -> void:
 	_dark = [0.0, 0.0]
 	_dust_start = -1.0
 	_kneel = [false, false]
+	_striking = [false, false]
 	_stage_shake_start = -1.0
 	queue_redraw()
 
@@ -244,6 +246,8 @@ func blow(side: int, crit: bool = false, heavy: bool = false) -> void:
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_method(_set_offset.bind(striker), 0.0, dir * LUNGE, LUNGE_SECONDS / 2.0)
 	_tween.tween_method(_set_offset.bind(striker), dir * LUNGE, 0.0, LUNGE_SECONDS / 2.0).set_delay(LUNGE_SECONDS / 2.0)
+	_striking[striker] = true  # GFX-318: the striking pose lasts the lunge
+	_tween.tween_callback(_end_strike.bind(striker)).set_delay(LUNGE_SECONDS)
 	if MotionFx.reduced():
 		return
 	_tween.tween_method(_set_flash.bind(struck), 1.0, 0.0, LUNGE_SECONDS * 2.0)
@@ -260,6 +264,20 @@ func _redraw_tick(_v: float) -> void:
 func _exit_tree() -> void:
 	if _tween != null:
 		_tween.kill()
+
+
+func _end_strike(who: int) -> void:
+	_striking[who] = false
+	queue_redraw()
+
+
+## GFX-318: the sprite key of the player's figure on the stage: the strike frame while striking, else the standing side view.
+static func player_key(striking: bool) -> String:
+	return "player_attack_right" if striking and Sprites.frame("player_attack_right", 0) != null else "player_right"
+
+
+func _player_tex() -> Texture2D:
+	return Sprites.frame(player_key(_striking[0]), 0)
 
 
 func _set_offset(v: float, who: int) -> void:
@@ -536,7 +554,7 @@ func _zoom_of(who: int, tex: Texture2D, generated: bool) -> float:
 
 ## The standing body size in drawn pixels (mapped sprite, generated texture, or the shape fallback).
 func _body_size(who: int) -> Vector2:
-	var tex: Texture2D = _foe_texture if who == 1 else Sprites.frame("player_right", 0)
+	var tex: Texture2D = _foe_texture if who == 1 else _player_tex()
 	if tex == null:
 		tex = _pixel_texture(who)
 		return Vector2(tex.get_size()) * _zoom_of(who, tex, true)
@@ -1132,7 +1150,7 @@ func _stage_offset() -> Vector2:
 func _draw_fighter(who: int, feet: Vector2) -> void:
 	var jitter := _shake[who] * sin(Time.get_ticks_msec() * 0.09)
 	var pos := feet + Vector2(_offset[who] + jitter, 0.0)
-	var tex: Texture2D = _foe_texture if who == 1 else Sprites.frame("player_right", 0)
+	var tex: Texture2D = _foe_texture if who == 1 else _player_tex()
 	var base := 1.0 - _dark[who]
 	var tint := Color(base, base, base, _alpha[who]).lerp(Color(3, 3, 3, _alpha[who]), _flash[who])
 	var fallen := absf(_tilt[who]) > 0.01

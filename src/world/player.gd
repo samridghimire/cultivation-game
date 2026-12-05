@@ -279,9 +279,16 @@ func _dir_name() -> String:
 	return "up" if _facing.y < 0.0 else "down"
 
 
+## GFX-318: the sprite key for a facing: the walk cycle while moving, the standing frame (when mapped) at rest.
+static func sprite_key(vel: Vector2, dir: String) -> String:
+	if vel == Vector2.ZERO and Sprites.frame("player_idle_" + dir, 0) != null:
+		return "player_idle_" + dir
+	return "player_" + dir
+
+
 ## Draws the pixel-art player sprite (GFX-001) when data/sprites.json maps one for the facing; false means "use the placeholder".
 func _draw_sprite(o: Vector2, sash: Color) -> bool:
-	var key := "player_" + _dir_name()
+	var key := sprite_key(velocity, _dir_name())
 	var index := int(_time * Sprites.fps(key)) if velocity != Vector2.ZERO else 0
 	var tex := Sprites.frame(key, index)
 	if tex == null:

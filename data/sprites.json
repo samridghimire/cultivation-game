@@ -6,6 +6,14 @@
 		{"id": "ninja_adventure", "name": "Ninja Adventure Asset Pack", "author": "Pixel-boy & AAA", "license": "CC0", "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack"}
 	],
 	"sprites": {
+		"player_idle_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [0, 0, 16, 16], "pack": "ninja_adventure"},
+		"player_attack_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [0, 64, 16, 16], "pack": "ninja_adventure"},
+		"player_idle_up": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [16, 0, 16, 16], "pack": "ninja_adventure"},
+		"player_attack_up": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [16, 64, 16, 16], "pack": "ninja_adventure"},
+		"player_idle_left": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [32, 0, 16, 16], "pack": "ninja_adventure"},
+		"player_attack_left": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [32, 64, 16, 16], "pack": "ninja_adventure"},
+		"player_idle_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [48, 0, 16, 16], "pack": "ninja_adventure"},
+		"player_attack_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [48, 64, 16, 16], "pack": "ninja_adventure"},
 		"player_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [0, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"player_up": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [16, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"player_left": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [32, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
