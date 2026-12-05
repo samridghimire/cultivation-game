@@ -16,6 +16,16 @@ tools/godot.sh --headless --path . -s res://tests/run_tests.gd   # unit tests on
 
 `tools/test.sh` must print `ALL CHECKS PASSED`. Never commit with failing checks.
 
+### Windows (the owner's machine)
+All `tools/*.sh` scripts run on Windows under **Git Bash** (comes with Git for Windows); `tools/platform.sh` holds the
+OS checks. `tools/godot.sh` downloads the win64 Godot build into `.godot-bin/` (console exe for headless/script runs,
+windowed exe for playing), so `tools/test.sh`, `tools/play.sh`, `tools/balance.sh` and `tools/export.sh` work as is,
+with no Python needed. `.gitattributes` keeps LF line endings in the working tree; never commit CRLF files.
+Screenshots need no `xvfb-run` on Windows (drop it from the command below), and `user://` is
+`%APPDATA%\Godot\app_userdata\Cultivation Game\`. `docs/balance_baseline.txt` is written on Linux: Windows Godot
+rounds a few sim averages differently in the last digit (e.g. 2.33 vs 2.34), so a Windows `tools/balance.sh --check`
+shows that noise; refresh or check the baseline in the cloud.
+
 ### Screenshots (they work in the cloud container)
 ```bash
 tools/godot.sh --headless --path . --import    # once in a fresh container

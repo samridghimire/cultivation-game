@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Runs the pinned Godot version, downloading it into .godot-bin/ if needed.
 # Honors $GODOT if set. Usage: tools/godot.sh [godot args...]
+# Works on Linux (cloud agents, Steam Deck) and on Windows under Git Bash (MINGW/MSYS),
+# where it uses the official win64 build: the console exe for headless/script runs (so
+# output reaches the terminal) and the windowed exe for playing.
 set -euo pipefail
 
 GODOT_VERSION="4.7.2"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BIN_DIR="$ROOT/.godot-bin"
-BIN="$BIN_DIR/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+# shellcheck source=tools/platform.sh
+source "$ROOT/tools/platform.sh"
 
 # A fresh checkout has no class cache, so scripts using class_name fail until an import has run.
 ensure_imported() {
@@ -23,15 +27,30 @@ if [[ -n "${GODOT:-}" ]]; then
   exec "$GODOT" "$@"
 fi
 
-if [[ ! -x "$BIN" ]]; then
+if is_windows; then
+  asset="Godot_v${GODOT_VERSION}-stable_win64.exe"
+  BIN="$BIN_DIR/Godot_v${GODOT_VERSION}-stable_win64_console.exe"
+  GUI_BIN="$BIN_DIR/Godot_v${GODOT_VERSION}-stable_win64.exe"
+else
+  asset="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+  BIN="$BIN_DIR/$asset"
+  GUI_BIN="$BIN"
+fi
+
+if [[ ! -f "$BIN" ]]; then
   mkdir -p "$BIN_DIR"
-  url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-  echo "Downloading Godot ${GODOT_VERSION}..." >&2
+  url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${asset}.zip"
+  echo "Downloading Godot ${GODOT_VERSION} (${asset})..." >&2
   curl -fsSL -o "$BIN_DIR/godot.zip" "$url"
-  python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$BIN_DIR/godot.zip" "$BIN_DIR"
+  extract_zip "$BIN_DIR/godot.zip" "$BIN_DIR"
   rm "$BIN_DIR/godot.zip"
-  chmod +x "$BIN"
+  chmod +x "$BIN" "$GUI_BIN" 2>/dev/null || true
 fi
 
 ensure_imported "$BIN" "$@"
-exec "$BIN" "$@"
+
+# Windows: the windowed exe for playing (no extra console window), the console exe otherwise.
+for a in "$@"; do
+  case "$a" in --headless|-s|--script|--import|--export-release|--export-debug|--check-only) exec "$BIN" "$@" ;; esac
+done
+exec "$GUI_BIN" "$@"

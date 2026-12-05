@@ -13,6 +13,7 @@ for hook in post-merge post-checkout post-rewrite; do
 #!/usr/bin/env bash
 # Installed by tools/install_hooks.sh: refresh Godot's import + class cache in the background.
 ROOT="$(git rev-parse --show-toplevel)"
+mkdir -p "$ROOT/.godot-bin"
 ( "$ROOT/tools/godot.sh" --headless --path "$ROOT" --import >"$ROOT/.godot-bin/last_import.log" 2>&1 & ) >/dev/null 2>&1
 exit 0
 HOOK

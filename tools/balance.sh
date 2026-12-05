@@ -24,7 +24,7 @@ run() {
 	fi
 	local started=$SECONDS
 	echo "## $title"
-	tools/godot.sh --headless --path . -s "$@" 2>&1 | grep -v -E "^(Godot Engine|WARNING|   at:|ERROR: .*ObjectDB)" || true
+	tools/godot.sh --headless --path . -s "$@" 2>&1 | tr -d '\r' | grep -v -E "^(Godot Engine|WARNING|   at:|ERROR: .*ObjectDB)" || true
 	echo
 	echo "balance.sh: '$title' took $((SECONDS - started)) s" >&2
 }
@@ -82,31 +82,23 @@ merged=$(mktemp)
 if [[ -z "$PREFIX" ]]; then
 	cp "$tmp" "$merged"
 else
-	python3 - "$BASELINE" "$tmp" "$PREFIX" > "$merged" <<'PY'
-import sys
-def sections(text):
-    out, cur = [], None
-    for line in text.splitlines(keepends=True):
-        if line.startswith("## "):
-            cur = [line]
-            out.append(cur)
-        elif cur is not None:
-            cur.append(line)
-    return ["".join(x) for x in out]
-base = sections(open(sys.argv[1]).read())
-fresh = {s.split("\n", 1)[0]: s for s in sections(open(sys.argv[2]).read())}
-done = set()
-res = []
-for s in base:
-    t = s.split("\n", 1)[0]
-    if t in fresh:
-        res.append(fresh[t])
-        done.add(t)
-    else:
-        res.append(s)
-res += [s for t, s in fresh.items() if t not in done]
-sys.stdout.write("".join(res))
-PY
+	# Fresh sections (first file) keyed by their "## " title line; lines before the first title are dropped.
+	awk '
+		FNR == NR {
+			if ($0 ~ /^## /) { t = $0; order[++n] = t }
+			if (t != "") fresh[t] = fresh[t] $0 "\n"
+			next
+		}
+		{
+			if ($0 ~ /^## /) {
+				cur = $0
+				if (cur in fresh) { printf "%s", fresh[cur]; done[cur] = 1 }
+			}
+			if (cur == "" || (cur in fresh)) next
+			print
+		}
+		END { for (i = 1; i <= n; i++) if (!(order[i] in done)) printf "%s", fresh[order[i]] }
+	' "$tmp" "$BASELINE" > "$merged"
 fi
 if [[ $CHECK -eq 1 ]]; then
 	if diff -u "$BASELINE" "$merged"; then
