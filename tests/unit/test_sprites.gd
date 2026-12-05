@@ -149,7 +149,20 @@ func test_qingshi_pack_keys_load() -> void:
 			var at := tex as AtlasTexture
 			assert_true(Rect2(Vector2.ZERO, at.atlas.get_size()).encloses(at.region), k + " region fits")
 	assert_true(Sprites.for_place("decor_tree_round", "qingshi_village", "Spring") != Sprites.for_place("decor_tree_round", "qingshi_village", "Winter"))
-	assert_true(Sprites.for_place("decor_tree_round", "misty_forest", "Spring") == null, "other regions unchanged")
+	assert_true(Sprites.for_place("decor_tree_round", "withered_bone_marsh", "Spring") == null, "other regions unchanged")
+
+
+func test_misty_forest_pack_keys_load() -> void:
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:
+		for base in ["decor_tree_round", "decor_tree_pine", "decor_tree_dead", "landmark_pine"]:
+			var tex := Sprites.for_place(base, "misty_forest", season)
+			assert_true(tex != null, base + " " + season)
+			if tex is AtlasTexture:
+				var at := tex as AtlasTexture
+				assert_true(Rect2(Vector2.ZERO, at.atlas.get_size()).encloses(at.region), base + " fits")
+		assert_true(Sprites.for_place("decor_rock", "misty_forest", season) != null)
+	assert_true(Sprites.for_place("decor_tree_dead", "misty_forest", "Spring") != Sprites.for_place("decor_tree_dead", "misty_forest", "Autumn"), "bare tree only in autumn")
+	assert_true(Sprites.for_place("decor_tree_willow", "misty_forest", "Spring") == null, "willow keeps its placeholder")
 
 
 func test_gfx004_npc_mapping_files_and_pool() -> void:

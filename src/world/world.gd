@@ -3096,6 +3096,10 @@ func _draw_landmark(lm: Dictionary) -> void:
 	var r := Rect2(_vec(lm["pos"]) - size / 2.0, size)
 	var tex := Sprites.for_place("landmark_" + str(lm["kind"]), str(_region.get("id", "")), _season)
 	if tex != null:
+		if lm["kind"] == "pine":  # GFX-319: a grove sprite keeps its proportions, bottom-centre on the landmark
+			var gsz := tex.get_size() * float(Sprites.scale())
+			draw_texture_rect(tex, Rect2(Vector2(r.get_center().x - gsz.x / 2.0, r.end.y - gsz.y), gsz), false)
+			return
 		draw_texture_rect(tex, r, false)
 		if lm["kind"] == "house" and _season == "Winter":
 			_draw_roof_snow(r)  # GFX-003: the pack has no white-roof cottage, so a snow cap over the roof
