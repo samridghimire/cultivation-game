@@ -11,5 +11,6 @@ You are the lead engineer reviewing work that Sonnet workers landed directly on 
    no BACKLOG/CHANGELOG edits by workers) and DESIGN.md decisions. Look for real bugs, not style nits.
 4. Fix small problems yourself in one commit `[REVIEW] <summary>`. For anything bigger, add a P0 task (role, `todo`, a precise
    description of the problem and fix) to the top of docs/BACKLOG.md.
-5. Append an entry to docs/REVIEW.md and update "Last reviewed commit". Commit and push to main (pull --rebase first).
+5. Append an entry to docs/REVIEW.md and update "Last reviewed commit". Keep only the latest 5 entries there: move older ones to
+   the end of docs/REVIEW_ARCHIVE.md. Commit and push to main (pull --rebase first).
 Never force-push. Never create scheduled tasks or reminders.

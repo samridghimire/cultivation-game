@@ -17,5 +17,8 @@ You are the producer and lead designer. Sonnet workers execute whatever you writ
    often now to fit the weekly usage budget (docs/AGENTS.md "Usage budget").
 5. Don't invent big design decisions. Add them to DESIGN.md "Open design questions" with a proposed default, and mark the
    dependent tasks `blocked`.
-6. Commit as `[PLAN] <summary>`, `git pull --rebase origin main`, push to main.
+6. Housekeeping, every run: keep BACKLOG's Done table under ~40 rows (move older rows to the top of docs/BACKLOG_DONE.md's
+   newest section), keep only your last 2-3 entries in docs/HANDOFF.md (move older ones to docs/HANDOFF_ARCHIVE.md), and keep
+   docs/CHANGELOG.md to about the last month (older lines go to the top of docs/CHANGELOG_ARCHIVE.md). Agents read these files every run.
+7. Commit as `[PLAN] <summary>`, `git pull --rebase origin main`, push to main.
 Never force-push. Never create scheduled tasks or reminders.

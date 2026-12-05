@@ -5,6 +5,7 @@ The player starts as a mortal, cultivates through realms (Qi Refining → Founda
 practices professions (Alchemist, Blacksmith, Talisman Master, Array Master, Doctor, …), and chooses a moral path (righteous ↔ demonic).
 
 Read `docs/DESIGN.md` for the game vision, `docs/BACKLOG.md` for the work queue and `docs/HANDOFF.md` for notes from the last session.
+Read these by section (grep your task id or role), not whole. The `*_ARCHIVE.md` files and `docs/BACKLOG_DONE.md` are history: grep them, never read them in full.
 
 ## Commands
 
@@ -84,7 +85,7 @@ directly on `main`, and an **Opus reviewer** reviews what landed. There are **no
    container often starts with a stale snapshot of it (days old, "diverged" from origin, so `git pull` fails), and its
    BACKLOG lists long-finished tasks as `todo`. Read `docs/BACKLOG.md` only after this checkout.
 2. Pick the top `todo` task for your role in `docs/BACKLOG.md` (tables are in priority order) that is **not done and not claimed**:
-   - not done: the id is not in BACKLOG's Done table, and `git log origin/main --oneline | grep -F "[<task-id>]"` finds
+   - not done: the id is not in BACKLOG's Done table or docs/BACKLOG_DONE.md (grep), and `git log origin/main --oneline | grep -F "[<task-id>]"` finds
      nothing (the planner may lag behind main; the clone is shallow, so run `git fetch --unshallow origin` once if the
      log looks short);
    - not claimed: no remote branch `claude/<task-id>-*` exists (`git fetch --prune && git branch -r`).
