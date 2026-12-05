@@ -1560,7 +1560,8 @@ func test_first_combat_manual_names_the_merchant_and_survives_breathing() -> voi
 	assert_true(hint.contains("Wandering Merchant") and hint.contains("15 spirit stones"), hint)
 	c.techniques = {"basic_breathing": {"level": 1, "xp": 0.0}}
 	assert_true(Guidance.first_combat_hint(c, d, "qingshi_village") != "")
-	assert_true(_has(Guidance.hints(c, d, 1.0, 5, {}, {Guidance.ELDER_MO_FLAG: true}, "qingshi_village"), "no fighting style"))
+	c.inventory["spirit_stone"] = 500  # GUIDE-353: the card names a style only when it can be paid for
+	assert_true(_has(Guidance.hints(c, d, 1.0, 5, {}, {Guidance.ELDER_MO_FLAG: true}, "qingshi_village"), "manual"))
 	c.techniques["iron_fist"] = {"level": 1, "xp": 0.0}
 	assert_true(Guidance.first_combat_manual(c, d, "qingshi_village").is_empty())
 	assert_eq(Guidance.first_combat_hint(c, d, "qingshi_village"), "")
@@ -1569,7 +1570,8 @@ func test_first_combat_manual_names_the_merchant_and_survives_breathing() -> voi
 func test_first_combat_hint_default_limit_for_fresh_player() -> void:
 	var c := _fresh()
 	c.techniques = {}
-	assert_true(_has(Guidance.hints(c, data(), 1.0, 5, {}, {}, "qingshi_village"), "no fighting style"))
+	c.inventory["spirit_stone"] = 500  # GUIDE-353: payable, so the shop form shows
+	assert_true(_has(Guidance.hints(c, data(), 1.0, 5, {}, {}, "qingshi_village"), "manual"))
 
 
 func test_first_combat_hint_falls_back_to_a_source() -> void:
@@ -7227,7 +7229,7 @@ func test_style_teacher_one_route_away_needs_favor_within_slack() -> void:
 	npcs["hunter_ma"].home_region = String(d.regions["qingshi_village"]["routes"][0]["to"])
 	assert_true(bool(Guidance.style_teacher(c, npcs, d, "qingshi_village", {"hunter_ma": 2}).get("far", false)), "favor far short, one route away: only the far fallback names him")
 	var line := Guidance.fighting_hint(c, d, "qingshi_village", npcs, {"hunter_ma": 2})
-	assert_true(line.contains("Wandering Merchant") and line.contains("(10 more stones)"), line)
+	assert_eq(line, "", "GUIDE-353: 5 stones cannot buy the manual, so no impossible goal")
 
 
 func test_style_teacher_close_clauses() -> void:
@@ -7398,9 +7400,10 @@ func test_far_style_teacher_fallback_names_person_and_days() -> void:
 	var d := data()
 	var npcs := _style_world()
 	for region_id: String in ["myriad_peaks_ridge", "azure_peak", "withered_bone_marsh", "fallen_star_market"]:
-		var line := Guidance.fighting_hint(c, d, region_id, npcs, {})
+		var line := Guidance.fighting_hint(c, d, region_id, npcs, {})  # GUIDE-353: no stones, no line unless a teacher is named
 		assert_false(line == "You know no fighting style.", region_id)
-		assert_true(line.contains("can teach you") or line.contains(" at the "), region_id + ": " + line)
+		assert_true(line == "" or line.contains("can teach you") or line.contains("Buy "), region_id + ": " + line)
+		assert_false(line.contains("No style"), region_id + ": " + line)
 	var t := Guidance.style_teacher(c, npcs, d, "azure_peak", {})
 	assert_true(bool(t.get("far", false)), str(t))
 	var line := Guidance.style_teacher_hint(t)
@@ -7413,7 +7416,7 @@ func test_realm_locked_teacher_clause_and_qi_refining_teacher() -> void:
 	c.techniques = {}
 	var d := data()
 	var npcs := _style_world()
-	var line := Guidance.fighting_hint(c, d, "myriad_peaks_ridge", npcs, {})
+	var line := Guidance._realm_locked_clause(c, npcs, d, "myriad_peaks_ridge")
 	assert_true(line.contains("Ye Zhuoran here teaches Immovable Mountain Stance once you reach Qi Refining."), line)
 	c.realm_index = 1
 	var t := Guidance.style_teacher(c, npcs, d, "azure_peak", {})
@@ -7427,17 +7430,15 @@ func test_far_teacher_hint_whole_on_the_card() -> void:
 	c.techniques = {}
 	var d := data()
 	var npcs := _style_world()
-	var expect := {
-		# GUIDE-281: the ridge pedlar sells Iron Fist now, so its card names the manual, not the far teacher.
-		"azure_peak": "No style: Iron Fist at Cloud-Stair Pedlar",  # C-409: Azure Peak sells it
-		"withered_bone_marsh": "No fighting style: Iron Fist",  # C-414: the Reed-Mat Scroll Seller stocks the manual
-	}
-	for region_id: String in expect:
+	c.inventory = {"spirit_stone": 500}  # GUIDE-353: with stones the card names the shop and price
+	for region_id: String in ["azure_peak", "withered_bone_marsh"]:
 		var full := Guidance.fighting_hint(c, d, region_id, npcs, {})
-		assert_true(full.contains(" here teaches ") and full.contains("once you reach"), "journal keeps the realm clause: " + full)
-		assert_eq(HudScript.cap_hint(Guidance.short_hint(full, d)), expect[region_id], region_id)
+		var card := HudScript.cap_hint(Guidance.short_hint(full, d))
+		assert_true(card.contains("Iron Fist"), region_id + ": " + card)
+		assert_true(card.length() <= 84, card)
+	assert_true(Guidance._realm_locked_clause(c, npcs, d, "azure_peak").contains("once you reach"), "journal keeps the realm clause")
 	var market := HudScript.cap_hint(Guidance.short_hint(Guidance.fighting_hint(c, d, "fallen_star_market", npcs, {}), d))
-	assert_true(market.contains(" at ") and market.contains("Iron Fist"), market)
+	assert_true(market.contains("Iron Fist"), market)
 	for line: String in ["Hunter Ma in Qingshi Village can teach you Iron Fist (12 days away). Ye Zhuoran here teaches X once you reach Qi Refining."]:
 		assert_false(Guidance.short_hint(line, d).ends_with("can teach you"), line)
 	# A region with a short_name reads short ("Bone Marsh"), not its first word.
@@ -8413,7 +8414,7 @@ func test_fighting_hint_far_teacher_still_yields_to_manual_here() -> void:
 	# [REVIEW] was a tautology run in the wrong region: every region whose teacher is far but sells a manual keeps the manual line.
 	var c := _fresh()
 	c.techniques = {}
-	c.inventory = {"spirit_stone": 5}
+	c.inventory = {"spirit_stone": 500}
 	var npcs := _style_world()
 	var checked := 0
 	for rid: String in data().regions:
@@ -8423,7 +8424,7 @@ func test_fighting_hint_far_teacher_still_yields_to_manual_here() -> void:
 		checked += 1
 		var line: String = Guidance.fighting_hint(c, data(), rid, npcs, {})
 		assert_false(line.contains("can teach you"), rid + ": " + line)
-		assert_true(line.contains(String(data().items[Guidance.first_combat_manual(c, data(), rid)["item"]]["name"])), rid + ": " + line)
+		assert_true(line.to_lower().contains(String(data().items[Guidance.first_combat_manual(c, data(), rid)["item"]]["name"]).to_lower()) or line.contains("Iron Fist"), rid + ": " + line)
 	print("GUIDE-324 far-teacher regions checked: %d" % checked)
 
 

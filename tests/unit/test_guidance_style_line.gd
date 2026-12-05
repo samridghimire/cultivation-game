@@ -50,3 +50,14 @@ func test_owned_manual_reads_from_bag() -> void:
 func test_practice_hint_blank_for_unknown_art() -> void:
 	var c := _mortal(0)
 	assert_eq(Guidance.practice_hint(c, data(), "qingshi_village", 10, {}, true), "")
+
+
+## GUIDE-353: an unpayable style gives no line at all, not the old "No style: ..." wording.
+func test_unpayable_style_has_no_line_anywhere_on_the_card() -> void:
+	var c := _mortal(10)
+	for region_id: String in data().regions:
+		if not Guidance.style_source(c, data(), region_id).is_empty():
+			continue
+		assert_eq(Guidance.fighting_hint(c, data(), region_id, {}, {}), "", region_id)
+		for line in Guidance.hints(c, data(), 1.0, 8, {}, {}, region_id, 10):
+			assert_false(line.contains("No style") or line.contains("No fighting style") or line.contains("no fighting style"), region_id + ": " + line)

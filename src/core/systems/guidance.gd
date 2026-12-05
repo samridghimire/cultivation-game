@@ -6283,10 +6283,7 @@ static func fighting_hint(c: CharacterData, data: GameData, region_id: String, p
 	var src := style_source(c, data, region_id, people, favor, flags, today)
 	if not src.is_empty():
 		return style_source_line(src, data, region_id) + locked
-	var manual := first_combat_hint(c, data, region_id)  # unpayable for now: the old wording stays (Follow-up: drop it)
-	if manual == "":
-		return ""
-	return manual.trim_suffix(".") + _manual_gap(c, data, region_id) + "." + locked
+	return ""  # GUIDE-353: nothing payable and reachable: no impossible goal on the card
 
 
 ## GUIDE-245: " Ye Zhuoran here teaches Immovable Mountain Stance once you reach Qi Refining." for the first villager in
