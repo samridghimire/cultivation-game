@@ -150,6 +150,12 @@ func _rebuild_left() -> void:
 	var arts_years := Cultivation.arts_lifespan_years(p, data)
 	if arts_years > 0:
 		_age_label.text += " (+%d yrs from arts)" % arts_years
+	var pace := Cultivation.years_to_next_realm(p, data)
+	if pace >= 0.0:
+		_age_label.text += "\nNext realm at this pace: ~%d years (%d left)" % [ceili(pace), Cultivation.years_left(p, data)]
+		_age_label.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if Cultivation.outlives_lifespan(p, data) else Color("bbbbbb"))
+	else:
+		_age_label.add_theme_color_override("font_color", Color("bbbbbb"))
 	_realm_label.text = Cultivation.realm_label(p, data)
 	var need := Cultivation.qi_required(p, data)
 	_qi_bar.max_value = maxf(need, 1.0)

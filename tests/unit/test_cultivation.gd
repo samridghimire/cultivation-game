@@ -360,3 +360,39 @@ func test_root_grade_chance_stays_clamped() -> void:
 	assert_almost_eq(Cultivation.breakthrough_chance(c, data()), 0.99, 0.0001)
 	c.breakthrough_bonus = -5.0
 	assert_almost_eq(Cultivation.breakthrough_chance(c, data()), 0.01, 0.0001)
+
+
+## LIFE-003: years to the next realm at the current pace.
+func test_years_to_next_realm_grows_when_rate_halves() -> void:
+	var c := new_character()
+	c.realm_index = 1
+	var d := data()
+	var base := Cultivation.years_to_next_realm(c, d, 1.0)
+	assert_gt(base, 0.0)
+	assert_gt(Cultivation.years_to_next_realm(c, d, 0.5), base * 1.9)
+
+
+func test_years_to_next_realm_is_minus_one_at_top_realm() -> void:
+	var c := new_character()
+	c.realm_index = data().realms.size() - 1
+	assert_almost_eq(Cultivation.years_to_next_realm(c, data()), -1.0)
+
+
+func test_pace_line_for_pseudo_root_and_not_heavenly() -> void:
+	var d := data()
+	var c := new_character()
+	c.realm_index = 1
+	c.stage = d.realms[1].stage_count() - 2
+	c.spiritual_roots = {"fire": 20, "water": 20, "wood": 20, "metal": 20, "earth": 20}
+	c.age_days = (Cultivation.lifespan_years(c, d) - 3) * Calendar.DAYS_PER_YEAR
+	assert_true(Cultivation.outlives_lifespan(c, d))
+	var line := Guidance.lifespan_pace_hint(c, d)
+	assert_true(line.begins_with("At this pace you die before"), line)
+	assert_true(line.length() <= 84, line)
+	var h := new_character()
+	h.realm_index = 1
+	h.stage = d.realms[1].stage_count() - 2
+	h.spiritual_roots = {"fire": 100}
+	h.age_days = 0
+	assert_false(Cultivation.outlives_lifespan(h, d))
+	assert_eq(Guidance.lifespan_pace_hint(h, d), "")

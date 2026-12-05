@@ -260,6 +260,30 @@ static func attempt_breakthrough(c: CharacterData, data: GameData, rng: RandomNu
 	return {"attempted": true, "success": success, "chance": chance, "realm_name": next.name, "injury": injury, "tribulation": trib, "died": bool(trib.get("died", false))}
 
 
+## LIFE-003: years to reach the next major realm at the current daily qi rate: the qi still
+## needed through the remaining layers (days_to_next_stage's rate), plus the expected extra
+## attempts at the gate (1/chance - 1, each refilling the qi a failure loses). -1 at the top
+## realm or with no qi gathered.
+static func years_to_next_realm(c: CharacterData, data: GameData, density: float = 1.0) -> float:
+	if is_final_realm(c, data):
+		return -1.0
+	var per_day := qi_per_day(c, data, density)
+	if per_day <= 0.0:
+		return -1.0
+	var next: RealmDef = data.realms[c.realm_index + 1]
+	var chance := maxf(breakthrough_chance(c, data), 0.01)
+	var gate_qi := data.realms[c.realm_index].qi_required(data.realms[c.realm_index].stage_count() - 1)
+	var failures := 1.0 / chance - 1.0
+	var qi := qi_to_bottleneck(c, data) + failures * gate_qi * next.failure_qi_loss
+	return qi / per_day / Calendar.DAYS_PER_YEAR
+
+
+## LIFE-003: true when the next realm will not be reached before old age (needs a positive estimate).
+static func outlives_lifespan(c: CharacterData, data: GameData, density: float = 1.0) -> bool:
+	var need := years_to_next_realm(c, data, density)
+	return need >= 0.0 and need > float(years_left(c, data))
+
+
 ## LIFE-002: years of lifespan the character's techniques add (bodies and longevity methods).
 static func arts_lifespan_years(c: CharacterData, data: GameData) -> int:
 	return int(Techniques.bonus(c, data, "lifespan_years"))

@@ -1157,6 +1157,17 @@ static func compact_goal(goal_line: String, data: GameData) -> String:
 	return line
 
 
+## LIFE-003: urgent line when the next realm is out of reach before old age (past Qi Refining 1).
+static func lifespan_pace_hint(c: CharacterData, data: GameData, density: float = 1.0) -> String:
+	if c.realm_index == 0 and c.stage == 0:
+		return ""
+	if not Cultivation.outlives_lifespan(c, data, density):
+		return ""
+	var need := Cultivation.years_to_next_realm(c, data, density)
+	var next_name: String = data.realms[c.realm_index + 1].name
+	return "At this pace you die before %s: ~%d yrs needed, %d left" % [next_name, ceili(need), Cultivation.years_left(c, data)]
+
+
 ## Up to `limit` hints for `c`. `density` is the qi density where the player
 ## stands (region x sect bonus), used for the days-to-next-stage estimate.
 ## `people` (the NPCs, optional) enables the family hints. `flags` (world flags)
@@ -1185,6 +1196,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var years := Cultivation.years_left(c, data)
 	if years <= LIFESPAN_WARNING_YEARS:
 		out.append("Only %d %s of life remain. Break through to a higher realm or find a longevity treasure." % [years, "year" if years == 1 else "years"])
+	var pace := lifespan_pace_hint(c, data, density)
+	if pace != "":
+		out.append(pace)
 	if Injuries.has_any(c):
 		var heal := heal_source(c, data, region_id, flags)
 		# GUIDE-275: no healer to name: say how long rest takes (meditating passes the days) instead of a bare "see a doctor".
