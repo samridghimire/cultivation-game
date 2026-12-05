@@ -1240,3 +1240,14 @@ func test_lush_dead_tree_is_leafed_in_green_seasons() -> void:  # GFX-314
 		assert_true(bool(Scenery.tree_look(season, 600, Color("183427"), "dead", false, false)["bare"]), season + " marsh dead stays bare")
 	for season: String in ["Autumn", "Winter"]:
 		assert_true(bool(Scenery.tree_look(season, 600, Color("183427"), "dead", false, true)["bare"]), season + " stays bare")
+
+
+func test_ridge_dead_trees_are_lush_in_green_months() -> void:  # GFX-316
+	var text := FileAccess.get_file_as_string("res://data/regions.json")
+	var parsed: Variant = JSON.parse_string(text)
+	var found := false
+	for r: Dictionary in parsed["regions"] if parsed is Dictionary else parsed:
+		if r["id"] == "myriad_peaks_ridge":
+			found = true
+			assert_true(bool(r["map"]["decor"].get("lush_dead", false)), "ridge uses lush_dead")
+	assert_true(found, "ridge exists")

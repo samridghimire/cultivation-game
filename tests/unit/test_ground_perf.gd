@@ -55,7 +55,7 @@ func test_scree_winter_identical() -> void:
 
 func test_scree_summer_identical() -> void:
 	# GFX-313: the hash changed on purpose, summer scree is tinted toward moss.
-	_check("scree_summer", _scree("Summer"), "111b23dadb36bfdcaf85a28a256216357d3a4dc476659f0ad5ea475eec0c4199")
+	_check("scree_summer", _scree("Summer"), "f8e9ec069c69d2c8a31b05ea1736e633365bb0cefa52369d9609f1788e94f6af")
 
 
 func test_paved_winter_identical() -> void:

@@ -370,3 +370,10 @@ func test_scree_moss_tint_only_in_green_months() -> void:
 	assert_eq(GroundTiles.scree_moss_amount("scree", "Winter"), 0.0, "winter")
 	assert_eq(GroundTiles.scree_moss_amount("scree", "Autumn"), 0.0, "autumn")
 	assert_eq(GroundTiles.scree_moss_amount("grass", "Summer"), 0.0, "grass untouched")
+
+
+func test_scree_leaf_count_by_season() -> void:
+	# GFX-316: green months and autumn add clumps to bare scree; winter adds none.
+	assert_eq(GroundTiles.scree_leaf_count("Winter", 10), 0, "winter")
+	assert_true(GroundTiles.scree_leaf_count("Summer", 10) > GroundTiles.scree_leaf_count("Spring", 10), "summer fuller")
+	assert_true(GroundTiles.scree_leaf_count("Autumn", 10) > 0, "autumn moss")

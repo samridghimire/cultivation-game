@@ -656,6 +656,7 @@ static func _alpine_life(img: Image, rid: String, season: String, meadow: float 
 			_set_clipped(img, x + o.x, y + o.y, tone.darkened(0.12 * float(o.y == 0)))
 	if meadow > 0.0:
 		_alpine_meadow(img, rid, season, n, meadow)
+	_scree_leaf(img, rid, season, n, size_px)  # GFX-316
 	match season:
 		"Spring":
 			for b in alpine_blobs(rid, "sflower", n * 3, size_px):  # GFX-279: a few small mountain flowers
@@ -667,6 +668,36 @@ static func _alpine_life(img: Image, rid: String, season: String, meadow: float 
 		"Summer":
 			for b in alpine_blobs(rid, "flower", n * 6, size_px):
 				_set_clipped(img, int(b.x), int(b.y), FLOWER_COLORS[int(b.z) % FLOWER_COLORS.size()])
+
+
+## GFX-316: sparse scree shows the season: flower-and-tuft clumps in spring/summer, rust-olive moss patches in autumn, nothing in winter.
+static func scree_leaf_count(season: String, n: int) -> int:
+	match season:
+		"Spring":
+			return n * 2
+		"Summer":
+			return n * 3
+		"Autumn":
+			return n
+	return 0
+
+
+static func _scree_leaf(img: Image, rid: String, season: String, n: int, size_px: Vector2i) -> void:
+	var count := scree_leaf_count(season, n)
+	if count <= 0:
+		return
+	if season == "Autumn":
+		for b in alpine_blobs(rid, "automoss", count, size_px):
+			_blend_blob(img, Vector3(b.x, b.y, b.z * 0.9), 0.55, Color("7a7a45"), 0.5)
+		return
+	var petals := [Color("f6f8ff"), Color("f2d24b"), Color("c6a0e8"), Color("e88a9a")]
+	for b in alpine_blobs(rid, "leafclump", count, size_px):
+		var x := int(b.x)
+		var y := int(b.y)
+		var blade := Color("5f8a45") if int(b.z) % 2 == 0 else Color("78a050")
+		for o in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)]:
+			_set_clipped(img, x + o.x, y + o.y, blade)
+		_set_clipped(img, x, y - 2, petals[int(b.z) % petals.size()])
 
 
 ## GFX-279: stone outcrop patches toward the map edges: crisp grey-brown pebble clusters on a dithered darker pad, low contrast.
