@@ -6518,6 +6518,28 @@ static func best_buy_offer(c: CharacterData, data: GameData, region_id: String, 
 	var stones := c.item_count("spirit_stone")
 	if stones < BEST_BUY_MIN_STONES or region_id == "" or not data.regions.has(region_id) or c.realm_index < 1:
 		return {}
+	var sig := _best_buy_signature(c, data, region_id, flags)
+	if _best_buy_cache_sig == sig:
+		return _best_buy_cache_offer.duplicate(true)
+	var offer := _best_buy_scan(c, data, region_id, flags)
+	_best_buy_cache_sig = sig
+	_best_buy_cache_offer = offer.duplicate(true)
+	return offer
+
+
+## PERF-039: one-entry cache of the last `best_buy_offer` (core stays Node-free; the cache is a pure memo of a pure function).
+static var _best_buy_cache_sig: String = ""
+static var _best_buy_cache_offer: Dictionary = {}
+
+
+## PERF-039: everything `_best_buy_scan` reads: the whole character (stones, realm, armor, items, techniques, reputation,
+## renown, alignment, fights lost, qi), the region, the day, the season and the data instance. Any change misses the cache.
+static func _best_buy_signature(c: CharacterData, data: GameData, region_id: String, flags: Dictionary) -> String:
+	return "%d|%s|%d|%s|%d" % [data.get_instance_id(), region_id, int(flags.get("_today", -1)), _season_in(flags), c.to_dict().hash()]
+
+
+static func _best_buy_scan(c: CharacterData, data: GameData, region_id: String, flags: Dictionary) -> Dictionary:
+	var stones := c.item_count("spirit_stone")
 	var map := _route_day_map(c, data, region_id, BEST_BUY_DAYS)
 	var days_map: Dictionary = map["days"]
 	var today := int(flags.get("_today", -1))
