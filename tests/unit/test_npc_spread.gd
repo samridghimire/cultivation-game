@@ -145,3 +145,21 @@ func test_new_place_leaves_most_haunts_alone() -> void:
 			changed += 1
 			assert_true(gets_new, "%s changed without the new place in their top picks" % c.id)
 	assert_true(changed * 2 < people.size(), "fewer than half the villagers change any haunt (%d of 40)" % changed)
+
+
+## WORLD-009: adding one shelter moves fewer than half the villagers' storm spots, and only to the new shelter.
+func test_new_shelter_leaves_storm_spots_alone() -> void:
+	var region: Dictionary = data().regions["qingshi_village"]
+	var more: Dictionary = region.duplicate(true)
+	var places: Array = more["places"]
+	places.append({"id": "extra_clinic", "type": "clinic", "display_name": "Extra Clinic", "pos": [100, 100], "size": [64, 64]})
+	var people := _people(40)
+	var moved := 0
+	for c in people:
+		for day in range(1, 15):
+			var a := Npcs._top_anchors("%s|storm%d" % [c.id, day], Npcs._shelters(region), 1)[0]
+			var b := Npcs._top_anchors("%s|storm%d" % [c.id, day], Npcs._shelters(more), 1)[0]
+			if a != b:
+				moved += 1
+				assert_eq(String(b.get("id", "")), "extra_clinic", "moved only to the new shelter")
+	assert_true(moved * 2 < people.size() * 14, "fewer than half move (%d of 560 spots)" % moved)

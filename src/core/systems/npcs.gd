@@ -867,7 +867,7 @@ static func haunt_place(npc: CharacterData, region: Dictionary, day: int, adult:
 	if HAUNT_STORMY.has(weather) and HAUNT_OUTDOOR.has(String(place.get("type", ""))):
 		var shelters := _shelters(region)
 		if not shelters.is_empty():
-			return shelters[posmod(h / 5 + day, shelters.size())]
+			return _top_anchors("%s|storm%d" % [npc.id, day], shelters, 1)[0]  # WORLD-009: rendezvous pick, rotates by day
 	return place
 
 
