@@ -254,13 +254,48 @@ static func trial_enemy(c: CharacterData, data: GameData) -> String:
 	return String((data.sects[c.sect["id"]] as SectDef).ranks[rank].get("trial", ""))
 
 
-## Why `c` cannot take the next rank yet, ignoring any trial, or "".
+## SECT-050: true when the next rank is won at the yearly outer-sect contest (rank field `by_contest`).
+static func next_by_contest(c: CharacterData, data: GameData) -> bool:
+	var rank := next_rank(c, data)
+	return rank >= 0 and bool((data.sects[c.sect["id"]] as SectDef).ranks[rank].get("by_contest", false))
+
+
+## SECT-050: the month name of `c`'s sect's outer contest ("March"), "" without one.
+static func _contest_month_name(c: CharacterData, data: GameData) -> String:
+	var month := int((data.sects[c.sect["id"]] as SectDef).contest.get("month", 0))
+	var names := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+	return names[month - 1] if month >= 1 and month <= 12 else ""
+
+
+## SECT-050: the need line of a by_contest rank.
+static func _contest_need(c: CharacterData, data: GameData) -> String:
+	var month := _contest_month_name(c, data)
+	return "Win the outer-sect contest (%s)" % month if month != "" else "Win the outer-sect contest"
+
+
+## SECT-050: a champion of the outer contest holding the rank below a by_contest rank takes it. Returns true on promotion.
+static func promote_by_contest(c: CharacterData, data: GameData) -> bool:
+	if not next_by_contest(c, data) or _realm_reason(c, data, next_rank(c, data)) != "":
+		return false
+	_set_rank(c, next_rank(c, data))
+	return true
+
+
+## Why `c` cannot take the next rank yet, ignoring any trial, or "". the next rank yet, ignoring any trial, or "".
 static func _rank_requirement_reason(c: CharacterData, data: GameData, rank: int) -> String:
 	var sect: SectDef = data.sects[c.sect["id"]]
 	var def: Dictionary = sect.ranks[rank]
+	if bool(def.get("by_contest", false)):
+		return _realm_reason(c, data, rank) if _realm_reason(c, data, rank) != "" else "%s is won at the %s." % [sect.rank_name(rank), _contest_need(c, data).to_lower().replace("win the ", "")]
 	var needed := int(def.get("contribution", 0))
 	if int(c.sect["contribution"]) < needed:
 		return "%s needs %d contribution (you have %d)." % [sect.rank_name(rank), needed, int(c.sect["contribution"])]
+	return _realm_reason(c, data, rank)
+
+
+static func _realm_reason(c: CharacterData, data: GameData, rank: int) -> String:
+	var sect: SectDef = data.sects[c.sect["id"]]
+	var def: Dictionary = sect.ranks[rank]
 	var min_realm := data.realm_index_of(String(def.get("min_realm", "mortal")))
 	var min_stage := int(def.get("min_stage", 0)) if min_realm > 0 else 0
 	if c.realm_index < min_realm or (c.realm_index == min_realm and c.stage < min_stage):
@@ -278,6 +313,9 @@ static func rank_needs(c: CharacterData, data: GameData) -> PackedStringArray:
 		return out
 	var def: Dictionary = (data.sects[c.sect["id"]] as SectDef).ranks[rank]
 	var needed := int(def.get("contribution", 0))
+	if bool(def.get("by_contest", false)):
+		needed = 0
+		out.append(_contest_need(c, data))
 	if int(c.sect["contribution"]) < needed:
 		out.append("earn %d contribution (you have %d)" % [needed, int(c.sect["contribution"])])
 	var min_realm := data.realm_index_of(String(def.get("min_realm", "mortal")))
@@ -306,7 +344,7 @@ static func auto_promote(c: CharacterData, data: GameData) -> bool:
 	var promoted := false
 	while true:
 		var rank := next_rank(c, data)
-		if rank < 0 or trial_enemy(c, data) != "" or _rank_requirement_reason(c, data, rank) != "":
+		if rank < 0 or trial_enemy(c, data) != "" or next_by_contest(c, data) or _rank_requirement_reason(c, data, rank) != "":
 			break
 		_set_rank(c, rank)
 		promoted = true
@@ -320,6 +358,8 @@ static func check_promotion(c: CharacterData, data: GameData) -> String:
 	var rank := next_rank(c, data)
 	if rank < 0:
 		return "You already hold your sect's highest rank."
+	if next_by_contest(c, data):
+		return "%s is won at the outer-sect contest." % (data.sects[c.sect["id"]] as SectDef).rank_name(rank)
 	var reason := _rank_requirement_reason(c, data, rank)
 	if reason != "":
 		return reason
@@ -495,7 +535,9 @@ static func ladder(c: CharacterData, data: GameData) -> Array[Dictionary]:
 		var needs := PackedStringArray()
 		if i > current:
 			var need := int(def.get("contribution", 0))
-			if need > 0:
+			if bool(def.get("by_contest", false)):
+				needs.append("win the outer-sect contest")
+			elif need > 0:
 				needs.append("earn %d contribution" % need)
 			var min_realm := data.realm_index_of(String(def.get("min_realm", "mortal")))
 			var min_stage := int(def.get("min_stage", 0)) if min_realm > 0 else 0
@@ -695,6 +737,7 @@ static func validate_ranks(data: GameData) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	for sect: SectDef in data.sects.values():
 		var last := -1
+		var by_contest_seen := false
 		for i in sect.ranks.size():
 			var rank: Dictionary = sect.ranks[i]
 			var label := "Sect '%s' rank %d" % [sect.id, i]
@@ -710,6 +753,12 @@ static func validate_ranks(data: GameData) -> PackedStringArray:
 			var trial := String(rank.get("trial", ""))
 			if trial != "" and (i == 0 or not data.enemies.has(trial)):
 				errors.append("%s has a bad trial '%s' (unknown enemy, or on the first rank)" % [label, trial])
+			if bool(rank.get("by_contest", false)):
+				if i == 0 or trial != "" or sect.contest.is_empty():
+					errors.append("%s: by_contest needs a rank above the first, no trial, and a sect contest" % label)
+				elif by_contest_seen:
+					errors.append("%s: only one rank per sect may be by_contest" % label)
+				by_contest_seen = true
 			if int(rank.get("monthly_duty", 0)) < 0:
 				errors.append("%s needs monthly_duty >= 0" % label)
 			var pay: Dictionary = rank.get("stipend", {})

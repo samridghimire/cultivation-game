@@ -351,6 +351,7 @@ func test_trial_advice_branches() -> void:
 	Sects.join(c, d, "blood_lotus_sect")
 	var ranks := (d.sects["blood_lotus_sect"] as SectDef).ranks
 	var had_trial = ranks[1].get("trial")
+	ranks[1].erase("by_contest")  # SECT-050: this test wants the old trial
 	ranks[1]["trial"] = "azure_sword_examiner"
 	c.realm_index = d.realm_index_of("qi_refining")
 	c.stage = 0
@@ -668,3 +669,47 @@ func test_old_flat_contest_record_migrates_to_outer() -> void:
 	assert_eq(back.contest_record["outer"]["best_round"], 2)
 	assert_eq(back.contest_record["outer"]["last_year"], 3)
 	assert_eq(back.contest_years, {"outer": 3})
+
+
+## SECT-050: rank 1 is won at the outer contest, never by contribution.
+func test_by_contest_rank_ignores_contribution() -> void:
+	var c := _contest_member()
+	assert_true(Sects.next_by_contest(c, data()))
+	assert_false(Sects.add_contribution(c, data(), 1000))
+	assert_eq(int(c.sect["rank"]), 0)
+	assert_eq(Sects.trial_enemy(c, data()), "")
+	assert_false(Sects.needs_trial(c, data()))
+	assert_eq(Sects.check_promotion(c, data()), "Inner Disciple is won at the outer-sect contest.")
+
+
+func test_by_contest_champion_promotes_only_from_below() -> void:
+	var c := _contest_member()
+	assert_true(Sects.promote_by_contest(c, data()))
+	assert_eq(int(c.sect["rank"]), 1)
+	assert_false(Sects.promote_by_contest(c, data()), "a rank-1 champion gets nothing new")
+	assert_eq(int(c.sect["rank"]), 1)
+
+
+func test_by_contest_need_line_names_the_month() -> void:
+	var c := _contest_member()
+	var needs := Sects.rank_needs(c, data())
+	assert_true("Win the outer-sect contest (March)" in needs, str(needs))
+
+
+func test_by_contest_validation() -> void:
+	var d := data()
+	var ranks: Array = d.sects["azure_cloud_sect"].ranks
+	ranks[0]["by_contest"] = true
+	assert_false(Sects.validate_ranks(d).is_empty(), "rank 0")
+	ranks[0].erase("by_contest")
+	ranks[1]["trial"] = "azure_sword_examiner"
+	assert_false(Sects.validate_ranks(d).is_empty(), "with trial")
+	ranks[1].erase("trial")
+	ranks[2]["by_contest"] = true
+	assert_false(Sects.validate_ranks(d).is_empty(), "two ranks")
+	ranks[2].erase("by_contest")
+	var contest: Dictionary = d.sects["azure_cloud_sect"].contest
+	d.sects["azure_cloud_sect"].contest = {}
+	assert_false(Sects.validate_ranks(d).is_empty(), "no contest")
+	d.sects["azure_cloud_sect"].contest = contest
+	assert_true(Sects.validate_ranks(d).is_empty())

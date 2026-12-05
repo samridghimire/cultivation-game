@@ -881,6 +881,7 @@ func test_lost_trial_log_names_the_advice() -> void:
 	var c := _start()
 	var gs := _game_state()
 	var ranks := (gs.data.sects["blood_lotus_sect"] as SectDef).ranks
+	ranks[1].erase("by_contest")  # SECT-050: this test wants the old trial
 	ranks[1]["trial"] = "azure_sword_examiner"
 	c.alignment = -300
 	gs.join_sect("blood_lotus_sect")
@@ -900,6 +901,7 @@ func test_lost_trial_teaches_the_examiner_forms() -> void:
 	var c := _start()
 	var gs := _game_state()
 	var ranks := (gs.data.sects["blood_lotus_sect"] as SectDef).ranks
+	ranks[1].erase("by_contest")  # SECT-050: this test wants the old trial
 	ranks[1]["trial"] = "azure_sword_examiner"
 	c.alignment = -300
 	gs.join_sect("blood_lotus_sect")
@@ -5160,3 +5162,31 @@ func test_home_trip_flags_only_on_travel() -> void:
 	gs.current_region = "misty_forest"
 	gs._set_region(SeasonTasks.REGION, true)
 	assert_true(gs.world_flags.has("home_call_arrived") and gs.world_flags.has("home_call_season"), "travel sets flags")
+
+
+## SECT-050: winning every outer contest round makes an Outer Disciple an Inner Disciple.
+func test_outer_contest_champion_becomes_inner_disciple() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var clock := _root().get_node("GameClock")
+	c.alignment = 0
+	c.realm_index = 1
+	c.stage = 5
+	gs.join_sect("blood_lotus_sect")
+	c.sect["reported"] = true
+	clock.total_days = (int(gs.data.sects["blood_lotus_sect"].contest["month"]) - 1) * Calendar.DAYS_PER_MONTH
+	var log: Array = []
+	EventBus.message_posted.connect(func(text: String, _cat: String) -> void: log.append(text))
+	var foes: Array = gs.data.sects["blood_lotus_sect"].contest["foes"]
+	var saved := {}
+	for id: String in foes:
+		saved[id] = (gs.data.enemies[id] as Dictionary).duplicate(true)
+		gs.data.enemies[id]["power_mult"] = 0.01
+	gs.enter_sect_contest()
+	for id: String in saved:
+		gs.data.enemies[id] = saved[id]
+	var joined := "\n".join(log)
+	assert_true(joined.contains("You win every round"), joined)
+	assert_eq(int(c.sect["rank"]), 1)
+	assert_true(joined.contains("Champion of the outer-sect contest: you are now Blood Disciple of"), joined)
+	gs.end_session()
