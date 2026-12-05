@@ -3,6 +3,6 @@
 	"third_party": [
 		{"name": "Godot Engine", "what": "Game engine", "license": "MIT"},
 		{"name": "Procedural sound effects", "what": "Synthesized in code (src/autoload/audio.gd), no audio files", "license": "Original"},
-		{"name": "Placeholder art", "what": "Drawn in code (_draw), no image files", "license": "Original"}
+		{"name": "Placeholder art", "what": "Drawn in code (_draw) wherever no pack sprite is mapped yet", "license": "Original"}
 	]
 }

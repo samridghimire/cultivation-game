@@ -1,7 +1,7 @@
 class_name Names
 extends RefCounted
 ## Character names and genders from data/names.json. Chinese order: the
-## surname comes first ("Han Li" = surname Han, given name Li).
+## surname comes first ("Chen Ming" = surname Chen, given name Ming).
 
 
 ## Valid gender ids (the keys of names.json "given_names").

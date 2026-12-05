@@ -564,7 +564,7 @@ static func strongest_foe_line(data: GameData, flags: Dictionary) -> String:
 	return ""
 
 
-## "Han Li, Qi Refining (far ahead of you), a slight" for the player's named rival,
+## "Chen Ming, Qi Refining (far ahead of you), a slight" for the player's named rival,
 ## "<name> has died" if they are dead, "" when there is no rival or you have not met yet.
 ## WU-167: at most 3 hint lines; when more were found, a dim pointer to the journal.
 static func next_steps_text(hints: PackedStringArray, journal_key: String) -> String:

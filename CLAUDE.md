@@ -70,6 +70,9 @@ tests/unit/test_*.gd   Tests extend TestCase. Methods named test_* run automatic
 7. Art is top-down pixel art from free licensed packs (see DESIGN.md "Art direction"); `_draw()` placeholders remain the fallback.
    Don't add binary assets without a clear license (CC0/CC-BY); record every file's source and license in `docs/ASSETS.md`.
 8. Keep the game controllable with a gamepad: every new menu must have keyboard/gamepad focus (`grab_focus`).
+9. **Original content only.** Other games and novels are references for mechanics, never for their names, characters,
+   text, art or music. Every person in the game has a personal Chinese name, never a famous character's
+   (`data/names.json` `reserved_full_names`, NAME-001). See docs/RELEASE.md "Legal checklist".
 
 ## Autonomous agent workflow
 

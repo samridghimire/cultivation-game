@@ -170,6 +170,11 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
 - **(END-001) Ascension ends the game.** At the end of the ladder the player faces an Ascension tribulation; success
   shows an epilogue screen summing up the life (age, realm, alignment, deeds, clan, descendants). There is no Immortal
   Realm to play in this game: that is a possible sequel.
+- **(C-467) Every character has a name.** Every person the player meets or talks to gets a personal Chinese name, not
+  just a job title ("Wandering Merchant" -> "Wandering Merchant Qiao" / "Qiao Fu, Wandering Merchant"). Chinese names
+  are fine to use freely; just never reuse the well-known protagonists and characters of cultivation novels and games
+  (Han Li, Meng Hao, Xiao Yan, Wang Lin, Fang Yuan, ...): see NAME-001 for the generated names. Legal context:
+  docs/RELEASE.md "Legal checklist".
 
 ### Planner defaults 2026-12-05 (how the answers above become tasks; say if any is wrong)
 - Art: GFX-002 player, GFX-003 Qingshi trees/rocks/houses by season, GFX-004 Qingshi people, GFX-005 menu frames and item
