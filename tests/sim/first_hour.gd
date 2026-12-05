@@ -2588,7 +2588,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				if all_steps[i].begins_with("Goal: ") and (all_steps[i].contains("Learn a body art and wear armor") or all_steps[i].contains("from your sect treasury") or all_steps[i].contains(" here (")):
 					goal_rank = i
 					break
-			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day, "defence": defence, "goal_rank": goal_rank, "body": Techniques.knows_kind(c, gs.data, "body"), "armor": String(c.equipment.get("armor", "")) != "", "realm": c.realm_index})
+			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day, "defence": defence, "goal_rank": goal_rank, "body": Techniques.knows_kind(c, gs.data, "body"), "armor": String(c.equipment.get("armor", "")) != "", "realm": c.realm_index, "buy": String(Guidance.best_buy_offer(c, gs.data, String(gs.current_region), {"_today": day}).get("name", ""))})  # SIM-085
 		if trace_first_win and (LifeStats.get_stat(c, "fights_won") < 1 or c.techniques.is_empty() or not press_log["first"].has("first_friend")):  # GUIDE-281/282: traced on to the first technique and the first friend
 			var shown: Array[String] = []
 			for line: String in _next_steps(gs, c, day).slice(0, 4):

@@ -206,6 +206,9 @@ func _run() -> void:
 	if args.has("--friends"):
 		_run_friends(args)
 		return
+	if args.has("--stones"):
+		_run_stones(args)
+		return
 	var curious := args.has("--curious")
 	FirstHour.hints_policy = args.has("--hints")  # SIM-010: the player who reads the Next-steps lines (not --curious)
 	var zero := args.has("--zero")  # QA-126: count fights rated 0%, by what started them
@@ -743,6 +746,58 @@ func _run_friends(args: Array) -> void:
 		if int(t["meds"]) > 0:
 			meditating += 1
 	print("seeds that meditated beside a friend: %d/%d" % [meditating, seeds])
+	quit()
+
+
+## SIM-085: --stones [seeds] [months]: per seed the stones held at days 60/120/180/360 and the weeks spent with
+## >= Guidance.BEST_BUY_MIN_STONES while a merchant within 2 road days sold something usable (Guidance.best_buy_offer).
+func _run_stones(args: Array) -> void:
+	var nums: Array[int] = []
+	for a in args:
+		if not a.begins_with("--"):
+			nums.append(int(a))
+	var seeds := nums[0] if nums.size() > 0 else 6
+	var months := nums[1] if nums.size() > 1 else 24
+	FirstHour.hints_policy = true
+	FirstHour.start_region = ""
+	FirstHour.sect_report = true
+	FirstHour.season_tasks = true
+	FirstHour.follow_card = true
+	FirstHour.weekly_extras = true  # the same player as --firsts
+	FirstHour.record_weeks = true
+	var gs: Node = root.get_node("GameState")
+	var clock: Node = root.get_node("GameClock")
+	var heavy := 0
+	for s in range(1, seeds + 1):
+		FirstHour.week_trace.clear()
+		FirstHour.play(gs, clock, s, months, false)
+		var trace: Array = FirstHour.week_trace
+		var day0 := int(trace[0]["start_day"]) if not trace.is_empty() else 0
+		var held: Dictionary = {60: -1, 120: -1, 180: -1, 360: -1}
+		var rich := 0
+		var buyable := 0
+		var year1 := 0
+		var year1_buyable := 0
+		var names: Dictionary = {}
+		for w: Dictionary in trace:
+			var rel := int(w["day"]) - day0
+			for d: int in held:
+				if held[d] < 0 and rel >= d:
+					held[d] = int(w["stones"])
+			if rel < 360:
+				year1 += 1
+			if int(w["stones"]) >= Guidance.BEST_BUY_MIN_STONES:
+				rich += 1
+				if String(w["buy"]) != "":
+					buyable += 1
+					names[String(w["buy"])] = int(names.get(String(w["buy"]), 0)) + 1
+					if rel < 360:
+						year1_buyable += 1
+		var frac := float(year1_buyable) / maxf(1.0, float(year1))
+		if frac > 0.2:
+			heavy += 1
+		print("seed %d: stones d60 %d d120 %d d180 %d d360 %d | weeks >=150 stones %d, with a usable buy %d (first year %d/%d = %.0f%%) %s" % [s, held[60], held[120], held[180], held[360], rich, buyable, year1_buyable, year1, frac * 100.0, str(names)])
+	print("seeds with > 20%% of year-one weeks idle on a usable buy: %d/%d" % [heavy, seeds])
 	quit()
 
 

@@ -1503,6 +1503,15 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	out = _firsts_over_repeats(out, c, today, lecture_lead)
 	out = _breakthrough_leads(out, report)  # SIM-073
 	out = _pill_buy_leads(out, report, pill_buy_line(c, data, region_id, flags))  # SIM-076
+	var best_buy := best_buy_line(c, data, region_id, flags) if today >= 0 else ""  # SIM-085: below the urgent and season lines
+	if best_buy != "":
+		var buy_name := best_buy.get_slice(" at ", 0).trim_prefix("Buy ")
+		var dup := false
+		for line in out:
+			if line.contains(buy_name):
+				dup = true
+		if not dup:
+			out.append(best_buy)
 	var coming := coming_up_hint(c, data, people, flags, region_id, today, favor, _quiet_card(out))  # SECT-059: last
 	if coming != "":
 		out.append(coming)
@@ -6482,6 +6491,91 @@ static func armor_hint(c: CharacterData, data: GameData, region_id: String, flag
 			return "Armor keeps you standing." + far
 		return _loot_armor_hint(c, data, region_id, flags)
 	return "Armor keeps you standing: the %s sells %s for %d stones." % [merchant_selling(data, region_id, armor_id, int(flags.get("_today", -1))), data.items[armor_id]["name"], merchant_price(c, data, region_id, armor_id, _season_in(flags))]
+
+
+## SIM-085: stones from which the card names the single best buy.
+const BEST_BUY_MIN_STONES := 150
+## SIM-085: a merchant must be at most this many road days away.
+const BEST_BUY_DAYS := 2
+
+
+## SIM-085: the single best thing a merchant within BEST_BUY_DAYS sells that `c` can pay for and use, as
+## {kind: "armor"|"pill"|"style", item_id, name, merchant, region_id, days, price, gain (defence or qi), gain_text}, or {}.
+## Needs BEST_BUY_MIN_STONES. Armor leads after a lost fight, else a qi pill while qi is short of the bottleneck, else
+## a style manual, else armor. Nothing already owned (or worn better) is offered.
+static func best_buy_offer(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}) -> Dictionary:
+	var stones := c.item_count("spirit_stone")
+	if stones < BEST_BUY_MIN_STONES or region_id == "" or not data.regions.has(region_id) or c.realm_index < 1:
+		return {}
+	var map := _route_day_map(c, data, region_id, BEST_BUY_DAYS)
+	var days_map: Dictionary = map["days"]
+	var today := int(flags.get("_today", -1))
+	var worn := Equipment.defense_of(data, String(c.equipment.get("armor", "")))
+	var room := Cultivation.qi_to_bottleneck(c, data)
+	var knows_style := Techniques.knows_kind(c, data, "combat")
+	var best: Dictionary = {"armor": {}, "pill": {}, "style": {}}
+	var keys: Dictionary = {"armor": [], "pill": [], "style": []}
+	for r: String in map["order"]:
+		if int(days_map[r]) > BEST_BUY_DAYS:
+			continue
+		for place: Dictionary in data.regions.get(r, {}).get("places", []):
+			if String(place.get("type", "")) != "merchant":
+				continue
+			if c.alignment < int(place.get("min_alignment", -1000000)) or c.alignment > int(place.get("max_alignment", 1000000)):
+				continue
+			var tags: Array = place.get("stock_tags", [])
+			var max_price := int(place.get("max_price", 0))
+			for item_id: String in data.items:
+				var item: Dictionary = data.items[item_id]
+				if not Items.merchant_sells(data, item, tags, max_price, today):
+					continue
+				var price := _place_price(c, data, r, item_id, place, _season_in(flags))
+				if price > stones or Items.realm_block(c, data, item_id) != "":
+					continue
+				var kind := ""
+				var gain := 0.0
+				if Equipment.slot_of(data, item_id) == "armor":
+					var defense := Equipment.defense_of(data, item_id)
+					if defense <= worn or c.item_count(item_id) > 0:
+						continue
+					kind = "armor"
+					gain = float(defense - worn)
+				elif float(item.get("effects", {}).get("qi", 0.0)) > 0.0 and float(item["effects"]["qi"]) <= room and item_id.ends_with("_pill") and Items.feeds_cultivation(data, item_id) and stones - price >= QI_BUY_KEEP:
+					kind = "pill"
+					gain = float(item["effects"]["qi"])
+				elif not knows_style and Items.manual_technique(data, item_id) != "" and data.techniques[Items.manual_technique(data, item_id)].kind == "combat" and data.realm_index_of(data.techniques[Items.manual_technique(data, item_id)].min_realm) <= c.realm_index and c.item_count(item_id) == 0:
+					kind = "style"
+				if kind == "":
+					continue
+				var key: Array = [int(days_map[r]), -gain if kind != "style" else 0.0, price, String(place.get("display_name", "")), item_id]
+				if (keys[kind] as Array).is_empty() or key < (keys[kind] as Array):
+					keys[kind] = key
+					best[kind] = {"kind": kind, "item_id": item_id, "name": String(item["name"]), "merchant": String(place.get("display_name", "a merchant")), "region_id": r, "days": int(days_map[r]), "price": price, "gain": gain}
+	var order: Array[String] = ["pill", "style", "armor"]
+	if LifeStats.get_stat(c, "fights_lost") > 0:
+		order = ["armor", "pill", "style"]
+	for kind: String in order:
+		if not (best[kind] as Dictionary).is_empty():
+			var offer: Dictionary = best[kind]
+			offer["gain_text"] = ("+%d defence" % int(offer["gain"])) if kind == "armor" else (("+%d qi" % int(offer["gain"])) if kind == "pill" else "a fighting style")
+			return offer
+	return {}
+
+
+## SIM-085: the card line for `best_buy_offer`, <= 84 chars ("" when none).
+static func best_buy_line(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}) -> String:
+	var o := best_buy_offer(c, data, region_id, flags)
+	if o.is_empty():
+		return ""
+	var where := String(o["merchant"])
+	if int(o["days"]) > 0:
+		where += ", %s (%dd)" % [Exploration.region_name(data, String(o["region_id"])), int(o["days"])]
+	var line := "Buy %s at %s (%d of your %d stones): %s" % [o["name"], where, int(o["price"]), c.item_count("spirit_stone"), o["gain_text"]]
+	if line.length() > 84:
+		line = "Buy %s at %s (%d stones): %s" % [o["name"], where, int(o["price"]), o["gain_text"]]
+	if line.length() > 84:
+		line = "Buy %s at %s (%d stones)" % [o["name"], where, int(o["price"])]
+	return line
 
 
 ## GUIDE-143: a sect member in Qi Refining (stage >= ARMOR_HINT_MIN_STAGE) with no body art hears about a
