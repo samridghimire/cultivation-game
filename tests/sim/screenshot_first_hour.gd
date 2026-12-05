@@ -6,6 +6,7 @@ extends SceneTree
 ## WU-218: append `-- --crafter` for a new Alchemist's first hour (workshop, hint, gather site, crafting,
 ## journal Commissions, Deliver) as crafter_*.png.
 ## WU-487: add `-- --realm-open` (with --region=) to jump to a day the region's secret realm is open; shots are named region_<id>_open.png.
+## WU-710: `-- --near-folk` puts the player beside a generated mortal adult (the "Name (Role)" plate); shot is near_folk.png.
 ## WU-496: `-- --trophies` hangs three trophies at the Family Home.
 ## WU-672: `--day=<n>` sets GameClock.total_days directly (overrides --realm-open's day).
 ## WU-605: `-- --journal-sect` renders journal_sect.png (the journal's Sect page).
@@ -1073,6 +1074,16 @@ func _start() -> void:
 			_teleport_player(villager.position + Vector2(40, 30))
 			world.set("_greeted", {})
 			world.call("_check_greetings"), "close": func() -> void: _clear_bubble()})
+		if OS.get_cmdline_user_args().has("--near-folk"):  # WU-710: the player beside a generated mortal adult, so "Name (Role)" shows
+			var mortal: Node2D = villager
+			for node in world.get_children():
+				if node.has_method("get_options") and node.get("npc_id") != null and not gs.data.npcs.has(node.npc_id) and str(node.get("display_name")).ends_with(" (Mortal)"):
+					mortal = node
+					break
+			shots.append({"name": "near_folk", "open": func() -> void:
+				_teleport_player(mortal.position + Vector2(50, 40))
+				mortal.call("_update_near")
+				_focus_on(), "close": func() -> void: pass})
 		shots.append({"name": "folk_asker", "open": func() -> void:
 			c.letter_requests.append({"npc_id": villager.npc_id, "item": "spirit_herb", "count": 3, "until": root.get_node("GameClock").total_days + 20, "favor": 5, "effects": {}, "source": "folk", "text": ""})
 			villager.call("refresh_request")
