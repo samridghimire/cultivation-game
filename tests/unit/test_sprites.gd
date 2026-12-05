@@ -255,3 +255,33 @@ func test_gfx318_idle_key_at_zero_velocity() -> void:
 func test_gfx318_duel_player_key_strike() -> void:
 	assert_eq(DuelStage.player_key(true), "player_attack_right")
 	assert_eq(DuelStage.player_key(false), "player_right")
+
+func test_gfx323_pools_and_named_sheets_are_allowlisted() -> void:
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))
+	assert_eq(Sprites.validate_sheets(parsed).size(), 0, str(Sprites.validate_sheets(parsed)))
+	for off in ["Caveman", "Eskimo", "Sultan", "Knight", "GladiatorBlue", "CamouflageGreen"]:
+		assert_false((parsed["npc_allowed_sheets"] as Array).has(off), off)
+
+
+func test_gfx323_bad_folder_reports_errors() -> void:
+	var bad := {"npc_allowed_sheets": ["Villager"], "npc_pools": {"r": ["Villager", "Caveman"]},
+		"sprites": {"npc_x_down": {"path": "res://a/Actor/Character/Sultan/SpriteSheet.png"}}}
+	assert_eq(Sprites.validate_sheets(bad).size(), 2)
+
+
+func test_gfx323_sect_change_changes_pack_key() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
+	var c: CharacterData = CharacterData.new()
+	c.age_days = 30 * Calendar.DAYS_PER_YEAR
+	c.sect = {}
+	gs.npcs["gfx323_x"] = c
+	var npc: Node = load("res://src/world/interactables/npc.gd").new()
+	npc.npc_id = "gfx323_x"
+	gs.current_region = "qingshi_village"
+	var before: String = npc.pack_key()
+	c.sect = {"id": "azure_cloud_sect"}
+	var after: String = npc.pack_key()
+	assert_true(before != after, "sect look: %s vs %s" % [before, after])
+	npc.free()
+	gs.end_session()

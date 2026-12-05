@@ -67,6 +67,8 @@ var _on_screen := true
 var _dir := "down"
 ## GFX-320: "?" = not computed yet; see _compute_pool_prefix.
 var _pool_prefix := "?"
+## GFX-323: the inputs _pool_prefix was computed from (region, sect id, adult); a change recomputes it.
+var _pool_inputs := ""
 var _walk_frame := 0
 ## GFX-219: the WorkProps activity from the def ("" = none); the villager stays at home while working.
 var activity := ""
@@ -638,12 +640,22 @@ func pack_key() -> String:
 		return named
 	if Sprites.texture("npc_%s_down" % npc_id) != null:
 		return "npc_%s_down" % npc_id
-	if _pool_prefix == "?":
+	var inputs := _pool_inputs_now()
+	if _pool_prefix == "?" or inputs != _pool_inputs:
+		_pool_inputs = inputs
 		_pool_prefix = _compute_pool_prefix()
 	if _pool_prefix == "":
 		return ""
 	var key := _pool_prefix + _dir
 	return key if Sprites.texture(key) != null else ""
+
+
+## GFX-323: region, sect id and adult flag behind the pooled look (cheap; pack_key runs every _draw).
+func _pool_inputs_now() -> String:
+	var c: CharacterData = GameState.npcs.get(npc_id) if GameState.npcs != null else null
+	if c == null:
+		return "-"
+	return "%s|%s|%s|%s" % [GameState.current_region, c.sect.get("id", ""), c.age_years() >= 12, c.realm_index == 0]
 
 
 ## GFX-320: computed once per node (pack_key runs every _draw): the pooled sheet's key prefix, "" for none.

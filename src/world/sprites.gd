@@ -160,6 +160,30 @@ static func pool(region: String) -> Array:
 	return []
 
 
+## GFX-323: errors in `data` ("npc_allowed_sheets" vs "npc_pools" and the named npc_<id>_<dir> sprites); [] = fine.
+static func validate_sheets(data: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	var allowed: Array = data.get("npc_allowed_sheets", []) as Array
+	var pools: Dictionary = data.get("npc_pools", {}) as Dictionary
+	for region: String in pools:
+		for sheet: Variant in pools[region] as Array:
+			if not allowed.has(str(sheet)):
+				errors.append("npc_pools.%s: sheet %s is not in npc_allowed_sheets" % [region, sheet])
+	var sprites: Dictionary = data.get("sprites", {}) as Dictionary
+	var marker := "/Actor/Character/"
+	for key: String in sprites:
+		if not key.begins_with("npc_"):
+			continue
+		var path := str((sprites[key] as Dictionary).get("path", ""))
+		var at := path.find(marker)
+		if at < 0:
+			continue
+		var folder := path.substr(at + marker.length()).get_slice("/", 0)
+		if not allowed.has(folder):
+			errors.append("%s: sheet %s is not in npc_allowed_sheets" % [key, folder])
+	return errors
+
+
 ## GFX-004: registers "sheet_<Sheet>_<dir>" entries (4 walk frames down each column) and returns the key prefix.
 static func ensure_sheet(sheet: String) -> String:
 	_ensure()

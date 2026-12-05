@@ -1,5 +1,5 @@
 {
-	"_doc": "Pixel-art sprite map (GFX-001). Read by src/world/sprites.gd, not by GameData. 'tile_size': pixel size of one source tile; 'scale': integer on-screen scale (nearest filter). 'packs': credits [{id, name, author, license, url}] shown on the credits screen. 'sprites': key -> {path: 'res://assets/third_party/<pack>/x.png', region: [x, y, w, h] (optional, whole texture when absent), frames: int (optional, default 1, laid out left to right in the region, or top to bottom with frame_axis 'y'), frame_axis: 'x' | 'y' (optional, default 'x'; Ninja Adventure sheets run frames down a column), scale: int (optional per-sprite on-screen scale, default the global one), fps: float (optional), pack: pack id}. Keys: player_down/up/left/right, place_<PlaceArt kind>; ground_<region id> then ground (one tile, tiled over the map); path_<region id> then path (one tile, tiled inside each path rect); decor_tree/rock/grass/flower (bottom centre at the decor position, drawn untinted); npc_<npc id> then npc (like the player sprite, centred on the node). icon_<item id> then icon_<kind> (pill, herb, ore, beast_material, spirit_stone, weapon, armor, accessory, talisman, manual, scroll, pouch): list icon for inventory/shop/crafting rows, shown at most 24 px wide (ItemIcon); generated 12x12 glyphs otherwise. 'npc_pools': region id -> Ninja Adventure sheet folder names; generated mortals of that region draw one (hash of npc id), keys built by Sprites.ensure_sheet (GFX-004). Named NPCs: npc_<id>_down/up/left/right. A key that is missing, or whose file is absent, draws the _draw() placeholder. GFX-003: for_place(base, region, season) tries <base>_<region id>_<season> (lower case), <base>_<region id>, <base>; trees use decor_tree_<tree_kind>; landmark_<kind>.",
+	"_doc": "Pixel-art sprite map (GFX-001). Read by src/world/sprites.gd, not by GameData. 'tile_size': pixel size of one source tile; 'scale': integer on-screen scale (nearest filter). 'packs': credits [{id, name, author, license, url}] shown on the credits screen. 'sprites': key -> {path: 'res://assets/third_party/<pack>/x.png', region: [x, y, w, h] (optional, whole texture when absent), frames: int (optional, default 1, laid out left to right in the region, or top to bottom with frame_axis 'y'), frame_axis: 'x' | 'y' (optional, default 'x'; Ninja Adventure sheets run frames down a column), scale: int (optional per-sprite on-screen scale, default the global one), fps: float (optional), pack: pack id}. Keys: player_down/up/left/right, place_<PlaceArt kind>; ground_<region id> then ground (one tile, tiled over the map); path_<region id> then path (one tile, tiled inside each path rect); decor_tree/rock/grass/flower (bottom centre at the decor position, drawn untinted); npc_<npc id> then npc (like the player sprite, centred on the node). icon_<item id> then icon_<kind> (pill, herb, ore, beast_material, spirit_stone, weapon, armor, accessory, talisman, manual, scroll, pouch): list icon for inventory/shop/crafting rows, shown at most 24 px wide (ItemIcon); generated 12x12 glyphs otherwise. 'npc_pools': region id -> Ninja Adventure sheet folder names; generated mortals of that region draw one (hash of npc id), keys built by Sprites.ensure_sheet (GFX-004). 'npc_allowed_sheets' (GFX-323): the Actor/Character folders that fit a Chinese-flavoured fantasy world; every pool entry and every named npc_<id>_* sheet must be listed (Sprites.validate_sheets). Named NPCs: npc_<id>_down/up/left/right. A key that is missing, or whose file is absent, draws the _draw() placeholder. GFX-003: for_place(base, region, season) tries <base>_<region id>_<season> (lower case), <base>_<region id>, <base>; trees use decor_tree_<tree_kind>; landmark_<kind>.",
 	"tile_size": 16,
 	"scale": 2,
 	"packs": [
@@ -93,10 +93,10 @@
 		"npc_forager_pu_up": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/ManGreen/SpriteSheet.png", "region": [16, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"npc_forager_pu_left": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/ManGreen/SpriteSheet.png", "region": [32, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"npc_forager_pu_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/ManGreen/SpriteSheet.png", "region": [48, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
-		"npc_swordsman_yun_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Samurai/SpriteSheet.png", "region": [0, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
-		"npc_swordsman_yun_up": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Samurai/SpriteSheet.png", "region": [16, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
-		"npc_swordsman_yun_left": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Samurai/SpriteSheet.png", "region": [32, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
-		"npc_swordsman_yun_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Samurai/SpriteSheet.png", "region": [48, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
+		"npc_swordsman_yun_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/FighterWhite/SpriteSheet.png", "region": [0, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
+		"npc_swordsman_yun_up": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/FighterWhite/SpriteSheet.png", "region": [16, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
+		"npc_swordsman_yun_left": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/FighterWhite/SpriteSheet.png", "region": [32, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
+		"npc_swordsman_yun_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/FighterWhite/SpriteSheet.png", "region": [48, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"npc_hermit_gu_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Monk/SpriteSheet.png", "region": [0, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"npc_hermit_gu_up": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Monk/SpriteSheet.png", "region": [16, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"npc_hermit_gu_left": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Monk/SpriteSheet.png", "region": [32, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
@@ -110,15 +110,16 @@
 		"npc_patriarch_lin_left": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Master/SpriteSheet.png", "region": [32, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"npc_patriarch_lin_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Master/SpriteSheet.png", "region": [48, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"}
 	},
+	"npc_allowed_sheets": ["FighterRed", "FighterWhite", "Hunter", "ManGreen", "Master", "Monk", "Monk2", "NinjaBlue", "NinjaBlue2", "NinjaDark", "NinjaFire", "NinjaGray", "NinjaGreen", "NinjaLeaf", "NinjaMageBlack", "NinjaMageOrange", "NinjaRed", "NinjaRed2", "NinjaWater", "NinjaYellow", "Noble", "OldMan", "OldMan2", "OldMan3", "OldWoman", "Princess", "SamuraiBlue", "Shaman", "SorcererBlack", "SorcererOrange", "Villager", "Villager2", "Villager3", "Villager4", "Woman"],
 	"npc_pools": {
-		"qingshi_village": ["Villager", "Villager2", "Villager4", "Villager5", "Villager6"],
-		"misty_forest": ["CamouflageGreen", "Caveman", "Cavegirl", "Caveman2", "Cavegirl2"],
-		"fallen_star_market": ["Inspector", "Noble", "Sultan", "Monk2", "Villager6"],
-		"azure_peak": ["Villager", "Villager2", "OldMan2", "Monk2", "Woman"],
-		"withered_bone_marsh": ["Shaman", "OldWoman", "NinjaGray", "Caveman2", "Cavegirl2"],
-		"myriad_peaks_ridge": ["Eskimo", "NinjaEskimo", "Hunter", "Knight", "Monk2"],
-		"sect_azure_cloud_sect": ["NinjaBlue", "NinjaWater", "NinjaBlue2", "SamuraiBlue", "GladiatorBlue"],
-		"sect_blood_lotus_sect": ["NinjaRed", "NinjaRed2", "FighterRed", "DemonRed", "NinjaFire"],
-		"sect_myriad_treasure_pavilion": ["NinjaYellow", "Noble", "Sultan2", "KnightGold", "Sultan"]
+		"qingshi_village": ["Villager", "Villager2", "Villager3", "Villager4", "Woman"],
+		"misty_forest": ["Hunter", "ManGreen", "NinjaGreen", "NinjaLeaf", "Villager3"],
+		"fallen_star_market": ["Noble", "Monk2", "Princess", "Villager4", "SorcererOrange", "OldMan3"],
+		"azure_peak": ["Monk", "Monk2", "OldMan2", "Woman", "FighterWhite"],
+		"withered_bone_marsh": ["Shaman", "OldWoman", "NinjaGray", "NinjaDark", "SorcererBlack"],
+		"myriad_peaks_ridge": ["Hunter", "Villager", "Monk2", "OldMan", "FighterRed"],
+		"sect_azure_cloud_sect": ["NinjaBlue", "NinjaWater", "NinjaBlue2", "SamuraiBlue"],
+		"sect_blood_lotus_sect": ["NinjaRed", "NinjaRed2", "FighterRed", "NinjaMageBlack", "NinjaFire"],
+		"sect_myriad_treasure_pavilion": ["NinjaYellow", "Noble", "NinjaMageOrange", "SorcererOrange"]
 	}
 }
