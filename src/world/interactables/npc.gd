@@ -65,6 +65,8 @@ var _sworn := false  # GFX-238
 var _talk_dot := false
 var _on_screen := true
 var _dir := "down"
+## GFX-320: "?" = not computed yet; see _compute_pool_prefix.
+var _pool_prefix := "?"
 var _walk_frame := 0
 ## GFX-219: the WorkProps activity from the def ("" = none); the villager stays at home while working.
 var activity := ""
@@ -634,16 +636,28 @@ func pack_key() -> String:
 		return named
 	if Sprites.texture("npc_%s_down" % npc_id) != null:
 		return "npc_%s_down" % npc_id
+	if _pool_prefix == "?":
+		_pool_prefix = _compute_pool_prefix()
+	if _pool_prefix == "":
+		return ""
+	var key := _pool_prefix + _dir
+	return key if Sprites.texture(key) != null else ""
+
+
+## GFX-320: computed once per node (pack_key runs every _draw): the pooled sheet's key prefix, "" for none.
+## A sect member draws from its sect's pool; a rogue mortal from the region's pool.
+func _compute_pool_prefix() -> String:
 	if GameState.data == null or not GameState.data.npcs.get(npc_id, {}).is_empty():
 		return ""
 	var c: CharacterData = GameState.npcs.get(npc_id) if GameState.npcs != null else null
-	if c == null or c.age_years() < 12 or not c.is_rogue() or c.realm_index != 0:
+	if c == null or c.age_years() < 12:
 		return ""
-	var sheet := Sprites.pool_pick(GameState.current_region, npc_id)
-	if sheet == "":
-		return ""
-	var key := Sprites.ensure_sheet(sheet) + _dir
-	return key if Sprites.texture(key) != null else ""
+	var sheet := ""
+	if not c.is_rogue():
+		sheet = Sprites.sect_pick(String(c.sect.get("id", "")), npc_id)
+	elif c.realm_index == 0:
+		sheet = Sprites.pool_pick(GameState.current_region, npc_id)
+	return Sprites.ensure_sheet(sheet) if sheet != "" else ""
 
 
 func draw_generated_art() -> bool:

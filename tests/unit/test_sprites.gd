@@ -181,3 +181,22 @@ func test_gfx004_npc_draws_frame_zero_when_still() -> void:
 	assert_true(Sprites.frame(npc.pack_key(), 0) != null)
 	npc.free()
 	gs.end_session()
+
+
+func test_gfx320_pools_and_named_sheets_exist() -> void:
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))
+	var pools: Dictionary = parsed["npc_pools"]
+	for region in ["misty_forest", "fallen_star_market", "azure_peak", "withered_bone_marsh", "myriad_peaks_ridge"]:
+		assert_true((pools[region] as Array).size() >= 4, region)
+	for sect in ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]:
+		assert_true(pools.has("sect_" + sect), sect)
+	for id in ["herbalist_lan", "blood_lotus_xue", "forager_pu", "swordsman_yun", "hermit_gu", "disciple_bai", "patriarch_lin"]:
+		for dir in ["down", "up", "left", "right"]:
+			assert_true(Sprites.texture("npc_%s_%s" % [id, dir]) != null, id + dir)
+
+
+func test_gfx320_sect_pick_is_deterministic_and_in_pool() -> void:
+	var a := Sprites.sect_pick("azure_cloud_sect", "npc_9")
+	assert_eq(a, Sprites.sect_pick("azure_cloud_sect", "npc_9"))
+	assert_true(Sprites.pool("sect_azure_cloud_sect").has(a))
+	assert_eq(Sprites.sect_pick("no_sect", "npc_9"), "")

@@ -183,6 +183,11 @@ static func pool_pick(region: String, npc_id: String) -> String:
 	return str(sheets[absi(npc_id.hash()) % sheets.size()])
 
 
+## GFX-320: the sheet a member of `sect_id` draws (pool "sect_<id>", same id, same sheet), "" when the sect has none.
+static func sect_pick(sect_id: String, npc_id: String) -> String:
+	return pool_pick("sect_" + sect_id, npc_id)
+
+
 ## Credits for the packs in use: [{id, name, author, license, url}].
 static func credits() -> Array[Dictionary]:
 	_ensure()
