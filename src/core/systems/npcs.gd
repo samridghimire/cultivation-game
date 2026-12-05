@@ -862,15 +862,36 @@ static func haunt_place(npc: CharacterData, region: Dictionary, day: int, adult:
 	if anchors.is_empty():
 		return {}
 	var n := mini(anchors.size(), 2 + h % 2)
-	var picked: Array[Dictionary] = []
-	for k in n:
-		picked.append(anchors[(h / 7 + k * (1 + h % 3)) % anchors.size()])
+	var picked := _top_anchors(npc.id, anchors, n)
 	var place := picked[posmod(day + h, n)]
 	if HAUNT_STORMY.has(weather) and HAUNT_OUTDOOR.has(String(place.get("type", ""))):
 		var shelters := _shelters(region)
 		if not shelters.is_empty():
 			return shelters[posmod(h / 5 + day, shelters.size())]
 	return place
+
+
+## WORLD-008: a stable key for an anchor, so a villager's haunts survive other places being added.
+static func _anchor_key(a: Dictionary) -> String:
+	if a.has("id"):
+		return String(a["id"])
+	if String(a.get("type", "")) == "family_home":
+		return "family_home"
+	return "%s@%s" % [String(a.get("type", a.get("kind", ""))), str(a.get("pos", []))]
+
+
+## WORLD-008: the `n` anchors with the highest rendezvous hash for `npc_id` (ties broken by key).
+static func _top_anchors(npc_id: String, anchors: Array[Dictionary], n: int) -> Array[Dictionary]:
+	var scored: Array[Array] = []
+	for a in anchors:
+		var key := _anchor_key(a)
+		scored.append([absi(hash(npc_id + "|" + key)), key, a])
+	scored.sort_custom(func(x: Array, y: Array) -> bool:
+		return x[0] > y[0] or (x[0] == y[0] and String(x[1]) < String(y[1])))
+	var out: Array[Dictionary] = []
+	for i in mini(n, scored.size()):
+		out.append(scored[i][2])
+	return out
 
 
 ## WORLD-007: where a friend who drops by stands: the Family Home spot when `has_home` and the region draws one, else the

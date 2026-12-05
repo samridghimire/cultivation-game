@@ -70,7 +70,7 @@ func test_spot_positions_keep_56px() -> void:
 ## and a shared (mediated) place is kept as given.
 func test_haunt_places_report_the_overflow_place_and_keep_shared() -> void:
 	var region: Dictionary = data().regions["qingshi_village"]
-	var people := _people(12)
+	var people := _people(30)
 	var moved := 0
 	for day in [1, 10, 40]:
 		var places := Npcs.haunt_places(people, region, day, 16)
@@ -78,7 +78,7 @@ func test_haunt_places_report_the_overflow_place_and_keep_shared() -> void:
 			var usual := Npcs.haunt_place(c, region, day, true)
 			if not usual.is_empty() and places[c.id] != usual:
 				moved += 1
-	assert_true(moved > 0, "12 villagers in Qingshi should overflow at least one place")
+	assert_true(moved > 0, "30 villagers in Qingshi should overflow at least one place")
 	var shared_place: Dictionary = Npcs.haunt_place(people[0], region, 1, true)
 	var got := Npcs.haunt_places(people, region, 1, 16, "", "", {}, {people[5].id: shared_place})
 	assert_eq(got[people[5].id], shared_place)
@@ -122,3 +122,26 @@ func test_no_haunt_inside_a_pond() -> void:
 					if rect.has_point(stands[id]):
 						bad.append("%s d%d %s" % [rid, day, id])
 	assert_eq(bad.size(), 0, "; ".join(bad.slice(0, 6)))
+
+
+## WORLD-008: adding one place moves few villagers (rendezvous hash), and nobody whose top picks lack the new place changes.
+func test_new_place_leaves_most_haunts_alone() -> void:
+	var region: Dictionary = data().regions["qingshi_village"]
+	var more: Dictionary = region.duplicate(true)
+	var places: Array = more["places"]
+	places.append({"id": "extra_stall", "type": "merchant", "display_name": "Extra Stall", "pos": [100, 100], "size": [64, 64]})
+	var people := _people(40)
+	var changed := 0
+	for c in people:
+		var differs := false
+		var n := mini(Npcs._haunt_anchors(more, true).size(), 2 + absi(hash(c.id)) % 2)
+		var gets_new := false
+		for a: Dictionary in Npcs._top_anchors(c.id, Npcs._haunt_anchors(more, true), n):
+			gets_new = gets_new or String(a.get("id", "")) == "extra_stall"
+		for day in [1, 2, 3, 4, 5, 6, 7]:
+			if Npcs.haunt_place(c, region, day, true) != Npcs.haunt_place(c, more, day, true):
+				differs = true
+		if differs:
+			changed += 1
+			assert_true(gets_new, "%s changed without the new place in their top picks" % c.id)
+	assert_true(changed * 2 < people.size(), "fewer than half the villagers change any haunt (%d of 40)" % changed)

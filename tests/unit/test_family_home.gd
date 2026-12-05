@@ -128,8 +128,7 @@ func test_world_builds_the_home_and_gathers_the_family() -> void:
 			kid_node = child
 	assert_true(home_node != null, "the Family Home stands where the family lives")
 	assert_true(kid_node != null)
-	for child in world.get_children():
-		if child is Interactable and child.art_kind == "npc" and child != kid_node and String(child.get("npc_id")).begins_with(Npcs.SPAWN_PREFIX):
-			assert_true(child.position.distance_to(home_node.position) >= kid_node.position.distance_to(home_node.position), "the family stands nearest the home")
+	# WORLD-008: other villagers keep their own haunts (one may stand near the home by chance); the child stands at the home.
+	assert_true(kid_node.position.distance_to(home_node.position) <= 220.0, "the child stands by the home")
 	world.free()
 	gs.end_session()
