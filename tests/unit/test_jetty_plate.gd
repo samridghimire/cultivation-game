@@ -41,3 +41,20 @@ func test_marsh_shore_plate_clears_the_planks() -> void:
 				checked += 1
 				assert_false(_plate(spot).grow(2.0).intersects(planks), "marsh: plate off the planks")
 	assert_eq(checked, 1)
+
+
+## WU-709: the marsh's Reed-Mat Scroll Seller plate sits off the boardwalk rail (it was on it).
+func test_marsh_scroll_seller_plate_clears_the_boardwalk() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var region: Dictionary = gs.data.regions["withered_bone_marsh"]
+	var checked := 0
+	for spot: Dictionary in region["places"]:
+		if spot.get("display_name", "") != "Reed-Mat Scroll Seller":
+			continue
+		checked += 1
+		for p: Array in region["map"]["paths"]:
+			var path := Rect2(float(p[0]), float(p[1]), float(p[2]), float(p[3]))
+			assert_false(_plate(spot).grow(2.0).intersects(path), "plate off the path")
+			var pos := Vector2(float(spot["pos"][0]), float(spot["pos"][1]))
+			assert_false(Rect2(pos - Vector2(40, 30), Vector2(80, 60)).intersects(path), "stall off the path")
+	assert_eq(checked, 1)
