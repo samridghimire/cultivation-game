@@ -1,0 +1,88 @@
+{
+ "id": "carver_ku",
+ "entries": [
+  {
+   "node": "greet"
+  }
+ ],
+ "nodes": {
+  "greet": {
+   "text": "Mind the shavings, {player}. Everything on this bench was a person once. I am Ku, I carve what the marsh gives up.",
+   "choices": [
+    {
+     "label": "Ask what he carves.",
+     "next": "carves"
+    },
+    {
+     "label": "Help sort bones for half a day. (1 day)",
+     "next": "help",
+     "days": 1,
+     "favor": 4,
+     "effects": {
+      "items": {
+       "reed_plume": 2
+      }
+     }
+    },
+    {
+     "label": "Ask about the old war.",
+     "next": "war"
+    },
+    {
+     "label": "Ask why he works with the dead.",
+     "next": "first_secret",
+     "if": {
+      "min_favor": 10,
+      "not_flag": "secret_carver_ku"
+     },
+     "effects": {
+      "items": {
+       "marsh_bone": 1
+      },
+      "set_flag": "secret_carver_ku"
+     }
+    },
+    {
+     "label": "Goodbye.",
+     "next": "end"
+    }
+   ]
+  },
+  "first_secret": {
+   "text": "Ku sets a clean white bone in your palm. \"Because they are not afraid of me. The living are. Walk the bone-pale ridge at dawn; the best ones show after the fog lifts.\"",
+   "choices": [
+    {
+     "label": "Thank you.",
+     "next": "greet"
+    }
+   ]
+  },
+  "carves": {
+   "text": "Charms mostly. Whistles, buttons, a ring for a bride who has money. Cultivators pay for the older bones, and they ask fewer questions than you.",
+   "choices": [
+    {
+     "label": "Thank you.",
+     "next": "greet"
+    }
+   ]
+  },
+  "help": {
+   "text": "Good. Light hands, no sniffing. Take your plumes; they keep dreams quiet.",
+   "choices": [
+    {
+     "label": "Thank you.",
+     "next": "greet"
+    }
+   ]
+  },
+  "war": {
+   "text": "Sects, they say. I only know the bones. Some of them are still in armor. Do not wake them with a loud step.",
+   "choices": [
+    {
+     "label": "Thank you.",
+     "next": "greet"
+    }
+   ]
+  }
+ }
+}
