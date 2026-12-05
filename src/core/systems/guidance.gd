@@ -3834,8 +3834,9 @@ static func _first_floor_line(c: CharacterData, data: GameData, def: Dictionary,
 	var candidates: Array[String] = []
 	for h: String in [head, short_head]:
 		if tip != "":
-			candidates.append("%s: %s, %s: %s" % [h, who, entry, tip])
-			candidates.append("%s: %s: %s" % [h, who, tip])
+			for t: String in _tip_forms(tip):  # GUIDE-354: "(Hunter Ma)" goes first when the line is too long
+				candidates.append("%s: %s, %s: %s" % [h, who, entry, t])
+				candidates.append("%s: %s: %s" % [h, who, t])
 		elif chance < FIRST_FLOOR_FAIR_CHANCE:
 			candidates.append("%s: %s, %s" % [h, who, entry])
 		else:
@@ -3847,6 +3848,16 @@ static func _first_floor_line(c: CharacterData, data: GameData, def: Dictionary,
 		if line.length() <= HOME_LINE_MAX:
 			return line
 	return candidates[candidates.size() - 1]
+
+
+## GUIDE-354: a prep tip as is, then without its "(Teacher)" part.
+static func _tip_forms(tip: String) -> Array[String]:
+	var forms: Array[String] = [tip]
+	var open := tip.find(" (")
+	var close := tip.find(")")
+	if open >= 0 and close > open:
+		forms.append(tip.substr(0, open) + tip.substr(close + 1))
+	return forms
 
 
 static func _untried_feature_hint(c: CharacterData, data: GameData, today: int, people: Dictionary = {}, favor: Dictionary = {}, region_id: String = "", flags: Dictionary = {}) -> String:
@@ -6726,9 +6737,22 @@ static func practice_payoff(c: CharacterData, data: GameData, tech_id: String, r
 
 
 ## "Practise <style> on the Techniques screen..." for a newcomer with a low-level fighting style, or "" (GUIDE-020).
+## GUIDE-354: true when a dated card line is due within DATED_DUE_DAYS: the season task of this region in the last days of
+## its season, or the sect duty month ending. Pure; false when `today` is unknown.
+const DATED_DUE_DAYS := 3
+static func dated_line_due(c: CharacterData, data: GameData, region_id: String, today: int) -> bool:
+	if today < 0 or c == null:
+		return false
+	if not c.is_rogue() and Sects.duty_days_left(c) <= DATED_DUE_DAYS:
+		return true
+	return Calendar.days_left_in_season(today) <= DATED_DUE_DAYS and _season_task_hint_base(c, data, region_id, today) != ""
+
+
 static func practice_hint(c: CharacterData, data: GameData, region_id: String = "", today: int = -1, flags: Dictionary = {}, fallback: bool = false) -> String:
 	var id := Techniques.practice_pick(c, data) if fallback else Techniques.practice_target(c, data)
 	if id == "" or not Techniques.knows(c, id):  # GUIDE-351: only an art the player has learnt
+		return ""
+	if dated_line_due(c, data, region_id, today):  # GUIDE-354: no free day, no "practise" line
 		return ""
 	var days := Techniques.days_to_next(c, data, id)
 	var lvl := Techniques.level(c, id)
@@ -6840,6 +6864,12 @@ static func _newcomer_hints(c: CharacterData, data: GameData, flags: Dictionary,
 ## its first word ("Talk to Elder Mo" -> Elder, Mo) name its subject; a hint containing all of them
 ## as whole words is dropped. A goal without such words drops nothing.
 static func drop_goal_echoes(goal: String, hints: PackedStringArray) -> PackedStringArray:
+	if goal.contains("Learn your first technique"):  # GUIDE-354: the generic technique tip repeats this goal
+		var rest: PackedStringArray = []
+		for h in hints:
+			if h != TECHNIQUE_HINT and not h.begins_with("Learn a technique from a manual"):
+				rest.append(h)
+		hints = rest
 	var text := goal.trim_prefix("Goal: ")
 	var key_words: PackedStringArray = []
 	var words := text.split(" ", false)
@@ -8787,7 +8817,10 @@ static func even_prep_clause(c: CharacterData, data: GameData, enemy_id: String,
 		return ""
 	if fighting_hint(c, data, region_id, {}, {}, flags, today) != "":
 		var src := style_source(c, data, region_id, {}, {}, flags, today)  # GUIDE-351: name the style
-		return "learn %s first" % String(src["style_name"]) if not src.is_empty() else "learn a style first"
+		if src.is_empty():
+			return "learn a style first"
+		var who := String(src.get("who", ""))
+		return "learn %s%s first" % [String(src["style_name"]), " (%s)" % who if who != "" and String(src.get("kind", "")) == "teacher" else ""]
 	var base := Combat.win_chance(c, data, foe)
 	var ids: Array = []
 	for m: Dictionary in Cooking.known_meals(c, data):

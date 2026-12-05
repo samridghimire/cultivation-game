@@ -61,3 +61,50 @@ func test_unpayable_style_has_no_line_anywhere_on_the_card() -> void:
 		assert_eq(Guidance.fighting_hint(c, data(), region_id, {}, {}), "", region_id)
 		for line in Guidance.hints(c, data(), 1.0, 8, {}, {}, region_id, 10):
 			assert_false(line.contains("No style") or line.contains("No fighting style") or line.contains("no fighting style"), region_id + ": " + line)
+
+
+## GUIDE-354 part 2: the generic technique tip repeats "Goal: Learn your first technique" and is dropped under it.
+func test_technique_tip_dropped_under_its_goal() -> void:
+	var hints := PackedStringArray(["Home (10d): x", Guidance.TECHNIQUE_HINT, "Learn a technique from a manual", "Buy Iron Fist manual: Stall"])
+	var kept := Guidance.drop_goal_echoes("Goal: Learn your first technique: ask Hua Qingyi (free)", hints)
+	assert_eq(kept.size(), 2)
+	assert_eq(kept[1], "Buy Iron Fist manual: Stall")
+	assert_eq(Guidance.drop_goal_echoes("Goal: Reach Qi Refining", hints).size(), 4)
+
+
+## GUIDE-354 part 3: no "practise" line in the last days of a season with a season task due, nor on the sect duty month's last days.
+func test_practice_hint_waits_for_a_free_day() -> void:
+	var c := _mortal(0)
+	c.techniques = {"basic_breathing": 1}
+	var season_start := 0
+	assert_false(Guidance.dated_line_due(c, data(), "qingshi_village", -1))
+	assert_false(Guidance.dated_line_due(c, data(), "qingshi_village", season_start + 2))
+	# A sect member in the last days of the duty month has a dated line due.
+	c.sect = {"id": "azure_cloud_sect", "rank": 0}
+	c.age_days = Calendar.DAYS_PER_MONTH * 2 - 2
+	assert_true(Guidance.dated_line_due(c, data(), "qingshi_village", 10))
+	assert_eq(Guidance.practice_hint(c, data(), "qingshi_village", 10, {}), "")
+
+
+## GUIDE-354 part 4: a prep tip naming a teacher drops "(Teacher)" first.
+func test_tip_forms_drop_teacher_first() -> void:
+	var forms := Guidance._tip_forms("learn Iron Fist (Hunter Ma) first")
+	assert_eq(forms[0], "learn Iron Fist (Hunter Ma) first")
+	assert_eq(forms[1], "learn Iron Fist first")
+	assert_eq(Guidance._tip_forms("eat Stew first").size(), 1)
+
+
+## GUIDE-354 part 5: the far friend line stays within the card's 84 characters for every region.
+func test_far_friend_line_length_every_region() -> void:
+	var d := data()
+	var npcs := {}
+	Npcs.ensure_all(npcs, d, seeded_rng(3))
+	var c := new_character()
+	var flags := {}
+	var favor := {}
+	for id: String in d.npcs:
+		flags["lend_" + id] = 10
+		favor[id] = 25
+	for region_id: String in d.regions:
+		var line := Guidance.make_friend_hint(c, d, npcs, flags, region_id, 10, favor)
+		assert_true(line.length() <= 84, "%s: %s" % [region_id, line])
