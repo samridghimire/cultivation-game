@@ -171,6 +171,21 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   shows an epilogue screen summing up the life (age, realm, alignment, deeds, clan, descendants). There is no Immortal
   Realm to play in this game: that is a possible sequel.
 
+### Planner defaults 2026-12-05 (how the answers above become tasks; say if any is wrong)
+- Art: GFX-002 player, GFX-003 Qingshi trees/rocks/houses by season, GFX-004 Qingshi people, GFX-005 menu frames and item
+  icons; other regions follow once Qingshi reads well. The procedural seasonal ground stays for now; the pack font is not
+  used yet (it changes every text width).
+- F-005d: talent shifts breakthrough odds by grade (Heavenly +10%, Earth +5%, Human 0, Mixed -5%, Pseudo -10%: F-005e);
+  lifespans become Qi Refining 120, Foundation 250, Core 800, Nascent Soul 3000, then 6000 / 12000 / 25000 / 50000 /
+  100000 (C-466); realm qi numbers from Foundation up are re-tuned to the owner's targets afterwards (F-005d, qa).
+- C-009: Qingshi gets a Village Smithy (C-447); the first realm's ordinary beasts get easier through their own
+  `power_mult` (C-009b), while Deadly foes, bounty hunters and vengeance stay as they are; QA-256 checks righteous <
+  rogue < demonic.
+- SECT-046: rank 1 of every sect (Inner Disciple, Blood Disciple, Steward) is won only by becoming champion of the yearly
+  outer contest; its contribution number no longer gates it (SECT-050).
+- END-001: Ascension is one more tribulation at Tribulation Transcendence Peak; failing the waves is a death like any
+  lethal tribulation, success ends the save with the epilogue screen (END-001, END-002).
+
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*
 1. **(F-005d) Pacing**: a sensible player reaches Core Formation at ~20 and Nascent Soul at ~36; content currently stops at Core. How long should each realm take? *QA-066 (2026-10-15): the curious sim waits ~45 days at the Qi Refining bottleneck and makes ~2 Foundation attempts at 38-55% with no pill (it costs 300 stones; players hold ~170). Agents added a small "lessons from failure" bonus (FOUND-003, +3% per failure, cap 9%) and taught the sim to save: 6 of 10 sim players now afford the pill (QA-072). QA-076: a player who keeps earning for up to 120 days at the bottleneck affords the pill in every seed that was short, so today the pill costs about 2-4 extra months. The pill price stays as is until you set the pacing.*

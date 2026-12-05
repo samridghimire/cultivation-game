@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-05 [C-463] Every region's nameless villagers show a trade up close (Farmer, Hawker, Herb Picker, Reed-Cutter, Stonecutter).
+- 2026-12-05 [SIM-076] From Qi Refining 7th Layer the card names where to buy the Foundation pill, how far and for how much.
+- 2026-12-05 [C-461] Carver Ku, a bone-carver, is a new friend to make in the Withered Bone Marsh.
+- 2026-12-05 [GFX-315] Fallen Star Market's bare earth grows grass and flowers in spring and summer.
+- 2026-12-05 [GFX-316] Myriad Peaks Ridge in leaf: flowers on the scree in spring and summer, moss in autumn.
+- 2026-12-05 [GUIDE-353] The card no longer suggests a fighting style you cannot reach or pay for.
+- 2026-12-05 [WU-709] The marsh Scroll Seller's stall moved off the boardwalk rail.
+- 2026-12-05 [PERF-038] The HUD status panel builds faster.
+- 2026-12-05 [C-460] Forager Pu, a mushroom forager, is a new friend to make in Misty Forest.
 - 2026-12-05 [GUIDE-351] The no-style card line says where to get a first fighting style and what it costs.
 - 2026-12-05 [GUIDE-352] A season task in another region names that region and the road days.
 - 2026-12-05 [SIM-083] Fight odds checked against 300 real bouts per foe: the HUD's rating is true.
