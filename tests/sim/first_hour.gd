@@ -2479,7 +2479,10 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			if acted != "":
 				acted_line = "(card) " + acted
 		# SIM-077: the card puts "Learn your first technique" first from day 0; a player does it before spending 9-24 days on season tasks.
-		if season_tasks and hints_policy and c.alive and not c.techniques.is_empty():
+		# SIM-087: at Qi Refining 7+ with the next stage more than 30 days of qi off, a player meditates instead of walking the season
+		# and festival lines (traces showed 600-1000 days on QR7-9, half of them travel and work).
+		var gate_short: bool = c.realm_index == 1 and c.stage >= 6 and Cultivation.days_to_next_stage(c, gs.data, density) > 30
+		if season_tasks and hints_policy and c.alive and not c.techniques.is_empty() and not gate_short:
 			# SIM-062: the hints player's weekly step never ran the season-task pass (only _curious_month did), so the
 			# --firsts table showed no season task in any seed.
 			var season_home: String = gs.current_region  # SIM-082: one round trip for the week's task walk and festival, not two
