@@ -408,11 +408,11 @@ func test_buy_tab_says_where_gear_is_when_region_sells_none() -> void:
 	gs.start_session(new_character())
 	var screen := ShopScreen.new()
 	root.add_child(screen)
-	gs.current_region = "qingshi_village"
+	gs.current_region = "misty_forest"  # C-447: Qingshi has a smithy now
 	screen.open("Herb Stall", 0, ["herb"])
 	var note: Label = screen._gear_note
 	assert_true(note.visible)
-	assert_true(note.text.contains("Heavenforge Smithy"), note.text)
+	assert_true(note.text.contains("Village Smithy"), note.text)
 	assert_eq(note.focus_mode, Control.FOCUS_NONE)
 	screen._set_tab(true)
 	assert_false(screen._gear_note.visible)

@@ -442,3 +442,25 @@ func test_shifted_plate_stays_inside_the_screen() -> void:  # WU-699: the pin sh
 			var r := n.drawn_label_rect(view)
 			assert_true(r.end.x <= view.end.x - 8.0 + 0.01 and r.position.x >= view.position.x + 8.0 - 0.01, "shift %s rect %s" % [shift, r])
 	n.free()
+
+
+func test_offsets_soft_lift_nudges_sideways_before_a_tall_lift() -> void:  # C-447
+	var rects: Array[Rect2] = [Rect2(100, 100, 100, 20), Rect2(196, 102, 60, 20)]
+	var anchors: Array[Vector2] = [Vector2(150, 130), Vector2(226, 135)]
+	var soft: Array[float] = [0.0, 16.0]
+	var offs := LabelLayout.offsets(rects, anchors, soft)
+	assert_eq(offs[0], Vector2.ZERO)
+	assert_true(offs[1].y == 0.0 and offs[1].x > 0.0 and offs[1].x <= LabelLayout.SIDE_NUDGE, "slid right, not lifted: %s" % offs[1])
+	var moved_rect := Rect2(rects[1].position + offs[1], rects[1].size)
+	var first_rect := Rect2(rects[0].position, rects[0].size)
+	assert_false(moved_rect.intersects(first_rect))
+	var plain := LabelLayout.offsets(rects, anchors)
+	assert_true(plain[1].x == 0.0 and plain[1].y < -16.0, "the old pass lifts it tall")
+
+
+func test_offsets_soft_lift_falls_back_to_the_full_lift() -> void:  # C-447
+	var rects: Array[Rect2] = [Rect2(100, 100, 100, 20), Rect2(100, 102, 100, 20)]
+	var anchors: Array[Vector2] = [Vector2(150, 130), Vector2(150, 135)]
+	var soft: Array[float] = [0.0, 16.0]
+	var offs := LabelLayout.offsets(rects, anchors, soft)
+	assert_eq(offs[1], LabelLayout.offsets(rects, anchors)[1], "same as without soft lifts")

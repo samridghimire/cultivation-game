@@ -3363,12 +3363,12 @@ func test_thin_defence_hint_points_to_the_nearest_market() -> void:
 	c.equipment = {}
 	c.inventory = {"spirit_stone": 200}
 	var line := Guidance.thin_defence_hint(c, data(), "qingshi_village")
-	assert_true(line.contains("Fallen Star Market") and line.contains("10 days") and line.contains("Heavenforge Smithy"), line)
+	assert_true(line.contains("The Village Smithy sells") and not line.contains("days)"), line)  # C-447: Qingshi has its own smith
 	var near := Guidance.nearest_selling(c, data(), "qingshi_village", func(r: String) -> String: return Guidance.affordable_armor(c, data(), r))
-	assert_eq(near["region_id"], "fallen_star_market")
-	assert_eq(int(near["days"]), 10)
+	assert_eq(near["region_id"], "qingshi_village")
+	assert_eq(int(near["days"]), 0)
 	var misty := Guidance.thin_defence_hint(c, data(), "misty_forest")
-	assert_true(misty.contains("Cloud-Stair Pedlar in Azure Peak (7 days)"), misty)  # C-456
+	assert_true(misty.contains("Village Smithy in Qingshi Village (3 days)"), misty)  # C-456, C-447
 	c.inventory = {}
 	assert_false(Guidance.thin_defence_hint(c, data(), "qingshi_village").contains("sells"), "no stones, no armor sentence")
 	# Qingshi's own Wandering Merchant sells a body manual, so no far market is named; armor already worn
@@ -3594,7 +3594,8 @@ func test_thin_defence_hint_names_where_to_get_armor() -> void:
 	var line := Guidance.thin_defence_hint(c, data(), "myriad_peaks_ridge")
 	assert_true(line.contains("Ridge Hermit's Stall sells %s for %d stones" % [data().items[armor_id]["name"], int(data().items[armor_id]["price"])]), line)
 	assert_false(Guidance.thin_defence_hint(c, data()).contains("sells"), "region omitted keeps the old line")
-	assert_eq(Guidance.affordable_armor(c, data(), "qingshi_village"), "", "Qingshi's merchant stocks no armor")
+	assert_eq(Guidance.affordable_armor(c, data(), "qingshi_village"), "iron_scale_armor", "Qingshi's smithy stocks armor")  # C-447
+	assert_eq(Guidance.affordable_armor(c, data(), "misty_forest"), "", "Misty Forest has no gear seller")
 	c.inventory = {}
 	assert_eq(Guidance.affordable_armor(c, data(), "myriad_peaks_ridge"), "")
 	assert_false(Guidance.thin_defence_hint(c, data(), "myriad_peaks_ridge").contains(" stones."), "no stones, no armor sentence")
@@ -3748,14 +3749,14 @@ func test_sect_faction_merchant_price_follows_reputation() -> void:
 
 func test_armor_hint_points_to_the_nearest_market() -> void:
 	var c := _armor_hint_fighter()
-	var line := Guidance.armor_hint(c, data(), "qingshi_village")
+	var line := Guidance.armor_hint(c, data(), "misty_forest")  # C-447: Misty Forest sells no gear; Qingshi's smithy is nearest
 	assert_true(line.begins_with("Armor keeps you standing. The "), line)
 	assert_false(line.contains(": The "), line)
-	assert_true(line.contains("Fallen Star Market") and line.contains("10 days"), line)
-	var local := Guidance.armor_hint(c, data(), "fallen_star_market")
-	assert_true(local.contains("sells") and not local.contains("days"), local)
+	assert_true(line.contains("Village Smithy") and line.contains("Qingshi Village") and line.contains("3 days"), line)
+	var local := Guidance.armor_hint(c, data(), "qingshi_village")
+	assert_true(local.contains("Village Smithy sells") and not local.contains("days"), local)
 	c.inventory = {"spirit_stone": 0}
-	assert_eq(Guidance.armor_hint(c, data(), "qingshi_village"), "", "no stones")
+	assert_eq(Guidance.armor_hint(c, data(), "misty_forest"), "", "no stones")
 
 
 # --- Empty "Fights you can win" (GUIDE-074) --------------------------------------
@@ -3839,12 +3840,13 @@ func test_empty_fair_fights_entry_only_when_no_fights() -> void:
 
 func test_gear_elsewhere_line_names_nearest_gear_seller() -> void:
 	var c := _fresh()
-	var line := Guidance.gear_elsewhere_line(c, data(), "qingshi_village")
+	var line := Guidance.gear_elsewhere_line(c, data(), "misty_forest")  # C-447: Qingshi has a smithy now
 	assert_true(line.begins_with("No weapons or armor here."), line)
-	assert_true(line.contains("Heavenforge Smithy"), line)
-	assert_true(line.contains("Fallen Star Market"), line)
-	assert_true(line.contains("10 days"), line)
+	assert_true(line.contains("Village Smithy"), line)
+	assert_true(line.contains("Qingshi Village"), line)
+	assert_true(line.contains("3 days"), line)
 	assert_eq(Guidance.gear_elsewhere_line(c, data(), "fallen_star_market"), "")
+	assert_eq(Guidance.gear_elsewhere_line(c, data(), "qingshi_village"), "")
 
 
 ## GUIDE-088: the armor hint counts what your loot would sell for.
@@ -3855,7 +3857,18 @@ func _loot_id(tag: String) -> String:
 	return ""
 
 
+## C-447: Qingshi's places without the Village Smithy, so it is again a village with an ore buyer and no gear (restore after).
+func _without_qingshi_smithy() -> Array:
+	var places: Array = data().regions["qingshi_village"]["places"]
+	var saved := places.duplicate()
+	for p: Dictionary in places.duplicate():
+		if String(p.get("display_name", "")) == "Village Smithy":
+			places.erase(p)
+	return saved
+
+
 func test_armor_hint_counts_loot_far_market() -> void:
+	var saved := _without_qingshi_smithy()
 	var c := _armor_hint_fighter()
 	var ore := _loot_id("ore")
 	c.inventory = {"spirit_stone": 10, ore: 100}
@@ -3867,6 +3880,7 @@ func test_armor_hint_counts_loot_far_market() -> void:
 	assert_eq(Guidance.armor_hint(c, data(), "qingshi_village"), "", "nothing to sell")
 	c.inventory = {"spirit_stone": 200, ore: 100}
 	assert_false(Guidance.armor_hint(c, data(), "qingshi_village").contains("Sell"), "enough stones")
+	data().regions["qingshi_village"]["places"] = saved
 
 
 func test_armor_hint_counts_loot_local_market() -> void:
@@ -4411,6 +4425,7 @@ func test_herb_hint_leaves_partial_mission_stack() -> void:
 
 ## GUIDE-114: one line carries the merchant's offer, not two.
 func test_sell_offer_not_repeated_in_armor_line() -> void:
+	var saved := _without_qingshi_smithy()
 	var c := _armor_hint_fighter()
 	var ore := _loot_id("ore")
 	c.inventory = {"spirit_stone": 10, ore: 100}
@@ -4426,6 +4441,7 @@ func test_sell_offer_not_repeated_in_armor_line() -> void:
 	var kept := false
 	for line in Guidance.hints(c, data(), 1.0, 40, {}, {}, "qingshi_village"):
 		kept = kept or line.contains("here would pay about")
+	data().regions["qingshi_village"]["places"] = saved
 	assert_true(kept, "with enough stones the standalone sell line stays")
 
 
@@ -8530,9 +8546,27 @@ func test_first_gear_hint_silent_when_geared_poor_or_small_gain() -> void:  # GU
 	assert_eq(Guidance.first_gear_hint(c, d, "myriad_peaks_ridge", {}, 100), "", "cannot afford 60% of stones")
 	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "", {}, 100), "", "no region")
 	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "myriad_peaks_ridge", {}, -1), "", "no day")
-	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "qingshi_village", {}, 100), "", "the nearest seller is over two days away")
 	d.enemies["crag_goat"] = saved
 	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "myriad_peaks_ridge", {}, 100), "", "every rated fight already won: gain < 10")
+
+
+func test_first_gear_hint_names_the_qingshi_smithy() -> void:  # C-447
+	var d := data()
+	var saved: Dictionary = d.enemies["wild_boar"].duplicate()
+	d.enemies["wild_boar"]["hp"] = 0  # a tougher boar, so a weapon matters (a new player already beats the real one)
+	d.enemies["wild_boar"]["attack"] = 0
+	Combat._chance_cache.clear()  # cached odds of the real boar would hide the change
+	var c := _fresh()
+	c.equipment = {}
+	c.inventory = {"spirit_stone": 60}
+	var line := Guidance.first_gear_hint(c, d, "qingshi_village", {}, 100)
+	d.enemies["wild_boar"] = saved
+	Combat._chance_cache.clear()
+	assert_true(line.begins_with("Buy a ") and line.contains("Village Smithy"), "a new Qingshi player hears of the smithy: " + line)
+	assert_true(line.contains("Wooden Practice Sword") and line.contains("(25 stones)"), "60 stones buy only the practice sword: " + line)
+	assert_false(line.contains(" in Qingshi"), "the seller is in the player's own region: " + line)
+	assert_eq(c.item_count("spirit_stone"), 60, "the player keeps their stones")
+	assert_true(c.equipment.is_empty(), "the player is untouched")
 
 
 func _quiet_veteran() -> CharacterData:  # GUIDE-332: crafted and a realm done; the quiet half-year

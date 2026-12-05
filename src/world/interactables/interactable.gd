@@ -285,10 +285,12 @@ func set_hinted(value: bool) -> void:
 static func spread_labels(nodes: Array) -> void:
 	var rects: Array[Rect2] = []
 	var anchors: Array[Vector2] = []
+	var soft_lift: Array[float] = []
 	for node: Interactable in nodes:
 		rects.append(node.label_rect(node.label_text()).grow_individual(LABEL_MIN_GAP / 2.0, 0.0, LABEL_MIN_GAP / 2.0 + node.strip_extras_width(), 0.0))
 		anchors.append(node.position)
-	var shifts := LabelLayout.offsets(rects, anchors)
+		soft_lift.append(LabelLayout.PERSON_MAX_LIFT if node.is_person() else 0.0)  # C-447: a small sideways step before a tall lift
+	var shifts := LabelLayout.offsets(rects, anchors, soft_lift)
 	for i in nodes.size():
 		var node := nodes[i] as Interactable
 		node.label_offset += shifts[i]

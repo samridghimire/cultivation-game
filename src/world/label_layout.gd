@@ -81,7 +81,10 @@ static func resolve(rects: Array[Rect2], screen: Rect2, blockers: Array[Rect2] =
 ## GFX-056: per-label y offsets so no two label rects overlap. `anchors` are the things the labels name.
 ## Processed by anchor y then x; each label stays put unless it hits an already placed one, then it moves
 ## up (else down) in 4 px steps, at most 40 px, and gives up (offset 0) when nothing fits.
-static func offsets(rects: Array[Rect2], anchors: Array[Vector2]) -> Array[Vector2]:
+## C-447: `soft_lift` (optional, one per rect, 0 = none): a label that cannot clear within that lift first tries a
+## sideways nudge of up to SIDE_NUDGE px (people use PERSON_MAX_LIFT, so a name stays on its owner, GFX-206), then the
+## full lift as before.
+static func offsets(rects: Array[Rect2], anchors: Array[Vector2], soft_lift: Array[float] = []) -> Array[Vector2]:
 	var order: Array[int] = []
 	for i in rects.size():
 		order.append(i)
@@ -97,7 +100,13 @@ static func offsets(rects: Array[Rect2], anchors: Array[Vector2]) -> Array[Vecto
 	var placed: Array[Rect2] = []
 	for i in order:
 		var chosen := rects[i]
+		var soft := soft_lift[i] if i < soft_lift.size() else 0.0
+		if soft > 0.0 and _hits(chosen, placed):
+			chosen = _soft_spot(rects[i], placed, soft)
+			out[i] = chosen.position - rects[i].position
 		if _hits(chosen, placed):
+			chosen = rects[i]
+			out[i] = Vector2.ZERO
 			for dir in [-1.0, 1.0]:
 				var found := false
 				for k in range(1, 11):
@@ -111,6 +120,25 @@ static func offsets(rects: Array[Rect2], anchors: Array[Vector2]) -> Array[Vecto
 					break
 		placed.append(chosen)
 	return out
+
+
+## C-447: how far `offsets` may slide a soft-lift label sideways.
+const SIDE_NUDGE := 24.0
+
+
+## C-447: `rect` lifted by at most `max_lift` (4 px steps), else slid sideways up to SIDE_NUDGE (4 px steps, right
+## first); `rect` itself when nothing within those fits.
+static func _soft_spot(rect: Rect2, placed: Array[Rect2], max_lift: float) -> Rect2:
+	for k in range(1, int(max_lift / 4.0) + 1):
+		var up := Rect2(rect.position + Vector2(0, -4.0 * k), rect.size)
+		if not _hits(up, placed):
+			return up
+	for k in range(1, int(SIDE_NUDGE / 4.0) + 1):
+		for dir in [1.0, -1.0]:
+			var side := Rect2(rect.position + Vector2(dir * 4.0 * k, 0), rect.size)
+			if not _hits(side, placed):
+				return side
+	return rect
 
 
 ## WU-511/WU-522, GFX-206: where a person's name label goes so it never sits on a place label. `label` is the rect

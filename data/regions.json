@@ -65,7 +65,8 @@
         {"type": "inheritance", "display_name": "Founder's Old Well", "pos": [1280, 350], "size": [90, 60], "color": "7d8a7a"},
         {"type": "secret_realm", "look": "cleft", "display_name": "Blossom Crack in the Hill", "label_offset": [0, 150], "pos": [1040, 800], "size": [90, 80], "color": "e8a0c0"},
         {"type": "shrine", "display_name": "Old Shrine", "pos": [1175, 440], "size": [70, 70], "color": "8a8478"},
-        {"type": "travel", "display_name": "Village Gate", "pos": [1540, 500], "size": [40, 120], "color": "5c4630"}
+        {"type": "travel", "display_name": "Village Gate", "pos": [1540, 500], "size": [40, 120], "color": "5c4630"},
+        {"type": "merchant", "display_name": "Village Smithy", "sound": "amb_forge", "pos": [920, 640], "size": [70, 60], "color": "5a5f66", "stock_tags": ["wooden_practice_sword", "iron_sword", "iron_scale_armor"]}
       ]
     },
     {
