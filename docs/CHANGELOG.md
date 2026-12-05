@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-05 [GUIDE-351] The no-style card line says where to get a first fighting style and what it costs.
+- 2026-12-05 [GUIDE-352] A season task in another region names that region and the road days.
+- 2026-12-05 [SIM-083] Fight odds checked against 300 real bouts per foe: the HUD's rating is true.
+- 2026-12-05 [WU-708] A lost delve card has a red title.
+- 2026-12-05 [GFX-314] Misty Forest's dead trees are in leaf in spring and summer; the unbuilt jetty no longer shows black squares.
+- 2026-12-05 [WU-706] Nobody stands on Hunter Ma at the start: he works beside the Bounty Board.
+- 2026-12-05 [GFX-313] Myriad Peaks Ridge in four seasons: the green months tint the scree toward moss.
+- 2026-12-05 [WU-707] Misty Forest's unnamed villagers show their trade up close: "Name (Forager)".
+- 2026-12-05 [C-462] Encounter text no longer guesses a villager's pronouns.
 - 2026-12-04 [C-459] Misty Forest's charcoal stall and the marsh's peddler skiff now sell pills, light armor and (marsh) a manual for 40-90 stones.
 - 2026-12-04 [GUIDE-350] The open-realm line names floor 1's guardian and its odds before you walk there.
 - 2026-12-04 [SIM-082] The 97-day walk traced: the test player's delve and season walks no longer double back.
