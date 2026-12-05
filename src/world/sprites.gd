@@ -188,6 +188,26 @@ static func sect_pick(sect_id: String, npc_id: String) -> String:
 	return pool_pick("sect_" + sect_id, npc_id)
 
 
+## GFX-321: the Faceset.png of the character folder behind sprite `key` ("player_down", "sheet_X_down", ...), or null.
+static func faceset_for_key(key: String) -> Texture2D:
+	var path := str(_entry(key).get("path", ""))
+	if not path.ends_with("/SpriteSheet.png"):
+		return null
+	var face := path.replace("SpriteSheet.png", "Faceset.png")
+	if not ResourceLoader.exists(face):
+		return null
+	var loaded: Variant = load(face)
+	return loaded if loaded is Texture2D else null
+
+
+## GFX-321: the face of the pack sheet `npc` (an Npc node) draws from; null for a placeholder person.
+static func faceset_for(npc: Node) -> Texture2D:
+	if npc == null or not npc.has_method("pack_key"):
+		return null
+	var key := String(npc.pack_key())
+	return faceset_for_key(key) if key != "" else null
+
+
 ## Credits for the packs in use: [{id, name, author, license, url}].
 static func credits() -> Array[Dictionary]:
 	_ensure()

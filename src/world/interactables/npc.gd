@@ -624,8 +624,10 @@ func menu_teaches() -> Array:
 	return lines
 
 
+## GFX-321: a person who draws from a pack sheet shows that sheet's face; others keep the pixel figure.
 func portrait_texture() -> Texture2D:
-	return PixelFigure.frame(figure_look(), "down", 0)
+	var face := Sprites.faceset_for(self)
+	return face if face != null else PixelFigure.frame(figure_look(), "down", 0)
 
 
 ## GFX-004: the pack sprite key for this villager facing `_dir` ("" = none, draw the pixel figure).

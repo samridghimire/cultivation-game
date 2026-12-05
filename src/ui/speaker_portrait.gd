@@ -22,6 +22,10 @@ static func npc_id_for(speaker: String) -> String:
 
 ## The speaker's portrait, or null for no/unknown speaker.
 static func texture_for(speaker: String) -> Texture2D:
+	if speaker != "" and GameState.player != null and GameState.player.name == speaker:  # GFX-321: the player's own lines
+		var own := Sprites.faceset_for_key("player_down")
+		if own != null:
+			return own
 	var id := npc_id_for(speaker)
 	if id == "":
 		return null

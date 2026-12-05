@@ -200,3 +200,29 @@ func test_gfx320_sect_pick_is_deterministic_and_in_pool() -> void:
 	assert_eq(a, Sprites.sect_pick("azure_cloud_sect", "npc_9"))
 	assert_true(Sprites.pool("sect_azure_cloud_sect").has(a))
 	assert_eq(Sprites.sect_pick("no_sect", "npc_9"), "")
+
+
+func test_gfx321_faceset_for_pack_person_only() -> void:
+	var mo: Node = load("res://src/world/interactables/npc.gd").new()
+	mo.npc_id = "elder_mo"
+	var face := Sprites.faceset_for(mo)
+	assert_true(face != null, "Elder Mo has a face")
+	assert_eq(face.get_size(), Vector2(38, 38))
+	assert_true(mo.portrait_texture() == face, "the portrait is the face")
+	mo.free()
+	var nobody: Node = load("res://src/world/interactables/npc.gd").new()
+	nobody.npc_id = "no_such_person_zz"
+	assert_true(Sprites.faceset_for(nobody) == null, "placeholder person: no face")
+	nobody.free()
+	assert_true(Sprites.faceset_for_key("player_down") != null)
+	assert_true(Sprites.faceset_for_key("nope") == null)
+
+
+func test_gfx321_portrait_box_face_layout() -> void:
+	var box := PortraitBox.new()
+	var face := Sprites.faceset_for_key("player_down")
+	box.set_portrait(face)
+	assert_eq(box.column_width(), 38 * 2 + 36)
+	box.set_portrait(_tex(16, 20))
+	assert_eq(box.column_width(), PortraitBox.COLUMN_WIDTH)
+	box.free()

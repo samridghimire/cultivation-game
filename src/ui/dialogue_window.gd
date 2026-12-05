@@ -79,7 +79,7 @@ func set_portrait(tex: Texture2D) -> void:
 
 func _apply_portrait(tex: Texture2D) -> void:
 	_portrait.set_portrait(tex)
-	_text.custom_minimum_size.x = TEXT_WIDTH - (PortraitBox.COLUMN_WIDTH if tex != null else 0)
+	_text.custom_minimum_size.x = TEXT_WIDTH - (_portrait.column_width() if tex != null else 0)
 
 
 ## {label, hearts} from Npc.menu_header(); {} hides the row.
