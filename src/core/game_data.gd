@@ -598,6 +598,9 @@ func _validate() -> void:
 		var b := String(g.get("blurb", ""))
 		if b.strip_edges() == "" or b.length() > 90:
 			load_errors.append("Spiritual root grade '%s' needs a blurb of 1-90 chars" % g.get("name", "?"))
+		var bm := float(g.get("breakthrough_mod", 0.0))
+		if bm < -0.3 or bm > 0.3:
+			load_errors.append("Spiritual root grade '%s' breakthrough_mod must be within -0.3..0.3" % g.get("name", "?"))
 
 
 ## Load errors for an optional `seasons` list (SEASON-001) on a gather entry or encounter.

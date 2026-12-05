@@ -187,3 +187,10 @@ func test_dominant_description_and_screen_line() -> void:
 	scene._reroll()
 	assert_eq(scene._element_line.text, cc.dominant_description(scene._candidate.spiritual_roots, d))
 	scene.queue_free()
+
+
+func test_breakthrough_text_shows_grade_modifier() -> void:
+	var cc: GDScript = load("res://src/ui/character_creation.gd")
+	assert_eq(cc.breakthrough_text({"breakthrough_mod": 0.10}), ", breakthroughs +10%")
+	assert_eq(cc.breakthrough_text({"breakthrough_mod": -0.10}), ", breakthroughs -10%")
+	assert_eq(cc.breakthrough_text({"breakthrough_mod": 0.0}), "")

@@ -145,7 +145,7 @@ func test_days_to_bottleneck_without_qi_rate_is_minus_one() -> void:
 
 func _old_chance(c: CharacterData) -> float:
 	var next: RealmDef = data().realms[c.realm_index + 1]
-	return clampf(next.breakthrough_chance + c.breakthrough_bonus + (c.attribute("fortune") - 10) * 0.01 + Bloodlines.bonus(c, data(), "breakthrough") + Dao.breakthrough_bonus(c, data()), 0.01, 0.99)
+	return clampf(next.breakthrough_chance + float(SpiritualRoots.grade_for(c.spiritual_roots, data()).get("breakthrough_mod", 0.0)) + c.breakthrough_bonus + (c.attribute("fortune") - 10) * 0.01 + Bloodlines.bonus(c, data(), "breakthrough") + Dao.breakthrough_bonus(c, data()), 0.01, 0.99)
 
 
 func test_chance_breakdown_sums_to_chance() -> void:
@@ -324,3 +324,39 @@ func test_qi_to_bottleneck() -> void:
 	c.stage = d.realms[1].stage_count() - 1
 	c.qi = d.realms[1].qi_required(c.stage)
 	assert_eq(Cultivation.qi_to_bottleneck(c, d), 0.0)
+
+
+func _chance_with_roots(roots: Dictionary) -> float:
+	var c := new_character()
+	c.realm_index = 1
+	c.attributes["fortune"] = 10
+	c.spiritual_roots = roots
+	return Cultivation.breakthrough_chance(c, data())
+
+
+func test_root_grade_shifts_breakthrough_chance() -> void:
+	var human := _chance_with_roots({"metal": 50, "wood": 50, "water": 50})
+	var pseudo := _chance_with_roots({"metal": 50, "wood": 50, "water": 50, "fire": 50, "earth": 50})
+	var heaven := _chance_with_roots({"metal": 50})
+	assert_almost_eq(human - pseudo, 0.10, 0.0001)
+	assert_almost_eq(heaven - human, 0.10, 0.0001)
+	var c := new_character()
+	c.realm_index = 1
+	c.spiritual_roots = {"metal": 50, "wood": 50, "water": 50}
+	assert_false(Cultivation.chance_breakdown(c, data()).any(func(t: Dictionary) -> bool: return String(t["label"]) == "Human Root"))
+	c.spiritual_roots = {"metal": 50, "wood": 50, "water": 50, "fire": 50, "earth": 50}
+	var terms := Cultivation.chance_breakdown(c, data()).filter(func(t: Dictionary) -> bool: return String(t["label"]) == "Pseudo Root")
+	assert_eq(terms.size(), 1)
+	assert_almost_eq(float(terms[0]["value"]), -0.10, 0.0001)
+	c.spiritual_roots = {}
+	assert_almost_eq(Cultivation.breakthrough_chance(c, data()), clampf(data().realms[2].breakthrough_chance + (c.attribute("fortune") - 10) * 0.01, 0.01, 0.99), 0.0001)
+
+
+func test_root_grade_chance_stays_clamped() -> void:
+	var c := new_character()
+	c.realm_index = 1
+	c.spiritual_roots = {"metal": 50}
+	c.breakthrough_bonus = 5.0
+	assert_almost_eq(Cultivation.breakthrough_chance(c, data()), 0.99, 0.0001)
+	c.breakthrough_bonus = -5.0
+	assert_almost_eq(Cultivation.breakthrough_chance(c, data()), 0.01, 0.0001)

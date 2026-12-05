@@ -161,7 +161,7 @@ func _roll(animate: bool = true) -> void:
 	_refresh_portrait()
 	var grade := SpiritualRoots.grade_for(_candidate.spiritual_roots, data)
 	_root_title.text = root_title_text(grade)
-	_root_title.tooltip_text = "%s Fewer elements, purer qi: %.1fx base" % [grade.get("blurb", ""), float(grade.get("cultivation_multiplier", 1.0))]
+	_root_title.tooltip_text = "%s Fewer elements, purer qi: %.1fx base%s" % [grade.get("blurb", ""), float(grade.get("cultivation_multiplier", 1.0)), breakthrough_text(grade)]
 	_root_title.mouse_filter = Control.MOUSE_FILTER_PASS
 	_clear(_root_box)
 	for e in data.root_elements:
@@ -240,6 +240,14 @@ func _show_about(text: String) -> void:
 
 
 ## WU-578: "Earth Root: two elements" (the grade's element_count as a word).
+## ", breakthroughs +10%" / "-10%" for a grade with a breakthrough_mod, else "".
+static func breakthrough_text(grade: Dictionary) -> String:
+	var pct := roundi(float(grade.get("breakthrough_mod", 0.0)) * 100.0)
+	if pct == 0:
+		return ""
+	return ", breakthroughs %s%d%%" % ["+" if pct > 0 else "-", absi(pct)]
+
+
 static func root_title_text(grade: Dictionary) -> String:
 	var words := ["", "one", "two", "three", "four", "five"]
 	var n := int(grade.get("element_count", 0))

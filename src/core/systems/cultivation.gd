@@ -144,6 +144,7 @@ static func chance_breakdown(c: CharacterData, data: GameData) -> Array[Dictiona
 	out.append({"label": "Base (%s)" % next.name, "value": next.breakthrough_chance})
 	var terms: Array[Dictionary] = [
 		{"label": _pill_label(c, data), "value": c.breakthrough_bonus},
+		{"label": String(SpiritualRoots.grade_for(c.spiritual_roots, data).get("name", "Root")), "value": float(SpiritualRoots.grade_for(c.spiritual_roots, data).get("breakthrough_mod", 0.0))},
 		{"label": "Fortune %d" % c.attribute("fortune"), "value": (c.attribute("fortune") - 10) * 0.01},
 		{"label": "Heart steadied" if c.heart_bonus > 0.0 else "Heart shaken", "value": c.heart_bonus},
 		{"label": "Dao insights", "value": Dao.breakthrough_bonus(c, data)},

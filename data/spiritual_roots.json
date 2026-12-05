@@ -1,5 +1,5 @@
 {
-  "_doc": "Spiritual roots decide cultivation talent. Fewer elements = purer, faster root. Each element has a `description` and each grade a `blurb` (both required, <= 90 chars, shown at character creation). Final multiplier = grade.cultivation_multiplier * (0.5 + average_purity / 100).",
+  "_doc": "Spiritual roots decide cultivation talent. Fewer elements = purer, faster root. Each element has a `description` and each grade a `blurb` (both required, <= 90 chars, shown at character creation). Each grade also has `breakthrough_mod` (float, -0.3..0.3): added to every breakthrough chance (Cultivation.chance_breakdown). Final multiplier = grade.cultivation_multiplier * (0.5 + average_purity / 100).",
   "elements": [
     {"id": "metal", "name": "Metal", "description": "Favours attack and speed: sword and finger arts, and sturdy golden shields."},
     {"id": "wood", "name": "Wood", "description": "Favours speed and defense: step arts and vine lashes, plus a hardy spring of vitality."},
@@ -8,11 +8,11 @@
     {"id": "earth", "name": "Earth", "description": "Favours defense and vitality: stone-skin and mountain body arts, and heavy fists."}
   ],
   "grades": [
-    {"element_count": 1, "name": "Heavenly Root", "blurb": "One pure element: one in thirty-odd, and by far the fastest cultivation.", "weight": 3, "cultivation_multiplier": 3.0},
-    {"element_count": 2, "name": "Earth Root", "blurb": "Two elements: uncommon, with swift cultivation.", "weight": 12, "cultivation_multiplier": 1.8},
-    {"element_count": 3, "name": "Human Root", "blurb": "Three elements: common, a little faster than the average.", "weight": 25, "cultivation_multiplier": 1.2},
-    {"element_count": 4, "name": "Mixed Root", "blurb": "Four elements: common, but slower than the average.", "weight": 30, "cultivation_multiplier": 0.8},
-    {"element_count": 5, "name": "Pseudo Root", "blurb": "Five elements: common, and the slowest road to the Dao.", "weight": 30, "cultivation_multiplier": 0.5}
+    {"element_count": 1, "name": "Heavenly Root", "breakthrough_mod": 0.1, "blurb": "One pure element: one in thirty-odd, and by far the fastest cultivation.", "weight": 3, "cultivation_multiplier": 3.0},
+    {"element_count": 2, "name": "Earth Root", "breakthrough_mod": 0.05, "blurb": "Two elements: uncommon, with swift cultivation.", "weight": 12, "cultivation_multiplier": 1.8},
+    {"element_count": 3, "name": "Human Root", "breakthrough_mod": 0.0, "blurb": "Three elements: common, a little faster than the average.", "weight": 25, "cultivation_multiplier": 1.2},
+    {"element_count": 4, "name": "Mixed Root", "breakthrough_mod": -0.05, "blurb": "Four elements: common, but slower than the average.", "weight": 30, "cultivation_multiplier": 0.8},
+    {"element_count": 5, "name": "Pseudo Root", "breakthrough_mod": -0.1, "blurb": "Five elements: common, and the slowest road to the Dao.", "weight": 30, "cultivation_multiplier": 0.5}
   ],
   "purity_min": 20,
   "purity_max": 100
