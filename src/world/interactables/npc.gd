@@ -626,7 +626,30 @@ func portrait_texture() -> Texture2D:
 	return PixelFigure.frame(figure_look(), "down", 0)
 
 
+## GFX-004: the pack sprite key for this villager facing `_dir` ("" = none, draw the pixel figure).
+## Named NPCs use "npc_<id>_<dir>"; generated adult mortals in a region with a pool use a pooled sheet.
+func pack_key() -> String:
+	var named := "npc_%s_%s" % [npc_id, _dir]
+	if Sprites.texture(named) != null:
+		return named
+	if Sprites.texture("npc_%s_down" % npc_id) != null:
+		return "npc_%s_down" % npc_id
+	if GameState.data == null or not GameState.data.npcs.get(npc_id, {}).is_empty():
+		return ""
+	var c: CharacterData = GameState.npcs.get(npc_id) if GameState.npcs != null else null
+	if c == null or c.age_years() < 12 or not c.is_rogue() or c.realm_index != 0:
+		return ""
+	var sheet := Sprites.pool_pick(GameState.current_region, npc_id)
+	if sheet == "":
+		return ""
+	var key := Sprites.ensure_sheet(sheet) + _dir
+	return key if Sprites.texture(key) != null else ""
+
+
 func draw_generated_art() -> bool:
+	var pk := pack_key()
+	if pk != "":
+		return _draw_pack(pk)
 	var tex := PixelFigure.frame(figure_look(), _dir, _walk_frame)
 	var s := float(Sprites.scale())
 	var tex_size := Vector2(tex.get_size()) * s
@@ -648,6 +671,21 @@ func draw_generated_art() -> bool:
 		WorkProps.draw_burner(self, _oath_to * 0.5 + Vector2(0, size.y / 2.0 - 1.0), s)
 	elif activity != "":
 		WorkProps.draw(self, activity, _work_frame, Vector2(tex_size.x / 2.0, size.y / 2.0 - tex_size.y * 0.45), s)
+	return true
+
+
+func _draw_pack(key: String) -> bool:
+	var idx := 0
+	if _walk_frame != 0:
+		idx = int(_time * Sprites.fps(key)) % Sprites.frame_count(key)
+	var tex := Sprites.frame(key, idx)
+	if tex == null:
+		return false
+	var s := float(Sprites.scale_for(key))
+	var tex_size := tex.get_size() * s
+	var sh := Scenery.figure_shadow(tex_size, winter)
+	PlaceArt.ellipse(self, Vector2(0, size.y / 2.0 - 1.0), sh.size / 2.0, Scenery.figure_shadow_color(winter))
+	draw_texture_rect(tex, Rect2(Vector2(-tex_size.x / 2.0, size.y / 2.0 - tex_size.y), tex_size), false)
 	return true
 
 

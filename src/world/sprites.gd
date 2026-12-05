@@ -146,6 +146,38 @@ static func scale_for(key: String) -> int:
 	return own if own > 0 else scale()
 
 
+## GFX-004: the sheet folder names for generated mortals of `region` (data/sprites.json "npc_pools").
+static func pool(region: String) -> Array:
+	_ensure()
+	var pools: Variant = _data.get("npc_pools", {})
+	if pools is Dictionary and (pools as Dictionary).get(region) is Array:
+		return (pools as Dictionary)[region]
+	return []
+
+
+## GFX-004: registers "sheet_<Sheet>_<dir>" entries (4 walk frames down each column) and returns the key prefix.
+static func ensure_sheet(sheet: String) -> String:
+	_ensure()
+	var prefix := "sheet_%s_" % sheet
+	if not _data.has("sprites") or not (_data["sprites"] is Dictionary):
+		_data["sprites"] = {}
+	var sprites: Dictionary = _data["sprites"]
+	var path := "res://assets/third_party/ninja_adventure/Actor/Character/%s/SpriteSheet.png" % sheet
+	for i in 4:
+		var key: String = prefix + ["down", "up", "left", "right"][i]
+		if not sprites.has(key):
+			sprites[key] = {"path": path, "region": [i * 16, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"}
+	return prefix
+
+
+## GFX-004: the sheet a generated villager of `region` draws, "" when the region has no pool. Same id, same sheet.
+static func pool_pick(region: String, npc_id: String) -> String:
+	var sheets := pool(region)
+	if sheets.is_empty():
+		return ""
+	return str(sheets[absi(npc_id.hash()) % sheets.size()])
+
+
 ## Credits for the packs in use: [{id, name, author, license, url}].
 static func credits() -> Array[Dictionary]:
 	_ensure()

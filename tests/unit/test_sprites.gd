@@ -150,3 +150,34 @@ func test_qingshi_pack_keys_load() -> void:
 			assert_true(Rect2(Vector2.ZERO, at.atlas.get_size()).encloses(at.region), k + " region fits")
 	assert_true(Sprites.for_place("decor_tree_round", "qingshi_village", "Spring") != Sprites.for_place("decor_tree_round", "qingshi_village", "Winter"))
 	assert_true(Sprites.for_place("decor_tree_round", "misty_forest", "Spring") == null, "other regions unchanged")
+
+
+func test_gfx004_npc_mapping_files_and_pool() -> void:
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))
+	for key: String in parsed["sprites"]:
+		assert_true(ResourceLoader.exists(str(parsed["sprites"][key]["path"])), key)
+	for region: String in parsed["npc_pools"]:
+		for sheet: String in parsed["npc_pools"][region]:
+			var prefix := Sprites.ensure_sheet(sheet)
+			for dir in ["down", "up", "left", "right"]:
+				assert_true(Sprites.frame(prefix + dir, 0) != null, sheet + dir)
+	var seen := {}
+	for id in ["elder_mo", "xiao_ling", "hunter_ma", "fisher_pei"]:
+		var t := Sprites.texture("npc_%s_down" % id)
+		assert_true(t != null, id)
+		assert_eq(Sprites.frame_count("npc_%s_down" % id), 4)
+		seen[(t as AtlasTexture).atlas.resource_path] = true
+	assert_eq(seen.size(), 4)  # no two named NPCs share a sheet
+	assert_eq(Sprites.pool_pick("qingshi_village", "npc_77"), Sprites.pool_pick("qingshi_village", "npc_77"))
+	assert_eq(Sprites.pool_pick("no_such_region", "npc_77"), "")
+
+
+func test_gfx004_npc_draws_frame_zero_when_still() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	var npc: Node = load("res://src/world/interactables/npc.gd").new()
+	npc.npc_id = "elder_mo"
+	assert_eq(npc.pack_key(), "npc_elder_mo_down")
+	assert_true(Sprites.frame(npc.pack_key(), 0) != null)
+	npc.free()
+	gs.end_session()
