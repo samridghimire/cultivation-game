@@ -1027,13 +1027,24 @@ func _run_firsts(args: Array) -> void:
 							break
 					print("floor seed %d day %d in %s: cleared %d, stage %d, guardian %s odds %d, injuries %d, stones %d, line rank %d %s | top: %s" % [s, rel, gs.current_region, SecretRealms.floors_cleared(c, vr, day_abs), c.stage + 1, gid, odds, c.injuries.size(), c.item_count("spirit_stone"), rank, line_txt.substr(0, 90), " / ".join(card.slice(0, 3)).substr(0, 200)])
 			_note_season_progress(gs, c, st["tasks"])  # SIM-047
-			if foundation_trace and c.realm_index == 1 and c.stage >= 8 and rel / 10 != int(st.get("fnd_mark", -1)):  # SIM-073
+			if foundation_trace and c.realm_index == 1 and c.stage >= 6 and rel / 10 != int(st.get("fnd_mark", -1)):  # SIM-073
 				st["fnd_mark"] = rel / 10
 				var fcard: PackedStringArray = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, clock.total_days, gs.npc_favor)
 				var lines: Array = []
 				for i in mini(3, fcard.size()):
 					lines.append(String(fcard[i]).substr(0, 70))
 				var last_act: String = String(st["acts"][st["acts"].size() - 1][2])
+				var buy_rank := 0  # SIM-086: where the pill-buy line sits on the card (0 = absent) and what pill_buy_line returns
+				for bi in fcard.size():
+					if String(fcard[bi]).begins_with("Buy ") and String(fcard[bi]).contains("Foundation"):
+						buy_rank = bi + 1
+						break
+				var buy_flags: Dictionary = gs.world_flags.duplicate()
+				buy_flags["_today"] = clock.total_days
+				var pe: Dictionary = Guidance.sect_pill_entry(c, gs.data)
+				if not pe.is_empty():
+					lines.append("claim[%s rank %d bal %d cost %s why '%s']" % [str(Guidance.sect_pill_claimable(c, gs.data)), int(c.sect.get("rank", 0)), Sects.contribution_balance(c), str(pe.get("cost", "-")), Sects.check_purchase(c, gs.data, String(pe.get("item_id", "")))])
+				lines.append("buy@%d:%s" % [buy_rank, Guidance.pill_buy_line(c, gs.data, gs.current_region, buy_flags).substr(0, 60)])
 				print("foundation seed %d day %d in %s: qi %.0f/%.0f, can attempt %s, odds %.0f%%, failed %d, stones %d, acted %s | %s" % [s, rel, gs.current_region, c.qi, Cultivation.qi_required(c, gs.data), str(Cultivation.can_attempt_breakthrough(c, gs.data)), 100.0 * Cultivation.breakthrough_chance(c, gs.data), LifeStats.get_stat(c, "breakthroughs_failed"), c.item_count("spirit_stone"), last_act, " / ".join(lines)])
 			if trace_favor:
 				# FOLK-057: favor with every named NPC the day the sect is joined and on day 120, plus the make-a-friend line then.

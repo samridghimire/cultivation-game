@@ -2463,6 +2463,11 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		if hints_policy and c.alive and not c.techniques.is_empty():
 			_delve_month(gs, c)
 			day = gs.get_node("/root/GameClock").total_days
+		# SIM-086: the pill line ("Claim ... you can claim it now" / "Buy ...") is on the card: take it, as the player would.
+		var pill_flags: Dictionary = gs.world_flags.duplicate()
+		pill_flags["_today"] = day
+		if c.alive and Guidance.pill_buy_line(c, gs.data, gs.current_region, pill_flags) != "":
+			_buy_breakthrough_pill(gs, c, done)
 		var region_before: String = gs.current_region
 		hints_log["weeks"] += 1
 		var acted := ""
