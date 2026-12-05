@@ -5160,3 +5160,27 @@ func test_home_trip_flags_only_on_travel() -> void:
 	gs.current_region = "misty_forest"
 	gs._set_region(SeasonTasks.REGION, true)
 	assert_true(gs.world_flags.has("home_call_arrived") and gs.world_flags.has("home_call_season"), "travel sets flags")
+
+
+## END-001: a TT-Peak character with an easy trial ascends, game_ended fires once, play stops.
+func test_attempt_ascension_ends_game() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var saved_asc: Dictionary = gs.data.ascension
+	gs.data.ascension = {"waves": 1, "strength": 0.001, "growth": 1.0, "variance": 0.0, "chance": 0.99}
+	c.realm_index = gs.data.realms.size() - 1
+	c.stage = gs.data.realms[c.realm_index].stage_count() - 1
+	c.qi = gs.data.realms[c.realm_index].qi_required(c.stage)
+	c.attributes["fortune"] = 30
+	var ended: Array = []
+	var cb := func(summary: Dictionary) -> void: ended.append(summary)
+	EventBus.game_ended.connect(cb)
+	gs.attempt_breakthrough()
+	EventBus.game_ended.disconnect(cb)
+	gs.data.ascension = saved_asc
+	assert_true(c.ascended)
+	assert_eq(ended.size(), 1)
+	assert_eq(ended[0]["name"], c.name)
+	var day: int = _root().get_node("GameClock").total_days
+	gs.cultivate(5)
+	assert_eq(_root().get_node("GameClock").total_days, day, "no time passes after ascending")

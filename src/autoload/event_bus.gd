@@ -61,6 +61,8 @@ signal tribulation_prepare_requested
 ## A major breakthrough without a tribulation: show the breakthrough window (WU-134).
 signal breakthrough_prepare_requested
 ## A tribulation was endured during a breakthrough (Tribulation.endure result).
+## END-001: the player ascended; `summary` is Epilogue.summary. The end screen is END-002.
+signal game_ended(summary: Dictionary)
 signal tribulation_endured(realm_name: String, result: Dictionary)
 
 ## An explored encounter offers choices: render GameState.encounter_choices()

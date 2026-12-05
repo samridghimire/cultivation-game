@@ -438,6 +438,9 @@ func attempt_breakthrough() -> void:
 	EventBus.topic = "cultivation"
 	if not _can_act():
 		return
+	if Cultivation.can_attempt_ascension(player, data):
+		attempt_ascension()
+		return
 	if not Cultivation.can_attempt_breakthrough(player, data):
 		EventBus.post("You are not ready to break through.", "warning")
 		return
@@ -498,6 +501,34 @@ func attempt_breakthrough() -> void:
 	_pass_time(BREAKTHROUGH_DAYS)
 	if result["success"]:
 		SaveManager.autosave()
+
+
+## END-001: the final trial. The waves, then the roll; success ends the game.
+func attempt_ascension() -> void:
+	EventBus.topic = "cultivation"
+	if not _can_act():
+		return
+	if not Cultivation.can_attempt_ascension(player, data):
+		EventBus.post("You are not ready to ascend.", "warning")
+		return
+	var result := Cultivation.attempt_ascension(player, data, rng)
+	_report_tribulation(result)
+	if result["died"]:
+		EventBus.breakthrough_attempted.emit(false, result["realm_name"])
+		_die_violently("The last bolt of the ascension tribulation tears through you. Your body turns to ash.")
+		return
+	LifeStats.add(player, "breakthroughs" if result["success"] else "breakthroughs_failed")
+	EventBus.breakthrough_attempted.emit(result["success"], result["realm_name"])
+	if result["success"]:
+		player.ascended_day = GameClock.total_days
+		EventBus.post("The heavens open. You ascend and leave the mortal world behind.", "progress")
+		SaveManager.autosave()
+		EventBus.game_ended.emit(Epilogue.summary(player, data, npcs, clan))
+		return
+	EventBus.post("Your ascension fails (%d%% chance). Your qi scatters." % int(result["chance"] * 100), "danger")
+	if result["injury"] != "":
+		EventBus.post("You suffer %s." % Injuries.injury_name(data, result["injury"]), "danger")
+	_pass_time(BREAKTHROUGH_DAYS)
 
 
 ## What a failed attempt taught, from the same terms as Cultivation.chance_breakdown.
@@ -5605,6 +5636,9 @@ func answer_letter_request(npc_id: String) -> void:
 
 
 func _can_act() -> bool:
+	if player != null and player.ascended:
+		EventBus.post("You have ascended.", "warning")
+		return false
 	return player != null and player.alive
 
 

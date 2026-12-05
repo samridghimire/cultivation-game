@@ -141,7 +141,13 @@ static func chance_breakdown(c: CharacterData, data: GameData) -> Array[Dictiona
 	if is_final_realm(c, data):
 		return out
 	var next: RealmDef = data.realms[c.realm_index + 1]
-	out.append({"label": "Base (%s)" % next.name, "value": next.breakthrough_chance})
+	return _terms(c, data, "Base (%s)" % next.name, next.breakthrough_chance)
+
+
+## chance_breakdown's shared terms behind a first "Base" term.
+static func _terms(c: CharacterData, data: GameData, base_label: String, base: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	out.append({"label": base_label, "value": base})
 	var terms: Array[Dictionary] = [
 		{"label": _pill_label(c, data), "value": c.breakthrough_bonus},
 		{"label": String(SpiritualRoots.grade_for(c.spiritual_roots, data).get("name", "Root")), "value": float(SpiritualRoots.grade_for(c.spiritual_roots, data).get("breakthrough_mod", 0.0))},
@@ -159,6 +165,50 @@ static func chance_breakdown(c: CharacterData, data: GameData) -> Array[Dictiona
 			out.append(term)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(float(a["value"])) > absf(float(b["value"])))
 	return out
+
+
+## END-001: the Peak of the final realm at the bottleneck, not yet ascended.
+static func can_attempt_ascension(c: CharacterData, data: GameData) -> bool:
+	return not c.ascended and is_final_realm(c, data) and not data.ascension.is_empty() and is_at_bottleneck(c, data)
+
+
+## Odds of the ascension roll (after the waves), clamped like breakthrough_chance.
+static func ascension_chance(c: CharacterData, data: GameData) -> float:
+	var total := 0.0
+	for term in ascension_breakdown(c, data):
+		total += float(term["value"])
+	return clampf(total, 0.01, 0.99)
+
+
+## chance_breakdown for the ascension: "Base (Ascension)" plus the usual terms.
+static func ascension_breakdown(c: CharacterData, data: GameData) -> Array[Dictionary]:
+	return _terms(c, data, "Base (Ascension)", float(data.ascension.get("chance", 0.0)))
+
+
+## Attempts Ascension: the waves (a lethal fall = died, like any tribulation), then the chance roll.
+## A failed roll is a failed breakthrough (qi lost, failures + 1), not death.
+## Returns {attempted, success, chance, realm_name, injury, tribulation, died}.
+static func attempt_ascension(c: CharacterData, data: GameData, rng: RandomNumberGenerator) -> Dictionary:
+	var realm_name := "Ascension"
+	if not can_attempt_ascension(c, data):
+		return {"attempted": false, "success": false, "chance": 0.0, "realm_name": realm_name, "injury": "", "tribulation": {}, "died": false}
+	var chance := ascension_chance(c, data)
+	var loss := data.realms[c.realm_index].failure_qi_loss
+	c.breakthrough_bonus = 0.0
+	c.breakthrough_pill = ""
+	c.heart_bonus = 0.0
+	var trib := Tribulation.endure(c, data, c.realm_index, rng, false, data.ascension)
+	var injury := ""
+	var fell: bool = not trib["survived"]  # any fallen wave is death here, not a mere failure
+	trib["died"] = fell
+	var success: bool = trib["survived"] and rng.randf() < chance
+	if success:
+		c.ascended = true
+		c.breakthrough_failures = 0
+	elif not fell:
+		c.breakthrough_failures += 1
+		c.qi *= 1.0 - loss
+	return {"attempted": true, "success": success, "chance": chance, "realm_name": realm_name, "injury": injury, "tribulation": trib, "died": bool(trib["died"])}
 
 
 static func is_final_realm(c: CharacterData, data: GameData) -> bool:

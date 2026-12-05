@@ -9,6 +9,8 @@ const DEFAULT_DIR := "res://data"
 var realms: Array[RealmDef] = []
 ## realms.json heart_demon: {max_alignment, hp_fraction} (see Tribulation); {} = none.
 var heart_demon: Dictionary = {}
+## realms.json ascension (END-001): the final trial, see Tribulation.ascension_def; {} = none.
+var ascension: Dictionary = {}
 ## realms.json tribulation_shield_scale (TRIB-001d): fraction of a shield talisman's
 ## combat value that holds against tribulation lightning.
 var tribulation_shield_scale := 1.0
@@ -201,6 +203,7 @@ func _load(dir: String) -> void:
 	for r in realm_file.get("realms", []):
 		realms.append(RealmDef.from_dict(r))
 	heart_demon = realm_file.get("heart_demon", {})
+	ascension = realm_file.get("ascension", {})
 	tribulation_shield_scale = float(realm_file.get("tribulation_shield_scale", 1.0))
 	failure_bonus = float(realm_file.get("failure_bonus", 0.03))
 	failure_bonus_max = float(realm_file.get("failure_bonus_max", 0.09))
@@ -458,6 +461,12 @@ func _validate() -> void:
 		load_errors.append("No realms defined")
 	if failure_bonus < 0.0 or failure_bonus > failure_bonus_max or failure_bonus_max > 0.5:
 		load_errors.append("realms.json needs 0 <= failure_bonus <= failure_bonus_max <= 0.5")
+	if not ascension.is_empty():
+		var asc_chance := float(ascension.get("chance", 0.0))
+		if asc_chance < 0.01 or asc_chance > 0.99:
+			load_errors.append("realms.json ascension chance must be 0.01..0.99")
+		if String(ascension.get("description", "")).length() > 120:
+			load_errors.append("realms.json ascension description must be <= 120 chars")
 	for realm in realms:
 		if realm.description.strip_edges() == "":
 			load_errors.append("Realm '%s' has no description" % realm.id)

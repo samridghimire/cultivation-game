@@ -37,6 +37,9 @@ var diligence := -1.0
 var proud := false
 var age_days := 0
 var alive := true
+## END-001: the player ascended and the game is over.
+var ascended := false
+var ascended_day := -1
 var cause_of_death := ""
 ## Days since this NPC died (Npcs.simulate counts on; Npcs.prune uses it).
 var dead_days := 0
@@ -291,6 +294,8 @@ func to_dict() -> Dictionary:
 		"proud": proud,
 		"age_days": age_days,
 		"alive": alive,
+		"ascended": ascended,
+		"ascended_day": ascended_day,
 		"cause_of_death": cause_of_death,
 		"dead_days": dead_days,
 		"attributes": attributes.duplicate(),
@@ -441,6 +446,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.proud = bool(d.get("proud", false))
 	c.age_days = int(d.get("age_days", 0))
 	c.alive = bool(d.get("alive", true))
+	c.ascended = bool(d.get("ascended", false))
+	c.ascended_day = int(d.get("ascended_day", -1))
 	c.cause_of_death = d.get("cause_of_death", "")
 	c.dead_days = int(d.get("dead_days", 0))
 	c.attributes = _int_values(d.get("attributes", {}))

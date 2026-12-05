@@ -203,9 +203,14 @@ func _refresh() -> void:
 	_blurb.text = realm_blurb(data, p.realm_index)
 	_blurb.visible = _blurb.text != ""
 	_refresh_vision(p, data)
-	_chance.text = "%d%% chance" % roundi(Cultivation.breakthrough_chance(p, data) * 100)
+	var ascending := Cultivation.can_attempt_ascension(p, data)
+	if ascending:
+		_title.text = "Ascension"
+		_chance.text = "%d%% chance" % roundi(Cultivation.ascension_chance(p, data) * 100)
+	else:
+		_chance.text = "%d%% chance" % roundi(Cultivation.breakthrough_chance(p, data) * 100)
 	var lines: PackedStringArray = []
-	for term in Cultivation.chance_breakdown(p, data):
+	for term in (Cultivation.ascension_breakdown(p, data) if ascending else Cultivation.chance_breakdown(p, data)):
 		lines.append(term_line(term))
 	_terms.text = "\n".join(lines)
 	_risk.text = Guidance.breakthrough_risk_text(p, data)

@@ -18,6 +18,11 @@ static func def_for(data: GameData, realm_index: int) -> Dictionary:
 	return data.realms[realm_index].tribulation
 
 
+## The ascension trial's wave block (realms.json ascension), or {} if none (END-001).
+static func ascension_def(data: GameData) -> Dictionary:
+	return data.ascension
+
+
 static func has_tribulation(data: GameData, realm_index: int) -> bool:
 	return not def_for(data, realm_index).is_empty()
 
@@ -32,9 +37,9 @@ static func faces_heart_demon(c: CharacterData, data: GameData) -> bool:
 ## damage already accounts for `c`'s defense; the heart demon wave comes just
 ## before the final lightning wave. `npc` uses the block's `npc_strength`
 ## (NPCs carry no modelled techniques or gear), defaulting to `strength`.
-static func waves(c: CharacterData, data: GameData, realm_index: int, npc: bool = false) -> Array[Dictionary]:
+static func waves(c: CharacterData, data: GameData, realm_index: int, npc: bool = false, def_override: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var trib := def_for(data, realm_index)
+	var trib := def_override if not def_override.is_empty() else def_for(data, realm_index)
 	if trib.is_empty():
 		return out
 	var s := Combat.stats(c, data)
@@ -99,13 +104,14 @@ static func preview(c: CharacterData, data: GameData, realm_index: int) -> Dicti
 ## readied ward (best_ward) and, on a non-lethal failure, inflicts a "tribulation_failure"
 ## injury. Returns {survived, died, waves: [{kind, damage, hp_left}], hp,
 ## max_hp, talismans_used: PackedStringArray of names, injury}. `npc`: see waves().
-static func endure(c: CharacterData, data: GameData, realm_index: int, rng: RandomNumberGenerator, npc: bool = false) -> Dictionary:
-	var list := waves(c, data, realm_index, npc)
+## `def_override` replaces the realm's block (the ascension trial, END-001).
+static func endure(c: CharacterData, data: GameData, realm_index: int, rng: RandomNumberGenerator, npc: bool = false, def_override: Dictionary = {}) -> Dictionary:
+	var list := waves(c, data, realm_index, npc, def_override)
 	var max_hp: int = Combat.stats(c, data)["max_hp"]
 	var shield := shield_of(c, data)
 	var ward := best_ward(c, data)
 	var used := CombatTalismans.consume(c, data, [ward]) if not list.is_empty() and ward != "" else PackedStringArray()
-	var variance := float(def_for(data, realm_index).get("variance", 0.0))
+	var variance := float((def_override if not def_override.is_empty() else def_for(data, realm_index)).get("variance", 0.0))
 	var hp := float(max_hp)
 	var struck: Array[Dictionary] = []
 	var fell_at := -1
@@ -157,6 +163,12 @@ static func validate(data: GameData) -> PackedStringArray:
 		var variance := float(trib.get("variance", 0.0))
 		if variance < 0.0 or variance >= 1.0:
 			errors.append("Realm '%s' tribulation variance must be in [0, 1)" % realm.id)
+	var asc := data.ascension
+	if not asc.is_empty():
+		if int(asc.get("waves", 0)) < 1 or float(asc.get("strength", 0.0)) <= 0.0 or float(asc.get("growth", 1.0)) <= 0.0:
+			errors.append("realms.json ascension needs waves >= 1, strength > 0, growth > 0")
+		if float(asc.get("variance", 0.0)) < 0.0 or float(asc.get("variance", 0.0)) >= 1.0:
+			errors.append("realms.json ascension variance must be in [0, 1)")
 	if not data.heart_demon.is_empty() and float(data.heart_demon.get("hp_fraction", 0.0)) <= 0.0:
 		errors.append("realms.json heart_demon needs hp_fraction > 0")
 	if not data.injury_sources.has("tribulation_failure") and data.realms.any(func(r: RealmDef) -> bool: return not r.tribulation.is_empty()):
