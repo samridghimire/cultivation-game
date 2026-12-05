@@ -91,6 +91,7 @@ extends SceneTree
 ## GFX-081: `-- --shrine=N` sets the old shrine's stage (0..4).
 ## WU-704: `--shop=<place display name>` (with --region=) opens that merchant's shop.
 ## QA-198: `-- --festival` (festival_qingshi), `--contest` (contest_card), `--practice` (practice_menu), `--regular` (shop_regular), `--journal` (journal_today); one flag per run.
+## END-002: `--epilogue` opens the Ascension screen (epilogue.png).
 ## WU-705: `--shop-last` (with --shop=) focuses the shop's last row before the shot, to check the scroll follows it.
 ## WU-565: `-- --shop-manual` opens the shop selling the first fighting-style manual (shop_manual.png).
 ## QA-200: `-- --calendar-month=N` (calendar_month_N, month N of year 1).
@@ -1054,6 +1055,9 @@ func _start() -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--focus="):
 				arrival_name = "prompt_" + a.substr(8)
+	if OS.get_cmdline_user_args().has("--epilogue"):  # END-002: the Ascension screen with a test summary
+		shots.append({"name": "epilogue", "open": func() -> void:
+			gs.get_node("/root/EventBus").game_ended.emit(Epilogue.summary(gs.player, gs.data, gs.npcs, gs.clan)), "close": func() -> void: pass})
 	shots.append({"name": arrival_name, "open": func() -> void:
 		_walk_along()
 		_focus_on(), "close": func() -> void: pass})

@@ -361,6 +361,7 @@ var _breakthrough: BreakthroughScreen:
 			_breakthrough_n = _make_breakthrough()
 		return _breakthrough_n
 var _death_screen: Control
+var _epilogue_n: EpilogueScreen  # END-002
 
 
 ## [REVIEW] LOG-003: once this HUD is gone no combat report opens, so the log keeps the mission fight intro again.
@@ -689,6 +690,8 @@ func _ready() -> void:
 	EventBus.family_requested.connect(_on_family_requested)
 	EventBus.child_training_requested.connect(_on_child_training_requested)
 	EventBus.player_died.connect(_on_player_died)
+	EventBus.game_ended.connect(_on_game_ended)  # END-002
+	EventBus.session_started.connect(_open_epilogue_if_ascended)
 	EventBus.player_respawned.connect(_on_player_respawned)
 	EventBus.combat_started.connect(_on_combat_started)
 	EventBus.combat_finished.connect(_on_combat_finished)
@@ -734,6 +737,7 @@ func _ready() -> void:
 	_refresh_fair_fight()
 	# A respawn that moved the player reloads the world; ask where to awaken now.
 	_open_pending_respawn.call_deferred()
+	_open_epilogue_if_ascended.call_deferred()  # END-002: an ascended save
 	# A fresh character opens with the artifact's intro event (ART-006b).
 	GameState.start_pending_event.call_deferred()
 	if not _showing_skip.is_empty() and _skip_player == GameState.player:
@@ -741,7 +745,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _choice_menu.visible or _up(_dialogue_n) or _up(_encounter_n) or _quarrel.visible or _cast_bar.visible or _up(_combat_report_n) or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _up(_pause_menu_n) or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _choice_menu.visible or _up(_dialogue_n) or _up(_encounter_n) or _quarrel.visible or _cast_bar.visible or _up(_combat_report_n) or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _up(_pause_menu_n) or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible or _up(_epilogue_n):
 		return
 	if event.is_action_pressed("pause_menu"):
 		# Consumed here so the world's own Esc handling never runs mid-session.
@@ -2109,7 +2113,7 @@ func _refresh_key_hints() -> void:
 
 
 func _on_menu_requested(source: Node) -> void:
-	if _any_screen_open() or _up(_dialogue_n) or _up(_encounter_n) or _quarrel.visible or _cast_bar.visible or _up(_combat_report_n) or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _up(_pause_menu_n) or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible:
+	if _any_screen_open() or _up(_dialogue_n) or _up(_encounter_n) or _quarrel.visible or _cast_bar.visible or _up(_combat_report_n) or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _up(_pause_menu_n) or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible or _up(_epilogue_n):
 		return
 	_last_source = source
 	_choice_menu.open_for(source)
@@ -2128,6 +2132,36 @@ func _death_vignette() -> void:
 	var tween := veil.create_tween()
 	tween.tween_property(veil, "color:a", 0.0, 0.4)
 	tween.tween_callback(veil.queue_free)
+
+
+## END-002: the epilogue over everything else.
+func _on_game_ended(summary: Dictionary) -> void:
+	_close_screens()
+	for n: Control in [_combat_report_n, _respawn_n, _tribulation_n, _dialogue_n, _encounter_n, _pause_menu_n, _settings, _help, _load_screen]:
+		if n != null:
+			n.close()
+	_choice_menu.close()
+	_quarrel.close()
+	_cast_bar.close()
+	_time_skip.close()
+	if _epilogue_n == null:
+		_epilogue_n = EpilogueScreen.new()
+		_epilogue_n.return_requested.connect(_return_to_menu)
+		add_child(_epilogue_n)
+	_epilogue_n.open(summary)
+	_update_modal()
+
+
+## Loading an ascended save opens the epilogue, not the world.
+func _open_epilogue_if_ascended() -> void:
+	var p := GameState.player
+	if p != null and p.ascended:
+		_on_game_ended(Epilogue.summary(p, GameState.data, GameState.npcs, GameState.clan))
+
+
+## For tests.
+func epilogue_screen() -> EpilogueScreen:
+	return _epilogue_n
 
 
 func _on_player_died(cause: String) -> void:
@@ -2215,7 +2249,7 @@ func _on_tribulation_endured(realm_name: String, result: Dictionary) -> void:
 ## The artifact saved the player: once the fight report is read, let them
 ## choose which anchor to awaken at.
 func _open_pending_respawn() -> void:
-	if GameState.pending_respawn.is_empty() or _up(_combat_report_n) or _up(_tribulation_n) or _death_screen.visible:
+	if GameState.pending_respawn.is_empty() or _up(_combat_report_n) or _up(_tribulation_n) or _death_screen.visible or _up(_epilogue_n):
 		return
 	_choice_menu.close()
 	_close_screens()
@@ -2677,7 +2711,7 @@ func _flush_season() -> void:
 func _on_time_skipped(days: int, summary: Dictionary) -> void:
 	if not TimeSkip.should_show(days, Settings.get_value("fast_time_skips"), bool(summary.get("always", false))):
 		return
-	if _up(_combat_report_n) or _up(_encounter_n) or _quarrel.visible or _cast_bar.visible or _up(_dialogue_n) or _up(_respawn_n) or _death_screen.visible:
+	if _up(_combat_report_n) or _up(_encounter_n) or _quarrel.visible or _cast_bar.visible or _up(_dialogue_n) or _up(_respawn_n) or _death_screen.visible or _up(_epilogue_n):
 		return
 	_show_time_skip(summary)
 
