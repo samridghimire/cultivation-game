@@ -3462,7 +3462,7 @@ func _poll_digest() -> void:
 func digest_blocked() -> bool:
 	if _banner.visible or _banner.queued_count() > 0 or _time_skip.visible or _status_panel == null or not _status_panel.visible:
 		return true
-	return GameState.player == null or not GameState.player.alive or not GameState.pending_respawn.is_empty() or _death_screen.visible
+	return GameState.player == null or not GameState.player.alive or not GameState.pending_respawn.is_empty() or _death_screen.visible or _up(_epilogue_n)
 
 
 ## WU-491: true while any HUD modal is open (the name card never draws over one).
@@ -3471,7 +3471,7 @@ func _is_blocking() -> bool:
 
 
 func _blocking_except_encounter() -> bool:
-	return _choice_menu.visible or _up(_dialogue_n) or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _up(_combat_report_n) or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _up(_pause_menu_n) or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible
+	return _choice_menu.visible or _up(_dialogue_n) or _quarrel.visible or _cast_bar.visible or _any_screen_open() or _up(_combat_report_n) or _up(_tribulation_n) or _up(_respawn_n) or _up(_realm_card_n) or _up(_contest_card_n) or _up(_friend_card_n) or _up(_friend_med_card_n) or _up(_friend_aid_card_n) or _up(_friend_thanks_card_n) or _up(_outing_card_n) or _up(_delve_card_n) or _up(_year_end_card_n) or _up(_letter_card_n) or _up(_season_card_n) or _up(_sect_card_n) or _up(_trial_card_n) or _up(_sect_contest_card_n) or _up(_season_board_n) or _up(_pause_menu_n) or _up(_settings) or _up(_help) or _up(_load_screen) or _death_screen.visible or _up(_epilogue_n)  # [REVIEW] END-002: the epilogue blocks the world
 
 
 func _update_modal() -> void:

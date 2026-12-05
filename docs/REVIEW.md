@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: aba55c6d
+Last reviewed commit: 61b3197f
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-04 (reviewer): reviewed 51fa3032..6585e02a (GFX-309, SIM-077, C-456, SIM-078, C-454 + fix, WU-704, PERF-037,
-  SIM-079; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets; no
-  SAVE_VERSION change. Nothing needed fixing or filing.
-  - Checked: PERF-037's `_ensure_page` runs from `set_page`, so every tab (incl. the gamepad tab cycle) builds its page
-    before it shows; `_built` clears on each open(), so a stale page from the last open is rebuilt; the Sect tab's
-    visibility moved to `_update_sect_tab` and `_send_congratulations` (journal page only) still rebuilds cards.
-    C-454's negative stone costs are gated by `Effects.check`; the follow-up commit removed `villager_favor` from the
-    ferryman (no {villager} in text), so zero marsh encounters bear favor, which the test allows (<= 1). WU-704's
-    `BadgeLabel` lookup matches `ItemRow`; sell mode is untouched. SIM-078's goal rewrite only touches the exact body-art
-    text and keeps the 84-char card budget. C-456 refreshed balance_baseline.txt; its new stock has no breakthrough pill.
-  - Notes (not filed): SIM-079 changes sim behaviour (6 stones + ~3 days per Verdant opening) but balance.sh was not
-    re-run, so the first-hour baseline is stale until someone refreshes it (worker follow-up, planner to schedule).
-    C-454's first commit message says "not yet landed" but it did land, with tests. `refresh_nothing_built_is_safe` is a
-    test hook living in journal_screen.gd. Open worker follow-ups: GFX-309 Reed-Mat plate / winter plate stack, WU-704
-    armor row below the fold not shot, PERF-037 part 2 (status panel), SIM-079 target 4/6 not met (3/6).
 - 2026-12-04 (reviewer): reviewed 6585e02a..0df291c3 (WU-702, SIM-080, C-458, GFX-311, WU-703 WIP + final, QA-254,
   GUIDE-348 part 1, GUIDE-349, WU-705; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no
   new binary assets; no SAVE_VERSION change.
@@ -84,3 +69,22 @@ Last reviewed commit: aba55c6d
     watch the HUD card cost in the next PERF pass. GFX-004 `pack_key()` runs per `_draw`. C-447's follow-up (villager
     haunts reshuffle when a place is added) is a real layout-stability issue for the planner. SIM-085's baseline refresh
     was large and mixed with older drift (worker says so).
+- 2026-12-05 (reviewer, 2nd run): reviewed aba55c6d..61b3197f (GUIDE-354, END-001, WU-710 part 1, GFX-005, NAME-001,
+  QA-257, LIFE-002, WORLD-008, END-002, GFX-320; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-005/GFX-320 map existing Ninja Adventure files). END-001 bumped SAVE_VERSION to 3
+  with a v3 fixture and defaults in from_dict.
+  - Fixed: END-002's epilogue was not in `_blocking_except_encounter`/`digest_blocked`, so `ui_modal_changed` stayed
+    false: the player could walk and interact behind the epilogue, and the status panel, log, banners and digest showed
+    over it. Added; the epilogue test now asserts `_is_blocking()`.
+  - Fixed: GUIDE-354's `dated_line_due` treated the last 3 days of every sect month as "duty due" even when the duty
+    was met or the rank owes none (outer disciples), so the practise hint vanished ~10% of days for every sect member.
+    It now also needs `Sects.duty_reminder() != ""`. The test used rank 0 (no duty) and only passed because of the bug;
+    it now covers rank 0, rank 1 owed, and rank 1 met.
+  - Checked: END-001 chance is computed before the bonuses are spent; a fall in any wave kills; a failed roll costs qi
+    only; `_can_act` refuses actions once ascended. NAME-001 rerolls in Npcs.spawn and tournament names (the only
+    generators). WORLD-008 rendezvous hash picks unique anchors. LIFE-002 lifespan bonus is validated 0..50/level.
+  - Notes (not filed): on a successful ascension `_on_game_ended` closes the tribulation report at once, so the player
+    never sees the final waves (END-002 could open the epilogue after the report closes). GFX-320 caches the pool
+    prefix per node, so a child turning 12 or an NPC joining a sect keeps the old look until the region reloads.
+    LIFE-002 and END-001 change balance numbers without a balance.sh run (worker follow-ups say so). Open worker
+    follow-ups: WU-710 plate-overlap test, GFX-005 1920x1080/shop shots, GFX-320 region renders. Renders not re-viewed.

@@ -6765,7 +6765,7 @@ const DATED_DUE_DAYS := 3
 static func dated_line_due(c: CharacterData, data: GameData, region_id: String, today: int) -> bool:
 	if today < 0 or c == null:
 		return false
-	if not c.is_rogue() and Sects.duty_days_left(c) <= DATED_DUE_DAYS:
+	if not c.is_rogue() and Sects.duty_days_left(c) <= DATED_DUE_DAYS and Sects.duty_reminder(c, data) != "":  # owed, not met
 		return true
 	return Calendar.days_left_in_season(today) <= DATED_DUE_DAYS and _season_task_hint_base(c, data, region_id, today) != ""
 

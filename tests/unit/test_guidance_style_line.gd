@@ -79,11 +79,16 @@ func test_practice_hint_waits_for_a_free_day() -> void:
 	var season_start := 0
 	assert_false(Guidance.dated_line_due(c, data(), "qingshi_village", -1))
 	assert_false(Guidance.dated_line_due(c, data(), "qingshi_village", season_start + 2))
-	# A sect member in the last days of the duty month has a dated line due.
+	# A sect member in the last days of the duty month, duty still owed, has a dated line due.
 	c.sect = {"id": "azure_cloud_sect", "rank": 0}
 	c.age_days = Calendar.DAYS_PER_MONTH * 2 - 2
+	assert_false(Guidance.dated_line_due(c, data(), "qingshi_village", 10), "[REVIEW] outer disciples owe no duty")
+	c.sect["rank"] = 1
 	assert_true(Guidance.dated_line_due(c, data(), "qingshi_village", 10))
 	assert_eq(Guidance.practice_hint(c, data(), "qingshi_village", 10, {}), "")
+	# [REVIEW] a duty already met shows no dated line, so it frees the day.
+	c.sect["month_earned"] = Sects.monthly_duty(c, data())
+	assert_false(Guidance.dated_line_due(c, data(), "qingshi_village", 10))
 
 
 ## GUIDE-354 part 4: a prep tip naming a teacher drops "(Teacher)" first.

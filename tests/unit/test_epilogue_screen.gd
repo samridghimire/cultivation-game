@@ -47,6 +47,7 @@ func test_game_ended_opens_screen_with_focused_button() -> void:
 	assert_true(screen != null and screen.visible)
 	assert_true((screen.find_child("Lines", true, false) as Label).text.contains("Li Wei"))
 	assert_true(screen.find_children("*", "Button", true, false)[0].has_focus())
+	assert_true(bool(hud.call("_is_blocking")), "[REVIEW] the epilogue blocks the world (no walking behind it)")
 	hud.queue_free()
 
 
