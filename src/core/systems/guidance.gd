@@ -1502,6 +1502,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.append(home_hint)
 	out = _firsts_over_repeats(out, c, today, lecture_lead)
 	out = _breakthrough_leads(out, report)  # SIM-073
+	out = _pill_buy_leads(out, report, pill_buy_line(c, data, region_id, flags))  # SIM-076
 	var coming := coming_up_hint(c, data, people, flags, region_id, today, favor, _quiet_card(out))  # SECT-059: last
 	if coming != "":
 		out.append(coming)
@@ -1569,6 +1570,60 @@ static func _breakthrough_leads(out: PackedStringArray, report: String) -> Packe
 			pos = i + 1
 	out.insert(pos, line)
 	return out
+
+
+## SIM-076: puts the pill line `buy` (when not "") right below the urgent block, ahead of a "ready to break through" line.
+static func _pill_buy_leads(out: PackedStringArray, report: String, buy: String) -> PackedStringArray:
+	if buy == "":
+		return out
+	var pos := 0
+	for i in out.size():
+		if out[i].begins_with("Treat your injuries") or out[i].begins_with("Only ") or out[i] == report or out[i].begins_with("Your Creation Artifact"):
+			pos = i + 1
+	out.insert(pos, buy)
+	return out
+
+
+const PILL_LINE_MAX := 84
+## SIM-076: "Buy a Foundation Establishment Pill at Wandering Merchant in Qingshi Village (3 days, 300 stones): +25 percent
+## to break through." when the last three stages ask for a pill, none is held, the sect treasury will not give one now and
+## the purse covers the nearest merchant's price; "" otherwise.
+static func pill_buy_line(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}) -> String:
+	if not _pill_goal_applies(c, data):
+		return ""
+	if sect_pill_claimable(c, data):
+		return sect_pill_claim(c, data)  # the treasury gives it now: that line takes the slot
+	var pill := next_realm_pill(c, data)
+	if pill.is_empty() or not Items.sources(data, String(pill["id"]))[0].begins_with("Sold at"):
+		return ""
+	var pill_id := String(pill["id"])
+	var stones := c.item_count("spirit_stone")
+	var today := int(flags.get("_today", -1))
+	var near := nearest_selling(c, data, region_id, func(r: String) -> String:
+		var place := merchant_place(data, r, pill_id, false, today)
+		return String(place.get("display_name", "")) if not place.is_empty() and merchant_price(c, data, r, pill_id) <= stones else "")
+	if near.is_empty():
+		return ""
+	var price := merchant_price(c, data, String(near["region_id"]), pill_id)
+	var where := "at %s" % String(near["result"])
+	if String(near["region_id"]) != region_id:
+		where += " in %s (%s, %d stones)" % [near["region_name"], Calendar.format_duration(int(near["days"])), price]
+	else:
+		where += " (%d stones)" % price
+	var pct := roundi(float(pill["effects"]["breakthrough_bonus"]) * 100)
+	# <= 84 chars: drop "a" first, then the "+N percent" tail, then "Establishment"; never the place, days or price.
+	var name := String(pill["name"])
+	var forms: Array[String] = [
+		"Buy %s %s: +%d percent to break through." % [Text.a(name), where, pct],
+		"Buy %s %s: +%d percent to break through." % [name, where, pct],
+		"Buy %s %s: +%d percent." % [name, where, pct],
+		"Buy %s %s." % [name, where],
+		"Buy %s %s." % [name.replace(" Establishment", ""), where],
+	]
+	for line in forms:
+		if line.length() <= PILL_LINE_MAX:
+			return line
+	return forms[forms.size() - 1]
 
 
 ## GUIDE-339: life stats that show the player did something besides meditate (the derived "quiet stretch" check).

@@ -8749,3 +8749,54 @@ func test_delved_realm_keeps_the_next_floor_line() -> void:
 	var c := _realm_char(8)
 	c.secret_realms["verdant_remnant"] = {"opening": SecretRealms.opening_index(def, _remnant_day()), "floor": 1}
 	assert_false(Guidance._secret_realm_line(c, d, def, "misty_forest", _remnant_day()).contains("floor 1 "))
+
+## SIM-076: the pill line leads the card once the purse covers the pill, and is silent otherwise.
+func test_pill_buy_line_in_top_three() -> void:
+	var d := data()
+	var c := _qr(7, 400)
+	var line := Guidance.pill_buy_line(c, d, "qingshi_village")
+	assert_true(line.begins_with("Buy Foundation Establishment Pill at Wandering Merchant"), line)
+	assert_true(line.contains("(300 stones)"), line)
+	var card := Guidance.hints(c, d, 1.0, 12, {}, {}, "qingshi_village", 100)
+	assert_true(card.slice(0, 3).has(line), str(card.slice(0, 3)))
+	assert_true(Guidance.pill_buy_line(c, d, "azure_peak").contains("in Qingshi Village ("), Guidance.pill_buy_line(c, d, "azure_peak"))
+
+
+func test_pill_buy_line_needs_stones_and_no_pill() -> void:
+	var d := data()
+	assert_eq(Guidance.pill_buy_line(_qr(7, 200), d, "qingshi_village"), "")
+	assert_true(Guidance.pill_saving_goal(_qr(7, 200), d).begins_with("Save for"))
+	var held := _qr(7, 400)
+	held.add_item("foundation_establishment_pill", 1)
+	assert_eq(Guidance.pill_buy_line(held, d, "qingshi_village"), "")
+	assert_eq(Guidance.pill_buy_line(_qr(2, 400), d, "qingshi_village"), "")
+
+
+func test_pill_buy_line_gives_the_treasury_claim_when_affordable() -> void:
+	var d := data()
+	var c := _sect_qr("azure_cloud_sect", 1, 600, 0)
+	assert_true(Guidance.pill_buy_line(c, d, "azure_peak").begins_with("Claim a Foundation Establishment Pill"), Guidance.pill_buy_line(c, d, "azure_peak"))
+
+
+## SIM-076: every form of the pill line fits the card (84 chars) and names the place and price from data.
+func test_pill_buy_line_length_over_start_regions() -> void:
+	var d := data()
+	for stage in [7, 8, 9]:
+		for id: String in d.regions:
+			var line := Guidance.pill_buy_line(_qr(stage, 2000), d, id)
+			if line == "":
+				continue
+			assert_true(line.length() <= 84, "%s: %s" % [id, line])
+			assert_true(line.contains("stones"), line)
+			assert_true(line.contains(" at "), line)
+
+
+func test_pill_buy_line_price_boundary() -> void:
+	var d := data()
+	var price := 300
+	for id in ["qingshi_village"]:
+		var line := Guidance.pill_buy_line(_qr(8, 2000), d, id)
+		assert_true(line.contains("(%d stones)" % Guidance.merchant_price(_qr(8, 2000), d, id, "foundation_establishment_pill")), line)
+		price = Guidance.merchant_price(_qr(8, 2000), d, id, "foundation_establishment_pill")
+	assert_eq(Guidance.pill_buy_line(_qr(8, price - 1), d, "qingshi_village"), "")
+	assert_true(Guidance.pill_buy_line(_qr(8, price), d, "qingshi_village") != "")
