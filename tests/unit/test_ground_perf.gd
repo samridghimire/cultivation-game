@@ -63,7 +63,7 @@ func test_paved_winter_identical() -> void:
 
 
 func test_paved_summer_identical() -> void:
-	_check("paved_summer", _paved("Summer"), "5b91670d541a6fbbc16cc469c35a77a156a07fb8d726411c5637af3013a78073")
+	_check("paved_summer", _paved("Summer"), "3bff1f4f1b78806286c45c5e96834946bd0b54b3d0236dc1b61bad2c83bbb1ac")
 
 
 func test_profiling_off_by_default() -> void:

@@ -187,6 +187,10 @@ static func ground_image(base: Color, rid: String, size_px: Vector2i, flowers: b
 		t0 = Time.get_ticks_usec() if profiling else 0
 		_alpine_life(img, rid, season, meadow_density(life.get("alpine_meadow", false)), life.get("trails", []))  # GFX-175, GFX-187
 		_prof("alpine_life", t0)
+	if style == "paved" and paved_verge_amount(season) > 0.0:
+		t0 = Time.get_ticks_usec() if profiling else 0
+		_paved_verges(img, base, rid, season, zones)  # GFX-315
+		_prof("paved_verges", t0)
 	var summer: Image = img.duplicate() if season == "Winter" and style == "paved" and not zones.is_empty() else null
 	t0 = Time.get_ticks_usec() if profiling else 0
 	var moss := scree_moss_amount(style, season)
@@ -1159,6 +1163,52 @@ static func scree_moss_amount(style: String, season: String) -> float:
 		"Spring":
 			return SCREE_SPRING_EXTRA
 	return 0.0
+
+
+## GFX-315: how much grass a paved market's bare earth grows in `season` (1 = full green verges, 0 = none).
+static func paved_verge_amount(season: String) -> float:
+	match season:
+		"Summer":
+			return 1.0
+		"Spring":
+			return 0.8
+		"Autumn":
+			return 0.35
+	return 0.0
+
+
+## GFX-315: tuft clumps and lone tufts (x, y, height) on the earth between a paved market's squares:
+## pure hashes of the region id; none lands inside a paved zone. `amount` scales the count.
+static func paved_verge_tufts(rid: String, size_px: Vector2i, zones: Array, amount: float) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var area := float(size_px.x * size_px.y) / 1000000.0
+	var n := int(area * 1500.0 * amount)
+	var sd := _seed_of(rid, "|verge")
+	for i in n:
+		var r := _ihash(sd, i, 0)
+		var x := int(_ihash(sd, i, 1) % maxi(size_px.x, 1))
+		var y := int(_ihash(sd, i, 2) % maxi(size_px.y, 1))
+		var clump := 1 + (r / 64) % 5 if i % 3 == 0 else 1
+		for j in clump:
+			var rj := _ihash(sd, i, 3 + j)
+			var tx := clampi(x + int(rj % 21) - 10 if j > 0 else x, 0, size_px.x - 1)
+			var ty := clampi(y + int((rj / 64) % 13) - 6 if j > 0 else y, 0, size_px.y - 1)
+			if not in_paved_zone(zones, rid, tx, ty, 3.0):
+				out.append(Vector3(tx, ty, 4 + (rj / 4096) % 4))
+	return out
+
+
+static func _paved_verges(img: Image, base: Color, rid: String, season: String, zones: Array) -> void:
+	var size_px := Vector2i(img.get_width(), img.get_height())
+	var green := Color("5f8a3e") if season != "Autumn" else Color("8a7a3c")
+	var tip := green.lightened(0.22)
+	var tufts := paved_verge_tufts(rid, size_px, zones, paved_verge_amount(season))
+	for i in tufts.size():
+		var t := tufts[i]
+		_tuft(img, int(t.x), int(t.y), int(t.z), green, tip)
+		if season != "Autumn" and i % 9 == 0:
+			var c: Color = FLOWER_COLORS[(i / 9) % FLOWER_COLORS.size()] if season == "Summer" else Color("f4efe0")
+			_set_clipped(img, int(t.x) + 2, int(t.y) - 2, c)
 
 
 static func _mean_luma(img: Image) -> float:
