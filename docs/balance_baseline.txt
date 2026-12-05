@@ -1422,85 +1422,85 @@ Economy sim: 50 lives per profession, income 1 month in 4, 3.0 violent deaths pe
   Body-Void Union Pill costs 8000000 spirit stones
   Great Vehicle Pill costs 20000000 spirit stones
   Heavenly Tribulation Pill costs 50000000 spirit stones
-Alchemist (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 8436, left 3209 stones
+Alchemist (rank 0.0 at the end): avg final realm 2.02 (~Foundation Establishment); earned 10161, left 2908 stones
     Foundation Establishment: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Core Formation: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Nascent Soul: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 2347, attempts without a pill 1938; lives bought 202 (dearest 6400); ended for good 6 (avg age 165), old age 44
-    income (all lives): work 50 mo / 900 stones, craft 0 mo / 0 stones, gather 14 mo / 999 stones, sect 25371 mo / 1065490 stones (stipends 667396)
-    sect missions / work stones per income month: 15.7 / 18.0 = 0.87x
-    spent: gear 0, clinic 63030; savings alone covered the Core Forming Pill at the Foundation peak for 14/50; pills bought with contribution 2112; avg sect rank 2.0, contribution 141032
-Blacksmith (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 8436, left 3209 stones
-    Foundation Establishment: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Core Formation: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Nascent Soul: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 2347, attempts without a pill 1938; lives bought 202 (dearest 6400); ended for good 6 (avg age 165), old age 44
-    income (all lives): work 50 mo / 900 stones, craft 0 mo / 0 stones, gather 14 mo / 999 stones, sect 25371 mo / 1065490 stones (stipends 667396)
-    sect missions / work stones per income month: 15.7 / 18.0 = 0.87x
-    spent: gear 0, clinic 63030; savings alone covered the Core Forming Pill at the Foundation peak for 14/50; pills bought with contribution 2112; avg sect rank 2.0, contribution 141032
-Talisman Master (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 8252, left 3298 stones
-    Foundation Establishment: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Core Formation: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Nascent Soul: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 2316, attempts without a pill 2220; lives bought 182 (dearest 6400); ended for good 9 (avg age 167), old age 41
-    income (all lives): work 51 mo / 765 stones, craft 0 mo / 0 stones, gather 17 mo / 1158 stones, sect 25009 mo / 1048480 stones (stipends 658388)
-    sect missions / work stones per income month: 15.6 / 15.0 = 1.04x
-    spent: gear 0, clinic 81520; savings alone covered the Core Forming Pill at the Foundation peak for 14/50; pills bought with contribution 2086; avg sect rank 2.0, contribution 138884
-Array Master (rank 0.0 at the end): avg final realm 2.02 (~Foundation Establishment); earned 8725, left 3459 stones
-    Foundation Establishment: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Core Formation: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
+    Core Formation: 50/50 lives reached the bottleneck, 49 could afford the pill on the first attempt
     Nascent Soul: 1/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 2387, attempts without a pill 2457; lives bought 177 (dearest 25600); ended for good 3 (avg age 171), old age 47
-    income (all lives): work 50 mo / 1050 stones, craft 0 mo / 0 stones, gather 9 mo / 670 stones, sect 26523 mo / 1203606 stones (stipends 787540)
-    sect missions / work stones per income month: 15.7 / 21.0 = 0.75x
-    spent: gear 0, clinic 44680; savings alone covered the Core Forming Pill at the Foundation peak for 9/50; pills bought with contribution 2123; avg sect rank 2.0, contribution 147832
-Doctor (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 8252, left 3298 stones
+    pills 2866, attempts without a pill 2592; lives bought 215 (dearest 6400); ended for good 14 (avg age 196), old age 36
+    income (all lives): work 55 mo / 990 stones, craft 0 mo / 0 stones, gather 13 mo / 759 stones, sect 30815 mo / 1357003 stones (stipends 869860)
+    sect missions / work stones per income month: 15.8 / 18.0 = 0.88x
+    spent: gear 0, clinic 81630; savings alone covered the Core Forming Pill at the Foundation peak for 15/50; pills bought with contribution 2553; avg sect rank 2.0, contribution 171620
+Blacksmith (rank 0.0 at the end): avg final realm 2.02 (~Foundation Establishment); earned 10161, left 2908 stones
     Foundation Establishment: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Core Formation: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Nascent Soul: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Core Formation: 50/50 lives reached the bottleneck, 49 could afford the pill on the first attempt
+    Nascent Soul: 1/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 2316, attempts without a pill 2220; lives bought 182 (dearest 6400); ended for good 9 (avg age 167), old age 41
-    income (all lives): work 51 mo / 765 stones, craft 0 mo / 0 stones, gather 17 mo / 1158 stones, sect 25009 mo / 1048480 stones (stipends 658388)
-    sect missions / work stones per income month: 15.6 / 15.0 = 1.04x
-    spent: gear 0, clinic 81520; savings alone covered the Core Forming Pill at the Foundation peak for 14/50; pills bought with contribution 2086; avg sect rank 2.0, contribution 138884
-Beast Tamer (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 8252, left 3298 stones
+    pills 2866, attempts without a pill 2592; lives bought 215 (dearest 6400); ended for good 14 (avg age 196), old age 36
+    income (all lives): work 55 mo / 990 stones, craft 0 mo / 0 stones, gather 13 mo / 759 stones, sect 30815 mo / 1357003 stones (stipends 869860)
+    sect missions / work stones per income month: 15.8 / 18.0 = 0.88x
+    spent: gear 0, clinic 81630; savings alone covered the Core Forming Pill at the Foundation peak for 15/50; pills bought with contribution 2553; avg sect rank 2.0, contribution 171620
+Talisman Master (rank 0.0 at the end): avg final realm 2.04 (~Foundation Establishment); earned 10909, left 4108 stones
     Foundation Establishment: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
     Core Formation: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
-    Nascent Soul: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Nascent Soul: 2/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 2316, attempts without a pill 2220; lives bought 182 (dearest 6400); ended for good 9 (avg age 167), old age 41
-    income (all lives): work 51 mo / 765 stones, craft 0 mo / 0 stones, gather 17 mo / 1158 stones, sect 25009 mo / 1048480 stones (stipends 658388)
+    pills 2846, attempts without a pill 1915; lives bought 248 (dearest 12800); ended for good 12 (avg age 246), old age 38
+    income (all lives): work 51 mo / 765 stones, craft 0 mo / 0 stones, gather 22 mo / 1632 stones, sect 33106 mo / 1543358 stones (stipends 1027976)
     sect missions / work stones per income month: 15.6 / 15.0 = 1.04x
-    spent: gear 0, clinic 81520; savings alone covered the Core Forming Pill at the Foundation peak for 14/50; pills bought with contribution 2086; avg sect rank 2.0, contribution 138884
-Net stones per sect mission over all lives (top 12): gather_spirit_herbs 1201432, procure_azure_crystal 887958, carry_goods_to_market 304584, forge_militia_swords 87450, fill_herb_order 18255, alchemist_rare_order 15640, tally_the_stockroom 15406, auction_consignment 5360
+    spent: gear 0, clinic 119250; savings alone covered the Core Forming Pill at the Foundation peak for 23/50; pills bought with contribution 2576; avg sect rank 2.0, contribution 184862
+Array Master (rank 0.0 at the end): avg final realm 2.04 (~Foundation Establishment); earned 10645, left 2509 stones
+    Foundation Establishment: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
+    Core Formation: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
+    Nascent Soul: 2/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    pills 3018, attempts without a pill 2625; lives bought 227 (dearest 25600); ended for good 11 (avg age 235), old age 39
+    income (all lives): work 50 mo / 1050 stones, craft 0 mo / 0 stones, gather 15 mo / 946 stones, sect 32268 mo / 1441222 stones (stipends 929072)
+    sect missions / work stones per income month: 15.9 / 21.0 = 0.76x
+    spent: gear 0, clinic 57260; savings alone covered the Core Forming Pill at the Foundation peak for 12/50; pills bought with contribution 2678; avg sect rank 2.0, contribution 180253
+Doctor (rank 0.0 at the end): avg final realm 2.04 (~Foundation Establishment); earned 10909, left 4108 stones
+    Foundation Establishment: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
+    Core Formation: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
+    Nascent Soul: 2/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    pills 2846, attempts without a pill 1915; lives bought 248 (dearest 12800); ended for good 12 (avg age 246), old age 38
+    income (all lives): work 51 mo / 765 stones, craft 0 mo / 0 stones, gather 22 mo / 1632 stones, sect 33106 mo / 1543358 stones (stipends 1027976)
+    sect missions / work stones per income month: 15.6 / 15.0 = 1.04x
+    spent: gear 0, clinic 119250; savings alone covered the Core Forming Pill at the Foundation peak for 23/50; pills bought with contribution 2576; avg sect rank 2.0, contribution 184862
+Beast Tamer (rank 0.0 at the end): avg final realm 2.04 (~Foundation Establishment); earned 10909, left 4108 stones
+    Foundation Establishment: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
+    Core Formation: 50/50 lives reached the bottleneck, 50 could afford the pill on the first attempt
+    Nascent Soul: 2/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    pills 2846, attempts without a pill 1915; lives bought 248 (dearest 12800); ended for good 12 (avg age 246), old age 38
+    income (all lives): work 51 mo / 765 stones, craft 0 mo / 0 stones, gather 22 mo / 1632 stones, sect 33106 mo / 1543358 stones (stipends 1027976)
+    sect missions / work stones per income month: 15.6 / 15.0 = 1.04x
+    spent: gear 0, clinic 119250; savings alone covered the Core Forming Pill at the Foundation peak for 23/50; pills bought with contribution 2576; avg sect rank 2.0, contribution 184862
+Net stones per sect mission over all lives (top 12): gather_spirit_herbs 1527488, procure_azure_crystal 1128696, carry_goods_to_market 386432, forge_militia_swords 103900, fill_herb_order 17370, tally_the_stockroom 17026, alchemist_rare_order 15160, auction_consignment 12320
 
 ## economy, bounty hunter (seeds 1-10, 12 months)
 
@@ -1736,41 +1736,41 @@ New days per month (median over seeds): 10 8 6 7 5 7 8 6 10 9 6 3 0
 
 Quiet stretches, hints policy, 10 seeds, 365 days
   [SECT-036] day 63: trial odds 0 in 100
-  seed  1:  36 new days, longest stretch  70 days
+  seed  1:  37 new days, longest stretch  70 days
   [SECT-036] day 70: trial odds 0 in 100
-  seed  2:  33 new days, longest stretch  68 days
+  seed  2:  37 new days, longest stretch  38 days
   [SECT-036] day 63: trial odds 0 in 100
-  seed  3:  39 new days, longest stretch  43 days
+  seed  3:  40 new days, longest stretch  43 days
   [SECT-036] day 70: trial odds 0 in 100
   seed  4:  33 new days, longest stretch  76 days
   [SECT-036] day 63: trial odds 3 in 100
-  seed  5:  41 new days, longest stretch  31 days
+  seed  5:  42 new days, longest stretch  31 days
   [SECT-036] day 63: trial odds 5 in 100
-  seed  6:  35 new days, longest stretch  40 days
+  seed  6:  36 new days, longest stretch  40 days
   [SECT-036] day 63: trial odds 1 in 100
-  seed  7:  37 new days, longest stretch  49 days
+  seed  7:  38 new days, longest stretch  49 days
   [SECT-036] day 63: trial odds 0 in 100
   seed  8:  33 new days, longest stretch  52 days
   [SECT-036] day 63: trial odds 0 in 100
   seed  9:  33 new days, longest stretch  60 days
   [SECT-036] day 63: trial odds 0 in 100
-  seed 10:  35 new days, longest stretch  83 days
-SIM-015 sect: 388 sect months over 10 seeds, 44 stipends skipped for missed duty (duty met 344 months); realms at end: ["1.6", "1.8", "1.7", "1.6", "2.2", "1.6", "1.8", "1.8", "1.5", "1.8"]
-Stretch (days between new things): median 6, max 83; median of per-seed medians 6, of per-seed maxes 60
+  seed 10:  36 new days, longest stretch  76 days
+SIM-015 sect: 388 sect months over 10 seeds, 43 stipends skipped for missed duty (duty met 345 months); realms at end: ["1.6", "1.8", "1.7", "1.6", "2.2", "1.6", "1.8", "1.8", "1.5", "1.8"]
+Stretch (days between new things): median 6, max 76; median of per-seed medians 6, of per-seed maxes 52
 New days per month (median over seeds): 8 7 6 3 2 2 1 1 1 2 1 1 0
-  longest 1: seed 10, days 282-365 (83 days), months 10-13, actions: meditate,explore,trial,unseal
-  longest 2: seed 4, days 280-356 (76 days), months 10-12, actions: meditate,explore
+  longest 1: seed 4, days 280-356 (76 days), months 10-12, actions: meditate,explore
+  longest 2: seed 10, days 282-358 (76 days), months 10-12, actions: meditate,explore,trial
   longest 3: seed 1, days 223-293 (70 days), months 8-10, actions: meditate,explore,trial,heal
 
-Hints player: 520 weeks, 255 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 74, "sect_report": 10, "teacher": 10, "explore": 20, "unseal": 20, "lecture": 30, "lend": 21, "spar": 10, "congratulate": 7, "trial": 14, "heal": 6, "home_call": 2, "outing": 1 }
-  unactionable x326: Goal: Learn a fighting style
-  unactionable x170: Lecture at the Azure Cloud Hall: this
-  unactionable x79: Claim a Foundation Establishment Pill (+N
-  unactionable x65: Treat your injuries: the Cliffside Hermit
+Hints player: 520 weeks, 252 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 75, "sect_report": 10, "teacher": 10, "explore": 20, "unseal": 20, "lecture": 30, "lend": 21, "spar": 10, "congratulate": 7, "trial": 14, "heal": 6, "home_call": 2, "outing": 2, "breakthrough": 1 }
+  unactionable x324: Goal: Learn a fighting style
+  unactionable x199: Lecture at the Azure Cloud Hall: this
+  unactionable x77: Home to Qingshi (Nd): Winter: Ice Perch
+  unactionable x64: Treat your injuries: the Cliffside Hermit
   unactionable x62: Sit with Bai Qingwu
   acted x30: Goal: Learn a fighting style
   acted x30: Lecture at the Azure Cloud Hall: this
-  acted x22: Your sect duty is N / N contribution with N days left this month. Swee
+  acted x23: Your sect duty is N / N contribution with N days left this month. Swee
   acted x21: Become friends: lend Bai Qingwu a hand
   acted x20: Sect mission ready: Escort Mortal Villagers (N contribution to the nex
 
@@ -1779,42 +1779,42 @@ Hints player: 520 weeks, 255 meditated with nothing to act on (0 of them prepari
 
 Quiet stretches, hints policy, 4 seeds, 1095 days
   [SECT-036] day 63: trial odds 0 in 100
-  seed  1:  61 new days, longest stretch  77 days
-  seed  1 realm.stage at day: { 365: "1.6", 730: "1.8" }
+  seed  1:  59 new days, longest stretch 102 days
+  seed  1 realm.stage at day: { 365: "1.6", 730: "2.0" }
   [SECT-036] day 70: trial odds 0 in 100
-  seed  2:  59 new days, longest stretch  82 days
-  seed  2 realm.stage at day: { 365: "1.8", 730: "2.2" }
+  seed  2:  59 new days, longest stretch 117 days
+  seed  2 realm.stage at day: { 365: "1.8", 730: "2.3" }
   [SECT-036] day 63: trial odds 0 in 100
-  seed  3:  60 new days, longest stretch 111 days
-  seed  3 realm.stage at day: { 365: "1.7", 730: "2.0" }
+  seed  3:  62 new days, longest stretch 118 days
+  seed  3 realm.stage at day: { 365: "1.7", 730: "2.1" }
   [SECT-036] day 70: trial odds 0 in 100
-  seed  4:  59 new days, longest stretch  99 days
+  seed  4:  55 new days, longest stretch  99 days
   seed  4 realm.stage at day: { 365: "1.6", 730: "1.8" }
-SIM-015 sect: 148 sect months over 4 seeds, 30 stipends skipped for missed duty (duty met 118 months); realms at end: ["2.1", "2.3", "2.2", "2.1"]
-Stretch (days between new things): median 8, max 111; median of per-seed medians 9, of per-seed maxes 99
-New days per month (median over seeds): 8 7 7 3 2 2 2 1 1 2 1 1 2 1 1 1 1 2 2 2 2 1 2 1 2 1 2 1 0 1 2 1 0 0 0 0 0
-  longest 1: seed 3, days 765-876 (111 days), months 26-30, actions: meditate,explore,mission
-  longest 2: seed 4, days 356-455 (99 days), months 12-16, actions: meditate,explore,unseal
-  longest 3: seed 4, days 455-544 (89 days), months 16-19, actions: meditate,explore,trial,heal
+SIM-015 sect: 148 sect months over 4 seeds, 37 stipends skipped for missed duty (duty met 111 months); realms at end: ["2.2", "2.3", "2.2", "2.1"]
+Stretch (days between new things): median 9, max 118; median of per-seed medians 10, of per-seed maxes 117
+New days per month (median over seeds): 8 7 7 3 2 2 2 1 1 2 2 1 1 1 2 1 2 1 2 2 2 1 1 1 1 2 1 1 1 1 2 1 1 1 0 0 0
+  longest 1: seed 3, days 748-866 (118 days), months 25-29, actions: meditate,explore,mission
+  longest 2: seed 2, days 838-955 (117 days), months 28-32, actions: meditate,explore,mission,breakthrough
+  longest 3: seed 1, days 764-866 (102 days), months 26-29, actions: meditate,explore,mission
 
-Hints player: 592 weeks, 413 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 4, "forage": 4, "fish": 4, "cook": 4, "mission": 80, "sect_report": 4, "teacher": 4, "explore": 8, "unseal": 14, "lecture": 12, "lend": 8, "spar": 4, "congratulate": 3, "trial": 6, "heal": 7, "home_call": 2, "breakthrough": 7, "armor": 2, "outing": 2 }
-  unactionable x310: Lecture at the Azure Cloud Hall: this
-  unactionable x304: Goal: Learn a fighting style
-  unactionable x172: Claim a Foundation Establishment Pill (+N
-  unactionable x99: Goal: Learn a body art and wear armor
-  unactionable x57: Goal: Reach Foundation Establishment Middle
-  acted x58: Your sect duty is N / N contribution with N days left this month. Swee
+Hints player: 592 weeks, 413 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 4, "forage": 4, "fish": 4, "cook": 4, "mission": 76, "sect_report": 4, "teacher": 4, "explore": 8, "unseal": 15, "lecture": 12, "lend": 8, "spar": 4, "congratulate": 3, "trial": 6, "heal": 4, "home_call": 2, "breakthrough": 6, "outing": 8, "armor": 3 }
+  unactionable x372: Lecture at the Azure Cloud Hall: this
+  unactionable x257: Goal: Learn a fighting style
+  unactionable x84: Goal: Learn a body art and wear armor
+  unactionable x70: Goal: Win a fight against a Foundation foe
+  unactionable x59: Goal: Reach Foundation Establishment Middle
+  acted x54: Your sect duty is N / N contribution with N days left this month. Swee
   acted x12: Goal: Learn a fighting style
   acted x12: Lecture at the Azure Cloud Hall: this
+  acted x8: Autumn outing to Misty Forest: join
   acted x8: Become friends: lend Bai Qingwu a hand
-  acted x8: Sect mission ready: Escort Mortal Villagers (N contribution to the nex
 
 Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days / qi gained per activity
-  seed  1: cultivate 638/26171, travel 31/0, fights 8/120, chores/work 60/60, lend/social 11/1011, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 42/0, events/waiting 3/320 | days at QR peak 22
-  seed  2: cultivate 375/23693, travel 30/0, fights 8/0, chores/work 47/0, lend/social 11/786, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 35/0, events/waiting 2/0 | days at QR peak 22
-  seed  3: cultivate 512/22598, travel 24/0, fights 8/270, chores/work 62/510, lend/social 11/598, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 28/0, events/waiting 5/320 | days at QR peak 16
-  seed  4: cultivate 619/19842, travel 10/0, fights 9/0, chores/work 49/80, lend/social 11/559, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 14/0, events/waiting 23/635 | days at QR peak 6
-  medians (days/qi): cultivate 619/23693, travel 30/0, fights 8/120, chores/work 60/80, lend/social 11/786, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 35/0, events/waiting 5/320; days at QR peak 22
+  seed  1: cultivate 494/19734, travel 31/0, fights 8/120, chores/work 52/60, lend/social 11/1011, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 14/0, events/waiting 3/320 | days at QR peak 1
+  seed  2: cultivate 285/20274, travel 31/0, fights 8/0, chores/work 45/0, lend/social 11/786, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 21/0, events/waiting 21/15 | days at QR peak 10
+  seed  3: cultivate 479/20988, travel 24/0, fights 8/270, chores/work 60/510, lend/social 11/598, crafting 1/0, injured/resting 0/0, practise 0/0, breakthrough 21/0, events/waiting 5/320 | days at QR peak 9
+  seed  4: cultivate 623/19922, travel 10/0, fights 9/0, chores/work 47/0, lend/social 11/559, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 14/0, events/waiting 42/635 | days at QR peak 6
+  medians (days/qi): cultivate 494/20274, travel 31/0, fights 8/120, chores/work 52/60, lend/social 11/786, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 21/0, events/waiting 21/320; days at QR peak 9
 
 
 ## sect year (hints player, seeds 1-3, 365 days)
@@ -1826,10 +1826,10 @@ Sect year: azure_cloud_sect (home azure_peak), hints player, 365 days
        goal rows (day after joining, month-end check): perk never, rank_mission never, realm never, contribution never  | top hint: Your sect duty is 0 / 30 contribution with 4 days left this month. Sweep the Cloud Stair (30 contribution, 2 days) covers it.
   [SECT-036] day 73: trial odds 0 in 100
   2          53         3         7          385         0         1        11/2        18      30
-       goal rows (day after joining, month-end check): perk never, rank_mission never, realm never, contribution never  | top hint: Treat your injuries: claim a Meridian Mending Pill from your sect treasury (100 contribution, you have 385). Qi Deviation (heals in 5 months and 23 days) slows your cultivation to x0.5. Left alone they cost about 2 months and 27 days of cultivation and weaken you in fights.
+       goal rows (day after joining, month-end check): perk 243, rank_mission never, realm never, contribution never  | top hint: Treat your injuries: the Cliffside Hermit Physician treats it for 77 stones (you have 21). Qi Deviation (heals in 5 months and 23 days) slows your cultivation to x0.5. Left alone they cost about 2 months and 27 days of cultivation and weaken you in fights.
   [SECT-036] day 73: trial odds 0 in 100
   3          53         3         9          465         0         1        13/0        30      30
-       goal rows (day after joining, month-end check): perk never, rank_mission never, realm never, contribution never  | top hint: Claim a Foundation Establishment Pill (+25 percent) from the sect treasury: 250 contribution, you can claim it now.
+       goal rows (day after joining, month-end check): perk 296, rank_mission never, realm never, contribution never  | top hint: Home to Qingshi (10d): Spring task: Land 2 Silver Carp
   first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [276, 227, 234]
 
 Sect year: blood_lotus_sect (home withered_bone_marsh), hints player, 365 days
@@ -1838,8 +1838,8 @@ Sect year: blood_lotus_sect (home withered_bone_marsh), hints player, 365 days
   1           0         3         6          305         0         1        13/0        10      24
        goal rows (day after joining, month-end check): perk never, rank_mission never, realm never, contribution never  | top hint: Your sect duty is 0 / 30 contribution with 4 days left this month. Thin the Leech Swarm (45 contribution, 3 days) covers it.
   [SECT-036] day 45: trial odds 0 in 100
-  2           0         3         5          260         0         1        13/0         5      24
-       goal rows (day after joining, month-end check): perk never, rank_mission never, realm never, contribution never  | top hint: Claim a Foundation Establishment Pill (+25 percent) from the sect treasury: 250 contribution, you can claim it now.
+  2           0         3         8          445         0         1        13/0         5      24
+       goal rows (day after joining, month-end check): perk 323, rank_mission never, realm never, contribution never  | top hint: Unseal Appraising Eye in the artifact (O)
   [SECT-036] day 63: trial odds 0 in 100
   3           0         3         9          425         0         1        12/1        20      24
        goal rows (day after joining, month-end check): perk never, rank_mission never, realm never, contribution never  | top hint: Your sect duty is 0 / 30 contribution with 4 days left this month. Thin the Leech Swarm (45 contribution, 3 days) covers it.
