@@ -19,3 +19,14 @@ func test_every_misty_forest_person_has_plate_text() -> void:
 		if String(gs.data.npcs[id].get("region", "")) == "misty_forest":
 			assert_true(String(gs.data.npcs[id].get("name", "")) != "", "%s has a name" % id)
 	assert_true(Npcs.folk_role_text("Someone", region).length() > "Someone".length())
+
+
+## C-463: every region names one role, and no two regions share it.
+func test_every_region_has_a_distinct_role() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var seen: Dictionary = {}
+	for id: String in gs.data.regions:
+		var role: String = String(gs.data.regions[id].get("folk_role", ""))
+		assert_true(role != "", "%s sets folk_role" % id)
+		assert_false(seen.has(role), "%s repeats role %s" % [id, role])
+		seen[role] = true

@@ -45,7 +45,8 @@ func test_mortal_label_drops_realm() -> void:
 	var npc: Variant = load("res://src/world/interactables/npc.gd").new()
 	npc.display_name = "Qin Yan (Mortal)"
 	npc._near = true
-	assert_eq(npc.label_text(), "Qin Yan")
+	assert_true(npc.label_text().begins_with("Qin Yan"), npc.label_text())
+	assert_false(npc.label_text().contains("Mortal"), npc.label_text())
 	npc.display_name = "Qin Yan (Qi Refining, 1st Layer)"
 	assert_eq(npc.label_text(), "Qin Yan (Qi Refining, 1st Layer)")
 	npc.free()
