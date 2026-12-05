@@ -260,11 +260,16 @@ static func attempt_breakthrough(c: CharacterData, data: GameData, rng: RandomNu
 	return {"attempted": true, "success": success, "chance": chance, "realm_name": next.name, "injury": injury, "tribulation": trib, "died": bool(trib.get("died", false))}
 
 
+## LIFE-002: years of lifespan the character's techniques add (bodies and longevity methods).
+static func arts_lifespan_years(c: CharacterData, data: GameData) -> int:
+	return int(Techniques.bonus(c, data, "lifespan_years"))
+
+
 ## Total lifespan: the realm's, adjusted by Constitution, plus years gained from
 ## longevity treasures, minus years burned for power.
 static func lifespan_years(c: CharacterData, data: GameData) -> int:
 	var realm: RealmDef = data.realms[c.realm_index]
-	return realm.lifespan_years + (c.attribute("constitution") - 10) + c.lifespan_bonus_years - c.lifespan_spent_years
+	return realm.lifespan_years + (c.attribute("constitution") - 10) + c.lifespan_bonus_years - c.lifespan_spent_years + arts_lifespan_years(c, data)
 
 
 ## Whole years left before death by old age (never negative).

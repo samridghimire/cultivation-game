@@ -1107,6 +1107,8 @@ func _validate_combat() -> void:
 		for key in def.bonuses:
 			if not TechniqueDef.BONUS_KEYS.has(key):
 				load_errors.append("Technique '%s' has unknown bonus '%s'" % [def.id, key])
+		if def.bonuses.has("lifespan_years") and (def.bonuses["lifespan_years"] < 0.0 or def.bonuses["lifespan_years"] > 50.0):
+			load_errors.append("Technique '%s' lifespan_years must be 0..50 per level" % def.id)
 		if def.is_method():
 			if def.qi_rate <= 0.0:
 				load_errors.append("Method '%s' needs qi_rate > 0" % def.id)

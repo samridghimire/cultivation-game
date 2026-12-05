@@ -3,7 +3,7 @@ extends RefCounted
 ## A cultivation method, combat art or body-tempering technique. Bonuses are
 ## per mastery level and summed over every technique a character knows.
 
-const BONUS_KEYS: PackedStringArray = ["qi_mult", "attack", "defense", "max_hp", "speed"]
+const BONUS_KEYS: PackedStringArray = ["qi_mult", "attack", "defense", "max_hp", "speed", "lifespan_years"]
 
 var id := ""
 var name := ""

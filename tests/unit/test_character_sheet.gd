@@ -188,3 +188,18 @@ func test_sheet_polish_gfx034() -> void:
 	assert_false(sheet._text.get_parsed_text().contains("Fishing: Angler (12)\nFishing"), "listed once")
 	sheet.free()
 	gs.end_session()
+
+
+func test_sheet_age_line_names_the_arts_share() -> void:
+	var gs := _game_state()
+	var c := CharacterFactory.create("Tester", gs.data, seeded_rng(77), "male")
+	gs.start_session(c)
+	var sheet := CharacterSheet.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
+	sheet.open()
+	assert_false(sheet._age_label.text.contains("from arts"))
+	c.spiritual_roots = {}
+	c.techniques["stone_skin"] = {"level": 6, "xp": 0.0}
+	sheet.open()
+	assert_true(sheet._age_label.text.contains("+6 yrs from arts"), sheet._age_label.text)
+	sheet.free()
