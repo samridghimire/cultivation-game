@@ -34,11 +34,22 @@ func _is_asset_file(path: String) -> bool:
 	return not _is_licence_name(path.get_file()) and not path.get_file().to_lower().begins_with("readme")
 
 
+## True when a doc row covers the file: an exact path, or a folder row ending in "/**"
+## (a whole pack shipped under one licence, e.g. "assets/third_party/ninja_adventure/**").
+func _is_documented(file: String, documented: Array[String]) -> bool:
+	if documented.has(file):
+		return true
+	for d: String in documented:
+		if d.ends_with("/**") and file.begins_with(d.trim_suffix("**")):
+			return true
+	return false
+
+
 ## Files (repo-relative paths) that have no row in the doc.
 func undocumented_files(files: Array[String], documented: Array[String]) -> Array[String]:
 	var out: Array[String] = []
 	for f in files:
-		if _is_asset_file(f) and not documented.has(f):
+		if _is_asset_file(f) and not _is_documented(f, documented):
 			out.append(f)
 	return out
 
@@ -92,6 +103,8 @@ func test_helpers_pass_and_fail_each_rule() -> void:
 	var files: Array[String] = ["assets/third_party/kenney/LICENSE.txt", "assets/third_party/kenney/a.png", "assets/third_party/kenney/a.png.import"]
 	assert_eq(undocumented_files(files, ["assets/third_party/kenney/a.png"]).size(), 0)
 	assert_eq(undocumented_files(files, []), ["assets/third_party/kenney/a.png"])
+	assert_eq(undocumented_files(files, ["assets/third_party/kenney/**"]).size(), 0, "a folder row covers the pack")
+	assert_eq(undocumented_files(files, ["assets/third_party/ken/**"]), ["assets/third_party/kenney/a.png"], "a folder row is a path prefix, not a name prefix")
 	var ids: Array[String] = ["kenney"]
 	var ok := {"p": {"pack": "kenney", "path": "res://assets/third_party/kenney/a.png"}}
 	assert_eq(sprite_problems(ok, ids).size(), 0)
