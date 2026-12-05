@@ -166,7 +166,7 @@ func test_companion_chip_only_on_invite_day() -> void:
 ## WU-429: the guide card keeps whole entries and never ends mid-word.
 func test_cut_entries_keeps_whole_entries() -> void:
 	var font := ThemeDB.fallback_font
-	var entries := PackedStringArray(["> Short one.", "> Look for the Manual: Iron Fist (Sold at Wandering Merchant stall near the old gate)", "> Third hint.", "> Fourth hint.", "> Fifth hint."])
+	var entries := PackedStringArray(["> Short one.", "> Look for the Manual: Iron Fist (Sold at Merchant Sun stall near the old gate)", "> Third hint.", "> Fourth hint.", "> Fifth hint."])
 	var cut := HudScript.cut_entries(entries, font, 14, 316.0, 4)
 	assert_true(cut.size() <= 4 + 1)
 	assert_eq(cut[cut.size() - 1], "More in the Journal (J)")

@@ -57,7 +57,7 @@ func test_headman_chores_pay_once() -> void:
 	gs.end_session()
 
 
-## C-391: the Porters' Foreman in Fallen Star Market pays for an easy first fight (stray dogs), repeatable after a cooldown.
+## C-391: the Porters' Foreman Hu in Fallen Star Market pays for an easy first fight (stray dogs), repeatable after a cooldown.
 func test_market_dog_chore_is_an_easy_first_fight() -> void:
 	var gs := _root().get_node("GameState")
 	var c := CharacterFactory.create("Newcomer", gs.data, seeded_rng(9))
@@ -371,7 +371,7 @@ func test_note_milestones_records_lesson_and_friend_scene() -> void:
 func test_parse_needs_line() -> void:
 	var FirstHour := preload("res://tests/sim/first_hour.gd")
 	var d: GameData = data()
-	var line := "Your Qi Pill needs %s: the Wandering Merchant sells them for 4 stones each." % Items.item_plural(d, "dew_grass", 2)
+	var line := "Your Qi Pill needs %s: the Merchant Sun sells them for 4 stones each." % Items.item_plural(d, "dew_grass", 2)
 	var info: Dictionary = FirstHour.parse_needs_line(d, line)
 	assert_eq(String(info.get("item_id", "")), "dew_grass", "item parsed from its plural")
 	assert_eq(int(info.get("price", 0)), 4, "price parsed")

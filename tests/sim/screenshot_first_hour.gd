@@ -1149,7 +1149,7 @@ func _start() -> void:
 				gs.pending_encounter = enc_id
 				hud.get("_encounter").open(), "close": hud.get("_encounter").close})
 			break
-	# WU-404: the Wandering Merchant's list with its GFX-019 icons.
+	# WU-404: the Merchant Sun's list with its GFX-019 icons.
 	var merchant := _find_script("merchant.gd")
 	if merchant != null:
 		var shop_menu: Control = hud.get("_choice_menu")
@@ -1158,7 +1158,7 @@ func _start() -> void:
 	var shop: Control = hud.get("_shop")
 	shots.append({"name": "shop", "open": func() -> void:
 		hud.get("_banner").visible = false
-		root.get_node("EventBus").shop_requested.emit("Wandering Merchant", 0, [], "", []), "close": shop.close})
+		root.get_node("EventBus").shop_requested.emit("Merchant Sun", 0, [], "", []), "close": shop.close})
 	if OS.get_cmdline_user_args().has("--meditate"):  # GFX-213
 		var skip: Control = hud.get("_time_skip")
 		shots.append({"name": "meditate", "open": func() -> void:

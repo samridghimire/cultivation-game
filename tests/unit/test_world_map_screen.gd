@@ -37,7 +37,7 @@ func test_route_days_label_uses_travel_speed() -> void:
 
 func test_place_names_skip_travel_points() -> void:
 	var names := WorldMapScreen.place_names(data(), "qingshi_village")
-	assert_true(names.has("Wandering Merchant"))
+	assert_true(names.has("Merchant Sun"))
 	assert_false(names.has("Village Gate"))
 
 

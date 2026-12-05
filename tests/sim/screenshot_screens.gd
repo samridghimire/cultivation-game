@@ -11,7 +11,7 @@ extends SceneTree
 ## WU-127: append `-- --style-shots` for the fighting-style surfaces (techniques hint, Buy tab rows,
 ## Elder Mo's fighting node, a lost fight with Iron Fist 1, the journal's practice hint).
 ## WU-132: append `-- --win-shots` for "from a style to a win" (HUD fair-fight and goal lines with the
-## Wandering Merchant's scroll mark, the journal's fights section, the mission board, an inheritance
+## Merchant Sun's scroll mark, the journal's fights section, the mission board, an inheritance
 ## ground menu, the shop with a long manual row).
 ## WU-367: `--breakthrough-shots` also writes pill_rank_gate_peak/_outer (Inner Disciple at Foundation Peak: no "As Elder"; Outer Disciple at Qi Refining 9: "As Inner Disciple you could claim it").
 ## WU-145: append `-- --breakthrough-shots` for the breakthrough window of a Qi Refining 9th Layer player at
@@ -356,7 +356,7 @@ func _start_first_hour(gs: Node) -> void:
 		hud = world.get_node("HUD"), "close": end_talk})
 	shots.append({"name": "fh_hud_after_intro", "open": end_talk, "close": func() -> void: pass})
 	shots.append({"name": "fh_elder_mo", "open": func() -> void: gs.start_dialogue("elder_mo"), "close": end_talk})
-	shots.append({"name": "fh_merchant_buy", "open": func() -> void: hud.get("_shop").open("Wandering Merchant", 0, ["herb", "ore", "beast_material"]), "close": func() -> void: hud.get("_shop").close()})
+	shots.append({"name": "fh_merchant_buy", "open": func() -> void: hud.get("_shop").open("Merchant Sun", 0, ["herb", "ore", "beast_material"]), "close": func() -> void: hud.get("_shop").close()})
 	shots.append({"name": "fh_explore", "open": func() -> void: gs.explore(), "close": func() -> void:
 		hud.get("_encounter").close()
 		hud.get("_choice_menu").close()})
@@ -367,7 +367,7 @@ func _start_first_hour(gs: Node) -> void:
 		hud.get("_combat_report").close()
 		hud.get("_respawn").close()})
 	shots.append({"name": "fh_journal", "open": func() -> void: hud.get("_screens")["toggle_journal"].open(), "close": func() -> void: hud.get("_screens")["toggle_journal"].close()})
-	# WU-246: the workshop menu, the Wandering Merchant, the journal sections and the mission board as a fresh
+	# WU-246: the workshop menu, the Merchant Sun, the journal sections and the mission board as a fresh
 	# Qingshi character sees them on day 1 and after the first month (named fh_<what>_<day1|month1>_<size>.png).
 	var size_tag := "%dx%d" % [root.size.x, root.size.y]
 	var clock: Node = root.get_node("GameClock")
@@ -416,7 +416,7 @@ func _start_first_hour(gs: Node) -> void:
 		shots.append({"name": "fh_shop_%s" % tag, "open": func() -> void:
 			ensure.call()
 			hud.get("_banner").visible = false
-			ui["shop"].open("Wandering Merchant", 0, ["herb", "ore", "equipment", "manual"])
+			ui["shop"].open("Merchant Sun", 0, ["herb", "ore", "equipment", "manual"])
 			ui["shop"]._set_category("All"), "close": func() -> void: ui["shop"].close()})
 		for heading: String in ["First goals", "Next steps", "Commissions"]:
 			if heading == "Commissions" and phase == "day1":
@@ -473,7 +473,7 @@ func _start_win_shots(gs: Node) -> void:
 	shots.append({"name": "ws_inheritance_menu", "open": func() -> void: menu.open_for(ground), "close": menu.close})
 	var shop: Control = hud.get("_shop")
 	shots.append({"name": "ws_shop_manual", "open": func() -> void:
-		shop.open("Wandering Merchant", 0, ["herb", "ore", "beast_material", "scripture", "manual"])
+		shop.open("Merchant Sun", 0, ["herb", "ore", "beast_material", "scripture", "manual"])
 		shop._set_category("Manuals & Scrolls"), "close": shop.close})
 
 
@@ -1229,7 +1229,7 @@ func _start_banner_shot(gs: Node) -> void:
 ## WU-211: the HUD hint panel at its maximum setting with the longest crafter hints: the away-region
 ## herb hint (GUIDE-046/048) and the broke-crafter odd-jobs line (GUIDE-047).
 ## WU-220: also hint_mortal_nudge (GUIDE-054 "You are still a mortal" line, day 40, open order).
-## WU-244: the Wandering Merchant buy tab with an "(upgrade)" armor row and an affordable body-art manual.
+## WU-244: the Merchant Sun buy tab with an "(upgrade)" armor row and an affordable body-art manual.
 func _start_shop_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -1244,7 +1244,7 @@ func _start_shop_shot(gs: Node) -> void:
 	hud = world.get_node("HUD")
 	var shop: Control = hud.get("_shop")
 	shots.append({"name": "shop_upgrade_tag", "open": func() -> void:
-		shop.open("Wandering Merchant", 0, ["herb", "ore", "equipment", "manual"])
+		shop.open("Merchant Sun", 0, ["herb", "ore", "equipment", "manual"])
 		shop._set_category("All"), "close": shop.close})
 	# WU-263: Heavenforge Smithy in Fallen Star Market: affordable "(upgrade)" armor next to unmarked rows (worse or too dear).
 	shots.append({"name": "shop_smithy_upgrade", "open": func() -> void:
@@ -1254,14 +1254,14 @@ func _start_shop_shot(gs: Node) -> void:
 	# WU-260: a Qingshi merchant that sells no gear points at the smithy.
 	shots.append({"name": "shop_gear_elsewhere", "open": func() -> void:
 		gs.current_region = "qingshi_village"
-		shop.open("Wandering Merchant", 0, ["herb", "ore"])
+		shop.open("Merchant Sun", 0, ["herb", "ore"])
 		shop._set_category("All"), "close": shop.close})
 	# WU-312: the Sell tab says a sect mission wants the Spirit Herbs.
 	shots.append({"name": "shop_sell_wanted", "open": func() -> void:
 		gs.current_region = "qingshi_village"
 		c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 0}
 		c.inventory = {"spirit_herb": 3, "spirit_stone": 20}
-		shop.open("Wandering Merchant", 0, ["herb", "ore"])
+		shop.open("Merchant Sun", 0, ["herb", "ore"])
 		shop._set_tab(true)
 		shop._select("spirit_herb"), "close": shop.close})
 	# WU-314: the Buy tab says what a Qi Gathering Pill is worth in meditation.
@@ -1269,7 +1269,7 @@ func _start_shop_shot(gs: Node) -> void:
 		gs.current_region = "qingshi_village"
 		c.realm_index = 0
 		c.inventory = {"spirit_stone": 300}
-		shop.open("Wandering Merchant", 0, ["herb", "ore"])
+		shop.open("Merchant Sun", 0, ["herb", "ore"])
 		shop._set_tab(false)
 		shop._select("qi_gathering_pill"), "close": shop.close})
 	# WU-375: a Qi Refining buyer sees which pills are beyond their realm.
@@ -1307,7 +1307,7 @@ func _start_shop_shot(gs: Node) -> void:
 		c.stage = 2
 		c.artifact_lives = lives
 		c.inventory = {"spirit_stone": 120}
-		shop.open("Wandering Merchant", 0, ["herb", "ore"])
+		shop.open("Merchant Sun", 0, ["herb", "ore"])
 		shop._set_tab(false)
 		shop._select("fox_spirit_pill")
 	var restore_recharge := func() -> void:
@@ -3136,7 +3136,7 @@ func _start_hint_shot(gs: Node) -> void:
 		await root.get_tree().process_frame
 		hud.get("_banner").visible = false
 		var kj: Control = hud.get("_screens")["toggle_journal"]
-		var sell_line := "Sell your ore to the Wandering Merchant here (about %d stones) first." % int(kept_offer["total"])
+		var sell_line := "Sell your ore to the Merchant Sun here (about %d stones) first." % int(kept_offer["total"])
 		kj.open()
 		await _scroll_to_text(kj, sell_line)
 		var kparsed: String = (kj.get("_text") as RichTextLabel).get_parsed_text()
@@ -4096,7 +4096,7 @@ func _start_style_shots(gs: Node) -> void:
 	var techs: Control = hud.get("_screens")["toggle_techniques"]
 	var open_manual_shop := func() -> void:
 		var shop: Control = hud.get("_shop")
-		shop.open("Wandering Merchant", 0, ["herb", "ore", "beast_material", "scripture", "manual"])
+		shop.open("Merchant Sun", 0, ["herb", "ore", "beast_material", "scripture", "manual"])
 		shop._set_category("Manuals & Scrolls")
 	shots.append({"name": "ss_techniques_hint", "open": techs.open, "close": techs.close})
 	shots.append({"name": "ss_shop_buy", "open": open_manual_shop, "close": func() -> void: hud.get("_shop").close()})

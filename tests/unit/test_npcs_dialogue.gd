@@ -251,7 +251,7 @@ func test_npc_errand_turn_ins_need_items_and_asked_flag() -> void:
 		assert_false(shown.call(), npc_id + ": hidden once done")
 
 
-## C-072: Elder Mo points newcomers to the Wandering Merchant's Iron Fist manual.
+## C-072: Elder Mo points newcomers to the Merchant Sun's Iron Fist manual.
 func test_elder_mo_points_to_iron_fist() -> void:
 	var mo: Dictionary = data().dialogues["elder_mo"]
 	assert_true(String(mo["nodes"]["fighting"]["text"]).contains("Iron Fist"))

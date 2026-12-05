@@ -146,7 +146,7 @@ const GENERIC_SOURCE_NOTE := "dropped by creatures, found exploring"
 
 ## The shop/gather/fishing lines of `Items.sources` for `item_id`, nearest first: this region,
 ## then by road days from `region_id`, then name; the generic kinds (drops, rewards) are dropped.
-## Each entry is the place phrase without its verb ("Village Herb Seller (here)"); returns at most `limit`
+## Each entry is the place phrase without its verb ("Herb Seller Lin (here)"); returns at most `limit`
 ## (-1 = all). WU-492.
 static func nearest_sources(c: CharacterData, data: GameData, item_id: String, region_id: String = "", limit: int = 2, skip_place: String = "") -> Array[String]:
 	var days_to := {}

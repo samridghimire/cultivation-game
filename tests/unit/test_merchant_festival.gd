@@ -59,7 +59,7 @@ func test_rumors_refusal_opens_no_gossip_window() -> void:
 func test_manual_mark_follows_first_combat_manual() -> void:
 	var gd := data()
 	var c := new_character()
-	assert_true(MerchantScript.shows_manual_mark(c, gd, "qingshi_village", "Wandering Merchant"), "Wandering Merchant")
-	assert_false(MerchantScript.shows_manual_mark(c, gd, "qingshi_village", "Village Herb Seller"), "herb seller")
+	assert_true(MerchantScript.shows_manual_mark(c, gd, "qingshi_village", "Merchant Sun"), "Merchant Sun")
+	assert_false(MerchantScript.shows_manual_mark(c, gd, "qingshi_village", "Herb Seller Lin"), "herb seller")
 	Techniques.learn(c, gd, "iron_fist")
-	assert_false(MerchantScript.shows_manual_mark(c, gd, "qingshi_village", "Wandering Merchant"), "gone once a style is known")
+	assert_false(MerchantScript.shows_manual_mark(c, gd, "qingshi_village", "Merchant Sun"), "gone once a style is known")

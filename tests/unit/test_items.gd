@@ -82,7 +82,7 @@ func test_buyers_and_recipes_using() -> void:
 	var places: Array[String] = []
 	for b in Items.buyers(d, "boar_hide"):
 		places.append(b["place_name"])
-	assert_true(places.has("Wandering Merchant"), str(places))
+	assert_true(places.has("Merchant Sun"), str(places))
 	assert_true(Items.recipes_using(d, "boar_hide").has("Boar Hide Jerkin"))
 	assert_eq(Items.buyers(d, "no_such_item"), [])
 	assert_eq(Items.recipes_using(d, "no_such_item").size(), 0)

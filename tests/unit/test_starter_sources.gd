@@ -86,7 +86,7 @@ func test_every_craft_has_a_reachable_rank_one_recipe() -> void:
 		assert_true(ok, "%s has no reachable rank-1 recipe" % craft)
 
 
-## C-456: the Cloud-Stair Pedlar gives Azure Peak stones a sink: a qi pill, armor and a body art, no breakthrough pill.
+## C-456: the Pedlar Feng gives Azure Peak stones a sink: a qi pill, armor and a body art, no breakthrough pill.
 func test_azure_peak_pedlar_sells_pill_armor_body_art() -> void:
 	var sold: Array = []
 	for place: Dictionary in data().regions["azure_peak"].get("places", []):

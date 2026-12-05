@@ -154,7 +154,7 @@ func test_label_layer_sits_above_buildings() -> void:
 
 func test_hinted_names_finds_names_in_the_hint() -> void:
 	var hint := "The Village Clinic treats it for 10 stones."
-	assert_eq(Interactable.hinted_names(hint, ["Village Clinic", "Village Herb Seller"]), ["Village Clinic"])
+	assert_eq(Interactable.hinted_names(hint, ["Village Clinic", "Herb Seller Lin"]), ["Village Clinic"])
 	assert_eq(Interactable.hinted_names("", ["Village Clinic"]), [])
 
 

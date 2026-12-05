@@ -51,7 +51,7 @@ func test_stall_data_and_stock() -> void:
 
 
 func test_stall_goods_are_not_sold_by_the_village_herb_seller() -> void:
-	var seller := ShopDiscounts.place_named(_gd(), "qingshi_village", "Village Herb Seller")
+	var seller := ShopDiscounts.place_named(_gd(), "qingshi_village", "Herb Seller Lin")
 	var stock: Array = Items.shop_stock(_gd(), int(seller["max_price"]), seller["stock_tags"])
 	assert_false(stock.has("purple_cloud_mushroom"))
 	assert_false(stock.has("qi_condensing_grass"))
@@ -130,7 +130,7 @@ func test_stall_ingredient_line_counts_days() -> void:
 
 func test_close_shop_clears_seller() -> void:
 	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
-	gs.shop_name = "Village Herb Seller"
+	gs.shop_name = "Herb Seller Lin"
 	gs.close_shop()
 	assert_eq(gs.shop_name, "")
 
@@ -244,7 +244,7 @@ func test_wu445_map_line_and_shop_title_note() -> void:
 	assert_true(note.begins_with("  New today: "), note)
 	assert_eq(note.split(", ").size(), 3, "three wares")
 	assert_eq(Places.new_today_note(_region(), "Travelling Market Stall", DAY_10 + 1, _gd()), "")
-	assert_eq(Places.new_today_note(_region(), "Wandering Merchant", DAY_10, _gd()), "")
+	assert_eq(Places.new_today_note(_region(), "Merchant Sun", DAY_10, _gd()), "")
 
 
 ## MARKET-009: regular status, the extra pick, validation.

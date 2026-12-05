@@ -43,13 +43,13 @@ func test_marsh_shore_plate_clears_the_planks() -> void:
 	assert_eq(checked, 1)
 
 
-## WU-709: the marsh's Reed-Mat Scroll Seller plate sits off the boardwalk rail (it was on it).
+## WU-709: the marsh's Scroll Seller Ji plate sits off the boardwalk rail (it was on it).
 func test_marsh_scroll_seller_plate_clears_the_boardwalk() -> void:
 	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
 	var region: Dictionary = gs.data.regions["withered_bone_marsh"]
 	var checked := 0
 	for spot: Dictionary in region["places"]:
-		if spot.get("display_name", "") != "Reed-Mat Scroll Seller":
+		if spot.get("display_name", "") != "Scroll Seller Ji":
 			continue
 		checked += 1
 		for p: Array in region["map"]["paths"]:

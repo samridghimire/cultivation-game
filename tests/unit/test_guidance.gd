@@ -1101,7 +1101,7 @@ func test_sell_hint() -> void:
 	var total := Items.sell_price(d, "iron_essence") * 40
 	var hint := Guidance._sell_hint(c, d, "qingshi_village")
 	assert_true(total >= Guidance.SELL_HINT_MIN)
-	assert_true(hint.contains("Wandering Merchant"), hint)
+	assert_true(hint.contains("Merchant Sun"), hint)
 	assert_true(hint.contains("%d spirit stones" % total), hint)
 	assert_true(hint.contains("ore"), hint)
 	assert_true(Guidance.hints(c, d, 1.0, 99, {}, {}, "qingshi_village").has(hint))
@@ -1554,10 +1554,10 @@ func test_first_combat_manual_names_the_merchant_and_survives_breathing() -> voi
 	var d := data()
 	var found := Guidance.first_combat_manual(c, d, "qingshi_village")
 	assert_eq(found.get("item", ""), "manual_iron_fist")
-	assert_eq(found.get("merchant", ""), "Wandering Merchant")
+	assert_eq(found.get("merchant", ""), "Merchant Sun")
 	assert_eq(found.get("price", 0), 15)
 	var hint := Guidance.first_combat_hint(c, d, "qingshi_village")
-	assert_true(hint.contains("Wandering Merchant") and hint.contains("15 spirit stones"), hint)
+	assert_true(hint.contains("Merchant Sun") and hint.contains("15 spirit stones"), hint)
 	c.techniques = {"basic_breathing": {"level": 1, "xp": 0.0}}
 	assert_true(Guidance.first_combat_hint(c, d, "qingshi_village") != "")
 	c.inventory["spirit_stone"] = 500  # GUIDE-353: the card names a style only when it can be paid for
@@ -3371,7 +3371,7 @@ func test_thin_defence_hint_points_to_the_nearest_market() -> void:
 	assert_true(misty.contains("Village Smithy in Qingshi Village (3 days)"), misty)  # C-456, C-447
 	c.inventory = {}
 	assert_false(Guidance.thin_defence_hint(c, data(), "qingshi_village").contains("sells"), "no stones, no armor sentence")
-	# Qingshi's own Wandering Merchant sells a body manual, so no far market is named; armor already worn
+	# Qingshi's own Merchant Sun sells a body manual, so no far market is named; armor already worn
 	c.equipment = {"armor": "boar_hide_jerkin"}
 	var body := Guidance.thin_defence_hint(c, data(), "qingshi_village")
 	assert_true(body.contains("teaches one") and not body.contains("sect shop"), body)
@@ -3391,9 +3391,9 @@ func test_buy_ingredient_hint() -> void:
 	c.inventory = {"spirit_stone": 20, "spirit_herb": 2}
 	var line := Guidance.buy_ingredient_hint(c, data(), "qingshi_village")
 	assert_true(line.contains("Blank Talisman Paper"), line)
-	assert_true(line.contains("Wandering Merchant"), line)
+	assert_true(line.contains("Merchant Sun"), line)
 	assert_false(line.contains("odd jobs"), line)
-	assert_true(_has(Guidance.hints(c, data(), 1.0, 20, {}, {}, "qingshi_village", 10), "Wandering Merchant"))
+	assert_true(_has(Guidance.hints(c, data(), 1.0, 20, {}, {}, "qingshi_village", 10), "Merchant Sun"))
 	c.inventory["talisman_paper"] = 2
 	assert_eq(Guidance.buy_ingredient_hint(c, data(), "qingshi_village"), "")
 	c.inventory = {"spirit_herb": 2}
@@ -3427,10 +3427,10 @@ func test_buy_ingredient_hint_points_to_the_nearest_market() -> void:
 	c.professions["talisman_master"] = {"rank": 0, "xp": 0.0}
 	c.inventory = {"spirit_stone": 20, "dew_grass": 2}
 	var far := Guidance.buy_ingredient_hint(c, data(), "misty_forest")
-	assert_true(far.contains("Blank Talisman Paper") and far.contains("Qingshi Village") and far.contains("Wandering Merchant"), far)
+	assert_true(far.contains("Blank Talisman Paper") and far.contains("Qingshi Village") and far.contains("Merchant Sun"), far)
 	assert_true(far.contains(" in Qingshi Village ("), far)
 	var near := Guidance.buy_ingredient_hint(c, data(), "qingshi_village")
-	assert_true(near.contains("the Wandering Merchant sells them"), near)
+	assert_true(near.contains("the Merchant Sun sells them"), near)
 	assert_false(near.contains(" days"), near)
 
 
@@ -3440,7 +3440,7 @@ func test_buy_ingredient_hint_skips_gatherable_shortfalls() -> void:
 	c.professions["alchemist"] = {"rank": 0, "xp": 0.0}
 	c.inventory = {"spirit_stone": 50}
 	assert_eq(Guidance.buy_ingredient_hint(c, data(), "qingshi_village"), "")
-	assert_eq(Guidance.merchant_selling(data(), "qingshi_village", "talisman_paper"), "Wandering Merchant")
+	assert_eq(Guidance.merchant_selling(data(), "qingshi_village", "talisman_paper"), "Merchant Sun")
 
 
 func test_goal_ladder_reads_the_realm_goal_table() -> void:
@@ -3568,7 +3568,7 @@ func test_heal_source_far_clinic_names_the_way() -> void:
 	assert_true(line.contains("by way of " + Exploration.region_name(data(), hop)), line)
 	assert_true(line.contains("Village Clinic in Qingshi Village ("), line)
 	assert_false(Guidance.heal_source(c, data(), "misty_forest").contains("by way of"))
-	assert_true(Guidance.heal_source(c, data(), "azure_peak").begins_with("the Cliffside Hermit Physician treats it"))
+	assert_true(Guidance.heal_source(c, data(), "azure_peak").begins_with("the Hermit Physician Shen treats it"))
 
 
 func test_heal_source_names_the_injury_a_far_clinic_treats() -> void:
@@ -4893,8 +4893,8 @@ func test_seller_lookups_skip_closed_festival_goods() -> void:
 ## SHOP-005: only hints that send you to buy count as buy hints.
 func test_is_buy_hint_kinds() -> void:
 	assert_true(Guidance.is_buy_hint("Buy Qi Gathering Pill in Qingshi Village."))
-	assert_true(Guidance.is_buy_hint("The Wandering Merchant sells Wooden Sword for 5 stones."))
-	assert_false(Guidance.is_buy_hint("Sell your Wolf Pelt to the Wandering Merchant."))
+	assert_true(Guidance.is_buy_hint("The Merchant Sun sells Wooden Sword for 5 stones."))
+	assert_false(Guidance.is_buy_hint("Sell your Wolf Pelt to the Merchant Sun."))
 	assert_false(Guidance.is_buy_hint("Gather Moon Herb in Qingshi Village."))
 
 
@@ -5063,10 +5063,10 @@ func test_thin_defence_hint_prefers_the_sect_treasury() -> void:
 	c.sect["contribution"] = 100
 	var line := Guidance.thin_defence_hint(c, d, "qingshi_village")
 	assert_true(line.contains("your sect treasury"), line)
-	assert_false(line.contains("Wandering Merchant"), line)
+	assert_false(line.contains("Merchant Sun"), line)
 	c.sect["contribution"] = 0
 	line = Guidance.thin_defence_hint(c, d, "qingshi_village")
-	assert_true(line.contains("Wandering Merchant"), line)
+	assert_true(line.contains("Merchant Sun"), line)
 	assert_false(line.contains("your sect treasury"), line)
 	c.sect = {}
 	assert_false(Guidance.thin_defence_hint(c, d, "qingshi_village").contains("your sect treasury"))
@@ -6900,7 +6900,7 @@ func test_short_hints_fit_for_a_rogue_and_a_disciple() -> void:
 
 
 func test_short_hint_rewrites_the_fighting_style_line() -> void:
-	var line := "You know no fighting style. Manual: Iron Fist at the Wandering Merchant teaches Iron Fist for 15 spirit stones."
+	var line := "You know no fighting style. Manual: Iron Fist at the Merchant Sun teaches Iron Fist for 15 spirit stones."
 	assert_eq(Guidance.short_hint(line), "No style: Iron Fist at the merchant")
 	assert_eq(Guidance.short_hint("Short line."), "Short line.")
 	assert_true(Guidance.short_hint("Ask Elder Mo in Qingshi Village where to begin; he also teaches a breathing technique.").length() <= 42)
@@ -6912,7 +6912,7 @@ func test_short_goal_fits_and_keeps_the_target() -> void:
 	assert_eq(g, "Goal: See Elder Mo in Qingshi · 10d")
 	assert_true(g.length() <= 46)
 	assert_eq(Guidance.short_goal("Goal: Reach the 2nd layer", data()), "Goal: Reach the 2nd layer")
-	var long := Guidance.short_goal("Goal: Sell your herbs to the Wandering Merchant at Fallen Star Market (9 days)", data())
+	var long := Guidance.short_goal("Goal: Sell your herbs to the Merchant Sun at Fallen Star Market (9 days)", data())
 	assert_true(long.length() <= 46, long)
 	assert_false(long.ends_with("..."))
 
@@ -7476,10 +7476,10 @@ func test_far_easy_fight_carries_route_days() -> void:
 func test_far_short_hints_carry_route_days() -> void:
 	var d := data()
 	var lines: Array[String] = [
-		"Sell your Spirit Herbs: the Wandering Merchant in Withered Bone Marsh (9 days) pays 40 stones each.",
+		"Sell your Spirit Herbs: the Merchant Sun in Withered Bone Marsh (9 days) pays 40 stones each.",
 		"Your Qi Pill recipe needs Mugwort: the Herbalist in Withered Bone Marsh (9 days) sells them for 4 stones each.",
 		"Gather Moonleaf at Mist Ridge in Withered Bone Marsh (9 days, by way of Qingshi Village) for the elder's task.",
-		"Short on stones: sell goods at the Wandering Merchant in Withered Bone Marsh (1 month and 3 days).",
+		"Short on stones: sell goods at the Merchant Sun in Withered Bone Marsh (1 month and 3 days).",
 	]
 	for line in lines:
 		var s := Guidance.short_hint(line, d)
@@ -7487,7 +7487,7 @@ func test_far_short_hints_carry_route_days() -> void:
 		assert_true(s.ends_with("d") or s.ends_with("mo"), s)
 		assert_true(s.contains(" · "), s)
 		assert_false(s.ends_with("-"), s)
-	var near := Guidance.short_hint("Sell your Spirit Herbs: the Wandering Merchant here pays 40 stones each, a long way.", d)
+	var near := Guidance.short_hint("Sell your Spirit Herbs: the Merchant Sun here pays 40 stones each, a long way.", d)
 	assert_false(near.contains(" · "), near)
 
 
@@ -7920,9 +7920,9 @@ func test_headman_work_hint_follows_available_chores() -> void:
 func test_short_fight_keeps_the_chore_giver() -> void:
 	var d := data()
 	assert_eq(Guidance.short_fight_line("Easy fight: Chore for Hall Steward Qiu: Stair Crag Goat (100 in 100)", d), "Easy fight: Stair Crag Goat (ask Steward Qiu) · 100%")
-	var long_line := Guidance.short_fight_line("Easy fight: Chore for Reed Hall Overseer: Boardwalk Leech Swarm (100 in 100)", d)
-	assert_true(long_line.contains("Overseer") and long_line.length() <= Guidance.SHORT_ASK_CHARS, long_line)
-	assert_eq(Guidance.short_fight_line("Easy fight: Chore for Porters' Foreman: A Very Long Beast Name Indeed Here (100 in 100)", d), "Easy fight: A Very Long Beast Name Indeed Here · 100%")
+	var long_line := Guidance.short_fight_line("Easy fight: Chore for Overseer Cang: Boardwalk Leech Swarm (100 in 100)", d)
+	assert_true(long_line.contains("Cang") and long_line.length() <= Guidance.SHORT_ASK_CHARS, long_line)
+	assert_eq(Guidance.short_fight_line("Easy fight: Chore for Porters' Foreman Hu: A Very Long Beast Name Indeed Here (100 in 100)", d), "Easy fight: A Very Long Beast Name Indeed Here · 100%")
 	# SECT-034: the title shrinks one word at a time; "(ask Qiu)" only when "Steward Qiu" does not fit
 	assert_true(Guidance.short_fight_line("Easy fight: Chore for Hall Steward Qiu: Boardwalk Leech Swarm (100 in 100)", d).contains("(ask Qiu)"))
 	# the region goes before the giver
@@ -8226,7 +8226,7 @@ func test_ridge_pedlar_sells_the_cheap_first_manual() -> void:
 	c.techniques = {}
 	var found := Guidance.first_combat_manual(c, data(), "myriad_peaks_ridge")
 	assert_eq(found.get("item", ""), "manual_iron_fist")
-	assert_eq(found.get("merchant", ""), "Scorched-Scroll Pedlar")
+	assert_eq(found.get("merchant", ""), "Pedlar Kong")
 	assert_eq(found.get("price", 0), 15)
 
 
@@ -8403,7 +8403,7 @@ func test_fighting_hint_offers_manual_when_favor_gap_is_large() -> void:
 	assert_false(bool(t.get("far", false)))
 	assert_eq(int(t["need"]) - int(t["favor"]), 10)
 	var found := Guidance.first_combat_manual(s["c"], data(), "qingshi_village")
-	assert_eq(found.get("merchant", ""), "Wandering Merchant")
+	assert_eq(found.get("merchant", ""), "Merchant Sun")
 	var line: String = Guidance.fighting_hint(s["c"], data(), "qingshi_village", s["npcs"], {"hunter_ma": 5})
 	assert_true(line.begins_with("Hunter Ma can teach you Iron Fist"), line)
 	assert_true(line.contains(", or buy the") and line.contains("(10 more stones)"), line)
@@ -8789,7 +8789,7 @@ func test_pill_buy_line_in_top_three() -> void:
 	var d := data()
 	var c := _qr(7, 400)
 	var line := Guidance.pill_buy_line(c, d, "qingshi_village")
-	assert_true(line.begins_with("Buy Foundation Establishment Pill at Wandering Merchant"), line)
+	assert_true(line.begins_with("Buy Foundation Establishment Pill at Merchant Sun"), line)
 	assert_true(line.contains("(300 stones)"), line)
 	var card := Guidance.hints(c, d, 1.0, 12, {}, {}, "qingshi_village", 100)
 	assert_true(card.slice(0, 3).has(line), str(card.slice(0, 3)))

@@ -48,7 +48,7 @@ func test_title_is_followed_by_a_separator() -> void:
 
 
 class ShortSource extends Node:
-	var display_name := "Village Herb Seller"
+	var display_name := "Herb Seller Lin"
 
 	func menu_options() -> Array[Dictionary]:
 		var out: Array[Dictionary] = []

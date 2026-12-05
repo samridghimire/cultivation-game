@@ -112,12 +112,12 @@ func test_scripture_manuals_sold_only_at_scripture_pavilions() -> void:
 func test_village_merchant_keeps_starter_manuals() -> void:
 	var village: Dictionary = data().regions["qingshi_village"]
 	for place: Dictionary in village.get("places", []):
-		if place.get("display_name", "") == "Wandering Merchant":
+		if place.get("display_name", "") == "Merchant Sun":
 			for manual in ["manual_basic_breathing", "manual_iron_fist", "manual_stone_skin"]:
 				assert_true(Items.merchant_sells(data(), data().items[manual], place.get("stock_tags", [])), manual)
 			assert_false(Items.merchant_sells(data(), data().items["manual_flowing_water"], place.get("stock_tags", [])))
 			return
-	assert_true(false, "Qingshi Village has a Wandering Merchant")
+	assert_true(false, "Qingshi Village has a Merchant Sun")
 
 
 func test_buying_an_evil_artifact_through_game_state() -> void:

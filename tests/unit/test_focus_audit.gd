@@ -458,7 +458,7 @@ func test_newest_windows_keep_focus_wu123() -> void:
 	# A shop with a friend's price and a wrapped title.
 	c.shop_deals["qingshi_village"] = {"mult": 0.8, "until": GameClock.total_days + 12}
 	var shop: Control = hud.get("_shop")
-	shop.open("The Extraordinarily Well Travelled Wandering Merchant of the Nine Provinces", 0, ["herb"])
+	shop.open("The Extraordinarily Well Travelled Merchant Sun of the Nine Provinces", 0, ["herb"])
 	await _expect_focus(shop, "shop with a friend's price and a long title")
 	var shop_owner := root.gui_get_focus_owner()
 

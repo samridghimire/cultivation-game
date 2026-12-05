@@ -172,7 +172,7 @@ func test_use_lines_show_buyers_and_recipes() -> void:
 	var lines := InventoryScreen.use_lines(data(), "boar_hide", "qingshi_village")
 	var text := "\n".join(lines)
 	assert_true(text.contains("They pay"), text)
-	assert_true(text.contains("Wandering Merchant (Qingshi Village)"), text)
+	assert_true(text.contains("Merchant Sun (Qingshi Village)"), text)
 	assert_true(text.contains("Used in: Boar Hide Jerkin"), text)
 
 

@@ -64,7 +64,7 @@ func test_player_look_style_by_gender() -> void:
 func test_accessories_by_role() -> void:
 	assert_eq(PixelFigure.accessories_for({"id": "a", "name": "Farmer Tian", "age_years": 40}), PackedStringArray(["straw_hat"]))
 	assert_eq(PixelFigure.accessories_for({"id": "b", "title": "Village Hunter", "age_years": 44}), PackedStringArray(["fur_cap"]))
-	assert_eq(PixelFigure.accessories_for({"id": "c", "name": "Village Herb Seller", "age_years": 40}), PackedStringArray(["apron"]))
+	assert_eq(PixelFigure.accessories_for({"id": "c", "name": "Herb Seller Lin", "age_years": 40}), PackedStringArray(["apron"]))
 	assert_eq(PixelFigure.accessories_for({"id": "d", "name": "Elder Mo", "age_years": 70}), PackedStringArray(["white_hair", "cane"]))
 	assert_eq(PixelFigure.accessories_for({"id": "e", "age_years": 8}).size(), 0, "children wear none")
 

@@ -30,7 +30,7 @@ func test_wandering_merchant_buys_common_loot_without_selling_it() -> void:
 	c.inventory = {"spirit_herb": 2, "iron_essence": 1, "qi_gathering_pill": 1}
 	var place := {}
 	for p: Dictionary in data().regions["qingshi_village"]["places"]:
-		if p.get("display_name", "") == "Wandering Merchant":
+		if p.get("display_name", "") == "Merchant Sun":
 			place = p
 	var buy_tags: Array = place.get("buy_tags", [])
 	assert_false(buy_tags.is_empty())
@@ -301,7 +301,7 @@ func test_manual_row_shows_full_name_and_price() -> void:
 	gs.start_session(c)
 	var screen := ShopScreen.new()
 	root.add_child(screen)
-	screen.open("Wandering Merchant", 0, ["herb", "ore", "beast_material"])
+	screen.open("Merchant Sun", 0, ["herb", "ore", "beast_material"])
 	var b: Button = screen._list.get_node_or_null("manual_iron_fist")
 	if b != null:
 		var price := ShopScreen.unit_price(gs.player, data(), "manual_iron_fist", false, "", gs.buy_multiplier())
@@ -393,7 +393,7 @@ func test_stone_skin_row_says_defence_only_for_foundation() -> void:
 		gs.player.realm_index = d.realm_index_of("foundation_establishment") if foundation else 0
 		var screen := ShopScreen.new()
 		root.add_child(screen)
-		screen.open("Wandering Merchant", 0, ["herb", "ore", "beast_material"])
+		screen.open("Merchant Sun", 0, ["herb", "ore", "beast_material"])
 		var b: Button = screen._list.get_node_or_null("manual_stone_skin")
 		if b != null:
 			assert_eq(b.text.contains("(defence)"), foundation, b.text)

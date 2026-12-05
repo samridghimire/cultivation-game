@@ -48,9 +48,9 @@ func test_discount_mult_by_item_tag_and_day() -> void:
 			herb = id
 			break
 	assert_true(herb != "")
-	assert_almost_eq(ShopDiscounts.discount_mult(d, "qingshi_village", "Village Herb Seller", herb, flags, 129), 0.8, 0.0001)
-	assert_almost_eq(ShopDiscounts.discount_mult(d, "qingshi_village", "Village Herb Seller", herb, flags, 130), 1.0, 0.0001)
-	assert_almost_eq(ShopDiscounts.discount_mult(d, "qingshi_village", "Village Herb Seller", "spirit_stone", flags, 129), 1.0, 0.0001)
+	assert_almost_eq(ShopDiscounts.discount_mult(d, "qingshi_village", "Herb Seller Lin", herb, flags, 129), 0.8, 0.0001)
+	assert_almost_eq(ShopDiscounts.discount_mult(d, "qingshi_village", "Herb Seller Lin", herb, flags, 130), 1.0, 0.0001)
+	assert_almost_eq(ShopDiscounts.discount_mult(d, "qingshi_village", "Herb Seller Lin", "spirit_stone", flags, 129), 1.0, 0.0001)
 	assert_almost_eq(ShopDiscounts.discount_mult(d, "qingshi_village", "Nobody", herb, flags, 129), 1.0, 0.0001)
 	assert_true(ShopDiscounts.validate({"flag": "", "buy_mult": 0.2, "tags": []}, "t").size() >= 3)
 
@@ -67,7 +67,7 @@ func test_peddler_choice_discounts_herbs_for_a_month() -> void:
 	gs.pending_encounter = "village_storm_stranded_peddler"
 	gs.choose_encounter(0)
 	assert_eq(int(gs.world_flags["storm_peddler_discount"]["until"]), 130)
-	gs.shop_name = "Village Herb Seller"
+	gs.shop_name = "Herb Seller Lin"
 	var herb := ""
 	for id: String in gs.data.items:
 		if Items.has_tag(gs.data, id, ["herb"]):
@@ -83,7 +83,7 @@ func test_peddler_choice_discounts_herbs_for_a_month() -> void:
 
 func test_old_save_plain_flag_still_counts() -> void:
 	var d := data()
-	assert_almost_eq(ShopDiscounts.discount_mult(d, "qingshi_village", "Village Herb Seller", "dew_grass", {"storm_peddler_discount": true}, 5000), 0.8, 0.0001)
+	assert_almost_eq(ShopDiscounts.discount_mult(d, "qingshi_village", "Herb Seller Lin", "dew_grass", {"storm_peddler_discount": true}, 5000), 0.8, 0.0001)
 
 
 func test_storm_greeting_for_warm_villagers_only() -> void:

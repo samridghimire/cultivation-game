@@ -820,15 +820,15 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 					return named
 		if taught.length() <= SHORT_HINT_CHARS:
 			return taught
-	# "You know no fighting style. Manual: Iron Fist at the Wandering Merchant teaches ..." -> "No fighting style: Iron Fist at the merchant"
+	# "You know no fighting style. Manual: Iron Fist at the Merchant Sun teaches ..." -> "No fighting style: Iron Fist at the merchant"
 	re.compile("^You know no fighting style\\. (?:Manual|Look for the Manual): (.+?)(?: at (?:the )?(.+?))? (?:teaches|is sold|sells)\\b")
 	var m := re.search(line)
 	if m != null:
 		var style := m.get_string(1)
 		var where := m.get_string(2)
 		if where != "":
-			var words := where.split(" ")
-			where = "the " + (words[words.size() - 1] as String).to_lower() if where.begins_with("Wandering ") else where
+			if where.begins_with("Merchant "):
+				where = "the merchant"
 			var tried := "No fighting style: %s at %s" % [style, where]
 			if tried.length() <= SHORT_HINT_CHARS:
 				return tried
@@ -1594,7 +1594,7 @@ static func _pill_buy_leads(out: PackedStringArray, report: String, buy: String)
 
 
 const PILL_LINE_MAX := 84
-## SIM-076: "Buy a Foundation Establishment Pill at Wandering Merchant in Qingshi Village (3 days, 300 stones): +25 percent
+## SIM-076: "Buy a Foundation Establishment Pill at Merchant Sun in Qingshi Village (3 days, 300 stones): +25 percent
 ## to break through." when the last three stages ask for a pill, none is held, the sect treasury will not give one now and
 ## the purse covers the nearest merchant's price; "" otherwise.
 static func pill_buy_line(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}) -> String:
@@ -8085,7 +8085,7 @@ static func _has_fishing_place(data: GameData, region_id: String) -> bool:
 	return false
 
 
-## GUIDE-204: "Herbs fetch more in winter: sell your 4 Dew Grass at the Village Herb Seller for 3 each."
+## GUIDE-204: "Herbs fetch more in winter: sell your 4 Dew Grass at the Herb Seller Lin for 3 each."
 ## for the carried item with a +1 sell trend today and the highest total (>= SEASON_SELL_MIN stones) that a
 ## merchant in `region_id` buys. "" when none.
 const SEASON_SELL_MIN := 5
@@ -8533,7 +8533,7 @@ static func _entry_choice_open(nodes: Dictionary, node_id: String, ctx: Dictiona
 
 
 ## GUIDE-275: "Learn your first technique" away from the start region, where a merchant sells a combat manual: the goal
-## names the step ("Buy Cloud-Parting Palm at the Scorched-Scroll Pedlar, 40 stones", or how many stones to earn first).
+## names the step ("Buy Cloud-Parting Palm at the Pedlar Kong, 40 stones", or how many stones to earn first).
 ## `text` unchanged otherwise (the start region's Elder Mo teaches for free).
 static func _with_manual_step(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, text: String) -> String:
 	if text != "Learn your first technique" or region_id == "" or region_id == data.start_region:

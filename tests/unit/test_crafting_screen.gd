@@ -67,7 +67,7 @@ func test_missing_ingredients_list_sources() -> void:
 func test_items_sources_names_places_and_regions() -> void:
 	var lines := Items.sources(data(), "spirit_herb")
 	assert_true(lines.any(func(l: String) -> bool: return l.begins_with("Gathered at Village Herb Slope (Qingshi Village)")), str(lines))
-	assert_true(lines.any(func(l: String) -> bool: return l.begins_with("Sold at Village Herb Seller")), str(lines))
+	assert_true(lines.any(func(l: String) -> bool: return l.begins_with("Sold at Herb Seller Lin")), str(lines))
 	assert_eq(Items.sources(data(), "no_such_item"), ["Found exploring"] as Array[String])
 
 
