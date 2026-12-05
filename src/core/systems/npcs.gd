@@ -65,7 +65,8 @@ static func spawn(npcs: Dictionary, data: GameData, rng: RandomNumberGenerator, 
 		given = Names.roll_given_name(data, c.gender, rng)
 		# Re-roll while a living NPC already has this full name.
 		for _try in NAME_REROLLS:
-			if not _living_has_name(npcs, Names.full_name(surname, given)):
+			var full := Names.full_name(surname, given)
+			if not _living_has_name(npcs, full) and not Names.is_reserved(data, full):
 				break
 			given = Names.roll_given_name(data, c.gender, rng)
 	Names.apply(c, surname, given)

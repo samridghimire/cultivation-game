@@ -120,7 +120,7 @@ func test_heir_saves() -> void:
 
 func test_game_state_designate_heir() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	c.realm_index = gs.data.realm_index_of("foundation_establishment")
 	c.inventory["spirit_stone"] = 2000

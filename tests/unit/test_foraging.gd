@@ -118,7 +118,7 @@ func test_unpicked_and_summary() -> void:
 
 func test_game_state_forage_today() -> void:
 	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	assert_eq(gs.forage_today("qingshi_village"), gs.forage_here())
 	var n: int = gs.forage_here().size()
@@ -131,7 +131,7 @@ func test_game_state_forage_today() -> void:
 ## FORAGE-003: picking a herb forage adds it to the herb log.
 func test_pick_herb_forage_records_herb_log() -> void:
 	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	for day in range(0, 40):
 		GameClock.total_days = day
@@ -236,7 +236,7 @@ func test_tier_three_value_stays_within_cap() -> void:
 
 func test_picking_counts_and_posts_tier_line() -> void:
 	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	gs.player.forage_picks = 24
 	assert_true(gs.pick_forage(int(gs.forage_here()[0]["slot"])))

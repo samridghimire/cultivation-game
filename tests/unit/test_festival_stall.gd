@@ -51,7 +51,7 @@ func test_festival_only_merchant_has_decor() -> void:
 func test_stalls_follow_active_festival() -> void:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	gs.world_events = []
 	var world: Node = load("res://src/world/world.tscn").instantiate()
@@ -102,7 +102,7 @@ func test_festival_stall_data_valid() -> void:
 func test_festival_stall_world_and_today() -> void:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	gs.world_events = []
 	var today: int = GameClock.total_days

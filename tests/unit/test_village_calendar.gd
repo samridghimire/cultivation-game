@@ -214,7 +214,7 @@ func test_request_reminder_wording() -> void:
 
 ## FORAGE-003: a visited region's seasonal forage shows the day before its season starts.
 func test_forage_season_line_only_for_visited() -> void:
-	var c := CharacterFactory.create("Lin Feng", data(), seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", data(), seeded_rng(), "male")
 	c.visited_regions = ["qingshi_village"]
 	var e := _kinds(VillageCalendar.upcoming(data(), {}, {}, [], "qingshi_village", 359, 3, c), "forage")
 	assert_eq(e.size(), 1)
@@ -324,7 +324,7 @@ func test_today_line_names_festival_day() -> void:
 
 ## WILD-020: a wild region still has something to plan in a 40-day window.
 func test_wild_region_has_great_beast_and_season_entries() -> void:
-	var c := CharacterFactory.create("Lin Feng", data(), seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", data(), seeded_rng(), "male")
 	c.visited_regions = ["misty_forest"]
 	var start := 0  # spring, no season change inside 40 days
 	var e := VillageCalendar.upcoming(data(), {}, {}, [], "misty_forest", start, 40, c)
@@ -334,7 +334,7 @@ func test_wild_region_has_great_beast_and_season_entries() -> void:
 
 
 func test_foundation_sees_the_return_beast() -> void:
-	var c := CharacterFactory.create("Lin Feng", data(), seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", data(), seeded_rng(), "male")
 	c.visited_regions = ["misty_forest"]
 	var e := _kinds(VillageCalendar.upcoming(data(), {}, {}, [], "misty_forest", 0, 40, c), "great_beast")
 	assert_true(e.size() > 0)

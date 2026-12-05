@@ -33,6 +33,21 @@ static func roll_given_name(data: GameData, gender: String, rng: RandomNumberGen
 	return String(pool[rng.randi_range(0, pool.size() - 1)])
 
 
+## True when `full` is on names.json "reserved_full_names" (famous protagonists).
+static func is_reserved(data: GameData, full: String) -> bool:
+	return (data.names.get("reserved_full_names", []) as Array).has(full)
+
+
+## A generated full name that is never reserved (rerolls through `rng`).
+static func roll_full_name(data: GameData, gender: String, rng: RandomNumberGenerator) -> String:
+	var full := ""
+	for _try in 20:
+		full = full_name(roll_surname(data, rng), roll_given_name(data, gender, rng))
+		if not is_reserved(data, full):
+			break
+	return full
+
+
 static func full_name(surname: String, given_name: String) -> String:
 	return ("%s %s" % [surname, given_name]).strip_edges()
 

@@ -46,7 +46,7 @@ func test_new_session_clears_history_and_screen_shows_it() -> void:
 	var gs := _root().get_node("GameState")
 	var bus := _root().get_node("EventBus")
 	bus.post("left over from an old life", "info")
-	gs.start_session(CharacterFactory.create("Han Li", gs.data, seeded_rng(5), "male"))
+	gs.start_session(CharacterFactory.create("Han Wen", gs.data, seeded_rng(5), "male"))
 	# GUIDE-209: the day's arrival line may follow the start message.
 	var start_count: int = bus.history.size()
 	assert_true(start_count >= 1 and start_count <= 2, "only the session start messages remain")

@@ -52,7 +52,7 @@ func test_allies_strike_first_in_combat() -> void:
 
 func test_game_state_ally_joins_fights_but_not_spars() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var ally := Npcs.spawn(gs.npcs, gs.data, seeded_rng(7), {"region": gs.current_region, "age_years": 30, "realm": "qi_refining"})
 	Karma.add_gratitude(c, gs.data, ally.id, 100)
@@ -71,7 +71,7 @@ func test_game_state_ally_joins_fights_but_not_spars() -> void:
 
 func test_encounter_choice_creates_a_grateful_npc() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var before: int = gs.npcs.size()
 	gs.pending_encounter = "village_drowning_child"
@@ -91,7 +91,7 @@ func test_encounter_choice_creates_a_grateful_npc() -> void:
 
 func test_lost_fight_saves_no_one() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	c.attributes["constitution"] = 1  # hopeless against the thug
 	for slot in c.equipment.keys():

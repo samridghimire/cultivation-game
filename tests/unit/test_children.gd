@@ -155,7 +155,7 @@ func test_young_children_do_not_cultivate() -> void:
 
 func test_game_state_try_for_child_and_birth() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var wife: CharacterData = gs.npcs["xiao_ling"]
 	var clock: Node = _root().get_node("GameClock")

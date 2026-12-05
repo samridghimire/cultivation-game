@@ -111,7 +111,7 @@ func test_save_round_trip() -> void:
 
 func test_game_state_estate() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	gs.build_clan_building("alchemy_room")  # no clan: just a warning
 	c.realm_index = gs.data.realm_index_of("foundation_establishment")

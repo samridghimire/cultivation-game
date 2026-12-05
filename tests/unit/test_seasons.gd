@@ -22,7 +22,7 @@ func test_world_tint_follows_season() -> void:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
 	var clock := root.get_node("GameClock")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var world: Node = load("res://src/world/world.tscn").instantiate()
 	root.add_child(world)
 	assert_eq(world._season_tint.color, Calendar.season_tint("Spring"))

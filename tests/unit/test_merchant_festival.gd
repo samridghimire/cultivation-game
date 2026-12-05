@@ -14,7 +14,7 @@ func _find(options: Array[Dictionary], needle: String) -> Dictionary:
 func test_festival_entry_follows_festival() -> void:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	gs.world_events = []
 	var merchant := MerchantScript.new()
@@ -39,7 +39,7 @@ func test_rumors_refusal_opens_no_gossip_window() -> void:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
 	var bus := root.get_node("EventBus")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var merchant := MerchantScript.new()
 	var opened: Array = []
 	var cb := func(_lines: PackedStringArray) -> void: opened.append(true)

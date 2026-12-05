@@ -33,7 +33,7 @@ func _run() -> void:
 	var gs: Node = root.get_node("GameState")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, rng, "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, rng, "male"))
 	var runs := 3
 	var only: Array[String] = []
 	for arg in OS.get_cmdline_user_args():

@@ -40,7 +40,7 @@ func _run() -> void:
 	var gs: Node = root.get_node("GameState")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	gs.start_session(load("res://src/core/systems/character_factory.gd").create("Lin Feng", gs.data, rng, "male"))
+	gs.start_session(load("res://src/core/systems/character_factory.gd").create("Lin Ren", gs.data, rng, "male"))
 	var runs := 7
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--runs="):

@@ -8,7 +8,7 @@ func _root() -> Node:
 
 func _build() -> Node:
 	var gs: Node = _root().get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var world: Node = load("res://src/world/world.tscn").instantiate()
 	_root().add_child(world)
 	return world

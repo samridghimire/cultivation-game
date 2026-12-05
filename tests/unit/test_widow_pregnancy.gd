@@ -23,7 +23,7 @@ func _pregnant_widow(gs: Node) -> CharacterData:
 
 func test_widow_pregnancy_advances_once_after_remarrying_player() -> void:
 	var gs := _game_state()
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var widow := _pregnant_widow(gs)
 	Family.marry(c, widow, "wife")
@@ -35,7 +35,7 @@ func test_widow_pregnancy_advances_once_after_remarrying_player() -> void:
 
 func test_widow_gives_birth_once_after_remarrying_player() -> void:
 	var gs := _game_state()
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var widow := _pregnant_widow(gs)
 	Family.marry(c, widow, "wife")

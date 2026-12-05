@@ -9,7 +9,7 @@ func _gs() -> Node:
 func _world(region: String, day: int) -> Node:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := _gs()
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = region
 	GameClock.total_days = day
 	var world: Node = load("res://src/world/world.tscn").instantiate()
@@ -49,7 +49,7 @@ func test_trail_size_deterministic_and_clear() -> void:
 
 func test_beast_for_only_on_tracks_and_beast_days() -> void:
 	var gs := _gs()
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var c: CharacterData = gs.player
 	var beast_day := _day_of(3, 28)
 	assert_eq(BeastTracks.beast_for(gs.data, c, "misty_forest", beast_day - 1), "old_tusker_boar")

@@ -34,7 +34,7 @@ func test_world_emitter_follows_setting_and_region() -> void:
 	var gs := root.get_node("GameState")
 	var settings := root.get_node("Settings")
 	var old: Variant = settings.get_value("ambient_effects")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	settings.set_value("ambient_effects", true)
 	gs.current_region = "qingshi_village"
 	var world: Node = load("res://src/world/world.tscn").instantiate()

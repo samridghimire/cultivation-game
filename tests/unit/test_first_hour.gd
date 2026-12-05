@@ -324,7 +324,7 @@ func test_hints_player_hunts_great_beast_only_when_rated() -> void:
 	var FirstHour := preload("res://tests/sim/first_hour.gd")
 	var gs := _root().get_node("GameState")
 	var clock := _root().get_node("GameClock")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var c: CharacterData = gs.player
 	c.realm_index = 2
 	var day: int = clock.total_days

@@ -99,7 +99,7 @@ func test_send_child_rules() -> void:
 
 func test_game_state_send_and_recall_child() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var kid := Npcs.spawn(gs.npcs, gs.data, seeded_rng(5), {"age_years": 14, "region": gs.current_region, "realm": "qi_refining", "alignment": 100})
 	c.children.append(kid.id)

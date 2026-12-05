@@ -164,3 +164,19 @@ func test_choose_gender_only_when_unknown() -> void:
 	assert_true(Names.check_choose_gender(c, data(), "dragon") != "")
 	c.gender = "male"
 	assert_true(Names.check_choose_gender(c, data(), "female") != "")
+
+
+func test_reserved_names_loaded_and_never_generated() -> void:
+	var reserved: Array = data().names.get("reserved_full_names", [])
+	assert_true(reserved.has("Han Li") and reserved.has("Meng Hao"))
+	assert_true(Names.is_reserved(data(), "Han Li"))
+	assert_false(Names.is_reserved(data(), "Chen Ming"))
+	var first := Names.roll_full_name(data(), "male", seeded_rng())
+	reserved.append(first)
+	var again := Names.roll_full_name(data(), "male", seeded_rng())
+	reserved.erase(first)
+	assert_true(again != first, "a reserved roll is rerolled")
+	var npcs := {}
+	for i in 300:
+		var c := Npcs.spawn(npcs, data(), seeded_rng(i))
+		assert_false(Names.is_reserved(data(), c.name), c.name)

@@ -103,7 +103,7 @@ func test_new_loops_are_seamless() -> void:
 func test_world_builds_one_player_per_sounding_place() -> void:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var expected := 0
 	for rid in ["qingshi_village", "fallen_star_market", "azure_peak"]:
 		gs.current_region = rid
@@ -123,7 +123,7 @@ func test_festival_stall_heard_only_during_its_festival() -> void:
 	assert_eq(Soundscape.place_sounds(timed).size(), 0)
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	var fixed := Soundscape.place_sounds(gs.data.regions["qingshi_village"]).size()
 	gs.world_events = []

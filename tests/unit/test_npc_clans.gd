@@ -88,7 +88,7 @@ func test_save_round_trip() -> void:
 
 func test_game_state_npc_clans() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	assert_eq(gs.npc_clans.size(), NpcClans.clan_ids(gs.data).size())
 	var zhao: ClanData = gs.npc_clans["zhao_clan"]

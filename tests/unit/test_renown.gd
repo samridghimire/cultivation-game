@@ -233,7 +233,7 @@ func test_choice_renown_validation() -> void:
 
 func test_encounter_choice_grants_renown() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	gs.data.encounters["t_fame"] = {"id": "t_fame", "tags": [], "weight": 1, "days": 1, "text": "A crowd gathers.", "choices": [
 		{"label": "Take a bow", "text": "They cheer.", "renown": 20},

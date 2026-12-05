@@ -5,7 +5,7 @@ extends TestCase
 func _world(region: String) -> Node:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = region
 	var world: Node = load("res://src/world/world.tscn").instantiate()
 	root.add_child(world)
@@ -187,7 +187,7 @@ func test_water_life_below_player() -> void:
 func test_great_roamer_is_gold_and_labelled() -> void:
 	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
 	var world := _world("misty_forest")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var plain := Roamer.new()
 	plain.setup(1, "wild_boar", Vector2(100, 100), 1)
 	var great := Roamer.new()

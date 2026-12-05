@@ -106,7 +106,7 @@ func test_spent_contribution_round_trips_and_old_saves_default() -> void:
 
 func test_game_state_buy_with_contribution() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var clock: Node = _root().get_node("GameClock")
 	var days: int = clock.total_days

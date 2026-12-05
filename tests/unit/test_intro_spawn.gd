@@ -15,7 +15,7 @@ func _rock(world: Node) -> Node2D:
 
 func test_new_session_spawns_next_to_meditation_rock() -> void:
 	var gs := _gs()
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var world: Node = load("res://src/world/world.tscn").instantiate()
 	(Engine.get_main_loop() as SceneTree).root.add_child(world)
 	var rock := _rock(world)
@@ -29,7 +29,7 @@ func test_new_session_spawns_next_to_meditation_rock() -> void:
 
 func test_loaded_save_keeps_default_spawn() -> void:
 	var gs := _gs()
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var saved: Dictionary = gs.to_save_dict()
 	gs.spawn_anchor = ""
 	gs.load_save_dict(saved)

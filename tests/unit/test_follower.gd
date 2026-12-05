@@ -22,7 +22,7 @@ func test_push_sample_steps_and_caps() -> void:
 
 func test_world_spawns_one_follower_and_hides_the_npc() -> void:
 	var gs: Node = Engine.get_main_loop().root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	var id := ""
 	for c in Npcs.in_region(gs.npcs, gs.data, "qingshi_village"):

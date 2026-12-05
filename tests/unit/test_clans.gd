@@ -153,7 +153,7 @@ func test_deposit_and_save_round_trip() -> void:
 
 func test_game_state_clan_actions() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	gs.found_clan()
 	assert_eq(gs.clan, null, "a mortal cannot found a clan")

@@ -15,7 +15,7 @@ func _gd() -> GameData:
 
 
 func _lines(data: GameData, events: Array, day: int, region: String = "qingshi_village") -> PackedStringArray:
-	var c := CharacterFactory.create("Lin Feng", data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", data, seeded_rng(), "male")
 	return Guidance.today_lines(c, data, {}, events, day, region)
 
 

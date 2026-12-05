@@ -32,7 +32,7 @@ func _check(scale: float) -> void:
 	Settings.set_value("ui_scale", scale)
 	Settings.set_value("hud_hints", 3)
 	var gs: Node = root.get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng Of The Long Name", gs.data, seeded_rng(5), "male")
+	var c := CharacterFactory.create("Lin Ren Of The Long Name", gs.data, seeded_rng(5), "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	for injury_id: String in gs.data.injuries:

@@ -349,7 +349,7 @@ func test_close_kin_cannot_court_or_marry() -> void:
 
 func test_game_state_cannot_marry_own_child() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var wife: CharacterData = gs.npcs["xiao_ling"]
 	Family.marry(c, wife, "wife")

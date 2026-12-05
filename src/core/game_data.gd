@@ -857,6 +857,9 @@ func _validate_world() -> void:
 			load_errors.append("Encounter '%s' references unknown enemy '%s'" % [e["id"], e["enemy"]])
 	if (names.get("surnames", []) as Array).is_empty():
 		load_errors.append("names.json has no surnames")
+	for reserved in names.get("reserved_full_names", []):
+		if not reserved is String or (reserved as String).split(" ").size() < 2:
+			load_errors.append("names.json reserved_full_names entry '%s' must be 'Surname Given'" % reserved)
 	var given: Dictionary = names.get("given_names", {})
 	if given.is_empty():
 		load_errors.append("names.json has no given_names")

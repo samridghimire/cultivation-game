@@ -137,7 +137,7 @@ func test_relations_save_round_trip() -> void:
 
 func test_game_state_clan_deeds_and_alliances() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var zhao: ClanData = gs.npc_clans["zhao_clan"]
 	var member_id := _child_of(zhao)

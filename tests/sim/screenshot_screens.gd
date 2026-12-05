@@ -276,7 +276,7 @@ func _start() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.realm_index = gs.data.realm_index_of("foundation_establishment")
@@ -334,7 +334,7 @@ func _start_first_hour(gs: Node) -> void:
 	shots.append({"name": "fh_creation", "open": func() -> void: pass, "close": func() -> void: pass})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, rng, "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, rng, "male"))
 	var end_talk := func() -> void:
 		var guard := 0
 		while gs.in_dialogue() and guard < 40:
@@ -432,7 +432,7 @@ func _start_first_hour(gs: Node) -> void:
 func _start_win_shots(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.add_item("spirit_stone", 300)
@@ -481,7 +481,7 @@ func _start_win_shots(gs: Node) -> void:
 func _start_breakthrough_shots(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.age_days = 30 * Calendar.DAYS_PER_YEAR
@@ -610,7 +610,7 @@ func _start_breakthrough_shots(gs: Node) -> void:
 func _start_pill_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.age_days = 300 * Calendar.DAYS_PER_YEAR
@@ -666,7 +666,7 @@ func _start_pill_shot(gs: Node) -> void:
 func _start_workshop_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.professions["alchemist"] = {"rank": 0, "xp": 0.0}
@@ -785,7 +785,7 @@ func _longest_estimate_order(gs: Node, due_in: int) -> Dictionary:
 func _start_rankup_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	var best_prof := ""
@@ -815,7 +815,7 @@ func _start_rankup_shot(gs: Node) -> void:
 func _start_goal_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	var today := int(root.get_node("GameClock").total_days)
@@ -853,7 +853,7 @@ func _start_goal_shot(gs: Node) -> void:
 func _start_craft_shots(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	world = load("res://src/world/world.tscn").instantiate()
@@ -881,7 +881,7 @@ func _start_craft_shots(gs: Node) -> void:
 func _start_late_realms(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.age_days = 45 * Calendar.DAYS_PER_YEAR
@@ -948,14 +948,14 @@ func _start_late_realms(gs: Node) -> void:
 func _start_debts_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	var clock: Node = root.get_node("GameClock")
 	# village_founder_well has deadline_years 12: three months before it.
 	clock.total_days = 12 * Calendar.DAYS_PER_YEAR - 3 * Calendar.DAYS_PER_MONTH
 	c.age_days = 16 * Calendar.DAYS_PER_YEAR
-	var names := ["Ayla the Herbalist", "Old Bo the Ferryman", "Gu Wen of the Iron Hall"]
+	var names := ["Ayla the Herbalist", "Old Bo the Ferryman", "Han Wen of the Iron Hall"]
 	for i in names.size():
 		var npc := CharacterData.new()
 		npc.id = "shot_npc_%d" % i
@@ -979,7 +979,7 @@ func _start_debts_shot(gs: Node) -> void:
 func _start_inherit_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.age_days = 300 * Calendar.DAYS_PER_YEAR
@@ -1034,7 +1034,7 @@ func _start_inherit_shot(gs: Node) -> void:
 func _start_rival_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	var rival := CharacterData.new()
@@ -1072,7 +1072,7 @@ func _start_rival_shot(gs: Node) -> void:
 func _start_soul_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.age_days = 120 * Calendar.DAYS_PER_YEAR
@@ -1096,7 +1096,7 @@ func _start_soul_shot(gs: Node) -> void:
 func _start_void_shot(gs: Node, realm_id: String = "void_refinement", prefix: String = "void") -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.age_days = 300 * Calendar.DAYS_PER_YEAR
@@ -1120,7 +1120,7 @@ func _start_void_shot(gs: Node, realm_id: String = "void_refinement", prefix: St
 func _start_tt_foes_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.age_days = 300 * Calendar.DAYS_PER_YEAR
@@ -1152,7 +1152,7 @@ func _start_tt_foes_shot(gs: Node) -> void:
 func _start_renown_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	var tiers: Array = gs.data.renown["tiers"]
@@ -1178,7 +1178,7 @@ func _start_renown_shot(gs: Node) -> void:
 func _start_banner_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	world = load("res://src/world/world.tscn").instantiate()
@@ -1233,7 +1233,7 @@ func _start_banner_shot(gs: Node) -> void:
 func _start_shop_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.realm_index = gs.data.realm_index_of("foundation_establishment")
@@ -1330,7 +1330,7 @@ func _start_shop_shot(gs: Node) -> void:
 func _start_inventory_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	gs.current_region = "qingshi_village"
@@ -1352,7 +1352,7 @@ func _start_inventory_shot(gs: Node) -> void:
 func _start_techniques_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	gs.current_region = "qingshi_village"
@@ -1395,7 +1395,7 @@ func _start_techniques_shot(gs: Node) -> void:
 ## outer disciple (Qi Refining 3rd layer, Iron Fist level 2) in Qingshi Village; list labels carry the odds, the Ranks tab the trial line.
 ## WU-369: `--help-shot` writes help_<topic>_<size>.png for Controls and every data/help.json page.
 func _start_help_shot(gs: Node) -> void:
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_shot_rng())
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_shot_rng())
 	gs.start_session(c)
 	gs.pending_event = ""
 	world = load("res://src/world/world.tscn").instantiate()
@@ -1418,7 +1418,7 @@ func seeded_shot_rng() -> RandomNumberGenerator:
 func _start_missions_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	gs.current_region = "qingshi_village"
@@ -1580,7 +1580,7 @@ func _start_missions_shot(gs: Node) -> void:
 func _start_map_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	world = load("res://src/world/world.tscn").instantiate()
@@ -1635,7 +1635,7 @@ func _start_map_shot(gs: Node) -> void:
 func _start_clinic_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	gs.current_region = "qingshi_village"
@@ -1670,7 +1670,7 @@ func _start_clinic_shot(gs: Node) -> void:
 func _start_travel_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	gs.current_region = "qingshi_village"
@@ -1715,7 +1715,7 @@ func _start_travel_shot(gs: Node) -> void:
 func _start_bounty_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	gs.current_region = "fallen_star_market"
@@ -1752,7 +1752,7 @@ func _start_bounty_shot(gs: Node) -> void:
 func _start_hint_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.professions["alchemist"] = {"rank": 0, "xp": 0.0}
@@ -3739,7 +3739,7 @@ func _start_hint_shot(gs: Node) -> void:
 func _start_encounter_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.attributes["charisma"] = 5  # misses the charisma 12 gate
@@ -3912,7 +3912,7 @@ func _clear_result_popups(gs: Node) -> void:
 func _start_year_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	world = load("res://src/world/world.tscn").instantiate()
@@ -3989,7 +3989,7 @@ func _start_year_shot(gs: Node) -> void:
 func _start_artifact_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.realm_index = 0
@@ -4024,7 +4024,7 @@ func _start_artifact_shot(gs: Node) -> void:
 func _start_respawn_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	world = load("res://src/world/world.tscn").instantiate()
@@ -4042,7 +4042,7 @@ func _start_respawn_shot(gs: Node) -> void:
 func _start_death_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.realm_index = gs.data.realm_index_of("core_formation")
@@ -4078,7 +4078,7 @@ func _start_death_shot(gs: Node) -> void:
 func _start_style_shots(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.add_item("spirit_stone", 200)

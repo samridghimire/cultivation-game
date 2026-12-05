@@ -9,7 +9,7 @@ func _root() -> Node:
 ## Starts a session with one child of `age` years; returns the child.
 func _session_with_child(age: int) -> CharacterData:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var child := Npcs.spawn(gs.npcs, gs.data, seeded_rng(3), {"age_years": age, "region": gs.current_region, "roots": {"water": 50}})
 	child.parents = [c.id]

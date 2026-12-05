@@ -14,7 +14,7 @@ func _head(node: Interactable) -> Rect2:
 
 func test_no_person_label_sits_on_a_figures_head_in_qingshi() -> void:
 	var gs: Node = _root().get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var world: Node = load("res://src/world/world.tscn").instantiate()
 	_root().add_child(world)
 	var people: Array[Interactable] = []
@@ -38,7 +38,7 @@ func test_no_person_label_sits_on_a_figures_head_in_qingshi() -> void:
 
 func test_realm_tags_refresh_when_the_player_advances() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var cult := Npcs.spawn(gs.npcs, gs.data, seeded_rng(7), {"age_years": 30, "region": gs.current_region})
 	cult.realm_index = 2

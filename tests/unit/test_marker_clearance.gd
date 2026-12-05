@@ -23,7 +23,7 @@ func test_gate_clear_of_landmarks_and_places() -> void:
 
 func test_realm_tags_refresh_on_stage_change() -> void:
 	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var world: Node = load("res://src/world/world.tscn").instantiate()
 	(Engine.get_main_loop() as SceneTree).root.add_child(world)
 	gs.player.stage += 1

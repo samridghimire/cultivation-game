@@ -8,7 +8,7 @@ func _game_state() -> Node:
 
 func test_sheet_shows_family_and_gender_picker() -> void:
 	var gs := _game_state()
-	var c := CharacterFactory.create("Han Li", gs.data, seeded_rng(77), "male")
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(77), "male")
 	gs.start_session(c)
 	var wife := Npcs.spawn(gs.npcs, gs.data, seeded_rng(78), {"gender": "female"})
 	Family.marry(c, wife, "wife")
@@ -30,7 +30,7 @@ func test_sheet_shows_family_and_gender_picker() -> void:
 
 func test_sheet_shows_spouse_pregnancy_and_meditation_offers_try_for_child() -> void:
 	var gs := _game_state()
-	var c := CharacterFactory.create("Han Li", gs.data, seeded_rng(77), "male")
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(77), "male")
 	gs.start_session(c)
 	var wife := Npcs.spawn(gs.npcs, gs.data, seeded_rng(78), {"gender": "female", "region": gs.current_region})
 	wife.age_days = 20 * Calendar.DAYS_PER_YEAR
@@ -56,7 +56,7 @@ func test_sheet_shows_spouse_pregnancy_and_meditation_offers_try_for_child() -> 
 func test_milestones_section_and_signal() -> void:
 	var gs := _game_state()
 	var bus := (Engine.get_main_loop() as SceneTree).root.get_node("EventBus")
-	var c := CharacterFactory.create("Han Li", gs.data, seeded_rng(79), "male")
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(79), "male")
 	gs.start_session(c)
 	var sheet := CharacterSheet.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
@@ -84,7 +84,7 @@ func test_milestones_section_and_signal() -> void:
 ## WU-016: the Adventures section appears only once there is progress.
 func test_adventures_section() -> void:
 	var gs := _game_state()
-	var c := CharacterFactory.create("Han Li", gs.data, seeded_rng(80), "male")
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(80), "male")
 	gs.start_session(c)
 	var sheet := CharacterSheet.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
@@ -121,7 +121,7 @@ func test_next_steps_text_caps_at_three() -> void:
 
 func test_contribution_line() -> void:
 	var gs := _game_state()
-	var c := CharacterFactory.create("Han Li", gs.data, seeded_rng(79), "male")
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(79), "male")
 	assert_eq(CharacterSheet.contribution_line(c), "")
 	c.sect = {"id": "azure_cloud", "rank": 1, "contribution": 7773, "spent": 1000}
 	assert_eq(CharacterSheet.contribution_line(c), "Contribution: 6773 to spend (lifetime 7773)")
@@ -130,7 +130,7 @@ func test_contribution_line() -> void:
 ## GFX-024: the left column shows one root bar per element with the character's values.
 func test_root_bars_and_portrait() -> void:
 	var gs := _game_state()
-	var c := CharacterFactory.create("Han Li", gs.data, seeded_rng(81), "male")
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(81), "male")
 	gs.start_session(c)
 	var sheet := CharacterSheet.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
@@ -163,7 +163,7 @@ func test_split_sections_makes_a_card_per_header() -> void:
 
 func test_sheet_polish_gfx034() -> void:
 	var gs := _game_state()
-	var c := CharacterFactory.create("Han Li", gs.data, seeded_rng(81), "male")
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(81), "male")
 	gs.start_session(c)
 	c.qi = 0.0
 	var sheet := CharacterSheet.new()

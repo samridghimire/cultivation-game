@@ -86,7 +86,7 @@ func test_shipped_json_maps_no_world_keys() -> void:
 func test_world_draws_with_world_sprites() -> void:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	for mapped in [true, false]:
 		Sprites.clear_overrides()
@@ -174,7 +174,7 @@ func test_gfx004_npc_mapping_files_and_pool() -> void:
 
 func test_gfx004_npc_draws_frame_zero_when_still() -> void:
 	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	var npc: Node = load("res://src/world/interactables/npc.gd").new()
 	npc.npc_id = "elder_mo"
 	assert_eq(npc.pack_key(), "npc_elder_mo_down")

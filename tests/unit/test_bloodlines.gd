@@ -105,7 +105,7 @@ func test_npcs_awaken_when_they_break_through() -> void:
 
 func test_game_state_breakthrough_awakens_player_bloodline() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	c.bloodline = "white_tiger"
 	for i in 50:

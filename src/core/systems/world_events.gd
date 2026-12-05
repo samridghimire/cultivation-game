@@ -220,7 +220,7 @@ static func opponent(data: GameData, event_id: String, kind: String, c: Characte
 	var base: Dictionary = data.enemies[def["defence"]["enemy"]] if kind == "defence" else {"id": "tournament_rival", "description": "A cultivator fighting for the prize.", "tags": ["cultivator"]}
 	var enemy := (base as Dictionary).duplicate(true)
 	var gender := Names.roll_gender(data, rng)
-	var title := Names.full_name(Names.roll_surname(data, rng), Names.roll_given_name(data, gender, rng))
+	var title := Names.roll_full_name(data, gender, rng)
 	enemy["name"] = title if kind == "tournament" else "%s, %s" % [title, base.get("name", "raider")]
 	enemy["proper_name"] = kind == "tournament"
 	enemy["realm"] = data.realms[c.realm_index].id

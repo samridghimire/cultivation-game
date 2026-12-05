@@ -229,7 +229,7 @@ func test_is_repeatable_only_for_deeds_that_come_back() -> void:
 
 func test_festival_first_day_has_no_tomorrow_line_and_one_bullet() -> void:
 	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	var today: int = GameClock.total_days
 	gs.world_events = [{"id": "lantern_festival", "region": "qingshi_village", "start_day": today, "end_day": today + 6, "done": false}]

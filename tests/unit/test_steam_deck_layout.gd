@@ -21,7 +21,7 @@ func _frames(n: int = 3) -> void:
 
 ## A late-game character with something in every list a screen shows.
 func _rich_character(gs: Node) -> CharacterData:
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(5), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(5), "male")
 	gs.start_session(c)
 	gs.pending_event = ""
 	c.realm_index = gs.data.realm_index_of("core_formation")

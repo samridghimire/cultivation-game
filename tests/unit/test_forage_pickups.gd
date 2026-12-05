@@ -5,7 +5,7 @@ extends TestCase
 func _world(region: String) -> Node:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = region
 	var world: Node = load("res://src/world/world.tscn").instantiate()
 	root.add_child(world)

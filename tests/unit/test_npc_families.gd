@@ -115,7 +115,7 @@ func test_player_marriages_are_left_alone() -> void:
 
 func test_game_state_npcs_marry_and_candidates_refill() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var clock: Node = _root().get_node("GameClock")
 	var favored: CharacterData = null

@@ -87,7 +87,7 @@ func test_family_takes_the_spots_nearest_the_home() -> void:
 
 func test_game_state_visit_and_move() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var wife := Npcs.spawn(gs.npcs, gs.data, seeded_rng(40), {"gender": "female", "region": "misty_forest", "age_years": 25})
 	Family.marry(c, wife, "wife")
@@ -113,7 +113,7 @@ func test_game_state_visit_and_move() -> void:
 
 func test_world_builds_the_home_and_gathers_the_family() -> void:
 	var gs: Node = _root().get_node("GameState")
-	var c := CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
 	gs.start_session(c)
 	var kid := Npcs.spawn(gs.npcs, gs.data, seeded_rng(41), {"age_years": 5, "region": gs.current_region})
 	c.children.append(kid.id)

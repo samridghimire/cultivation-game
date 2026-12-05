@@ -396,7 +396,7 @@ func test_places_follow_season_change() -> void:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	var gs := root.get_node("GameState")
 	var clock := root.get_node("GameClock")
-	gs.start_session(CharacterFactory.create("Lin Feng", gs.data, seeded_rng(), "male"))
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
 	gs.current_region = "qingshi_village"
 	clock.total_days = Calendar.DAYS_PER_MONTH * 9 - 1  # the last day of autumn
 	assert_eq(Calendar.season_of(clock.total_days), "Autumn")

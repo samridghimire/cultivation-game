@@ -133,7 +133,7 @@ func _start() -> void:
 	var gs: Node = root.get_node("GameState")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	var c := CharacterFactory.create("Lin Feng", gs.data, rng, "male")
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
 	gs.start_session(c)
 	for arg in OS.get_cmdline_user_args():  # GFX-037: start on a season's first day
 		if arg.begins_with("--season="):
