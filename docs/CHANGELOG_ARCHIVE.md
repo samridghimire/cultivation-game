@@ -1,7 +1,60 @@
 # Changelog archive
 
-Entries before 2026-11-06, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-11-07, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-06 [WILD-020] The calendar and Today in a wild region say what comes into season there.
+- 2026-11-06 [FOLK-015] Villagers talk about what you did lately: contest wins, great beasts, the shrine, breakthroughs.
+- 2026-11-06 [CAL-007] A festival marks every one of its days on the calendar.
+- 2026-11-06 [GFX-086] Hens, ducks and butterflies live in Qingshi.
+- 2026-11-06 [WU-469] The village tasks board reads cleanly, with drawn check boxes.
+- 2026-11-06 [WU-471] Next steps lines have icons by kind.
+- 2026-11-06 [QI-003] The qi number is the same in the HUD, the arrival card, the map and the travel note.
+- 2026-11-06 [C-317] Outgrown great beasts make way: their angrier returns are now Foundation fights.
+- 2026-11-06 [QA-201] World nodes no longer leave stale signal connections behind when the world is rebuilt.
+- 2026-11-06 [FOLK-014] Friend scene fixes and a rose-coloured "people" message category.
+- 2026-11-06 [GFX-085] Qingshi has a festival square, so the contest crowd no longer piles up at the start.
+- 2026-11-06 [WU-467] A card shows a moment with a friend, with their figure.
+- 2026-11-06 [GFX-084] The restored shrine smokes and glows only while your incense burns, and a restored stage bursts into confetti.
+- 2026-11-06 [WU-468] The Next steps panel no longer cuts lines off or pushes hints out.
+- 2026-11-06 [FOLK-013] Close villagers share a small moment with you, sometimes with a gift.
+- 2026-11-06 [QA-200] Tests no longer leave settings changed behind them; calendar months can be screenshotted.
+- 2026-11-06 [GFX-083] Festival stalls are decorated for their festival.
+- 2026-11-06 [WU-466] The village board lists this season's village tasks, where to do them and the reward.
+- 2026-11-06 [GUIDE-214] Season tasks say where to do them.
+- 2026-11-06 [SEASON-007] Light incense at the restored shrine for a day of better qi in Qingshi.
+- 2026-11-06 [WILD-019] Great beasts you have outgrown no longer roam for you.
+- 2026-11-06 [TODAY-002] Arriving in a region says what is there once, by name.
+- 2026-11-06 [GFX-082] Smoother ground and clear gates in every region.
+- 2026-11-06 [QA-198] Screenshots of the festival, contest, practice, regular's shop and journal.
+- 2026-11-06 [FEST-011] Festival reminders only near the festival; your invited friend stays by your side instead of entering the contest.
+- 2026-11-06 [MISSION-003] Sect missions can be limited to lower realms.
+- 2026-11-06 [C-315] Foundation hunters can still find a Mist Fox in Misty Forest each autumn.
+- 2026-11-06 [FEST-012] Festival days bring their own stalls to Qingshi, Azure Peak and the market.
+- 2026-11-06 [GFX-081] Qingshi's old shrine is drawn coming back stage by stage.
+- 2026-11-06 [SEASON-006] Finishing a season's village tasks restores a stage of the old shrine; a restored shrine raises Qingshi's qi.
+- 2026-11-06 [GFX-079] Azure Peak looks like a sect mountain: alpine ground, stone steps, pines, boulders and a cloud sea.
+- 2026-11-06 [C-272] Heart visions for the five later realms.
+- 2026-11-06 [WILD-018] A Foundation cultivator meets beasts of their own realm in Misty Forest and Azure Peak.
+- 2026-11-06 [C-309] The village hunt runs in every season, led by Hunter Ma.
+- 2026-11-06 [WU-464] The message log no longer repeats the same line on the same day.
+- 2026-11-06 [GUIDE-212] The HUD tells an even fight from an easy one.
+- 2026-11-06 [WU-463] The contest card says who cheered you on and marks your rival; keepsakes have their own icons.
+- 2026-11-06 [GFX-078] The calendar reads at a glance: a 7-day week, clear icons and labels.
+- 2026-11-06 [WU-462] The season's village tasks show on the Today page and the HUD, with a banner when done.
+- 2026-11-06 [C-308] Foundation players meet foes worth fighting in the forest, peak, marsh and market.
+- 2026-11-06 [WU-460] The village book has a Festivals page with your placings, the champion and your keepsakes.
+- 2026-11-06 [MARKET-012] A market regular hears the day before what the stall will want.
+- 2026-11-06 [GFX-077] Great beasts are drawn big, with a shadow and a danger aura.
+- 2026-11-06 [QA-196] The balance baseline is refreshed after roads, return beasts, regulars and contests.
+- 2026-11-06 [SEASON-005] Each season Qingshi posts three village tasks with a reward for finishing them.
+- 2026-11-06 [FOLK-012] Friends cheer you on at festival contests, and a close friend invites you along.
+- 2026-11-06 [WU-459] Mark or unmark a day straight from the calendar.
+- 2026-11-06 [WU-458] The journal opens on a Today page with the date, weather and what the day holds.
+- 2026-11-06 [FEST-010] Festival contests remember your placings, streaks and keepsakes.
+- 2026-11-06 [FEST-009] Your rival turns up at festival contests and has something to say about the result.
+- 2026-11-06 [WILD-017] The village hunt takes its days, shows on the calendar and is led by a village hunter.
+- 2026-11-06 [GFX-076] The sect gate reads as a gate: two posts, a roof and a name board.
+- 2026-11-06 [QA-197] The screenshot scripts run all the way through again.
 - 2026-11-05 [WU-457] On a festival day the stall announces its contest and villagers gather round it.
 - 2026-11-05 [C-273] Eighteen neighbourly asks, tied to each region and season.
 - 2026-11-05 [C-303] Ten more road encounters on the market and ridge routes, in fog, snow, spring and winter.

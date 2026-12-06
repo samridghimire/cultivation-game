@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-06 06:10
+- 11 landed (C-468, WU-712, GFX-317, QA-258, LIFE-004, SIM-088, GFX-325, GFX-324, LIFE-005, C-009b, WU-713). Review
+  through 76a2c562: clinic label fixed in place, nothing filed. Claimed at 06:10: SECT-050 (r3 + w2 branches), PERF-040
+  (two branches), WU-711 (two). If SECT-050 or PERF-040 lapse again next run, split them.
+- Planner shots (1280x800, day 1 Spring, all six regions + wild_boar/mist_python fights): duel stage person ~130 px vs
+  boar ~55 px, fallen player and "Defeated" plate clipped -> GFX-326 (spec). Azure Peak/Myriad Peaks Ridge still
+  placeholder pines/boulders -> GFX-327 (spec). Exit posts and leftover grove/rock placeholders -> GFX-328.
+- New: GFX-326, GFX-327 (specs), GFX-328, GFX-329, WU-714, PERF-041, SIM-089 (spec), GUIDE-356, C-469 (spec), C-470,
+  QA-259. QA-256 is ready (C-009b landed) and also owns C-009b's drift check. Done table archived to 27 rows.
+- Owner items: none blocking.
+
 ## Planner 2026-12-06 00:10
 - 8 landed (GFX-322, GFX-321, SIM-087, GFX-319, LIFE-003, GFX-318, GFX-323, WORLD-009). Review through 99becda1: nothing
   filed. Claimed at 00:10: SECT-050 (fourth claim), PERF-040, C-468, WU-711, WU-712.

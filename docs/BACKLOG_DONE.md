@@ -3,9 +3,28 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-05 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-06 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-317 | world-ui | Qingshi at 1280x800 in four seasons: no day-1 named place under a HUD card; rect test. Herb Slope/Elder Mo -> WU-714. |
+| WU-712 | world-ui | On ascension the epilogue waits for the tribulation/combat report to close. |
+| C-468 | content | `keeper` names on every stall, shop and clinic (reviewer: the clinic label names the keeper). Encounter speakers -> C-469. |
+| WORLD-009 | systems | Storm shelter picks use the rendezvous hash too. |
+| GFX-323 | world-ui | `npc_allowed_sheets` allowlist (validated); all region and sect pools re-picked from it; look cache keyed on region/sect/adult. Beasts -> GFX-324. |
+| GFX-318 | world-ui | `player_idle_<dir>` at rest and `player_attack_<dir>` in the duel lunge. People foes' strike frames -> GFX-324. |
+| LIFE-003 | systems | `Cultivation.years_to_next_realm`/`outlives_lifespan`, sheet pace line, urgent card line. Density mismatch + length test -> LIFE-004. |
+| GFX-319 | world-ui | Misty Forest trees, groves and rocks from TilesetNature by season. Willows, grove clearance -> GFX-325. |
+| SIM-087 | systems | Sim skips season/festival walks at QR7+ when qi-short; first Foundation median 1149 -> 973 days (target 900). Seeds 4/6 -> SIM-088. |
+| GFX-321 | world-ui | Facesets (scale 2) in the dialogue window and choice menu; `Sprites.faceset_for`. Friend cards -> WU-713. |
+| GFX-322 | world-ui | `Scenery.tree_blockers/tree_clear` drop pack trees over places, exits, landmarks, paths; Meditation Rock label moved. World test + shots -> QA-258. |
+| C-467 | content | Fourteen people on the map got personal names, role kept (Merchant Sun, Pedlar Feng, Clerk Han ...). Keepers and encounter folk -> C-468. |
+| PERF-039 | systems | One-entry cache for the card's best-buy scan; hints() 23-68 ms after (was 27-94). The rest -> PERF-040. |
+| GFX-320 | world-ui | Pack pools for the five other regions and the three sects; named sheets for Misty Forest and Azure Peak. Off-genre sheets and stale look cache -> GFX-323. |
+| END-002 | world-ui | The epilogue screen on ascension and on loading an ascended save (reviewer: it now blocks the world). Report first -> WU-712. |
+| WORLD-008 | systems | Villager haunts picked by rendezvous hash: a new place moves only the villagers who now prefer it. Storm shelters -> WORLD-009. |
+| LIFE-002 | systems | Technique `lifespan_years` (0..50/level): body arts +1 yr/level, Evergreen Pine Breathing +3/level; the sheet shows it. Balance -> F-005d. |
+| QA-257 | qa | Baseline refreshed after C-447 and F-005e (17 sections; root mod costs the Human-root sim ~10 points at Foundation). Seeds 1/9 short of Foundation -> F-005d. |
+| NAME-001 | systems | `reserved_full_names` in data/names.json; generated and tournament names reroll famous protagonists. |
 | WU-710 | world-ui | `--near-folk` shot flag; six regions rendered, no plate overlaps seen. Plate-overlap test -> WU-711. |
 | GFX-005 | world-ui | Pack 9-slice panels (UIStyle.panel_style) and item icons by type and per item. Shop/1080p shots -> WU-711; pack font stays off (planner default). |
 | END-001 | systems | Ascension ends the game (core): realms.json `ascension`, waves through Tribulation, `ascended` saved, `Epilogue.summary`, `EventBus.game_ended`. Screen -> END-002. |
