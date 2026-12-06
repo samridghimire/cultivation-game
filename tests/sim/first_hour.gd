@@ -2468,6 +2468,23 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		pill_flags["_today"] = day
 		if c.alive and Guidance.pill_buy_line(c, gs.data, gs.current_region, pill_flags) != "":
 			_buy_breakthrough_pill(gs, c, done)
+		# SIM-088: at Qi Refining 7+ a player who can break through does (the card's top line says so); and with the stage's qi
+		# within 30 days a player sits and finishes it (traces: seed 4 waited 82 days at full qi, seed 6 worked or walked 30-60 days a layer
+		# with under 100 qi to go, as the sect-duty and practice lines are always on the card).
+		if c.alive and c.realm_index == 1 and c.stage >= 6 and c.injuries.is_empty():
+			if Cultivation.can_attempt_breakthrough(c, gs.data):
+				for pill_id in Guidance.breakthrough_item_ids(c, gs.data):
+					gs.use_item(pill_id)
+				gs.attempt_breakthrough()
+				kinds["breakthrough"] = true
+				hints_log["weeks"] += 1
+				continue
+			var gate_days: int = Cultivation.days_to_next_stage(c, gs.data, density)
+			if gate_days > 0 and gate_days <= 30:
+				gs.cultivate(mini(7, maxi(1, gate_days)), density)
+				kinds["meditate"] = true
+				hints_log["weeks"] += 1
+				continue
 		var region_before: String = gs.current_region
 		hints_log["weeks"] += 1
 		var acted := ""
