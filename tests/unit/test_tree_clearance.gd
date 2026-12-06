@@ -42,3 +42,11 @@ func test_no_kept_tree_covers_a_place_in_misty_forest() -> void:
 
 func test_no_kept_tree_covers_a_place_in_withered_bone_marsh() -> void:  # GFX-325
 	_check_region("withered_bone_marsh")
+
+
+func test_no_kept_tree_covers_a_place_in_azure_peak() -> void:  # GFX-327
+	_check_region("azure_peak")
+
+
+func test_no_kept_tree_covers_a_place_in_myriad_peaks_ridge() -> void:  # GFX-327
+	_check_region("myriad_peaks_ridge")

@@ -328,3 +328,12 @@ func test_beast_height_validated() -> void:  # GFX-326
 	assert_eq(Sprites.validate_sheets(ok).size(), 0)
 	ok["beast_sheets"]["boar"]["height"] = 5.0
 	assert_eq(Sprites.validate_sheets(ok).size(), 1)
+
+
+func test_azure_peak_and_myriad_ridge_pack_keys_load() -> void:  # GFX-327
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:
+		for base in ["decor_tree_pine", "landmark_pine", "decor_rock"]:
+			for region in ["azure_peak", "myriad_peaks_ridge"]:
+				assert_true(Sprites.for_place(base, region, season) != null, "%s %s %s" % [base, region, season])
+		assert_true(Sprites.for_place("decor_tree_bamboo", "azure_peak", season) != null, "bamboo " + season)
+		assert_true(Sprites.for_place("decor_tree_dead", "myriad_peaks_ridge", season) != null, "dead " + season)
