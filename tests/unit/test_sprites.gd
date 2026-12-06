@@ -324,7 +324,7 @@ func test_beast_sheets_validate_and_load() -> void:
 func test_beast_sheet_for_enemy() -> void:
 	assert_eq(str(Sprites.beast_sheet_for("wild_boar").get("path", "")).get_file(), "SpriteSheet.png")
 	assert_true(str(Sprites.beast_sheet_for("wild_boar").get("path", "")).contains("WildBoar"))
-	assert_true(str(Sprites.beast_sheet_for("silver_carp").get("path", "")).contains("Fish"))
+	assert_true(str(Sprites.beast_sheet_for("marsh_eel").get("path", "")).contains("Fish"))
 	assert_true(Sprites.beast_sheet_for("fog_antler_stag").is_empty())
 	assert_true(Sprites.beast_frame({}, 0) == null)
 

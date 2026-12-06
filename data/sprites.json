@@ -158,7 +158,7 @@
 		"crows": {"path": "res://assets/third_party/ninja_adventure/Actor/Monster/Owl/Owl.png", "frame": [16, 16], "frames": 4, "layout": "dirs", "height": 0.5},
 		"leech": {"path": "res://assets/third_party/ninja_adventure/Actor/Monster/Larva/Larva.png", "frame": [16, 16], "frames": 4, "layout": "dirs", "height": 0.4}
 	},
-	"beast_by_enemy": {"silver_carp": {"path": "res://assets/third_party/ninja_adventure/Actor/Monster/FishRed/SpriteSheet.png", "frame": [16, 16], "frames": 4, "layout": "dirs"}, "marsh_eel": {"path": "res://assets/third_party/ninja_adventure/Actor/Monster/FishRed/SpriteSheet.png", "frame": [16, 16], "frames": 4, "layout": "dirs"}},
+	"beast_by_enemy": {"marsh_eel": {"path": "res://assets/third_party/ninja_adventure/Actor/Monster/FishRed/SpriteSheet.png", "frame": [16, 16], "frames": 4, "layout": "dirs"}},
 	"npc_allowed_sheets": ["FighterRed", "FighterWhite", "Hunter", "ManGreen", "Master", "Monk", "Monk2", "NinjaBlue", "NinjaBlue2", "NinjaDark", "NinjaFire", "NinjaGray", "NinjaGreen", "NinjaLeaf", "NinjaMageBlack", "NinjaMageOrange", "NinjaRed", "NinjaRed2", "NinjaWater", "NinjaYellow", "Noble", "OldMan", "OldMan2", "OldMan3", "OldWoman", "Princess", "SamuraiBlue", "Shaman", "SorcererBlack", "SorcererOrange", "Villager", "Villager2", "Villager3", "Villager4", "Woman"],
 	"npc_pools": {
 		"qingshi_village": ["Villager", "Villager2", "Villager3", "Villager4", "Woman"],

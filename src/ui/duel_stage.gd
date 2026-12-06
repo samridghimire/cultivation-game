@@ -48,7 +48,7 @@ const BEAST_KEYWORDS := [
 	["boar", "boar"], ["pig", "boar"],
 	["stag", "deer"], ["deer", "deer"], ["antler", "deer"], ["elk", "deer"], ["ape", "ape"], ["monkey", "ape"],
 	["tiger", "tiger"], ["leopard", "tiger"], ["cat", "tiger"],
-	["snake", "snake"], ["caiman", "snake"], ["serpent", "snake"], ["python", "snake"], ["viper", "snake"],
+	["snake", "snake"], ["marsh_eel", "snake"], ["caiman", "snake"], ["serpent", "snake"], ["python", "snake"], ["viper", "snake"],
 	["bird", "bird"], ["crow", "bird"], ["hawk", "bird"], ["crane", "bird"], ["eagle", "bird"], ["roc", "bird"], ["condor", "bird"],
 ]
 
