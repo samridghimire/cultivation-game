@@ -1976,9 +1976,9 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 12 months)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             17             33             30             69
+  first_stage            10/10             17             51             30            155
   first_win              10/10              3              3             10             10
-  first_friend           10/10             21             21             37             41
+  first_friend           10/10             21             30             37             60
   friend_tier2           10/10             40             46             93            101
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
@@ -1986,8 +1986,8 @@ first hour in presses (hints player, seeds 1-10, 12 months)
   first_friend_scene     10/10             40             46             93            101
   first_technique        10/10              3              3             10             10
   first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             17             33             30             69
-  sect_joined            10/10             17             42             30             86
+  first_breakthrough     10/10             17             51             30            155
+  sect_joined            10/10             17             51             30            155
 
 ## first hour in every start (hints player, seeds 1-10, 24 months)
 
@@ -2003,9 +2003,9 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_village)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             17             33             30             69
+  first_stage            10/10             17             51             30            155
   first_win              10/10              3              3             10             10
-  first_friend           10/10             21             21             37             41
+  first_friend           10/10             21             30             37             60
   friend_tier2           10/10             40             46             93            101
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
@@ -2013,8 +2013,8 @@ first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_villag
   first_friend_scene     10/10             40             46             93            101
   first_technique        10/10              3              3             10             10
   first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             17             33             30             69
-  sect_joined            10/10             17             42             30             86
+  first_breakthrough     10/10             17             51             30            155
+  sect_joined            10/10             17             51             30            155
 seed 1 first_win day 10
 seed 2 first_win day 10
 seed 3 first_win day 10
@@ -2027,18 +2027,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start withered_bone_marsh)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             45             39            105
+  first_stage            10/10             20             42             39             99
   first_win              10/10              3              3             10             10
-  first_friend           10/10             24             27             46             62
-  friend_tier2           10/10             43             78             93            526
+  first_friend           10/10             24             75             46            516
+  friend_tier2            8/10             43             87             93            526
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      9/10             43             78             93            526
+  first_friend_scene      8/10             43             87             93            526
   first_technique        10/10              3              3             10             10
   first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             20             45             39            105
-  sect_joined            10/10             20             45             39            105
+  first_breakthrough     10/10             20             42             39             99
+  sect_joined            10/10             20             42             39             99
 seed 1 first_win day 14
 seed 2 first_win day 14
 seed 3 first_win day 14
@@ -2075,18 +2075,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start azure_peak)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             51             40            170
+  first_stage            10/10             20             42             40             93
   first_win              10/10              3              3             10             10
-  first_friend           10/10             24             27             47             57
-  friend_tier2           10/10             43             84             94            590
+  first_friend           10/10             24             33             47             70
+  friend_tier2            8/10             43             90             94            548
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      9/10             43             84             94            590
+  first_friend_scene      8/10             43             90             94            548
   first_technique        10/10              3              3             10             10
-  first_gear              1/10             76             76              8              8
-  first_breakthrough     10/10             20             51             40            170
-  sect_joined            10/10             20             51             40            170
+  first_gear              1/10             76             76             10             10
+  first_breakthrough     10/10             20             42             40             93
+  sect_joined            10/10             20             42             40             93
 seed 1 first_win day 10
 seed 2 first_win day 10
 seed 3 first_win day 10
@@ -2099,18 +2099,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start fallen_star_market)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             45             40            124
+  first_stage            10/10             20             48             40            148
   first_win              10/10              3              3             10             10
-  first_friend           10/10             24             27             47             63
-  friend_tier2           10/10             43             52             94            115
+  first_friend           10/10             24             36             47             82
+  friend_tier2           10/10             43             52             96            141
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene     10/10             43             52             94            115
+  first_friend_scene      9/10             43             52             96            141
   first_technique        10/10              3              3             10             10
   first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             20             45             40            124
-  sect_joined            10/10             20             48             40            127
+  first_breakthrough     10/10             20             48             40            148
+  sect_joined            10/10             20             54             40            158
 seed 1 first_win day 10
 seed 2 first_win day 10
 seed 3 first_win day 10
@@ -2123,18 +2123,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             48             33            150
+  first_stage            10/10             20             48             33            115
   first_win              10/10              3              3             10             10
-  first_friend           10/10             24             24             40             49
-  friend_tier2            9/10             40             49             82            103
+  first_friend           10/10             24             60             40            133
+  friend_tier2           10/10             46             72             96            161
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      9/10             40             49             82            103
+  first_friend_scene     10/10             46             72             96            161
   first_technique        10/10              3              3             10             10
   first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             20             48             33            150
-  sect_joined            10/10             20             57             33            167
+  first_breakthrough     10/10             20             48             33            115
+  sect_joined            10/10             20             54             33            133
 
 ## rogue first season (hints player, seeds 1-10, 180 days)
 
