@@ -220,6 +220,8 @@ func setup(enemy_id: String, tags: Array) -> void:
 		_foe_texture = Sprites.first(PackedStringArray(["enemy_" + enemy_id, "enemy"]))
 		if _foe_texture == null and not _foe_beast and GameState.npcs != null and GameState.npcs.has(enemy_id):
 			_foe_sheet = NPC_SCRIPT.pool_prefix_of(enemy_id)
+		if _foe_texture == null and not _foe_beast and _foe_sheet == "":
+			_foe_sheet = named_prefix(enemy_id)  # GFX-331: a named villager's own sheet
 	reset_pose()
 
 
@@ -284,6 +286,13 @@ static func player_key(striking: bool) -> String:
 	return "player_attack_right" if striking and Sprites.frame("player_attack_right", 0) != null else "player_right"
 
 
+## GFX-331: key prefix "npc_<id>_" when villager `id` has its own named sheet, else "".
+static func named_prefix(id: String) -> String:
+	if id != "" and Sprites.frame("npc_%s_left" % id, 0) != null:
+		return "npc_%s_" % id
+	return ""
+
+
 ## GFX-329: the foe's art: a mapped sprite, else a person foe's pack sheet (facing left; its attack frame while striking), else null.
 func _foe_tex() -> Texture2D:
 	if _foe_texture != null or _foe_sheet == "":
@@ -292,7 +301,8 @@ func _foe_tex() -> Texture2D:
 		var hit := Sprites.frame(_foe_sheet + "attack_left", 0)
 		if hit != null:
 			return hit
-	return Sprites.frame(_foe_sheet + "left", 0)
+	var rest := Sprites.frame(_foe_sheet + "idle_left", 0)  # GFX-331: the idle frame when the sheet has one
+	return rest if rest != null else Sprites.frame(_foe_sheet + "left", 0)
 
 
 func _player_tex() -> Texture2D:

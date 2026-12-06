@@ -375,3 +375,18 @@ func test_exit_signpost_resolves() -> void:
 	var tex := Sprites.for_place("place_travel", "misty_forest", "winter")
 	assert_true(tex != null, "place_travel maps a pack sign")
 	assert_true(tex.get_size() == Vector2(16, 13), "signpost region size")
+
+
+func test_gfx331_named_npc_strike_and_idle_frames() -> void:
+	assert_eq(DuelStage.named_prefix("elder_mo"), "npc_elder_mo_")
+	assert_eq(DuelStage.named_prefix("nobody_here"), "")
+	for d in ["down", "up", "left", "right"]:
+		assert_true(Sprites.frame("npc_elder_mo_attack_" + d, 0) != null, "attack " + d)
+		assert_true(Sprites.frame("npc_elder_mo_idle_" + d, 0) != null, "idle " + d)
+	var stage := DuelStage.new()
+	stage.setup("elder_mo", [])
+	var rest: Texture2D = stage._foe_tex()
+	stage._striking[1] = true
+	var hit: Texture2D = stage._foe_tex()
+	assert_true(rest != null and hit != null and rest != hit, "named foe strikes with its own frame")
+	stage.free()
