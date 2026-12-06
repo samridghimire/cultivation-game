@@ -50,5 +50,13 @@ func _check(deck: Vector2) -> void:
 		for r in rects:
 			assert_false(box.intersects(r), "%s %s sits under a HUD card %s at %s" % [p["display_name"], box, r, deck])
 	assert_true(checked >= 5, "found the named places")
+	# WU-715: Elder Mo (no place entry) at his day-1 work spot (his `pos` is the rest-day home, test_folk_spots): his body and plate clear of the cards too.
+	var mo: Dictionary = gs.data.npcs["elder_mo"] if gs.data.npcs.has("elder_mo") else {}
+	var spots: Array = [(mo.get("spots", {}) as Dictionary).get("work", [540, 300])]
+	for sp: Array in spots:
+		var c := Vector2(sp[0], sp[1]) - spawn + deck / 2.0
+		var body := Rect2(c - Vector2(16, 40), Vector2(32, 42)).merge(Rect2(c - Vector2(30, 62), Vector2(60, 20)))
+		for r in rects:
+			assert_false(body.intersects(r), "Elder Mo at %s sits under a HUD card %s at %s" % [sp, r, deck])
 	hud.queue_free()
 	gs.end_session()

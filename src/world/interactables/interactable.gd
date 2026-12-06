@@ -26,6 +26,8 @@ var art_kind := ""
 var winter := false  ## GFX-114: the region's ground is snowy (woods get snow caps, herb beds go dormant)
 var building_style := "thatch"  ## GFX-100: regions.json map.building_style, set by the world builder
 ## The player's current interaction target pulses (set by Player).
+## WU-715: set by the world on the person the HUD goal card names; their plate is ranked first and never hidden.
+var goal_target := false
 var highlighted := false:
 	set(value):
 		highlighted = value
@@ -539,7 +541,7 @@ const RESPREAD_MOVE := 4.0
 
 ## GFX-069: 0 = highlighted (or faded and within FADED_NEAR of the player), 1 = a great beast, 2 = places, 3 = villagers and other beasts.
 static func label_rank(node: Interactable, player_pos: Vector2) -> int:
-	if node.highlighted or (node.label_covered and node.position.distance_to(player_pos) <= FADED_NEAR):
+	if node.highlighted or node.goal_target or (node.label_covered and node.position.distance_to(player_pos) <= FADED_NEAR):
 		return 0
 	if node.get("great") == true:
 		return 1
@@ -617,7 +619,7 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 	var crowd_prio: Array[int] = []
 	for node: Interactable in ranked:
 		crowd_rects.append(node.drawn_label_rect(view))
-		crowd_prio.append(2 if node.get("npc_id") != null else 1)
+		crowd_prio.append(0 if node.goal_target else (2 if node.get("npc_id") != null else 1))
 	var keep := LabelLayout.crowd_keep(crowd_rects, crowd_prio, -1)
 	var kept: Array = []
 	for i in ranked.size():
@@ -709,7 +711,7 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 	var result := LabelLayout.resolve(rects, view, blockers, own, covers, own_cover, tops)
 	for i in ranked.size():
 		var node: Interactable = ranked[i]
-		if result[i].get("hidden", false) or hides_unplaced(node.is_person(), result[i]["faded"]):
+		if not node.goal_target and (result[i].get("hidden", false) or hides_unplaced(node.is_person(), result[i]["faded"])):  # WU-715: the goal's person always keeps a plate
 			node.crowd_hidden = true
 			node.screen_lift = 0.0
 			node.label_covered = false
@@ -799,6 +801,9 @@ static func _clear_own_faces(ranked: Array, view: Rect2, occupied: Array[Rect2],
 			if b != own:
 				blockers.append(b)
 		var shift := own_face_shift(r, own, blockers, view)
+		if shift == Vector2.INF and node.goal_target:  # WU-715: no free slot: place it anyway, over the least harm
+			placed.append(r)
+			continue
 		if shift == Vector2.INF:
 			node.crowd_hidden = true
 			node._redraw_label()

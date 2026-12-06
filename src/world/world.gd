@@ -1590,6 +1590,9 @@ func _spread_on_screen() -> void:
 		return
 	var nodes: Array = get_children().filter(func(n: Node) -> bool: return n is Interactable)
 	var view := get_canvas_transform().affine_inverse() * get_viewport_rect()
+	var goal := GoalMarker.current_target()  # WU-715: the person the goal card names always keeps a plate
+	for node: Interactable in nodes:
+		node.goal_target = goal.has("npc") and node.get("npc_id") == String(goal["npc"])
 	var occupied: Array[Rect2] = []
 	var chip_world := Rect2()
 	var hud := get_node_or_null("HUD")
