@@ -150,10 +150,15 @@ func _rebuild_left() -> void:
 	var arts_years := Cultivation.arts_lifespan_years(p, data)
 	if arts_years > 0:
 		_age_label.text += " (+%d yrs from arts)" % arts_years
-	var pace := Cultivation.years_to_next_realm(p, data)
+	var pace_density := Cultivation.pace_density(p, data, GameState.current_region)
+	var pace := Cultivation.years_to_next_realm(p, data, pace_density)
 	if pace >= 0.0:
-		_age_label.text += "\nNext realm at this pace: ~%d years (%d left)" % [ceili(pace), Cultivation.years_left(p, data)]
-		_age_label.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if Cultivation.outlives_lifespan(p, data) else Color("bbbbbb"))
+		var pace_at := Cultivation.pace_region(p, data, GameState.current_region)
+		if pace_at != "":
+			_age_label.text += "\nNext realm: ~%d yrs (%d left, cultivating at %s)" % [ceili(pace), Cultivation.years_left(p, data), Exploration.region_name(data, pace_at)]
+		else:
+			_age_label.text += "\nNext realm at this pace: ~%d years (%d left)" % [ceili(pace), Cultivation.years_left(p, data)]
+		_age_label.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if Cultivation.outlives_lifespan(p, data, pace_density) else Color("bbbbbb"))
 	else:
 		_age_label.add_theme_color_override("font_color", Color("bbbbbb"))
 	_realm_label.text = Cultivation.realm_label(p, data)

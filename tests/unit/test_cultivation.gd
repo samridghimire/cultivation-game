@@ -396,3 +396,52 @@ func test_pace_line_for_pseudo_root_and_not_heavenly() -> void:
 	h.age_days = 0
 	assert_false(Cultivation.outlives_lifespan(h, d))
 	assert_eq(Guidance.lifespan_pace_hint(h, d), "")
+
+
+## LIFE-004: the pace estimate assumes the best region the player can cultivate in (here or the abode's).
+func test_pace_density_uses_abode_region_when_richer() -> void:
+	var d := data()
+	var c := new_character()
+	assert_almost_eq(Cultivation.pace_density(c, d, "qingshi_village"), 1.0)
+	assert_eq(Cultivation.pace_region(c, d, "qingshi_village"), "")
+	c.abode = "waterfall_cave"
+	assert_almost_eq(Cultivation.pace_density(c, d, "qingshi_village"), 1.5)
+	assert_eq(Cultivation.pace_region(c, d, "qingshi_village"), "misty_forest")
+	assert_eq(Cultivation.pace_region(c, d, "misty_forest"), "")
+	assert_almost_eq(Cultivation.pace_density(c, d, "azure_peak"), 2.5)
+	assert_eq(Cultivation.pace_region(c, d, "azure_peak"), "")
+
+
+func test_pace_hint_matches_sheet_helper_with_abode() -> void:
+	var d := data()
+	var c := new_character()
+	c.realm_index = 1
+	c.stage = d.realms[1].stage_count() - 2
+	c.spiritual_roots = {"fire": 20, "water": 20, "wood": 20, "metal": 20, "earth": 20}
+	c.age_days = (Cultivation.lifespan_years(c, d) - 3) * Calendar.DAYS_PER_YEAR
+	var thin := Cultivation.years_to_next_realm(c, d, Cultivation.pace_density(c, d, "qingshi_village"))
+	c.abode = "waterfall_cave"
+	var rich := Cultivation.years_to_next_realm(c, d, Cultivation.pace_density(c, d, "qingshi_village"))
+	assert_true(rich < thin)
+	var line := Guidance.lifespan_pace_hint(c, d, 1.0, "qingshi_village")
+	if line != "":
+		assert_true(line.contains("~%d yrs" % ceili(rich)), line)
+	c.abode = ""
+	assert_true(Guidance.lifespan_pace_hint(c, d, 1.0, "qingshi_village").contains("~%d yrs" % ceili(thin)))
+
+
+func test_pace_numbers_and_line_length_over_every_realm() -> void:
+	var d := data()
+	for i in d.realms.size() - 1:
+		var c := new_character()
+		c.realm_index = i
+		c.stage = 1
+		c.abode = "waterfall_cave"
+		c.age_days = (Cultivation.lifespan_years(c, d) - 1) * Calendar.DAYS_PER_YEAR
+		var pd := Cultivation.pace_density(c, d, "qingshi_village")
+		assert_true(Cultivation.years_to_next_realm(c, d, pd) >= -1.0)
+		assert_true(Guidance.lifespan_pace_hint(c, d, 1.0, "qingshi_village").length() <= 84)
+	var last := new_character()
+	last.realm_index = d.realms.size() - 1
+	assert_almost_eq(Cultivation.years_to_next_realm(last, d, Cultivation.pace_density(last, d, "qingshi_village")), -1.0)
+	assert_eq(Guidance.lifespan_pace_hint(last, d, 1.0, "qingshi_village"), "")

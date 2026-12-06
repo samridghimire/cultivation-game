@@ -1158,9 +1158,11 @@ static func compact_goal(goal_line: String, data: GameData) -> String:
 
 
 ## LIFE-003: urgent line when the next realm is out of reach before old age (past Qi Refining 1).
-static func lifespan_pace_hint(c: CharacterData, data: GameData, density: float = 1.0) -> String:
+static func lifespan_pace_hint(c: CharacterData, data: GameData, density: float = 1.0, region_id: String = "") -> String:
 	if c.realm_index == 0 and c.stage == 0:
 		return ""
+	if region_id != "":
+		density = maxf(density, Cultivation.pace_density(c, data, region_id))  # LIFE-004
 	if not Cultivation.outlives_lifespan(c, data, density):
 		return ""
 	var need := Cultivation.years_to_next_realm(c, data, density)
@@ -1196,7 +1198,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var years := Cultivation.years_left(c, data)
 	if years <= LIFESPAN_WARNING_YEARS:
 		out.append("Only %d %s of life remain. Break through to a higher realm or find a longevity treasure." % [years, "year" if years == 1 else "years"])
-	var pace := lifespan_pace_hint(c, data, density)
+	var pace := lifespan_pace_hint(c, data, density, region_id)
 	if pace != "":
 		out.append(pace)
 	if Injuries.has_any(c):
