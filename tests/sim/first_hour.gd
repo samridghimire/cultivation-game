@@ -3345,6 +3345,16 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		_heal_before_fighting(gs, c, log)
 		if int(log["healed"]) > 0:
 			return "heal"
+		# SIM-089: no healer here: walk to a clinic one route away the stones cover (QA-165), treat, walk back.
+		var hurt_before := c.injuries.size()
+		var stones_far := c.item_count("spirit_stone")
+		_heal_far(gs, c)
+		if c.injuries.size() < hurt_before:
+			return "heal_far"
+		if c.item_count("spirit_stone") < stones_far:
+			return "heal_far"
+		if not c.injuries.is_empty() and not line.contains("rest or meditate"):
+			return "heal_short"
 		# GUIDE-275: no healer in reach and the line says to rest: meditate through it (the days heal it as they pass).
 		if line.contains("rest or meditate") and c.alive:
 			gs.cultivate(mini(7, Injuries.days_to_heal(c)), gs.hint_density())
