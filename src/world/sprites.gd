@@ -181,7 +181,85 @@ static func validate_sheets(data: Dictionary) -> Array[String]:
 		var folder := path.substr(at + marker.length()).get_slice("/", 0)
 		if not allowed.has(folder):
 			errors.append("%s: sheet %s is not in npc_allowed_sheets" % [key, folder])
+	var kinds: Array[String] = []
+	for pair: Array in _duel_stage().get_script_constant_map()["BEAST_KEYWORDS"]:
+		kinds.append(str(pair[1]))
+	var sheets: Dictionary = data.get("beast_sheets", {}) as Dictionary
+	for kind: String in sheets:
+		if not kinds.has(kind):
+			errors.append("beast_sheets.%s: not a beast kind" % kind)
+		errors.append_array(_beast_entry_errors("beast_sheets." + kind, sheets[kind]))
+	var by_enemy: Dictionary = data.get("beast_by_enemy", {}) as Dictionary
+	for enemy: String in by_enemy:
+		errors.append_array(_beast_entry_errors("beast_by_enemy." + enemy, by_enemy[enemy]))
 	return errors
+
+
+static func _beast_entry_errors(label: String, entry: Variant) -> Array[String]:
+	var errors: Array[String] = []
+	if not (entry is Dictionary):
+		errors.append("%s: not an object" % label)
+		return errors
+	var e: Dictionary = entry
+	if not ResourceLoader.exists(str(e.get("path", ""))):
+		errors.append("%s: file %s is missing" % [label, e.get("path", "")])
+	if not (e.get("frame") is Array) or (e["frame"] as Array).size() != 2:
+		errors.append("%s: frame must be [w, h]" % label)
+	if not ["side", "dirs"].has(str(e.get("layout", ""))):
+		errors.append("%s: layout must be side or dirs" % label)
+	return errors
+
+
+## Loaded at call time, not named: DuelStage needs the GameState autoload, which headless sim scripts compile without.
+static func _duel_stage() -> GDScript:
+	return load("res://src/ui/duel_stage.gd") as GDScript
+
+
+## GFX-324: the pack sheet entry a beast `enemy_id` draws ({} = keep the generated art): beast_by_enemy first,
+## then beast_sheets by the enemy's PixelFigure kind.
+static func beast_sheet_for(enemy_id: String) -> Dictionary:
+	_ensure()
+	var by_enemy: Variant = _data.get("beast_by_enemy", {})
+	if by_enemy is Dictionary and (by_enemy as Dictionary).get(enemy_id) is Dictionary:
+		return (by_enemy as Dictionary)[enemy_id]
+	var sheets: Variant = _data.get("beast_sheets", {})
+	var kind := str(_duel_stage().call("beast_kind", enemy_id))
+	if kind != "" and sheets is Dictionary and (sheets as Dictionary).get(kind) is Dictionary:
+		return (sheets as Dictionary)[kind]
+	return {}
+
+
+## GFX-324: frame `index` (wraps) of a beast sheet entry as a texture facing right, or null when the file is missing.
+static func beast_frame(sheet: Dictionary, index: int) -> Texture2D:
+	if sheet.is_empty():
+		return null
+	var path := str(sheet.get("path", ""))
+	if not ResourceLoader.exists(path):
+		return null
+	var n := maxi(1, int(sheet.get("frames", 1)))
+	var i := posmod(index, n)
+	var key := "%s#%d" % [path, i]
+	if _cache.has(key):
+		return _cache[key]
+	var loaded: Variant = load(path)
+	if not (loaded is Texture2D):
+		return null
+	var fr: Array = sheet.get("frame", [16, 16])
+	var w := float(fr[0])
+	var h := float(fr[1])
+	var rect := Rect2(float(i) * w, 0.0, w, h)
+	if str(sheet.get("layout", "side")) == "dirs":
+		rect = Rect2(3.0 * w, float(i) * h, w, h)  # the "right" column, frames down it
+	var atlas := AtlasTexture.new()
+	atlas.atlas = loaded
+	atlas.region = rect
+	_cache[key] = atlas
+	return atlas
+
+
+## GFX-324: +1 when the entry's art faces right, -1 when it faces left (multiply the draw flip by it).
+static func beast_faces(sheet: Dictionary) -> float:
+	return -1.0 if int(sheet.get("faces", 1)) < 0 else 1.0
 
 
 ## GFX-004: registers "sheet_<Sheet>_<dir>" entries (4 walk frames down each column) and returns the key prefix.

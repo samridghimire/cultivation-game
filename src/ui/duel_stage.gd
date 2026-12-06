@@ -409,6 +409,9 @@ func _pixel_texture(who: int) -> Texture2D:
 	if absf(_offset[who]) > 0.5:
 		step = 1 + int(Time.get_ticks_msec() / 80) % 2
 	if who == 1 and _foe_beast:
+		var pack := Sprites.beast_frame(Sprites.beast_sheet_for(_foe_id), step % 2)  # GFX-324
+		if pack != null:
+			return pack
 		var fur := fur_for(_foe_id)
 		return _rimmed(PixelFigure.beast_frame(fur, step % 2, beast_kind(_foe_id)), fur.lightened(RIM_LIGHTEN))
 	var look := {"robe": FOE_ROBE, "sash": FOE_SASH}
@@ -548,8 +551,15 @@ static func person_zoom(base: float, tex_h: float, stage_h: float = STAGE_HEIGHT
 ## The zoom a fighter's texture is drawn at: beasts keep their own, people use person_zoom (mapped sprites start from Sprites.scale() * 2).
 func _zoom_of(who: int, tex: Texture2D, generated: bool) -> float:
 	if who == 1 and _foe_beast:
+		if generated and Sprites.beast_sheet_for(_foe_id).size() > 0:
+			return pack_beast_zoom(_foe_zoom, float(tex.get_height()))
 		return _foe_zoom if generated else float(Sprites.scale()) * 2.0
 	return person_zoom(3.0 if generated else float(Sprites.scale()) * 2.0, float(tex.get_height()), size.y if size.y > 0.0 else STAGE_HEIGHT)
+
+
+## GFX-324: a pack beast frame is drawn as tall as the generated beast (BEAST_SIZE rows) it replaces would be.
+static func pack_beast_zoom(generated_zoom: float, pack_h: float) -> float:
+	return generated_zoom * float(PixelFigure.BEAST_SIZE.y) / maxf(pack_h, 1.0)
 
 
 ## The standing body size in drawn pixels (mapped sprite, generated texture, or the shape fallback).
@@ -1175,7 +1185,8 @@ func _draw_fighter(who: int, feet: Vector2) -> void:
 		var z := _zoom_of(who, tex, generated)
 		var w := tex.get_width() * z
 		var h := tex.get_height() * z
-		if generated and who == 1:  # the foe faces left: a mirrored copy (WU-561: a negative-width rect drew a lying body off its spot)
+		var pack_left := who == 1 and _foe_beast and Sprites.beast_faces(Sprites.beast_sheet_for(_foe_id)) < 0.0
+		if generated and who == 1 and not pack_left:  # the foe faces left: a mirrored copy (WU-561: a negative-width rect drew a lying body off its spot)
 			tex = _mirrored(tex)
 		draw_texture_rect(tex, Rect2(Vector2(-w / 2.0, -h), Vector2(w, h)), false, tint)
 	elif who == 1 and _foe_beast:

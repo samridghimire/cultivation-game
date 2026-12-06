@@ -292,3 +292,31 @@ func test_withered_bone_marsh_pack_keys_load() -> void:  # GFX-325
 	for season in ["Spring", "Summer", "Autumn", "Winter"]:
 		for base in ["decor_tree_dead", "decor_tree_willow", "landmark_pine", "decor_rock"]:
 			assert_true(Sprites.for_place(base, "withered_bone_marsh", season) != null, "%s %s" % [base, season])
+
+## GFX-324: beasts from the pack.
+func test_beast_sheets_validate_and_load() -> void:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(Sprites.PATH))
+	assert_eq(Sprites.validate_sheets(parsed).size(), 0, str(Sprites.validate_sheets(parsed)))
+	var sheets: Dictionary = (parsed as Dictionary)["beast_sheets"]
+	assert_true(sheets.size() > 0)
+	for kind: String in sheets:
+		for i in 4:
+			assert_true(Sprites.beast_frame(sheets[kind], i) != null, kind)
+
+
+func test_beast_sheet_for_enemy() -> void:
+	assert_eq(str(Sprites.beast_sheet_for("wild_boar").get("path", "")).get_file(), "SpriteSheet.png")
+	assert_true(str(Sprites.beast_sheet_for("wild_boar").get("path", "")).contains("WildBoar"))
+	assert_true(str(Sprites.beast_sheet_for("silver_carp").get("path", "")).contains("Fish"))
+	assert_true(Sprites.beast_sheet_for("fog_antler_stag").is_empty())
+	assert_true(Sprites.beast_frame({}, 0) == null)
+
+
+func test_beast_sheet_validation_rejects_unknown_kind() -> void:
+	var bad := {"beast_sheets": {"unicorn": {"path": "res://nope.png", "frame": [16, 16], "layout": "side"}}}
+	assert_eq(Sprites.validate_sheets(bad).size(), 2)  # not a kind + missing file
+
+
+func test_pack_beast_zoom_matches_generated_height() -> void:
+	assert_true(absf(DuelStage.pack_beast_zoom(4.5, 16.0) - 4.5) < 0.001)
+	assert_true(absf(DuelStage.pack_beast_zoom(4.5, 32.0) - 2.25) < 0.001)

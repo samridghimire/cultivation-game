@@ -259,8 +259,15 @@ func storm_still() -> bool:
 func draw_generated_art() -> bool:
 	var fur := DuelStage.fur_for(enemy_id)
 	var frame := int(_time * 3.0) % 2 if position.distance_to(_target) >= 2.0 else 0
-	var tex := PixelFigure.beast_frame(fur, frame, DuelStage.beast_kind(enemy_id))
+	var tex: Texture2D = PixelFigure.beast_frame(fur, frame, DuelStage.beast_kind(enemy_id))
 	var k := 2.0 * (GREAT_SCALE if great else 1.0)
+	var sheet := Sprites.beast_sheet_for(enemy_id)  # GFX-324: pack art when the kind has a sheet
+	var pack := Sprites.beast_frame(sheet, frame)
+	var flip := facing
+	if pack != null:
+		k = DuelStage.pack_beast_zoom(k, float(pack.get_height()))
+		flip *= Sprites.beast_faces(sheet)
+		tex = pack
 	var s := tex.get_size() * k
 	draw_set_transform(Vector2(0, 10), 0.0, Vector2(1.0, 0.4))
 	if great:
@@ -270,7 +277,7 @@ func draw_generated_art() -> bool:
 		draw_arc(Vector2.ZERO, 40.0 + 3.0 * pulse, 0.0, TAU, 48, Color(tint, 0.35 + 0.2 * pulse), 2.0)
 		draw_circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.22))
 	draw_circle(Vector2.ZERO, 16.0 * (GREAT_SCALE if great else 1.0), Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1.0))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(flip, 1.0))
 	draw_texture_rect(tex, Rect2(-s.x / 2.0, 12.0 - s.y, s.x, s.y), false)
 	draw_set_transform(Vector2.ZERO)
 	if noticed:
