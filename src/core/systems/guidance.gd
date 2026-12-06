@@ -1170,6 +1170,131 @@ static func lifespan_pace_hint(c: CharacterData, data: GameData, density: float 
 	return "At this pace you die before %s: ~%d yrs needed, %d left" % [next_name, ceili(need), Cultivation.years_left(c, data)]
 
 
+## LIFE-005: the one best remedy for the urgent pace line ("" when the pace line is silent or nothing fits).
+## First match wins: a richer-qi region within LIFE_REMEDY_REGION_DAYS road days whose density brings the next
+## realm within the years left; a lifespan art still to level; a lifespan manual a merchant within BEST_BUY_DAYS
+## sells at a price the player can pay; a longevity pill in the bag. <= 84 chars.
+const LIFE_REMEDY_REGION_DAYS := 3
+static func lifespan_remedy(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}) -> String:
+	if region_id == "" or not data.regions.has(region_id) or lifespan_pace_hint(c, data, 1.0, region_id) == "":
+		return ""
+	var line := _remedy_region(c, data, region_id)
+	if line == "":
+		line = _remedy_practise(c, data)
+	if line == "":
+		line = _remedy_manual(c, data, region_id, flags)
+	if line == "":
+		line = _remedy_pill(c, data)
+	return line
+
+
+static func _remedy_region(c: CharacterData, data: GameData, region_id: String) -> String:
+	var map := _route_day_map(c, data, region_id, -1)
+	var days_map: Dictionary = map["days"]
+	var here := Cultivation.pace_density(c, data, region_id)
+	var left := float(Cultivation.years_left(c, data))
+	var best_id := ""
+	var best_key: Array = []
+	for r: String in map["order"]:
+		var d := int(days_map[r])
+		if r == region_id or d > LIFE_REMEDY_REGION_DAYS:
+			continue
+		var dens := Exploration.qi_density(data, r)
+		if dens <= here:
+			continue
+		var need := Cultivation.years_to_next_realm(c, data, dens)
+		if need < 0.0 or need > left:
+			continue
+		var key: Array = [d, -dens, r]
+		if best_key.is_empty() or key < best_key:
+			best_key = key
+			best_id = r
+	if best_id == "":
+		return ""
+	var years := ceili(Cultivation.years_to_next_realm(c, data, Exploration.qi_density(data, best_id)))
+	return "Cultivate in %s (qi x%s): ~%d yrs" % [Exploration.region_name(data, best_id), String.num(Exploration.qi_density(data, best_id), 2), years]
+
+
+static func _remedy_practise(c: CharacterData, data: GameData) -> String:
+	var best_id := ""
+	var best_gain := 0.0
+	for tech_id: String in c.techniques:
+		var def: TechniqueDef = data.techniques.get(tech_id)
+		if def == null or Techniques.level(c, tech_id) >= def.max_level:
+			continue
+		if def.kind == "method" and c.main_method != tech_id:
+			continue
+		var gain := float(def.bonuses.get("lifespan_years", 0.0))
+		if gain > best_gain or (gain == best_gain and gain > 0.0 and tech_id < best_id):
+			best_gain = gain
+			best_id = tech_id
+	if best_id == "":
+		return ""
+	return "Practise %s: +%s yr per level" % [data.techniques[best_id].name, _yrs_text(best_gain)]
+
+
+static func _remedy_manual(c: CharacterData, data: GameData, region_id: String, flags: Dictionary) -> String:
+	var stones := c.item_count("spirit_stone")
+	var map := _route_day_map(c, data, region_id, BEST_BUY_DAYS)
+	var days_map: Dictionary = map["days"]
+	var today := int(flags.get("_today", -1))
+	var best_key: Array = []
+	var best: Dictionary = {}
+	for item_id: String in data.items:
+		var tech_id := Items.manual_technique(data, item_id)
+		if tech_id == "" or c.item_count(item_id) > 0 or Techniques.knows(c, tech_id):
+			continue
+		var def: TechniqueDef = data.techniques[tech_id]
+		var gain := float(def.bonuses.get("lifespan_years", 0.0))
+		if gain <= 0.0 or def.kind == "method" or Items.realm_block(c, data, item_id) != "":
+			continue
+		for r: String in map["order"]:
+			if int(days_map[r]) > BEST_BUY_DAYS:
+				continue
+			for place: Dictionary in data.regions.get(r, {}).get("places", []):
+				if String(place.get("type", "")) != "merchant":
+					continue
+				if c.alignment < int(place.get("min_alignment", -1000000)) or c.alignment > int(place.get("max_alignment", 1000000)):
+					continue
+				if not Items.merchant_sells(data, data.items[item_id], place.get("stock_tags", []), int(place.get("max_price", 0)), today):
+					continue
+				var price := _place_price(c, data, r, item_id, place, _season_in(flags))
+				if price > stones:
+					continue
+				var key: Array = [int(days_map[r]), -gain, price, item_id]
+				if best_key.is_empty() or key < best_key:
+					best_key = key
+					best = {"name": String(data.items[item_id]["name"]), "merchant": String(place.get("display_name", "a merchant")), "region": r, "days": int(days_map[r]), "price": price, "gain": gain}
+	if best.is_empty():
+		return ""
+	var where := String(best["merchant"])
+	if int(best["days"]) > 0:
+		where += ", %s (%dd)" % [Exploration.region_name(data, String(best["region"])), int(best["days"])]
+	var line := "Buy %s at %s (%d stones): +%s yr per level" % [best["name"], where, int(best["price"]), _yrs_text(float(best["gain"]))]
+	if line.length() > 84:
+		line = "Buy %s at %s: +%s yr per level" % [best["name"], where, _yrs_text(float(best["gain"]))]
+	if line.length() > 84:
+		line = "Buy %s at %s (%d stones)" % [best["name"], where, int(best["price"])]
+	return line
+
+
+static func _yrs_text(years: float) -> String:
+	return "%d" % int(years) if years == floorf(years) else String.num(years, 1)
+
+
+static func _remedy_pill(c: CharacterData, data: GameData) -> String:
+	var best_id := ""
+	var best_years := 0
+	for item_id: String in data.items:
+		var years := int(data.items[item_id].get("effects", {}).get("extend_lifespan", 0))
+		if years > best_years and c.item_count(item_id) > 0 and Items.realm_block(c, data, item_id) == "":
+			best_years = years
+			best_id = item_id
+	if best_id == "":
+		return ""
+	return "Eat your %s: +%d yrs" % [data.items[best_id]["name"], best_years]
+
+
 ## Up to `limit` hints for `c`. `density` is the qi density where the player
 ## stands (region x sect bonus), used for the days-to-next-stage estimate.
 ## `people` (the NPCs, optional) enables the family hints. `flags` (world flags)
@@ -1201,6 +1326,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var pace := lifespan_pace_hint(c, data, density, region_id)
 	if pace != "":
 		out.append(pace)
+		var remedy := lifespan_remedy(c, data, region_id, flags)  # LIFE-005
+		if remedy != "":
+			out.append(remedy)
 	if Injuries.has_any(c):
 		var heal := heal_source(c, data, region_id, flags)
 		# GUIDE-275: no healer to name: say how long rest takes (meditating passes the days) instead of a bare "see a doctor".

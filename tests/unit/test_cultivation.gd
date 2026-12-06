@@ -445,3 +445,91 @@ func test_pace_numbers_and_line_length_over_every_realm() -> void:
 	last.realm_index = d.realms.size() - 1
 	assert_almost_eq(Cultivation.years_to_next_realm(last, d, Cultivation.pace_density(last, d, "qingshi_village")), -1.0)
 	assert_eq(Guidance.lifespan_pace_hint(last, d, 1.0, "qingshi_village"), "")
+
+
+## LIFE-005: a near-dead thin-rooted character whose pace line fires.
+func _dying(region_stage: int = 2) -> CharacterData:
+	var d := data()
+	var c := new_character()
+	c.realm_index = 1
+	c.stage = d.realms[1].stage_count() - region_stage
+	c.spiritual_roots = {"fire": 20, "water": 20, "wood": 20, "metal": 20, "earth": 20}
+	c.age_days = (Cultivation.lifespan_years(c, d) - 3) * Calendar.DAYS_PER_YEAR
+	return c
+
+
+func test_remedy_empty_when_pace_line_silent() -> void:
+	var d := data()
+	var h := _dying()
+	h.spiritual_roots = {"fire": 100}
+	h.age_days = 0
+	assert_eq(Guidance.lifespan_remedy(h, d, "qingshi_village"), "")
+
+
+func test_remedy_nothing_fits() -> void:
+	var d := data()
+	var c := _dying()
+	c.alignment = 0
+	var line := Guidance.lifespan_remedy(c, d, "qingshi_village")
+	assert_false(line.begins_with("Eat"), line)
+	assert_true(line.length() <= 84, line)
+
+
+func test_remedy_pill_branch() -> void:
+	var d := data()
+	var c := _dying()
+	# unreachable region lines are not an issue: force every earlier branch off by checking the helper directly
+	c.add_item("longevity_pill", 1)
+	assert_eq(Guidance._remedy_pill(c, d), "Eat your Longevity Pill: +20 yrs")
+
+
+func test_remedy_practise_branch() -> void:
+	var d := data()
+	var c := _dying()
+	c.techniques["stone_skin"] = {"level": 2, "xp": 0.0}
+	assert_eq(Guidance._remedy_practise(c, d), "Practise Stone Skin Tempering: +1 yr per level")
+	c.techniques["stone_skin"] = {"level": 10, "xp": 0.0}
+	assert_eq(Guidance._remedy_practise(c, d), "")
+
+
+func test_remedy_manual_branch_needs_stones_and_reach() -> void:
+	var d := data()
+	var c := _dying()
+	var found := false
+	for r: String in d.regions:
+		c.add_item("spirit_stone", 100000)
+		var line := Guidance._remedy_manual(c, d, r, {})
+		if line != "":
+			found = true
+			assert_true(line.begins_with("Buy "), line)
+			assert_true(line.length() <= 84, line)
+			c.inventory.erase("spirit_stone")
+			assert_eq(Guidance._remedy_manual(c, d, r, {}), "")
+		c.inventory.erase("spirit_stone")
+	assert_true(found, "some region sells a lifespan manual within 2 days")
+
+
+func test_remedy_region_branch_and_first_match_order() -> void:
+	var d := data()
+	var c := _dying(2)
+	var line := Guidance._remedy_region(c, d, "qingshi_village")
+	if line != "":
+		assert_true(line.begins_with("Cultivate in "), line)
+		c.add_item("longevity_pill", 1)
+		assert_eq(Guidance.lifespan_remedy(c, d, "qingshi_village"), line)
+	c.techniques["stone_skin"] = {"level": 1, "xp": 0.0}
+	c.add_item("longevity_pill", 1)
+	var full := Guidance.lifespan_remedy(c, d, "qingshi_village")
+	assert_true(full.begins_with("Cultivate in ") or full.begins_with("Practise "), full)
+
+
+func test_remedy_line_length_over_every_realm_and_region() -> void:
+	var d := data()
+	for i in d.realms.size() - 1:
+		for r: String in d.regions:
+			var c := _dying()
+			c.realm_index = i
+			c.stage = 1
+			c.age_days = (Cultivation.lifespan_years(c, d) - 1) * Calendar.DAYS_PER_YEAR
+			c.add_item("spirit_stone", 500)
+			assert_true(Guidance.lifespan_remedy(c, d, r).length() <= 84, "%d %s" % [i, r])
