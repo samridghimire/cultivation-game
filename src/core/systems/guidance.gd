@@ -1649,7 +1649,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	out = _pill_buy_leads(out, report, pill_buy_line(c, data, region_id, flags))  # SIM-076
 	var best_buy := best_buy_line(c, data, region_id, flags) if today >= 0 else ""  # SIM-085: below the urgent and season lines
 	if best_buy != "":
-		var buy_name := best_buy.get_slice(" at ", 0).trim_prefix("Buy ")
+		var buy_name := best_buy.get_slice(" at ", 0).get_slice(" from ", 0).trim_prefix("Buy ")
 		var dup := false
 		for line in out:
 			if line.contains(buy_name):
@@ -2964,7 +2964,7 @@ static func _heal_source_entry(c: CharacterData, data: GameData, region_id: Stri
 	var cost := Medicine.clinic_cost(c, data, injury_id)
 	for p: Dictionary in places:
 		if String(p.get("type", "")) == "clinic" and cost <= stones:
-			return {"text": "the %s treats it for %d stones" % [p.get("display_name", "clinic"), cost], "affordable": true}
+			return {"text": "%s treats it for %d stones" % [keeper_at(p), cost], "affordable": true}
 	for p: Dictionary in places:
 		if String(p.get("type", "")) != "merchant" or not seller_open(p, flags):
 			continue
@@ -2986,7 +2986,7 @@ static func _heal_source_entry(c: CharacterData, data: GameData, region_id: Stri
 		return {"text": "the %s %s treats it for %d stones" % [far["result"], _far_where(c, data, region_id, far), cost], "affordable": true}
 	for p: Dictionary in places:
 		if String(p.get("type", "")) == "clinic" and cost > stones:
-			var line := "the %s treats it for %d stones (you have %d)" % [p.get("display_name", "clinic"), cost, stones]
+			var line := "%s treats it for %d stones (you have %d)" % [keeper_at(p), cost, stones]
 			# GUIDE-149: say when selling loot would cover the gap.
 			return {"text": line + _sell_gap_clause(c, data, region_id, flags, cost), "affordable": false}
 	# GUIDE-183: no clinic here and the nearest one costs more than the stones in hand: still name it.
@@ -6782,7 +6782,7 @@ static func _best_buy_scan(c: CharacterData, data: GameData, region_id: String, 
 				var key: Array = [int(days_map[r]), -gain if kind != "style" else 0.0, price, String(place.get("display_name", "")), item_id]
 				if (keys[kind] as Array).is_empty() or key < (keys[kind] as Array):
 					keys[kind] = key
-					best[kind] = {"kind": kind, "item_id": item_id, "name": String(item["name"]), "merchant": String(place.get("display_name", "a merchant")), "region_id": r, "days": int(days_map[r]), "price": price, "gain": gain}
+					best[kind] = {"kind": kind, "item_id": item_id, "name": String(item["name"]), "merchant": String(place.get("display_name", "a merchant")), "keeper": String(place.get("keeper", "")), "region_id": r, "days": int(days_map[r]), "price": price, "gain": gain}
 	var order: Array[String] = ["pill", "style", "armor"]
 	if LifeStats.get_stat(c, "fights_lost") > 0:
 		order = ["armor", "pill", "style"]
@@ -6799,15 +6799,37 @@ static func best_buy_line(c: CharacterData, data: GameData, region_id: String, f
 	var o := best_buy_offer(c, data, region_id, flags)
 	if o.is_empty():
 		return ""
-	var where := String(o["merchant"])
-	if int(o["days"]) > 0:
-		where += ", %s (%dd)" % [Exploration.region_name(data, String(o["region_id"])), int(o["days"])]
-	var line := "Buy %s at %s (%d of your %d stones): %s" % [o["name"], where, int(o["price"]), c.item_count("spirit_stone"), o["gain_text"]]
+	var keeper := String(o.get("keeper", ""))
+	var region := Exploration.region_name(data, String(o["region_id"])) if int(o["days"]) > 0 else ""
+	var days := " (%dd)" % int(o["days"]) if int(o["days"]) > 0 else ""
+	var where := String(o["merchant"]) + (", " + region if region != "" else "") + days
+	var verb := "at"
+	if keeper != "":  # GUIDE-356: the card names the keeper; the place name is the first thing dropped when long.
+		verb = "from"
+		var inner := String(o["merchant"]) + (", " + region if region != "" else "") + (", %dd" % int(o["days"]) if days != "" else "")
+		where = "%s (%s)" % [keeper, inner]
+	var line := "Buy %s %s %s (%d of your %d stones): %s" % [o["name"], verb, where, int(o["price"]), c.item_count("spirit_stone"), o["gain_text"]]
 	if line.length() > 84:
-		line = "Buy %s at %s (%d stones): %s" % [o["name"], where, int(o["price"]), o["gain_text"]]
+		line = "Buy %s %s %s (%d stones): %s" % [o["name"], verb, where, int(o["price"]), o["gain_text"]]
 	if line.length() > 84:
-		line = "Buy %s at %s (%d stones)" % [o["name"], where, int(o["price"])]
+		line = "Buy %s %s %s (%d stones)" % [o["name"], verb, where, int(o["price"])]
+	if line.length() > 84 and keeper != "":
+		line = "Buy %s from %s%s (%d stones)" % [o["name"], keeper, days, int(o["price"])]
 	return line
+
+
+## GUIDE-356: how a card line names a place that has a `keeper`: "Hawker Qiu (Herb & Ore Stall)"; without one, the
+## bare display name.
+static func place_with_keeper(place: Dictionary) -> String:
+	var name := String(place.get("display_name", ""))
+	var keeper := String(place.get("keeper", ""))
+	return "%s (%s)" % [keeper, name] if keeper != "" else name
+
+
+## GUIDE-356: "<keeper> at the <place>" for a clinic or shop with a keeper, else "the <place>".
+static func keeper_at(place: Dictionary) -> String:
+	var keeper := String(place.get("keeper", ""))
+	return ("%s at the %s" % [keeper, place.get("display_name", "")]) if keeper != "" else "the %s" % place.get("display_name", "clinic")
 
 
 ## GUIDE-143: a sect member in Qi Refining (stage >= ARMOR_HINT_MIN_STAGE) with no body art hears about a

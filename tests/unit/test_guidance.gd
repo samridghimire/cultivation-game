@@ -3466,7 +3466,7 @@ func test_heal_source_names_item_clinic_or_fallback() -> void:
 	assert_false(line.contains("Meridian"), line)
 	assert_true(line.contains("Village Clinic treats it for"), line)
 	var hint := Guidance.hints(c, data(), 1.0, 20, {}, {}, "qingshi_village")
-	assert_true(_has(hint, "Treat your injuries: the Village Clinic treats it for"))
+	assert_true(_has(hint, "Treat your injuries: Doctor Bai Rong at the Village Clinic treats it for"))
 	# No stones: the clinic is named with its price and what you hold (GUIDE-138)
 	c.inventory = {}
 	assert_true(Guidance.heal_source(c, data(), "qingshi_village").contains("(you have 0)"))
@@ -3542,7 +3542,7 @@ func test_heal_source_far_clinic_unaffordable_names_trip_and_stones() -> void:
 	# A clinic here and too few stones: the local text is unchanged
 	c.inventory = {"spirit_stone": 5}
 	var here := Guidance.injury_news(c, data(), "internal_injury", "qingshi_village")
-	assert_true(here.contains("The Village Clinic treats it for") and here.contains("(you have 5)"), here)
+	assert_true(here.contains("Doctor Bai Rong at the Village Clinic treats it for") and here.contains("(you have 5)"), here)
 	assert_false(here.contains("Qingshi Village ("), here)
 
 
@@ -4564,7 +4564,7 @@ func test_injury_line_leads_with_treatment() -> void:
 	for h in Guidance.hints(c, data(), 1.0, 10, {}, {}, "qingshi_village"):
 		if h.begins_with("Treat your injuries"):
 			line = h
-	assert_true(line.begins_with("Treat your injuries: the Village Clinic treats it for "), line)
+	assert_true(line.begins_with("Treat your injuries: Doctor Bai Rong at the Village Clinic treats it for "), line)
 	assert_true(line.find("stones.") > 0 and line.find("stones.") < 120, line)
 	assert_true(line.contains(" slows your cultivation"), line)
 	Injuries.inflict(c, data(), "qi_deviation")
@@ -5050,7 +5050,7 @@ func test_injury_news_adds_the_heal_source() -> void:
 	Injuries.inflict(c, d, "qi_deviation")
 	c.inventory = {"spirit_stone": 500}
 	var line := Guidance.injury_news(c, d, "qi_deviation", "qingshi_village")
-	assert_true(line.contains(" The Village Clinic treats it for"), line)
+	assert_true(line.contains(" Doctor Bai Rong at the Village Clinic treats it for"), line)
 	assert_true(line.ends_with("."), line)
 
 
@@ -8836,3 +8836,41 @@ func test_pill_buy_line_price_boundary() -> void:
 		price = Guidance.merchant_price(_qr(8, 2000), d, id, "foundation_establishment_pill")
 	assert_eq(Guidance.pill_buy_line(_qr(8, price - 1), d, "qingshi_village"), "")
 	assert_true(Guidance.pill_buy_line(_qr(8, price), d, "qingshi_village") != "")
+
+
+## GUIDE-356: the card names the keeper of a stall or clinic.
+func test_place_with_keeper_helper() -> void:
+	assert_eq(Guidance.place_with_keeper({"display_name": "Herb & Ore Stall", "keeper": "Hawker Qiu"}), "Hawker Qiu (Herb & Ore Stall)")
+	assert_eq(Guidance.place_with_keeper({"display_name": "Herb & Ore Stall"}), "Herb & Ore Stall")
+	assert_eq(Guidance.keeper_at({"display_name": "Village Clinic", "keeper": "Doctor Bai Rong"}), "Doctor Bai Rong at the Village Clinic")
+	assert_eq(Guidance.keeper_at({"display_name": "Village Clinic"}), "the Village Clinic")
+
+
+func test_best_buy_and_clinic_lines_name_the_keeper() -> void:
+	var d := data()
+	var c := _qr(5, 400)
+	var offer := Guidance.best_buy_offer(c, d, "qingshi_village", {"_today": 10})
+	if not offer.is_empty():
+		var line := Guidance.best_buy_line(c, d, "qingshi_village", {"_today": 10})
+		# Merchant Sun is a person's own name (no keeper field): the line names the merchant itself.
+		assert_true(line.contains(String(offer["keeper"]) if String(offer.get("keeper", "")) != "" else String(offer["merchant"])), line)
+		assert_true(line.length() <= 84, line)
+	var hurt := _fresh()
+	Injuries.inflict(hurt, d, "broken_bones")
+	hurt.inventory = {"spirit_stone": 500}
+	assert_true(Guidance.heal_source(hurt, d, "qingshi_village").begins_with("Doctor Bai Rong at the Village Clinic"))
+
+
+func test_best_buy_line_names_keeper_when_stall_has_one() -> void:
+	var d := data()
+	var c := _qr(5, 400)
+	var found := false
+	for r: String in d.regions:
+		var offer := Guidance.best_buy_offer(c, d, r, {"_today": 10})
+		if offer.is_empty() or String(offer.get("keeper", "")) == "":
+			continue
+		found = true
+		var line := Guidance.best_buy_line(c, d, r, {"_today": 10})
+		assert_true(line.contains("from " + String(offer["keeper"])), line)
+		assert_true(line.length() <= 84, line)
+	assert_true(found, "some region's best buy has a keeper")
