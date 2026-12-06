@@ -276,6 +276,9 @@ static func ensure_sheet(sheet: String) -> String:
 		var key: String = prefix + ["down", "up", "left", "right"][i]
 		if not sprites.has(key):
 			sprites[key] = {"path": path, "region": [i * 16, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"}
+		var hit: String = prefix + "attack_" + ["down", "up", "left", "right"][i]  # GFX-329: the strike frame under the walk column
+		if not sprites.has(hit):
+			sprites[hit] = {"path": path, "region": [i * 16, 64, 16, 16], "pack": "ninja_adventure"}
 	return prefix
 
 

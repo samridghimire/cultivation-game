@@ -72,6 +72,7 @@ var look_kind: String = ""
 var season_look: Dictionary = {}
 var _foe_id: String = ""
 var _foe_texture: Texture2D
+var _foe_sheet := ""  ## GFX-329: key prefix of the pack sheet a person foe (a villager id) draws, "" for none
 var _striking: Array[bool] = [false, false]
 var _offset: Array[float] = [0.0, 0.0]  # [player, foe] x offsets
 var _shake: Array[float] = [0.0, 0.0]
@@ -213,9 +214,12 @@ func setup(enemy_id: String, tags: Array) -> void:
 		realm = String((GameState.data.enemies[enemy_id] as Dictionary).get("realm", ""))
 	_foe_zoom = beast_zoom(enemy_id, realm)
 	_foe_texture = null
+	_foe_sheet = ""
 	clear_floaters()
 	if enemy_id != "":
 		_foe_texture = Sprites.first(PackedStringArray(["enemy_" + enemy_id, "enemy"]))
+		if _foe_texture == null and not _foe_beast and GameState.npcs != null and GameState.npcs.has(enemy_id):
+			_foe_sheet = NPC_SCRIPT.pool_prefix_of(enemy_id)
 	reset_pose()
 
 
@@ -278,6 +282,17 @@ func _end_strike(who: int) -> void:
 ## GFX-318: the sprite key of the player's figure on the stage: the strike frame while striking, else the standing side view.
 static func player_key(striking: bool) -> String:
 	return "player_attack_right" if striking and Sprites.frame("player_attack_right", 0) != null else "player_right"
+
+
+## GFX-329: the foe's art: a mapped sprite, else a person foe's pack sheet (facing left; its attack frame while striking), else null.
+func _foe_tex() -> Texture2D:
+	if _foe_texture != null or _foe_sheet == "":
+		return _foe_texture
+	if _striking[1]:
+		var hit := Sprites.frame(_foe_sheet + "attack_left", 0)
+		if hit != null:
+			return hit
+	return Sprites.frame(_foe_sheet + "left", 0)
 
 
 func _player_tex() -> Texture2D:
@@ -600,7 +615,7 @@ static func pack_beast_zoom(generated_zoom: float, pack_h: float) -> float:
 
 ## The standing body size in drawn pixels (mapped sprite, generated texture, or the shape fallback).
 func _body_size(who: int) -> Vector2:
-	var tex: Texture2D = _foe_texture if who == 1 else _player_tex()
+	var tex: Texture2D = _foe_tex() if who == 1 else _player_tex()
 	if tex == null:
 		tex = _pixel_texture(who)
 		return Vector2(tex.get_size()) * _zoom_of(who, tex, true)
@@ -1196,7 +1211,7 @@ func _stage_offset() -> Vector2:
 func _draw_fighter(who: int, feet: Vector2) -> void:
 	var jitter := _shake[who] * sin(Time.get_ticks_msec() * 0.09)
 	var pos := feet + Vector2(_offset[who] + jitter, 0.0)
-	var tex: Texture2D = _foe_texture if who == 1 else _player_tex()
+	var tex: Texture2D = _foe_tex() if who == 1 else _player_tex()
 	var base := 1.0 - _dark[who]
 	var tint := Color(base, base, base, _alpha[who]).lerp(Color(3, 3, 3, _alpha[who]), _flash[who])
 	var fallen := absf(_tilt[who]) > 0.01

@@ -1,5 +1,7 @@
 extends TestCase
+
 ## WU-396: the duel stage above the fight report's bars.
+const NPC_PREFIX_PROBE := preload("res://src/world/interactables/npc.gd")
 
 const LINES := ["You face the foe.", "You strike for 5.", "Foe hits you for 3.", "You defeat the foe!"]
 const TRACE := [[20, 10], [20, 5], [17, 5], [17, 0]]
@@ -351,6 +353,31 @@ func test_person_foe_has_own_look() -> void:
 	assert_true(la["style"] != lb["style"] or la["hair"] != lb["hair"] or la["robe"] != lb["robe"])
 	assert_true(DuelStage.person_look("wolf").is_empty())
 	assert_true(DuelStage.person_look("").is_empty())
+
+
+## GFX-329: a villager foe with a pack sheet draws its rest frame, then its strike frame during a blow; generated foes are unchanged.
+func test_person_foe_strikes_with_pack_frame() -> void:
+	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Tester", gs.data, seeded_rng(1)))
+	var found := ""
+	for i in 12:
+		var c := Npcs.spawn(gs.npcs, gs.data, seeded_rng(20 + i), {"age_years": 30, "region": "qingshi_village", "realm": "mortal", "gender": "male"})
+		if NPC_PREFIX_PROBE.pool_prefix_of(c.id) != "":
+			found = c.id
+			break
+	assert_true(found != "")
+	var stage := DuelStage.new()
+	stage.size = Vector2(596, 182)
+	stage.setup(found, [])
+	var rest := stage._foe_tex()
+	assert_true(rest != null)
+	stage._striking[1] = true
+	var hit := stage._foe_tex()
+	assert_true(hit != null and hit != rest)
+	stage._striking[1] = false
+	stage.setup("cultivator", [])
+	assert_true(stage._foe_tex() == null)
+	stage.free()
 
 
 ## WU-561: the ground scatter has 8-14 marks, none near a fighter's feet, and is deterministic.
