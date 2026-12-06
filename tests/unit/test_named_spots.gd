@@ -90,3 +90,21 @@ func test_moon_cake_encounter_uses_stall_keeper_name() -> void:
 	assert_true(keeper != "", "Mooncake Stall has a keeper")
 	var enc: Dictionary = d.encounters.get("festival_moon_cake_stall", {})
 	assert_true(String(enc.get("text", "")).contains(keeper), "encounter text names %s" % keeper)
+
+
+## C-471: the ghost ferryman and the mortal causeway ferryman never share a name; recurring figures keep one name.
+func test_ferrymen_have_different_names() -> void:
+	var ghost: String = String(_encounter_text("marsh_ferryman"))
+	var mortal: String = String(_encounter_text("road_marsh_ferryman"))
+	assert_true(ghost.contains("Ferryman Hui"), ghost)
+	assert_true(mortal.contains("Ferryman Kuang"), mortal)
+	assert_false(ghost.contains("Kuang"), "ghost is not Kuang")
+	assert_false(mortal.contains("Hui"), "mortal is not Hui")
+	assert_true(_encounter_text("mountain_hermit").contains("Hermit Zhi"))
+	assert_true(_encounter_text("mountain_hermit_teaching").contains("Hermit Zhi"))
+	assert_true(_encounter_text("village_wandering_monk_well").contains("Brother Heng"))
+	assert_true(_encounter_text("village_temple_bell").contains("Brother Heng"))
+
+
+func _encounter_text(id: String) -> String:
+	return String((data().encounters[id] as Dictionary).get("text", ""))
