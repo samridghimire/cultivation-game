@@ -153,6 +153,14 @@ func test_qingshi_pack_keys_load() -> void:
 	assert_true(Sprites.for_place("decor_tree_round", "withered_bone_marsh", "Spring") == null, "other regions unchanged")
 
 
+## GFX-332: the two peak regions draw pack grass and flower tufts as ground decals in every season.
+func test_peak_ground_decals_resolve() -> void:
+	for region in ["azure_peak", "myriad_peaks_ridge"]:
+		for season in ["Spring", "Summer", "Autumn", "Winter"]:
+			for base in ["decor_grass", "decor_flower"]:
+				assert_true(Sprites.for_place(base, region, season) != null, "%s %s %s" % [base, region, season])
+
+
 func test_misty_forest_pack_keys_load() -> void:
 	for season in ["Spring", "Summer", "Autumn", "Winter"]:
 		for base in ["decor_tree_round", "decor_tree_pine", "decor_tree_dead", "landmark_pine"]:
