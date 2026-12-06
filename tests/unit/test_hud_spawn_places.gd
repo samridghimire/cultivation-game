@@ -1,0 +1,41 @@
+extends TestCase
+## GFX-317: at spawn in Qingshi Village (1280x800, camera on the player) no place the day-1 goals name sits under a HUD card.
+
+const DECK := Vector2(1280, 800)
+const HudScript := preload("res://src/ui/hud.gd")
+
+
+func _tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+func test_named_places_clear_of_hud_cards() -> void:
+	var root := _tree().root
+	root.size = Vector2i(DECK)
+	var gs: Node = root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Lin", gs.data, seeded_rng(5), "male"))
+	gs.pending_event = ""
+	var hud: CanvasLayer = load("res://src/ui/hud.tscn").instantiate()
+	root.add_child(hud)
+	for i in 4:
+		await _tree().process_frame
+	var rects: Array[Rect2] = []
+	for n: String in ["_status_panel", "_guide_panel", "_log_panel"]:
+		rects.append((hud.get(n) as Control).get_global_rect())
+	var region: Dictionary = gs.data.regions["qingshi_village"]
+	var spawn := Vector2((region["spawn"] as Array)[0], (region["spawn"] as Array)[1])
+	# The names the day-1 goal ladder uses: fishing, the workshop, the meditation spot (Elder Mo's rock).
+	var named: Array[String] = [Guidance._first_place_of_type(gs.data, "qingshi_village", "fishing"), Guidance.workshop_place(gs.data, "qingshi_village")]
+	var checked := 0
+	for p: Dictionary in region["places"]:
+		if String(p.get("display_name", "")) not in named or String(p.get("display_name", "")) == "":
+			continue
+		var size := Vector2((p["size"] as Array)[0], (p["size"] as Array)[1])
+		var centre := Vector2((p["pos"] as Array)[0], (p["pos"] as Array)[1]) - spawn + DECK / 2.0
+		var box := Rect2(centre - size / 2.0, size)
+		checked += 1
+		for r in rects:
+			assert_false(box.intersects(r), "%s %s sits under a HUD card %s" % [p["display_name"], box, r])
+	assert_true(checked >= 1, "found the named places")
+	hud.queue_free()
+	gs.end_session()
