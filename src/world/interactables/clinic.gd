@@ -19,10 +19,8 @@ func get_options() -> Array[Dictionary]:
 		var cost := Medicine.clinic_cost(c, data, injury_id)
 		var saved := Injuries.qi_days_lost_for(c, data, injury_id)
 		var saves := ", saves about %s of cultivation" % Calendar.format_duration(saved) if saved >= 3 else ""
-		var label := "Pay the doctor to heal your %s (%d stones%s)" % [injury_name, cost, saves]
+		var label := "Pay %s to heal your %s (%d stones%s)" % ["the doctor" if keeper == "" else keeper, injury_name, cost, saves]  # C-468: the keeper by name
 		if stones < cost:
 			label += " (you have %d)" % stones
-		if keeper != "":
-			label += " with %s" % keeper
 		options.append({"label": label, "action": GameState.visit_clinic.bind(injury_id), "disabled": stones < cost, "keep_open": true})
 	return options

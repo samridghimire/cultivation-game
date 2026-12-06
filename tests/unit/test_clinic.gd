@@ -85,3 +85,18 @@ func test_pay_label_says_what_treatment_saves() -> void:
 	assert_true(String(pay["label"]).contains("saves about %s of cultivation" % Calendar.format_duration(saved)))
 	assert_true(String(pay["label"]).length() < 100)
 	clinic.free()
+
+
+## C-468 (review): a clinic with a keeper names them as the one paid, ahead of the cost, not after "(you have N)".
+func test_pay_label_names_the_keeper() -> void:
+	var gs := _gs()
+	var c := new_character()
+	c.injuries = {"internal_injury": 40}
+	c.inventory = {}
+	gs.start_session(c)
+	var clinic := _clinic()
+	clinic.keeper = "Physician Yu Ming"
+	var pay := _find(clinic.get_options(), "Pay Physician Yu Ming to heal your Internal Injury (")
+	assert_false(pay.is_empty())
+	assert_true(String(pay["label"]).ends_with("(you have 0)"))
+	clinic.free()
