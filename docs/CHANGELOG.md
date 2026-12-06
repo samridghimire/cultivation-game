@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-06 [WU-713] Friend cards, letters and thank-you gifts show the person's face portrait.
+- 2026-12-06 [C-009b] The first realm's ordinary beasts are gentler: a young wolf, a weaker fox and deserter, so a careful newcomer can win early fights.
+- 2026-12-06 [LIFE-005] When old age threatens, the next-steps card names one way to buy time (richer qi, a lifespan art, a manual or a longevity pill).
+- 2026-12-06 [GFX-324] Wild beasts on the map and in duels are pixel art from the pack.
+- 2026-12-06 [GFX-325] The Withered Bone Marsh's bare trees, dead groves and rocks, and Misty Forest's willows, are pack pixel art.
+- 2026-12-06 [SIM-088] The test player breaks through when ready instead of working first (sim only; first Foundation median 846 days).
+- 2026-12-06 [LIFE-004] The character sheet and the card give the same pace to the next realm.
+- 2026-12-06 [QA-258] A test keeps Qingshi's and Misty Forest's trees off places, exits and paths in every season.
+- 2026-12-06 [GFX-317] Checked at Steam Deck size: nothing the first day's card names hides under the HUD.
+- 2026-12-06 [WU-712] On ascension you see the last tribulation waves before the epilogue.
+- 2026-12-06 [C-468] Every stall, shop and clinic keeper has a name (Auntie Zhou, Doctor Bai Rong, Smith Dong ...).
 - 2026-12-06 [WORLD-009] Villagers keep their storm shelters when a new place is added.
 - 2026-12-05 [GFX-323] Every villager and disciple now wears a look that fits a xianxia world.
 - 2026-12-05 [GFX-318] You stand facing your last direction when you stop, and strike with a real attack frame in duels.

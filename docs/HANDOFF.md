@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-06 06:10
+- 11 landed (C-468, WU-712, GFX-317, QA-258, LIFE-004, SIM-088, GFX-325, GFX-324, LIFE-005, C-009b, WU-713). Review
+  through 76a2c562: clinic label fixed in place, nothing filed. Claimed at 06:10: SECT-050 (r3 + w2 branches), PERF-040
+  (two branches), WU-711 (two). If SECT-050 or PERF-040 lapse again next run, split them.
+- Planner shots (1280x800, day 1 Spring, all six regions + wild_boar/mist_python fights): duel stage person ~130 px vs
+  boar ~55 px, fallen player and "Defeated" plate clipped -> GFX-326 (spec). Azure Peak/Myriad Peaks Ridge still
+  placeholder pines/boulders -> GFX-327 (spec). Exit posts and leftover grove/rock placeholders -> GFX-328.
+- New: GFX-326, GFX-327 (specs), GFX-328, GFX-329, WU-714, PERF-041, SIM-089 (spec), GUIDE-356, C-469 (spec), C-470,
+  QA-259. QA-256 is ready (C-009b landed) and also owns C-009b's drift check. Done table archived to 27 rows.
+- Owner items: none blocking.
+
 ## Planner 2026-12-06 00:10
 - 8 landed (GFX-322, GFX-321, SIM-087, GFX-319, LIFE-003, GFX-318, GFX-323, WORLD-009). Review through 99becda1: nothing
   filed. Claimed at 00:10: SECT-050 (fourth claim), PERF-040, C-468, WU-711, WU-712.
@@ -13,17 +24,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   SIM-088 seeds 4/6 at the gate, QA-258 trees test + shots. SIM-081 now also owes the first-hour sections.
 - CHANGELOG lines before 2026-11-06 moved to the archive. Owner items: none blocking.
 - The shot script aborts (rc 134) at exit after saving the PNGs: harmless.
-
-## Planner 2026-12-05 18:10
-- 10 landed (QA-257, GFX-005, WU-710 part 1, NAME-001, LIFE-002, WORLD-008, END-002, GFX-320, C-467, PERF-039). Review
-  through 61b3197f fixed END-002's blocking and GUIDE-354's duty gate in place; nothing filed. P0 reviewer table is empty.
-  Claimed at 18:10: GFX-321, GFX-322, SECT-050 (third claim, a WIP branch exists), SIM-087. C-009b and GFX-317 claims lapsed.
-- Planner shots (1280x800, day 1 Spring: Fallen Star, Azure Peak, Misty Forest): pack people everywhere, but GFX-320 used
-  off-genre sheets (Caveman, Eskimo, Sultan, Knight, Gladiator, Camouflage) -> GFX-323 (spec: allowlist + stale cache).
-  Misty Forest mixes placeholder clumps with pack pines (GFX-319). Fallen Star's card covers the NE stalls at 1280x800.
-- New: GFX-323 (spec), PERF-040 (spec, hints() still 19-68 ms), LIFE-003 years-to-next-realm vs. years left, WU-712
-  report before epilogue, WORLD-009 storm shelters, SECT-051 contest on the card, C-468 keepers' names. F-005d and WU-711 got notes.
-- Owner items: none blocking. The import in a fresh container hangs after "loading_editor_layout" DONE: kill godot and go on.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-05 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-710 | world-ui | `--near-folk` shot flag; six regions rendered, no plate overlaps seen. Plate-overlap test -> WU-711. |
+| GFX-005 | world-ui | Pack 9-slice panels (UIStyle.panel_style) and item icons by type and per item. Shop/1080p shots -> WU-711; pack font stays off (planner default). |
+| END-001 | systems | Ascension ends the game (core): realms.json `ascension`, waves through Tribulation, `ascended` saved, `Epilogue.summary`, `EventBus.game_ended`. Screen -> END-002. |
+| GUIDE-354 | systems | No card line twice: goal repeat dropped, practise gate, prep clause trimmed, far friend line length test. |
+| GFX-004 | world-ui | Qingshi's people from the pack (`npc_pools`, named sheets). Other regions and sect robes -> GFX-320; facesets -> GFX-321. |
+| F-005e | systems | Root grade `breakthrough_mod` (Heavenly +0.10 .. Pseudo -0.10) in every breakthrough chance; creation shows it (reviewer: doc comment moved). Balance -> QA-257. |
+| GFX-003 | world-ui | Qingshi trees, rocks and cottages by season from the pack (`Sprites.for_place`). Overlaps -> GFX-322; Misty Forest -> GFX-319. |
+| C-466 | content | Realm lifespans per the owner (Foundation 250, Core 800, Nascent Soul 3000 .. Tribulation 100000). Drift -> QA-257. |
+| C-447 | content | Village Smithy in Qingshi with a 25-stone Wooden Practice Sword. Balance -> QA-257; haunt reshuffle -> WORLD-008. |
+| GFX-002 | world-ui | The player from a Ninja Adventure sheet (`frame_axis: "y"`, pack credit). Idle, strike frames, robe band -> GFX-318. |
+| SIM-086 | systems | The hints test player takes the pill line it is shown. Qi-short near the gate -> SIM-087. |
+| SIM-085 | systems | `--stones` sim table and the best-buy card line (reviewer: length test over every region). Mixed baseline refresh -> QA-257. |
 | C-463 | content | folk_role for every region (Farmer, Hawker, Herb Picker, Reed-Cutter, Stonecutter). Per-villager roles -> C-465. |
 | SIM-076 | systems | Buy line: from Qi Refining 7 the card names the nearest merchant selling the Foundation pill (place, days, price) when the purse covers it. Sim side -> SIM-086. |
 | C-461 | content | Carver Ku, a third deep friend in the marsh (reviewer: help-choice wording). Render -> WU-711. |
