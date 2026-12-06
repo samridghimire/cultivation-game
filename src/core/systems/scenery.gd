@@ -445,7 +445,7 @@ static func filter_label_decor(region: Dictionary, decor: Array[Dictionary]) -> 
 
 
 ## GFX-322: the rects a pack tree must keep its trunk and lower crown off (places, landmarks, paths; exits are places).
-static func tree_blockers(region: Dictionary) -> Array[Rect2]:
+static func tree_blockers(region: Dictionary, skip_groves: bool = false) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for r in region.get("map", {}).get("paths", []):
 		out.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])))
@@ -454,8 +454,21 @@ static func tree_blockers(region: Dictionary) -> Array[Rect2]:
 		var sz: Array = p.get("size", [64, 64])
 		var size := Vector2(float(sz[0]), float(sz[1]))
 		out.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - size / 2.0, size))
-	out.append_array(landmark_rects(region))
+	var lms: Array = region.get("map", {}).get("landmarks", [])
+	var rects := landmark_rects(region)
+	for i in rects.size():
+		if skip_groves and String(lms[i].get("kind", "")) == "pine":
+			continue
+		out.append(rects[i])
 	return out
+
+
+## GFX-325: a grove landmark's sprite (bottom-centre on its rect) stands clear of places, paths and other landmarks.
+static func grove_clear(region: Dictionary, lm: Dictionary, sprite_size: Vector2) -> bool:
+	var pos: Array = lm["pos"]
+	var sz: Array = lm["size"]
+	var bottom := Vector2(float(pos[0]), float(pos[1]) + float(sz[1]) / 2.0)
+	return tree_clear(bottom, sprite_size, tree_blockers(region, true))
 
 
 ## GFX-322: a tree sprite drawn at `size` with its bottom centre on `pos` stands clear when its lower half

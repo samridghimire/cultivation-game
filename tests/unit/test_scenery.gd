@@ -1275,3 +1275,12 @@ func test_elder_mo_is_not_under_a_place_label() -> void:
 	var figure := Rect2(Vector2(540, 300) + Vector2(-16, -42), Vector2(32, 44))
 	for band in Scenery.label_bands(region):
 		assert_false(band.intersects(figure), "a place label covers Elder Mo")
+
+
+func test_grove_clear_drops_a_grove_over_a_place() -> void:  # GFX-325
+	var lm := {"kind": "pine", "pos": [200, 200], "size": [40, 56]}
+	var region := {"map": {"paths": [], "landmarks": [lm]}, "places": []}
+	var sprite := Vector2(128, 96)
+	assert_true(Scenery.grove_clear(region, lm, sprite), "a grove does not block itself")
+	region["places"] = [{"pos": [200, 200], "size": [60, 60]}]
+	assert_false(Scenery.grove_clear(region, lm, sprite), "a place under the grove's trunk")

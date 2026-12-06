@@ -38,3 +38,7 @@ func test_no_kept_tree_covers_a_place_in_qingshi_village() -> void:
 
 func test_no_kept_tree_covers_a_place_in_misty_forest() -> void:
 	_check_region("misty_forest")
+
+
+func test_no_kept_tree_covers_a_place_in_withered_bone_marsh() -> void:  # GFX-325
+	_check_region("withered_bone_marsh")

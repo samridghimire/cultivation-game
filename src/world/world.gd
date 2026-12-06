@@ -3098,6 +3098,8 @@ func _draw_landmark(lm: Dictionary) -> void:
 	if tex != null:
 		if lm["kind"] == "pine":  # GFX-319: a grove sprite keeps its proportions, bottom-centre on the landmark
 			var gsz := tex.get_size() * float(Sprites.scale())
+			if not Scenery.grove_clear(_region, lm, gsz):  # GFX-325: a grove over a place or path is not drawn
+				return
 			draw_texture_rect(tex, Rect2(Vector2(r.get_center().x - gsz.x / 2.0, r.end.y - gsz.y), gsz), false)
 			return
 		draw_texture_rect(tex, r, false)

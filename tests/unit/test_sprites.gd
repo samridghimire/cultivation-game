@@ -162,7 +162,8 @@ func test_misty_forest_pack_keys_load() -> void:
 				assert_true(Rect2(Vector2.ZERO, at.atlas.get_size()).encloses(at.region), base + " fits")
 		assert_true(Sprites.for_place("decor_rock", "misty_forest", season) != null)
 	assert_true(Sprites.for_place("decor_tree_dead", "misty_forest", "Spring") != Sprites.for_place("decor_tree_dead", "misty_forest", "Autumn"), "bare tree only in autumn")
-	assert_true(Sprites.for_place("decor_tree_willow", "misty_forest", "Spring") == null, "willow keeps its placeholder")
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:  # GFX-325
+		assert_true(Sprites.for_place("decor_tree_willow", "misty_forest", season) != null, "willow is pack art in " + season)
 
 
 func test_gfx004_npc_mapping_files_and_pool() -> void:
@@ -285,3 +286,9 @@ func test_gfx323_sect_change_changes_pack_key() -> void:
 	assert_true(before != after, "sect look: %s vs %s" % [before, after])
 	npc.free()
 	gs.end_session()
+
+
+func test_withered_bone_marsh_pack_keys_load() -> void:  # GFX-325
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:
+		for base in ["decor_tree_dead", "decor_tree_willow", "landmark_pine", "decor_rock"]:
+			assert_true(Sprites.for_place(base, "withered_bone_marsh", season) != null, "%s %s" % [base, season])
