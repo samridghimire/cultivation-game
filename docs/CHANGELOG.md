@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-06 [WORLD-009] Villagers keep their storm shelters when a new place is added.
+- 2026-12-05 [GFX-323] Every villager and disciple now wears a look that fits a xianxia world.
+- 2026-12-05 [GFX-318] You stand facing your last direction when you stop, and strike with a real attack frame in duels.
+- 2026-12-05 [LIFE-003] The character sheet and the next-steps card tell you when your pace means old age comes before the next realm.
+- 2026-12-05 [GFX-319] Misty Forest's trees, groves and rocks are drawn from the pixel-art pack, by season.
+- 2026-12-05 [SIM-087] The test player meditates at the Foundation gate instead of walking to season tasks (sim only).
+- 2026-12-05 [GFX-321] People you talk to show their face portrait in conversation.
+- 2026-12-05 [GFX-322] Qingshi's trees no longer hide exits, fields or paths; Elder Mo's name plate shows again.
 - 2026-12-05 [C-467] Fourteen people you meet by trade now have their own names (Merchant Sun, Pedlar Feng, Clerk Han ...).
 - 2026-12-05 [PERF-039] The next-steps card rebuilds faster.
 - 2026-12-05 [GFX-320] People in every region and sect disciples are drawn in pixel art from the pack.
@@ -1124,61 +1132,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-06 [WILD-017] The village hunt takes its days, shows on the calendar and is led by a village hunter.
 - 2026-11-06 [GFX-076] The sect gate reads as a gate: two posts, a roof and a name board.
 - 2026-11-06 [QA-197] The screenshot scripts run all the way through again.
-- 2026-11-05 [WU-457] On a festival day the stall announces its contest and villagers gather round it.
-- 2026-11-05 [C-273] Eighteen neighbourly asks, tied to each region and season.
-- 2026-11-05 [C-303] Ten more road encounters on the market and ridge routes, in fog, snow, spring and winter.
-- 2026-11-05 [CAL-006] You can mark up to five days on the calendar and get a reminder.
-- 2026-11-05 [GFX-075] An arrow at the screen edge points to a great beast off screen.
-- 2026-11-05 [MARKET-011] Selling the same thing to one stall over and over lowers its price for a while.
-- 2026-11-05 [FEST-008] Practise for a festival contest in the week before it.
-- 2026-11-05 [WU-454] A podium card shows the contest standings and your prize.
-- 2026-11-05 [WU-453] The shop says what being a regular gets you, or how far you are from it.
-- 2026-11-05 [WU-456] Set bait on a great beast's trail from the explore menu.
-- 2026-11-05 [QA-045] The Foundation-year sim measures fight odds: the first Foundation year is too easy.
-- 2026-11-05 [TODAY-001] One list of what today holds, ready for the journal.
-- 2026-11-05 [C-306] Festival contests pay keepsakes, village favor and renown.
-- 2026-11-05 [C-307] Qingming moves to spring, so every season has a festival.
-- 2026-11-05 [SEASON-004] The season's end names what leaves in plural and the festivals you missed.
-- 2026-11-05 [GFX-074] The mountain gate stands clear of the exit sign and the marsh hall gets a proper court.
-- 2026-11-05 [WILD-016] Qingshi's hunters ride out once a season and you can join them.
-- 2026-11-05 [QA-195] The road-goal integration test follows the HUD goal from Foundation Middle to the great beast.
-- 2026-11-05 [GFX-073] World labels stay on screen and clear of the HUD panels.
-- 2026-11-05 [SEASON-003] Three days before a season ends, a line names what goes with it.
-- 2026-11-05 [FEST-007] Last year's contest champion is named on the calendar and enters again; three wins running earn a milestone.
-- 2026-11-05 [C-305] A Dragon Boat Festival in Qingshi, with a boat race.
-- 2026-11-05 [C-301] The Bog King Toad, Cloud Crane and Thunder-Horn Ram come back angrier after you beat them.
-- 2026-11-05 [WU-452] A road encounter waits until the road card has finished.
-- 2026-11-05 [GFX-072] Great-beast prints form a trail you can follow.
-- 2026-11-05 [GOAL-012] Road goals remember the realm you beat each great beast in, and point at return beasts.
-- 2026-11-05 [FEST-006] Each festival has a contest against the villagers, with placings and prizes.
-- 2026-11-05 [GFX-071] The mountain gate spans the road, the Azure court leaves room, and the Great Cloud Crane can be seen.
-- 2026-11-05 [MARKET-010] The Night Market Stall sells its old wares again besides the daily picks.
-- 2026-11-05 [WILD-015] A great beast's trail can be baited the day before it walks, so it comes in weakened.
-- 2026-11-05 [C-302] The weather herbs go into recipes.
-- 2026-11-05 [C-299] Market days in Fallen Star Market and the marsh, with their own wares and wants.
-- 2026-11-05 [WU-451] The village book's trophy shelf keeps a place for the beast that comes back.
-- 2026-11-05 [WU-450] Great beasts leave tracks on the ground the day before they walk.
-- 2026-11-05 [MARKET-009] Sell a stall what it wants often enough and you become a regular there.
-- 2026-11-05 [GOAL-011] Road goals lead on from Foundation to Core Formation.
-- 2026-11-05 [GFX-067] The smithy smokes, and map hint markers are easier to read.
-- 2026-11-05 [TRAVEL-001] Each road has its own encounters.
-- 2026-11-05 [GFX-070] Sect halls stand on their court, and the mountain gate has a roof.
-- 2026-11-05 [C-300] Each wild region has a beast that runs fat in its season.
-- 2026-11-05 [WILD-014] A beaten great beast comes back angrier, with its own trophy.
-- 2026-11-05 [GFX-069] World labels no longer sit on each other or under the [E] prompt.
-- 2026-11-05 [WU-447] The road card finishes before the arrival banner, and names what happened on the road.
-- 2026-11-05 [SEASON-001] A new season opens with a short note of what it brings.
-- 2026-11-05 [WU-445] Market day shows: bunting on the stall, new wares named on the map and in the shop.
-- 2026-11-05 [WILD-013] Some beasts run fat in their season: their spoils come twice, and the arrival line says so.
-- 2026-11-05 [WU-443] Travel has a road card: the route and its days, a line that fills, then the new region.
-- 2026-11-05 [MARKET-008] The market stall wants one find each market day and pays extra for it.
-- 2026-11-05 [C-296] Weather finds: a rain mushroom in Qingshi, a fog moss in the marsh, a snow herb on the Ridge.
-- 2026-11-05 [C-297] Hunters' rumours hint at each great beast you have not beaten yet.
-- 2026-11-05 [GFX-068] Azure Peak looks like a sect's mountain: a paved court, steps, lanterns and a mountain gate.
-- 2026-11-05 [WU-440] The HUD and the calendar name the day of the week.
-- 2026-11-05 [GOAL-010] Road goals lead on to Foundation: the 9th Layer, a Foundation pill, the attempt.
-- 2026-11-05 [MARKET-007] The travelling market stall brings new wares each market day.
-- 2026-11-05 [GFX-066] Text is crisp at 1280x720 and 1080p.
-- 2026-11-05 [WU-441] The first screen is clear: Elder Mo is not hidden and the interact prompt sits by its target.
-- 2026-11-05 [WILD-012] Fresh tracks warn you the day before a great beast walks.
-Entries before 2026-11-05 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-06 are in docs/CHANGELOG_ARCHIVE.md.
