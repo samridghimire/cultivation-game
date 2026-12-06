@@ -539,7 +539,8 @@ static func ladder(c: CharacterData, data: GameData) -> Array[Dictionary]:
 		if i > current:
 			var need := int(def.get("contribution", 0))
 			if bool(def.get("by_contest", false)):
-				needs.append("win the outer-sect contest")
+				var cmonth := contest_month_name(c, data)  # SECT-051: the month, so the report says when
+				needs.append("win the outer-sect contest in %s" % cmonth if cmonth != "" else "win the outer-sect contest")
 			elif need > 0:
 				needs.append("earn %d contribution" % need)
 			var min_realm := data.realm_index_of(String(def.get("min_realm", "mortal")))

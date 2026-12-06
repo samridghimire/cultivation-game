@@ -1353,6 +1353,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var report := report_hint(c, data, region_id)
 	if report != "":
 		out.append(report)
+	var contest_today := contest_day_hint(c, data, region_id, today) if today >= 0 else ""  # SECT-051
+	if contest_today != "":
+		out.append(contest_today)
 	if Sects.duty_days_left(c) <= Sects.DUTY_REMINDER_DAYS:
 		var duty := duty_hint(c, data, flags, region_id, today)
 		if duty != "":
@@ -1530,6 +1533,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var contest_hint := _contest_hint(c, data, today)
 		if contest_hint != "":
 			out.append(contest_hint)
+		var contest_odds := contest_odds_hint(c, data, today)  # SECT-051
+		if contest_odds != "":
+			out.append(contest_odds)
 		var delivery := Commissions.delivery_hint(c, data, today)
 		if delivery != "":
 			out.append(delivery)
@@ -9462,6 +9468,55 @@ static func note_trial_prep(c: CharacterData, data: GameData, today: int, flags:
 		return
 	if trial_prep_due(c, data, today, flags):
 		flags[trial_prep_key(c, data)] = today
+
+
+## SECT-051: days before the contest month within which an outer disciple sees the odds line.
+const CONTEST_ODDS_DAYS := 20
+
+
+## SECT-051: the chance of beating the strongest entrant of `c`'s contest (lowest win chance over its rounds), or -1.0.
+static func contest_odds(c: CharacterData, data: GameData) -> float:
+	var worst := -1.0
+	var index := 0
+	while true:
+		var round_def := Sects.contest_round(c, data, index)
+		if round_def.is_empty():
+			break
+		index += 1
+		var foe_id := String(round_def["foe"])
+		if not data.enemies.has(foe_id):
+			continue
+		var chance := Combat.win_chance(c, data, Sects.trial_opponent(data, foe_id, float(round_def["power_mult"])))
+		if worst < 0.0 or chance < worst:
+			worst = chance
+	return worst
+
+
+## SECT-051: "Outer contest in 12d at Azure Cloud Hall: your odds Even" from CONTEST_ODDS_DAYS before the contest month,
+## only for a member whose next rank is won at the contest (hidden once rank 1 is held, for rogues and when the report is owed).
+static func contest_odds_hint(c: CharacterData, data: GameData, today: int) -> String:
+	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
+		return ""
+	var days := Sects.days_until_contest(c, data, today)
+	if days < 1 or days > CONTEST_ODDS_DAYS:
+		return ""
+	var chance := contest_odds(c, data)
+	if chance < 0.0:
+		return ""
+	var hall := Sects.hall_name(data, Sects.home_region(data, String(c.sect["id"])), c)
+	var line := "Outer contest in %dd at %s: your odds %s" % [days, hall if hall != "" else "the sect hall", Combat.label_for_chance(chance)]
+	if line.length() > 84:
+		line = "Outer contest in %dd: your odds %s" % [days, Combat.label_for_chance(chance)]
+	return line
+
+
+## SECT-051: the day the contest opens for an outer disciple chasing rank 1: where to go.
+static func contest_day_hint(c: CharacterData, data: GameData, region_id: String, today: int) -> String:
+	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
+		return ""
+	if not Sects.contest_open(c, data, today) or today % Calendar.DAYS_PER_MONTH != 0:
+		return ""
+	return "Outer contest opens today: enter %s." % _hall_where(c, data, region_id)
 
 
 static func _contest_hint(c: CharacterData, data: GameData, today: int) -> String:

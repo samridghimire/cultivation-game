@@ -22,7 +22,7 @@ func test_fresh_disciple_ladder() -> void:
 	assert_eq(rows[0]["needs"].size(), 0)
 	assert_false(rows[1]["current"])
 	assert_false(rows[1]["reached"])
-	assert_eq(" ".join(rows[1]["needs"]), "win the outer-sect contest", "SECT-050: rank 1 is won at the contest, no trial or contribution line")
+	assert_eq(" ".join(rows[1]["needs"]), "win the outer-sect contest in %s" % Sects.contest_month_name(c, d), "SECT-050: rank 1 is won at the contest, no trial or contribution line")
 	assert_true(rows[2]["needs"].size() >= 2)
 	assert_true(" ".join(rows[2]["needs"]).contains("trial vs"))
 	assert_true(" ".join(rows[2]["needs"]).contains("%d contribution" % int(d.sects["azure_cloud_sect"].ranks[2]["contribution"])))

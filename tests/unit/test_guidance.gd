@@ -8940,3 +8940,38 @@ func test_pill_and_remedy_lines_name_the_keeper() -> void:
 			assert_true(line.length() <= 84, line)
 			if line.contains(" from "):
 				assert_true(line.get_slice(" from ", 1).contains("("), line)
+
+
+## SECT-051: the dated contest line from 20 days out, the day-of line, and who never sees them.
+func test_contest_odds_and_day_lines() -> void:
+	var d := GameData.load_from_dir()
+	var c := new_character()
+	c.realm_index = 1
+	c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 0, "spent": 0, "month_earned": 0, "reported": true}
+	var month := int(d.sects["azure_cloud_sect"].contest.get("month", 3))
+	var open_day := Calendar.DAYS_PER_YEAR + (month - 1) * Calendar.DAYS_PER_MONTH
+	assert_eq(Guidance.contest_odds_hint(c, d, open_day - 21), "", "21 days out is too early")
+	var line := Guidance.contest_odds_hint(c, d, open_day - 20)
+	assert_true(line.begins_with("Outer contest in 20d"), line)
+	assert_true(line.contains("your odds"), line)
+	assert_true(line.length() <= 84, line)
+	assert_eq(Guidance.contest_odds_hint(c, d, open_day), "", "once open the other lines take over")
+	assert_eq(Guidance.contest_day_hint(c, d, "", open_day - 1), "")
+	assert_true(Guidance.contest_day_hint(c, d, "", open_day).begins_with("Outer contest opens today"), "day of")
+	var inner := new_character()
+	inner.realm_index = 1
+	inner.sect = c.sect.duplicate()
+	inner.sect["rank"] = 1
+	assert_eq(Guidance.contest_odds_hint(inner, d, open_day - 10), "", "inner disciples do not see it")
+	assert_eq(Guidance.contest_day_hint(inner, d, "", open_day), "")
+	assert_eq(Guidance.contest_odds_hint(new_character(), d, open_day - 10), "", "non-member")
+	assert_eq(Guidance.contest_day_hint(new_character(), d, "", open_day), "")
+	for sect_id in ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]:
+		if not d.sects.has(sect_id):
+			continue
+		var m := new_character()
+		m.realm_index = 1
+		m.sect = {"id": sect_id, "rank": 0, "contribution": 0, "spent": 0, "month_earned": 0, "reported": true}
+		var day := Calendar.DAYS_PER_YEAR + (int(d.sects[sect_id].contest.get("month", 1)) - 1) * Calendar.DAYS_PER_MONTH - 15
+		var l := Guidance.contest_odds_hint(m, d, day)
+		assert_true(l != "" and l.length() <= 84, "%s: %s" % [sect_id, l])
