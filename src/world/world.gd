@@ -2617,6 +2617,8 @@ func _draw_relief(map: Dictionary) -> void:
 			"ledge":
 				_draw_rock_band(r, int(it["seed"]), rock, winter, px)
 			"boulders":
+				if _draw_rock_cluster(r, int(it["seed"]), false):
+					continue  # GFX-334: pack stones instead of the stacked-outline blobs
 				var bi := 0
 				for n in rng.randi_range(3, 5):
 					var rad := rng.randf_range(8.0, 16.0)
@@ -3024,6 +3026,23 @@ func _draw_rock_sprite(tex: Texture2D, r: Rect2) -> bool:
 	return true
 
 
+## GFX-334: a seeded cluster of pack rocks in `r` at integer scale (never stretched), each with a contact shadow. `big` picks the crag
+## boulder (the mound stone when the rect is smaller than it at 1x). False without the sprite, so the placeholder stays.
+func _draw_rock_cluster(r: Rect2, seed_value: int, big: bool) -> bool:
+	var rid := str(_region.get("id", ""))
+	var crag := Sprites.for_place("crag", rid, _season)
+	var mound := Sprites.for_place("mound", rid, _season)
+	var tex: Texture2D = mound
+	if big and crag != null and not Scenery.crag_uses_small(r, crag.get_size()):
+		tex = crag
+	if tex == null:
+		return false
+	for m in Scenery.rock_cluster(r, tex.get_size(), Sprites.scale(), seed_value):
+		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
+		draw_texture_rect(tex, m, false)
+	return true
+
+
 ## GFX-330: a cliff strip: pack boulders side by side along the rect, alternating two sprites.
 func _draw_rock_strip(r: Rect2) -> bool:
 	var a := Sprites.for_place("landmark_cliff", str(_region.get("id", "")), _season)
@@ -3065,8 +3084,8 @@ func _draw_crags(map: Dictionary) -> void:
 		var r: Rect2 = it["rect"]
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(it["seed"])
-		if it["kind"] == "crag" and _draw_rock_sprite(Sprites.for_place("crag", str(_region.get("id", "")), _season), r):
-			continue  # GFX-330: pack boulder
+		if it["kind"] == "crag" and _draw_rock_cluster(r, int(it["seed"]), true):
+			continue  # GFX-330/334: pack boulders, never stretched
 		if it["kind"] == "crag":
 			var outline := Scenery.crag_outline(r, int(it["seed"]))
 			var foot := Scenery.shadow_blob(Vector2(r.get_center().x, r.end.y + 2.0), Vector2(r.size.x * 0.55, 6.0), int(it["seed"]))
@@ -4087,6 +4106,8 @@ func _draw_decor(d: Dictionary) -> void:
 	var tex := _decor_sprite(d)
 	if tex != null:
 		var z := float(maxi(1, roundi(Sprites.scale() * k)))
+		if d["kind"] == "rock":
+			z = float(Sprites.scale())  # GFX-334: a pack rock never grows past the pixel scale (no 4x outlined blobs)
 		var sz := tex.get_size() * z
 		draw_texture_rect(tex, Rect2(p - Vector2(sz.x / 2.0, sz.y), sz), false)
 		return

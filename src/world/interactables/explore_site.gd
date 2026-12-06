@@ -13,6 +13,25 @@ func menu_scene_look() -> String:
 	return look if EncounterScene.backdrop_for_look(look) != "" else ""
 
 
+## GFX-334: the ridge look is a small outcrop of pack rocks (one boulder behind a row of stones), not the brown placeholder spires.
+func draw_generated_art() -> bool:
+	if look != "ridge":
+		return false
+	var big := Sprites.texture("place_ridge")
+	var small := Sprites.texture("place_ridge_alt")
+	if big == null or small == null:
+		return false
+	var sd := hash(display_name)
+	var back := Rect2(-big.get_size().x / 2.0, -size.y / 2.0, big.get_size().x, size.y * 0.55)
+	var front := Rect2(-size.x / 2.0, 0.0, size.x, size.y / 2.0)
+	for part: Array in [[back, big], [front, small]]:
+		var tex: Texture2D = part[1]
+		for m in Scenery.rock_cluster(part[0], tex.get_size(), Sprites.scale(), sd):
+			PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
+			draw_texture_rect(tex, m, false)
+	return true
+
+
 func get_options() -> Array[Dictionary]:
 	var outlook := GameState.explore_outlook(explore_tags)
 	var known := familiarity_line(GameState.player, GameState.data, GameState.current_region)

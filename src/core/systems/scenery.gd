@@ -1889,6 +1889,50 @@ static func high_crags(region: Dictionary) -> Array[Dictionary]:
 	return out
 
 
+## GFX-334: a seeded cluster of pack rocks inside `r`, bottom-aligned, as on-screen rects. `sprite` is the unscaled texture size and
+## `max_scale` the largest integer scale; the scale drops until one rock fits the rect. A rect about one sprite wide gets 1 member,
+## wider rects up to 4 (about one per sprite width). Members never leave `r`; sorted back to front.
+static func rock_cluster(r: Rect2, sprite: Vector2, max_scale: int, seed_value: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if sprite.x <= 0.0 or sprite.y <= 0.0 or r.size.x < 1.0 or r.size.y < 1.0:
+		return out
+	var sc := maxi(max_scale, 1)
+	while sc > 1 and (sprite.x * float(sc) > r.size.x or sprite.y * float(sc) > r.size.y):
+		sc -= 1
+	var size := sprite * float(sc)
+	size = Vector2(minf(size.x, r.size.x), minf(size.y, r.size.y))
+	var n := clampi(int(floor(r.size.x / (sprite.x * float(sc)) + 0.25)), 1, 4)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var span_x := r.size.x - size.x
+	var span_y := r.size.y - size.y
+	for i in n:
+		var fx := 0.5 if n == 1 else float(i) / float(n - 1)
+		var x := r.position.x + span_x * clampf(fx + rng.randf_range(-0.08, 0.08), 0.0, 1.0)
+		var y := r.position.y + span_y * (rng.randf_range(0.0, 1.0) if n > 1 else 1.0)
+		out.append(Rect2(Vector2(x, y), size))
+	out.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.end.y < b.end.y)
+	return out
+
+
+## GFX-334: every rock rect the peaks draw (crag and boulder clusters) for the overlap test; `big` is the crag sprite size, `small` the stone's.
+static func rock_rects(region: Dictionary, big: Vector2, small: Vector2, max_scale: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for it: Dictionary in high_crags(region):
+		if it["kind"] == "crag":
+			out.append_array(rock_cluster(it["rect"], small if crag_uses_small(it["rect"], big) else big, max_scale, int(it["seed"])))
+	for it: Dictionary in relief_layout(region):
+		if it["kind"] == "boulders":
+			out.append_array(rock_cluster(it["rect"], small, max_scale, int(it["seed"])))
+	return out
+
+
+## GFX-334: a crag rect smaller than the big boulder at 1x draws the smaller stone instead.
+static func crag_uses_small(r: Rect2, big: Vector2) -> bool:
+	return r.size.x < big.x or r.size.y < big.y
+
+
+
 ## GFX-109: map.relief keys and limits.
 const RELIEF_KEYS: PackedStringArray = ["ledges", "snow", "boulders"]
 const RELIEF_MAX := 12

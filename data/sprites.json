@@ -22,6 +22,8 @@
 		"mound_azure_peak": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [258, 132, 29, 27], "pack": "ninja_adventure"},
 		"crag_myriad_peaks_ridge": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [273, 226, 63, 47], "pack": "ninja_adventure"},
 		"mound_myriad_peaks_ridge": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [258, 132, 29, 27], "pack": "ninja_adventure"},
+		"place_ridge": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [273, 226, 63, 47], "pack": "ninja_adventure"},
+		"place_ridge_alt": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [258, 132, 29, 27], "pack": "ninja_adventure"},
 		"landmark_cliff": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [273, 226, 63, 47], "pack": "ninja_adventure"},
 		"landmark_cliff_alt": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [257, 83, 61, 44], "pack": "ninja_adventure"},
 		"decor_tree_round_qingshi_village_spring": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [0, 288, 48, 48], "pack": "ninja_adventure"},

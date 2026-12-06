@@ -1284,3 +1284,30 @@ func test_grove_clear_drops_a_grove_over_a_place() -> void:  # GFX-325
 	assert_true(Scenery.grove_clear(region, lm, sprite), "a grove does not block itself")
 	region["places"] = [{"pos": [200, 200], "size": [60, 60]}]
 	assert_false(Scenery.grove_clear(region, lm, sprite), "a place under the grove's trunk")
+
+
+## GFX-334: the rock cluster is deterministic, stays inside the rect and scales its member count with the width.
+func test_rock_cluster() -> void:
+	var sprite := Vector2(29, 27)
+	var one := Scenery.rock_cluster(Rect2(10, 10, 29, 27), sprite, 2, 5)
+	assert_eq(one.size(), 1)
+	var wide := Rect2(100, 100, 200, 60)
+	var many := Scenery.rock_cluster(wide, sprite, 2, 7)
+	assert_true(many.size() >= 2 and many.size() <= 4, "2-4 members for a wide rect")
+	assert_true(many == Scenery.rock_cluster(wide, sprite, 2, 7), "same seed, same cluster")
+	for seed_value in 20:
+		for m in Scenery.rock_cluster(wide, sprite, 2, seed_value):
+			assert_true(wide.grow(0.01).encloses(m), "member inside rect")
+			assert_eq(m.size.x, sprite.x * 2.0, "integer scale, not stretched")
+
+
+## GFX-334: no crag or boulder rock on the peaks overlaps a place rect; the ridge outcrop keys resolve.
+func test_peak_rocks_clear_of_places() -> void:
+	var gs := GameState
+	for rid in ["azure_peak", "myriad_peaks_ridge"]:
+		var region: Dictionary = gs.data.regions[rid]
+		var blockers := Scenery.tree_blockers(region)
+		for m in Scenery.rock_rects(region, Vector2(63, 47), Vector2(29, 27), 2):
+			for b in blockers:
+				assert_false(m.intersects(b), "%s rock %s over %s" % [rid, m, b])
+	assert_true(Sprites.texture("place_ridge") != null and Sprites.texture("place_ridge_alt") != null, "ridge keys")
