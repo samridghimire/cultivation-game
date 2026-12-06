@@ -75,3 +75,18 @@ func test_every_shop_and_clinic_has_a_keeper() -> void:
 			assert_false(seen.has(k), "duplicate keeper %s in %s" % [k, rid])
 			seen[k] = true
 			assert_false(reserved.has(k.get_slice(" ", k.get_slice_count(" ") - 1)), k)
+
+
+## C-469: the moon cake encounter names the same person as the Mooncake Stall keeper.
+func test_moon_cake_encounter_uses_stall_keeper_name() -> void:
+	var d := GameData.load_from_dir()
+	var keeper := ""
+	for rid: String in d.regions:
+		if rid.begins_with("_") or typeof(d.regions[rid]) != TYPE_DICTIONARY:
+			continue
+		for place: Dictionary in d.regions[rid].get("places", []):
+			if String(place.get("display_name", "")) == "Mooncake Stall":
+				keeper = String(place.get("keeper", ""))
+	assert_true(keeper != "", "Mooncake Stall has a keeper")
+	var enc: Dictionary = d.encounters.get("festival_moon_cake_stall", {})
+	assert_true(String(enc.get("text", "")).contains(keeper), "encounter text names %s" % keeper)
