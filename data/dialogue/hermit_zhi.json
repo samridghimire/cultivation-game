@@ -28,7 +28,7 @@
      }
     },
     {
-     "label": "Bring the 3 he asked for.",
+     "label": "Bring the three Dew Grass Zhi asked for.",
      "next": "errand_thanks",
      "if": {
       "has_items": {
@@ -69,7 +69,7 @@
      }
     },
     {
-     "label": "Bring the 3 he asked for.",
+     "label": "Bring the three Dew Grass Zhi asked for.",
      "next": "errand_thanks",
      "if": {
       "has_items": {

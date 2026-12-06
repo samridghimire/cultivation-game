@@ -11,6 +11,7 @@ Many leftover `claude/*` branches from the old PR flow point at tasks already do
 Filed by the reviewer (see docs/REVIEW.md). Take these before other work for your role.
 | id | role | status | task |
 |---|---|---|---|
+| QA-260 | qa | todo | (Reviewer 2026-12-06.) **Balance baseline after SIM-093 and C-473.** SIM-093 turned `FirstHour.enter_contests` on by default for every hints-player sim but refreshed only the "sect year" section; C-473 added two named NPCs (Hermit Zhi, now Core Formation after a [REVIEW] fix, and Brother Heng) without a balance run. Run `tools/balance.sh --check` (~25 min, needs a 45-min background timeout) on main; refresh the sections whose diff these explain (likely "time breakdown", "first_hour_presses", "first hour in every start", "rogue first season"), and list any unexplained diff under Follow-ups. No code change expected. |
 
 ## P0: Playable and fun (the first hours)
 Next (planner 2026-12-06 18:10): 14 landed (PERF-041, SIM-081, SECT-050, C-470, GUIDE-357, WU-715, GFX-330, SECT-051,

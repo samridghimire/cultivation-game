@@ -34,7 +34,7 @@
      }
     },
     {
-     "label": "Bring the 2 he asked for.",
+     "label": "Bring the two Ancestor Incense Heng asked for.",
      "next": "errand_thanks",
      "if": {
       "has_items": {
@@ -75,7 +75,7 @@
      }
     },
     {
-     "label": "Bring the 2 he asked for.",
+     "label": "Bring the two Ancestor Incense Heng asked for.",
      "next": "errand_thanks",
      "if": {
       "has_items": {

@@ -74,7 +74,6 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, color: Color, acti
 			ci.draw_rect(Rect2(-h, size), color.darkened(0.5), false, 2.0)
 
 
-## GFX-100: a soft 2-step ground shadow under a building base (`base` = bottom-centre), 1.1x the footprint wide.
 ## GFX-333: a woods site (explore_woods*) drawn as 2-3 of the region's pack trees in a tight seeded group inside the
 ## place rect, bottoms on the rect's lower half, back to front. False (nothing drawn) when no pack tree resolves.
 static func draw_tree_group(ci: CanvasItem, kind: String, size: Vector2, region_id: String, season: String, seed: int) -> bool:
@@ -115,6 +114,7 @@ static func tree_group_spots(kind: String, size: Vector2, region_id: String, sea
 	return spots
 
 
+## GFX-100: a soft 2-step ground shadow under a building base (`base` = bottom-centre), 1.1x the footprint wide.
 static func contact_shadow(ci: CanvasItem, base: Vector2, width: float) -> void:
 	var seed_value := int(base.x) * 31 + int(base.y)
 	ci.draw_colored_polygon(Scenery.shadow_blob(base + Vector2(0, 1), Vector2(width * 0.55, 4.0), seed_value), Color(0, 0, 0, 0.12))

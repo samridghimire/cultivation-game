@@ -3027,3 +3027,22 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     watch the HUD card cost in the next PERF pass. GFX-004 `pack_key()` runs per `_draw`. C-447's follow-up (villager
     haunts reshuffle when a place is added) is a real layout-stability issue for the planner. SIM-085's baseline refresh
     was large and mixed with older drift (worker says so).
+- 2026-12-05 (reviewer, 2nd run): reviewed aba55c6d..61b3197f (GUIDE-354, END-001, WU-710 part 1, GFX-005, NAME-001,
+  QA-257, LIFE-002, WORLD-008, END-002, GFX-320; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-005/GFX-320 map existing Ninja Adventure files). END-001 bumped SAVE_VERSION to 3
+  with a v3 fixture and defaults in from_dict.
+  - Fixed: END-002's epilogue was not in `_blocking_except_encounter`/`digest_blocked`, so `ui_modal_changed` stayed
+    false: the player could walk and interact behind the epilogue, and the status panel, log, banners and digest showed
+    over it. Added; the epilogue test now asserts `_is_blocking()`.
+  - Fixed: GUIDE-354's `dated_line_due` treated the last 3 days of every sect month as "duty due" even when the duty
+    was met or the rank owes none (outer disciples), so the practise hint vanished ~10% of days for every sect member.
+    It now also needs `Sects.duty_reminder() != ""`. The test used rank 0 (no duty) and only passed because of the bug;
+    it now covers rank 0, rank 1 owed, and rank 1 met.
+  - Checked: END-001 chance is computed before the bonuses are spent; a fall in any wave kills; a failed roll costs qi
+    only; `_can_act` refuses actions once ascended. NAME-001 rerolls in Npcs.spawn and tournament names (the only
+    generators). WORLD-008 rendezvous hash picks unique anchors. LIFE-002 lifespan bonus is validated 0..50/level.
+  - Notes (not filed): on a successful ascension `_on_game_ended` closes the tribulation report at once, so the player
+    never sees the final waves (END-002 could open the epilogue after the report closes). GFX-320 caches the pool
+    prefix per node, so a child turning 12 or an NPC joining a sect keeps the old look until the region reloads.
+    LIFE-002 and END-001 change balance numbers without a balance.sh run (worker follow-ups say so). Open worker
+    follow-ups: WU-710 plate-overlap test, GFX-005 1920x1080/shop shots, GFX-320 region renders. Renders not re-viewed.
