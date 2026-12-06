@@ -9,7 +9,8 @@ func _tex(w: int, h: int) -> ImageTexture:
 func test_missing_keys_are_null() -> void:
 	assert_true(Sprites.texture("nope") == null)
 	for kind in PlaceArt.KINDS:
-		assert_true(Sprites.texture("place_" + kind) == null, kind)
+		if kind != "travel":  # GFX-328: the exit signpost is mapped on purpose
+			assert_true(Sprites.texture("place_" + kind) == null, kind)
 	assert_true(Sprites.frame("nope", 3) == null)
 
 
