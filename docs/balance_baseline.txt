@@ -938,6 +938,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Qi Refini iron_back_boar         roamer myriad_peaks_ridge    evadable                 entry  22%  peak 100%  talisman  80%  bare   0%  veteran on appearance  45%  HARD
   Qi Refini marsh_corpse_puppet    bounty marsh_corpse_puppet_b evadable                 entry  71%  peak  98%  talisman  96%  bare   0%  veteran on appearance  88%  OK
   Qi Refini marsh_corpse_puppet    encounter marsh_corpse_puppe evadable                 entry  48%  peak  98%  talisman  93%  bare   0%  veteran on appearance  72%  HARD
+  Qi Refini marsh_eel              roamer withered_bone_marsh   evadable                 entry 100%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  TRIVIAL
   Qi Refini mist_fox               choice forest_charcoal_burne forced                   entry 100%  peak 100%  talisman 100%  bare   3%  veteran on appearance 100%  TRIVIAL
   Qi Refini mist_fox               encounter forest_mist_fox    forced                   entry 100%  peak 100%  talisman 100%  bare   3%  veteran on appearance 100%  TRIVIAL
   Qi Refini mist_fox               realm peach_blossom_grotto f forced                   entry 100%  peak 100%  talisman 100%  bare   3%  veteran on appearance 100%  TRIVIAL
@@ -1215,6 +1216,7 @@ Win rate at stage 0 of each realm (no talismans):
   well_bandit                    0%        81%       100%       100%       100%
   garden_poacher                 0%        81%       100%       100%       100%
   remnant_poacher                0%       100%       100%       100%       100%
+  marsh_eel                      0%       100%       100%       100%       100%
   moss_back_ape                  0%        48%       100%       100%       100%
   remnant_ape                    0%        97%       100%       100%       100%
   sword_mound_shade              0%         1%       100%       100%       100%
