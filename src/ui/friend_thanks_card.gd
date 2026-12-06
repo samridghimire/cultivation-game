@@ -10,6 +10,7 @@ const W := 440
 
 var _title: Label
 var _figure: TextureRect
+var _face: PortraitBox
 var _icon: TextureRect
 var _item: Label
 var _line: Label
@@ -34,6 +35,9 @@ func _init() -> void:
 	_figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_figure.custom_minimum_size = Vector2(0, 15 * 4 + 8)
 	box.add_child(_figure)
+	_face = PortraitBox.new(2)  # WU-713: a pack face replaces the figure when the person has one
+	_face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(_face)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 8)
@@ -69,9 +73,21 @@ func open(npc_id: String, npc_name: String, item_id: String) -> void:
 	_icon.visible = tex != null
 	var look: Dictionary = preload("res://src/world/interactables/npc.gd").look_of(npc_id, Color("9a8f7a"))
 	_figure.texture = PixelFigure.frame(look if look.size() > 0 else {"robe": Color(0.8, 0.8, 0.75)}, "down", 0)
+	_show_face(npc_id)
 	_line.text = line_for(data, npc_id)
 	visible = true
 	_continue.grab_focus.call_deferred()
+
+
+## WU-713: the pack face in the framed box, the small figure otherwise.
+func _show_face(npc_id: String) -> void:
+	var face := preload("res://src/world/interactables/npc.gd").face_for_id(npc_id)
+	_face.set_portrait(face)
+	_figure.visible = face == null
+
+
+func face_box() -> PortraitBox:
+	return _face
 
 
 func close() -> void:

@@ -18,6 +18,7 @@ var _line: Label
 var _button: Button
 var _look_a: Dictionary = {}
 var _look_b: Dictionary = {}
+var _face: PortraitBox
 var _colors: Array[Color] = [Color(0.95, 0.85, 0.5)]
 var _phase := 0.0
 var _reduce := false
@@ -38,7 +39,13 @@ func _init() -> void:
 	_line = UIStyle.label("", 18, Color(0.95, 0.8, 0.35))
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_line)
+	var line_row := HBoxContainer.new()  # WU-713: the friend's pack face beside the line
+	line_row.add_theme_constant_override("separation", 10)
+	box.add_child(line_row)
+	_face = PortraitBox.new(1)
+	line_row.add_child(_face)
+	_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line_row.add_child(_line)
 	_button = UIStyle.button("Begin", close)
 	box.add_child(_button)
 
@@ -72,6 +79,7 @@ func open(npc_id: String, npc_name: String) -> void:
 	_look_a = PlayerLook.of(p, data)
 	var npc: CharacterData = GameState.npcs.get(npc_id)
 	_look_b = preload("res://src/world/interactables/npc.gd").look_of(npc_id, Color("9a8f7a"))
+	_face.set_portrait(preload("res://src/world/interactables/npc.gd").face_for_id(npc_id))  # WU-713
 	_colors = QiMotes.colors_for(p, data)
 	if npc != null:
 		for c in QiMotes.colors_for(npc, data):
@@ -134,3 +142,7 @@ func _seat(x: float, look: Dictionary, facing: String) -> void:
 	_stage.draw_rect(Rect2(x - 34, BASE - 6, 68, 3), Color(0.7, 0.35, 0.25))
 	_stage.draw_texture_rect_region(tex, Rect2(x - 24, BASE - 15 * s - 3, 16 * s, 15 * s), Rect2(0, 0, 16, 15))
 	_stage.draw_rect(Rect2(x - 28, BASE - 12, 56, 6), Color(0, 0, 0, 0.3))
+
+
+func face_box() -> PortraitBox:
+	return _face

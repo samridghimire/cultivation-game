@@ -15,6 +15,7 @@ const INK := Color(0.2, 0.14, 0.08)
 
 var _title: Label
 var _figure: TextureRect
+var _face: PortraitBox
 var _text: Label
 var _ask: Label
 var _later: Button
@@ -48,6 +49,9 @@ func _init() -> void:
 	_figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_figure.custom_minimum_size = Vector2(0, 15 * 3 + 6)
 	box.add_child(_figure)
+	_face = PortraitBox.new(2)  # WU-713: a pack face replaces the figure when the person has one
+	_face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(_face)
 	_text = UIStyle.label("", 17, INK)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_text)
@@ -84,10 +88,22 @@ static func slides() -> bool:
 
 
 ## `request` is {} or {item, count, until} (a Letters request); `today` the current day.
+## WU-713: the pack face in the framed box, the small figure otherwise.
+func _show_face(npc_id: String) -> void:
+	var face := preload("res://src/world/interactables/npc.gd").face_for_id(npc_id)
+	_face.set_portrait(face)
+	_figure.visible = face == null
+
+
+func face_box() -> PortraitBox:
+	return _face
+
+
 func open(npc_id: String, npc_name: String, text: String, request: Dictionary = {}, today: int = 0, travel_to: String = "", travel_days: int = 0) -> void:
 	_title.text = "A letter from %s" % npc_name
 	var look: Dictionary = preload("res://src/world/interactables/npc.gd").look_of(npc_id, Color("9a8f7a"))
 	_figure.texture = PixelFigure.frame(look if look.size() > 0 else {"robe": Color(0.8, 0.8, 0.75)}, "down", 0)
+	_show_face(npc_id)
 	_text.text = text
 	var old_face := _title.get_node_or_null("Face")  # WU-657
 	if old_face != null:
@@ -141,6 +157,7 @@ func open_notice(text: String, action: Dictionary, writer_id: String = "") -> vo
 		var look: Dictionary = preload("res://src/world/interactables/npc.gd").look_of(writer_id, Color("9a8f7a"))  # WU-668: and holds the pen
 		if look.size() > 0:
 			_figure.texture = PixelFigure.frame(look, "down", 0)
+			_show_face(writer_id)
 		var face := LogFace.face_rect(writer_id)
 		if face != null:
 			face.position = Vector2(0, 3)

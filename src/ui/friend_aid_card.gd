@@ -19,6 +19,7 @@ var _later: Button
 var _npc_id := ""
 var _look_a: Dictionary = {}
 var _look_b: Dictionary = {}
+var _face: PortraitBox
 
 
 func _init() -> void:
@@ -37,7 +38,13 @@ func _init() -> void:
 	_line = UIStyle.label("", 18, Color(0.95, 0.8, 0.35))
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_line)
+	var line_row := HBoxContainer.new()  # WU-713: the friend's pack face beside the line
+	line_row.add_theme_constant_override("separation", 10)
+	box.add_child(line_row)
+	_face = PortraitBox.new(1)
+	line_row.add_child(_face)
+	_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line_row.add_child(_line)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
@@ -58,6 +65,7 @@ func open(npc_id: String, npc_name: String, item_name: String, held: bool) -> vo
 	_npc_id = npc_id
 	_look_a = PlayerLook.of(GameState.player, GameState.data) if GameState.player != null and GameState.data != null else {}
 	_look_b = preload("res://src/world/interactables/npc.gd").look_of(npc_id, Color("9a8f7a"))
+	_face.set_portrait(preload("res://src/world/interactables/npc.gd").face_for_id(npc_id))  # WU-713
 	_line.text = FriendAid.card_line(npc_name, item_name, held)
 	_give.disabled = not held
 	visible = true
@@ -111,3 +119,7 @@ func _figure(x: float, look: Dictionary, facing: String) -> void:
 	var tex := PixelFigure.frame(look if look.size() > 0 else {"robe": Color(0.8, 0.8, 0.75)}, facing, 0)
 	_stage.draw_rect(Rect2(x - 28, BASE - 6, 56, 6), Color(0, 0, 0, 0.3))
 	_stage.draw_texture_rect_region(tex, Rect2(x - 24, BASE - 15 * s - 3, 16 * s, 15 * s), Rect2(0, 0, 16, 15))
+
+
+func face_box() -> PortraitBox:
+	return _face

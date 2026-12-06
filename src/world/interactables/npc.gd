@@ -661,17 +661,33 @@ func _pool_inputs_now() -> String:
 ## GFX-320: computed once per node (pack_key runs every _draw): the pooled sheet's key prefix, "" for none.
 ## A sect member draws from its sect's pool; a rogue mortal from the region's pool.
 func _compute_pool_prefix() -> String:
-	if GameState.data == null or not GameState.data.npcs.get(npc_id, {}).is_empty():
+	return pool_prefix_of(npc_id)
+
+
+## WU-713: the pooled sheet's key prefix for villager `id`, "" for none (cards use it without a node).
+static func pool_prefix_of(id: String) -> String:
+	if GameState.data == null or not GameState.data.npcs.get(id, {}).is_empty():
 		return ""
-	var c: CharacterData = GameState.npcs.get(npc_id) if GameState.npcs != null else null
+	var c: CharacterData = GameState.npcs.get(id) if GameState.npcs != null else null
 	if c == null or c.age_years() < 12:
 		return ""
 	var sheet := ""
 	if not c.is_rogue():
-		sheet = Sprites.sect_pick(String(c.sect.get("id", "")), npc_id)
+		sheet = Sprites.sect_pick(String(c.sect.get("id", "")), id)
 	elif c.realm_index == 0:
-		sheet = Sprites.pool_pick(GameState.current_region, npc_id)
+		sheet = Sprites.pool_pick(GameState.current_region, id)
 	return Sprites.ensure_sheet(sheet) if sheet != "" else ""
+
+
+## WU-713: the pack Faceset of villager `id` (named sheet, else pooled sheet), null for a placeholder person.
+static func face_for_id(id: String) -> Texture2D:
+	if id == "":
+		return null
+	var key := "npc_%s_down" % id
+	if Sprites.texture(key) == null:
+		var prefix := pool_prefix_of(id)
+		key = prefix + "down" if prefix != "" else ""
+	return Sprites.faceset_for_key(key) if key != "" else null
 
 
 func draw_generated_art() -> bool:

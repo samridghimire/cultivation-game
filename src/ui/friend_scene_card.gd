@@ -65,7 +65,8 @@ func _init() -> void:
 
 ## `npc_id` picks the figure's look ("" = a plain villager).
 func open(npc_id: String, npc_name: String, text: String, gift_name: String = "", gift_id: String = "", learned: String = "", face_player: bool = false) -> void:
-	_portrait.set_portrait(PixelFigure.frame(NPC_SCRIPT.look_of(npc_id, Color("9a8f7a")), "right" if face_player else "down", 0))
+	var face := NPC_SCRIPT.face_for_id(npc_id)  # WU-713: the pack face when the person has one
+	_portrait.set_portrait(face if face != null else PixelFigure.frame(NPC_SCRIPT.look_of(npc_id, Color("9a8f7a")), "right" if face_player else "down", 0))
 	if face_player and GameState.player != null and GameState.data != null:
 		_player_portrait.set_portrait(PixelFigure.frame(PlayerLook.of(GameState.player, GameState.data), "left", 0))
 	else:
