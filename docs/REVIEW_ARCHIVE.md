@@ -3009,3 +3009,21 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     C-460/C-461 friends load with zero errors; their secret flags follow the `secret_<id>` pattern.
   - Notes (not filed): GUIDE-353 parts 2-5, WU-709 parts 2+, WU-707 near-plate render, GFX-315 autumn/winter and GFX-316
     renders not taken. Renders not re-viewed by me.
+- 2026-12-05 (reviewer): reviewed 595cddbb..aba55c6d (SIM-076, C-463, SIM-085, SIM-086, GFX-002, C-447, C-466, GFX-003,
+  F-005e, GFX-004; [PLAN]/[REVIEW] and owner commits skipped except for a check). Main green. No BACKLOG/CHANGELOG edits by
+  workers (the owner's doc archive moved them, fine); no SAVE_VERSION change; the only new binaries are the owner's Ninja
+  Adventure pack (CC0, listed in ASSETS.md); workers only map it in data/sprites.json.
+  - Fixed: F-005e inserted `breakthrough_text` between WU-578's doc comment and `root_title_text`, leaving the comment on
+    the wrong function; moved back. Added a best-buy line length test over every region, two realms and three purses
+    (SIM-085 only checked four regions at 600 stones; the last fallback form has no length guarantee).
+  - Filed P0 QA-257: C-447 (new 25-stone sword + Qingshi smithy) and F-005e (root breakthrough_mod) both changed balance
+    numbers and skipped `tools/balance.sh --check` although their specs required it.
+  - Checked: F-005e's term reaches NPCs (npcs.gd uses `attempt_breakthrough`), zero-mod/no-root terms drop out, clamp
+    tested. SIM-076's pill line and SIM-085's best-buy line don't duplicate (name check before append). C-447's soft-lift
+    only applies to person labels; GFX-004's `pack_key` falls back to the placeholder for children, cultivators, sect
+    members and regions without a pool; `pool_pick` uses `String.hash()` (stable across runs).
+  - Also removed an orphan `tests/unit/test_zz_probe.gd.uid` that GUIDE-354 (f246212b, after this range) committed.
+  - Notes (not filed): `best_buy_offer` scans every item x merchant within 2 road days on each `hints()` call (today >= 0);
+    watch the HUD card cost in the next PERF pass. GFX-004 `pack_key()` runs per `_draw`. C-447's follow-up (villager
+    haunts reshuffle when a place is added) is a real layout-stability issue for the planner. SIM-085's baseline refresh
+    was large and mixed with older drift (worker says so).

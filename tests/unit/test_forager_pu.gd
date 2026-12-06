@@ -32,3 +32,13 @@ func test_pu_lesson_teaches_rain_cap_broth() -> void:
 	var notes := Effects.apply(c, d, fx, {})
 	assert_true(", ".join(notes).contains("Learned to cook Rain Cap Broth"), str(notes))
 	assert_true(c.known_dishes.has("rain_cap_broth"))
+
+
+## [REVIEW] a save that had Pu's first lesson before it taught the broth still knows the dish.
+func test_old_save_with_pu_lesson_knows_broth() -> void:
+	var d: GameData = (Engine.get_main_loop() as SceneTree).root.get_node("GameState").data
+	var c := CharacterData.new()
+	assert_false(Cooking.is_known(c, d, "rain_cap_broth"))
+	c.lessons_taught["forager_pu:0"] = 30
+	assert_true(Cooking.is_known(c, d, "rain_cap_broth"))
+	assert_false(Cooking.learn(c, d, "rain_cap_broth"), "nothing more to learn")

@@ -13,10 +13,12 @@ static func meal(data: GameData, meal_id: String) -> Dictionary:
 
 
 ## COOK-001: true when the meal is not `taught` or `c` has learned it. A dish already cooked (cooked_meals,
-## e.g. in a save from before it became taught) counts as known.
+## e.g. in a save from before it became taught) counts as known, and so does one whose friend lesson was already given
+## (a save from before the lesson taught it, e.g. C-464's rain cap broth).
 static func is_known(c: CharacterData, data: GameData, meal_id: String) -> bool:
 	var m := meal(data, meal_id)
-	return not bool(m.get("taught", false)) or c.known_dishes.has(meal_id) or int(c.cooked_meals.get(meal_id, 0)) > 0
+	return not bool(m.get("taught", false)) or c.known_dishes.has(meal_id) or int(c.cooked_meals.get(meal_id, 0)) > 0 \
+		or Folk.dish_teacher(c, data, meal_id) != ""
 
 
 ## COOK-001: learns a taught meal. False if it does not exist, is not taught, or is already known.

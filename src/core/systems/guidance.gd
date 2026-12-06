@@ -1530,7 +1530,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 				lecture_lead = lecture
 			else:
 				out.append(lecture)
-		var contest_hint := _contest_hint(c, data, today)
+		var contest_hint := _contest_hint(c, data, today) if contest_today == "" else ""  # the opening-day line already says it
 		if contest_hint != "":
 			out.append(contest_hint)
 		var contest_odds := contest_odds_hint(c, data, today)  # SECT-051

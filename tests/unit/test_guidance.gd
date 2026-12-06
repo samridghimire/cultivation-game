@@ -8958,6 +8958,10 @@ func test_contest_odds_and_day_lines() -> void:
 	assert_eq(Guidance.contest_odds_hint(c, d, open_day), "", "once open the other lines take over")
 	assert_eq(Guidance.contest_day_hint(c, d, "", open_day - 1), "")
 	assert_true(Guidance.contest_day_hint(c, d, "", open_day).begins_with("Outer contest opens today"), "day of")
+	var day_hints := "\n".join(Guidance.hints(c, d, 1.0, 99, {}, {}, "", open_day))
+	assert_true(day_hints.contains("Outer contest opens today"), day_hints)
+	assert_false(day_hints.contains("contest is open this month"), "[REVIEW] no second contest line on the opening day")
+	assert_true("\n".join(Guidance.hints(c, d, 1.0, 99, {}, {}, "", open_day + 1)).contains("contest is open this month"), "later days keep it")
 	var inner := new_character()
 	inner.realm_index = 1
 	inner.sect = c.sect.duplicate()
