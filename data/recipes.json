@@ -8,7 +8,7 @@
     {"id": "herb_porridge", "name": "Herb Porridge", "ingredients": {"spirit_herb": 1, "sweet_rice_ball": 1}, "output": {"item": "herb_porridge", "count": 1}, "days": 1},
     {"id": "boar_roast", "taught": true, "name": "Boar Roast", "ingredients": {"boar_meat": 2}, "output": {"item": "boar_roast", "count": 1}, "days": 1},
     {"id": "venison_broth", "name": "Venison Herb Broth", "ingredients": {"venison": 1, "spirit_herb": 1}, "output": {"item": "venison_broth", "count": 1}, "days": 1},
-    {"id": "rain_cap_broth", "name": "Rain Cap Broth", "ingredients": {"rain_cap_mushroom": 2}, "output": {"item": "rain_cap_broth", "count": 1}, "days": 1},
+    {"id": "rain_cap_broth", "taught": true, "name": "Rain Cap Broth", "ingredients": {"rain_cap_mushroom": 2}, "output": {"item": "rain_cap_broth", "count": 1}, "days": 1},
     {"id": "fogbloom_tonic", "name": "Fogbloom Tonic", "ingredients": {"fogbloom_moss": 2}, "output": {"item": "fogbloom_tonic", "count": 1}, "days": 1},
     {"id": "frostbell_tea", "taught": true, "name": "Frostbell Cooling Tea", "ingredients": {"frostbell_herb": 2}, "output": {"item": "frostbell_tea", "count": 1}, "days": 1},
     {"id": "clear_well_tea", "name": "Clear Well Tea", "ingredients": {"well_water": 2}, "output": {"item": "clear_well_tea", "count": 1}, "days": 1},

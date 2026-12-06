@@ -21,3 +21,14 @@ func test_forager_pu_is_complete() -> void:
 			scenes += 1
 	assert_true(scenes >= 1, "friend scenes")
 	assert_true(d.dialogues.has("forager_pu"))
+
+
+func test_pu_lesson_teaches_rain_cap_broth() -> void:
+	var d: GameData = (Engine.get_main_loop() as SceneTree).root.get_node("GameState").data
+	var fx: Dictionary = (d.npcs["forager_pu"]["lessons"] as Array)[0]["effects"]
+	assert_eq(String(fx.get("learn_dish", "")), "rain_cap_broth")
+	var c := CharacterData.new()
+	assert_eq(Effects.check(c, d, fx), "")
+	var notes := Effects.apply(c, d, fx, {})
+	assert_true(", ".join(notes).contains("Learned to cook Rain Cap Broth"), str(notes))
+	assert_true(c.known_dishes.has("rain_cap_broth"))

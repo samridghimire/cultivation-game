@@ -129,6 +129,7 @@ func test_c302_weather_herb_dishes() -> void:
 		assert_true(String(data().items[pair[0]]["description"]).contains("cook") or String(data().items[pair[0]]["description"]).contains("brew") or String(data().items[pair[0]]["description"]).contains("steep"), pair[0])
 	var c2 := new_character()
 	c2.add_item("rain_cap_mushroom", 2)
+	Cooking.learn(c2, data(), "rain_cap_broth")
 	Cooking.cook(c2, data(), "rain_cap_broth")
 	Items.use(c2, data(), "rain_cap_broth", {})
 	assert_gt(Buffs.multiplier(c2, "max_hp"), 1.0)
@@ -139,8 +140,8 @@ func test_taught_meal_hidden_until_learned() -> void:
 	var c := new_character()
 	assert_false(Cooking.is_known(c, data(), "honey_egg_cake"))
 	assert_true(Cooking.is_known(c, data(), "fish_stew"))
-	assert_eq(Cooking.known_meals(c, data()).size(), data().home_meals.size() - 8)
-	assert_eq(Workshop.cook_options(c, data()).size(), data().home_meals.size() - 7, "known dishes plus the ??? hint")
+	assert_eq(Cooking.known_meals(c, data()).size(), data().home_meals.size() - 9)
+	assert_eq(Workshop.cook_options(c, data()).size(), data().home_meals.size() - 8, "known dishes plus the ??? hint")
 	for item_id: Variant in Cooking.meal(data(), "honey_egg_cake")["ingredients"]:
 		c.add_item(String(item_id), 9)
 	assert_eq(Cooking.check(c, data(), "honey_egg_cake"), "You have not learned to cook that.")
@@ -148,7 +149,7 @@ func test_taught_meal_hidden_until_learned() -> void:
 	assert_false(Cooking.learn(c, data(), "honey_egg_cake"), "twice")
 	assert_false(Cooking.learn(c, data(), "fish_stew"), "not taught")
 	assert_false(Cooking.learn(c, data(), "nonsense"))
-	assert_eq(Workshop.cook_options(c, data()).size(), data().home_meals.size() - 6)
+	assert_eq(Workshop.cook_options(c, data()).size(), data().home_meals.size() - 7)
 	assert_true(Cooking.cook(c, data(), "honey_egg_cake")["ok"])
 
 
