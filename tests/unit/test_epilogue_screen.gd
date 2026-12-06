@@ -64,3 +64,25 @@ func test_ascended_save_opens_screen_on_hud_load() -> void:
 	var screen: EpilogueScreen = hud.call("epilogue_screen")
 	assert_true(screen != null and screen.visible)
 	hud.queue_free()
+
+
+func test_report_open_defers_epilogue_until_closed() -> void:
+	var root: Node = Engine.get_main_loop().root
+	var gs: Node = root.get_node("GameState")
+	gs.start_session(new_character())
+	gs.pending_event = ""
+	var hud: CanvasLayer = load("res://src/ui/hud.tscn").instantiate()
+	root.add_child(hud)
+	await root.get_tree().process_frame
+	var trib: Control = hud.get("_tribulation")
+	trib.visible = true
+	EventBus.game_ended.emit(_summary())
+	await root.get_tree().process_frame
+	assert_true(trib.visible, "report stays open")
+	assert_true(hud.call("epilogue_screen") == null or not (hud.call("epilogue_screen") as Control).visible)
+	assert_true(bool(hud.call("_is_blocking")))
+	trib.call("close")
+	await root.get_tree().process_frame
+	var screen: EpilogueScreen = hud.call("epilogue_screen")
+	assert_true(screen != null and screen.visible, "epilogue opens after the report closes")
+	hud.queue_free()

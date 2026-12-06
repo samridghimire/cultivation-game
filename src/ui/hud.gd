@@ -2136,6 +2136,18 @@ func _death_vignette() -> void:
 
 ## END-002: the epilogue over everything else.
 func _on_game_ended(summary: Dictionary) -> void:
+	# WU-712: let the player finish reading the report (the last waves) first.
+	for r: Control in [_tribulation_n, _combat_report_n]:
+		if _up(r):
+			r.connect("closed", _show_epilogue.bind(summary), CONNECT_ONE_SHOT)
+			_update_modal()
+			return
+	_show_epilogue(summary)
+
+
+func _show_epilogue(summary: Dictionary) -> void:
+	if _up(_epilogue_n):
+		return
 	_close_screens()
 	for n: Control in [_combat_report_n, _respawn_n, _tribulation_n, _dialogue_n, _encounter_n, _pause_menu_n, _settings, _help, _load_screen]:
 		if n != null:
