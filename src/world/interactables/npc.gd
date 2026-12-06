@@ -659,7 +659,7 @@ func _pool_inputs_now() -> String:
 
 
 ## GFX-320: computed once per node (pack_key runs every _draw): the pooled sheet's key prefix, "" for none.
-## A sect member draws from its sect's pool; a rogue mortal from the region's pool.
+## A sect member draws from its sect's pool; a rogue mortal from its home region's pool (else the current region's).
 func _compute_pool_prefix() -> String:
 	return pool_prefix_of(npc_id)
 
@@ -675,7 +675,8 @@ static func pool_prefix_of(id: String) -> String:
 	if not c.is_rogue():
 		sheet = Sprites.sect_pick(String(c.sect.get("id", "")), id)
 	elif c.realm_index == 0:
-		sheet = Sprites.pool_pick(GameState.current_region, id)
+		# REVIEW: the home region's pool, so a villager keeps one face on cards read elsewhere (letters) and when visiting.
+		sheet = Sprites.pool_pick(c.home_region if c.home_region != "" else GameState.current_region, id)
 	return Sprites.ensure_sheet(sheet) if sheet != "" else ""
 
 

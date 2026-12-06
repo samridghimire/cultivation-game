@@ -20,7 +20,7 @@ static func beast_name(data: GameData, beast_id: String) -> String:
 ## The beast id an enemy can be tamed into, or "".
 static func beast_for_enemy(data: GameData, enemy_id: String) -> String:
 	for beast: Dictionary in data.beasts.values():
-		if String(beast.get("enemy", "")) == enemy_id:
+		if String(beast.get("enemy", "")) == enemy_id or Array(beast.get("also_enemies", [])).has(enemy_id):
 			return String(beast["id"])
 	return ""
 
@@ -192,6 +192,13 @@ static func validate(data: GameData) -> PackedStringArray:
 		elif seen_enemies.has(enemy_id):
 			errors.append("Beast '%s' shares enemy '%s' with another beast" % [beast["id"], enemy_id])
 		seen_enemies[enemy_id] = true
+		for extra: Variant in beast.get("also_enemies", []):
+			var extra_id := String(extra)
+			if not data.enemies.has(extra_id):
+				errors.append("Beast '%s' also_enemies names unknown enemy '%s'" % [beast["id"], extra_id])
+			elif seen_enemies.has(extra_id):
+				errors.append("Beast '%s' shares enemy '%s' with another beast" % [beast["id"], extra_id])
+			seen_enemies[extra_id] = true
 		var min_rank := int(beast.get("min_rank", 0))
 		if min_rank < 0 or min_rank > Professions.max_rank(data):
 			errors.append("Beast '%s' has min_rank %d outside the profession ranks" % [beast["id"], min_rank])

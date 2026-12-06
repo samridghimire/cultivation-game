@@ -16,6 +16,10 @@ func _tamer(rank: int = 0) -> CharacterData:
 func test_beasts_data_is_valid() -> void:
 	assert_eq(Beasts.validate(data()).size(), 0, str(Beasts.validate(data())))
 	assert_eq(Beasts.beast_for_enemy(data(), "mist_wolf"), "mist_wolf")
+	# C-009b moved the Misty Forest wolf encounter to a weaker young_mist_wolf; it must stay tameable.
+	assert_eq(Beasts.beast_for_enemy(data(), "young_mist_wolf"), "mist_wolf")
+	var forest_enemy := String(data().encounters["forest_wolf"].get("enemy", ""))
+	assert_eq(Beasts.beast_for_enemy(data(), forest_enemy), "mist_wolf", "the forest wolf encounter gives a tameable wolf")
 	assert_eq(Beasts.beast_for_enemy(data(), "mountain_bandit"), "", "people are not beasts")
 
 

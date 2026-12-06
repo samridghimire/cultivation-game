@@ -19,6 +19,29 @@ func test_face_for_id_handles_unknown_and_empty() -> void:
 	assert_true(NPC_SCRIPT.face_for_id("no_such_person") == null)
 
 
+func test_pooled_face_follows_home_region_not_current_region() -> void:
+	_start()
+	var home := ""
+	var id := ""
+	for nid: String in GameState.npcs:
+		var c: CharacterData = GameState.npcs[nid]
+		if GameState.data.npcs.has(nid) or not c.is_rogue() or c.realm_index != 0 or c.age_years() < 12:
+			continue
+		if c.home_region != "" and not Sprites.pool(c.home_region).is_empty():
+			home = c.home_region
+			id = nid
+			break
+	if id == "":
+		return  # no pooled villager in this seed
+	var expected := NPC_SCRIPT.pool_prefix_of(id)
+	var saved: String = GameState.current_region
+	for rid: String in GameState.data.regions:
+		if rid != home:
+			GameState.current_region = rid
+			assert_eq(NPC_SCRIPT.pool_prefix_of(id), expected, "a villager keeps one face away from %s (now in %s)" % [home, rid])
+	GameState.current_region = saved
+
+
 func test_every_card_builds_for_each_npc() -> void:
 	_start()
 	var ids: Array = GameState.data.npcs.keys().slice(0, 8)
