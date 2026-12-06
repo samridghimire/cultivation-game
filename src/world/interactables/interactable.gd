@@ -773,6 +773,13 @@ static func own_face_shift(label: Rect2, body: Rect2, blockers: Array[Rect2], vi
 	return Vector2.INF
 
 
+## WU-716: the drawn art rect of a building, stall or place (empty for small markers, great beasts and travel exits).
+static func place_art_rect(node: Interactable) -> Rect2:
+	if node.get("npc_id") != null or node.size.x < 40.0 or node.size.y < 40.0 or node.art_kind == "travel":
+		return Rect2()
+	return Rect2(node.position - node.size / 2.0, node.size)
+
+
 ## WU-703: the last pass over people's and beasts' plates (in rank order, so earlier plates are already placed).
 ## REVIEW: the player's body, seated figures (GFX-275) and great beasts (body and plate, GFX-071) stay blockers here too,
 ## as in the earlier passes, so this pass never moves a plate back onto them.
@@ -793,6 +800,12 @@ static func _clear_own_faces(ranked: Array, view: Rect2, occupied: Array[Rect2],
 				placed.append(node.drawn_label_rect(view))
 		elif not node.is_person() and node.label_drawn():
 			placed.append(node.drawn_label_rect(view))
+	var arts: Array[Rect2] = []  # WU-716: building, stall and place art a plate prefers not to sit on
+	for node: Interactable in ranked:
+		if not node.is_person() and node.visible and node.get("great") != true:
+			var ar := place_art_rect(node)
+			if ar.size != Vector2.ZERO:
+				arts.append(ar)
 	for node: Interactable in ranked:
 		if not node.is_person() or not node.label_drawn() or node.get("great") == true:
 			continue
@@ -802,7 +815,15 @@ static func _clear_own_faces(ranked: Array, view: Rect2, occupied: Array[Rect2],
 		for b: Rect2 in bodies:
 			if b != own:
 				blockers.append(b)
-		var shift := own_face_shift(r, own, blockers, view)
+		var shift := Vector2.INF
+		if not arts.is_empty() and not node.goal_target:  # WU-716: art is a soft blocker: tried first, dropped if nothing is free
+			var hard: Array[Rect2] = blockers.duplicate()
+			for a: Rect2 in arts:
+				if not a.has_point(own.get_center()):  # a merchant at their own stall is not pushed off it
+					hard.append(a)
+			shift = own_face_shift(r, own, hard, view)
+		if shift == Vector2.INF:
+			shift = own_face_shift(r, own, blockers, view)
 		if shift == Vector2.INF and node.goal_target:  # WU-715: no free slot: place it anyway, over the least harm
 			placed.append(r)
 			continue

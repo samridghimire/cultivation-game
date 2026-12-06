@@ -59,3 +59,42 @@ func test_no_plate_overlaps_in_any_region() -> void:
 	for region: String in REGIONS:
 		all.append_array(await _overlaps(region))
 	assert_true(all.is_empty(), "plate overlaps: %s" % ["; ".join(all)])
+
+
+## WU-716: no person plate covers more than 25% of a building, stall or place art rect.
+func test_plates_stay_off_place_art() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var gs := tree.root.get_node("GameState")
+	var bad: Array[String] = []
+	for region: String in REGIONS:
+		gs.start_session(CharacterFactory.create("Wanderer", gs.data, seeded_rng(3)))
+		gs.current_region = region
+		var world: Node = load("res://src/world/world.tscn").instantiate()
+		tree.root.add_child(world)
+		for i in 4:
+			await tree.process_frame
+		world.call("_spread_on_screen")
+		var view: Rect2 = world.get_canvas_transform().affine_inverse() * world.get_viewport_rect()
+		var arts: Array[Interactable] = []
+		for node in world.get_children():
+			if node is Interactable and not (node as Interactable).is_person() and (node as Interactable).visible:
+				if Interactable.place_art_rect(node).size != Vector2.ZERO:
+					arts.append(node)
+		for node in world.get_children():
+			if not (node is Interactable) or not (node as Interactable).is_person():
+				continue
+			var n := node as Interactable
+			if not n.label_drawn() or n.label_covered or float(n.get("label_fade")) < MIN_ALPHA:
+				continue
+			var pr := n.drawn_label_rect(view)
+			var own := Interactable.person_figure_rect(n)
+			for a in arts:
+				var ar := Interactable.place_art_rect(a)
+				if ar.has_point(own.get_center()):
+					continue  # standing at their own stall or inside a place
+				var hit := pr.intersection(ar)
+				if hit.get_area() > 0.25 * pr.get_area():
+					bad.append("%s: '%s' over '%s'" % [region, n.label_text(), a.display_name])
+		world.queue_free()
+		gs.end_session()
+	assert_true(bad.is_empty(), "plates over place art: %s" % ["; ".join(bad)])

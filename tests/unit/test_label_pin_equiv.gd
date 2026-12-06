@@ -3,7 +3,7 @@ extends TestCase
 
 const NPC_SCRIPT := preload("res://src/world/interactables/npc.gd")
 const VIEW := Rect2(0, 0, 1280, 800)
-const GOLDEN := "4a78726ff60aac69a095a0e160dbf547"  # GFX-278: re-pinned, a person's label also keeps off other persons' figures (WU-595: and the player's)  # WU-698: re-pinned, an unplaced person plate is hidden, not faded  # WU-703: re-pinned, a plate also leaves its own face and body  # REVIEW: re-pinned, that pass keeps off the player, seated figures and great beasts
+const GOLDEN := "5d9ced3349a4c3b565b66ac6b9c618b8"  # GFX-278: re-pinned, a person's label also keeps off other persons' figures (WU-595: and the player's)  # WU-698: re-pinned, an unplaced person plate is hidden, not faded  # WU-703: re-pinned, a plate also leaves its own face and body  # REVIEW: re-pinned, that pass keeps off the player, seated figures and great beasts  # WU-716: re-pinned, a plate prefers a spot off building and stall art
 
 
 func _scene_hash() -> String:
