@@ -8906,3 +8906,37 @@ func test_rank_one_hints_point_at_the_contest() -> void:
 	assert_false(Guidance.unlock_notices(c, d, {}).any(func(n: Dictionary) -> bool: return String(n["id"]).begins_with("promotion_")), "no trial notice")
 	var kinds: Array = Guidance.fair_fights(c, d, {}, c.age_days, "qingshi_village").map(func(f: Dictionary) -> String: return f["kind"])
 	assert_false(kinds.has("trial"))
+
+
+func test_pill_and_remedy_lines_name_the_keeper() -> void:
+	# GUIDE-357: the qi pill line and the lifespan-manual remedy line name a stall's keeper like the best-buy line.
+	var d := data()
+	Guidance.clear_memos()
+	var seen_keeper := false
+	var seen_bare := false
+	for region_id: String in d.regions:
+		var offer := Guidance.qi_pill_offer(_qr(2, 300), d, region_id)
+		if offer.is_empty():
+			continue
+		var keeper := String(offer.get("keeper", ""))
+		var hints := Guidance.hints(_qr(2, 300), d, 1.0, 20, {}, {}, region_id)
+		for h: String in hints:
+			if not h.contains("with spare stones"):
+				continue
+			if keeper != "":
+				seen_keeper = true
+				assert_true(h.contains("%s (%s)" % [keeper, offer["merchant"]]), h)
+			else:
+				seen_bare = true
+				assert_true(h.contains("the %s" % offer["merchant"]) or h.contains(String(offer["merchant"])), h)
+	assert_true(seen_keeper or seen_bare, "some region shows the pill line")
+	for i in d.realms.size() - 1:
+		for r: String in d.regions:
+			var c := _qr(i, 100000)
+			c.age_days = (Cultivation.lifespan_years(c, d) - 1) * Calendar.DAYS_PER_YEAR
+			var line := Guidance._remedy_manual(c, d, r, {})
+			if line == "":
+				continue
+			assert_true(line.length() <= 84, line)
+			if line.contains(" from "):
+				assert_true(line.get_slice(" from ", 1).contains("("), line)

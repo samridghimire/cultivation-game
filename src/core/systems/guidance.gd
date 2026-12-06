@@ -1264,17 +1264,24 @@ static func _remedy_manual(c: CharacterData, data: GameData, region_id: String, 
 				var key: Array = [int(days_map[r]), -gain, price, item_id]
 				if best_key.is_empty() or key < best_key:
 					best_key = key
-					best = {"name": String(data.items[item_id]["name"]), "merchant": String(place.get("display_name", "a merchant")), "region": r, "days": int(days_map[r]), "price": price, "gain": gain}
+					best = {"name": String(data.items[item_id]["name"]), "merchant": String(place.get("display_name", "a merchant")), "keeper": String(place.get("keeper", "")), "region": r, "days": int(days_map[r]), "price": price, "gain": gain}
 	if best.is_empty():
 		return ""
 	var where := String(best["merchant"])
 	if int(best["days"]) > 0:
 		where += ", %s (%dd)" % [Exploration.region_name(data, String(best["region"])), int(best["days"])]
-	var line := "Buy %s at %s (%d stones): +%s yr per level" % [best["name"], where, int(best["price"]), _yrs_text(float(best["gain"]))]
+	var verb := "at"
+	var keeper := String(best["keeper"])
+	if keeper != "":  # GUIDE-357: the card names the keeper; the place name is dropped first when long.
+		verb = "from"
+		where = "%s (%s)" % [keeper, where]
+	var line := "Buy %s %s %s (%d stones): +%s yr per level" % [best["name"], verb, where, int(best["price"]), _yrs_text(float(best["gain"]))]
 	if line.length() > 84:
-		line = "Buy %s at %s: +%s yr per level" % [best["name"], where, _yrs_text(float(best["gain"]))]
+		line = "Buy %s %s %s: +%s yr per level" % [best["name"], verb, where, _yrs_text(float(best["gain"]))]
 	if line.length() > 84:
-		line = "Buy %s at %s (%d stones)" % [best["name"], where, int(best["price"])]
+		line = "Buy %s %s %s (%d stones)" % [best["name"], verb, where, int(best["price"])]
+	if line.length() > 84 and keeper != "":
+		line = "Buy %s from %s (%d stones)" % [best["name"], keeper, int(best["price"])]
 	return line
 
 
@@ -5114,10 +5121,10 @@ static func qi_pill_offer(c: CharacterData, data: GameData, region_id: String, f
 				continue
 			if open and qi / price > best_ratio:
 				best_ratio = qi / price
-				best = {"item_id": item_id, "name": String(item["name"]), "merchant": String(place.get("display_name", "merchant")), "price": price, "qi": qi}
+				best = {"item_id": item_id, "name": String(item["name"]), "merchant": String(place.get("display_name", "merchant")), "keeper": String(place.get("keeper", "")), "price": price, "qi": qi}
 			elif not open and qi / price > stall_ratio:
 				stall_ratio = qi / price
-				stall_best = {"item_id": item_id, "name": String(item["name"]), "merchant": String(place.get("display_name", "merchant")), "price": price, "qi": qi, "when": _market_when(place, today)}
+				stall_best = {"item_id": item_id, "name": String(item["name"]), "merchant": String(place.get("display_name", "merchant")), "keeper": String(place.get("keeper", "")), "price": price, "qi": qi, "when": _market_when(place, today)}
 	# MARKET-006: a closed market-day stall as the only seller: still named, with its next market day.
 	if best.is_empty():
 		best = stall_best
@@ -7085,7 +7092,10 @@ static func _newcomer_hints(c: CharacterData, data: GameData, flags: Dictionary,
 			if not offer.is_empty():
 				var stall_when := String(offer.get("when", ""))
 				var at := String(offer.get("where", "here"))
-				out.append("Buy %s with spare stones: the %s %s sells them for %d stones%s, about %s of meditation each." % [Items.item_plural(data, String(offer["item_id"]), 2), offer["merchant"], at, offer["price"], (" (" + stall_when.trim_prefix(", ") + ")") if stall_when != "" else "", Calendar.format_duration(int(offer["days"]))])
+				var seller := "the %s" % offer["merchant"]
+				if String(offer.get("keeper", "")) != "":  # GUIDE-357
+					seller = place_with_keeper({"display_name": offer["merchant"], "keeper": offer["keeper"]})
+				out.append("Buy %s with spare stones: %s %s sells them for %d stones%s, about %s of meditation each." % [Items.item_plural(data, String(offer["item_id"]), 2), seller, at, offer["price"], (" (" + stall_when.trim_prefix(", ") + ")") if stall_when != "" else "", Calendar.format_duration(int(offer["days"]))])
 	var fighting := fighting_hint(c, data, region_id, people, favor, flags, today)
 	if fighting != "":
 		out.append(fighting)
