@@ -7,7 +7,7 @@ extends SceneTree
 ## Days are counted from the day the character joined (a mortal cannot join before the first breakthrough, so "day 0" is that day); "reported" is days after joining.
 ## SIM-029: also prints, per seed, the day (after joining, checked at each month end) each SECT-035 goal row (report, lecture, mission, rank 1)
 ## was first seen done, or "never" with the hints player's top hint line at the end of the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/sect_year.gd -- [seeds] [days] [--sects=a,b,c] [--contest-odds] [--ladder-report]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/sect_year.gd -- [seeds] [days] [--sects=a,b,c] [--contest-odds] [--ladder-report] [--no-contest]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const DEFAULT_SECTS: Array[String] = ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]
@@ -21,7 +21,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var seeds := int(args[0]) if args.size() > 0 and not args[0].begins_with("--") else 3
-	var days := int(args[1]) if args.size() > 1 and not args[1].begins_with("--") else 365
+	var days := int(args[1]) if args.size() > 1 and not args[1].begins_with("--") else 730
 	var sects: Array[String] = DEFAULT_SECTS.duplicate()
 	for a in args:
 		if a.begins_with("--sects="):
@@ -37,7 +37,7 @@ func _run() -> void:
 	FirstHour.mission_report_on = args.has("--mission-report")  # SECT-041: why rank-0 missions were not taken, per sect
 	var duty_report := args.has("--duty-report")  # SECT-047: months held, met and short per rank
 	var ladder := args.has("--ladder-report")  # SIM-035: promotions, trial odds when contribution was ready, rank-2 months/duty, inner contests
-	FirstHour.enter_contests = ladder
+	FirstHour.enter_contests = not args.has("--no-contest")  # SIM-093: the hints player enters the contest by default
 	var months := int(ceil(days / 30.0))
 	for sect_id in sects:
 		var def: SectDef = gs.data.sects.get(sect_id)
@@ -51,6 +51,7 @@ func _run() -> void:
 		FirstHour.mission_report.clear()
 		FirstHour.mission_other_acts.clear()
 		var first_promo: Array = []
+		var rank1_days: Array = []  # SIM-093
 		var short_months: Array = []
 		for s in range(1, seeds + 1):
 			FirstHour.sect_log.clear()
@@ -69,8 +70,14 @@ func _run() -> void:
 			bus.sect_promoted.connect(on_promo)
 			bus.message_posted.connect(on_msg)
 			var ladder_rec := {"ready": {}, "entries": [], "won": 0}  # SIM-035
+			var contest_rec := {"days": [], "won": 0, "total": 0, "odds": []}  # SIM-093: contests entered, rounds, worst-round odds at entry
 			var on_bout := func(_sid: String, info: Dictionary) -> void:
+				contest_rec["total"] += 1
+				if bool(info.get("won", false)):
+					contest_rec["won"] += 1
 				if int(info.get("round", 0)) == 1:
+					contest_rec["days"].append(clock.total_days)
+					contest_rec["odds"].append(roundi(Guidance.contest_odds(gs.player, gs.data) * 100.0))
 					ladder_rec["entries"].append([clock.total_days, Sects.is_inner_contest(gs.player, gs.data)])
 				if bool(info.get("won", false)):
 					ladder_rec["won"] += 1
@@ -130,6 +137,12 @@ func _run() -> void:
 				_print_duty_report(gs, sect_id, s, e)
 			if ladder:
 				_print_ladder(sect_id, s, rec, ladder_rec, e, maxi(joined, 0))
+			var rank1 := -1
+			for p: Array in rec["promos"]:
+				if int(p[1]) == 1:
+					rank1 = int(p[0]) - day0
+			rank1_days.append(rank1 - maxi(joined, 0) if rank1 >= 0 else -1)
+			print("       contests (SIM-093): joined d%d, entered on days %s, rounds won %d/%d, worst-round odds in 100 at entry %s, rank 1 %s" % [maxi(joined, 0), str(contest_rec["days"]), int(contest_rec["won"]), int(contest_rec["total"]), str(contest_rec["odds"]), ("on day %d after joining" % rank1_days[-1]) if rank1 >= 0 else "never"])
 			var rep_day: int = maxi(0, int(rec["reported"]) - maxi(joined, 0)) if int(rec["reported"]) >= 0 else -1  # SECT-039: a start-day join reports before the first month-loop day
 			print("  %-4d %8s %9d %9d %12d %9d %9d %11s %9d %7s" % [s, str(rep_day) if rep_day >= 0 else "never", int(e.get("lectures", 0)), int(e.get("missions", 0)), contribution, r120, r365, "%d/%d" % [met, short], int(rec["stipend"]), str(joined) + ("*" if unreported else "")])
 			var top_hint := ""
@@ -154,6 +167,9 @@ func _run() -> void:
 			if int(short_months[i]) > 3:
 				many_short += 1
 		print("  first promotion after day 120 (or never): %d/%d seeds; duty short > 3 months: %d/%d seeds; first promotion days: %s" % [late, seeds, many_short, seeds, str(first_promo)])
+		var won_days: Array = rank1_days.filter(func(d: int) -> bool: return d >= 0)
+		won_days.sort()
+		print("  rank 1 (contest champion): %d/%d seeds, median day after joining %s, days %s" % [won_days.size(), seeds, str(won_days[won_days.size() / 2]) if not won_days.is_empty() else "-", str(rank1_days)])
 		if FirstHour.mission_report_on:
 			_print_mission_report(sect_id, seeds)
 		print("")

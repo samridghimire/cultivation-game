@@ -170,8 +170,9 @@ const TRIAL_MIN_ODDS := 0.7
 const HINTS_TRIAL_ODDS := 0.6
 ## SIM-030: print every trial attempt the hints player makes (day, odds, won).
 static var trial_log := false
-## SIM-035: when true the hints player acts on the "contest is open this month" line (walks to the hall and enters). Off by default so other sims keep their numbers.
-static var enter_contests := false
+## SIM-035/SIM-093: when true the hints player acts on the contest lines ("Outer contest opens today", "is open this month"): walks to the hall and enters.
+## On by default since SECT-050 made the outer contest the only road to rank 1; sect_year.gd --no-contest restores the old player.
+static var enter_contests := true
 ## SIM-032: weeks the hints player trained for the sect trial (monotonic across runs; quiet_stretches.gd counts a rise as something new).
 static var trial_train_total := 0
 ## SIM-010: the "hints" player. Once a week (4 a month) it acts on the first Next-steps line it can act on (goal line, then the
@@ -251,7 +252,7 @@ static var _memo := {}
 
 
 static func play_cached(gs: Node, clock: Node, seed_value: int, months: int, curious: bool = false, no_help: bool = false, wait_for_pill: int = 0) -> Dictionary:
-	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, prepare_policy, start_region, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, sect_method, stay_rogue, body_art, trial_report, sect_report, core_report, activity_report, qi_probe]
+	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, enter_contests, prepare_policy, start_region, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, sect_method, stay_rogue, body_art, trial_report, sect_report, core_report, activity_report, qi_probe]
 	if not _memo.has(key):
 		_memo[key] = play(gs, clock, seed_value, months, curious, Callable(), no_help, wait_for_pill)
 		gs.end_session()
@@ -3629,7 +3630,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			gs.attend_lecture()
 			return "lecture"
 		return ""
-	if enter_contests and line.contains("is open this month; enter at the sect hall") and not c.is_rogue():
+	if enter_contests and (line.contains("is open this month; enter at the sect hall") or line.begins_with("Outer contest opens today: enter ")) and not c.is_rogue():
 		var hall2 := Sects.home_region(gs.data, String(c.sect["id"]))
 		if hall2 != "":
 			_walk_to(gs, c, hall2)
