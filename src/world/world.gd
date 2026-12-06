@@ -2505,6 +2505,8 @@ func _draw_edge() -> void:
 					draw_rect(Rect2(inner.position, Vector2(px * 2.0, inner.size.y)), stone.lightened(0.25))
 					draw_line(Vector2(inner.position.x + px * 2.0, inner.position.y + inner.size.y * 0.5), Vector2(inner.end.x, inner.position.y + inner.size.y * 0.5), stone.darkened(0.35), px)
 			"cliff":
+				if _draw_rock_strip(r):
+					continue  # GFX-330
 				_draw_rock_mass(r, int(it["seed"]), int(it["side"]), float(it.get("h", 1.0)), _rock_color(), winter)
 			"reeds":
 				var stalk := Color("7a8a4a").darkened(rng.randf_range(0.0, 0.3))
@@ -2649,7 +2651,10 @@ func _draw_relief(map: Dictionary) -> void:
 				var dr := Rect2(r.position.x, r.end.y - r.size.y * sc.y, r.size.x * sc.x, r.size.y * sc.y)
 				var dcol: Color = look["color"]
 				dcol.a = float(look["alpha"])
+				var stone2 := Sprites.for_place("mound", str(_region.get("id", "")), _season)
 				for lr in Scenery.drift_lumps(dr, maxi(int(look["lumps"]), 1), int(it["seed"])):
+					if not winter and _draw_rock_sprite(stone2, lr):
+						continue  # GFX-330
 					_draw_drift_mound(lr, int(it["seed"]) + int(lr.position.x), dcol, winter)
 
 
@@ -3003,6 +3008,41 @@ func _draw_steps(r: Rect2) -> void:
 			ly += 56.0
 
 
+## GFX-330: a pack rock sprite bottom-centred in `r` at the largest integer scale that fits (nearest), cropped to the rect.
+## False when the sprite is missing, so the caller keeps its placeholder.
+func _draw_rock_sprite(tex: Texture2D, r: Rect2) -> bool:
+	if tex == null or r.size.x < 4.0 or r.size.y < 4.0:
+		return false
+	var ts := tex.get_size()
+	var sc := Sprites.scale()
+	while sc > 1 and ts.x * float(sc) > r.size.x:
+		sc -= 1
+	var dw := minf(ts.x * float(sc), r.size.x)
+	var dh := minf(ts.y * float(sc), r.size.y)
+	var src := Rect2(ts.x / 2.0 - dw / float(sc) / 2.0, ts.y - dh / float(sc), dw / float(sc), dh / float(sc))
+	draw_texture_rect_region(tex, Rect2(Vector2(r.get_center().x - dw / 2.0, r.end.y - dh), Vector2(dw, dh)), src)
+	return true
+
+
+## GFX-330: a cliff strip: pack boulders side by side along the rect, alternating two sprites.
+func _draw_rock_strip(r: Rect2) -> bool:
+	var a := Sprites.for_place("landmark_cliff", str(_region.get("id", "")), _season)
+	if a == null:
+		return false
+	var b := Sprites.for_place("landmark_cliff_alt", str(_region.get("id", "")), _season)
+	var x := r.position.x
+	var i := 0
+	while x < r.end.x - 1.0:
+		var tex: Texture2D = a if (i % 2 == 0 or b == null) else b
+		var w := minf(tex.get_size().x * float(Sprites.scale()), r.end.x - x)
+		if r.size.y > r.size.x:  # a tall cliff: stack upward
+			w = r.size.x
+		_draw_rock_sprite(tex, Rect2(x, r.position.y, w, r.size.y))
+		x += w
+		i += 1
+	return true
+
+
 ## GFX-167: one drift as a low mound: a soft shadow along the lower edge, a body a shade under the ground snow and a lit crest
 ## along the top only (never a flat pure-white bar).
 func _draw_drift_mound(r: Rect2, seed_value: int, col: Color, winter: bool) -> void:
@@ -3025,6 +3065,8 @@ func _draw_crags(map: Dictionary) -> void:
 		var r: Rect2 = it["rect"]
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(it["seed"])
+		if it["kind"] == "crag" and _draw_rock_sprite(Sprites.for_place("crag", str(_region.get("id", "")), _season), r):
+			continue  # GFX-330: pack boulder
 		if it["kind"] == "crag":
 			var outline := Scenery.crag_outline(r, int(it["seed"]))
 			var foot := Scenery.shadow_blob(Vector2(r.get_center().x, r.end.y + 2.0), Vector2(r.size.x * 0.55, 6.0), int(it["seed"]))
@@ -3061,7 +3103,10 @@ func _draw_crags(map: Dictionary) -> void:
 			var a := 0.95 if winter else float(look["alpha"]) * 0.8
 			var dcol: Color = look["color"]
 			var parts: Array[Rect2] = Scenery.drift_lumps(dr, int(look["lumps"]), int(it["seed"]))
+			var stone := Sprites.for_place("mound", str(_region.get("id", "")), _season)
 			for pr in parts:
+				if not winter and _draw_rock_sprite(stone, pr):
+					continue  # GFX-330: a pack stone instead of a green blob
 				_draw_drift_mound(pr, int(it["seed"]) + int(pr.position.x), Color(0.91, 0.94, 0.97, a) if winter else Color(dcol, a), winter)
 
 
@@ -3069,7 +3114,13 @@ func _draw_crags(map: Dictionary) -> void:
 func _draw_high_pines(map: Dictionary) -> void:
 	var base := Color(str(map.get("decor", {}).get("tree_color", "2e5a2a")))
 	var snowy := Scenery.is_snowy(_season) and not bool(map.get("no_snow", false))
+	var pine_tex := Sprites.for_place("decor_tree_pine", str(_region.get("id", "")), _season)
 	for p: Dictionary in Scenery.high_pines(_region):
+		if pine_tex != null:  # GFX-330: the pack pine, upright, instead of the dark leaning placeholder
+			var psz := pine_tex.get_size() * float(Sprites.scale())
+			var pp: Vector2 = p["pos"]
+			draw_texture_rect(pine_tex, Rect2(Vector2(pp.x - psz.x / 2.0, pp.y - psz.y), psz), false)
+			continue
 		draw_set_transform(p["pos"], float(p["lean"]) * 0.28, Vector2.ONE)
 		_draw_tree_pine(Vector2.ZERO, 1.15, base, snowy)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -3097,8 +3148,10 @@ func _draw_clouds(r: Rect2) -> void:
 func _draw_landmark(lm: Dictionary) -> void:
 	var size := _vec(lm["size"])
 	var r := Rect2(_vec(lm["pos"]) - size / 2.0, size)
+	if lm["kind"] == "cliff" and _draw_rock_strip(r):
+		return
 	var tex := Sprites.for_place("landmark_" + str(lm["kind"]), str(_region.get("id", "")), _season)
-	if tex != null:
+	if tex != null and lm["kind"] != "cliff":
 		if lm["kind"] == "pine":  # GFX-319: a grove sprite keeps its proportions, bottom-centre on the landmark
 			var gsz := tex.get_size() * float(Sprites.scale())
 			if not Scenery.grove_clear(_region, lm, gsz):  # GFX-325: a grove over a place or path is not drawn

@@ -354,3 +354,16 @@ func test_azure_peak_and_myriad_ridge_pack_keys_load() -> void:  # GFX-327
 				assert_true(Sprites.for_place(base, region, season) != null, "%s %s %s" % [base, region, season])
 		assert_true(Sprites.for_place("decor_tree_bamboo", "azure_peak", season) != null, "bamboo " + season)
 		assert_true(Sprites.for_place("decor_tree_dead", "myriad_peaks_ridge", season) != null, "dead " + season)
+
+
+## GFX-330: the peaks' crag, stone and cliff keys are pack art in every season, and the strip fallback stays generic.
+func test_gfx330_peak_rock_keys() -> void:
+	for region in ["azure_peak", "myriad_peaks_ridge"]:
+		for season in ["Spring", "Summer", "Autumn", "Winter"]:
+			for base in ["crag", "mound", "landmark_cliff", "landmark_cliff_alt"]:
+				var tex := Sprites.for_place(base, region, season)
+				assert_true(tex != null, "%s %s %s" % [base, region, season])
+				if tex is AtlasTexture:
+					var at := tex as AtlasTexture
+					assert_true(Rect2(Vector2.ZERO, at.atlas.get_size()).encloses(at.region), base + " fits")
+	assert_true(Sprites.for_place("crag", "qingshi_village", "Spring") == null, "crag art only on the peaks")
