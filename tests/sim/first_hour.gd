@@ -1015,13 +1015,13 @@ static func _buy_breakthrough_pill(gs: Node, c: CharacterData, done: Dictionary)
 		return
 	var home: String = gs.current_region
 	if home != region_id:
-		gs.travel(region_id)
+		_walk_to(gs, c, region_id)  # SIM-090: seed 4 stood in Azure Peak with 804 stones, where Qingshi is two hops, not one road
 		if gs.current_region != region_id:
 			return
 	if c.alive:
 		gs.buy_item(pill_id)
 	if home != region_id and c.alive:
-		gs.travel(home)
+		_walk_to(gs, c, home)
 
 
 ## QA-140: see shop_armor. Gate and budget mirror Guidance.armor_hint: an unarmored Qi Refining fighter who knows a
