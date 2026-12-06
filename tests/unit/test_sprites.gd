@@ -288,6 +288,23 @@ func test_gfx323_sect_change_changes_pack_key() -> void:
 	gs.end_session()
 
 
+func test_perf041_pack_key_changes_when_npc_turns_12() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
+	var c: CharacterData = CharacterData.new()
+	c.age_days = 11 * Calendar.DAYS_PER_YEAR
+	gs.npcs["perf041_x"] = c
+	var npc: Node = load("res://src/world/interactables/npc.gd").new()
+	npc.npc_id = "perf041_x"
+	gs.current_region = "qingshi_village"
+	var child: String = npc.pack_key()
+	assert_eq(npc.pack_key(), child, "stable while nothing changes")
+	c.age_days = 13 * Calendar.DAYS_PER_YEAR
+	assert_true(npc.pack_key() != child, "turning 12 changes the look")
+	npc.free()
+	gs.end_session()
+
+
 func test_withered_bone_marsh_pack_keys_load() -> void:  # GFX-325
 	for season in ["Spring", "Summer", "Autumn", "Winter"]:
 		for base in ["decor_tree_dead", "decor_tree_willow", "landmark_pine", "decor_rock"]:

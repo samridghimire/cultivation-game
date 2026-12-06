@@ -68,7 +68,17 @@ var _dir := "down"
 ## GFX-320: "?" = not computed yet; see _compute_pool_prefix.
 var _pool_prefix := "?"
 ## GFX-323: the inputs _pool_prefix was computed from (region, sect id, adult); a change recomputes it.
-var _pool_inputs := ""
+var _in_has := false
+var _in_region := ""
+var _in_sect := ""
+var _in_adult := false
+var _in_mortal := false
+## PERF-041: cached key strings (see pack_key).
+var _named_dir := ""
+var _named_key := ""
+var _named_down := ""
+var _pool_key_prefix := "?"
+var _pool_key := ""
 var _walk_frame := 0
 ## GFX-219: the WorkProps activity from the def ("" = none); the villager stays at home while working.
 var activity := ""
@@ -635,27 +645,47 @@ func portrait_texture() -> Texture2D:
 ## GFX-004: the pack sprite key for this villager facing `_dir` ("" = none, draw the pixel figure).
 ## Named NPCs use "npc_<id>_<dir>"; generated adult mortals in a region with a pool use a pooled sheet.
 func pack_key() -> String:
-	var named := "npc_%s_%s" % [npc_id, _dir]
-	if Sprites.texture(named) != null:
-		return named
-	if Sprites.texture("npc_%s_down" % npc_id) != null:
-		return "npc_%s_down" % npc_id
-	var inputs := _pool_inputs_now()
-	if _pool_prefix == "?" or inputs != _pool_inputs:
-		_pool_inputs = inputs
+	# PERF-041: key strings are built once per direction/prefix, not formatted every _draw.
+	if _named_dir != _dir:
+		_named_dir = _dir
+		_named_key = "npc_%s_%s" % [npc_id, _dir]
+		_named_down = "npc_%s_down" % npc_id
+		_pool_key_prefix = "?"
+	if Sprites.texture(_named_key) != null:
+		return _named_key
+	if Sprites.texture(_named_down) != null:
+		return _named_down
+	if _pool_prefix == "?" or _pool_inputs_changed():
 		_pool_prefix = _compute_pool_prefix()
 	if _pool_prefix == "":
 		return ""
-	var key := _pool_prefix + _dir
-	return key if Sprites.texture(key) != null else ""
+	if _pool_key_prefix != _pool_prefix:
+		_pool_key_prefix = _pool_prefix
+		_pool_key = _pool_prefix + _dir
+	return _pool_key if Sprites.texture(_pool_key) != null else ""
 
 
-## GFX-323: region, sect id and adult flag behind the pooled look (cheap; pack_key runs every _draw).
-func _pool_inputs_now() -> String:
+## GFX-323/PERF-041: true (and remembers the new values) when region, sect id, adult flag or realm-0 flag changed.
+func _pool_inputs_changed() -> bool:
+	var region := GameState.current_region
+	var sect_id := ""
+	var adult := false
+	var mortal := false
+	var has_c := false
 	var c: CharacterData = GameState.npcs.get(npc_id) if GameState.npcs != null else null
-	if c == null:
-		return "-"
-	return "%s|%s|%s|%s" % [GameState.current_region, c.sect.get("id", ""), c.age_years() >= 12, c.realm_index == 0]
+	if c != null:
+		has_c = true
+		sect_id = str(c.sect.get("id", ""))
+		adult = c.age_years() >= 12
+		mortal = c.realm_index == 0
+	if has_c == _in_has and region == _in_region and sect_id == _in_sect and adult == _in_adult and mortal == _in_mortal:
+		return false
+	_in_has = has_c
+	_in_region = region
+	_in_sect = sect_id
+	_in_adult = adult
+	_in_mortal = mortal
+	return true
 
 
 ## GFX-320: computed once per node (pack_key runs every _draw): the pooled sheet's key prefix, "" for none.
