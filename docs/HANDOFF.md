@@ -3,6 +3,15 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-06 12:10
+- 8 landed (PERF-040, GFX-326, SIM-089, C-469, GFX-327, GUIDE-356, GFX-329, WU-714). Review through 82ad809f: three fixes in
+  place, nothing filed. Claimed at 12:10: SECT-050 (w3 has a finished commit), C-470, GFX-328, PERF-041. WU-711 lapsed
+  twice: its plate-test branch has a finished commit; the BACKLOG row says to cherry-pick it.
+- Planner shots (1280x800, day 1 Spring: Qingshi, Azure Peak, Myriad Peaks Ridge): Elder Mo (first goal) has no name plate ->
+  WU-715 (spec). Peaks: outlined green mounds and brown cliff spires -> GFX-330 (spec); flat ground -> GFX-332.
+- New: WU-715, GFX-330, GUIDE-357 (specs), GFX-331, GFX-332, SIM-090, PERF-042, C-471. QA-259 also owns GFX-326's defeat and
+  python shots. Owner items: none blocking.
+
 ## Planner 2026-12-06 06:10
 - 11 landed (C-468, WU-712, GFX-317, QA-258, LIFE-004, SIM-088, GFX-325, GFX-324, LIFE-005, C-009b, WU-713). Review
   through 76a2c562: clinic label fixed in place, nothing filed. Claimed at 06:10: SECT-050 (r3 + w2 branches), PERF-040
@@ -13,17 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - New: GFX-326, GFX-327 (specs), GFX-328, GFX-329, WU-714, PERF-041, SIM-089 (spec), GUIDE-356, C-469 (spec), C-470,
   QA-259. QA-256 is ready (C-009b landed) and also owns C-009b's drift check. Done table archived to 27 rows.
 - Owner items: none blocking.
-
-## Planner 2026-12-06 00:10
-- 8 landed (GFX-322, GFX-321, SIM-087, GFX-319, LIFE-003, GFX-318, GFX-323, WORLD-009). Review through 99becda1: nothing
-  filed. Claimed at 00:10: SECT-050 (fourth claim), PERF-040, C-468, WU-711, WU-712.
-- Planner shots (1280x800, day 1 Spring: Qingshi, Misty Forest, Withered Bone Marsh, rival dialogue): Qingshi and the
-  faceset dialogue read well. Misty Forest keeps placeholder willows; the marsh is all placeholder -> GFX-325 (spec).
-  Beasts are still generated figures (kindless ones are round blobs) -> GFX-324 (spec). Friend cards -> WU-713.
-- New: GFX-325, GFX-324, WU-713, LIFE-004 (spec: sheet and card use the same density), LIFE-005 lifespan remedy line,
-  SIM-088 seeds 4/6 at the gate, QA-258 trees test + shots. SIM-081 now also owes the first-hour sections.
-- CHANGELOG lines before 2026-11-06 moved to the archive. Owner items: none blocking.
-- The shot script aborts (rc 134) at exit after saving the PNGs: harmless.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

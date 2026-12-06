@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-06 00:10
+- 8 landed (GFX-322, GFX-321, SIM-087, GFX-319, LIFE-003, GFX-318, GFX-323, WORLD-009). Review through 99becda1: nothing
+  filed. Claimed at 00:10: SECT-050 (fourth claim), PERF-040, C-468, WU-711, WU-712.
+- Planner shots (1280x800, day 1 Spring: Qingshi, Misty Forest, Withered Bone Marsh, rival dialogue): Qingshi and the
+  faceset dialogue read well. Misty Forest keeps placeholder willows; the marsh is all placeholder -> GFX-325 (spec).
+  Beasts are still generated figures (kindless ones are round blobs) -> GFX-324 (spec). Friend cards -> WU-713.
+- New: GFX-325, GFX-324, WU-713, LIFE-004 (spec: sheet and card use the same density), LIFE-005 lifespan remedy line,
+  SIM-088 seeds 4/6 at the gate, QA-258 trees test + shots. SIM-081 now also owes the first-hour sections.
+- CHANGELOG lines before 2026-11-06 moved to the archive. Owner items: none blocking.
+- The shot script aborts (rc 134) at exit after saving the PNGs: harmless.
+
 ## Planner 2026-12-05 18:10
 - 10 landed (QA-257, GFX-005, WU-710 part 1, NAME-001, LIFE-002, WORLD-008, END-002, GFX-320, C-467, PERF-039). Review
   through 61b3197f fixed END-002's blocking and GUIDE-354's duty gate in place; nothing filed. P0 reviewer table is empty.

@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-06 [WU-714] Checked at Steam Deck size: the herb slope, Meditation Rock, bounty board, recruitment hall and headman never hide under the HUD.
+- 2026-12-06 [GFX-329] Villagers who fight you swing at you with their own attack pose.
+- 2026-12-06 [GUIDE-356] The next-steps card names the shopkeeper or doctor to visit, not just the stall.
+- 2026-12-06 [GFX-327] Azure Peak and Myriad Peaks Ridge have pack pixel-art pines, bamboo and boulders, snowy in winter.
+- 2026-12-06 [C-469] The ferrymen, grannies, pedlars and woodcutters you meet on the road have names.
+- 2026-12-06 [SIM-089] The test player walks to a doctor when hurt (sim only).
+- 2026-12-06 [GFX-326] Duels draw both fighters at the same scale, and a fallen fighter stays inside the stage.
+- 2026-12-06 [PERF-040] The next-steps card refreshes about four times faster.
 - 2026-12-06 [WU-713] Friend cards, letters and thank-you gifts show the person's face portrait.
 - 2026-12-06 [C-009b] The first realm's ordinary beasts are gentler: a young wolf, a weaker fox and deserter, so a careful newcomer can win early fights.
 - 2026-12-06 [LIFE-005] When old age threatens, the next-steps card names one way to buy time (richer qi, a lifespan art, a manual or a longevity pill).
