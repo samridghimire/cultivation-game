@@ -22,5 +22,7 @@ func get_options() -> Array[Dictionary]:
 		var label := "Pay the doctor to heal your %s (%d stones%s)" % [injury_name, cost, saves]
 		if stones < cost:
 			label += " (you have %d)" % stones
+		if keeper != "":
+			label += " with %s" % keeper
 		options.append({"label": label, "action": GameState.visit_clinic.bind(injury_id), "disabled": stones < cost, "keep_open": true})
 	return options

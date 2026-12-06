@@ -50,7 +50,7 @@ func get_options() -> Array[Dictionary]:
 	if not want.is_empty():
 		buys_today.append(want["item"])
 	var options: Array[Dictionary] = [
-		{"label": "Browse wares", "action": EventBus.shop_requested.emit.bind(display_name, max_price, tags_today, faction, buys_today)},
+		{"label": "Browse wares" if keeper == "" else "Browse wares (%s)" % keeper, "action": EventBus.shop_requested.emit.bind(display_name, max_price, tags_today, faction, buys_today)},
 		{"label": "Ask about rumors", "action": _ask_rumors},
 	]
 	var festival := GameState.festival_activity_here(stock_tags)

@@ -54,3 +54,24 @@ func test_on_stair_detects_steps_landmark() -> void:  # WU-540
 	assert_true(Npcs.on_stair(Vector2(1000, 575), region))
 	assert_false(Npcs.on_stair(Vector2(900, 520), region))
 	assert_false(Npcs.on_stair(Vector2(980, 600), {"map": {}}))
+
+
+## C-468: every stall and clinic has a named keeper, none a reserved famous name.
+func test_every_shop_and_clinic_has_a_keeper() -> void:
+	var d := GameData.load_from_dir()
+	var reserved: Array = d.names.get("reserved_full_names", [])
+	for rid: String in d.regions:
+		if rid.begins_with("_") or typeof(d.regions[rid]) != TYPE_DICTIONARY:
+			continue
+		var seen := {}
+		for place: Dictionary in d.regions[rid].get("places", []):
+			if not ["merchant", "clinic"].has(String(place.get("type", ""))):
+				continue
+			var k := String(place.get("keeper", ""))
+			var n := String(place.get("display_name", ""))
+			if n.begins_with("Merchant ") or n.begins_with("Herb Seller ") or n.begins_with("Scroll Seller ") or n.begins_with("Pedlar ") or n.begins_with("Hermit Physician "):
+				continue  # named in the label itself (C-467)
+			assert_true(k != "", "%s in %s has no keeper" % [n, rid])
+			assert_false(seen.has(k), "duplicate keeper %s in %s" % [k, rid])
+			seen[k] = true
+			assert_false(reserved.has(k.get_slice(" ", k.get_slice_count(" ") - 1)), k)

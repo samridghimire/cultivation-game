@@ -11,6 +11,8 @@ extends Area2D
 ## Menus call menu_options(), which adds shared entries (e.g. artifact anchors).
 
 @export var display_name := "Object"
+## C-468: the person behind a stall or clinic menu ("Old Mother Tang"); "" = none. Shown in the menu labels.
+@export var keeper := ""
 @export var size := Vector2(64, 64)
 @export var color := Color.WHITE
 ## How far beyond its footprint the player can be and still interact.
