@@ -909,6 +909,12 @@ static func _walk_to(gs: Node, c: CharacterData, target: String) -> void:
 			_delve_month(gs, c, false)  # SIM-079: a long road (97 days to claim a manual) must not eat the realm's window
 			if gs.current_region == target or not c.alive:
 				return
+		if craft_debug:
+			var st := get_stack()
+			var who: Array[String] = []
+			for fr in st.slice(1, 5):
+				who.append("%s:%d" % [fr["function"], fr["line"]])
+			print("walkdbg day %d %s -> %s via %s" % [_day(gs), gs.current_region, target, " < ".join(who)])
 		var before: String = gs.current_region
 		var next := Guidance.first_hop(c, gs.data, before, target)
 		if next == "":
@@ -1831,6 +1837,9 @@ static func _season_task_left(gs: Node, c: CharacterData, t: Dictionary) -> int:
 
 
 ## Region ids within SEASON_REACH_DAYS of here (here first), nearest first.
+static var craft_debug := false
+
+
 static func _near_regions(gs: Node, c: CharacterData) -> Array[String]:
 	var found: Array = []
 	for rid: String in gs.data.regions:
@@ -2503,9 +2512,12 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			# SIM-062: the hints player's weekly step never ran the season-task pass (only _curious_month did), so the
 			# --firsts table showed no season task in any seed.
 			var season_home: String = gs.current_region  # SIM-082: one round trip for the week's task walk and festival, not two
+			var season_start := day
 			_season_task_month(gs, c, false)
 			_season_festival_watch(gs, c, season_home)
 			day = gs.get_node("/root/GameClock").total_days
+			if record_weeks and day - season_start >= 14:  # SIM-084: the long "first_craft"/"lecture" steps were this walk, named by the card line that followed
+				week_trace.append({"day": day, "acted": "season_walk", "line": "season task walk %d days from %s" % [day - season_start, season_home], "top": "", "region": String(gs.current_region)})
 		if mission_report_on and c.alive and not c.is_rogue() and int(c.sect.get("rank", 0)) == 0:
 			_mission_ready_week = false
 			_note_missions(gs, c)  # SECT-041: one reading per weekly step of the hints player
@@ -2839,6 +2851,8 @@ static func _follow_card(gs: Node, c: CharacterData, day: int, done: Dictionary)
 						for place: Dictionary in gs.data.regions[rid].get("places", []):
 							for e: Dictionary in place.get("gather_table", []):
 								if String(e.get("item", "")) == ing and Exploration.in_season(e, season.to_lower()) and _go_to(gs, c, rid):
+									if craft_debug:
+										print("craftdbg day %d at %s: %s needs %s x%d (have %d) -> %s/%s | card: %s" % [_day(gs), gs.current_region, recipe_id, ing, int(recipe["ingredients"][ing]), c.item_count(ing), rid, place.get("name", "?"), Guidance.first_craft_gather_hint(c, gs.data, String(gs.current_region), _day(gs))])
 									for _t in 4:
 										if c.item_count(ing) >= int(recipe["ingredients"][ing]) or not c.alive:
 											break

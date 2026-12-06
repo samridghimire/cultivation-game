@@ -913,6 +913,7 @@ func _run_firsts(args: Array) -> void:
 	FirstHour.season_tasks = true  # SIM-057
 	FirstHour.follow_card = true  # SIM-057
 	FirstHour.friend_debug = args.has("--friend-debug")  # SIM-058
+	FirstHour.craft_debug = args.has("--craft-debug")  # SIM-084: print each first_craft_gather step with the card line
 	FirstHour.weekly_extras = true  # GUIDE-295: a player who reads the style / lecture line acts on it in a free part of the week
 	var gs: Node = root.get_node("GameState")
 	var clock: Node = root.get_node("GameClock")
