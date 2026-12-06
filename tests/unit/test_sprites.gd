@@ -367,3 +367,10 @@ func test_gfx330_peak_rock_keys() -> void:
 					var at := tex as AtlasTexture
 					assert_true(Rect2(Vector2.ZERO, at.atlas.get_size()).encloses(at.region), base + " fits")
 	assert_true(Sprites.for_place("crag", "qingshi_village", "Spring") == null, "crag art only on the peaks")
+
+
+## GFX-328: every region's exit signpost is pack art (place_travel), one for all regions.
+func test_exit_signpost_resolves() -> void:
+	var tex := Sprites.for_place("place_travel", "misty_forest", "winter")
+	assert_true(tex != null, "place_travel maps a pack sign")
+	assert_true(tex.get_size() == Vector2(16, 13), "signpost region size")
