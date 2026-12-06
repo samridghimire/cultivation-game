@@ -32,7 +32,11 @@ func _run() -> void:
 	var ids: Array = gs.data.regions.keys()
 	ids.sort()
 	for id: String in ids.slice(0, 6):
+		# PERF-040: the first call misses the card builders' memos (the cost after a day, a purchase or a move); the rest hit.
 		var t0 := Time.get_ticks_usec()
+		Guidance.hints(c, gs.data, 1.0, 5, {}, {"_today": 40, "_season": "Spring"}, id, 40)
+		var cold := float(Time.get_ticks_usec() - t0) / 1000.0
+		t0 = Time.get_ticks_usec()
 		for i in calls:
 			Guidance.hints(c, gs.data, 1.0, 5, {}, {"_today": 40, "_season": "Spring"}, id, 40)
-		print("%-26s %.3f ms/call" % [id, float(Time.get_ticks_usec() - t0) / 1000.0 / calls])
+		print("%-26s cold %.3f ms, repeat %.3f ms/call" % [id, cold, float(Time.get_ticks_usec() - t0) / 1000.0 / calls])

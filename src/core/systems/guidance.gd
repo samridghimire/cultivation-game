@@ -4210,6 +4210,37 @@ const FIRST_GEAR_MIN_GAIN := 10
 static func first_gear_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
 	if region_id == "" or today < 0:
 		return ""
+	var sig := _memo_signature(c, data, region_id, flags, today, people, favor)
+	if _gear_cache_sig == sig:
+		return _gear_cache_line
+	var line := _first_gear_scan(c, data, region_id, flags, today, people, favor)
+	_gear_cache_sig = sig
+	_gear_cache_line = line
+	return line
+
+
+## PERF-040: one-entry memos of the two costliest card builders (core stays Node-free; each is a pure memo of a pure function).
+static var _gear_cache_sig: String = ""
+static var _gear_cache_line: String = ""
+static var _pill_near_cache_sig: String = ""
+static var _pill_near_cache: Dictionary = {}
+
+
+## PERF-040: forget every memo (best buy, first gear, near qi pill, fighting hint). Tests that edit `data` in place call it.
+static func clear_memos() -> void:
+	_best_buy_cache_sig = ""
+	_gear_cache_sig = ""
+	_pill_near_cache_sig = ""
+	_fight_cache_sig = ""
+
+
+## PERF-040: everything a memoised card builder reads: the data instance, region, day, season, the whole character, the
+## friends and favour maps and the flags. Any change misses the cache.
+static func _memo_signature(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, people: Dictionary, favor: Dictionary) -> String:
+	return "%d|%s|%d|%d|%s|%d|%d|%d" % [data.get_instance_id(), region_id, today, int(flags.get("_today", -1)), _season_in(flags), c.to_dict().hash(), flags.hash() ^ (people.hash() * 31), favor.hash()]
+
+
+static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, people: Dictionary, favor: Dictionary) -> String:
 	var stones := c.item_count("spirit_stone")
 	var days_map: Dictionary = _route_day_map(c, data, region_id, -1)["days"]
 	var season := _season_in(flags)
@@ -5107,6 +5138,16 @@ static func qi_pill_offer(c: CharacterData, data: GameData, region_id: String, f
 ## GUIDE-208: `qi_pill_offer` for `region_id`, else for the nearest region within reach (like the heal hint). The offer
 ## gains `region_id`, `region_name` and `where` (" in <Region> (<days>...)") for a far one; meditation days stay those of `region_id`.
 static func qi_pill_offer_near(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}) -> Dictionary:
+	var sig := _memo_signature(c, data, region_id, flags, -1, {}, {})  # PERF-040
+	if _pill_near_cache_sig == sig:
+		return _pill_near_cache.duplicate(true)
+	var offer := _qi_pill_offer_near_scan(c, data, region_id, flags)
+	_pill_near_cache_sig = sig
+	_pill_near_cache = offer.duplicate(true)
+	return offer
+
+
+static func _qi_pill_offer_near_scan(c: CharacterData, data: GameData, region_id: String, flags: Dictionary) -> Dictionary:
 	var here := qi_pill_offer(c, data, region_id, flags)
 	var far_list := best_selling_within(c, data, region_id, func(r: String) -> String:
 		return "x" if r != region_id and not qi_pill_offer(c, data, r, flags, region_id).is_empty() else "")
@@ -6484,6 +6525,20 @@ const TEACHER_FAVOR_PATIENCE := 6
 
 ## GUIDE-238: the no-fighting-style hint: a teacher first (style_teacher), else the manual with any stones gap. "" when a combat technique is known.
 static func fighting_hint(c: CharacterData, data: GameData, region_id: String, people: Dictionary = {}, favor: Dictionary = {}, flags: Dictionary = {}, today: int = -1) -> String:
+	var sig := _memo_signature(c, data, region_id, flags, today, people, favor)  # PERF-040
+	if _fight_cache_sig == sig:
+		return _fight_cache_line
+	var line := _fighting_hint_scan(c, data, region_id, people, favor, flags, today)
+	_fight_cache_sig = sig
+	_fight_cache_line = line
+	return line
+
+
+static var _fight_cache_sig: String = ""
+static var _fight_cache_line: String = ""
+
+
+static func _fighting_hint_scan(c: CharacterData, data: GameData, region_id: String, people: Dictionary, favor: Dictionary, flags: Dictionary, today: int) -> String:
 	var teacher := style_teacher(c, people, data, region_id, favor, today, flags)
 	var locked := _realm_locked_clause(c, people, data, region_id)
 	if not teacher.is_empty() and not (bool(teacher.get("far", false)) and String(first_combat_manual(c, data, region_id).get("merchant", "")) != ""):

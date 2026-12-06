@@ -7617,7 +7617,9 @@ func _with_pill_world(stock: Dictionary, f: Callable) -> void:
 		pill["price"] = 10
 		pill["effects"] = {"qi": {"fixture_poor_pill": 20, "fixture_good_pill": 100, "fixture_fair_pill": 90}[id]}
 		d.items[id] = pill
+	Guidance.clear_memos()
 	f.call(d)
+	Guidance.clear_memos()
 	d.items.erase("fixture_poor_pill")
 	d.items.erase("fixture_good_pill")
 	d.items.erase("fixture_fair_pill")
