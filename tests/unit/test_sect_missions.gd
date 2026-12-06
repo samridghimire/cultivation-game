@@ -106,6 +106,7 @@ func test_mission_contribution_promotes() -> void:
 	c.add_item("spirit_herb", 5)
 	var d := GameData.load_from_dir()
 	(d.sects[c.sect["id"]] as SectDef).ranks[1].erase("trial")
+	(d.sects[c.sect["id"]] as SectDef).ranks[1].erase("by_contest")  # SECT-050: rank 1 is otherwise won at the contest
 	assert_true(Sects.complete_mission(c, d, "gather_spirit_herbs", {})["promoted"])
 	assert_eq(int(c.sect["rank"]), 1)
 

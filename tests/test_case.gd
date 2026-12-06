@@ -15,6 +15,28 @@ func data() -> GameData:
 	return _data
 
 
+## SECT-050: rank 1 of every real sect is won at the outer contest. A test of the promotion-trial machinery
+## (trial card, advice, odds, lessons) calls this to give `sect_id`'s rank 1 the old trial again, on `d` only.
+## `trial_id` picks another foe (the Azure examiner suits any sect). Returns the trial enemy id. The Azure examiner no longer exists in data/enemies.json, so it is added to `d`.
+func give_rank_one_trial(d: GameData, sect_id: String, trial_id: String = "") -> String:
+	var trials := {"azure_cloud_sect": "azure_sword_examiner", "blood_lotus_sect": "blood_pit_gladiator", "myriad_treasure_pavilion": "pavilion_vault_guard"}
+	var enemy_id: String = trial_id if trial_id != "" else trials[sect_id]
+	if enemy_id == "azure_sword_examiner" and not d.enemies.has(enemy_id):
+		d.enemies[enemy_id] = {"id": enemy_id, "name": "Azure Cloud Sword Examiner", "description": "An Inner Disciple of the Azure Cloud Sect who tests every candidate's swordwork with a wooden sword that cuts like steel.", "realm": "qi_refining", "stage": 0, "hp": 0, "attack": -1, "defense": 0, "speed": 0, "lethal": false, "power_mult": 0.75, "techniques": ["metal_edge_sword", "wind_step"], "rewards": {}}
+	var rank: Dictionary = (d.sects[sect_id] as SectDef).ranks[1]
+	rank.erase("by_contest")
+	rank["trial"] = enemy_id
+	return enemy_id
+
+
+## Undoes give_rank_one_trial on `d`. Needed whenever `d` is the shared GameState.data, which every later test sees.
+func restore_rank_one_contest(d: GameData, sect_id: String) -> void:
+	var rank: Dictionary = (d.sects[sect_id] as SectDef).ranks[1]
+	rank.erase("trial")
+	rank["by_contest"] = true
+	d.enemies.erase("azure_sword_examiner")
+
+
 ## Every outcome effects dictionary of `encounter`: its own effects, then each
 ## choice's effects (W-004c), so content audits see choice rewards too.
 func encounter_outcomes(encounter: Dictionary) -> Array[Dictionary]:

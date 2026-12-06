@@ -52,6 +52,7 @@ func test_sect_stipend_counts() -> void:
 	for sect: SectDef in d.sects.values():
 		for rank: Dictionary in sect.ranks:
 			rank.erase("trial")
+			rank.erase("by_contest")  # SECT-050
 	var c := CharacterFactory.create("Disciple", d, seeded_rng())
 	c.alignment = -300
 	assert_true(Sects.join(c, d, "blood_lotus_sect")["ok"])

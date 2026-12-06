@@ -5408,8 +5408,15 @@ static func _sect_hint(c: CharacterData, data: GameData, region_id: String = "")
 			var source := _trial_lever_source(c, data, region_id) if _thin_defence_missing(c, data) != "" else ""
 			return "The %s trial is too hard for now: %s first%s. It is open %s; you face %s, and a loss only injures you.%s" % [sect.rank_name(rank + 1), lever, source, _hall_where(c, data, region_id), _trial_foe(c, data), pays_sentence]
 		return "The trial for %s is open %s: %s.%s%s" % [sect.rank_name(rank + 1), _hall_where(c, data, region_id), face, _trial_advice(c, data, region_id), pays_sentence]
-	var need := int(sect.ranks[rank + 1].get("contribution", 0)) - int(c.sect["contribution"])
 	var realm_label := _rank_realm_gap(c, data, sect.ranks[rank + 1])
+	if Sects.next_by_contest(c, data):  # SECT-050: contribution does not matter, the outer contest decides
+		var first_foe := ""
+		var foes: Array = sect.contest.get("foes", [])
+		if not foes.is_empty() and data.enemies.has(String(foes[0])):
+			first_foe = " It opens against %s." % String(data.enemies[String(foes[0])]["name"])
+		var realm_first := "Reach %s, then w" % realm_label if realm_label != "" else "W"
+		return "%sin the outer-sect contest (%s) to become %s%s.%s" % [realm_first, Sects.contest_month_name(c, data), sect.rank_name(rank + 1), pays, first_foe]
+	var need := int(sect.ranks[rank + 1].get("contribution", 0)) - int(c.sect["contribution"])
 	if need <= 0 and realm_label != "":
 		return "Reach %s to become %s (you have the contribution)%s." % [realm_label, sect.rank_name(rank + 1), pays]
 	var realm_clause := " and reach %s" % realm_label if realm_label != "" else ""

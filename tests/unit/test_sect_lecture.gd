@@ -161,13 +161,17 @@ func test_open_lecture_leads_hints_in_hall_region() -> void:
 	assert_eq(count, 1, "listed once")
 
 
-## SECT-039: each start-region sect's rank-1 trial foe is a sparring foe tuned at or below full power.
-func test_rank_one_trial_foes_are_tuned_sparring() -> void:
+## SECT-039 / SECT-050: rank 1 is won at the outer contest; each start-region sect's contest foes are sparring foes tuned at or below full power.
+func test_rank_one_contest_foes_are_tuned_sparring() -> void:
 	for sect_id in ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]:
 		var def: SectDef = data().sects[sect_id]
-		var foe: Dictionary = data().enemies[String(def.ranks[1]["trial"])]
-		assert_false(bool(foe.get("lethal", true)), sect_id)
-		assert_true(float(foe.get("power_mult", 1.0)) <= 1.0, sect_id)
+		assert_true(bool(def.ranks[1].get("by_contest", false)) and not def.ranks[1].has("trial"), sect_id)
+		var foes: Array = def.contest["foes"]
+		var mults: Array = def.contest["power_mults"]
+		for i in foes.size():
+			var foe: Dictionary = data().enemies[String(foes[i])]
+			assert_false(bool(foe.get("lethal", true)), "%s %s" % [sect_id, foes[i]])
+			assert_true(float(foe.get("power_mult", 1.0)) * float(mults[i]) <= 1.0, "%s %s" % [sect_id, foes[i]])
 		assert_true(int(def.ranks[1]["contribution"]) >= 250, sect_id)
 
 

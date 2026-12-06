@@ -61,8 +61,9 @@ func test_rogues_have_no_shop() -> void:
 
 func test_buying_spends_balance_but_keeps_rank() -> void:
 	var c := _disciple("azure_cloud_sect", 600)
-	assert_eq(Sects.check_promotion(c, data()), "", "600 contribution: the Inner Disciple trial is open")
-	assert_true(Sects.pass_trial(c, data()))
+	assert_eq(Sects.check_promotion(c, data()), "Inner Disciple is won at the outer-sect contest.", "600 contribution does not buy rank 1 (SECT-050)")
+	assert_false(Sects.pass_trial(c, data()))
+	assert_true(Sects.promote_by_contest(c, data()), "the contest champion takes rank 1")
 	assert_eq(int(c.sect["rank"]), 1)
 	var entry := _entry(c, 1)
 	assert_false(entry.is_empty(), "azure sells a rank-1 item")

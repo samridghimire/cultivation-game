@@ -490,7 +490,7 @@ func test_work_profession_promotes_in_sect() -> void:
 	c.sect["contribution"] = 399
 	gs.work_profession("talisman_master", Calendar.DAYS_PER_MONTH)
 	assert_gt(int(c.sect["contribution"]), 399)
-	assert_eq(Sects.check_promotion(c, gs.data), "", "enough contribution: the Blood Disciple trial opens")
+	assert_eq(Sects.check_promotion(c, gs.data), "Blood Disciple is won at the outer-sect contest.")
 	gs.end_session()
 
 
@@ -880,8 +880,7 @@ func test_deed_with_enemy_needs_a_win() -> void:
 func test_lost_trial_log_names_the_advice() -> void:
 	var c := _start()
 	var gs := _game_state()
-	var ranks := (gs.data.sects["blood_lotus_sect"] as SectDef).ranks
-	ranks[1]["trial"] = "azure_sword_examiner"
+	give_rank_one_trial(gs.data, "blood_lotus_sect", "azure_sword_examiner")  # SECT-050: this test wants the old trial
 	c.alignment = -300
 	gs.join_sect("blood_lotus_sect")
 	c.sect["contribution"] = 400
@@ -889,7 +888,7 @@ func test_lost_trial_log_names_the_advice() -> void:
 	var log: Array = []
 	EventBus.message_posted.connect(func(text: String, _cat: String) -> void: log.append(text))
 	gs.attempt_promotion_trial()
-	ranks[1].erase("trial")
+	restore_rank_one_contest(gs.data, "blood_lotus_sect")
 	var joined := "\n".join(log)
 	assert_true(joined.contains("You fail the trial"), joined)
 	assert_true(joined.contains(Sects.trial_advice(c, gs.data)) or joined.contains("Heal first") or joined.contains("examiner is at"), joined)
@@ -899,8 +898,7 @@ func test_lost_trial_log_names_the_advice() -> void:
 func test_lost_trial_teaches_the_examiner_forms() -> void:
 	var c := _start()
 	var gs := _game_state()
-	var ranks := (gs.data.sects["blood_lotus_sect"] as SectDef).ranks
-	ranks[1]["trial"] = "azure_sword_examiner"
+	give_rank_one_trial(gs.data, "blood_lotus_sect", "azure_sword_examiner")  # SECT-050: this test wants the old trial
 	c.alignment = -300
 	gs.join_sect("blood_lotus_sect")
 	c.sect["contribution"] = 400
@@ -912,7 +910,7 @@ func test_lost_trial_teaches_the_examiner_forms() -> void:
 	var joined := "\n".join(log)
 	var losses := int(c.sect.get("trial_losses", 0))
 	var after := Combat.win_chance(c, gs.data, Sects.trial_foe(c, gs.data))
-	ranks[1].erase("trial")
+	restore_rank_one_contest(gs.data, "blood_lotus_sect")
 	assert_eq(losses, 1, joined)
 	assert_true(joined.contains("fight 6% weaker"), joined)
 	assert_true(after >= before, "the lesson never lowers the odds")
@@ -922,8 +920,7 @@ func test_lost_trial_teaches_the_examiner_forms() -> void:
 func test_promotion_trial_and_stipend() -> void:
 	var c := _start()
 	var gs := _game_state()
-	var ranks := (gs.data.sects["blood_lotus_sect"] as SectDef).ranks
-	ranks[1]["trial"] = "wild_boar"
+	give_rank_one_trial(gs.data, "blood_lotus_sect", "wild_boar")  # SECT-050: rank 1 has no trial in the real data
 	c.alignment = -300
 	gs.join_sect("blood_lotus_sect")
 	gs.attempt_promotion_trial()
@@ -932,7 +929,7 @@ func test_promotion_trial_and_stipend() -> void:
 	c.realm_index = gs.data.realm_index_of("foundation_establishment")  # beats a boar for sure
 	var days_before: int = _root().get_node("GameClock").total_days
 	gs.attempt_promotion_trial()
-	ranks[1].erase("trial")
+	restore_rank_one_contest(gs.data, "blood_lotus_sect")
 	assert_eq(int(c.sect["rank"]), 1, "winning the trial promotes")
 	assert_gt(_root().get_node("GameClock").total_days, days_before)
 	assert_true(c.alive)
@@ -5184,3 +5181,30 @@ func test_attempt_ascension_ends_game() -> void:
 	var day: int = _root().get_node("GameClock").total_days
 	gs.cultivate(5)
 	assert_eq(_root().get_node("GameClock").total_days, day, "no time passes after ascending")
+
+## SECT-050: winning every outer contest round makes an Outer Disciple an Inner Disciple.
+func test_outer_contest_champion_becomes_inner_disciple() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var clock := _root().get_node("GameClock")
+	c.alignment = 0
+	c.realm_index = 1
+	c.stage = 5
+	gs.join_sect("blood_lotus_sect")
+	c.sect["reported"] = true
+	clock.total_days = (int(gs.data.sects["blood_lotus_sect"].contest["month"]) - 1) * Calendar.DAYS_PER_MONTH
+	var log: Array = []
+	EventBus.message_posted.connect(func(text: String, _cat: String) -> void: log.append(text))
+	var foes: Array = gs.data.sects["blood_lotus_sect"].contest["foes"]
+	var saved := {}
+	for id: String in foes:
+		saved[id] = (gs.data.enemies[id] as Dictionary).duplicate(true)
+		gs.data.enemies[id]["power_mult"] = 0.01
+	gs.enter_sect_contest()
+	for id: String in saved:
+		gs.data.enemies[id] = saved[id]
+	var joined := "\n".join(log)
+	assert_true(joined.contains("You win every round"), joined)
+	assert_eq(int(c.sect["rank"]), 1)
+	assert_true(joined.contains("Champion of the outer-sect contest: you are now Blood Disciple of"), joined)
+	gs.end_session()

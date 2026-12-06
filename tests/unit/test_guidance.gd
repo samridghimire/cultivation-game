@@ -2,6 +2,16 @@ extends TestCase
 ## Guidance: next-step hints built from player state.
 
 
+## SECT-050: most of this file tests the promotion-trial hints and odds, which the real data now has only from rank 2.
+## They run on data whose rank 1 keeps the old trial; the by_contest rank 1 is covered by the SECT-050 tests at the end.
+func data() -> GameData:
+	if _data == null:
+		_data = GameData.load_from_dir()
+		for sect_id: String in ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]:
+			give_rank_one_trial(_data, sect_id)
+	return _data
+
+
 func _fresh() -> CharacterData:
 	var c := new_character()
 	c.realm_index = 0
@@ -1193,6 +1203,7 @@ func test_rank_goal_without_trial_uses_requirement_helpers() -> void:
 	var sect_id: String = d.sects.keys()[0]
 	var sect: SectDef = d.sects[sect_id]
 	sect.ranks[1].erase("trial")
+	sect.ranks[1].erase("by_contest")  # SECT-050
 	sect.ranks[1].erase("min_realm")
 	sect.ranks[1]["contribution"] = 500
 	var c := new_character()
@@ -8874,3 +8885,24 @@ func test_best_buy_line_names_keeper_when_stall_has_one() -> void:
 		assert_true(line.contains("from " + String(offer["keeper"])), line)
 		assert_true(line.length() <= 84, line)
 	assert_true(found, "some region's best buy has a keeper")
+
+
+## SECT-050: the next rank is won at the outer contest: the hints name the contest, not contribution or a trial.
+func test_rank_one_hints_point_at_the_contest() -> void:
+	var d := GameData.load_from_dir()
+	var c := new_character()
+	c.realm_index = 1
+	c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 600, "spent": 0}
+	var sect_hint := Guidance._sect_hint(c, d)
+	assert_true(sect_hint.begins_with("Win the outer-sect contest (March) to become Inner Disciple"), sect_hint)
+	assert_true(sect_hint.contains("It opens against"), sect_hint)
+	assert_false(sect_hint.contains("contribution") or sect_hint.contains("trial"), sect_hint)
+	var goal := ""
+	for l in Guidance.goals(c, d, {}):
+		if l.begins_with("Become "):
+			goal = l
+	assert_eq(goal, "Become Inner Disciple: Win the outer-sect contest (March).")
+	assert_eq(Guidance.trial_odds(c, d), -1.0, "no trial foe to rate")
+	assert_false(Guidance.unlock_notices(c, d, {}).any(func(n: Dictionary) -> bool: return String(n["id"]).begins_with("promotion_")), "no trial notice")
+	var kinds: Array = Guidance.fair_fights(c, d, {}, c.age_days, "qingshi_village").map(func(f: Dictionary) -> String: return f["kind"])
+	assert_false(kinds.has("trial"))

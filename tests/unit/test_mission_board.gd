@@ -241,6 +241,7 @@ func test_rank_tab_shows_requirements_and_trial() -> void:
 	var gs := _root().get_node("GameState")
 	var c := _disciple()
 	gs.start_session(c)
+	give_rank_one_trial(gs.data, "azure_cloud_sect")  # SECT-050: the real rank 1 has no trial (see the by_contest test below)
 	var sect: SectDef = gs.data.sects[c.sect["id"]]
 	var board := MissionBoard.new()
 	board._set_tab("rank")
@@ -259,6 +260,23 @@ func test_rank_tab_shows_requirements_and_trial() -> void:
 	assert_eq(board._status.text, "You hold this rank.")
 	board._select("rank_2")
 	assert_true(board._status.text.begins_with("Reach "), board._status.text)
+	board.free()
+	restore_rank_one_contest(gs.data, "azure_cloud_sect")
+	gs.end_session()
+
+
+## SECT-050: rank 1 is won at the outer contest: the Rank tab names it and offers no trial button.
+func test_rank_tab_shows_contest_rank() -> void:
+	var gs := _root().get_node("GameState")
+	var c := _disciple()
+	gs.start_session(c)
+	var board := MissionBoard.new()
+	board._set_tab("rank")
+	assert_eq(board._selected, "rank_1")
+	assert_true(board._requirements.text.contains("Win the outer-sect contest (March)"), board._requirements.text)
+	assert_false(board._requirements.text.contains("contribution"), board._requirements.text)
+	assert_false(board._take_button.visible, "no trial button for a contest rank")
+	assert_eq(board._status.text, "Inner Disciple is won at the outer-sect contest.")
 	board.free()
 	gs.end_session()
 
@@ -287,12 +305,15 @@ func test_sect_hall_offers_promotion_trial() -> void:
 	var c := _disciple()
 	gs.start_session(c)
 	var hall: Node = load("res://src/world/interactables/sect_hall.gd").new()
+	assert_true(hall.trial_option().is_empty(), "SECT-050: rank 1 is won at the contest, so the hall offers no trial")
+	give_rank_one_trial(gs.data, "azure_cloud_sect")
 	var trial: Dictionary = hall.trial_option()
 	assert_true(String(trial["label"]).begins_with("Attempt the trial for "), trial["label"])
 	assert_true(trial["disabled"])
 	c.sect["contribution"] = 100000
 	assert_false(hall.trial_option()["disabled"])
 	hall.free()
+	restore_rank_one_contest(gs.data, "azure_cloud_sect")
 	gs.end_session()
 
 

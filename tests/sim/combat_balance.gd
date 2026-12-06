@@ -199,6 +199,7 @@ static func appearances(data: GameData) -> Array[Dictionary]:
 	_add_inheritance_trials(data, out)
 	_add_world_event_foes(data, out)
 	_add_sect_trials(data, out)
+	_add_sect_contests(data, out)
 	_add_bounty_foes(data, out)
 	_add_roamers(data, out)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return [a["realm_index"], a["enemy"], a["source"]] < [b["realm_index"], b["enemy"], b["source"]])
@@ -258,6 +259,16 @@ static func _add_sect_trials(data: GameData, out: Array[Dictionary]) -> void:
 				continue
 			var realm := data.realm_index_of(String(rank.get("min_realm", data.enemies[enemy_id].get("realm", "mortal"))))
 			out.append({"enemy": enemy_id, "source": "trial %s rank %d" % [sect_id, rank_no], "realm_index": maxi(0, realm), "stage": int(rank.get("min_stage", 0)), "forced": true})
+
+
+## SECT-050: the outer contest's foes (rank 1 is won there, so they are the first sect fights of every disciple). Entering is
+## the player's choice, so they are optional; each round's `power_mults` scaling is not modelled here.
+static func _add_sect_contests(data: GameData, out: Array[Dictionary]) -> void:
+	for sect_id: String in data.sects:
+		var foes: Array = (data.sects[sect_id] as SectDef).contest.get("foes", [])
+		for i in foes.size():
+			if data.enemies.has(String(foes[i])):
+				out.append({"enemy": String(foes[i]), "source": "contest %s round %d" % [sect_id, i + 1], "realm_index": 1, "stage": 0, "forced": false, "optional": true})
 
 
 ## Win rates at the first realm an appearance allows: a typical player entering

@@ -14,6 +14,7 @@ func _setup(hud_out: Array) -> Node:
 	gs.pending_event = ""
 	gs.player.alignment = 0
 	gs.player.realm_index = maxi(gs.player.realm_index, 1)
+	give_rank_one_trial(gs.data, "azure_cloud_sect")  # SECT-050: the real rank 1 has no trial; this card is for a trial rank
 	gs.join_sect("azure_cloud_sect")
 	gs.player.sect["rank"] = 0
 	gs.player.sect["contribution"] = 100000
@@ -24,6 +25,7 @@ func _setup(hud_out: Array) -> Node:
 
 
 func _teardown(gs: Node, hud: CanvasLayer) -> void:
+	restore_rank_one_contest(gs.data, "azure_cloud_sect")
 	gs.end_session()
 	hud.get_parent().remove_child(hud)
 	hud.free()

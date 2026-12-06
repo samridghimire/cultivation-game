@@ -232,6 +232,7 @@ func test_contest_champion_queues_news() -> void:
 	var gs := _gs()
 	var saved: Dictionary = (gs.data.sects["azure_cloud_sect"] as SectDef).contest.duplicate(true)
 	var c := _contest_setup("azure_cloud_sect", ["wild_boar", "wild_boar"])
+	c.sect["rank"] = 1  # SECT-050: a rank-0 champion is promoted and the news is the promotion's
 	gs.enter_sect_contest()
 	(gs.data.sects["azure_cloud_sect"] as SectDef).contest = saved
 	assert_eq(String(c.folk_news.get("elder_mo", "")), "contest")

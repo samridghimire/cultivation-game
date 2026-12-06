@@ -5,6 +5,7 @@ extends TestCase
 ## Fresh data whose Blood Lotus second rank needs a trial against a wild boar.
 func _trial_data() -> GameData:
 	var d := GameData.load_from_dir()
+	(d.sects["blood_lotus_sect"] as SectDef).ranks[1].erase("by_contest")  # SECT-050: the real rank 1 is won at the contest
 	(d.sects["blood_lotus_sect"] as SectDef).ranks[1]["trial"] = "wild_boar"
 	return d
 
@@ -16,6 +17,7 @@ func _no_trial_data() -> GameData:
 	for sect: SectDef in d.sects.values():
 		for rank: Dictionary in sect.ranks:
 			rank.erase("trial")
+			rank.erase("by_contest")  # SECT-050: rank 1 is otherwise won at the contest
 	return d
 
 
@@ -75,6 +77,8 @@ func test_check_promotion_reasons() -> void:
 	var c := new_character()
 	assert_eq(Sects.check_promotion(c, data()), "Only sect disciples can be promoted.")
 	c = _disciple(data())
+	assert_eq(Sects.check_promotion(c, data()), "Blood Disciple is won at the outer-sect contest.")  # SECT-050
+	c.sect["rank"] = 1
 	assert_true(Sects.check_promotion(c, data()).contains("contribution"))
 	c.sect["rank"] = 3
 	assert_eq(Sects.next_rank(c, data()), -1)
@@ -169,12 +173,15 @@ func test_old_save_sect_loads_without_duty_fields() -> void:
 	assert_true(Sects.month_end(c, data())["skipped"])
 
 
-## G-011c: every rank above the first in the real sects has a promotion trial
+## G-011c: every rank above the first (rank 1 is by_contest, SECT-050) in the real sects has a promotion trial
 ## against a sparring opponent of the rank's realm.
 func test_real_sects_have_rank_trials() -> void:
 	var d := data()
 	for sect: SectDef in d.sects.values():
 		for i in range(1, sect.ranks.size()):
+			if i == 1:  # SECT-050: rank 1 is won at the outer contest, no trial
+				assert_true(bool(sect.ranks[i].get("by_contest", false)) and not sect.ranks[i].has("trial"), "%s rank 1 is by_contest" % sect.id)
+				continue
 			var enemy_id := String(sect.ranks[i].get("trial", ""))
 			assert_true(d.enemies.has(enemy_id), "%s %s has trial '%s'" % [sect.id, sect.rank_name(i), enemy_id])
 			var min_realm := d.realm_index_of(String(sect.ranks[i].get("min_realm", "mortal")))

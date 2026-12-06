@@ -39,6 +39,7 @@ func test_contribution_promotes() -> void:
 	var d := GameData.load_from_dir()
 	for rank: Dictionary in (d.sects["blood_lotus_sect"] as SectDef).ranks:
 		rank.erase("trial")
+		rank.erase("by_contest")  # SECT-050: rank 1 is otherwise won at the contest
 	var c := new_character()
 	c.alignment = -300
 	Sects.join(c, d, "blood_lotus_sect")
@@ -54,7 +55,11 @@ func test_contribution_stops_at_a_trial_rank() -> void:
 	Sects.join(c, data(), "blood_lotus_sect")
 	c.realm_index = data().realm_index_of("core_formation")
 	assert_false(Sects.add_contribution(c, data(), 100000))
-	assert_eq(int(c.sect["rank"]), 0)
+	assert_eq(int(c.sect["rank"]), 0, "rank 1 is won at the contest, not by contribution")
+	assert_eq(Sects.check_promotion(c, data()), "Blood Disciple is won at the outer-sect contest.")
+	c.sect["rank"] = 1  # SECT-050: the next rank has a trial
+	assert_false(Sects.add_contribution(c, data(), 100000))
+	assert_eq(int(c.sect["rank"]), 1)
 	assert_eq(Sects.check_promotion(c, data()), "", "the trial is open")
 
 
@@ -64,6 +69,7 @@ func test_trial_lessons_grow_cap_and_reset() -> void:
 	c.alignment = -300
 	Sects.join(c, data(), "blood_lotus_sect")
 	c.realm_index = data().realm_index_of("core_formation")
+	c.sect["rank"] = 1  # SECT-050: rank 1 has no trial; the lessons are rank 2's
 	Sects.add_contribution(c, data(), 100000)
 	assert_eq(Sects.trial_lesson(c, data()), 0.0)
 	var base: float = float(Sects.trial_opponent(data(), Sects.trial_enemy(c, data())).get("power_mult", 1.0))
@@ -141,8 +147,8 @@ func _staged_rank_data() -> GameData:
 	var ranks: Array = (d.sects["blood_lotus_sect"] as SectDef).ranks
 	for rank: Dictionary in ranks:
 		rank.erase("trial")
-	ranks[1]["min_realm"] = "foundation_establishment"
-	ranks[1]["min_stage"] = 3
+	ranks[2]["min_realm"] = "foundation_establishment"  # SECT-050: rank 1 is won at the contest
+	ranks[2]["min_stage"] = 3
 	return d
 
 
@@ -151,22 +157,23 @@ func test_rank_min_stage_gates_promotion() -> void:
 	var c := new_character()
 	c.alignment = -300
 	Sects.join(c, d, "blood_lotus_sect")
+	c.sect["rank"] = 1
 	c.realm_index = d.realm_index_of("foundation_establishment")
 	c.stage = 0
 	assert_false(Sects.add_contribution(c, d, 100000), "auto_promote stops at the staged rank")
-	assert_eq(int(c.sect["rank"]), 0)
-	var reason := Sects._rank_requirement_reason(c, d, 1)
+	assert_eq(int(c.sect["rank"]), 1)
+	var reason := Sects._rank_requirement_reason(c, d, 2)
 	assert_true(reason.contains(d.realms[c.realm_index].stage_label(3)), reason)
 	c.stage = 3
-	assert_eq(Sects._rank_requirement_reason(c, d, 1), "")
+	assert_eq(Sects._rank_requirement_reason(c, d, 2), "")
 	assert_true(Sects.auto_promote(c, d))
-	assert_true(int(c.sect["rank"]) >= 1)
+	assert_true(int(c.sect["rank"]) >= 2)
 
 
 func test_rank_min_stage_validation() -> void:
 	var d := _staged_rank_data()
 	assert_eq(Sects.validate_ranks(d).size(), 0)
-	(d.sects["blood_lotus_sect"] as SectDef).ranks[1]["min_stage"] = 99
+	(d.sects["blood_lotus_sect"] as SectDef).ranks[2]["min_stage"] = 99
 	assert_true(Sects.validate_ranks(d).size() > 0)
 
 
@@ -178,9 +185,11 @@ func test_needs_trial_and_rank_requirement_reason() -> void:
 	c.alignment = -300
 	Sects.join(c, d, "blood_lotus_sect")
 	var sect: SectDef = d.sects["blood_lotus_sect"]
+	assert_false(Sects.needs_trial(c, d), "SECT-050: rank 1 is won at the contest, no trial")
+	c.sect["rank"] = 1
 	assert_true(Sects.needs_trial(c, d), "the next rank has a trial")
 	assert_true(Sects.rank_requirement_reason(c, d).contains("contribution"))
-	sect.ranks[1].erase("trial")
+	sect.ranks[2].erase("trial")
 	assert_false(Sects.needs_trial(c, d), "a trial-free next rank")
 	c.sect["rank"] = sect.ranks.size() - 1
 	assert_false(Sects.needs_trial(c, d), "top rank")
@@ -344,14 +353,13 @@ func test_mission_max_realm_validation() -> void:
 
 ## SECT-040: the trial advice names the biggest gap, in a fixed order.
 func test_trial_advice_branches() -> void:
-	var d := data()
+	var d := GameData.load_from_dir()
 	var c := new_character()
 	assert_eq(Sects.trial_advice(c, d), "", "rogue: no trial")
 	c.alignment = -300
 	Sects.join(c, d, "blood_lotus_sect")
 	var ranks := (d.sects["blood_lotus_sect"] as SectDef).ranks
-	var had_trial = ranks[1].get("trial")
-	ranks[1]["trial"] = "azure_sword_examiner"
+	give_rank_one_trial(d, "blood_lotus_sect", "azure_sword_examiner")  # SECT-050: this test wants the old trial
 	c.realm_index = d.realm_index_of("qi_refining")
 	c.stage = 0
 	c.injuries = {"broken_ribs": 5}
@@ -393,10 +401,6 @@ func test_trial_advice_branches() -> void:
 	c.injuries = {"broken_ribs": 5}
 	assert_eq(Sects.trial_advice_items(c, d).size(), 1, "heal first stands alone")
 	c.injuries.clear()
-	if had_trial == null:
-		ranks[1].erase("trial")
-	else:
-		ranks[1]["trial"] = had_trial
 
 
 # --- SECT-038: the outer-sect contest -----------------------------------------
@@ -504,15 +508,16 @@ func test_contest_prize_pays_stones_and_contribution() -> void:
 ## RV-SECT038: a prize that crosses a trial-free rank threshold reports the promotion so GameState can announce it.
 func test_contest_prize_reports_a_promotion() -> void:
 	var c := _contest_member()
-	assert_false(Sects.pay_contest_prize(c, data(), {"contribution": 10, "spirit_stones": 0}), "rank 1 needs its trial")
-	var ranks: Array = data().sects["azure_cloud_sect"].ranks
-	var had_trial: Variant = ranks[1].get("trial")
-	ranks[1].erase("trial")
-	c.sect["contribution"] = int(ranks[1]["contribution"]) - 5
-	var promoted := Sects.pay_contest_prize(c, data(), {"contribution": 10, "spirit_stones": 0})
-	ranks[1]["trial"] = had_trial
+	assert_false(Sects.pay_contest_prize(c, data(), {"contribution": 10, "spirit_stones": 0}), "rank 1 is won at the contest")
+	var d := GameData.load_from_dir()  # SECT-050: rank 2 is the trial-free threshold here
+	var ranks: Array = d.sects["azure_cloud_sect"].ranks
+	ranks[2].erase("trial")
+	c.sect["rank"] = 1
+	c.realm_index = d.realm_index_of(String(ranks[2]["min_realm"]))
+	c.sect["contribution"] = int(ranks[2]["contribution"]) - 5
+	var promoted := Sects.pay_contest_prize(c, d, {"contribution": 10, "spirit_stones": 0})
 	assert_true(promoted)
-	assert_eq(int(c.sect["rank"]), 1)
+	assert_eq(int(c.sect["rank"]), 2)
 
 
 # --- WU-621: the contest line ---------------------------------------------------
@@ -668,3 +673,47 @@ func test_old_flat_contest_record_migrates_to_outer() -> void:
 	assert_eq(back.contest_record["outer"]["best_round"], 2)
 	assert_eq(back.contest_record["outer"]["last_year"], 3)
 	assert_eq(back.contest_years, {"outer": 3})
+
+
+## SECT-050: rank 1 is won at the outer contest, never by contribution.
+func test_by_contest_rank_ignores_contribution() -> void:
+	var c := _contest_member()
+	assert_true(Sects.next_by_contest(c, data()))
+	assert_false(Sects.add_contribution(c, data(), 1000))
+	assert_eq(int(c.sect["rank"]), 0)
+	assert_eq(Sects.trial_enemy(c, data()), "")
+	assert_false(Sects.needs_trial(c, data()))
+	assert_eq(Sects.check_promotion(c, data()), "Inner Disciple is won at the outer-sect contest.")
+
+
+func test_by_contest_champion_promotes_only_from_below() -> void:
+	var c := _contest_member()
+	assert_true(Sects.promote_by_contest(c, data()))
+	assert_eq(int(c.sect["rank"]), 1)
+	assert_false(Sects.promote_by_contest(c, data()), "a rank-1 champion gets nothing new")
+	assert_eq(int(c.sect["rank"]), 1)
+
+
+func test_by_contest_need_line_names_the_month() -> void:
+	var c := _contest_member()
+	var needs := Sects.rank_needs(c, data())
+	assert_true("Win the outer-sect contest (March)" in needs, str(needs))
+
+
+func test_by_contest_validation() -> void:
+	var d := GameData.load_from_dir()
+	var ranks: Array = d.sects["azure_cloud_sect"].ranks
+	ranks[0]["by_contest"] = true
+	assert_false(Sects.validate_ranks(d).is_empty(), "rank 0")
+	ranks[0].erase("by_contest")
+	ranks[1]["trial"] = "azure_pavilion_warden"
+	assert_false(Sects.validate_ranks(d).is_empty(), "with trial")
+	ranks[1].erase("trial")
+	ranks[2]["by_contest"] = true
+	assert_false(Sects.validate_ranks(d).is_empty(), "two ranks")
+	ranks[2].erase("by_contest")
+	var contest: Dictionary = d.sects["azure_cloud_sect"].contest
+	d.sects["azure_cloud_sect"].contest = {}
+	assert_false(Sects.validate_ranks(d).is_empty(), "no contest")
+	d.sects["azure_cloud_sect"].contest = contest
+	assert_true(Sects.validate_ranks(d).is_empty())

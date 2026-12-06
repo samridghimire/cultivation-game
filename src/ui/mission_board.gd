@@ -212,7 +212,9 @@ static func rank_requirement_lines(c: CharacterData, data: GameData, rank: int) 
 	var lines: PackedStringArray = []
 	var def: Dictionary = (data.sects[c.sect["id"]] as SectDef).ranks[rank]
 	var need := int(def.get("contribution", 0))
-	if need > 0:
+	if bool(def.get("by_contest", false)):  # SECT-050: no contribution gate, no trial
+		lines.append(Sects.contest_need(c, data))
+	elif need > 0:
 		lines.append("%d / %d lifetime contribution" % [mini(int(c.sect["contribution"]), need), need])
 	if def.has("min_realm"):
 		lines.append("Realm: %s or above" % data.realms[data.realm_index_of(String(def["min_realm"]))].name)

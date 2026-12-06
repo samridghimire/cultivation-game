@@ -3987,6 +3987,11 @@ func enter_sect_contest() -> void:
 	var champion := Sects.record_contest(player, data, won, int(Sects.contest_def(player, data).get("rounds", 0)), GameClock.total_days, contest_kind)
 	if champion:
 		FolkNews.queue(player, data, npc_favor, "contest")  # FOLK-049: friends cheer a champion
+		if contest_kind == "outer" and Sects.promote_by_contest(player, data):  # SECT-050
+			var won_sect: SectDef = data.sects[player.sect["id"]]
+			EventBus.post("Champion of the outer-sect contest: you are now %s of %s." % [won_sect.rank_name(int(player.sect["rank"])), won_sect.name], "progress")
+			_sync_announced_rank()
+			EventBus.sect_promoted.emit(String(player.sect["id"]), int(player.sect["rank"]))
 	if won == 0:
 		EventBus.post("You fall in the first round of the contest. Next year, perhaps.", "warning")
 	elif champion:
