@@ -66,3 +66,17 @@ func test_secret_realm_rift_glows_while_open() -> void:
 	assert_false(rift.art_active())
 	rift.free()
 	gs.end_session()
+
+
+## GFX-333: the woods sites get pack trees in every season, inside their rect; other kinds fall back.
+func test_tree_group_keys_and_fallback() -> void:
+	var size := Vector2(160, 110)
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:
+		for kind in ["explore_woods", "explore_woods_herbs"]:
+			var spots := PlaceArt.tree_group_spots(kind, size, "misty_forest", season, 7)
+			assert_true(spots.size() >= 2, "%s %s" % [kind, season])
+			for sp: Dictionary in spots:
+				var p: Vector2 = sp["pos"]
+				assert_true(absf(p.x) <= size.x / 2.0 and p.y <= size.y / 2.0, "inside the rect")
+	assert_true(PlaceArt.tree_group_spots("gather", size, "misty_forest", "Spring", 7).is_empty())
+	assert_true(PlaceArt.tree_group_spots("explore_woods", size, "", "Spring", 7).is_empty())

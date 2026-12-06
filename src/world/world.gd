@@ -1154,6 +1154,8 @@ func _make_place(place: Dictionary) -> Interactable:
 	node.position = _vec(place.get("pos", [0, 0]))
 	node.art_kind = place["type"]
 	node.building_style = String(_region.get("map", {}).get("building_style", "thatch"))
+	node.region_id = String(_region.get("id", ""))  # GFX-333
+	node.season = _season
 	node.winter = GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter"  # GFX-114
 	for key in place:
 		if LAYOUT_KEYS.has(key):

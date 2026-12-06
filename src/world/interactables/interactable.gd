@@ -24,6 +24,8 @@ var tags: Array = []
 ## PlaceArt look: the regions.json place type or "npc" ("" = plain box).
 var art_kind := ""
 var winter := false  ## GFX-114: the region's ground is snowy (woods get snow caps, herb beds go dormant)
+var region_id := ""  ## GFX-333: set by the world builder; with `season` it picks the pack trees of a woods site
+var season := ""
 var building_style := "thatch"  ## GFX-100: regions.json map.building_style, set by the world builder
 ## The player's current interaction target pulses (set by Player).
 ## WU-715: set by the world on the person the HUD goal card names; their plate is ranked first and never hidden.
@@ -1078,7 +1080,7 @@ func _draw() -> void:
 		var tex_size := art.get_size()
 		var k := maxi(1, int(minf(size.x / tex_size.x, size.y / tex_size.y)))
 		draw_texture_rect(art, Rect2(-tex_size * k / 2.0, tex_size * k), false)
-	elif not draw_generated_art():
+	elif not draw_generated_art() and not PlaceArt.draw_tree_group(self, art_kind, size, region_id, season, hash(display_name)):
 		PlaceArt.draw(self, art_kind, size, color, art_active(), display_name, building_style, winter)
 	_draw_art_overlay()
 	if art_kind == "family_home" or (art_kind == "abode" and has_method("is_owned") and call("is_owned")):

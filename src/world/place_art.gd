@@ -75,6 +75,46 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, color: Color, acti
 
 
 ## GFX-100: a soft 2-step ground shadow under a building base (`base` = bottom-centre), 1.1x the footprint wide.
+## GFX-333: a woods site (explore_woods*) drawn as 2-3 of the region's pack trees in a tight seeded group inside the
+## place rect, bottoms on the rect's lower half, back to front. False (nothing drawn) when no pack tree resolves.
+static func draw_tree_group(ci: CanvasItem, kind: String, size: Vector2, region_id: String, season: String, seed: int) -> bool:
+	var spots := tree_group_spots(kind, size, region_id, season, seed)
+	for s: Dictionary in spots:
+		var px: Vector2 = s["px"]
+		var p: Vector2 = s["pos"]
+		contact_shadow(ci, p, px.x * 0.6)
+		ci.draw_texture_rect(s["tex"], Rect2(p - Vector2(px.x / 2.0, px.y), px), false)
+	return not spots.is_empty()
+
+
+## GFX-333: the trees of that group: {tex, px (drawn size), pos (bottom centre)}, back to front; empty when not a woods site.
+static func tree_group_spots(kind: String, size: Vector2, region_id: String, season: String, seed: int) -> Array[Dictionary]:
+	var spots: Array[Dictionary] = []
+	if not kind.begins_with("explore_woods") or region_id == "" or season == "":
+		return spots
+	var texes: Array[Texture2D] = []
+	for tk in ["pine", "round"]:
+		var t := Sprites.for_place("decor_tree_" + tk, region_id, season)
+		if t != null:
+			texes.append(t)
+	if texes.is_empty():
+		return spots
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var k := float(Sprites.scale())
+	var n := 3 if size.x >= 150.0 else 2
+	var h := size / 2.0
+	for i in n:
+		var t: Texture2D = texes[(i + rng.randi() % 2) % texes.size()]
+		var px := Vector2(t.get_size()) * k
+		var fx := (float(i) + 0.5) / float(n) - 0.5
+		var x := clampf(fx * size.x * 0.8 + rng.randf_range(-6.0, 6.0), -h.x + px.x / 2.0, h.x - px.x / 2.0)
+		var y := h.y - 4.0 - (rng.randf_range(0.0, 10.0) if i % 2 == 1 else 0.0)
+		spots.append({"tex": t, "px": px, "pos": Vector2(x, y)})
+	spots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
+	return spots
+
+
 static func contact_shadow(ci: CanvasItem, base: Vector2, width: float) -> void:
 	var seed_value := int(base.x) * 31 + int(base.y)
 	ci.draw_colored_polygon(Scenery.shadow_blob(base + Vector2(0, 1), Vector2(width * 0.55, 4.0), seed_value), Color(0, 0, 0, 0.12))
