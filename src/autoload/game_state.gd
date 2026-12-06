@@ -6109,6 +6109,7 @@ func _on_days_advanced(days: int) -> void:
 	FriendAid.prune(player, data, npcs, GameClock.total_days)  # FOLK-054
 	_deliver_friend_thanks()  # FOLK-056
 	Guidance.note_trial_prep(player, data, GameClock.total_days, world_flags)  # SECT-053
+	Guidance.note_contest_prep(player, data, GameClock.total_days, current_region, world_flags)  # GUIDE-358
 	_rival_news()
 	# Marriages, deaths and moves all thin the pool, so top it up every pass (a load tops it up too).
 	Npcs.ensure_eligible(npcs, data, rng, Children.descendants(player, npcs))

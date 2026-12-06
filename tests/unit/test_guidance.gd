@@ -8942,6 +8942,52 @@ func test_pill_and_remedy_lines_name_the_keeper() -> void:
 				assert_true(line.get_slice(" from ", 1).contains("("), line)
 
 
+## GUIDE-358: the contest advice: present under 0.5, absent at >= 0.5, once rank 1 is held and for rogues; once per window.
+func test_contest_preview_and_prep_line() -> void:
+	var d := GameData.load_from_dir()  # a fresh load: other tests edit the shared data
+	var c := _preview_member()
+	c.sect["rank"] = 0
+	c.sect["reported"] = true
+	var month := int(d.sects["azure_cloud_sect"].contest.get("month", 3))
+	var open_day := Calendar.DAYS_PER_YEAR + (month - 1) * Calendar.DAYS_PER_MONTH
+	var day := open_day - 12
+	var p := Guidance.contest_preview(c, d, "", day)
+	assert_false(p.is_empty(), "weak member has advice")
+	assert_true(float(p["odds"]) < 0.5)
+	assert_true(String(p["advice"]) != "")
+	var odds := Guidance.contest_odds_hint(c, d, day)
+	var second := Guidance.contest_prep_hint(c, d, day)
+	assert_true(odds.begins_with("Outer contest in 12d"), odds)
+	assert_true(odds.length() <= 84, odds)
+	assert_true(odds.contains(String(p["advice"])) != second.begins_with("Before the contest: "), "advice sits on one line only: %s | %s" % [odds, second])
+	# once per window: shown on the first day, quiet after, back after a week
+	var flags := {}
+	Guidance.note_contest_prep(c, d, day, "", flags)
+	assert_true(Guidance.contest_odds_hint(c, d, day, flags).length() >= odds.length())
+	Guidance.note_contest_prep(c, d, day + 1, "", flags)
+	var quiet := Guidance.contest_odds_hint(c, d, day + 1, flags)
+	assert_false(quiet.contains(String(p["advice"])), "no nag the next day")
+	assert_eq(Guidance.contest_prep_hint(c, d, day + 1, flags), "")
+	# prep_step with a foe dict equals its enemy-id form at power_mult 1.0
+	var foe_id := "mountain_wolf" if d.enemies.has("mountain_wolf") else String(d.enemies.keys()[0])
+	var a := Guidance.prep_step(c, d, foe_id, "")
+	var b := Guidance.prep_step(c, d, foe_id, "", -1, {}, Sects.trial_opponent(d, foe_id, 1.0))
+	assert_eq(a["text"], b["text"])
+	assert_eq(a["kind"], b["kind"])
+	# strong: no advice
+	var strong := _preview_member()
+	strong.sect["reported"] = true
+	strong.realm_index = 4
+	strong.stage = 8
+	assert_true(Guidance.contest_odds(strong, d) >= 0.5)
+	assert_true(Guidance.contest_preview(strong, d, "", day).is_empty())
+	# rank 1 held and rogue: nothing
+	var inner := _preview_member()
+	inner.sect["rank"] = 1
+	assert_true(Guidance.contest_preview(inner, d, "", day).is_empty())
+	assert_true(Guidance.contest_preview(new_character(), d, "", day).is_empty())
+
+
 ## SECT-051: the dated contest line from 20 days out, the day-of line, and who never sees them.
 func test_contest_odds_and_day_lines() -> void:
 	var d := GameData.load_from_dir()

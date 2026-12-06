@@ -2436,7 +2436,7 @@ static func parse_start_arg(arg: String) -> bool:
 ## train every week on its own while the trial advice read "Close", which cost ~70 days of practice with no line asking for it.
 static func _game_asks_trial_prep(gs: Node, c: CharacterData, day: int) -> bool:
 	for line: String in _next_steps(gs, c, day).slice(0, 5):
-		if line.begins_with("Prepare for the") or line.contains("trial") and line.contains("practi"):
+		if line.begins_with("Prepare for the") or line.begins_with("Before the contest:") or line.contains("trial") and line.contains("practi"):
 			return true
 	return false
 
@@ -3122,7 +3122,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			if c.item_count("spirit_stone") > stones_before:
 				return "sell"
 			return _act_on_hint(gs, c, done, "Easy fight: earn the stones", day)
-	if line.begins_with("Prepare for the ") and prepare_policy:
+	if (line.begins_with("Prepare for the ") or line.begins_with("Before the contest:") or line.begins_with("Outer contest in ") and line.contains("your odds") and line.count(": ") > 1) and prepare_policy:  # GUIDE-358
 		# SECT-053: act on the Prepare line where the player stands: wear armor (buying the best affordable one sold here), eat a buff food.
 		var did := ""
 		if line.contains("Wear armor") and String(c.equipment.get("armor", "")) == "":
