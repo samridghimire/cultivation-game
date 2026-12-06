@@ -3148,6 +3148,11 @@ func test_birthday_gift_counts_double_once() -> void:
 	var c := _start()
 	var gs := _game_state()
 	var npc := Npcs.spawn(gs.npcs, gs.data, seeded_rng(6), {"age_years": 30, "region": "qingshi_village", "realm": "mortal"})
+	# A generated villager's tastes hash from its id: take one with no taste for the pill (a like would add the like bonus).
+	var tries := 0
+	while tries < 30 and not _no_taste_for(gs, npc.id, "qi_gathering_pill"):
+		npc = Npcs.spawn(gs.npcs, gs.data, seeded_rng(100 + tries), {"age_years": 30, "region": "qingshi_village", "realm": "mortal"})
+		tries += 1
 	var other := Npcs.spawn(gs.npcs, gs.data, seeded_rng(7), {"age_years": 30, "region": "qingshi_village", "realm": "mortal"})
 	GameClock.total_days = Folk.birthday_day(npc, gs.data) + Calendar.DAYS_PER_YEAR
 	c.add_item("qi_gathering_pill", 3)
@@ -3160,6 +3165,13 @@ func test_birthday_gift_counts_double_once() -> void:
 	gs.give_gift(npc.id, "qi_gathering_pill")
 	assert_eq(int(gs.npc_favor[npc.id]) - after, worth, "only the first gift doubles")
 	assert_true(other != null)
+
+
+func _no_taste_for(gs: Node, npc_id: String, item_id: String) -> bool:
+	# Also needs a birthday without an almanac gift omen (+favor), which would skew the exact counts.
+	var day: int = Folk.birthday_day(gs.npcs[npc_id], gs.data) + Calendar.DAYS_PER_YEAR
+	var omen: Dictionary = Almanac.omen_for(gs.data, day, Almanac.salt_of(gs.player))
+	return Family.gift_taste(gs.data, npc_id, item_id) == 0 and Almanac.gift_favor(omen) == 0
 
 
 func test_named_friend_birthday_gift_doubles() -> void:
