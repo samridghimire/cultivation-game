@@ -32,6 +32,10 @@ const DUST_SPECKS := 6
 const TAG_GAP := 5.0
 ## WU-705: people are drawn at this integer multiple of their old zoom when the standing body still fits the stage band.
 const FIGURE_SCALE := 2
+## GFX-326: drawn pixels of a standing pack-sprite person (integer zoom of the sprite's used rows); beasts are sized from it.
+const PERSON_DRAW_H := 64.0
+const BEAST_DEFAULT_HEIGHT := 0.8
+const TOP_MARGIN := 6.0
 const RIM_LIGHTEN := 0.45
 ## Enemy id keywords -> PixelFigure beast kind, checked in order (GFX-028).
 const BEAST_KEYWORDS := [
@@ -484,12 +488,11 @@ func lying_pad() -> float:
 	if not _foe_beast:
 		return 0.0
 	var tex: Texture2D = _foe_texture
-	var z := float(Sprites.scale()) * 2.0
 	if tex == null:
 		tex = _pixel_texture(1)
-		z = _foe_zoom
 	if tex == null:
 		return 0.0
+	var z := _zoom_of(1, tex, _foe_texture == null)
 	var img := tex.get_image()
 	if img == null:
 		return 0.0
@@ -505,7 +508,8 @@ static func defeated_tag_color(who: int) -> Color:
 func defeated_tag_rect(who: int) -> Rect2:
 	var w := ThemeDB.fallback_font.get_string_size("Defeated", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 8.0
 	var body := fallen_body_rect(who)
-	return Rect2(body.get_center().x - w / 2.0, body.position.y - TAG_GAP - 20.0, w, 20.0)
+	var x := clampf(body.get_center().x - w / 2.0, 0.0, maxf(0.0, size.x - w))
+	return Rect2(x, maxf(2.0, body.position.y - TAG_GAP - 20.0), w, 20.0)
 
 
 ## WU-563: on the first frames of a beast's fall, a few specks of lightened ground drift up from under the body.
@@ -548,13 +552,45 @@ static func person_zoom(base: float, tex_h: float, stage_h: float = STAGE_HEIGHT
 	return base
 
 
-## The zoom a fighter's texture is drawn at: beasts keep their own, people use person_zoom (mapped sprites start from Sprites.scale() * 2).
+## GFX-326: the rows of `tex` that hold art (cached per texture); the full height when the image is unreadable.
+static var _used_h_cache: Dictionary = {}
+static func used_height(tex: Texture2D) -> float:
+	var id := tex.get_instance_id()
+	if _used_h_cache.has(id):
+		return _used_h_cache[id]
+	var h := float(tex.get_height())
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		var used := img.get_used_rect().size.y
+		if used > 0:
+			h = float(used)
+	_used_h_cache[id] = h
+	return h
+
+
+## GFX-326: the integer zoom that draws `used_h` texture rows about `target_h` pixels tall, shrunk until `tex_h` rows fit under the stage top.
+func _fit_zoom(target_h: float, used_h: float, tex_h: float) -> float:
+	var stage_h := size.y if size.y > 0.0 else STAGE_HEIGHT
+	var z := maxf(1.0, floorf(target_h / maxf(used_h, 1.0)))
+	var room := stage_h - FEET_INSET - TOP_MARGIN
+	while z > 1.0 and tex_h * z > room:
+		z -= 1.0
+	return z
+
+
+## The zoom a fighter's texture is drawn at: pack people share PERSON_DRAW_H, pack beasts are sized from it (GFX-326),
+## generated figures keep their old zooms.
 func _zoom_of(who: int, tex: Texture2D, generated: bool) -> float:
 	if who == 1 and _foe_beast:
 		if generated and Sprites.beast_sheet_for(_foe_id).size() > 0:
-			return pack_beast_zoom(_foe_zoom, float(tex.get_height()))
+			var sheet := Sprites.beast_sheet_for(_foe_id)
+			var mult := _foe_zoom / BEAST_BASE_ZOOM
+			var target := PERSON_DRAW_H * mult * float(sheet.get("height", BEAST_DEFAULT_HEIGHT))
+			return _fit_zoom(target, used_height(tex), float(tex.get_height()))
 		return _foe_zoom if generated else float(Sprites.scale()) * 2.0
-	return person_zoom(3.0 if generated else float(Sprites.scale()) * 2.0, float(tex.get_height()), size.y if size.y > 0.0 else STAGE_HEIGHT)
+	if generated:
+		return person_zoom(3.0, float(tex.get_height()), size.y if size.y > 0.0 else STAGE_HEIGHT)
+	return _fit_zoom(PERSON_DRAW_H, used_height(tex), float(tex.get_height()))
 
 
 ## GFX-324: a pack beast frame is drawn as tall as the generated beast (BEAST_SIZE rows) it replaces would be.

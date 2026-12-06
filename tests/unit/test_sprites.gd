@@ -320,3 +320,11 @@ func test_beast_sheet_validation_rejects_unknown_kind() -> void:
 func test_pack_beast_zoom_matches_generated_height() -> void:
 	assert_true(absf(DuelStage.pack_beast_zoom(4.5, 16.0) - 4.5) < 0.001)
 	assert_true(absf(DuelStage.pack_beast_zoom(4.5, 32.0) - 2.25) < 0.001)
+
+
+func test_beast_height_validated() -> void:  # GFX-326
+	var path := "res://assets/third_party/ninja_adventure/Actor/Animal/WildBoar/SpriteSheet.png"
+	var ok := {"beast_sheets": {"boar": {"path": path, "frame": [17, 16], "layout": "side", "height": 0.8}}}
+	assert_eq(Sprites.validate_sheets(ok).size(), 0)
+	ok["beast_sheets"]["boar"]["height"] = 5.0
+	assert_eq(Sprites.validate_sheets(ok).size(), 1)

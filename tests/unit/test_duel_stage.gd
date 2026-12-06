@@ -417,3 +417,58 @@ func test_fallen_beast_rests_on_shadow() -> void:
 func test_defeated_tag_color_marks_the_player_loss() -> void:
 	assert_eq(DuelStage.defeated_tag_color(0), UIStyle.CATEGORY_COLORS["danger"])
 	assert_eq(DuelStage.defeated_tag_color(1), Color("e8d9b0"))
+
+
+## GFX-326: one person height; beasts sized from it; everything inside the stage.
+func _drawn_h(st: DuelStage, who: int) -> float:
+	var tex: Texture2D = st._foe_texture if who == 1 else st._player_tex()
+	var generated := tex == null
+	if generated:
+		tex = st._pixel_texture(who)
+	return DuelStage.used_height(tex) * st._zoom_of(who, tex, generated)
+
+
+func test_person_and_beast_share_a_scale() -> void:
+	var st := DuelStage.new()
+	st.size = Vector2(596, 182)
+	st.setup("wild_boar", ["beast"])
+	var p := _drawn_h(st, 0)
+	var b := _drawn_h(st, 1)
+	assert_true(p >= 56.0 and p <= 72.0, "player %s" % p)
+	assert_true(b < p, "boar %s < player %s" % [b, p])
+	var ptex := st._player_tex()
+	if ptex != null:
+		var z := st._zoom_of(0, ptex, false)
+		assert_eq(z, floorf(z))
+	st.free()
+
+
+func test_every_beast_fits() -> void:
+	var st := DuelStage.new()
+	st.size = Vector2(596, 182)
+	for id: String in GameState.data.enemies:
+		if Sprites.beast_sheet_for(id).is_empty():
+			continue
+		st.setup(id, ["beast"])
+		var tex := st._pixel_texture(1)
+		var body := st._body_size(1)
+		var top := (st.size.y - DuelStage.FEET_INSET) - body.y
+		assert_true(top >= DuelStage.TOP_MARGIN - 0.01, "%s top %s" % [id, top])
+		assert_true(body.x <= st.size.x * 0.45, "%s width %s" % [id, body.x])
+		assert_true(tex != null)
+	st.free()
+
+
+func test_fallen_fighters_inside_stage() -> void:
+	var st := DuelStage.new()
+	st.size = Vector2(596, 182)
+	var rect := Rect2(Vector2.ZERO, st.size)
+	st.setup("wild_boar", ["beast"])
+	st.show_end_pose(false, false)
+	assert_true(rect.encloses(st.fallen_body_rect(0)), "player body %s" % st.fallen_body_rect(0))
+	assert_true(rect.encloses(st.defeated_tag_rect(0)), "player tag %s" % st.defeated_tag_rect(0))
+	st.setup("cultivator", [])
+	st.show_end_pose(true, false)
+	assert_true(rect.encloses(st.fallen_body_rect(1)), "foe body %s" % st.fallen_body_rect(1))
+	assert_true(rect.encloses(st.defeated_tag_rect(1)), "foe tag %s" % st.defeated_tag_rect(1))
+	st.free()

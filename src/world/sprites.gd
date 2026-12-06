@@ -207,6 +207,8 @@ static func _beast_entry_errors(label: String, entry: Variant) -> Array[String]:
 		errors.append("%s: frame must be [w, h]" % label)
 	if not ["side", "dirs"].has(str(e.get("layout", ""))):
 		errors.append("%s: layout must be side or dirs" % label)
+	if e.has("height") and (not (e["height"] is float or e["height"] is int) or float(e["height"]) < 0.2 or float(e["height"]) > 2.5):
+		errors.append("%s: height must be 0.2..2.5" % label)  # GFX-326
 	return errors
 
 
