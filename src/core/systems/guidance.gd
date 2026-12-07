@@ -1342,7 +1342,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		heal = heal + "." if heal != "" else "rest or meditate: healed in %s, or use a healing item." % Calendar.format_duration(Injuries.days_to_heal(c))
 		# SIM-098: a cure the purse cannot pay still leaves the free one: the days pass and heal it.
 		if heal.contains(" (you have "):
-			heal += " Or rest: it heals itself in %s." % Calendar.format_duration(Injuries.days_to_heal(c))
+			heal += " Or rest: healed in %s." % Calendar.format_duration(Injuries.days_to_heal(c))
 		var lost := Injuries.qi_days_lost(c, data)
 		var cost := ""
 		if lost >= 3:

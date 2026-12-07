@@ -379,9 +379,9 @@ class SectVignette extends Control:
 		else:
 			ci.draw_texture_rect(tex, Rect2(cx - w / 2, base - h, w, h), false)
 
-	## The player's pack prefix ("player_"), the sheet the duel stage draws.
+	## The player's pack prefix (PlayerLook.sheet_prefix: "player_f_" for a woman), the sheet the duel stage draws.
 	func _pp() -> String:
-		return "player_"
+		return PlayerLook.sheet_prefix(GameState.player) if GameState.has_session() else "player_"
 
 	## A pack prefix for the sect's disciple `who`, "" when the sect has no pool.
 	func _dp(who: String) -> String:

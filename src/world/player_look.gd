@@ -22,6 +22,14 @@ const SKIN := Color("e8c9a0")
 const HAIR := Color("2a2018")
 
 
+## The pack sheet prefix of the player's world sprite: "player_f_" for a woman when mapped, else "player_" (GFX-342).
+## The duel stage and the sect vignettes use it too, so the player is the same figure there.
+static func sheet_prefix(c: CharacterData) -> String:
+	if c != null and c.gender == "female" and Sprites.frame("player_f_right", 0) != null:
+		return "player_f_"
+	return "player_"
+
+
 ## GFX-342: the pack Faceset of the player's sheet for their gender (`player_f_down` for a woman, `player_down` otherwise);
 ## null when the pack is absent. Aura rings are not drawn around it (the world sprite carries them).
 static func face(c: CharacterData) -> Texture2D:

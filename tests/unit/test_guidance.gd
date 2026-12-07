@@ -3545,7 +3545,7 @@ func test_injury_line_offers_rest_when_the_clinic_is_unaffordable() -> void:
 	c.inventory = {"spirit_stone": 5}
 	var days := Calendar.format_duration(Injuries.days_to_heal(c))
 	var short := _treat_line(c, "qingshi_village")
-	assert_true(short.contains("(you have 5)") and short.contains(" Or rest: it heals itself in %s." % days), short)
+	assert_true(short.contains("(you have 5)") and short.contains(" Or rest: healed in %s." % days), short)
 	c.inventory = {"spirit_stone": 500}
 	var rich := _treat_line(c, "qingshi_village")
 	assert_false(rich.contains("Or rest"), rich)

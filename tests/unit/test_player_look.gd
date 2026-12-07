@@ -93,3 +93,15 @@ func test_gfx342_portrait_is_a_pack_face_for_both_genders() -> void:
 	var male_face := PlayerLook.face(c)
 	c.gender = "female"
 	assert_true(PlayerLook.face(c) != male_face, "the woman has her own face")
+
+
+func test_sheet_prefix_follows_gender_on_stage_and_vignettes() -> void:
+	# [REVIEW] GFX-342: the duel stage and the sect vignettes draw the same gendered sheet as the world sprite.
+	var c := _character()
+	c.gender = "female"
+	assert_eq(PlayerLook.sheet_prefix(c), "player_f_")
+	assert_eq(DuelStage.player_key(true, PlayerLook.sheet_prefix(c)), "player_f_attack_right")
+	assert_eq(DuelStage.player_key(false, PlayerLook.sheet_prefix(c)), "player_f_right")
+	c.gender = "male"
+	assert_eq(PlayerLook.sheet_prefix(c), "player_")
+	assert_eq(DuelStage.player_key(false, PlayerLook.sheet_prefix(c)), "player_right")

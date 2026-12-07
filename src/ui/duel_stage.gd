@@ -282,8 +282,9 @@ func _end_strike(who: int) -> void:
 
 
 ## GFX-318: the sprite key of the player's figure on the stage: the strike frame while striking, else the standing side view.
-static func player_key(striking: bool) -> String:
-	return "player_attack_right" if striking and Sprites.frame("player_attack_right", 0) != null else "player_right"
+## `prefix` is PlayerLook.sheet_prefix ("player_f_" for a woman).
+static func player_key(striking: bool, prefix: String = "player_") -> String:
+	return prefix + "attack_right" if striking and Sprites.frame(prefix + "attack_right", 0) != null else prefix + "right"
 
 
 ## GFX-331: key prefix "npc_<id>_" when villager `id` has its own named sheet, else "".
@@ -306,7 +307,8 @@ func _foe_tex() -> Texture2D:
 
 
 func _player_tex() -> Texture2D:
-	return Sprites.frame(player_key(_striking[0]), 0)
+	var prefix := PlayerLook.sheet_prefix(GameState.player) if GameState.has_session() else "player_"
+	return Sprites.frame(player_key(_striking[0], prefix), 0)
 
 
 func _set_offset(v: float, who: int) -> void:

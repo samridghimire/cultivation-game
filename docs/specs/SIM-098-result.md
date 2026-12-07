@@ -10,7 +10,7 @@ Measured with `sect_year.gd -- 3 1825 --injury-report` (new flags `--injury-repo
   instead of earning stones.
 
 ## Fix landed
-- Guidance: when the named clinic costs more than the purse the line now also says "Or rest: it heals itself in N." (test in test_guidance.gd).
+- Guidance: when the named clinic costs more than the purse the line now also says "Or rest: healed in N." ([REVIEW] reworded: it may be several injuries) (test in test_guidance.gd).
 
 ## Follow-ups
 - Sim policy: when the injury cure is out of reach and nothing else is on the card, do paid work/missions to earn the clinic price.
