@@ -130,6 +130,7 @@ func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.A
 	var foe := Sects.contest_opponent(c, data, 0, today)
 	if rival_round(c, data, rival, 0):  # a one-round contest
 		foe = Karma.npc_enemy(rival, data, c)
+	_arena.set_foe_name(rival.name if rival_round(c, data, rival, 0) else (Sects.contest_foe_label(foe) if not foe.is_empty() else ""))
 	var chance := Combat.win_chance(c, data, foe)  # once, on open
 	_odds.text = "First bout vs %s. %s" % [Sects.contest_foe_short(foe) if not foe.is_empty() else "a rival", TrialCard.odds_line(chance)]
 	_odds.add_theme_color_override("font_color", TrialCard.odds_color(chance))
@@ -158,11 +159,12 @@ func open_result(sect_name: String, info: Dictionary, color: Color = UIStyle.ACC
 	else:
 		_arena.color = color
 	_arena.set_foe(rival_person)
+	_arena.set_foe_name(String(info.get("foe_label", info.get("foe", ""))))
 	_arena.mode = "won" if bool(info.get("won", false)) else "lost"
 	_odds.text = ""
 	_odds.remove_theme_color_override("font_color")
 	if bool(info.get("won", false)) and String(info.get("next_foe", "")) != "":
-		_odds.text = "Next: %s. %s" % [String(info["next_foe"]), TrialCard.odds_line(float(info.get("next_chance", 0.0)))]
+		_odds.text = "Next: %s. %s" % [String(info.get("next_foe_label", info["next_foe"])), TrialCard.odds_line(float(info.get("next_chance", 0.0)))]
 		if bool(info.get("next_rival", false)):
 			_odds.text = rival_line(String(info["next_foe"])) + "\n" + _odds.text
 	_note.text = ""
@@ -210,6 +212,7 @@ func open_champion(sect_name: String, total: Dictionary, news: bool, color: Colo
 	else:
 		_arena.color = color
 	_arena.set_foe(null)
+	_arena.set_foe_name("")
 	_arena.mode = "champion"
 	_odds.text = ""
 	_odds.remove_theme_color_override("font_color")
@@ -225,7 +228,7 @@ static func result_subtitle(info: Dictionary) -> String:
 
 
 static func result_text(info: Dictionary) -> String:
-	var foe := String(info.get("foe", "your foe"))
+	var foe := String(info.get("foe_label", info.get("foe", "your foe")))
 	if bool(info.get("rival", false)):
 		foe = "Your rival " + foe
 	if not bool(info.get("won", false)):
@@ -303,10 +306,28 @@ class ContestArena extends SectCard.SectVignette:
 	var foe_look: Dictionary = {}  ## empty = a disciple in the sect's darker colour
 	var rival_name := ""
 	var foe_seed := "foe"  ## WU-717: picks the foe's pooled pack sheet (the rival's id)
-	var foe_name := ""  ## shown under the foe once SECT-063's round fills it
+	var foe_name := ""  ## WU-718: the plate under the foe, "Gao Ming, Azure Sword Style" ("" = no plate)
 
 	func _init() -> void:
 		mode = "ready"
+
+	## WU-718: the plate text under the foe figure; "" hides it.
+	func set_foe_name(text: String) -> void:
+		foe_name = text
+		queue_redraw()
+
+	## WU-718: the plate under the foe: a dark board with the name in the UI font. Pure draw.
+	func _draw_plate(cx: float) -> void:
+		if foe_name == "" or mode == "champion":
+			return
+		var font := ThemeDB.fallback_font
+		var size := 14
+		var tw := font.get_string_size(foe_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var w := minf(tw + 12.0, float(W) - 8.0)
+		var x := clampf(cx - w / 2.0, 4.0, float(W) - w - 4.0)
+		draw_rect(Rect2(x, 100, w, 20), Color(0.08, 0.07, 0.06, 0.88))
+		draw_rect(Rect2(x, 100, w, 2), color.lightened(0.2))
+		draw_string(font, Vector2(x + 6.0, 115), foe_name, HORIZONTAL_ALIGNMENT_LEFT, w - 8.0, size, Color(0.95, 0.9, 0.8))
 
 	func setup(id: String, sect_color: Color, look: Dictionary) -> void:
 		sect_id = id
@@ -365,6 +386,7 @@ class ContestArena extends SectCard.SectVignette:
 				draw_figure(self, foe, px + 200, 84, 4.0, "left", false, foe_prefix)
 				draw_rect(Rect2(px + 126, 56, 22, 4), sword)
 				draw_rect(Rect2(px + 152, 56, 22, 4), sword)
+		_draw_plate(float(px + (214 if mode == "won" else 200)))
 
 
 	## GFX-256: you alone at the platform's centre, sword raised, both banners flying, spectators' arms up, petals falling.

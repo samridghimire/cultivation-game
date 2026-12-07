@@ -105,7 +105,8 @@ func test_bout_message_names_the_person() -> void:
 	var d: GameData = m[2]
 	var clock := (Engine.get_main_loop() as SceneTree).root.get_node("GameClock")
 	clock.total_days = (int(d.sects["azure_cloud_sect"].contest["month"]) - 1) * Calendar.DAYS_PER_MONTH
-	var first := String(Sects.contest_opponent(gs.player, d, 0, clock.total_days)["name"])
+	var first_foe := Sects.contest_opponent(gs.player, d, 0, clock.total_days)
+	var first := String(first_foe["name"])
 	var seen: Array[String] = []
 	var grab := func(text: String, _cat: String) -> void: seen.append(text)
 	EventBus.message_posted.connect(grab)
@@ -132,4 +133,25 @@ func test_beast_entrant_keeps_its_name() -> void:
 			assert_false(bool(foe.get("proper_name", false)))
 			assert_eq(Sects.contest_foe_label(foe), String(foe["name"]))
 	assert_true(found, "the blood lotus inner contest has a beast round")
+	(m[0] as Node).end_session()
+
+
+func test_arena_plate_matches_card_row() -> void:
+	var m := _member("azure_cloud_sect")
+	var c: CharacterData = m[1]
+	var d: GameData = m[2]
+	var card := SectContestCard.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(card)
+	var today := (int(d.sects["azure_cloud_sect"].contest["month"]) - 1) * Calendar.DAYS_PER_MONTH
+	assert_true(card.open(c, d, today), "contest open: %s" % Sects.check_contest(c, d, today))
+	var foe := Sects.contest_opponent(c, d, 0, today)
+	assert_eq(card.arena().foe_name, Sects.contest_foe_label(foe))
+	assert_true(SectContestCard.ladder_lines(c, d, 0, null, today)[0].contains(card.arena().foe_name))
+	card.open_result("Azure", {"round": 1, "rounds": 3, "won": true, "foe": "Gao", "foe_label": "Gao, Azure Sword Style", "prize": {}, "next_foe": ""})
+	assert_eq(card.arena().foe_name, "Gao, Azure Sword Style")
+	assert_true(card.all_text().contains("You defeat Gao, Azure Sword Style."))
+	assert_true(SectContestCard.result_text({"won": false, "round": 1, "foe": "Gao", "foe_label": "Gao, Azure Sword Style"}).begins_with("Gao, Azure Sword Style beats"))
+	card.open_champion("Azure", {}, false)
+	assert_eq(card.arena().foe_name, "")
+	card.free()
 	(m[0] as Node).end_session()
