@@ -3454,7 +3454,7 @@ func _draw_field(r: Rect2) -> void:
 	closed.append(outline[0])
 	var soil := PlaceArt.soil_texture("field_soil", bool(look["snow"]))  # GFX-347: pack earth tiled under the furrows
 	if soil != null:
-		PlaceArt.draw_soil(self, r, soil)
+		PlaceArt.draw_soil(self, r, soil, bool(look["snow"]), int(r.position.x) * 7 + int(r.position.y))
 	else:
 		draw_colored_polygon(outline, Color("6e5636"))
 	for row: Dictionary in lay["rows"]:

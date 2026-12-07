@@ -59,7 +59,7 @@ func _draw_herb_bed() -> bool:
 	if soil == null:
 		return false
 	var rect := Rect2(-size / 2.0, size)
-	PlaceArt.draw_soil(self, rect, soil)
+	PlaceArt.draw_soil(self, rect, soil, winter, hash(display_name))
 	draw_rect(rect, Color(0.1, 0.14, 0.06, 0.8), false, 2.0)
 	if not winter:
 		PlaceArt.draw_bed_tufts(self, rect, region_id, season, hash(display_name))

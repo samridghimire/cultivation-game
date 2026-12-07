@@ -69,7 +69,7 @@ func draw_generated_art() -> bool:
 	var outline: PackedVector2Array = lay["outline"]
 	var pack_soil := PlaceArt.soil_texture("field_soil", bool(lay["snow"]))  # GFX-347: pack earth; rented plots get darker furrows
 	if pack_soil != null:
-		PlaceArt.draw_soil(self, rect, pack_soil)
+		PlaceArt.draw_soil(self, rect, pack_soil, bool(lay["snow"]), hash(plot_key))
 		if rented:
 			draw_rect(rect, Color(0.3, 0.18, 0.08, 0.18))
 	else:

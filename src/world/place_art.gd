@@ -136,7 +136,7 @@ static func soil_texture(base: String, winter: bool) -> Texture2D:
 
 
 ## GFX-347: tiles `tex` over `rect` at the world's integer pixel scale (partial tiles are cropped, never stretched).
-static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D) -> void:
+static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool = false, seed: int = 0) -> void:
 	var step := tex.get_size() * float(Sprites.scale())
 	var y := rect.position.y
 	while y < rect.end.y - 0.01:
@@ -147,6 +147,16 @@ static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D) -> void:
 			ci.draw_texture_rect_region(tex, Rect2(x, y, w, h), Rect2(Vector2.ZERO, Vector2(w, h) / float(Sprites.scale())))
 			x += step.x
 		y += step.y
+	if winter:  # GFX-348: cooler, darker earth with seeded snow patches so a winter field is not a white sheet
+		ci.draw_rect(rect, Color(0.12, 0.16, 0.26, 0.28))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed
+		var k := float(Sprites.scale())
+		for i in int(rect.size.x * rect.size.y / (400.0 * k * k)) + 2:
+			var w := rng.randi_range(3, 7) * k
+			var p := rect.position + Vector2(rng.randf() * maxf(rect.size.x - w, 0.0), rng.randf() * maxf(rect.size.y - 2.0 * k, 0.0))
+			ci.draw_rect(Rect2(p, Vector2(w, k)), Color(0.93, 0.96, 1.0, 0.9))
+			ci.draw_rect(Rect2(p + Vector2(k, k), Vector2(w - 2.0 * k, k)), Color(0.85, 0.9, 0.97, 0.7))
 
 
 ## GFX-347: pack grass tufts scattered over a herb bed `rect` (seeded), bottoms inside the rect.
