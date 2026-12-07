@@ -499,3 +499,19 @@ func test_fallen_fighters_inside_stage() -> void:
 	assert_true(rect.encloses(st.fallen_body_rect(1)), "foe body %s" % st.fallen_body_rect(1))
 	assert_true(rect.encloses(st.defeated_tag_rect(1)), "foe tag %s" % st.defeated_tag_rect(1))
 	st.free()
+
+
+func test_backdrop_pack_keys_gfx339() -> void:
+	for kind in ["pines", "reeds", "crags", "hills", "roofs"]:
+		var found := false
+		for season in ["Spring", "Summer", "Autumn", "Winter", ""]:
+			for piece in [{}, {"broad": true}]:
+				var key := DuelStage.pack_piece_key(kind, piece, season)
+				if key != "":
+					assert_true(Sprites.texture(key) != null, key)
+					found = true
+		assert_true(found, "backdrop kind %s resolves a pack key" % kind)
+	assert_eq(DuelStage.pack_piece_key("cave", {}, "Spring"), "")
+	assert_eq(DuelStage.pack_piece_key("roofs", {"lantern": true}, "Spring"), "")
+	assert_true(DuelStage.pack_prop_key("rocks") != "")
+	assert_eq(DuelStage.pack_prop_key("pool"), "")

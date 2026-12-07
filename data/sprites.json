@@ -244,7 +244,22 @@
 		"npc_patriarch_lin_attack_left": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Master/SpriteSheet.png", "region": [32, 64, 16, 16], "pack": "ninja_adventure"},
 		"npc_patriarch_lin_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Master/SpriteSheet.png", "region": [48, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"npc_patriarch_lin_idle_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Master/SpriteSheet.png", "region": [48, 0, 16, 16], "pack": "ninja_adventure"},
-		"npc_patriarch_lin_attack_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Master/SpriteSheet.png", "region": [48, 64, 16, 16], "pack": "ninja_adventure"}
+		"npc_patriarch_lin_attack_right": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Master/SpriteSheet.png", "region": [48, 64, 16, 16], "pack": "ninja_adventure"},
+		"backdrop_pines_tree_spring": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [32, 0, 32, 32], "pack": "ninja_adventure"},
+		"backdrop_pines_broad_spring": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [96, 0, 32, 32], "pack": "ninja_adventure"},
+		"backdrop_pines_tree_summer": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [32, 0, 32, 32], "pack": "ninja_adventure"},
+		"backdrop_pines_broad_summer": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [96, 0, 32, 32], "pack": "ninja_adventure"},
+		"backdrop_pines_tree_autumn": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [32, 0, 32, 32], "pack": "ninja_adventure"},
+		"backdrop_pines_broad_autumn": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [96, 0, 32, 32], "pack": "ninja_adventure"},
+		"backdrop_pines_tree_winter": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [160, 0, 32, 32], "pack": "ninja_adventure"},
+		"backdrop_pines_broad_winter": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [192, 0, 32, 32], "pack": "ninja_adventure"},
+		"backdrop_reeds_tuft": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [48, 160, 16, 16], "pack": "ninja_adventure"},
+		"backdrop_crags_rock": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [258, 130, 29, 30], "pack": "ninja_adventure"},
+		"backdrop_hills_rock": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [258, 130, 29, 30], "pack": "ninja_adventure"},
+		"backdrop_roofs_house": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetHouse.png", "region": [0, 0, 64, 48], "pack": "ninja_adventure"},
+		"backdrop_prop_rocks": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [258, 130, 29, 30], "pack": "ninja_adventure"},
+		"backdrop_prop_ferns": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [48, 160, 16, 16], "pack": "ninja_adventure"},
+		"backdrop_prop_deadtree": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [64, 0, 32, 32], "pack": "ninja_adventure"}
 	},
 	"beast_sheets": {
 		"boar": {"path": "res://assets/third_party/ninja_adventure/Actor/Animal/WildBoar/SpriteSheet.png", "frame": [17, 16], "frames": 2, "layout": "side", "faces": 1, "height": 0.8},

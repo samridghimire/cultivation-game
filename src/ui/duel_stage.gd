@@ -768,6 +768,8 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 		var h: float = s["h"]
 		if kind == "roofs" and x + w + 12.0 > size.x:
 			continue
+		if _draw_pack_piece(kind, s, x, w, h, horizon, haze, gseason):
+			continue
 		match kind:
 			"pines":  # GFX-157: stacked tiers on a trunk; the dark row stands in front
 				var c := col.darkened(0.18) if s.get("dark", false) else col
@@ -858,6 +860,10 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 
 
 const HAZE := 0.45
+## GFX-339: pack-art zoom of backdrop silhouette pieces (integer, so pixels stay square).
+const BACKDROP_ZOOM := 2
+## GFX-339: how far a pack backdrop piece is tinted toward the sky haze for distance.
+const BACKDROP_HAZE := 0.3
 const PEAK_REGIONS := ["azure_peak", "myriad_peaks_ridge"]
 ## Foreground prop kinds on the ground strip by backdrop kind (GFX-107).
 const PROP_KINDS := {"roofs": ["fence", "lantern"], "pines": ["stump", "ferns"], "reeds": ["deadtree", "pool"], "hills": ["rocks", "stump"],
@@ -1173,7 +1179,60 @@ func _draw_river(band: Rect2, rid: String, season: String) -> void:
 				draw_rect(Rect2(cx + j * 4.0 - 9.0, top + wh - hh, 4.0, 5.0), reed.darkened(0.35))
 
 
+## GFX-339: the data key of the pack sprite for a backdrop piece ("" when the kind has none, the procedural shape stays).
+## Looks up `backdrop_<kind>_<piece>_<season>` then `backdrop_<kind>_<piece>`.
+static func pack_piece_key(kind: String, piece: Dictionary, season: String) -> String:
+	var name := ""
+	match kind:
+		"pines":
+			name = "pines_broad" if piece.get("broad", false) else "pines_tree"
+		"reeds":
+			name = "reeds_tuft"
+		"crags":
+			name = "crags_rock"
+		"hills":
+			name = "hills_rock"
+		"roofs":
+			name = "roofs_house" if not piece.get("lantern", false) else ""
+	if name == "":
+		return ""
+	var sea := season.to_lower() if season != "" else "summer"
+	for key in ["backdrop_%s_%s" % [name, sea], "backdrop_%s" % name]:
+		if Sprites.texture(key) != null:
+			return key
+	return ""
+
+
+## GFX-339: draws one backdrop piece as a pack sprite (integer zoom, tinted toward the haze); false = use the procedural shape.
+func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: float, horizon: float, haze: Color, gseason: String) -> bool:
+	var key := pack_piece_key(kind, piece, gseason)
+	if key == "":
+		return false
+	var tex := Sprites.texture(key)
+	var z := 1.0 if kind == "roofs" else float(BACKDROP_ZOOM)  # a whole house at 2x would tower over the fighters
+	var tw := tex.get_width() * z
+	var th := tex.get_height() * z
+	var tint := Color.WHITE.lerp(haze, BACKDROP_HAZE)
+	if kind == "roofs":
+		x += w * 0.5
+	var back_y := horizon - 5.0 if piece.get("back", false) else horizon
+	draw_texture_rect(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), false, tint)
+	return true
+
+
+## GFX-339: pack prop sprite key for a foreground prop kind, "" when none.
+static func pack_prop_key(kind: String) -> String:
+	var key := "backdrop_prop_" + kind
+	return key if Sprites.texture(key) != null else ""
+
+
 func _draw_prop(kind: String, at: Vector2, ground: Color) -> void:
+	var pack := pack_prop_key(kind)
+	if pack != "":
+		var ptex := Sprites.texture(pack)
+		var pz := float(BACKDROP_ZOOM)
+		draw_texture_rect(ptex, Rect2(at.x - ptex.get_width() * pz * 0.5, at.y + 4.0 - ptex.get_height() * pz, ptex.get_width() * pz, ptex.get_height() * pz), false)
+		return
 	var dark := ground.darkened(0.6)
 	var wood := Color("6b4a2e")
 	match kind:
