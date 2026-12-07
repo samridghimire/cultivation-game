@@ -80,3 +80,15 @@ func test_tree_group_keys_and_fallback() -> void:
 				assert_true(absf(p.x) <= size.x / 2.0 and p.y <= size.y / 2.0, "inside the rect")
 	assert_true(PlaceArt.tree_group_spots("gather", size, "misty_forest", "Spring", 7).is_empty())
 	assert_true(PlaceArt.tree_group_spots("explore_woods", size, "", "Spring", 7).is_empty())
+
+
+## GFX-333: the quarry rubble is a pack-stone cluster inside its rect in every season, deterministic per seed.
+func test_rubble_rects() -> void:
+	var size := Vector2(110, 70)
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:
+		var a := PlaceArt.rubble_rects(size, "qingshi_village", season, 5)
+		assert_true(a.size() >= 1 and a.size() <= 4, season)
+		assert_eq(a, PlaceArt.rubble_rects(size, "qingshi_village", season, 5))
+		for m in a:
+			assert_true(Rect2(-size / 2.0, size).grow(0.5).encloses(m), "inside the rect")
+	assert_true(PlaceArt.rubble_rects(size, "", "Spring", 5).is_empty())

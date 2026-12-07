@@ -114,6 +114,15 @@ static func tree_group_spots(kind: String, size: Vector2, region_id: String, sea
 	return spots
 
 
+## GFX-333: the pack stones of a rubble place (centred rect coordinates); empty when the region has no `decor_rock` sprite.
+static func rubble_rects(size: Vector2, region_id: String, season: String, seed: int) -> Array[Rect2]:
+	var tex := Sprites.for_place("decor_rock", region_id, season)
+	if tex == null or region_id == "":
+		var none: Array[Rect2] = []
+		return none
+	return Scenery.rock_cluster(Rect2(-size / 2.0, size), tex.get_size(), Sprites.scale(), seed)
+
+
 ## GFX-100: a soft 2-step ground shadow under a building base (`base` = bottom-centre), 1.1x the footprint wide.
 static func contact_shadow(ci: CanvasItem, base: Vector2, width: float) -> void:
 	var seed_value := int(base.x) * 31 + int(base.y)
