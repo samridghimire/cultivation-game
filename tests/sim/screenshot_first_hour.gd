@@ -875,7 +875,7 @@ func _start() -> void:
 					tcard.close()
 					Engine.get_main_loop().root.get_node("EventBus").promotion_trial_lost.emit(tid, {"examiner": String(Sects.trial_foe(c, gs.data).get("name", "The examiner")),
 						"rank": (gs.data.sects[tid] as SectDef).rank_name(Sects.next_rank(c, gs.data)),
-						"advice": Sects.trial_advice(c, gs.data), "injuries": PackedStringArray(["Bruised ribs"]), "chance": 0.35,
+						"advice": Sects.trial_advice(c, gs.data), "injuries": PackedStringArray(["Bruised ribs"]), "chance": Combat.win_chance(c, gs.data, Sects.trial_foe(c, gs.data)),
 						"lesson": Sects.trial_lesson(c, gs.data), "learned": true})
 					hud.call("_drain_moments"), "close": tcard.close})
 			special = true
@@ -976,6 +976,7 @@ func _start() -> void:
 			(hud.get("_pending_moments") as Array).clear()  # skip the queued join card (WU-604)
 			pcard.close()
 			Sects.add_contribution(c, gs.data, 100000)
+			c.sect["rank"] = 1  # QA-245: Inner Disciple is won at the contest, not by contribution: set it for the perks card
 			gs.call("_post_promotion"), "close": pcard.close})
 		special = true
 	if OS.get_cmdline_user_args().has("--season-board"):  # WU-466: the village board's season task card
