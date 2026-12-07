@@ -133,7 +133,7 @@
 		"decor_tree_willow_withered_bone_marsh": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [64, 0, 32, 32], "pack": "ninja_adventure"},
 		"landmark_pine_withered_bone_marsh": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [0, 80, 64, 48], "pack": "ninja_adventure"},
 		"marsh_reed_withered_bone_marsh": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [48, 160, 16, 16], "pack": "ninja_adventure"},
-		"decor_rock_withered_bone_marsh": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [258, 130, 29, 30], "pack": "ninja_adventure"},
+		"decor_rock_withered_bone_marsh": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [273, 272, 14, 14], "pack": "ninja_adventure"},
 		"npc_elder_mo_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/OldMan3/SpriteSheet.png", "region": [0, 0, 16, 64], "frames": 4, "frame_axis": "y", "fps": 8, "pack": "ninja_adventure"},
 		"npc_elder_mo_idle_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/OldMan3/SpriteSheet.png", "region": [0, 0, 16, 16], "pack": "ninja_adventure"},
 		"npc_elder_mo_attack_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/OldMan3/SpriteSheet.png", "region": [0, 64, 16, 16], "pack": "ninja_adventure"},

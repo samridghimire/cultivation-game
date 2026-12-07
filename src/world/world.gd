@@ -2658,6 +2658,8 @@ func _draw_relief(map: Dictionary) -> void:
 		rng.seed = int(it["seed"])
 		match it["kind"]:
 			"ledge":
+				if _draw_rock_cluster(r, int(it["seed"]), false):
+					continue  # GFX-345: a few pack stones, not a flat grey bar
 				_draw_rock_band(r, int(it["seed"]), rock, winter, px)
 			"boulders":
 				if _draw_rock_cluster(r, int(it["seed"]), false):
@@ -4221,6 +4223,8 @@ func _draw_peak_ground(map: Dictionary) -> void:
 		var lip := Rect2(r.position.x, r.end.y - 3.0, r.size.x, 3.0) if top else Rect2(r.position.x, r.position.y, 3.0, r.size.y)
 		draw_rect(lip, Color(0.93, 0.96, 0.98) if winter else rock.lightened(0.25))
 	for t: Rect2 in _peak["terraces"]:
+		if _draw_rock_cluster(t.grow_individual(0, 10, 0, 6), int(t.position.x * 7.0 + t.position.y), false):
+			continue  # GFX-345: a row of pack stones, not a flat grey bar
 		draw_rect(Rect2(t.position.x, t.end.y - 2.0, t.size.x, 5.0), Color(0.08, 0.1, 0.13, 0.35))
 		draw_rect(t, rock.darkened(0.35))
 		draw_rect(Rect2(t.position.x, t.position.y, t.size.x, 4.0), Color(0.93, 0.96, 0.98) if winter else rock.lightened(0.2))

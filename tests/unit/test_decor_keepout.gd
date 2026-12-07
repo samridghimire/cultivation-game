@@ -53,3 +53,14 @@ func test_decor_keeps_off_places_paths_and_exits() -> void:
 		world.queue_free()
 		gs.end_session()
 	assert_true(bad.is_empty(), "decor on places/paths/exits: %s" % ["; ".join(bad)])
+
+
+## GFX-345: the marsh's decor stones are village-size (at most 32 px tall at their drawn scale), and its secret-realm gate
+## resolves the pack's gate sprite.
+func test_marsh_stones_are_village_size_and_gate_has_pack_art() -> void:
+	for season in SEASONS:
+		var r := Sprites.for_place("decor_rock", "withered_bone_marsh", season)
+		assert_true(r != null, "marsh rock " + season)
+		assert_true(r.get_size().y * float(Sprites.scale()) <= 32.0, "marsh stone too tall in " + season)
+	var keys := PackedStringArray(["place_" + PixelPlace.realm_kind("gate") + "_withered_bone_marsh", "place_" + PixelPlace.realm_kind("gate")])
+	assert_true(Sprites.first(keys) != null, "marsh gate resolves pack art")
