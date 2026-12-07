@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-07 [WU-717] Sect cards (joining, reports, the contest and the trial) show pixel-art disciples.
+- 2026-12-07 [SIM-095] First Foundation measured against the 900-day target: about 807 days for a guided player (measurement).
+- 2026-12-07 [SIM-097] The second sect rank measured: out of reach in five years for now (measurement).
+- 2026-12-07 [GFX-339] Duels and encounter cards show pixel-art pines, reeds, crags, hills and roofs behind the fighters.
+- 2026-12-07 [C-474] Hermit Zhi and Brother Heng become full friends, with birthdays, news, letters and lessons to teach.
+- 2026-12-07 [QA-260] Balance baseline refreshed after the contest sim and the two new villagers (measurement).
+- 2026-12-07 [GFX-337] The peaks lose their odd green lines and grey bars; terraces show pixel-art stones and grass.
+- 2026-12-07 [SIM-096] A Qi Refining disciple is never sent to the closed ridge road to cultivate (test).
+- 2026-12-07 [SECT-063] The outer contest pits you against named fellow disciples of your sect.
+- 2026-12-07 [SIM-094] The test player no longer waits weeks on a cure it can't afford (sim only).
+- 2026-12-07 [GFX-336] Qingshi's square tree and the marsh reeds are pixel art; the marsh's dark blobs are lighter peat.
+- 2026-12-07 [C-465] Villagers in each region work many trades (farmer, fisher, weaver, porter, tea seller ...).
 - 2026-12-07 [GFX-333] Misty Forest's Deep Woods and Herb Valley, and Qingshi's Old Quarry Tailings, are drawn in pixel art.
 - 2026-12-07 [WU-716] Name plates no longer sit on roofs, stalls or other place art.
 - 2026-12-06 [SIM-092] Why one test player climbs slowly: the weakest spiritual roots (measurement).

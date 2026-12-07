@@ -194,6 +194,13 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
 - END-001: Ascension is one more tribulation at Tribulation Transcendence Peak; failing the waves is a death like any
   lethal tribulation, success ends the save with the epilogue screen (END-001, END-002).
 
+### Planner defaults 2026-12-07 (say if any is wrong)
+- Sect rank 2 (Core Disciple / Blood Elder's Disciple / the Pavilion's rank 2): a diligent rank-1 disciple who meets the
+  monthly duty and takes the best missions reaches it about 2-3 years after rank 1, once at Foundation. SIM-097 found no sim
+  seed reaching it in 5 years (contribution 30-40% of 2500-3500); SIM-101 measures the earn rate, C-476 tunes the number.
+- The player's world sprite and portraits follow the chosen gender (GFX-342): one male and one female pack villager sheet,
+  sect colour kept as the sash line. Sect robes per sheet can come later.
+
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*
 1. **(F-005d) Pacing**: a sensible player reaches Core Formation at ~20 and Nascent Soul at ~36; content currently stops at Core. How long should each realm take? *QA-066 (2026-10-15): the curious sim waits ~45 days at the Qi Refining bottleneck and makes ~2 Foundation attempts at 38-55% with no pill (it costs 300 stones; players hold ~170). Agents added a small "lessons from failure" bonus (FOUND-003, +3% per failure, cap 9%) and taught the sim to save: 6 of 10 sim players now afford the pill (QA-072). QA-076: a player who keeps earning for up to 120 days at the bottleneck affords the pill in every seed that was short, so today the pill costs about 2-4 extra months. The pill price stays as is until you set the pacing.*

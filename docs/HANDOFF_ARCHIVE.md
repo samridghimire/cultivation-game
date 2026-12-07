@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-06 18:10
+- 14 landed (PERF-041, SIM-081, SECT-050, C-470, GUIDE-357, WU-715, GFX-330, SECT-051, GFX-328 part 1, C-464, C-471,
+  SIM-090, GFX-331, SIM-084). Review through 4ecebb83: two fixes in place, nothing filed. Claimed at 18:10: GFX-332,
+  PERF-042. WU-711's finished plate test is on `origin/claude/WU-711-plate-test` (43eba114).
+- Planner shots (1280x800, day 1 Spring, five regions): Qingshi fine, Elder Mo's plate shows. Peaks: big black-outlined
+  rock blobs, one on Pedlar Kong's stall, brown ridge spires -> GFX-334 (spec); Misty/marsh/Qingshi leftover clumps ->
+  GFX-333 (spec); plates on stall roofs -> WU-716.
+- SECT-050 left the sim unable to reach rank 1 (never enters the contest) -> SIM-093 (spec), then C-472 tunes the contest;
+  GUIDE-358 (spec) ports the trial Prepare line to the contest. SIM-084 found the long weeks are honest season loops
+  (not filed). Owner items: none blocking.
+
 ## Planner 2026-12-06 12:10
 - 8 landed (PERF-040, GFX-326, SIM-089, C-469, GFX-327, GUIDE-356, GFX-329, WU-714). Review through 82ad809f: three fixes in
   place, nothing filed. Claimed at 12:10: SECT-050 (w3 has a finished commit), C-470, GFX-328, PERF-041. WU-711 lapsed

@@ -3,9 +3,17 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-06 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-07 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-081 | systems | First-hour sections refreshed; medians unchanged. Worst first stage and late friend -> SIM-094; Foundation sections -> SIM-095. |
+| WU-714 | world-ui | Spawn rect test covers Herb Slope, Meditation Rock, bounty board, recruitment hall, Headman Zhou at 1280x800/720; nothing moved. Elder Mo -> WU-715. |
+| GFX-329 | world-ui | Pooled villager foes draw their pack sheet and strike frame on the duel stage. Named-NPC strike column and rest frame -> GFX-331. |
+| GUIDE-356 | systems | Best-buy line and clinic heal line name the keeper (`Guidance.place_with_keeper`). Pill and remedy lines -> GUIDE-357. |
+| GFX-327 | world-ui | Azure Peak and Myriad Peaks Ridge trees, groves and boulders from TilesetNature, four seasons. Cliffs, mounds, Autumn frost -> GFX-330. |
+| C-469 | content | Named the recurring speaking folk in 16 encounters (Granny Shan, Ferryman Kuang, Old Ge ...). Ghost/mortal ferryman split and the rest -> C-471. |
+| SIM-089 | systems | Sim heals far when the clinic here fails; seed 4 injury stretch gone. Seed 4 Foundation wait at 33% odds -> SIM-090. |
+| GFX-326 | world-ui | Duel stage: people at one integer zoom, beasts sized from it, fallen bodies and Defeated plate inside the stage. Defeat/python shots -> QA-259. |
 | PERF-040 | systems | Memos on qi_pill_offer_near, first_gear_hint, fighting_hint: repeat hints() 4-6 ms (was 18-85). Cold miss -> PERF-042. |
 | WU-713 | world-ui | Pack facesets on the friend scene, thanks, letter, aid and meditation cards (`PortraitBox`, `Npc.face_for_id`). Shots -> QA-259. |
 | C-009b | content | Young Mist Wolf (0.8) in forest_wolf, Mist Fox 0.7, Spear Deserter 0.75: QR3 first fights wolf 6% -> 53%, fox 1% -> 69%; baseline refreshed. Drift check -> QA-256. |
