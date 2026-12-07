@@ -678,8 +678,15 @@ func _validate_world() -> void:
 			load_errors.append("Region '%s' discovery '%s' must be a discovery_only encounter" % [region["id"], region["discovery"]])
 		if region.has("discovery_rumor") and not (region.has("discovery") and region["discovery_rumor"] is String and (region["discovery_rumor"] as String).strip_edges() != ""):
 			load_errors.append("Region '%s' discovery_rumor must be a non-empty string and needs a discovery" % region["id"])
-		if region.has("folk_role") and not (region["folk_role"] is String and (region["folk_role"] as String).strip_edges() != "" and (region["folk_role"] as String).length() <= 14):
-			load_errors.append("Region '%s' folk_role must be a non-empty string of at most 14 characters" % region["id"])
+		if region.has("folk_role"):
+			var fr: Variant = region["folk_role"]
+			var roles: Array = fr if fr is Array else [fr]
+			var fr_ok: bool = not (fr is Array) or (roles.size() >= 2 and roles.size() <= 4)
+			for r: Variant in roles:
+				if not (r is String and (r as String).strip_edges() != "" and (r as String).length() <= 14):
+					fr_ok = false
+			if not fr_ok:
+				load_errors.append("Region '%s' folk_role must be a non-empty string of at most 14 characters, or a list of 2-4 of them" % region["id"])
 		if region.has("short_name") and not (region["short_name"] is String and (region["short_name"] as String).strip_edges() != "" and (region["short_name"] as String).length() <= 14):
 			load_errors.append("Region '%s' short_name must be a non-empty string of at most 14 characters" % region["id"])
 		if region.has("first_visit") and not (region["first_visit"] is String and (region["first_visit"] as String).strip_edges() != ""):

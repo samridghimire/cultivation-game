@@ -1068,9 +1068,19 @@ static func world_title_short(c: CharacterData, player: CharacterData, data: Gam
 
 
 ## WU-707: the near plate of a generated mortal adult: "Name (Forager)" when the region has a `folk_role`, else "Name".
-static func folk_role_text(name: String, region: Dictionary) -> String:
-	var role := String(region.get("folk_role", ""))
+## C-465: `folk_role` may be a list; the role is `roles[hash(id) % size]`, so one person always keeps one trade.
+static func folk_role_text(name: String, region: Dictionary, id: String = "") -> String:
+	var role := folk_role_of(region, id)
 	return name if role == "" else "%s (%s)" % [name, role]
+
+
+## C-465: the role of the person `id` in `region` ("" when the region names none).
+static func folk_role_of(region: Dictionary, id: String) -> String:
+	var raw: Variant = region.get("folk_role", "")
+	if raw is Array:
+		var roles: Array = raw
+		return "" if roles.is_empty() else String(roles[id.hash() % roles.size()])
+	return String(raw)
 
 
 ## One sentence describing a generated NPC as the player sees them.
