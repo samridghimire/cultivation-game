@@ -84,6 +84,9 @@ func open(welcome: Dictionary, color: Color = UIStyle.ACCENT, sect_id: String = 
 	if String(welcome.get("home_region_name", "")) != "":
 		lines.append(home_line(welcome))
 	lines.append(String(welcome.get("duty", "")))
+	var elder := _elder_line(sect_id, "join")  # C-480
+	if elder != "":
+		lines.append(elder)
 	for perk in welcome.get("perks", PackedStringArray()):
 		lines.append("- %s" % perk_line(String(perk)))
 	for line in lines:
@@ -95,6 +98,13 @@ func open(welcome: Dictionary, color: Color = UIStyle.ACCENT, sect_id: String = 
 	_step.visible = true
 	visible = true
 	_button.grab_focus.call_deferred()
+
+
+## C-480: the sect's elder line `key` ("<Elder name>: ..."), "" when the sect has none (the card keeps its own text).
+static func _elder_line(sect_id: String, key: String) -> String:
+	if sect_id == "" or not GameState.has_session():
+		return ""
+	return Sects.elder_line(GameState.data, sect_id, key, GameState.player.name)
 
 
 ## WU-603: promotion mode. `summary` is Sects.promotion_summary; `sect_name` leads the card; `has_next` is false at the top rank.
@@ -120,6 +130,13 @@ func open_promotion(sect_name: String, summary: Dictionary, has_next: bool, colo
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(WRAP_WIDTH, 0)
 		_rows.add_child(l)
+	if GameState.has_session() and GameState.player.sect.has("rank") and GameState.data.sects.has(sect_id):  # C-480: a trial rank
+		var rk := int(GameState.player.sect["rank"])
+		var ranks := (GameState.data.sects[sect_id] as SectDef).ranks
+		if rk >= 0 and rk < ranks.size() and String(ranks[rk].get("trial", "")) != "":
+			var win_line := _elder_line(sect_id, "trial_win")
+			if win_line != "":
+				_add_row(win_line)
 	var needs := String(summary.get("next_needs", ""))
 	if has_next:
 		_step.text = "Next rank: %s" % (needs if needs != "" else "a trial awaits")
@@ -144,6 +161,9 @@ func open_report(sect_name: String, rank_name: String, line: String, items: Arra
 	_add_vignette("report", color, sect_id)
 	if line != "":
 		_add_row("\"%s\"" % line)
+	var elder := _elder_line(sect_id, "report")  # C-480
+	if elder != "":
+		_add_row(elder)
 	if not items.is_empty():
 		_add_row("Received:")
 		for it: Array in items:

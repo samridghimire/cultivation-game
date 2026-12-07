@@ -2613,7 +2613,7 @@ func _drain_moments() -> void:
 			_play_sect_lecture(String(m["sect_id"]), m.get("result", {}))
 		"trial_lost":
 			var lost_sect := String(m["sect_id"])
-			_trial_card.open_lost(GameState.data.sects[lost_sect].name, m.get("info", {}), _sect_color(lost_sect))
+			_trial_card.open_lost(GameState.data.sects[lost_sect].name, m.get("info", {}), _sect_color(lost_sect), lost_sect)
 			_update_modal()
 		"trial_return":
 			_return_from_trial(String(m.get("to", "")))

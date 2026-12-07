@@ -37,6 +37,8 @@ var court_drill: Dictionary = {}
 var welcome: Dictionary = {}
 ## WU-719: the sect's named elders by card role {hall, examiner} -> npc id (npcs.json); {} = none.
 var elders: Dictionary = {}
+## C-480: the elders' card lines {join, report, trial_win, trial_lose, contest_open} -> text; {} = none.
+var elder_lines: Dictionary = {}
 var sect_mate_asks: Array = []  ## C-439: this sect's own favor asks (family.json asks shape)
 
 
@@ -66,6 +68,7 @@ static func from_dict(d: Dictionary) -> SectDef:
 	s.home_region = String(d.get("home_region", ""))
 	s.welcome = d.get("welcome", {})
 	s.elders = d.get("elders", {})
+	s.elder_lines = d.get("elder_lines", {})
 	s.sect_mate_asks = d.get("sect_mate_asks", [])
 	return s
 

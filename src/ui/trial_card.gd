@@ -169,7 +169,7 @@ static func _perk_text(c: CharacterData, data: GameData, sect: SectDef, rank: in
 
 ## WU-614: the result mode after a lost trial: the examiner lowers the wooden sword, what you lacked, any injury,
 ## the odds now and one "Back" button (focused). `info` is the promotion_trial_lost payload.
-func open_lost(sect_name: String, info: Dictionary, color: Color = UIStyle.ACCENT) -> void:
+func open_lost(sect_name: String, info: Dictionary, color: Color = UIStyle.ACCENT, sect_id: String = "") -> void:
 	_title.text = sect_name
 	_title.add_theme_color_override("font_color", color)
 	_banner.color = color
@@ -184,7 +184,7 @@ func open_lost(sect_name: String, info: Dictionary, color: Color = UIStyle.ACCEN
 	_odds.remove_theme_color_override("font_color")
 	_fill_prep(PackedStringArray([lines[1]]) if lines[1] != "" else PackedStringArray())
 	_safe.text = lines[2]
-	_perks.text = ""
+	_perks.text = SectCard._elder_line(sect_id, "trial_lose")  # C-480: the examiner speaks, "" falls back to nothing
 	var learned := lost_lesson_line(info)  # WU-624
 	if learned != "":
 		_perks.text = (_perks.text + "\n" + learned).strip_edges()

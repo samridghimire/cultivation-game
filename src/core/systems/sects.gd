@@ -3,6 +3,7 @@ extends RefCounted
 ## Joining, leaving, contribution and rank within sects, and sect missions
 ## (data/sect_missions.json). A character with no sect is a rogue cultivator.
 
+const ELDER_LINE_KEYS: Array[String] = ["join", "report", "trial_win", "trial_lose", "contest_open"]  # C-480
 const MISSION_KINDS: Array[String] = ["gather", "hunt", "deliver", "guard"]
 
 
@@ -1182,7 +1183,32 @@ static func validate_elders(data: GameData) -> PackedStringArray:
 				errors.append("Sect '%s' elders role '%s' must be hall or examiner" % [sect_id, role])
 			elif not data.npcs.has(String(e[role])):
 				errors.append("Sect '%s' elders.%s '%s' is not an npc" % [sect_id, role, e[role]])
+		var lines: Dictionary = (data.sects[sect_id] as SectDef).elder_lines
+		for key: String in lines:
+			if not ELDER_LINE_KEYS.has(key):
+				errors.append("Sect '%s' elder_lines key '%s' is not one of %s" % [sect_id, key, ELDER_LINE_KEYS])
+				continue
+			var text := String(lines[key])
+			if text.is_empty() or text.length() > 120:
+				errors.append("Sect '%s' elder_lines.%s needs 1-120 chars" % [sect_id, key])
+			var role: String = "hall" if key == "join" or key == "report" else "examiner"
+			if not e.has(role):
+				errors.append("Sect '%s' elder_lines.%s needs an elders.%s" % [sect_id, key, role])
+			elif data.npcs.has(String(e[role])) and data.realm_index_of(String(data.npcs[String(e[role])].get("realm", ""))) <= data.realm_index_of("foundation_establishment"):
+				errors.append("Sect '%s' elders.%s must be above Foundation" % [sect_id, role])
 	return errors
+
+
+## C-480: "<Elder name>: line" for the sect's elder line `key` ({player} filled); "" when the sect has none (callers fall back).
+static func elder_line(data: GameData, sect_id: String, key: String, player_name: String) -> String:
+	if not data.sects.has(sect_id):
+		return ""
+	var def: SectDef = data.sects[sect_id]
+	var text := String(def.elder_lines.get(key, ""))
+	var npc := def.elder_npc("hall" if key == "join" or key == "report" else "examiner")
+	if text == "" or not data.npcs.has(npc):
+		return ""
+	return "%s: %s" % [String(data.npcs[npc].get("name", npc)), text.replace("{player}", player_name)]
 
 
 static func validate_year_ends(data: GameData) -> PackedStringArray:

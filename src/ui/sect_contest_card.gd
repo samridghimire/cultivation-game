@@ -135,6 +135,9 @@ func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.A
 	_odds.text = "First bout vs %s. %s" % [Sects.contest_foe_short(foe) if not foe.is_empty() else "a rival", TrialCard.odds_line(chance)]
 	_odds.add_theme_color_override("font_color", TrialCard.odds_color(chance))
 	_note.text = TrialCard.SAFE_LINE + " You fight until you lose; each win pays its prize."
+	var judge_line := SectCard._elder_line(String(c.sect["id"]), "contest_open")  # C-480
+	if judge_line != "":
+		_note.text = judge_line + "\n" + _note.text
 	_enter_button.visible = true
 	_back_button.text = "Not yet"
 	visible = true

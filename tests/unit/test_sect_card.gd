@@ -289,3 +289,31 @@ func test_each_sect_resolves_named_elders() -> void:
 	assert_eq(halls.size(), gs.data.sects.size(), "no two sects share a hall elder")
 	assert_eq(SectCard.SectVignette.elder_prefix("no_such_sect", "hall"), "", "an unknown sect falls back to today's figure")
 	gs.end_session()
+
+
+## C-480: each sect's elder lines resolve to "<Elder name>: line", are used by the cards, and a sect without them falls back.
+func test_elder_lines_used_and_fallback() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs := root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Lin", gs.data, seeded_rng(5), "male"))
+	for sect_id: String in gs.data.sects:
+		var def: SectDef = gs.data.sects[sect_id]
+		for key: String in Sects.ELDER_LINE_KEYS:
+			var line := Sects.elder_line(gs.data, sect_id, key, "Lin")
+			assert_true(line.contains(": "), "%s %s has a named line" % [sect_id, key])
+			assert_false(line.contains("{player}"), "%s %s fills {player}" % [sect_id, key])
+		assert_true(Sects.elder_line(gs.data, sect_id, "join", "Lin").begins_with(String(gs.data.npcs[def.elder_npc("hall")].name)), "%s join is the hall elder's" % sect_id)
+	var sect_id: String = gs.data.sects.keys()[0]
+	var card := SectCard.new()
+	root.add_child(card)
+	card.open_report("S", "Outer", "Welcome.", [], PackedStringArray(), gs.data, Color.WHITE, sect_id)
+	assert_true(card.all_text().contains(Sects.elder_line(gs.data, sect_id, "report", "Lin")), "the report card shows the hall elder's line")
+	var def0: SectDef = gs.data.sects[sect_id]
+	var saved := def0.elder_lines
+	def0.elder_lines = {}
+	assert_eq(Sects.elder_line(gs.data, sect_id, "join", "Lin"), "", "no lines: empty, the card keeps its own text")
+	card.open_report("S", "Outer", "Welcome.", [], PackedStringArray(), gs.data, Color.WHITE, sect_id)
+	assert_true(card.all_text().contains("Welcome."), "the fallback card still reads")
+	def0.elder_lines = saved
+	card.free()
+	gs.end_session()
