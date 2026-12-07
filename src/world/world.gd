@@ -2031,14 +2031,13 @@ func _draw_square_tree_pack(tp: Vector2) -> bool:
 		return false
 	var k := float(Sprites.scale())
 	var foot := tp + Vector2(0, 16)
-	var rsz := rock.get_size() * k
+	var rsz := rock.get_size() * k * PlaceArt.SQUARE_STONE_SCALE
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|square_tree" % rid)
 	var tsz := tree.get_size() * k
 	PlaceArt.contact_shadow(self, foot, tsz.x * 0.6)
 	draw_texture_rect(tree, Rect2(foot - Vector2(tsz.x / 2.0, tsz.y), tsz), false)
-	var spots: Array[Vector2] = [Vector2(-50, 12), Vector2(48, 14), Vector2(8, 26)]
-	for sp in spots:
+	for sp in PlaceArt.SQUARE_STONE_SPOTS:
 		var rp := foot + sp + Vector2(rng.randf_range(-3.0, 3.0), 0.0)
 		PlaceArt.contact_shadow(self, rp, rsz.x)
 		draw_texture_rect(rock, Rect2(rp - Vector2(rsz.x / 2.0, rsz.y), rsz), false)

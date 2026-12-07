@@ -74,6 +74,12 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, color: Color, acti
 			ci.draw_rect(Rect2(-h, size), color.darkened(0.5), false, 2.0)
 
 
+## QA-261: the square tree's three stones, offsets from the tree foot; their bottoms stay above the road below the square.
+## Half the pixel scale: full-size stones would reach the road and the neighbouring plots.
+const SQUARE_STONE_SCALE := 0.5
+const SQUARE_STONE_SPOTS: Array[Vector2] = [Vector2(-50, 6), Vector2(48, 8), Vector2(8, 18)]
+
+
 ## GFX-333: a woods site (explore_woods*) drawn as 2-3 of the region's pack trees in a tight seeded group inside the
 ## place rect, bottoms on the rect's lower half, back to front. False (nothing drawn) when no pack tree resolves.
 static func draw_tree_group(ci: CanvasItem, kind: String, size: Vector2, region_id: String, season: String, seed: int) -> bool:
