@@ -189,6 +189,8 @@ static var friend_tally := {"first_congrat": -1, "meds": 0}
 static var prepare_policy := true
 ## GUIDE-279: print each week's top 4 hint lines and the action taken, until the first win (first_hour_presses.gd --trace=<seed>).
 static var trace_first_win := false
+## SIM-102: --trace-tier2=<seed> (first_hour_presses.gd): each week's top 4 lines and action until the first tier-2 friend.
+static var trace_tier2 := false
 ## FOLK-042: --trace-friend=<seed>: one line per week from Close friend until Sworn friend (see _trace_friend_week).
 static var trace_friend := false
 ## GUIDE-280: when set, every hints week appends {day, acted, line, top} here (quiet_stretches.gd --weeks prints the longest stretch's weeks).
@@ -2597,7 +2599,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					print("  [SIM-058] day %d (main loop) %s -> %s" % [day, line.substr(0, 90), acted if acted != "" else "no action"])
 			if acted != "":
 				acted_line = line
-				tries[line] = int(tries.get(line, 0)) + 1
+				if acted != "lend":  # SIM-102: a lend that raised favor is progress, not a futile try (the card line reads the same each week, so 3 lends used to retire it at favor ~21 of 40)
+					tries[line] = int(tries.get(line, 0)) + 1
 				break
 			skipped.append(line)
 		if acted == "":
@@ -2632,6 +2635,15 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			for line: String in _next_steps(gs, c, day).slice(0, 4):
 				shown.append(line.substr(0, 90))
 			print("  day %3d | acted %-9s on %s\n           top4: %s" % [day, acted if acted != "" else "(idle)", acted_line.substr(0, 70), "\n                 ".join(shown)])
+		if trace_tier2 and not press_log["first"].has("friend_tier2"):
+			var shown2: Array[String] = []
+			for line2: String in _next_steps(gs, c, day).slice(0, 4):
+				shown2.append(line2.substr(0, 90))
+			var fav := ""
+			for nid: String in gs.npc_favor:
+				if int(gs.npc_favor[nid]) >= 20:
+					fav += "%s %d, " % [nid, int(gs.npc_favor[nid])]
+			print("  day %3d | %s | acted %-9s on %s | favors %s\n           top4: %s" % [day, String(gs.current_region), acted if acted != "" else "(idle)", acted_line.substr(0, 70), fav, "\n                 ".join(shown2)])
 		if trace_friend:
 			_trace_friend_week(gs, c, day, acted, acted_line)
 		if acted == "prepare":

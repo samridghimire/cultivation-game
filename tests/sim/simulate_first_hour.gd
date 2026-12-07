@@ -891,6 +891,8 @@ func _run_firsts(args: Array) -> void:
 	var months := nums[1] if nums.size() > 1 else 6
 	FirstHour.hints_policy = true
 	FirstHour.start_region = ""
+	for a_start: String in args:  # SIM-102: --start=<region_id> / --join=<sect_id> work with --firsts too
+		FirstHour.parse_start_arg(a_start)
 	FirstHour.sect_report = true
 	var trips_on := args.has("--trips")  # SIM-065/SIM-082: list every leg in the window (from, to, the card line, what came next)
 	var trips_min := 0  # SIM-082: --trips-min=<days> hides shorter legs (default: every leg)

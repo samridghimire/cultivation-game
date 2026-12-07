@@ -29,6 +29,9 @@ func _run() -> void:
 		if a.begins_with("--trace-friend="):
 			trace_seed = int(a.substr(15))
 			FirstHour.trace_friend = true
+		if a.begins_with("--trace-tier2="):
+			trace_seed = int(a.substr(14))
+			FirstHour.trace_tier2 = true
 		if a.begins_with("--starts="):
 			starts = Array(a.substr(9).split(","))
 		FirstHour.parse_start_arg(a)
@@ -50,7 +53,7 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 		var start_day: int = clock.total_days
 		if trace_seed >= 0 and s != trace_seed:
 			continue
-		FirstHour.trace_first_win = trace_seed >= 0 and not FirstHour.trace_friend
+		FirstHour.trace_first_win = trace_seed >= 0 and not FirstHour.trace_friend and not FirstHour.trace_tier2
 		FirstHour.play(gs, clock, s, months)
 		var first: Dictionary = FirstHour.press_log["first"]
 		if first.has("first_win"):
@@ -58,6 +61,10 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 			print("seed %d first_win day %d" % [s, fw - start_day if start_day <= fw else fw])
 		if first.has("first_stage"):  # SIM-099: per-seed first stage day, to find the slow seeds
 			print("seed %d first_stage day %d" % [s, int(first["first_stage"]["day"]) - start_day if start_day <= int(first["first_stage"]["day"]) else int(first["first_stage"]["day"])])
+		var t2 := "never"  # SIM-102: per-seed day of the first tier-2 friend, to find the late seeds
+		if first.has("friend_tier2"):
+			t2 = str(int(first["friend_tier2"]["day"]) - start_day if start_day <= int(first["friend_tier2"]["day"]) else int(first["friend_tier2"]["day"]))
+		print("seed %d friend_tier2 day %s" % [s, t2])
 		for m in FirstHour.MILESTONES:
 			if first.has(m):
 				presses[m].append(int(first[m]["presses"]))
