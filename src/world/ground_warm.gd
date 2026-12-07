@@ -26,7 +26,7 @@ static func life_for(region: Dictionary, sc: float) -> Dictionary:
 	for r in worn:
 		avoid.append(r)
 	var trails: Array = []
-	if str(map.get("ground_style", "grass")) == "scree":
+	if str(map.get("ground_style", "grass")) == "scree" and bool(map.get("side_trails", false)):  # GFX-337: off by default, they read as ghost L-lines
 		trails = _trails(map, region.get("places", []), sc)  # GFX-279
 	return {"avoid": avoid, "worn": worn, "trails": trails, "path_color": Color(map.get("path_color", "8a7350")), "speckle": float(map.get("speckle", 1.0)), "alpine_meadow": map.get("alpine_meadow", false)}
 

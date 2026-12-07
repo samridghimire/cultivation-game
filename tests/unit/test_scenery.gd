@@ -1311,3 +1311,11 @@ func test_peak_rocks_clear_of_places() -> void:
 			for b in blockers:
 				assert_false(m.intersects(b), "%s rock %s over %s" % [rid, m, b])
 	assert_true(Sprites.texture("place_ridge") != null and Sprites.texture("place_ridge_alt") != null, "ridge keys")
+
+
+## GFX-337: the peaks' decor rock and flower keys resolve in every season (terrace tufts and stones, decor clearance use them).
+func test_peak_terrace_and_decor_keys_resolve() -> void:
+	for rid in ["azure_peak", "myriad_peaks_ridge"]:
+		for season in ["Spring", "Summer", "Autumn", "Winter"]:
+			assert_true(Sprites.for_place("decor_rock", rid, season) != null, "%s rock %s" % [rid, season])
+			assert_true(Sprites.for_place("decor_flower", rid, "Spring") != null, "%s flower" % rid)

@@ -912,6 +912,10 @@ func _filter_pack_trees(decor: Array[Dictionary]) -> Array[Dictionary]:
 			var sz := _tree_sprite_size(d)
 			if sz != Vector2.ZERO and not Scenery.tree_clear(d["pos"], sz, blockers):
 				continue
+		elif str(d["kind"]) == "rock":  # GFX-337: decor stones keep clear of stalls and place art like trees do
+			var rtex := _decor_sprite(d)
+			if rtex != null and not Scenery.tree_clear(d["pos"], rtex.get_size() * float(Sprites.scale()), blockers):
+				continue
 		out.append(d)
 	return out
 
@@ -2919,6 +2923,9 @@ func _draw_terrace_places() -> void:
 		var plant := Scenery.crop_color(String(GroundTiles.ground_season(_season, _region.get("map", {}))))
 		var variant := Scenery.terrace_variant(String(place.get("display_name", "")))
 		var plant_cols := Scenery.terrace_plant_colors(variant, plant, tint)
+		var rid := str(_region.get("id", ""))
+		var tuft := Sprites.for_place("decor_flower", rid, _season) if variant != "scorched" and not snowy else null
+		var stone := Sprites.for_place("decor_rock", rid, _season)
 		for i in bands.size():
 			var poly := bands[i]
 			var earth := Scenery.terrace_earth(ground, i, snowy)
@@ -2938,6 +2945,11 @@ func _draw_terrace_places() -> void:
 				lip.append(poly[q] + Vector2(0, -2.0))
 				lip_cols.append(Color(earth.darkened(0.35), 0.85 * Scenery.terrace_end_alpha(poly[q].x, left, right)))
 			draw_polyline_colors(lip, lip_cols, 4.0)  # GFX-167: the riser under each band's lit top
+			if stone != null:  # GFX-337: a pack stone at each end of the step, so it reads as a stepped stone row
+				var ssz := stone.get_size() * float(Sprites.scale()) * 0.5
+				for end_pt: Vector2 in [poly[poly.size() - 1], poly[half]]:
+					var ep := end_pt + Vector2(6.0 if end_pt.x < left + 20.0 else -6.0, 0.0)
+					draw_texture_rect(stone, Rect2(ep - Vector2(ssz.x / 2.0, ssz.y), ssz), false)
 			for crop: Dictionary in Scenery.terrace_crops(poly, seed_value + i * 101):
 				var p: Vector2 = crop["pos"]
 				if variant == "orchid":  # GFX-310: buds, bloom, dry stalks, bare beds by season
@@ -2948,6 +2960,11 @@ func _draw_terrace_places() -> void:
 				if snowy:  # GFX-166: only the tinted tufts show through the snow, as small buried humps
 					if bool(crop["tinted"]):
 						draw_rect(Rect2(p.x, p.y - 1.0, 3.0, 2.0), Color("e9f1f8"))
+				elif tuft != null and bool(crop["tinted"]):  # GFX-337: a pack flower/herb tuft instead of the dotted crop
+					var tsz := tuft.get_size() * float(Sprites.scale())
+					draw_texture_rect(tuft, Rect2(p + Vector2(-tsz.x / 2.0, 2.0 - tsz.y), tsz), false)
+				elif tuft != null:
+					pass
 				else:
 					var col: Color = plant_cols[0] if bool(crop["tinted"]) else plant_cols[1]
 					if variant == "scorched" and i != 1:
@@ -4219,16 +4236,7 @@ func _draw_peak_ground(map: Dictionary) -> void:
 
 ## GFX-210: the rock ledge band north of the road, its stream cascades and the boulders at its foot (draw-only).
 func _draw_peak_ledge(rock: Color, winter: bool) -> void:
-	for l: Dictionary in _peak.get("ledges", []):
-		var r: Rect2 = l["rect"]
-		var rng := RandomNumberGenerator.new()
-		rng.seed = int(l["seed"])
-		draw_rect(Rect2(r.position.x - 2.0, r.end.y, r.size.x + 4.0, 8.0), Color(0.08, 0.1, 0.13, 0.4))
-		draw_rect(r, rock.darkened(0.5))
-		draw_rect(Rect2(r.position.x, r.position.y + 5.0, r.size.x, r.size.y - 5.0), rock.darkened(0.35))
-		draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 5.0), Color(0.93, 0.96, 0.98) if winter else rock.lightened(0.2))
-		for k in int(r.size.x / 20.0):
-			draw_rect(Rect2(r.position.x + rng.randf() * (r.size.x - 8.0), r.position.y + 6.0 + rng.randf() * 6.0, 8.0, 2.0), rock.darkened(0.6))
+	# GFX-337: the flat grey ledge bars are gone (pure decoration); the boulders at their foot stay
 	for b: Dictionary in _peak.get("boulders", []):
 		var p: Vector2 = b["pos"]
 		var rad: float = b["r"]

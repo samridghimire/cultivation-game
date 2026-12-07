@@ -95,8 +95,12 @@ func test_scree_region_has_trails() -> void:
 		return
 	var a := GroundWarm.life_for(azure, 1.0)
 	var b := GroundWarm.life_for(azure, 1.0)
-	assert_true((a["trails"] as Array).size() > 0, "azure_peak has side paths")
-	assert_eq(a["trails"], b["trails"])
+	assert_eq((a["trails"] as Array).size(), 0, "GFX-337: no ghost L-lines unless map.side_trails")
+	var withtr: Dictionary = azure.duplicate(true)
+	withtr["map"]["side_trails"] = true
+	var c := GroundWarm.life_for(withtr, 1.0)
+	assert_true((c["trails"] as Array).size() > 0, "azure_peak side paths when enabled")
+	assert_eq(c["trails"], GroundWarm.life_for(withtr, 1.0)["trails"])
 	var qingshi: Dictionary = gd.regions.get("qingshi_village", {})
 	if not qingshi.is_empty():
 		assert_eq((GroundWarm.life_for(qingshi, 1.0)["trails"] as Array).size(), 0)
