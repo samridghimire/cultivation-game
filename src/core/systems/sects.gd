@@ -8,6 +8,16 @@ const MISSION_KINDS: Array[String] = ["gather", "hunt", "deliver", "guard"]
 
 
 ## The region a sect calls home (TRAV-004); "" for a rogue, an unknown sect or one with none.
+## SECT-064: the quiet-chamber density a member gets in `region_id` (0.0 when none applies).
+static func hall_density(data: GameData, c: CharacterData, region_id: String) -> float:
+	if c == null or c.is_rogue():
+		return 0.0
+	var def: SectDef = data.sects.get(String(c.sect.get("id", "")))
+	if def == null or def.hall_qi_density <= 0.0 or def.home_region != region_id:
+		return 0.0
+	return def.hall_qi_density
+
+
 static func home_region(data: GameData, sect_id: String) -> String:
 	var def: SectDef = data.sects.get(sect_id)
 	return def.home_region if def != null else ""

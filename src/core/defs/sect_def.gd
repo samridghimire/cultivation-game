@@ -10,6 +10,8 @@ var min_alignment := -1000
 var max_alignment := 1000
 var min_realm := "mortal"
 var cultivation_bonus := 1.0
+## SECT-064: qi density of the sect's quiet chamber at its home hall (0 = none); members see max(region, this).
+var hall_qi_density := 0.0
 var favored_professions: PackedStringArray = []
 var ranks: Array[Dictionary] = []  # [{name, contribution, min_realm?, trial?, stipend?, monthly_duty?}], ascending
 var robe_color := ""  # hex; "" = the default rogue robe
@@ -66,6 +68,7 @@ static func from_dict(d: Dictionary) -> SectDef:
 	s.outing = d.get("outing", {})
 	s.year_end = d.get("year_end", {})
 	s.home_region = String(d.get("home_region", ""))
+	s.hall_qi_density = float(d.get("hall_qi_density", 0.0))
 	s.welcome = d.get("welcome", {})
 	s.elders = d.get("elders", {})
 	s.elder_lines = d.get("elder_lines", {})

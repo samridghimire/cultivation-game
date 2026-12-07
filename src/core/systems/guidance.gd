@@ -1199,7 +1199,7 @@ static func _remedy_region(c: CharacterData, data: GameData, region_id: String) 
 		var d := int(days_map[r])
 		if r == region_id or d > LIFE_REMEDY_REGION_DAYS:
 			continue
-		var dens := Exploration.qi_density(data, r)
+		var dens := Exploration.qi_density(data, r, {}, -1, c)
 		if dens <= here:
 			continue
 		var need := Cultivation.years_to_next_realm(c, data, dens)
@@ -1211,8 +1211,8 @@ static func _remedy_region(c: CharacterData, data: GameData, region_id: String) 
 			best_id = r
 	if best_id == "":
 		return ""
-	var years := ceili(Cultivation.years_to_next_realm(c, data, Exploration.qi_density(data, best_id)))
-	return "Cultivate in %s (qi x%s): ~%d yrs" % [Exploration.region_name(data, best_id), String.num(Exploration.qi_density(data, best_id), 2), years]
+	var years := ceili(Cultivation.years_to_next_realm(c, data, Exploration.qi_density(data, best_id, {}, -1, c)))
+	return "Cultivate in %s (qi x%s): ~%d yrs" % [Exploration.region_name(data, best_id), String.num(Exploration.qi_density(data, best_id, {}, -1, c), 2), years]
 
 
 static func _remedy_practise(c: CharacterData, data: GameData) -> String:

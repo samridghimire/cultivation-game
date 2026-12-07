@@ -717,3 +717,29 @@ func test_by_contest_validation() -> void:
 	assert_false(Sects.validate_ranks(d).is_empty(), "no contest")
 	d.sects["azure_cloud_sect"].contest = contest
 	assert_true(Sects.validate_ranks(d).is_empty())
+
+
+func test_hall_chamber_density_for_members_only() -> void:
+	var d := data()
+	var c := new_character()
+	var base := Exploration.effective_density(d, "fallen_star_market", {}, 0, [], c)
+	assert_almost_eq(Exploration.qi_density(d, "fallen_star_market", {}, 0, c), 1.1, 0.001)
+	c.sect = {"id": "myriad_treasure_pavilion", "rank": 0}
+	assert_almost_eq(Exploration.qi_density(d, "fallen_star_market", {}, 0, c), 2.2, 0.001)
+	assert_true(Exploration.effective_density(d, "fallen_star_market", {}, 0, [], c) > base * 1.9)
+	assert_true(Exploration.qi_flag_reasons(d, "fallen_star_market", {}, 0, c).has("sect chamber"))
+	assert_eq(Exploration.qi_density(d, "fallen_star_market", {}, 0, null), Exploration.qi_density(d, "fallen_star_market", {}, 0, new_character()))
+	var other := Exploration.qi_density(d, "qingshi_village", {}, 0, c)
+	assert_eq(other, Exploration.qi_density(d, "qingshi_village", {}, 0, null))
+
+
+func test_hall_qi_density_is_validated() -> void:
+	var d := GameData.load_from_dir()
+	var before := d.load_errors.size()
+	d.sects["myriad_treasure_pavilion"].hall_qi_density = 0.5
+	d.sects["blood_lotus_sect"].hall_qi_density = 2.0
+	d.sects["blood_lotus_sect"].home_region = ""
+	d._validate()
+	var text := ", ".join(d.load_errors.slice(before))
+	assert_true(text.contains("myriad_treasure_pavilion' hall_qi_density") or text.contains("Sect 'myriad_treasure_pavilion' hall_qi_density"), text)
+	assert_true(text.contains("Sect 'blood_lotus_sect' hall_qi_density"), text)

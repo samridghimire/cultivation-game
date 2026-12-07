@@ -144,7 +144,7 @@ static func quiet_line(data: GameData, region_id: String, day: int) -> String:
 ## character, the weather over `days` days from `day`. GameState.region_qi_density, the arrival card, travel
 ## notes, the map and the Today lines all go through it.
 static func effective_density(data: GameData, region_id: String, flags: Dictionary, day: int, events: Array = [], c: CharacterData = null, days: int = 1) -> float:
-	var v := qi_density(data, region_id, flags, day) * WorldEvents.qi_multiplier(data, events, region_id)
+	var v := qi_density(data, region_id, flags, day, c) * WorldEvents.qi_multiplier(data, events, region_id)
 	if c != null:
 		v *= Weather.mean_qi_mult(data, region_id, c, maxi(day, 0), days)
 	return v
@@ -159,8 +159,11 @@ static func format_density(v: float) -> String:
 
 
 ## The region's qi density. `flags` (the world flags) applies the region's `qi_flags` deed bonuses (QI-001).
-static func qi_density(data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1) -> float:
-	return float(data.regions.get(region_id, {}).get("qi_density", 1.0)) * (1.0 + qi_flag_bonus(data, region_id, flags, today))
+## SECT-064: with `c`, a sect member at their home hall gets max(region density, the sect's hall_qi_density).
+static func qi_density(data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1, c: CharacterData = null) -> float:
+	var base := float(data.regions.get(region_id, {}).get("qi_density", 1.0))
+	base = maxf(base, Sects.hall_density(data, c, region_id))
+	return base * (1.0 + qi_flag_bonus(data, region_id, flags, today))
 
 
 ## Summed bonus of the region's `qi_flags` entries whose world flag is truthy.
@@ -181,8 +184,10 @@ static func _qi_flag_on(flags: Dictionary, key: String, today: int) -> bool:
 
 
 ## The `text` of each active qi_flags entry (empty texts skipped), e.g. "the valley guardian's seed".
-static func qi_flag_reasons(data: GameData, region_id: String, flags: Dictionary, today: int = -1) -> PackedStringArray:
+static func qi_flag_reasons(data: GameData, region_id: String, flags: Dictionary, today: int = -1, c: CharacterData = null) -> PackedStringArray:
 	var out := PackedStringArray()
+	if Sects.hall_density(data, c, region_id) > float(data.regions.get(region_id, {}).get("qi_density", 1.0)):
+		out.append("sect chamber")
 	for entry: Dictionary in data.regions.get(region_id, {}).get("qi_flags", []):
 		if _qi_flag_on(flags, String(entry.get("flag", "")), today) and String(entry.get("text", "")) != "":
 			out.append(String(entry["text"]))

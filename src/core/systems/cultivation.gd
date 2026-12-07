@@ -289,11 +289,11 @@ static func years_to_next_realm(c: CharacterData, data: GameData, density: float
 ## LIFE-004: the qi density the pace estimate assumes: the higher of the region the player stands in and
 ## their abode's region, since they can cultivate wherever they best can.
 static func pace_density(c: CharacterData, data: GameData, region_id: String) -> float:
-	var best := Exploration.qi_density(data, region_id)
+	var best := Exploration.qi_density(data, region_id, {}, -1, c)
 	if c.abode != "":
 		var abode_region := String(Abodes.get_def(data, c.abode).get("region", ""))
 		if abode_region != "":
-			best = maxf(best, Exploration.qi_density(data, abode_region))
+			best = maxf(best, Exploration.qi_density(data, abode_region, {}, -1, c))
 	return best
 
 
@@ -302,7 +302,7 @@ static func pace_region(c: CharacterData, data: GameData, region_id: String) -> 
 	if c.abode == "":
 		return ""
 	var abode_region := String(Abodes.get_def(data, c.abode).get("region", ""))
-	if abode_region != "" and abode_region != region_id and Exploration.qi_density(data, abode_region) > Exploration.qi_density(data, region_id):
+	if abode_region != "" and abode_region != region_id and Exploration.qi_density(data, abode_region, {}, -1, c) > Exploration.qi_density(data, region_id, {}, -1, c):
 		return abode_region
 	return ""
 

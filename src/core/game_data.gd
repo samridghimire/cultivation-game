@@ -507,6 +507,8 @@ func _validate() -> void:
 				load_errors.append("Sect '%s' has unknown court_drill.form" % def.id)
 		if def.home_region != "" and not regions.has(def.home_region):
 			load_errors.append("Sect '%s' has unknown home_region '%s'" % [def.id, def.home_region])
+		if def.hall_qi_density != 0.0 and (def.hall_qi_density < 1.0 or def.hall_qi_density > 5.0 or def.home_region == ""):
+			load_errors.append("Sect '%s' hall_qi_density needs a value 1.0-5.0 and a home_region" % def.id)
 		for prof_id in def.favored_professions:
 			if not professions.has(prof_id):
 				load_errors.append("Sect '%s' favors unknown profession '%s'" % [def.id, prof_id])

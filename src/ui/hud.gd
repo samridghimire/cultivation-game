@@ -1273,7 +1273,7 @@ func _refresh() -> void:
 	_stone_icon.texture = ItemIcon.for_id(data, "spirit_stone")
 	_stone_icon.visible = _stone_icon.texture != null
 	var density := GameState.region_qi_density()
-	var qi_why := ", ".join(Exploration.qi_flag_reasons(data, GameState.current_region, GameState.world_flags, GameClock.total_days))
+	var qi_why := ", ".join(Exploration.qi_flag_reasons(data, GameState.current_region, GameState.world_flags, GameClock.total_days, p))
 	_refresh_date_row(data)
 	_refresh_companion_chip(p)
 	_status.text = alignment_line(Alignment.tier_name(p.alignment, data), Sects.describe(p, data))

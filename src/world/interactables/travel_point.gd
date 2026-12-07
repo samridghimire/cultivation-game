@@ -43,6 +43,8 @@ const _NOTE_MAX := 90
 static func destination_note(c: CharacterData, data: GameData, to_id: String, flags: Dictionary, events: Array = []) -> String:
 	var best := Guidance.best_qi_in_region(c, data, to_id, flags)
 	var note := "Qi x%s" % Exploration.format_density(Exploration.effective_density(data, to_id, flags, GameClock.total_days, events, c))
+	if Sects.hall_density(data, c, to_id) > float(data.regions.get(to_id, {}).get("qi_density", 1.0)):
+		note += " (sect chamber)"
 	if String(best["name"]) != "":
 		note += " (%s x%s)" % [GameData.plain_name(String(best["name"])), Exploration.format_density(float(best["density"]))]
 	if Exploration.visited(c, to_id):
