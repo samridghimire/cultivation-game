@@ -3452,16 +3452,20 @@ func _draw_field(r: Rect2) -> void:
 	var outline: PackedVector2Array = lay["outline"]
 	var closed := outline.duplicate()
 	closed.append(outline[0])
-	draw_colored_polygon(outline, Color("6e5636"))
+	var soil := PlaceArt.soil_texture("field_soil", bool(look["snow"]))  # GFX-347: pack earth tiled under the furrows
+	if soil != null:
+		PlaceArt.draw_soil(self, r, soil)
+	else:
+		draw_colored_polygon(outline, Color("6e5636"))
 	for row: Dictionary in lay["rows"]:
 		var band: Rect2 = row["rect"]
 		if bool(row["dark"]):
-			draw_rect(band, Color("4f3c24"))
+			draw_rect(band, Color(0.25, 0.17, 0.08, 0.55) if soil != null else Color("4f3c24"))
 			if look["snow"]:
 				draw_rect(band.grow_individual(0, -1, 0, -1) if not vertical else band.grow_individual(-1, 0, -1, 0), Color(0.92, 0.96, 1.0, 0.8))
-		else:
+		elif soil == null:
 			draw_rect(band, Color("85693f"))
-	draw_polyline(closed, Color("3a2b18"), 2.0)
+	draw_polyline(closed if soil == null else PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]), Color("3a2b18"), 2.0)
 	var style: String = look["style"]
 	var color: Color = look["color"]
 	var n := 0

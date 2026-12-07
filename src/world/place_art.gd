@@ -129,6 +129,43 @@ static func rubble_rects(size: Vector2, region_id: String, season: String, seed:
 	return Scenery.rock_cluster(Rect2(-size / 2.0, size), tex.get_size(), Sprites.scale(), seed)
 
 
+## GFX-347: the pack soil tile for `base` ("field_soil" tilled earth, "herb_soil" grass bed): its `_winter` variant when
+## snowy, else the plain one; null when the pack has none (callers keep the procedural art).
+static func soil_texture(base: String, winter: bool) -> Texture2D:
+	return Sprites.texture(base + "_winter") if winter else Sprites.texture(base)
+
+
+## GFX-347: tiles `tex` over `rect` at the world's integer pixel scale (partial tiles are cropped, never stretched).
+static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D) -> void:
+	var step := tex.get_size() * float(Sprites.scale())
+	var y := rect.position.y
+	while y < rect.end.y - 0.01:
+		var x := rect.position.x
+		var h := minf(step.y, rect.end.y - y)
+		while x < rect.end.x - 0.01:
+			var w := minf(step.x, rect.end.x - x)
+			ci.draw_texture_rect_region(tex, Rect2(x, y, w, h), Rect2(Vector2.ZERO, Vector2(w, h) / float(Sprites.scale())))
+			x += step.x
+		y += step.y
+
+
+## GFX-347: pack grass tufts scattered over a herb bed `rect` (seeded), bottoms inside the rect.
+static func draw_bed_tufts(ci: CanvasItem, rect: Rect2, region_id: String, season: String, seed: int) -> void:
+	var tuft := Sprites.for_place("decor_grass", region_id, season)
+	var bloom := Sprites.for_place("decor_flower", region_id, season)
+	if tuft == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var k := float(Sprites.scale())
+	var n := clampi(int(rect.size.x * rect.size.y / 1400.0), 3, 9)
+	for i in n:
+		var t: Texture2D = bloom if bloom != null and i % 3 == 2 else tuft
+		var px := t.get_size() * k
+		var p := Vector2(rng.randf_range(rect.position.x + px.x / 2.0, rect.end.x - px.x / 2.0), rng.randf_range(rect.position.y + px.y, rect.end.y))
+		ci.draw_texture_rect(t, Rect2(p - Vector2(px.x / 2.0, px.y), px), false)
+
+
 ## GFX-100: a soft 2-step ground shadow under a building base (`base` = bottom-centre), 1.1x the footprint wide.
 static func contact_shadow(ci: CanvasItem, base: Vector2, width: float) -> void:
 	var seed_value := int(base.x) * 31 + int(base.y)

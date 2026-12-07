@@ -39,6 +39,8 @@ static func gather_weather_note(note: String) -> String:
 
 ## GFX-333: the rubble look (Old Quarry Tailings) is a seeded cluster of the region's pack grey stones, never the dark slab.
 func draw_generated_art() -> bool:
+	if art_kind == "gather":
+		return _draw_herb_bed()
 	if art_kind != "gather_rubble":
 		return false
 	var rects := PlaceArt.rubble_rects(size, region_id, season, hash(display_name))
@@ -48,4 +50,17 @@ func draw_generated_art() -> bool:
 	for m in rects:
 		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
 		draw_texture_rect(tex, m, false)
+	return true
+
+
+## GFX-347: a herb slope or patch is a bed of pack grass earth with pack tufts and blooms on it (false: procedural art).
+func _draw_herb_bed() -> bool:
+	var soil := PlaceArt.soil_texture("herb_soil", winter)
+	if soil == null:
+		return false
+	var rect := Rect2(-size / 2.0, size)
+	PlaceArt.draw_soil(self, rect, soil)
+	draw_rect(rect, Color(0.1, 0.14, 0.06, 0.8), false, 2.0)
+	if not winter:
+		PlaceArt.draw_bed_tufts(self, rect, region_id, season, hash(display_name))
 	return true

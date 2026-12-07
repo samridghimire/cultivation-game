@@ -67,15 +67,27 @@ func draw_generated_art() -> bool:
 	var lay := Scenery.plot_layout(rect, hash("%s|%s" % [plot_key, size]), season, stage, no_snow)
 	var soil := color if rented else color.lightened(0.12)
 	var outline: PackedVector2Array = lay["outline"]
-	draw_colored_polygon(outline, soil.darkened(0.15))
+	var pack_soil := PlaceArt.soil_texture("field_soil", bool(lay["snow"]))  # GFX-347: pack earth; rented plots get darker furrows
+	if pack_soil != null:
+		PlaceArt.draw_soil(self, rect, pack_soil)
+		if rented:
+			draw_rect(rect, Color(0.3, 0.18, 0.08, 0.18))
+	else:
+		draw_colored_polygon(outline, soil.darkened(0.15))
 	var vertical: bool = lay["vertical"]
 	for row: Dictionary in lay["rows"]:
 		var band: Rect2 = row["rect"]
-		draw_rect(band, soil.darkened(0.4) if bool(row["dark"]) else soil.lightened(0.05))
+		if pack_soil != null:
+			if bool(row["dark"]):
+				draw_rect(band, Color(0.25, 0.17, 0.08, 0.55))
+		else:
+			draw_rect(band, soil.darkened(0.4) if bool(row["dark"]) else soil.lightened(0.05))
 		if bool(row["dark"]) and bool(lay["snow"]):
 			draw_rect(band.grow_individual(0, -1, 0, -1) if not vertical else band.grow_individual(-1, 0, -1, 0), Color(0.92, 0.96, 1.0, 0.8))
 	var closed := outline.duplicate()
 	closed.append(outline[0])
+	if pack_soil != null:
+		closed = PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y), rect.position])
 	draw_polyline(closed, Color(0.16, 0.11, 0.07), 2.0)
 	for strip: Rect2 in lay["border"]:  # a low wattle fence on one or two sides only
 		draw_rect(strip, Color("7a5a38"))

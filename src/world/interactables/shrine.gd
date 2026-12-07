@@ -93,12 +93,21 @@ func draw_generated_art() -> bool:
 static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning: bool = true) -> void:
 	PlaceArt.ellipse(ci, Vector2(0, h.y * 0.8), Vector2(h.x * 0.9, h.y * 0.2), Color(0, 0, 0, 0.3))
 	var altar := Rect2(-h.x * 0.35, h.y * 0.25, h.x * 0.7, h.y * 0.55)
-	ci.draw_rect(altar, STONE)
-	ci.draw_rect(altar, OUTLINE, false, 1.5)
+	var guardian := Sprites.texture("shrine_altar")  # GFX-347: the pack's stone guardian stands on the altar spot
+	if guardian != null:
+		var gpx := guardian.get_size() * float(Sprites.scale())
+		ci.draw_texture_rect(guardian, Rect2(Vector2(-gpx.x / 2.0, altar.end.y - gpx.y * 0.85), gpx), false)
+	else:
+		ci.draw_rect(altar, STONE)
+		ci.draw_rect(altar, OUTLINE, false, 1.5)
 	var post_col := WOOD_NEW if stage >= 4 else WOOD_OLD
 	if stage == 0:
 		# Fallen stones and one leaning post; a shattered half roof on the ground.
-		for p in [Vector2(-0.8, 0.7), Vector2(0.7, 0.8), Vector2(0.2, 0.9), Vector2(-0.4, 0.95)]:
+		var rubble := Sprites.texture("shrine_rubble")
+		if rubble != null:
+			var rpx := rubble.get_size() * float(Sprites.scale())
+			ci.draw_texture_rect(rubble, Rect2(Vector2(-rpx.x / 2.0, h.y - rpx.y), rpx), false)
+		for p in ([] if rubble != null else [Vector2(-0.8, 0.7), Vector2(0.7, 0.8), Vector2(0.2, 0.9), Vector2(-0.4, 0.95)]):
 			ci.draw_rect(Rect2(Vector2(p.x * h.x, p.y * h.y), Vector2(h.x * 0.25, h.y * 0.18)), STONE.darkened(0.15))
 		ci.draw_line(Vector2(-h.x * 0.6, h.y * 0.3), Vector2(-h.x * 0.45, -h.y * 0.3), WOOD_OLD, 4.0)
 		ci.draw_colored_polygon(PackedVector2Array([Vector2(-h.x * 0.7, -h.y * 0.3), Vector2(-h.x * 0.2, -h.y * 0.55), Vector2(-h.x * 0.1, -h.y * 0.35)]), TILE_OLD)
