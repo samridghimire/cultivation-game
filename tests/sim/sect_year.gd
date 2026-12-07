@@ -41,7 +41,8 @@ func _run() -> void:
 	var injury_rep := args.has("--injury-report")  # SIM-098: every injury taken, its cure price, the purse, the day it healed
 	FirstHour.injury_report = injury_rep
 	var injury_trace := args.has("--injury-trace")  # SIM-098: also print the weekly actions during each injury that lasted 60+ days
-	FirstHour.record_weeks = injury_trace
+	var found_rep := args.has("--foundation-report")  # SIM-100: weeks per activity and region before/after Foundation
+	FirstHour.record_weeks = injury_trace or found_rep
 	var month_rep := args.has("--month-report")  # SIM-101: per month at rank 1+: board, card lines, missions, away days, contribution per source
 	var months := int(ceil(days / 30.0))
 	for sect_id in sects:
@@ -137,6 +138,8 @@ func _run() -> void:
 			var out: Dictionary = FirstHour.play(gs, clock, s, months, false, hook)
 			if injury_rep:
 				_print_injuries(sect_id, s, days, injury_trace)
+			if found_rep:
+				_print_foundation_weeks(sect_id, s, gs)
 			var joined: int = int(out["sect_day"]) - day0 if int(out["sect_day"]) >= 0 else -1
 			var unreported: bool = gs.player != null and Sects.needs_report(gs.player)
 			bus.sect_reported.disconnect(on_report)
@@ -277,6 +280,32 @@ func _print_ladder(sect_id: String, seed_n: int, rec: Dictionary, lr: Dictionary
 		else:
 			outer += 1
 	print("       ladder %s seed %d: promos [%s]; ready [%s]; rank 2 held %d months, duty met %d short %d; contests entered outer %d inner %d, rounds won %d" % [sect_id, seed_n, ", ".join(promos), ", ".join(ready), int(e.get("rank_held", {}).get(2, 0)), int(e.get("rank_met", {}).get(2, 0)), int(e.get("rank_short", {}).get(2, 0)), outer, inner, int(lr["won"])])
+
+
+## SIM-100: weeks the hints player spent per activity and per region (before Foundation: realm index < 2), the first week in
+## Foundation, and the qi multiplier of the sect/hall where the player stood. Needs FirstHour.record_weeks.
+func _print_foundation_weeks(sect_id: String, seed_value: int, gs: Node) -> void:
+	var acts: Dictionary = {}
+	var regions: Dictionary = {}
+	var first_found := -1
+	var pre := 0
+	for w: Dictionary in FirstHour.week_trace:
+		if int(w.get("realm", 0)) >= 2:
+			if first_found < 0:
+				first_found = int(w["day"])
+			continue
+		pre += 1
+		acts[w["acted"]] = int(acts.get(w["acted"], 0)) + 1
+		regions[w.get("region", "?")] = int(regions.get(w.get("region", "?"), 0)) + 1
+	var fmt := func(d: Dictionary) -> String:
+		var ks: Array = d.keys()
+		ks.sort_custom(func(a: Variant, b: Variant) -> bool: return int(d[a]) > int(d[b]))
+		var parts: PackedStringArray = []
+		for k: Variant in ks:
+			parts.append("%s %d" % [str(k), int(d[k])])
+		return ", ".join(parts)
+	var c: CharacterData = gs.player
+	print("    foundation %s s%d: first Foundation week day %s; %d weeks before it | acts: %s | regions: %s | end realm %d stage %d qi %d (%d to bottleneck), roots x%.2f, injury x%.2f, technique x%.2f, qi/day %.1f (hall density %.2f, sect x%.1f)" % [sect_id, seed_value, str(first_found) if first_found >= 0 else "never", pre, fmt.call(acts), fmt.call(regions), c.realm_index, c.stage, int(c.qi), int(Cultivation.qi_to_bottleneck(c, gs.data)), SpiritualRoots.cultivation_multiplier(c.spiritual_roots, gs.data), Injuries.cultivation_multiplier(c, gs.data), Techniques.cultivation_multiplier(c, gs.data), Cultivation.qi_per_day(c, gs.data), Exploration.qi_density(gs.data, String(gs.current_region), gs.world_flags), Sects.cultivation_bonus(c, gs.data)])
 
 
 ## SIM-098: one line per injury the run took: day, kind, clinic price, stones and contribution held then, days it lasted, and
