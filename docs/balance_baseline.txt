@@ -1953,18 +1953,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 12 months)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             17             51             30            155
+  first_stage            10/10             17             33             30             69
   first_win              10/10              3              3             10             10
-  first_friend           10/10             21             30             37             60
-  friend_tier2           10/10             40             46             93            101
+  first_friend           10/10             21             21             37             41
+  friend_tier2           10/10             46             52            101            124
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene     10/10             40             46             93            101
+  first_friend_scene     10/10             46             52            101            124
   first_technique        10/10              3              3             10             10
   first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             17             51             30            155
-  sect_joined            10/10             17             51             30            155
+  first_breakthrough     10/10             17             33             30             69
+  sect_joined            10/10             17             42             30             86
 
 ## first hour in every start (hints player, seeds 1-10, 24 months)
 
@@ -1980,18 +1980,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_village)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             17             51             30            155
+  first_stage            10/10             17             33             30             69
   first_win              10/10              3              3             10             10
-  first_friend           10/10             21             30             37             60
-  friend_tier2           10/10             40             46             93            101
+  first_friend           10/10             21             21             37             41
+  friend_tier2           10/10             46             52            101            124
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene     10/10             40             46             93            101
+  first_friend_scene     10/10             46             52            101            124
   first_technique        10/10              3              3             10             10
-  first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             17             51             30            155
-  sect_joined            10/10             17             51             30            155
+  first_gear              3/10             73             73            439            460
+  first_breakthrough     10/10             17             33             30             69
+  sect_joined            10/10             17             42             30             86
 seed 1 first_win day 10
 seed 2 first_win day 10
 seed 3 first_win day 10
@@ -2004,18 +2004,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start withered_bone_marsh)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             42             39             99
+  first_stage            10/10             20             45             39            105
   first_win              10/10              3              3             10             10
-  first_friend           10/10             24             75             46            516
-  friend_tier2            8/10             43             87             93            526
+  first_friend           10/10             24             27             46             62
+  friend_tier2           10/10             52            102            116            590
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      8/10             43             87             93            526
+  first_friend_scene      9/10             40            102             88            500
   first_technique        10/10              3              3             10             10
-  first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             20             42             39             99
-  sect_joined            10/10             20             42             39             99
+  first_gear              4/10             84             84            434            434
+  first_breakthrough     10/10             20             45             39            105
+  sect_joined            10/10             20             45             39            105
 seed 1 first_win day 14
 seed 2 first_win day 14
 seed 3 first_win day 14
@@ -2052,18 +2052,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start azure_peak)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             42             40             93
+  first_stage            10/10             20             51             40            170
   first_win              10/10              3              3             10             10
-  first_friend           10/10             24             33             47             70
-  friend_tier2            8/10             43             90             94            548
+  first_friend           10/10             24             27             47             57
+  friend_tier2            9/10             52             87            117            554
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      8/10             43             90             94            548
+  first_friend_scene      8/10             52             52            117            117
   first_technique        10/10              3              3             10             10
-  first_gear              1/10             76             76             10             10
-  first_breakthrough     10/10             20             42             40             93
-  sect_joined            10/10             20             42             40             93
+  first_gear              2/10             84             84            434            434
+  first_breakthrough     10/10             20             51             40            170
+  sect_joined            10/10             20             51             40            170
 seed 1 first_win day 10
 seed 2 first_win day 10
 seed 3 first_win day 10
@@ -2076,18 +2076,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start fallen_star_market)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             48             40            148
+  first_stage            10/10             20             45             40            124
   first_win              10/10              3              3             10             10
-  first_friend           10/10             24             36             47             82
-  friend_tier2           10/10             43             52             96            141
+  first_friend           10/10             24             27             47             63
+  friend_tier2           10/10             43             52             96            126
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      9/10             43             52             96            141
+  first_friend_scene     10/10             43             52             96            126
   first_technique        10/10              3              3             10             10
-  first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             20             48             40            148
-  sect_joined            10/10             20             54             40            158
+  first_gear              3/10             70             75            434            466
+  first_breakthrough     10/10             20             45             40            124
+  sect_joined            10/10             20             48             40            127
 seed 1 first_win day 10
 seed 2 first_win day 10
 seed 3 first_win day 10
@@ -2100,18 +2100,18 @@ seed 9 first_win day 10
 seed 10 first_win day 10
 first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             48             33            115
+  first_stage            10/10             20             48             33            150
   first_win              10/10              3              3             10             10
-  first_friend           10/10             24             60             40            133
-  friend_tier2           10/10             46             72             96            161
+  first_friend           10/10             24             24             40             49
+  friend_tier2            9/10             46             52             96            110
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene     10/10             46             72             96            161
+  first_friend_scene      9/10             46             52             96            110
   first_technique        10/10              3              3             10             10
-  first_gear              0/10          never              -          never              -
-  first_breakthrough     10/10             20             48             33            115
-  sect_joined            10/10             20             54             33            133
+  first_gear              1/10             60             60            434            434
+  first_breakthrough     10/10             20             48             33            150
+  sect_joined            10/10             20             57             33            167
 
 ## rogue first season (hints player, seeds 1-10, 180 days)
 

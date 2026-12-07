@@ -3369,7 +3369,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		if c.item_count("spirit_stone") < stones_far:
 			return "heal_far"
 		if not c.injuries.is_empty() and not line.contains("rest or meditate"):
-			return "heal_short"
+			return ""  # SIM-094: the cure is out of reach (stones short): do the next line instead of idling a week on it
 		# GUIDE-275: no healer in reach and the line says to rest: meditate through it (the days heal it as they pass).
 		if line.contains("rest or meditate") and c.alive:
 			gs.cultivate(mini(7, Injuries.days_to_heal(c)), gs.hint_density())
