@@ -175,6 +175,14 @@ func test_misty_forest_pack_keys_load() -> void:
 		assert_true(Sprites.for_place("decor_tree_willow", "misty_forest", season) != null, "willow is pack art in " + season)
 
 
+## GFX-336: the marsh reed tuft and the Qingshi square's tree and stones resolve in every season.
+func test_gfx336_last_clump_keys() -> void:
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:
+		assert_true(Sprites.for_place("marsh_reed", "withered_bone_marsh", season) != null, "marsh reed " + season)
+		assert_true(Sprites.for_place("decor_tree_round", "qingshi_village", season) != null, "square tree " + season)
+		assert_true(Sprites.for_place("decor_rock", "qingshi_village", season) != null, "square stone " + season)
+
+
 func test_gfx004_npc_mapping_files_and_pool() -> void:
 	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))
 	for key: String in parsed["sprites"]:

@@ -2009,10 +2009,36 @@ func _draw_square_props() -> void:
 	if t.is_empty():
 		return
 	var tp: Vector2 = t["pos"]
+	if _draw_square_tree_pack(tp):
+		return
 	for i in 12:
 		var a := TAU * float(i) / 12.0
 		draw_rect(Rect2(tp + Vector2(cos(a) * 18.0, sin(a) * 9.0 + 14.0) - Vector2(3, 2), Vector2(6, 4)), Color("a8a49a") if i % 2 else Color("8a867c"))
 	_draw_tree(tp, 1.9, Color(_region.get("map", {}).get("decor", {}).get("tree_color", "2e5a2a")), "round")
+
+
+## GFX-336: the square's tree as a pack round tree (by season) with three pack stones around its foot, a contact shadow under each.
+## False without both sprites, so the procedural tree and stone ring stay as the fallback.
+func _draw_square_tree_pack(tp: Vector2) -> bool:
+	var rid := str(_region.get("id", ""))
+	var tree := Sprites.for_place("decor_tree_round", rid, _season)
+	var rock := Sprites.for_place("decor_rock", rid, _season)
+	if tree == null or rock == null:
+		return false
+	var k := float(Sprites.scale())
+	var foot := tp + Vector2(0, 16)
+	var rsz := rock.get_size() * k
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s|square_tree" % rid)
+	var tsz := tree.get_size() * k
+	PlaceArt.contact_shadow(self, foot, tsz.x * 0.6)
+	draw_texture_rect(tree, Rect2(foot - Vector2(tsz.x / 2.0, tsz.y), tsz), false)
+	var spots: Array[Vector2] = [Vector2(-50, 12), Vector2(48, 14), Vector2(8, 26)]
+	for sp in spots:
+		var rp := foot + sp + Vector2(rng.randf_range(-3.0, 3.0), 0.0)
+		PlaceArt.contact_shadow(self, rp, rsz.x)
+		draw_texture_rect(rock, Rect2(rp - Vector2(rsz.x / 2.0, rsz.y), rsz), false)
+	return true
 
 
 ## GFX-127: footpaths to the doors and packed-earth yards (walked-earth colours, snowy tint in Winter).
@@ -2318,8 +2344,8 @@ func _draw_marsh_pools() -> void:
 	for m: Dictionary in _marsh.get("mud", []):  # GFX-136: dark mud patches
 		var mp: PackedVector2Array = m["pts"]
 		var mr: Rect2 = m["rect"]
-		draw_colored_polygon(mp, Color("232a1c") if not winter else Color("5a6068"))
-		draw_colored_polygon(Scenery.ragged_outline(mr.grow(-5.0), hash(str(mr)) + 1, 6.0, 3.0), Color("2e3624") if not winter else Color("6c737a"))
+		draw_colored_polygon(mp, Color("3a3f2a") if not winter else Color("5a6068"))
+		draw_colored_polygon(Scenery.ragged_outline(mr.grow(-5.0), hash(str(mr)) + 1, 6.0, 3.0), Color("464b32") if not winter else Color("6c737a"))
 		if winter:
 			for i in range(0, mp.size() - 1, 3):
 				draw_line(mp[i], mp[i + 1], Color(0.94, 0.97, 1.0, 0.8), 1.0)
@@ -2438,9 +2464,19 @@ func _draw_marsh_life(map: Dictionary) -> void:
 			var pr: float = pad["r"]
 			draw_circle(pad["pos"], pr, Color("4f8a45"))
 			draw_circle(pad["pos"] + Vector2(1, -1), pr * 0.45, Color("6fae5a"))
+	var reed_tex: Texture2D = null
+	if not winter:
+		reed_tex = Sprites.for_place("marsh_reed", str(_region.get("id", "")), _season)  # GFX-336
 	for clump: Dictionary in _marsh["reeds"]:
 		var at: Vector2 = clump["pos"]
 		_draw_blob_shade(at + Vector2(0, 3), 18.0)
+		if reed_tex != null:
+			var rsz := reed_tex.get_size() * float(Sprites.scale())
+			var n := clampi((clump["stalks"] as Array).size() / 3, 1, 3)
+			for i in n:
+				var rp := at + Vector2((float(i) - float(n - 1) / 2.0) * rsz.x * 0.7, float(i % 2) * 3.0)
+				draw_texture_rect(reed_tex, Rect2(rp - Vector2(rsz.x / 2.0, rsz.y - 3.0), rsz), false, Color(0.62, 0.66, 0.5))  # dulled to the bog's palette
+			continue
 		for st: Dictionary in clump["stalks"]:
 			var base := at + Vector2(float(st["dx"]), 0.0)
 			var top := base + Vector2(float(st["dx"]) * 0.15, -float(st["h"]))
