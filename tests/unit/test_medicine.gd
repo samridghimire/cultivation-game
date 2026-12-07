@@ -113,14 +113,14 @@ func test_treat_npc_heals_worst_injury_first() -> void:
 	var doc := _doctor()
 	var p := _patient()
 	Injuries.inflict(p, data(), "broken_bones")  # 60 days
-	Injuries.inflict(p, data(), "damaged_meridians")  # 365 days
+	Injuries.inflict(p, data(), "damaged_meridians")  # 240 days
 	assert_eq(Medicine.worst_injury(p), "damaged_meridians")
 	var align_before := doc.alignment
 	var result := Medicine.treat_npc(doc, p, data())
 	assert_true(result["ok"])
 	assert_eq(result["injury"], "damaged_meridians")
 	assert_false(result["healed"])
-	assert_eq(p.injuries["damaged_meridians"], 365 - Medicine.self_treatment_power(doc, data()))
+	assert_eq(p.injuries["damaged_meridians"], 240 - Medicine.self_treatment_power(doc, data()))
 	assert_eq(result["favor"], int(data().medicine["npc_treatment_favor"]))
 	assert_gt(doc.alignment, align_before)
 	assert_gt(Professions.xp_of(doc, "doctor"), 0.0)
