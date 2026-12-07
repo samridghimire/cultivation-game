@@ -1196,6 +1196,10 @@ static func pack_piece_key(kind: String, piece: Dictionary, season: String) -> S
 			name = "hills_rock"
 		"roofs":
 			name = "roofs_house" if not piece.get("lantern", false) else ""
+		"cave":  # GFX-343: TilesetVillageAbandoned's mossy mound with a dark mouth
+			name = "cave_mound"
+		"ruins":  # GFX-343: its broken wall stub with a grave marker
+			name = "ruins_wall"
 	if name == "":
 		return ""
 	var sea := season.to_lower() if season != "" else "summer"
@@ -1215,7 +1219,7 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	var tw := tex.get_width() * z
 	var th := tex.get_height() * z
 	var tint := Color.WHITE.lerp(haze, BACKDROP_HAZE)
-	if kind == "roofs":
+	if kind == "roofs" or kind == "ruins":  # these pieces' x is their left edge
 		x += w * 0.5
 	var back_y := horizon - 5.0 if piece.get("back", false) else horizon
 	draw_texture_rect(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), false, tint)

@@ -502,7 +502,7 @@ func test_fallen_fighters_inside_stage() -> void:
 
 
 func test_backdrop_pack_keys_gfx339() -> void:
-	for kind in ["pines", "reeds", "crags", "hills", "roofs"]:
+	for kind in ["pines", "reeds", "crags", "hills", "roofs", "cave", "ruins"]:
 		var found := false
 		for season in ["Spring", "Summer", "Autumn", "Winter", ""]:
 			for piece in [{}, {"broad": true}]:
@@ -511,7 +511,6 @@ func test_backdrop_pack_keys_gfx339() -> void:
 					assert_true(Sprites.texture(key) != null, key)
 					found = true
 		assert_true(found, "backdrop kind %s resolves a pack key" % kind)
-	assert_eq(DuelStage.pack_piece_key("cave", {}, "Spring"), "")
 	assert_eq(DuelStage.pack_piece_key("roofs", {"lantern": true}, "Spring"), "")
 	assert_true(DuelStage.pack_prop_key("rocks") != "")
 	assert_eq(DuelStage.pack_prop_key("pool"), "")

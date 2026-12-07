@@ -4,6 +4,7 @@ extends SceneTree
 ## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 \
 ##     --resolution 1280x800 -s res://tests/sim/screenshot_screens.gd
 ## PNGs go to user://screenshots/screens/<name>.png (OUT_DIR). Never writes saves.
+## GFX-343: `-- --fight-look=cave` (or ruins, reeds, river...) also sets the explore place's look for the encounter card (encounter_<id>_<look>.png).
 ## QA-209: `-- --fight-region=<id>[,<id>]` also shoots combat_report_<id> / encounter_<id> staged in those regions.
 ## WU-116: append `-- --first-hour` for a fresh character in Qingshi Village instead (creation,
 ## intro, Elder Mo, the merchant's shop, exploring, a lost fight, the day-1 journal). Check each PNG
@@ -4203,6 +4204,10 @@ func _build_fight_region_shots(gs: Node, report: Control, _lines: PackedStringAr
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--fight-region="):
 			ids = arg.trim_prefix("--fight-region=").split(",", false)
+	var fight_look := ""
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--fight-look="):
+			fight_look = arg.trim_prefix("--fight-look=")
 	var short_lines := PackedStringArray()
 	var trace: Array = []
 	for i in 6:  # a trace gives the fight its duel stage and bars
@@ -4210,8 +4215,8 @@ func _build_fight_region_shots(gs: Node, report: Control, _lines: PackedStringAr
 		trace.append([100 - i * 5, 88 - i * 12])
 	var enc_id := ""
 	for id: String in gs.data.encounters:
-		if gs.data.encounters[id].has("choices"):
-			enc_id = id
+		if gs.data.encounters[id].has("choices") and (fight_look == "" or String(gs.data.encounters[id].get("scene", "")) == ""):
+			enc_id = id  # GFX-343: with --fight-look the card must have no scene of its own
 			break
 	for rid: String in ids:
 		if not gs.data.regions.has(rid):
@@ -4224,8 +4229,11 @@ func _build_fight_region_shots(gs: Node, report: Control, _lines: PackedStringAr
 			report.close()
 			gs.current_region = home})
 		if enc_id != "":
-			shots.append({"name": "encounter_" + rid, "open": func() -> void:
+			shots.append({"name": "encounter_" + rid + ("_" + fight_look if fight_look != "" else ""), "open": func() -> void:
 				gs.current_region = rid
+				gs.last_explore_look = fight_look
+				report.skip()
+				report.close()
 				gs.pending_encounter = enc_id
 				hud.get("_encounter").open(), "close": func() -> void:
 				hud.get("_encounter").close()

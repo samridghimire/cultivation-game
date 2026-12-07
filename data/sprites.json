@@ -498,6 +498,8 @@
 		"backdrop_roofs_house": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetHouse.png", "region": [0, 0, 64, 48], "pack": "ninja_adventure"},
 		"backdrop_prop_rocks": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [258, 130, 29, 30], "pack": "ninja_adventure"},
 		"backdrop_prop_ferns": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [48, 160, 16, 16], "pack": "ninja_adventure"},
+		"backdrop_cave_mound": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [0, 0, 64, 48], "pack": "ninja_adventure"},
+		"backdrop_ruins_wall": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [128, 8, 48, 40], "pack": "ninja_adventure"},
 		"backdrop_prop_deadtree": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [64, 0, 32, 32], "pack": "ninja_adventure"}
 	},
 	"beast_sheets": {
