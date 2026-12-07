@@ -423,3 +423,17 @@ func test_gfx338_every_npc_has_named_sheet_and_face() -> void:
 		var key := String(n["region"]) + sheet
 		assert_false(by_region.has(key), id + " shares a sheet in its region")
 		by_region[key] = true
+
+
+## GFX-335: both peaks have their own Autumn trees and Winter snow-capped rocks, distinct from the Spring ones.
+func test_peak_seasonal_keys() -> void:
+	for rid in ["azure_peak", "myriad_peaks_ridge"]:
+		for base in ["decor_tree_pine", "landmark_pine"]:
+			var spring := Sprites.for_place(base, rid, "Spring")
+			var autumn := Sprites.for_place(base, rid, "Autumn")
+			assert_true(autumn != null, "%s %s autumn" % [base, rid])
+			assert_true(autumn != spring, "%s %s autumn differs" % [base, rid])
+		for base in ["crag", "mound", "decor_rock"]:
+			var winter := Sprites.for_place(base, rid, "Winter")
+			assert_true(winter != null, "%s %s winter" % [base, rid])
+			assert_true(winter != Sprites.for_place(base, rid, "Summer"), "%s %s winter differs" % [base, rid])
