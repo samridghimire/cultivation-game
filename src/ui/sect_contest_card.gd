@@ -302,6 +302,8 @@ func _unhandled_input(event: InputEvent) -> void:
 class ContestArena extends SectCard.SectVignette:
 	var foe_look: Dictionary = {}  ## empty = a disciple in the sect's darker colour
 	var rival_name := ""
+	var foe_seed := "foe"  ## WU-717: picks the foe's pooled pack sheet (the rival's id)
+	var foe_name := ""  ## shown under the foe once SECT-063's round fills it
 
 	func _init() -> void:
 		mode = "ready"
@@ -317,9 +319,11 @@ class ContestArena extends SectCard.SectVignette:
 		if rival == null:
 			foe_look = {}
 			rival_name = ""
+			foe_seed = "foe"
 		else:
 			foe_look = FamilyScreen.look_of(rival)
 			rival_name = rival.name
+			foe_seed = rival.id
 		queue_redraw()
 
 	func _draw() -> void:
@@ -329,7 +333,7 @@ class ContestArena extends SectCard.SectVignette:
 		draw_rect(Rect2(0, GROUND, W, 3), color.darkened(0.3))
 		# Spectators below the platform edge, both sides.
 		for x in [30, 62, 96, W - 96, W - 62, W - 30]:
-			draw_figure(self, _disciple({"sash": color.lightened(0.15 * float(x % 3))}), x, 124, 2.0, "right" if x < W / 2 else "left")
+			draw_figure(self, _disciple({"sash": color.lightened(0.15 * float(x % 3))}), x, 124, 2.0, "right" if x < W / 2 else "left", false, _dp("spectator%d" % x))
 		# The platform: posts, then planks 300 px wide across the middle.
 		var px := (W - 300) / 2
 		for x in [px + 8, px + 146, px + 284]:
@@ -342,22 +346,23 @@ class ContestArena extends SectCard.SectVignette:
 			draw_colored_polygon(PackedVector2Array([Vector2(x + 4, 22), Vector2(x + 24, 28), Vector2(x + 4, 40)]), color)
 		var foe := foe_look if not foe_look.is_empty() else _disciple({"robe": color.darkened(0.35), "sash": Color(0.9, 0.75, 0.3)})
 		var sword := Color(0.78, 0.82, 0.88)
+		var foe_prefix := _dp(foe_seed)
 		match mode:
 			"champion":
 				_draw_champion(px, wood, sword)
 			"won":
-				draw_figure(self, _player(), px + 100, 84, 4.0, "right")
+				draw_figure(self, _player(), px + 100, 84, 4.0, "right", false, _pp(), true)
 				draw_rect(Rect2(px + 126, 36, 4, 22), sword)  # your sword raised
-				draw_figure(self, foe, px + 214, 90, 4.0, "left")  # the foe a step back, kneeling
+				draw_figure(self, foe, px + 214, 90, 4.0, "left", false, foe_prefix)  # the foe a step back, kneeling
 				draw_rect(Rect2(px + 176, 80, 22, 4), sword)
 			"lost":
-				draw_figure(self, _player(), px + 90, 90, 4.0, "right")
+				draw_figure(self, _player(), px + 90, 90, 4.0, "right", false, _pp())
 				draw_rect(Rect2(px + 126, 80, 22, 4), sword)  # your sword on the ground
-				draw_figure(self, foe, px + 200, 84, 4.0, "left")
+				draw_figure(self, foe, px + 200, 84, 4.0, "left", false, foe_prefix, true)
 				draw_rect(Rect2(px + 168, 40, 4, 22), sword)  # their sword point down
 			_:
-				draw_figure(self, _player(), px + 100, 84, 4.0, "right")
-				draw_figure(self, foe, px + 200, 84, 4.0, "left")
+				draw_figure(self, _player(), px + 100, 84, 4.0, "right", false, _pp())
+				draw_figure(self, foe, px + 200, 84, 4.0, "left", false, foe_prefix)
 				draw_rect(Rect2(px + 126, 56, 22, 4), sword)
 				draw_rect(Rect2(px + 152, 56, 22, 4), sword)
 
@@ -366,7 +371,7 @@ class ContestArena extends SectCard.SectVignette:
 	func _draw_champion(px: int, wood: Color, sword: Color) -> void:
 		for x in [30, 62, 96, W - 96, W - 62, W - 30]:  # raised arms over the crowd
 			draw_rect(Rect2(x - 12 if x < W / 2 else x + 8, 70, 4, 14), Color(0.85, 0.7, 0.55))
-		draw_figure(self, _player(), W / 2, 84, 4.0, "down")
+		draw_figure(self, _player(), W / 2, 84, 4.0, "down", false, _pp(), true)
 		draw_rect(Rect2(W / 2 + 22, 28, 4, 30), sword)  # your sword raised
 		draw_rect(Rect2(W / 2 + 18, 28, 12, 3), wood.lightened(0.3))
 		for i in 14:  # petals in the sect colour, a fixed scatter (no randomness)

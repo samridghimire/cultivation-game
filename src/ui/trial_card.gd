@@ -286,12 +286,12 @@ class TrialArena extends SectCard.SectVignette:
 			draw_rect(Rect2(x, 52, 6, 46), Color(0.45, 0.32, 0.2))
 		draw_line(Vector2(213, 62), Vector2(W - 211, 62), color.darkened(0.2), 3.0)
 		if result:
-			draw_figure(self, _player(), 226, 122, 4.0, "right")
+			draw_figure(self, _player(), 226, 122, 4.0, "right", false, _pp())
 			draw_rect(Rect2(262, 118, 22, 4), Color(0.75, 0.6, 0.4))  # your sword on the ground
 		else:
-			draw_figure(self, _player(), 250, 118, 4.0, "right")
+			draw_figure(self, _player(), 250, 118, 4.0, "right", false, _pp())
 		var examiner := _disciple({"robe": color, "sash": Color(0.9, 0.75, 0.3), "accessories": PackedStringArray(["white_hair"])})
-		draw_figure(self, examiner, 370, 118, 4.0, "left")
+		draw_figure(self, examiner, 370, 118, 4.0, "left", false, _dp("examiner"))
 		if result:
 			draw_rect(Rect2(336, 84, 4, 22), Color(0.75, 0.6, 0.4))  # sword lowered, point down
 		else:

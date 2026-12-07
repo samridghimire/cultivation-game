@@ -243,3 +243,32 @@ func test_lecture_scene_is_large() -> void:
 			assert_true(c.custom_minimum_size.x >= 480 and c.custom_minimum_size.y >= 140)
 	assert_true(found)
 	card.free()
+
+
+## WU-717: vignettes draw pack sprites (player sheet, the sect's pooled disciple sheets) and every mode draws for all sects.
+func test_vignette_pack_people() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	for sect: String in ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]:
+		var prefix := SectCard.SectVignette.disciple_prefix(sect, "steward")
+		assert_true(prefix != "", "%s has a pooled disciple sheet" % sect)
+		assert_true(SectCard.SectVignette.pack_frame(prefix, "left") != null, sect)
+		var nodes: Array[SectCard.SectVignette] = []
+		for mode: String in ["join", "report", "promote"]:
+			var v := SectCard.SectVignette.new()
+			v.sect_id = sect
+			v.mode = mode
+			v.color = Color.CORNFLOWER_BLUE
+			nodes.append(v)
+		for mode: String in ["ready", "won", "lost", "champion"]:
+			var a := SectContestCard.ContestArena.new()
+			a.setup(sect, Color.CORNFLOWER_BLUE, {})
+			a.mode = mode
+			nodes.append(a)
+		for n in nodes:
+			root.add_child(n)
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		for n in nodes:
+			n.free()
+	assert_true(SectCard.SectVignette.pack_frame("player_", "right", true) != null, "player strike frame")
+	assert_true(SectCard.SectVignette.pack_frame("", "right") == null, "no prefix, no pack frame")

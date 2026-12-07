@@ -347,18 +347,45 @@ class SectVignette extends Control:
 	var sect_id := ""
 	var player_look: Dictionary = {}
 
-	## A whole PixelFigure standing with its feet at `base`, `s` times its 16x20 art size. `dir` is "down"/"left"/"right".
-	static func draw_figure(ci: CanvasItem, look: Dictionary, cx: float, base: float, s: float, dir: String = "down", bow: bool = false) -> void:
-		var tex := PixelFigure.frame(look, dir, 0)
-		var w := 16.0 * s
-		var h := 20.0 * s
-		ci.draw_rect(Rect2(cx - w * 0.4, base - s, w * 0.8, s * 1.5), Color(0, 0, 0, 0.3))  # shadow
+	## WU-717: the pack sheet prefix ("sheet_<Name>_") of a disciple of this sect picked by `seed_id`, "" when the sect has no pool.
+	static func disciple_prefix(sect: String, seed_id: String) -> String:
+		var sheet := Sprites.sect_pick(sect, seed_id) if sect != "" else ""
+		return Sprites.ensure_sheet(sheet) if sheet != "" else ""
+
+	## WU-717: the pack frame of sheet `prefix` facing `dir` ("idle" frame, or the strike frame when `attack`), null when unmapped.
+	static func pack_frame(prefix: String, dir: String, attack: bool = false) -> Texture2D:
+		if prefix == "":
+			return null
+		if attack:
+			var hit := Sprites.frame(prefix + "attack_" + dir, 0)
+			if hit != null:
+				return hit
+		var rest := Sprites.frame(prefix + "idle_" + dir, 0)
+		return rest if rest != null else Sprites.frame(prefix + dir, 0)
+
+	## A whole figure standing with its feet at `base`, `s` times its art size. `dir` is "down"/"left"/"right".
+	## WU-717: with a pack sheet `prefix` it draws that sprite at one integer zoom (round(s)), else the PixelFigure `look`.
+	static func draw_figure(ci: CanvasItem, look: Dictionary, cx: float, base: float, s: float, dir: String = "down", bow: bool = false, prefix: String = "", attack: bool = false) -> void:
+		var pack := pack_frame(prefix, dir, attack)
+		var tex: Texture2D = pack if pack != null else PixelFigure.frame(look, dir, 0)
+		var z := float(maxi(2, roundi(s))) if pack != null else s
+		var w := 16.0 * z
+		var h := (16.0 if pack != null else 20.0) * z
+		ci.draw_rect(Rect2(cx - w * 0.4, base - z, w * 0.8, z * 1.5), Color(0, 0, 0, 0.3))  # shadow
 		if bow:
 			ci.draw_set_transform(Vector2(cx, base), 0.35, Vector2.ONE)
 			ci.draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
 			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
 			ci.draw_texture_rect(tex, Rect2(cx - w / 2, base - h, w, h), false)
+
+	## The player's pack prefix ("player_"), the sheet the duel stage draws.
+	func _pp() -> String:
+		return "player_"
+
+	## A pack prefix for the sect's disciple `who`, "" when the sect has no pool.
+	func _dp(who: String) -> String:
+		return disciple_prefix(sect_id, who)
 
 	func _player() -> Dictionary:
 		return player_look if player_look.size() > 0 else {"robe": Color(0.8, 0.8, 0.75)}
@@ -410,22 +437,22 @@ class SectVignette extends Control:
 				draw_rect(Rect2(392, 24, 14, 74), wood)
 				draw_rect(Rect2(288, 14, 130, 10), color)  # gate roof
 				draw_rect(Rect2(314, 36, 78, 60), color.darkened(0.55))  # doorway
-				draw_figure(self, _player(), 230, 118, 4.0, "right")
+				draw_figure(self, _player(), 230, 118, 4.0, "right", false, _pp())
 			"report":
 				draw_rect(Rect2(296, 70, 100, 8), wood)  # desk in the doorway
 				draw_rect(Rect2(302, 78, 6, 20), wood.darkened(0.2))
 				draw_rect(Rect2(384, 78, 6, 20), wood.darkened(0.2))
 				draw_rect(Rect2(330, 64, 22, 6), Color(0.85, 0.8, 0.65))  # ledger
-				draw_figure(self, _disciple({"sash": Color(0.9, 0.75, 0.3)}), 342, 100, 3.0, "left")  # steward at the door
-				draw_figure(self, _player(), 230, 118, 4.0, "right", true)
+				draw_figure(self, _disciple({"sash": Color(0.9, 0.75, 0.3)}), 342, 100, 3.0, "left", false, _dp("steward"))  # steward at the door
+				draw_figure(self, _player(), 230, 118, 4.0, "right", true, _pp())
 			_:
 				draw_rect(Rect2(W / 2.0 - 2, 6, 5, 92), wood)  # raised banner
 				draw_rect(Rect2(W / 2.0 + 3, 10, 52, 44), color)
 				draw_rect(Rect2(W / 2.0 + 3, 50, 52, 8), color.darkened(0.25))
 				draw_rect(Rect2(W / 2.0 + 18, 22, 20, 18), color.lightened(0.5))
 				var sash := Color(0.9, 0.75, 0.3)
-				draw_figure(self, _disciple({"robe": color.darkened(0.3)}), W / 2.0 - 100, 118, 3.5, "right")
-				draw_figure(self, _disciple({"robe": color.darkened(0.3)}), W / 2.0 + 100, 118, 3.5, "left")
+				draw_figure(self, _disciple({"robe": color.darkened(0.3)}), W / 2.0 - 100, 118, 3.5, "right", false, _dp("left"))
+				draw_figure(self, _disciple({"robe": color.darkened(0.3)}), W / 2.0 + 100, 118, 3.5, "left", false, _dp("right"))
 				var look := _player().duplicate()
 				look["sash"] = sash  # the new rank's sash
-				draw_figure(self, look, W / 2.0 - 40, 120, 4.0)
+				draw_figure(self, look, W / 2.0 - 40, 120, 4.0, "down", false, _pp())
