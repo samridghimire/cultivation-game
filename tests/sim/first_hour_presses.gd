@@ -56,6 +56,8 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 		if first.has("first_win"):
 			var fw := int(first["first_win"]["day"])
 			print("seed %d first_win day %d" % [s, fw - start_day if start_day <= fw else fw])
+		if first.has("first_stage"):  # SIM-099: per-seed first stage day, to find the slow seeds
+			print("seed %d first_stage day %d" % [s, int(first["first_stage"]["day"]) - start_day if start_day <= int(first["first_stage"]["day"]) else int(first["first_stage"]["day"])])
 		for m in FirstHour.MILESTONES:
 			if first.has(m):
 				presses[m].append(int(first[m]["presses"]))

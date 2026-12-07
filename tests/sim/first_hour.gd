@@ -2627,7 +2627,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					goal_rank = i
 					break
 			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day, "defence": defence, "goal_rank": goal_rank, "body": Techniques.knows_kind(c, gs.data, "body"), "armor": String(c.equipment.get("armor", "")) != "", "realm": c.realm_index, "buy": String(Guidance.best_buy_offer(c, gs.data, String(gs.current_region), {"_today": day}).get("name", ""))})  # SIM-085
-		if trace_first_win and (LifeStats.get_stat(c, "fights_won") < 1 or c.techniques.is_empty() or not press_log["first"].has("first_friend")):  # GUIDE-281/282: traced on to the first technique and the first friend
+		if trace_first_win and (LifeStats.get_stat(c, "fights_won") < 1 or c.techniques.is_empty() or not press_log["first"].has("first_friend") or not press_log["first"].has("first_stage")):  # GUIDE-281/282: traced on to the first technique and the first friend
 			var shown: Array[String] = []
 			for line: String in _next_steps(gs, c, day).slice(0, 4):
 				shown.append(line.substr(0, 90))
@@ -3160,6 +3160,8 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		# GUIDE-275: the line says to attempt it; a player does (pills first, as the breakthrough window's Take button does).
 		for pill_id in Guidance.breakthrough_item_ids(c, gs.data):
 			gs.use_item(pill_id)
+		if trace_first_win:  # SIM-099: the odds behind a slow first stage
+			print("  breakthrough attempt: chance %.2f %s, failures so far %d" % [Cultivation.breakthrough_chance(c, gs.data), str(Cultivation.chance_breakdown(c, gs.data)), c.breakthrough_failures])
 		gs.attempt_breakthrough()
 		return "breakthrough"
 	if line.contains("Elder Mo") and (line.begins_with("Ask ") or line.begins_with("Goal: Talk") or line.contains("teaches a breathing")) or line == "Goal: Learn your first technique":

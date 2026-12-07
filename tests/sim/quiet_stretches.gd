@@ -130,6 +130,16 @@ func _print_breakdown() -> void:
 	for k in BREAKDOWN_KINDS:
 		med.append("%s %.0f/%.0f" % [k, _median(days_by.get(k, [])), _median(qi_by.get(k, []))])
 	print("  medians (days/qi): %s; days at QR peak %.0f" % [", ".join(med), _median(peaks)])
+	# SIM-099: the Foundation day (the breakdown's days summed) per seed; seeds that never got there are counted apart.
+	var f_days: Array = []
+	for r2: Dictionary in _breakdown_rows:
+		if r2.has("foundation_day"):
+			f_days.append(int(r2["foundation_day"]))
+	f_days.sort()
+	if f_days.is_empty():
+		print("  Foundation day: none of %d seeds reached it" % _breakdown_rows.size())
+	else:
+		print("  Foundation day (hints player): median %.0f, worst %d, reached %d/%d seeds" % [_median(f_days), f_days[-1], f_days.size(), _breakdown_rows.size()])
 	print("")
 	_breakdown_rows.clear()
 
@@ -229,6 +239,8 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 				if gs.player.realm_index == 1 and Cultivation.is_at_bottleneck(gs.player, gs.data):
 					row["peak_days"] += n
 				last_qi[0] = gs.player.qi
+				if gs.player.realm_index >= 2 and not bool(row["done"]):
+					row["foundation_day"] = int(row["days"].values().reduce(func(a: int, b: int) -> int: return a + b, 0))  # SIM-099: days to Foundation = the breakdown's total
 				if gs.player.realm_index >= 2 or (int(log["day0"]) >= 0 and int(clock.total_days) - int(log["day0"]) >= days):
 					row["done"] = true
 		clock.days_advanced.connect(on_days)
