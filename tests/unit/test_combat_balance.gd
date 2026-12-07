@@ -70,6 +70,8 @@ func test_appearances_cover_every_enemy() -> void:
 	for deed: Dictionary in data().deeds.values():
 		if deed.has("enemy") and not data().enemies.get(String(deed["enemy"]), {}).get("lethal", false):
 			seen[String(deed["enemy"])] = true
+	for kept: String in ["blood_pit_gladiator", "pavilion_vault_guard"]:
+		seen[kept] = true  # SECT-063: no longer a contest foe, kept as the stat source of its contest copy (tests, C-472)
 	for enemy_id: String in data().enemies:
 		assert_true(seen.has(enemy_id), "%s never appears in a fight source; add it to appearances() or remove it" % enemy_id)
 

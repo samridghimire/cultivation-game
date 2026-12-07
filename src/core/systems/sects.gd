@@ -1382,6 +1382,52 @@ static func contest_round(c: CharacterData, data: GameData, index: int) -> Dicti
 		"power_mult": float(mults[index]) if index < mults.size() else 1.0}
 
 
+## SECT-063: round `index` of `c`'s contest as a named fellow disciple: `trial_opponent` plus a seeded personal "name"
+## (same sect, year and round give the same person; no reserved or NPC name, none repeated within the year), the enemy's
+## display name as "style" and "proper_name". {} when there is no such round.
+static func contest_opponent(c: CharacterData, data: GameData, index: int, total_days: int) -> Dictionary:
+	var round_def := contest_round(c, data, index)
+	if round_def.is_empty():
+		return {}
+	var foe := trial_opponent(data, String(round_def["foe"]), float(round_def["power_mult"]))
+	if foe.is_empty():
+		return {}
+	var sect_id := String(c.sect["id"])
+	var year := Calendar.year_of(total_days)
+	var taken: Array[String] = []
+	for npc: Dictionary in data.npcs.values():
+		taken.append(String(npc.get("name", "")))
+	var full := ""
+	var gender := ""
+	for i in index + 1:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([sect_id, year, i, "contest"])
+		gender = Names.roll_gender(data, rng)
+		full = Names.roll_full_name(data, gender, rng)
+		for _try in 8:
+			if not taken.has(full):
+				break
+			gender = Names.roll_gender(data, rng)
+			full = Names.roll_full_name(data, gender, rng)
+		taken.append(full)
+	foe["style"] = String(foe.get("name", "Disciple"))
+	foe["name"] = full
+	foe["gender"] = gender
+	foe["proper_name"] = true
+	return foe
+
+
+## SECT-063: "Gao Ming, Azure Cloud Sword Disciple" (card rows, bout results).
+static func contest_foe_label(foe: Dictionary) -> String:
+	var style := String(foe.get("style", ""))
+	return String(foe.get("name", "")) + (", " + style if style != "" and bool(foe.get("proper_name", false)) else "")
+
+
+## SECT-063: "Gao Ming" (short messages); the foe's plain name for a data foe.
+static func contest_foe_short(foe: Dictionary) -> String:
+	return String(foe.get("name", "your foe"))
+
+
 ## SECT-052: "inner" when `c` is in the ranks the inner-sect contest serves, else "outer".
 static func contest_kind(c: CharacterData, data: GameData) -> String:
 	return "inner" if is_inner_contest(c, data) else "outer"

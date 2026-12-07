@@ -9478,7 +9478,7 @@ const CONTEST_ODDS_DAYS := 20
 
 
 ## GUIDE-358: the contest round with the lowest win chance, as {round, foe_id, foe_name, foe, odds}; {} when it has no foes.
-static func _worst_contest_round(c: CharacterData, data: GameData) -> Dictionary:
+static func _worst_contest_round(c: CharacterData, data: GameData, today: int = 0) -> Dictionary:
 	var worst := {}
 	var index := 0
 	while true:
@@ -9489,16 +9489,16 @@ static func _worst_contest_round(c: CharacterData, data: GameData) -> Dictionary
 		var foe_id := String(round_def["foe"])
 		if not data.enemies.has(foe_id):
 			continue
-		var foe := Sects.trial_opponent(data, foe_id, float(round_def["power_mult"]))
+		var foe := Sects.contest_opponent(c, data, index - 1, today)
 		var chance := Combat.win_chance(c, data, foe)
 		if worst.is_empty() or chance < float(worst["odds"]):
-			worst = {"round": index, "foe_id": foe_id, "foe_name": String(foe.get("name", foe_id)), "foe": foe, "odds": chance}
+			worst = {"round": index, "foe_id": foe_id, "foe_name": Sects.contest_foe_short(foe), "foe": foe, "odds": chance}
 	return worst
 
 
 ## SECT-051: the chance of beating the strongest entrant of `c`'s contest (lowest win chance over its rounds), or -1.0.
-static func contest_odds(c: CharacterData, data: GameData) -> float:
-	var worst := _worst_contest_round(c, data)
+static func contest_odds(c: CharacterData, data: GameData, today: int = 0) -> float:
+	var worst := _worst_contest_round(c, data, maxi(today, 0))
 	return -1.0 if worst.is_empty() else float(worst["odds"])
 
 
@@ -9508,7 +9508,7 @@ static func contest_odds(c: CharacterData, data: GameData) -> float:
 static func contest_preview(c: CharacterData, data: GameData, region_id: String = "", today: int = -1, flags: Dictionary = {}) -> Dictionary:
 	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
 		return {}
-	var worst := _worst_contest_round(c, data)
+	var worst := _worst_contest_round(c, data, maxi(today, 0))
 	if worst.is_empty() or float(worst["odds"]) >= 0.5:
 		return {}
 	var step := prep_step(c, data, String(worst["foe_id"]), region_id, today, flags, worst["foe"])

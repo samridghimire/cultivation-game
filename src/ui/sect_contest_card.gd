@@ -97,16 +97,16 @@ static func rival_line(name: String) -> String:
 
 ## One line per round: "Round 1: Village Boxer (Prize: ...)". `next_index` is the index of the next bout (earlier rounds are
 ## shown as won). `rival` (WU-620) replaces the last round's foe when they fill it. Pure.
-static func ladder_lines(c: CharacterData, data: GameData, next_index: int = 0, rival: CharacterData = null) -> PackedStringArray:
+static func ladder_lines(c: CharacterData, data: GameData, next_index: int = 0, rival: CharacterData = null, today: int = 0) -> PackedStringArray:
 	var out := PackedStringArray()
 	var i := 0
 	while true:
 		var round_def := Sects.contest_round(c, data, i)
 		if round_def.is_empty():
 			break
-		var foe := Sects.trial_opponent(data, String(round_def["foe"]), float(round_def["power_mult"]))
+		var foe := Sects.contest_opponent(c, data, i, today)
 		var mark := "won" if i < next_index else ("next" if i == next_index else "")
-		var foe_name := rival.name if rival_round(c, data, rival, i) else String(foe.get("name", "a rival"))
+		var foe_name := rival.name if rival_round(c, data, rival, i) else (Sects.contest_foe_label(foe) if not foe.is_empty() else "a rival")
 		out.append("Round %d: %s (%s)%s" % [i + 1, foe_name, prize_text(round_def["prize"]), " - " + mark if mark != "" else ""])
 		i += 1
 	return out
@@ -119,7 +119,7 @@ func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.A
 	var sect: SectDef = data.sects[c.sect["id"]]
 	_style(sect.name, color)
 	_subtitle.text = "%s %s" % [sect.name, Sects.contest_name(c, data)]
-	var lines := ladder_lines(c, data, 0, rival)
+	var lines := ladder_lines(c, data, 0, rival, today)
 	if rival_round(c, data, rival, int(Sects.contest_def(c, data).get("rounds", 0)) - 1):
 		lines.append(rival_line(rival.name))
 	_set_rows(lines)
@@ -127,12 +127,11 @@ func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.A
 	_arena.setup(String(c.sect["id"]), color, PlayerLook.of(c, data))
 	_arena.mode = "ready"
 	_arena.set_foe(rival if rival_round(c, data, rival, 0) else null)
-	var first := Sects.contest_round(c, data, 0)
-	var foe := Sects.trial_opponent(data, String(first["foe"]), float(first["power_mult"]))
+	var foe := Sects.contest_opponent(c, data, 0, today)
 	if rival_round(c, data, rival, 0):  # a one-round contest
 		foe = Karma.npc_enemy(rival, data, c)
 	var chance := Combat.win_chance(c, data, foe)  # once, on open
-	_odds.text = "First bout vs %s. %s" % [String(foe.get("name", "a rival")), TrialCard.odds_line(chance)]
+	_odds.text = "First bout vs %s. %s" % [Sects.contest_foe_short(foe) if not foe.is_empty() else "a rival", TrialCard.odds_line(chance)]
 	_odds.add_theme_color_override("font_color", TrialCard.odds_color(chance))
 	_note.text = TrialCard.SAFE_LINE + " You fight until you lose; each win pays its prize."
 	_enter_button.visible = true

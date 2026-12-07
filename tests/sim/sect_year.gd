@@ -187,8 +187,8 @@ func _contest_line(gs: Node, sect_id: String, seed_n: int, day: int) -> String:
 		var r := Sects.contest_round(c, gs.data, i)
 		if r.is_empty():
 			break
-		var foe := Sects.trial_opponent(gs.data, String(r["foe"]), float(r["power_mult"]))
-		parts.append("r%d %s %d" % [i + 1, r["foe"], roundi(Combat.win_chance(c, gs.data, foe) * 100.0)])
+		var foe := Sects.contest_opponent(c, gs.data, i, day)
+		parts.append("r%d %s %d" % [i + 1, Sects.contest_foe_label(foe), roundi(Combat.win_chance(c, gs.data, foe) * 100.0)])
 		i += 1
 	return "%s: %s%s" % [head, ", ".join(parts), "" if reason == "" else " (cannot enter: %s)" % reason]
 

@@ -4010,7 +4010,7 @@ func _contest_foe(index: int, round_def: Dictionary) -> Dictionary:
 		var foe := Karma.npc_enemy(rival, data, player)
 		foe["spar"] = true
 		return foe
-	return Sects.trial_opponent(data, String(round_def["foe"]), float(round_def["power_mult"]))
+	return Sects.contest_opponent(player, data, index, GameClock.total_days)
 
 
 ## SECT-044: the rival's remark and ledger nudge after the contest bout against them.
