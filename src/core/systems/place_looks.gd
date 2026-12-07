@@ -41,6 +41,15 @@ const GROUND_STYLES := ["grass", "paved", "scree", "bog", "litter"]
 const HALL_GROUNDS: Array[String] = ["stone", "planks", "terrace"]
 
 
+## GFX-344: whether `look` is a valid sprite-look word (lowercase letters and underscores) for inheritance/meditation places.
+static func is_sprite_look(look: String) -> bool:
+	for i in look.length():
+		var c := look.unicode_at(i)
+		if not ((c >= 97 and c <= 122) or c == 95):
+			return false
+	return not look.is_empty()
+
+
 ## Error strings for `look` (empty when valid); `who` names the place in messages.
 static func errors(look: Variant, who: String) -> Array[String]:
 	var out: Array[String] = []

@@ -1173,6 +1173,8 @@ func _make_place(place: Dictionary) -> Interactable:
 				node.color = PixelPlace.winter_crown(node.color)  # GFX-114
 	if place["type"] == "gather":
 		node.art_kind = PixelPlace.gather_kind(String(place.get("look", "patch")))
+	if place["type"] == "inheritance" or place["type"] == "meditation":
+		node.art_look = String(place.get("look", ""))  # GFX-344: sprite `place_<type>_<look>` first
 	if place["type"] == "secret_realm":
 		node.art_kind = PixelPlace.realm_kind(String(place.get("look", "rift")))
 	# Add before the player so the player draws on top.

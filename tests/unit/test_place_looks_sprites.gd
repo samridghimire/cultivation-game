@@ -1,0 +1,57 @@
+extends TestCase
+## GFX-344: every inheritance and meditation place draws a pack sprite of its own look; no two inheritance sites share one.
+
+
+func _places(type: String) -> Array:
+	var out: Array = []
+	var data := GameData.load_from_dir()
+	for region: Dictionary in data.regions.values():
+		for place: Dictionary in region.get("places", []):
+			if place.get("type", "") == type:
+				out.append([region["id"], place])
+	return out
+
+
+func _node(region_id: String, place: Dictionary) -> Interactable:
+	var n: Interactable = (load("res://src/world/interactables/inheritance_grounds.gd") if place["type"] == "inheritance" else load("res://src/world/interactables/meditation_spot.gd")).new()
+	n.art_kind = place["type"]
+	n.art_look = String(place.get("look", ""))
+	n.region_id = region_id
+	n.season = "Spring"
+	return n
+
+
+func test_every_site_resolves_a_sprite() -> void:
+	for type in ["inheritance", "meditation"]:
+		for entry: Array in _places(type):
+			var n := _node(entry[0], entry[1])
+			assert_true(Sprites.first(n.sprite_keys()) != null, "%s %s resolves a sprite" % [type, entry[1].get("display_name", "")])
+			n.free()
+
+
+func test_no_two_inheritance_sites_share_a_sprite() -> void:
+	var seen: Dictionary = {}
+	for entry: Array in _places("inheritance"):
+		var n := _node(entry[0], entry[1])
+		var key := ""
+		for k in n.sprite_keys():
+			if Sprites.texture(k) != null:
+				key = k
+				break
+		assert_false(seen.has(key), "%s shares %s with %s" % [entry[1].get("display_name", ""), key, seen.get(key, "")])
+		seen[key] = entry[1].get("display_name", "")
+		n.free()
+
+
+func test_sprite_keys_order_for_a_look() -> void:
+	var n := _node("qingshi_village", {"type": "inheritance", "look": "well"})
+	assert_eq(Array(n.sprite_keys()), ["place_inheritance_well_qingshi_village_spring", "place_inheritance_well_qingshi_village", "place_inheritance_well",
+		"place_inheritance_qingshi_village_spring", "place_inheritance_qingshi_village", "place_inheritance"])
+	n.free()
+
+
+func test_bad_look_fails_validation() -> void:
+	assert_true(PlaceLooks.is_sprite_look("stone_seat"))
+	assert_false(PlaceLooks.is_sprite_look(""))
+	assert_false(PlaceLooks.is_sprite_look("Well"))
+	assert_false(PlaceLooks.is_sprite_look("a-b"))

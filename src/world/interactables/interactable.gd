@@ -23,6 +23,7 @@ extends Area2D
 var tags: Array = []
 ## PlaceArt look: the regions.json place type or "npc" ("" = plain box).
 var art_kind := ""
+var art_look := ""  ## GFX-344: optional look of an inheritance/meditation place (sprite `place_<kind>_<look>`)
 var winter := false  ## GFX-114: the region's ground is snowy (woods get snow caps, herb beds go dormant)
 var region_id := ""  ## GFX-333: set by the world builder; with `season` it picks the pack trees of a woods site
 var season := ""
@@ -1069,13 +1070,17 @@ func _label_near_edge() -> bool:
 ## Sprite keys tried in order for this node's art (GFX-006); subclasses prepend more specific ones.
 ## GFX-340: region and season variants first (`art_kind` already carries a secret realm's or gather site's look).
 func sprite_keys() -> PackedStringArray:
-	var base := "place_" + art_kind
 	var keys := PackedStringArray()
-	if region_id != "":
-		if season != "":
-			keys.append("%s_%s_%s" % [base, region_id, season.to_lower()])
-		keys.append("%s_%s" % [base, region_id])
-	keys.append(base)
+	var bases: Array[String] = []
+	if art_look != "":
+		bases.append("place_%s_%s" % [art_kind, art_look])
+	bases.append("place_" + art_kind)
+	for base in bases:
+		if region_id != "":
+			if season != "":
+				keys.append("%s_%s_%s" % [base, region_id, season.to_lower()])
+			keys.append("%s_%s" % [base, region_id])
+		keys.append(base)
 	return keys
 
 
