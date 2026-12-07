@@ -8371,6 +8371,23 @@ func test_sect_rank_goal_hint() -> void:
 	assert_eq(Guidance.sect_rank_goal_hint(c, d), "", "top rank")
 
 
+func test_rank_goal_leads_hints_for_a_rank_one_disciple() -> void:  # SIM-101
+	var d := data()
+	var c := new_character()
+	c.realm_index = 2
+	c.sect = {"id": "azure_cloud_sect", "rank": 1, "contribution": 590}
+	var want := Guidance.sect_rank_goal_hint(c, d)
+	assert_true(want.begins_with("Goal: Rank 2 ("), want)
+	var lines := Guidance.hints(c, d, 1.0, 12, {}, {}, "azure_peak", 10, {})
+	var at := lines.find(want)
+	assert_true(at >= 0 and at <= 2, "the rank goal is on the card (one of the first lines), found at %d: %s" % [at, str(lines)])
+	var once := 0
+	for l in lines:
+		if l == want:
+			once += 1
+	assert_eq(once, 1, "the rank goal appears once")
+
+
 func test_hint_place_names_a_place_in_the_region() -> void:  # GFX-274
 	var data := GameData.new()
 	data.regions = {

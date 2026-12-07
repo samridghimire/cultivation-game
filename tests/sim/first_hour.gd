@@ -2897,8 +2897,17 @@ static func with_easy_fight_prefix(text: String) -> String:
 
 ## SECT-041: the mission line a rank-0 member chasing the next rank's contribution acts on first ("" when none applies).
 static func _promotion_mission_line(gs: Node, c: CharacterData) -> String:
-	if not hints_policy or not sect_report or c.is_rogue() or int(c.sect.get("rank", 0)) != 0:
+	if not hints_policy or not sect_report or c.is_rogue():
 		return ""
+	if int(c.sect.get("rank", 0)) != 0:
+		# SIM-101: from rank 1 the player does a ready mission only when the card shows "Goal: Rank n ..." (the line says how long it takes).
+		var card := visible_lines(gs, c, int(gs.get_node("/root/GameClock").total_days))
+		var shows_goal := false
+		for l in card:
+			if l.begins_with("Goal: Rank"):
+				shows_goal = true
+		if not shows_goal:
+			return ""
 	var rank := Sects.next_rank(c, gs.data)
 	if rank < 0:
 		return ""

@@ -1451,7 +1451,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var stage_goal := stage_goal_hint(c, data, region_id, flags)
 		if stage_goal == "":
 			stage_goal = sect_rank_goal_hint(c, data, flags)  # GUIDE-305: the second half-year's goal
-		if stage_goal != "":
+		if stage_goal != "" and not out.has(stage_goal):
 			out.append(stage_goal)
 	var buy := buy_ingredient_hint(c, data, region_id, Calendar.season_of(today) if today >= 0 else "", today)
 	if buy != "":
@@ -1679,6 +1679,20 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if coming != "":
 		out.append(coming)
 	out = _friend_card_slot(out, c, data, favor)  # GUIDE-349
+	if today >= 0 and not c.is_rogue() and int(c.sect.get("rank", 0)) >= 1:
+		# SIM-101: a rank 1+ disciple short of the next rank's contribution sees that goal second (it used to trail the
+		# sell, pointer and lecture lines and the card's two-hint cut hid it for years); the friend slot (GUIDE-349) keeps its place.
+		var rank_goal := sect_rank_goal_hint(c, data, flags)
+		if rank_goal != "":
+			var had := out.find(rank_goal)
+			if had >= 0:
+				out.remove_at(had)
+			var friend_at := -1
+			for i in mini(3, out.size()):
+				if out[i].begins_with("Grow closer") or out[i].begins_with("Become friends") or out[i].begins_with("Make a friend"):
+					friend_at = i
+					break
+			out.insert(mini(maxi(1, friend_at + 1), out.size()), rank_goal)  # a friend line in the first three keeps its slot
 	if out.size() > limit:
 		out.resize(limit)
 	return out

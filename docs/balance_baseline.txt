@@ -1797,19 +1797,19 @@ Sect year: azure_cloud_sect (home azure_peak), hints player, 730 days
   2          53         3         5          365         0         0        25/0         0      30
        goal rows (day after joining, month-end check): report 67, lecture 95, mission 32, rank 1 never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
        contests (SIM-093): joined d30, entered on days [84, 421], rounds won 3/4, worst-round odds in 100 at entry [0, 100], rank 1 on day 393 after joining
-  3          53         3        13          650         0         0        25/0        54      30
-       goal rows (day after joining, month-end check): perk 418, rank_mission never, realm 558, contribution never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
+  3          53         3        33         3055         0         0        25/0        60      30
+       goal rows (day after joining, month-end check): perk 418, rank_mission never, realm never, contribution 674  | top hint: Lecture at the Azure Cloud Hall: this month (21 days left).
   first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [-1, -1, 423]
   rank 1 (contest champion): 1/3 seeds, median day after joining 393, days [-1, -1, 393]
 
 Sect year: blood_lotus_sect (home withered_bone_marsh), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
        contests (SIM-093): joined d24, entered on days [151, 511], rounds won 4/5, worst-round odds in 100 at entry [32, 99], rank 1 on day 489 after joining
-  1           0         3        10          770         0         0        24/1        20      24
-       goal rows (day after joining, month-end check): perk 500, rank_mission never, realm never, contribution never  | top hint: Your sect duty is 0 / 30 contribution with 3 days left this month. Thin the Leech Swarm (45 contribution, 3 days) covers it.
+  1           0         3        16         1315         0         0        25/0        25      24
+       goal rows (day after joining, month-end check): perk 500, rank_mission never, realm never, contribution never  | top hint: The hall posts a year-end gathering in 6 days.
        contests (SIM-093): joined d24, entered on days [151, 511], rounds won 4/5, worst-round odds in 100 at entry [36, 100], rank 1 on day 489 after joining
-  2           0         3        11          630         0         0        24/1        25      24
-       goal rows (day after joining, month-end check): perk 500, rank_mission never, realm 555, contribution never  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 25 days (level 1 now). Each level raises your odds in a fight.
+  2           0         3        14          855         0         0        25/0        30      24
+       goal rows (day after joining, month-end check): perk 500, rank_mission never, realm 623, contribution never  | top hint: Become friends: lend Old Monster Gui a hand (sorting scrolls, 1 day, favor 29/40).
        contests (SIM-093): joined d24, entered on days [151, 511], rounds won 2/4, worst-round odds in 100 at entry [0, 95], rank 1 never
   3           0         3         7          315         0         0        25/0         0      24
        goal rows (day after joining, month-end check): report 0, lecture 99, mission 0, rank 1 never  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 29 days (level 1 now). Each level raises your odds in a fight.
@@ -1819,14 +1819,14 @@ Sect year: blood_lotus_sect (home withered_bone_marsh), hints player, 730 days
 Sect year: myriad_treasure_pavilion (home fallen_star_market), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
        contests (SIM-093): joined d30, entered on days [241, 601], rounds won 2/3, worst-round odds in 100 at entry [0, 96], rank 1 on day 572 after joining
-  1          57         3         6          420         0         0        24/1        16      30
-       goal rows (day after joining, month-end check): perk never, realm never, contribution never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
+  1          57         3        15         1220         0         0        25/0        32      30
+       goal rows (day after joining, month-end check): perk never, realm never, contribution never  | top hint: Practise Gold-Piercing Finger on the Techniques screen: level 2 in about 2 months and 14 days (level 1 now). Each level raises your odds in a fight.
        contests (SIM-093): joined d30, entered on days [241, 601], rounds won 3/4, worst-round odds in 100 at entry [48, 98], rank 1 on day 572 after joining
-  2          64         3         5          375         0         0        24/1         8      30
-       goal rows (day after joining, month-end check): perk 596, realm never, contribution never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
+  2          64         3        12         1060         0         0        25/0        16      30
+       goal rows (day after joining, month-end check): perk 604, realm never, contribution never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
        contests (SIM-093): joined d114, entered on days [241, 601], rounds won 3/4, worst-round odds in 100 at entry [3, 86], rank 1 on day 488 after joining
-  3          57         3         5          400         0         0        21/1         8     114
-       goal rows (day after joining, month-end check): perk never, realm never, contribution never  | top hint: Your sect duty is 0 / 30 contribution with 5 days left this month. Tally the Stockroom (30 contribution, 2 days) covers it.
+  3          57         3        17         1150         0         0        22/0        24     114
+       goal rows (day after joining, month-end check): perk never, realm never, contribution never  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 26 days (level 1 now). Each level raises your odds in a fight.
   first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [602, 602, 602]
   rank 1 (contest champion): 3/3 seeds, median day after joining 572, days [572, 572, 488]
 

@@ -42,6 +42,7 @@ func _run() -> void:
 	FirstHour.injury_report = injury_rep
 	var injury_trace := args.has("--injury-trace")  # SIM-098: also print the weekly actions during each injury that lasted 60+ days
 	FirstHour.record_weeks = injury_trace
+	var month_rep := args.has("--month-report")  # SIM-101: per month at rank 1+: board, card lines, missions, away days, contribution per source
 	var months := int(ceil(days / 30.0))
 	for sect_id in sects:
 		var def: SectDef = gs.data.sects.get(sect_id)
@@ -86,6 +87,24 @@ func _run() -> void:
 				if bool(info.get("won", false)):
 					ladder_rec["won"] += 1
 			bus.sect_contest_bout.connect(on_bout)
+			var src := {"last": 0, "month": {}, "total": {}, "rank_src": {}}  # SIM-101
+			var on_src := func(text: String, _category: String) -> void:
+				var pc: CharacterData = gs.player
+				if pc == null or pc.is_rogue():
+					return
+				var now := int(pc.sect.get("contribution", 0))
+				var d: int = now - int(src["last"])
+				src["last"] = now
+				if d <= 0:
+					return
+				var k := _source_of(text)
+				src["month"][k] = int(src["month"].get(k, 0)) + d
+				src["total"][k] = int(src["total"].get(k, 0)) + d
+				var rk := "r%d %s" % [int(pc.sect.get("rank", 0)), k]
+				src["rank_src"][rk] = int(src["rank_src"].get(rk, 0)) + d
+			if month_rep:
+				bus.message_posted.connect(on_src)
+			var mrec := {"missions": 0, "days": 0}
 			var rows: Dictionary = {}  # SIM-029: goal row index -> absolute day first seen done
 			var day0: int = 0  # a new session restarts the clock at day 0
 			var odds_done: Array = [false]
@@ -103,6 +122,8 @@ func _run() -> void:
 				if contest_odds and not odds_done[0] and Calendar.month_of(clock.total_days) == int(Sects.contest_def(pc, gs.data).get("month", 0)):
 					odds_done[0] = true  # SECT-043: the first contest month of the run
 					print(_contest_line(gs, sect_id, s, clock.total_days))
+				if month_rep:
+					_print_month(gs, clock, sect_id, s, _month, src, mrec)
 				var gl: Array[Dictionary] = Guidance.sect_goals(pc, gs.data, gs.world_flags, clock.total_days)
 				for i in gl.size():
 					if gl[i].has("key"):  # SECT-042: rank-1 rows are keyed by name
@@ -122,6 +143,14 @@ func _run() -> void:
 			bus.sect_promoted.disconnect(on_promo)
 			bus.message_posted.disconnect(on_msg)
 			bus.sect_contest_bout.disconnect(on_bout)
+			if month_rep:
+				bus.message_posted.disconnect(on_src)
+				var ks: Array = (src["rank_src"] as Dictionary).keys()
+				ks.sort()
+				var parts_s: PackedStringArray = []
+				for k: String in ks:
+					parts_s.append("%s %d" % [k, int(src["rank_src"][k])])
+				print("       contribution by rank and source (approx.): %s" % ", ".join(parts_s))
 			var e: Dictionary = FirstHour.sect_log[-1] if not FirstHour.sect_log.is_empty() else {}
 			var contribution := int(gs.player.sect.get("contribution", 0)) if gs.player != null and not gs.player.is_rogue() else -1
 			var r120 := 0
@@ -265,3 +294,53 @@ func _print_injuries(sect_id: String, seed_value: int, run_days: int, trace: boo
 	print("    injury total %s s%d: %d injuries, qi-days lost if untreated %d" % [sect_id, seed_value, FirstHour.injury_log.size(), int(lost)])
 
 
+
+
+## SIM-101: classify the message that followed a contribution gain (the gain is booked on the first message posted after it).
+func _source_of(text: String) -> String:
+	if text.begins_with("Mission complete"):
+		return "mission"
+	var t := text.to_lower()
+	if t.contains("lecture"):
+		return "lecture"
+	if t.contains("chore") or t.contains("steward"):
+		return "chore"
+	if t.contains("outing"):
+		return "outing"
+	if t.contains("gathering") or t.contains("year-end"):
+		return "yearend"
+	if t.contains("prize") or t.contains("contest"):
+		return "contest"
+	return "other"
+
+
+## SIM-101: one line per month: rank, missions on the board, the card's duty / rank-goal lines (index in the visible card, -1 = hidden),
+## missions taken this month, days away from the hall, contribution earned this month by source.
+func _print_month(gs: Node, clock: Node, sect_id: String, seed_n: int, month: int, src: Dictionary, mrec: Dictionary) -> void:
+	var c: CharacterData = gs.player
+	var rank := int(c.sect.get("rank", 0))
+	var board := Sects.available_missions(c, gs.data, gs.world_flags).size()
+	var vis: PackedStringArray = Guidance.visible_next_steps(c, gs.data, gs.clan, gs.hint_density(), gs.npcs, gs.world_flags, gs.current_region, clock.total_days, gs.npc_favor, gs.season_tasks())
+	var duty_i := -1
+	var goal_i := -1
+	for i in vis.size():
+		if duty_i < 0 and vis[i].begins_with("Your sect duty"):
+			duty_i = i
+		if goal_i < 0 and vis[i].begins_with("Goal: Rank"):
+			goal_i = i
+	var taken: int = LifeStats.get_stat(c, "missions_done") - int(mrec["missions"])
+	mrec["missions"] = LifeStats.get_stat(c, "missions_done")
+	var def: SectDef = gs.data.sects[c.sect["id"]]
+	var away: bool = gs.current_region != def.home_region
+	var by: PackedStringArray = []
+	for k: String in (src["month"] as Dictionary):
+		by.append("%s %d" % [k, int(src["month"][k])])
+	src["month"] = {}
+	if OS.get_cmdline_user_args().has("--month-lines") and rank >= 1:
+		for i in vis.size():
+			print("        card %d: %s" % [i, vis[i].substr(0, 150)])
+		var all: PackedStringArray = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, clock.total_days, gs.npc_favor)
+		for i in all.size():
+			if all[i].begins_with("Goal: Rank") or all[i].begins_with("Your sect duty"):
+				print("        hint #%d: %s" % [i, all[i].substr(0, 150)])
+	print("    m%-3d %s s%d rank %d board %d card(duty %d, goal %d) taken %d away %s duty %d/%d earned: %s" % [month, sect_id.substr(0, 6), seed_n, rank, board, duty_i, goal_i, taken, "yes" if away else "no", Sects.duty_progress(c), Sects.monthly_duty(c, gs.data), ", ".join(by)])
