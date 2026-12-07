@@ -60,7 +60,8 @@ func _draw_herb_bed() -> bool:
 		return false
 	var rect := Rect2(-size / 2.0, size)
 	PlaceArt.draw_soil(self, rect, soil, winter, hash(display_name))
-	draw_rect(rect, Color(0.1, 0.14, 0.06, 0.8), false, 2.0)
+	draw_rect(rect, Color(0.1, 0.14, 0.06, 0.35), false, 1.0)  # GFX-349: a faint edge, the tufts soften it
 	if not winter:
 		PlaceArt.draw_bed_tufts(self, rect, region_id, season, hash(display_name))
+		PlaceArt.draw_bed_tufts(self, rect.grow(4.0), region_id, season, hash(display_name) + 7, 5)  # GFX-349: edge tufts
 	return true

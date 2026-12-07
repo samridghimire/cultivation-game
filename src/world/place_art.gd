@@ -160,7 +160,7 @@ static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool 
 
 
 ## GFX-347: pack grass tufts scattered over a herb bed `rect` (seeded), bottoms inside the rect.
-static func draw_bed_tufts(ci: CanvasItem, rect: Rect2, region_id: String, season: String, seed: int) -> void:
+static func draw_bed_tufts(ci: CanvasItem, rect: Rect2, region_id: String, season: String, seed: int, count: int = -1) -> void:
 	var tuft := Sprites.for_place("decor_grass", region_id, season)
 	var bloom := Sprites.for_place("decor_flower", region_id, season)
 	if tuft == null:
@@ -168,7 +168,7 @@ static func draw_bed_tufts(ci: CanvasItem, rect: Rect2, region_id: String, seaso
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var k := float(Sprites.scale())
-	var n := clampi(int(rect.size.x * rect.size.y / 1400.0), 3, 9)
+	var n := count if count > 0 else clampi(int(rect.size.x * rect.size.y / 1400.0), 3, 9)
 	for i in n:
 		var t: Texture2D = bloom if bloom != null and i % 3 == 2 else tuft
 		var px := t.get_size() * k

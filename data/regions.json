@@ -88,7 +88,7 @@
       ],
       "quiet_lines": ["Mist pools in the hollows; somewhere a wolf calls and is answered.", "You trace a deer track until it fades into moss and silence.", "Dew drips from the high leaves like a slow clock.", "A cold current of qi brushes your ankles, then drifts away between the trunks.", "Bird-song stops all at once, and starts again a moment later.", "You find old claw marks on a tree, high above your head, and walk on more quietly.", "The fog thickens until your own hand is a rumour. You wait it out."], "encounter_tags": ["forest", "wild"], "discovery": "misty_forest_hollow_shrine", "discovery_rumor": "Herb-pickers say an old shrine hides in a hollow tree somewhere in the Misty Forest.",
       "places": [
-        {"type": "meditation", "anchor_id": "misty_clearing", "display_name": "Mossy Clearing", "pos": [560, 220], "size": [110, 80], "color": "4f8f5a", "qi_density": 1.2},
+        {"type": "meditation", "anchor_id": "misty_clearing", "display_name": "Mossy Clearing", "look": "moss", "pos": [560, 220], "size": [110, 80], "color": "4f8f5a", "qi_density": 1.2},
         {"type": "explore", "look": "woods", "display_name": "Deep Woods", "pos": [1110, 380], "size": [160, 110], "color": "1f3a22"},
         {"type": "explore", "anchor_id": "misty_herb_valley", "look": "woods", "display_name": "Herb Valley", "pos": [820, 800], "size": [180, 90], "color": "6f9f4a", "explore_tags": ["herbs"]},
         {"type": "secret_realm", "look": "rift", "display_name": "Shimmering Rift", "pos": [500, 670], "size": [90, 80], "color": "7a5fbf"},

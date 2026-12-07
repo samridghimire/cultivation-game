@@ -1113,6 +1113,8 @@ func _draw() -> void:
 	if art != null:
 		var tex_size := art.get_size()
 		var k := maxi(1, int(minf(size.x / tex_size.x, size.y / tex_size.y)))
+		if art_kind == "meditation":  # GFX-349: a meditation spot never outgrows the village decor's pixel scale
+			k = mini(k, Sprites.scale())
 		draw_texture_rect(art, Rect2(-tex_size * k / 2.0, tex_size * k), false)
 	elif not draw_generated_art() and not PlaceArt.draw_tree_group(self, art_kind, size, region_id, season, hash(display_name)):
 		PlaceArt.draw(self, art_kind, size, color, art_active(), display_name, building_style, winter)

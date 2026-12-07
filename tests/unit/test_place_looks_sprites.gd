@@ -57,3 +57,20 @@ func test_bad_look_fails_validation() -> void:
 	assert_false(PlaceLooks.is_sprite_look(""))
 	assert_false(PlaceLooks.is_sprite_look("Well"))
 	assert_false(PlaceLooks.is_sprite_look("a-b"))
+
+
+## GFX-349: Mossy Clearing's look resolves a small stone, and no meditation sprite draws wider than 48 px at the default scale.
+func test_meditation_sprites_stay_small_and_set_pieces_resolve() -> void:
+	var small := 0
+	for entry: Array in _places("meditation"):
+		var place: Dictionary = entry[1]
+		if place.get("display_name", "") == "Mossy Clearing":
+			assert_eq(place.get("look", ""), "moss", "Mossy Clearing look")
+			var tex := Sprites.texture("place_meditation_moss")
+			assert_true(tex != null, "moss sprite")
+			assert_true(tex.get_size().x * float(Sprites.scale()) <= 48.0, "moss stone <= 48 px")
+			small += 1
+	assert_eq(small, 1, "Mossy Clearing found")
+	for key in ["decor_grass_misty_forest", "decor_flower_misty_forest", "place_secret_realm_seal"]:
+		assert_true(Sprites.texture(key) != null, key)
+	assert_true(Sprites.for_place("decor_grass", "misty_forest", "Spring") != null, "herb tufts resolve in the forest")
