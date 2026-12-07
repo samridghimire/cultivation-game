@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-06 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| PERF-040 | systems | Memos on qi_pill_offer_near, first_gear_hint, fighting_hint: repeat hints() 4-6 ms (was 18-85). Cold miss -> PERF-042. |
+| WU-713 | world-ui | Pack facesets on the friend scene, thanks, letter, aid and meditation cards (`PortraitBox`, `Npc.face_for_id`). Shots -> QA-259. |
+| C-009b | content | Young Mist Wolf (0.8) in forest_wolf, Mist Fox 0.7, Spear Deserter 0.75: QR3 first fights wolf 6% -> 53%, fox 1% -> 69%; baseline refreshed. Drift check -> QA-256. |
+| LIFE-005 | systems | `lifespan_remedy`: a second card line under the urgent pace line naming one remedy (richer region, lifespan art, manual, longevity pill). |
+| GFX-324 | world-ui | `beast_sheets`/`beast_by_enemy`: roamers and duel beasts from the pack. Duel scale -> GFX-326; person foes' strike frame -> GFX-329; unused carp/eel ids -> C-470; shots -> QA-259. |
+| GFX-325 | world-ui | Marsh bare trees, dead groves and rocks from the pack; Misty Forest willows; `Scenery.grove_clear`. Reeds/bushes and the other placeholders -> GFX-328. |
+| SIM-088 | systems | Hints player attempts the breakthrough and finishes the last layer's qi at QR7+: first Foundation median 973 -> 846 days (target met). Seed 4 injury stretch -> SIM-089. |
+| LIFE-004 | systems | `Cultivation.pace_density/pace_region`: sheet and card both assume the richer of current and abode region. |
+| QA-258 | qa | World test: no kept pack tree over a place, exit, landmark or path in Qingshi and Misty Forest, every season. Shots -> QA-259. |
 | GFX-317 | world-ui | Qingshi at 1280x800 in four seasons: no day-1 named place under a HUD card; rect test. Herb Slope/Elder Mo -> WU-714. |
 | WU-712 | world-ui | On ascension the epilogue waits for the tribulation/combat report to close. |
 | C-468 | content | `keeper` names on every stall, shop and clinic (reviewer: the clinic label names the keeper). Encounter speakers -> C-469. |

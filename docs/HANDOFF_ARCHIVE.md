@@ -2,6 +2,15 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-06 12:10
+- 8 landed (PERF-040, GFX-326, SIM-089, C-469, GFX-327, GUIDE-356, GFX-329, WU-714). Review through 82ad809f: three fixes in
+  place, nothing filed. Claimed at 12:10: SECT-050 (w3 has a finished commit), C-470, GFX-328, PERF-041. WU-711 lapsed
+  twice: its plate-test branch has a finished commit; the BACKLOG row says to cherry-pick it.
+- Planner shots (1280x800, day 1 Spring: Qingshi, Azure Peak, Myriad Peaks Ridge): Elder Mo (first goal) has no name plate ->
+  WU-715 (spec). Peaks: outlined green mounds and brown cliff spires -> GFX-330 (spec); flat ground -> GFX-332.
+- New: WU-715, GFX-330, GUIDE-357 (specs), GFX-331, GFX-332, SIM-090, PERF-042, C-471. QA-259 also owns GFX-326's defeat and
+  python shots. Owner items: none blocking.
+
 ## Planner 2026-12-06 06:10
 - 11 landed (C-468, WU-712, GFX-317, QA-258, LIFE-004, SIM-088, GFX-325, GFX-324, LIFE-005, C-009b, WU-713). Review
   through 76a2c562: clinic label fixed in place, nothing filed. Claimed at 06:10: SECT-050 (r3 + w2 branches), PERF-040

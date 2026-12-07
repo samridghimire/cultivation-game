@@ -1,7 +1,58 @@
 # Changelog archive
 
-Entries before 2026-11-07, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-11-08, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-07 [C-325] Xiao Ling, Hunter Ma and Herbalist Lan teach you their dishes as you become friends.
+- 2026-11-07 [WU-481] Place names no longer hide under villagers and beasts.
+- 2026-11-07 [WU-480] Friend cards in the village book fit their lines and say when someone has something to teach.
+- 2026-11-07 [GFX-095] Places to explore look like woods, ruins, reeds, ridges, trails or caves.
+- 2026-11-07 [C-324] The crowned tiger can really hurt you, and offerings take any fitting meat or herbs.
+- 2026-11-07 [COOK-001] Some home dishes must be taught by a friend before you can cook them.
+- 2026-11-07 [GUIDE-218] Today tells you about friends' birthdays and friends with something to teach.
+- 2026-11-07 [FOLK-022] Named villagers have birthdays and thank you for a gift on the day.
+- 2026-11-07 [C-323] Elder Mo, Xiao Ling and Hunter Ma come to the festival square.
+- 2026-11-07 [GFX-094] Forage herbs, mushrooms and ore are small readable sprites.
+- 2026-11-07 [GFX-091] Mist drifts through the Misty Forest.
+- 2026-11-07 [WU-478] At the festival the [E] prompt stays by its person and nobody stands on you.
+- 2026-11-07 [C-321] Five villagers and wanderers now teach real lessons as you become friends.
+- 2026-11-07 [WU-477] The village book shows what each friend taught you, and what they still might.
+- 2026-11-07 [FOLK-021] Rainy friend scenes wait for rain, and friends teach only when you are with them.
+- 2026-11-07 [ENC-012] Encounter choices can injure you, and offerings take any fitting goods.
+- 2026-11-07 [QA-205] The screenshot tool compiles again, and test.sh now catches broken sim scripts.
+- 2026-11-07 [GUIDE-217] Today reminds you of eggs by the coop and when a festival ends.
+- 2026-11-07 [GFX-092] Picking up an egg or drawing water pops a small "+1" with the item icon.
+- 2026-11-07 [GFX-093] On festival days Qingshi's square is hung with bunting and lanterns.
+- 2026-11-07 [WU-479] A friend's lesson shows on its own card so you notice what you learned.
+- 2026-11-07 [C-322] New dishes from well water and eggs: tea, custard, egg-drop soup and honey egg cake.
+- 2026-11-07 [C-320] The Mist-Crowned Tiger can be backed away from or paid off with venison, not only fought.
+- 2026-11-07 [CRIT-001] Qingshi's hens leave an egg by the coop some days; pick it up.
+- 2026-11-07 [WU-476] The friend scene card shows the villager's face in a framed portrait.
+- 2026-11-07 [SEASON-010] The village talks about each stage of the Founder's Old Well.
+- 2026-11-07 [GUIDE-216] Journal fight and festival lines match the Next steps wording.
+- 2026-11-07 [GFX-090] The festival square sits in the middle of Qingshi with room for a ring of villagers.
+- 2026-11-07 [GFX-087] The Founder's Old Well is visibly rebuilt stage by stage.
+- 2026-11-07 [FOLK-020] Close friends in the village can teach you a lasting lesson.
+- 2026-11-07 [C-319] Every named person in the wider world keeps a daily routine of work, market, shelter and rest.
+- 2026-11-07 [C-311] Village season tasks have a second set each season and a seasonal keepsake reward.
+- 2026-11-07 [FOLK-019] Named villagers remember your gifts and the village news when you talk to them.
+- 2026-11-07 [WU-475] Crowds show only the nearest names, and the [E] prompt stays near its person.
+- 2026-11-07 [RV-018] Draw water at the Founder's Old Well once it is restored.
+- 2026-11-07 [WU-474] The interact prompt sits beside the person as a small chip.
+- 2026-11-07 [QA-202] The HUD no longer leaks signal connections when the world is rebuilt.
+- 2026-11-07 [FOLK-017] Elder Mo, Xiao Ling and Hunter Ma keep their own days: work, market, shelter from rain, the festival, a day of rest.
+- 2026-11-07 [C-316] Every named Qingshi villager has friend scenes of their own.
+- 2026-11-07 [WU-473] Fights show damage numbers and technique names as each blow lands.
+- 2026-11-07 [C-318] The village talks about your wins, beasts, the shrine and your breakthroughs in many voices.
+- 2026-11-07 [GFX-088] Hens scatter, ducks paddle off and butterflies rise when you walk close.
+- 2026-11-07 [GFX-089] Misty Forest looks like a forest: dark pines closing in and mist all year.
+- 2026-11-07 [FOLK-018] Villagers remember your last gift and mention it.
+- 2026-11-07 [SEASON-009] Village season tasks can change from year to year.
+- 2026-11-07 [WU-472] You are never lost behind the HUD: the key bar fades and the camera can scroll past it.
+- 2026-11-07 [GUIDE-215] Next steps point to the nearest fight you can win and say the odds once.
+- 2026-11-07 [FOLK-016] Friend scene cards say who it is and what they give you.
+- 2026-11-07 [SEASON-008] The next village project: restore the Founder's Old Well for better crops and daily well water.
+- 2026-11-07 [C-312] Foundation-level beasts roam the marsh and the ridge too.
+- 2026-11-07 [WU-470] The calendar shows every festival day and its labels fit their cells.
 - 2026-11-06 [WILD-020] The calendar and Today in a wild region say what comes into season there.
 - 2026-11-06 [FOLK-015] Villagers talk about what you did lately: contest wins, great beasts, the shrine, breakthroughs.
 - 2026-11-06 [CAL-007] A festival marks every one of its days on the calendar.

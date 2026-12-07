@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-07 00:10
+- 9 landed (GFX-332, GFX-334, SIM-093, GUIDE-358, WU-711, C-473, SIM-092, GFX-333 parts 1-2, WU-716). Review through
+  cfffdfb5: Zhi made a cultivator, QA-260 filed (P0 balance check). Claimed at 00:10: PERF-042, SIM-094, C-465 and a
+  GFX-333 leftovers branch (its parts 3-4 now live in GFX-336).
+- Planner shots (1280x800, day 1 Spring: Qingshi, marsh, both peaks; screens): WU-716 works. Left: marsh black boulders,
+  Tian's clump, reeds -> GFX-336; peak L-lines, grey slab bars, terrace rects, rocks by Pedlar Kong -> GFX-337; procedural
+  backdrops behind pack people on the duel stage/encounter card -> GFX-339; sect vignettes -> WU-717; Zhi/Heng sheets -> GFX-338.
+- The outer contest's foes are not fellow disciples (owner answer SECT-046) -> SECT-063 (spec, stat copies so no balance
+  move), then C-472 tunes. The combat report has a short summary mode (the screens shot shows the full blow list
+  (CombatReport `_collapsed` + "every blow"); no task. Owner items: none blocking.
+
 ## Planner 2026-12-06 18:10
 - 14 landed (PERF-041, SIM-081, SECT-050, C-470, GUIDE-357, WU-715, GFX-330, SECT-051, GFX-328 part 1, C-464, C-471,
   SIM-090, GFX-331, SIM-084). Review through 4ecebb83: two fixes in place, nothing filed. Claimed at 18:10: GFX-332,
@@ -13,15 +24,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - SECT-050 left the sim unable to reach rank 1 (never enters the contest) -> SIM-093 (spec), then C-472 tunes the contest;
   GUIDE-358 (spec) ports the trial Prepare line to the contest. SIM-084 found the long weeks are honest season loops
   (not filed). Owner items: none blocking.
-
-## Planner 2026-12-06 12:10
-- 8 landed (PERF-040, GFX-326, SIM-089, C-469, GFX-327, GUIDE-356, GFX-329, WU-714). Review through 82ad809f: three fixes in
-  place, nothing filed. Claimed at 12:10: SECT-050 (w3 has a finished commit), C-470, GFX-328, PERF-041. WU-711 lapsed
-  twice: its plate-test branch has a finished commit; the BACKLOG row says to cherry-pick it.
-- Planner shots (1280x800, day 1 Spring: Qingshi, Azure Peak, Myriad Peaks Ridge): Elder Mo (first goal) has no name plate ->
-  WU-715 (spec). Peaks: outlined green mounds and brown cliff spires -> GFX-330 (spec); flat ground -> GFX-332.
-- New: WU-715, GFX-330, GUIDE-357 (specs), GFX-331, GFX-332, SIM-090, PERF-042, C-471. QA-259 also owns GFX-326's defeat and
-  python shots. Owner items: none blocking.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
