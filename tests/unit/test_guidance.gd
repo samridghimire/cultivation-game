@@ -5595,7 +5595,7 @@ func test_rank_goal_lists_every_need() -> void:
 	for l in Guidance.goals(c, d, {}):
 		if l.begins_with("Become "):
 			line = l
-	assert_true(line.contains("earn 3000 contribution (you have 120) and reach "), line)
+	assert_true(line.contains("earn 2000 contribution (you have 120) and reach "), line)
 
 
 ## GUIDE-185: a body manual sold here and affordable leads the thin-defence line; unaffordable, its price joins the source.

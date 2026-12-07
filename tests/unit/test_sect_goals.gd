@@ -147,7 +147,7 @@ func test_rank_one_rows() -> void:
 	assert_eq(keys, ["perk", "rank_mission", "realm", "contribution"])
 	assert_true(String(rows[0]["text"]).begins_with("Claim "))
 	assert_true(String(rows[2]["text"]).contains("Foundation Establishment"))
-	assert_true(String(rows[3]["text"]).contains("3000"))
+	assert_true(String(rows[3]["text"]).contains("2000"))
 	for r in rows:
 		assert_false(r["done"])
 
@@ -158,7 +158,7 @@ func test_rank_one_rows_complete() -> void:
 	var d: GameData = p[1]
 	LifeStats.add(c, "perk_buys")
 	LifeStats.add(c, "rank_missions_done")
-	c.sect["contribution"] = 3000
+	c.sect["contribution"] = 2000
 	c.realm_index = 2
 	for r in Guidance.sect_goals(c, d, {}):
 		assert_true(r["done"], String(r["text"]))

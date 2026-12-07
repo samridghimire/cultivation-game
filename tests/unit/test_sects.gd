@@ -303,9 +303,9 @@ func test_rank_needs_lists_every_unmet_need() -> void:
 	c.realm_index = 1
 	var needs := Sects.rank_needs(c, d)
 	assert_eq(needs.size(), 2)
-	assert_eq(needs[0], "earn 3000 contribution (you have 120)")
+	assert_eq(needs[0], "earn 2000 contribution (you have 120)")
 	assert_true(needs[1].begins_with("reach "), needs[1])
-	c.sect["contribution"] = 3000
+	c.sect["contribution"] = 2000
 	assert_eq(Sects.rank_needs(c, d).size(), 1, "contribution met")
 	c.sect["contribution"] = 120
 	c.realm_index = 2

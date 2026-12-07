@@ -29,7 +29,7 @@
       "ranks": [
         {"name": "Outer Disciple", "contribution": 0},
         {"name": "Inner Disciple", "contribution": 300, "by_contest": true, "monthly_duty": 30, "stipend": {"spirit_stones": 6}},
-        {"name": "Core Disciple", "contribution": 3000, "min_realm": "foundation_establishment", "trial": "azure_pavilion_warden", "monthly_duty": 80, "stipend": {"spirit_stones": 20, "items": {"qi_gathering_pill": 1}}},
+        {"name": "Core Disciple", "contribution": 2000, "min_realm": "foundation_establishment", "trial": "azure_pavilion_warden", "monthly_duty": 80, "stipend": {"spirit_stones": 20, "items": {"qi_gathering_pill": 1}}},
         {"name": "Elder", "contribution": 20000, "min_realm": "core_formation", "min_stage": 1, "trial": "azure_grand_elder_shadow", "monthly_duty": 200, "stipend": {"spirit_stones": 80, "items": {"spirit_gathering_pill": 1}}}
       ]
     },
@@ -47,7 +47,7 @@
       "ranks": [
         {"name": "Blood Servant", "contribution": 0},
         {"name": "Blood Disciple", "contribution": 250, "by_contest": true, "monthly_duty": 30, "stipend": {"spirit_stones": 5}},
-        {"name": "Blood Son", "contribution": 2500, "min_realm": "foundation_establishment", "trial": "blood_pit_champion", "monthly_duty": 80, "stipend": {"spirit_stones": 16, "items": {"blood_essence_pill": 1}}},
+        {"name": "Blood Son", "contribution": 1650, "min_realm": "foundation_establishment", "trial": "blood_pit_champion", "monthly_duty": 80, "stipend": {"spirit_stones": 16, "items": {"blood_essence_pill": 1}}},
         {"name": "Blood Elder", "contribution": 18000, "min_realm": "core_formation", "trial": "blood_lotus_ancestor_puppet", "monthly_duty": 200, "stipend": {"spirit_stones": 72, "items": {"blood_essence_pill": 2}}}
       ]
     },
@@ -65,7 +65,7 @@
       "ranks": [
         {"name": "Junior Steward", "contribution": 0},
         {"name": "Steward", "contribution": 300, "by_contest": true, "monthly_duty": 30, "stipend": {"spirit_stones": 8}},
-        {"name": "Senior Steward", "contribution": 3500, "min_realm": "foundation_establishment", "min_stage": 1, "trial": "pavilion_treasure_guardian", "monthly_duty": 80, "stipend": {"spirit_stones": 28}},
+        {"name": "Senior Steward", "contribution": 2350, "min_realm": "foundation_establishment", "min_stage": 1, "trial": "pavilion_treasure_guardian", "monthly_duty": 80, "stipend": {"spirit_stones": 28}},
         {"name": "Pavilion Elder", "contribution": 22000, "min_realm": "core_formation", "trial": "golden_abacus_guardian", "monthly_duty": 200, "stipend": {"spirit_stones": 100}}
       ]
     }

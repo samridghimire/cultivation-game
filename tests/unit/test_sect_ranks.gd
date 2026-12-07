@@ -149,7 +149,7 @@ func test_stipend_items() -> void:
 	var d := _no_trial_data()
 	var c := _disciple(d)
 	c.realm_index = d.realm_index_of("foundation_establishment")
-	Sects.add_contribution(c, d, 2500)
+	Sects.add_contribution(c, d, 1650)
 	assert_eq(int(c.sect["rank"]), 2)
 	var pills := c.item_count("blood_essence_pill")
 	Sects.month_end(c, d)
