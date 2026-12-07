@@ -764,7 +764,7 @@ func _validate_world() -> void:
 						load_errors.append("%s: %s look must be a non-empty lowercase word ([a-z_])" % [who, place["type"]])
 				else:
 					if place.get("type", "") != "deed_giver":
-						load_errors.append("%s: look is only for deed_giver, explore, gather and secret_realm places" % who)
+						load_errors.append("%s: look is only for deed_giver, explore, gather, secret_realm, inheritance and meditation places" % who)
 					load_errors.append_array(PlaceLooks.errors(place["look"], who))
 			if place.has("activity") and not PlaceLooks.ACTIVITIES.has(String(place["activity"])):
 				load_errors.append("Region '%s' place '%s': unknown activity '%s' (use %s)" % [region["id"], place.get("display_name", ""), place["activity"], ", ".join(PlaceLooks.ACTIVITIES)])

@@ -1811,8 +1811,8 @@ Sect year: azure_cloud_sect (home azure_peak), hints player, 730 days
   2          53         3        29         1920         0         0        25/0        60      30
        goal rows (day after joining, month-end check): perk 441, rank_mission never, realm 530, contribution never  | top hint: Good for practice: work on Basic Breathing Method.
        contests (SIM-093): joined d30, entered on days [84, 421], rounds won 3/4, worst-round odds in 100 at entry [0, 100], rank 1 on day 393 after joining
-  3          53         3        31         2610         0         0        24/1        54      30
-       goal rows (day after joining, month-end check): perk 418, rank_mission never, realm never, contribution never  | top hint: Lecture at the Azure Cloud Hall: this month (22 days left).
+  3          53         3        27         2075         0         0        25/0        60      30
+       goal rows (day after joining, month-end check): perk 418, rank_mission never, realm never, contribution 660  | top hint: Your sect duty is 0 / 30 contribution with 6 days left this month. Sweep the Cloud Stair (30 contribution, 2 days) covers it.
   first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [-1, 435, 423]
   rank 1 (contest champion): 2/3 seeds, median day after joining 405, days [-1, 405, 393]
 

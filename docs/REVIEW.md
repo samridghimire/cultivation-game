@@ -3,27 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: a06198bd
+Last reviewed commit: 1bce9085
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-06 (reviewer, 2nd run): reviewed 76a2c562..82ad809f (LIFE-005, C-009b, WU-713, PERF-040, GFX-326, SIM-089,
-  C-469, GFX-327, GUIDE-356, GFX-329; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
-  binary assets; no SAVE_VERSION change. C-009b ran the balance refresh in its own commit.
-  - Fixed: C-009b moved the Misty Forest `forest_wolf` encounter to a new `young_mist_wolf`, which no beast listed, so a
-    Beast Tamer could no longer tame the rank-0 Mist Wolf in the forest (only beast tides and sect hunts still gave
-    one). Added an optional `also_enemies` list to beasts.json (documented in `_doc`, validated: known enemy, not shared)
-    and mapped the young wolf to the Mist Wolf companion; test covers the forest encounter's enemy.
-  - Fixed: WU-713's `Npc.pool_prefix_of` picked a rogue villager's pooled sheet by the *player's* current region, so a
-    letter/thanks card read away from the friend's village showed a different face than the world sprite (and a
-    visiting villager changed looks). It now uses the person's `home_region` (current region as fallback); test added.
-    GFX-329's duel-stage person foes use the same helper, so they follow.
-  - Fixed: C-469 "Old Ge, a woodcutter who has never cultivated a day in his life swings" missing comma.
-  - Checked: LIFE-005 remedy only shows under the urgent pace line and each branch is length-bounded; PERF-040 memos key
-    on the whole character dict, flags, people, favour, day and data instance (people hashes NPC object ids, so a
-    same-day NPC state change could serve a stale line until the day turns; acceptable). GUIDE-356's " from " form keeps
-    the dup-check (get_slice " from ") and the screenshot asserts ("Village Clinic treats it") still match.
-  - Notes (not filed): C-469 gives the ghostly marsh ferryman (refuses payment, "the dead pay me") and the mortal
-    one-stone causeway ferryman the same name, Ferryman Kuang; a writer may want to split them. Renders not re-viewed.
 - 2026-12-06 (reviewer, 3rd run): reviewed 82ad809f..4ecebb83 (WU-714, SIM-081, PERF-041, SECT-050, C-470, GUIDE-357,
   WU-715, GFX-330, SECT-051, GFX-328, C-464; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
   no new binary assets (GFX-328/GFX-330 map existing Ninja Adventure tiles); no SAVE_VERSION change.
@@ -91,3 +73,17 @@ Last reviewed commit: a06198bd
     clinic; Meridian Rupture 450 / Damaged Meridians 250 stones, no sect-shop cure) is in its Follow-ups for the planner,
     and no sim number moved. GFX-342's female world sprite, GFX-338's Qingshi/azure_peak shots and GFX-340's
     fallen_star_market/open-rift shots were not rendered by the workers; renders not re-viewed by me.
+- 2026-12-07 (reviewer): reviewed a06198bd..1bce9085 (QA-261, WU-718, SIM-101, C-475, SIM-099, C-457, GFX-335,
+  GFX-343, FOUND-008, GFX-344, GFX-345, C-476; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-335/343/344/345 map existing Ninja Adventure tiles); no SAVE_VERSION change.
+  - Fixed: C-476 lowered the rank-2 contribution but skipped its balance refresh, so `balance.sh --check` was red on
+    "sect year" (azure seed 3 now meets its contribution row on day 660). Refreshed that section; diff fully explained.
+  - Fixed: GFX-344's validation message still said look is only for deed_giver/explore/gather/secret_realm places, and
+    its test passed when a look's own sprite was missing (a typo'd look silently fell back to `place_<type>`); the test
+    now requires `place_<type>_<look>` for every look set in regions.json.
+  - Checked: FOUND-008 keeps one rng draw on the default path (roll still draws with chance 0), the card and the attempt
+    share Cultivation.failure_injury_chance, ascension/tribulation failures untouched. SIM-101's moved rank goal dedups
+    and keeps a friend line's slot. WU-718's plate is cleared on the champion card; older bout dicts fall back to `foe`.
+  - Notes (not filed): C-476 did not run the spec's 5-year rank-2 measurement (`sect_year.gd -- 3 1825`, rank-2 day
+    per sect/seed); the planner should still get that number (QA/systems). GFX-344's isle sprite is a square water crop
+    (worker follow-up). Renders not re-viewed by me.

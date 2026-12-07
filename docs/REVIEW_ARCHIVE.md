@@ -3075,3 +3075,21 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     keyed by path+index, so two entries sharing a file must share frame size/layout (they do today). The clinic pay
     label with a keeper and a savings note runs ~116 chars (wraps). GFX-324/GFX-325 Misty Forest and fight shots not
     taken; renders not re-viewed by me.
+- 2026-12-06 (reviewer, 2nd run): reviewed 76a2c562..82ad809f (LIFE-005, C-009b, WU-713, PERF-040, GFX-326, SIM-089,
+  C-469, GFX-327, GUIDE-356, GFX-329; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets; no SAVE_VERSION change. C-009b ran the balance refresh in its own commit.
+  - Fixed: C-009b moved the Misty Forest `forest_wolf` encounter to a new `young_mist_wolf`, which no beast listed, so a
+    Beast Tamer could no longer tame the rank-0 Mist Wolf in the forest (only beast tides and sect hunts still gave
+    one). Added an optional `also_enemies` list to beasts.json (documented in `_doc`, validated: known enemy, not shared)
+    and mapped the young wolf to the Mist Wolf companion; test covers the forest encounter's enemy.
+  - Fixed: WU-713's `Npc.pool_prefix_of` picked a rogue villager's pooled sheet by the *player's* current region, so a
+    letter/thanks card read away from the friend's village showed a different face than the world sprite (and a
+    visiting villager changed looks). It now uses the person's `home_region` (current region as fallback); test added.
+    GFX-329's duel-stage person foes use the same helper, so they follow.
+  - Fixed: C-469 "Old Ge, a woodcutter who has never cultivated a day in his life swings" missing comma.
+  - Checked: LIFE-005 remedy only shows under the urgent pace line and each branch is length-bounded; PERF-040 memos key
+    on the whole character dict, flags, people, favour, day and data instance (people hashes NPC object ids, so a
+    same-day NPC state change could serve a stale line until the day turns; acceptable). GUIDE-356's " from " form keeps
+    the dup-check (get_slice " from ") and the screenshot asserts ("Village Clinic treats it") still match.
+  - Notes (not filed): C-469 gives the ghostly marsh ferryman (refuses payment, "the dead pay me") and the mortal
+    one-stone causeway ferryman the same name, Ferryman Kuang; a writer may want to split them. Renders not re-viewed.
