@@ -305,7 +305,9 @@ static func faceset_for_key(key: String) -> Texture2D:
 		return null
 	var face := path.replace("SpriteSheet.png", "Faceset.png")
 	if not ResourceLoader.exists(face):
-		return null
+		face = path.replace("SpriteSheet.png", "Faceset1.png")  # ManGreen's file name
+		if not ResourceLoader.exists(face):
+			return null
 	var loaded: Variant = load(face)
 	return loaded if loaded is Texture2D else null
 

@@ -406,3 +406,20 @@ func test_gfx331_named_npc_strike_and_idle_frames() -> void:
 	var hit: Texture2D = stage._foe_tex()
 	assert_true(rest != null and hit != null and rest != hit, "named foe strikes with its own frame")
 	stage.free()
+
+
+func test_gfx338_every_npc_has_named_sheet_and_face() -> void:
+	var npcs: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs.json")) as Dictionary)["npcs"]
+	var by_region := {}
+	var npc_script := preload("res://src/world/interactables/npc.gd")
+	for n: Dictionary in npcs:
+		var id := String(n["id"])
+		var t := Sprites.texture("npc_%s_down" % id)
+		assert_true(t != null, id + " has a named sheet")
+		assert_eq(Sprites.frame_count("npc_%s_down" % id), 4)
+		assert_true(Sprites.texture("npc_%s_idle_down" % id) != null and Sprites.texture("npc_%s_attack_down" % id) != null, id + " idle/attack")
+		assert_true(npc_script.face_for_id(id) != null, id + " has a face")
+		var sheet := ((t as AtlasTexture).atlas.resource_path) if t is AtlasTexture else ""
+		var key := String(n["region"]) + sheet
+		assert_false(by_region.has(key), id + " shares a sheet in its region")
+		by_region[key] = true
