@@ -38,6 +38,10 @@ func _run() -> void:
 	var duty_report := args.has("--duty-report")  # SECT-047: months held, met and short per rank
 	var ladder := args.has("--ladder-report")  # SIM-035: promotions, trial odds when contribution was ready, rank-2 months/duty, inner contests
 	FirstHour.enter_contests = not args.has("--no-contest")  # SIM-093: the hints player enters the contest by default
+	var injury_rep := args.has("--injury-report")  # SIM-098: every injury taken, its cure price, the purse, the day it healed
+	FirstHour.injury_report = injury_rep
+	var injury_trace := args.has("--injury-trace")  # SIM-098: also print the weekly actions during each injury that lasted 60+ days
+	FirstHour.record_weeks = injury_trace
 	var months := int(ceil(days / 30.0))
 	for sect_id in sects:
 		var def: SectDef = gs.data.sects.get(sect_id)
@@ -107,7 +111,11 @@ func _run() -> void:
 					elif bool(gl[i]["done"]) and not rows.has(i):
 						rows[i] = clock.total_days
 			FirstHour.contribution_met_day = -1
+			FirstHour.injury_log.clear()
+			FirstHour.week_trace.clear()
 			var out: Dictionary = FirstHour.play(gs, clock, s, months, false, hook)
+			if injury_rep:
+				_print_injuries(sect_id, s, days, injury_trace)
 			var joined: int = int(out["sect_day"]) - day0 if int(out["sect_day"]) >= 0 else -1
 			var unreported: bool = gs.player != null and Sects.needs_report(gs.player)
 			bus.sect_reported.disconnect(on_report)
@@ -240,3 +248,20 @@ func _print_ladder(sect_id: String, seed_n: int, rec: Dictionary, lr: Dictionary
 		else:
 			outer += 1
 	print("       ladder %s seed %d: promos [%s]; ready [%s]; rank 2 held %d months, duty met %d short %d; contests entered outer %d inner %d, rounds won %d" % [sect_id, seed_n, ", ".join(promos), ", ".join(ready), int(e.get("rank_held", {}).get(2, 0)), int(e.get("rank_met", {}).get(2, 0)), int(e.get("rank_short", {}).get(2, 0)), outer, inner, int(lr["won"])])
+
+
+## SIM-098: one line per injury the run took: day, kind, clinic price, stones and contribution held then, days it lasted, and
+## the qi-days it cost (days under a cultivation multiplier < 1, weighted by the loss).
+func _print_injuries(sect_id: String, seed_value: int, run_days: int, trace: bool = false) -> void:
+	var lost := 0.0
+	for e: Dictionary in FirstHour.injury_log:
+		var end_day: int = int(e["end"]) if int(e["end"]) >= 0 else run_days
+		lost += float(e["qi_lost"])
+		print("    injury %s s%d %-18s d%-5d cost %-4d stones %-5d contrib %-5d lasted %s/%d %s" % [sect_id, seed_value, e["id"], e["day"], e["cost"], e["stones"], e["contribution"], str(end_day - int(e["day"])) if int(e["end"]) >= 0 else "open", e["days"], "treated" if e["treated"] else "waited"])
+		if trace and int(e["days"]) >= 60 and end_day - int(e["day"]) >= 60:
+			for w: Dictionary in FirstHour.week_trace:
+				if int(w["day"]) >= int(e["day"]) and int(w["day"]) <= end_day:
+					print("      wk d%d %s stones %s: %s | %s | top %s" % [int(w["day"]), w.get("region", "?"), str(w.get("stones", "?")), w["acted"], String(w.get("line", "")).substr(0, 70), str(w.get("top", "")).substr(0, 260)])
+	print("    injury total %s s%d: %d injuries, qi-days lost if untreated %d" % [sect_id, seed_value, FirstHour.injury_log.size(), int(lost)])
+
+

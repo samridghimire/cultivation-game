@@ -663,7 +663,7 @@ static func _injury_sync(gs: Node, c: CharacterData, day: int, open: Dictionary,
 	for id: String in c.injuries.keys():
 		if open.has(id):
 			continue
-		var entry := {"seed": seed_value, "id": id, "day": day, "region": gs.current_region, "news": news, "days": int(c.injuries[id]), "qi_lost": Injuries.qi_days_lost_for(c, gs.data, id), "end": -1, "treated": false}
+		var entry := {"seed": seed_value, "id": id, "day": day, "region": gs.current_region, "news": news, "days": int(c.injuries[id]), "qi_lost": Injuries.qi_days_lost_for(c, gs.data, id), "stones": c.item_count("spirit_stone"), "contribution": Sects.contribution_balance(c) if not c.is_rogue() else -1, "cost": Medicine.clinic_cost(c, gs.data, id), "end": -1, "treated": false}
 		open[id] = entry
 		injury_log.append(entry)
 	for id: String in open.keys():

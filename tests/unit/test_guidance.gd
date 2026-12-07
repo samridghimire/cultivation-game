@@ -3538,6 +3538,26 @@ func test_heal_source_far_clinic_needs_the_stones() -> void:
 	assert_true(broke.contains("treats it for %d stones (you have 0)" % cost), broke)
 
 
+func test_injury_line_offers_rest_when_the_clinic_is_unaffordable() -> void:
+	# SIM-098: too few stones for the clinic: the card also names the free cure (the days that heal it)
+	var c := _fresh()
+	Injuries.inflict(c, data(), "qi_deviation")
+	c.inventory = {"spirit_stone": 5}
+	var days := Calendar.format_duration(Injuries.days_to_heal(c))
+	var short := _treat_line(c, "qingshi_village")
+	assert_true(short.contains("(you have 5)") and short.contains(" Or rest: it heals itself in %s." % days), short)
+	c.inventory = {"spirit_stone": 500}
+	var rich := _treat_line(c, "qingshi_village")
+	assert_false(rich.contains("Or rest"), rich)
+
+
+func _treat_line(c: CharacterData, region_id: String) -> String:
+	for line: String in Guidance.hints(c, data(), 1.0, 12, {}, {}, region_id):
+		if line.begins_with("Treat your injuries"):
+			return line
+	return ""
+
+
 func test_heal_source_far_clinic_unaffordable_names_trip_and_stones() -> void:
 	var c := _fresh()
 	Injuries.inflict(c, data(), "internal_injury")
