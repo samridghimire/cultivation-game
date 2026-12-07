@@ -1,7 +1,53 @@
 # Changelog archive
 
-Entries before 2026-11-08, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-11-09, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-08 [SEASON-012] Each season ends with a short look back at what you did.
+- 2026-11-08 [FOLK-028] On your birthday the family has your favourite dish waiting at home.
+- 2026-11-08 [WU-493] The Family screen shows everyone's portrait, age and realm.
+- 2026-11-08 [GFX-104] Forest explore sites look like real woods.
+- 2026-11-08 [WU-492] The crafting window fits the screen and names the nearest places to get each ingredient.
+- 2026-11-08 [ENC-014] Encounters show who you actually meet: a spirit, an elder, a child, a beast.
+- 2026-11-08 [C-333] More ways for the village to wish you a happy birthday.
+- 2026-11-08 [C-329] Finishing a great-beast trail gets its own words in each region.
+- 2026-11-08 [GUIDE-223] The HUD's fight line and Today line fit on one line.
+- 2026-11-08 [WU-491] The region name card no longer covers open screens; fight ratings match the HUD.
+- 2026-11-08 [COOK-003] Friends notice when you cook the dish they taught you.
+- 2026-11-08 [QA-204] A clean balance baseline: every number the sims track is explained again.
+- 2026-11-08 [WILD-022] Hang great-beast trophies in your home: a little renown each month, and visitors notice.
+- 2026-11-08 [SEASON-011] A third village project: finished seasons repair the pond jetty for better fishing and a new fish.
+- 2026-11-08 [WU-490] The hen coop looks like a coop, and fed hens gather round it.
+- 2026-11-08 [WILD-021] Finishing a region's great-beast trail is remembered: a world line and a deed of its own.
+- 2026-11-08 [C-330] Friends who came to a festival with you each remember it in their own words.
+- 2026-11-08 [WU-489] A tidier first morning: the empty log box waits for its first line, village labels no longer touch.
+- 2026-11-08 [WU-488] Encounters open with a little scene of where you are and who you meet.
+- 2026-11-08 [FOLK-027] You have a birthday: friends greet you and your family cooks for you.
+- 2026-11-08 [C-328] Villagers have something to say at each festival.
+- 2026-11-08 [GUIDE-222] Shorter goal and hint lines on the HUD.
+- 2026-11-08 [C-327] The great-beast trails in the forest, the peak and the marsh gain a middle step.
+- 2026-11-08 [GFX-103] Region signs fit their names, and ponds look clear, murky or icy by region.
+- 2026-11-08 [GFX-102] Gather sites look like what they are: herb beds, rubble, craters, crystal, frost, terraces, bog.
+- 2026-11-08 [GFX-101] You can always find yourself: a light outline and gold corner brackets on your target.
+- 2026-11-08 [WU-487] Secret realms that are open look open in the world (shot flag for checking it).
+- 2026-11-08 [WU-486] Villagers show a little heart, smile or sweat drop when you give gifts, share scenes or learn from them.
+- 2026-11-08 [FOLK-026] A friend who came with you to a festival remembers it the next time you talk.
+- 2026-11-08 [GFX-100] Every region builds its own way: thatch, tile, stone, stilts or logs.
+- 2026-11-08 [WU-485] Clean screen edges, a readable [E] prompt at festivals and menus that fit their content.
+- 2026-11-08 [CRIT-002] Feed the village hens with grain and they lay surely the next day.
+- 2026-11-08 [GUIDE-221] The day's notes say what a festival stall sells, and the eve of a festival is announced.
+- 2026-11-08 [GUIDE-220] Next steps on the HUD are short enough to read at a glance.
+- 2026-11-08 [WU-484] Nobody stands on a roof or in the gate; shopkeepers wait at their door.
+- 2026-11-08 [WU-483] Villagers on their daily rounds stop clear of signs, exits and buildings.
+- 2026-11-08 [GFX-099] Every HUD panel and menu has a gold pixel frame, and the key bar shows real key caps.
+- 2026-11-08 [WILD-020] Great-beast trails can run several steps, each beast stronger than the last.
+- 2026-11-08 [C-314] Festival stalls sell festival foods and keepsakes, some of them welcome gifts.
+- 2026-11-08 [WU-482] A cake floats over a friend on their birthday, and the Cook menu hints at dishes still to learn.
+- 2026-11-08 [GFX-098] Each secret-realm entrance looks like where it leads: rifts, clefts, seals, gates, tombs and pavilions.
+- 2026-11-08 [FOLK-025] Villagers have something to say about the festival when you talk to them.
+- 2026-11-08 [GUIDE-219] Hints no longer name dishes you haven't been taught or lessons promised a day early.
+- 2026-11-08 [C-326] Every named villager has a birthday and something you can give them in your first year.
+- 2026-11-08 [GFX-097] Festival bunting and a festival ground cloth you can see from across the village.
+- 2026-11-08 [GFX-096] Fields change with the seasons and your rented plots show what grows in them.
 - 2026-11-07 [C-325] Xiao Ling, Hunter Ma and Herbalist Lan teach you their dishes as you become friends.
 - 2026-11-07 [WU-481] Place names no longer hide under villagers and beasts.
 - 2026-11-07 [WU-480] Friend cards in the village book fit their lines and say when someone has something to teach.

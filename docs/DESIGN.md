@@ -200,6 +200,11 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   seed reaching it in 5 years (contribution 30-40% of 2500-3500); SIM-101 measures the earn rate, C-476 tunes the number.
 - The player's world sprite and portraits follow the chosen gender (GFX-342): one male and one female pack villager sheet,
   sect colour kept as the sash line. Sect robes per sheet can come later.
+- The first breakthrough forgives (FOUND-008): a failed Qi Refining gate costs 15% of the qi and no injury (was 30% and a
+  60% injury roll), so a weak-root newcomer's bad luck costs weeks, not months. Failures from Foundation upward stay harsh.
+- A breakthrough injury costs a season or two, not a year (C-477): Damaged Meridians 240 days, Meridian Rupture 200, and
+  each sect treasury sells a cure pill for about a month's contribution.
+- Sect rank 2 comes from lowering its contribution (C-476), not raising mission pay, so rank 1 and the shop keep their pace.
 
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*

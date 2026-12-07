@@ -6,6 +6,11 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-07 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-715 | world-ui | `goal_target` plate always drawn; Elder Mo's plate confirmed in the planner shot 18:10. |
+| GUIDE-357 | systems | The qi pill buy line and the lifespan-manual remedy line name the keeper. |
+| C-470 | content | Marsh Eel (QR, 0.8) roams the marsh; unused carp sprite id dropped; baseline rows. |
+| SECT-050 | systems | Rank 1 is `by_contest` in all three sects; examiner foe removed. Sim never enters -> SIM-093; contest tuning -> C-472. |
+| PERF-041 | world-ui | `pack_key` caches per-direction keys and compares look inputs field by field (not measured). |
 | SIM-081 | systems | First-hour sections refreshed; medians unchanged. Worst first stage and late friend -> SIM-094; Foundation sections -> SIM-095. |
 | WU-714 | world-ui | Spawn rect test covers Herb Slope, Meditation Rock, bounty board, recruitment hall, Headman Zhou at 1280x800/720; nothing moved. Elder Mo -> WU-715. |
 | GFX-329 | world-ui | Pooled villager foes draw their pack sheet and strike frame on the duel stage. Named-NPC strike column and rest frame -> GFX-331. |
