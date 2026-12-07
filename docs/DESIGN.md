@@ -205,6 +205,11 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
 - A breakthrough injury costs a season or two, not a year (C-477): Damaged Meridians 240 days, Meridian Rupture 200, and
   each sect treasury sells a cure pill for about a month's contribution.
 - Sect rank 2 comes from lowering its contribution (C-476), not raising mission pay, so rank 1 and the shop keep their pace.
+- Every sect hall is a good place to cultivate (SECT-064, from SIM-100): a sect may name a `hall_qi_density` that replaces its
+  home region's density for members meditating there (a quiet chamber behind the hall). The Myriad Treasure Pavilion gets 2.2
+  (x1.2 bonus = x2.64, Azure stays x3.75), so the market stays a mundane place for everyone else and a Pavilion disciple
+  reaches Foundation by about day 1100 in every sim seed. Chosen over raising its cultivation_bonus because it keeps the
+  Pavilion's identity (trade, not cultivation) away from the hall.
 
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*

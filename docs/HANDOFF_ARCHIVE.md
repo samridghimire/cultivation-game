@@ -2,6 +2,15 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-07 06:10
+- 12 landed (C-465, GFX-336, SIM-094, SECT-063, SIM-096, GFX-337, QA-260, C-474, GFX-339, SIM-097, SIM-095, WU-717).
+  Review through e8e8ce25, nothing filed. Claimed at 06:10: PERF-042 (third claim), GFX-338.
+- Planner shots (1280x800, day 1 Spring: Qingshi, Misty Forest, Fallen Star; screens): regions read well. Left: procedural
+  set pieces and 58-px Qingshi stones -> GFX-340 (spec); procedural item glyphs -> GFX-341 (spec); the world player is
+  always Villager3 (male) and UI portraits are PixelFigure -> GFX-342 (spec).
+- SIM-097: rank 2 unreachable in 5 years, and most seeds end under Meridian Rupture (x0.3) -> SIM-098 (spec), SIM-101
+  (spec), C-476 (planner default in DESIGN: rank 2 ~2-3 years after rank 1). Owner items: none blocking.
+
 ## Planner 2026-12-07 00:10
 - 9 landed (GFX-332, GFX-334, SIM-093, GUIDE-358, WU-711, C-473, SIM-092, GFX-333 parts 1-2, WU-716). Review through
   cfffdfb5: Zhi made a cultivator, QA-260 filed (P0 balance check). Claimed at 00:10: PERF-042, SIM-094, C-465 and a

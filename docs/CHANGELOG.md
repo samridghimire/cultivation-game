@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-07 [WU-719] The sect's own elders greet you on the join and report cards and judge your trial and contest.
+- 2026-12-07 [GFX-347] Qingshi's fields, Farmer Tian's plot and the herb slope on pixel-art soil; the Old Shrine's altar is a guardian statue.
+- 2026-12-07 [SIM-100] Why Pavilion disciples reach Foundation late: their hall gathers a third of Azure's qi (measurement).
+- 2026-12-07 [C-477] Meridian cure pills sold at every sect treasury and the Star-Dew stall; breakthrough injuries heal in a season or two.
+- 2026-12-07 [C-476] The second sect rank asks a third less contribution, about two years after the first.
+- 2026-12-07 [GFX-345] Tidier marsh and peak: village-size stones, pixel-art terraces and ledges, a proper sect gate beam.
+- 2026-12-07 [GFX-344] Wells, cairns, vault doors, altars, springs and ledges each look like themselves.
+- 2026-12-07 [FOUND-008] Failing the first breakthrough costs less qi and never injures you.
+- 2026-12-07 [GFX-343] Caves and ruins on the duel stage in pixel art.
+- 2026-12-07 [GFX-335] The peaks in Autumn gold and Winter snow.
 - 2026-12-07 [SIM-099] A slow first breakthrough in the forest traced to bad luck at the gate; Foundation day now measured (measurement).
 - 2026-12-07 [C-457] Forty-two more foes get a line for how they fall.
 - 2026-12-07 [C-475] Ten villagers get their festival, news, congratulation and thank-you lines; Brother Heng spars by teaching stance.

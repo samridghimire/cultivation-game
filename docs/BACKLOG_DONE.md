@@ -6,6 +6,16 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-07 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-334 | world-ui | Crags/boulders as seeded pack-rock clusters at pixel scale, decor rocks capped, ridge outcrops replace spires. Stall clearance -> GFX-337. |
+| GFX-332 | world-ui | Pack grass/flower decals on both peaks (Spring-Autumn). L-lines -> GFX-337; snow decals -> GFX-335. |
+| SIM-084 | systems | Long sim weeks are season-task loops (31-84 d, gather far, festival at home), not back-and-forth; `season_walk` trace entries. Not filed: honest loop. |
+| GFX-331 | world-ui | Named NPC sheets get `npc_<id>_attack/idle_<dir>`; the duel stage uses them. Named spar shot -> QA-259. |
+| SIM-090 | systems | Sim walks hop by hop to buy the Foundation pill; first attempt median 718 -> 758 (pill trip). Seed 4 slow to QR7 -> SIM-092. |
+| C-471 | content | Ghost ferryman is Ferryman Hui, mortal stays Kuang; Hermit Zhi, Brother Heng named. In person -> C-473. |
+| C-464 | content | Pu teaches rain_cap_broth (reviewer: saves with the lesson already taught still know it). |
+| GFX-328 | world-ui | Part 1: exits draw the pack wooden signpost. Parts 2-4 and a bigger sign -> GFX-333. |
+| SECT-051 | systems | Ladder names the contest month, 20-day odds line, opening-day line (reviewer: one contest line that day). Prep advice -> GUIDE-358. |
+| GFX-330 | world-ui | Peaks' crags, drift stones, cliff strips, edge pines from TilesetNature. Blobs, spires, other cliffs -> GFX-334; Autumn/Winter -> GFX-335. |
 | WU-715 | world-ui | `goal_target` plate always drawn; Elder Mo's plate confirmed in the planner shot 18:10. |
 | GUIDE-357 | systems | The qi pill buy line and the lifespan-manual remedy line name the keeper. |
 | C-470 | content | Marsh Eel (QR, 0.8) roams the marsh; unused carp sprite id dropped; baseline rows. |
