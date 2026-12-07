@@ -114,3 +114,22 @@ func test_bout_message_names_the_person() -> void:
 	var hit := seen.filter(func(t: String) -> bool: return t.contains(first))
 	assert_false(hit.is_empty(), "round 1 names %s: %s" % [first, seen])
 	gs.end_session()
+
+
+## REVIEW: a beast entrant (the Blood Lotus inner contest's Grey-Fang Alpha) keeps its own name, no person's name.
+func test_beast_entrant_keeps_its_name() -> void:
+	var m := _member("blood_lotus_sect")
+	var c: CharacterData = m[1]
+	var d: GameData = m[2]
+	c.sect["rank"] = 2
+	assert_true(Sects.is_inner_contest(c, d))
+	var found := false
+	for i in 3:
+		var foe := Sects.contest_opponent(c, d, i, 40)
+		if (foe.get("tags", []) as Array).has("beast"):
+			found = true
+			assert_eq(String(foe["name"]), String(d.enemies[String(Sects.contest_round(c, d, i)["foe"])]["name"]))
+			assert_false(bool(foe.get("proper_name", false)))
+			assert_eq(Sects.contest_foe_label(foe), String(foe["name"]))
+	assert_true(found, "the blood lotus inner contest has a beast round")
+	(m[0] as Node).end_session()

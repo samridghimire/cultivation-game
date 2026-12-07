@@ -30,7 +30,7 @@ func test_rival_in_sect_is_last_foe() -> void:
 	var rival: CharacterData = pair[1]
 	var round_def := Sects.contest_round(pair[0], gs.data, 1)
 	assert_eq(String(gs.call("_contest_foe", 1, round_def).get("name", "")), rival.name)
-	assert_eq(String(gs.call("_contest_foe", 0, Sects.contest_round(pair[0], gs.data, 0)).get("style", "")), String(gs.data.enemies["wild_boar"]["name"]))
+	assert_true(Sects.contest_foe_label(gs.call("_contest_foe", 0, Sects.contest_round(pair[0], gs.data, 0))).ends_with(String(gs.data.enemies["wild_boar"]["name"])))
 	(gs.data.sects["azure_cloud_sect"] as SectDef).contest = saved
 	gs.end_session()
 
@@ -40,7 +40,7 @@ func test_rival_elsewhere_or_far_uses_listed_foe() -> void:
 	var saved: Dictionary = (gs.data.sects["azure_cloud_sect"] as SectDef).contest.duplicate(true)
 	var pair := _setup("blood_lotus_sect")
 	var round_def := Sects.contest_round(pair[0], gs.data, 1)
-	assert_eq(String(gs.call("_contest_foe", 1, round_def).get("style", "")), String(gs.data.enemies["wild_boar"]["name"]))
+	assert_true(Sects.contest_foe_label(gs.call("_contest_foe", 1, round_def)).ends_with(String(gs.data.enemies["wild_boar"]["name"])))
 	(pair[1] as CharacterData).sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 0}
 	(pair[1] as CharacterData).realm_index = 3
 	assert_false(Rivals.contest_rival(pair[0], pair[1], gs.data), "two realms apart")

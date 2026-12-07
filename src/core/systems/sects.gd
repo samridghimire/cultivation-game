@@ -1384,7 +1384,7 @@ static func contest_round(c: CharacterData, data: GameData, index: int) -> Dicti
 
 ## SECT-063: round `index` of `c`'s contest as a named fellow disciple: `trial_opponent` plus a seeded personal "name"
 ## (same sect, year and round give the same person; no reserved or NPC name, none repeated within the year), the enemy's
-## display name as "style" and "proper_name". {} when there is no such round.
+## display name as "style" and "proper_name". A beast entrant keeps its data name. {} when there is no such round.
 static func contest_opponent(c: CharacterData, data: GameData, index: int, total_days: int) -> Dictionary:
 	var round_def := contest_round(c, data, index)
 	if round_def.is_empty():
@@ -1392,6 +1392,8 @@ static func contest_opponent(c: CharacterData, data: GameData, index: int, total
 	var foe := trial_opponent(data, String(round_def["foe"]), float(round_def["power_mult"]))
 	if foe.is_empty():
 		return {}
+	if (foe.get("tags", []) as Array).has("beast"):  # a beast entrant (Blood Lotus inner contest) keeps its own name
+		return foe
 	var sect_id := String(c.sect["id"])
 	var year := Calendar.year_of(total_days)
 	var taken: Array[String] = []

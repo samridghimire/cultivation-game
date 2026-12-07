@@ -3046,3 +3046,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     prefix per node, so a child turning 12 or an NPC joining a sect keeps the old look until the region reloads.
     LIFE-002 and END-001 change balance numbers without a balance.sh run (worker follow-ups say so). Open worker
     follow-ups: WU-710 plate-overlap test, GFX-005 1920x1080/shop shots, GFX-320 region renders. Renders not re-viewed.
+- 2026-12-05 (reviewer, 3rd run): reviewed 61b3197f..99becda1 (C-467, PERF-039, GFX-322, GFX-321, SIM-087, GFX-319,
+  LIFE-003, GFX-318, GFX-323; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (facesets/idle/attack frames are existing Ninja Adventure files, covered by the pack row in ASSETS.md); no
+  SAVE_VERSION change. Nothing fixed or filed.
+  - Checked: C-467's renamed places carry no `wanted` block, so no saved `market_regular` key is orphaned (only the
+    transient glut key and the stall-pick seed change). PERF-039's cache key covers everything `_best_buy_scan` reads
+    (character dict hash, region, day, season, data instance) and returns copies. LIFE-003 probe: 40 fresh QR1
+    characters need 3-17 yrs (even at 0.6 density) against ~100 left, so the urgent line does not fire for normal
+    players. GFX-323 recomputes the pool prefix when region/sect/age/realm change (fixes my GFX-320 note). GFX-322 keeps
+    the overlap rule in core (`Scenery.tree_clear`, tested).
+  - Notes (not filed): LIFE-003's character sheet uses density 1.0 while the card line uses the local density, so the
+    card can warn while the sheet's line is grey in a thin-qi region. PERF-039 hashes `c.to_dict()` per call; the card
+    is still 19-68 ms per `hints()` (PERF-040 is filed). GFX-323's `pack_key` now formats a string per NPC per `_draw`.
+    SIM-087 median first Foundation 973 days (target 900 not met). Renders not re-viewed; several workers skipped shots.
