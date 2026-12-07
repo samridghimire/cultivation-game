@@ -256,8 +256,16 @@ static func attempt_breakthrough(c: CharacterData, data: GameData, rng: RandomNu
 		c.breakthrough_failures += 1
 		c.qi *= 1.0 - next.failure_qi_loss
 		if trib.is_empty():
-			injury = Injuries.roll(c, data, "breakthrough_failure", rng)
+			injury = Injuries.roll(c, data, "breakthrough_failure", rng, 1.0, next.failure_injury_chance)
 	return {"attempted": true, "success": success, "chance": chance, "realm_name": next.name, "injury": injury, "tribulation": trib, "died": bool(trib.get("died", false))}
+
+
+## FOUND-008: the injury chance base of a failed attempt into the next realm
+## (-1 = the injuries.json source chance).
+static func failure_injury_chance(c: CharacterData, data: GameData) -> float:
+	if is_final_realm(c, data):
+		return -1.0
+	return data.realms[c.realm_index + 1].failure_injury_chance
 
 
 ## LIFE-003: years to reach the next major realm at the current daily qi rate: the qi still

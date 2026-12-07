@@ -20,11 +20,13 @@ static func inflict(c: CharacterData, data: GameData, injury_id: String) -> bool
 
 ## Chance (0..1) that `source` injures `c`: the base chance less the fortune
 ## bonus, scaled, and reduced by a tempered body. Used by `roll` and by previews.
-static func chance(c: CharacterData, data: GameData, source: String, scale: float = 1.0) -> float:
+## `base_override` >= 0 replaces the source's base chance (FOUND-008); 0 means never.
+static func chance(c: CharacterData, data: GameData, source: String, scale: float = 1.0, base_override: float = -1.0) -> float:
 	var src: Dictionary = data.injury_sources.get(source, {})
-	if src.is_empty():
+	if src.is_empty() or base_override == 0.0:
 		return 0.0
-	var value := (float(src.get("chance", 0.0)) - (c.attribute("fortune") - 10) * data.injury_fortune_step) * scale
+	var base := float(src.get("chance", 0.0)) if base_override < 0.0 else base_override
+	var value := (base - (c.attribute("fortune") - 10) * data.injury_fortune_step) * scale
 	value *= 1.0 - BodyTempering.injury_resistance(c, data)
 	return clampf(value, 0.0, 1.0)
 
@@ -34,14 +36,14 @@ static func chance(c: CharacterData, data: GameData, source: String, scale: floa
 ## fraction of a month for per-month sources); a tempered body resists
 ## (BodyTempering.injury_resistance). Table entries with a min_realm only
 ## strike cultivators of that realm or above. Returns the injury id, or "" if spared.
-static func roll(c: CharacterData, data: GameData, source: String, rng: RandomNumberGenerator, scale: float = 1.0) -> String:
+static func roll(c: CharacterData, data: GameData, source: String, rng: RandomNumberGenerator, scale: float = 1.0, base_override: float = -1.0) -> String:
 	var src: Dictionary = data.injury_sources.get(source, {})
 	# Entries with a min_realm above `c`'s realm are skipped (C-010).
 	var table: Array = (src.get("table", []) as Array).filter(func(entry: Dictionary) -> bool:
 		return not entry.has("min_realm") or c.realm_index >= data.realm_index_of(String(entry["min_realm"])))
 	if table.is_empty():
 		return ""
-	var chance := chance(c, data, source, scale)
+	var chance := chance(c, data, source, scale, base_override)
 	if rng.randf() >= chance:
 		return ""
 	var weights := PackedFloat32Array()

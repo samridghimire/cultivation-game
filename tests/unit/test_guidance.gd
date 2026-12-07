@@ -2195,7 +2195,12 @@ func test_breakthrough_risk_text() -> void:
 	c.qi = d.realms[c.realm_index].qi_required(c.stage)
 	var text := Guidance.breakthrough_risk_text(c, d)
 	assert_true(text.contains("%d percent" % roundi(d.realms[1].failure_qi_loss * 100)), text)
-	assert_true(text.contains("in 100 chance of an injury"), text)
+	assert_false(text.contains("injury"), "the mortal gate carries no injury risk: " + text)
+	c.realm_index = 1
+	c.stage = d.realms[1].stage_count() - 1
+	c.qi = d.realms[1].qi_required(c.stage)
+	assert_true(Guidance.breakthrough_risk_text(c, d).contains("in 100 chance of an injury"))
+	c.realm_index = 0
 	# A realm with a tribulation is covered by the tribulation screen.
 	for i in d.realms.size() - 1:
 		if Tribulation.has_tribulation(d, i + 1):

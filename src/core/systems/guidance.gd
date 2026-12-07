@@ -5071,7 +5071,7 @@ static func breakthrough_risk_text(c: CharacterData, data: GameData) -> String:
 		return ""
 	var loss: float = data.realms[c.realm_index + 1].failure_qi_loss
 	var text := "If it fails, you lose %d percent of your qi (about %s)" % [roundi(loss * 100), _commas(roundi(c.qi * loss))]
-	var injury := roundi(Injuries.chance(c, data, "breakthrough_failure") * 100)
+	var injury := roundi(Injuries.chance(c, data, "breakthrough_failure", 1.0, Cultivation.failure_injury_chance(c, data)) * 100)
 	if injury > 0:
 		text += " and have a %d in 100 chance of an injury" % injury
 	return text + "."

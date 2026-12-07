@@ -15,6 +15,9 @@ var lifespan_years := 0
 var breakthrough_chance := 1.0
 ## Fraction of qi lost when a breakthrough into this realm fails.
 var failure_qi_loss := 0.0
+## Chance of a breakthrough_failure injury when the attempt into this realm fails
+## (FOUND-008); -1 = use the injuries.json source chance.
+var failure_injury_chance := -1.0
 ## Heavenly Tribulation summoned when breaking INTO this realm ({} = none):
 ## {waves, strength, growth, variance} (see Tribulation).
 var tribulation: Dictionary = {}
@@ -34,6 +37,7 @@ static func from_dict(d: Dictionary) -> RealmDef:
 	r.lifespan_years = int(d.get("lifespan_years", 0))
 	r.breakthrough_chance = float(d.get("breakthrough_chance", 1))
 	r.failure_qi_loss = float(d.get("failure_qi_loss", 0))
+	r.failure_injury_chance = float(d.get("failure_injury_chance", -1.0))
 	r.tribulation = d.get("tribulation", {})
 	r.heart_vision = d.get("heart_vision", {})
 	return r

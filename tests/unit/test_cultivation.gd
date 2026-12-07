@@ -549,3 +549,50 @@ func test_remedy_line_length_over_every_realm_and_region() -> void:
 			c.age_days = (Cultivation.lifespan_years(c, d) - 1) * Calendar.DAYS_PER_YEAR
 			c.add_item("spirit_stone", 500)
 			assert_true(Guidance.lifespan_remedy(c, d, r).length() <= 84, "%d %s" % [i, r])
+
+
+func _fail_attempts(realm_index: int, n: int) -> Dictionary:
+	var d := data()
+	var rng := seeded_rng(7)
+	var injured := 0
+	var qi_ok := true
+	for i in n:
+		var c := new_character(i + 1)
+		c.realm_index = realm_index
+		c.stage = d.realms[realm_index].stage_count() - 1
+		c.qi = d.realms[realm_index].qi_required(c.stage)
+		c.breakthrough_bonus = -5.0  # minimum chance, so almost every attempt fails
+		var before := c.qi
+		var r := Cultivation.attempt_breakthrough(c, d, rng)
+		if r["success"]:
+			continue
+		if not c.injuries.is_empty():
+			injured += 1
+		if absf(c.qi - before * (1.0 - d.realms[realm_index + 1].failure_qi_loss)) > 0.01:
+			qi_ok = false
+	return {"injured": injured, "qi_ok": qi_ok}
+
+
+func test_mortal_gate_forgives_failures() -> void:
+	assert_almost_eq(data().realms[1].failure_qi_loss, 0.15)
+	var r := _fail_attempts(0, 50)
+	assert_eq(r["injured"], 0)
+	assert_true(r["qi_ok"])
+
+
+func test_foundation_gate_still_injures() -> void:
+	var r := _fail_attempts(1, 50)
+	assert_gt(r["injured"], 0)
+	assert_true(r["qi_ok"])
+
+
+func test_failure_injury_chance_validation() -> void:
+	var d := GameData.load_from_dir()
+	d.realms[1].failure_injury_chance = 1.5
+	d.load_errors.clear()
+	d._validate()
+	var found := false
+	for e: String in d.load_errors:
+		if e.contains("failure_injury_chance"):
+			found = true
+	assert_true(found)
