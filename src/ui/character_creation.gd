@@ -379,7 +379,7 @@ func _refresh_portrait() -> void:
 	_candidate.gender = _selected_gender()
 	_aura_colors = dominant_colors(_candidate.spiritual_roots, GameState.data)
 	_aura.queue_redraw()
-	_portrait.texture = PixelFigure.frame(PlayerLook.of(_candidate, GameState.data), "down", 0)
+	PlayerLook.show_in(_portrait, PlayerLook.portrait(_candidate, GameState.data), 3, 6)  # GFX-342
 
 
 func _on_gender_changed() -> void:

@@ -9,6 +9,7 @@ const ZOOM := 3
 const CROP := Rect2(2, 0, 12, 13)
 
 var _look: Dictionary = {}
+var _face: Texture2D  ## GFX-342: the pack face, drawn 1:1 (null = the generated figure)
 
 
 func _init() -> void:
@@ -20,6 +21,7 @@ func _init() -> void:
 ## Re-reads the player's look (robe, sash, hair) and redraws.
 func refresh(c: CharacterData, data: GameData, tint: Color) -> void:
 	_look = PlayerLook.of(c, data)
+	_face = PlayerLook.face(c)
 	set_meta("tint", tint)
 	queue_redraw()
 
@@ -28,7 +30,10 @@ func _draw() -> void:
 	var tint: Color = get_meta("tint", UIStyle.ACCENT)
 	draw_rect(Rect2(0, 0, SIZE, SIZE), Color(0.07, 0.09, 0.13))
 	draw_rect(Rect2(1, 1, SIZE - 2, SIZE - 2), tint.darkened(0.55))
-	if not _look.is_empty():
+	if _face != null:  # GFX-342: the middle 36x36 of the 38x38 face at 1:1, inside the frame
+		var fs := _face.get_size()
+		draw_texture_rect_region(_face, Rect2(2, 2, SIZE - 4, SIZE - 4), Rect2((fs - Vector2(SIZE - 4, SIZE - 4)) / 2.0, Vector2(SIZE - 4, SIZE - 4)))
+	elif not _look.is_empty():
 		var tex := PixelFigure.frame(_look, "down", 0)
 		var dst := Rect2(CROP.size * -0.5 * ZOOM + Vector2(SIZE, SIZE) * 0.5 + Vector2(0, 1), CROP.size * ZOOM)
 		draw_texture_rect_region(tex, dst, CROP)

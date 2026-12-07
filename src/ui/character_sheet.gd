@@ -144,7 +144,7 @@ func _build_left_column() -> VBoxContainer:
 func _rebuild_left() -> void:
 	var p := GameState.player
 	var data := GameState.data
-	_portrait.texture = PixelFigure.frame(PlayerLook.of(p, data), "down", 0)
+	PlayerLook.show_in(_portrait, PlayerLook.portrait(p, data), 2, 4)  # GFX-342
 	_name_label.text = p.name
 	_age_label.text = "Age %d of %d · Born %s" % [p.age_years(), Cultivation.lifespan_years(p, data), Folk.player_birthday_text(p).replace("Month ", "M").replace(", Day ", " D")]
 	var arts_years := Cultivation.arts_lifespan_years(p, data)

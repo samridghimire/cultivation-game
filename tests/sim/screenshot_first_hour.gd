@@ -14,6 +14,7 @@ extends SceneTree
 ## GFX-264: `-- --friend-realm=<npc_id>:<realm_index>` shows the friend's aura: friend_realm_<n>.png.
 ## WU-687: `--journal-today` (1280x720 and 1280x800): journal_today.png with a season task done, a friend request and a commission.
 ## WU-639/WU-694: `-- --season-tasks` day 3 (or 3 days into `--season=`) with one non-jetty task done: world leaf markers and the HUD's season line: season_tasks.png.
+## GFX-342: `-- --gender=female` starts a woman (pack sheet and face).
 ## WU-640: `-- --reduce-motion` turns the reduce_motion setting on for any shot.
 ## GFX-262: `-- --friend-rose=<npc_id>` plays the friend's light column in their region: friend_rose.png.
 ## WU-655: `--friend-news-far=<npc_id>` queues that friend's news and opens the journal page from azure_peak: friend_news_far.png.
@@ -134,7 +135,8 @@ func _start() -> void:
 	var gs: Node = root.get_node("GameState")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
+	var gender := "female" if OS.get_cmdline_user_args().has("--gender=female") else "male"  # GFX-342
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, gender)
 	gs.start_session(c)
 	for arg in OS.get_cmdline_user_args():  # GFX-037: start on a season's first day
 		if arg.begins_with("--season="):

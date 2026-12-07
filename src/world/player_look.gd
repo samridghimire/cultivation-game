@@ -22,6 +22,34 @@ const SKIN := Color("e8c9a0")
 const HAIR := Color("2a2018")
 
 
+## GFX-342: the pack Faceset of the player's sheet for their gender (`player_f_down` for a woman, `player_down` otherwise);
+## null when the pack is absent. Aura rings are not drawn around it (the world sprite carries them).
+static func face(c: CharacterData) -> Texture2D:
+	var key := "player_down"
+	if c.gender == "female" and Sprites.texture("player_f_down") != null:
+		key = "player_f_down"
+	return Sprites.faceset_for_key(key)
+
+
+## GFX-342: one picture of the player for every screen: the pack face, else the generated figure facing `dir`.
+static func portrait(c: CharacterData, data: GameData, dir: String = "down") -> Texture2D:
+	var f := face(c)
+	return f if f != null else PixelFigure.frame(of(c, data), dir, 0)
+
+
+## Shows `tex` in a TextureRect: a pack face at integer `zoom`, a generated figure kept-aspect in the box `fig_zoom` x its size.
+static func show_in(rect: TextureRect, tex: Texture2D, zoom: int, fig_zoom: int) -> void:
+	rect.texture = tex
+	if tex != null and tex.get_size().x >= 30:  # a pack faceset (PortraitBox.FACE_MIN)
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_SCALE
+		rect.custom_minimum_size = tex.get_size() * zoom
+	else:
+		rect.expand_mode = TextureRect.EXPAND_KEEP_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.custom_minimum_size = Vector2(PixelFigure.SIZE * fig_zoom)
+
+
 ## {robe, sash, skin, hair, style ("bun"/"long"), aura_rings: int, aura: Color}. Mortals have no aura.
 static func of(c: CharacterData, data: GameData) -> Dictionary:
 	var robe := ROGUE_ROBE

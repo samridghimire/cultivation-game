@@ -68,7 +68,7 @@ func open(npc_id: String, npc_name: String, text: String, gift_name: String = ""
 	var face := NPC_SCRIPT.face_for_id(npc_id)  # WU-713: the pack face when the person has one
 	_portrait.set_portrait(face if face != null else PixelFigure.frame(NPC_SCRIPT.look_of(npc_id, Color("9a8f7a")), "right" if face_player else "down", 0))
 	if face_player and GameState.player != null and GameState.data != null:
-		_player_portrait.set_portrait(PixelFigure.frame(PlayerLook.of(GameState.player, GameState.data), "left", 0))
+		_player_portrait.set_portrait(PlayerLook.portrait(GameState.player, GameState.data, "left"))
 	else:
 		_player_portrait.set_portrait(null)
 	_name.text = npc_name

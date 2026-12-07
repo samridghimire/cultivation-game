@@ -73,3 +73,23 @@ func test_pixel_figure_shows_trim_and_caches() -> void:
 		if a.get_image().get_pixel(x, 17) != b.get_image().get_pixel(x, 17):
 			hem_differs = true
 	assert_true(hem_differs, "hem row takes the trim colour")
+
+
+func test_gfx342_sprite_key_follows_gender() -> void:
+	for d in ["down", "up", "left", "right"]:
+		assert_eq(Player.sprite_key(Vector2.ZERO, d, "female"), "player_f_idle_" + d)
+		assert_eq(Player.sprite_key(Vector2(3, 0), d, "female"), "player_f_" + d)
+		assert_eq(Player.sprite_key(Vector2.ZERO, d, "male"), "player_idle_" + d)
+		assert_eq(Player.sprite_key(Vector2(3, 0), d), "player_" + d)
+
+
+func test_gfx342_portrait_is_a_pack_face_for_both_genders() -> void:
+	var c := _character()
+	for g in ["male", "female"]:
+		c.gender = g
+		var tex := PlayerLook.portrait(c, data())
+		assert_true(tex != null and tex.get_size().x >= 30, "face for " + g)
+	c.gender = "male"
+	var male_face := PlayerLook.face(c)
+	c.gender = "female"
+	assert_true(PlayerLook.face(c) != male_face, "the woman has her own face")
