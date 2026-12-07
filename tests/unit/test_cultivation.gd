@@ -412,6 +412,22 @@ func test_pace_density_uses_abode_region_when_richer() -> void:
 	assert_eq(Cultivation.pace_region(c, d, "azure_peak"), "")
 
 
+## SIM-096: a Qi Refining disciple at Azure Peak (x2.5) is never pointed at Myriad Peaks Ridge (x4.0): the road is
+## closed before Core Formation, and `pace_region` only ever names the abode's region. Intended: a sect disciple stays near the hall.
+func test_pace_region_never_names_the_closed_ridge_for_qi_refining() -> void:
+	var d := data()
+	var c := new_character()
+	c.spiritual_roots = {"metal": 81, "fire": 75, "earth": 41, "water": 32, "wood": 26}  # SIM-092 seed 4
+	c.realm_index = d.realm_index_of("qi_refining")
+	c.stage = 4
+	assert_true(Exploration.qi_density(d, "myriad_peaks_ridge") > Exploration.qi_density(d, "azure_peak"))
+	assert_false(Exploration.check_travel(c, d, "azure_peak", "myriad_peaks_ridge")["ok"])
+	assert_eq(Cultivation.pace_region(c, d, "azure_peak"), "")
+	assert_almost_eq(Cultivation.pace_density(c, d, "azure_peak"), 2.5)
+	c.realm_index = d.realm_index_of("core_formation")
+	assert_true(Exploration.check_travel(c, d, "azure_peak", "myriad_peaks_ridge")["ok"])
+
+
 func test_pace_hint_matches_sheet_helper_with_abode() -> void:
 	var d := data()
 	var c := new_character()
