@@ -29,10 +29,12 @@ func test_unusable_untagged_item_is_a_pouch() -> void:
 
 
 func test_texture_size_and_cache() -> void:
-	var item: Dictionary = data().items["moon_cake"]
-	var tex := ItemIcon.texture("moon_cake", item)
+	var item: Dictionary = {"icon": "food"}
+	Sprites.override("icon_food", null)  # GFX-341: the pack icon would hide the generated glyph under test
+	var tex := ItemIcon.texture("glyph_test_food", item)
 	assert_eq(tex.get_width(), ItemIcon.SIZE * ItemIcon.ZOOM)
-	assert_true(tex == ItemIcon.texture("moon_cake", item), "cached")
+	assert_true(tex == ItemIcon.texture("glyph_test_food", item), "cached")
+	Sprites.clear_overrides()
 
 
 func test_pills_tint_per_item() -> void:
@@ -102,3 +104,24 @@ func test_pack_icons_load_and_scale_by_integers() -> void:
 	assert_eq(ItemRow.scaled_for_slot(Image.create(16, 16, false, Image.FORMAT_RGBA8), 24).get_width(), 16, "16 px stays 1:1")
 	assert_eq(ItemRow.scaled_for_slot(Image.create(9, 11, false, Image.FORMAT_RGBA8), 24).get_width(), 18, "tiny art doubles")
 	assert_eq(ItemRow.scaled_for_slot(Image.create(24, 24, false, Image.FORMAT_RGBA8), 24).get_width(), 24, "24 px stays")
+
+
+## GFX-341: every icon kind has a pack icon, and every `icon_*` row is a kind or a real item id (no typos).
+func test_every_kind_has_a_pack_icon_and_no_typo_keys() -> void:
+	for kind: String in GameData.ITEM_ICON_KINDS:
+		assert_true(Sprites.first(PackedStringArray(["icon_" + kind])) != null, "icon_%s resolves" % kind)
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))
+	var keys: Array = []
+	_collect_icon_keys(parsed, keys)
+	assert_true(keys.size() > 60, "icon rows found")
+	for key: String in keys:
+		var suffix := key.substr(5)
+		assert_true(GameData.ITEM_ICON_KINDS.has(suffix) or data().items.has(suffix), "%s is a kind or item id" % key)
+
+
+func _collect_icon_keys(node: Variant, out: Array) -> void:
+	if node is Dictionary:
+		for k: Variant in node:
+			if str(k).begins_with("icon_"):
+				out.append(str(k))
+			_collect_icon_keys(node[k], out)
