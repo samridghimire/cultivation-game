@@ -277,6 +277,11 @@ class TrialArena extends SectCard.SectVignette:
 	## WU-616: result mode after a lost trial: the player kneels back a step, the examiner's sword points down.
 	var result := false
 
+	## WU-719: the sect's named examiner when it has one, else a disciple of the pool.
+	func _examiner_prefix() -> String:
+		var named := elder_prefix(sect_id, "examiner")
+		return named if named != "" else _dp("examiner")
+
 	func _draw() -> void:
 		draw_rect(Rect2(0, 0, W, H), Color(0.14, 0.15, 0.2))  # dusk sky
 		draw_rect(Rect2(0, GROUND, W, H - GROUND), Color(0.3, 0.24, 0.17))  # packed earth
@@ -291,7 +296,7 @@ class TrialArena extends SectCard.SectVignette:
 		else:
 			draw_figure(self, _player(), 250, 118, 4.0, "right", false, _pp())
 		var examiner := _disciple({"robe": color, "sash": Color(0.9, 0.75, 0.3), "accessories": PackedStringArray(["white_hair"])})
-		draw_figure(self, examiner, 370, 118, 4.0, "left", false, _dp("examiner"))
+		draw_figure(self, examiner, 370, 118, 4.0, "left", false, _examiner_prefix())
 		if result:
 			draw_rect(Rect2(336, 84, 4, 22), Color(0.75, 0.6, 0.4))  # sword lowered, point down
 		else:

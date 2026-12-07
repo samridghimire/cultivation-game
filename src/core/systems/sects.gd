@@ -1172,6 +1172,19 @@ static func take_year_end(c: CharacterData, data: GameData, total_days: int) -> 
 
 
 ## Load errors for the sects.json `year_end` blocks.
+## WU-719: elders {hall?, examiner?} name existing npcs.json ids.
+static func validate_elders(data: GameData) -> PackedStringArray:
+	var errors := PackedStringArray()
+	for sect_id: String in data.sects:
+		var e: Dictionary = (data.sects[sect_id] as SectDef).elders
+		for role: String in e:
+			if role != "hall" and role != "examiner":
+				errors.append("Sect '%s' elders role '%s' must be hall or examiner" % [sect_id, role])
+			elif not data.npcs.has(String(e[role])):
+				errors.append("Sect '%s' elders.%s '%s' is not an npc" % [sect_id, role, e[role]])
+	return errors
+
+
 static func validate_year_ends(data: GameData) -> PackedStringArray:
 	var errors := PackedStringArray()
 	for sect_id: String in data.sects:

@@ -272,3 +272,20 @@ func test_vignette_pack_people() -> void:
 			n.free()
 	assert_true(SectCard.SectVignette.pack_frame("player_", "right", true) != null, "player strike frame")
 	assert_true(SectCard.SectVignette.pack_frame("", "right") == null, "no prefix, no pack frame")
+
+
+## WU-719: every sect's hall and examiner elders resolve a named pack sheet, and the three sects use distinct hall elders.
+func test_each_sect_resolves_named_elders() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs := root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Lin", gs.data, seeded_rng(5), "male"))
+	var halls := {}
+	for sect_id: String in gs.data.sects:
+		for role in ["hall", "examiner"]:
+			var prefix := SectCard.SectVignette.elder_prefix(sect_id, role)
+			assert_true(prefix.begins_with("npc_"), "%s %s resolves a named sheet" % [sect_id, role])
+			assert_true(SectCard.SectVignette.pack_frame(prefix, "left") != null, "%s %s has an idle frame" % [sect_id, role])
+		halls[SectCard.SectVignette.elder_prefix(sect_id, "hall")] = true
+	assert_eq(halls.size(), gs.data.sects.size(), "no two sects share a hall elder")
+	assert_eq(SectCard.SectVignette.elder_prefix("no_such_sect", "hall"), "", "an unknown sect falls back to today's figure")
+	gs.end_session()

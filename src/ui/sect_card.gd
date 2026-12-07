@@ -379,6 +379,15 @@ class SectVignette extends Control:
 		else:
 			ci.draw_texture_rect(tex, Rect2(cx - w / 2, base - h, w, h), false)
 
+	## WU-719: the pack prefix ("npc_<id>_") of the sect's named elder for `role`, "" when none fits or the sheet is unmapped.
+	static func elder_prefix(sect: String, role: String) -> String:
+		if sect == "" or GameState.data == null or not GameState.data.sects.has(sect):
+			return ""
+		var npc := (GameState.data.sects[sect] as SectDef).elder_npc(role)
+		if npc == "" or Sprites.frame("npc_%s_idle_down" % npc, 0) == null:
+			return ""
+		return "npc_%s_" % npc
+
 	## The player's pack prefix (PlayerLook.sheet_prefix: "player_f_" for a woman), the sheet the duel stage draws.
 	func _pp() -> String:
 		return PlayerLook.sheet_prefix(GameState.player) if GameState.has_session() else "player_"
@@ -437,13 +446,18 @@ class SectVignette extends Control:
 				draw_rect(Rect2(392, 24, 14, 74), wood)
 				draw_rect(Rect2(288, 14, 130, 10), color)  # gate roof
 				draw_rect(Rect2(314, 36, 78, 60), color.darkened(0.55))  # doorway
-				draw_figure(self, _player(), 230, 118, 4.0, "right", false, _pp())
+				var hall := elder_prefix(sect_id, "hall")
+				if hall != "":  # WU-719: the hall elder in the doorway, the new disciple kneeling to them
+					draw_figure(self, _disciple(), 352, 98, 4.0, "left", false, hall)
+				draw_figure(self, _player(), 230, 118, 4.0, "right", hall != "", _pp())
 			"report":
 				draw_rect(Rect2(296, 70, 100, 8), wood)  # desk in the doorway
 				draw_rect(Rect2(302, 78, 6, 20), wood.darkened(0.2))
 				draw_rect(Rect2(384, 78, 6, 20), wood.darkened(0.2))
 				draw_rect(Rect2(330, 64, 22, 6), Color(0.85, 0.8, 0.65))  # ledger
-				draw_figure(self, _disciple({"sash": Color(0.9, 0.75, 0.3)}), 342, 100, 3.0, "left", false, _dp("steward"))  # steward at the door
+				var hall_r := elder_prefix(sect_id, "hall")
+				var steward := hall_r if hall_r != "" else _dp("steward")  # WU-719: the named hall elder when the sect has one
+				draw_figure(self, _disciple({"sash": Color(0.9, 0.75, 0.3)}), 342, 100, 3.0, "left", false, steward)
 				draw_figure(self, _player(), 230, 118, 4.0, "right", true, _pp())
 			_:
 				draw_rect(Rect2(W / 2.0 - 2, 6, 5, 92), wood)  # raised banner

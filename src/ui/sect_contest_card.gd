@@ -368,6 +368,9 @@ class ContestArena extends SectCard.SectVignette:
 		var foe := foe_look if not foe_look.is_empty() else _disciple({"robe": color.darkened(0.35), "sash": Color(0.9, 0.75, 0.3)})
 		var sword := Color(0.78, 0.82, 0.88)
 		var foe_prefix := _dp(foe_seed)
+		var judge := elder_prefix(sect_id, "examiner")  # WU-719: the sect's named examiner judges from the back of the platform
+		if judge != "":
+			draw_figure(self, _disciple(), W / 2, 82, 2.0, "down", false, judge)
 		match mode:
 			"champion":
 				_draw_champion(px, wood, sword)
