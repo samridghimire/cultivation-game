@@ -215,10 +215,12 @@ func _rebuild_gear() -> void:
 			b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_theme_color_override("font_color", Color("777777"))
 			b.icon = _empty_slot_icon(slot)
+			b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		else:
 			b.text = "%s\n%s" % [data.items[item_id]["name"], Equipment.describe_stats(data, item_id)]
 			b.tooltip_text = "Press to unequip"
-			ItemIcon.apply(b, ItemIcon.for_id(data, item_id))
+			ItemIcon.apply(b, ItemRow.doubled(ItemIcon.for_id(data, item_id)))
+			b.add_theme_constant_override("icon_max_width", ItemRow.ICON_PX)
 			b.pressed.connect(func() -> void:
 				Audio.play("press")
 				_unequip(slot))
@@ -227,21 +229,27 @@ func _rebuild_gear() -> void:
 	_gear_stats.text = "Attack %d  Defense %d" % [int(stats["attack"]), int(stats["defense"])]
 
 
-## A dim 32x32 outline for an empty slot (weapon: slanted blade, armor: tunic).
+## GFX-346: a dimmed pack silhouette for an empty slot (weapon: sword, armor: armour piece), drawn at 2x.
 func _empty_slot_icon(slot: String) -> Texture2D:
-	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
-	var c := Color(0.45, 0.45, 0.45, 0.7)
-	if slot == "weapon":
-		for i in range(4, 28):
-			img.set_pixel(i, 31 - i, c)
-			img.set_pixel(i, 30 - i, c)
-	else:
-		for y in range(6, 27):
-			img.set_pixel(8, y, c)
-			img.set_pixel(23, y, c)
-		for x in range(8, 24):
-			img.set_pixel(x, 6, c)
-			img.set_pixel(x, 26, c)
+	return empty_slot_texture(slot)
+
+
+## The dimmed (modulate ~0.35) pack icon for an empty `slot`, doubled to 32 px; null when the pack has none.
+static func empty_slot_texture(slot: String) -> Texture2D:
+	var tex := Sprites.texture("icon_" + slot)
+	if tex == null:
+		return null
+	var img := tex.get_image()
+	if img == null:
+		return null
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	img = ItemRow.scaled_for_slot(img, ItemRow.ICON_PX)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			img.set_pixel(x, y, Color(c.r * 0.35, c.g * 0.35, c.b * 0.35, c.a * 0.7))
 	return ImageTexture.create_from_image(img)
 
 

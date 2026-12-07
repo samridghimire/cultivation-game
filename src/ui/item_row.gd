@@ -4,6 +4,8 @@ extends RefCounted
 ## and a right-aligned badge ("x3" for a stack, or a price with a stone icon in the shop).
 
 const SLOT := 36
+## GFX-346: the icon area inside the slot; 16 px pack art draws at exactly 2x.
+const ICON_PX := 32
 const BADGE_WIDTH := 56
 const SLOT_FILL := Color("1c1612")
 const SLOT_BORDER := Color("6b5a3e")
@@ -12,13 +14,26 @@ static var _frames: Dictionary = {}
 
 
 ## A 36 px slot image: dark fill, 1 px border, the item icon centred (nearest).
-## GFX-005: integer scaling only. Generated glyphs (12 px) and tiny pack art (<= 12 px) double; a 16..24 px
-## pack icon stays 1:1 (a 1.5x resize would blur). Square images that are not icon_px wide are doubled when they fit.
+## GFX-005: integer scaling only. Generated glyphs (12 px) and tiny pack art (<= 12 px) double; a 16 px
+## pack icon doubles in the 32 px slot (GFX-346); 17..32 px art stays 1:1 (a 1.5x resize would blur). Square images that are not icon_px wide are doubled when they fit.
 static func scaled_for_slot(src: Image, icon_px: int) -> Image:
 	var side := maxi(src.get_width(), src.get_height())
 	if side * 2 <= icon_px:
 		src.resize(src.get_width() * 2, src.get_height() * 2, Image.INTERPOLATE_NEAREST)
 	return src
+
+
+## GFX-346: `tex` scaled to the 32 px icon area by whole numbers (16 px art becomes 32 px), unframed.
+static func doubled(tex: Texture2D) -> Texture2D:
+	if tex == null:
+		return null
+	var src := tex.get_image()
+	if src == null:
+		return tex
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	return ImageTexture.create_from_image(scaled_for_slot(src, ICON_PX))
 
 
 static func framed(tex: Texture2D) -> Texture2D:
@@ -36,7 +51,7 @@ static func framed(tex: Texture2D) -> Texture2D:
 		if src.is_compressed():
 			src.decompress()
 		src.convert(Image.FORMAT_RGBA8)
-		var icon_px := ItemIcon.SIZE * ItemIcon.ZOOM
+		var icon_px := ICON_PX
 		src.crop(mini(src.get_width(), icon_px), mini(src.get_height(), icon_px))
 		src = scaled_for_slot(src, icon_px)
 		var at := Vector2i((SLOT - src.get_width()) / 2, (SLOT - src.get_height()) / 2)

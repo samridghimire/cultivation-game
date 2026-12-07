@@ -104,6 +104,19 @@ func test_pack_icons_load_and_scale_by_integers() -> void:
 	assert_eq(ItemRow.scaled_for_slot(Image.create(16, 16, false, Image.FORMAT_RGBA8), 24).get_width(), 16, "16 px stays 1:1")
 	assert_eq(ItemRow.scaled_for_slot(Image.create(9, 11, false, Image.FORMAT_RGBA8), 24).get_width(), 18, "tiny art doubles")
 	assert_eq(ItemRow.scaled_for_slot(Image.create(24, 24, false, Image.FORMAT_RGBA8), 24).get_width(), 24, "24 px stays")
+	assert_eq(ItemRow.scaled_for_slot(Image.create(16, 16, false, Image.FORMAT_RGBA8), ItemRow.ICON_PX).get_width(), 32, "GFX-346: 16 px doubles in the 32 px slot")
+	assert_eq(ItemRow.scaled_for_slot(Image.create(24, 24, false, Image.FORMAT_RGBA8), ItemRow.ICON_PX).get_width(), 24, "24 px stays 1:1")
+
+
+## GFX-346: an empty gear slot resolves a dimmed pack texture; an equipped pack icon doubles.
+func test_gear_slots_use_pack_art() -> void:
+	for slot in ["weapon", "armor"]:
+		var t := CharacterSheet.empty_slot_texture(slot)
+		assert_true(t != null, "%s silhouette resolves" % slot)
+		var w := Sprites.texture("icon_" + slot).get_width()
+		assert_eq(t.get_width(), 2 * w if 2 * w <= ItemRow.ICON_PX else w, "%s silhouette uses whole-number scale" % slot)
+	var wt := Sprites.texture("icon_weapon")
+	assert_eq(ItemRow.doubled(wt).get_width(), 2 * wt.get_width() if 2 * wt.get_width() <= ItemRow.ICON_PX else wt.get_width())
 
 
 ## GFX-341: every icon kind has a pack icon, and every `icon_*` row is a kind or a real item id (no typos).
