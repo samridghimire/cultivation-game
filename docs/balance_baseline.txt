@@ -109,7 +109,7 @@ Curious player, 10 seeds, 36 months
      2      3    6.3    1     141  Qi Refining, 9th Layer
      2      4    5.5    1     288  Foundation Establishment, Early
      2      5    4.8    0     462  Foundation Establishment, Middle
-     2      6    4.5    0     623  Foundation Establishment, Middle
+     2      6    4.5    0     624  Foundation Establishment, Middle
      3      1    7.7   11     114  Qi Refining, 5th Layer
      3      2    6.2    1     208  Qi Refining, 6th Layer
      3      3    6.2    0     150  Qi Refining, 8th Layer
@@ -121,7 +121,7 @@ Curious player, 10 seeds, 36 months
      4      3    5.7    1     140  Qi Refining, 8th Layer
      4      4    4.3    1     343  Qi Refining, 8th Layer
      4      5    5.2    0     336  Qi Refining, 9th Layer
-     4      6    6.0    0     696  Foundation Establishment, Early
+     4      6    6.0    0     526  Foundation Establishment, Early
      5      1    6.3   11      30  Qi Refining, 6th Layer
      5      2    5.8    1     211  Qi Refining, 9th Layer
      5      3    6.7    0     189  Foundation Establishment, Early
@@ -132,8 +132,8 @@ Curious player, 10 seeds, 36 months
      6      2    6.3    1     282  Qi Refining, 6th Layer
      6      3    6.2    1     250  Qi Refining, 8th Layer
      6      4    5.5    0     253  Qi Refining, 9th Layer
-     6      5    5.5    0     197  Qi Refining, 9th Layer
-     6      6    5.3    1     134  Foundation Establishment, Early
+     6      5    5.5    0     189  Qi Refining, 9th Layer
+     6      6    5.8    0     410  Foundation Establishment, Early
      7      1    7.7   12     195  Qi Refining, 4th Layer
      7      2    5.8    0     273  Qi Refining, 6th Layer
      7      3    4.7    0     134  Qi Refining, 7th Layer
@@ -151,20 +151,20 @@ Curious player, 10 seeds, 36 months
      9      3    6.0    0      88  Qi Refining, 7th Layer
      9      4    5.0    0     280  Qi Refining, 9th Layer
      9      5    4.7    0     462  Qi Refining, 9th Layer
-     9      6    5.0    0     648  Foundation Establishment, Early
+     9      6    4.8    0     657  Foundation Establishment, Early
     10      1    6.8   12     184  Qi Refining, 5th Layer
     10      2    5.8    0     119  Qi Refining, 7th Layer
-    10      3    6.3    1      69  Qi Refining, 9th Layer
-    10      4    5.8    0     334  Foundation Establishment, Early
-    10      5    4.8    0     337  Foundation Establishment, Early
-    10      6    4.7    0     541  Foundation Establishment, Middle
+    10      3    6.2    1      69  Qi Refining, 9th Layer
+    10      4    5.0    0     276  Foundation Establishment, Early
+    10      5    4.8    0     296  Foundation Establishment, Early
+    10      6    4.7    0     440  Foundation Establishment, Middle
 Medians per 6-month block: distinct kinds / seeds with a new feature / stones
   months  1- 6: 6.7 kinds, 10 of 10 seeds new feature, 125 stones
   months  7-12: 6.2 kinds, 8 of 10 seeds new feature, 273 stones
   months 13-18: 6.2 kinds, 5 of 10 seeds new feature, 141 stones
   months 19-24: 5.2 kinds, 4 of 10 seeds new feature, 288 stones [nothing new]
   months 25-30: 5.0 kinds, 1 of 10 seeds new feature, 452 stones [nothing new]
-  months 31-36: 5.0 kinds, 1 of 10 seeds new feature, 601 stones [nothing new]
+  months 31-36: 4.8 kinds, 0 of 10 seeds new feature, 546 stones [nothing new]
 Seeds whose life ended before month 36: none
 Guard (QA-054): at most 1 of 10 seeds may end early: ok
 First month each feature was used (median over seeds that used it):
@@ -175,7 +175,7 @@ First month each feature was used (median over seeds that used it):
   breakthrough  month 1 (10 of 10 seeds)
   craft         month 4 (10 of 10 seeds)
   work          month 4 (10 of 10 seeds)
-  secret_realm  month 12 (3 of 10 seeds)
+  secret_realm  month 12 (2 of 10 seeds)
   gift          month 1 (10 of 10 seeds)
   pointer       month 5 (8 of 10 seeds)
   spar          month 6 (9 of 10 seeds)
@@ -183,7 +183,7 @@ First month each feature was used (median over seeds that used it):
 Longest 'nothing new' stretches:
   seed 9: 26 months from month 11 (Qi Refining, 5th Layer, 320 stones)
   seed 3: 25 months from month 12 (Qi Refining, 6th Layer, 208 stones)
-  seed 1: 21 months from month 16 (Qi Refining, 7th Layer, 54 stones)
+  seed 6: 23 months from month 14 (Qi Refining, 7th Layer, 71 stones)
 Deaths (11): seed, game month, final?, foe (rated odds), lives left, stones, region
   seed  1 m26  respawn mist_wolf (82%) lives=3 stones=320 qingshi_village
       cause: You were slain by a Mist Wolf at age 18.
@@ -274,7 +274,7 @@ Deaths (11): seed, game month, final?, foe (rated odds), lives left, stones, reg
       | You were slain by a Mist Wolf at age 18.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
 Per foe (QA-091): fights, wins, real win %, mean rated %, deaths, started by mission/deed/bounty/other
-  mist_wolf                  285 fights 274 wins  real  96%  rated  96%  deaths 11  285/0/0/0
+  mist_wolf                  281 fights 270 wins  real  96%  rated  96%  deaths 11  281/0/0/0
   fog_antler_stag            289 fights 287 wins  real  99%  rated  98%  deaths  0  289/0/0/0
   mountain_bandit             96 fights  96 wins  real 100%  rated 100%  deaths  0  96/0/0/0
   den_wolf                    92 fights  90 wins  real  97%  rated  99%  deaths  0  92/0/0/0
@@ -284,28 +284,27 @@ Per foe (QA-091): fights, wins, real win %, mean rated %, deaths, started by mis
   blood_lotus_raider          30 fights  29 wins  real  96%  rated  96%  deaths  0  30/0/0/0
   Qiu Wen                     28 fights   3 wins  real  10%  rated  11%  deaths  0  0/0/0/28
   Ming Yaoyue                 21 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/21
-  village_boxer               19 fights  19 wins  real 100%  rated  99%  deaths  0  0/0/0/19
-  Xu Shuangshuang             18 fights   0 wins  real   0%  rated   9%  deaths  0  0/0/0/18
+  Xu Shuangshuang             18 fights   2 wins  real  11%  rated  13%  deaths  0  0/0/0/18
   Zhao Ning                   18 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/18
+  village_boxer               18 fights  18 wins  real 100%  rated  99%  deaths  0  0/0/0/18
   Chunyu Chuyun               17 fights  13 wins  real  76%  rated  77%  deaths  0  0/0/0/17
   Zhao Kai                    16 fights   0 wins  real   0%  rated   1%  deaths  0  0/0/0/16
-  Elder Mo                    14 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/14
+  Elder Mo                    15 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/15
   Zhao Dan                     9 fights   0 wins  real   0%  rated   2%  deaths  0  0/0/0/9
   Ling Xiaobai                 8 fights   6 wins  real  75%  rated  75%  deaths  0  0/0/0/8
   Kang Ting                    8 fights   0 wins  real   0%  rated   2%  deaths  0  0/0/0/8
   sect_senior_tester           7 fights   7 wins  real 100%  rated  81%  deaths  0  0/0/0/7
   He Xia                       6 fights   6 wins  real 100%  rated  98%  deaths  0  0/0/0/6
   Duanmu Mingyue               4 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/4
-  Xiahou Man                   4 fights   2 wins  real  50%  rated  58%  deaths  0  0/0/0/4
   Zhao Qingyi                  3 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/3
-  Zhao Xuanyi                  2 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/2
-  Liang Wei                    2 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/2
   Shangguan Ruyi               2 fights   2 wins  real 100%  rated  93%  deaths  0  0/0/0/2
+  Liang Wei                    2 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/2
+  Zhao Xuanyi                  2 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/2
   roadside_rogue_cultivator    2 fights   0 wins  real   0%  rated  23%  deaths  0  0/0/0/2
-  Yu Hongxiu                   1 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/1
+  Luqiu Si                     1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/0/1
   Cui Yunhai                   1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/0/1
   salt_road_captain            1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/1/0
-  Luqiu Si                     1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/0/1
+  Yu Hongxiu                   1 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/1
 Artifact lives (QA-091): seed, recharges bought, lives at the end
   seed  1 bought 3 lives at end 5
   seed  2 bought 2 lives at end 4
@@ -321,14 +320,14 @@ First Foundation breakthrough (QA-066): seed, bottleneck day, attempts [day chan
   seed  1 bottleneck d1811 attempts 1 [d1811 63% pill ok] success d1811 stones 563
   seed  2 bottleneck d1231 attempts 1 [d1231 67% pill ok] success d1231 stones 335
   seed  3 bottleneck d1483 attempts 1 [d1483 62% pill ok] success d1483 stones 356
-  seed  4 bottleneck d2002 attempts 1 [d2002 67% pill ok] success d2002 stones 423
+  seed  4 bottleneck d2044 attempts 1 [d2044 66% pill ok] success d2044 stones 464
   seed  5 bottleneck d712  attempts 2 [d712 56% fail+injury, d881 74% pill ok] success d881 stones 211
-  seed  6 bottleneck d1546 attempts 4 [d1546 64% pill fail+injury, d1651 57% pill fail+injury, d1813 35% fail+injury, d1987 63% pill ok] success d1987 stones 309
+  seed  6 bottleneck d1546 attempts 3 [d1546 64% pill fail+injury, d1651 57% pill fail+injury, d1814 35% ok] success d1814 stones 309
   seed  7 bottleneck d1760 attempts 1 [d1760 75% pill ok] success d1760 stones 327
   seed  8 bottleneck d1067 attempts 1 [d1067 79% pill ok] success d1067 stones 259
   seed  9 bottleneck d1896 attempts 1 [d1896 63% pill ok] success d1896 stones 462
-  seed 10 bottleneck d1352 attempts 1 [d1352 75% pill ok] success d1352 stones 207
-  medians: days stuck at the bottleneck 0 (10 seeds that succeeded), attempts 1, share of attempts with a pill 85% (12 of 14), attempts under 50%: 1 of 14
+  seed 10 bottleneck d1362 attempts 1 [d1362 74% pill ok] success d1362 stones 193
+  medians: days stuck at the bottleneck 0 (10 seeds that succeeded), attempts 1, share of attempts with a pill 84% (11 of 13), attempts under 50%: 1 of 13
 Foundation entry gap (QA-114): curious player right after the breakthrough vs the typical player (Foundation, stage 0)
   typical: hp 890 atk 224 def 159 spd 11 | techniques iron_fist L5, stone_skin L5 | gear weapon=profound_iron_spear, armor=profound_iron_lamellar
   typical odds: roadside_rogue_cultivator 73%, mist_shrouded_leopard 86%, mire_scale_caiman 83%
@@ -348,11 +347,11 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
   seed  3 at entry stage 0: hp 504 atk 194 def 59 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 1%
   seed  3 +60 days stage 0: hp 504 atk 194 def 59 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 1%
   seed  4 at entry stage 0: hp 396 atk 223 def 49 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 1%
-  seed  4 +60 days stage 0: hp 396 atk 223 def 49 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 1%
+  seed  4 +60 days: run ended before the snapshot
   seed  5 at entry stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 1% / 2%
   seed  5 +60 days stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 1% / 2%
   seed  6 at entry stage 0: hp 522 atk 234 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 4% / 8%
-  seed  6 +60 days: run ended before the snapshot
+  seed  6 +60 days stage 0: hp 522 atk 234 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 4% / 8%
   seed  7 at entry stage 0: hp 414 atk 216 def 50 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 0% / 0%
   seed  7 +60 days stage 0: hp 414 atk 216 def 50 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 0% / 0%
   seed  8 at entry stage 0: hp 522 atk 205 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 3% / 3%
@@ -366,24 +365,24 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
     seed  1:   0 |   0 |  53 |   7 |   0 |   1
     seed  2:   0 |   0 |   0 |   8 |   0 |   0
     seed  3:   0 |   0 |  58 |   4 |   0 |   2
-    seed  4:   0 |   0 |  35 |   8 |   0 |   0
     seed  5:   0 |   0 |  47 |  15 |   0 |   1
+    seed  6:   0 |   0 |  67 |  29 |   0 |   9
     seed  7:   0 |   0 |  40 |   5 |   0 |   0
     seed  8:   0 |   0 |  51 |  15 |   0 |   2
     seed  9:   0 |   0 |  52 |   6 |   0 |   0
     seed 10:   0 |   0 |  37 |  15 |   0 |   1
-    median :   0 |   0 |  47 |   8 |   0 |   1
+    median :   0 |   0 |  51 |   8 |   0 |   1
   QA-125 levers at +60 days vs mist_shrouded_leopard (rated %): base | a_healed | b_techs | c_gear | d_attrs | e_stone_skin
     seed  1:   1 |   1 |  78 |  20 |   1 |  14
     seed  2:   1 |   1 |   2 |  14 |   2 |   2
     seed  3:   0 |   0 |  82 |   9 |   0 |   8
-    seed  4:   1 |   1 |  63 |   8 |   2 |   7
     seed  5:   1 |   1 |  75 |  17 |   1 |  12
+    seed  6:   4 |   4 |  95 |  28 |   1 |  23
     seed  7:   0 |   0 |  71 |   8 |   1 |   5
     seed  8:   3 |   3 |  81 |  25 |   1 |  12
     seed  9:   0 |   0 |  79 |   8 |   0 |   3
     seed 10:   1 |   1 |  63 |  16 |   2 |  12
-    median :   1 |   1 |  75 |  14 |   1 |   8
+    median :   1 |   1 |  78 |  16 |   1 |  12
   mean rated odds vs roadside_rogue_cultivator over 10 seeds: curious 0%; with the typical player's techniques 44%, gear 11%, attributes 0%, all three (injuries cleared) 88%
 Pacing (QA-156): QR9 median day 1546 (10 seeds), Foundation median day 1760 (10 seeds); Foundation by m12 0/10, m24 5/10, m36 10/10; artifact lives bought 21, injuries at the end 1
 
@@ -402,7 +401,7 @@ Curious player, 10 seeds, 36 months
      2      3    6.3    1     141  Qi Refining, 9th Layer
      2      4    5.5    1     288  Foundation Establishment, Early
      2      5    4.8    0     462  Foundation Establishment, Middle
-     2      6    4.5    0     623  Foundation Establishment, Middle
+     2      6    4.5    0     624  Foundation Establishment, Middle
      3      1    7.7   11     114  Qi Refining, 5th Layer
      3      2    6.2    1     208  Qi Refining, 6th Layer
      3      3    6.2    0     150  Qi Refining, 8th Layer
@@ -414,7 +413,7 @@ Curious player, 10 seeds, 36 months
      4      3    5.7    1     140  Qi Refining, 8th Layer
      4      4    4.3    1     343  Qi Refining, 8th Layer
      4      5    5.2    0     336  Qi Refining, 9th Layer
-     4      6    6.0    0     696  Foundation Establishment, Early
+     4      6    6.0    0     526  Foundation Establishment, Early
      5      1    6.3   11      30  Qi Refining, 6th Layer
      5      2    5.8    1     211  Qi Refining, 9th Layer
      5      3    5.8    0     165  Foundation Establishment, Early
@@ -425,8 +424,8 @@ Curious player, 10 seeds, 36 months
      6      2    6.3    1     282  Qi Refining, 6th Layer
      6      3    6.2    1     250  Qi Refining, 8th Layer
      6      4    5.5    0     253  Qi Refining, 9th Layer
-     6      5    5.5    0     197  Qi Refining, 9th Layer
-     6      6    5.0    1     120  Foundation Establishment, Early
+     6      5    5.5    0     189  Qi Refining, 9th Layer
+     6      6    6.3    1     149  Qi Refining, 9th Layer
      7      1    7.7   12     195  Qi Refining, 4th Layer
      7      2    5.8    0     273  Qi Refining, 6th Layer
      7      3    4.7    0     134  Qi Refining, 7th Layer
@@ -444,20 +443,20 @@ Curious player, 10 seeds, 36 months
      9      3    6.0    0      88  Qi Refining, 7th Layer
      9      4    5.0    0     280  Qi Refining, 9th Layer
      9      5    4.7    0     462  Qi Refining, 9th Layer
-     9      6    5.0    0     648  Foundation Establishment, Early
+     9      6    4.8    0     657  Foundation Establishment, Early
     10      1    6.8   12     184  Qi Refining, 5th Layer
     10      2    5.8    0     119  Qi Refining, 7th Layer
-    10      3    6.3    1      69  Qi Refining, 9th Layer
-    10      4    5.8    0     334  Foundation Establishment, Early
-    10      5    4.8    0     337  Foundation Establishment, Early
-    10      6    4.7    0     541  Foundation Establishment, Middle
+    10      3    6.2    1      69  Qi Refining, 9th Layer
+    10      4    5.0    0     276  Foundation Establishment, Early
+    10      5    4.8    0     296  Foundation Establishment, Early
+    10      6    4.7    0     440  Foundation Establishment, Middle
 Medians per 6-month block: distinct kinds / seeds with a new feature / stones
   months  1- 6: 6.7 kinds, 10 of 10 seeds new feature, 125 stones
   months  7-12: 6.2 kinds, 8 of 10 seeds new feature, 273 stones
   months 13-18: 6.0 kinds, 5 of 10 seeds new feature, 141 stones
-  months 19-24: 5.2 kinds, 4 of 10 seeds new feature, 288 stones [nothing new]
+  months 19-24: 5.2 kinds, 4 of 10 seeds new feature, 280 stones [nothing new]
   months 25-30: 5.0 kinds, 1 of 10 seeds new feature, 452 stones [nothing new]
-  months 31-36: 5.0 kinds, 1 of 10 seeds new feature, 601 stones [nothing new]
+  months 31-36: 4.8 kinds, 1 of 10 seeds new feature, 546 stones [nothing new]
 Seeds whose life ended before month 36: none
 Guard (QA-054): at most 1 of 10 seeds may end early: ok
 First month each feature was used (median over seeds that used it):
@@ -567,7 +566,7 @@ Deaths (11): seed, game month, final?, foe (rated odds), lives left, stones, reg
       | You were slain by a Mist Wolf at age 18.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
 Per foe (QA-091): fights, wins, real win %, mean rated %, deaths, started by mission/deed/bounty/other
-  mist_wolf                  288 fights 277 wins  real  96%  rated  96%  deaths 11  288/0/0/0
+  mist_wolf                  293 fights 282 wins  real  96%  rated  96%  deaths 11  293/0/0/0
   fog_antler_stag            289 fights 287 wins  real  99%  rated  98%  deaths  0  289/0/0/0
   mountain_bandit             96 fights  96 wins  real 100%  rated 100%  deaths  0  96/0/0/0
   den_wolf                    92 fights  90 wins  real  97%  rated  99%  deaths  0  92/0/0/0
@@ -578,18 +577,17 @@ Per foe (QA-091): fights, wins, real win %, mean rated %, deaths, started by mis
   Qiu Wen                     28 fights   3 wins  real  10%  rated  11%  deaths  0  0/0/0/28
   Ming Yaoyue                 21 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/21
   village_boxer               19 fights  19 wins  real 100%  rated  99%  deaths  0  0/0/0/19
-  Xu Shuangshuang             19 fights   0 wins  real   0%  rated   9%  deaths  0  0/0/0/19
+  Xu Shuangshuang             19 fights   1 wins  real   5%  rated   9%  deaths  0  0/0/0/19
   Zhao Ning                   18 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/18
   Chunyu Chuyun               17 fights  13 wins  real  76%  rated  77%  deaths  0  0/0/0/17
   Zhao Kai                    16 fights   0 wins  real   0%  rated   1%  deaths  0  0/0/0/16
-  Elder Mo                    11 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/11
+  Elder Mo                    12 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/12
   Zhao Dan                     9 fights   0 wins  real   0%  rated   2%  deaths  0  0/0/0/9
   Ling Xiaobai                 8 fights   6 wins  real  75%  rated  75%  deaths  0  0/0/0/8
   Kang Ting                    8 fights   0 wins  real   0%  rated   2%  deaths  0  0/0/0/8
   sect_senior_tester           7 fights   7 wins  real 100%  rated  81%  deaths  0  0/0/0/7
   He Xia                       6 fights   6 wins  real 100%  rated  98%  deaths  0  0/0/0/6
   Duanmu Mingyue               4 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/4
-  Zhangsun Yan                 3 fights   2 wins  real  66%  rated  72%  deaths  0  0/0/0/3
   Zhao Qingyi                  3 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/3
   Zhao Xuanyi                  2 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/2
   Liang Wei                    2 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/2
@@ -613,14 +611,14 @@ First Foundation breakthrough (QA-066): seed, bottleneck day, attempts [day chan
   seed  1 bottleneck d1811 attempts 1 [d1811 63% pill ok] success d1811 stones 563  waited 0d
   seed  2 bottleneck d1231 attempts 1 [d1231 67% pill ok] success d1231 stones 335  waited 0d
   seed  3 bottleneck d1483 attempts 1 [d1483 62% pill ok] success d1483 stones 356  waited 0d
-  seed  4 bottleneck d2002 attempts 1 [d2002 67% pill ok] success d2002 stones 423  waited 0d
+  seed  4 bottleneck d2044 attempts 1 [d2044 66% pill ok] success d2044 stones 464  waited 0d
   seed  5 bottleneck d712  attempts 1 [d908 81% pill ok] success d908 stones 51  waited 120d
-  seed  6 bottleneck d1546 attempts 3 [d1546 64% pill fail+injury, d1651 57% pill fail+injury, d1954 60% pill ok] success d1954 stones 309  waited 90d
+  seed  6 bottleneck d1546 attempts 3 [d1546 64% pill fail+injury, d1651 57% pill fail+injury, d1959 60% pill fail] success d-1 stones 309  waited 90d
   seed  7 bottleneck d1760 attempts 1 [d1760 75% pill ok] success d1760 stones 327  waited 0d
   seed  8 bottleneck d1067 attempts 1 [d1067 79% pill ok] success d1067 stones 259  waited 0d
   seed  9 bottleneck d1896 attempts 1 [d1896 63% pill ok] success d1896 stones 462  waited 0d
-  seed 10 bottleneck d1352 attempts 1 [d1352 75% pill ok] success d1352 stones 207  waited 0d
-  medians: days stuck at the bottleneck 0 (10 seeds that succeeded), attempts 1, share of attempts with a pill 100% (12 of 12), attempts under 50%: 0 of 12
+  seed 10 bottleneck d1362 attempts 1 [d1362 74% pill ok] success d1362 stones 193  waited 0d
+  medians: days stuck at the bottleneck 0 (9 seeds that succeeded), attempts 1, share of attempts with a pill 100% (12 of 12), attempts under 50%: 0 of 12
 Foundation entry gap (QA-114): curious player right after the breakthrough vs the typical player (Foundation, stage 0)
   typical: hp 890 atk 224 def 159 spd 11 | techniques iron_fist L5, stone_skin L5 | gear weapon=profound_iron_spear, armor=profound_iron_lamellar
   typical odds: roadside_rogue_cultivator 73%, mist_shrouded_leopard 86%, mire_scale_caiman 83%
@@ -640,11 +638,9 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
   seed  3 at entry stage 0: hp 504 atk 194 def 59 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 1%
   seed  3 +60 days stage 0: hp 504 atk 194 def 59 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 1%
   seed  4 at entry stage 0: hp 396 atk 223 def 49 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 1%
-  seed  4 +60 days stage 0: hp 396 atk 223 def 49 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 1%
+  seed  4 +60 days: run ended before the snapshot
   seed  5 at entry stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 1% / 2%
   seed  5 +60 days stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 1% / 2%
-  seed  6 at entry stage 0: hp 522 atk 234 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 4% / 8%
-  seed  6 +60 days: run ended before the snapshot
   seed  7 at entry stage 0: hp 414 atk 216 def 50 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 0% / 0%
   seed  7 +60 days stage 0: hp 414 atk 216 def 50 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 0% / 0%
   seed  8 at entry stage 0: hp 522 atk 205 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 3% / 3%
@@ -653,31 +649,29 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
   seed  9 +60 days stage 0: hp 504 atk 191 def 59 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 1%
   seed 10 at entry stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 2%
   seed 10 +60 days stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 2%
-  at +60 days (9 seeds with a snapshot): rated >= 50% against all three foes in 0, against the roadside rogue in 0
+  at +60 days (8 seeds with a snapshot): rated >= 50% against all three foes in 0, against the roadside rogue in 0
   QA-125 levers at +60 days vs roadside_rogue_cultivator (rated %): base | a_healed | b_techs | c_gear | d_attrs | e_stone_skin
     seed  1:   0 |   0 |  53 |   7 |   0 |   1
     seed  2:   0 |   0 |   0 |   8 |   0 |   0
     seed  3:   0 |   0 |  58 |   4 |   0 |   2
-    seed  4:   0 |   0 |  35 |   8 |   0 |   0
     seed  5:   0 |   0 |  47 |  15 |   0 |   1
     seed  7:   0 |   0 |  40 |   5 |   0 |   0
     seed  8:   0 |   0 |  51 |  15 |   0 |   2
     seed  9:   0 |   0 |  52 |   6 |   0 |   0
     seed 10:   0 |   0 |  37 |  15 |   0 |   1
-    median :   0 |   0 |  47 |   8 |   0 |   1
+    median :   0 |   0 |  51 |   8 |   0 |   1
   QA-125 levers at +60 days vs mist_shrouded_leopard (rated %): base | a_healed | b_techs | c_gear | d_attrs | e_stone_skin
     seed  1:   1 |   1 |  78 |  20 |   1 |  14
     seed  2:   1 |   1 |   2 |  14 |   2 |   2
     seed  3:   0 |   0 |  82 |   9 |   0 |   8
-    seed  4:   1 |   1 |  63 |   8 |   2 |   7
     seed  5:   1 |   1 |  75 |  17 |   1 |  12
     seed  7:   0 |   0 |  71 |   8 |   1 |   5
     seed  8:   3 |   3 |  81 |  25 |   1 |  12
     seed  9:   0 |   0 |  79 |   8 |   0 |   3
     seed 10:   1 |   1 |  63 |  16 |   2 |  12
-    median :   1 |   1 |  75 |  14 |   1 |   8
-  mean rated odds vs roadside_rogue_cultivator over 10 seeds: curious 0%; with the typical player's techniques 44%, gear 11%, attributes 0%, all three (injuries cleared) 88%
-Pacing (QA-156): QR9 median day 1546 (10 seeds), Foundation median day 1760 (10 seeds); Foundation by m12 0/10, m24 5/10, m36 10/10; artifact lives bought 21, injuries at the end 1
+    median :   1 |   1 |  78 |  16 |   1 |  12
+  mean rated odds vs roadside_rogue_cultivator over 9 seeds: curious 0%; with the typical player's techniques 41%, gear 9%, attributes 0%, all three (injuries cleared) 88%
+Pacing (QA-156): QR9 median day 1546 (10 seeds), Foundation median day 1483 (9 seeds); Foundation by m12 0/10, m24 5/10, m36 9/10; artifact lives bought 21, injuries at the end 1
 
 ## early inheritances (curious, seeds 1-10, 36 months)
 
@@ -813,8 +807,8 @@ Rival story, default policy, 10 seeds, 36 months (cells: player/rival realm+stag
   seed  4  met day 15  surpassed day never  news 1  rival encounters 4  qi1/qi2 qi2/qi5 qi3/qi7 qi4/qi8 qi5/qi8 qi5/qi8
            attitude  p p p p p p
            bouts won 0, lost 0, first win month -
-  seed  5  met day 15  surpassed day never  news 2  rival encounters 1  qi5/qi2 qi8/qi5 qi8/- fo0/- fo0/fo0 fo1/fo1
-           attitude  p p - - p p
+  seed  5  met day 15  surpassed day never  news 2  rival encounters 1  qi5/qi2 qi8/qi5 qi8/- fo0/- fo0/fo0 fo1/-
+           attitude  p p - - p -
            bouts won 0, lost 0, first win month -
   seed  6  met day 15  surpassed day never  news 2  rival encounters 3  qi1/qi1 qi3/qi5 qi4/qi6 qi5/qi7 qi5/fo0 qi6/fo1
            attitude  p p p p p p
@@ -831,7 +825,7 @@ Rival story, default policy, 10 seeds, 36 months (cells: player/rival realm+stag
   seed 10  met day 15  surpassed day never  news 1  rival encounters 3  qi2/qi2 qi4/qi4 qi6/qi5 qi7/qi7 qi7/qi7 qi8/qi7
            attitude  p p p p p p
   summary: met 10/10 (median day 15), surpassed 1/10 (median day 709, under a year 0), news lines 14, rival encounters 29
-  attitude at checkpoints (58 with a living rival): proud 58 (100%), friendly 0 (0%), bitter 0 (0%)
+  attitude at checkpoints (57 with a living rival): proud 57 (100%), friendly 0 (0%), bitter 0 (0%)
   rival_shares_insight: met 0 (never)
   rival_spoils_gathering: met 0 (never)
   rival_public_challenge: met 17 (proud 17)
@@ -843,34 +837,34 @@ Rival story, curious policy, 10 seeds, 36 months (cells: player/rival realm+stag
   seed  1  met day 29  surpassed day never  news 3  rival encounters 19  qi2/qi7 qi5/fo0 qi6/fo1 qi8/fo2 qi8/co0 fo0/co1
            attitude  p p f f f f
            bouts won 0, lost 0, first win month -
-  seed  2  met day 44  surpassed day never  news 2  rival encounters 17  qi3/qi6 qi7/qi8 qi8/fo1 fo0/fo2 fo1/fo3 fo1/fo3
-           attitude  p p p f f f
+  seed  2  met day 44  surpassed day never  news 3  rival encounters 17  qi3/qi6 qi7/qi8 qi8/fo2 fo0/fo3 fo1/- fo1/fo1
+           attitude  p p p f - p
            bouts won 0, lost 0, first win month -
   seed  3  met day 51  surpassed day never  news 3  rival encounters 21  qi4/qi5 qi5/qi8 qi7/fo2 fo0/fo3 fo0/fo3 fo0/co0
            attitude  p f f f f f
            bouts won 0, lost 0, first win month -
-  seed  4  met day 51  surpassed day never  news 3  rival encounters 16  qi2/qi6 qi5/fo0 qi7/fo2 qi7/fo3 qi8/- fo0/qi8
-           attitude  p f f f - p
+  seed  4  met day 51  surpassed day never  news 3  rival encounters 17  qi2/qi6 qi5/fo0 qi7/fo2 qi7/fo3 qi8/- fo0/fo0
+           attitude  p f f f - f
            bouts won 2, lost 0, first win month 16
   seed  5  met day 49  surpassed day 922  news 2  rival encounters 11  qi5/qi5 qi8/qi7 fo0/fo0 fo1/fo2 fo2/fo3 fo3/fo3
            attitude  p p f f f f
            bouts won 0, lost 0, first win month -
-  seed  6  met day 50  surpassed day never  news 3  rival encounters 19  qi2/qi6 qi5/fo0 qi7/fo2 qi8/fo3 qi8/fo3 fo0/co0
-           attitude  p f f f f f
+  seed  6  met day 50  surpassed day never  news 3  rival encounters 17  qi2/qi6 qi5/fo0 qi7/fo2 qi8/fo3 qi8/fo3 fo0/fo0
+           attitude  p f f f f p
            bouts won 0, lost 0, first win month -
   seed  7  met day 51  surpassed day never  news 3  rival encounters 18  qi3/qi7 qi5/fo1 qi6/fo3 qi7/fo3 qi8/- fo0/fo1
            attitude  f f f f - p
            bouts won 0, lost 0, first win month -
-  seed  8  met day 50  surpassed day never  news 3  rival encounters 12  qi3/qi7 qi7/qi8 qi8/fo1 fo0/fo3 fo1/fo3 fo2/-
+  seed  8  met day 50  surpassed day never  news 3  rival encounters 12  qi3/qi7 qi7/qi8 qi8/fo2 fo0/fo3 fo1/fo3 fo2/-
            attitude  p p p p f -
            bouts won 0, lost 0, first win month -
-  seed  9  met day 52  surpassed day never  news 3  rival encounters 17  qi2/qi5 qi4/qi8 qi6/fo1 qi8/fo3 qi8/co0 fo0/co1
-           attitude  p p f f f f
+  seed  9  met day 52  surpassed day never  news 3  rival encounters 16  qi2/qi5 qi4/qi8 qi6/fo1 qi8/fo3 qi8/fo3 fo0/-
+           attitude  p p f f f -
            bouts won 0, lost 0, first win month -
-  seed 10  met day 51  surpassed day never  news 2  rival encounters 14  qi4/qi5 qi6/qi8 qi8/qi8 fo0/fo0 fo0/fo2 fo1/fo3
+  seed 10  met day 51  surpassed day never  news 2  rival encounters 15  qi4/qi5 qi6/qi8 qi8/fo0 fo0/fo1 fo0/fo2 fo1/fo3
            attitude  p f f f f f
-  summary: met 10/10 (median day 51), surpassed 1/10 (median day 922, under a year 0), news lines 27, rival encounters 164
-  attitude at checkpoints (57 with a living rival): proud 19 (33%), friendly 38 (67%), bitter 0 (0%)
+  summary: met 10/10 (median day 51), surpassed 1/10 (median day 922, under a year 0), news lines 28, rival encounters 163
+  attitude at checkpoints (55 with a living rival): proud 20 (36%), friendly 35 (64%), bitter 0 (0%)
   rival_shares_insight: met 15 (friendly 15)
   rival_spoils_gathering: met 0 (never)
   rival_public_challenge: met 9 (proud 9)
@@ -1397,85 +1391,85 @@ Economy sim: 50 lives per profession, income 1 month in 4, 3.0 violent deaths pe
   Body-Void Union Pill costs 8000000 spirit stones
   Great Vehicle Pill costs 20000000 spirit stones
   Heavenly Tribulation Pill costs 50000000 spirit stones
-Alchemist (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 9564, left 1058 stones
-    Foundation Establishment: 49/50 lives reached the bottleneck, 28 could afford the pill on the first attempt
+Alchemist (rank 0.0 at the end): avg final realm 1.98 (~Foundation Establishment); earned 9192, left 1113 stones
+    Foundation Establishment: 49/50 lives reached the bottleneck, 29 could afford the pill on the first attempt
     Core Formation: 49/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Nascent Soul: 1/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Nascent Soul: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 145, attempts without a pill 5081; lives bought 192 (dearest 3200); ended for good 17 (avg age 189), old age 33
-    income (all lives): work 51 mo / 918 stones, craft 0 mo / 0 stones, gather 15 mo / 986 stones, sect 30111 mo / 466386 stones (stipends 0)
+    pills 140, attempts without a pill 4822; lives bought 186 (dearest 1600); ended for good 18 (avg age 168), old age 32
+    income (all lives): work 50 mo / 900 stones, craft 0 mo / 0 stones, gather 15 mo / 1037 stones, sect 28917 mo / 447437 stones (stipends 0)
     sect missions / work stones per income month: 15.5 / 18.0 = 0.86x
-    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/49; pills bought with contribution 0; avg sect rank 0.0, contribution 164767
-Blacksmith (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 9564, left 1058 stones
-    Foundation Establishment: 49/50 lives reached the bottleneck, 28 could afford the pill on the first attempt
+    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/49; pills bought with contribution 0; avg sect rank 0.0, contribution 158149
+Blacksmith (rank 0.0 at the end): avg final realm 1.98 (~Foundation Establishment); earned 9192, left 1113 stones
+    Foundation Establishment: 49/50 lives reached the bottleneck, 29 could afford the pill on the first attempt
     Core Formation: 49/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Nascent Soul: 1/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Nascent Soul: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 145, attempts without a pill 5081; lives bought 192 (dearest 3200); ended for good 17 (avg age 189), old age 33
-    income (all lives): work 51 mo / 918 stones, craft 0 mo / 0 stones, gather 15 mo / 986 stones, sect 30111 mo / 466386 stones (stipends 0)
+    pills 140, attempts without a pill 4822; lives bought 186 (dearest 1600); ended for good 18 (avg age 168), old age 32
+    income (all lives): work 50 mo / 900 stones, craft 0 mo / 0 stones, gather 15 mo / 1037 stones, sect 28917 mo / 447437 stones (stipends 0)
     sect missions / work stones per income month: 15.5 / 18.0 = 0.86x
-    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/49; pills bought with contribution 0; avg sect rank 0.0, contribution 164767
-Talisman Master (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 9718, left 1089 stones
-    Foundation Establishment: 49/50 lives reached the bottleneck, 25 could afford the pill on the first attempt
-    Core Formation: 49/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/49; pills bought with contribution 0; avg sect rank 0.0, contribution 158149
+Talisman Master (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 9437, left 1015 stones
+    Foundation Establishment: 49/50 lives reached the bottleneck, 33 could afford the pill on the first attempt
+    Core Formation: 48/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Nascent Soul: 1/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 143, attempts without a pill 5215; lives bought 194 (dearest 3200); ended for good 16 (avg age 195), old age 34
-    income (all lives): work 50 mo / 750 stones, craft 0 mo / 0 stones, gather 13 mo / 873 stones, sect 30683 mo / 475643 stones (stipends 0)
+    pills 145, attempts without a pill 4551; lives bought 184 (dearest 6400); ended for good 16 (avg age 179), old age 34
+    income (all lives): work 51 mo / 765 stones, craft 0 mo / 0 stones, gather 14 mo / 960 stones, sect 29816 mo / 460703 stones (stipends 0)
     sect missions / work stones per income month: 15.5 / 15.0 = 1.03x
-    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/49; pills bought with contribution 0; avg sect rank 0.0, contribution 167854
-Array Master (rank 0.0 at the end): avg final realm 2.02 (~Foundation Establishment); earned 9918, left 1267 stones
-    Foundation Establishment: 49/50 lives reached the bottleneck, 26 could afford the pill on the first attempt
+    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/48; pills bought with contribution 0; avg sect rank 0.0, contribution 162757
+Array Master (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 9632, left 1245 stones
+    Foundation Establishment: 49/50 lives reached the bottleneck, 31 could afford the pill on the first attempt
     Core Formation: 49/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    Nascent Soul: 2/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    Nascent Soul: 1/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 143, attempts without a pill 5273; lives bought 192 (dearest 6400); ended for good 18 (avg age 214), old age 32
-    income (all lives): work 51 mo / 1071 stones, craft 0 mo / 0 stones, gather 13 mo / 844 stones, sect 31150 mo / 485210 stones (stipends 0)
+    pills 143, attempts without a pill 5099; lives bought 190 (dearest 3200); ended for good 17 (avg age 192), old age 33
+    income (all lives): work 50 mo / 1050 stones, craft 0 mo / 0 stones, gather 17 mo / 1214 stones, sect 30198 mo / 470067 stones (stipends 0)
     sect missions / work stones per income month: 15.6 / 21.0 = 0.74x
-    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/49; pills bought with contribution 0; avg sect rank 0.0, contribution 171478
-Doctor (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 9718, left 1089 stones
-    Foundation Establishment: 49/50 lives reached the bottleneck, 25 could afford the pill on the first attempt
-    Core Formation: 49/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/49; pills bought with contribution 0; avg sect rank 0.0, contribution 165706
+Doctor (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 9437, left 1015 stones
+    Foundation Establishment: 49/50 lives reached the bottleneck, 33 could afford the pill on the first attempt
+    Core Formation: 48/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Nascent Soul: 1/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 143, attempts without a pill 5215; lives bought 194 (dearest 3200); ended for good 16 (avg age 195), old age 34
-    income (all lives): work 50 mo / 750 stones, craft 0 mo / 0 stones, gather 13 mo / 873 stones, sect 30683 mo / 475643 stones (stipends 0)
+    pills 145, attempts without a pill 4551; lives bought 184 (dearest 6400); ended for good 16 (avg age 179), old age 34
+    income (all lives): work 51 mo / 765 stones, craft 0 mo / 0 stones, gather 14 mo / 960 stones, sect 29816 mo / 460703 stones (stipends 0)
     sect missions / work stones per income month: 15.5 / 15.0 = 1.03x
-    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/49; pills bought with contribution 0; avg sect rank 0.0, contribution 167854
-Beast Tamer (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 9718, left 1089 stones
-    Foundation Establishment: 49/50 lives reached the bottleneck, 25 could afford the pill on the first attempt
-    Core Formation: 49/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
+    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/48; pills bought with contribution 0; avg sect rank 0.0, contribution 162757
+Beast Tamer (rank 0.0 at the end): avg final realm 2.00 (~Foundation Establishment); earned 9437, left 1015 stones
+    Foundation Establishment: 49/50 lives reached the bottleneck, 33 could afford the pill on the first attempt
+    Core Formation: 48/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Nascent Soul: 1/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Soul Formation: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Void Refinement: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Body Integration: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Mahayana: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
     Tribulation Transcendence: 0/50 lives reached the bottleneck, 0 could afford the pill on the first attempt
-    pills 143, attempts without a pill 5215; lives bought 194 (dearest 3200); ended for good 16 (avg age 195), old age 34
-    income (all lives): work 50 mo / 750 stones, craft 0 mo / 0 stones, gather 13 mo / 873 stones, sect 30683 mo / 475643 stones (stipends 0)
+    pills 145, attempts without a pill 4551; lives bought 184 (dearest 6400); ended for good 16 (avg age 179), old age 34
+    income (all lives): work 51 mo / 765 stones, craft 0 mo / 0 stones, gather 14 mo / 960 stones, sect 29816 mo / 460703 stones (stipends 0)
     sect missions / work stones per income month: 15.5 / 15.0 = 1.03x
-    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/49; pills bought with contribution 0; avg sect rank 0.0, contribution 167854
-Net stones per sect mission over all lives (top 12): gather_spirit_herbs 1422432, procure_azure_crystal 1054464, carry_goods_to_market 366842, forge_militia_swords 27000, fill_herb_order 24210, tally_the_stockroom 22068
+    spent: gear 0, clinic 0; savings alone covered the Core Forming Pill at the Foundation peak for 0/48; pills bought with contribution 0; avg sect rank 0.0, contribution 162757
+Net stones per sect mission over all lives (top 12): gather_spirit_herbs 1374840, procure_azure_crystal 1018068, carry_goods_to_market 354960, forge_militia_swords 26750, fill_herb_order 25200, tally_the_stockroom 22302
 
 ## economy, bounty hunter (seeds 1-10, 12 months)
 
@@ -1712,7 +1706,7 @@ New days per month (median over seeds): 10 8 6 7 5 8 9 7 8 9 7 6 1
 Quiet stretches, hints policy, 10 seeds, 365 days
   seed  1:  33 new days, longest stretch  63 days
   seed  2:  37 new days, longest stretch  46 days
-  seed  3:  40 new days, longest stretch  56 days
+  seed  3:  42 new days, longest stretch  61 days
   seed  4:  32 new days, longest stretch  71 days
   seed  5:  42 new days, longest stretch  42 days
   seed  6:  32 new days, longest stretch  71 days
@@ -1720,17 +1714,17 @@ Quiet stretches, hints policy, 10 seeds, 365 days
   seed  8:  37 new days, longest stretch  52 days
   seed  9:  32 new days, longest stretch  71 days
   seed 10:  33 new days, longest stretch  57 days
-SIM-015 sect: 387 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 387 months); realms at end: ["1.6", "1.8", "1.7", "1.6", "2.2", "1.5", "1.7", "2.0", "1.5", "1.7"]
-Stretch (days between new things): median 6, max 71; median of per-seed medians 6, of per-seed maxes 60
+SIM-015 sect: 387 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 387 months); realms at end: ["1.6", "1.8", "1.6", "1.6", "2.2", "1.5", "1.7", "2.0", "1.5", "1.7"]
+Stretch (days between new things): median 6, max 71; median of per-seed medians 6, of per-seed maxes 61
 New days per month (median over seeds): 8 7 6 3 3 2 1 1 1 1 1 0 0
   longest 1: seed 4, days 294-365 (71 days), months 10-13, actions: meditate,explore,unseal
   longest 2: seed 6, days 241-312 (71 days), months 9-11, actions: meditate,explore,outing,congratulate
   longest 3: seed 9, days 294-365 (71 days), months 10-13, actions: meditate,explore,outing
 
-Hints player: 520 weeks, 249 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 54, "sect_report": 10, "contest": 9, "teacher": 10, "explore": 18, "lecture": 30, "lend": 24, "spar": 10, "heal": 10, "unseal": 20, "congratulate": 11, "outing": 7, "home_call": 2, "season_task": 1, "heal_far": 1, "breakthrough": 1 }
+Hints player: 520 weeks, 248 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 54, "sect_report": 10, "contest": 9, "teacher": 10, "explore": 18, "lecture": 30, "lend": 27, "spar": 10, "heal": 10, "unseal": 20, "congratulate": 10, "outing": 7, "home_call": 2, "season_task": 1, "heal_far": 1, "breakthrough": 1 }
   unactionable x296: Goal: Learn a fighting style
-  unactionable x216: Lecture at the Azure Cloud Hall: this
-  unactionable x76: Home to Qingshi (Nd): Winter: Ice Perch
+  unactionable x228: Lecture at the Azure Cloud Hall: this
+  unactionable x77: Home to Qingshi (Nd): Winter: Ice Perch
   unactionable x68: Sit with Bai Qingwu
   unactionable x40: Treat your injuries: the Hermit Physician
   acted x30: Lecture at the Azure Cloud Hall: this
@@ -1743,61 +1737,64 @@ Hints player: 520 weeks, 249 meditated with nothing to act on (0 of them prepari
 ## time breakdown (hints player, seeds 1-10, 1095 days)
 
 Quiet stretches, hints policy, 10 seeds, 1095 days
-  seed  1:  44 new days, longest stretch 140 days
+  seed  1:  53 new days, longest stretch  96 days
   seed  1 realm.stage at day: { 365: "1.6", 730: "1.8" }
-  seed  2: 106 new days, longest stretch  50 days
+  [SECT-036] day 656: trial odds 0 in 100
+  seed  2: 101 new days, longest stretch  48 days
   seed  2 realm.stage at day: { 365: "1.8", 730: "2.1" }
-  seed  3:  52 new days, longest stretch 157 days
-  seed  3 realm.stage at day: { 365: "1.6", 730: "2.1" }
-  [SECT-036] day 957: trial odds 0 in 100
-  seed  4: 126 new days, longest stretch  96 days
+  seed  3:  73 new days, longest stretch 113 days
+  seed  3 realm.stage at day: { 365: "1.6", 730: "2.0" }
+  [SECT-036] day 808: trial odds 0 in 100
+  seed  4:  97 new days, longest stretch  96 days
   seed  4 realm.stage at day: { 365: "1.6", 730: "1.8" }
-  [SECT-036] day 916: trial odds 0 in 100
-  seed  5: 103 new days, longest stretch  42 days
+  [SECT-036] day 706: trial odds 0 in 100
+  seed  5:  89 new days, longest stretch  57 days
   seed  5 realm.stage at day: { 365: "2.2", 730: "2.3" }
-  [SECT-036] day 1000: trial odds 0 in 100
-  seed  6: 108 new days, longest stretch  79 days
-  seed  6 realm.stage at day: { 365: "1.5", 730: "1.7" }
-  seed  7: 106 new days, longest stretch  67 days
+  [SECT-036] day 947: trial odds 0 in 100
+  seed  6:  89 new days, longest stretch  79 days
+  seed  6 realm.stage at day: { 365: "1.5", 730: "1.8" }
+  [SECT-036] day 696: trial odds 0 in 100
+  seed  7:  97 new days, longest stretch  67 days
   seed  7 realm.stage at day: { 365: "1.7", 730: "2.1" }
-  seed  8: 102 new days, longest stretch  52 days
+  [SECT-036] day 835: trial odds 0 in 100
+  seed  8:  89 new days, longest stretch  61 days
   seed  8 realm.stage at day: { 365: "2.0", 730: "2.3" }
   seed  9:  43 new days, longest stretch 155 days
   seed  9 realm.stage at day: { 365: "1.5", 730: "1.8" }
   seed 10:  67 new days, longest stretch  90 days
   seed 10 realm.stage at day: { 365: "1.8", 730: "2.1" }
-SIM-015 sect: 367 sect months over 10 seeds, 9 stipends skipped for missed duty (duty met 358 months); realms at end: ["1.8", "2.3", "2.2", "2.0", "2.3", "2.0", "2.2", "2.3", "2.0", "2.3"]
-Stretch (days between new things): median 6, max 157; median of per-seed medians 6, of per-seed maxes 90
-New days per month (median over seeds): 8 7 6 3 3 2 1 1 1 1 1 0 1 1 5 3 4 3 4 4 4 2 3 2 1 1 3 2 2 1 2 2 1 1 0 0 0
-  longest 1: seed 3, days 836-993 (157 days), months 28-34, actions: meditate,explore,contest,unseal
-  longest 2: seed 9, days 625-780 (155 days), months 21-26, actions: meditate,explore,outing
-  longest 3: seed 1, days 851-991 (140 days), months 29-34, actions: meditate,explore,contest,heal,breakthrough,heal_far,mission
+SIM-015 sect: 366 sect months over 10 seeds, 15 stipends skipped for missed duty (duty met 351 months); realms at end: ["2.1", "2.3", "2.2", "2.1", "2.3", "2.0", "2.3", "2.3", "2.0", "2.3"]
+Stretch (days between new things): median 6, max 155; median of per-seed medians 6, of per-seed maxes 90
+New days per month (median over seeds): 8 7 6 3 3 2 1 1 1 1 1 0 1 0 5 3 4 3 4 4 3 1 2 1 1 1 2 2 1 1 1 1 1 0 0 0 0
+  longest 1: seed 9, days 625-780 (155 days), months 21-26, actions: meditate,explore,outing
+  longest 2: seed 9, days 481-601 (120 days), months 17-21, actions: meditate,explore,congratulate
+  longest 3: seed 3, days 482-595 (113 days), months 17-20, actions: meditate,explore
 
-Hints player: 1474 weeks, 844 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 301, "sect_report": 10, "contest": 29, "teacher": 10, "explore": 18, "lecture": 30, "lend": 24, "spar": 10, "heal": 21, "unseal": 34, "congratulate": 12, "outing": 16, "home_call": 2, "heal_far": 5, "breakthrough": 5, "armor": 6, "season_task": 1 }
-  unactionable x657: Lecture at the Azure Cloud Hall: this
-  unactionable x564: Goal: Learn a fighting style
-  unactionable x188: Goal: Win a fight against a Foundation foe
-  unactionable x129: Treat your injuries: the Hermit Physician
-  unactionable x116: Become friends: lend Yun Feng a hand
-  acted x70: Sect mission ready: Drive Off the Fog-Antler Stag (N contribution to t
-  acted x66: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
-  acted x51: Sect mission ready: Escort Mortal Villagers (N contribution to the nex
-  acted x36: Sect mission ready: Chase Off the Crag Goat (N contribution to the nex
-  acted x34: Your sect duty is N / N contribution with N days left this month. Swee
+Hints player: 1468 weeks, 856 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 263, "sect_report": 10, "contest": 29, "teacher": 10, "explore": 18, "lecture": 30, "lend": 27, "spar": 10, "heal": 21, "unseal": 36, "congratulate": 11, "outing": 18, "home_call": 2, "heal_far": 8, "armor": 7, "breakthrough": 7, "season_task": 1 }
+  unactionable x795: Lecture at the Azure Cloud Hall: this
+  unactionable x531: Goal: Learn a fighting style
+  unactionable x237: Goal: Win a fight against a Foundation foe
+  unactionable x113: Goal: Reach Foundation Establishment Middle
+  unactionable x91: Good for practice: work on Basic Breathing
+  acted x53: Sect mission ready: Drive Off the Fog-Antler Stag (N contribution to t
+  acted x52: Your sect duty is N / N contribution with N days left this month. Swee
+  acted x51: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
+  acted x42: Sect mission ready: Escort Mortal Villagers (N contribution to the nex
+  acted x30: Lecture at the Azure Cloud Hall: this
 
 Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days / qi gained per activity
-  seed  1: cultivate 840/24057, travel 32/0, fights 14/120, chores/work 48/60, lend/social 12/583, crafting 1/0, injured/resting 9/0, practise 0/0, breakthrough 28/0, events/waiting 40/15 | days at QR peak 6
+  seed  1: cultivate 628/25214, travel 32/0, fights 16/120, chores/work 50/60, lend/social 12/583, crafting 1/0, injured/resting 9/80, practise 0/0, breakthrough 35/0, events/waiting 40/15 | days at QR peak 20
   seed  2: cultivate 311/21972, travel 32/40, fights 21/320, chores/work 98/200, lend/social 11/767, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 28/0, events/waiting 24/35 | days at QR peak 34
-  seed  3: cultivate 457/19842, travel 24/0, fights 10/310, chores/work 47/60, lend/social 18/905, crafting 1/0, injured/resting 3/80, practise 0/0, breakthrough 21/0, events/waiting 3/0 | days at QR peak 7
-  seed  4: cultivate 558/17375, travel 10/0, fights 49/1040, chores/work 260/795, lend/social 11/544, crafting 1/0, injured/resting 12/0, practise 0/0, breakthrough 21/0, events/waiting 35/1504 | days at QR peak 4
+  seed  3: cultivate 525/23139, travel 24/0, fights 11/470, chores/work 52/160, lend/social 21/898, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 35/0, events/waiting 3/0 | days at QR peak 12
+  seed  4: cultivate 512/16125, travel 10/0, fights 37/800, chores/work 179/675, lend/social 11/544, crafting 1/0, injured/resting 9/0, practise 0/0, breakthrough 14/0, events/waiting 35/1504 | days at QR peak 2
   seed  5: cultivate 136/17317, travel 24/0, fights 10/120, chores/work 48/60, lend/social 11/901, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 21/0, events/waiting 2/320 | days at QR peak 26
-  seed  6: cultivate 645/19114, travel 20/0, fights 57/1760, chores/work 228/560, lend/social 11/529, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 14/0, events/waiting 21/15 | days at QR peak 1
+  seed  6: cultivate 652/21335, travel 20/0, fights 37/1080, chores/work 159/380, lend/social 11/529, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 21/0, events/waiting 40/15 | days at QR peak 12
   seed  7: cultivate 385/18972, travel 10/0, fights 27/600, chores/work 133/300, lend/social 11/648, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 14/0, events/waiting 23/335 | days at QR peak 6
   seed  8: cultivate 215/16622, travel 24/0, fights 9/120, chores/work 38/60, lend/social 11/1292, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 14/0, events/waiting 7/320 | days at QR peak 5
   seed  9: cultivate 824/25862, travel 10/0, fights 13/120, chores/work 38/60, lend/social 11/487, crafting 1/0, injured/resting 9/0, practise 0/0, breakthrough 35/0, events/waiting 42/15 | days at QR peak 12
   seed 10: cultivate 391/22773, travel 10/0, fights 12/120, chores/work 48/60, lend/social 12/534, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 28/0, events/waiting 22/335 | days at QR peak 10
-  medians (days/qi): cultivate 457/19842, travel 24/0, fights 14/310, chores/work 48/60, lend/social 11/648, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 21/0, events/waiting 23/320; days at QR peak 7
-  Foundation day (hints player): median 584, worst 1000, reached 9/10 seeds
+  medians (days/qi): cultivate 512/21972, travel 24/0, fights 16/320, chores/work 52/160, lend/social 11/648, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 28/0, events/waiting 24/320; days at QR peak 12
+  Foundation day (hints player): median 675, worst 983, reached 10/10 seeds
 
 
 ## sect year (hints player, seeds 1-3, 730 days)
@@ -1838,9 +1835,9 @@ Sect year: myriad_treasure_pavilion (home fallen_star_market), hints player, 730
        contests (SIM-093): joined d30, entered on days [241, 601], rounds won 3/4, worst-round odds in 100 at entry [48, 98], rank 1 on day 572 after joining
   2          64         3        12         1060         0         0        25/0        16      30
        goal rows (day after joining, month-end check): perk 604, realm never, contribution never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
-       contests (SIM-093): joined d55, entered on days [241, 601], rounds won 1/3, worst-round odds in 100 at entry [0, 86], rank 1 never
-  3          57         3         5          365         0         0        24/0         0      55
-       goal rows (day after joining, month-end check): report 71, lecture 71, mission 34, rank 1 never  | top hint: Become friends: lend Hua Qingyi a hand (minding the stall, 1 day, favor 26/40).
+       contests (SIM-093): joined d55, entered on days [241, 601], rounds won 2/4, worst-round odds in 100 at entry [17, 86], rank 1 never
+  3          57         3         5          375         0         0        24/0         0      55
+       goal rows (day after joining, month-end check): report 71, lecture 71, mission 34, rank 1 never  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 26 days (level 1 now). Each level raises your odds in a fight.
   first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [602, 602, -1]
   rank 1 (contest champion): 2/3 seeds, median day after joining 572, days [572, 572, -1]
 
@@ -1981,34 +1978,44 @@ Curious practiser: 10 seeds, 12 months
 
 seed 1 first_win day 10
 seed 1 first_stage day 30
+seed 1 friend_tier2 day 107
 seed 2 first_win day 10
 seed 2 first_stage day 31
+seed 2 friend_tier2 day 101
 seed 3 first_win day 10
 seed 3 first_stage day 62
+seed 3 friend_tier2 day 139
 seed 4 first_win day 10
 seed 4 first_stage day 31
+seed 4 friend_tier2 day 116
 seed 5 first_win day 10
 seed 5 first_stage day 30
+seed 5 friend_tier2 day 124
 seed 6 first_win day 10
 seed 6 first_stage day 30
+seed 6 friend_tier2 day 79
 seed 7 first_win day 10
 seed 7 first_stage day 30
+seed 7 friend_tier2 day 114
 seed 8 first_win day 10
 seed 8 first_stage day 30
+seed 8 friend_tier2 day 86
 seed 9 first_win day 10
 seed 9 first_stage day 30
+seed 9 friend_tier2 day 79
 seed 10 first_win day 10
 seed 10 first_stage day 31
+seed 10 friend_tier2 day 101
 first hour in presses (hints player, seeds 1-10, 12 months)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10             17             30             30             62
   first_win              10/10              3              3             10             10
   first_friend           10/10             21             24             37             45
-  friend_tier2            9/10             46             52            101            124
+  friend_tier2           10/10             49             63            107            139
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      9/10             46             52            101            124
+  first_friend_scene     10/10             49             63            107            139
   first_technique        10/10              3              3             10             10
   first_gear              0/10          never              -          never              -
   first_breakthrough     10/10             17             30             30             62
@@ -2018,206 +2025,266 @@ first hour in presses (hints player, seeds 1-10, 12 months)
 
 seed 1 first_win day 10
 seed 1 first_stage day 30
+seed 1 friend_tier2 day 107
 seed 2 first_win day 10
 seed 2 first_stage day 31
+seed 2 friend_tier2 day 101
 seed 3 first_win day 10
 seed 3 first_stage day 62
+seed 3 friend_tier2 day 139
 seed 4 first_win day 10
 seed 4 first_stage day 31
+seed 4 friend_tier2 day 116
 seed 5 first_win day 10
 seed 5 first_stage day 30
+seed 5 friend_tier2 day 124
 seed 6 first_win day 10
 seed 6 first_stage day 30
+seed 6 friend_tier2 day 79
 seed 7 first_win day 10
 seed 7 first_stage day 30
+seed 7 friend_tier2 day 114
 seed 8 first_win day 10
 seed 8 first_stage day 30
+seed 8 friend_tier2 day 86
 seed 9 first_win day 10
 seed 9 first_stage day 30
+seed 9 friend_tier2 day 79
 seed 10 first_win day 10
 seed 10 first_stage day 31
+seed 10 friend_tier2 day 101
 first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_village)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10             17             30             30             62
   first_win              10/10              3              3             10             10
   first_friend           10/10             21             24             37             45
-  friend_tier2            9/10             46             52            101            124
+  friend_tier2           10/10             49             63            107            139
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      9/10             46             52            101            124
+  first_friend_scene     10/10             49             63            107            139
   first_technique        10/10              3              3             10             10
   first_gear              3/10             73             76            460            570
   first_breakthrough     10/10             17             30             30             62
   sect_joined            10/10             17             30             30             62
 seed 1 first_win day 10
 seed 1 first_stage day 54
+seed 1 friend_tier2 day 142
 seed 2 first_win day 10
 seed 2 first_stage day 39
+seed 2 friend_tier2 day 88
 seed 3 first_win day 10
 seed 3 first_stage day 39
+seed 3 friend_tier2 day 81
 seed 4 first_win day 10
 seed 4 first_stage day 39
+seed 4 friend_tier2 day 81
 seed 5 first_win day 10
 seed 5 first_stage day 47
+seed 5 friend_tier2 day 145
 seed 6 first_win day 10
 seed 6 first_stage day 39
+seed 6 friend_tier2 day 123
 seed 7 first_win day 10
 seed 7 first_stage day 39
+seed 7 friend_tier2 day 81
 seed 8 first_win day 10
 seed 8 first_stage day 39
+seed 8 friend_tier2 day 116
 seed 9 first_win day 10
 seed 9 first_stage day 39
+seed 9 friend_tier2 day 116
 seed 10 first_win day 10
 seed 10 first_stage day 50
+seed 10 friend_tier2 day 148
 first hour in presses (hints player, seeds 1-10, 24 months, start withered_bone_marsh)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10             20             27             39             54
   first_win              10/10              3              3             10             10
   first_friend           10/10             24             54             46            114
-  friend_tier2            8/10             52             66            116            142
+  friend_tier2           10/10             52             66            116            148
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      8/10             52             66            116            142
+  first_friend_scene     10/10             52             66            116            148
   first_technique        10/10              3              3             10             10
-  first_gear              3/10             84             84            434            439
+  first_gear              3/10             84             87            434            439
   first_breakthrough     10/10             20             27             39             54
   sect_joined            10/10             20             33             39             67
 seed 1 first_win day 14
 seed 1 first_stage day 24
+seed 1 friend_tier2 day 59
 seed 2 first_win day 14
 seed 2 first_stage day 14
+seed 2 friend_tier2 day 56
 seed 3 first_win day 14
 seed 3 first_stage day 14
+seed 3 friend_tier2 day 56
 seed 4 first_win day 14
 seed 4 first_stage day 14
+seed 4 friend_tier2 day 56
 seed 5 first_win day 14
 seed 5 first_stage day 14
+seed 5 friend_tier2 day 56
 seed 6 first_win day 14
 seed 6 first_stage day 14
+seed 6 friend_tier2 day 56
 seed 7 first_win day 14
 seed 7 first_stage day 14
+seed 7 friend_tier2 day 49
 seed 8 first_win day 14
 seed 8 first_stage day 14
+seed 8 friend_tier2 day 56
 seed 9 first_win day 14
 seed 9 first_stage day 14
+seed 9 friend_tier2 day 56
 seed 10 first_win day 14
 seed 10 first_stage day 14
+seed 10 friend_tier2 day 63
 first hour in presses (hints player, seeds 1-10, 24 months, start myriad_peaks_ridge)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10              3              9             14             24
   first_win              10/10              3              3             14             14
-  first_friend           10/10             12             15             35            249
-  friend_tier2            9/10             21             24             56             59
+  first_friend           10/10             12             15             35             42
+  friend_tier2           10/10             21             24             56             63
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      9/10             21             24             56             59
+  first_friend_scene     10/10             21             24             56             63
   first_technique         0/10          never              -          never              -
   first_gear              0/10          never              -          never              -
   first_breakthrough     10/10              3              9             14             24
   sect_joined            10/10             15             15             42             42
 seed 1 first_win day 10
 seed 1 first_stage day 55
+seed 1 friend_tier2 day 136
 seed 2 first_win day 10
 seed 2 first_stage day 40
+seed 2 friend_tier2 day 89
 seed 3 first_win day 10
 seed 3 first_stage day 40
+seed 3 friend_tier2 day 117
 seed 4 first_win day 10
 seed 4 first_stage day 40
+seed 4 friend_tier2 day 82
 seed 5 first_win day 10
 seed 5 first_stage day 48
+seed 5 friend_tier2 day 146
 seed 6 first_win day 10
 seed 6 first_stage day 40
+seed 6 friend_tier2 day 82
 seed 7 first_win day 10
 seed 7 first_stage day 40
+seed 7 friend_tier2 day 117
 seed 8 first_win day 10
 seed 8 first_stage day 40
+seed 8 friend_tier2 day 117
 seed 9 first_win day 10
 seed 9 first_stage day 40
+seed 9 friend_tier2 day 117
 seed 10 first_win day 10
 seed 10 first_stage day 51
+seed 10 friend_tier2 day 156
 first hour in presses (hints player, seeds 1-10, 24 months, start azure_peak)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10             20             27             40             55
   first_win              10/10              3              3             10             10
   first_friend           10/10             24             54             47            115
-  friend_tier2            8/10             52             63            117            136
+  friend_tier2           10/10             52             69            117            156
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      8/10             52             63            117            136
+  first_friend_scene     10/10             52             69            117            156
   first_technique        10/10              3              3             10             10
-  first_gear              2/10             84             84            441            441
+  first_gear              2/10             90             90            441            441
   first_breakthrough     10/10             20             27             40             55
   sect_joined            10/10             20             33             40             68
 seed 1 first_win day 10
 seed 1 first_stage day 40
+seed 1 friend_tier2 day 82
 seed 2 first_win day 10
 seed 2 first_stage day 40
+seed 2 friend_tier2 day 89
 seed 3 first_win day 10
 seed 3 first_stage day 55
+seed 3 friend_tier2 day 114
 seed 4 first_win day 10
 seed 4 first_stage day 56
+seed 4 friend_tier2 day 115
 seed 5 first_win day 10
 seed 5 first_stage day 40
+seed 5 friend_tier2 day 126
 seed 6 first_win day 10
 seed 6 first_stage day 40
+seed 6 friend_tier2 day 117
 seed 7 first_win day 10
 seed 7 first_stage day 40
+seed 7 friend_tier2 day 110
 seed 8 first_win day 10
 seed 8 first_stage day 40
+seed 8 friend_tier2 day 117
 seed 9 first_win day 10
 seed 9 first_stage day 77
+seed 9 friend_tier2 day 154
 seed 10 first_win day 10
 seed 10 first_stage day 40
+seed 10 friend_tier2 day 96
 first hour in presses (hints player, seeds 1-10, 24 months, start fallen_star_market)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10             20             33             40             77
   first_win              10/10              3              3             10             10
   first_friend           10/10             24             27             47             60
-  friend_tier2            7/10             49             52            110            126
+  friend_tier2           10/10             52             66            115            154
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      7/10             49             52            110            126
+  first_friend_scene     10/10             52             66            115            154
   first_technique        10/10              3              3             10             10
   first_gear              1/10             70             70            466            466
   first_breakthrough     10/10             20             33             40             77
   sect_joined            10/10             20             33             40             77
 seed 1 first_win day 10
 seed 1 first_stage day 33
+seed 1 friend_tier2 day 82
 seed 2 first_win day 10
 seed 2 first_stage day 54
+seed 2 friend_tier2 day 145
 seed 3 first_win day 10
 seed 3 first_stage day 47
+seed 3 friend_tier2 day 134
 seed 4 first_win day 10
 seed 4 first_stage day 49
+seed 4 friend_tier2 day 108
 seed 5 first_win day 10
 seed 5 first_stage day 33
+seed 5 friend_tier2 day 81
 seed 6 first_win day 10
 seed 6 first_stage day 33
+seed 6 friend_tier2 day 110
 seed 7 first_win day 10
 seed 7 first_stage day 33
+seed 7 friend_tier2 day 110
 seed 8 first_win day 10
 seed 8 first_stage day 33
+seed 8 friend_tier2 day 110
 seed 9 first_win day 10
 seed 9 first_stage day 33
+seed 9 friend_tier2 day 110
 seed 10 first_win day 10
 seed 10 first_stage day 33
+seed 10 friend_tier2 day 96
 first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10             20             27             33             54
   first_win              10/10              3              3             10             10
   first_friend           10/10             24             45             40             92
-  friend_tier2            8/10             52             63            110            145
+  friend_tier2           10/10             52             66            110            145
   close_friend            0/10          never              -          never              -
   sworn_friend            0/10          never              -          never              -
   first_lesson            0/10          never              -          never              -
-  first_friend_scene      8/10             52             63            110            145
+  first_friend_scene     10/10             52             66            110            145
   first_technique        10/10              3              3             10             10
-  first_gear              2/10             72             72            441            441
+  first_gear              3/10             81             84            434            434
   first_breakthrough     10/10             20             27             33             54
   sect_joined            10/10             20             33             33             64
 
