@@ -1067,8 +1067,16 @@ func _label_near_edge() -> bool:
 
 
 ## Sprite keys tried in order for this node's art (GFX-006); subclasses prepend more specific ones.
+## GFX-340: region and season variants first (`art_kind` already carries a secret realm's or gather site's look).
 func sprite_keys() -> PackedStringArray:
-	return PackedStringArray(["place_" + art_kind])
+	var base := "place_" + art_kind
+	var keys := PackedStringArray()
+	if region_id != "":
+		if season != "":
+			keys.append("%s_%s_%s" % [base, region_id, season.to_lower()])
+		keys.append("%s_%s" % [base, region_id])
+	keys.append(base)
+	return keys
 
 
 ## Subclasses draw their own generated art here when no sprite is mapped; false falls back to PlaceArt.

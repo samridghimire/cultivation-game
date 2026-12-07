@@ -44,7 +44,7 @@ func draw_generated_art() -> bool:
 	var rects := PlaceArt.rubble_rects(size, region_id, season, hash(display_name))
 	if rects.is_empty():
 		return false
-	var tex := Sprites.for_place("decor_rock", region_id, season)
+	var tex := Sprites.for_place("decor_stone", region_id, season)
 	for m in rects:
 		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
 		draw_texture_rect(tex, m, false)

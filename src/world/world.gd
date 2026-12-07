@@ -2026,7 +2026,7 @@ func _draw_square_props() -> void:
 func _draw_square_tree_pack(tp: Vector2) -> bool:
 	var rid := str(_region.get("id", ""))
 	var tree := Sprites.for_place("decor_tree_round", rid, _season)
-	var rock := Sprites.for_place("decor_rock", rid, _season)
+	var rock := Sprites.for_place("decor_stone", rid, _season)
 	if tree == null or rock == null:
 		return false
 	var k := float(Sprites.scale())
