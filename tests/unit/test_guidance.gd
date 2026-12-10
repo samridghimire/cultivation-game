@@ -3556,6 +3556,29 @@ func test_injury_line_offers_rest_when_the_clinic_is_unaffordable() -> void:
 	assert_false(rich.contains("Or rest"), rich)
 
 
+func _earn_line(c: CharacterData, region_id: String) -> String:
+	for line: String in Guidance.hints(c, data(), 1.0, 14, {}, {}, region_id, 100):
+		if line.begins_with("Earn "):
+			return line
+	return ""
+
+
+func test_cure_earning_line_for_a_long_injury_and_empty_purse() -> void:
+	# SIM-103: a slow-cultivating injury with months left and a clinic the purse cannot pay: name the earner
+	var c := _fresh()
+	Injuries.inflict(c, data(), "meridian_rupture")
+	c.injuries["meridian_rupture"] = 280
+	c.inventory = {"spirit_stone": 5}
+	var line := Guidance.cure_earning_hint(c, data(), "qingshi_village", 100)
+	assert_true(line.begins_with("Earn ") and line.contains("stones for the clinic:") and line.contains("days)"), line)
+	assert_eq(_earn_line(c, "qingshi_village"), line)
+	c.inventory = {"spirit_stone": 1000}
+	assert_eq(Guidance.cure_earning_hint(c, data(), "qingshi_village", 100), "", "affordable")
+	c.inventory = {"spirit_stone": 5}
+	c.injuries["meridian_rupture"] = 40
+	assert_eq(Guidance.cure_earning_hint(c, data(), "qingshi_village", 100), "", "rest instead")
+
+
 func _treat_line(c: CharacterData, region_id: String) -> String:
 	for line: String in Guidance.hints(c, data(), 1.0, 12, {}, {}, region_id):
 		if line.begins_with("Treat your injuries"):

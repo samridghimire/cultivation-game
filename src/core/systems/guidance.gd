@@ -1349,6 +1349,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			cost = " Left alone they cost about %s of cultivation%s." % [Calendar.format_duration(lost), " and weaken you in fights" if Injuries.combat_multiplier(c, data) < 1.0 else ""]
 		var injuries := Injuries.describe(c, data)
 		out.append("Treat your injuries: %s %s %s your cultivation to x%s.%s" % [heal, ", ".join(injuries), "slows" if injuries.size() == 1 else "slow", String.num(Injuries.cultivation_multiplier(c, data), 2), cost])
+		var earn_cure := cure_earning_hint(c, data, region_id, today, flags)  # SIM-103
+		if earn_cure != "":
+			out.append(earn_cure)
 		var sworn := sworn_tend_hint(c, data, region_id, people, favor, flags, today)  # FOLK-044
 		if sworn != "":
 			out.append(sworn)
@@ -3032,6 +3035,48 @@ static func _heal_source_entry(c: CharacterData, data: GameData, region_id: Stri
 		var far_line := "the %s %s treats it for %d stones (you have %d)" % [far_any["result"], _far_where(c, data, region_id, far_any), cost, stones]
 		return {"text": far_line + _sell_gap_clause(c, data, region_id, flags, cost), "affordable": false}
 	return {"text": _heal_stall_clause(c, data, region_id, injury_id, flags), "affordable": false}
+
+
+const CURE_EARN_MIN_DAYS := 60  ## SIM-103: an injury with this many days or fewer left is just rested off.
+
+## SIM-103: "Earn 245 stones for the clinic: fish at Village Pond Jetty, about 2 a day (~120 days)." when a
+## cultivation-slowing injury (x0.5 or worse) has over CURE_EARN_MIN_DAYS left, the clinic price exceeds the purse
+## and earning the gap beats resting (days under half the days left). "" otherwise.
+static func cure_earning_hint(c: CharacterData, data: GameData, region_id: String, today: int, flags: Dictionary = {}) -> String:
+	if today < 0 or region_id == "":
+		return ""
+	var stones := c.item_count("spirit_stone")
+	var pick := ""
+	var gap := 0
+	var left := 0
+	for injury_id: String in c.injuries:
+		var def: Dictionary = data.injuries.get(injury_id, {})
+		var days := int(c.injuries[injury_id])
+		if def.is_empty() or float(def.get("cultivation_mult", 1.0)) > 0.5 or days <= CURE_EARN_MIN_DAYS:
+			continue
+		var cost := Medicine.clinic_cost(c, data, injury_id)
+		if cost > stones and days > left:
+			pick = injury_id
+			gap = cost - stones
+			left = days
+	if pick == "":
+		return ""
+	var rows := Earnings.earning_options(c, data, flags, region_id, today)
+	var row: Dictionary = {}
+	for r: Dictionary in rows:
+		if not String(r["kind"]) in ["job", "mission"] and float(r["per_day"]) > 0.0:
+			row = r
+			break
+	if row.is_empty():
+		var far := Earnings.far_row(c, data, flags, region_id, today)
+		if far.is_empty() or float(far.get("per_day", 0.0)) <= 0.0:
+			return ""
+		row = far
+	var days_needed := ceili(float(gap) / float(row["per_day"]))
+	if days_needed * 2 > left:
+		return ""
+	var line: String = Earnings.lines([row] as Array[Dictionary], data)[0]
+	return "Earn %d stones for the clinic: %s (~%d days)" % [gap, line.trim_suffix("."), days_needed]
 
 
 ## MARKET-006: a market-day stall (here or on a nearby route) as the only seller of a cure: "the <stall> in <region>
