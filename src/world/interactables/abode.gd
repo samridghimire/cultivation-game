@@ -119,6 +119,12 @@ static func _item_name(data: GameData, item_id: String) -> String:
 	return String(data.items.get(item_id, {}).get("name", item_id))
 
 
+## GFX-361: the Waterfall Cave has its waterfall: a falling-water strip down the rock face beside the door.
+func _draw_art_overlay() -> void:
+	if abode_id == "waterfall_cave":
+		PlaceArt.waterfall_strip(self, size, winter)
+
+
 func _draw() -> void:
 	super._draw()
 	if is_owned():

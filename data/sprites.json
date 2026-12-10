@@ -173,7 +173,6 @@
 		"place_abode": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [0, 0, 64, 48], "pack": "ninja_adventure"},
 		"place_secret_realm_cleft": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [240, 258, 32, 30], "pack": "ninja_adventure"},
 		"place_secret_realm_rift": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [112, 203, 14, 20], "pack": "ninja_adventure"},
-		"place_secret_realm_seal": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [30, 104, 20, 16], "pack": "ninja_adventure"},
 		"place_inheritance": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [131, 97, 43, 47], "pack": "ninja_adventure"},
 		"place_inheritance_well": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [179, 196, 44, 42], "pack": "ninja_adventure"},
 		"place_inheritance_cairn": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [257, 82, 45, 43], "pack": "ninja_adventure"},

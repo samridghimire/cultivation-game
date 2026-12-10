@@ -22,6 +22,8 @@ func test_landmark_sprites_resolve() -> void:
 				looks[String(p.get("look", "rift"))] = true
 	assert_true(looks.size() > 0)
 	for l in looks:
+		if l == "seal":  # GFX-361: the seal is the carved round stone in pixel art, not a pack crop
+			continue
 		assert_true(Sprites.first(PackedStringArray(["place_secret_realm_" + l])) != null, l)
 
 

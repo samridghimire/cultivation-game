@@ -741,6 +741,28 @@ static func _stele(ci: CanvasItem, h: Vector2, c: Color) -> void:
 
 
 ## A cliff face with a curtained cave door: a cultivator's dwelling.
+## GFX-361: a narrow falling-water strip (pale blue streaks over a darker blue column, a foam splash at its foot) down the
+## right side of a cave's rock face. Icy in winter. Returns the streak count (0 = nothing drawn).
+static func waterfall_strip(ci: CanvasItem, size: Vector2, winter: bool = false) -> int:
+	var h := size / 2.0
+	var top := -h.y * 0.75
+	var foot := h.y
+	var x0 := h.x * 0.5
+	var w := h.x * 0.3
+	var body := Color("4f86b8") if not winter else Color("a9c8dc")
+	var streak := Color("bfe0f5") if not winter else Color("eef6fb")
+	ci.draw_rect(Rect2(Vector2(x0, top), Vector2(w, foot - top)), body)
+	ci.draw_rect(Rect2(Vector2(x0 - 1.0, top), Vector2(1.0, foot - top)), OUTLINE)
+	ci.draw_rect(Rect2(Vector2(x0 + w, top), Vector2(1.0, foot - top)), OUTLINE)
+	var n := 0
+	for i in 3:
+		var sx := x0 + w * (0.2 + 0.3 * float(i))
+		ci.draw_rect(Rect2(Vector2(sx, top + 3.0 + 7.0 * float(i)), Vector2(2.0, (foot - top) * 0.6)), streak)
+		n += 1
+	ellipse(ci, Vector2(x0 + w / 2.0, foot), Vector2(w * 0.9, 4.0), Color(streak, 0.7))
+	return n
+
+
 static func _cave_dwelling(ci: CanvasItem, h: Vector2, c: Color) -> void:
 	var rock := STONE.lerp(c, 0.5)
 	ci.draw_colored_polygon(PackedVector2Array([Vector2(-h.x, h.y), Vector2(-h.x, -h.y * 0.4), Vector2(-h.x * 0.4, -h.y), Vector2(h.x * 0.5, -h.y * 0.8), Vector2(h.x, -h.y * 0.2), Vector2(h.x, h.y)]), rock)

@@ -48,10 +48,10 @@ func test_isle_tufts_stable_and_small() -> void:
 	assert_true(Sprites.texture("place_meditation_isle") == null, "no square isle crop")
 
 
-func test_seal_slab_is_small() -> void:
-	var tex := Sprites.texture("place_secret_realm_seal")
-	assert_true(tex != null)
-	assert_true(tex.get_size().x * Sprites.scale() <= 40.0, "seal slab at most 40 px")
+## GFX-361: the seal is the carved round stone (pixel art), not the cream temple-wall crop.
+func test_seal_is_carved_stone_not_cream_crop() -> void:
+	assert_true(Sprites.texture("place_secret_realm_seal") == null, "no cream wall crop")
+	assert_eq(PixelPlace.realm_look("secret_realm_seal"), "seal")
 
 
 func test_qi_glow_has_no_ground_ring() -> void:
@@ -98,3 +98,20 @@ func test_envoy_hall_has_earth_court() -> void:
 	for p: Dictionary in gd.regions["fallen_star_market"]["places"]:
 		if p.get("display_name", "") == "Sect Envoy Hall":
 			assert_eq(SectCourt.court_style(p), "earth")
+
+
+## GFX-361: the festival square has no red/gold ring and an earth hall court without a path tile is flat earth, not slab.
+func test_festival_decor_has_no_range_ring() -> void:
+	var src := FileAccess.get_file_as_string("res://src/world/festival_decor.gd")
+	assert_true(not src.contains("draw_arc"), "no festival ring")
+
+
+func test_earth_court_without_tile_is_not_slab() -> void:
+	var src := FileAccess.get_file_as_string("res://src/world/sect_court.gd")
+	assert_true(src.contains("_draw_flat_earth_court"), "flat earth fallback exists")
+
+
+## GFX-361: the Waterfall Cave draws a falling-water strip.
+func test_waterfall_strip_draws() -> void:
+	var src := FileAccess.get_file_as_string("res://src/world/interactables/abode.gd")
+	assert_true(src.contains("waterfall_strip"), "abode draws it")

@@ -71,6 +71,6 @@ func test_meditation_sprites_stay_small_and_set_pieces_resolve() -> void:
 			assert_true(tex.get_size().x * float(Sprites.scale()) <= 48.0, "moss stone <= 48 px")
 			small += 1
 	assert_eq(small, 1, "Mossy Clearing found")
-	for key in ["decor_grass_misty_forest", "decor_flower_misty_forest", "place_secret_realm_seal"]:
+	for key in ["decor_grass_misty_forest", "decor_flower_misty_forest"]:
 		assert_true(Sprites.texture(key) != null, key)
 	assert_true(Sprites.for_place("decor_grass", "misty_forest", "Spring") != null, "herb tufts resolve in the forest")

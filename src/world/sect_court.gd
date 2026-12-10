@@ -152,6 +152,9 @@ static func draw_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool, s
 	if style == "earth" and earth_tile != null:  # GFX-349d: the region's pack path earth, no slab
 		_draw_earth_court(ci, hall, court, snowy, earth_tile)
 		return
+	if style == "earth":  # GFX-361: no pack path tile in this region (the market is paved): flat packed earth, still no slab
+		_draw_flat_earth_court(ci, hall, court, snowy)
+		return
 	var base := Color("8d939b") if not snowy else Color("c3cad2")
 	var mortar := base.darkened(0.3)
 	ci.draw_rect(court, base)
@@ -289,6 +292,28 @@ static func _draw_planks_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy:
 
 ## GFX-121: pale stone flags on a raised terrace, a step along the front and snow on the edge in winter.
 ## GFX-349d: `tile` (pack earth) at the sprite scale over the court with a darker kerb and the three steps; no slab.
+## GFX-361: packed earth drawn without a texture: a brown fill, seeded darker and lighter flecks, a dark rim and the steps.
+static func _draw_flat_earth_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool) -> void:
+	ci.draw_rect(court, FLAT_EARTH)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(court.position.x * 31.0 + court.position.y * 17.0)
+	for i in int(court.get_area() / 260.0):
+		var p := court.position + Vector2(rng.randf() * court.size.x, rng.randf() * court.size.y)
+		var tone := FLAT_EARTH.darkened(0.14) if i % 2 == 0 else FLAT_EARTH.lightened(0.1)
+		ci.draw_rect(Rect2(p, Vector2(3.0 + float(i % 3), 2.0)), tone)
+	if snowy:
+		ci.draw_rect(court, Color(0.9, 0.93, 0.97, 0.4))
+	ci.draw_rect(court, Color(0.25, 0.18, 0.1, 0.6), false, 2.0)
+	for i in 3:
+		var w := 44.0 + 14.0 * i
+		var st := Rect2(hall.get_center().x - w / 2.0, hall.end.y + 6.0 * i, w, 6.0)
+		ci.draw_rect(st, Color(0.55, 0.5, 0.42).lightened(0.12 - 0.04 * i))
+		ci.draw_rect(Rect2(st.position.x, st.end.y - 1.0, w, 1.0), Color(0.3, 0.26, 0.2))
+
+
+const FLAT_EARTH := Color("8a6d4b")
+
+
 static func _draw_earth_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool, tile: Texture2D) -> void:
 	var step := tile.get_size() * float(Sprites.scale())
 	var y := court.position.y

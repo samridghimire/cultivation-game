@@ -97,12 +97,10 @@ func _draw() -> void:
 		FestivalStall.draw_look(self, look, poles[0] + Vector2(0, 6), _phase)
 
 
-## GFX-097: a swept flagstone disc with a red and gold border under the square, so it reads from across the village.
+## GFX-097: a faint swept flagstone disc (GFX-361: no red/gold ring, it read as a debug range) under the square, so it reads from across the village.
 func _draw_cloth() -> void:
 	var r := RADIUS - 14.0
 	draw_circle(Vector2.ZERO, r, Color(0.72, 0.62, 0.48, 0.32))
-	draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(RED, 0.75), 6.0)
-	draw_arc(Vector2.ZERO, r - 5.0, 0.0, TAU, 48, Color(GOLD, 0.8), 2.0)
 
 
 func _string(a: Vector2, b: Vector2, index: int) -> void:
