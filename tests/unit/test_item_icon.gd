@@ -128,6 +128,8 @@ func test_every_kind_has_a_pack_icon_and_no_typo_keys() -> void:
 	_collect_icon_keys(parsed, keys)
 	assert_true(keys.size() > 60, "icon rows found")
 	for key: String in keys:
+		if key == "icon_tint":
+			continue  # WU-721: a sprite entry field, not an icon key
 		var suffix := key.substr(5)
 		assert_true(GameData.ITEM_ICON_KINDS.has(suffix) or data().items.has(suffix), "%s is a kind or item id" % key)
 
@@ -138,3 +140,28 @@ func _collect_icon_keys(node: Variant, out: Array) -> void:
 			if str(k).begins_with("icon_"):
 				out.append(str(k))
 			_collect_icon_keys(node[k], out)
+
+
+## WU-721: item-specific pack icons that share a texture and region must differ by icon_tint.
+func test_no_two_items_share_icon_and_tint() -> void:
+	var sprites: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))["sprites"]
+	var seen: Dictionary = {}
+	for id: String in data().items:
+		var key := "icon_" + id
+		if not sprites.has(key):
+			continue
+		var e: Dictionary = sprites[key]
+		if e.has("icon_tint"):
+			assert_true(Color.html_is_valid(str(e["icon_tint"])), key + " icon_tint must be a colour")
+		var sig := "%s|%s|%s" % [e.get("path"), e.get("region"), str(e.get("icon_tint", "")).to_lower()]
+		assert_false(seen.has(sig), "%s shares icon and tint with %s" % [id, seen.get(sig, "")])
+		seen[sig] = id
+
+
+func test_icon_tint_multiplies_pack_icon() -> void:
+	var base := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	base.fill(Color.WHITE)
+	Sprites._set_entry_for_test("icon_tint_probe", {"path": "x", "icon_tint": "#ff0000"}, ImageTexture.create_from_image(base))
+	var tex := ItemIcon.texture("tint_probe", {"id": "tint_probe"})
+	assert_eq(tex.get_image().get_pixel(0, 0).to_html(false), "ff0000")
+	Sprites.clear_overrides()

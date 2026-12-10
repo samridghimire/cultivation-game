@@ -60,6 +60,7 @@ const BODY := {
 const TINTED_KINDS: Array[String] = ["food", "drink", "lantern", "charm", "thread"]
 
 static var _cache: Dictionary = {}
+static var _tint_cache: Dictionary = {}
 
 
 ## Glyph kind for an item definition (see GLYPHS).
@@ -110,9 +111,11 @@ static func tint_for(item_id: String, item: Dictionary) -> Color:
 ## The icon for an item: a Sprites override when present, else the generated glyph (cached per item id).
 static func texture(item_id: String, item: Dictionary) -> Texture2D:
 	var kind := kind_of(item)
-	var override := Sprites.first(PackedStringArray(["icon_" + item_id, "icon_" + kind]))
-	if override != null:
-		return override
+	for key: String in ["icon_" + item_id, "icon_" + kind]:
+		var override := Sprites.texture(key)
+		if override != null:
+			var tint := Sprites.icon_tint(key)
+			return override if tint == Color.WHITE else _tinted(key, override, tint)
 	if _cache.has(item_id):
 		return _cache[item_id]
 	var body: Color = BODY[kind]
@@ -135,6 +138,22 @@ static func texture(item_id: String, item: Dictionary) -> Texture2D:
 	var tex := ImageTexture.create_from_image(img)
 	_cache[item_id] = tex
 	return tex
+
+
+## WU-721: a pack icon multiplied by its sprites.json `icon_tint` (cached per sprite key), so rows and panels need no modulate.
+static func _tinted(key: String, tex: Texture2D, tint: Color) -> Texture2D:
+	if _tint_cache.has(key) and _tint_cache[key][0] == tex:
+		return _tint_cache[key][1]
+	var img := tex.get_image()
+	if img == null:
+		return tex
+	img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			img.set_pixel(x, y, img.get_pixel(x, y) * tint)
+	var out := ImageTexture.create_from_image(img)
+	_tint_cache[key] = [tex, out]
+	return out
 
 
 ## Icon for `item_id` from game data, or null when the id is unknown.

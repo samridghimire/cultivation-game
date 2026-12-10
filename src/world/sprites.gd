@@ -57,6 +57,12 @@ static func texture(key: String) -> Texture2D:
 	return tex
 
 
+## WU-721: the optional `icon_tint` colour of a sprite entry (Color.WHITE when absent or not a colour).
+static func icon_tint(key: String) -> Color:
+	var s := str(_entry(key).get("icon_tint", ""))
+	return Color(s) if s != "" and Color.html_is_valid(s) else Color.WHITE
+
+
 ## The first of `keys` that has a texture, or null (GFX-006: "npc_<id>" before "npc").
 static func first(keys: PackedStringArray) -> Texture2D:
 	for key: String in keys:
