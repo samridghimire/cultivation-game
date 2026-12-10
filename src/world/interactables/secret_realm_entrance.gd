@@ -37,6 +37,21 @@ func _draw_art_overlay() -> void:
 	PlaceArt.draw_open_rift(self, size, color, 0.0 if MotionFx.reduced() else _pulse_time, look if look != "" else "rift")
 
 
+## GFX-349b: the rift sits in a ring of pack stones; the shimmering glow is at most half the place (false: procedural art).
+func draw_generated_art() -> bool:
+	if art_kind != "secret_realm":
+		return false
+	var ring := PlaceArt.stone_ring_rects(size, region_id, season, hash(display_name))
+	if ring.is_empty():
+		return false
+	var tex := Sprites.for_place("decor_stone", region_id, season)
+	PlaceArt.draw(self, "secret_realm", size * 0.5, color, art_active(), display_name, building_style, winter)
+	for m in ring:
+		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
+		draw_texture_rect(tex, m, false)
+	return true
+
+
 func get_options() -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
 	var c := GameState.player

@@ -129,6 +129,45 @@ static func rubble_rects(size: Vector2, region_id: String, season: String, seed:
 	return Scenery.rock_cluster(Rect2(-size / 2.0, size), tex.get_size(), Sprites.scale(), seed)
 
 
+## GFX-349b: eight pack stones in a ring (centred rect coordinates, ring radius 0.42 of the place) for a rift's base,
+## back to front; empty when the region has no stone sprite.
+static func stone_ring_rects(size: Vector2, region_id: String, season: String, seed: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var tex := Sprites.for_place("decor_stone", region_id, season)
+	if tex == null or region_id == "":
+		return out
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var px := tex.get_size() * float(Sprites.scale())
+	for i in 8:
+		var a := TAU * (float(i) + rng.randf_range(-0.15, 0.15)) / 8.0
+		var c := Vector2(cos(a) * size.x * 0.42, sin(a) * size.y * 0.36 + size.y * 0.1)
+		out.append(Rect2(c - Vector2(px.x / 2.0, px.y), px))
+	out.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.end.y < b.end.y)
+	return out
+
+
+## GFX-349b: a boulder cluster of the region's pack stones with 3-5 pack gems set on it, seeded (centred rect coordinates).
+## Returns {"stones": Array[Rect2], "gems": Array[{"key": String, "rect": Rect2}]}; stones empty when the region has none.
+static func crystal_vein_layout(size: Vector2, region_id: String, season: String, seed: int) -> Dictionary:
+	var stones := rubble_rects(size, region_id, season, seed)
+	var gems: Array[Dictionary] = []
+	if not stones.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed + 11
+		var keys := ["place_gem_green", "place_gem_purple", "place_gem_red", "place_gem_yellow"]
+		for i in rng.randi_range(3, 5):
+			var host: Rect2 = stones[i % stones.size()]
+			var key: String = keys[rng.randi() % keys.size()]
+			var tex := Sprites.texture(key)
+			if tex == null:
+				continue
+			var px := tex.get_size()  # gems are drawn at 1x: small facets on the 2x boulders
+			var p := host.position + Vector2(rng.randf_range(0.0, maxf(host.size.x - px.x, 0.0)), rng.randf_range(0.0, host.size.y * 0.4))
+			gems.append({"key": key, "rect": Rect2(p, px)})
+	return {"stones": stones, "gems": gems}
+
+
 ## GFX-347: the pack soil tile for `base` ("field_soil" tilled earth, "herb_soil" grass bed): its `_winter` variant when
 ## snowy, else the plain one; null when the pack has none (callers keep the procedural art).
 static func soil_texture(base: String, winter: bool) -> Texture2D:
