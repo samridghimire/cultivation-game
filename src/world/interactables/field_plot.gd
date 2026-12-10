@@ -69,7 +69,7 @@ func draw_generated_art() -> bool:
 	var outline: PackedVector2Array = lay["outline"]
 	var pack_soil := PlaceArt.soil_texture("field_soil", bool(lay["snow"]))  # GFX-347: pack earth; rented plots get darker furrows
 	if pack_soil != null:
-		PlaceArt.draw_soil(self, rect, pack_soil, bool(lay["snow"]), hash(plot_key))
+		PlaceArt.draw_soil(self, rect, pack_soil, bool(lay["snow"]), hash(plot_key), "field_soil")
 		if rented:
 			draw_rect(rect, Color(0.3, 0.18, 0.08, 0.18))
 	else:
@@ -78,8 +78,7 @@ func draw_generated_art() -> bool:
 	for row: Dictionary in lay["rows"]:
 		var band: Rect2 = row["rect"]
 		if pack_soil != null:
-			if bool(row["dark"]):
-				draw_rect(band, Color(0.25, 0.17, 0.08, 0.55))
+			pass  # GFX-352: the dirt tile carries its own furrows
 		else:
 			draw_rect(band, soil.darkened(0.4) if bool(row["dark"]) else soil.lightened(0.05))
 		if bool(row["dark"]) and bool(lay["snow"]):
@@ -97,7 +96,13 @@ func draw_generated_art() -> bool:
 	var cstyle: String = lay["crop_style"]
 	var ccolor: Color = lay["crop_color"]
 	var ch := {"sprout": 3.0, "young": 5.0, "leafy": 7.0, "ripe": 8.0}.get(cstyle, 0.0) as float
+	var cn := 0
 	for p: Vector2 in lay["crops"]:
+		cn += 1
+		if PlaceArt.crop_sprite(cstyle)["tex"] != null:  # GFX-352: pack plants per growth stage, one per tile column
+			if PlaceArt.crop_kept(p, rect.position, cn):
+				PlaceArt.draw_crop(self, p + Vector2(0, 3), cstyle)
+			continue
 		draw_rect(Rect2(p + Vector2(-1.5, -ch), Vector2(3, ch)), ccolor)
 		draw_rect(Rect2(p + Vector2(-1.5, -ch), Vector2(3, 1.5)), ccolor.lightened(0.25))
 	if rented:  # rope marker at the corners

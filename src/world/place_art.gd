@@ -135,24 +135,93 @@ static func soil_texture(base: String, winter: bool) -> Texture2D:
 	return Sprites.texture(base + "_winter") if winter else Sprites.texture(base)
 
 
+## GFX-352: suffixes of the rim pieces of a soil bed, keyed `<base><suffix>` (+ `_winter`): corners, edges; the centre is `<base>`.
+const SOIL_RIM: Array[String] = ["_nw", "_n", "_ne", "_w", "_e", "_sw", "_s", "_se"]
+
+
+## GFX-352: the rim texture `suffix` ("" = the inner tile) of soil bed `base`, null when the pack lacks it.
+static func soil_piece(base: String, suffix: String, winter: bool) -> Texture2D:
+	return Sprites.texture(base + suffix + ("_winter" if winter else ""))
+
+
+## GFX-352: true when every rim piece of the soil bed `base` resolves (so draw_soil can draw a grass rim).
+static func has_soil_rim(base: String, winter: bool) -> bool:
+	for suffix in SOIL_RIM:
+		if soil_piece(base, suffix, winter) == null:
+			return false
+	return true
+
+
+## GFX-352: crop sprite for a drawn crop `style` (field styles sprout/tall/golden, plot stages sprout/young/leafy/ripe):
+## {"tex": Texture2D, "tint": Color}. Golden and ripe crops reuse the tall plant tinted gold.
+static func crop_sprite(style: String) -> Dictionary:
+	var key := "crop_tall"
+	var tint := Color.WHITE
+	match style:
+		"sprout":
+			key = "crop_sprout"
+		"young":
+			key = "crop_young"
+		"golden":
+			key = "crop_young"
+			tint = Color(1.0, 0.82, 0.38)
+		"ripe":
+			key = "crop_tall"
+			tint = Color(1.0, 0.86, 0.45)
+	return {"tex": Sprites.texture(key), "tint": tint, "scale": Sprites.scale_for(key)}
+
+
+## GFX-352: thins the layout's crop positions (8 px apart) to a 16-px grid of sprites with a seeded gap here and there.
+static func crop_kept(p: Vector2, origin: Vector2, seed: int) -> bool:
+	var cx := int(floor((p.x - origin.x) / 8.0))
+	var cy := int(floor((p.y - origin.y) / 8.0))
+	return cy % 2 == 0 and cx % 2 == 0 and (cx * 7 + cy * 13 + seed) % 9 != 0
+
+
+## GFX-352: draws one crop sprite standing at `base` (bottom centre); false when the pack has no sprite.
+static func draw_crop(ci: CanvasItem, base: Vector2, style: String) -> bool:
+	var c := crop_sprite(style)
+	var tex: Texture2D = c["tex"]
+	if tex == null:
+		return false
+	var px := tex.get_size() * float(c["scale"])
+	ci.draw_texture_rect(tex, Rect2(base - Vector2(px.x / 2.0, px.y), px), false, c["tint"])
+	return true
+
+
 ## GFX-347: tiles `tex` over `rect` at the world's integer pixel scale (partial tiles are cropped, never stretched).
-static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool = false, seed: int = 0) -> void:
-	var step := tex.get_size() * float(Sprites.scale())
-	var y := rect.position.y
-	while y < rect.end.y - 0.01:
-		var x := rect.position.x
+## GFX-352: with `bed` (a soil base such as "field_soil") whose rim pieces exist, the outer ring of cells is the grass-edged
+## rim, the last column/row keeping its far side (so the rim is never cropped away).
+static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool = false, seed: int = 0, bed: String = "") -> void:
+	var k := float(Sprites.scale())
+	var step := tex.get_size() * k
+	var rim := bed != "" and has_soil_rim(bed, winter)
+	var cols := maxi(int(ceil((rect.size.x - 0.01) / step.x)), 1)
+	var rows := maxi(int(ceil((rect.size.y - 0.01) / step.y)), 1)
+	for j in rows:
+		var y := rect.position.y + j * step.y
 		var h := minf(step.y, rect.end.y - y)
-		while x < rect.end.x - 0.01:
+		for i in cols:
+			var x := rect.position.x + i * step.x
 			var w := minf(step.x, rect.end.x - x)
-			ci.draw_texture_rect_region(tex, Rect2(x, y, w, h), Rect2(Vector2.ZERO, Vector2(w, h) / float(Sprites.scale())))
-			x += step.x
-		y += step.y
-	if winter:  # GFX-348: cooler, darker earth with seeded snow patches so a winter field is not a white sheet
-		ci.draw_rect(rect, Color(0.12, 0.16, 0.26, 0.28))
+			var t := tex
+			if rim:
+				var sx := "_w" if i == 0 else ("_e" if i == cols - 1 else "")
+				var sy := "_n" if j == 0 else ("_s" if j == rows - 1 else "")
+				if sx + sy != "":
+					var piece := soil_piece(bed, (sy + sx) if sy != "" and sx != "" else (sy + sx), winter)
+					if piece != null:
+						t = piece
+			var src := Rect2(Vector2.ZERO, Vector2(w, h) / k)
+			if rim and i == cols - 1 and cols > 1:
+				src.position.x = (step.x - w) / k
+			if rim and j == rows - 1 and rows > 1:
+				src.position.y = (step.y - h) / k
+			ci.draw_texture_rect_region(t, Rect2(x, y, w, h), src)
+	if winter:  # GFX-348/352: seeded white drifts on the earth (never a sheet; the tile keeps its own brown)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed
-		var k := float(Sprites.scale())
-		for i in int(rect.size.x * rect.size.y / (400.0 * k * k)) + 2:
+		for n in int(rect.size.x * rect.size.y / (400.0 * k * k)) + 2:
 			var w := rng.randi_range(3, 7) * k
 			var p := rect.position + Vector2(rng.randf() * maxf(rect.size.x - w, 0.0), rng.randf() * maxf(rect.size.y - 2.0 * k, 0.0))
 			ci.draw_rect(Rect2(p, Vector2(w, k)), Color(0.93, 0.96, 1.0, 0.9))

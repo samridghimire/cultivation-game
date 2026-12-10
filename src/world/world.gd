@@ -3454,23 +3454,34 @@ func _draw_field(r: Rect2) -> void:
 	closed.append(outline[0])
 	var soil := PlaceArt.soil_texture("field_soil", bool(look["snow"]))  # GFX-347: pack earth tiled under the furrows
 	if soil != null:
-		PlaceArt.draw_soil(self, r, soil, bool(look["snow"]), int(r.position.x) * 7 + int(r.position.y))
+		PlaceArt.draw_soil(self, r, soil, bool(look["snow"]), int(r.position.x) * 7 + int(r.position.y), "field_soil")
 	else:
 		draw_colored_polygon(outline, Color("6e5636"))
 	for row: Dictionary in lay["rows"]:
 		var band: Rect2 = row["rect"]
 		if bool(row["dark"]):
-			draw_rect(band, Color(0.25, 0.17, 0.08, 0.55) if soil != null else Color("4f3c24"))
+			if soil == null:
+				draw_rect(band, Color("4f3c24"))
 			if look["snow"]:
 				draw_rect(band.grow_individual(0, -1, 0, -1) if not vertical else band.grow_individual(-1, 0, -1, 0), Color(0.92, 0.96, 1.0, 0.8))
 		elif soil == null:
 			draw_rect(band, Color("85693f"))
 	draw_polyline(closed if soil == null else PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]), Color("3a2b18"), 2.0)
+	if bool(_region.get("map", {}).get("yards", false)):  # GFX-352: a low pack fence along one long side, seeded per field
+		var fsize := Vector2(r.size.x, 16.0)
+		var fence := PixelLandmark.texture("fence", fsize)
+		var fpx := Vector2(fence.get_size()) * float(Sprites.scale())
+		var fy := r.position.y - fpx.y * 0.5 if (int(r.position.x) + int(r.position.y)) % 2 == 0 else r.end.y - fpx.y * 0.5
+		draw_texture_rect(fence, Rect2(Vector2(r.get_center().x - fpx.x / 2.0, fy), fpx), false)
 	var style: String = look["style"]
 	var color: Color = look["color"]
 	var n := 0
 	for p: Vector2 in lay["crops"]:
 		n += 1
+		if style != "bare" and PlaceArt.crop_sprite(style)["tex"] != null:  # GFX-352: pack plants, one per tile column, a gap here and there
+			if PlaceArt.crop_kept(p, r.position, int(r.position.x)):
+				PlaceArt.draw_crop(self, p + Vector2(0, 3), style)
+			continue
 		if style == "sprout":
 			draw_rect(Rect2(p + Vector2(-1, -3), Vector2(2, 4)), color)
 			draw_rect(Rect2(p + Vector2(-1, -3), Vector2(2, 1)), color.lightened(0.2))
