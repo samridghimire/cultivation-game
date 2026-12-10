@@ -2928,7 +2928,6 @@ func _draw_terrace_places() -> void:
 		var plant_cols := Scenery.terrace_plant_colors(variant, plant, tint)
 		var rid := str(_region.get("id", ""))
 		var tuft := Sprites.for_place("decor_flower", rid, _season) if variant != "scorched" and not snowy else null
-		var stone := Sprites.for_place("decor_rock", rid, _season)
 		for i in bands.size():
 			var poly := bands[i]
 			var earth := Scenery.terrace_earth(ground, i, snowy)
@@ -2948,11 +2947,10 @@ func _draw_terrace_places() -> void:
 				lip.append(poly[q] + Vector2(0, -2.0))
 				lip_cols.append(Color(earth.darkened(0.35), 0.85 * Scenery.terrace_end_alpha(poly[q].x, left, right)))
 			draw_polyline_colors(lip, lip_cols, 4.0)  # GFX-167: the riser under each band's lit top
-			if stone != null:  # GFX-337: a pack stone at each end of the step, so it reads as a stepped stone row
-				var ssz := stone.get_size() * float(Sprites.scale()) * 0.5
-				for end_pt: Vector2 in [poly[poly.size() - 1], poly[half]]:
-					var ep := end_pt + Vector2(6.0 if end_pt.x < left + 20.0 else -6.0, 0.0)
-					draw_texture_rect(stone, Rect2(ep - Vector2(ssz.x / 2.0, ssz.y), ssz), false)
+			for ls: Dictionary in PlaceArt.ledge_stones(poly, seed_value + i * 53, rid, _season):  # GFX-357: small irregular pack stones along the riser
+				var lt: Texture2D = ls["tex"]
+				var lr: Rect2 = ls["rect"]
+				draw_texture_rect(lt, lr, false)
 			for crop: Dictionary in Scenery.terrace_crops(poly, seed_value + i * 101):
 				var p: Vector2 = crop["pos"]
 				if variant == "orchid":  # GFX-310: buds, bloom, dry stalks, bare beds by season
@@ -3095,9 +3093,15 @@ func _draw_rock_cluster(r: Rect2, seed_value: int, big: bool) -> bool:
 		tex = crag
 	if tex == null:
 		return false
-	for m in Scenery.rock_cluster(r, tex.get_size(), Sprites.scale(), seed_value):
+	var alt: Texture2D = null if Scenery.is_snowy(_season) else Sprites.for_place("decor_stone_alt", rid, _season)
+	var full := 0.0
+	var members := Scenery.rock_cluster(r, tex.get_size(), Sprites.scale(), seed_value)
+	for m in members:
+		full = maxf(full, m.size.x)
+	for m in members:
 		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
-		draw_texture_rect(tex, m, false)
+		# GFX-357: the smaller stones of a group use the second pack stone, so a row is never identical copies
+		draw_texture_rect(alt if (alt != null and m.size.x < full) else tex, m, false)
 	return true
 
 

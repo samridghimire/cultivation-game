@@ -178,7 +178,7 @@
 		"place_inheritance_well": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [179, 196, 44, 42], "pack": "ninja_adventure"},
 		"place_inheritance_cairn": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [257, 82, 45, 43], "pack": "ninja_adventure"},
 		"place_inheritance_vault_door": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [131, 97, 43, 47], "pack": "ninja_adventure"},
-		"place_inheritance_cave": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [65, 2, 32, 47], "pack": "ninja_adventure"},
+		"place_inheritance_cave": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [0, 0, 64, 48], "pack": "ninja_adventure"},
 		"place_inheritance_altar": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [17, 195, 33, 40], "pack": "ninja_adventure"},
 		"place_inheritance_stone_seat": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [3, 50, 28, 45], "pack": "ninja_adventure"},
 		"place_meditation_rock": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [257, 132, 30, 25], "pack": "ninja_adventure"},

@@ -129,6 +129,42 @@ static func rubble_rects(size: Vector2, region_id: String, season: String, seed:
 	return Scenery.rock_cluster(Rect2(-size / 2.0, size), tex.get_size(), Sprites.scale(), seed)
 
 
+## GFX-357: small pack stones (1x, two variants, jittered 4-10 px) along the riser (lower edge) of a terrace band polygon, seeded;
+## at most 2 of a key per line, [{tex, rect}]. Empty when the region has no stone sprite.
+static func ledge_stones(poly: PackedVector2Array, seed_value: int, region_id: String, season: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var a := Sprites.for_place("decor_stone", region_id, season)
+	if a == null or poly.size() < 4 or region_id == "":
+		return out
+	var b: Texture2D = a if Scenery.is_snowy(season) else Sprites.for_place("decor_stone_alt", region_id, season)
+	var half := poly.size() / 2
+	var left := poly[0].x
+	var right := poly[half - 1].x
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var x := left + rng.randf_range(0.0, 8.0)
+	var i := 0
+	while x < right - 6.0:
+		var tex: Texture2D = a if i % 2 == 0 else b
+		var sz := tex.get_size() * (1.0 if i % 3 != 2 else 0.75)
+		var y := _poly_y_at(poly, half, x) - sz.y + rng.randf_range(-3.0, 5.0)
+		out.append({"tex": tex, "rect": Rect2(Vector2(x - sz.x / 2.0, y), sz)})
+		x += sz.x + rng.randf_range(16.0, 30.0)  # a gap or two between stones: never a continuous row
+		i += 1
+	return out
+
+
+static func _poly_y_at(poly: PackedVector2Array, half: int, x: float) -> float:
+	var best := poly[half].y
+	var bd := INF
+	for q in range(half, poly.size()):
+		var d := absf(poly[q].x - x)
+		if d < bd:
+			bd = d
+			best = poly[q].y
+	return best
+
+
 ## GFX-349c: a round isle: an earth blob (drawn by `draw_isle`) with 5 pack grass tufts and one flower on it; seeded.
 ## Returns [{rect: Rect2 (centre-relative), key: String}].
 static func isle_tufts(size: Vector2, region_id: String, season: String, seed: int) -> Array[Dictionary]:

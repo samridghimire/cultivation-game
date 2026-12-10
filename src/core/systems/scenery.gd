@@ -1902,6 +1902,8 @@ static func rock_cluster(r: Rect2, sprite: Vector2, max_scale: int, seed_value: 
 	var size := sprite * float(sc)
 	size = Vector2(minf(size.x, r.size.x), minf(size.y, r.size.y))
 	var n := clampi(int(floor(r.size.x / (sprite.x * float(sc)) + 0.25)), 1, 4)
+	if r.size.y - size.y < 4.0:
+		n = mini(n, 2)  # GFX-357: no room to stagger, so no row of 3+: break it
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var span_x := r.size.x - size.x
@@ -1909,8 +1911,15 @@ static func rock_cluster(r: Rect2, sprite: Vector2, max_scale: int, seed_value: 
 	for i in n:
 		var fx := 0.5 if n == 1 else float(i) / float(n - 1)
 		var x := r.position.x + span_x * clampf(fx + rng.randf_range(-0.08, 0.08), 0.0, 1.0)
-		var y := r.position.y + span_y * (rng.randf_range(0.0, 1.0) if n > 1 else 1.0)
-		out.append(Rect2(Vector2(x, y), size))
+		var y := r.position.y + span_y - (rng.randf_range(0.0, 1.5) if n > 1 else 0.0)  # GFX-357: even stones sit on the base line
+		var msize := size
+		if n > 1 and i % 2 == 1:  # GFX-357: every other stone is lifted 4-10 px off the line and one scale smaller
+			var lift := minf(rng.randf_range(4.0, 10.0), span_y)
+			if sc > 1:
+				msize = sprite * float(sc - 1)
+				y += size.y - msize.y
+			y = maxf(y - lift, r.position.y)
+		out.append(Rect2(Vector2(x, y), msize))
 	out.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.end.y < b.end.y)
 	return out
 

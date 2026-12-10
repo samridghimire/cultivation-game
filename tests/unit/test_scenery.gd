@@ -1298,7 +1298,7 @@ func test_rock_cluster() -> void:
 	for seed_value in 20:
 		for m in Scenery.rock_cluster(wide, sprite, 2, seed_value):
 			assert_true(wide.grow(0.01).encloses(m), "member inside rect")
-			assert_eq(m.size.x, sprite.x * 2.0, "integer scale, not stretched")
+			assert_true(is_equal_approx(m.size.x, sprite.x) or is_equal_approx(m.size.x, sprite.x * 2.0), "integer scale, not stretched")
 
 
 ## GFX-334: no crag or boulder rock on the peaks overlaps a place rect; the ridge outcrop keys resolve.
@@ -1319,3 +1319,31 @@ func test_peak_terrace_and_decor_keys_resolve() -> void:
 		for season in ["Spring", "Summer", "Autumn", "Winter"]:
 			assert_true(Sprites.for_place("decor_rock", rid, season) != null, "%s rock %s" % [rid, season])
 			assert_true(Sprites.for_place("decor_flower", rid, "Spring") != null, "%s flower" % rid)
+
+
+## GFX-357: no stone group places 3+ same-size stones on one line, and members of a row are staggered.
+func test_rock_clusters_never_form_a_straight_row() -> void:
+	var sprite := Vector2(29, 27)
+	for seed_value in 60:
+		for r: Rect2 in [Rect2(0, 0, 240, 40), Rect2(0, 0, 240, 62), Rect2(0, 0, 170, 100), Rect2(0, 0, 130, 29)]:
+			var ms := Scenery.rock_cluster(r, sprite, 2, seed_value)
+			for m in ms:
+				var same := 0
+				for o in ms:
+					if absf(o.size.x - m.size.x) < 0.5 and absf(o.end.y - m.end.y) < 3.0:
+						same += 1
+				assert_true(same < 3, "seed %d rect %s: %d stones on one line" % [seed_value, r, same])
+
+
+## GFX-357: terrace ledge stones are seeded, two variants, never a continuous row.
+func test_ledge_stones_stable_and_irregular() -> void:
+	var poly := PackedVector2Array([Vector2(0, 0), Vector2(100, 0), Vector2(100, 20), Vector2(0, 20)])
+	var a := PlaceArt.ledge_stones(poly, 5, "azure_peak", "Autumn")
+	assert_true(a.size() >= 2, "stones along the riser")
+	var b := PlaceArt.ledge_stones(poly, 5, "azure_peak", "Autumn")
+	assert_eq(a.size(), b.size())
+	for i in a.size():
+		assert_eq((a[i]["rect"] as Rect2), (b[i]["rect"] as Rect2), "stable per seed")
+	for i in a.size() - 1:
+		assert_true((a[i + 1]["rect"] as Rect2).position.x - (a[i]["rect"] as Rect2).end.x >= 8.0, "a gap between stones")
+	assert_true(Sprites.texture("place_inheritance_cave") != null, "cave key resolves")
