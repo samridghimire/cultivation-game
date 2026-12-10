@@ -350,6 +350,14 @@ static func rank_requirement_reason(c: CharacterData, data: GameData) -> String:
 	return _rank_requirement_reason(c, data, rank)
 
 
+## SECT-066: true when the next rank's contribution AND realm gates are both met (a trial, if any, is still to be won). Pure.
+static func rank_gates_met(c: CharacterData, data: GameData) -> bool:
+	if c.is_rogue():
+		return false
+	var rank := next_rank(c, data)
+	return rank >= 0 and not next_by_contest(c, data) and _rank_requirement_reason(c, data, rank) == ""
+
+
 ## Promotes `c` through every next rank whose contribution and realm minimum
 ## are met and which has no trial. Returns true if rank increased.
 static func auto_promote(c: CharacterData, data: GameData) -> bool:
@@ -413,7 +421,8 @@ static func trial_foe(c: CharacterData, data: GameData) -> Dictionary:
 	var enemy_id := trial_enemy(c, data)
 	if enemy_id == "":
 		return {}
-	return trial_opponent(data, enemy_id, 1.0 - trial_lesson(c, data))
+	var rank_def: Dictionary = (data.sects[c.sect["id"]] as SectDef).ranks[next_rank(c, data)]
+	return trial_opponent(data, enemy_id, float(rank_def.get("trial_power_mult", 1.0)) * (1.0 - trial_lesson(c, data)))
 
 
 ## SECT-040: ONE line naming the biggest gap between `c` and the examiner of the open trial. Order: injured, realm or

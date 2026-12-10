@@ -5397,7 +5397,7 @@ func test_trial_advice_without_combat_technique_says_learn_one() -> void:
 func test_hopeless_trial_line_leads_with_the_lever() -> void:
 	var d := data()
 	var c := _g152_inner_disciple(0)
-	c.techniques = {"iron_fist": {"level": 2}, "stone_skin": {"level": 1}}
+	c.techniques = {"iron_fist": {"level": 2, "xp": 0}, "stone_skin": {"level": 1, "xp": 0}}
 	c.equipment = {"armor": "azure_guard_robe"}
 	if Guidance.trial_odds(c, d) < 0.0 or Guidance.trial_odds(c, d) >= 0.5 or Guidance._trial_lever(c, d, "qingshi_village") == "":
 		print("  (skipped: trial odds %s)" % Guidance.trial_odds(c, d))

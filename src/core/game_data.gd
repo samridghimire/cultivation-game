@@ -452,6 +452,12 @@ func _validate() -> void:
 		var od := int(secret_realms[realm_id].get("offset_days", 0))
 		if od < 0 or od > 359:
 			load_errors.append("secret realm %s: offset_days %d must be 0..359" % [realm_id, od])
+	for sid: String in sects:  # SECT-066: trial_power_mult per rank
+		for rk: Dictionary in (sects[sid] as SectDef).ranks:
+			if rk.has("trial_power_mult"):
+				var tpm := float(rk["trial_power_mult"])
+				if not rk.has("trial") or tpm < 0.5 or tpm > 1.0:
+					load_errors.append("sect '%s' rank '%s' trial_power_mult needs a trial and 0.5-1.0" % [sid, rk.get("name", "?")])
 	if trial_lesson_per_loss < 0.0 or trial_lesson_per_loss > trial_lesson_max or trial_lesson_max > 0.5:
 		load_errors.append("sects.json trial_lessons needs 0 <= per_loss <= max <= 0.5")
 	var mate_line := String(lecture_mate.get("line", ""))

@@ -743,3 +743,52 @@ func test_hall_qi_density_is_validated() -> void:
 	var text := ", ".join(d.load_errors.slice(before))
 	assert_true(text.contains("myriad_treasure_pavilion' hall_qi_density") or text.contains("Sect 'myriad_treasure_pavilion' hall_qi_density"), text)
 	assert_true(text.contains("Sect 'blood_lotus_sect' hall_qi_density"), text)
+
+
+func test_rank_gates_met() -> void:
+	var c := new_character()
+	assert_false(Sects.rank_gates_met(c, data()), "a rogue has no gates")
+	c.alignment = -300
+	Sects.join(c, data(), "blood_lotus_sect")
+	c.sect["rank"] = 1
+	assert_false(Sects.rank_gates_met(c, data()), "no contribution, no realm")
+	Sects.add_contribution(c, data(), 100000)
+	assert_false(Sects.rank_gates_met(c, data()), "contribution without the realm")
+	c.realm_index = data().realm_index_of("foundation_establishment")
+	assert_true(Sects.rank_gates_met(c, data()))
+	c.sect["contribution"] = 0
+	assert_false(Sects.rank_gates_met(c, data()), "realm without the contribution")
+
+
+func test_trial_power_mult_scales_foe_and_stacks_with_lesson() -> void:
+	var d: GameData = data()
+	var c := new_character()
+	c.alignment = -300
+	Sects.join(c, d, "blood_lotus_sect")
+	c.sect["rank"] = 1
+	c.realm_index = d.realm_index_of("foundation_establishment")
+	Sects.add_contribution(c, d, 100000)
+	var plain: float = float(Sects.trial_opponent(d, Sects.trial_enemy(c, d)).get("power_mult", 1.0))
+	assert_almost_eq(float(Sects.trial_foe(c, d).get("power_mult", 1.0)), plain, 0.0001, "default 1.0")
+	var rk: Dictionary = (d.sects["blood_lotus_sect"] as SectDef).ranks[2]
+	rk["trial_power_mult"] = 0.8
+	assert_almost_eq(float(Sects.trial_foe(c, d).get("power_mult", 1.0)), plain * 0.8, 0.0001)
+	Sects.note_trial_loss(c)
+	assert_almost_eq(float(Sects.trial_foe(c, d).get("power_mult", 1.0)), plain * 0.8 * 0.94, 0.0001, "stacks with the lesson")
+	assert_almost_eq(Combat.win_chance(c, d, Sects.trial_foe(c, d)), Combat.win_chance(c, d, Sects.trial_foe(c, d)), 0.0001)
+	rk.erase("trial_power_mult")
+
+
+func test_trial_power_mult_validation() -> void:
+	for bad: float in [0.3, 1.2]:
+		var d := GameData.new()
+		var s := SectDef.new()
+		s.ranks.assign([{"name": "A", "contribution": 0}, {"name": "B", "contribution": 5, "trial": "x", "trial_power_mult": bad}])
+		d.sects = {"s": s}
+		d.load_errors.clear()
+		d._validate()
+		var found := false
+		for e in d.load_errors:
+			if "trial_power_mult" in e:
+				found = true
+		assert_true(found, "%s rejected" % bad)

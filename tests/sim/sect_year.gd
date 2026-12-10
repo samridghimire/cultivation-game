@@ -75,7 +75,7 @@ func _run() -> void:
 			bus.sect_reported.connect(on_report)
 			bus.sect_promoted.connect(on_promo)
 			bus.message_posted.connect(on_msg)
-			var ladder_rec := {"ready": {}, "entries": [], "won": 0}  # SIM-035
+			var ladder_rec := {"ready": {}, "entries": [], "won": 0, "gates": {}}  # SIM-035
 			var contest_rec := {"days": [], "won": 0, "total": 0, "odds": []}  # SIM-093: contests entered, rounds, worst-round odds at entry
 			var on_bout := func(_sid: String, info: Dictionary) -> void:
 				contest_rec["total"] += 1
@@ -120,6 +120,14 @@ func _run() -> void:
 						if Sects.needs_trial(pc, gs.data):
 							odds = roundi(Combat.win_chance(pc, gs.data, Sects.trial_foe(pc, gs.data)) * 100.0)
 						ladder_rec["ready"][nxt] = [clock.total_days, odds]
+				if ladder and Sects.rank_gates_met(pc, gs.data):  # SECT-066: both gates (contribution AND realm)
+					var gk := Sects.next_rank(pc, gs.data)
+					if not ladder_rec["gates"].has(gk):
+						var godds := -1
+						var gfoe := Sects.trial_foe(pc, gs.data)
+						if not gfoe.is_empty():
+							godds = roundi(Combat.win_chance(pc, gs.data, gfoe) * 100.0)
+						ladder_rec["gates"][gk] = [clock.total_days, godds, "%s s%d" % [gs.data.realms[pc.realm_index].name, pc.stage], int(pc.sect.get("trial_losses", 0)), roundi(Sects.trial_lesson(pc, gs.data) * 100.0)]
 				if contest_odds and not odds_done[0] and Calendar.month_of(clock.total_days) == int(Sects.contest_def(pc, gs.data).get("month", 0)):
 					odds_done[0] = true  # SECT-043: the first contest month of the run
 					print(_contest_line(gs, sect_id, s, clock.total_days))
@@ -176,6 +184,7 @@ func _run() -> void:
 			if duty_report:
 				_print_duty_report(gs, sect_id, s, e)
 			if ladder:
+				ladder_rec["losses"] = int(gs.player.sect.get("trial_losses", 0)) if gs.player != null and not gs.player.is_rogue() else 0
 				_print_ladder(sect_id, s, rec, ladder_rec, e, maxi(joined, 0))
 			var rank1 := -1
 			for p: Array in rec["promos"]:
@@ -272,6 +281,9 @@ func _print_ladder(sect_id: String, seed_n: int, rec: Dictionary, lr: Dictionary
 	for k: int in lr["ready"]:
 		var rd: Array = lr["ready"][k]
 		ready.append("r%d d%d odds %s" % [k, int(rd[0]) - joined, str(rd[1]) if int(rd[1]) >= 0 else "-"])
+	for k: int in lr.get("gates", {}):
+		var gd: Array = lr["gates"][k]
+		ready.append("r%d BOTH gates d%d (%s) odds %s, losses then %d, lesson %d%%" % [k, int(gd[0]) - joined, gd[2], str(gd[1]) if int(gd[1]) >= 0 else "-", int(gd[3]), int(gd[4])])
 	var inner := 0
 	var outer := 0
 	for en: Array in lr["entries"]:
@@ -279,7 +291,7 @@ func _print_ladder(sect_id: String, seed_n: int, rec: Dictionary, lr: Dictionary
 			inner += 1
 		else:
 			outer += 1
-	print("       ladder %s seed %d: promos [%s]; ready [%s]; rank 2 held %d months, duty met %d short %d; contests entered outer %d inner %d, rounds won %d" % [sect_id, seed_n, ", ".join(promos), ", ".join(ready), int(e.get("rank_held", {}).get(2, 0)), int(e.get("rank_met", {}).get(2, 0)), int(e.get("rank_short", {}).get(2, 0)), outer, inner, int(lr["won"])])
+	print("       ladder %s seed %d: promos [%s]; ready [%s]; trial losses at end %d; rank 2 held %d months, duty met %d short %d; contests entered outer %d inner %d, rounds won %d" % [sect_id, seed_n, ", ".join(promos), ", ".join(ready), int(lr.get("losses", 0)), int(e.get("rank_held", {}).get(2, 0)), int(e.get("rank_met", {}).get(2, 0)), int(e.get("rank_short", {}).get(2, 0)), outer, inner, int(lr["won"])])
 
 
 ## SIM-100: weeks the hints player spent per activity and per region (before Foundation: realm index < 2), the first week in
