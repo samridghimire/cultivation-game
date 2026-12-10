@@ -195,6 +195,10 @@ static var trace_tier2 := false
 static var trace_friend := false
 ## GUIDE-280: when set, every hints week appends {day, acted, line, top} here (quiet_stretches.gd --weeks prints the longest stretch's weeks).
 static var week_trace: Array = []
+## SIM-106: --empty-stretches. One row per weekly step {day, novel: [what is new since last week], acted, line}.
+static var empty_stretches := false
+static var empty_log: Array[Dictionary] = []
+static var _novelty_prev: Dictionary = {}
 static var record_weeks := false
 ## SIM-071: weekly card checks of the lend line: {"shown": weeks a "lend X a hand" line showed, "refused": of those, weeks Folk.lend_check refused it}.
 static var lend_log := {"shown": 0, "refused": 0}
@@ -2630,6 +2634,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					goal_rank = i
 					break
 			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day, "defence": defence, "goal_rank": goal_rank, "body": Techniques.knows_kind(c, gs.data, "body"), "armor": String(c.equipment.get("armor", "")) != "", "realm": c.realm_index, "buy": String(Guidance.best_buy_offer(c, gs.data, String(gs.current_region), {"_today": day}).get("name", ""))})  # SIM-085
+		if empty_stretches:
+			note_novelty(gs, c, day, acted, acted_line)
 		if trace_first_win and (LifeStats.get_stat(c, "fights_won") < 1 or c.techniques.is_empty() or not press_log["first"].has("first_friend") or not press_log["first"].has("first_stage")):  # GUIDE-281/282: traced on to the first technique and the first friend
 			var shown: Array[String] = []
 			for line: String in _next_steps(gs, c, day).slice(0, 4):
@@ -2872,6 +2878,49 @@ static func _follow_card(gs: Node, c: CharacterData, day: int, done: Dictionary)
 										gs.gather(place.get("gather_table", []), int(place.get("gather_days", 2)))
 									return "first_craft_gather"
 	return ""
+
+
+## SIM-106: what is new this week against last week: an item kind, a friend tier, a technique, a fight won, a place, a season task or a breakthrough.
+static func note_novelty(gs: Node, c: CharacterData, day: int, acted: String, acted_line: String) -> void:
+	var tiers := 0
+	for npc_id: String in gs.npc_favor:
+		tiers += Folk.tier_index(gs.data, int(gs.npc_favor[npc_id])) + 1
+	var sig := {"item kind": c.inventory.size(), "friend tier": tiers, "technique": c.techniques.size(), "fight won": LifeStats.get_stat(c, "fights_won") > 0,
+		"place": c.visited_regions.size(), "season task": int(bool(c.season_tasks.get("done", false))), "breakthrough": c.realm_index * 100 + c.stage}
+	var novel: Array[String] = []
+	if not _novelty_prev.is_empty():
+		for k: String in sig:
+			if sig[k] != _novelty_prev[k] and (k != "item kind" or int(sig[k]) > int(_novelty_prev[k])):
+				novel.append(k)
+	_novelty_prev = sig
+	empty_log.append({"day": day, "novel": novel, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 70)})
+
+
+## SIM-106: stretches of 7+ days with nothing new, as {from, to, days, acts: {action: weeks}, lines: {line: weeks}}.
+static func empty_stretch_rows(rows: Array[Dictionary], min_days: int = 7) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var start := -1
+	var acts := {}
+	var lines := {}
+	var last := -1
+	for r in rows:
+		var day := int(r["day"])
+		if (r["novel"] as Array).is_empty():
+			if start < 0:
+				start = last if last >= 0 else day
+				acts = {}
+				lines = {}
+			acts[r["acted"]] = int(acts.get(r["acted"], 0)) + 1
+			var key := RegEx.create_from_string("\\d+").sub(String(r["line"]), "N", true)
+			lines[key] = int(lines.get(key, 0)) + 1
+		else:
+			if start >= 0 and last - start >= min_days:
+				out.append({"from": start, "to": last, "days": last - start, "acts": acts, "lines": lines})
+			start = -1
+		last = day
+	if start >= 0 and last - start >= min_days:
+		out.append({"from": start, "to": last, "days": last - start, "acts": acts, "lines": lines})
+	return out
 
 
 ## SIM-017: records the day and press count of each milestone the first time it holds.

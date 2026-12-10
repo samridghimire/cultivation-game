@@ -23,6 +23,7 @@ func _run() -> void:
 	FirstHour.hints_policy = true
 	var trace_seed := -1
 	var starts: Array = [""]
+	FirstHour.empty_stretches = args.has("--empty-stretches")  # SIM-106
 	for a in args:
 		if a.begins_with("--trace="):
 			trace_seed = int(a.substr(8))
@@ -69,6 +70,8 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 			if first.has(m):
 				presses[m].append(int(first[m]["presses"]))
 				days[m].append(int(first[m]["day"]) - start_day if start_day <= int(first[m]["day"]) else int(first[m]["day"]))
+		if FirstHour.empty_stretches:
+			_print_stretches(s)
 		gs.end_session()
 	print("first hour in presses (hints player, seeds 1-%d, %d months%s)" % [seeds, months, (", start " + FirstHour.start_region) if FirstHour.start_region != "" else ""])
 	print("  %-20s %7s %14s %14s %14s %14s" % ["milestone", "reached", "presses med", "presses worst", "days med", "days worst"])
@@ -82,3 +85,29 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 			print("  %-20s %7s %14s %14s %14s %14s" % [m, reached, "never", "-", "never", "-"])
 		else:
 			print("  %-20s %7s %14d %14d %14d %14d" % [m, reached, p[p.size() / 2], p[-1], d[d.size() / 2], d[-1]])
+
+
+## SIM-106: per seed, every stretch of 7+ days (days 1-90) with nothing new, and what the hints player did in it.
+func _print_stretches(s: int) -> void:
+	var rows: Array[Dictionary] = []
+	var base := -1
+	for r in FirstHour.empty_log:
+		if base < 0:
+			base = int(r["day"])
+		var rel := int(r["day"]) - base
+		if rel > 90:
+			break
+		rows.append({"day": rel, "novel": r["novel"], "acted": r["acted"], "line": r["line"]})
+	for st in FirstHour.empty_stretch_rows(rows):
+		var acts: Array[String] = []
+		for k in st["acts"]:
+			acts.append("%s x%d" % [k, st["acts"][k]])
+		var best := ""
+		var best_n := 0
+		for k in st["lines"]:
+			if int(st["lines"][k]) > best_n:
+				best_n = int(st["lines"][k])
+				best = String(k)
+		print("seed %d empty days %d-%d (%d): %s | line: %s" % [s, st["from"], st["to"], st["days"], ", ".join(acts), best])
+	FirstHour.empty_log.clear()
+	FirstHour._novelty_prev = {}
