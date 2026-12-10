@@ -12,3 +12,51 @@ func test_decor_stone_has_winter_variant_per_region() -> void:
 	for region in ["qingshi_village", "misty_forest", "withered_bone_marsh", "azure_peak", "myriad_peaks_ridge", "fallen_star_market"]:
 		assert_true(Sprites.texture("decor_stone_%s_winter" % region) != null, region + " winter stone")
 		assert_true(Sprites.for_place("decor_stone", region, "Winter") != Sprites.for_place("decor_stone", region, "Summer"), region + " stone differs in winter")
+
+
+## GFX-348b: decor keys that deliberately keep one look in every season, each with the reason.
+const SUMMER_OK := {
+	"decor_tree_bamboo_qingshi_village": "bamboo is evergreen",
+	"decor_tree_dead_withered_bone_marsh": "a bare dead tree reads the same in snow",
+	"decor_tree_willow_withered_bone_marsh": "marsh willows are grey-green and withered all year",
+	"landmark_pine_withered_bone_marsh": "a withered marsh pine, evergreen and grey",
+	"decor_stone": "generic fallback stone; every region has its own winter stone",
+	"decor_stone_alt": "generic fallback stone; every region has its own winter stone",
+	"landmark_cliff": "bare cliff face",
+	"landmark_cliff_alt": "bare cliff face",
+	"landmark_house_qingshi_village": "a building, snow is drawn by the place art",
+}
+
+
+func test_every_region_decor_has_winter_or_is_summer_ok() -> void:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))
+	var keys: Array = []
+	_collect(data, keys)
+	var season_re := RegEx.create_from_string("_(spring|summer|autumn|winter)$")
+	for k: String in keys:
+		if not (k.begins_with("decor_") or k.begins_with("landmark_") or k.begins_with("mound_") or k.begins_with("crag_")):
+			continue
+		if season_re.search(k) != null:
+			continue
+		if SUMMER_OK.has(k):
+			continue
+		assert_true(keys.has(k + "_winter"), k + " needs a _winter variant or a SUMMER_OK entry")
+
+
+func test_tufts_and_flowers_change_in_autumn_and_winter() -> void:
+	for region in ["qingshi_village", "misty_forest", "withered_bone_marsh", "azure_peak", "myriad_peaks_ridge", "fallen_star_market"]:
+		for base in ["decor_grass", "decor_flower"]:
+			var summer := Sprites.for_place(base, region, "Summer")
+			for season in ["Autumn", "Winter"]:
+				var t := Sprites.for_place(base, region, season)
+				assert_true(t != null and t != summer, "%s %s differs in %s" % [base, region, season])
+
+
+func _collect(o: Variant, out: Array) -> void:
+	if o is Dictionary:
+		for k: String in o:
+			var v: Variant = o[k]
+			if v is Dictionary and (v as Dictionary).has("path"):
+				out.append(k)
+			else:
+				_collect(v, out)
