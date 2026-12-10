@@ -513,4 +513,6 @@ func test_backdrop_pack_keys_gfx339() -> void:
 		assert_true(found, "backdrop kind %s resolves a pack key" % kind)
 	assert_eq(DuelStage.pack_piece_key("roofs", {"lantern": true}, "Spring"), "")
 	assert_true(DuelStage.pack_prop_key("rocks") != "")
-	assert_eq(DuelStage.pack_prop_key("pool"), "")
+	for kind in ["stump", "fence", "pool", "rocks", "ferns", "deadtree"]:  # GFX-350
+		assert_true(DuelStage.pack_prop_key(kind) != "", "prop %s resolves a pack texture" % kind)
+	assert_eq(DuelStage.pack_prop_key("lantern"), "")  # the pack has no standing lantern; stays procedural
