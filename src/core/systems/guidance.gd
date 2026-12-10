@@ -658,6 +658,17 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 	# dropped the item after the second ": ". Keep the item: the whole line, else without "task", else "Home (10d): ...", else the item cut once.
 	if line.begins_with("Home to Qingshi ("):
 		var compact := "Home " + line.trim_prefix("Home to Qingshi ")
+		# SIM-105: a season-task reason names the place, not "Home" (it read as a task): "Qingshi (10d): season task, Peach-Blossom Bream".
+		var task_at := line.find(" task: ")
+		var lead_end := line.find("): ")
+		if task_at > lead_end and lead_end > 0:
+			var place_days := line.substr("Home to ".length(), lead_end + 1 - "Home to ".length())
+			var item := line.substr(task_at + " task: ".length())
+			for t: String in [line, line.replace(" task: ", ": "), "%s: season task, %s" % [place_days, item], "%s: task, %s" % [place_days, item]]:
+				if t.length() <= SHORT_HINT_CHARS:
+					return t
+			var lead := "%s: season task, " % place_days
+			return lead + cut_at_word(item, SHORT_HINT_CHARS - lead.length())
 		for t: String in [line, line.replace(" task: ", ": "), compact.replace(" task: ", ": ")]:
 			if t.length() <= SHORT_HINT_CHARS:
 				return t
@@ -745,15 +756,26 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		if begin_short.length() <= SHORT_HINT_CHARS:
 			return begin_short
 	# GUIDE-283: GUIDE-278's friendship lines keep the whole item and villager name.
-	re.compile("^Grow closer: give (.+?) the (.+?) they like(?:, on sale here)? \\(favor (\\d+)/(\\d+)\\)")
+	# SIM-105: friend-progress lines keep their "n/goal" favor figure (cut the verb clause, never the figure). The figure sits
+	# outside the SHORT_HINT_CHARS budget, so a long name still fits whole.
+	re.compile("^(Make a friend|Become friends): lend (.+?) a hand(?: tomorrow)? \\(.*favor (\\d+)/(\\d+)\\)")
+	var lend := re.search(line)
+	if lend != null:
+		var fig := " %s/%s" % [lend.get_string(3), lend.get_string(4)]
+		for t: String in ["%s: lend %s a hand" % [lend.get_string(1), lend.get_string(2)], "%s: lend %s" % [lend.get_string(1), lend.get_string(2)], "Lend %s a hand" % lend.get_string(2)]:
+			if t.length() <= SHORT_HINT_CHARS:
+				return t + fig
+		return "Lend %s%s" % [lend.get_string(2), fig]
+	re.compile("^(?:Grow closer|Become friends): give (.+?) the (.+?) they like(?:, on sale here)? \\(favor (\\d+)/(\\d+)\\)")
 	var gift := re.search(line)
 	if gift != null:
+		var gfig := " %s/%s" % [gift.get_string(3), gift.get_string(4)]
 		for t: String in ["Grow closer: %s for %s" % [gift.get_string(2), gift.get_string(1)], "Gift for %s: %s" % [gift.get_string(1), gift.get_string(2)], "Gift %s: %s" % [gift.get_string(1), gift.get_string(2)]]:
 			if t.length() <= SHORT_HINT_CHARS:
-				return t
+				return t + gfig
 		# Villager and item together are too long: the item alone, whole, beats a cut name.
 		var item_only := "Gift: %s" % gift.get_string(2)
-		return item_only if item_only.length() <= SHORT_HINT_CHARS else gift.get_string(2)
+		return (item_only if item_only.length() <= SHORT_HINT_CHARS else gift.get_string(2)) + gfig
 	re.compile("^Grow closer: (.+?)'s birthday (?:in (\\d+) days?|is today); a (.+?) would mean a lot\\.|^Grow closer: (.+?)'s birthday is today: give the (.+?)\\.")
 	var bday := re.search(line)
 	if bday != null:

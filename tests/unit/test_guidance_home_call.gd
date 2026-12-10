@@ -414,10 +414,10 @@ func test_short_hint_keeps_the_home_line_item() -> void:
 	var line := "Home to Qingshi (10d): Winter task: Ice Perch"
 	assert_eq(Guidance.short_hint(line, gs.data), "Home to Qingshi (10d): Winter: Ice Perch", "item kept inside 42 chars")
 	var bream := "Home to Qingshi (10d): Spring task: Peach-Blossom Bream"
-	assert_eq(Guidance.short_hint(bream, gs.data), "Home (10d): Spring: Peach-Blossom Bream", "compact lead keeps the item")
+	assert_eq(Guidance.short_hint(bream, gs.data), "Qingshi (10d): task, Peach-Blossom Bream", "SIM-105: the lead names the region, the item stays whole")
 	var long_line := "Home to Qingshi (10d): Winter task: " + "Silver Carp and more ".repeat(4)
 	var cut := Guidance.short_hint(long_line, gs.data)
-	assert_true(cut.length() <= Guidance.SHORT_HINT_CHARS and cut.contains("Winter: Silver") and cut.ends_with("…"), cut)
+	assert_true(cut.length() <= Guidance.SHORT_HINT_CHARS and cut.contains("season task, Silver") and cut.ends_with("…"), cut)
 
 
 ## GUIDE-348: the far-region home line names the item for every winter catch/gather task and fits 84 chars.
@@ -434,3 +434,16 @@ func test_azure_peak_winter_home_line_names_the_item() -> void:
 	var line := Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", day)
 	assert_true(line.contains("Winter task: ") and line.length() <= Guidance.HOME_LINE_MAX, line)
 	assert_true(Guidance.short_hint(line, gs.data).ends_with("Ice Perch"), "the card keeps the item")
+
+
+## SIM-105: friend-progress lines keep the "n/goal" favor figure in the short form.
+func test_short_hint_keeps_the_friend_figure() -> void:
+	var gs := _gs()
+	var lend := Guidance.short_hint("Make a friend: lend Broker Qian a hand (haul crates, 1 day, favor 21/40).", gs.data)
+	assert_true(lend.ends_with(" 21/40") and lend.contains("Broker Qian"), lend)
+	var tomorrow := Guidance.short_hint("Become friends: lend Broker Qian a hand tomorrow (haul crates, 1 day, favor 21/40).", gs.data)
+	assert_true(tomorrow.contains("21/40"), tomorrow)
+	var gift := Guidance.short_hint("Grow closer: give Hunter Ma the Realgar Wine they like, on sale here (favor 48/60).", gs.data)
+	assert_true(gift.contains("48/60") and gift.contains("Realgar Wine"), gift)
+	var tea := Guidance.short_hint("Grow closer: share tea at Mo's (favor 48/60).", gs.data)
+	assert_true(tea.contains("48/60"), tea)

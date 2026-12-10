@@ -13,8 +13,8 @@ func _names() -> Array[String]:
 
 func _check(line: String, whole_name: String = "") -> void:
 	var s := Guidance.short_hint(line, data())
-	# A name longer than the limit is kept whole rather than cut.
-	assert_true(s.length() <= maxi(Guidance.SHORT_HINT_CHARS, whole_name.length()), "too long (%d): %s" % [s.length(), s])
+	# A name longer than the limit is kept whole rather than cut (SIM-105: the " 45/60" figure adds 6).
+	assert_true(s.length() <= maxi(Guidance.SHORT_HINT_CHARS, whole_name.length()) + 6, "too long (%d): %s" % [s.length(), s])
 	var last := s.get_slice(" ", s.get_slice_count(" ") - 1).to_lower()
 	assert_false(Guidance.STOP_WORDS.has(last) or Guidance.DANGLING_WORDS.has(last), "dangling word: %s" % s)
 	for n in _names():
