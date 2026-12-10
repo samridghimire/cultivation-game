@@ -107,6 +107,9 @@ func test_sheet_prefix_follows_gender_on_stage_and_vignettes() -> void:
 	assert_eq(DuelStage.player_key(false, PlayerLook.sheet_prefix(c)), "player_right")
 
 
+const WOMEN_SECT_SHEETS: Array[String] = ["azure_cloud_sect", "myriad_treasure_pavilion"]
+
+
 func test_gfx351_sect_member_walks_in_the_sect_sheet() -> void:
 	var c := _character()
 	for g in ["male", "female"]:
@@ -117,7 +120,9 @@ func test_gfx351_sect_member_walks_in_the_sect_sheet() -> void:
 		for s in data().sects.values():
 			c.sect = {"id": s.id, "rank": 0}
 			var prefix := PlayerLook.sheet_prefix(c)
-			assert_eq(prefix, "player_%s_" % s.id, "%s %s" % [g, s.id])
+			# GFX-356: a woman has her own sheet for the sects where an allowed pack sheet fits the robe; Blood Lotus falls back.
+			var want := "player_f_%s_" % s.id if g == "female" and s.id in WOMEN_SECT_SHEETS else "player_%s_" % s.id
+			assert_eq(prefix, want, "%s %s" % [g, s.id])
 			for d in ["down", "up", "left", "right"]:
 				assert_true(Sprites.frame(prefix + d, 0) != null and Sprites.frame(prefix + "idle_" + d, 0) != null and Sprites.frame(prefix + "attack_" + d, 0) != null, "%s %s frames" % [s.id, d])
 				assert_eq(Player.sprite_key(Vector2(3, 0), d, g, prefix), prefix + d)
