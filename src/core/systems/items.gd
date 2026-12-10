@@ -60,6 +60,23 @@ static func describe_effects(effects: Dictionary, data: GameData) -> PackedStrin
 
 ## What using `item_id` costs that cannot be undone ("" = nothing worth a
 ## confirmation): burned lifespan or a darkened heart (WU-032).
+## WU-720: "Cures your Damaged Meridians (12 days left)" when `item_id` heals an injury `c` has, else "". An "all" cure names
+## the longest injury. Read from the item's heal_injury effect, no ids hard-coded.
+static func cure_tag(c: CharacterData, data: GameData, item_id: String) -> String:
+	var cure := String(data.items.get(item_id, {}).get("effects", {}).get("heal_injury", ""))
+	if cure == "" or c.injuries.is_empty():
+		return ""
+	var target := cure
+	if cure == "all":
+		target = ""
+		for id in c.injuries:
+			if target == "" or int(c.injuries[id]) > int(c.injuries[target]):
+				target = String(id)
+	if not c.injuries.has(target):
+		return ""
+	return "Cures your %s (%s left)" % [Injuries.injury_name(data, target), Calendar.format_duration(int(c.injuries[target]))]
+
+
 static func use_warning(data: GameData, item_id: String) -> String:
 	var effects: Dictionary = data.items.get(item_id, {}).get("effects", {})
 	var parts: PackedStringArray = []

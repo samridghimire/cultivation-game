@@ -779,6 +779,9 @@ func _show_details() -> void:
 				lines.remove_at(i)
 	if Equipment.is_equipment(data, _selected):
 		lines.insert(0, Equipment.describe_stats(data, _selected))
+	var cure_line := Items.cure_tag(p, data, _selected)  # WU-720
+	if cure_line != "":
+		lines.append(cure_line)
 	var worth := buy_worth_line(p, data, _selected, GameState.current_region, GameState.world_flags, _selling)
 	if worth != "":
 		lines.append(worth)

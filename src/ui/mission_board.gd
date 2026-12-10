@@ -339,7 +339,19 @@ func _clear_list() -> void:
 		child.queue_free()
 
 
-func _add_entry(id: String, label: String, available: bool) -> void:
+## WU-720: rows that cure one of `p`'s injuries first (stable order otherwise). Pure.
+static func cure_first(p: CharacterData, data: GameData, ids: Array[String]) -> Array[String]:
+	var out: Array[String] = []
+	for id in ids:
+		if Items.cure_tag(p, data, id) != "":
+			out.append(id)
+	for id in ids:
+		if not out.has(id):
+			out.append(id)
+	return out
+
+
+func _add_entry(id: String, label: String, available: bool, cure: String = "") -> void:
 	var b := UIStyle.button(label, _select.bind(id))
 	b.name = id
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -348,7 +360,16 @@ func _add_entry(id: String, label: String, available: bool) -> void:
 	b.focus_entered.connect(_select.bind(id))
 	if not available:
 		b.modulate = Color(1, 1, 1, 0.6)
-	_list.add_child(b)
+	if cure == "":
+		_list.add_child(b)
+		return
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	box.add_child(b)
+	var tag := UIStyle.label(cure, 14, Color(0.45, 0.9, 0.5))
+	tag.name = "CureTag_" + id
+	box.add_child(tag)
+	_list.add_child(box)
 
 
 func _add_hint(text: String) -> void:
@@ -407,12 +428,12 @@ func _rebuild_shop() -> void:
 				break
 		if _selected == "" and not ids.is_empty():
 			_selected = ids[0]
+	ids = cure_first(p, data, ids)
 	if ids.is_empty():
 		_add_hint("The sect treasury has nothing to offer you.")
 	for item_id in ids:
-		var entry := Sects.shop_entry(p, data, item_id)
 		var label := shop_label(p, data, item_id)
-		_add_entry(item_id, label, Sects.check_purchase(p, data, item_id) == "")
+		_add_entry(item_id, label, Sects.check_purchase(p, data, item_id) == "", Items.cure_tag(p, data, item_id))
 	_show_details()
 
 

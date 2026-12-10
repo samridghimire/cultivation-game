@@ -5,6 +5,7 @@ extends SceneTree
 ##     --resolution 1280x800 -s res://tests/sim/screenshot_screens.gd
 ## PNGs go to user://screenshots/screens/<name>.png (OUT_DIR). Never writes saves.
 ## GFX-343: `-- --fight-look=cave` (or ruins, reeds, river...) also sets the explore place's look for the encounter card (encounter_<id>_<look>.png).
+## WU-720: `-- --injury=<id>` (default damaged_meridians) sets the injury of the treasury_cure_<size> shot (cure tag + cure-first sort).
 ## QA-209: `-- --fight-region=<id>[,<id>]` also shoots combat_report_<id> / encounter_<id> staged in those regions.
 ## WU-116: append `-- --first-hour` for a fresh character in Qingshi Village instead (creation,
 ## intro, Elder Mo, the merchant's shop, exploring, a lost fight, the day-1 journal). Check each PNG
@@ -1512,6 +1513,29 @@ func _start_missions_shot(gs: Node) -> void:
 			c.techniques = saved_method["techniques"]
 			c.main_method = saved_method["main"]
 			c.spiritual_roots = saved_method["roots"]})
+	# WU-720: an injured member sees "Cures your ..." under the matching treasury row, sorted first.
+	var saved_cure: Dictionary = {}
+	shots.append({"name": "treasury_cure_" + size_tag, "open": func() -> void:
+		var injury := "damaged_meridians"
+		for arg: String in OS.get_cmdline_user_args():
+			if arg.begins_with("--injury="):
+				injury = arg.trim_prefix("--injury=")
+		saved_cure["sect"] = c.sect.duplicate(true)
+		saved_cure["injuries"] = c.injuries.duplicate()
+		c.sect["rank"] = 1
+		c.sect["contribution"] = 1000
+		c.injuries = {injury: 20}
+		hud.get("_banner").visible = false
+		root.get_node("EventBus").player_changed.emit()
+		board.open()
+		board._set_tab("shop")
+		await root.get_tree().process_frame
+		var tags := board.find_children("CureTag_*", "Label", true, false)
+		print("missions-shot treasury cure tags: ", tags.size())
+		assert(tags.size() > 0, "no cure tag for injury " + injury), "close": func() -> void:
+			board.close()
+			c.sect = saved_cure["sect"]
+			c.injuries = saved_cure["injuries"]})
 	# WU-368: after claiming the Azure Cloud Heart Sutra the treasury offers "Learn it now", focused.
 	var saved_learn: Dictionary = {}
 	shots.append({"name": "treasury_learn_" + size_tag, "open": func() -> void:
