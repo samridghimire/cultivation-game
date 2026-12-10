@@ -126,6 +126,14 @@ static func theme() -> Theme:
 	return t
 
 
+## GFX-359b: merges the theme into the project default theme. A CanvasLayer (the HUD) breaks theme inheritance from
+## the root Window, so every HUD screen rendered the engine's flat default; the default theme reaches them all.
+static func install_default_theme() -> void:
+	var d := ThemeDB.get_default_theme()
+	if d != null:
+		d.merge_with(theme())
+
+
 ## GFX-359: the sprite keys of the pack's wood button/tab/scrollbar skins (each resolves to a 9-slice texture).
 const WOOD_KEYS: Array[String] = ["ui_button_normal", "ui_button_hover", "ui_button_pressed", "ui_button_disabled",
 		"ui_tab", "ui_tab_selected", "ui_scroll_grabber"]

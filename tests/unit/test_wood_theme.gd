@@ -41,3 +41,26 @@ func _ratio(a: Color, b: Color) -> float:
 	var la := _lum(a)
 	var lb := _lum(b)
 	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+func test_default_theme_reaches_canvas_layer_controls() -> void:
+	# GFX-359b: the HUD is a CanvasLayer, which does not inherit the root theme; the default theme must carry the wood.
+	UIStyle.install_default_theme()
+	var layer := CanvasLayer.new()
+	var c := Control.new()
+	var b := Button.new()
+	layer.add_child(c)
+	c.add_child(b)
+	var sb := b.get_theme_stylebox("normal") as StyleBoxTexture
+	assert_true(sb != null and String(sb.texture.resource_path).ends_with("button_normal.png"), "button under a CanvasLayer is wood")
+	layer.free()
+
+
+func test_inventory_tabs_use_tab_skin() -> void:
+	var s := InventoryScreen.new()
+	s._category = "All"
+	s._sync_tabs()
+	var all := s._tabs.get_node("All") as Button
+	var pills := s._tabs.get_node("Pills") as Button
+	assert_true(all.get_theme_stylebox("normal") != pills.get_theme_stylebox("normal"), "selected tab differs from the others")
+	s.free()

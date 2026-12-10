@@ -119,6 +119,7 @@ func open() -> void:
 func _sync_tabs() -> void:
 	for tb in _tabs.get_children():
 		(tb as Button).set_pressed_no_signal(tb.name == _category)
+		UIStyle.style_tab(tb as Button, tb.name == _category)  # GFX-359b
 
 
 func _set_category(cat: String) -> void:

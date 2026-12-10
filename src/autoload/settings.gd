@@ -55,6 +55,7 @@ var _values: Dictionary = DEFAULTS.duplicate()
 
 func _ready() -> void:
 	get_tree().root.theme = UIStyle.theme()  # WU-432: one look for every control
+	UIStyle.install_default_theme()  # GFX-359b: the HUD is a CanvasLayer, which does not inherit the root theme
 	_ensure_buses()
 	load_settings()
 	apply_all()
