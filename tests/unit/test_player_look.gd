@@ -105,3 +105,24 @@ func test_sheet_prefix_follows_gender_on_stage_and_vignettes() -> void:
 	c.gender = "male"
 	assert_eq(PlayerLook.sheet_prefix(c), "player_")
 	assert_eq(DuelStage.player_key(false, PlayerLook.sheet_prefix(c)), "player_right")
+
+
+func test_gfx351_sect_member_walks_in_the_sect_sheet() -> void:
+	var c := _character()
+	for g in ["male", "female"]:
+		c.gender = g
+		c.sect = {}
+		var base := PlayerLook.sheet_prefix(c)
+		assert_true(base in ["player_", "player_f_"], "rogue keeps the villager sheet")
+		for s in data().sects.values():
+			c.sect = {"id": s.id, "rank": 0}
+			var prefix := PlayerLook.sheet_prefix(c)
+			assert_eq(prefix, "player_%s_" % s.id, "%s %s" % [g, s.id])
+			for d in ["down", "up", "left", "right"]:
+				assert_true(Sprites.frame(prefix + d, 0) != null and Sprites.frame(prefix + "idle_" + d, 0) != null and Sprites.frame(prefix + "attack_" + d, 0) != null, "%s %s frames" % [s.id, d])
+				assert_eq(Player.sprite_key(Vector2(3, 0), d, g, prefix), prefix + d)
+				assert_eq(Player.sprite_key(Vector2.ZERO, d, g, prefix), prefix + "idle_" + d)
+		c.sect = {"id": "no_such_sect", "rank": 0}
+		assert_eq(PlayerLook.sheet_prefix(c), base, "a sect with no sheet falls back")
+		c.sect = {}
+		assert_eq(PlayerLook.sheet_prefix(c), base, "leaving the sect returns the villager sheet")

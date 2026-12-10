@@ -281,10 +281,12 @@ func _dir_name() -> String:
 
 ## GFX-318: the sprite key for a facing: the walk cycle while moving, the standing frame (when mapped) at rest.
 ## GFX-342: a female player tries the `player_f_` sheet first.
-static func sprite_key(vel: Vector2, dir: String, gender: String = "") -> String:
+static func sprite_key(vel: Vector2, dir: String, gender: String = "", sect_prefix: String = "") -> String:
 	var prefixes: Array[String] = ["player_"]
 	if gender == "female":
 		prefixes = ["player_f_", "player_"]
+	if sect_prefix != "" and sect_prefix not in prefixes:  # GFX-351: PlayerLook.sheet_prefix of a sect member
+		prefixes.push_front(sect_prefix)
 	for prefix in prefixes:
 		if vel == Vector2.ZERO and Sprites.frame(prefix + "idle_" + dir, 0) != null:
 			return prefix + "idle_" + dir
@@ -295,7 +297,7 @@ static func sprite_key(vel: Vector2, dir: String, gender: String = "") -> String
 
 ## Draws the pixel-art player sprite (GFX-001) when data/sprites.json maps one for the facing; false means "use the placeholder".
 func _draw_sprite(o: Vector2, sash: Color) -> bool:
-	var key := sprite_key(velocity, _dir_name(), GameState.player.gender if GameState.has_session() else "")
+	var key := sprite_key(velocity, _dir_name(), GameState.player.gender if GameState.has_session() else "", PlayerLook.sheet_prefix(GameState.player) if GameState.has_session() else "")
 	var index := int(_time * Sprites.fps(key)) if velocity != Vector2.ZERO else 0
 	var tex := Sprites.frame(key, index)
 	if tex == null:

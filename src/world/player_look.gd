@@ -25,6 +25,12 @@ const HAIR := Color("2a2018")
 ## The pack sheet prefix of the player's world sprite: "player_f_" for a woman when mapped, else "player_" (GFX-342).
 ## The duel stage and the sect vignettes use it too, so the player is the same figure there.
 static func sheet_prefix(c: CharacterData) -> String:
+	if c != null and not c.is_rogue():  # GFX-351: a member walks in their sect's sheet
+		var sid := String(c.sect.get("id", ""))
+		if c.gender == "female" and Sprites.frame("player_f_%s_right" % sid, 0) != null:
+			return "player_f_%s_" % sid
+		if Sprites.frame("player_%s_right" % sid, 0) != null:
+			return "player_%s_" % sid
 	if c != null and c.gender == "female" and Sprites.frame("player_f_right", 0) != null:
 		return "player_f_"
 	return "player_"
