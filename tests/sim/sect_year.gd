@@ -119,6 +119,17 @@ func _run() -> void:
 			var rows: Dictionary = {}  # SIM-029: goal row index -> absolute day first seen done
 			var day0: int = 0  # a new session restarts the clock at day 0
 			var odds_done: Array = [false]
+			var on_gate_day := func(_n: int) -> void:  # SECT-069: daily, so a promotion before the month end is still logged
+				var gp: CharacterData = gs.player
+				if gp == null or gp.is_rogue():
+					return
+				var gk := Sects.next_rank(gp, gs.data)
+				if gk >= 0 and not ladder_rec["gates"].has(gk):
+					var pr := GateOdds.probe(gp, gs.data)
+					if not pr.is_empty():
+						ladder_rec["gates"][gk] = [clock.total_days, pr["odds"], pr["realm"], pr["losses"], roundi(Sects.trial_lesson(gp, gs.data) * 100.0), pr["after"]]
+			if ladder:
+				clock.days_advanced.connect(on_gate_day)
 			var hook := func(_month: int) -> void:
 				var pc: CharacterData = gs.player
 				if pc == null or pc.is_rogue():
@@ -130,14 +141,6 @@ func _run() -> void:
 						if Sects.needs_trial(pc, gs.data):
 							odds = roundi(Combat.win_chance(pc, gs.data, Sects.trial_foe(pc, gs.data)) * 100.0)
 						ladder_rec["ready"][nxt] = [clock.total_days, odds]
-				if ladder and Sects.rank_gates_met(pc, gs.data):  # SECT-066: both gates (contribution AND realm)
-					var gk := Sects.next_rank(pc, gs.data)
-					if not ladder_rec["gates"].has(gk):
-						var godds := -1
-						var gfoe := Sects.trial_foe(pc, gs.data)
-						if not gfoe.is_empty():
-							godds = roundi(Combat.win_chance(pc, gs.data, gfoe) * 100.0)
-						ladder_rec["gates"][gk] = [clock.total_days, godds, "%s s%d" % [gs.data.realms[pc.realm_index].name, pc.stage], int(pc.sect.get("trial_losses", 0)), roundi(Sects.trial_lesson(pc, gs.data) * 100.0)]
 				if contest_odds and not odds_done[0] and Calendar.month_of(clock.total_days) == int(Sects.contest_def(pc, gs.data).get("month", 0)):
 					odds_done[0] = true  # SECT-043: the first contest month of the run
 					print(_contest_line(gs, sect_id, s, clock.total_days))
@@ -160,6 +163,8 @@ func _run() -> void:
 				_print_foundation_weeks(sect_id, s, gs)
 			var joined: int = int(out["sect_day"]) - day0 if int(out["sect_day"]) >= 0 else -1
 			var unreported: bool = gs.player != null and Sects.needs_report(gs.player)
+			if ladder:
+				clock.days_advanced.disconnect(on_gate_day)
 			bus.sect_reported.disconnect(on_report)
 			bus.sect_promoted.disconnect(on_promo)
 			bus.message_posted.disconnect(on_msg)
@@ -293,7 +298,7 @@ func _print_ladder(sect_id: String, seed_n: int, rec: Dictionary, lr: Dictionary
 		ready.append("r%d d%d odds %s" % [k, int(rd[0]) - joined, str(rd[1]) if int(rd[1]) >= 0 else "-"])
 	for k: int in lr.get("gates", {}):
 		var gd: Array = lr["gates"][k]
-		ready.append("r%d BOTH gates d%d (%s) odds %s, losses then %d, lesson %d%%" % [k, int(gd[0]) - joined, gd[2], str(gd[1]) if int(gd[1]) >= 0 else "-", int(gd[3]), int(gd[4])])
+		ready.append("r%d BOTH gates d%d (%s) odds %s, losses then %d, lesson %d%%, odds after 1/2/3 losses %s" % [k, int(gd[0]) - joined, gd[2], str(gd[1]) if int(gd[1]) >= 0 else "-", int(gd[3]), int(gd[4]), "/".join(PackedStringArray((gd[5] as Array).map(func(v: Variant) -> String: return str(v))))])
 	var inner := 0
 	var outer := 0
 	for en: Array in lr["entries"]:
