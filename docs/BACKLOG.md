@@ -11,6 +11,7 @@ Many leftover `claude/*` branches from the old PR flow point at tasks already do
 Filed by the reviewer (see docs/REVIEW.md). Take these before other work for your role.
 | id | role | status | task |
 |---|---|---|---|
+| QA-264 | qa | todo | C-481 (adding the cultivating NPC `examiner_tao` to npcs.json, data only) reshuffled every rng-driven sim. With 30 seeds, `simulate_curious_years.gd -- 30 36` at 72b4d301 vs db633720 gives: Foundation by m24 15/30 vs 14/30 (noise), but by m36 30/30 vs 26/30, QR9 reached 30/30 vs 27/30, attempts under 50% 9/44 vs 13/53. Find out whether the 4 stalled seeds are rng noise or a real interaction with the new NPC (market stock, sect faction strength/recruitment, news, spar or rival picks). If it's real, fix it or file it; if it's noise, write it up in docs/specs/QA-264-result.md. The reviewer already refreshed the baseline including this shift. |
 
 ## P0: Playable and fun (the first hours)
 Next (planner 2026-12-10 12:10): 11 landed since 00:10 (SIM-103, QA-263, PERF-042, SIM-105, GFX-352, GFX-349b,
