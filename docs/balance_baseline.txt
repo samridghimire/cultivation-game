@@ -34,45 +34,45 @@ Lines by category: { "warning": 55, "danger": 22, "info": 445, "almanac": 164, "
 
 First-hour sim (curious player): 10 seeds, 12 months
   seed  QR1  QR3  QR9  sect  injuries  won  lost  fled  lines/month
-     1   38  293    -    38         0   36     1     0  69.6
+     1   38  293    -    38         0   36     1     0  69.8
         first win day 14 (wild_boar), style bought day 28
-     2   14  134    -    14         0   38     2     0  67.8
+     2   14  134    -    14         0   38     2     0  67.9
         first win day 14 (wild_boar), style bought day 57
-     3   14  229    -    14         0   42     1     0  75.5
+     3   14  229    -    14         0   42     1     0  75.7
         first win day 14 (wild_boar), style bought day 50
-     4   14  279    -    14         0   37     2     0  59.8
+     4   14  279    -    14         0   37     2     0  59.9
         first win day 14 (wild_boar), style bought day 48
-     5   14   79  673    14         0   37     4     0  66.6
+     5   14   79  629    14         0   39     3     0  67.2
         first win day 14 (wild_boar), style bought day 49
-     6   14  240    -    14         0   40     2     0  63.3
+     6   14  240    -    14         0   40     2     0  63.5
         first win day 14 (wild_boar), style bought day 49
-     7   14  173    -    14         0   39     3     0  65.9
+     7   14  173    -    14         0   39     3     0  66.1
         first win day 14 (wild_boar), style bought day 55
-     8   14  152  720    14         0   37     1     0  66.9
+     8   14  152  720    14         0   37     1     0  67.1
         first win day 14 (wild_boar), style bought day 50
-     9   14  229    -    14         0   44     1     0  69.5
+     9   14  229    -    14         0   44     1     0  69.7
         first win day 14 (wild_boar), style bought day 50
-    10   14  189    -    14         0   32     3     0  60.8
+    10   14  189    -    14         0   32     3     0  61.0
         first win day 14 (wild_boar), style bought day 50
-Medians (day): QR1 14, QR3 229, QR9 720 (2/10 seeds reached it), sect 14; injuries 0; fights won 38, lost 2, fled 0; 66.9 log lines/month
+Medians (day): QR1 14, QR3 229, QR9 720 (2/10 seeds reached it), sect 14; injuries 0; fights won 39, lost 2, fled 0; 67.2 log lines/month
 First win: median day 14, seeds with no win in 12 months: 0; first-win foes: { "wild_boar": 10 }; median style day 50 (10 seeds)
-Sect trials: Inner Disciple median day -1 (0/10 seeds); trials won 0, lost 0; stones at the last month: median 224
+Sect trials: Inner Disciple median day -1 (0/10 seeds); trials won 0, lost 0; stones at the last month: median 244
 Distinct action kinds per month: 6.5; months after the first with no log lines: 0
-Injury treatments (QA-128): 7, clinic stones 73
+Injury treatments (QA-128): 7, clinic stones 75
 Iron Fist level median (QA-138): m03 2, m06 3, m12 5; first Mist Wolf win: median day 556 (9/10 seeds)
 Spar-hint bouts (QA-138): 10, refusals: []
 Armor shopping (QA-140): armor worn by day 307 median (10/10 seeds); 0 loot sales for 0 stones, 0 trips to a smithy
-Road encounters (QA-118): 7/10 seeds met one; { "road_talisman_peddler": 2, "road_lost_child": 1, "road_mushroom_basket": 2, "road_spring_swollen_ford": 1, "road_caravan_fire": 1, "road_woodcutter_warning": 1 }
+Road encounters (QA-118): 6/10 seeds met one; { "road_talisman_peddler": 1, "road_lost_child": 1, "road_mushroom_basket": 2, "road_spring_swollen_ford": 1, "road_caravan_fire": 1, "road_woodcutter_warning": 1 }
 Sect contribution (QA-146): m06 median 1057, m12 median 2729; stage at m12: { "QR5": 2, "QR6": 5, "QR7": 1, "QR9": 2 }
-Stones at the QR9 bottleneck (QA-146): median -1 (0/10 seeds reached it)
+Stones at the QR9 bottleneck (QA-146): median 222 (1/10 seeds reached it)
 Bounties (QA-146), offered by region (ids once per seed): { "qingshi_village": 22, "fallen_star_market": 10, "myriad_peaks_ridge": 10, "azure_peak": 4, "misty_forest": 16 }; taken (times): { "qingshi_village": 20 }
-Lines by category: { "warning": 168, "danger": 648, "info": 1766, "almanac": 1553, "world": 1285, "karma": 275, "progress": 2134, "artifact": 122, "travel": 33, "normal": 2, "social": 3 }
+Lines by category: { "warning": 163, "danger": 644, "info": 1763, "almanac": 1560, "world": 1286, "karma": 275, "progress": 2164, "artifact": 121, "travel": 33, "normal": 2, "social": 3 }
 
 ## log noise (seeds 1-5, 12 months)
 
 Log noise: 5 seeds, 12 months, curious player
 Posts per month by topic:
-  progress       18.1/month (busiest month in any seed: 99)
+  progress       18.2/month (busiest month in any seed: 99)
   info           14.7/month (busiest month in any seed: 65)
   almanac        13.1/month (busiest month in any seed: 48)
   world          10.4/month (busiest month in any seed: 72)
@@ -135,37 +135,37 @@ Curious player, 10 seeds, 36 months
      6      4    5.0    1     409  Qi Refining, 9th Layer
      6      5    5.2    0     452  Foundation Establishment, Early
      6      6    4.7    0     642  Foundation Establishment, Early
-     7      1    7.5   12     192  Qi Refining, 4th Layer
-     7      2    6.0    0     188  Qi Refining, 6th Layer
-     7      3    4.5    0      70  Qi Refining, 7th Layer
-     7      4    4.7    0      61  Qi Refining, 8th Layer
-     7      5    5.0    0     254  Qi Refining, 9th Layer
-     7      6    6.0    0     109  Foundation Establishment, Early
+     7      1    7.7   12     187  Qi Refining, 4th Layer
+     7      2    5.8    0     198  Qi Refining, 6th Layer
+     7      3    5.0    0      93  Qi Refining, 8th Layer
+     7      4    5.2    0     287  Qi Refining, 9th Layer
+     7      5    4.7    0     348  Foundation Establishment, Early
+     7      6    4.5    0     504  Foundation Establishment, Early
      8      1    5.8   10     129  Qi Refining, 4th Layer
      8      2    6.5    1      86  Qi Refining, 8th Layer
      8      3    6.3    0     203  Foundation Establishment, Early
      8      4    4.8    0     304  Foundation Establishment, Middle
      8      5    4.7    0     500  Foundation Establishment, Middle
      8      6    5.3    2     452  Foundation Establishment, Late
-     9      1    6.5   10     173  Qi Refining, 3rd Layer
-     9      2    6.7    3     336  Qi Refining, 5th Layer
-     9      3    4.7    0     300  Qi Refining, 5th Layer
-     9      4    4.8    0     236  Qi Refining, 7th Layer
-     9      5    5.2    0     424  Qi Refining, 8th Layer
-     9      6    6.0    0     613  Qi Refining, 9th Layer
+     9      1    6.3   10     140  Qi Refining, 3rd Layer
+     9      2    7.0    1     215  Qi Refining, 5th Layer
+     9      3    5.3    2     270  Qi Refining, 6th Layer
+     9      4    4.7    0     225  Qi Refining, 8th Layer
+     9      5    4.8    0     422  Qi Refining, 9th Layer
+     9      6    5.2    0     659  Foundation Establishment, Early
     10      1    6.8   12     184  Qi Refining, 5th Layer
-    10      2    5.8    0     119  Qi Refining, 7th Layer
-    10      3    5.7    0     263  Qi Refining, 8th Layer
-    10      4    5.0    0     173  Qi Refining, 9th Layer
-    10      5    5.0    1     222  Foundation Establishment, Early
-    10      6    4.8    0     404  Foundation Establishment, Middle
+    10      2    5.3    0      92  Qi Refining, 7th Layer
+    10      3    6.3    0      42  Qi Refining, 9th Layer
+    10      4    5.2    0     232  Foundation Establishment, Early
+    10      5    5.5    1     268  Foundation Establishment, Early
+    10      6    4.7    0     418  Foundation Establishment, Middle
 Medians per 6-month block: distinct kinds / seeds with a new feature / stones
-  months  1- 6: 6.8 kinds, 10 of 10 seeds new feature, 173 stones
-  months  7-12: 6.5 kinds, 8 of 10 seeds new feature, 188 stones
-  months 13-18: 5.7 kinds, 2 of 10 seeds new feature, 248 stones [nothing new]
-  months 19-24: 5.0 kinds, 3 of 10 seeds new feature, 304 stones [nothing new]
+  months  1- 6: 6.8 kinds, 10 of 10 seeds new feature, 140 stones
+  months  7-12: 6.5 kinds, 8 of 10 seeds new feature, 198 stones
+  months 13-18: 5.7 kinds, 3 of 10 seeds new feature, 203 stones [nothing new]
+  months 19-24: 5.2 kinds, 3 of 10 seeds new feature, 304 stones [nothing new]
   months 25-30: 5.2 kinds, 1 of 10 seeds new feature, 384 stones [nothing new]
-  months 31-36: 5.2 kinds, 1 of 10 seeds new feature, 452 stones [nothing new]
+  months 31-36: 4.8 kinds, 1 of 10 seeds new feature, 466 stones [nothing new]
 Seeds whose life ended before month 36: none
 Guard (QA-054): at most 1 of 10 seeds may end early: ok
 First month each feature was used (median over seeds that used it):
@@ -176,16 +176,16 @@ First month each feature was used (median over seeds that used it):
   breakthrough  month 1 (10 of 10 seeds)
   craft         month 4 (10 of 10 seeds)
   work          month 4 (10 of 10 seeds)
-  secret_realm  month 12 (3 of 10 seeds)
+  secret_realm  month 12 (4 of 10 seeds)
   gift          month 1 (10 of 10 seeds)
-  pointer       month 5 (10 of 10 seeds)
+  pointer       month 5 (9 of 10 seeds)
   spar          month 5 (9 of 10 seeds)
   lecture       month 1 (10 of 10 seeds)
 Longest 'nothing new' stretches:
-  seed 7: 30 months from month 7 (Qi Refining, 5th Layer, 118 stones)
-  seed 9: 29 months from month 8 (Qi Refining, 4th Layer, 196 stones)
+  seed 7: 30 months from month 7 (Qi Refining, 5th Layer, 165 stones)
   seed 2: 24 months from month 13 (Qi Refining, 7th Layer, 166 stones)
-Deaths (23): seed, game month, final?, foe (rated odds), lives left, stones, region
+  seed 1: 23 months from month 14 (Qi Refining, 5th Layer, 364 stones)
+Deaths (17): seed, game month, final?, foe (rated odds), lives left, stones, region
   seed  1 m26  respawn mist_wolf (84%) lives=3 stones=324 qingshi_village
       cause: You were slain by a Mist Wolf at age 18.
       | Almanac: Good for gathering. Herbs stand thick and bright on the hillsides.
@@ -290,106 +290,58 @@ Deaths (23): seed, game month, final?, foe (rated odds), lives left, stones, reg
       | You were slain by a Mist Wolf at age 16.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
       | A cold voice, close and unhurried. "Dead, and yet here. Do not thank me. Count what it cos
-  seed  7 m22  respawn mist_wolf (71%) lives=3 stones=136 qingshi_village
+  seed  7 m20  respawn mist_wolf (71%) lives=3 stones=126 qingshi_village
       cause: You were slain by a Mist Wolf at age 17.
-      | Tomorrow: heavy dew will wake the herbs.
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 207 hp, 97 atk. Foe: 228
+      | You sense overwhelming killing intent and slip away before the Rogue Cultivator notices yo
+      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 207 hp, 71 atk. Foe: 228
       | You fall. (4 rounds, 0/207 hp left)
       | You were slain by a Mist Wolf at age 17.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
       | A cold voice, close and unhurried. "Dead, and yet here. Do not thank me. Count what it cos
-  seed  7 m27  respawn mist_wolf (71%) lives=2 stones=191 qingshi_village
+  seed  7 m26  respawn mist_wolf (71%) lives=2 stones=198 qingshi_village
       cause: You were slain by a Mist Wolf at age 18.
-      | Almanac: Good for fishing. Still water, low mist: the river god has left the larder open.
-      | You sit on a warm rock and compare notes until the light fades. Both of you rise a little 
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 207 hp, 83 atk. Foe: 228
-      | You fall. (5 rounds, 0/207 hp left)
+      | Almanac: Heavy morning dew. The mist left its pearls on the terraces. Pick them before noo
+      | Tomorrow: Fat Wild Boars run in Misty Forest this summer, Summer forage on the Misty Fores
+      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 207 hp, 90 atk. Foe: 228
+      | You fall. (4 rounds, 0/207 hp left)
       | You were slain by a Mist Wolf at age 18.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed  7 m36  respawn mist_wolf (90%) lives=1 stones=48 qingshi_village
-      cause: You were slain by a Mist Wolf at age 19.
-      | You explore for 7 days and find nothing of note. Smoke curls from the village chimneys; a 
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 221 hp, 98 atk. Foe: 228
-      | You fall. (5 rounds, 0/221 hp left)
-      | You were slain by a Mist Wolf at age 19.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-      | The voice is thin now. "One life left in me. Spend it as if it were your first."
-  seed  7 m44  respawn mist_wolf (96%) lives=0 stones=184 qingshi_village
-      cause: You were slain by a Mist Wolf at age 19.
-      | Almanac: Fish rise to the bait. The river god is in a good mood; the carp are rising to ev
-      | Tomorrow: Autumn outing (join at the hall).
-      | Sect mission: Patrol the Misty Peaks. You face the Mist Wolf. (You: 235 hp, 105 atk. Foe: 
-      | You fall. (5 rounds, 0/235 hp left)
-      | You were slain by a Mist Wolf at age 19.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed  9 m26  respawn mist_wolf (74%) lives=3 stones=363 qingshi_village
+  seed  9 m32  respawn mist_wolf (79%) lives=3 stones=404 qingshi_village
       cause: You were slain by a Mist Wolf at age 18.
-      | Almanac: Good for gathering. Herbs stand thick and bright on the hillsides.
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 235 hp, 75 atk. Foe: 228
-      | You fall. (5 rounds, 0/235 hp left)
+      | Tomorrow: Autumn outing (join at the hall).
+      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 252 hp, 84 atk. Foe: 228
+      | You fall. (5 rounds, 0/252 hp left)
       | You were slain by a Mist Wolf at age 18.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
       | A cold voice, close and unhurried. "Dead, and yet here. Do not thank me. Count what it cos
-  seed  9 m29  respawn mist_wolf (74%) lives=2 stones=390 qingshi_village
-      cause: You were slain by a Mist Wolf at age 18.
-      | Almanac: Good for practice. The farm saying goes: a sharp morning, a sharp blade. Go and p
-      | Tomorrow: the carp will crowd the bank.
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 235 hp, 61 atk. Foe: 228
-      | You fall. (6 rounds, 0/235 hp left)
-      | You were slain by a Mist Wolf at age 18.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed  9 m33  respawn mist_wolf (74%) lives=2 stones=278 qingshi_village
-      cause: You were slain by a Mist Wolf at age 18.
-      | Tomorrow: Autumn outing (join at the hall) and the carp will crowd the bank.
-      | Word of it spreads through Qingshi Village (renown +2).
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 235 hp, 86 atk. Foe: 228
-      | You fall. (4 rounds, 0/235 hp left)
-      | You were slain by a Mist Wolf at age 18.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed 10 m21  respawn mist_wolf (83%) lives=3 stones=92 qingshi_village
+  seed 10 m18  respawn mist_wolf (83%) lives=3 stones=46 qingshi_village
       cause: You were slain by a Mist Wolf at age 17.
-      | Tomorrow: Autumn outing (join at the hall) and the hillsides will be thick with herbs.
-      | Sect mission: Patrol the Misty Peaks. You face the Mist Wolf. (You: 240 hp, 74 atk. Foe: 2
-      | You fall. (4 rounds, 0/240 hp left)
+      | Word of it spreads through Qingshi Village (renown +2).
+      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 240 hp, 76 atk. Foe: 228
+      | You fall. (5 rounds, 0/240 hp left)
       | You were slain by a Mist Wolf at age 17.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
       | A cold voice, close and unhurried. "Dead, and yet here. Do not thank me. Count what it cos
-  seed 10 m24  respawn mist_wolf (83%) lives=2 stones=114 qingshi_village
-      cause: You were slain by a Mist Wolf at age 18.
-      | In season in Azure Peak: Morning Dew Grass.
-      | Almanac: Good for gifts. A small present on a soft day is worth two at the harvest feast.
-      | Sect mission: Patrol the Misty Peaks. You face the Mist Wolf. (You: 240 hp, 74 atk. Foe: 2
-      | You fall. (5 rounds, 0/240 hp left)
-      | You were slain by a Mist Wolf at age 18.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed 10 m28  respawn mist_wolf (97%) lives=1 stones=156 qingshi_village
-      cause: You were slain by a Mist Wolf at age 18.
-      | Tomorrow: the fish will rise to the bait.
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 255 hp, 77 atk. Foe: 228
-      | You fall. (5 rounds, 0/255 hp left)
-      | You were slain by a Mist Wolf at age 18.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-      | The voice is thin now. "One life left in me. Spend it as if it were your first."
 Per foe (QA-091): fights, wins, real win %, mean rated %, deaths, started by mission/deed/bounty/other
-  mist_wolf                  272 fights 249 wins  real  91%  rated  95%  deaths 23  272/0/0/0
-  fog_antler_stag            275 fights 271 wins  real  98%  rated  98%  deaths  0  275/0/0/0
+  mist_wolf                  260 fights 243 wins  real  93%  rated  95%  deaths 17  260/0/0/0
+  fog_antler_stag            275 fights 273 wins  real  99%  rated  98%  deaths  0  275/0/0/0
   mountain_bandit            101 fights 101 wins  real 100%  rated 100%  deaths  0  101/0/0/0
-  den_wolf                    93 fights  90 wins  real  96%  rated  98%  deaths  0  93/0/0/0
-  crag_goat                   68 fights  68 wins  real 100%  rated 100%  deaths  0  68/0/0/0
-  drunk_bully_disciple        65 fights  64 wins  real  98%  rated  97%  deaths  0  0/0/24/41
-  wild_boar                   63 fights  63 wins  real 100%  rated  99%  deaths  0  0/0/0/63
-  blood_lotus_raider          36 fights  34 wins  real  94%  rated  94%  deaths  0  36/0/0/0
-  village_boxer               29 fights  29 wins  real 100%  rated  96%  deaths  0  0/0/0/29
-  Qiu Wen                     27 fights   3 wins  real  11%  rated   8%  deaths  0  0/0/0/27
-  Elder Mo                    22 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/22
+  den_wolf                    93 fights  91 wins  real  97%  rated  99%  deaths  0  93/0/0/0
+  crag_goat                   69 fights  69 wins  real 100%  rated 100%  deaths  0  69/0/0/0
+  drunk_bully_disciple        62 fights  60 wins  real  96%  rated  96%  deaths  0  0/0/24/38
+  wild_boar                   61 fights  61 wins  real 100%  rated  99%  deaths  0  0/0/0/61
+  blood_lotus_raider          34 fights  31 wins  real  91%  rated  95%  deaths  0  34/0/0/0
+  Ling Xiaobai                33 fights   1 wins  real   3%  rated   3%  deaths  0  0/0/0/33
+  village_boxer               25 fights  25 wins  real 100%  rated  97%  deaths  0  0/0/0/25
+  Ning Yifeng                 24 fights  10 wins  real  41%  rated  41%  deaths  0  0/0/0/24
+  Elder Mo                    23 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/23
   Zhao Ning                   17 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/17
-  Ling Xiaobai                16 fights   0 wins  real   0%  rated   1%  deaths  0  0/0/0/16
   Xiahou Man                  16 fights   1 wins  real   6%  rated   7%  deaths  0  0/0/0/16
-  Zhao Qingyi                 11 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/11
   Taishu Mo                   11 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/11
   Zhangsun Yan                 9 fights   9 wins  real 100%  rated 100%  deaths  0  0/0/0/9
   Xiong Lanruo                 8 fights   0 wins  real   0%  rated   1%  deaths  0  0/0/0/8
-  sect_senior_tester           7 fights   7 wins  real 100%  rated  89%  deaths  0  0/0/0/7
+  sect_senior_tester           7 fights   7 wins  real 100%  rated  86%  deaths  0  0/0/0/7
+  Qiu Wen                      7 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/7
   He Xia                       6 fights   0 wins  real   0%  rated   3%  deaths  0  0/0/0/6
   Zhao Dan                     5 fights   0 wins  real   0%  rated   2%  deaths  0  0/0/0/5
   Zhao Ruyi                    4 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/4
@@ -400,8 +352,8 @@ Per foe (QA-091): fights, wins, real win %, mean rated %, deaths, started by mis
   roadside_rogue_cultivator    2 fights   0 wins  real   0%  rated  23%  deaths  0  0/0/0/2
   salt_road_captain            1 fights   1 wins  real 100%  rated  88%  deaths  0  0/0/1/0
   Luqiu Si                     1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/0/1
-  Cui Yunhai                   1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/0/1
   Zhao Ziyan                   1 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/1
+  Cui Yunhai                   1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/0/1
   Tie Zhi                      1 fights   0 wins  real   0%  rated   3%  deaths  0  0/0/0/1
   Yu Hongxiu                   1 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/1
 Artifact lives (QA-091): seed, recharges bought, lives at the end
@@ -411,10 +363,10 @@ Artifact lives (QA-091): seed, recharges bought, lives at the end
   seed  4 bought 2 lives at end 5
   seed  5 bought 2 lives at end 5
   seed  6 bought 2 lives at end 4
-  seed  7 bought 3 lives at end 2
+  seed  7 bought 2 lives at end 3
   seed  8 bought 2 lives at end 5
-  seed  9 bought 2 lives at end 2
-  seed 10 bought 2 lives at end 2
+  seed  9 bought 2 lives at end 4
+  seed 10 bought 2 lives at end 4
 First Foundation breakthrough (QA-066): seed, bottleneck day, attempts [day chance pill? ok?/injury], success day, stones at bottleneck
   seed  1 bottleneck d2039 attempts 1 [d2039 65% pill ok] success d2039 stones 110
   seed  2 bottleneck d1316 attempts 3 [d1316 66% pill fail+injury, d1420 34% fail+injury, d1505 37% ok] success d1505 stones 180
@@ -422,11 +374,11 @@ First Foundation breakthrough (QA-066): seed, bottleneck day, attempts [day chan
   seed  4 bottleneck d1723 attempts 1 [d1723 70% pill ok] success d1723 stones 262
   seed  5 bottleneck d706  attempts 1 [d706 56% ok] success d706 stones 204
   seed  6 bottleneck d1554 attempts 1 [d1554 64% pill ok] success d1554 stones 307
-  seed  7 bottleneck d1821 attempts 1 [d1821 76% pill ok] success d1821 stones 254
+  seed  7 bottleneck d1664 attempts 1 [d1664 76% pill ok] success d1664 stones 360
   seed  8 bottleneck d975  attempts 1 [d975 80% pill ok] success d975 stones 167
-  seed  9 bottleneck d-1   attempts 0 [] success d-1 stones -1
-  seed 10 bottleneck d1448 attempts 1 [d1448 73% pill ok] success d1448 stones 202
-  medians: days stuck at the bottleneck 0 (9 seeds that succeeded), attempts 1, share of attempts with a pill 66% (8 of 12), attempts under 50%: 3 of 12
+  seed  9 bottleneck d2082 attempts 1 [d2082 64% pill ok] success d2082 stones 582
+  seed 10 bottleneck d1250 attempts 1 [d1250 73% pill ok] success d1250 stones 128
+  medians: days stuck at the bottleneck 0 (10 seeds that succeeded), attempts 1, share of attempts with a pill 69% (9 of 13), attempts under 50%: 3 of 13
 Foundation entry gap (QA-114): curious player right after the breakthrough vs the typical player (Foundation, stage 0)
   typical: hp 890 atk 224 def 159 spd 11 | techniques iron_fist L5, stone_skin L5 | gear weapon=profound_iron_spear, armor=profound_iron_lamellar
   typical odds: roadside_rogue_cultivator 73%, mist_shrouded_leopard 86%, mire_scale_caiman 83%
@@ -434,7 +386,7 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
   seed  1 +60 days: run ended before the snapshot
     HUD hints for seed 1 at that moment:
       - Report at the Azure Cloud Hall in Azure Peak (10d): new disciples get their issue there.
-      - Lecture at the Azure Cloud Hall: this month (30 days left).
+      - Lecture at the Azure Cloud Hall (the elder gives a lesson note): this month (30 days left).
       - Season task: Land a Peach-Blossom Bream at Village Pond Jetty
       - Unseal Storage Space in the artifact (O)
       - Your defence is thin. Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution, you have 8393). The Village Smithy sells Iron Scale Armor for 63 stones. Foundation foes hit hard.
@@ -451,11 +403,13 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
   seed  5 +60 days stage 0: hp 450 atk 198 def 54 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 1% / 1%
   seed  6 at entry stage 0: hp 522 atk 234 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 4% / 8%
   seed  6 +60 days stage 0: hp 522 atk 234 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 4% / 8%
-  seed  7 at entry stage 0: hp 414 atk 216 def 50 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 0% / 0%
-  seed  7 +60 days stage 0: hp 414 atk 216 def 50 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 0% / 0%
+  seed  7 at entry stage 0: hp 414 atk 198 def 50 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 0%
+  seed  7 +60 days stage 0: hp 414 atk 198 def 50 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 0%
   seed  8 at entry stage 0: hp 522 atk 187 def 61 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 1%
   seed  8 +60 days stage 0: hp 522 atk 205 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 3% / 3%
-  seed 10 at entry stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 2%
+  seed  9 at entry stage 0: hp 504 atk 191 def 59 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 1%
+  seed  9 +60 days: run ended before the snapshot
+  seed 10 at entry stage 0: hp 450 atk 198 def 54 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 1% / 1%
   seed 10 +60 days stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 2%
   at +60 days (8 seeds with a snapshot): rated >= 50% against all three foes in 0, against the roadside rogue in 0
   QA-125 levers at +60 days vs roadside_rogue_cultivator (rated %): base | a_healed | b_techs | c_gear | d_attrs | e_stone_skin
@@ -464,7 +418,7 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
     seed  4:   0 |   0 |  35 |   4 |   0 |   0
     seed  5:   0 |   0 |  47 |   5 |   0 |   1
     seed  6:   0 |   0 |  67 |  29 |   0 |   9
-    seed  7:   0 |   0 |  40 |   5 |   0 |   0
+    seed  7:   0 |   0 |  40 |   2 |   0 |   0
     seed  8:   0 |   0 |  51 |  15 |   0 |   2
     seed 10:   0 |   0 |  37 |  15 |   0 |   1
     median :   0 |   0 |  47 |  15 |   0 |   1
@@ -474,12 +428,12 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
     seed  4:   1 |   1 |  63 |   2 |   1 |   1
     seed  5:   1 |   1 |  75 |   6 |   0 |   4
     seed  6:   4 |   4 |  95 |  28 |   1 |  23
-    seed  7:   0 |   0 |  71 |   8 |   1 |   5
+    seed  7:   0 |   0 |  71 |   2 |   0 |   2
     seed  8:   3 |   3 |  81 |  25 |   1 |  12
     seed 10:   1 |   1 |  63 |  16 |   2 |  12
     median :   1 |   1 |  75 |  16 |   1 |  12
-  mean rated odds vs roadside_rogue_cultivator over 9 seeds: curious 0%; with the typical player's techniques 43%, gear 12%, attributes 0%, all three (injuries cleared) 88%
-Pacing (QA-156): QR9 median day 1554 (9 seeds), Foundation median day 1554 (9 seeds); Foundation by m12 0/10, m24 2/10, m36 9/10; artifact lives bought 23, injuries at the end 0
+  mean rated odds vs roadside_rogue_cultivator over 10 seeds: curious 0%; with the typical player's techniques 44%, gear 10%, attributes 0%, all three (injuries cleared) 88%
+Pacing (QA-156): QR9 median day 1664 (10 seeds), Foundation median day 1664 (10 seeds); Foundation by m12 0/10, m24 3/10, m36 10/10; artifact lives bought 22, injuries at the end 0
 
 ## pill wait (curious, seeds 1-10, 36 months, wait up to 120 days)
 
@@ -521,37 +475,37 @@ Curious player, 10 seeds, 36 months
      6      4    5.0    1     409  Qi Refining, 9th Layer
      6      5    5.2    0     452  Foundation Establishment, Early
      6      6    4.7    0     642  Foundation Establishment, Early
-     7      1    7.5   12     192  Qi Refining, 4th Layer
-     7      2    6.0    0     188  Qi Refining, 6th Layer
-     7      3    4.5    0      70  Qi Refining, 7th Layer
-     7      4    4.7    0      61  Qi Refining, 8th Layer
-     7      5    5.0    0     254  Qi Refining, 9th Layer
-     7      6    6.0    0     109  Foundation Establishment, Early
+     7      1    7.7   12     187  Qi Refining, 4th Layer
+     7      2    5.8    0     198  Qi Refining, 6th Layer
+     7      3    5.0    0      93  Qi Refining, 8th Layer
+     7      4    5.2    0     287  Qi Refining, 9th Layer
+     7      5    4.7    0     348  Foundation Establishment, Early
+     7      6    4.5    0     504  Foundation Establishment, Early
      8      1    5.8   10     129  Qi Refining, 4th Layer
      8      2    6.5    1      86  Qi Refining, 8th Layer
      8      3    6.3    0     203  Foundation Establishment, Early
      8      4    4.8    0     304  Foundation Establishment, Middle
      8      5    4.7    0     500  Foundation Establishment, Middle
      8      6    5.3    2     452  Foundation Establishment, Late
-     9      1    6.5   10     173  Qi Refining, 3rd Layer
-     9      2    6.7    3     336  Qi Refining, 5th Layer
-     9      3    4.7    0     300  Qi Refining, 5th Layer
-     9      4    4.8    0     236  Qi Refining, 7th Layer
-     9      5    5.2    0     424  Qi Refining, 8th Layer
-     9      6    6.0    0     613  Qi Refining, 9th Layer
+     9      1    6.3   10     140  Qi Refining, 3rd Layer
+     9      2    7.0    1     215  Qi Refining, 5th Layer
+     9      3    5.3    2     270  Qi Refining, 6th Layer
+     9      4    4.7    0     225  Qi Refining, 8th Layer
+     9      5    4.8    0     422  Qi Refining, 9th Layer
+     9      6    5.2    0     659  Foundation Establishment, Early
     10      1    6.8   12     184  Qi Refining, 5th Layer
-    10      2    5.8    0     119  Qi Refining, 7th Layer
-    10      3    5.7    0     263  Qi Refining, 8th Layer
-    10      4    5.0    0     173  Qi Refining, 9th Layer
-    10      5    5.0    1     222  Foundation Establishment, Early
-    10      6    4.8    0     404  Foundation Establishment, Middle
+    10      2    5.3    0      92  Qi Refining, 7th Layer
+    10      3    6.3    0      42  Qi Refining, 9th Layer
+    10      4    5.2    0     232  Foundation Establishment, Early
+    10      5    5.5    1     268  Foundation Establishment, Early
+    10      6    4.7    0     418  Foundation Establishment, Middle
 Medians per 6-month block: distinct kinds / seeds with a new feature / stones
-  months  1- 6: 6.8 kinds, 10 of 10 seeds new feature, 173 stones
-  months  7-12: 6.5 kinds, 8 of 10 seeds new feature, 188 stones
-  months 13-18: 5.7 kinds, 2 of 10 seeds new feature, 203 stones [nothing new]
+  months  1- 6: 6.8 kinds, 10 of 10 seeds new feature, 140 stones
+  months  7-12: 6.5 kinds, 8 of 10 seeds new feature, 198 stones
+  months 13-18: 5.7 kinds, 3 of 10 seeds new feature, 180 stones [nothing new]
   months 19-24: 5.2 kinds, 3 of 10 seeds new feature, 304 stones [nothing new]
-  months 25-30: 5.2 kinds, 1 of 10 seeds new feature, 286 stones [nothing new]
-  months 31-36: 5.3 kinds, 1 of 10 seeds new feature, 452 stones [nothing new]
+  months 25-30: 5.3 kinds, 1 of 10 seeds new feature, 348 stones [nothing new]
+  months 31-36: 5.2 kinds, 1 of 10 seeds new feature, 466 stones [nothing new]
 Seeds whose life ended before month 36: none
 Guard (QA-054): at most 1 of 10 seeds may end early: ok
 First month each feature was used (median over seeds that used it):
@@ -562,16 +516,16 @@ First month each feature was used (median over seeds that used it):
   breakthrough  month 1 (10 of 10 seeds)
   craft         month 4 (10 of 10 seeds)
   work          month 4 (10 of 10 seeds)
-  secret_realm  month 12 (3 of 10 seeds)
+  secret_realm  month 12 (4 of 10 seeds)
   gift          month 1 (10 of 10 seeds)
-  pointer       month 5 (10 of 10 seeds)
+  pointer       month 5 (9 of 10 seeds)
   spar          month 5 (9 of 10 seeds)
   lecture       month 1 (10 of 10 seeds)
 Longest 'nothing new' stretches:
-  seed 7: 30 months from month 7 (Qi Refining, 5th Layer, 118 stones)
-  seed 9: 29 months from month 8 (Qi Refining, 4th Layer, 196 stones)
+  seed 7: 30 months from month 7 (Qi Refining, 5th Layer, 165 stones)
   seed 2: 24 months from month 13 (Qi Refining, 7th Layer, 166 stones)
-Deaths (23): seed, game month, final?, foe (rated odds), lives left, stones, region
+  seed 1: 23 months from month 14 (Qi Refining, 5th Layer, 364 stones)
+Deaths (17): seed, game month, final?, foe (rated odds), lives left, stones, region
   seed  1 m26  respawn mist_wolf (84%) lives=3 stones=324 qingshi_village
       cause: You were slain by a Mist Wolf at age 18.
       | Almanac: Good for gathering. Herbs stand thick and bright on the hillsides.
@@ -676,119 +630,71 @@ Deaths (23): seed, game month, final?, foe (rated odds), lives left, stones, reg
       | You were slain by a Mist Wolf at age 16.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
       | A cold voice, close and unhurried. "Dead, and yet here. Do not thank me. Count what it cos
-  seed  7 m22  respawn mist_wolf (71%) lives=3 stones=136 qingshi_village
+  seed  7 m20  respawn mist_wolf (71%) lives=3 stones=126 qingshi_village
       cause: You were slain by a Mist Wolf at age 17.
-      | Tomorrow: heavy dew will wake the herbs.
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 207 hp, 97 atk. Foe: 228
+      | You sense overwhelming killing intent and slip away before the Rogue Cultivator notices yo
+      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 207 hp, 71 atk. Foe: 228
       | You fall. (4 rounds, 0/207 hp left)
       | You were slain by a Mist Wolf at age 17.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
       | A cold voice, close and unhurried. "Dead, and yet here. Do not thank me. Count what it cos
-  seed  7 m27  respawn mist_wolf (71%) lives=2 stones=191 qingshi_village
+  seed  7 m26  respawn mist_wolf (71%) lives=2 stones=198 qingshi_village
       cause: You were slain by a Mist Wolf at age 18.
-      | Almanac: Good for fishing. Still water, low mist: the river god has left the larder open.
-      | You sit on a warm rock and compare notes until the light fades. Both of you rise a little 
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 207 hp, 83 atk. Foe: 228
-      | You fall. (5 rounds, 0/207 hp left)
+      | Almanac: Heavy morning dew. The mist left its pearls on the terraces. Pick them before noo
+      | Tomorrow: Fat Wild Boars run in Misty Forest this summer, Summer forage on the Misty Fores
+      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 207 hp, 90 atk. Foe: 228
+      | You fall. (4 rounds, 0/207 hp left)
       | You were slain by a Mist Wolf at age 18.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed  7 m36  respawn mist_wolf (90%) lives=1 stones=48 qingshi_village
-      cause: You were slain by a Mist Wolf at age 19.
-      | You explore for 7 days and find nothing of note. Smoke curls from the village chimneys; a 
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 221 hp, 98 atk. Foe: 228
-      | You fall. (5 rounds, 0/221 hp left)
-      | You were slain by a Mist Wolf at age 19.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-      | The voice is thin now. "One life left in me. Spend it as if it were your first."
-  seed  7 m44  respawn mist_wolf (96%) lives=0 stones=184 qingshi_village
-      cause: You were slain by a Mist Wolf at age 19.
-      | Almanac: Fish rise to the bait. The river god is in a good mood; the carp are rising to ev
-      | Tomorrow: Autumn outing (join at the hall).
-      | Sect mission: Patrol the Misty Peaks. You face the Mist Wolf. (You: 235 hp, 105 atk. Foe: 
-      | You fall. (5 rounds, 0/235 hp left)
-      | You were slain by a Mist Wolf at age 19.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed  9 m26  respawn mist_wolf (74%) lives=3 stones=363 qingshi_village
+  seed  9 m32  respawn mist_wolf (79%) lives=3 stones=404 qingshi_village
       cause: You were slain by a Mist Wolf at age 18.
-      | Almanac: Good for gathering. Herbs stand thick and bright on the hillsides.
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 235 hp, 75 atk. Foe: 228
-      | You fall. (5 rounds, 0/235 hp left)
+      | Tomorrow: Autumn outing (join at the hall).
+      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 252 hp, 84 atk. Foe: 228
+      | You fall. (5 rounds, 0/252 hp left)
       | You were slain by a Mist Wolf at age 18.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
       | A cold voice, close and unhurried. "Dead, and yet here. Do not thank me. Count what it cos
-  seed  9 m29  respawn mist_wolf (74%) lives=2 stones=390 qingshi_village
-      cause: You were slain by a Mist Wolf at age 18.
-      | Almanac: Good for practice. The farm saying goes: a sharp morning, a sharp blade. Go and p
-      | Tomorrow: the carp will crowd the bank.
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 235 hp, 61 atk. Foe: 228
-      | You fall. (6 rounds, 0/235 hp left)
-      | You were slain by a Mist Wolf at age 18.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed  9 m33  respawn mist_wolf (74%) lives=2 stones=278 qingshi_village
-      cause: You were slain by a Mist Wolf at age 18.
-      | Tomorrow: Autumn outing (join at the hall) and the carp will crowd the bank.
-      | Word of it spreads through Qingshi Village (renown +2).
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 235 hp, 86 atk. Foe: 228
-      | You fall. (4 rounds, 0/235 hp left)
-      | You were slain by a Mist Wolf at age 18.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed 10 m21  respawn mist_wolf (83%) lives=3 stones=92 qingshi_village
+  seed 10 m18  respawn mist_wolf (83%) lives=3 stones=46 qingshi_village
       cause: You were slain by a Mist Wolf at age 17.
-      | Tomorrow: Autumn outing (join at the hall) and the hillsides will be thick with herbs.
-      | Sect mission: Patrol the Misty Peaks. You face the Mist Wolf. (You: 240 hp, 74 atk. Foe: 2
-      | You fall. (4 rounds, 0/240 hp left)
+      | Word of it spreads through Qingshi Village (renown +2).
+      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 240 hp, 76 atk. Foe: 228
+      | You fall. (5 rounds, 0/240 hp left)
       | You were slain by a Mist Wolf at age 17.
       | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
       | A cold voice, close and unhurried. "Dead, and yet here. Do not thank me. Count what it cos
-  seed 10 m24  respawn mist_wolf (83%) lives=2 stones=114 qingshi_village
-      cause: You were slain by a Mist Wolf at age 18.
-      | In season in Azure Peak: Morning Dew Grass.
-      | Almanac: Good for gifts. A small present on a soft day is worth two at the harvest feast.
-      | Sect mission: Patrol the Misty Peaks. You face the Mist Wolf. (You: 240 hp, 74 atk. Foe: 2
-      | You fall. (5 rounds, 0/240 hp left)
-      | You were slain by a Mist Wolf at age 18.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-  seed 10 m28  respawn mist_wolf (97%) lives=1 stones=156 qingshi_village
-      cause: You were slain by a Mist Wolf at age 18.
-      | Tomorrow: the fish will rise to the bait.
-      | Sect mission: Cull the Mist Wolves. You face the Mist Wolf. (You: 255 hp, 77 atk. Foe: 228
-      | You fall. (5 rounds, 0/255 hp left)
-      | You were slain by a Mist Wolf at age 18.
-      | The Creation Artifact pulls your soul back. You awaken at Meditation Rock (Qingshi Village
-      | The voice is thin now. "One life left in me. Spend it as if it were your first."
 Per foe (QA-091): fights, wins, real win %, mean rated %, deaths, started by mission/deed/bounty/other
-  mist_wolf                  294 fights 271 wins  real  92%  rated  95%  deaths 23  294/0/0/0
-  fog_antler_stag            275 fights 271 wins  real  98%  rated  98%  deaths  0  275/0/0/0
+  mist_wolf                  282 fights 265 wins  real  93%  rated  96%  deaths 17  282/0/0/0
+  fog_antler_stag            275 fights 273 wins  real  99%  rated  98%  deaths  0  275/0/0/0
   mountain_bandit            101 fights 101 wins  real 100%  rated 100%  deaths  0  101/0/0/0
-  den_wolf                    93 fights  90 wins  real  96%  rated  98%  deaths  0  93/0/0/0
-  crag_goat                   68 fights  68 wins  real 100%  rated 100%  deaths  0  68/0/0/0
-  drunk_bully_disciple        67 fights  66 wins  real  98%  rated  97%  deaths  0  0/0/24/43
-  wild_boar                   65 fights  65 wins  real 100%  rated  99%  deaths  0  0/0/0/65
-  blood_lotus_raider          39 fights  37 wins  real  94%  rated  94%  deaths  0  39/0/0/0
-  village_boxer               31 fights  31 wins  real 100%  rated  96%  deaths  0  0/0/0/31
-  Qiu Wen                     27 fights   3 wins  real  11%  rated   8%  deaths  0  0/0/0/27
+  den_wolf                    93 fights  91 wins  real  97%  rated  99%  deaths  0  93/0/0/0
+  crag_goat                   69 fights  69 wins  real 100%  rated 100%  deaths  0  69/0/0/0
+  drunk_bully_disciple        64 fights  62 wins  real  96%  rated  96%  deaths  0  0/0/24/40
+  wild_boar                   63 fights  63 wins  real 100%  rated  99%  deaths  0  0/0/0/63
+  blood_lotus_raider          37 fights  34 wins  real  91%  rated  95%  deaths  0  37/0/0/0
+  Ling Xiaobai                33 fights   1 wins  real   3%  rated   3%  deaths  0  0/0/0/33
+  village_boxer               27 fights  27 wins  real 100%  rated  97%  deaths  0  0/0/0/27
+  Ning Yifeng                 24 fights  10 wins  real  41%  rated  41%  deaths  0  0/0/0/24
   Zhao Ning                   17 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/17
-  Ling Xiaobai                16 fights   0 wins  real   0%  rated   1%  deaths  0  0/0/0/16
   Xiahou Man                  16 fights   1 wins  real   6%  rated   7%  deaths  0  0/0/0/16
-  Zhao Qingyi                 11 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/11
+  Elder Mo                    12 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/12
   Taishu Mo                   11 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/11
-  Elder Mo                    11 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/11
   Zhangsun Yan                 9 fights   9 wins  real 100%  rated 100%  deaths  0  0/0/0/9
   Xiong Lanruo                 8 fights   0 wins  real   0%  rated   1%  deaths  0  0/0/0/8
-  sect_senior_tester           7 fights   7 wins  real 100%  rated  89%  deaths  0  0/0/0/7
+  sect_senior_tester           7 fights   7 wins  real 100%  rated  86%  deaths  0  0/0/0/7
+  Qiu Wen                      7 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/7
   He Xia                       6 fights   0 wins  real   0%  rated   3%  deaths  0  0/0/0/6
   Zhao Dan                     5 fights   0 wins  real   0%  rated   2%  deaths  0  0/0/0/5
-  Zhao Xuanyi                  4 fights   4 wins  real 100%  rated  99%  deaths  0  0/0/0/4
   Zhao Ruyi                    4 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/4
+  Zhao Xuanyi                  4 fights   4 wins  real 100%  rated  99%  deaths  0  0/0/0/4
   salt_road_captain            3 fights   3 wins  real 100%  rated  96%  deaths  0  0/0/3/0
   Chunyu Chuyun                3 fights   0 wins  real   0%  rated   1%  deaths  0  0/0/0/3
   roadside_rogue_cultivator    2 fights   0 wins  real   0%  rated  23%  deaths  0  0/0/0/2
   Liang Wei                    2 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/2
-  Luqiu Si                     1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/0/1
   Cui Yunhai                   1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/0/1
+  Yu Hongxiu                   1 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/1
+  Luqiu Si                     1 fights   1 wins  real 100%  rated 100%  deaths  0  0/0/0/1
   Zhao Ziyan                   1 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/1
   Tie Zhi                      1 fights   0 wins  real   0%  rated   3%  deaths  0  0/0/0/1
-  Yu Hongxiu                   1 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/1
 Artifact lives (QA-091): seed, recharges bought, lives at the end
   seed  1 bought 3 lives at end 2
   seed  2 bought 2 lives at end 2
@@ -796,10 +702,10 @@ Artifact lives (QA-091): seed, recharges bought, lives at the end
   seed  4 bought 2 lives at end 5
   seed  5 bought 2 lives at end 5
   seed  6 bought 2 lives at end 4
-  seed  7 bought 3 lives at end 2
+  seed  7 bought 2 lives at end 3
   seed  8 bought 2 lives at end 5
-  seed  9 bought 2 lives at end 2
-  seed 10 bought 2 lives at end 2
+  seed  9 bought 2 lives at end 4
+  seed 10 bought 2 lives at end 4
 First Foundation breakthrough (QA-066): seed, bottleneck day, attempts [day chance pill? ok?/injury], success day, stones at bottleneck
   seed  1 bottleneck d2039 attempts 1 [d2039 65% pill ok] success d2039 stones 110  waited 0d
   seed  2 bottleneck d1316 attempts 2 [d1316 66% pill fail+injury, d1561 59% pill ok] success d1561 stones 180  waited 90d
@@ -807,11 +713,11 @@ First Foundation breakthrough (QA-066): seed, bottleneck day, attempts [day chan
   seed  4 bottleneck d1723 attempts 1 [d1723 70% pill ok] success d1723 stones 262  waited 0d
   seed  5 bottleneck d706  attempts 2 [d859 81% pill fail+injury, d1011 49% ok] success d1011 stones 61  waited 120d
   seed  6 bottleneck d1554 attempts 1 [d1554 64% pill ok] success d1554 stones 307  waited 0d
-  seed  7 bottleneck d1821 attempts 1 [d1821 76% pill ok] success d1821 stones 254  waited 0d
+  seed  7 bottleneck d1664 attempts 1 [d1664 76% pill ok] success d1664 stones 360  waited 0d
   seed  8 bottleneck d975  attempts 1 [d975 80% pill ok] success d975 stones 167  waited 0d
-  seed  9 bottleneck d-1   attempts 0 [] success d-1 stones -1  waited 0d
-  seed 10 bottleneck d1448 attempts 1 [d1448 73% pill ok] success d1448 stones 202  waited 0d
-  medians: days stuck at the bottleneck 0 (9 seeds that succeeded), attempts 1, share of attempts with a pill 83% (10 of 12), attempts under 50%: 2 of 12
+  seed  9 bottleneck d2082 attempts 1 [d2082 64% pill ok] success d2082 stones 582  waited 0d
+  seed 10 bottleneck d1250 attempts 1 [d1250 73% pill ok] success d1250 stones 128  waited 0d
+  medians: days stuck at the bottleneck 0 (10 seeds that succeeded), attempts 1, share of attempts with a pill 84% (11 of 13), attempts under 50%: 2 of 13
 Foundation entry gap (QA-114): curious player right after the breakthrough vs the typical player (Foundation, stage 0)
   typical: hp 890 atk 224 def 159 spd 11 | techniques iron_fist L5, stone_skin L5 | gear weapon=profound_iron_spear, armor=profound_iron_lamellar
   typical odds: roadside_rogue_cultivator 73%, mist_shrouded_leopard 86%, mire_scale_caiman 83%
@@ -819,7 +725,7 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
   seed  1 +60 days: run ended before the snapshot
     HUD hints for seed 1 at that moment:
       - Report at the Azure Cloud Hall in Azure Peak (10d): new disciples get their issue there.
-      - Lecture at the Azure Cloud Hall: this month (30 days left).
+      - Lecture at the Azure Cloud Hall (the elder gives a lesson note): this month (30 days left).
       - Season task: Land a Peach-Blossom Bream at Village Pond Jetty
       - Unseal Storage Space in the artifact (O)
       - Your defence is thin. Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution, you have 8393). The Village Smithy sells Iron Scale Armor for 63 stones. Foundation foes hit hard.
@@ -836,11 +742,13 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
   seed  5 +60 days stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 1% / 2%
   seed  6 at entry stage 0: hp 522 atk 234 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 4% / 8%
   seed  6 +60 days stage 0: hp 522 atk 234 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 4% / 8%
-  seed  7 at entry stage 0: hp 414 atk 216 def 50 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 0% / 0%
-  seed  7 +60 days stage 0: hp 414 atk 216 def 50 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 0% / 0%
+  seed  7 at entry stage 0: hp 414 atk 198 def 50 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 0%
+  seed  7 +60 days stage 0: hp 414 atk 198 def 50 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 0%
   seed  8 at entry stage 0: hp 522 atk 187 def 61 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 1%
   seed  8 +60 days stage 0: hp 522 atk 205 def 61 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 3% / 3%
-  seed 10 at entry stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 2%
+  seed  9 at entry stage 0: hp 504 atk 191 def 59 spd 10 | techniques iron_fist L5 | gear none | rated 0% / 0% / 1%
+  seed  9 +60 days: run ended before the snapshot
+  seed 10 at entry stage 0: hp 450 atk 198 def 54 spd 10 | techniques iron_fist L6 | gear none | rated 0% / 1% / 1%
   seed 10 +60 days stage 0: hp 450 atk 216 def 54 spd 10 | techniques iron_fist L7 | gear none | rated 0% / 1% / 2%
   at +60 days (8 seeds with a snapshot): rated >= 50% against all three foes in 0, against the roadside rogue in 0
   QA-125 levers at +60 days vs roadside_rogue_cultivator (rated %): base | a_healed | b_techs | c_gear | d_attrs | e_stone_skin
@@ -849,7 +757,7 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
     seed  4:   0 |   0 |  35 |   4 |   0 |   0
     seed  5:   0 |   0 |  47 |  15 |   0 |   1
     seed  6:   0 |   0 |  67 |  29 |   0 |   9
-    seed  7:   0 |   0 |  40 |   5 |   0 |   0
+    seed  7:   0 |   0 |  40 |   2 |   0 |   0
     seed  8:   0 |   0 |  51 |  15 |   0 |   2
     seed 10:   0 |   0 |  37 |  15 |   0 |   1
     median :   0 |   0 |  47 |  15 |   0 |   1
@@ -859,12 +767,12 @@ Foundation entry gap (QA-114): curious player right after the breakthrough vs th
     seed  4:   1 |   1 |  63 |   2 |   1 |   1
     seed  5:   1 |   1 |  75 |  17 |   1 |  12
     seed  6:   4 |   4 |  95 |  28 |   1 |  23
-    seed  7:   0 |   0 |  71 |   8 |   1 |   5
+    seed  7:   0 |   0 |  71 |   2 |   0 |   2
     seed  8:   3 |   3 |  81 |  25 |   1 |  12
     seed 10:   1 |   1 |  63 |  16 |   2 |  12
     median :   1 |   1 |  75 |  17 |   1 |  12
-  mean rated odds vs roadside_rogue_cultivator over 9 seeds: curious 0%; with the typical player's techniques 43%, gear 14%, attributes 0%, all three (injuries cleared) 88%
-Pacing (QA-156): QR9 median day 1554 (9 seeds), Foundation median day 1561 (9 seeds); Foundation by m12 0/10, m24 2/10, m36 9/10; artifact lives bought 23, injuries at the end 0
+  mean rated odds vs roadside_rogue_cultivator over 10 seeds: curious 0%; with the typical player's techniques 44%, gear 11%, attributes 0%, all three (injuries cleared) 88%
+Pacing (QA-156): QR9 median day 1664 (10 seeds), Foundation median day 1664 (10 seeds); Foundation by m12 0/10, m24 3/10, m36 10/10; artifact lives bought 22, injuries at the end 0
 
 ## early inheritances (curious, seeds 1-10, 36 months)
 
@@ -875,18 +783,18 @@ Per inheritance (10 seeds): seeds that could pass every non-fight trial, median 
   village_founder_well   qingshi_village          deadline y12 passable 10/10  month 1  odds 0%  claimed 10 (median month 10)  lost 0
   reed_hermit_hut        withered_bone_marsh      deadline y10 passable  4/10  month 19  odds 96%  claimed 4 (median month 20)  lost 0
       never passable; blocking trial at the end: { "Silence of the Reeds": 6 }
-  sword_mound_traveller  fallen_star_market       deadline y12 passable  6/10  month 12  odds 39%  claimed 6 (median month 17)  lost 0
+  sword_mound_traveller  fallen_star_market       deadline y12 passable  6/10  month 12  odds 39%  claimed 6 (median month 16)  lost 0
       never passable; blocking trial at the end: { "Reading the Scratches": 4 }
 
 ## fair fights (curious, seeds 1-10, 12 months)
 
 Fair-fights sim: 10 seeds, 12 months (curious player)
 Entries listed per month: median 3, max 3; empty months 0 of 120
-Listed fights taken: 25, won 24 (96%), mean rated chance 93%
-  mission  listed 291, taken 0
-  deed     listed   8, taken 0
-  bounty   listed  25, taken  25, won  96%, mean rated  93%
-  explore  listed  34, taken 0
+Listed fights taken: 25, won 24 (96%), mean rated chance 92%
+  mission  listed 289, taken 0
+  deed     listed   9, taken 0
+  bounty   listed  25, taken  25, won  96%, mean rated  92%
+  explore  listed  35, taken 0
 
 ## first fights, rated vs real (starter character, Qi Refining layers 1-7)
 
@@ -1045,19 +953,19 @@ Rival story, curious policy, 10 seeds, 36 months (cells: player/rival realm+stag
   seed  6  met day 50  surpassed day never  news 3  rival encounters 18  qi2/qi5 qi6/qi8 qi7/fo2 qi8/fo3 fo0/fo3 fo0/co1
            attitude  p f f f f f
            bouts won 0, lost 0, first win month -
-  seed  7  met day 51  surpassed day never  news 3  rival encounters 17  qi3/qi7 qi5/qi8 qi6/fo1 qi7/fo3 qi8/- fo0/fo1
-           attitude  f f f f - p
+  seed  7  met day 51  surpassed day never  news 3  rival encounters 20  qi3/qi7 qi5/qi8 qi7/fo2 qi8/fo3 fo0/co0 fo0/co1
+           attitude  f f f f f f
            bouts won 0, lost 0, first win month -
   seed  8  met day 50  surpassed day never  news 3  rival encounters 13  qi3/qi6 qi7/qi8 fo0/fo2 fo1/fo3 fo1/fo3 fo2/-
            attitude  p p f f f -
            bouts won 0, lost 0, first win month -
-  seed  9  met day 52  surpassed day never  news 3  rival encounters 19  qi2/qi5 qi4/qi8 qi4/fo1 qi6/fo3 qi7/- qi8/fo0
-           attitude  f f f f - f
+  seed  9  met day 52  surpassed day never  news 3  rival encounters 19  qi2/qi6 qi4/qi8 qi5/fo2 qi7/fo3 qi8/co0 fo0/co1
+           attitude  f f f f f f
            bouts won 0, lost 0, first win month -
-  seed 10  met day 51  surpassed day never  news 2  rival encounters 17  qi4/qi6 qi6/qi8 qi7/fo1 qi8/fo2 fo0/fo3 fo1/fo3
-           attitude  p f f f f f
-  summary: met 10/10 (median day 51), surpassed 1/10 (median day 760, under a year 0), news lines 27, rival encounters 163
-  attitude at checkpoints (56 with a living rival): proud 22 (39%), friendly 34 (61%), bitter 0 (0%)
+  seed 10  met day 51  surpassed day never  news 2  rival encounters 16  qi4/qi6 qi6/qi8 qi8/fo1 fo0/fo2 fo0/fo3 fo1/fo3
+           attitude  p p p p f f
+  summary: met 10/10 (median day 51), surpassed 1/10 (median day 760, under a year 0), news lines 27, rival encounters 165
+  attitude at checkpoints (58 with a living rival): proud 24 (41%), friendly 34 (59%), bitter 0 (0%)
   rival_shares_insight: met 10 (friendly 10)
   rival_spoils_gathering: met 0 (never)
   rival_public_challenge: met 9 (proud 9)
@@ -1788,11 +1696,11 @@ Crafter start: new alchemist in Qingshi Village, 10 seeds, 180 days
      4   63   63  205       24      6/4         1      20      39%    20%       39%         0 (    0)  34/59/193  Mortal | Qi Refining, 1st Layer | - (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | -)  11
      5   31   85  238       29      7/5         2      25      53%    35%       11%         0 (    0)  34/59/30  Qi Refining, 1st Layer | Qi Refining, 1st Layer | - (Qi Refining, 5th Layer | Qi Refining, 6th Layer | -)  44
      6   31   31  156       18      3/3         1      15      35%    25%       40%         0 (    0)  26/115/104  Mortal | Qi Refining, 1st Layer | - (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | -)  11
-     7  105  137  311       36      7/5         2      25      41%    32%       26%         0 (    0)  32/105/192  Qi Refining, 1st Layer | Qi Refining, 1st Layer | - (Qi Refining, 3rd Layer | Qi Refining, 4th Layer | -)  40
+     7  105  137  311       36      7/5         2      25      41%    32%       26%         0 (    0)  32/105/187  Qi Refining, 1st Layer | Qi Refining, 1st Layer | - (Qi Refining, 3rd Layer | Qi Refining, 4th Layer | -)  40
      8   31   84  318       26      7/6         2      30      47%    35%       16%         0 (    0)  34/101/129  Qi Refining, 1st Layer | Qi Refining, 1st Layer | - (Qi Refining, 3rd Layer | Qi Refining, 4th Layer | -)  44
-     9   84   84  172       21      2/2         1      10      31%    16%       51%         0 (    0)  26/62/173  Mortal | Qi Refining, 1st Layer | - (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | -)  16
+     9   84   84  172       21      2/2         1      10      31%    16%       51%         0 (    0)  26/113/140  Mortal | Qi Refining, 1st Layer | - (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | -)  16
     10   56  109  201       25      6/4         1      20      53%    24%       22%         0 (    0)  26/93/184  Qi Refining, 1st Layer | Qi Refining, 1st Layer | - (Qi Refining, 3rd Layer | Qi Refining, 5th Layer | -)  41
-  medians: stones d30/d90/d180 56/84/214 (curious 26/93/173), crafted 26, commissions got 6 delivered 4, rank 1, renown 20
+  medians: stones d30/d90/d180 56/84/214 (curious 26/101/140), crafted 26, commissions got 6 delivered 4, rank 1, renown 20
   medians: days gathering 46% / crafting 25% / meditating 33%; weeks stuck (no hint, nothing to craft, nothing to deliver) median 0, max 0; of those the craft-now hint had faded (rank 2) in 0%
   QA-111: order walks off; trips to a neighbouring region per seed: median 0, max 0
   QA-117: buy hint followed; seeds that never crafted: 0 of 10
@@ -1896,42 +1804,42 @@ Quiet stretches, curious policy, 10 seeds, 365 days
   seed  2:  87 new days, longest stretch  33 days
   seed  3:  94 new days, longest stretch  31 days
   seed  4:  84 new days, longest stretch  31 days
-  seed  5:  83 new days, longest stretch  30 days
+  seed  5:  82 new days, longest stretch  30 days
   seed  6:  93 new days, longest stretch  30 days
-  seed  7:  86 new days, longest stretch  31 days
+  seed  7:  87 new days, longest stretch  31 days
   seed  8:  97 new days, longest stretch  30 days
-  seed  9:  90 new days, longest stretch  31 days
+  seed  9:  98 new days, longest stretch  31 days
   seed 10:  85 new days, longest stretch  30 days
-Stretch (days between new things): median 2, max 33; median of per-seed medians 2, of per-seed maxes 31
-New days per month (median over seeds): 10 8 6 7 5 8 9 7 8 9 7 6 0
+Stretch (days between new things): median 1, max 33; median of per-seed medians 1, of per-seed maxes 31
+New days per month (median over seeds): 10 8 6 8 5 8 9 7 8 9 7 7 0
   longest 1: seed 2, days 300-333 (33 days), months 11-12, actions: meditate,explore,mission,work,gift,pointer,lecture,secret_realm
   longest 2: seed 1, days 128-159 (31 days), months 5-6, actions: meditate,explore,deed,mission,work,gift,spar,lecture,bounty,pointer
   longest 3: seed 3, days 151-182 (31 days), months 6-7, actions: meditate,explore,mission,work,gift,spar,lecture,travel,bounty,craft
 
 Quiet stretches, hints policy, 10 seeds, 365 days
-  seed  1:  32 new days, longest stretch  74 days
+  seed  1:  33 new days, longest stretch  53 days
   seed  2:  39 new days, longest stretch  53 days
-  seed  3:  42 new days, longest stretch  61 days
-  seed  4:  33 new days, longest stretch  71 days
-  seed  5:  43 new days, longest stretch  43 days
-  seed  6:  36 new days, longest stretch  74 days
-  seed  7:  35 new days, longest stretch  56 days
-  seed  8:  38 new days, longest stretch  52 days
-  seed  9:  33 new days, longest stretch  66 days
-  seed 10:  35 new days, longest stretch  67 days
-SIM-015 sect: 387 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 387 months); realms at end: ["1.7", "1.8", "1.6", "1.6", "2.3", "1.5", "1.7", "2.0", "1.5", "1.8"]
-Stretch (days between new things): median 6, max 74; median of per-seed medians 6, of per-seed maxes 66
-New days per month (median over seeds): 8 7 6 4 3 3 1 2 1 1 1 0 0
-  longest 1: seed 1, days 282-356 (74 days), months 10-12, actions: meditate,explore,home_call
-  longest 2: seed 6, days 241-315 (74 days), months 9-11, actions: meditate,explore,outing
-  longest 3: seed 4, days 294-365 (71 days), months 10-13, actions: meditate,explore,unseal,congratulate
+  seed  3:  41 new days, longest stretch  56 days
+  seed  4:  35 new days, longest stretch  71 days
+  seed  5:  45 new days, longest stretch  33 days
+  seed  6:  35 new days, longest stretch  74 days
+  seed  7:  34 new days, longest stretch  51 days
+  seed  8:  41 new days, longest stretch  72 days
+  seed  9:  34 new days, longest stretch  59 days
+  seed 10:  36 new days, longest stretch  63 days
+SIM-015 sect: 387 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 387 months); realms at end: ["1.7", "1.8", "1.6", "1.6", "2.3", "1.5", "1.7", "2.1", "1.5", "1.8"]
+Stretch (days between new things): median 6, max 74; median of per-seed medians 6, of per-seed maxes 59
+New days per month (median over seeds): 8 7 6 4 3 3 2 1 1 0 1 0 0
+  longest 1: seed 6, days 241-315 (74 days), months 9-11, actions: meditate,explore,outing
+  longest 2: seed 8, days 262-334 (72 days), months 9-12, actions: meditate,explore,outing,breakthrough,unseal
+  longest 3: seed 4, days 294-365 (71 days), months 10-13, actions: meditate,explore,unseal
 
-Hints player: 520 weeks, 240 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 53, "sect_report": 10, "contest": 9, "teacher": 10, "explore": 27, "lecture": 30, "lend": 27, "congratulate": 8, "heal": 10, "unseal": 21, "spar": 10, "outing": 8, "home_call": 2, "season_task": 1, "heal_far": 1 }
-  unactionable x286: Goal: Learn a fighting style: Bai Qingwu in Azure Peak
-  unactionable x225: Lecture at the Azure Cloud Hall: this
-  unactionable x81: Home to Qingshi (Nd): Winter: Ice Perch
-  unactionable x71: Sit with Bai Qingwu
-  unactionable x33: Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
+Hints player: 520 weeks, 230 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 52, "sect_report": 10, "contest": 9, "teacher": 10, "explore": 27, "lecture": 40, "lend": 27, "congratulate": 5, "heal": 10, "unseal": 21, "spar": 10, "outing": 9, "home_call": 2, "season_task": 1 }
+  unactionable x276: Goal: Learn a fighting style: Bai Qingwu in Azure Peak
+  unactionable x193: Lecture at the Azure Cloud Hall: this
+  unactionable x76: Home to Qingshi (Nd): Winter: Ice Perch
+  unactionable x68: Sit with Bai Qingwu
+  unactionable x34: Bai Qingwu would join the Azure Cloud Sect
   acted x30: Lecture at the Azure Cloud Hall: this
   acted x27: Goal: Learn a fighting style: Bai Qingwu in Azure Peak
   acted x20: Become friends: lend Bai Qingwu a hand N/N
@@ -1942,109 +1850,107 @@ Hints player: 520 weeks, 240 meditated with nothing to act on (0 of them prepari
 ## time breakdown (hints player, seeds 1-10, 1095 days)
 
 Quiet stretches, hints policy, 10 seeds, 1095 days
-  seed  1:  45 new days, longest stretch 125 days
-  seed  1 realm.stage at day: { 365: "1.7", 730: "2.0" }
-  seed  2:  80 new days, longest stretch  89 days
+  seed  1:  50 new days, longest stretch 127 days
+  seed  1 realm.stage at day: { 365: "1.7", 730: "1.8" }
+  seed  2:  79 new days, longest stretch  83 days
   seed  2 realm.stage at day: { 365: "1.8", 730: "2.2" }
-  seed  3:  53 new days, longest stretch 113 days
+  seed  3:  53 new days, longest stretch 115 days
   seed  3 realm.stage at day: { 365: "1.6", 730: "1.8" }
-  [SECT-036] day 960: trial odds 9 in 100
-  seed  4: 100 new days, longest stretch  96 days
+  [SECT-036] day 860: trial odds 9 in 100
+  seed  4: 104 new days, longest stretch  93 days
   seed  4 realm.stage at day: { 365: "1.6", 730: "1.8" }
-  [SECT-036] day 801: trial odds 63 in 100
-  seed  5: 117 new days, longest stretch  55 days
-  seed  5 realm.stage at day: { 365: "2.2", 730: "2.3" }
-  [SECT-036] day 929: trial odds 86 in 100
-  seed  6: 117 new days, longest stretch  74 days
-  seed  6 realm.stage at day: { 365: "1.5", 730: "1.7" }
-  seed  7:  48 new days, longest stretch 103 days
-  seed  7 realm.stage at day: { 365: "1.7", 730: "2.2" }
-  [SECT-036] day 929: trial odds 100 in 100
-  seed  8: 108 new days, longest stretch  52 days
+  [SECT-036] day 769: trial odds 99 in 100
+  seed  5: 123 new days, longest stretch  77 days
+  seed  5 realm.stage at day: { 365: "2.3", 730: "2.3" }
+  [SECT-036] day 956: trial odds 57 in 100
+  seed  6:  92 new days, longest stretch  74 days
+  seed  6 realm.stage at day: { 365: "1.5", 730: "1.8" }
+  seed  7:  48 new days, longest stretch 108 days
+  seed  7 realm.stage at day: { 365: "1.7", 730: "2.1" }
+  seed  8:  58 new days, longest stretch  78 days
   seed  8 realm.stage at day: { 365: "2.0", 730: "2.3" }
-  seed  9:  46 new days, longest stretch 118 days
+  seed  9:  47 new days, longest stretch 158 days
   seed  9 realm.stage at day: { 365: "1.5", 730: "1.8" }
-  [SECT-036] day 836: trial odds 95 in 100
-  seed 10: 100 new days, longest stretch  67 days
+  [SECT-036] day 939: trial odds 99 in 100
+  seed 10:  94 new days, longest stretch  63 days
   seed 10 realm.stage at day: { 365: "1.8", 730: "2.2" }
-SIM-015 sect: 369 sect months over 10 seeds, 4 stipends skipped for missed duty (duty met 365 months); realms at end: ["2.2", "2.3", "1.8", "2.0", "2.3", "2.0", "2.3", "2.3", "2.0", "2.3"]
-Stretch (days between new things): median 6, max 125; median of per-seed medians 6, of per-seed maxes 96
-New days per month (median over seeds): 8 7 6 4 3 3 1 2 1 1 1 0 1 0 3 4 3 3 1 2 3 1 2 1 1 1 3 1 2 1 1 3 3 3 1 0 0
-  longest 1: seed 1, days 448-573 (125 days), months 15-20, actions: meditate,explore,contest,heal,breakthrough
-  longest 2: seed 9, days 629-747 (118 days), months 21-25, actions: meditate,explore,outing
-  longest 3: seed 1, days 787-904 (117 days), months 27-31, actions: meditate,explore,contest
+SIM-015 sect: 369 sect months over 10 seeds, 1 stipends skipped for missed duty (duty met 368 months); realms at end: ["2.1", "2.3", "2.0", "2.1", "2.3", "2.0", "2.2", "2.3", "2.0", "2.3"]
+Stretch (days between new things): median 6, max 158; median of per-seed medians 7, of per-seed maxes 93
+New days per month (median over seeds): 8 7 6 4 3 3 2 1 1 0 1 0 1 0 2 4 1 2 2 2 3 1 1 1 1 1 3 1 1 1 1 2 1 1 0 0 0
+  longest 1: seed 9, days 626-784 (158 days), months 21-27, actions: meditate,explore,outing
+  longest 2: seed 1, days 434-561 (127 days), months 15-19, actions: meditate,explore,contest,heal
+  longest 3: seed 9, days 483-607 (124 days), months 17-21, actions: meditate,explore
 
-Hints player: 1480 weeks, 874 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 254, "sect_report": 10, "contest": 33, "teacher": 11, "explore": 27, "lecture": 30, "lend": 27, "congratulate": 9, "heal": 28, "unseal": 35, "spar": 10, "outing": 20, "home_call": 2, "heal_far": 4, "armor": 4, "season_task": 1, "breakthrough": 2, "trial": 4, "manual": 1 }
-  unactionable x842: Lecture at the Azure Cloud Hall: this
-  unactionable x474: Goal: Learn a fighting style: Bai Qingwu in Azure Peak
-  unactionable x158: Goal: Learn a body art and wear armor
-  unactionable x150: Goal: Win a fight against a Foundation foe
-  unactionable x146: Qingshi (Nd): task, Land N Silver Carp
-  acted x64: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
-  acted x55: Sect mission ready: Drive Off the Fog-Antler Stag (N contribution to t
-  acted x38: Your sect duty is N / N contribution with N days left this month. Swee
-  acted x33: Sect mission ready: Escort Mortal Villagers (N contribution to the nex
+Hints player: 1480 weeks, 890 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 210, "sect_report": 10, "contest": 30, "teacher": 10, "explore": 27, "lecture": 40, "lend": 27, "congratulate": 8, "heal": 28, "unseal": 34, "spar": 10, "outing": 20, "home_call": 2, "heal_far": 7, "breakthrough": 8, "armor": 5, "season_task": 1, "trial": 3, "manual": 1 }
+  unactionable x839: Lecture at the Azure Cloud Hall: this
+  unactionable x548: Goal: Learn a fighting style: Bai Qingwu in Azure Peak
+  unactionable x151: Qingshi (Nd): task, Land N Silver Carp
+  unactionable x149: Goal: Learn a body art and wear armor
+  unactionable x146: Goal: Win a fight against a Foundation foe
+  acted x48: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
+  acted x42: Sect mission ready: Drive Off the Fog-Antler Stag (N contribution to t
+  acted x36: Your sect duty is N / N contribution with N days left this month. Swee
+  acted x35: Sect mission ready: Escort Mortal Villagers (N contribution to the nex
   acted x30: Lecture at the Azure Cloud Hall: this
 
 Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days / qi gained per activity
-  seed  1: cultivate 483/18624, travel 32/160, fights 10/120, chores/work 38/60, lend/social 12/587, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 21/0, events/waiting 37/15 | days at QR peak 10
-  seed  2: cultivate 318/19999, travel 32/0, fights 10/0, chores/work 37/0, lend/social 11/951, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 21/0, events/waiting 25/35 | days at QR peak 6
-  seed  3: cultivate 784/28242, travel 24/0, fights 13/270, chores/work 47/60, lend/social 21/898, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 56/0, events/waiting 3/0 | days at QR peak 24
-  seed  4: cultivate 639/21098, travel 10/0, fights 35/800, chores/work 179/660, lend/social 11/588, crafting 1/0, injured/resting 9/0, practise 0/0, breakthrough 35/0, events/waiting 41/1504 | days at QR peak 14
-  seed  5: cultivate 122/13590, travel 24/0, fights 9/270, chores/work 38/60, lend/social 11/1448, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 14/0, events/waiting 12/320 | days at QR peak 5
-  seed  6: cultivate 602/19481, travel 20/0, fights 42/1240, chores/work 185/660, lend/social 16/529, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 14/0, events/waiting 46/15 | days at QR peak 4
-  seed  7: cultivate 383/19499, travel 10/0, fights 10/120, chores/work 38/60, lend/social 11/631, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 14/0, events/waiting 24/335 | days at QR peak 0
-  seed  8: cultivate 242/18671, travel 24/0, fights 9/120, chores/work 38/60, lend/social 11/929, crafting 1/0, injured/resting 6/80, practise 0/0, breakthrough 21/0, events/waiting 8/320 | days at QR peak 9
-  seed  9: cultivate 685/21062, travel 10/0, fights 13/120, chores/work 38/60, lend/social 11/588, crafting 1/0, injured/resting 9/0, practise 0/0, breakthrough 21/0, events/waiting 50/1515 | days at QR peak 7
-  seed 10: cultivate 335/19199, travel 10/0, fights 12/200, chores/work 54/60, lend/social 12/755, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 14/0, events/waiting 23/335 | days at QR peak 5
-  medians (days/qi): cultivate 483/19499, travel 24/0, fights 12/200, chores/work 38/60, lend/social 11/755, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 21/0, events/waiting 25/320; days at QR peak 7
-  Foundation day (hints player): median 497, worst 960, reached 9/10 seeds
+  seed  1: cultivate 592/23286, travel 32/160, fights 14/120, chores/work 44/60, lend/social 14/746, crafting 1/0, injured/resting 9/0, practise 0/0, breakthrough 42/0, events/waiting 61/15 | days at QR peak 12
+  seed  2: cultivate 366/21669, travel 32/0, fights 12/120, chores/work 51/60, lend/social 13/1262, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 28/0, events/waiting 25/35 | days at QR peak 10
+  seed  3: cultivate 758/28044, travel 24/0, fights 13/120, chores/work 47/60, lend/social 23/1067, crafting 1/0, injured/resting 12/0, practise 0/0, breakthrough 56/0, events/waiting 0/0 | days at QR peak 21
+  seed  4: cultivate 546/18070, travel 10/0, fights 36/680, chores/work 183/625, lend/social 13/700, crafting 1/0, injured/resting 9/0, practise 0/0, breakthrough 21/0, events/waiting 41/1504 | days at QR peak 10
+  seed  5: cultivate 119/12968, travel 24/0, fights 9/270, chores/work 38/60, lend/social 13/2049, crafting 1/0, injured/resting 3/20, practise 0/0, breakthrough 14/0, events/waiting 12/320 | days at QR peak 4
+  seed  6: cultivate 675/22497, travel 10/0, fights 31/1480, chores/work 167/440, lend/social 13/529, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 28/0, events/waiting 25/15 | days at QR peak 12
+  seed  7: cultivate 485/24264, travel 10/0, fights 10/120, chores/work 38/60, lend/social 13/804, crafting 1/0, injured/resting 3/20, practise 0/0, breakthrough 35/0, events/waiting 24/335 | days at QR peak 20
+  seed  8: cultivate 202/17230, travel 24/0, fights 9/120, chores/work 38/60, lend/social 13/1275, crafting 1/0, injured/resting 3/100, practise 0/0, breakthrough 14/0, events/waiting 30/335 | days at QR peak 7
+  seed  9: cultivate 768/23909, travel 10/0, fights 14/120, chores/work 48/60, lend/social 13/689, crafting 1/0, injured/resting 12/0, practise 0/0, breakthrough 28/0, events/waiting 41/15 | days at QR peak 15
+  seed 10: cultivate 332/19349, travel 10/0, fights 12/120, chores/work 54/60, lend/social 14/976, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 14/0, events/waiting 23/335 | days at QR peak 4
+  medians (days/qi): cultivate 546/22497, travel 24/0, fights 13/120, chores/work 48/60, lend/social 13/976, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 28/0, events/waiting 25/320; days at QR peak 12
+  Foundation day (hints player): median 809, worst 956, reached 10/10 seeds
 
 
 ## sect year (hints player, seeds 1-3, 730 days)
 
 Sect year: azure_cloud_sect (home azure_peak), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-       contests (SIM-093): joined d55, entered on days [421], rounds won 2/3, worst-round odds in 100 at entry [100], rank 1 never
-  1          53         3         5          355         0         0        24/0         0      55
-       goal rows (day after joining, month-end check): report 67, lecture 67, mission 32, rank 1 never  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 26 days (level 1 now). Each level raises your odds in a fight.
-  [SECT-036] day 729: trial odds 8 in 100
-       contests (SIM-093): joined d30, entered on days [84, 429], rounds won 4/5, worst-round odds in 100 at entry [0, 83], rank 1 on day 401 after joining
-  2          53         3        35         2125         0         0        25/0        60      30
-       goal rows (day after joining, month-end check): perk 416, rank_mission never, realm 713, contribution 633  | top hint: Home to Qingshi (10d): Spring task: Gather 3 Village Mugwort
+       contests (SIM-093): joined d55, entered on days [427], rounds won 2/3, worst-round odds in 100 at entry [100], rank 1 never
+  1          53         4         5          355         0         0        24/0         0      55
+       goal rows (day after joining, month-end check): report 67, lecture 67, mission 32, rank 1 never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
+       contests (SIM-093): joined d30, entered on days [84, 421], rounds won 2/4, worst-round odds in 100 at entry [0, 39], rank 1 never
+  2          53         4         8          585         0         0        25/0         0      30
+       goal rows (day after joining, month-end check): report 67, lecture 95, mission 32, rank 1 never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
        contests (SIM-093): joined d30, entered on days [84, 421], rounds won 3/4, worst-round odds in 100 at entry [0, 100], rank 1 on day 393 after joining
-  3          53         3        27         2205         0         0        25/0        60      30
-       goal rows (day after joining, month-end check): perk 429, rank_mission never, realm never, contribution 606  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 29 days (level 1 now). Each level raises your odds in a fight.
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [-1, 431, 423]
-  rank 1 (contest champion): 2/3 seeds, median day after joining 401, days [-1, 401, 393]
+  3          53         4        27         2440         0         0        25/0        60      30
+       goal rows (day after joining, month-end check): perk 415, rank_mission never, realm never, contribution 591  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 29 days (level 1 now). Each level raises your odds in a fight.
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [-1, -1, 423]
+  rank 1 (contest champion): 1/3 seeds, median day after joining 393, days [-1, -1, 393]
 
 Sect year: blood_lotus_sect (home withered_bone_marsh), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-       contests (SIM-093): joined d24, entered on days [151, 511], rounds won 4/5, worst-round odds in 100 at entry [32, 99], rank 1 on day 489 after joining
-  1           0         3        16         1315         0         0        25/0        25      24
-       goal rows (day after joining, month-end check): perk 500, rank_mission never, realm never, contribution never  | top hint: The hall posts a year-end gathering in 6 days.
+       contests (SIM-093): joined d24, entered on days [151, 511], rounds won 3/5, worst-round odds in 100 at entry [32, 99], rank 1 never
+  1           0         4         5          300         0         0        25/0         0      24
+       goal rows (day after joining, month-end check): report 0, lecture 91, mission 0, rank 1 never  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 29 days (level 1 now). Each level raises your odds in a fight.
        contests (SIM-093): joined d24, entered on days [151, 511], rounds won 4/5, worst-round odds in 100 at entry [36, 100], rank 1 on day 489 after joining
-  2           0         3        14          860         0         0        25/0        30      24
-       goal rows (day after joining, month-end check): perk 500, rank_mission never, realm 688, contribution never  | top hint: Unseal Inner World in the artifact (O)
+  2           0         4        12          685         0         0        25/0        25      24
+       goal rows (day after joining, month-end check): perk never, rank_mission never, realm 493, contribution never  | top hint: Home to Qingshi (9d): Winter task: Land 2 Silver Carp
        contests (SIM-093): joined d24, entered on days [151, 511], rounds won 3/5, worst-round odds in 100 at entry [17, 100], rank 1 never
-  3           0         3         7          335         0         0        25/0         0      24
-       goal rows (day after joining, month-end check): report 0, lecture 84, mission 0, rank 1 never  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 26 days (level 1 now). Each level raises your odds in a fight.
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [513, 513, -1]
-  rank 1 (contest champion): 2/3 seeds, median day after joining 489, days [489, 489, -1]
+  3           0         4         7          335         0         0        25/0         0      24
+       goal rows (day after joining, month-end check): report 0, lecture 84, mission 0, rank 1 never  | top hint: Become friends: lend Old Monster Gui a hand (sorting scrolls, 1 day, favor 29/40).
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [-1, 513, -1]
+  rank 1 (contest champion): 1/3 seeds, median day after joining 489, days [-1, 489, -1]
 
 Sect year: myriad_treasure_pavilion (home fallen_star_market), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-       contests (SIM-093): joined d30, entered on days [241, 614], rounds won 4/4, worst-round odds in 100 at entry [73, 99], rank 1 on day 212 after joining
-  1          57         3        40         2565         0         1        25/0       136      30
-       goal rows (day after joining, month-end check): perk 592, realm never, contribution 511  | top hint: Practise Gold-Piercing Finger on the Techniques screen: level 2 in about 2 months and 14 days (level 1 now). Each level raises your odds in a fight.
-       contests (SIM-093): joined d30, entered on days [241, 601], rounds won 3/4, worst-round odds in 100 at entry [83, 100], rank 1 on day 572 after joining
-  2          64         3        16          705         0         0        25/0        24      30
-       goal rows (day after joining, month-end check): perk never, rank_mission never, realm never, contribution never  | top hint: Unseal Inner World in the artifact (O)
-       contests (SIM-093): joined d55, entered on days [241, 601], rounds won 2/4, worst-round odds in 100 at entry [61, 98], rank 1 never
-  3          57         3         5          375         0         0        24/0         0      55
+       contests (SIM-093): joined d30, entered on days [241, 601], rounds won 4/4, worst-round odds in 100 at entry [90, 99], rank 1 on day 212 after joining
+  1          57         4        40         2655         0         1        25/0       136      30
+       goal rows (day after joining, month-end check): perk 497, realm never, contribution 455  | top hint: Practise Gold-Piercing Finger on the Techniques screen: level 2 in about 2 months and 14 days (level 1 now). Each level raises your odds in a fight.
+       contests (SIM-093): joined d30, entered on days [241, 611], rounds won 4/4, worst-round odds in 100 at entry [83, 98], rank 1 on day 212 after joining
+  2          64         4        36         2480         0         1        24/1       128      30
+       goal rows (day after joining, month-end check): perk 257, rank_mission never, realm never, contribution 549  | top hint: Home to Qingshi (10d): Spring task: Gather 3 Village Mugwort
+       contests (SIM-093): joined d55, entered on days [241, 615], rounds won 2/4, worst-round odds in 100 at entry [61, 100], rank 1 never
+  3          57         4         5          375         0         0        24/0         0      55
        goal rows (day after joining, month-end check): report 71, lecture 71, mission 34, rank 1 never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [242, 602, -1]
-  rank 1 (contest champion): 2/3 seeds, median day after joining 572, days [212, 572, -1]
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [242, 242, -1]
+  rank 1 (contest champion): 2/3 seeds, median day after joining 212, days [212, 212, -1]
 
 
 ## first Foundation Establishment year (seeds 1-10)
@@ -2160,24 +2066,24 @@ Curious practiser: 10 seeds, 12 months
      4        2        3         4             -   40     2  259
      5        2        3         5           374   40     1  79
      6        2        3         4           329   42     1  240
-     7        2        3         4           724   40     4  197
+     7        2        3         4           713   36     2  197
      8        1        3         5           374   42     0  140
-     9        1        2         3             -   42     1  240
-    10        1        3         5           637   39     3  189
-  Medians: iron_fist level m3 2, m6 3, m12 5; first wolf win day 508 (4 seeds never); fights won 40, lost 2; QR3 day 197 (10/10 reached)
+     9        1        2         3             -   43     2  230
+    10        1        3         4           647   36     2  189
+  Medians: iron_fist level m3 2, m6 3, m12 4; first wolf win day 508 (4 seeds never); fights won 40, lost 2; QR3 day 197 (10/10 reached)
   --practise=true
   seed  fist@m3  fist@m6  fist@m12  wolf win day  won  lost  QR3
-     1        3        4         5           708   39     1  279
+     1        3        4         5           627   39     0  279
      2        3        4         4           638   36     3  240
-     3        3        3         4           522   41     2  259
-     4        3        4         5             -   36     2  260
-     5        3        4         5           363   39     1  79
+     3        3        3         5           534   42     2  179
+     4        3        4         5             -   41     0  260
+     5        3        4         5           363   40     1  79
      6        3        4         5           513   43     0  279
      7        3        4         5           509   39     1  261
      8        3        4         5           633   34     4  169
      9        3        3         4           742   42     1  335
     10        3        3         4           768   42     1  178
-  Medians: iron_fist level m3 3, m6 4, m12 5; first wolf win day 633 (1 seeds never); fights won 39, lost 1; QR3 day 260 (10/10 reached)
+  Medians: iron_fist level m3 3, m6 4, m12 5; first wolf win day 627 (1 seeds never); fights won 41, lost 1; QR3 day 260 (10/10 reached)
 
 ## first_hour_presses (hints player, seeds 1-10, 12 months)
 
@@ -2269,7 +2175,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_villag
   first_lesson            0/10          never              -          never              -
   first_friend_scene     10/10             43             63             93            139
   first_technique        10/10              3              3             10             10
-  first_gear              3/10             81             84            460            523
+  first_gear              2/10             81             81            510            510
   first_breakthrough     10/10             17             30             30             62
   sect_joined            10/10             17             30             30             62
 seed 1 first_win day 10
@@ -2313,7 +2219,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start withered_bone_
   first_lesson            0/10          never              -          never              -
   first_friend_scene     10/10             53             66            116            148
   first_technique        10/10              3              3             10             10
-  first_gear              3/10             85             87            434            439
+  first_gear              3/10             87             90            441            467
   first_breakthrough     10/10             20             27             39             54
   sect_joined            10/10             20             33             39             67
 seed 1 first_win day 14
@@ -2401,7 +2307,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start azure_peak)
   first_lesson            0/10          never              -          never              -
   first_friend_scene     10/10             51             69            118            156
   first_technique        10/10              3              3             10             10
-  first_gear              5/10             78             90            441            553
+  first_gear              5/10             81             90            460            564
   first_breakthrough     10/10             20             27             40             55
   sect_joined            10/10             20             33             40             68
 seed 1 first_win day 10
@@ -2445,7 +2351,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start fallen_star_ma
   first_lesson            0/10          never              -          never              -
   first_friend_scene     10/10             51             66            115            154
   first_technique        10/10              3              3             10             10
-  first_gear              1/10             81             81            588            588
+  first_gear              1/10             91             91            460            460
   first_breakthrough     10/10             20             33             40             77
   sect_joined            10/10             20             33             40             77
 seed 1 first_win day 10
@@ -2489,7 +2395,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
   first_lesson            0/10          never              -          never              -
   first_friend_scene     10/10             54             66            108            145
   first_technique        10/10              3              3             10             10
-  first_gear              4/10             82             84            434            535
+  first_gear              4/10             84             90            434            434
   first_breakthrough     10/10             20             27             33             54
   sect_joined            10/10             20             33             33             64
 
@@ -2510,6 +2416,6 @@ Rogue's first season (hints player, seeds 1-10, 180 days, start qingshi_village)
   Medians: first friend 57 (10/10); first style 75 (5/10); first fair win 24 (10/10); sect joined 24 (10/10); first report 34 (10/10); first lecture 101 (10/10)
   Most-shown hints the player could not act on (all seeds):
       68 x Goal: Learn a fighting style: Bai Qingwu in Azure Peak
-      47 x Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
-      39 x Sit with Bai Qingwu
+      48 x Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
+      37 x Sit with Bai Qingwu
 
