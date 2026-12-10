@@ -2,6 +2,15 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-10 12:10
+- 11 landed since 00:10 (SIM-103, QA-263, PERF-042, SIM-105, GFX-352, GFX-349b, PERF-043, GFX-351, C-481, GFX-348b,
+  SIM-106). Review at ffcabe7f, nothing filed. Claimed: SIM-104 (also an odd `-landed` branch, nothing on main), WU-721.
+- QA-263: no rank 2 in 5 years in any sect. Note `sect_year.gd`'s ladder "ready" checks contribution only, not the
+  Foundation gate, so "odds 0" may just be Qi Refining vs a Foundation examiner -> SECT-066 measures both gates first.
+- Planner shots: arrival T-poles, isle square, Waterfall Cave, Envoy slab, Herb Patch, Vault Seal, range rings -> GFX-349c;
+  Qingshi Winter striped fields, grey spare field, litter mounds -> GFX-354. New: SIM-107, C-483 (SIM-106 fixes 3 and 1),
+  PERF-044, SIM-108 (reviewer's hall density note), SIM-109, WU-722, GFX-356. SIM-106 fix 2 (lecture note item) not filed yet.
+
 ## Planner 2026-12-10 00:10
 - 10 landed since 12-07 19:14 (GFX-346, SIM-102, C-480, GFX-348 part, QA-245 part, GFX-349 part 1, SECT-064, C-479,
   GFX-350, WU-720). Workers idle 12-07 22:00 to 12-09 23:00 (usage) and earlier planner/reviewer runs did not happen.

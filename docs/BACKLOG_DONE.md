@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-10 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-480 | content | Per-sect `elder_lines` on sect, trial and contest cards; Pavilion elders are Shen Wuya (Core). Separate examiner -> C-481, SECT-065. |
+| SIM-102 | systems | A lend that raises favor no longer retires the sim's card line: tier-2 friend 10/10 seeds in all three starts (worst ~145 days). Visible progress -> SIM-105. |
+| GFX-346 | world-ui | 32-px icon area (16-px pack icons at 2x), dimmed pack gear silhouettes in empty slots. Shared food icons -> WU-721. |
+| WU-719 | world-ui | Join/report cards draw the sect's hall elder, the trial card the examiner, the contest the examiner as judge (sects.json `elders`). Card shots -> QA-262; elder lines -> C-480. |
+| GFX-347 | world-ui | Qingshi fields, Tian's plot and Herb Slope on pack soil (snow in Winter), shrine altar is the pack guardian statue. Winter fields read as white paper -> GFX-348; shrine roof, lit-stage shot -> QA-262. |
+| SIM-100 | systems | Pavilion hall is x1.32 qi vs Azure x3.75 (SIM-100-result.md); `--foundation-report`. Hall chamber -> SECT-064 (planner default). |
+| C-477 | content | Meridian cure pills in all three sect treasuries (150/200 contribution) and the Star-Dew stall; heal 240/200 days. Balance and treasury shot -> QA-263. |
+| C-476 | content | Rank 2 contribution x0.667 (azure 2000, blood 1650, pavilion 2350); reviewer refreshed sect year. 5-year rank-2 day -> QA-263. |
+| GFX-345 | world-ui | Marsh stones at village size, peak terraces/ledges as pack stones, sect gate crossbeam. Crystal Vein, arrival post -> GFX-349. |
 | GFX-344 | world-ui | Optional `look` on inheritance/meditation places with 13 pack sprites (reviewer: look test strict). Isle crop -> GFX-349; other shots -> QA-262. |
 | FOUND-008 | systems | Qi Refining failure costs 15% qi and never injures (`failure_injury_chance`); worst first-hour QR1 day 46 -> 38. |
 | GFX-343 | world-ui | Cave mound and ruins wall backdrops from the pack; `--fight-look` shot flag. River and props -> GFX-350. |

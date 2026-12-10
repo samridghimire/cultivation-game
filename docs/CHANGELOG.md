@@ -2,6 +2,13 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-10 [GFX-354b] Winter's snowy tufts and flowers gather beside trees and stones instead of covering paths.
+- 2026-12-10 [SIM-109] The test player earns the clinic's fee before treating an injury (sim tooling).
+- 2026-12-10 [GFX-359] Wooden button, tab and scrollbar skins from the art pack (not yet showing on screens, see GFX-359b).
+- 2026-12-10 [GFX-357] Mountain stones stand in staggered groups and terrace edges are small ledge stones.
+- 2026-12-10 [SIM-104b] A disciple on the road is told about the monthly duty in time to walk home for it.
+- 2026-12-10 [GFX-349d] Qingshi's herb beds, Old Well, shrine statue and cave abodes look like real places, not flat shapes.
+- 2026-12-10 [SECT-067] The rank-2 promotion examiner is beatable for a prepared new Foundation disciple.
 - 2026-12-10 [C-478] Qingming is also kept at the Withered Bone Marsh, the Lantern Festival also lights the Misty Forest.
 - 2026-12-10 [SIM-108] At your sect's hall the Next steps card's qi figures include the hall's quiet chamber.
 - 2026-12-10 [GFX-356] Women of the Azure Cloud Sect and the Myriad Treasure Pavilion wear their sect's robes.
