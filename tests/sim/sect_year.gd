@@ -75,7 +75,7 @@ func _run() -> void:
 			bus.sect_reported.connect(on_report)
 			bus.sect_promoted.connect(on_promo)
 			bus.message_posted.connect(on_msg)
-			var ladder_rec := {"ready": {}, "entries": [], "won": 0, "gates": {}}  # SIM-035
+			var ladder_rec := {"ready": {}, "entries": [], "won": 0, "gates": {}, "bouts": []}  # SIM-035
 			var contest_rec := {"days": [], "won": 0, "total": 0, "odds": []}  # SIM-093: contests entered, rounds, worst-round odds at entry
 			var on_bout := func(_sid: String, info: Dictionary) -> void:
 				contest_rec["total"] += 1
@@ -85,6 +85,12 @@ func _run() -> void:
 					contest_rec["days"].append(clock.total_days)
 					contest_rec["odds"].append(roundi(Guidance.contest_odds(gs.player, gs.data) * 100.0))
 					ladder_rec["entries"].append([clock.total_days, Sects.is_inner_contest(gs.player, gs.data)])
+					ladder_rec["bouts"].append([clock.total_days, Sects.is_inner_contest(gs.player, gs.data), 0, 0])  # C-485: day, inner, rounds fought, rounds won
+				if not ladder_rec["bouts"].is_empty():
+					var cur: Array = ladder_rec["bouts"][-1]
+					cur[2] += 1
+					if bool(info.get("won", false)):
+						cur[3] += 1
 				if bool(info.get("won", false)):
 					ladder_rec["won"] += 1
 			bus.sect_contest_bout.connect(on_bout)
@@ -306,6 +312,16 @@ func _print_ladder(sect_id: String, seed_n: int, rec: Dictionary, lr: Dictionary
 			inner += 1
 		else:
 			outer += 1
+	# C-485: each inner contest after promotion: days after rank 2, rounds won of rounds fought
+	var r2_day := -1
+	for p: Array in rec["promos"]:
+		if int(p[1]) == 2:
+			r2_day = int(p[0])
+	var inner_bits: PackedStringArray = []
+	for b: Array in lr["bouts"]:
+		if bool(b[1]) and r2_day >= 0:
+			inner_bits.append("d+%d %d/%d" % [int(b[0]) - r2_day, int(b[3]), int(b[2])])
+	print("       inner contests %s seed %d: rank 2 on day %d; entries after promotion [%s]" % [sect_id, seed_n, r2_day - joined, ", ".join(inner_bits)])
 	print("       ladder %s seed %d: promos [%s]; ready [%s]; trial losses at end %d; rank 2 held %d months, duty met %d short %d; contests entered outer %d inner %d, rounds won %d" % [sect_id, seed_n, ", ".join(promos), ", ".join(ready), int(lr.get("losses", 0)), int(e.get("rank_held", {}).get(2, 0)), int(e.get("rank_met", {}).get(2, 0)), int(e.get("rank_short", {}).get(2, 0)), outer, inner, int(lr["won"])])
 
 
