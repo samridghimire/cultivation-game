@@ -105,6 +105,16 @@ func _run() -> void:
 				src["rank_src"][rk] = int(src["rank_src"].get(rk, 0)) + d
 			if month_rep:
 				bus.message_posted.connect(on_src)
+			if args.has("--duty-trace"):  # SIM-104: why each duty-short month was short
+				FirstHour.duty_probe_on = true
+				FirstHour.duty_probe.clear()
+				bus.message_posted.connect(func(text: String, _cat: String = "") -> void:
+					if text.begins_with("You fell short of your sect duty"):
+						print("    SHORT %s s%d day %d: %s" % [sect_id.substr(0, 6), s, clock.total_days, text.substr(0, 60)])
+						for pr: Dictionary in FirstHour.duty_probe.slice(-4):
+							if int(pr["day"]) >= clock.total_days - 32:
+								print("        wk d%d left %d %d/%d at %s (home %d d) | %s" % [int(pr["day"]), int(pr["left"]), int(pr["progress"]), int(pr["duty"]), pr["region"], int(pr["home_days"]), pr["line"]])
+					)
 			var mrec := {"missions": 0, "days": 0}
 			var rows: Dictionary = {}  # SIM-029: goal row index -> absolute day first seen done
 			var day0: int = 0  # a new session restarts the clock at day 0
