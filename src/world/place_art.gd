@@ -129,6 +129,34 @@ static func rubble_rects(size: Vector2, region_id: String, season: String, seed:
 	return Scenery.rock_cluster(Rect2(-size / 2.0, size), tex.get_size(), Sprites.scale(), seed)
 
 
+## GFX-349c: a round isle: an earth blob (drawn by `draw_isle`) with 5 pack grass tufts and one flower on it; seeded.
+## Returns [{rect: Rect2 (centre-relative), key: String}].
+static func isle_tufts(size: Vector2, region_id: String, season: String, seed: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	for i in 6:
+		var kind := "decor_flower" if i == 5 else "decor_grass"
+		var tex := Sprites.for_place(kind, region_id, season)
+		if tex == null:
+			continue
+		var px := tex.get_size() * float(Sprites.scale())
+		var a := TAU * (float(i) + rng.randf_range(-0.2, 0.2)) / 6.0
+		var r := 0.0 if i == 5 else 0.55
+		var c := Vector2(cos(a) * size.x * 0.4 * r, sin(a) * size.y * 0.32 * r)
+		out.append({"rect": Rect2(c - Vector2(px.x / 2.0, px.y * 0.8), px), "key": kind, "tex": tex})
+	return out
+
+
+static func draw_isle(ci: CanvasItem, size: Vector2, region_id: String, season: String, seed: int) -> void:
+	var h := size / 2.0
+	ragged_ellipse(ci, Vector2(0, 4), h * Vector2(0.62, 0.5), Color(0.2, 0.15, 0.1, 0.55), seed)
+	ragged_ellipse(ci, Vector2.ZERO, h * Vector2(0.6, 0.48), Color("5a4a30"), seed + 1)
+	ragged_ellipse(ci, Vector2(0, -2), h * Vector2(0.5, 0.38), Color("4f6a3a"), seed + 2)
+	for t: Dictionary in isle_tufts(size, region_id, season, seed):
+		ci.draw_texture_rect(t["tex"], t["rect"], false)
+
+
 ## GFX-349b: eight pack stones in a ring (centred rect coordinates, ring radius 0.42 of the place) for a rift's base,
 ## back to front; empty when the region has no stone sprite.
 static func stone_ring_rects(size: Vector2, region_id: String, season: String, seed: int) -> Array[Rect2]:

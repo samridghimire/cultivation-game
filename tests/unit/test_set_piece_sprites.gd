@@ -36,3 +36,24 @@ func test_mossy_clearing_look_resolves_and_is_small() -> void:
 	var tex := Sprites.texture("place_meditation_moss")
 	assert_true(tex != null)
 	assert_true(tex.get_size().x * Sprites.scale() <= 48.0, "meditation sprite at village scale")
+
+
+## GFX-349c: the marsh isle is tufts on an earth blob (no tile crop), seeded and inside the place.
+func test_isle_tufts_stable_and_small() -> void:
+	var a := PlaceArt.isle_tufts(Vector2(100, 70), "withered_bone_marsh", "Spring", 7)
+	assert_true(a.size() >= 5, "tufts resolve")
+	assert_eq(a.size(), PlaceArt.isle_tufts(Vector2(100, 70), "withered_bone_marsh", "Spring", 7).size())
+	for t: Dictionary in a:
+		assert_true(absf((t["rect"] as Rect2).get_center().x) <= 50.0, "tuft inside the isle")
+	assert_true(Sprites.texture("place_meditation_isle") == null, "no square isle crop")
+
+
+func test_seal_slab_is_small() -> void:
+	var tex := Sprites.texture("place_secret_realm_seal")
+	assert_true(tex != null)
+	assert_true(tex.get_size().x * Sprites.scale() <= 40.0, "seal slab at most 40 px")
+
+
+func test_qi_glow_has_no_ground_ring() -> void:
+	var src := FileAccess.get_file_as_string("res://src/world/qi_spring_glow.gd")
+	assert_true(not src.contains("draw_arc"), "no debug ring")

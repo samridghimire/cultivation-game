@@ -140,3 +140,16 @@ func _friend_meditation_options() -> Array[Dictionary]:
 			"description": "+%d%% qi, favor +%d. Once every %d days." % [roundi((float(rules.get("qi_mult", 1.1)) - 1.0) * 100.0), int(rules.get("favor", 2)), int(rules.get("cooldown_days", 14))],
 			"action": GameState.request_friend_meditation.bind(id, qi_density), "keep_open": true})
 	return options
+
+
+## GFX-349c: the marsh isle is a round earth-and-tuft island, not a tile crop.
+func draw_generated_art() -> bool:
+	if art_look != "isle":
+		return false
+	PlaceArt.draw_isle(self, size, region_id, season, hash(display_name))
+	return true
+
+
+## GFX-349c: the isle has no sprite at all (it must not fall back to the plain meditation stump).
+func sprite_keys() -> PackedStringArray:
+	return PackedStringArray() if art_look == "isle" else super.sprite_keys()

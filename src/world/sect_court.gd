@@ -531,28 +531,18 @@ static func nudge_off_gate(pos: Vector2, g: Dictionary) -> Vector2:
 ## edge, upturned eave ends), a soft shadow on the road under it and the region's name on a board.
 static func draw_gate(ci: CanvasItem, g: Dictionary, font: Font) -> void:
 	var parts := gate_parts(g)
-	var roof: Color = g["color"]
 	var wood := Color("5a4030")
 	var dark := Color("2b2118")
-	var posts: Array = parts["posts"]
-	var band: Rect2 = parts["roof"]
-	var path: Rect2 = g["path"]
-	ci.draw_rect(Rect2(band.position.x - 2.0, path.position.y, band.size.x + 4.0, path.size.y), Color(0, 0, 0, 0.2))
-	# GFX-345: no tiled roof slab: a wood crossbeam with the sect colour as a small hanging cloth.
-	var beam_top := Rect2(band.position.x - 2.0, band.position.y, band.size.x + 4.0, 7.0)
-	ci.draw_rect(beam_top.grow(1.0), dark)
-	ci.draw_rect(beam_top, wood.lightened(0.1))
-	var cloth := Rect2(band.get_center().x - 7.0, band.position.y + 7.0, 14.0, minf(band.size.y - 7.0, 30.0))
-	ci.draw_rect(cloth.grow(1.0), dark)
-	ci.draw_rect(cloth, roof.lightened(0.1))
-	ci.draw_rect(Rect2(cloth.position.x, cloth.end.y - 4.0, cloth.size.x, 4.0), roof.darkened(0.3))
-	for post: Rect2 in posts:
-		_draw_post(ci, post, wood, dark)
-	for beam: Rect2 in parts["beams"]:  # GFX-310: a lintel over each post, with its sect-coloured end caps
-		ci.draw_rect(beam.grow(1.0), dark)
-		ci.draw_rect(beam, wood.lightened(0.1))
-		ci.draw_rect(Rect2(beam.position.x, beam.position.y, 6.0, beam.size.y), roof.lightened(0.2))
-		ci.draw_rect(Rect2(beam.end.x - 6.0, beam.position.y, 6.0, beam.size.y), roof.lightened(0.2))
+	# GFX-349c: no bare T-pole: the pack's wooden signpost (GFX-328's exit sign) at 2x stands beside the name plate.
+	var sign_tex := Sprites.texture("place_travel")
+	var board0: Rect2 = parts["stele"]
+	if sign_tex != null:
+		var k := float(Sprites.scale())
+		var sz := Vector2(sign_tex.get_size()) * k
+		ci.draw_texture_rect(sign_tex, Rect2(Vector2(board0.position.x - sz.x - 4.0, board0.end.y - sz.y), sz), false)
+	else:
+		for post: Rect2 in parts["posts"]:
+			_draw_post(ci, post, wood, dark)
 	var board: Rect2 = parts["stele"]
 	ci.draw_rect(board.grow(2.0), dark)
 	ci.draw_rect(board, wood.darkened(0.2))

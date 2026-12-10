@@ -1,7 +1,7 @@
 class_name QiSpringGlow
 extends Node2D
 ## GFX-215: where the qi pools. A meditation place or abode with qi_density > 1 gets 3-8 pale motes
-## rising from its footprint and a 2 px ground ring that breathes over 4 s. Draw-only; no redraw
+## rising from its footprint (GFX-349c: the ground ring is gone). Draw-only; no redraw
 ## while off screen; frozen under reduce_motion; the world skips it when Ambient effects is off.
 
 const MIN_MOTES := 3
@@ -80,11 +80,7 @@ func _draw() -> void:
 	var n := motes()
 	if n == 0:
 		return
-	var b := breath(_clock, reduce_motion)
-	var ring := Rect2(Vector2(-footprint.x * 0.55, footprint.y / 2.0 - 8.0), Vector2(footprint.x * 1.1, 14.0))
-	var c := MOTE_COLOR
-	c.a = 0.10 + 0.14 * b
-	draw_arc(ring.get_center(), ring.size.x / 2.0, 0.0, TAU, 40, c, 2.0)
+	# GFX-349c: no ground ring (it read as a debug circle); the rising motes alone mark the qi.
 	for i in n:
 		var m := mote_at(i, n, _clock, footprint, reduce_motion)
 		var col := MOTE_COLOR
