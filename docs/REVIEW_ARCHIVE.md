@@ -3145,3 +3145,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     (C-472 retunes those foes). Brother Heng is a mortal who refuses to strike in his spar lines, yet spars like any
     friend. SIM-097: no sim seed reaches rank 2 in 5 years (contribution 30-40% of the need); a design question for the
     planner. GFX-339's marsh reeds and SECT-063's contest card were not rendered by the workers; renders not re-viewed.
+- 2026-12-07 (reviewer, 2nd run): reviewed e8e8ce25..a06198bd (WU-717, GFX-338, GFX-341, SIM-098, GFX-342, GFX-340;
+  [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (all picks are
+  existing Ninja Adventure files); no SAVE_VERSION change.
+  - Fixed: GFX-342 ("the player looks like themselves everywhere") gave a woman the `player_f_` sheet only in the world;
+    the duel stage (`DuelStage.player_key`) and WU-717's sect vignettes/contest/trial arenas (`_pp()`) still drew the
+    male `player_` sheet. New `PlayerLook.sheet_prefix(c)` used by the world-independent screens; test added.
+  - Fixed: SIM-098's rest line said "it heals itself in N" even with several injuries; now "Or rest: healed in N."
+    (GUIDE-275's wording).
+  - Checked: GFX-340's `sprite_keys()` region/season variants only affect the base class (Npc/DeedGiver override);
+    rubble and square groups now use `decor_stone` everywhere, per spec. GFX-338's no-shared-sheet-per-region test and
+    the Faceset1 fallback. GFX-341's typo guard covers every `icon_*` key.
+  - Notes (not filed): SIM-098 only added a card line; the measured cause (sim idles with 5 stones vs an 80-stone
+    clinic; Meridian Rupture 450 / Damaged Meridians 250 stones, no sect-shop cure) is in its Follow-ups for the planner,
+    and no sim number moved. GFX-342's female world sprite, GFX-338's Qingshi/azure_peak shots and GFX-340's
+    fallen_star_market/open-rift shots were not rendered by the workers; renders not re-viewed by me.
