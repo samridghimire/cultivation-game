@@ -1829,17 +1829,17 @@ Sect year: blood_lotus_sect (home withered_bone_marsh), hints player, 730 days
 
 Sect year: myriad_treasure_pavilion (home fallen_star_market), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-       contests (SIM-093): joined d30, entered on days [241, 601], rounds won 2/3, worst-round odds in 100 at entry [0, 96], rank 1 on day 572 after joining
-  1          57         3        15         1220         0         0        25/0        32      30
-       goal rows (day after joining, month-end check): perk never, realm never, contribution never  | top hint: Practise Gold-Piercing Finger on the Techniques screen: level 2 in about 2 months and 14 days (level 1 now). Each level raises your odds in a fight.
-       contests (SIM-093): joined d30, entered on days [241, 601], rounds won 3/4, worst-round odds in 100 at entry [48, 98], rank 1 on day 572 after joining
-  2          64         3        12         1060         0         0        25/0        16      30
-       goal rows (day after joining, month-end check): perk 604, realm never, contribution never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
-       contests (SIM-093): joined d55, entered on days [241, 601], rounds won 2/4, worst-round odds in 100 at entry [17, 86], rank 1 never
+       contests (SIM-093): joined d30, entered on days [241, 616], rounds won 4/4, worst-round odds in 100 at entry [73, 99], rank 1 on day 212 after joining
+  1          57         3        38         2595         0         1        23/2       120      30
+       goal rows (day after joining, month-end check): perk 561, realm never, contribution 511  | top hint: Practise Gold-Piercing Finger on the Techniques screen: level 2 in about 2 months and 14 days (level 1 now). Each level raises your odds in a fight.
+       contests (SIM-093): joined d30, entered on days [241, 601], rounds won 3/4, worst-round odds in 100 at entry [83, 100], rank 1 on day 572 after joining
+  2          64         3        16          705         0         0        25/0        24      30
+       goal rows (day after joining, month-end check): perk never, rank_mission never, realm never, contribution never  | top hint: Unseal Inner World in the artifact (O)
+       contests (SIM-093): joined d55, entered on days [241, 601], rounds won 2/4, worst-round odds in 100 at entry [61, 98], rank 1 never
   3          57         3         5          375         0         0        24/0         0      55
-       goal rows (day after joining, month-end check): report 71, lecture 71, mission 34, rank 1 never  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 26 days (level 1 now). Each level raises your odds in a fight.
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [602, 602, -1]
-  rank 1 (contest champion): 2/3 seeds, median day after joining 572, days [572, 572, -1]
+       goal rows (day after joining, month-end check): report 71, lecture 71, mission 34, rank 1 never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [242, 602, -1]
+  rank 1 (contest champion): 2/3 seeds, median day after joining 572, days [212, 572, -1]
 
 
 ## first Foundation Establishment year (seeds 1-10)
