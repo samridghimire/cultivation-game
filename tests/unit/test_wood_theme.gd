@@ -64,3 +64,19 @@ func test_inventory_tabs_use_tab_skin() -> void:
 	var pills := s._tabs.get_node("Pills") as Button
 	assert_true(all.get_theme_stylebox("normal") != pills.get_theme_stylebox("normal"), "selected tab differs from the others")
 	s.free()
+
+
+func test_nine_slice_centres_are_plain() -> void:
+	# REVIEW: a 9-slice stretches its centre, so a skin whose centre holds an inner frame (the pack's 16x12 tab_unselected)
+	# draws wide dark bands under the text. Every button/tab skin's centre must be one colour.
+	for key in ["ui_button_normal", "ui_button_hover", "ui_button_pressed", "ui_button_disabled", "ui_tab", "ui_tab_selected"]:
+		var img := Sprites.texture(key).get_image()
+		img.decompress()
+		var m := Sprites.margin(key, 3)
+		var first := img.get_pixel(m, m)
+		var plain := true
+		for y in range(m, img.get_height() - m):
+			for x in range(m, img.get_width() - m):
+				if not img.get_pixel(x, y).is_equal_approx(first):
+					plain = false
+		assert_true(plain, "%s: 9-slice centre is one colour" % key)

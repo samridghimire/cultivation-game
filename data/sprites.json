@@ -310,7 +310,7 @@
 		"ui_button_hover": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/button_hover.png", "margin": 3, "pack": "ninja_adventure"},
 		"ui_button_pressed": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/button_pressed.png", "margin": 3, "pack": "ninja_adventure"},
 		"ui_button_disabled": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/button_disabled.png", "margin": 3, "pack": "ninja_adventure"},
-		"ui_tab": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/tab_unselected.png", "margin": 3, "pack": "ninja_adventure"},
+		"ui_tab": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/button_normal.png", "margin": 3, "pack": "ninja_adventure"},
 		"ui_tab_selected": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/button_hover.png", "margin": 3, "pack": "ninja_adventure"},
 		"ui_scroll_grabber": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/v_slidder_grabber.png", "margin": 3, "pack": "ninja_adventure"},
 		"ui_panel": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/nine_path_bg.png", "margin": 4, "pack": "ninja_adventure"},
