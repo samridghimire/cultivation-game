@@ -1881,14 +1881,14 @@ New days per month (median over seeds): 8 7 6 4 3 3 2 1 1 0 1 0 1 0 2 4 1 2 2 2 
   longest 2: seed 1, days 434-561 (127 days), months 15-19, actions: meditate,explore,contest,heal
   longest 3: seed 9, days 483-607 (124 days), months 17-21, actions: meditate,explore
 
-Hints player: 1480 weeks, 890 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 210, "sect_report": 10, "contest": 30, "teacher": 10, "explore": 27, "lecture": 40, "lend": 27, "congratulate": 8, "heal": 28, "unseal": 34, "spar": 10, "outing": 20, "home_call": 2, "heal_far": 7, "breakthrough": 8, "armor": 5, "season_task": 1, "trial": 3, "manual": 1 }
-  unactionable x839: Lecture at the Azure Cloud Hall: this
+Hints player: 1480 weeks, 893 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 209, "sect_report": 10, "contest": 30, "teacher": 10, "explore": 27, "lecture": 40, "lend": 27, "congratulate": 8, "heal": 26, "unseal": 34, "spar": 10, "outing": 21, "home_call": 2, "heal_far": 7, "breakthrough": 7, "armor": 5, "season_task": 1, "trial": 3, "manual": 1 }
+  unactionable x841: Lecture at the Azure Cloud Hall: this
   unactionable x548: Goal: Learn a fighting style: Bai Qingwu in Azure Peak
   unactionable x151: Qingshi (Nd): task, Land N Silver Carp
   unactionable x149: Goal: Learn a body art and wear armor
-  unactionable x146: Goal: Win a fight against a Foundation foe
-  acted x48: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
-  acted x42: Sect mission ready: Drive Off the Fog-Antler Stag (N contribution to t
+  unactionable x147: Goal: Win a fight against a Foundation foe
+  acted x47: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
+  acted x41: Sect mission ready: Drive Off the Fog-Antler Stag (N contribution to t
   acted x36: Your sect duty is N / N contribution with N days left this month. Swee
   acted x35: Sect mission ready: Escort Mortal Villagers (N contribution to the nex
   acted x30: Lecture at the Azure Cloud Hall: this
