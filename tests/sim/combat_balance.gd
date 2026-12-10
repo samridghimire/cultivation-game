@@ -265,10 +265,16 @@ static func _add_sect_trials(data: GameData, out: Array[Dictionary]) -> void:
 ## the player's choice, so they are optional; each round's `power_mults` scaling is not modelled here.
 static func _add_sect_contests(data: GameData, out: Array[Dictionary]) -> void:
 	for sect_id: String in data.sects:
-		var foes: Array = (data.sects[sect_id] as SectDef).contest.get("foes", [])
+		var def := data.sects[sect_id] as SectDef
+		var foes: Array = def.contest.get("foes", [])
 		for i in foes.size():
 			if data.enemies.has(String(foes[i])):
 				out.append({"enemy": String(foes[i]), "source": "contest %s round %d" % [sect_id, i + 1], "realm_index": 1, "stage": 0, "forced": false, "optional": true})
+		# C-472: the inner contest's foes (rank 2+ disciples, Foundation Establishment).
+		var inner: Array = def.inner_contest.get("foes", [])
+		for i in inner.size():
+			if data.enemies.has(String(inner[i])):
+				out.append({"enemy": String(inner[i]), "source": "contest %s inner round %d" % [sect_id, i + 1], "realm_index": 2, "stage": 0, "forced": false, "optional": true})
 
 
 ## Win rates at the first realm an appearance allows: a typical player entering
