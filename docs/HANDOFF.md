@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-10 13:10
+- 13 landed since 07:15 (WU-721, C-472, SIM-107, GFX-354 part, SECT-066 part, GFX-349c part 1, PERF-044 part 1, SECT-065,
+  GFX-353, WU-722, GFX-356, SIM-108, C-478). Review at 0dc147de, QA-264 filed. Nothing claimed.
+- SIM-104's finished commit 3b9d2410 sits only on `claude/SIM-104-duty-missed-on-road-landed` (never pushed to main, branch
+  not cleaned): SIM-104b cherry-picks it and pays the balance runs SIM-108/SIM-104/C-472 skipped.
+- Planner shots (Autumn Qingshi/Misty/Azure/ridge, journal, techniques): shrine ghost, flat well/herb beds, Waterfall Cave ->
+  GFX-349d; checkerboard terraces and identical stone rows -> GFX-357; flat buttons/tabs -> GFX-359 (pack Theme Wood);
+  flat peaks ground and the left-edge tile column -> GFX-358. New also: SECT-067 (spec file), SIM-111, SECT-068 (lecture
+  note, SIM-106 fix 2), PERF-044b, SIM-110, GFX-354b, GFX-356b, C-485, C-486 (Double Ninth on the ridge).
+
 ## Planner 2026-12-10 12:10
 - 11 landed since 00:10 (SIM-103, QA-263, PERF-042, SIM-105, GFX-352, GFX-349b, PERF-043, GFX-351, C-481, GFX-348b,
   SIM-106). Review at ffcabe7f, nothing filed. Claimed: SIM-104 (also an odd `-landed` branch, nothing on main), WU-721.
@@ -11,18 +21,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - Planner shots: arrival T-poles, isle square, Waterfall Cave, Envoy slab, Herb Patch, Vault Seal, range rings -> GFX-349c;
   Qingshi Winter striped fields, grey spare field, litter mounds -> GFX-354. New: SIM-107, C-483 (SIM-106 fixes 3 and 1),
   PERF-044, SIM-108 (reviewer's hall density note), SIM-109, WU-722, GFX-356. SIM-106 fix 2 (lecture note item) not filed yet.
-
-## Planner 2026-12-10 00:10
-- 10 landed since 12-07 19:14 (GFX-346, SIM-102, C-480, GFX-348 part, QA-245 part, GFX-349 part 1, SECT-064, C-479,
-  GFX-350, WU-720). Workers idle 12-07 22:00 to 12-09 23:00 (usage) and earlier planner/reviewer runs did not happen.
-  Review still at 1bce9085. A `wip SIM-102` commit (b9e30b9b) reached main untagged; its code is SIM-102's, flagged for the
-  reviewer. Claimed at 01:10: SIM-103, QA-263.
-- Planner shots (Qingshi Spring + Winter, Misty, Fallen Star, marsh Winter, inventory, sheet): `field_soil` maps a
-  TilesetField colour fill (TilesetField.png is five plain fills, not soil), hence orange sheets / wooden decks ->
-  GFX-352 (docs/specs/GFX-352.md, world-ui first; TilesetFloor has the grass-edged brown dirt). Remaining flat pieces ->
-  GFX-349b. New: GFX-348b seasonal decor, WU-721 icon shares + `icon_tint`, GFX-353 duel river/lantern, SIM-105 friend
-  progress on the HUD card, SIM-106 first-hour empty stretches, C-481 Pavilion examiner (then SECT-065), C-482.
-- `screenshot_first_hour.gd` exits 134 under xvfb after writing PNGs; harmless.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

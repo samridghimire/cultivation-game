@@ -2,6 +2,19 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-10 [C-478] Qingming is also kept at the Withered Bone Marsh, the Lantern Festival also lights the Misty Forest.
+- 2026-12-10 [SIM-108] At your sect's hall the Next steps card's qi figures include the hall's quiet chamber.
+- 2026-12-10 [GFX-356] Women of the Azure Cloud Sect and the Myriad Treasure Pavilion wear their sect's robes.
+- 2026-12-10 [WU-722] A friend's page in the village book shows a bar toward the next friendship tier.
+- 2026-12-10 [GFX-353] The duel stage's river is pack water tiles, icy in Winter.
+- 2026-12-10 [SECT-065] A sect's examiner can no longer silently be its hall elder.
+- 2026-12-10 [PERF-044] The Next steps card skips and remembers its untried-things scan.
+- 2026-12-10 [GFX-349c] Region arrival posts are wooden signposts, Pure Lotus Isle is a grassy islet, the Vault Seal a stone tablet; no debug rings round meditation spots.
+- 2026-12-10 [SECT-066] Measured why nobody reaches sect rank 2 (the examiner was unbeatable) and added a per-rank examiner ease.
+- 2026-12-10 [GFX-354] Qingshi in Winter: short snow drifts on the fields, the spare field is earth again.
+- 2026-12-10 [SIM-107] "Learn a fighting style" names who teaches one nearby, how far and for how much.
+- 2026-12-10 [C-472] The inner sect contest is fought against fellow disciples, not bandits and debt collectors.
+- 2026-12-10 [WU-721] Foods that shared one icon now look different in the bag and shops.
 - 2026-12-10 [SIM-106] Measured the first hour's empty stretches (sim tooling; three fixes proposed).
 - 2026-12-10 [GFX-348b] Autumn and winter tufts, flowers and rocks in every start region.
 - 2026-12-10 [C-481] The Myriad Treasure Pavilion has its own examiner, Appraiser Tao Huaijin.

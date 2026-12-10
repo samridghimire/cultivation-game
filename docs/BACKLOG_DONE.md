@@ -6,6 +6,19 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-10 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-344 | world-ui | Optional `look` on inheritance/meditation places with 13 pack sprites (reviewer: look test strict). Isle crop -> GFX-349; other shots -> QA-262. |
+| FOUND-008 | systems | Qi Refining failure costs 15% qi and never injures (`failure_injury_chance`); worst first-hour QR1 day 46 -> 38. |
+| GFX-343 | world-ui | Cave mound and ruins wall backdrops from the pack; `--fight-look` shot flag. River and props -> GFX-350. |
+| GFX-335 | world-ui | Peaks: autumn pines and winter snow-capped boulders. Unsnowed decor stones/terraces, ridge/market shots -> GFX-348. |
+| SIM-099 | systems | Misty's slow first stage is breakthrough luck (0.79 Pseudo-Root roll, 30-day retries); Foundation median 607 / worst 1000 printed. Gentler first gate -> FOUND-008. |
+| C-457 | content | 42 more defeat lines (Qingshi to the ridge); 65 foes still without, Core+ and trial foes -> C-479. |
+| C-475 | content | Every friend field filled for ten NPCs; Heng spars by blocking and teaching. Festivals outside three regions -> C-478. |
+| SIM-101 | systems | Rank 1+ card lists the rank goal second and the sim does the best mission: Azure 5y contribution ~1000 -> 3000-3600 (SIM-101-result.md). Earn rate ~700-1000/yr -> C-476; duty-short months -> SIM-104. |
+| WU-718 | world-ui | Contest arena name plate under the foe; bout results say "<Name>, <style>". Elder sheets in vignettes -> WU-719. |
+| QA-261 | qa | test_decor_keepout: decor clear of places, paths and exits in six regions (all seasons); Qingshi square stones halved. |
+| GFX-340 | world-ui | Pack stumps/cave/stone door/cleft/rift/seal/gate/pavilion for set pieces; village-size decor stones. One sprite per kind -> GFX-344; marsh boulders -> GFX-345; fallen star/open-rift shots -> QA-262. |
+| GFX-342 | world-ui | Female pack sheet `player_f_*` and gendered pack faces on the sheet, creation, friend card and HUD chip (reviewer: duel stage and sect cards too). Shots owed -> QA-262. |
+| SIM-098 | systems | Injury report in sect_year; "Or rest: healed in N." when the clinic is unaffordable. Sim earning the cure -> SIM-103; cure prices -> C-477. |
 | GFX-341 | world-ui | Pack icons for the 11 missing icon kinds and 55 items; typo guard test. |
 | GFX-338 | world-ui | Twelve named NPCs get their own pack sheet and face; no two share a sheet in a region. |
 | WU-717 | world-ui | Sect vignettes, contest and trial arenas draw the pack player and sect disciple sheets at integer zoom. foe_name label -> WU-718; elder sheets, kneel pose noted. |
