@@ -121,8 +121,67 @@ static func theme() -> Theme:
 		t.set_stylebox("grabber", type, _box(ACCENT.darkened(0.45), ACCENT.darkened(0.45), 0, 3, 0))
 		t.set_stylebox("grabber_highlight", type, _box(ACCENT.darkened(0.2), ACCENT.darkened(0.2), 0, 3, 0))
 		t.set_stylebox("grabber_pressed", type, _box(ACCENT, ACCENT, 0, 3, 0))
+	_add_wood_buttons(t)
 	_theme = t
 	return t
+
+
+## GFX-359: the sprite keys of the pack's wood button/tab/scrollbar skins (each resolves to a 9-slice texture).
+const WOOD_KEYS: Array[String] = ["ui_button_normal", "ui_button_hover", "ui_button_pressed", "ui_button_disabled",
+		"ui_tab", "ui_tab_selected", "ui_scroll_grabber"]
+## Dark text for the orange wood buttons (white on them reads poorly).
+const WOOD_TEXT := Color("2a160c")
+
+
+## A 9-sliced StyleBoxTexture of sprite `key`, or null when the key does not resolve.
+static func wood_box(key: String, margin_x: float = 10.0, margin_y: float = 4.0) -> StyleBoxTexture:
+	var tex := Sprites.texture(key)
+	if tex == null:
+		return null
+	var tb := StyleBoxTexture.new()
+	tb.texture = tex
+	tb.set_texture_margin_all(float(Sprites.margin(key, 3)))
+	tb.content_margin_left = margin_x
+	tb.content_margin_right = margin_x
+	tb.content_margin_top = margin_y
+	tb.content_margin_bottom = margin_y
+	return tb
+
+
+## GFX-359: gives a tab button the wood tab skin (the selected one the lighter plank); no-op when the keys do not resolve.
+static func style_tab(b: Button, selected: bool) -> void:
+	var box := wood_box("ui_tab_selected" if selected else "ui_tab")
+	if box == null:
+		return
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, box)
+
+
+## GFX-359: Button (and so the tab buttons) in the wood skin when the keys resolve; the default flat boxes otherwise.
+## Focus stays a bright ACCENT outline drawn over the texture.
+static func _add_wood_buttons(t: Theme) -> void:
+	var normal := wood_box("ui_button_normal")
+	if normal != null:
+		var ring := _box(Color(0, 0, 0, 0), ACCENT, 3, 3, 10)
+		ring.draw_center = false
+		t.set_stylebox("normal", "Button", normal)
+		t.set_stylebox("focus", "Button", ring)
+		var hover := wood_box("ui_button_hover")
+		var pressed := wood_box("ui_button_pressed")
+		var disabled := wood_box("ui_button_disabled")
+		t.set_stylebox("hover", "Button", hover if hover != null else normal)
+		t.set_stylebox("pressed", "Button", pressed if pressed != null else normal)
+		t.set_stylebox("hover_pressed", "Button", pressed if pressed != null else normal)
+		t.set_stylebox("disabled", "Button", disabled if disabled != null else normal)
+		for c in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
+			t.set_color(c, "Button", WOOD_TEXT)
+		t.set_color("font_pressed_color", "Button", Color.WHITE)
+		t.set_color("font_hover_pressed_color", "Button", Color.WHITE)
+		t.set_color("font_disabled_color", "Button", Color("d8cbb0"))
+	var grab := wood_box("ui_scroll_grabber", 0.0, 0.0)
+	if grab != null:
+		for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
+			t.set_stylebox(state, "VScrollBar", grab)
 
 
 static func _box(bg: Color, border: Color, width: int, radius: int, margin: int) -> StyleBoxFlat:

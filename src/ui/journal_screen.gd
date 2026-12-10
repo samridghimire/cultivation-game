@@ -108,6 +108,7 @@ func set_page(page: String) -> void:
 		if tab.name == "CalendarTab":
 			continue
 		(tab as Button).modulate = Color.WHITE if tab.name == "Tab_" + page else DIM
+		UIStyle.style_tab(tab as Button, tab.name == "Tab_" + page)
 	_scroll.scroll_vertical = 0
 	# WU-613: a tab that holds the focus ring follows the page (open() then set_page("sect") used to leave it on Today).
 	if is_inside_tree() and get_viewport().gui_get_focus_owner() in _tabs.get_children():
