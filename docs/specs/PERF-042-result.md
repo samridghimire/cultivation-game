@@ -46,3 +46,50 @@ Proposed fix (PERF-043), output identical:
   equals the full scan for the six regions).
 Expected: fallen_star 470 -> ~60-100 ms, qingshi/myriad ~190 -> ~30 ms, azure first_combat_hint shares the fix.
 `_untried_hint` (33 ms flat) is a second target: it likely scans all items/recipes; gate it behind its cheap condition.
+
+# PERF-044b: the cold card, measured again
+
+Same tool as PERF-042 (`hint_cost.gd`, plain and `-- --cold`), run once on main (after PERF-043 and PERF-044 part 1) and once
+on 1d9b70be^ (before PERF-043, with today's hint_cost.gd copied in). Single runs on a shared container: +-15% noise.
+
+## Whole-card cold `hints()` call (ms)
+
+| region | before PERF-043 | main |
+|---|---|---|
+| azure_peak | 120.010 | 132.605 |
+| fallen_star_market | 433.172 | 447.597 |
+| misty_forest | 41.028 | 30.079 |
+| myriad_peaks_ridge | 73.267 | 63.984 |
+| qingshi_village | 103.691 | 78.259 |
+| withered_bone_marsh | 26.427 | 43.793 |
+
+## Top 4 builders per region (inclusive cold ms)
+
+| region | before PERF-043 | main |
+|---|---|---|
+| azure_peak | first_combat_hint 187, first_gear_hint 76, quiet_first_hint 73, fair_fights 35 | first_combat_hint 196, first_gear_hint 77, quiet_first_hint 75, fair_fights 35 |
+| fallen_star_market | quiet_first_hint 399, first_gear_hint 330, fair_fights 49, best_buy_line 25 | quiet_first_hint 355, first_gear_hint 335, fair_fights 57, best_buy_line 28 |
+| misty_forest | fair_fights 45, _untried_hint 44, quiet_first_hint 5, gear_elsewhere_line 3 | _untried_hint 46, fair_fights 29, quiet_first_hint 5, gear_elsewhere_line 4 |
+| myriad_peaks_ridge | first_gear_hint 134, quiet_first_hint 129, fair_fights 12, best_buy_line 6 | quiet_first_hint 143, first_gear_hint 98, fair_fights 16, best_buy_line 10 |
+| qingshi_village | quiet_first_hint 197, first_gear_hint 177, fair_fights 42, _untried_hint 31 | quiet_first_hint 177, first_gear_hint 166, _untried_hint 45, fair_fights 39 |
+| withered_bone_marsh | fair_fights 37, _untried_hint 35, best_buy_line 4, quiet_first_hint 4 | fair_fights 33, _untried_hint 26, best_buy_line 4, quiet_first_hint 3 |
+| qingshi_village Foundation sect | first_gear_hint 112, quiet_first_hint 108, first_combat_hint 81, _untried_hint 30 | quiet_first_hint 158, first_combat_hint 104, first_gear_hint 95, fair_fights 33 |
+
+## Reading
+
+- PERF-043's stat-block dedupe changed nothing measurable: Fallen Star first_gear_hint 330 ms before, 335 ms now. The
+  ~10 grade-1 offers there each give a *different* stat block, so every probe still runs one full `fair_fights` (~33 ms).
+- `first_combat_hint` does not rate offers: it only calls `first_combat_manual` (merchant stock and item-source scan,
+  memoised per region/realm). Its cold cost (196 ms at Azure Peak, 104 ms Foundation sect) is that scan, not fair_fights, so
+  PERF-043's `Combat.rating_key` dedupe does not apply to it and was not added.
+- Target missed: Fallen Star cold card is 448 ms (target < 300; PERF-042 had 432).
+
+## Top 3 builders by ms (Fallen Star, the worst region)
+1. quiet_first_hint 355 ms (inclusive: it calls first_gear_hint, so mostly the same cost; in the real card the second call hits the memo)
+2. first_gear_hint 335 ms (offers x fair_fights)
+3. fair_fights 57 ms (best_buy_line 28 and _untried_hint 26 follow)
+
+## Follow-up proposals
+- first_gear: probe only the foes already in `base` with `Combat.win_chance` (skip the roster/route work of `_fair_fights_uncached`),
+  keeping a test that the winner equals the full scan for the six regions; or rate probes with QUICK_SAMPLES first and re-rate only the leader at full samples.
+- first_combat_manual: the cold scan (`Items.has_known_source`/`sources` per technique) is 100-200 ms at Azure Peak; precompute sources once per GameData.
