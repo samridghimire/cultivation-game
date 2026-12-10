@@ -4647,7 +4647,16 @@ func test_fighting_style_goal_names_teacher() -> void:
 	var step := Guidance.style_goal_step(c, d, flags, "qingshi_village", gs.npcs, gs.npc_favor, 10)
 	assert_true(step.begins_with(": Hunter Ma in "), step)
 	var far := Guidance.style_goal_step(c, d, flags, "withered_bone_marsh", gs.npcs, gs.npc_favor, 10)
-	assert_true(far == "" or far.contains("d)") or far.contains("stones"), far)
+	assert_eq(far, ": Hunter Ma in Qingshi (favor 0/15)", "SIM-111: the locked teacher shows the favor gap")
+	assert_eq(step, far, "same figure at home")
+	# SIM-111: an affordable manual in reach beats the locked teacher.
+	c.add_item("spirit_stone", 5000)
+	var rich := Guidance.style_goal_step(c, d, flags, "qingshi_village", gs.npcs, gs.npc_favor, 10)
+	assert_eq(rich, ": Merchant Sun in Qingshi (15 stones)", "SIM-111: a manual you can buy beats the locked teacher")
+	# SIM-111: favor met -> the teacher is usable, no gap figure.
+	c.add_item("spirit_stone", -5000)
+	gs.npc_favor["hunter_ma"] = 15
+	assert_false(Guidance.style_goal_step(c, d, flags, "qingshi_village", gs.npcs, gs.npc_favor, 10).contains("favor"))
 	assert_eq(Guidance.style_goal_step(c, d, flags, "qingshi_village", {}, {}, 10), "", "no people: nobody to name")
 	c.techniques = {"iron_fist": 1}
 	assert_eq(Guidance.style_goal_step(c, d, flags, "qingshi_village", gs.npcs, gs.npc_favor, 10), "", "a known style: no line")

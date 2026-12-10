@@ -1173,6 +1173,14 @@ static func compact_goal(goal_line: String, data: GameData) -> String:
 	line = line.replace("Goal: Talk to ", "Goal: See ")
 	if line.length() <= SHORT_GOAL_CHARS:
 		return line
+	# SIM-111: a locked teacher's favor figure outranks the place name.
+	var gap_re := RegEx.new()
+	gap_re.compile(" in [^(:]+ (\\(favor \\d+/\\d+\\))$")
+	var gm := gap_re.search(line)
+	if gm != null:
+		line = line.substr(0, gm.get_start()) + " " + gm.get_string(1)
+		if line.length() <= SHORT_GOAL_CHARS:
+			return line
 	# GUIDE-285: the manual step ("...: buy Cloud-Parting Palm at the Pedlar, 40 stones") lives in the hints; the row keeps the goal whole.
 	if line.contains("Learn your first technique: "):
 		return line.get_slice("Learn your first technique", 0) + "Learn your first technique"
@@ -8861,6 +8869,7 @@ static func style_goal_step(c: CharacterData, data: GameData, flags: Dictionary,
 	var at := ""
 	var days := 0
 	var price := 0
+	var gap := ""
 	if not src.is_empty():
 		who = String(src["who"])
 		at = String(src["region_id"])
@@ -8874,12 +8883,16 @@ static func style_goal_step(c: CharacterData, data: GameData, flags: Dictionary,
 			who = String(t["name"])
 			at = String(t["region_id"])
 			days = int(t["days"])
+			if int(t["favor"]) < int(t["need"]):  # SIM-111: the gap, not just the name
+				gap = " (favor %d/%d)" % [int(t["favor"]), int(t["need"])]
 	if who == "":
 		var found := first_combat_manual(c, data, region_id)
 		var short := int(found.get("price", 0)) - c.item_count("spirit_stone") if not found.is_empty() else 0
 		return ": %d more stones" % short if short > 0 else ""
 	var place := Places.short_region_name(data, at)
 	var out := ": %s in %s" % [who, place]
+	if gap != "":
+		return out + gap
 	if days > 0:
 		out += " (%dd%s)" % [days, ", %d stones" % price if price > 0 else ""]
 	elif price > 0:
