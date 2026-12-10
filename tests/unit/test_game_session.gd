@@ -331,6 +331,28 @@ func test_attend_lecture_once_a_month() -> void:
 	gs.end_session()
 
 
+## SECT-068: the first lecture of a sect leaves a lesson note, once; the hint names it only before.
+func test_first_lecture_gives_lesson_note_once() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var clock := _root().get_node("GameClock")
+	c.alignment = 0
+	gs.join_sect("blood_lotus_sect")
+	assert_true(Sects.lecture_gift_pending(c, gs.data))
+	assert_true(Guidance._lecture_hint(c, gs.data, clock.total_days).contains("lesson note"))
+	gs.attend_lecture()
+	assert_eq(c.item_count("lesson_note_blood"), 1)
+	assert_true(bool(c.sect.get("lecture_gift_taken", false)))
+	assert_false(Sects.lecture_gift_pending(c, gs.data))
+	clock.total_days += 31
+	assert_false(Guidance._lecture_hint(c, gs.data, clock.total_days).contains("lesson note"))
+	gs.attend_lecture()
+	assert_eq(c.item_count("lesson_note_blood"), 1, "no second gift next month")
+	c.sect.erase("lecture_gift_taken")  # an older save has no key
+	assert_true(Sects.lecture_gift_pending(c, gs.data))
+	gs.end_session()
+
+
 ## RV-013: a lecture at a bottleneck says so instead of "(+0 qi)".
 func test_attend_lecture_at_bottleneck_message() -> void:
 	var c := _start()

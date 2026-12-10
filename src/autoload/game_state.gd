@@ -4205,6 +4205,8 @@ func attend_lecture() -> void:
 		EventBus.post("%s (+%d qi)" % [scene, int(result["qi"])], "progress")
 	else:
 		EventBus.post(scene, "progress")
+	if String(result.get("gift_item", "")) != "":  # SECT-068
+		EventBus.post("%s (+1 %s)" % [result["gift_line"], data.items[result["gift_item"]]["name"]], "progress")
 	var insight_name := ""
 	if result["insight_id"] != "":
 		var insight: Dictionary = Dao.def_of(data, result["insight_id"])

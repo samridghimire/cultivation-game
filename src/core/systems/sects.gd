@@ -1281,6 +1281,14 @@ static func check_lecture(c: CharacterData, data: GameData, total_days: int) -> 
 	return ""
 
 
+## SECT-068: true while this sect's first-lecture gift has not been handed out to `c` yet.
+static func lecture_gift_pending(c: CharacterData, data: GameData) -> bool:
+	if c.is_rogue() or bool(c.sect.get("lecture_gift_taken", false)):
+		return false
+	var gift: Dictionary = lecture_def(c, data).get("first_gift", {})
+	return not gift.is_empty() and String(gift.get("item", "")) != ""
+
+
 ## Attends the lecture: qi_days of qi at `density`, and maybe a glimpse of the
 ## first listed insight not yet known. Returns {ok, reason, name, days, qi, insight_id}.
 static func attend_lecture(c: CharacterData, data: GameData, rng: RandomNumberGenerator, total_days: int, density: float = 1.0) -> Dictionary:
@@ -1298,6 +1306,14 @@ static func attend_lecture(c: CharacterData, data: GameData, rng: RandomNumberGe
 			qi_capped = true
 		else:
 			qi = int(Cultivation.cultivate(c, data, qi_days, density)["qi_gained"])
+	var gift_item := ""
+	var gift_line := ""
+	if lecture_gift_pending(c, data):  # SECT-068: the first lecture of each sect leaves a lesson note
+		var gift: Dictionary = lecture.get("first_gift", {})
+		gift_item = String(gift["item"])
+		gift_line = String(gift.get("line", "")).replace("{elder}", String(lecture.get("elder", "the elder")))
+		c.add_item(gift_item, 1)
+		c.sect["lecture_gift_taken"] = true
 	var chance := float(lecture.get("insight_chance", 0.0)) + 0.005 * maxf(0.0, c.attribute("comprehension") - 10.0)
 	var insight_id := ""
 	if rng.randf() < chance:
@@ -1305,7 +1321,7 @@ static func attend_lecture(c: CharacterData, data: GameData, rng: RandomNumberGe
 			if Dao.level(c, id) <= 0 and Dao.gain_levels(c, data, id) > 0:
 				insight_id = id
 				break
-	return {"ok": true, "reason": "", "line": lecture_line(lecture, _month_index(total_days)), "name": String(lecture.get("name", "the lecture")), "days": int(lecture.get("days", 1)), "qi": qi, "qi_capped": qi_capped, "insight_id": insight_id}
+	return {"ok": true, "reason": "", "line": lecture_line(lecture, _month_index(total_days)), "name": String(lecture.get("name", "the lecture")), "days": int(lecture.get("days", 1)), "qi": qi, "qi_capped": qi_capped, "insight_id": insight_id, "gift_item": gift_item, "gift_line": gift_line}
 
 
 ## SECT-054: id of the sect-mate friend (FriendInvite.sect_mates, first by id) who attends the lecture beside the
@@ -1681,6 +1697,14 @@ static func validate_lectures(data: GameData) -> PackedStringArray:
 			for line: Variant in lines:
 				if not (line is String) or String(line) == "":
 					errors.append("%s lines must be non-empty strings" % label)
+		if lecture.has("first_gift"):  # SECT-068
+			var gift: Variant = lecture["first_gift"]
+			if not (gift is Dictionary) or not data.items.has(String((gift as Dictionary).get("item", ""))):
+				errors.append("%s first_gift needs an item id from items.json" % label)
+			else:
+				var gl := String((gift as Dictionary).get("line", ""))
+				if gl == "" or gl.length() > 140:
+					errors.append("%s first_gift line needs 1-140 chars" % label)
 		for id: String in lecture.get("insights", []):
 			if not data.dao_insights.has(id):
 				errors.append("%s lists unknown insight '%s'" % [label, id])

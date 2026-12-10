@@ -55,6 +55,8 @@ func _audit() -> Dictionary:
 	for sect: SectDef in gd.sects.values():
 		for entry: Dictionary in sect.shop:
 			items[String(entry["item_id"])] = true
+		if sect.lecture.has("first_gift"):  # SECT-068: the first lecture's lesson note
+			items[String(sect.lecture["first_gift"]["item"])] = true
 	for item_id: String in new_character().inventory:
 		items[item_id] = true
 	var recipes := {}

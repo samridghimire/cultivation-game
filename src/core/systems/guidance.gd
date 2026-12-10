@@ -9575,7 +9575,8 @@ static func _lecture_hint(c: CharacterData, data: GameData, today: int) -> Strin
 	if Sects.check_lecture(c, data, today) != "":
 		return ""
 	var hall := Sects.hall_name(data, Sects.home_region(data, String(c.sect["id"])), c)
-	return "Lecture at the %s: this month (%d days left)." % [hall if hall != "" else "sect hall", Sects.days_left_in_month(today)]
+	var gift := " (the elder gives a lesson note)" if Sects.lecture_gift_pending(c, data) else ""
+	return "Lecture at the %s%s: this month (%d days left)." % [hall if hall != "" else "sect hall", gift, Sects.days_left_in_month(today)]
 
 
 ## SECT-038: "The <sect> contest is open this month" while a member can enter it.

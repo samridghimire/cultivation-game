@@ -191,7 +191,7 @@ func test_lecture_line_names_the_hall() -> void:
 	for h: String in lines:
 		if h.begins_with("Lecture at the "):
 			found = h
-	assert_true(found.begins_with("Lecture at the %s: this month" % hall), found)
+	assert_true(found.begins_with("Lecture at the %s" % hall) and found.contains(": this month"), found)
 
 
 func _lecture_index(hints: Array) -> int:
