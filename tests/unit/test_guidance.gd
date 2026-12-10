@@ -9138,3 +9138,26 @@ func test_untried_hint_memo_equals_scan() -> void:
 	assert_eq(Guidance._untried_hint(c, d, 5, {}, {}, home, {}), fresh, "another day is rescanned (too early: no line)")
 	assert_true(before != fresh or before == "", "day matters")
 	Guidance.clear_memos()
+
+## SIM-104: the duty line shows in the last 7 days, and earlier when the walk home takes the rest of the month.
+func test_duty_line_due_shows_early_when_the_road_home_is_long() -> void:
+	var d := GameData.load_from_dir()
+	var c := _duty_member_for_hint(d)
+	var home := Sects.home_region(d, String(c.sect["id"]))
+	c.age_days = 30 * 100 + 10  # 20 days left
+	assert_false(Guidance.duty_line_due(c, d, home), "at home with 20 days left")
+	var far := ""
+	var days := 0
+	for id: String in d.regions:
+		var n := Guidance.route_days(c, d, id, home, true)
+		if id != home and n > 0 and (far == "" or n > days):
+			far = id
+			days = n
+	assert_true(days > 0)
+	c.age_days = 30 * 100 + 30 - (days + 1)  # days + 1 left
+	assert_true(Guidance.duty_line_due(c, d, far) or Guidance.route_days(c, d, far, home) <= 0, "on the road home")
+	c.age_days = 30 * 100 + 30 - (days + 3)
+	if days + 3 > Sects.DUTY_REMINDER_DAYS:
+		assert_false(Guidance.duty_line_due(c, d, far), "too early to turn back")
+	c.age_days = 30 * 100 + 25
+	assert_true(Guidance.duty_line_due(c, d, home), "last week")

@@ -1384,7 +1384,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var contest_today := contest_day_hint(c, data, region_id, today) if today >= 0 else ""  # SECT-051
 	if contest_today != "":
 		out.append(contest_today)
-	if Sects.duty_days_left(c) <= Sects.DUTY_REMINDER_DAYS:
+	if duty_line_due(c, data, region_id):
 		var duty := duty_hint(c, data, flags, region_id, today)
 		if duty != "":
 			out.append(duty)
@@ -6068,6 +6068,21 @@ static func sect_home_hint(c: CharacterData, data: GameData, region_id: String =
 	return "Your sect's home is %s in %s%s%s." % [hall, Exploration.region_name(data, home), road, tail]
 
 
+## SIM-104: whether the duty line shows today: the last DUTY_REMINDER_DAYS of the sect month, or earlier when the walk
+## home takes the rest of the month (route days + 1 >= days left), so a member on the road still has time to turn back.
+static func duty_line_due(c: CharacterData, data: GameData, region_id: String) -> bool:
+	var left := Sects.duty_days_left(c)
+	if left <= Sects.DUTY_REMINDER_DAYS:
+		return true
+	if c.is_rogue() or region_id == "":
+		return false
+	var home := Sects.home_region(data, String(c.sect["id"]))
+	if home == "" or home == region_id:
+		return false
+	var days := route_days(c, data, region_id, home)
+	return days > 0 and days + 1 >= left
+
+
 ## GUIDE-167: the duty reminder plus the quickest ready mission that covers what is owed, else what missing it costs.
 static func duty_hint(c: CharacterData, data: GameData, flags: Dictionary = {}, region_id: String = "", today: int = 0) -> String:
 	var line := Sects.duty_reminder(c, data)
@@ -8247,7 +8262,7 @@ static func journal(c: CharacterData, data: GameData, flags: Dictionary, today: 
 	if Injuries.has_any(c):
 		urgent += 1
 	# The duty reminder lives in the Sect section; keep it out of Next steps.
-	var duty_line := duty_hint(c, data, flags, region_id, today) if Sects.duty_days_left(c) <= Sects.DUTY_REMINDER_DAYS else ""
+	var duty_line := duty_hint(c, data, flags, region_id, today) if duty_line_due(c, data, region_id) else ""
 	var method_line := _method_hint(c, data)
 	# Newcomers only: past Qi Refining (or on saves from before the Elder Mo flag
 	# and life stats) the ladder would otherwise never go away.

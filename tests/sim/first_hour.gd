@@ -199,6 +199,9 @@ static var week_trace: Array = []
 static var empty_stretches := false
 static var empty_log: Array[Dictionary] = []
 static var _novelty_prev: Dictionary = {}
+## SIM-104: --duty-trace: one record per week of a rank 1+ member (day, days left in the sect month, progress/duty, region, route days home, duty line).
+static var duty_probe_on := false
+static var duty_probe: Array = []
 static var record_weeks := false
 ## SIM-071: weekly card checks of the lend line: {"shown": weeks a "lend X a hand" line showed, "refused": of those, weeks Folk.lend_check refused it}.
 static var lend_log := {"shown": 0, "refused": 0}
@@ -2503,6 +2506,9 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				continue
 		var region_before: String = gs.current_region
 		hints_log["weeks"] += 1
+		if duty_probe_on and not c.is_rogue() and int(c.sect.get("rank", 0)) >= 1 and Sects.monthly_duty(c, gs.data) > 0:  # SIM-104
+			var hall_id: String = (gs.data.sects[c.sect["id"]] as SectDef).home_region
+			duty_probe.append({"day": day, "left": Sects.duty_days_left(c), "progress": Sects.duty_progress(c), "duty": Sects.monthly_duty(c, gs.data), "region": String(gs.current_region), "home_days": 0 if gs.current_region == hall_id else Guidance.route_days(c, gs.data, String(gs.current_region), hall_id), "line": Guidance.duty_hint(c, gs.data, gs.world_flags, String(gs.current_region), day).substr(0, 110)})
 		var acted := ""
 		var acted_line := ""
 		var skipped: Array[String] = []
@@ -2985,7 +2991,8 @@ static func _promotion_mission_line(gs: Node, c: CharacterData) -> String:
 static func _duty_mission_line(gs: Node, c: CharacterData, day: int) -> String:
 	if not hints_policy or not sect_report or c.is_rogue() or int(c.sect.get("rank", 0)) < 1:
 		return ""
-	if Sects.duty_days_left(c) > Sects.DUTY_REMINDER_DAYS:
+	# SIM-104: the sim steps a week at a time, so a card that shows the line at 7 days left is read at 8 or 1: look one step ahead.
+	if not Guidance.duty_line_due(c, gs.data, String(gs.current_region)) and Sects.duty_days_left(c) > Sects.DUTY_REMINDER_DAYS + 7:
 		return ""
 	var line := Guidance.duty_hint(c, gs.data, gs.world_flags, gs.current_region, day)
 	return line if line.ends_with("covers it.") else ""
