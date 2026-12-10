@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-10 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-341 | world-ui | Pack icons for the 11 missing icon kinds and 55 items; typo guard test. |
+| GFX-338 | world-ui | Twelve named NPCs get their own pack sheet and face; no two share a sheet in a region. |
+| WU-717 | world-ui | Sect vignettes, contest and trial arenas draw the pack player and sect disciple sheets at integer zoom. foe_name label -> WU-718; elder sheets, kneel pose noted. |
+| SIM-095 | systems | Foundation sections match the baseline; hints median ~807 days (worst 1024), curious 1543 (SIM-095-result.md). Median print -> SIM-099. |
+| SIM-097 | systems | No seed reaches sect rank 2 in 5 years: contribution 30-40% of the need, 7-28 missions (SIM-097-result.md). -> SIM-101, C-476, SIM-098 (injuries), SIM-100 (Pavilion Foundation). |
+| GFX-339 | world-ui | Duel/encounter backdrops draw pack pines, reeds, crags, hills, roofs and props (haze-tinted, integer zoom). Marsh reeds shot, cave/ruin tiles -> GFX-343. |
+| C-474 | content | Hermit Zhi and Brother Heng get every friend field and two lessons each (test_zhi_heng_friends). Heng spar lines -> C-475. |
+| QA-260 | qa | Whole balance baseline refreshed after SIM-093 and C-473; moves explained (contest days, two new NPCs shift seeded rng). |
+| GFX-337 | world-ui | Peaks: ghost L-trails and ledge bars gone, pack stones/tufts on terraces, decor rocks keep clear of stalls. Clearance test -> QA-261. |
 | SIM-096 | systems | A Qi Refining disciple is never pointed at Myriad Peaks Ridge (test); seed 4 idle weeks are 5x-qi meditation, no better line. |
 | SECT-063 | systems | Outer contest rounds are named fellow disciples (seeded per sect/year/round), stat copies, odds unchanged (reviewer: beasts keep their name). Bout "<Name>, <style>" -> WU-718. |
 | SIM-094 | systems | Sim no longer idles on an unaffordable cure: Qingshi first stage worst 155 -> 69, marsh first friend worst 516 -> 62. Misty worst stage, tier-2 friends -> SIM-099, SIM-102. |

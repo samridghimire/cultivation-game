@@ -2,6 +2,15 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-07 18:10
+- 10 landed (GFX-335, GFX-343, FOUND-008, GFX-344, GFX-345, C-476, C-477, SIM-100, GFX-347, WU-719). Review through
+  1bce9085, nothing filed. Claimed at 18:10: GFX-346, SIM-102. SIM-103 and QA-256 claims expired with WIP commits.
+- PERF-042 burnt five claims without landing: rescoped to the measurement only (spec), fix -> PERF-043.
+- Planner shots (Qingshi Winter, Misty Forest, Fallen Star): Winter fields are white sheets -> GFX-348 (spec, first);
+  flat/oversized set pieces -> GFX-349 (docs/specs/GFX-349.md). New: SECT-064 hall chamber (planner default in DESIGN),
+  WU-720 cure tag in shops, GFX-350 duel props, GFX-351 sect robes, C-480 elder lines, QA-263 balance after C-476/C-477.
+  Note: screenshot runs with several regions overwrite region PNGs of earlier runs; copy between runs.
+
 ## Planner 2026-12-07 12:10
 - 11 landed (GFX-338, GFX-341, SIM-098, GFX-342, GFX-340, QA-261, WU-718, SIM-101, C-475, C-457, SIM-099). Review through
   a06198bd, nothing filed. Claimed at 12:10: GFX-343, GFX-335, QA-256, PERF-042 (fourth claim).

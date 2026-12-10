@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-10 [SIM-106] Measured the first hour's empty stretches (sim tooling; three fixes proposed).
+- 2026-12-10 [GFX-348b] Autumn and winter tufts, flowers and rocks in every start region.
+- 2026-12-10 [C-481] The Myriad Treasure Pavilion has its own examiner, Appraiser Tao Huaijin.
+- 2026-12-10 [GFX-351] Sect members walk in their sect's robes.
+- 2026-12-10 [PERF-043] The Next steps card builds faster on a cold start.
+- 2026-12-10 [GFX-349b] The Shimmering Rift is a stone ring, the Crystal Vein a boulder cluster with gems, the Herb Patch has an earth rim.
+- 2026-12-10 [GFX-352] Qingshi's fields are brown farmland with a grass rim and visible crops in every season.
+- 2026-12-10 [SIM-105] The Next steps card shows how close a friend is (favor n/goal) and names home instead of "Home".
+- 2026-12-10 [PERF-042] Measured what the Next steps card costs on a cold start (tooling).
+- 2026-12-10 [QA-263] Measured the second sect rank and the cure (nobody reaches rank 2 in 5 years; SECT-066 follows).
+- 2026-12-10 [SIM-103] Hurt and short of stones? The hints name the quickest way to earn the clinic's price.
 - 2026-12-10 [WU-720] Shops and the sect treasury put the pill that cures your injury first, with a green "Cures your ..." tag.
 - 2026-12-10 [GFX-350] The duel stage's stump, fence and pool are pixel art.
 - 2026-12-09 [C-479] Every strong foe, from Core beasts to sect trial guardians, now has a defeat line.
@@ -907,123 +918,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-14 [SPOT-001] Villagers no longer crowd together at one spot or at a region entrance.
 - 2026-11-14 [C-362] Hunter Ma teaches you the Iron Fist for free once he likes you enough.
 - 2026-11-14 [GFX-135] Ponds have ragged natural shores with reeds and shallows, and streams wind instead of running ruler straight.
-- 2026-11-13 [GFX-134] Fallen Star Market has a paved avenue from the City Gate, and the Meteor Crater a scorched ring, star shards and a rope fence.
-- 2026-11-13 [SHOP-003] The Wandering Merchant sells festival foods and charms only in the month before their festival.
-- 2026-11-13 [C-343] Core Formation cultivators no longer meet only weak Qi Refining beasts, so their fights are closer.
-- 2026-11-13 [SHOP-002] A shop in the region a hint sent you to lists the item you came for first.
-- 2026-11-13 [WU-534] The season card says "an Ice Perch", names each coming festival once, and waits until other screens close.
-- 2026-11-13 [GFX-133] Qingshi's square and yards have ragged natural edges, a ring of flagstones round the big tree, and no pale boxes in winter.
-- 2026-11-13 [LOG-003] The log is quieter: tomorrow's omen only when a season task needs it, and no doubled sect-mission fight intro.
-- 2026-11-13 [SEASON-022] The season hunt says plainly where to explore for its beast, and every place that beast lives counts.
-- 2026-11-13 [WU-533] The shop's "(for you)" tag marks only what you really need, and the Everything Stall no longer claims it has no weapons.
-- 2026-11-13 [GFX-132] Every Qingshi cottage has something in its yard and a path to its door where one fits.
-- 2026-11-13 [C-359] The Azure Peak crystal errand pays like honest work instead of more than the crystal costs.
-- 2026-11-13 [WU-532] The shop lists what you need first (the hinted item, manuals you can learn, pills for your realm, better gear), marked "(for you)".
-- 2026-11-13 [WU-531] The HUD message card shows only whole messages, never the tail of one.
-- 2026-11-13 [LOG-002] The "artifact drinks the change in you" line comes at most once a week.
-- 2026-11-13 [GFX-130] The ground has soft light and dark patches, clover and moss, worn earth round busy places and patchy snow in winter.
-- 2026-11-13 [SEASON-021] Beating the hunted beast while exploring or on a mission counts for the elder's season hunt, and the task names where to explore.
-- 2026-11-13 [C-358] The Wandering Merchant no longer sells a found feather; almanac sayings no longer repeat the omen's name.
-- 2026-11-13 [GFX-131] Qingshi has a village square with a big old tree, benches and a lantern, walked dirt roads and groves of trees.
-- 2026-11-13 [QA-211] The log-noise sim lists the loudest message templates; the first-hour log baseline is refreshed.
-- 2026-11-13 [GFX-129] Villagers look different: straw hats, fur caps, headscarves, aprons, white hair and canes, robes coloured by role.
-- 2026-11-13 [WU-530] The World Map's day labels stay clear of region names, and unexplored regions have a dotted border.
-- 2026-11-13 [ART-014] After a fight, the Creation Artifact notices spoils it would like to be fed.
-- 2026-11-13 [C-352] Each wild region has its own herb by the path: dew grass, fogbloom moss, pine needles, frostbell.
-- 2026-11-13 [GFX-128] Winter fits: frost glints on the snow, wooden planters with dead stalks, snow on the market street.
-- 2026-11-13 [WU-529] Only one name shows over your character at a time.
-- 2026-11-13 [SEASON-020] In the last week of a season, Today says what the elder will ask for next.
-- 2026-11-13 [SEASON-019] The elder's season tasks change after the first year, with a new set for every season.
-- 2026-11-13 [QA-214] A season report in the yearly sim shows which of the elder's tasks get finished.
-- 2026-11-13 [GFX-127] Qingshi's cottages have paths to their doors, yards, woodpiles, washing lines and different roofs.
-- 2026-11-13 [C-356] Sect missions pay closer to ordinary work.
-- 2026-11-13 [WU-527] The Creation Artifact screen shows what makes it grow and what fed it lately; the log has an Artifact filter.
-- 2026-11-13 [SEASON-018] Year 1's season hunts ask for a wild boar a newcomer can beat, not a deadly stag.
-- 2026-11-13 [GFX-126] Fallen Star Market has paved streets, cobbled lanes, herb planters, barrels and crates by the stalls.
-- 2026-11-13 [QA-210] A test checks that a newcomer can finish year 1's Spring tasks in Qingshi.
-- 2026-11-13 [WU-528] The World Map's side panel reads in short headed blocks: Today, You here, Shops and Places.
-- 2026-11-13 [ART-013] The Creation Artifact has a taste: beast materials and trophies feed it more, keepsakes it refuses.
-- 2026-11-13 [GFX-125] The Withered Bone Marsh is wet: pools, reeds, lily pads, and ice in winter.
-- 2026-11-13 [FOLK-034] Villagers talk about the bounties you collect and the hunts the village wins.
-- 2026-11-13 [ART-011] The Creation Artifact remembers what fed it, and Today shows its energy toward the next seal.
-- 2026-11-13 [WU-526] Market flags and the sect gate's signboard no longer cover names.
-- 2026-11-12 [GFX-124] Dirt roads look walked: wheel ruts, loose stones and worn edges.
-- 2026-11-12 [WU-525] The clan screen shows how every clan stands with every other in one coloured grid.
-- 2026-11-12 [WU-523] Milestone and new-friend banners wait until you close the screen you are reading.
-- 2026-11-12 [C-351] The village almanac speaks each omen in three different old sayings.
-- 2026-11-12 [C-342] Almost 300 more encounters show a picture of where they happen.
-- 2026-11-12 [WU-524] The Creation Artifact screen shows its lives, an energy bar and four power cards instead of a text list.
-- 2026-11-12 [ARCH-001] Core game rules no longer depend on world drawing code; arrival warnings use the season you arrive in.
-- 2026-11-12 [QA-035] The economy sim has sect disciples take a mission every month and compares missions with work.
-- 2026-11-12 [ART-010] The Creation Artifact speaks at a few great moments of your life.
-- 2026-11-12 [ART-009] The Creation Artifact grows from your progress: breakthroughs, first wins, discoveries and secret realm floors.
-- 2026-11-12 [C-353] Fallen Star Market has two new jobs: copying auction ledgers and hanging lanterns.
-- 2026-11-12 [WU-522] Villagers' name labels never sit across their own heads, and realm tags update after a breakthrough.
-- 2026-11-12 [FOLK-033] Villagers sometimes talk about the day's omen.
-- 2026-11-12 [CAL-012] On an omen day, Next steps says what the day is good for and where to do it.
-- 2026-11-12 [WU-521] Fog and mist are easier to see, and the market's lanterns glow brighter.
-- 2026-11-12 [WU-519] Every fixed-width HUD line is tested to fit or end in a clean ellipsis.
-- 2026-11-12 [GFX-123] Myriad Peaks Ridge looks like a mountain: rock crags and wind-streaked snow drifts; Azure Peak gets crags.
-- 2026-11-12 [SEASON-017] A season hunt that is too dangerous for you says how to do it: join the village hunt, or come back stronger.
-- 2026-11-12 [LOG-001] Dawn's calendar marks, almanac omen and reminders fold into at most three log lines.
-- 2026-11-12 [FISH-011] Winter ponds are fished through the ice: no rain fish under ice, and Today says "ice-fishing".
-- 2026-11-12 [WU-520] Faraway villagers show just their name; the full title shows when you walk up to them.
-- 2026-11-12 [GFX-122] Paved roads no longer have black holes, and the marsh hall's boardwalk stays wooden under snow.
-- 2026-11-12 [GUIDE-237] The travel menu warns which deadly beasts roam a destination, and arriving warns once a season.
-- 2026-11-12 [WU-518] Small HUD and sheet text is crisp and whole at 1280x720.
-- 2026-11-12 [WU-517] The journal's Today tab reads in three short headed blocks instead of one long list.
-- 2026-11-12 [GFX-121] Sect halls stand on their own ground: a stilted boardwalk in the marsh, a stone terrace on Azure Peak.
-- 2026-11-12 [C-344] Eight new encounters on Myriad Peaks Ridge for Core Formation cultivators.
-- 2026-11-12 [WU-516] The stats panel shows "Withered Bone Marsh" whole.
-- 2026-11-12 [GFX-120] Mist shows on snow, and every fishing place stands at the end of its jetty.
-- 2026-11-12 [FORAGE-006] A region can have its own signature find by the path, listed first in Today.
-- 2026-11-12 [QA-208] The balance baseline is refreshed, with every drift explained.
-- 2026-11-12 [FOLK-032] Villagers no longer crowd round the signpost where you arrive.
-- 2026-11-12 [GFX-119] Fallen Star Market bustles: stalls, handcarts, lantern strings and shoppers.
-- 2026-11-12 [TODAY-004] Today says the market once and reads the almanac in good grammar.
-- 2026-11-12 [CAL-011] The almanac's omen is posted at dawn, and tomorrow's omen ends the reminders.
-- 2026-11-11 [WU-515] Beasts no longer roam right next to the road you arrive by.
-- 2026-11-11 [C-350] Misty Forest and Fallen Star Market have repeatable paid work too: a woodcutter and a porters' foreman.
-- 2026-11-10 [FISH-010] A fishing trip tells one story in the log, no doubled "slips away" lines.
-- 2026-11-10 [C-349] Six more almanac omens in the village almanac's voice.
-- 2026-11-10 [WU-514] Arriving somewhere says today's news once, not three times.
-- 2026-11-10 [WU-513] The almanac sits under the date in Today, and the calendar shows each day's omen.
-- 2026-11-10 [WU-507] The HUD's stats panel fits: region name with a Qi chip, long sect ranks trimmed.
-- 2026-11-10 [GUIDE-236] A new sect disciple is told where their sect's home hall is and what waits there.
-- 2026-11-10 [SECT-006] The steward at your own sect hall has chores for contribution.
-- 2026-11-10 [GFX-118] Misty Forest is misty again, and its summer trees are in leaf.
-- 2026-11-10 [CAL-010] The village almanac: each day's omen favours fishing, gathering, gifts, selling or practice.
-- 2026-11-10 [GFX-117] Every figure has a ground shadow, and your character stands out in the crowd.
-- 2026-11-10 [WU-510] The arrival banner is slimmer and leaves the village visible.
-- 2026-11-10 [GFX-116] Winter streams freeze, jetties reach out over the water, and the ridge feels high.
-- 2026-11-10 [GUIDE-235] Sect mission pay on the Earning card is honest, net of the items a mission uses.
-- 2026-11-10 [FISH-009] A test makes sure a new character's first fishing trip always lands a fish.
-- 2026-11-10 [QA-208] The fishing sim counts gathering like the game and uses a Core cultivator on the ridge (parts 1-2 of 5).
-- 2026-11-10 [WU-511] Villagers' names never sit on top of a place name.
-- 2026-11-10 [C-348] Villagers talk about the well, the jetty and the terraces in their own words.
-- 2026-11-10 [GFX-115] Water with life: glints, lily pads, reeds and stream banks.
-- 2026-11-10 [C-346] Each festival has its own line for the friends who come to cheer you.
-- 2026-11-10 [WU-509] The journal's Today tab no longer shows an empty card.
-- 2026-11-10 [GUIDE-234] A sect disciple's Earning card shows the best mission they can take at the hall.
-- 2026-11-10 [WU-508] Names fade when they cross your character, and a place name hides under the [E] prompt.
-- 2026-11-10 [SEASON-016] Villagers talk about the village project you finished in their own words.
-- 2026-11-10 [C-347] Headman Zhou has repeatable paid errands, so Qingshi always has a wage.
-- 2026-11-10 [GUIDE-233] The Earning card lists the first one-time jobs in the village.
-- 2026-11-10 [GFX-114] Winter looks like winter: snowy woods, dormant herb beds, ice holes on frozen ponds.
-- 2026-11-10 [GFX-113] Azure Peak feels like a sect on a mountain: lanterned stairs, a railed court, drifting clouds.
-- 2026-11-10 [GFX-112] Roads look like roads: slabs on the ridge, planks across the bog, rutted tracks through the grass.
-- 2026-11-10 [QA-208] The fishing rank-up test always runs, whatever the weather (part 4 of 5).
-- 2026-11-10 [GUIDE-232] The Earning card names a better-paying job one road away when the trip is worth it.
-- 2026-11-10 [FOLK-031] The People card says which friends will cheer you at the festival, and who won last year.
-- 2026-11-10 [GUIDE-228] The HUD tells you which meal to eat before a hard fight, and how much it helps.
-- 2026-11-10 [C-341] The Herb Slope terraces are told in the village's own voice.
-- 2026-11-10 [C-204] Talisman Master income checked: in line with the other crafts, no change.
-- 2026-11-10 [WU-506] Encounter scenes show where they happen: pines in the valley, reeds in the marsh, a cave mouth.
-- 2026-11-10 [WU-505] The beast pointer stays clear of the HUD panels, and labels no longer overlap in any region.
-- 2026-11-10 [FISH-008] Beginner's luck: your first fishing trip never comes home empty.
-- 2026-11-10 [GUIDE-230] The earning tips only suggest honest, repeatable work.
-- 2026-11-10 [GFX-111] Mountain rims and ledges look like jagged rock.
-- 2026-11-10 [CAL-009] The calendar remembers your own, your spouse's and your children's birthdays.
-- 2026-11-10 [C-340] More villagers bring a small gift with their birthday wish.
-- 2026-11-10 [WU-502] You can see the Herb Slope terraces being rebuilt, stage by stage.
-Entries before 2026-11-10 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-14 are in docs/CHANGELOG_ARCHIVE.md.
