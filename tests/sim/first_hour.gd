@@ -3521,7 +3521,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				gs.use_item(manual_id)
 			if Techniques.knows_kind(c, gs.data, "combat"):
 				return "manual"
-	if line.contains("can teach you") or line == "Goal: Learn a fighting style":
+	if line.contains("can teach you") or line.begins_with("Goal: Learn a fighting style"):
 		# SIM-011: a player who reads the hint walks to the teacher, runs his favor errand, gifts, and asks for the lesson.
 		var favor_before: Dictionary = gs.npc_favor.duplicate()
 		_visit_style_teacher(gs, c, HINT_TEACHER_REACH_DAYS, true)

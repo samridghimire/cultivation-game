@@ -1308,7 +1308,7 @@ func _refresh() -> void:
 	if hurt:
 		_injuries.text = "Injured: " + ", ".join(Injuries.describe(p, data))
 	var hint_count := int(Settings.get_value("hud_hints"))
-	var goal := goal_text(p, data, GameState.world_flags, GameState.clan, density, GameState.current_region, GameClock.total_days) if hint_count > 0 else ""
+	var goal := goal_text(p, data, GameState.world_flags, GameState.clan, density, GameState.current_region, GameClock.total_days, GameState.npcs, GameState.npc_favor) if hint_count > 0 else ""
 	_goal.text = goal_row(goal, data, _goal.get_theme_font("font"))
 	_goal.tooltip_text = goal
 	_goal.visible = goal != ""
@@ -1894,8 +1894,8 @@ static func first_sentence(text: String) -> String:
 
 
 ## "Goal: ..." line: the first unfinished first goal, then the realm goal ladder's next step, then the generic goal ("" = none).
-static func goal_text(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData, density: float, region_id: String = "", today: int = -1) -> String:
-	return Guidance.goal_line(c, data, flags, clan, density, region_id, today)
+static func goal_text(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData, density: float, region_id: String = "", today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
+	return Guidance.goal_line(c, data, flags, clan, density, region_id, today, people, favor)
 
 
 ## "~N days to the next layer here" ("" at a bottleneck, with no qi rate, or beyond ten years).

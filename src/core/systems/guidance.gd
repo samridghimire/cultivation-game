@@ -8792,7 +8792,7 @@ static func current_goal_text(c: CharacterData, data: GameData, flags: Dictionar
 
 ## GUIDE-266: exactly the text the HUD's Goal line shows after "Goal: " ("" = none): the first unfinished first goal,
 ## then the realm ladder's next step, then the first generic goal. The HUD calls this; the goal-way fight reads it too.
-static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, region_id: String = "", today: int = -1, clan: ClanData = null, density: float = 1.0) -> String:
+static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, region_id: String = "", today: int = -1, clan: ClanData = null, density: float = 1.0, people: Dictionary = {}, favor: Dictionary = {}) -> String:
 	# SECT-036: a new disciple's first step is the report at the hall; it leads the Goal row, ahead of every routine goal.
 	var report := report_hint(c, data, region_id)
 	if report != "":
@@ -8810,8 +8810,48 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 		# GUIDE-285: never send a Mortal to Elder Mo when the road there is closed or long; show the next reachable goal.
 		if i == 0 and not elder_mo_walkable(c, data, region_id):
 			continue
-		return _with_manual_step(c, data, flags, region_id, String(goal_rows[i]["text"]))
+		var row_text := String(goal_rows[i]["text"])
+		if row_text == "Learn a fighting style":
+			return row_text + style_goal_step(c, data, flags, region_id, people, favor, today)
+		return _with_manual_step(c, data, flags, region_id, row_text)
 	return ""
+
+
+## SIM-107: what to append to the goal "Learn a fighting style": ": Hunter Ma in Qingshi (5 stones)" for the nearest
+## source the player can use now (a teacher, or an affordable manual), ": Hunter Ma in Qingshi (3d)" with the travel
+## days elsewhere, ": N more stones" when only a manual is out of reach. "" without `people` (nobody to name) or a source.
+static func style_goal_step(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, people: Dictionary, favor: Dictionary, today: int) -> String:
+	if region_id == "" or people.is_empty() or Techniques.knows_kind(c, data, "combat"):
+		return ""
+	var src := style_source(c, data, region_id, people, favor, flags, today)
+	var who := ""
+	var at := ""
+	var days := 0
+	var price := 0
+	if not src.is_empty():
+		who = String(src["who"])
+		at = String(src["region_id"])
+		days = int(src["days"])
+		price = int(src["price"])
+		if String(src["kind"]) == "owned":
+			return ": read your manual"
+	else:
+		var t := style_teacher(c, people, data, region_id, favor, today, flags)
+		if not t.is_empty():
+			who = String(t["name"])
+			at = String(t["region_id"])
+			days = int(t["days"])
+	if who == "":
+		var found := first_combat_manual(c, data, region_id)
+		var short := int(found.get("price", 0)) - c.item_count("spirit_stone") if not found.is_empty() else 0
+		return ": %d more stones" % short if short > 0 else ""
+	var place := Places.short_region_name(data, at)
+	var out := ": %s in %s" % [who, place]
+	if days > 0:
+		out += " (%dd%s)" % [days, ", %d stones" % price if price > 0 else ""]
+	elif price > 0:
+		out += " (%d stones)" % price
+	return out
 
 
 ## SIM-078: the Foundation goal "Learn a body art and wear armor" names where to learn it when the sect treasury or a
@@ -10195,8 +10235,8 @@ static func home_badge(c: CharacterData, data: GameData, people: Dictionary, tod
 
 
 ## SIM-048: the HUD's "Goal: ..." line (hud.gd goal_text delegates here so the sim can read the same text).
-static func goal_line(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData, density: float, region_id: String = "", today: int = -1) -> String:
-	var text := hud_goal_text(c, data, flags, region_id, today, clan, density)
+static func goal_line(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData, density: float, region_id: String = "", today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
+	var text := hud_goal_text(c, data, flags, region_id, today, clan, density, people, favor)
 	if text == "":
 		return ""
 	var note := ""
@@ -10279,7 +10319,7 @@ static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData,
 	var out := PackedStringArray()
 	if hint_count <= 0:
 		return out
-	var goal := goal_line(c, data, flags, clan, density, region_id, today)
+	var goal := goal_line(c, data, flags, clan, density, region_id, today, people, favor)
 	if goal != "":
 		out.append(goal)
 	var hunt := hunt_status_line(c, data, today)

@@ -4609,6 +4609,28 @@ func test_new_game_in_qingshi_names_hunter_ma_on_day_one() -> void:
 	assert_true(line.begins_with("Hunter Ma can teach you Iron Fist"), line)
 
 
+## SIM-107: "Learn a fighting style" names its teacher, the stones short, and the other-region form.
+func test_fighting_style_goal_names_teacher() -> void:
+	var c := _start()
+	var gs := _game_state()
+	c.techniques = {}
+	c.realm_index = 0
+	gs.current_region = "qingshi_village"
+	var flags: Dictionary = {}
+	var d: GameData = gs.data
+	# Skip the earlier first goals so the style goal is the first unfinished row.
+	c.catch_log = {"x": 1}
+	c.cooked_meals = {"x": 1}
+	LifeStats.add(c, "foraged", 1)
+	var step := Guidance.style_goal_step(c, d, flags, "qingshi_village", gs.npcs, gs.npc_favor, 10)
+	assert_true(step.begins_with(": Hunter Ma in "), step)
+	var far := Guidance.style_goal_step(c, d, flags, "withered_bone_marsh", gs.npcs, gs.npc_favor, 10)
+	assert_true(far == "" or far.contains("d)") or far.contains("stones"), far)
+	assert_eq(Guidance.style_goal_step(c, d, flags, "qingshi_village", {}, {}, 10), "", "no people: nobody to name")
+	c.techniques = {"iron_fist": 1}
+	assert_eq(Guidance.style_goal_step(c, d, flags, "qingshi_village", gs.npcs, gs.npc_favor, 10), "", "a known style: no line")
+
+
 ## SKIP-001: a long meditation wakes for a festival; a short one is never cut.
 func test_long_meditation_wakes_for_a_festival() -> void:
 	var gs := _root().get_node("GameState")
