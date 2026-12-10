@@ -39,6 +39,8 @@ var court_drill: Dictionary = {}
 var welcome: Dictionary = {}
 ## WU-719: the sect's named elders by card role {hall, examiner} -> npc id (npcs.json); {} = none.
 var elders: Dictionary = {}
+## SECT-065: true lets the hall elder and the examiner be the same npc (a sect with one elder).
+var one_elder: bool = false
 ## C-480: the elders' card lines {join, report, trial_win, trial_lose, contest_open} -> text; {} = none.
 var elder_lines: Dictionary = {}
 var sect_mate_asks: Array = []  ## C-439: this sect's own favor asks (family.json asks shape)
@@ -71,13 +73,17 @@ static func from_dict(d: Dictionary) -> SectDef:
 	s.hall_qi_density = float(d.get("hall_qi_density", 0.0))
 	s.welcome = d.get("welcome", {})
 	s.elders = d.get("elders", {})
+	s.one_elder = bool(d.get("one_elder", false))
 	s.elder_lines = d.get("elder_lines", {})
 	s.sect_mate_asks = d.get("sect_mate_asks", [])
 	return s
 
 
 ## WU-719: the npc id of this sect's elder for card `role` ("hall", "examiner"); "" when none.
+## SECT-065: a missing examiner falls back to the hall elder.
 func elder_npc(role: String) -> String:
+	if role == "examiner" and not elders.has("examiner"):
+		return String(elders.get("hall", ""))
 	return String(elders.get(role, ""))
 
 

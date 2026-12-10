@@ -1202,6 +1202,8 @@ static func validate_elders(data: GameData) -> PackedStringArray:
 				errors.append("Sect '%s' elders role '%s' must be hall or examiner" % [sect_id, role])
 			elif not data.npcs.has(String(e[role])):
 				errors.append("Sect '%s' elders.%s '%s' is not an npc" % [sect_id, role, e[role]])
+		if e.has("hall") and e.has("examiner") and String(e["hall"]) == String(e["examiner"]) and not (data.sects[sect_id] as SectDef).one_elder:
+			errors.append("Sect '%s' elders.hall and elders.examiner are the same npc '%s' (set one_elder to allow it)" % [sect_id, e["hall"]])
 		var lines: Dictionary = (data.sects[sect_id] as SectDef).elder_lines
 		for key: String in lines:
 			if not ELDER_LINE_KEYS.has(key):

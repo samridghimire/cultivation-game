@@ -792,3 +792,26 @@ func test_trial_power_mult_validation() -> void:
 			if "trial_power_mult" in e:
 				found = true
 		assert_true(found, "%s rejected" % bad)
+
+func test_sect_elders_are_distinct() -> void:
+	for id: String in data().sects:
+		var def: SectDef = data().sects[id]
+		assert_true(def.elder_npc("hall") != "" and def.elders.has("examiner"), id)
+		assert_true(def.elder_npc("hall") != def.elder_npc("examiner"), "%s hall and examiner differ" % id)
+
+
+func test_same_hall_and_examiner_needs_one_elder() -> void:
+	var d := GameData.load_from_dir()
+	var def: SectDef = d.sects["myriad_treasure_pavilion"]
+	def.elders["examiner"] = def.elders["hall"]
+	assert_true(", ".join(Sects.validate_elders(d)).contains("same npc"), "rejected")
+	def.one_elder = true
+	assert_false(", ".join(Sects.validate_elders(d)).contains("same npc"), "allowed with one_elder")
+
+
+func test_missing_examiner_falls_back_to_hall_elder() -> void:
+	var def: SectDef = data().sects["myriad_treasure_pavilion"]
+	var saved: Dictionary = def.elders.duplicate()
+	def.elders.erase("examiner")
+	assert_eq(def.elder_npc("examiner"), String(saved["hall"]))
+	def.elders = saved
