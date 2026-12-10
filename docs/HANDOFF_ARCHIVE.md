@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-07 12:10
+- 11 landed (GFX-338, GFX-341, SIM-098, GFX-342, GFX-340, QA-261, WU-718, SIM-101, C-475, C-457, SIM-099). Review through
+  a06198bd, nothing filed. Claimed at 12:10: GFX-343, GFX-335, QA-256, PERF-042 (fourth claim).
+- Planner shots (1280x800, day 1 Spring, female: Qingshi, marsh, Azure Peak; screens): the woman, stumps and pack icons read
+  well. Left: one stone door for all six inheritance sites, stump for every meditation spot -> GFX-344 (spec); marsh boulders,
+  Azure grey bars, Crystal Vein, Sunken Palace Gate arch, tall arrival post -> GFX-345 (spec); Qingshi's procedural fields,
+  herb slope and shrine -> GFX-347; seasonal pass -> GFX-348. I could not find what draws the arrival post (not PlaceArt._gate).
+- New planner defaults in DESIGN (FOUND-008 first gate forgives; C-477 shorter breakthrough injuries + sect cure pill; C-476
+  lowers rank-2 contribution). Owner items: none blocking.
+
 ## Planner 2026-12-07 06:10
 - 12 landed (C-465, GFX-336, SIM-094, SECT-063, SIM-096, GFX-337, QA-260, C-474, GFX-339, SIM-097, SIM-095, WU-717).
   Review through e8e8ce25, nothing filed. Claimed at 06:10: PERF-042 (third claim), GFX-338.

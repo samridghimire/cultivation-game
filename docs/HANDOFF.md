@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-10 00:10
+- 10 landed since 12-07 19:14 (GFX-346, SIM-102, C-480, GFX-348 part, QA-245 part, GFX-349 part 1, SECT-064, C-479,
+  GFX-350, WU-720). Workers idle 12-07 22:00 to 12-09 23:00 (usage) and earlier planner/reviewer runs did not happen.
+  Review still at 1bce9085. A `wip SIM-102` commit (b9e30b9b) reached main untagged; its code is SIM-102's, flagged for the
+  reviewer. Claimed at 01:10: SIM-103, QA-263.
+- Planner shots (Qingshi Spring + Winter, Misty, Fallen Star, marsh Winter, inventory, sheet): `field_soil` maps a
+  TilesetField colour fill (TilesetField.png is five plain fills, not soil), hence orange sheets / wooden decks ->
+  GFX-352 (docs/specs/GFX-352.md, world-ui first; TilesetFloor has the grass-edged brown dirt). Remaining flat pieces ->
+  GFX-349b. New: GFX-348b seasonal decor, WU-721 icon shares + `icon_tint`, GFX-353 duel river/lantern, SIM-105 friend
+  progress on the HUD card, SIM-106 first-hour empty stretches, C-481 Pavilion examiner (then SECT-065), C-482.
+- `screenshot_first_hour.gd` exits 134 under xvfb after writing PNGs; harmless.
+
 ## Planner 2026-12-07 18:10
 - 10 landed (GFX-335, GFX-343, FOUND-008, GFX-344, GFX-345, C-476, C-477, SIM-100, GFX-347, WU-719). Review through
   1bce9085, nothing filed. Claimed at 18:10: GFX-346, SIM-102. SIM-103 and QA-256 claims expired with WIP commits.
@@ -11,16 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   flat/oversized set pieces -> GFX-349 (docs/specs/GFX-349.md). New: SECT-064 hall chamber (planner default in DESIGN),
   WU-720 cure tag in shops, GFX-350 duel props, GFX-351 sect robes, C-480 elder lines, QA-263 balance after C-476/C-477.
   Note: screenshot runs with several regions overwrite region PNGs of earlier runs; copy between runs.
-
-## Planner 2026-12-07 12:10
-- 11 landed (GFX-338, GFX-341, SIM-098, GFX-342, GFX-340, QA-261, WU-718, SIM-101, C-475, C-457, SIM-099). Review through
-  a06198bd, nothing filed. Claimed at 12:10: GFX-343, GFX-335, QA-256, PERF-042 (fourth claim).
-- Planner shots (1280x800, day 1 Spring, female: Qingshi, marsh, Azure Peak; screens): the woman, stumps and pack icons read
-  well. Left: one stone door for all six inheritance sites, stump for every meditation spot -> GFX-344 (spec); marsh boulders,
-  Azure grey bars, Crystal Vein, Sunken Palace Gate arch, tall arrival post -> GFX-345 (spec); Qingshi's procedural fields,
-  herb slope and shrine -> GFX-347; seasonal pass -> GFX-348. I could not find what draws the arrival post (not PlaceArt._gate).
-- New planner defaults in DESIGN (FOUND-008 first gate forgives; C-477 shorter breakthrough injuries + sect cure pill; C-476
-  lowers rank-2 contribution). Owner items: none blocking.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

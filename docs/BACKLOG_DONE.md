@@ -3,9 +3,21 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-07 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-10 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-096 | systems | A Qi Refining disciple is never pointed at Myriad Peaks Ridge (test); seed 4 idle weeks are 5x-qi meditation, no better line. |
+| SECT-063 | systems | Outer contest rounds are named fellow disciples (seeded per sect/year/round), stat copies, odds unchanged (reviewer: beasts keep their name). Bout "<Name>, <style>" -> WU-718. |
+| SIM-094 | systems | Sim no longer idles on an unaffordable cure: Qingshi first stage worst 155 -> 69, marsh first friend worst 516 -> 62. Misty worst stage, tier-2 friends -> SIM-099, SIM-102. |
+| GFX-336 | world-ui | Qingshi square: pack round tree and stones; marsh reeds use a pack tuft, dark mud patches lightened. Stones now too big -> GFX-340; placement test -> QA-261. |
+| C-465 | content | `folk_role` may be a list of 2-4 trades; six regions list theirs (Farmer/Fisher/Weaver ...). |
+| GFX-333 | world-ui | Parts 1-2: Deep Woods/Herb Valley draw seeded pack trees; quarry tailings draw pack stones. Marsh boulders, Tian's clump, reeds -> GFX-336; signpost stays 2x. |
+| WU-716 | world-ui | Plates avoid place art (soft blocker); test: no plate covers >25% of place art, six regions. Confirmed in planner shots. |
+| SIM-092 | systems | Seed 4 is slow from the weakest roots, not a thin region (SIM-092-result.md). pace_region and idle weeks -> SIM-096. |
+| C-473 | content | Hermit Zhi (Azure Peak) and Brother Heng (Qingshi) in person, flag-aware dialogue, one errand each (reviewer: Zhi a Core cultivator). Friend fields -> C-474; sheets -> GFX-338. |
+| WU-711 | world-ui | Plate-overlap test (WU-703 pass with long plates, six regions). Seasonal peaks shots -> GFX-335. |
+| GUIDE-358 | systems | `contest_preview` + "Before the contest:" advice once per window; sim prepares. |
+| SIM-093 | systems | Sim enters the contest; rank 1 median after joining: azure 393, blood 489 (1/3), pavilion 572 (1/3). Tuning -> C-472; rank 2 -> SIM-097; balance -> QA-260. |
 | GFX-334 | world-ui | Crags/boulders as seeded pack-rock clusters at pixel scale, decor rocks capped, ridge outcrops replace spires. Stall clearance -> GFX-337. |
 | GFX-332 | world-ui | Pack grass/flower decals on both peaks (Spring-Autumn). L-lines -> GFX-337; snow decals -> GFX-335. |
 | SIM-084 | systems | Long sim weeks are season-task loops (31-84 d, gather far, festival at home), not back-and-forth; `season_walk` trace entries. Not filed: honest loop. |
