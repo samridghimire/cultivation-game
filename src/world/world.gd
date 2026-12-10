@@ -3009,7 +3009,7 @@ func _draw_sect_courts() -> void:
 		if SectCourt.is_sect_hall(place):
 			var hall := Rect2(_vec(place["pos"]) - _vec(place.get("size", [64, 64])) / 2.0, _vec(place.get("size", [64, 64])))
 			var court := SectCourt.court_rect(place, _region)
-			SectCourt.draw_court(self, hall, court, snowy, SectCourt.court_style(place))
+			SectCourt.draw_court(self, hall, court, snowy, SectCourt.court_style(place), Sprites.first(["path_" + String(_region.get("id", "")), "path"]))
 			if SectCourt.court_style(place) == "planks":  # GFX-148: a short jetty toward the nearest pool
 				var pool_rects: Array[Rect2] = []
 				for pool: Dictionary in _marsh.get("pools", []):

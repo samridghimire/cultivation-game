@@ -142,12 +142,15 @@ static func gate_is_clear(g: Dictionary, keeps: Array[Rect2]) -> bool:
 
 
 ## Flagstones, three steps to the door and two stone lanterns. `hall` is the hall's rect, `court` from court_rect().
-static func draw_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool, style: String = "stone") -> void:
+static func draw_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool, style: String = "stone", earth_tile: Texture2D = null) -> void:
 	if style == "planks":
 		_draw_planks_court(ci, hall, court, snowy)
 		return
 	if style == "terrace":
 		_draw_terrace_court(ci, hall, court, snowy)
+		return
+	if style == "earth" and earth_tile != null:  # GFX-349d: the region's pack path earth, no slab
+		_draw_earth_court(ci, hall, court, snowy, earth_tile)
 		return
 	var base := Color("8d939b") if not snowy else Color("c3cad2")
 	var mortar := base.darkened(0.3)
@@ -285,6 +288,28 @@ static func _draw_planks_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy:
 
 
 ## GFX-121: pale stone flags on a raised terrace, a step along the front and snow on the edge in winter.
+## GFX-349d: `tile` (pack earth) at the sprite scale over the court with a darker kerb and the three steps; no slab.
+static func _draw_earth_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool, tile: Texture2D) -> void:
+	var step := tile.get_size() * float(Sprites.scale())
+	var y := court.position.y
+	while y < court.end.y:
+		var x := court.position.x
+		var h := minf(step.y, court.end.y - y)
+		while x < court.end.x:
+			var w := minf(step.x, court.end.x - x)
+			ci.draw_texture_rect_region(tile, Rect2(x, y, w, h), Rect2(Vector2.ZERO, Vector2(w, h) / float(Sprites.scale())))
+			x += step.x
+		y += step.y
+	if snowy:
+		ci.draw_rect(court, Color(0.9, 0.93, 0.97, 0.4))
+	ci.draw_rect(court, Color(0.25, 0.18, 0.1, 0.6), false, 2.0)
+	for i in 3:
+		var w := 44.0 + 14.0 * i
+		var st := Rect2(hall.get_center().x - w / 2.0, hall.end.y + 6.0 * i, w, 6.0)
+		ci.draw_rect(st, Color(0.55, 0.5, 0.42).lightened(0.12 - 0.04 * i))
+		ci.draw_rect(Rect2(st.position.x, st.end.y - 1.0, w, 1.0), Color(0.3, 0.26, 0.2))
+
+
 static func _draw_terrace_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool) -> void:
 	var base := Color("a9a69b") if not snowy else Color("a2a7ac")
 	var mortar := base.darkened(0.22)

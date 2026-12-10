@@ -38,7 +38,7 @@ const REALM_LOOKS := ["rift", "cleft", "seal", "gate", "tomb", "pavilion"]
 const BUILDING_STYLES := ["thatch", "tile", "stone", "stilt", "log"]
 ## ARCH-001: ground styles a region map may name (src/world/ground_tiles.gd draws them) and sect hall court grounds (sect_court.gd).
 const GROUND_STYLES := ["grass", "paved", "scree", "bog", "litter"]
-const HALL_GROUNDS: Array[String] = ["stone", "planks", "terrace"]
+const HALL_GROUNDS: Array[String] = ["stone", "planks", "terrace", "earth"]
 
 
 ## GFX-344: whether `look` is a valid sprite-look word (lowercase letters and underscores) for inheritance/meditation places.

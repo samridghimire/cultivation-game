@@ -89,6 +89,13 @@ func draw_generated_art() -> bool:
 	return true
 
 
+## GFX-349d: the guardian statue's modulate at `stage`: always opaque (alpha 1.0); a grey moss tint at stage 0 that
+## brightens to the pack's own colour once the shrine is whole (stage 4).
+static func statue_tint(stage: int) -> Color:
+	var f := clampf(float(stage) / 4.0, 0.0, 1.0)
+	return Color(0.62, 0.66, 0.58).lerp(Color.WHITE, f)
+
+
 ## Draws the shrine for `stage` into `ci`; `h` is half the footprint; `t` animates the incense smoke.
 static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning: bool = true) -> void:
 	PlaceArt.ellipse(ci, Vector2(0, h.y * 0.8), Vector2(h.x * 0.9, h.y * 0.2), Color(0, 0, 0, 0.3))
@@ -96,11 +103,16 @@ static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning
 	var guardian := Sprites.texture("shrine_altar")  # GFX-347: the pack's stone guardian stands on the altar spot
 	if guardian != null:
 		var gpx := guardian.get_size() * float(Sprites.scale())
-		ci.draw_texture_rect(guardian, Rect2(Vector2(-gpx.x / 2.0, altar.end.y - gpx.y * 0.85), gpx), false)
+		ci.draw_texture_rect(guardian, Rect2(Vector2(-gpx.x / 2.0, altar.end.y - gpx.y * 0.85), gpx), false, statue_tint(stage))
 	else:
 		ci.draw_rect(altar, STONE)
 		ci.draw_rect(altar, OUTLINE, false, 1.5)
 	var post_col := WOOD_NEW if stage >= 4 else WOOD_OLD
+	if stage == 1:  # GFX-349d: still some fallen stone at the foot while barely repaired
+		var low := Sprites.texture("shrine_rubble")
+		if low != null:
+			var lpx := low.get_size() * float(Sprites.scale())
+			ci.draw_texture_rect(low, Rect2(Vector2(-lpx.x / 2.0, h.y - lpx.y), lpx), false, Color(0.8, 0.8, 0.75))
 	if stage == 0:
 		# Fallen stones and one leaning post; a shattered half roof on the ground.
 		var rubble := Sprites.texture("shrine_rubble")

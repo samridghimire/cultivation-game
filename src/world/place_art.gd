@@ -175,6 +175,21 @@ static func stone_ring_rects(size: Vector2, region_id: String, season: String, s
 	return out
 
 
+## GFX-349d: small pack stones (drawn at 1x, so about 16 px) in a ring of radius `r` round `c` for the village well;
+## back to front, empty when `key` does not resolve. Pure.
+static func well_ring_rects(c: Vector2, r: float, key: String) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var tex := Sprites.texture(key)
+	if tex == null:
+		return out
+	var px := tex.get_size()
+	for i in 8:
+		var a := TAU * float(i) / 8.0
+		out.append(Rect2(c + Vector2(cos(a) * r * 0.8, sin(a) * r * 0.45) - Vector2(px.x / 2.0, px.y * 0.8), px))
+	out.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.end.y < b.end.y)
+	return out
+
+
 ## GFX-349b: a boulder cluster of the region's pack stones with 3-5 pack gems set on it, seeded (centred rect coordinates).
 ## Returns {"stones": Array[Rect2], "gems": Array[{"key": String, "rect": Rect2}]}; stones empty when the region has none.
 static func crystal_vein_layout(size: Vector2, region_id: String, season: String, seed: int) -> Dictionary:
@@ -269,9 +284,10 @@ static func draw_crop(ci: CanvasItem, base: Vector2, style: String) -> bool:
 static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool = false, seed: int = 0, bed: String = "") -> void:
 	var k := float(Sprites.scale())
 	var step := tex.get_size() * k
-	var rim := bed != "" and has_soil_rim(bed, winter)
 	var cols := maxi(int(ceil((rect.size.x - 0.01) / step.x)), 1)
 	var rows := maxi(int(ceil((rect.size.y - 0.01) / step.y)), 1)
+	# GFX-349d: a bed with no interior cell (a small plot) would be all bright grass rim: plain earth then
+	var rim := bed != "" and has_soil_rim(bed, winter) and cols >= 3 and rows >= 3
 	for j in rows:
 		var y := rect.position.y + j * step.y
 		var h := minf(step.y, rect.end.y - y)
@@ -320,6 +336,19 @@ static func winter_drifts(rect: Rect2, seed: int) -> Array[Rect2]:
 			r.size.y = minf(r.size.y, rect.end.y - r.position.y)
 			if r.size.x >= 4.0 and r.size.y >= 2.0:
 				out.append(r)
+	return out
+
+
+## GFX-349d: 3-4 earth patches (inside `rect`) that mark a herb bed without a flat fill; pure and seeded.
+static func bed_patches(rect: Rect2, seed: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	for i in rng.randi_range(3, 4):
+		var w := rng.randf_range(0.25, 0.4) * rect.size.x
+		var h := rng.randf_range(0.3, 0.45) * rect.size.y
+		var p := Vector2(rng.randf_range(rect.position.x, rect.end.x - w), rng.randf_range(rect.position.y, rect.end.y - h))
+		out.append(Rect2(p, Vector2(w, h)))
 	return out
 
 

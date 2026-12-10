@@ -15,9 +15,15 @@ const TILE := Color("3f6d76")
 const RED := Color("d9503a")
 const WATER := Color("5fa8d8")
 const OUTLINE := Color("2a2018")
+const WELL_STONE_KEY := "place_well_stone"
 
 var _time := 0.0
 var _last_stage := -1
+
+
+## GFX-349d: the founder's well is drawn by draw_well (pack stone ring), never by a place sprite (the temple pool read as a blue square).
+func sprite_keys() -> PackedStringArray:
+	return PackedStringArray() if is_founder_well() else super()
 
 
 func is_founder_well() -> bool:
@@ -83,9 +89,17 @@ static func draw_well(ci: CanvasItem, h: Vector2, stage: int, t: float) -> void:
 	var r := minf(h.x * 0.55, h.y * 0.9)
 	var c := Vector2(0, h.y * 0.35)
 	PlaceArt.ellipse(ci, c + Vector2(0, r * 0.35), Vector2(r * 1.25, r * 0.4), Color(0, 0, 0, 0.3))
-	PlaceArt.ellipse(ci, c, Vector2(r, r * 0.55), STONE)
-	PlaceArt.ellipse(ci, c, Vector2(r, r * 0.55), OUTLINE, 1.5)
+	var ring := PlaceArt.well_ring_rects(c, r, WELL_STONE_KEY)
+	if ring.is_empty():
+		PlaceArt.ellipse(ci, c, Vector2(r, r * 0.55), STONE)
+		PlaceArt.ellipse(ci, c, Vector2(r, r * 0.55), OUTLINE, 1.5)
 	PlaceArt.ellipse(ci, c, Vector2(r * 0.7, r * 0.36), Color("1d2a33"))
+	if not ring.is_empty():  # GFX-349d: pack stones round the water, back to front (stage 3 = clear water)
+		if stage >= 3:
+			PlaceArt.ellipse(ci, c, Vector2(r * 0.55, r * 0.28), WATER.darkened(0.25))
+		var tex := Sprites.texture(WELL_STONE_KEY)
+		for s in ring:
+			ci.draw_texture_rect(tex, s, false)
 	if stage == 0:
 		for i in 7:  # weeds choking the ring and a broken plank lid
 			var a := float(i) / 7.0 * TAU

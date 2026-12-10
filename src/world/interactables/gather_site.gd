@@ -76,14 +76,10 @@ func _draw_herb_bed() -> bool:
 	if soil == null:
 		return false
 	var rect := Rect2(-size / 2.0, size)
-	PlaceArt.draw_soil(self, rect, soil, winter, hash(display_name))
-	# GFX-349b: a dark turned-earth rim (2 px, doubled on the near side) so the bed has a straight edge on the grass
 	var k := float(Sprites.scale())
-	var rim := Color(0.3, 0.2, 0.1, 0.8)
-	draw_rect(Rect2(rect.position, Vector2(rect.size.x, k)), rim)
-	draw_rect(Rect2(Vector2(rect.position.x, rect.end.y - 2.0 * k), Vector2(rect.size.x, 2.0 * k)), rim)
-	draw_rect(Rect2(rect.position, Vector2(k, rect.size.y)), rim)
-	draw_rect(Rect2(Vector2(rect.end.x - k, rect.position.y), Vector2(k, rect.size.y)), rim)
-	if not winter:
-		PlaceArt.draw_bed_tufts(self, rect.grow(-3.0 * k), region_id, season, hash(display_name))
+	# GFX-349d: no flat green fill: the region's ground shows through; the bed is a few turned-earth patches
+	# under pack tufts and herbs, kept inside the place
+	for p: Rect2 in PlaceArt.bed_patches(rect, hash(display_name)):
+		PlaceArt.ragged_ellipse(self, p.get_center(), p.size / 2.0, Color(0.3, 0.2, 0.1, 0.55) if not winter else Color(0.55, 0.57, 0.6, 0.5), hash(p))
+	PlaceArt.draw_bed_tufts(self, rect.grow(-3.0 * k), region_id, season, hash(display_name), 8 if not winter else 4)
 	return true

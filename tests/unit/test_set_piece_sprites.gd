@@ -57,3 +57,44 @@ func test_seal_slab_is_small() -> void:
 func test_qi_glow_has_no_ground_ring() -> void:
 	var src := FileAccess.get_file_as_string("res://src/world/qi_spring_glow.gd")
 	assert_true(not src.contains("draw_arc"), "no debug ring")
+
+
+## GFX-349d: cave abode, well ring, shrine statue tint, herb bed patches, earth court.
+func test_abode_cave_and_well_stone_resolve() -> void:
+	var cave := Sprites.texture("place_abode")
+	assert_true(cave != null, "abode cave")
+	assert_eq(cave.get_size(), Vector2(64, 48), "the cave mouth, not boulders")
+	assert_true(Sprites.texture("place_well_stone") != null, "well stone")
+
+
+func test_well_ring_small_and_stable() -> void:
+	var ring := PlaceArt.well_ring_rects(Vector2.ZERO, 30.0, "place_well_stone")
+	assert_eq(ring.size(), 8)
+	var all := ring[0]
+	for s in ring:
+		all = all.merge(s)
+	assert_true(all.size.x <= 80.0, "well within 80 px")
+	assert_true(PlaceArt.well_ring_rects(Vector2.ZERO, 30.0, "no_such_key").is_empty())
+
+
+func test_shrine_statue_is_opaque_at_every_stage() -> void:
+	for stage in 5:
+		assert_eq(Shrine.statue_tint(stage).a, 1.0, "alpha at stage %d" % stage)
+	assert_true(Shrine.statue_tint(0).r < Shrine.statue_tint(4).r, "brighter when repaired")
+
+
+func test_bed_patches_inside_and_seeded() -> void:
+	var rect := Rect2(-60, -35, 120, 70)
+	var a := PlaceArt.bed_patches(rect, 9)
+	assert_true(a.size() >= 3 and a.size() <= 4)
+	for p in a:
+		assert_true(rect.grow(0.01).encloses(p), "patch inside the bed")
+	assert_eq(a, PlaceArt.bed_patches(rect, 9))
+
+
+func test_envoy_hall_has_earth_court() -> void:
+	assert_true(PlaceLooks.HALL_GROUNDS.has("earth"))
+	var gd := GameData.load_from_dir()
+	for p: Dictionary in gd.regions["fallen_star_market"]["places"]:
+		if p.get("display_name", "") == "Sect Envoy Hall":
+			assert_eq(SectCourt.court_style(p), "earth")
