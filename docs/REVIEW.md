@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 0dc147de
+Last reviewed commit: 900d9c5f
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-07 (reviewer): reviewed cfffdfb5..e8e8ce25 (WU-716, GFX-333 part 2, C-465, GFX-336, SIM-094, SECT-063, SIM-096,
-  GFX-337, QA-260, C-474, GFX-339, SIM-097, SIM-095; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (GFX-336/337/339 map existing Ninja Adventure tiles); no SAVE_VERSION change.
-  - Fixed: SECT-063's `Sects.contest_opponent` also serves the inner contest (per spec), so the Blood Lotus inner
-    contest's Grey-Fang Alpha got a person's full name and gender ("Gao Ming, Grey-Fang Alpha", and it "yields"). A beast
-    entrant now keeps its data name; test added (test_contest_rival's wild-boar stand-in now checks the label).
-  - Checked: contest names are seeded per (sect, year, round), the card, fight, bout message and guidance all pass the
-    day; `roll_full_name` already skips reserved names; win chances unchanged (stat-copy test). C-465's role pick is
-    stable per NPC id and validated (2-4 roles, <= 14 chars). C-474 adds no new persistent state. QA-260 refreshed the
-    whole baseline; SIM-094 refreshed its sections.
-  - Notes (not filed): SECT-063's bout result shows only "<Name>", not "<Name>, <style>" as the spec asked (the card rows
-    do). Inner contests now name a bandit chieftain, a debt collector and a tournament champion as fellow disciples
-    (C-472 retunes those foes). Brother Heng is a mortal who refuses to strike in his spar lines, yet spars like any
-    friend. SIM-097: no sim seed reaches rank 2 in 5 years (contribution 30-40% of the need); a design question for the
-    planner. GFX-339's marsh reeds and SECT-063's contest card were not rendered by the workers; renders not re-viewed.
 - 2026-12-07 (reviewer, 2nd run): reviewed e8e8ce25..a06198bd (WU-717, GFX-338, GFX-341, SIM-098, GFX-342, GFX-340;
   [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (all picks are
   existing Ninja Adventure files); no SAVE_VERSION change.
@@ -87,3 +72,19 @@ Last reviewed commit: 0dc147de
     74x). Its unit test's other-region assertion also accepts "". SECT-066 follow-up (tune `trial_power_mult`, rework the six
     hard-examiner guidance fixtures) is for the planner. GFX-354 drifts ignore the soil scale `k`. Renders not re-viewed
     by me.
+- 2026-12-10 (reviewer, 3rd run): reviewed 0dc147de..900d9c5f (GFX-349c, PERF-044, SECT-065, GFX-353, WU-722, GFX-356,
+  SIM-108, C-478, SECT-067, GFX-349d, SIM-104b; [PLAN]/[REVIEW] skipped). Main green (5552 tests). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (GFX-356 maps the pack's Woman/Princess sheets, both present); no SAVE_VERSION change.
+  - Fixed: `balance.sh --check` was red again. SIM-104b's refresh was generated before SECT-067 (trial_power_mult 0.5)
+    was on main; only the time-breakdown and sect-year sections differed (azure seed 2 rank-2 trial odds 0 -> 8 in 100,
+    as SECT-067's own result quotes; more members reach rank 2, so the duty/mission counts move). Applied that diff.
+  - Filed: FEST-013 (P0, systems). C-478 put a second region in the Lantern Festival and Qingming `regions`, but
+    `WorldEvents.roll` starts an event in ONE random region, so Qingshi's Lantern Festival and Azure Peak's Qingming
+    contest now happen only in about half the years (champion streaks break). The spec meant "also"; fix is one
+    instance per region for festivals.
+  - Checked: PERF-044's memo signature covers day, season, character, flags, people and favor, and clear_memos resets it.
+    SECT-065 validator + examiner fallback are tested. SIM-108 passes the character to qi_density (hall chamber on the
+    card). SIM-104's `duty_line_due` keeps the old rule and only adds the walk-home case. WU-722's bar is display only.
+    GFX-349c/d, GFX-353 fall back to the old drawing when a sprite key is missing.
+  - Notes (not filed): SIM-104b's commit quotes duty-short figures from before rebasing; not re-measured on main. Renders
+    not re-viewed by me.
