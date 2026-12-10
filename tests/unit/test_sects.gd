@@ -815,3 +815,14 @@ func test_missing_examiner_falls_back_to_hall_elder() -> void:
 	def.elders.erase("examiner")
 	assert_eq(def.elder_npc("examiner"), String(saved["hall"]))
 	def.elders = saved
+
+
+func test_card_qi_figure_uses_hall_chamber() -> void:  # SIM-108
+	var d := data()
+	var c := new_character()
+	var plain := float(Guidance.best_qi_in_region(c, d, "fallen_star_market")["density"])
+	c.sect = {"id": "myriad_treasure_pavilion", "rank": 0}
+	assert_almost_eq(float(Guidance.best_qi_in_region(c, d, "fallen_star_market")["density"]), plain * 2.0, 0.001)  # chamber 2.2 vs region 1.1, spot multiplier stacks
+	var other := new_character()
+	other.sect = {"id": "azure_cloud_sect", "rank": 0}
+	assert_almost_eq(float(Guidance.best_qi_in_region(other, d, "fallen_star_market")["density"]), plain, 0.001)

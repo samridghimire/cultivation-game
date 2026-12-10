@@ -5026,7 +5026,7 @@ static func _cultivation_hint(c: CharacterData, data: GameData, density: float) 
 ## own density times its best meditation spot, or the player's abode there (seclusion).
 static func best_qi_in_region(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}) -> Dictionary:
 	var region: Dictionary = data.regions.get(region_id, {})
-	var base := Exploration.qi_density(data, region_id, flags)
+	var base := Exploration.qi_density(data, region_id, flags, -1, c)
 	var best := {"region": region_id, "name": "", "density": base}
 	for place: Dictionary in region.get("places", []):
 		if place.get("type", "") != "meditation":
