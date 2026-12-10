@@ -81,7 +81,7 @@ func draw_generated_art() -> bool:
 			pass  # GFX-352: the dirt tile carries its own furrows
 		else:
 			draw_rect(band, soil.darkened(0.4) if bool(row["dark"]) else soil.lightened(0.05))
-		if bool(row["dark"]) and bool(lay["snow"]):
+		if pack_soil == null and bool(row["dark"]) and bool(lay["snow"]):  # GFX-354: pack soil draws its own short drifts
 			draw_rect(band.grow_individual(0, -1, 0, -1) if not vertical else band.grow_individual(-1, 0, -1, 0), Color(0.92, 0.96, 1.0, 0.8))
 	var closed := outline.duplicate()
 	closed.append(outline[0])
@@ -109,7 +109,7 @@ func draw_generated_art() -> bool:
 		var rope := Color("c9b27a")
 		for corner in [rect.position, Vector2(rect.end.x, rect.position.y), Vector2(rect.position.x, rect.end.y), rect.end]:
 			draw_rect(Rect2(corner - Vector2(2, 2), Vector2(4, 4)), rope)
-	if FieldPlots.is_frozen(place, GameClock.total_days) if not place.is_empty() else false:
+	if pack_soil == null and (FieldPlots.is_frozen(place, GameClock.total_days) if not place.is_empty() else false):
 		draw_rect(rect, Color(0.8, 0.9, 1.0, 0.2))
 	return true
 

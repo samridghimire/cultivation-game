@@ -47,3 +47,18 @@ func test_rim_suffix_names_corners_and_edges() -> void:
 		for j in 3:
 			var s: String = PlaceArt.rim_suffix(i, j, 4, 3)
 			assert_true(s == "" or PlaceArt.SOIL_RIM.has(s), s)
+
+
+## GFX-354: winter drifts are short seeded patches, never bars across the furrows.
+func test_winter_drifts_are_short_and_sparse() -> void:
+	var rect := Rect2(0, 0, 160, 96)
+	var drifts := PlaceArt.winter_drifts(rect, 7)
+	assert_true(drifts.size() > 0 and drifts.size() <= 60, "some drifts, at most one per cell: %d" % drifts.size())
+	for d in drifts:
+		assert_true(d.size.x <= 24.0 and d.size.y <= 6.0, "drift %s within 24x6" % d)
+	assert_eq(drifts, PlaceArt.winter_drifts(rect, 7), "seeded")
+
+
+func test_spare_field_resolves_the_soil_sprites() -> void:
+	for winter in [false, true]:
+		assert_true(PlaceArt.soil_texture("field_soil", winter) != null, "soil winter=%s" % winter)

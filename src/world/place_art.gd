@@ -263,14 +263,36 @@ static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool 
 			if rim and j == rows - 1 and rows > 1:
 				src.position.y = (step.y - h) / k
 			ci.draw_texture_rect_region(t, Rect2(x, y, w, h), src)
-	if winter:  # GFX-348/352: seeded white drifts on the earth (never a sheet; the tile keeps its own brown)
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed
-		for n in int(rect.size.x * rect.size.y / (400.0 * k * k)) + 2:
-			var w := rng.randi_range(3, 7) * k
-			var p := rect.position + Vector2(rng.randf() * maxf(rect.size.x - w, 0.0), rng.randf() * maxf(rect.size.y - 2.0 * k, 0.0))
-			ci.draw_rect(Rect2(p, Vector2(w, k)), Color(0.93, 0.96, 1.0, 0.9))
-			ci.draw_rect(Rect2(p + Vector2(k, k), Vector2(w - 2.0 * k, k)), Color(0.85, 0.9, 0.97, 0.7))
+	if winter:  # GFX-354: short seeded drifts on the earth (never bars across furrows)
+		for d in winter_drifts(rect, seed):
+			var dr: Rect2 = d
+			ci.draw_rect(dr, Color(0.93, 0.96, 1.0, 0.9))
+			ci.draw_rect(Rect2(dr.position + Vector2(k, dr.size.y - k), Vector2(maxf(dr.size.x - 2.0 * k, 0.0), k)), Color(0.85, 0.9, 0.97, 0.7))
+
+
+## GFX-354: the winter drift rects over a soil `rect`: 8-24 px long, 2-6 px tall, at most one per 16x16 cell, about
+## two cells in five bare earth. Pure and seeded, so a test can read the same rects the drawing uses.
+static func winter_drifts(rect: Rect2, seed: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var cols := maxi(int(ceil(rect.size.x / 16.0)), 1)
+	var rows := maxi(int(ceil(rect.size.y / 16.0)), 1)
+	for j in rows:
+		for i in cols:
+			if rng.randf() < 0.4:
+				continue
+			var w := float(rng.randi_range(8, 24))
+			var h := float(rng.randi_range(2, 6))
+			var cell := Rect2(rect.position + Vector2(i, j) * 16.0, Vector2(16, 16))
+			var x := cell.position.x + rng.randf() * 16.0
+			var y := cell.position.y + rng.randf() * 10.0
+			var r := Rect2(x, y, w, h)
+			r.size.x = minf(r.size.x, rect.end.x - r.position.x)
+			r.size.y = minf(r.size.y, rect.end.y - r.position.y)
+			if r.size.x >= 4.0 and r.size.y >= 2.0:
+				out.append(r)
+	return out
 
 
 ## GFX-347: pack grass tufts scattered over a herb bed `rect` (seeded), bottoms inside the rect.
