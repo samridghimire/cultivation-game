@@ -5347,8 +5347,14 @@ func _g152_inner_disciple(stage: int) -> CharacterData:
 	return c
 
 
+## SECT-067: the shipped rank-2 examiners are tuned fair; a test about a hopeless trial restores 1.0 on purpose.
+func _hopeless_examiner(d: GameData, sect_id: String, rank: int) -> void:
+	((d.sects[sect_id] as SectDef).ranks[rank] as Dictionary)["trial_power_mult"] = 1.0
+
+
 func test_trial_advice_at_last_stage_names_the_missing_defence() -> void:
 	var d := data()
+	_hopeless_examiner(d, "azure_cloud_sect", 2)
 	var c := _g152_inner_disciple(d.realms[Guidance.THIN_DEFENCE_REALM].stage_count() - 1)
 	assert_true(Guidance.trial_odds(c, d) >= 0.0 and Guidance.trial_odds(c, d) < 0.5, "odds %s" % Guidance.trial_odds(c, d))
 	var advice := Guidance._trial_advice(c, d, "qingshi_village")
@@ -5412,6 +5418,7 @@ func test_hopeless_trial_line_leads_with_the_lever() -> void:
 
 func test_hopeless_trial_line_without_body_art_says_learn_one() -> void:
 	var d := data()
+	_hopeless_examiner(d, "azure_cloud_sect", 2)
 	var c := _g152_inner_disciple(d.realms[Guidance.THIN_DEFENCE_REALM].stage_count() - 1)
 	assert_true(Guidance.trial_odds(c, d) < 0.5)
 	var line := Guidance._sect_hint(c, d, "qingshi_village")
@@ -5465,6 +5472,7 @@ func test_rank_goal_names_the_trial_foe_and_odds() -> void:
 ## GUIDE-171: a hopeless trial (< 20 percent) is not an invitation to seek promotion.
 func test_rank_goal_hopeless_trial_is_beyond_you() -> void:
 	var d := data()
+	_hopeless_examiner(d, "azure_cloud_sect", 2)
 	var c := new_character()
 	c.realm_index = 2
 	c.stage = 0
@@ -5790,6 +5798,7 @@ func test_faster_spot_threshold_scales_with_the_wait() -> void:
 
 func test_core_pill_clause_waits_on_a_hopeless_trial() -> void:
 	var d := data()
+	_hopeless_examiner(d, "azure_cloud_sect", 2)
 	var c := _sect_qr("azure_cloud_sect", 1, 6998, 0)
 	c.realm_index = 2
 	c.stage = 0

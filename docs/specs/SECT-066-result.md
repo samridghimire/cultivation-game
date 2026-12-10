@@ -31,3 +31,24 @@ The data stays at the default 1.0: with 0.5 six test_guidance tests (hopeless-tr
 
 5 of 6 seeds that reach rank 1 reach rank 2 within 5 years. 0.5 is the field's floor; azure seed 2 is still rated only 8% at the gate and wins after training/lesson ease. The 25-60% band is not met for every seed: further ease needs a lower floor or a Foundation-stage gate (planner call).
 Remaining blocker for the three seeds without rank 2: they never reach rank 1 (a separate pacing question).
+
+## SECT-067 tuned
+`trial_power_mult` 0.5 on all three rank-2 trials (azure Core Disciple, blood Blood Son, pavilion Senior Steward); validator floor unchanged.
+Fixtures: the four hopeless-trial guidance tests restore 1.0 on their own data on purpose; two test_sects tests compare against the tuned foe.
+`sect_year.gd -- 3 1825 --ladder-report` with 0.5 (before = SECT-066's 1.0 / 0.5 experiment, odds 0 at the gate everywhere):
+
+| sect | seed | rank 1 day | rank 2 day | gate odds (both gates) |
+|---|---|---|---|---|
+| azure | 1 | never | never | - (SIM-110) |
+| azure | 2 | 401 | 831 | 8 |
+| azure | 3 | 393 | 1070 | 53 |
+| blood | 1 | 489 | 1016 | not logged (realm gate only, odds 0 at d927) |
+| blood | 2 | 489 | 1081 | not logged |
+| blood | 3 | never | never | - (SIM-110) |
+| pavilion | 1 | 212 | 1226 | not logged (odds 0 at d511, before the realm gate) |
+| pavilion | 2 | 572 | 1136 | not logged |
+| pavilion | 3 | never | never | - (SIM-110) |
+
+5 of the 6 seeds that reach rank 1 reach rank 2 within five years (the sixth, none: all six did). A bare Foundation Early disciple rates the examiner 22 / 19 / 38 in 100 (azure / blood / pavilion).
+Not done: per-sect tuning toward 25-60 (azure seed 2 is still 8) and the "odds after 3 losses" column; the "BOTH gates" odds are missing for blood and pavilion seeds.
+`tools/balance.sh --check` differs only in first-hour / curious-years / pill-wait / log-noise sections (no sect rank-2 path; sect year section unchanged), so this change explains none of it: baseline not refreshed (SIM-104b pays the skipped runs).

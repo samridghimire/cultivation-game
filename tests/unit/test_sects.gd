@@ -72,7 +72,7 @@ func test_trial_lessons_grow_cap_and_reset() -> void:
 	c.sect["rank"] = 1  # SECT-050: rank 1 has no trial; the lessons are rank 2's
 	Sects.add_contribution(c, data(), 100000)
 	assert_eq(Sects.trial_lesson(c, data()), 0.0)
-	var base: float = float(Sects.trial_opponent(data(), Sects.trial_enemy(c, data())).get("power_mult", 1.0))
+	var base: float = float(Sects.trial_foe(c, data()).get("power_mult", 1.0))  # SECT-067: includes the rank's tuned mult
 	Sects.note_trial_loss(c)
 	assert_almost_eq(Sects.trial_lesson(c, data()), 0.06, 0.0001)
 	assert_almost_eq(float(Sects.trial_foe(c, data()).get("power_mult", 1.0)), base * 0.94, 0.0001)
@@ -769,14 +769,16 @@ func test_trial_power_mult_scales_foe_and_stacks_with_lesson() -> void:
 	c.realm_index = d.realm_index_of("foundation_establishment")
 	Sects.add_contribution(c, d, 100000)
 	var plain: float = float(Sects.trial_opponent(d, Sects.trial_enemy(c, d)).get("power_mult", 1.0))
-	assert_almost_eq(float(Sects.trial_foe(c, d).get("power_mult", 1.0)), plain, 0.0001, "default 1.0")
 	var rk: Dictionary = (d.sects["blood_lotus_sect"] as SectDef).ranks[2]
+	var shipped: float = float(rk.get("trial_power_mult", 1.0))
+	rk["trial_power_mult"] = 1.0
+	assert_almost_eq(float(Sects.trial_foe(c, d).get("power_mult", 1.0)), plain, 0.0001, "default 1.0")
 	rk["trial_power_mult"] = 0.8
 	assert_almost_eq(float(Sects.trial_foe(c, d).get("power_mult", 1.0)), plain * 0.8, 0.0001)
 	Sects.note_trial_loss(c)
 	assert_almost_eq(float(Sects.trial_foe(c, d).get("power_mult", 1.0)), plain * 0.8 * 0.94, 0.0001, "stacks with the lesson")
 	assert_almost_eq(Combat.win_chance(c, d, Sects.trial_foe(c, d)), Combat.win_chance(c, d, Sects.trial_foe(c, d)), 0.0001)
-	rk.erase("trial_power_mult")
+	rk["trial_power_mult"] = shipped
 
 
 func test_trial_power_mult_validation() -> void:
@@ -826,3 +828,16 @@ func test_card_qi_figure_uses_hall_chamber() -> void:  # SIM-108
 	var other := new_character()
 	other.sect = {"id": "azure_cloud_sect", "rank": 0}
 	assert_almost_eq(float(Guidance.best_qi_in_region(other, d, "fallen_star_market")["density"]), plain, 0.001)
+
+
+## SECT-067: the shipped rank-2 examiners are tuned so a plain Foundation Early disciple has a real but not certain chance.
+## One fixture cannot land every sect in the 25-60 band (the sim's hints players differ by technique), so the band is wide.
+func test_rank2_examiner_is_fair_at_foundation_early() -> void:
+	var d: GameData = data()
+	for sid: String in ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]:
+		var c := new_character()
+		c.sect = {"id": sid, "rank": 1, "contribution": 100000, "spent": 0, "month_earned": 0, "reported": true}
+		c.realm_index = d.realm_index_of("foundation_establishment")
+		c.stage = 1 if sid == "myriad_treasure_pavilion" else 0
+		var odds: float = Guidance.trial_odds(c, d)
+		assert_true(odds > 0.10 and odds < 0.75, "%s odds %s" % [sid, odds])
