@@ -3994,6 +3994,23 @@ const CRAFT_HINT_MAX_RANK := 2
 ## The profession and sect nudges already exist as their own hints, so they are
 ## not repeated here.
 static func _untried_hint(c: CharacterData, data: GameData, today: int, people: Dictionary = {}, favor: Dictionary = {}, region_id: String = "", flags: Dictionary = {}) -> String:
+	# PERF-044: cheap gate first (the line needs a region; a feature line needs a Qi Refining character), then a one-entry memo.
+	if region_id == "" and c.realm_index < 1:
+		return ""
+	var sig := _memo_signature(c, data, region_id, flags, today, people, favor)
+	if _untried_cache_sig == sig:
+		return _untried_cache_line
+	var line := _untried_scan(c, data, today, people, favor, region_id, flags)
+	_untried_cache_sig = sig
+	_untried_cache_line = line
+	return line
+
+
+static var _untried_cache_sig: String = ""
+static var _untried_cache_line: String = ""
+
+
+static func _untried_scan(c: CharacterData, data: GameData, today: int, people: Dictionary, favor: Dictionary, region_id: String, flags: Dictionary) -> String:
 	var feature := _untried_feature_hint(c, data, today, people, favor, region_id, flags)
 	if feature != "":
 		return feature
@@ -4332,6 +4349,7 @@ static func clear_memos() -> void:
 	_gear_cache_sig = ""
 	_pill_near_cache_sig = ""
 	_fight_cache_sig = ""
+	_untried_cache_sig = ""
 
 
 ## PERF-040: everything a memoised card builder reads: the data instance, region, day, season, the whole character, the

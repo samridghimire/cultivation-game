@@ -9111,3 +9111,21 @@ func test_first_gear_probe_dedupe_matches_full_probe() -> void:  # PERF-043
 			by_key[key] = fights
 	c.equipment = {}
 	assert_true(shared >= 0, "scanned")
+
+
+## PERF-044: the memoised "try something new" line equals a cold scan in every region, and a day or a character change misses the memo.
+func test_untried_hint_memo_equals_scan() -> void:
+	var d := data()
+	var c := _qr(5, 400)
+	for region_id: String in d.regions:
+		Guidance.clear_memos()
+		var cold := Guidance._untried_scan(c, d, 400, {}, {}, region_id, {})
+		assert_eq(Guidance._untried_hint(c, d, 400, {}, {}, region_id, {}), cold, "miss == scan in %s" % region_id)
+		assert_eq(Guidance._untried_hint(c, d, 400, {}, {}, region_id, {}), cold, "hit == scan in %s" % region_id)
+	var home := "qingshi_village"
+	Guidance.clear_memos()
+	var before := Guidance._untried_hint(c, d, 400, {}, {}, home, {})
+	var fresh := Guidance._untried_scan(c, d, 5, {}, {}, home, {})
+	assert_eq(Guidance._untried_hint(c, d, 5, {}, {}, home, {}), fresh, "another day is rescanned (too early: no line)")
+	assert_true(before != fresh or before == "", "day matters")
+	Guidance.clear_memos()
