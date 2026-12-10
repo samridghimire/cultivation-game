@@ -32,3 +32,18 @@ func test_crop_kept_thins_to_a_sparse_grid() -> void:
 			if PlaceArt.crop_kept(Vector2(i * 8.0, j * 8.0), Vector2.ZERO, 3):
 				kept += 1
 	assert_true(kept > 0 and kept < 800 / 3, "about a quarter of the positions are drawn: %d" % kept)
+
+
+## REVIEW: corner cells use the "_nw"/"_se" pieces (not "_n_w", which never resolved and drew the plain centre tile).
+func test_rim_suffix_names_corners_and_edges() -> void:
+	assert_eq(PlaceArt.rim_suffix(0, 0, 4, 3), "_nw")
+	assert_eq(PlaceArt.rim_suffix(3, 0, 4, 3), "_ne")
+	assert_eq(PlaceArt.rim_suffix(0, 2, 4, 3), "_sw")
+	assert_eq(PlaceArt.rim_suffix(3, 2, 4, 3), "_se")
+	assert_eq(PlaceArt.rim_suffix(1, 0, 4, 3), "_n")
+	assert_eq(PlaceArt.rim_suffix(0, 1, 4, 3), "_w")
+	assert_eq(PlaceArt.rim_suffix(1, 1, 4, 3), "")
+	for i in 4:
+		for j in 3:
+			var s: String = PlaceArt.rim_suffix(i, j, 4, 3)
+			assert_true(s == "" or PlaceArt.SOIL_RIM.has(s), s)

@@ -183,6 +183,13 @@ static func soil_piece(base: String, suffix: String, winter: bool) -> Texture2D:
 	return Sprites.texture(base + suffix + ("_winter" if winter else ""))
 
 
+## GFX-352: the SOIL_RIM suffix of cell (i, j) in a cols x rows bed ("_nw", "_n", ..., "" for an inner cell).
+static func rim_suffix(i: int, j: int, cols: int, rows: int) -> String:
+	var sx := "w" if i == 0 else ("e" if i == cols - 1 else "")
+	var sy := "n" if j == 0 else ("s" if j == rows - 1 else "")
+	return "" if sx + sy == "" else "_" + sy + sx
+
+
 ## GFX-352: true when every rim piece of the soil bed `base` resolves (so draw_soil can draw a grass rim).
 static func has_soil_rim(base: String, winter: bool) -> bool:
 	for suffix in SOIL_RIM:
@@ -245,10 +252,9 @@ static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool 
 			var w := minf(step.x, rect.end.x - x)
 			var t := tex
 			if rim:
-				var sx := "_w" if i == 0 else ("_e" if i == cols - 1 else "")
-				var sy := "_n" if j == 0 else ("_s" if j == rows - 1 else "")
-				if sx + sy != "":
-					var piece := soil_piece(bed, (sy + sx) if sy != "" and sx != "" else (sy + sx), winter)
+				var suffix := rim_suffix(i, j, cols, rows)
+				if suffix != "":
+					var piece := soil_piece(bed, suffix, winter)
 					if piece != null:
 						t = piece
 			var src := Rect2(Vector2.ZERO, Vector2(w, h) / k)

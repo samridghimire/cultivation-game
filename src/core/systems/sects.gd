@@ -7,7 +7,6 @@ const ELDER_LINE_KEYS: Array[String] = ["join", "report", "trial_win", "trial_lo
 const MISSION_KINDS: Array[String] = ["gather", "hunt", "deliver", "guard"]
 
 
-## The region a sect calls home (TRAV-004); "" for a rogue, an unknown sect or one with none.
 ## SECT-064: the quiet-chamber density a member gets in `region_id` (0.0 when none applies).
 static func hall_density(data: GameData, c: CharacterData, region_id: String) -> float:
 	if c == null or c.is_rogue():
@@ -18,6 +17,7 @@ static func hall_density(data: GameData, c: CharacterData, region_id: String) ->
 	return def.hall_qi_density
 
 
+## The region a sect calls home (TRAV-004); "" for a rogue, an unknown sect or one with none.
 static func home_region(data: GameData, sect_id: String) -> String:
 	var def: SectDef = data.sects.get(sect_id)
 	return def.home_region if def != null else ""

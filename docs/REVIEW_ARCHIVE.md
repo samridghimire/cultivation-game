@@ -3093,3 +3093,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     the dup-check (get_slice " from ") and the screenshot asserts ("Village Clinic treats it") still match.
   - Notes (not filed): C-469 gives the ghostly marsh ferryman (refuses payment, "the dead pay me") and the mortal
     one-stone causeway ferryman the same name, Ferryman Kuang; a writer may want to split them. Renders not re-viewed.
+- 2026-12-06 (reviewer, 3rd run): reviewed 82ad809f..4ecebb83 (WU-714, SIM-081, PERF-041, SECT-050, C-470, GUIDE-357,
+  WU-715, GFX-330, SECT-051, GFX-328, C-464; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
+  no new binary assets (GFX-328/GFX-330 map existing Ninja Adventure tiles); no SAVE_VERSION change.
+  - Fixed: C-464 made rain_cap_broth `taught` and moved it into Pu's first lesson, so a save that already had that lesson
+    (but never cooked the broth) could never learn it again. `Cooking.is_known` now also counts a dish whose friend
+    lesson is already in `lessons_taught` (Folk.dish_teacher); test added.
+  - Fixed: SECT-051's "Outer contest opens today: enter at ..." and the older "The <sect> contest is open this month;
+    enter at the sect hall." both showed on the opening day; the second now waits for day 2; test added.
+  - Checked: SECT-050 follows the owner's answer and its spec (by_contest validated: not rank 0, not with a trial, one per
+    sect, needs a contest; auto_promote never climbs into it; `_set_rank` resets trial_losses; only the outer contest's
+    champion is promoted; the trial button returns the contest reason). WU-715's goal_target plate wins crowd_keep and
+    skips hiding. PERF-041's cache recomputes on the first two draws only (harmless). GUIDE-357 lines stay <= 84.
+  - Notes (not filed): SECT-050's balance refresh shows no sim seed ever reaching Inner Disciple (the sim never enters
+    the contest), so first-promotion timing is unmeasured until the sim policy enters it (worker's follow-up; planner).
+    GFX-330's `landmark_cliff` is unsuffixed, so every region's cliff landmarks/edges now draw pack boulders, not only the
+    two peaks; a tall cliff draws one boulder at its foot. Renders not re-viewed by me.
