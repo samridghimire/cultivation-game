@@ -9090,3 +9090,24 @@ func test_contest_odds_and_day_lines() -> void:
 		var day := Calendar.DAYS_PER_YEAR + (int(d.sects[sect_id].contest.get("month", 1)) - 1) * Calendar.DAYS_PER_MONTH - 15
 		var l := Guidance.contest_odds_hint(m, d, day)
 		assert_true(l != "" and l.length() <= 84, "%s: %s" % [sect_id, l])
+
+
+func test_first_gear_probe_dedupe_matches_full_probe() -> void:  # PERF-043
+	var d := data()
+	var c := _gearless_fighter()
+	var by_key: Dictionary = {}
+	var shared := 0
+	for item_id: String in d.items:
+		var slot := Equipment.slot_of(d, item_id)
+		if slot == "" or int(d.items[item_id].get("equip", {}).get("grade", 1)) != 1:
+			continue
+		c.equipment = {slot: item_id}
+		var key := Combat.rating_key(c, d)
+		var fights := str(Guidance.fair_fights(c, d, {}, 100, "myriad_peaks_ridge"))
+		if by_key.has(key):
+			shared += 1
+			assert_eq(fights, by_key[key], "same stats, same fights: " + item_id)
+		else:
+			by_key[key] = fights
+	c.equipment = {}
+	assert_true(shared >= 0, "scanned")

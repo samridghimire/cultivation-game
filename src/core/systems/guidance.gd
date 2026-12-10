@@ -4369,10 +4369,15 @@ static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String
 		return ""
 	var base := fair_fights(c, data, flags, today, region_id, people, favor)
 	var winner: Dictionary = {}
+	# PERF-043: offers whose piece gives the same combat stats rate the same fights, so each stat block is rated once.
+	var rated_by_stats: Dictionary = {}
 	for offer: Dictionary in offers:
 		var probe: Dictionary = c.equipment.duplicate()
 		probe[offer["slot"]] = offer["item"]
-		var after: Array = _with_probe(c, "equipment", probe, func() -> Variant: return fair_fights(c, data, flags, today, region_id, people, favor))
+		var stats_key := String(_with_probe(c, "equipment", probe, func() -> Variant: return Combat.rating_key(c, data)))
+		if not rated_by_stats.has(stats_key):
+			rated_by_stats[stats_key] = _with_probe(c, "equipment", probe, func() -> Variant: return fair_fights(c, data, flags, today, region_id, people, favor))
+		var after: Array = rated_by_stats[stats_key]
 		for f: Dictionary in after:
 			var foe: Dictionary = data.enemies.get(String(f.get("enemy_id", "")), {})
 			if foe.is_empty():
