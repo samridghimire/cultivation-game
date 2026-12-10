@@ -52,3 +52,21 @@ Fixtures: the four hopeless-trial guidance tests restore 1.0 on their own data o
 5 of the 6 seeds that reach rank 1 reach rank 2 within five years (the sixth, none: all six did). A bare Foundation Early disciple rates the examiner 22 / 19 / 38 in 100 (azure / blood / pavilion).
 Not done: per-sect tuning toward 25-60 (azure seed 2 is still 8) and the "odds after 3 losses" column; the "BOTH gates" odds are missing for blood and pavilion seeds.
 `tools/balance.sh --check` differs only in first-hour / curious-years / pill-wait / log-noise sections (no sect rank-2 path; sect year section unchanged), so this change explains none of it: baseline not refreshed (SIM-104b pays the skipped runs).
+
+## SECT-069
+`sect_year.gd -- 3 1825 --ladder-report` on main + the daily gate-odds probe (`tests/sim/gate_odds.gd`, checked on every clock advance, so seeds promoted before a month end are logged). Odds in percent; days are counted from joining.
+
+| sect | seed | rank-1 day | both-gates day | odds at gate | odds after 1/2/3 losses | rank-2 day |
+|---|---|---|---|---|---|---|
+| azure | 1 | never | - | - | - | never (SIM-110) |
+| azure | 2 | 401 | 699 | 8 | 18/39/52 | 843 |
+| azure | 3 | 393 | 790 | 53 | 74/87/95 | 905 |
+| blood | 1 | 489 | 1001 | 60 | 75/92/99 | 1002 |
+| blood | 2 | 489 | 1169 | 99 | 100/100/100 | 1174 |
+| blood | 3 | never | - | - | - | never (SIM-110) |
+| pavilion | 1 | 212 | 1182 | 100 | 100/100/100 | 1183 |
+| pavilion | 2 | 572 | 1130 | 98 | 98/100/100 | 1136 |
+| pavilion | 3 | never | - | - | - | never (SIM-110) |
+
+Median gate odds: azure 30 (in 25-60), blood 79 (above), pavilion 99 (above).
+No data change: `trial_power_mult` only eases (range 0.5-1.0), so it cannot fix a trial that is too EASY. Blood and pavilion seeds meet both gates only at day 1000+, by which time they are Foundation stage 1-3 and out-level the examiner. Follow-up for the planner: raise the blood/pavilion examiners' stats in data/enemies.json (or gate by Foundation stage) if 25-60 is wanted there; azure is in band, so seed 2 at 8 alone is not retuned.
