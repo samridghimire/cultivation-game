@@ -111,6 +111,71 @@ static func place(region: Dictionary, rng: RandomNumberGenerator) -> Array[Dicti
 	return out
 
 
+## GFX-354b: Winter keeps about half of the tufts and flowers and gathers them: only items beside a tree, a stone or the
+## map edge stay (which also gives groups of 2-4), none within WINTER_KEEPOUT of a path or a place door. Pure and seeded by
+## position (no rng), so a layout is stable. Trees, rocks and every other kind pass through unchanged.
+const WINTER_KEEPOUT: float = 24.0
+const WINTER_KEEP_SHARE: float = 0.5
+const WINTER_ANCHOR_RANGE: float = 56.0
+const WINTER_EDGE_RANGE: float = 48.0
+
+static func winter_gather(region: Dictionary, items: Array[Dictionary], map_size: Vector2) -> Array[Dictionary]:
+	var anchors: Array[Vector2] = []
+	var litter: Array[Dictionary] = []
+	var out: Array[Dictionary] = []
+	for d in items:
+		var kind := String(d.get("kind", ""))
+		if kind == "grass" or kind == "flower":
+			litter.append(d)
+		else:
+			if kind == "tree" or kind == "rock":
+				anchors.append(d["pos"])
+			out.append(d)
+	var paths: Array[Rect2] = []
+	for r in region.get("map", {}).get("paths", []):
+		paths.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])).grow(WINTER_KEEPOUT))
+	var doors := winter_door_zones(region)
+	var cands: Array[Dictionary] = []
+	for d in litter:
+		var pos: Vector2 = d["pos"]
+		var ok := true
+		for pr in paths:
+			if pr.has_point(pos):
+				ok = false
+				break
+		if ok:
+			for dz in doors:
+				if dz.has_point(pos):
+					ok = false
+					break
+		if not ok:
+			continue
+		var near := pos.x < WINTER_EDGE_RANGE or pos.y < WINTER_EDGE_RANGE or pos.x > map_size.x - WINTER_EDGE_RANGE or pos.y > map_size.y - WINTER_EDGE_RANGE
+		if not near:
+			for a in anchors:
+				if a.distance_to(pos) <= WINTER_ANCHOR_RANGE:
+					near = true
+					break
+		if near:
+			cands.append(d)
+	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return hash(a["pos"]) < hash(b["pos"]))
+	var keep := mini(cands.size(), int(floor(float(litter.size()) * WINTER_KEEP_SHARE)))
+	for i in keep:
+		out.append(cands[i])
+	return out
+
+
+## GFX-354b: the squares in front of each place's door (bottom centre), grown by WINTER_KEEPOUT.
+static func winter_door_zones(region: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for p: Dictionary in region.get("places", []) + region.get("abodes", []):
+		var pos: Array = p.get("pos", [0, 0])
+		var sz: Array = p.get("size", [64, 64])
+		var door := Vector2(float(pos[0]), float(pos[1]) + float(sz[1]) / 2.0)
+		out.append(Rect2(door, Vector2.ZERO).grow(WINTER_KEEPOUT))
+	return out
+
+
 ## GFX-306: how close two dead trees may stand before the later one is turned into a living kind.
 const DEAD_TREE_GAP: float = 200.0
 

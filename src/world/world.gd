@@ -886,6 +886,8 @@ func _build_decor() -> void:
 				if (it["rect"] as Rect2).grow(6.0).has_point(d["pos"]):
 					return false
 			return true)
+	if GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter":  # GFX-354b: fewer, gathered winter tufts, off paths and doors
+		_decor = Scenery.winter_gather(_region, _decor, map_size)
 	_undergrowth = Scenery.undergrowth(_region, _decor)
 	_undergrowth = Scenery.filter_label_decor(_region, _undergrowth)  # GFX-271
 	_undergrowth.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)

@@ -344,7 +344,7 @@ static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool 
 				src.position.y = (step.y - h) / k
 			ci.draw_texture_rect_region(t, Rect2(x, y, w, h), src)
 	if winter:  # GFX-354: short seeded drifts on the earth (never bars across furrows)
-		for d in winter_drifts(rect, seed):
+		for d in winter_drifts(rect, seed, k / 2.0):
 			var dr: Rect2 = d
 			ci.draw_rect(dr, Color(0.93, 0.96, 1.0, 0.9))
 			ci.draw_rect(Rect2(dr.position + Vector2(k, dr.size.y - k), Vector2(maxf(dr.size.x - 2.0 * k, 0.0), k)), Color(0.85, 0.9, 0.97, 0.7))
@@ -352,7 +352,7 @@ static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool 
 
 ## GFX-354: the winter drift rects over a soil `rect`: 8-24 px long, 2-6 px tall, at most one per 16x16 cell, about
 ## two cells in five bare earth. Pure and seeded, so a test can read the same rects the drawing uses.
-static func winter_drifts(rect: Rect2, seed: int) -> Array[Rect2]:
+static func winter_drifts(rect: Rect2, seed: int, scale_factor: float = 1.0) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
@@ -362,8 +362,8 @@ static func winter_drifts(rect: Rect2, seed: int) -> Array[Rect2]:
 		for i in cols:
 			if rng.randf() < 0.4:
 				continue
-			var w := float(rng.randi_range(8, 24))
-			var h := float(rng.randi_range(2, 6))
+			var w := float(rng.randi_range(8, 24)) * scale_factor  # GFX-354b: follows the soil scale
+			var h := float(rng.randi_range(2, 6)) * scale_factor
 			var cell := Rect2(rect.position + Vector2(i, j) * 16.0, Vector2(16, 16))
 			var x := cell.position.x + rng.randf() * 16.0
 			var y := cell.position.y + rng.randf() * 10.0
