@@ -337,7 +337,7 @@ func _print_injuries(sect_id: String, seed_value: int, run_days: int, trace: boo
 	for e: Dictionary in FirstHour.injury_log:
 		var end_day: int = int(e["end"]) if int(e["end"]) >= 0 else run_days
 		lost += float(e["qi_lost"])
-		print("    injury %s s%d %-18s d%-5d cost %-4d stones %-5d contrib %-5d lasted %s/%d %s" % [sect_id, seed_value, e["id"], e["day"], e["cost"], e["stones"], e["contribution"], str(end_day - int(e["day"])) if int(e["end"]) >= 0 else "open", e["days"], "treated" if e["treated"] else "waited"])
+		print("    injury %s s%d %-18s d%-5d cost %-4d stones %-5d contrib %-5d lasted %s/%d x%.2f, %d days at x0.5 or worse, ended: %s" % [sect_id, seed_value, e["id"], e["day"], e["cost"], e["stones"], e["contribution"], str(end_day - int(e["day"])) if int(e["end"]) >= 0 else "open", e["days"], float(e["mult"]), (end_day - int(e["day"])) if float(e["mult"]) <= 0.5 else 0, e["how"]])
 		if trace and int(e["days"]) >= 60 and end_day - int(e["day"]) >= 60:
 			for w: Dictionary in FirstHour.week_trace:
 				if int(w["day"]) >= int(e["day"]) and int(w["day"]) <= end_day:

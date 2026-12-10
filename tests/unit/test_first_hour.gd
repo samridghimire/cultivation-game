@@ -377,3 +377,23 @@ func test_parse_needs_line() -> void:
 	assert_eq(int(info.get("price", 0)), 4, "price parsed")
 	assert_eq(String(info.get("region_id", "x")), "", "no region means here")
 	assert_true(FirstHour.parse_needs_line(d, "Gather 3 more qi").is_empty(), "other lines do not parse")
+
+
+## SIM-109: the hints player follows "Earn N stones for the clinic: fish ..." (does the earner, treats once the stones cover it).
+func test_hints_player_follows_the_clinic_earn_line() -> void:
+	var FirstHour := preload("res://tests/sim/first_hour.gd")
+	var gs := _root().get_node("GameState")
+	gs.start_session(CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male"))
+	var c: CharacterData = gs.player
+	gs.current_region = "qingshi_village"
+	Injuries.inflict(c, gs.data, "meridian_rupture")
+	c.injuries["meridian_rupture"] = 280
+	c.inventory = {"spirit_stone": 5}
+	var days: int = _root().get_node("GameClock").total_days
+	var line := "Earn 245 stones for the clinic: fish at Village Pond Jetty, about 2 a day (~120 days)"
+	var res: String = FirstHour._act_on_hint(gs, c, {}, line, days)
+	assert_eq(res, "fish", "the named earner is done")
+	# Once the purse covers the cure, the same line treats the injury (a clinic in the village).
+	c.inventory = {"spirit_stone": 5000}
+	FirstHour._act_on_hint(gs, c, {}, line, days)
+	assert_false(c.injuries.has("meridian_rupture"), "the cure is bought once affordable")

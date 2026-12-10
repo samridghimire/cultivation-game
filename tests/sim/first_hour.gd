@@ -672,7 +672,7 @@ static func _injury_sync(gs: Node, c: CharacterData, day: int, open: Dictionary,
 	for id: String in c.injuries.keys():
 		if open.has(id):
 			continue
-		var entry := {"seed": seed_value, "id": id, "day": day, "region": gs.current_region, "news": news, "days": int(c.injuries[id]), "qi_lost": Injuries.qi_days_lost_for(c, gs.data, id), "stones": c.item_count("spirit_stone"), "contribution": Sects.contribution_balance(c) if not c.is_rogue() else -1, "cost": Medicine.clinic_cost(c, gs.data, id), "end": -1, "treated": false}
+		var entry := {"seed": seed_value, "id": id, "day": day, "region": gs.current_region, "news": news, "days": int(c.injuries[id]), "qi_lost": Injuries.qi_days_lost_for(c, gs.data, id), "stones": c.item_count("spirit_stone"), "contribution": Sects.contribution_balance(c) if not c.is_rogue() else -1, "cost": Medicine.clinic_cost(c, gs.data, id), "mult": float(gs.data.injuries.get(id, {}).get("cultivation_mult", 1.0)), "end": -1, "treated": false, "how": "open"}
 		open[id] = entry
 		injury_log.append(entry)
 	for id: String in open.keys():
@@ -682,6 +682,14 @@ static func _injury_sync(gs: Node, c: CharacterData, day: int, open: Dictionary,
 			var e: Dictionary = open[id]
 			e["end"] = day
 			e["treated"] = day - int(e["day"]) < int(e["days"]) - 2
+			# SIM-109: how it ended: waited, a treasury claim (contribution fell), a purchase (stones fell: clinic or pill), else an owned item.
+			var how := "waited"
+			if e["treated"]:
+				if c.is_rogue() or Sects.contribution_balance(c) >= int(e["contribution"]):
+					how = "stones (clinic/pill)" if c.item_count("spirit_stone") < int(e["stones"]) else "owned item"
+				else:
+					how = "treasury"
+			e["how"] = how
 			open.erase(id)
 
 
@@ -3434,6 +3442,30 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					gs.travel(home)
 					return "sworn_tend" if c.injuries != hurt else ""
 		return ""
+	if line.begins_with("Earn ") and line.contains("stones for the clinic") and not c.injuries.is_empty():
+		# SIM-109: do the named earner (fish / errands / gather) until the clinic is affordable, then treat.
+		var earned := ""
+		var low := line.to_lower()
+		if low.contains("fish"):
+			earned = _act_on_hint(gs, c, done, "Goal: Catch a fish", day)
+		elif low.contains("errand") or low.contains("chore"):
+			for chore in CHORES:
+				if not done.has(chore):
+					done[chore] = true
+					gs.perform_deed(chore)
+					earned = "chore"
+		else:
+			for n: Dictionary in gs.forage_here():
+				if gs.pick_forage(int(n["slot"])):
+					earned = "forage"
+			if earned != "":
+				_sell_loot_here(gs, c, gs.current_region)
+		if c.alive and not c.injuries.is_empty():
+			var cure := {"healed": 0}
+			_heal_before_fighting(gs, c, cure)
+			if int(cure["healed"]) == 0:
+				_heal_far(gs, c)
+		return earned
 	if line.begins_with("Treat your injuries") and not c.injuries.is_empty():
 		var log := {"healed": 0}
 		_heal_before_fighting(gs, c, log)
