@@ -49,3 +49,15 @@ func test_incense_state_follows_flag() -> void:
 	flags["shrine_incense"] = {"until": 11}
 	assert_eq(Shrine.incense_state(gs.data, flags, 10), "burning")
 	assert_eq(Shrine.incense_state(gs.data, flags, 11), "cold", "the day after it is out")
+
+
+## GFX-360: grey pack stones replace the beige rubble: 3 staggered at stage 0, 1 at stage 1, none after.
+func test_rubble_spots_by_stage() -> void:
+	var h := Vector2(35, 35)
+	var s0 := Shrine.rubble_spots(h, 0)
+	assert_eq(s0.size(), 3)
+	assert_eq(Shrine.rubble_spots(h, 1).size(), 1)
+	for st in range(2, 5):
+		assert_eq(Shrine.rubble_spots(h, st).size(), 0)
+	assert_true(s0[0]["pos"].y != s0[1]["pos"].y and s0[1]["pos"].y != s0[2]["pos"].y and s0[0]["pos"].y != s0[2]["pos"].y, "staggered, not a line")
+

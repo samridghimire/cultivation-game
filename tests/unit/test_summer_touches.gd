@@ -44,3 +44,14 @@ func test_pads_avoid_standing_people_and_are_larger() -> void:
 
 func test_snowy_plate_is_stronger() -> void:
 	assert_true(Interactable.plate_alpha(1.0, true) > Interactable.plate_alpha(1.0))
+
+
+## GFX-360: at most six pads, scattered: none on the same spot; those found before the last-resort tries keep 18 px apart.
+func test_pads_scattered_not_gridded() -> void:
+	var pads: Array = SummerTouches.layout(_region(), Vector2(600, 500), "Summer")["pads"]
+	assert_true(pads.size() <= 6)
+	for i in pads.size():
+		for j in range(i + 1, pads.size()):
+			assert_true((pads[i]["pos"] as Vector2) != (pads[j]["pos"] as Vector2))
+	assert_true(SummerTouches._pad_too_aligned(Vector2(100, 100), [{"pos": Vector2(100, 160), "r": 6.0}]))
+	assert_false(SummerTouches._pad_too_aligned(Vector2(100, 100), [{"pos": Vector2(130, 140), "r": 6.0}]))

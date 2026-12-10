@@ -77,7 +77,7 @@ static func draw(ci: CanvasItem, kind: String, size: Vector2, color: Color, acti
 ## QA-261: the square tree's three stones, offsets from the tree foot; their bottoms stay above the road below the square.
 ## Half the pixel scale: full-size stones would reach the road and the neighbouring plots.
 const SQUARE_STONE_SCALE := 0.5
-const SQUARE_STONE_SPOTS: Array[Vector2] = [Vector2(-50, 6), Vector2(48, 8), Vector2(8, 18)]
+const SQUARE_STONE_SPOTS: Array[Vector2] = [Vector2(-50, 6), Vector2(48, 8)]  # GFX-360: two beside the trunk, not litter
 
 
 ## GFX-333: a woods site (explore_woods*) drawn as 2-3 of the region's pack trees in a tight seeded group inside the

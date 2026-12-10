@@ -72,6 +72,11 @@ func draw_generated_art() -> bool:
 		PlaceArt.draw_soil(self, rect, pack_soil, bool(lay["snow"]), hash(plot_key), "field_soil")
 		if rented:
 			draw_rect(rect, Color(0.3, 0.18, 0.08, 0.18))
+		if rect.size.y < 3.0 * 16.0 * float(Sprites.scale()):  # GFX-360: a small bed gets no soil rim, so it shows its own dark rows
+			var ry := rect.position.y + 8.0
+			while ry < rect.end.y - 6.0:
+				draw_rect(Rect2(rect.position.x + 4.0, ry, rect.size.x - 8.0, 3.0), Color(0.25, 0.15, 0.07, 0.45))
+				ry += 12.0
 	else:
 		draw_colored_polygon(outline, soil.darkened(0.15))
 	var vertical: bool = lay["vertical"]

@@ -96,6 +96,22 @@ static func statue_tint(stage: int) -> Color:
 	return Color(0.62, 0.66, 0.58).lerp(Color.WHITE, f)
 
 
+## GFX-360: the pack stones lying at the shrine's foot at `stage`: 3 staggered at stage 0, 1 at stage 1, none after.
+## [{key, pos (bottom centre, ci coordinates), scale}]; empty when the pack has no stone sprite. Never in a line.
+static func rubble_spots(h: Vector2, stage: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if stage > 1 or Sprites.texture("decor_stone") == null:
+		return out
+	var all: Array[Dictionary] = [
+		{"key": "decor_stone", "pos": Vector2(-h.x * 0.62, h.y * 0.88), "scale": 0.75},
+		{"key": "decor_stone_alt" if Sprites.texture("decor_stone_alt") != null else "decor_stone", "pos": Vector2(-h.x * 0.05, h.y * 1.0), "scale": 0.6},
+		{"key": "decor_stone", "pos": Vector2(h.x * 0.45, h.y * 0.8), "scale": 0.5},
+	]
+	if stage == 1:
+		return [all[1]]
+	return all
+
+
 ## Draws the shrine for `stage` into `ci`; `h` is half the footprint; `t` animates the incense smoke.
 static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning: bool = true) -> void:
 	PlaceArt.ellipse(ci, Vector2(0, h.y * 0.8), Vector2(h.x * 0.9, h.y * 0.2), Color(0, 0, 0, 0.3))
@@ -108,21 +124,31 @@ static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning
 		ci.draw_rect(altar, STONE)
 		ci.draw_rect(altar, OUTLINE, false, 1.5)
 	var post_col := WOOD_NEW if stage >= 4 else WOOD_OLD
-	if stage == 1:  # GFX-349d: still some fallen stone at the foot while barely repaired
+	var stones := rubble_spots(h, stage)
+	for st: Dictionary in stones:  # GFX-360: grey pack stones, staggered, instead of the beige heap
+		var stex := Sprites.texture(String(st["key"]))
+		var spx := stex.get_size() * float(Sprites.scale()) * float(st["scale"])
+		var sp: Vector2 = st["pos"]
+		ci.draw_texture_rect(stex, Rect2(sp - Vector2(spx.x / 2.0, spx.y), spx), false, Color(0.85, 0.85, 0.82))
+	if stage == 1 and not stones.is_empty():
+		pass
+	elif stage == 1:  # GFX-349d: still some fallen stone at the foot while barely repaired
 		var low := Sprites.texture("shrine_rubble")
 		if low != null:
 			var lpx := low.get_size() * float(Sprites.scale())
 			ci.draw_texture_rect(low, Rect2(Vector2(-lpx.x / 2.0, h.y - lpx.y), lpx), false, Color(0.8, 0.8, 0.75))
 	if stage == 0:
-		# Fallen stones and one leaning post; a shattered half roof on the ground.
-		var rubble := Sprites.texture("shrine_rubble")
-		if rubble != null:
-			var rpx := rubble.get_size() * float(Sprites.scale())
-			ci.draw_texture_rect(rubble, Rect2(Vector2(-rpx.x / 2.0, h.y - rpx.y), rpx), false)
-		for p in ([] if rubble != null else [Vector2(-0.8, 0.7), Vector2(0.7, 0.8), Vector2(0.2, 0.9), Vector2(-0.4, 0.95)]):
-			ci.draw_rect(Rect2(Vector2(p.x * h.x, p.y * h.y), Vector2(h.x * 0.25, h.y * 0.18)), STONE.darkened(0.15))
+		# Fallen stones and one leaning post, plus a broken post lying on the ground.
+		if stones.is_empty():
+			var rubble := Sprites.texture("shrine_rubble")
+			if rubble != null:
+				var rpx := rubble.get_size() * float(Sprites.scale())
+				ci.draw_texture_rect(rubble, Rect2(Vector2(-rpx.x / 2.0, h.y - rpx.y), rpx), false)
+			for p in ([] if rubble != null else [Vector2(-0.8, 0.7), Vector2(0.7, 0.8), Vector2(0.2, 0.9), Vector2(-0.4, 0.95)]):
+				ci.draw_rect(Rect2(Vector2(p.x * h.x, p.y * h.y), Vector2(h.x * 0.25, h.y * 0.18)), STONE.darkened(0.15))
 		ci.draw_line(Vector2(-h.x * 0.6, h.y * 0.3), Vector2(-h.x * 0.45, -h.y * 0.3), WOOD_OLD, 4.0)
-		ci.draw_colored_polygon(PackedVector2Array([Vector2(-h.x * 0.7, -h.y * 0.3), Vector2(-h.x * 0.2, -h.y * 0.55), Vector2(-h.x * 0.1, -h.y * 0.35)]), TILE_OLD)
+		ci.draw_line(Vector2(h.x * 0.15, h.y * 0.92), Vector2(h.x * 0.85, h.y * 0.84), WOOD_OLD, 5.0)  # GFX-360: the fallen post
+		ci.draw_line(Vector2(h.x * 0.15, h.y * 0.9), Vector2(h.x * 0.85, h.y * 0.82), WOOD_OLD.lightened(0.15), 1.0)
 		return
 	if stage >= 2:
 		for x in [-0.6, 0.6]:

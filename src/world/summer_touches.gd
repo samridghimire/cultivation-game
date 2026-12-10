@@ -52,7 +52,7 @@ static func _build(region: Dictionary, map_size: Vector2, stands: Array) -> Dict
 		var r := _rect(lm)
 		match str(lm.get("kind", "")):
 			"pond":
-				var want := 8
+				var want := 6  # GFX-360: at most six, scattered (no square grid), none near the shore
 				var tries := 0
 				var made := 0
 				while made < want and tries < 240:
@@ -63,6 +63,8 @@ static func _build(region: Dictionary, map_size: Vector2, stands: Array) -> Dict
 					var pr := rng.randf_range(6.0, 8.0)  # GFX-301: ~1.5x larger so they read
 					var box := Rect2(at - Vector2(pr, pr), Vector2(pr, pr) * 2.0)
 					if _hits(box, keep) or (tries < 160 and _hits(box, labels)):
+						continue
+					if tries < 160 and _pad_too_aligned(at.round(), pads):
 						continue
 					pads.append({"pos": at.round(), "r": pr})
 					if lotus.size() < 3 and made % 3 == 1:
@@ -107,3 +109,13 @@ static func _rect(d: Dictionary) -> Rect2:
 	var sz := Vector2(float(d.get("size", [64, 64])[0]), float(d.get("size", [64, 64])[1]))
 	var c := Vector2(float(d.get("pos", [0, 0])[0]), float(d.get("pos", [0, 0])[1]))
 	return Rect2(c - sz / 2.0, sz)
+
+
+## GFX-360: true when a pad at `at` is within 18 px of another pad, or lines up with one on x or y (within 4 px): pads
+## then never form a square grid.
+static func _pad_too_aligned(at: Vector2, pads: Array) -> bool:
+	for q: Dictionary in pads:
+		var o: Vector2 = q["pos"]
+		if o.distance_to(at) < 18.0 or absf(o.x - at.x) < 4.0 or absf(o.y - at.y) < 4.0:
+			return true
+	return false
