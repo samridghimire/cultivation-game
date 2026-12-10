@@ -1145,13 +1145,51 @@ static func river_water_color(season: String) -> Color:
 			return Color("3f7fa8")
 
 
+## GFX-353: the data key of the pack water tile for river column `col` ("" = no sprite, the flat band stays).
+static func river_tile_key(season: String, col: int) -> String:
+	var key := "backdrop_water_%s%s" % ["winter_" if season == "Winter" else "", "a" if col % 2 == 0 else "b"]
+	return key if Sprites.texture(key) != null else ""
+
+
+## GFX-353: the tint that turns the pack's blue water tile toward the season's river colour (Spring muddy, Autumn grey).
+static func river_tile_tint(season: String) -> Color:
+	match season:
+		"Spring":
+			return Color("c9a070")
+		"Autumn":
+			return Color("b0bcc0")
+	return Color.WHITE
+
+
+func _draw_river_tiles(top: float, wh: float, season: String) -> bool:
+	if river_tile_key(season, 0) == "":
+		return false
+	var z := float(BACKDROP_ZOOM)
+	var ts := 16.0 * z
+	var tint := river_tile_tint(season)
+	var rows := int(ceil(wh / ts))
+	for r in rows:
+		var col := 0
+		var x := 0.0
+		while x < size.x:
+			var tex := Sprites.texture(river_tile_key(season, col + r))
+			draw_texture_rect(tex, Rect2(x, top + r * ts, ts, minf(ts, wh - r * ts)), false, tint)
+			x += ts
+			col += 1
+	return true
+
+
 func _draw_river(band: Rect2, rid: String, season: String) -> void:
 	var water := river_water_color(season)
 	var top := band.position.y + 2.0
 	var wh := 24.0
-	draw_rect(Rect2(0.0, top, size.x, wh), water)
+	if river_tile_key(season, 0) != "":
+		wh = 16.0 * float(BACKDROP_ZOOM)  # one row of 2x pack tiles
+	var tiled := _draw_river_tiles(top, wh, season)
+	if not tiled:
+		draw_rect(Rect2(0.0, top, size.x, wh), water)
 	draw_rect(Rect2(0.0, top + wh, size.x, 5.0), Color("5c4a36"))  # the wet mud edge of the near bank
-	for i in 22:
+	for i in (0 if tiled else 22):
 		var rx := unit_hash(rid + "rv", i) * size.x
 		var ry := top + 3.0 + unit_hash(rid + "rw", i) * (wh - 8.0)
 		var rl := 14.0 + unit_hash(rid + "rl", i) * 18.0
@@ -1159,7 +1197,7 @@ func _draw_river(band: Rect2, rid: String, season: String) -> void:
 		draw_rect(Rect2(rx, ry, rl, 2.0), foam)
 		if season == "Spring":  # churning: a second broken streak
 			draw_rect(Rect2(rx + rl * 0.5, ry + 5.0, rl * 0.6, 2.0), water.darkened(0.25))
-	if season == "Winter":  # ice grows in from both banks
+	if season == "Winter" and not tiled:  # ice grows in from both banks
 		draw_rect(Rect2(0.0, top, size.x, 4.0), Color("e4eef4"))
 		draw_rect(Rect2(0.0, top + wh - 4.0, size.x, 4.0), Color("e4eef4"))
 		for i in 6:
@@ -1232,12 +1270,19 @@ static func pack_prop_key(kind: String) -> String:
 	return key if Sprites.texture(key) != null else ""
 
 
+## GFX-353: the pool's bright pack water is pulled toward the ground colour so it sits in the scene like the other props.
+static func prop_tint(kind: String, ground: Color) -> Color:
+	if kind == "pool":
+		return Color.WHITE.lerp(ground.lightened(0.2), 0.35)
+	return Color.WHITE
+
+
 func _draw_prop(kind: String, at: Vector2, ground: Color) -> void:
 	var pack := pack_prop_key(kind)
 	if pack != "":
 		var ptex := Sprites.texture(pack)
 		var pz := float(BACKDROP_ZOOM)
-		draw_texture_rect(ptex, Rect2(at.x - ptex.get_width() * pz * 0.5, at.y + 4.0 - ptex.get_height() * pz, ptex.get_width() * pz, ptex.get_height() * pz), false)
+		draw_texture_rect(ptex, Rect2(at.x - ptex.get_width() * pz * 0.5, at.y + 4.0 - ptex.get_height() * pz, ptex.get_width() * pz, ptex.get_height() * pz), false, prop_tint(kind, ground))
 		return
 	var dark := ground.darkened(0.6)
 	var wood := Color("6b4a2e")

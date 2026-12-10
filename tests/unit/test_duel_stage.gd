@@ -516,3 +516,13 @@ func test_backdrop_pack_keys_gfx339() -> void:
 	for kind in ["stump", "fence", "pool", "rocks", "ferns", "deadtree"]:  # GFX-350
 		assert_true(DuelStage.pack_prop_key(kind) != "", "prop %s resolves a pack texture" % kind)
 	assert_eq(DuelStage.pack_prop_key("lantern"), "")  # the pack has no standing lantern; stays procedural
+
+
+func test_river_water_is_pack_tiles() -> void:  # GFX-353
+	for sea in ["Spring", "Summer", "Autumn", "Winter"]:
+		for col in 2:
+			assert_true(DuelStage.river_tile_key(sea, col) != "", "%s river tile %d resolves" % [sea, col])
+	assert_true(DuelStage.river_tile_key("Winter", 0) != DuelStage.river_tile_key("Summer", 0))
+	assert_eq(DuelStage.river_tile_tint("Summer"), Color.WHITE)
+	assert_true(DuelStage.prop_tint("pool", Color("4d6b3c")) != Color.WHITE)
+	assert_eq(DuelStage.prop_tint("rocks", Color("4d6b3c")), Color.WHITE)
