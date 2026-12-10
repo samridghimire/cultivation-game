@@ -1,0 +1,68 @@
+{
+ "id": "examiner_tao",
+ "entries": [
+  {
+   "node": "greet"
+  }
+ ],
+ "nodes": {
+  "greet": {
+   "text": "A lean man in a pavilion robe weighs a jade bead on a brass scale without looking up. \"Tao Huaijin, appraiser to the Envoy Hall. I price goods and I price disciples, {player}; the method is the same.\"",
+   "choices": [
+    {
+     "label": "Ask how he rates a disciple.",
+     "next": "rating"
+    },
+    {
+     "label": "Ask what the Pavilion pays its examiners.",
+     "next": "pay"
+    },
+    {
+     "label": "Ask what he would tell a newcomer for free.",
+     "next": "first_secret",
+     "if": {
+      "min_favor": 12,
+      "not_flag": "secret_examiner_tao"
+     },
+     "effects": {
+      "items": {
+       "talisman_paper": 1
+      },
+      "set_flag": "secret_examiner_tao"
+     }
+    },
+    {
+     "label": "Goodbye.",
+     "next": "end"
+    }
+   ]
+  },
+  "rating": {
+   "text": "\"Three things: what it is, what it costs to keep, and what it might become. Most disciples fail the second.\" He taps the scale. \"Bring me something to weigh when you have it.\"",
+   "choices": [
+    {
+     "label": "Thank you.",
+     "next": "greet"
+    }
+   ]
+  },
+  "pay": {
+   "text": "\"In stones and in being right. The stones are the lesser coin.\" Tao almost smiles. \"The hall elder keeps the books; I keep the standard. Do not confuse us.\"",
+   "choices": [
+    {
+     "label": "Thank you.",
+     "next": "greet"
+    }
+   ]
+  },
+  "first_secret": {
+   "text": "Tao slides a sheet of blank talisman paper across. \"Free, because it is flawed. The Pavilion never asks the price of a thing twice, {player}, only what it was worth to you.\"",
+   "choices": [
+    {
+     "label": "Thank you.",
+     "next": "greet"
+    }
+   ]
+  }
+ }
+}
