@@ -388,3 +388,35 @@ func test_paved_verges_grow_in_green_months_outside_zones() -> void:  # GFX-315
 	for t in tufts:
 		assert_false(GroundTiles.in_paved_zone(zones, "fallen_star_market", int(t.x), int(t.y), 3.0), "tuft off the paving")
 	assert_eq(tufts, GroundTiles.paved_verge_tufts("fallen_star_market", Vector2i(1600, 1000), zones, 1.0), "deterministic")
+
+
+## GFX-358: the mountain ground mixes pack rocky-ground patches, stable per region id.
+func test_pack_rock_patches_stable_and_bounded() -> void:
+	var cells := Vector2i(100, 63)
+	var a := GroundTiles.pack_patch_cells("azure_peak", cells)
+	var b := GroundTiles.pack_patch_cells("azure_peak", cells)
+	assert_eq(a.size(), b.size(), "same seed, same patches")
+	assert_true(a.size() > 40, "a few real patches")
+	assert_true(a.size() < cells.x * cells.y / 2, "never most of the ground")
+	for e in a:
+		var c: Vector2i = e["cell"]
+		assert_true(c.x >= 0 and c.y >= 0 and c.x < cells.x and c.y < cells.y, "cell inside the map")
+	assert_true(a.size() != GroundTiles.pack_patch_cells("myriad_peaks_ridge", cells).size(), "other region, other layout")
+
+
+func test_pack_ground_tiles_resolve() -> void:
+	for i in GroundTiles.PACK_GROUND_TILES.size():
+		var t := GroundTiles.pack_ground_tile(i)
+		assert_true(t != null and t.get_width() == 16, "pack ground tile %d resolves" % i)
+	var azure := GroundTiles.ground_image(Color("5f7a74"), "azure_peak", Vector2i(400, 300), false, "Summer", "scree", [], 0.4, {})
+	assert_eq(azure.get_width(), 400, "scree ground still builds")
+
+
+## GFX-358: left/right edge pieces show varied crops of the cliff sprite.
+func test_rock_strip_shift_varies() -> void:
+	var seen := {}
+	for i in 12:
+		var s := Scenery.rock_strip_shift(1000 + i * 7, 0)
+		assert_true(absf(s) <= 1.0, "shift in range")
+		seen[snappedf(s, 0.1)] = true
+	assert_true(seen.size() >= 6, "crops differ along an edge")

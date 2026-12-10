@@ -2550,7 +2550,7 @@ func _draw_edge() -> void:
 					draw_rect(Rect2(inner.position, Vector2(px * 2.0, inner.size.y)), stone.lightened(0.25))
 					draw_line(Vector2(inner.position.x + px * 2.0, inner.position.y + inner.size.y * 0.5), Vector2(inner.end.x, inner.position.y + inner.size.y * 0.5), stone.darkened(0.35), px)
 			"cliff":
-				if _draw_rock_strip(r):
+				if _draw_rock_strip(r, int(it["seed"])):
 					continue  # GFX-330
 				_draw_rock_mass(r, int(it["seed"]), int(it["side"]), float(it.get("h", 1.0)), _rock_color(), winter)
 			"reeds":
@@ -3070,7 +3070,7 @@ func _draw_steps(r: Rect2) -> void:
 
 ## GFX-330: a pack rock sprite bottom-centred in `r` at the largest integer scale that fits (nearest), cropped to the rect.
 ## False when the sprite is missing, so the caller keeps its placeholder.
-func _draw_rock_sprite(tex: Texture2D, r: Rect2) -> bool:
+func _draw_rock_sprite(tex: Texture2D, r: Rect2, shift: float = 0.0) -> bool:
 	if tex == null or r.size.x < 4.0 or r.size.y < 4.0:
 		return false
 	var ts := tex.get_size()
@@ -3079,7 +3079,9 @@ func _draw_rock_sprite(tex: Texture2D, r: Rect2) -> bool:
 		sc -= 1
 	var dw := minf(ts.x * float(sc), r.size.x)
 	var dh := minf(ts.y * float(sc), r.size.y)
-	var src := Rect2(ts.x / 2.0 - dw / float(sc) / 2.0, ts.y - dh / float(sc), dw / float(sc), dh / float(sc))
+	var sw := dw / float(sc)
+	var sx := (ts.x - sw) / 2.0 * (1.0 + clampf(shift, -1.0, 1.0))  # GFX-358: shift slides the crop window across the sprite
+	var src := Rect2(sx, ts.y - dh / float(sc), sw, dh / float(sc))
 	draw_texture_rect_region(tex, Rect2(Vector2(r.get_center().x - dw / 2.0, r.end.y - dh), Vector2(dw, dh)), src)
 	return true
 
@@ -3108,7 +3110,7 @@ func _draw_rock_cluster(r: Rect2, seed_value: int, big: bool) -> bool:
 
 
 ## GFX-330: a cliff strip: pack boulders side by side along the rect, alternating two sprites.
-func _draw_rock_strip(r: Rect2) -> bool:
+func _draw_rock_strip(r: Rect2, seed_value: int = 0) -> bool:
 	var a := Sprites.for_place("landmark_cliff", str(_region.get("id", "")), _season)
 	if a == null:
 		return false
@@ -3116,11 +3118,11 @@ func _draw_rock_strip(r: Rect2) -> bool:
 	var x := r.position.x
 	var i := 0
 	while x < r.end.x - 1.0:
-		var tex: Texture2D = a if (i % 2 == 0 or b == null) else b
+		var tex: Texture2D = a if ((i + seed_value) % 2 == 0 or b == null) else b  # GFX-358: the seed breaks a column of identical crops
 		var w := minf(tex.get_size().x * float(Sprites.scale()), r.end.x - x)
 		if r.size.y > r.size.x:  # a tall cliff: stack upward
 			w = r.size.x
-		_draw_rock_sprite(tex, Rect2(x, r.position.y, w, r.size.y))
+		_draw_rock_sprite(tex, Rect2(x, r.position.y, w, r.size.y), Scenery.rock_strip_shift(seed_value, i))
 		x += w
 		i += 1
 	return true

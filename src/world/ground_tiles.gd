@@ -181,6 +181,7 @@ static func ground_image(base: Color, rid: String, size_px: Vector2i, flowers: b
 	_apply_style(img, base, rid, style, zones, scree_density, float(life.get("speckle", 1.0)), 0.0 < meadow_density(life.get("alpine_meadow", false)) and meadow_density(life.get("alpine_meadow", false)) < 1.0)
 	_prof("style", t0)
 	if style == "scree":
+		_pack_rock_patches(img, base, rid)  # GFX-358
 		t0 = Time.get_ticks_usec() if profiling else 0
 		_scree_slopes(img, base, rid)  # GFX-159
 		_prof("scree_slopes", t0)
@@ -832,6 +833,89 @@ static func _byte_to_float() -> PackedFloat32Array:
 		for i in 256:
 			_b2f[i] = float(i) / 255.0
 	return _b2f
+
+
+## GFX-358: the pack tiles a scree (mountain) ground mixes in: the rocky grey-brown dirt tile of TilesetFloor (flipped per cell).
+const PACK_FLOOR_PATH := "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetFloor.png"
+const PACK_GROUND_TILES: Array[Rect2i] = [Rect2i(192, 240, 16, 16)]
+static var _pack_floor: Image = null
+
+
+## GFX-358: the 16-px pack ground tile `i` (rocky dirt, packed earth, ...) as an image; null when the pack is missing.
+static func pack_ground_tile(i: int) -> Image:
+	if _pack_floor == null:
+		var tex := load(PACK_FLOOR_PATH) as Texture2D
+		if tex == null:
+			return null
+		_pack_floor = tex.get_image()
+		if _pack_floor == null:
+			return null
+		_pack_floor.convert(Image.FORMAT_RGBA8)
+	var r: Rect2i = PACK_GROUND_TILES[posmod(i, PACK_GROUND_TILES.size())]
+	if r.end.x > _pack_floor.get_width() or r.end.y > _pack_floor.get_height():
+		return null
+	return _pack_floor.get_region(r)
+
+
+## GFX-358: the 16-px cells of seeded rocky-ground patches over a `cells`-sized grid: [{cell: Vector2i, tile: int}]. Stable per
+## region id; 5-8 ragged blobs of 2-5 cells radius, so about a fifth of the ground shows mountain earth, never a stamped grid.
+static func pack_patch_cells(rid: String, cells: Vector2i) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen := {}
+	var n := 5 + absi(hash(rid + "|rockpatch")) % 4
+	for i in n:
+		var r := absi(hash("%s|rockpatch|%d" % [rid, i]))
+		var c := Vector2(float(r % maxi(cells.x, 1)), float((r / 4096) % maxi(cells.y, 1)))
+		var radius := 2.0 + float((r / 64) % 4)
+		var tile := (r / 7) % PACK_GROUND_TILES.size()
+		for cy in range(maxi(0, int(c.y - radius) - 1), mini(cells.y, int(c.y + radius) + 2)):
+			for cx in range(maxi(0, int(c.x - radius) - 1), mini(cells.x, int(c.x + radius) + 2)):
+				var d := Vector2(float(cx), float(cy)).distance_to(c)
+				var jitter := float(absi(hash("%s|rp|%d|%d" % [rid, cx, cy])) % 100) / 100.0 * 1.4 - 0.7
+				var key := Vector2i(cx, cy)
+				if d + jitter < radius and not seen.has(key):
+					seen[key] = true
+					out.append({"cell": key, "tile": tile})
+	return out
+
+
+## GFX-358: blit the pack's rocky-ground tiles into `img` over the patch cells, tinted toward `base` so the ground stays one
+## palette and the paths still stand out.
+static func _pack_rock_patches(img: Image, base: Color, rid: String) -> void:
+	var tiles: Array[Image] = []
+	for i in PACK_GROUND_TILES.size():
+		var t := pack_ground_tile(i)
+		if t == null:
+			return
+		for y in t.get_height():
+			for x in t.get_width():
+				var c := t.get_pixel(x, y)
+				t.set_pixel(x, y, Color(c.lerp(base, 0.55), 1.0))
+		tiles.append(t)
+	var cells := Vector2i(ceili(float(img.get_width()) / SIZE), ceili(float(img.get_height()) / SIZE))
+	var layout := pack_patch_cells(rid, cells)
+	var inside := {}
+	for e in layout:
+		inside[e["cell"]] = true
+	for e in layout:
+		var cell: Vector2i = e["cell"]
+		var tile: Image = tiles[int(e["tile"])]
+		var flip := absi(hash("%s|rpf|%d|%d" % [rid, cell.x, cell.y]))
+		var rim := false
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if not inside.has(cell + d):
+				rim = true
+		for y in SIZE:
+			for x in SIZE:
+				var px := cell.x * SIZE + x
+				var py := cell.y * SIZE + y
+				if px >= img.get_width() or py >= img.get_height():
+					continue
+				if rim and absi(hash("%d|%d|%d" % [px, py, flip])) % 100 < 55:
+					continue  # a ragged rim, so a patch never ends on a straight tile edge
+				var sx := SIZE - 1 - x if flip % 2 == 1 else x
+				var sy := SIZE - 1 - y if (flip / 2) % 2 == 1 else y
+				img.set_pixel(px, py, img.get_pixel(px, py).lerp(tile.get_pixel(sx, sy), 0.6))
 
 
 ## GFX-053: 3-6 big soft tint patches on a scree ground, seeded from the region id: frost above y 300, moss below.

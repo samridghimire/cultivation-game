@@ -946,6 +946,13 @@ static func edge_props(region: Dictionary, size: Vector2) -> Array[Dictionary]:
 	return out
 
 
+## GFX-358: which slice of a cliff sprite piece `i` of an edge strip shows, -1..1 (0 = centred), stable per seed; spread over
+## at least +-0.4 so neighbouring edge pieces (the left map edge especially) never repeat the same crop.
+static func rock_strip_shift(seed_value: int, i: int) -> float:
+	var h := absi(hash("%d|%d|strip" % [seed_value, i])) % 1000
+	return (float(h) / 999.0 * 2.0 - 1.0) * 0.9
+
+
 ## GFX-180: which kind of hedge prop a seed makes: "plain", "tree" (a small tree over the hedge), "flower" (a flowering shrub) or "rock".
 static func hedge_variant(seed_value: int) -> String:
 	var rng := RandomNumberGenerator.new()
