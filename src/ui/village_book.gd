@@ -449,6 +449,24 @@ func _card(e: Dictionary) -> Button:
 	var tier := UIStyle.label(String(e["tier_name"]), 14)
 	tier.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(tier)
+	var prog := Folk.favor_progress(data, int(e["favor"]))  # WU-722: bar to the next tier
+	if String(prog["next"]) != "":
+		tier.text = String(prog["text"])
+		var bar := ProgressBar.new()
+		bar.name = "FavorBar"
+		bar.min_value = 0
+		bar.max_value = maxi(int(prog["goal"]), 1)
+		bar.value = int(prog["have"])
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 6)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var back := StyleBoxFlat.new()
+		back.bg_color = UIStyle.ACCENT.darkened(0.75)
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = UIStyle.ACCENT
+		bar.add_theme_stylebox_override("background", back)
+		bar.add_theme_stylebox_override("fill", fill)
+		col.add_child(bar)
 	if String(e.get("next_step", "")) != "":  # WU-588
 		var step_text := String(e["next_step"])
 		var clause := Folk.road_likes_clause(step_text, (e["likes_known"] as Array).size())

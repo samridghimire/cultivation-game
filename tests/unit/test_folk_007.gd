@@ -27,3 +27,16 @@ func test_validation_rejects_bad_tiers() -> void:
 	assert_false(Folk.validate_tiers(d).is_empty())
 	d.family["folk_tiers"] = saved
 	assert_true(Folk.validate_tiers(d).is_empty())
+
+
+## WU-722: the favor bar's figures are the next-tier min and the current favor.
+func test_favor_progress() -> void:
+	var p := Folk.favor_progress(data(), 21)
+	assert_eq(p["tier"], "Acquaintance")
+	assert_eq(p["next"], "Friend")
+	assert_eq(int(p["have"]), 21)
+	assert_eq(int(p["goal"]), 40)
+	assert_eq(p["text"], "Acquaintance -> Friend 21/40")
+	assert_eq(Folk.favor_progress(data(), 5)["tier"], "Stranger")
+	assert_eq(int(Folk.favor_progress(data(), 5)["goal"]), 20)
+	assert_eq(Folk.favor_progress(data(), 99)["next"], "")

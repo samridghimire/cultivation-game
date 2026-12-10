@@ -580,6 +580,19 @@ static func tier_name(data: GameData, favor: int) -> String:
 	return "" if i < 0 else String(data.family["folk_tiers"][i]["name"])
 
 
+## WU-722: progress to the next friendship tier: {tier, next, have, goal, text}. `have`/`goal` are the same favor figures
+## the guidance lines show ("favor n/goal"); at the top tier next is "" and goal == have. Pure.
+static func favor_progress(data: GameData, favor: int) -> Dictionary:
+	var tiers: Array = data.family.get("folk_tiers", [])
+	var i := tier_index(data, favor)
+	var cur := "Stranger" if i < 0 else String(tiers[i]["name"])
+	if i + 1 >= tiers.size():
+		return {"tier": cur, "next": "", "have": favor, "goal": favor, "text": "%s %d" % [cur, favor]}
+	var nxt := String(tiers[i + 1]["name"])
+	var goal := int(tiers[i + 1]["min"])
+	return {"tier": cur, "next": nxt, "have": favor, "goal": goal, "text": "%s -> %s %d/%d" % [cur, nxt, favor, goal]}
+
+
 ## WU-418: "Friends: A, B (+N more)" for the generated villagers of `region_id` at friendship tier >= 0, highest tier
 ## first then name, at most 3 names. "" when there are none. Pure.
 static func friends_line(npcs: Dictionary, data: GameData, region_id: String, favor: Dictionary) -> String:
