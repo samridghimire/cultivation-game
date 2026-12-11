@@ -107,7 +107,7 @@ func test_sheet_prefix_follows_gender_on_stage_and_vignettes() -> void:
 	assert_eq(DuelStage.player_key(false, PlayerLook.sheet_prefix(c)), "player_right")
 
 
-const WOMEN_SECT_SHEETS: Array[String] = ["azure_cloud_sect", "myriad_treasure_pavilion"]
+const WOMEN_SECT_SHEETS: Array[String] = ["azure_cloud_sect", "myriad_treasure_pavilion", "blood_lotus_sect"]
 
 
 func test_gfx351_sect_member_walks_in_the_sect_sheet() -> void:
@@ -120,7 +120,7 @@ func test_gfx351_sect_member_walks_in_the_sect_sheet() -> void:
 		for s in data().sects.values():
 			c.sect = {"id": s.id, "rank": 0}
 			var prefix := PlayerLook.sheet_prefix(c)
-			# GFX-356: a woman has her own sheet for the sects where an allowed pack sheet fits the robe; Blood Lotus falls back.
+			# GFX-356: a woman has her own sheet for the sects where an allowed pack sheet fits the robe; Blood Lotus has a recoloured one (GFX-356b).
 			var want := "player_f_%s_" % s.id if g == "female" and s.id in WOMEN_SECT_SHEETS else "player_%s_" % s.id
 			assert_eq(prefix, want, "%s %s" % [g, s.id])
 			for d in ["down", "up", "left", "right"]:
@@ -131,3 +131,32 @@ func test_gfx351_sect_member_walks_in_the_sect_sheet() -> void:
 		assert_eq(PlayerLook.sheet_prefix(c), base, "a sect with no sheet falls back")
 		c.sect = {}
 		assert_eq(PlayerLook.sheet_prefix(c), base, "leaving the sect returns the villager sheet")
+
+
+func test_gfx356b_blood_lotus_woman_is_the_recoloured_woman_sheet() -> void:
+	var red := Sprites.frame("player_f_blood_lotus_sect_idle_down", 0)
+	var src := Sprites.frame("player_f_azure_cloud_sect_idle_down", 0)
+	assert_true(red != null and src != null, "both resolve")
+	var a := red.get_image()
+	var b := src.get_image()
+	assert_eq(a.get_size(), b.get_size())
+	var changed := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			var pa := a.get_pixel(x, y)
+			var pb := b.get_pixel(x, y)
+			if pa != pb:
+				changed += 1
+				assert_true(pb.to_html(false) in ["548789", "79b8ce"], "only listed colours change")
+			assert_eq(pa.a, pb.a)
+	assert_true(changed > 20, "robe pixels recoloured")
+	var c := _character()
+	c.gender = "female"
+	c.sect = {"id": "blood_lotus_sect", "rank": 0}
+	assert_eq(PlayerLook.sheet_prefix(c), "player_f_blood_lotus_sect_")
+
+
+func test_gfx356b_recolor_validation() -> void:
+	assert_eq(Sprites.recolor_errors("x", {"from": ["548789"], "to": ["8b1e2d"]}).size(), 0)
+	assert_true(Sprites.recolor_errors("x", {"from": ["548789"], "to": []}).size() > 0, "unequal")
+	assert_true(Sprites.recolor_errors("x", {"from": ["zzzzzz"], "to": ["8b1e2d"]}).size() > 0, "bad hex")

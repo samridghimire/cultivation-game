@@ -53,8 +53,50 @@ static func texture(key: String) -> Texture2D:
 				atlas.atlas = tex
 				atlas.region = Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
 				tex = atlas
+			var recolor: Variant = entry.get("recolor")
+			if recolor is Dictionary:
+				tex = _recolored(tex, recolor as Dictionary)
 	_cache[key] = tex
 	return tex
+
+
+## GFX-356b: a baked copy of `tex` with each colour of recolor.from swapped for the same index of recolor.to
+## (RGB only, alpha kept; every other pixel untouched). `tex` itself when the lists are unusable.
+static func _recolored(tex: Texture2D, recolor: Dictionary) -> Texture2D:
+	if not recolor_errors("recolor", recolor).is_empty():
+		return tex
+	var img := tex.get_image()
+	if img == null:
+		return tex
+	img.convert(Image.FORMAT_RGBA8)
+	var from: Array = recolor["from"]
+	var to_list: Array = recolor["to"]
+	var map: Dictionary = {}
+	for i in from.size():
+		map[Color.html(str(from[i])).to_rgba32() >> 8] = Color.html(str(to_list[i]))
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			var swap: Variant = map.get(c.to_rgba32() >> 8)
+			if swap != null and c.a > 0.0:
+				var n: Color = swap
+				img.set_pixel(x, y, Color(n.r, n.g, n.b, c.a))
+	return ImageTexture.create_from_image(img)
+
+
+## Problems with a sprite entry's `recolor` ({from: [hex], to: [hex]} of equal, non-zero length, 6-digit hex).
+static func recolor_errors(label: String, recolor: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	var from: Variant = recolor.get("from")
+	var to_list: Variant = recolor.get("to")
+	if not (from is Array and to_list is Array) or (from as Array).is_empty() or (from as Array).size() != (to_list as Array).size():
+		errors.append("%s: from and to must be non-empty arrays of equal length" % label)
+		return errors
+	for v: Variant in (from as Array) + (to_list as Array):
+		var h := str(v)
+		if h.length() != 6 or not h.is_valid_hex_number():
+			errors.append("%s: %s is not a 6-digit hex colour" % [label, h])
+	return errors
 
 
 ## WU-721: the optional `icon_tint` colour of a sprite entry (Color.WHITE when absent or not a colour).
@@ -187,6 +229,10 @@ static func validate_sheets(data: Dictionary) -> Array[String]:
 		var folder := path.substr(at + marker.length()).get_slice("/", 0)
 		if not allowed.has(folder):
 			errors.append("%s: sheet %s is not in npc_allowed_sheets" % [key, folder])
+	for key: String in sprites:
+		var rc: Variant = (sprites[key] as Dictionary).get("recolor")
+		if rc != null:
+			errors.append_array(recolor_errors("%s.recolor" % key, rc as Dictionary) if rc is Dictionary else ["%s.recolor: not an object" % key])
 	var kinds: Array[String] = []
 	for pair: Array in _duel_stage().get_script_constant_map()["BEAST_KEYWORDS"]:
 		kinds.append(str(pair[1]))
