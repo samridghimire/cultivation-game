@@ -5273,3 +5273,18 @@ func test_outer_contest_champion_becomes_inner_disciple() -> void:
 	assert_eq(int(c.sect["rank"]), 1)
 	assert_true(joined.contains("Champion of the outer-sect contest: you are now Blood Disciple of"), joined)
 	gs.end_session()
+
+
+## FEST-014 (review): a festival-only like is delighted on the day but is not remembered as a year-round "(liked)".
+func test_festival_like_is_not_remembered_as_a_lasting_taste() -> void:
+	var gs := _game_state()
+	_start()
+	GameClock.total_days = 140
+	gs.current_region = "qingshi_village"
+	gs.world_events = [{"id": "dragon_boat_festival", "region": "qingshi_village", "start_day": 140, "end_day": 148}]
+	gs.npc_favor["xiao_ling"] = 0
+	gs.player.add_item("green_dumpling", 1)
+	gs.world_flags.erase("taste_xiao_ling_green_dumpling")
+	gs.give_gift("xiao_ling", "green_dumpling")
+	assert_true(int(gs.npc_favor["xiao_ling"]) > 0, "the gift was taken")
+	assert_false(gs.world_flags.has("taste_xiao_ling_green_dumpling"), "festival like is not a lasting taste")

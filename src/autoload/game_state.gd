@@ -3010,7 +3010,10 @@ func give_gift(npc_id: String, item_id: String) -> void:
 		accept_line += " %s is delighted." % npcs[npc_id].name
 	EventBus.post(accept_line, "progress" if taste > 0 else "info")
 	if taste != 0:
-		world_flags["taste_%s_%s" % [npc_id, item_id]] = taste
+		# FEST-014: a festival-only like is not remembered as a year-round "(liked)" in the gift menu.
+		var lasting := Family.gift_taste(data, npc_id, item_id)
+		if lasting != 0:
+			world_flags["taste_%s_%s" % [npc_id, item_id]] = lasting
 		if taste < 0:
 			EventBus.post("%s frowns at the %s." % [npcs[npc_id].name, item_name.to_lower()], "warning")
 	_post_attitude_change(before)

@@ -3174,3 +3174,21 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): C-476 did not run the spec's 5-year rank-2 measurement (`sect_year.gd -- 3 1825`, rank-2 day
     per sect/seed); the planner should still get that number (QA/systems). GFX-344's isle sprite is a square water crop
     (worker follow-up). Renders not re-viewed by me.
+- 2026-12-10 (reviewer): reviewed 1bce9085..ffcabe7f (C-477, SIM-100, GFX-347, WU-719, GFX-346, SIM-102, C-480, GFX-348,
+  QA-245, GFX-349, SECT-064, C-479, GFX-350, WU-720, SIM-103, QA-263, PERF-042, SIM-105, GFX-352, GFX-349b; [PLAN]/[REVIEW]
+  skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (new sprites.json keys map existing
+  pack files); no SAVE_VERSION change.
+  - Fixed: GFX-352's `draw_soil` looked up corner rim pieces as `field_soil_n_w` etc. (the data keys are `_nw`/`_ne`/
+    `_sw`/`_se`), so every field corner drew the plain centre dirt instead of the grass corner. New `PlaceArt.rim_suffix`
+    + test.
+  - Fixed: SECT-064 inserted `Sects.hall_density` between `home_region` and its TRAV-004 doc comment; moved back.
+  - Checked: SECT-064's chamber applies to members at their home hall only, flows through effective_density (meditation,
+    HUD, travel note) and is validated; QA-263's balance check ran after it. C-480 lines validated (keys, 1-120 chars,
+    elder above Foundation) and fall back when absent; WU-719 elders validated. WU-720 cure tag/order is pure and tested.
+    SIM-103's earning line only fires for x0.5-or-worse injuries with > 60 days left and when earning beats resting.
+  - Notes (not filed): `Guidance.best_qi_in_region` still uses the plain region density, so at the Pavilion hall a
+    meditation spot's figure (and the abode comparison) ignores the sect chamber; changing it moves sim choices, so it
+    needs a balance run (planner). SIM-105's short friend lines can exceed SHORT_HINT_CHARS by the " n/goal" figure (by
+    design, test allows +6; a 3-digit goal would be +8). A "wip SIM-102" commit (b9e30b9b) landed on main ahead of its
+    real commit; harmless, but workers should squash before landing. QA-263: no seed reaches rank 2 in 5 years in any
+    sect (trial odds 0 at readiness), a planner decision. Renders not re-viewed by me.
