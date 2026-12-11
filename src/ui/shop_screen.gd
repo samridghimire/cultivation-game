@@ -189,7 +189,7 @@ func _init() -> void:
 	EventBus.player_changed.connect(_on_player_changed_rebuild)
 
 
-const UNAFFORDABLE_PRICE := Color(0.5, 0.5, 0.55)  ## WU-704: price badge colour when you lack the stones
+const UNAFFORDABLE_PRICE := Color("ddcab0")  ## WU-704: price badge colour when you lack the stones
 
 
 ## WU-704: whether `c` holds the spirit stones for one unit at `price`.

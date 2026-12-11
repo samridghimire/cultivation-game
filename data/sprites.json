@@ -345,6 +345,7 @@
 		"ui_tab": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/button_normal.png", "margin": 3, "pack": "ninja_adventure", "recolor": {"from": ["f06733", "ffad55", "9b513c"], "to": ["7a4e32", "a8774c", "4e3020"]}},
 		"ui_tab_selected": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/button_hover.png", "margin": 3, "pack": "ninja_adventure", "recolor": {"from": ["ffad55", "ffd09e", "f06733"], "to": ["80523a", "bf8b58", "5e3c27"]}},
 		"ui_scroll_grabber": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/v_slidder_grabber.png", "margin": 3, "pack": "ninja_adventure"},
+		"ui_faceset_box": {"path": "res://assets/third_party/ninja_adventure/Ui/Dialog/FacesetBox.png", "margin": 5, "pack": "ninja_adventure"},
 		"ui_panel": {"path": "res://assets/third_party/ninja_adventure/Ui/Theme/Theme Wood/nine_path_bg.png", "margin": 4, "pack": "ninja_adventure"},
 		"place_gem_green": {"path": "res://assets/third_party/ninja_adventure/Items/Resource/GemGreen.png", "pack": "ninja_adventure"},
 		"place_gem_purple": {"path": "res://assets/third_party/ninja_adventure/Items/Resource/GemPurple.png", "pack": "ninja_adventure"},

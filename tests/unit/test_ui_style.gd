@@ -43,3 +43,14 @@ func test_panel_uses_pack_frame_and_falls_back() -> void:
 	Sprites.override("ui_panel", null)
 	assert_true(UIStyle.panel_style() is FramedPanel, "missing key falls back")
 	Sprites.clear_overrides()
+
+
+func test_row_text_colours_are_legible_on_wood() -> void:
+	var texts := {"WOOD_TEXT": UIStyle.WOOD_TEXT, "WOOD_HIGHLIGHT": UIStyle.WOOD_HIGHLIGHT, "WOOD_GOOD": UIStyle.WOOD_GOOD,
+		"ROW_DANGER": UIStyle.ROW_DANGER, "ROW_DIM": UIStyle.ROW_DIM, "ROW_RISKY": UIStyle.ROW_RISKY, "WOOD_DIM": UIStyle.WOOD_DIM}
+	for n in texts:
+		for bg in [UIStyle.LIST_ROW, UIStyle.WOOD_PANEL]:
+			var min_ratio := 3.0 if n == "WOOD_DIM" else 4.5
+			assert_true(UIStyle.contrast(texts[n], bg) >= min_ratio, "%s on %s: %.2f" % [n, bg.to_html(false), UIStyle.contrast(texts[n], bg)])
+	for d in ["Weak", "Even", "Risky", "Dangerous", "Deadly"]:
+		assert_true(UIStyle.contrast(UIStyle.row_danger_color(d), UIStyle.LIST_ROW) >= 4.5, d)

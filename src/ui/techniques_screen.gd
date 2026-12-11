@@ -218,6 +218,8 @@ func _add_entry(tech_id: String) -> void:
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:  # room for the badge on the right
 		var box := b.get_theme_stylebox(state).duplicate() as StyleBox
 		box.content_margin_right = BADGE_WIDTH
+		if not Mentorship.taught_by_lines(p, tech_id, data, GameState.world_flags, GameClock.total_days).is_empty():
+			box.content_margin_bottom = 22.0  # GFX-378: room for the second line
 		b.add_theme_stylebox_override(state, box)
 	var badge := UIStyle.label(suffix, 14, UIStyle.WOOD_TEXT)
 	badge.name = "Badge"
@@ -230,11 +232,21 @@ func _add_entry(tech_id: String) -> void:
 	b.toggle_mode = true
 	b.button_pressed = tech_id == _selected
 	b.focus_entered.connect(_select.bind(tech_id))
+	# GFX-378: the "Taught by" line lives inside its row (second line, smaller), so it is clearly that row's.
+	var lines := Mentorship.taught_by_lines(p, tech_id, data, GameState.world_flags, GameClock.total_days)
+	if not lines.is_empty():
+		b.custom_minimum_size = Vector2(0, 58)
+		var l := UIStyle.label(" · ".join(lines), 13, UIStyle.WOOD_HIGHLIGHT if lines[0].ends_with("ready") else UIStyle.WOOD_DIM)
+		l.name = "Taught_" + tech_id
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.clip_text = true
+		l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		l.offset_left = 10.0
+		l.offset_right = -BADGE_WIDTH
+		l.offset_top = -24.0
+		l.offset_bottom = -8.0
+		b.add_child(l)
 	_list.add_child(b)
-	for line in Mentorship.taught_by_lines(p, tech_id, data, GameState.world_flags, GameClock.total_days):
-		var l := UIStyle.label("   " + line, 14, UIStyle.ACCENT if line.ends_with("ready") else Color(0.55, 0.55, 0.58))
-		l.name = "Taught_%s_%d" % [tech_id, _list.get_child_count()]
-		_list.add_child(l)
 
 
 ## WU-551: share of the practice to the next level done (0..1); -1 when there is no bar (unknown, mastered or capped).

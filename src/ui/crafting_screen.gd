@@ -342,10 +342,12 @@ func _show_details() -> void:
 	var craft := UIStyle.button(VERBS.get(_prof_id, "Craft"), _craft)
 	craft.name = "Craft"
 	craft.disabled = reason != ""
+	craft.modulate = Color(0.65, 0.65, 0.65) if craft.disabled else Color.WHITE  # GFX-378
 	_actions.add_child(craft)
 	var batch := UIStyle.button("%s x%d" % [VERBS.get(_prof_id, "Craft"), BATCH_SIZE], _craft.bind(BATCH_SIZE))
 	batch.name = "CraftBatch"
 	batch.disabled = reason != ""
+	batch.modulate = Color(0.65, 0.65, 0.65) if batch.disabled else Color.WHITE
 	_actions.add_child(batch)
 
 

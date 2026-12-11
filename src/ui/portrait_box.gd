@@ -15,7 +15,7 @@ func _init(zoom: int = SCALE) -> void:
 	if zoom < SCALE:  # WU-413: a small chip portrait gets a thin frame
 		style.set_content_margin_all(3)
 	add_theme_stylebox_override("panel", style)
-	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER  # GFX-378: centred beside the name and text
 	_zoom = zoom
 	_rect = TextureRect.new()
 	_rect.custom_minimum_size = Vector2(PixelFigure.SIZE * zoom)
@@ -36,6 +36,10 @@ func set_portrait(tex: Texture2D) -> void:
 	_rect.texture = tex
 	visible = tex != null
 	var face := is_face(tex)
+	if face and _zoom >= SCALE:  # GFX-378: a big pack face sits in the pack's faceset frame
+		var frame := UIStyle.wood_box("ui_faceset_box", 6.0, 6.0)
+		if frame != null:
+			add_theme_stylebox_override("panel", frame)
 	_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE if face else TextureRect.EXPAND_KEEP_SIZE
 	_rect.stretch_mode = TextureRect.STRETCH_SCALE if face else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if face:

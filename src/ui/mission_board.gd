@@ -360,7 +360,7 @@ func _add_entry(id: String, label: String, available: bool, cure: String = "") -
 	b.button_pressed = id == _selected
 	b.focus_entered.connect(_select.bind(id))
 	if not available:
-		b.modulate = Color(1, 1, 1, 0.6)
+		UIStyle.tint_button_text(b, UIStyle.ROW_DIM)  # GFX-378: dim text, not a faded row
 	if cure == "":
 		_list.add_child(b)
 		return

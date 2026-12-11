@@ -67,7 +67,30 @@ static func danger_color(danger: String) -> Color:
 
 ## Recolors a button's text in every state (normal, hover, focus, pressed).
 static func row_danger_color(danger: String) -> Color:
-	return ROW_DANGER if danger == "Deadly" else danger_color(danger)
+	match danger:
+		"Deadly":
+			return ROW_DANGER
+		"Risky", "Dangerous":
+			return ROW_RISKY
+		"Weak":
+			return WOOD_GOOD
+		"Even":
+			return WOOD_TEXT
+	return danger_color(danger)
+
+
+## GFX-378: WCAG contrast ratio (1..21) of two colours.
+static func contrast(a: Color, b: Color) -> float:
+	var la := _luminance(a)
+	var lb := _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _luminance(c: Color) -> float:
+	var ch: Array[float] = []
+	for v in [c.r, c.g, c.b]:
+		ch.append(v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4))
+	return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
 
 
 ## Recolors a button's text in every state (normal, hover, focus, pressed).
@@ -151,7 +174,12 @@ const WOOD_GOOD := Color("b8f0a0")
 ## GFX-359c: muted tan for finished or dimmed rows on wood.
 const WOOD_DIM := Color("cdb89a")
 ## GFX-372: light red for "Deadly"/blocked text on list rows (the DANGER_COLORS red is dark on the brown panel).
-const ROW_DANGER := Color("ff9a8a")
+const ROW_DANGER := Color("ffa898")
+## GFX-378: row text colours that reach 4.5:1 on LIST_ROW and on the panel's centre (WOOD_PANEL).
+const ROW_DIM := Color("ddcab0")
+const ROW_RISKY := Color("f0c070")
+## The recoloured ui_panel's olive-brown centre, the lightest background row text sits on.
+const WOOD_PANEL := Color("5a4a32")
 ## GFX-372: the one quiet fill of every list row: the recoloured ui_panel's olive-brown centre (about 5a4a32) darkened a
 ## step, so rows sit inside the wood panel instead of looking like navy cards; the hover plank stays the bright selected row.
 const LIST_ROW := Color("4a3c28")
