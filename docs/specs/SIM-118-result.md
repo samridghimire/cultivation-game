@@ -27,3 +27,21 @@ Milestones: friend_tier2 median day 69 (same as a joiner), first_gear / close_fr
    friend tier arrives at day ~69 (same as SIM-106 contest-month cause, now on Hunter Ma). Data knob, see Follow-ups.
 
 Only the card cause (2) was cheap; 1 and 3 need a sim act or a content knob.
+
+## SIM-125 (the rogue's goal row names where to explore; the sim acts on it)
+
+Same command (`-- 10 4 --empty-stretches --rogue`) after SIM-125. The card now reads "Goal: Explore the wilds as a rogue:
+Village Outskirts or Deep Woods (N/5 outings)" and the sim travels there and explores (`explore_goal`); the headman line has a
+sim act too (`headman`, never needed: no seed idled on it).
+
+| Days | Seeds | Acts | Top card line |
+|---|---|---|---|
+| 20-55 | 9 of 10 (seed 3: 45-87, seed 5: 20-41) | explore_goal x3-4, spar x1 | Goal: Explore the wilds as a rogue: ... (N/5 outings) |
+| 62-90 | 8 of 10 | lend x1-2, congratulate x1, (idle) x1-2 | Become friends: lend Hunter Ma N/N |
+
+Milestones: first_stage 10/10 (median day 27), first_win day 10, first_friend median day 83, friend_tier2 1/10 (day 90),
+first_gear 0/10, sect_joined 0/10. **first_gear is not reached in 90 days.**
+
+Why: the explore goal now outranks the friend lines on the card, so the player spends days 20-55 on outings (3-4 per seed;
+the "novelty" measure does not count them, so the stretch still reads as empty) and starts lending about 3 weeks later than
+before (SIM-118: friend_tier2 median day 69; now 1/10 by day 90). The first_gear cause (no stones for gear) is unchanged.
