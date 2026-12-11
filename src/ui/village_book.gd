@@ -664,7 +664,7 @@ func _build_hunts() -> void:
 		if not bool(row["won"]):
 			tb.modulate = DIM
 		else:
-			tb.add_theme_color_override("font_color", Color("e8c35a"))
+			tb.add_theme_color_override("font_color", UIStyle.WOOD_HIGHLIGHT)
 		var tshow := func() -> void: _detail.text = String(row["detail"])
 		tb.focus_entered.connect(tshow)
 		tb.mouse_entered.connect(tshow)

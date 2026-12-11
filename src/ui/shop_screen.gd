@@ -622,11 +622,11 @@ func _rebuild() -> void:
 				badge_label.add_theme_color_override("font_color", UNAFFORDABLE_PRICE)
 		b.pressed.connect(_select.bind(item_id))
 		if not _selling and item_id == _hinted:
-			b.add_theme_color_override("font_color", UIStyle.ACCENT)
+			b.add_theme_color_override("font_color", UIStyle.WOOD_HIGHLIGHT)
 		if not _selling and is_first_combat_manual(p, data, item_id):
-			b.add_theme_color_override("font_color", UIStyle.ACCENT)
+			b.add_theme_color_override("font_color", UIStyle.WOOD_HIGHLIGHT)
 		elif not _selling and upgrade_tag(p, data, item_id, _faction) != "":
-			b.add_theme_color_override("font_color", UIStyle.ACCENT)
+			b.add_theme_color_override("font_color", UIStyle.WOOD_HIGHLIGHT)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

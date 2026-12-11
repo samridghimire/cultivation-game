@@ -146,7 +146,7 @@ func build(tasks: Array, season_name: String, reward_done: String, shrine: Strin
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.flat = true
 		b.add_theme_font_size_override("font_size", 18)
-		b.add_theme_color_override("font_color", DIM if done else Color.WHITE)
+		b.add_theme_color_override("font_color", UIStyle.WOOD_DIM if done else UIStyle.WOOD_TEXT)
 		b.tooltip_text = String(t.get("where", ""))
 		col.add_child(b)
 		if where != "":

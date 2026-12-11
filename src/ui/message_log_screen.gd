@@ -61,7 +61,7 @@ func _init() -> void:
 		b.toggle_mode = true
 		b.button_group = group
 		if category != "":
-			b.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS[category])
+			b.add_theme_color_override("font_color", UIStyle.WOOD_HIGHLIGHT)
 		filters.add_child(b)
 		_filter_buttons.append(b)
 	var topics := HBoxContainer.new()

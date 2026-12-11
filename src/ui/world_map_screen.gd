@@ -657,8 +657,8 @@ func _rebuild() -> void:
 		b.toggle_mode = true
 		b.button_pressed = region_id == _selected
 		if region_id == GameState.current_region:
-			b.add_theme_color_override("font_color", SEAL_COLOR)
-			b.add_theme_color_override("font_focus_color", SEAL_COLOR)
+			b.add_theme_color_override("font_color", UIStyle.WOOD_HIGHLIGHT)
+			b.add_theme_color_override("font_focus_color", UIStyle.WOOD_HIGHLIGHT)
 		_style_node(b, unexplored, region_id == GameState.current_region)
 		if region_id == SeasonTasks.REGION:  # WU-645: what waits at home
 			var badge := Guidance.home_badge(GameState.player, data, GameState.npcs, GameClock.total_days, GameState.current_region)

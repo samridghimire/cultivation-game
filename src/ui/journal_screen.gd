@@ -49,6 +49,7 @@ func _init() -> void:
 	# WU-576: the calendar has no pad button, so it sits in the header row, one d-pad step from the tabs.
 	var cal_tab := UIStyle.button("Calendar", func() -> void: calendar_requested.emit())
 	cal_tab.name = "CalendarTab"
+	UIStyle.style_tab(cal_tab, false)
 	_tabs.add_child(cal_tab)
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(736, 440)

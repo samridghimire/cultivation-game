@@ -139,6 +139,12 @@ const WOOD_KEYS: Array[String] = ["ui_button_normal", "ui_button_hover", "ui_but
 		"ui_tab", "ui_tab_selected", "ui_scroll_grabber"]
 ## Dark text for the orange wood buttons (white on them reads poorly).
 const WOOD_TEXT := Color("2a160c")
+## GFX-359c: dark highlight text for Buttons on the wood planks (hinted / upgrade / current rows); ACCENT stays for dark panels.
+const WOOD_HIGHLIGHT := Color("4a0a06")
+## GFX-359c: dark green for "ready / good" rows on wood.
+const WOOD_GOOD := Color("062a0e")
+## GFX-359c: muted dark brown for finished or dimmed rows on wood.
+const WOOD_DIM := Color("3e2314")
 
 
 ## A 9-sliced StyleBoxTexture of sprite `key`, or null when the key does not resolve.

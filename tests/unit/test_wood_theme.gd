@@ -23,6 +23,14 @@ func test_text_contrast_on_wood() -> void:
 	assert_true(_ratio(c, UIStyle.WOOD_TEXT) >= 4.5, "dark text readable on the normal button")
 
 
+func test_highlight_colours_readable_on_wood() -> void:
+	for key in ["ui_button_normal", "ui_button_hover"]:
+		var img := Sprites.texture(key).get_image()
+		var c := img.get_pixel(img.get_width() / 2, img.get_height() / 2)
+		for col: Color in [UIStyle.WOOD_HIGHLIGHT, UIStyle.WOOD_GOOD, UIStyle.WOOD_DIM, UIStyle.WOOD_TEXT]:
+			assert_true(_ratio(c, col) >= 4.5, "%s: %s readable (%.2f)" % [key, col.to_html(), _ratio(c, col)])
+
+
 func test_style_tab_swaps_box() -> void:
 	var b := Button.new()
 	UIStyle.style_tab(b, true)
