@@ -630,6 +630,7 @@ func _rebuild() -> void:
 			b.add_theme_color_override("font_color", UIStyle.WOOD_HIGHLIGHT)
 		elif not _selling and upgrade_tag(p, data, item_id, _faction) != "":
 			b.add_theme_color_override("font_color", UIStyle.WOOD_HIGHLIGHT)
+		UIStyle.style_list_row(b)  # GFX-367
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

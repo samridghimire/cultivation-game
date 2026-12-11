@@ -211,6 +211,7 @@ func _rebuild() -> void:
 		_list.add_child(UIStyle.label("Nothing here." if _category != "All" else "Your pouch is empty.", 16, Color(0.7, 0.7, 0.7)))
 	for item_id in ids:
 		var b := ItemRow.make(data, item_id, p.item_count(item_id), "(readied)" if p.readied_talismans.has(item_id) else "")
+		UIStyle.style_list_row(b)  # GFX-367
 		b.pressed.connect(_select.bind(item_id))
 		b.toggle_mode = true
 		b.button_pressed = item_id == _selected

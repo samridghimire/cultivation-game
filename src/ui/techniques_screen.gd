@@ -202,6 +202,7 @@ func _add_entry(tech_id: String) -> void:
 		bar.offset_right = -6.0
 		bar.offset_bottom = -3.0
 		b.add_child(bar)
+	UIStyle.style_list_row(b)  # GFX-367
 	b.toggle_mode = true
 	b.button_pressed = tech_id == _selected
 	b.focus_entered.connect(_select.bind(tech_id))

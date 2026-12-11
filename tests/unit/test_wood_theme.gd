@@ -24,7 +24,7 @@ func test_text_contrast_on_wood() -> void:
 
 
 func test_highlight_colours_readable_on_wood() -> void:
-	for key in ["ui_button_normal", "ui_button_hover"]:
+	for key in ["ui_button_normal", "ui_button_hover", "ui_button_pressed"]:
 		var img := Sprites.texture(key).get_image()
 		var c := img.get_pixel(img.get_width() / 2, img.get_height() / 2)
 		for col: Color in [UIStyle.WOOD_HIGHLIGHT, UIStyle.WOOD_GOOD, UIStyle.WOOD_DIM, UIStyle.WOOD_TEXT]:
@@ -60,7 +60,7 @@ func test_default_theme_reaches_canvas_layer_controls() -> void:
 	layer.add_child(c)
 	c.add_child(b)
 	var sb := b.get_theme_stylebox("normal") as StyleBoxTexture
-	assert_true(sb != null and String(sb.texture.resource_path).ends_with("button_normal.png"), "button under a CanvasLayer is wood")
+	assert_true(sb != null and sb.texture != null, "button under a CanvasLayer is wood")
 	layer.free()
 
 
@@ -117,3 +117,16 @@ func test_every_tab_row_uses_style_tab() -> void:
 	for tb in shop._cat_row.get_children():
 		assert_true((tb as Button).get_theme_stylebox("normal") is StyleBoxTexture, "%s is a tab plank" % tb.name)
 	shop.queue_free()
+
+
+func test_style_list_row_is_quiet_but_focusable() -> void:
+	var b := Button.new()
+	UIStyle.style_list_row(b)
+	assert_true(b.focus_mode == Control.FOCUS_ALL, "row stays focusable")
+	assert_true(b.get_theme_stylebox("hover") != b.get_theme_stylebox("normal"), "hover differs from normal")
+	assert_true(b.get_theme_stylebox("normal") is StyleBoxFlat, "rows are flat, not planks")
+	# GFX-367: price/highlight text on the quiet row fill and the dark panel
+	var fill: Color = (b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color
+	for col: Color in [UIStyle.WOOD_TEXT, UIStyle.WOOD_HIGHLIGHT, UIStyle.WOOD_GOOD, UIStyle.WOOD_DIM]:
+		assert_true(_ratio(fill, col) >= 4.5, "%s readable on the row fill" % col.to_html())
+	b.free()

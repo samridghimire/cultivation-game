@@ -137,14 +137,14 @@ static func install_default_theme() -> void:
 ## GFX-359: the sprite keys of the pack's wood button/tab/scrollbar skins (each resolves to a 9-slice texture).
 const WOOD_KEYS: Array[String] = ["ui_button_normal", "ui_button_hover", "ui_button_pressed", "ui_button_disabled",
 		"ui_tab", "ui_tab_selected", "ui_scroll_grabber"]
-## Dark text for the orange wood buttons (white on them reads poorly).
-const WOOD_TEXT := Color("2a160c")
-## GFX-359c: dark highlight text for Buttons on the wood planks (hinted / upgrade / current rows); ACCENT stays for dark panels.
-const WOOD_HIGHLIGHT := Color("4a0a06")
-## GFX-359c: dark green for "ready / good" rows on wood.
-const WOOD_GOOD := Color("062a0e")
-## GFX-359c: muted dark brown for finished or dimmed rows on wood.
-const WOOD_DIM := Color("3e2314")
+## GFX-367: light cream text for the muted walnut planks (recoloured in sprites.json).
+const WOOD_TEXT := Color("f3e7cf")
+## GFX-359c: light gold highlight text for Buttons on the wood planks (hinted / upgrade / current rows); ACCENT stays for dark panels.
+const WOOD_HIGHLIGHT := Color("ffe08a")
+## GFX-359c: light green for "ready / good" rows on wood.
+const WOOD_GOOD := Color("b8f0a0")
+## GFX-359c: muted tan for finished or dimmed rows on wood.
+const WOOD_DIM := Color("ead9bc")
 
 
 ## A 9-sliced StyleBoxTexture of sprite `key`, or null when the key does not resolve.
@@ -177,6 +177,30 @@ static func style_tab(b: Button, selected: bool) -> void:
 	var dis := wood_box("ui_button_disabled")
 	if dis != null:
 		b.add_theme_stylebox_override("disabled", dis)
+
+
+## GFX-367: a quiet list row (shop, techniques, inventory): flat fill a step lighter than the panel with a darker bottom
+## line; hover, focus-selected and pressed (the selected toggle) show the hover plank, so the chosen row is the bright one.
+static func style_list_row(b: Button) -> void:
+	var flat := StyleBoxFlat.new()
+	flat.bg_color = PANEL.lightened(0.07)
+	flat.border_color = PANEL.darkened(0.5)
+	flat.border_width_bottom = 1
+	flat.set_corner_radius_all(2)
+	flat.content_margin_left = 8.0
+	flat.content_margin_right = 8.0
+	flat.content_margin_top = 4.0
+	flat.content_margin_bottom = 4.0
+	b.add_theme_stylebox_override("normal", flat)
+	var hover: StyleBox = wood_box("ui_button_hover", 8.0, 4.0)
+	if hover == null:
+		hover = flat
+	for state in ["hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, hover)
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		if not b.has_theme_color_override(c):  # keep a caller's highlight colour
+			b.add_theme_color_override(c, WOOD_TEXT)
+	b.focus_mode = Control.FOCUS_ALL
 
 
 ## GFX-359: Button (and so the tab buttons) in the wood skin when the keys resolve; the default flat boxes otherwise.
