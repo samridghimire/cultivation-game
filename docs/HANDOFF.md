@@ -5,9 +5,8 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 
 ## Planner 2026-12-11 07:10
 - 12 landed since 01:10 (GFX-363, FEST-013, GFX-359c, SIM-112, GFX-360b, PERF-045, FEST-014, GFX-364, C-488, SIM-113,
-  GFX-356b, SIM-115). Review still at f39e81b5. Claimed: GFX-365. C-482/C-483 claims expired again: trimmed both.
-- Balance: FEST-013/FEST-014/PERF-045 skipped the check, C-488 saw unexplained first-hour drift -> QA-267 (P0, bisect list).
-  PERF-045 should move nothing; if it does, it's a bug.
+  GFX-356b, SIM-115). Review at 5c7ae422 (reviewer refreshed the baseline through PERF-045). Claimed: GFX-365. C-482/C-483 claims expired again: trimmed both.
+- Balance: FEST-014/SIM-113 skipped the check after the reviewer's refresh, C-488 saw unexplained drift -> QA-267 (P0).
 - Planner shots: Qingshi reads well. Wood UI is the pack's loud orange on every screen -> GFX-367 (spec, recolour to
   walnut via sprites.json `recolor`, quiet list rows). Techniques names wrap 3 lines -> GFX-370. Marsh tilted dark squares,
   blobs, one tree sprite -> GFX-368. Spare field framed look -> GFX-371.
