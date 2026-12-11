@@ -76,3 +76,21 @@ func test_double_ninth_on_azure_peak_too() -> void:
 		if npc.get("region", "") == "azure_peak":
 			var line: String = npc.get("festival_lines", {}).get("double_ninth_festival", "")
 			assert_true(not line.is_empty() and line.length() <= 120, "%s Double Ninth line" % id)
+
+
+func test_marsh_misty_and_ridge_friends_have_a_festival_gift() -> void:
+	## C-482 / C-487: the festival stalls' goods are liked by named friends on the festival days only.
+	var d := data()
+	var cases := {
+		"herbalist_lan": ["lantern_festival", "ginger_sugar_soup"], "forager_pu": ["lantern_festival", "ginger_sugar_soup"],
+		"carver_ku": ["qingming_festival", "willow_branch"], "peddler_hei": ["qingming_festival", "qingming_cake"],
+		"old_monster_gui": ["qingming_festival", "qingming_cake"], "blood_lotus_xue": ["lantern_festival", "river_lantern"],
+		"alchemist_ye": ["double_ninth_festival", "chrysanthemum_wine"], "lord_xuan": ["double_ninth_festival", "chrysanthemum_wine"],
+		"saint_lan": ["double_ninth_festival", "dogwood_sprig"], "sage_wen": ["double_ninth_festival", "double_ninth_cake"],
+	}
+	for id: String in cases:
+		var fest: String = cases[id][0]
+		var item: String = cases[id][1]
+		assert_eq(Family.gift_taste(d, id, item), 0, "%s: %s is not a year-round like" % [id, item])
+		assert_eq(Family.gift_taste(d, id, item, [fest]), 1, "%s likes %s on %s" % [id, item, fest])
+	assert_true(Folk.validate_festival_lines(d).is_empty())
