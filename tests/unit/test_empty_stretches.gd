@@ -57,3 +57,25 @@ func test_lend_names_matches_the_short_and_long_forms() -> void:
 	assert_true(FirstHour._lend_names("Make a friend: lend Bai Qingwu a hand (1 day)", "Bai Qingwu"))
 	assert_false(FirstHour._lend_names("Become friends: lend Bai Qingwuer 3/40", "Bai Qingwu"))
 	assert_false(FirstHour._lend_names("Grow closer: share tea at Bai Qingwu", "Bai Qingwu"))
+
+
+## SIM-114: favor one short of Bai Qingwu's lesson, nothing to gift: the teacher visit lends a hand (counted), and the next visit learns the style.
+func test_favor_gap_is_closed_by_lending_a_hand() -> void:
+	var gs := _root().get_node("GameState")
+	var clock := _root().get_node("GameClock")
+	var c := CharacterFactory.create("Newcomer", gs.data, seeded_rng(9))
+	gs.start_session(c)
+	FirstHour._teach_rec = {"chats": 0}
+	var teacher := Guidance.style_teacher(c, gs.npcs, gs.data, gs.current_region, gs.npc_favor, 30)
+	assert_false(teacher.is_empty(), "a style teacher exists")
+	var npc_id := String(teacher["npc_id"])
+	gs.current_region = String(teacher["region_id"])
+	gs.npc_favor[npc_id] = int(teacher["need"]) - 1
+	c.inventory.clear()
+	assert_true(FirstHour._lend_for_favor_gap(gs, c, npc_id), "the policy lends a hand")
+	assert_true(int(gs.npc_favor[npc_id]) >= int(teacher["need"]), "the lend raised the teacher's favor to the goal")
+	assert_eq(int(FirstHour._teach_rec.get("favor_gap_acts", 0)), 1, "one favor-gap act counted")
+	clock.advance(8)
+	FirstHour._visit_style_teacher(gs, c, 3, true)
+	assert_true(Techniques.knows_kind(c, gs.data, "combat"), "the next visit asks the lesson and learns the style")
+	gs.end_session()

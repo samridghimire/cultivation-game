@@ -1681,6 +1681,8 @@ static func _visit_style_teacher(gs: Node, c: CharacterData, reach: int = TEACHE
 					break
 				gave = true
 				_teach_rec["chats"] += 1
+		if not gave and int(gs.npc_favor.get(npc_id, 0)) < int(teacher["need"]):
+			gave = _lend_for_favor_gap(gs, c, npc_id)  # SIM-114
 		if not gave:
 			break
 	if c.alive and gs.current_region != home:
@@ -1688,6 +1690,22 @@ static func _visit_style_teacher(gs: Node, c: CharacterData, reach: int = TEACHE
 
 
 const SPARE_STONES := 5
+
+
+## SIM-114: no liked gift raised the teacher's favor: a player lends them a hand (when Folk.lend_check allows it: the weekly
+## cooldown, the favor cap). Counts the act in _teach_rec["favor_gap_acts"]. True when favor rose.
+static func _lend_for_favor_gap(gs: Node, c: CharacterData, npc_id: String) -> bool:
+	var npc: CharacterData = gs.npcs.get(npc_id)
+	if npc == null or not c.alive:
+		return false
+	var favor_before := int(gs.npc_favor.get(npc_id, 0))
+	if Folk.lend_check(c, npc, gs.data, gs.world_flags, _day(gs), favor_before, gs.current_region) != "":
+		return false
+	gs.lend_a_hand(npc_id)
+	if int(gs.npc_favor.get(npc_id, 0)) <= favor_before:
+		return false
+	_teach_rec["favor_gap_acts"] = int(_teach_rec.get("favor_gap_acts", 0)) + 1
+	return true
 
 
 ## QA-231: before gifting, takes every available deed of the teacher's errand context whose `favor` names him (C-380's snare line).
