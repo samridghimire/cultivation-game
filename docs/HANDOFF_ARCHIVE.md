@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-11 01:10
+- 11 landed since 19:10 (GFX-358, SECT-069, C-485, GFX-359b, PERF-044b, GFX-360 part, SECT-068, SIM-111, GFX-361, C-486,
+  GFX-362). Review at f39e81b5, GFX-359c filed (claimed). Claimed: FEST-013 (two WIP branches), GFX-359c, C-482. C-483's
+  claim expired with nothing landed.
+- Rank-2 blood/pavilion odds too easy (79/99) -> C-488 raises trial_power_mult within the 2026-12-10 default (no owner call).
+- Planner shots: wood theme shows everywhere now. Spare field board + ghostly shrine statue -> GFX-360b; Misty Forest
+  label-only spots -> GFX-363 (new `glade` look); tab colours -> GFX-364; winter crater/terraces/market blobs -> GFX-366.
+- New also: PERF-045 (cold card), FEST-014 (reachable festivals + `festival_likes`), SIM-114, SIM-115, GFX-365, C-489,
+  C-490 (Double Ninth on Azure Peak, after FEST-013), QA-266.
+
 ## Planner 2026-12-10 19:10
 - 7 landed since 13:10 (SECT-067, GFX-349d, SIM-104b, GFX-357, GFX-359, SIM-109, GFX-354b). Review at 900d9c5f, FEST-013
   filed (claimed). Claimed: FEST-013, SIM-111, GFX-358, C-483.

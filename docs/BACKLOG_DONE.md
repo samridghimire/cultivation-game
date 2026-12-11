@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-11 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-109 | systems | Hints sim earns the clinic money before treating; `--injury-report` adds multiplier and outcomes. Tables owed -> QA-265. |
+| GFX-354b | world-ui | Winter tufts/flowers halved, only beside trees, stones or the map edge, none near paths or doors; drifts follow soil scale. Shots -> QA-265. |
+| C-478 | content | Qingming also at the Withered Bone Marsh, the Lantern Festival also in the Misty Forest; Lan and Pu lantern lines. Gift lines -> C-482; ridge festival -> C-486. |
+| SIM-108 | systems | `best_qi_in_region` uses the member's effective density, so the hall chamber shows on the card. Balance run skipped -> SIM-104b. |
+| GFX-356 | world-ui | Female sect robes: Azure (Woman sheet), Pavilion (Princess sheet); Blood Lotus keeps the male red sheet -> GFX-356b; shots -> QA-262. |
+| WU-722 | world-ui | Village book friend cards show "Acquaintance -> Friend 21/40" and a bar (Folk.favor_progress). Shot -> QA-262. |
+| GFX-353 | world-ui | Duel stage river in pack water tiles (icy in Winter), pool tinted; lantern stays procedural (no pack lamp). |
+| SECT-065 | systems | Validator rejects a sect whose hall elder is also its examiner unless `one_elder`; missing examiner falls back to the hall elder. |
+| PERF-044 | systems | Part 1: `_untried_hint` gated and memoised (miss == scan == hit test). Cold tables and combat-hint dedupe -> PERF-044b. |
+| GFX-349c | world-ui | Part 1: arrival signpost beside the name plate, Pure Lotus Isle earth blob with tufts, Vault Seal stone tablet, no range rings. Cave, Envoy slab, Herb Patch -> GFX-349d. |
+| SECT-066 | systems | `--ladder-report` with both gates: examiner rated 0 at Foundation Early in every sect (SECT-066-result.md); `trial_power_mult` per rank (data 1.0). Tuning -> SECT-067; rank-1 misses -> SIM-110. |
+| GFX-354 | world-ui | Qingshi Winter: short seeded field drifts, the spare field on brown earth. Winter decor clustering -> GFX-354b. |
 | SIM-107 | systems | "Goal: Learn a fighting style" names the nearest usable source (teacher or manual, days, price) or the stones short; sim walks there. Locked-teacher figure -> SIM-111. |
 | C-472 | content | Inner contest rounds are sect-styled stat copies (same stats). Inner contest tuning -> C-485. |
 | WU-721 | world-ui | Three foods remapped to distinct pack icons, 20 shares get a baked `icon_tint`; no two icons share texture+region+tint. |

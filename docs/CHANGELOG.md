@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-11 [SIM-110] The sect contest odds now count the final round against your rival.
+- 2026-12-11 [C-482] Friends in the marsh, the forest and on the ridge love certain festival-stall gifts on their festival days.
+- 2026-12-11 [GFX-371] Farmer Tian's spare field is plain tilled earth; the village square and shrine lose their stray boxes.
+- 2026-12-11 [GFX-366] Winter at Azure Peak and the market: a snowy meteor crater, frozen earth and snow-covered terraces.
+- 2026-12-11 [SIM-117] Guidance tests check the exact hint lines.
+- 2026-12-11 [FEST-015] The calendar says when you already entered a festival's contest this year.
+- 2026-12-11 [GFX-368] The marsh is tidier: webbed beast prints, varied dead-tree groves and a clean hall platform.
+- 2026-12-11 [GFX-367] Menus use muted walnut wood with quiet list rows.
+- 2026-12-11 [SIM-116] Balance sim: sect missions, lectures and contests count as progress.
+- 2026-12-11 [GFX-365] Cultivating villagers' auras sit under their feet; mountain ground gets a gravel texture.
+- 2026-12-11 [C-490] The Double Ninth Festival is also held on Azure Peak.
 - 2026-12-11 [SIM-115] Tested: the Pavilion hall's quiet chamber shows in every qi figure for its members.
 - 2026-12-11 [GFX-356b] Blood Lotus women now wear red robes.
 - 2026-12-11 [SIM-113] Short friend hint lines fit with their favor figure.
