@@ -2214,34 +2214,28 @@ func _draw_market_ground() -> void:
 			draw_rect(sl, road.darkened(0.22), false, 1.0)
 	var ring: PackedVector2Array = _market_dress.get("ring", PackedVector2Array())
 	if ring.size() >= 3:
-		if snowy:  # GFX-165: a shallow snow bowl: one opaque fill, darker far lip, lit near lip, broken soot rim
+		if snowy:  # GFX-366: a snow-rimmed crater: pale snow bowl, scorched dark earth inside, a ring of staggered rim stones with snow caps
 			var centre := Vector2.ZERO
 			for pt: Vector2 in ring:
 				centre += pt
 			centre /= float(ring.size())
-			var snow := Color(0.84, 0.84, 0.85)  # GFX-168: neutral snow a shade darker than the ground, no blue tint
-			# GFX-198: a snow-free dark inner bowl inside a thin light snow line on the upper rim (no blocky ground snow showing through)
-			draw_colored_polygon(ring, snow.darkened(0.28))
-			var near := PackedVector2Array()
+			draw_colored_polygon(ring, Color(0.90, 0.91, 0.93))
+			var scorch := PackedVector2Array()
 			for pt: Vector2 in ring:
-				near.append(centre.lerp(pt, 0.8) + Vector2(0, 3))
-			draw_colored_polygon(near, Color(0.30, 0.27, 0.26))
+				scorch.append(centre.lerp(pt, 0.72) + Vector2(0, 2))
+			draw_colored_polygon(scorch, Color(0.33, 0.27, 0.23))
 			var deep := PackedVector2Array()
 			for pt: Vector2 in ring:
-				deep.append(centre.lerp(pt, 0.45) + Vector2(0, 5))
-			draw_colored_polygon(deep, Color(0.20, 0.17, 0.17))
-			var upper := PackedVector2Array()
-			for pt: Vector2 in ring:
-				if pt.y <= centre.y + 2.0:
-					upper.append(pt)
-			if upper.size() >= 2:
-				draw_polyline(upper, snow.lightened(0.1), 3.0)
-			for fi in ring.size():  # soot only where the ground shows through (about a third of the rim)
-				var hv := hash("%s|soot|%d" % [_region.get("id", ""), fi])
-				if hv % 3 == 0:
-					var p0 := ring[fi]
-					var p1 := ring[(fi + 1) % ring.size()]
-					draw_line(p0, p1, Color(0.16, 0.13, 0.13), 3.0)
+				deep.append(centre.lerp(pt, 0.46) + Vector2(0, 3))
+			draw_colored_polygon(deep, Color(0.22, 0.17, 0.15))
+			for fi in ring.size():  # staggered rim stones: alternate in and out, two sizes, a snow cap on each
+				var hv := hash("%s|rimstone|%d" % [_region.get("id", ""), fi])
+				var sp := centre.lerp(ring[fi], 1.0 + (0.05 if fi % 2 == 0 else -0.04))
+				var sw := 7.0 + float(hv % 4)
+				var sh := 4.5 + float((hv >> 3) % 3)
+				draw_colored_polygon(Scenery.shadow_blob(sp + Vector2(1, sh * 0.6), Vector2(sw * 0.6, 2.0), hv), Color(0, 0, 0, 0.25))
+				draw_colored_polygon(Scenery.flat_stone(sp, sw * 0.62, hv), Color(0.43, 0.43, 0.46))
+				draw_colored_polygon(Scenery.flat_stone(sp + Vector2(0, -sh * 0.35), sw * 0.4, hv + 1), Color(0.95, 0.96, 0.98))
 		else:  # GFX-168: opaque scorched earth over the avenue's end, with a soot rim
 			var cc := Vector2.ZERO  # GFX-171: raised rim, brown slope rings, umber floor, cracks, small glow
 			for pt: Vector2 in ring:
@@ -2933,6 +2927,8 @@ func _draw_terrace_places() -> void:
 		for i in bands.size():
 			var poly := bands[i]
 			var earth := Scenery.terrace_earth(ground, i, snowy)
+			if snowy and variant == "orchid":  # GFX-366: a snow-capped ledge: the band is frozen earth under a snow blanket
+				earth = earth.lerp(Color(0.86, 0.89, 0.94), 0.55)
 			if variant == "scorched" and i == 1:  # GFX-173: one scorched step
 				earth = earth.darkened(0.35)
 			var left: float = poly[0].x
@@ -2955,6 +2951,12 @@ func _draw_terrace_places() -> void:
 				draw_texture_rect(lt, lr, false)
 			for crop: Dictionary in Scenery.terrace_crops(poly, seed_value + i * 101):
 				var p: Vector2 = crop["pos"]
+				if variant == "orchid" and snowy:  # GFX-366: dormant orchid tufts: dry brown stalks with a snow dot, tinted ones only
+					if bool(crop["tinted"]):
+						draw_rect(Rect2(p.x, p.y - 3.0, 1.0, 4.0), Color("6e5a3c"))
+						draw_rect(Rect2(p.x + 2.0, p.y - 2.0, 1.0, 3.0), Color("8a7650"))
+						draw_rect(Rect2(p.x - 1.0, p.y - 4.0, 3.0, 1.0), Color("f2f6fa"))
+					continue
 				if variant == "orchid":  # GFX-310: buds, bloom, dry stalks, bare beds by season
 					var stage := Scenery.orchid_stage(String(GroundTiles.ground_season(_season, _region.get("map", {}))))
 					for px: Dictionary in Scenery.orchid_crop_rects(p, bool(crop["tinted"]), stage, plant):
