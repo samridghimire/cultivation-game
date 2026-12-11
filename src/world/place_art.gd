@@ -171,7 +171,7 @@ static func isle_tufts(size: Vector2, region_id: String, season: String, seed: i
 	var out: Array[Dictionary] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	for i in 6:
+	for i in 5:
 		var kind := "decor_flower" if i == 5 else "decor_grass"
 		var tex := Sprites.for_place(kind, region_id, season)
 		if tex == null:
@@ -515,6 +515,40 @@ static func _herb_patch(ci: CanvasItem, h: Vector2, c: Color) -> void:
 			ci.draw_line(p + Vector2(0, 5), p + Vector2(-4, -3), c, 2.0)
 			ci.draw_line(p + Vector2(0, 5), p + Vector2(4, -3), c, 2.0)
 			ci.draw_circle(p + Vector2(0, -4), 2.5, c.lightened(0.3))
+
+
+## GFX-362: the planks of a boardwalk exit, in local coordinates: 5 boards running left from the sign toward the map edge (a place centred 40 px from it),
+## each a little off-line so they never read as a stamped strip. Pure and stable.
+static func boardwalk_planks(size: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var h := minf(size.y, 56.0)
+	for i in 5:
+		var wob := float((i * 7) % 5) - 2.0
+		out.append(Rect2(-9.0 - float(i) * 7.0, -h * 0.5 + wob, 7.0, h - absf(wob)))
+	return out
+
+
+static func draw_boardwalk(ci: CanvasItem, size: Vector2) -> void:
+	var i := 0
+	for r in boardwalk_planks(size):
+		ci.draw_rect(r, WOOD.lightened(0.08 * float(i % 2)))
+		ci.draw_rect(r, OUTLINE, false, 1.0)
+		i += 1
+
+
+## GFX-362: a fishing place's mooring post: [post, flag, coil] rects in local coordinates, at the left end of the place rect.
+static func fishing_post_rects(size: Vector2) -> Array[Rect2]:
+	var x := -size.x * 0.5 + 6.0
+	return [Rect2(x, -size.y * 0.5 - 14.0, 5.0, 34.0), Rect2(x + 5.0, -size.y * 0.5 - 14.0, 10.0, 7.0), Rect2(x + 8.0, 4.0, 12.0, 6.0)]
+
+
+static func draw_fishing_post(ci: CanvasItem, size: Vector2) -> void:
+	var r := fishing_post_rects(size)
+	ci.draw_rect(r[0], Color("4a3322"))
+	ci.draw_rect(r[1], Color("e8d9a8"))
+	ci.draw_rect(r[1], OUTLINE, false, 1.0)
+	ci.draw_rect(r[2], Color("b8a47a"))
+	ci.draw_rect(r[2], OUTLINE, false, 1.0)
 
 
 ## A wooden jetty (planks in the place color) with a fishing rod leaning on its end.

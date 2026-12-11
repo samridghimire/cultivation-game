@@ -23,6 +23,7 @@ extends Area2D
 var tags: Array = []
 ## PlaceArt look: the regions.json place type or "npc" ("" = plain box).
 var art_kind := ""
+var end_piece := ""  # GFX-362: a travel place's optional extra piece (boardwalk planks), from data/regions.json
 var art_look := ""  ## GFX-344: optional look of an inheritance/meditation place (sprite `place_<kind>_<look>`)
 var winter := false  ## GFX-114: the region's ground is snowy (woods get snow caps, herb beds go dormant)
 var region_id := ""  ## GFX-333: set by the world builder; with `season` it picks the pack trees of a woods site
@@ -1118,6 +1119,10 @@ func _draw() -> void:
 		draw_texture_rect(art, Rect2(-tex_size * k / 2.0, tex_size * k), false)
 	elif not draw_generated_art() and not PlaceArt.draw_tree_group(self, art_kind, size, region_id, season, hash(display_name)):
 		PlaceArt.draw(self, art_kind, size, color, art_active(), display_name, building_style, winter)
+	if end_piece == "boardwalk":
+		PlaceArt.draw_boardwalk(self, size)
+	elif end_piece == "fishing_post":
+		PlaceArt.draw_fishing_post(self, size)
 	_draw_art_overlay()
 	if art_kind == "family_home" or (art_kind == "abode" and has_method("is_owned") and call("is_owned")):
 		_draw_trophies()  # WU-494
