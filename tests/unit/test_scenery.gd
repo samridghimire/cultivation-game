@@ -1377,3 +1377,14 @@ func test_ledge_stones_stable_and_irregular() -> void:
 	for i in a.size() - 1:
 		assert_true((a[i + 1]["rect"] as Rect2).position.x - (a[i]["rect"] as Rect2).end.x >= 8.0, "a gap between stones")
 	assert_true(Sprites.texture("place_inheritance_cave") != null, "cave key resolves")
+
+
+## GFX-379: the ridge draws its first crags as pack cliff blocks; the sprite key resolves and the key validates.
+func test_ridge_cliff_blocks() -> void:
+	var tex := Sprites.texture("cliff_block")
+	assert_true(tex != null, "cliff_block resolves")
+	if tex != null:
+		assert_eq(tex.get_size(), Vector2(44, 48))
+	var data := GameData.load_from_dir()
+	var region: Dictionary = data.regions["myriad_peaks_ridge"]
+	assert_eq(int(region["map"]["high"]["cliff_blocks"]), 3)

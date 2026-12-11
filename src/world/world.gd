@@ -3008,7 +3008,7 @@ func _draw_terrace_places() -> void:
 			draw_polyline(split, Color("1c1a18"), 3.0)
 			draw_polyline(split, Color("f2e48a") if not snowy else Color("dfe8f0"), 1.0)
 			draw_polyline(split, Color(0.08, 0.07, 0.06, 0.35), 9.0)  # GFX-376: a scorched streak round the split
-			RidgeArt.split_rock(self, Vector2(r.end.x - sz.x * 0.12, r.end.y - 4.0))
+			RidgeArt.split_rock(self, Vector2(r.end.x - sz.x * 0.12, r.end.y - 4.0), snowy)
 		elif variant == "orchid":  # a wisp of mist drifting over the lower steps
 			var mrng := RandomNumberGenerator.new()
 			mrng.seed = seed_value
@@ -3175,6 +3175,21 @@ func _draw_drift_mound(r: Rect2, seed_value: int, col: Color, winter: bool) -> v
 	draw_colored_polygon(crest, Color(col.lightened(0.5), col.a * 0.55))
 
 
+## GFX-379: a cliff outcrop: 1-3 pack cliff blocks side by side, bottom-aligned in the rect (never stretched), a contact shadow under each.
+func _draw_cliff_blocks(r: Rect2) -> bool:
+	var tex := Sprites.for_place("cliff_block", str(_region.get("id", "")), _season)
+	if tex == null:
+		return false
+	var sz := tex.get_size()
+	var n := clampi(int(r.size.x / sz.x), 1, 3)
+	var x0 := r.get_center().x - sz.x * float(n) / 2.0
+	for i in n:
+		var pos := Vector2(x0 + sz.x * float(i), r.end.y - sz.y)
+		PlaceArt.contact_shadow(self, Vector2(pos.x + sz.x / 2.0, r.end.y), sz.x)
+		draw_texture_rect(tex, Rect2(pos, sz), false)
+	return true
+
+
 ## GFX-123: crags (lit top face over a dark cliff face) and wind-streaked snow drifts of a map.high region.
 func _draw_crags(map: Dictionary) -> void:
 	if _crags.is_empty():
@@ -3182,10 +3197,16 @@ func _draw_crags(map: Dictionary) -> void:
 	var px := float(Sprites.scale())
 	var rock := Color(String(map.get("decor", {}).get("rock_color", "a3adb5")))
 	var winter := GroundTiles.ground_season(_season, map) == "Winter"
+	var blocks := int(map.get("high", {}).get("cliff_blocks", 0))  # GFX-379
+	var crag_i := 0
 	for it: Dictionary in _crags:
 		var r: Rect2 = it["rect"]
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(it["seed"])
+		if it["kind"] == "crag":
+			crag_i += 1
+			if crag_i <= blocks and _draw_cliff_blocks(r):
+				continue
 		if it["kind"] == "crag" and _draw_rock_cluster(r, int(it["seed"]), true):
 			continue  # GFX-330/334: pack boulders, never stretched
 		if it["kind"] == "crag":

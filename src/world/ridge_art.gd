@@ -71,7 +71,7 @@ static func cairn(ci: CanvasItem, at: Vector2) -> void:
 
 
 ## Two halves of a lightning-split boulder with a dark gap and scorch marks, centred on `at`.
-static func split_rock(ci: CanvasItem, at: Vector2) -> void:
+static func split_rock(ci: CanvasItem, at: Vector2, snowy: bool = false) -> void:
 	PlaceArt.ellipse(ci, at + Vector2(0, 6), Vector2(20, 6), Color(0, 0, 0, 0.25))
 	ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-16, 4), at + Vector2(-14, -8), at + Vector2(-5, -14), at + Vector2(-3, 4)]), STONE_DARK.lightened(0.15))
 	ci.draw_colored_polygon(PackedVector2Array([at + Vector2(1, 4), at + Vector2(0, -12), at + Vector2(10, -9), at + Vector2(16, 4)]), STONE_DARK.lightened(0.25))
@@ -79,3 +79,7 @@ static func split_rock(ci: CanvasItem, at: Vector2) -> void:
 	ci.draw_polyline(PackedVector2Array([at + Vector2(1, 4), at + Vector2(0, -12), at + Vector2(10, -9), at + Vector2(16, 4)]), OUTLINE, 1.0)
 	ci.draw_rect(Rect2(at + Vector2(-2, -12), Vector2(3, 16)), Color("1c1a18"))  # the gap
 	ci.draw_rect(Rect2(at + Vector2(-1, -4), Vector2(1, 6)), Color("f2e48a"))  # a last spark
+	if snowy:  # GFX-379: a snow dusting along the top of both halves
+		var snow := Color("eef3f8")
+		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-14, -8), at + Vector2(-5, -14), at + Vector2(-4, -9), at + Vector2(-9, -6)]), snow)
+		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -12), at + Vector2(10, -9), at + Vector2(7, -5), at + Vector2(2, -7)]), snow)
