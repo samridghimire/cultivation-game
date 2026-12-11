@@ -21,3 +21,34 @@ Result: 26 stretches over 10 seeds (2-3 per seed), 7 to 24 days long. The three 
 
 Not implemented in this run: all three fixes touch guidance wording or friend balance (SIM-105 is adjacent) and each needs
 a balance check; the cheapest is (3). Only the measurement flag shipped.
+
+## SIM-112 (re-run on main after SIM-111, SECT-068)
+
+Same command and seeds. **Before** (main 8df8835c): the "Goal: Learn a fighting style: Bai
+Qingwu in Azure Peak" line sat atop most of the stretches of seeds 4-10 (7-14 days each, e.g. seed 6 days 65-79, seed 7 days 65-79,
+seed 9 days 79-89). Cause (traced weekly with favor and stones, seeds 1-7): not the card. From day ~67 favor with Bai was
+25+ and the card named her without a gap, but the sim's `_ask_lesson` took the first non-"Later" choice unless a choice
+began "Show me"; Bai's lesson is worded "Ask what she practices at dawn.", so the sim opened her dialogue, took the
+wrong choice, and fell through to explore for weeks. A sim-policy cause, fixed in `first_hour.gd` (`_lesson_labels`
+finds the choice that teaches, or leads to the node that teaches, whatever its wording).
+
+**After:** the favor-met "Bai Qingwu in Azure Peak" stretches are gone (no more 14-day ones; the longest remaining stretch
+on that line is 7 days). Stretch lengths by kind (days): contest month 7-25 (seeds 2,3,4,10), lecture/lend 7-14, style goal
+at favor 24/25 7 days (seeds 1,6,7,9,10: the card shows "(favor 24/25)" and the player has no liked gift; SIM-114 owns
+making the policy lend a hand there). Still-long stretches: seed 2 days 52-77 (25), seed 10 days 52-73 (21), seed 3 days
+45-62 (17): all "contest is open this month" lines.
+
+| seed | after: stretches (days) |
+|---|---|
+| 1 | 30-37, 44-53, 60-74, 81-88 |
+| 2 | 31-38, 52-77 |
+| 3 | 13-20, 45-62, 83-90 |
+| 4 | 38-53, 74-88 |
+| 5 | 44-53 |
+| 6 | 30-37, 51-58, 65-72 |
+| 7 | 30-37, 65-72 |
+| 8 | 44-53, 67-81 |
+| 9 | 30-37, 51-58, 65-72 |
+| 10 | 31-38, 52-73, 80-87 |
+
+friend_tier2 reached 6/10 (was 2/10), median day 93 (was 102).

@@ -4,6 +4,10 @@ extends TestCase
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 
 
+func _root() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root
+
+
 func _row(day: int, novel: Array, acted: String = "spar") -> Dictionary:
 	return {"day": day, "novel": novel, "acted": acted, "line": "Spar with Hunter Ma 3/9"}
 
@@ -21,3 +25,11 @@ func test_finds_stretch_of_seven_plus_days() -> void:
 func test_short_gap_is_not_a_stretch() -> void:
 	var rows: Array[Dictionary] = [_row(0, ["place"]), _row(7, ["technique"]), _row(13, [])]
 	assert_true(FirstHour.empty_stretch_rows(rows).is_empty(), "a week with nothing new is not a stretch")
+
+
+## SIM-112: the hints player finds Bai Qingwu's lesson choice (her choice is worded "Ask what she practices at dawn.", not "Show me").
+func test_lesson_labels_find_bais_dawn_question() -> void:
+	var gs := _root().get_node("GameState")
+	var c := CharacterFactory.create("Newcomer", gs.data, seeded_rng(9))
+	gs.start_session(c)
+	assert_true(FirstHour._lesson_labels(gs, "disciple_bai").has("Ask what she practices at dawn."), "the dawn question leads to the lesson")

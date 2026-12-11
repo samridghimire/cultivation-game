@@ -1704,9 +1704,30 @@ static func _take_favor_errands(gs: Node, c: CharacterData, npc_id: String) -> v
 		_teach_rec["errands"] = int(_teach_rec.get("errands", 0)) + 1
 
 
+## SIM-112: labels of the choices in `npc_id`'s dialogue that teach a technique, or lead to a node whose choice does.
+static func _lesson_labels(gs: Node, npc_id: String) -> Array[String]:
+	var out: Array[String] = []
+	var did := String(gs.data.npcs[npc_id].get("dialogue", ""))
+	if not gs.data.dialogues.has(did):
+		return out
+	var nodes: Dictionary = gs.data.dialogues[did].get("nodes", {})
+	var teaching: Dictionary = {}
+	for node_id: String in nodes:
+		for ch: Dictionary in nodes[node_id].get("choices", []):
+			if (ch.get("effects", {}) as Dictionary).has("learn_technique"):
+				teaching[node_id] = true
+				out.append(String(ch.get("label", "")))
+	for node_id: String in nodes:
+		for ch: Dictionary in nodes[node_id].get("choices", []):
+			if teaching.has(String(ch.get("next", ""))):
+				out.append(String(ch.get("label", "")))
+	return out
+
+
 ## Opens the teacher's dialogue and takes the "Show me ..." choice, then whatever choice follows, until a style is learned.
 static func _ask_lesson(gs: Node, npc_id: String) -> void:
 	gs.start_dialogue(npc_id)
+	var lesson_labels := _lesson_labels(gs, npc_id)  # SIM-112: the choice that leads to the style, whatever its wording
 	for step in 3:
 		if not gs.in_dialogue():
 			return
@@ -1716,7 +1737,7 @@ static func _ask_lesson(gs: Node, npc_id: String) -> void:
 				continue
 			if pick < 0 and not String(choice["label"]).begins_with("Later"):
 				pick = int(choice["index"])
-			if String(choice["label"]).begins_with("Show me"):
+			if String(choice["label"]).begins_with("Show me") or lesson_labels.has(String(choice["label"])):
 				pick = int(choice["index"])
 				break
 		if pick < 0:
