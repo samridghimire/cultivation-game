@@ -3334,6 +3334,22 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 						gs.give_gift(id, item_id)
 					return "gift" if int(gs.npc_favor.get(id, 0)) > favor_before else ""
 		return ""
+	if line.begins_with("Become friends: buy ") and line.contains(", who likes it (favor "):
+		# SIM-126: buy the named liked item here, then give it to the villager in the same step.
+		for id: String in gs.data.npcs:
+			var npc: CharacterData = gs.npcs.get(id)
+			if npc == null or not line.contains(" for %s, who likes it" % npc.name):
+				continue
+			for item_id: String in gs.data.items:
+				if not line.begins_with("Become friends: buy %s at " % String(gs.data.items[item_id].get("name", item_id))):
+					continue
+				var favor_before := int(gs.npc_favor.get(id, 0))
+				if c.item_count(item_id) < 1:
+					gs.buy_item(item_id)
+				if c.item_count(item_id) >= 1 and String(gs.data.npcs[id].get("region", "")) == gs.current_region:
+					gs.give_gift(id, item_id)
+				return "buy_gift" if int(gs.npc_favor.get(id, 0)) > favor_before else ""
+		return ""
 	if line.begins_with("Grow closer: ") and (line.contains("'s birthday in ") or line.contains("'s birthday is today")):
 		# FOLK-040: buy the liked item when it is on sale here, walk to the villager and give it on the day.
 		for id: String in gs.data.npcs:

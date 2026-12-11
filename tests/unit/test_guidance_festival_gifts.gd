@@ -28,6 +28,7 @@ func test_festival_liked_item_is_suggested_only_on_the_festival() -> void:
 	var on_day := Guidance.make_friend_hint(c, d, npcs, _flags(d, events), "qingshi_village", 0, favor)
 	var item_name := String(d.items["green_dumpling"].get("name", "green_dumpling"))
 	assert_eq(on_day, "Become friends: give Xiao Ling the %s they like (favor 25/%d)." % [item_name, int(d.family["folk_tiers"][1]["min"])])
+	c.add_item("spirit_stone", -c.item_count("spirit_stone"))  # SIM-126: no stones, so no buy line either
 	assert_eq(Guidance.make_friend_hint(c, d, npcs, _flags(d, []), "qingshi_village", 0, favor), "", "the next day it is not suggested")
 
 

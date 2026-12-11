@@ -787,6 +787,14 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		var item_only := "Gift: %s" % gift.get_string(2)
 		# GUIDE-283 keeps the whole item name even when it alone overruns (test_short_hint_names).
 		return (item_only if item_only.length() + gfig.length() <= SHORT_HINT_CHARS else gift.get_string(2)) + gfig
+	re.compile("^Become friends: buy (.+?)(?: at .+? \\(\\d+ stones\\))? for (.+?)(?:, who likes it)? \\(favor (\\d+)/(\\d+)\\)")
+	var buy := re.search(line)
+	if buy != null:
+		var bfig := " %s/%s" % [buy.get_string(3), buy.get_string(4)]
+		for t: String in ["Buy %s for %s" % [buy.get_string(1), buy.get_string(2)], "Buy %s" % buy.get_string(1)]:
+			if t.length() + bfig.length() <= SHORT_HINT_CHARS:
+				return t + bfig
+		return cut_at_word("Buy %s" % buy.get_string(1), SHORT_HINT_CHARS - bfig.length()) + bfig
 	re.compile("^Grow closer: (.+?)'s birthday (?:in (\\d+) days?|is today); a (.+?) would mean a lot\\.|^Grow closer: (.+?)'s birthday is today: give the (.+?)\\.")
 	var bday := re.search(line)
 	if bday != null:
@@ -3771,6 +3779,9 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 	var gift_item := ""
 	var soon := ""  # GUIDE-341: the villager whose weekly lend cooldown ends tomorrow
 	var soon_favor := -1
+	var buy_best := ""  # SIM-126: a liked gift the region sells, for a villager here who cannot be helped today
+	var buy_favor := -1
+	var buy_line := ""
 	for id: String in data.npcs:
 		var f := int(favor.get(id, 0))
 		var npc: CharacterData = people.get(id)
@@ -3794,11 +3805,23 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 					gift_best_favor = f
 					gift_item = item_id
 					break
+		if lend_why != "" and any_acq and f > buy_favor and Npcs.region_of(npc, data) == region_id:
+			var offer := _buy_gift_offer(c, data, flags, region_id, npc, f)
+			if offer != "":
+				buy_best = id
+				buy_favor = f
+				buy_line = "Become friends: buy %s for %s, who likes it (favor %d/%d)." % [offer, npc.name, f, goal]
+				if buy_line.length() > 84:  # the card stays one short paragraph: drop the reason, then the shop
+					buy_line = "Become friends: buy %s for %s (favor %d/%d)." % [offer, npc.name, f, goal]
+				if buy_line.length() > 84:
+					buy_line = "Become friends: buy %s for %s (favor %d/%d)." % [offer.get_slice(" at ", 0), npc.name, f, goal]
 	if best != "" and (not any_acq or best_favor >= gift_best_favor):
 		var days := int(data.family["lend_a_hand"].get("days", 1))
 		return "%s: lend %s a hand (%s, %s, favor %d/%d)." % ["Become friends" if any_acq else "Make a friend", people[best].name, Folk.lend_verb(data, best), Calendar.format_duration(days), best_favor, goal]
 	if gift_best != "":
 		return "Become friends: give %s the %s they like (favor %d/%d)." % [people[gift_best].name, String(data.items[gift_item].get("name", gift_item)), gift_best_favor, goal]
+	if gift_best == "" and buy_best != "" and soon == "":
+		return buy_line
 	if soon != "":
 		var days_soon := int(data.family["lend_a_hand"].get("days", 1))
 		return "%s: lend %s a hand tomorrow (%s, %s, favor %d/%d)." % ["Become friends" if any_acq else "Make a friend", people[soon].name, Folk.lend_verb(data, soon), Calendar.format_duration(days_soon), soon_favor, goal]
@@ -3818,6 +3841,31 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 		if far != "":
 			var far_region := Npcs.region_of(people[far], data)
 			return "Become friends: %s in %s (%dd), favor %d/%d." % [people[far].name, String(data.regions[far_region].get("name", far_region)), route_days(c, data, region_id, far_region), far_favor, goal]
+	return ""
+
+
+## SIM-126: "Peach Blossom Cake at Pedlar Feng (8 stones)": a liked gift (not the only cultivation pill) that this region's
+## merchant or an open festival stall sells and `c` can afford and `npc` would take; "" when none.
+static func _buy_gift_offer(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, npc: CharacterData, f: int) -> String:
+	var fest := _festivals(data, flags, npc.id)
+	var stones := c.item_count("spirit_stone")
+	if f >= Family.gift_cap(data, false) or not npc.alive:
+		return ""
+	for item_id: String in data.items:
+		if Family.gift_taste(data, npc.id, item_id, fest) != 1 or Family.gift_value(data, item_id) <= 0:
+			continue
+		var place := merchant_place(data, region_id, item_id)
+		var where := ""
+		if not place.is_empty():
+			where = String(place.get("display_name", "the merchant"))
+		else:
+			where = _festival_stall_for(data, flags, region_id, item_id)
+		if where == "":
+			continue
+		var price := _place_price(c, data, region_id, item_id, place, String(flags.get("_season", "")))
+		if price > stones:
+			continue
+		return "%s at %s (%d stones)" % [String(data.items[item_id].get("name", item_id)), where, price]
 	return ""
 
 

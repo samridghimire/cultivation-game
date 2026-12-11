@@ -131,7 +131,9 @@ func test_make_friend_gift_form() -> void:
 	var gift := Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 0, favor)
 	assert_true(gift.begins_with("Become friends: give "), gift)
 	assert_true(gift.contains(String(d.items[liked].get("name", liked))), gift)
-	assert_eq(Guidance.make_friend_hint(new_character(), d, npcs, flags, "qingshi_village", 0, favor), "")
+	var broke := new_character()
+	broke.add_item("spirit_stone", -broke.item_count("spirit_stone"))
+	assert_eq(Guidance.make_friend_hint(broke, d, npcs, flags, "qingshi_village", 0, favor), "")
 
 
 func test_friend_line_in_first_four() -> void:
@@ -511,6 +513,7 @@ func test_make_friend_names_far_villager() -> void:
 	var d := data()
 	var npcs := _npcs(d)
 	var c := new_character()
+	c.add_item("spirit_stone", -c.item_count("spirit_stone"))  # SIM-126: broke, so no buy line
 	var favor := {}
 	var far_id := ""
 	for id: String in d.npcs:
@@ -530,3 +533,45 @@ func test_make_friend_names_far_villager() -> void:
 	assert_true(line.begins_with("Become friends: %s in " % npcs[far_id].name), line)
 	assert_true(line.contains("favor 39/40") and line.contains("d)"), line)
 	assert_true(far_region != "")
+
+
+## SIM-126: lending blocked, bag empty: the card names a liked gift the region's merchant sells (and can be afforded).
+func test_make_friend_buy_gift_form() -> void:
+	var d := data()
+	var npcs := _npcs(d)
+	var flags := {}
+	for id: String in d.npcs:
+		flags["lend_" + id] = 0  # lent today: lending is blocked
+	var favor := {"elder_mo": 25}
+	var who := ""
+	var item := ""
+	for id: String in d.npcs:
+		if Npcs.region_of(npcs[id], d) != "qingshi_village":
+			continue
+		for item_id: String in d.items:
+			if Family.gift_taste(d, id, item_id) == 1 and Family.gift_value(d, item_id) > 0 and not Guidance.merchant_place(d, "qingshi_village", item_id).is_empty():
+				who = id
+				item = item_id
+				break
+		if who != "":
+			break
+	assert_true(who != "", "a Qingshi villager likes something the Qingshi merchant sells")
+	favor = {who: 25}
+	var c := new_character()
+	c.add_item("spirit_stone", 500)
+	var price := Guidance._place_price(c, d, "qingshi_village", item, Guidance.merchant_place(d, "qingshi_village", item))
+	var line := Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 0, favor)
+	var full := "Become friends: buy %s at %s (%d stones) for %s, who likes it (favor 25/40)." % [d.items[item].name, Guidance.merchant_place(d, "qingshi_village", item).display_name, price, npcs[who].name]
+	var plain := "Become friends: buy %s for %s (favor 25/40)." % [d.items[item].name, npcs[who].name]
+	# Over 84 characters the card drops the reason, then the shop.
+	assert_true(line == full or (full.length() > 84 and line.begins_with("Become friends: buy %s" % d.items[item].name) and line.contains(" for %s (favor 25/40)" % npcs[who].name)), line)
+	assert_true(plain.length() > 0)
+	assert_true(Guidance.short_hint(line, d).length() <= Guidance.SHORT_HINT_CHARS + 6, Guidance.short_hint(line, d))
+	assert_true(Guidance.short_hint(line, d).contains("25/"), Guidance.short_hint(line, d))
+	# The item in the bag: the old give line.
+	c.add_item(item, 1)
+	assert_true(Guidance.make_friend_hint(c, d, npcs, flags, "qingshi_village", 0, favor).begins_with("Become friends: give "))
+	# Can't afford it: no buy line.
+	var poor := new_character()
+	poor.add_item("spirit_stone", -poor.item_count("spirit_stone"))
+	assert_false(Guidance.make_friend_hint(poor, d, npcs, flags, "qingshi_village", 0, favor).begins_with("Become friends: buy "))
