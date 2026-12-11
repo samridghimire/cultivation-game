@@ -53,6 +53,8 @@ func draw_generated_art() -> bool:
 	if PlaceLooks.is_camp(look):
 		PlaceArt.draw(self, "camp", size, color)
 		return true
+	if deed_context == "ridge_cairn_keeper":  # GFX-376: Dun stands beside his cairn
+		RidgeArt.cairn(self, Vector2(-34.0, size.y / 2.0))
 	var tex := PixelFigure.frame(_figure_look(), "down", 0)
 	var s := float(Sprites.scale())
 	var tex_size := Vector2(tex.get_size()) * s

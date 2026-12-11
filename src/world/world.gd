@@ -3002,6 +3002,8 @@ func _draw_terrace_places() -> void:
 			var split := Scenery.lightning_split(b0[b0.size() / 4], bl[bl.size() - 1 - bl.size() / 4], seed_value)
 			draw_polyline(split, Color("1c1a18"), 3.0)
 			draw_polyline(split, Color("f2e48a") if not snowy else Color("dfe8f0"), 1.0)
+			draw_polyline(split, Color(0.08, 0.07, 0.06, 0.35), 9.0)  # GFX-376: a scorched streak round the split
+			RidgeArt.split_rock(self, Vector2(r.end.x - sz.x * 0.12, r.end.y - 4.0))
 		elif variant == "orchid":  # a wisp of mist drifting over the lower steps
 			var mrng := RandomNumberGenerator.new()
 			mrng.seed = seed_value

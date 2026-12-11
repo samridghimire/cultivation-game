@@ -23,7 +23,7 @@ var _last_stage := -1
 
 ## GFX-349d: the founder's well is drawn by draw_well (pack stone ring), never by a place sprite (the temple pool read as a blue square).
 func sprite_keys() -> PackedStringArray:
-	return PackedStringArray() if is_founder_well() else super()
+	return PackedStringArray() if is_founder_well() or art_look == "stone_seat" else super()
 
 
 func is_founder_well() -> bool:
@@ -78,6 +78,9 @@ func _process(delta: float) -> void:
 
 
 func draw_generated_art() -> bool:
+	if art_look == "stone_seat":  # GFX-376: the pack's mossy statue read as a green figure
+		RidgeArt.stone_seat(self, size / 2.0, color)
+		return true
 	if not is_founder_well():
 		return false
 	draw_well(self, size / 2.0, (well_progress() + [0])[0], 0.0 if MotionFx.reduced() else _time)

@@ -25,7 +25,7 @@ func test_every_site_resolves_a_sprite() -> void:
 	for type in ["inheritance", "meditation"]:
 		for entry: Array in _places(type):
 			var n := _node(entry[0], entry[1])
-			assert_true(n.art_look == "isle" or Sprites.first(n.sprite_keys()) != null, "%s %s resolves a sprite" % [type, entry[1].get("display_name", "")])
+			assert_true(n.art_look in ["isle", "stone_seat"] or Sprites.first(n.sprite_keys()) != null, "%s %s resolves a sprite" % [type, entry[1].get("display_name", "")])
 			if n.art_look != "" and n.art_look != "isle":  # GFX-349c: the isle is drawn from pack tufts (PlaceArt.draw_isle), no single sprite  # REVIEW: a typo'd look must not fall back to the plain sprite unnoticed
 				assert_true(Sprites.texture("place_%s_%s" % [type, n.art_look]) != null, "%s %s: no sprite place_%s_%s" % [type, entry[1].get("display_name", ""), type, n.art_look])
 			n.free()
@@ -74,3 +74,12 @@ func test_meditation_sprites_stay_small_and_set_pieces_resolve() -> void:
 	for key in ["decor_grass_misty_forest", "decor_flower_misty_forest"]:
 		assert_true(Sprites.texture(key) != null, key)
 	assert_true(Sprites.for_place("decor_grass", "misty_forest", "Spring") != null, "herb tufts resolve in the forest")
+
+
+## GFX-376: the stone seat and the pavilion are code-drawn (no sprite), and the pack's mossy statue is not used for the seat.
+func test_ridge_landmarks_are_code_drawn() -> void:
+	var seat := _node("myriad_peaks_ridge", {"type": "inheritance", "look": "stone_seat"})
+	assert_true(seat.sprite_keys().is_empty(), "the seat has no sprite keys")
+	var pav: Interactable = load("res://src/world/interactables/secret_realm_entrance.gd").new()
+	pav.art_kind = "secret_realm_pavilion"
+	assert_true(pav.sprite_keys().is_empty(), "the pavilion has no sprite keys")

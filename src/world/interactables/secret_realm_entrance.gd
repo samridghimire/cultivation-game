@@ -38,7 +38,14 @@ func _draw_art_overlay() -> void:
 
 
 ## GFX-349b: the rift sits in a ring of pack stones; the shimmering glow is at most half the place (false: procedural art).
+func sprite_keys() -> PackedStringArray:
+	return PackedStringArray() if art_kind == "secret_realm_pavilion" else super()
+
+
 func draw_generated_art() -> bool:
+	if art_kind == "secret_realm_pavilion":  # GFX-376: a roofed pavilion, not the pack's oven-like arch
+		RidgeArt.pavilion(self, size / 2.0, color)
+		return true
 	if art_kind != "secret_realm":
 		return false
 	var ring := PlaceArt.stone_ring_rects(size, region_id, season, hash(display_name))
