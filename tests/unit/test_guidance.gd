@@ -9162,3 +9162,15 @@ func test_duty_line_due_shows_early_when_the_road_home_is_long() -> void:
 		assert_false(Guidance.duty_line_due(c, d, far), "too early to turn back")
 	c.age_days = 30 * 100 + 25
 	assert_true(Guidance.duty_line_due(c, d, home), "last week")
+
+
+## SIM-115: the sect chamber shows in the meditation figures for a member at their home hall only.
+func test_best_qi_includes_hall_chamber_for_members_only() -> void:
+	var d := data()
+	var c := new_character()
+	var plain := float(Guidance.best_qi_in_region(c, d, "fallen_star_market")["density"])
+	assert_true(plain < 2.0, "a non-member gets the plain figure")
+	c.sect = {"id": "myriad_treasure_pavilion", "rank": 0}
+	assert_true(float(Guidance.best_qi_in_region(c, d, "fallen_star_market")["density"]) >= 2.2 - 0.001)
+	assert_true(float(Guidance.best_qi_reachable(c, d, "fallen_star_market")["density"]) >= 2.2 - 0.001)
+	assert_almost_eq(float(Guidance.best_qi_in_region(c, d, "qingshi_village")["density"]), float(Guidance.best_qi_in_region(new_character(), d, "qingshi_village")["density"]), 0.001)
