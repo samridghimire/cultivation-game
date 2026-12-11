@@ -571,3 +571,33 @@ func test_festival_guest_line_caps_names() -> void:
 	assert_false(line.contains((folk[0] as CharacterData).name), "the 4th friend is not named")
 	assert_eq(Guidance.festival_guest_line(gs.data, _guest_events(400), 400, "qingshi_village", gs.npcs, {}, {}), "", "nobody there")
 	gs.end_session()
+
+
+## FEST-015: the Lantern Festival runs in two regions at once; the contest is one entry a year, wherever it was taken.
+func test_contest_taken_in_one_region_is_done_in_the_other() -> void:
+	var gs := _root().get_node("GameState")
+	gs.start_session(new_character())
+	gs.player.attributes["comprehension"] = 40
+	gs.current_region = "qingshi_village"
+	var day: int = _root().get_node("GameClock").total_days
+	gs.world_events = [
+		{"id": "lantern_festival", "region": "qingshi_village", "start_day": day, "end_day": day + 8},
+		{"id": "lantern_festival", "region": "misty_forest", "start_day": day, "end_day": day + 8},
+	]
+	assert_eq(gs.check_festival_contest("lantern_festival"), "")
+	gs.festival_contest("lantern_festival")
+	var flags: Dictionary = gs.world_flags
+	var year := Calendar.year_of(day)
+	# The Misty Forest: no second go, the reason says so, no guidance line offers it, the calendar says it is done.
+	gs.current_region = "misty_forest"
+	assert_eq(gs.check_festival_contest("lantern_festival"), "You have already entered the Lantern riddles this year.")
+	assert_true(gs.festival_contest("lantern_festival").is_empty())
+	var lines := Guidance.today_lines(gs.player, gs.data, flags, gs.world_events, day, "misty_forest")
+	var festival_line := ""
+	for l in lines:
+		if String(l).contains("Lantern Festival"):
+			festival_line = String(l)
+	assert_true(festival_line != "", "the festival line is there")
+	assert_false(festival_line.contains("contest open today"), festival_line)
+	assert_eq(VillageCalendar._contest_suffix(gs.data, "lantern_festival", flags, day), " (contest: Lantern riddles; entered this year)")
+	assert_true(flags.has(FestivalContest.flag_key("lantern_festival", year)))

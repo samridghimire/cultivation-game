@@ -586,4 +586,6 @@ static func _contest_suffix(data: GameData, event_id: String, flags: Dictionary 
 	if contest.is_empty():
 		return ""
 	var champ := FestivalContest.champion_text(flags, event_id, Calendar.year_of(today))
+	if flags.has(FestivalContest.flag_key(event_id, Calendar.year_of(today))):  # FEST-015: done in either region
+		champ = "entered this year" if champ == "" else champ + "; entered this year"
 	return " (contest: %s%s)" % [String(contest["name"]), "; " + champ if champ != "" else ""]
