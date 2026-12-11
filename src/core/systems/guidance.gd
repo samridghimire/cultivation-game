@@ -4475,6 +4475,9 @@ static func _first_gear_full(c: CharacterData, data: GameData, region_id: String
 ## FIRST_GEAR_QUICK_SLACK of FIRST_GEAR_MIN_GAIN are kept, best first, at most FIRST_GEAR_FULL_RATE of them, back in offer order.
 const FIRST_GEAR_QUICK_SLACK := 10
 const FIRST_GEAR_FULL_RATE := 2
+## SIM-122: the shortlist rates only the foes already in `base` (the fair fights without the piece). A piece that only helps
+## against a foe the piece itself makes fair is not shortlisted; the card ignores it on purpose, because the line must name a
+## fight the player already sees on the card, and the shortlist stays cheap (PERF-045). A test pins this.
 static func _first_gear_shortlist(c: CharacterData, data: GameData, offers: Array[Dictionary], base: Array[Dictionary]) -> Array[Dictionary]:
 	var foes: Array[Dictionary] = []
 	var before_quick: Array[float] = []

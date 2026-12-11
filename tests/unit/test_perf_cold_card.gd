@@ -43,3 +43,39 @@ func test_gives_index_matches_per_item_scan() -> void:
 		for sect: SectDef in data().sects.values():
 			var old := Items._gives(sect.shop, item_id) or Items._gives(sect.ranks, item_id)
 			assert_eq((index["sect:" + sect.id] as Dictionary).has(item_id), old, "sect %s / %s" % [sect.id, item_id])
+
+
+## SIM-122: the shortlist rates only foes already in `base`. A piece that helps only against a foe outside `base` is not
+## shortlisted (documented choice: the card names fights the player already sees); the same piece is kept once its foe is in `base`.
+func test_shortlist_ignores_foes_outside_base() -> void:
+	var d := data()
+	var c := _walker(0, 1, 400, 7)
+	var offers: Array[Dictionary] = []
+	for item_id: String in d.items:
+		var slot := Equipment.slot_of(d, item_id)
+		if slot != "" and int(d.items[item_id].get("equip", {}).get("grade", 1)) == 1:
+			offers.append({"item": item_id, "slot": slot})
+	var helped_foe := ""
+	for foe_id: String in d.enemies:
+		var before := roundi(Combat.win_chance(c, d, d.enemies[foe_id], Combat.QUICK_SAMPLES) * 100.0)
+		for offer: Dictionary in offers:
+			var probe: Dictionary = {offer["slot"]: offer["item"]}
+			var gain: int = _with_equipment(c, d, probe, d.enemies[foe_id], before)
+			if gain >= Guidance.FIRST_GEAR_MIN_GAIN:
+				helped_foe = foe_id
+				break
+		if helped_foe != "":
+			break
+	assert_true(helped_foe != "", "some grade-1 piece helps against some foe")
+	var empty_base: Array[Dictionary] = []
+	assert_eq(Guidance._first_gear_shortlist(c, d, offers, empty_base).size(), 0, "no foe in base: nothing is shortlisted")
+	var base: Array[Dictionary] = [{"enemy_id": helped_foe, "kind": "fight", "chance": 0.5}]
+	assert_gt(Guidance._first_gear_shortlist(c, d, offers, base).size(), 0, "the helped foe in base: an offer is shortlisted")
+
+
+func _with_equipment(c: CharacterData, d: GameData, gear: Dictionary, foe: Dictionary, before_pct: int) -> int:
+	var saved: Dictionary = c.equipment
+	c.equipment = gear
+	var after := roundi(Combat.win_chance(c, d, foe, Combat.QUICK_SAMPLES) * 100.0)
+	c.equipment = saved
+	return after - before_pct

@@ -839,8 +839,9 @@ func test_rank2_examiner_is_fair_at_foundation_early() -> void:
 		c.sect = {"id": sid, "rank": 1, "contribution": 100000, "spent": 0, "month_earned": 0, "reported": true}
 		c.realm_index = d.realm_index_of("foundation_establishment")
 		c.stage = 1 if sid == "myriad_treasure_pavilion" else 0
+		# SIM-122: a prepared disciple (starter gear, Iron Fist L3 for blood and pavilion), so the lower bound is real: the 2026-12-10 default is 25 in 100.
+		c.equipment = {"weapon": "fang_hunting_knife", "armor": "boar_hide_jerkin"}
+		if sid != "azure_cloud_sect":  # blood and pavilion examiners are tuned for a disciple who also practises a style
+			c.techniques = {"iron_fist": {"level": 3, "xp": 0.0}}
 		var odds: float = Guidance.trial_odds(c, d)
-		# C-488: blood and pavilion examiners were tuned up for the sim's geared disciple (odds 25-60);
-		# a bare test character with no gear or techniques can sit near 0 there, so only azure keeps a floor.
-		var floor_odds: float = 0.10 if sid == "azure_cloud_sect" else 0.0
-		assert_true(odds >= floor_odds and odds < 0.75, "%s odds %s" % [sid, odds])
+		assert_true(odds >= 0.25 and odds < 0.75, "%s odds %s" % [sid, odds])

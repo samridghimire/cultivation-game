@@ -611,3 +611,26 @@ func test_non_festival_event_still_picks_one_region() -> void:
 		var active: Array = []
 		WorldEvents.roll(d, active, 0, seeded_rng())
 		assert_eq(active.filter(func(i: Dictionary) -> bool: return i["id"] == def["id"]).size(), 1, def["id"])
+
+
+## SIM-122: a festival without fixed months would draw the shared rng every month while active.
+func test_festival_without_months_is_rejected() -> void:
+	var d := GameData.load_from_dir()
+	var base: Dictionary = d.world_events.values()[0].duplicate(true)
+	for id: String in ["no_months", "empty_months"]:
+		var def := base.duplicate(true)
+		def["id"] = id
+		def["festival"] = true
+		def["decor"] = {"look": "lanterns", "colors": ["#ff0000"]}
+		def.erase("months")
+		if id == "empty_months":
+			def["months"] = []
+		d.world_events[id] = def
+	var errors: Array[String] = []
+	for e: String in WorldEvents.validate(d):
+		if e.contains("needs fixed months"):
+			errors.append(e)
+	assert_eq(errors.size(), 2, ", ".join(errors))
+	for def: Dictionary in data().world_events.values():
+		if def.get("festival", false):
+			assert_false((def.get("months", []) as Array).is_empty(), "festival %s has months" % def["id"])

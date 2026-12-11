@@ -333,6 +333,8 @@ static func validate(data: GameData) -> PackedStringArray:
 				errors.append("World event '%s' %s must be > 0" % [id, key])
 		if float(mods.get("favor_mult", 1.0)) < 1.0:
 			errors.append("World event '%s' favor_mult must be >= 1.0" % id)
+		if def.get("festival", false) and (not def.has("months") or (def["months"] as Array).is_empty()):
+			errors.append("Festival '%s' needs fixed months (a monthly roll would draw the shared rng every month)" % id)  # SIM-122
 		if def.has("months"):
 			var months: Array = def["months"]
 			if months.is_empty():
