@@ -101,7 +101,7 @@ static func season_digest(c: CharacterData, data: GameData, _flags: Dictionary, 
 ## SEASON-003: "Autumn ends in 3 days: Purple Cloud Mushrooms and Mist Fox go with it." What leaves with the season
 ## (seasonal forage and season-bound roamers in explored regions that the next season lacks). "" when it is not within
 ## SEASON_ENDING_DAYS of the season's end or nothing leaves. Pure.
-static func season_ending(c: CharacterData, data: GameData, day: int, flags: Dictionary = {}) -> String:
+static func season_ending(c: CharacterData, data: GameData, day: int, flags: Dictionary = {}, region_id: String = "") -> String:
 	var left := Calendar.days_left_in_season(day)
 	if left > SEASON_ENDING_DAYS:
 		return ""
@@ -126,7 +126,7 @@ static func season_ending(c: CharacterData, data: GameData, day: int, flags: Dic
 					names.append(bn)
 			elif fat.has(key) and not fat.has(next_key) and not thin.has(bn):
 				thin.append(bn)
-	var missed := _missed_festivals(data, flags, day, key)
+	var missed := _missed_festivals(data, flags, day, key, c, region_id)
 	if names.is_empty() and thin.is_empty() and missed.is_empty():
 		return ""
 	if names.size() > SEASON_ENDING_MAX:
@@ -145,13 +145,16 @@ static func season_ending(c: CharacterData, data: GameData, day: int, flags: Dic
 
 
 ## SEASON-004: names of festivals of the ending season (their month already behind us) that the player did not attend this year.
-static func _missed_festivals(data: GameData, flags: Dictionary, day: int, season_key: String) -> PackedStringArray:
+## FEST-014: with `region_id` set, a festival counts only if one of its regions is the current one or reachable now.
+static func _missed_festivals(data: GameData, flags: Dictionary, day: int, season_key: String, c: CharacterData = null, region_id: String = "") -> PackedStringArray:
 	var out: PackedStringArray = []
 	var year := Calendar.year_of(day)
 	var month := Calendar.month_of(day)
 	for eid: String in data.world_events:
 		var def: Dictionary = data.world_events[eid]
 		if not bool(def.get("festival", false)):
+			continue
+		if c != null and region_id != "" and not _festival_reachable(c, data, def, region_id):
 			continue
 		for m in def.get("months", []):
 			var probe := (year * Calendar.MONTHS_PER_YEAR + int(m) - 1) * Calendar.DAYS_PER_MONTH
@@ -161,6 +164,13 @@ static func _missed_festivals(data: GameData, flags: Dictionary, day: int, seaso
 				out.append(String(def.get("name", eid)))
 				break
 	return out
+
+
+static func _festival_reachable(c: CharacterData, data: GameData, def: Dictionary, region_id: String) -> bool:
+	for rid: Variant in def.get("regions", []):
+		if String(rid) == region_id or route_days(c, data, region_id, String(rid)) >= 0:
+			return true
+	return false
 
 
 static func seen_key(event_id: String) -> String:
@@ -557,7 +567,7 @@ static func today_lines(c: CharacterData, data: GameData, flags: Dictionary, act
 		if project_text != "":
 			out.append(project_text)
 	# 7. The season ending.
-	var ending := season_ending(c, data, day, flags)
+	var ending := season_ending(c, data, day, flags, region_id)
 	if ending != "":
 		out.append(ending)
 	if region_id == SeasonTasks.REGION or not c.seasons_completed.is_empty():  # SEASON-020

@@ -171,6 +171,13 @@ static func mark_festival_told(flags: Dictionary, npc_id: String, event_id: Stri
 	flags[key] = told
 
 
+static func _is_item_tag(data: GameData, tag: String) -> bool:
+	for iid: String in data.items:
+		if (data.items[iid].get("tags", []) as Array).has(tag):
+			return true
+	return false
+
+
 ## FOLK-025: load errors for npcs.json festival_lines and family.json folk_greetings.festival.
 static func validate_festival_lines(data: GameData) -> PackedStringArray:
 	var errors := PackedStringArray()
@@ -191,6 +198,21 @@ static func validate_festival_lines(data: GameData) -> PackedStringArray:
 				errors.append("NPC '%s' festival_lines: '%s' is not a festival world event" % [id, fid])
 			if not (lines[fid] is String) or String(lines[fid]) == "" or String(lines[fid]).length() > 160:
 				errors.append("NPC '%s' festival_lines.%s must be a string of 1..160 characters" % [id, fid])
+		var likes: Variant = data.npcs[id].get("festival_likes", {})
+		if not (likes is Dictionary):
+			errors.append("NPC '%s' festival_likes must be an object" % id)
+			continue
+		for fid: String in likes:
+			if not WorldEvents.is_festival(data, fid):
+				errors.append("NPC '%s' festival_likes: '%s' is not a festival world event" % [id, fid])
+			elif not (data.world_events[fid].get("regions", []) as Array).has(String(data.npcs[id].get("region", ""))):
+				errors.append("NPC '%s' festival_likes: '%s' is not held in their region" % [id, fid])
+			if not (likes[fid] is Array) or (likes[fid] as Array).is_empty():
+				errors.append("NPC '%s' festival_likes.%s must be a non-empty list" % [id, fid])
+				continue
+			for entry: Variant in likes[fid]:
+				if not data.items.has(String(entry)) and not _is_item_tag(data, String(entry)):
+					errors.append("NPC '%s' festival_likes.%s: unknown item or tag '%s'" % [id, fid, entry])
 	return errors
 
 

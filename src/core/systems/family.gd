@@ -208,7 +208,7 @@ static func _pick_taste(pool: Array, count: int, salt: String, banned: Array) ->
 
 ## How the NPC `npc_id` feels about `item_id` (GIFT-001): 1 liked, -1 disliked,
 ## 0 neutral. Entries match an item id or one of its tags; a dislike wins over a like.
-static func gift_taste(data: GameData, npc_id: String, item_id: String) -> int:
+static func gift_taste(data: GameData, npc_id: String, item_id: String, festivals: Array = []) -> int:
 	var lists := taste_lists(data, npc_id)
 	var tags: Array = data.items.get(item_id, {}).get("tags", [])
 	for entry in lists["dislikes"]:
@@ -217,7 +217,26 @@ static func gift_taste(data: GameData, npc_id: String, item_id: String) -> int:
 	for entry in lists["likes"]:
 		if entry == item_id or tags.has(entry):
 			return 1
+	# FEST-014: npcs.json festival_likes count as likes while that festival runs (`festivals` = ids active in the NPC's region).
+	var extra: Dictionary = data.npcs.get(npc_id, {}).get("festival_likes", {})
+	for fid: Variant in festivals:
+		for entry: Variant in extra.get(String(fid), []):
+			if entry == item_id or tags.has(entry):
+				return 1
 	return 0
+
+
+## FEST-014: ids of the festivals running now in `npc_id`'s home region (the ones whose `festival_likes` apply).
+static func festivals_for(data: GameData, active: Array, npc_id: String) -> Array:
+	var out: Array = []
+	var home := String(data.npcs.get(npc_id, {}).get("region", ""))
+	if home == "":
+		return out
+	for e: Dictionary in WorldEvents.active_in(active, home):
+		var fid := String(e.get("id", ""))
+		if WorldEvents.is_festival(data, fid) and not out.has(fid):
+			out.append(fid)
+	return out
 
 
 ## WU-108: true when `item_id` matches the NPC's first `likes` entry (an item id or one of its tags),
@@ -298,14 +317,14 @@ static func birthday_min_gain(data: GameData) -> int:
 
 
 ## Why `c` cannot give `item_id` to `other`, or "" if they can.
-static func check_gift(c: CharacterData, other: CharacterData, favor: int, item_id: String, data: GameData, birthday_like: bool = false) -> String:
+static func check_gift(c: CharacterData, other: CharacterData, favor: int, item_id: String, data: GameData, birthday_like: bool = false, festivals: Array = []) -> String:
 	if other == null or not other.alive or other.id == c.id:
 		return "There is no one to give it to."
 	if c.item_count(item_id) < 1:
 		return "You do not have that."
 	if gift_value(data, item_id) <= 0:
 		return "%s has no use for that." % other.name
-	if favor >= gift_cap(data, birthday_like) and gift_taste(data, other.id, item_id) >= 0:
+	if favor >= gift_cap(data, birthday_like) and gift_taste(data, other.id, item_id, festivals) >= 0:
 		return "%s politely declines. Gifts alone will not win more of their heart." % other.name
 	return ""
 
@@ -313,13 +332,13 @@ static func check_gift(c: CharacterData, other: CharacterData, favor: int, item_
 ## Gives one `item_id` to `other` (removed from `c`'s inventory).
 ## Returns {ok, reason, favor (gain, never past gift_max_favor; negative for a
 ## disliked gift), days, taste (1 liked, -1 disliked, 0)}. `other.id` picks the tastes.
-static func give_gift(c: CharacterData, other: CharacterData, favor: int, item_id: String, data: GameData, birthday_like: bool = false) -> Dictionary:
-	var reason := check_gift(c, other, favor, item_id, data, birthday_like)
+static func give_gift(c: CharacterData, other: CharacterData, favor: int, item_id: String, data: GameData, birthday_like: bool = false, festivals: Array = []) -> Dictionary:
+	var reason := check_gift(c, other, favor, item_id, data, birthday_like, festivals)
 	if reason != "":
 		return {"ok": false, "reason": reason, "favor": 0, "days": 0, "taste": 0}
 	var rules: Dictionary = data.family.get("acquaintance", {})
 	c.add_item(item_id, -1)
-	var taste := gift_taste(data, other.id, item_id)
+	var taste := gift_taste(data, other.id, item_id, festivals)
 	var gain := gift_value(data, item_id)
 	if taste > 0:
 		gain = ceili(gain * float(rules.get("gift_like_mult", 1.0)))

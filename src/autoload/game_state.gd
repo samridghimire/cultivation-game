@@ -2971,7 +2971,7 @@ func give_gift(npc_id: String, item_id: String) -> void:
 		return
 	var favor := int(npc_favor.get(npc_id, 0))
 	var birthday_like := Folk.birthday_like(world_flags, npcs.get(npc_id), data, GameClock.total_days, item_id)  # FOLK-040
-	var result := Family.give_gift(player, npcs.get(npc_id), favor, item_id, data, birthday_like)
+	var result := Family.give_gift(player, npcs.get(npc_id), favor, item_id, data, birthday_like, Family.festivals_for(data, world_events, npc_id))
 	if not result["ok"]:
 		EventBus.post(result["reason"], "warning")
 		EventBus.player_changed.emit()
@@ -5781,7 +5781,7 @@ func _post_season_ending() -> void:
 	var idx := today / (Calendar.DAYS_PER_MONTH * 3)
 	if int(world_flags.get("season_ending_idx", -1)) >= idx:
 		return
-	var line := Guidance.season_ending(player, data, today, world_flags)
+	var line := Guidance.season_ending(player, data, today, world_flags, current_region)
 	if line == "":
 		return
 	world_flags["season_ending_idx"] = idx
