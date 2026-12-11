@@ -40,7 +40,7 @@ func test_roll_starts_each_event_once_and_expire_ends_it() -> void:
 			assert_true((def["regions"] as Array).has(started["region"]))
 			var days := int(started["end_day"]) - int(started["start_day"])
 			assert_true(days >= int(def["min_days"]) and days <= int(def["max_days"]), str(started))
-		var ids := active.map(func(i: Dictionary) -> String: return i["id"])
+		var ids := active.map(func(i: Dictionary) -> String: return i["id"] if not WorldEvents.is_festival(d, i["id"]) else "%s@%s" % [i["id"], i["region"]])
 		for id in ids:
 			assert_eq(ids.count(id), 1, "%s runs twice at once" % id)
 	assert_eq(started_ids.size(), d.world_events.size(), "every event happens over 400 months: %s" % str(started_ids.keys()))
@@ -394,7 +394,7 @@ func test_months_gate_when_events_start() -> void:
 			if inst["id"] == "lantern_festival":
 				starts_in[Calendar.month_of(day)] = int(starts_in.get(Calendar.month_of(day), 0)) + 1
 	assert_eq(starts_in.keys(), [10], "only in month 10")
-	assert_eq(int(starts_in[10]), 2, "once a year, both years")
+	assert_eq(int(starts_in[10]), 4, "once a year in both of its regions, both years")
 
 
 func test_festival_favor_multiplier() -> void:
@@ -560,3 +560,54 @@ func test_festival_wares_stocked() -> void:
 			for place: Dictionary in region["places"]:
 				if place.get("festival_only", "") == id:
 					assert_true(WorldEvents.sold_by(gs.data, id, place.get("stock_tags", [])), "%s stall sells its wares" % id)
+
+
+## FEST-013: a festival is held in every listed region, not one random region.
+func _first_of_month(month: int, year: int) -> int:
+	var day := 0
+	while Calendar.month_of(day) != month or Calendar.day_of(day) != 1 or Calendar.year_of(day) != year:
+		day += 1
+	return day
+
+
+func test_festival_starts_in_every_listed_region() -> void:
+	var d := data()
+	var active: Array = []
+	var started := WorldEvents.roll(d, active, _first_of_month(10, 1), seeded_rng())
+	var lantern: Array = started.filter(func(i: Dictionary) -> bool: return i["id"] == "lantern_festival")
+	assert_eq(lantern.size(), 2)
+	assert_false(WorldEvents.instance_in(active, "lantern_festival", "qingshi_village").is_empty())
+	assert_false(WorldEvents.instance_in(active, "lantern_festival", "misty_forest").is_empty())
+	assert_eq(WorldEvents.instance_in(active, "lantern_festival", "qingshi_village")["end_day"], WorldEvents.instance_in(active, "lantern_festival", "misty_forest")["end_day"])
+	# Rolling again while it lasts adds nothing.
+	assert_eq(WorldEvents.roll(d, active, _first_of_month(10, 1), seeded_rng()).filter(func(i: Dictionary) -> bool: return i["id"] == "lantern_festival").size(), 0)
+
+
+func test_qingshi_has_lantern_festival_every_year() -> void:
+	var d := data()
+	for year in range(1, 11):
+		var active: Array = []
+		WorldEvents.roll(d, active, _first_of_month(10, year), seeded_rng(year))
+		assert_false(WorldEvents.instance_in(active, "lantern_festival", "qingshi_village").is_empty(), "year %d" % year)
+
+
+func test_festival_activity_in_one_region_leaves_the_other() -> void:
+	var d := data()
+	var active: Array = []
+	WorldEvents.roll(d, active, _first_of_month(10, 1), seeded_rng())
+	var c := CharacterData.new()
+	var flags: Dictionary = {}
+	assert_true(bool(WorldEvents.do_activity(d, active, c, "lantern_festival", "qingshi_village", flags)["ok"]))
+	assert_true(WorldEvents.check_activity(d, active, c, "lantern_festival", "qingshi_village") != "")
+	assert_eq(WorldEvents.check_activity(d, active, c, "lantern_festival", "misty_forest"), "")
+
+
+func test_non_festival_event_still_picks_one_region() -> void:
+	var d := data()
+	for def: Dictionary in d.world_events.values():
+		if bool(def.get("festival", false)) or (def.get("regions", []) as Array).size() < 2 or not (def.get("months", []) as Array).is_empty():
+			continue
+		d.world_events[def["id"]]["monthly_chance"] = 1.0
+		var active: Array = []
+		WorldEvents.roll(d, active, 0, seeded_rng())
+		assert_eq(active.filter(func(i: Dictionary) -> bool: return i["id"] == def["id"]).size(), 1, def["id"])

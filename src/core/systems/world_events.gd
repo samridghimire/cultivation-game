@@ -46,7 +46,8 @@ static func roll(data: GameData, active: Array, total_days: int, rng: RandomNumb
 	for def: Dictionary in data.world_events.values():
 		var event_id := String(def["id"])
 		var regions: Array = def.get("regions", [])
-		if is_active(active, event_id) or regions.is_empty():
+		var festival := bool(def.get("festival", false))
+		if regions.is_empty() or (is_active(active, event_id) and not festival):
 			continue
 		var months: Array = def.get("months", [])
 		if not months.is_empty() and not months.any(func(m: Variant) -> bool: return int(m) == Calendar.month_of(total_days)):
@@ -58,11 +59,15 @@ static func roll(data: GameData, active: Array, total_days: int, rng: RandomNumb
 			roller.seed = hash(event_id) + total_days
 		if roller.randf() >= float(def.get("monthly_chance", 0.0)):
 			continue
-		var region := String(regions[roller.randi_range(0, regions.size() - 1)])
+		# FEST-013: a festival is held in every listed region (same dates); other events pick one region.
+		var held_in: Array = regions.duplicate() if festival else [regions[roller.randi_range(0, regions.size() - 1)]]
 		var days := roller.randi_range(int(def.get("min_days", 1)), maxi(int(def.get("min_days", 1)), int(def.get("max_days", 1))))
-		var instance := {"id": event_id, "region": region, "start_day": total_days, "end_day": total_days + days, "done": false, "activity_done": false}
-		active.append(instance)
-		started.append(instance)
+		for region_id: Variant in held_in:
+			if not instance_in(active, event_id, String(region_id)).is_empty():
+				continue
+			var instance := {"id": event_id, "region": String(region_id), "start_day": total_days, "end_day": total_days + days, "done": false, "activity_done": false}
+			active.append(instance)
+			started.append(instance)
 	return started
 
 
