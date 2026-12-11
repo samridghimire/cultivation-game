@@ -1580,10 +1580,10 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var contest_hint := _contest_hint(c, data, today) if contest_today == "" else ""  # the opening-day line already says it
 		if contest_hint != "":
 			out.append(contest_hint)
-		var contest_odds := contest_odds_hint(c, data, today, flags, region_id)  # SECT-051, GUIDE-358
+		var contest_odds := contest_odds_hint(c, data, today, flags, region_id, people)  # SECT-051, GUIDE-358
 		if contest_odds != "":
 			out.append(contest_odds)
-			var contest_prep := contest_prep_hint(c, data, today, flags, region_id)
+			var contest_prep := contest_prep_hint(c, data, today, flags, region_id, people)
 			if contest_prep != "":
 				out.append(contest_prep)
 		var delivery := Commissions.delivery_hint(c, data, today)
@@ -9714,8 +9714,12 @@ const CONTEST_ODDS_DAYS := 20
 
 
 ## GUIDE-358: the contest round with the lowest win chance, as {round, foe_id, foe_name, foe, odds}; {} when it has no foes.
-static func _worst_contest_round(c: CharacterData, data: GameData, today: int = 0) -> Dictionary:
+## SIM-110: the last round is the player's rival when they sit in the same sect (`people` holds the rival), the way
+## GameState._contest_foe fills it, so the odds name the foe the player really faces.
+static func _worst_contest_round(c: CharacterData, data: GameData, today: int = 0, people: Dictionary = {}) -> Dictionary:
 	var worst := {}
+	var rival := Rivals.rival_of(c, people)
+	var rounds := int(Sects.contest_def(c, data).get("rounds", 0))
 	var index := 0
 	while true:
 		var round_def := Sects.contest_round(c, data, index)
@@ -9726,6 +9730,9 @@ static func _worst_contest_round(c: CharacterData, data: GameData, today: int = 
 		if not data.enemies.has(foe_id):
 			continue
 		var foe := Sects.contest_opponent(c, data, index - 1, today)
+		if index == rounds and Rivals.contest_rival(c, rival, data):
+			foe = Karma.npc_enemy(rival, data, c)
+			foe["spar"] = true
 		var chance := Combat.win_chance(c, data, foe)
 		if worst.is_empty() or chance < float(worst["odds"]):
 			worst = {"round": index, "foe_id": foe_id, "foe_name": Sects.contest_foe_short(foe), "foe": foe, "odds": chance}
@@ -9733,18 +9740,18 @@ static func _worst_contest_round(c: CharacterData, data: GameData, today: int = 
 
 
 ## SECT-051: the chance of beating the strongest entrant of `c`'s contest (lowest win chance over its rounds), or -1.0.
-static func contest_odds(c: CharacterData, data: GameData, today: int = 0) -> float:
-	var worst := _worst_contest_round(c, data, maxi(today, 0))
+static func contest_odds(c: CharacterData, data: GameData, today: int = 0, people: Dictionary = {}) -> float:
+	var worst := _worst_contest_round(c, data, maxi(today, 0), people)
 	return -1.0 if worst.is_empty() else float(worst["odds"])
 
 
 ## GUIDE-358: how to prepare for the outer contest, like `trial_preview`: {round, foe_name, odds, word, advice} when `c` is an
 ## outer disciple whose next rank is won at the contest and the worst round's odds are under 0.5 (advice from `prep_step`
 ## against that round's scaled foe), else {}.
-static func contest_preview(c: CharacterData, data: GameData, region_id: String = "", today: int = -1, flags: Dictionary = {}) -> Dictionary:
+static func contest_preview(c: CharacterData, data: GameData, region_id: String = "", today: int = -1, flags: Dictionary = {}, people: Dictionary = {}) -> Dictionary:
 	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
 		return {}
-	var worst := _worst_contest_round(c, data, maxi(today, 0))
+	var worst := _worst_contest_round(c, data, maxi(today, 0), people)
 	if worst.is_empty() or float(worst["odds"]) >= 0.5:
 		return {}
 	var step := prep_step(c, data, String(worst["foe_id"]), region_id, today, flags, worst["foe"])
@@ -9766,21 +9773,21 @@ static func contest_prep_due(c: CharacterData, data: GameData, today: int, flags
 
 
 ## GUIDE-358: the advice text to show today ("" when there is none or it was shown and acted on lately).
-static func _contest_advice_today(c: CharacterData, data: GameData, today: int, region_id: String, flags: Dictionary) -> String:
+static func _contest_advice_today(c: CharacterData, data: GameData, today: int, region_id: String, flags: Dictionary, people: Dictionary = {}) -> String:
 	var days := Sects.days_until_contest(c, data, today)
 	if days < 1 or days > CONTEST_ODDS_DAYS:
 		return ""
 	if int(flags.get(contest_prep_key(c, data, today), -1)) != today and not contest_prep_due(c, data, today, flags):
 		return ""
-	return String(contest_preview(c, data, region_id, today, flags).get("advice", ""))
+	return String(contest_preview(c, data, region_id, today, flags, people).get("advice", ""))
 
 
 ## GUIDE-358: records `today` as the day the contest advice shows, when it is due. GameState calls it once per day advance.
-static func note_contest_prep(c: CharacterData, data: GameData, today: int, region_id: String, flags: Dictionary) -> void:
+static func note_contest_prep(c: CharacterData, data: GameData, today: int, region_id: String, flags: Dictionary, people: Dictionary = {}) -> void:
 	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
 		return
 	var days := Sects.days_until_contest(c, data, today)
-	if days < 1 or days > CONTEST_ODDS_DAYS or contest_preview(c, data, region_id, today, flags).is_empty():
+	if days < 1 or days > CONTEST_ODDS_DAYS or contest_preview(c, data, region_id, today, flags, people).is_empty():
 		return
 	if contest_prep_due(c, data, today, flags):
 		flags[contest_prep_key(c, data, today)] = today
@@ -9789,34 +9796,34 @@ static func note_contest_prep(c: CharacterData, data: GameData, today: int, regi
 ## SECT-051: "Outer contest in 12d at Azure Cloud Hall: your odds Even" from CONTEST_ODDS_DAYS before the contest month,
 ## only for a member whose next rank is won at the contest (hidden once rank 1 is held, for rogues and when the report is owed).
 ## GUIDE-358: the advice is appended when the whole line stays <= 84 characters (else `contest_prep_hint` is a second line).
-static func contest_odds_hint(c: CharacterData, data: GameData, today: int, flags: Dictionary = {}, region_id: String = "") -> String:
-	var line := _contest_odds_line(c, data, today)
+static func contest_odds_hint(c: CharacterData, data: GameData, today: int, flags: Dictionary = {}, region_id: String = "", people: Dictionary = {}) -> String:
+	var line := _contest_odds_line(c, data, today, people)
 	if line == "":
 		return ""
-	var advice := _contest_advice_today(c, data, today, region_id, flags)
+	var advice := _contest_advice_today(c, data, today, region_id, flags, people)
 	if advice != "" and (line + ": " + advice).length() <= 84:
 		return line + ": " + advice
 	return line
 
 
 ## GUIDE-358: "Before the contest: <advice>" when the advice did not fit on the odds line.
-static func contest_prep_hint(c: CharacterData, data: GameData, today: int, flags: Dictionary = {}, region_id: String = "") -> String:
-	var line := _contest_odds_line(c, data, today)
+static func contest_prep_hint(c: CharacterData, data: GameData, today: int, flags: Dictionary = {}, region_id: String = "", people: Dictionary = {}) -> String:
+	var line := _contest_odds_line(c, data, today, people)
 	if line == "":
 		return ""
-	var advice := _contest_advice_today(c, data, today, region_id, flags)
+	var advice := _contest_advice_today(c, data, today, region_id, flags, people)
 	if advice == "" or (line + ": " + advice).length() <= 84:
 		return ""
 	return "Before the contest: " + advice
 
 
-static func _contest_odds_line(c: CharacterData, data: GameData, today: int) -> String:
+static func _contest_odds_line(c: CharacterData, data: GameData, today: int, people: Dictionary = {}) -> String:
 	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
 		return ""
 	var days := Sects.days_until_contest(c, data, today)
 	if days < 1 or days > CONTEST_ODDS_DAYS:
 		return ""
-	var chance := contest_odds(c, data)
+	var chance := contest_odds(c, data, 0, people)
 	if chance < 0.0:
 		return ""
 	var hall := Sects.hall_name(data, Sects.home_region(data, String(c.sect["id"])), c)

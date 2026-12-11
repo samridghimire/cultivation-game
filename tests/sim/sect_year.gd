@@ -83,7 +83,7 @@ func _run() -> void:
 					contest_rec["won"] += 1
 				if int(info.get("round", 0)) == 1:
 					contest_rec["days"].append(clock.total_days)
-					contest_rec["odds"].append(roundi(Guidance.contest_odds(gs.player, gs.data) * 100.0))
+					contest_rec["odds"].append(roundi(Guidance.contest_odds(gs.player, gs.data, 0, gs.npcs) * 100.0))
 					ladder_rec["entries"].append([clock.total_days, Sects.is_inner_contest(gs.player, gs.data)])
 					ladder_rec["bouts"].append([clock.total_days, Sects.is_inner_contest(gs.player, gs.data), 0, 0])  # C-485: day, inner, rounds fought, rounds won
 				if not ladder_rec["bouts"].is_empty():

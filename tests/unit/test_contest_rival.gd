@@ -94,3 +94,24 @@ func test_rival_follows_only_into_a_sect_that_accepts_them() -> void:
 	rival.realm_index = 0  # a mortal is below the Azure Cloud's min_realm
 	for i in 20:
 		assert_false(Rivals.follow_into_sect(rival, "azure_cloud_sect", gs.data, seeded_rng(i)), "a mortal rival is turned away")
+
+
+## SIM-110: the contest odds shown on the card rate the last round against the rival who will fill it, not the listed foe.
+func test_contest_odds_count_the_rival_round() -> void:
+	var gs := _gs()
+	var saved: Dictionary = (gs.data.sects["azure_cloud_sect"] as SectDef).contest.duplicate(true)
+	var pair := _setup("azure_cloud_sect")
+	var c: CharacterData = pair[0]
+	var rival: CharacterData = pair[1]
+	rival.realm_index = c.realm_index + 1  # a realm up: far stronger than a wild boar
+	var listed := Guidance.contest_odds(c, gs.data, 0)
+	var real := Guidance.contest_odds(c, gs.data, 0, gs.npcs)
+	var foe := Karma.npc_enemy(rival, gs.data, c)
+	foe["spar"] = true
+	assert_true(listed > real, "the listed foes rate easier (%f) than the rival (%f)" % [listed, real])
+	assert_true(absf(minf(real, Combat.win_chance(c, gs.data, Sects.contest_opponent(c, gs.data, 0, 0))) - real) < 0.0001, "the worst round is the rival's")
+	assert_true(absf(real - Combat.win_chance(c, gs.data, foe)) < 0.0001, "the odds equal the rival fight's win chance")
+	rival.sect = {}
+	assert_eq(Guidance.contest_odds(c, gs.data, 0, gs.npcs), listed, "a rival outside the sect does not fill the round")
+	(gs.data.sects["azure_cloud_sect"] as SectDef).contest = saved
+	gs.end_session()
