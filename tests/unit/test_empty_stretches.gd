@@ -49,3 +49,11 @@ func test_sect_steps_count_missions_lectures_and_contests() -> void:
 	LifeStats.add(c, "contest_rounds_won", 2)
 	assert_eq(FirstHour._sect_steps(c), before + 4, "two contest rounds")
 	gs.end_session()
+
+
+## SIM-119: the short card form "lend Bai Qingwu 26/40" (no "a hand") still names the villager; a longer name does not match.
+func test_lend_names_matches_the_short_and_long_forms() -> void:
+	assert_true(FirstHour._lend_names("Become friends: lend Bai Qingwu 26/40", "Bai Qingwu"))
+	assert_true(FirstHour._lend_names("Make a friend: lend Bai Qingwu a hand (1 day)", "Bai Qingwu"))
+	assert_false(FirstHour._lend_names("Become friends: lend Bai Qingwuer 3/40", "Bai Qingwu"))
+	assert_false(FirstHour._lend_names("Grow closer: share tea at Bai Qingwu", "Bai Qingwu"))

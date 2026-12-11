@@ -66,3 +66,23 @@ line already names the place and day before it opens.
 After (`first_hour_presses.gd -- 10 4 --empty-stretches`): the contest-month stretches of 15-25 days are gone (seed 2 52-77,
 seed 10 52-73, seed 3 45-62, seed 4 38-53 now at most 7 days or split). Remaining: days 30-37 favor gap (SIM-114), unseal
 (44-51), and idle stretches days 65-86 in seeds 1, 5, 6, 9 (14-21 days, line empty: nothing on the card; a new finding for the planner).
+
+## SIM-119 (the quiet weeks of days 65-86)
+
+Cause: **(a) a sim-policy mismatch, not an empty card.** In seeds 1, 5, 6, 9 the card was not empty: it read
+"Goal: Reach the 3rd Layer ...", "Treat your injuries: ...", "Become friends: lend Bai Qingwu 26/40". The short card form
+(SIM-113) drops "a hand", but the hints player matched `lend <Name> a hand`, so it never lent and idled for 2-3 weeks.
+Fix: `FirstHour._lend_names` matches the name only (tests/sim/first_hour.gd, test in test_empty_stretches.gd).
+The old `test_bare_rogue_gets_first_combat_hint_instead` returned early; it now asserts the exact hint and that the roamer line replaces it.
+
+`first_hour_presses.gd -- 10 4 --empty-stretches`, stretches in days 60-90:
+
+| seed | before | after |
+|---|---|---|
+| 1 | (none >7 in 65-86) | 67-74 (7) |
+| 5 | 60-67 (7), 72-86 (14) | none |
+| 6 | 65-79 (14) | 65-72 (7) |
+| 9 | 65-86 (21) | 65-72 (7) |
+
+friend_tier2: never (0/10) -> 6/10, median day 93 (the hints player now lends to Bai Qingwu).
+Seed 8 still has 67-81 (14, lend + heal) and seed 2 52-63 (11): not in scope; see Follow-ups.

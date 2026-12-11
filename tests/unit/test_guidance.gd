@@ -1796,25 +1796,25 @@ func test_fair_fights_skip_the_trial_without_contribution_or_strength() -> void:
 
 
 func test_bare_rogue_gets_first_combat_hint_instead() -> void:
+	# SIM-119: the old body returned early whenever a fair fight existed, so its asserts never ran. A roamer is on the road every
+	# day in this data, so no fight-free state can be built: assert the exact hint text and that the roamer line replaces it (GUIDE-030).
 	var c := _fresh()
 	c.sect = {}
 	c.techniques = {}
 	_rest_yard_dogs(c, c.age_days)
-	var fights := Guidance.fair_fights(c, data(), {"chore_boar_done": true}, c.age_days, "qingshi_village")
+	var flags := {"chore_boar_done": true}
+	var hint := Guidance.first_combat_hint(c, data(), "qingshi_village")
+	assert_eq(hint, "You know no fighting style. Manual: Iron Fist at the Merchant Sun teaches Iron Fist for 15 spirit stones.")
+	var fights := Guidance.fair_fights(c, data(), flags, c.age_days, "qingshi_village")
+	assert_false(fights.is_empty(), "a roamer is a fair fight")
 	for f in fights:
 		assert_true(f["kind"] in ["explore", "roamer"], "only wilds foes are left for a bare rogue")
-	if not fights.is_empty():
-		return  # GUIDE-030: a fair wilds foe replaces the hint
-	var hint := Guidance.first_combat_hint(c, data(), "qingshi_village")
 	var lines: Array[String] = []
-	for e in Guidance.journal(c, data(), {"chore_boar_done": true}, c.age_days, "qingshi_village"):
+	for e in Guidance.journal(c, data(), flags, c.age_days, "qingshi_village"):
 		if e["section"] == "Fights you can win":
 			lines.append(String(e["text"]))
-	var elsewhere := false
-	for e in Guidance.journal(c, data(), {"chore_boar_done": true}, c.age_days, "qingshi_village"):
-		elsewhere = elsewhere or (e["section"] != "Fights you can win" and e["text"] == hint)
-	assert_eq(lines, [hint] if hint != "" and not elsewhere else [])
-	assert_true(hint == "" or elsewhere or lines.size() == 1)
+	assert_false(lines.has(hint), "the hint yields to the fair wilds foe")
+	assert_true(lines.size() >= 1 and lines[0].begins_with("Easy fight: "), str(lines))
 
 
 func test_fair_fights_skip_missions_on_cooldown() -> void:

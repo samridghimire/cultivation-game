@@ -2602,7 +2602,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					continue
 				for lend_id: String in gs.data.npcs:
 					var lend_npc: CharacterData = gs.npcs.get(lend_id)
-					if lend_npc != null and line.contains("lend %s a hand" % lend_npc.name):
+					if lend_npc != null and _lend_names(line, lend_npc.name):
 						lend_log["shown"] = int(lend_log["shown"]) + 1
 						if Folk.lend_check(c, lend_npc, gs.data, gs.world_flags, day, int(gs.npc_favor.get(lend_id, 0)), gs.current_region) != "":
 							lend_log["refused"] = int(lend_log["refused"]) + 1
@@ -2965,6 +2965,15 @@ static func empty_stretch_rows(rows: Array[Dictionary], min_days: int = 7) -> Ar
 	return out
 
 
+## SIM-119: true when a lend line names `npc_name`; the short card form drops "a hand" ("Become friends: lend Bai Qingwu 26/40"), so match the name, not the full phrase.
+static func _lend_names(line: String, npc_name: String) -> bool:
+	for prefix: String in ["Make a friend: lend %s", "Become friends: lend %s"]:
+		var head: String = prefix % npc_name
+		if line.begins_with(head) and (line.length() == head.length() or not line[head.length()].to_lower() != line[head.length()].to_upper()):
+			return true
+	return false
+
+
 ## SIM-017: records the day and press count of each milestone the first time it holds.
 static func note_milestones(gs: Node, c: CharacterData) -> void:
 	var first: Dictionary = press_log["first"]
@@ -3289,7 +3298,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		# SIM-021: the line names the villager; lend them a hand (1 day) once the weekly cooldown allows.
 		for id: String in gs.data.npcs:
 			var npc: CharacterData = gs.npcs.get(id)
-			if npc != null and (line.begins_with("Make a friend: lend %s a hand" % npc.name) or line.begins_with("Become friends: lend %s a hand" % npc.name)):
+			if npc != null and _lend_names(line, npc.name):
 				var favor_before := int(gs.npc_favor.get(id, 0))
 				gs.lend_a_hand(id)
 				return "lend" if int(gs.npc_favor.get(id, 0)) > favor_before else ""
