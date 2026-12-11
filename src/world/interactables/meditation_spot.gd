@@ -153,3 +153,21 @@ func draw_generated_art() -> bool:
 ## GFX-349c: the isle has no sprite at all (it must not fall back to the plain meditation stump).
 func sprite_keys() -> PackedStringArray:
 	return PackedStringArray() if art_look == "isle" else super.sprite_keys()
+
+
+## GFX-363: Mossy Clearing sits on a moss carpet, ringed by a few flowers and tufts (the back ones under the stone).
+func _draw_art_underlay() -> void:
+	if art_look != "moss":
+		return
+	PlaceArt.draw_moss_carpet(self, size, hash(display_name))
+	for t: Dictionary in PlaceArt.moss_ring(size, region_id, season, hash(display_name)):
+		if not t["front"]:
+			draw_texture_rect(t["tex"], t["rect"], false)
+
+
+func _draw_art_overlay() -> void:
+	if art_look != "moss":
+		return
+	for t: Dictionary in PlaceArt.moss_ring(size, region_id, season, hash(display_name)):
+		if t["front"]:
+			draw_texture_rect(t["tex"], t["rect"], false)

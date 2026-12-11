@@ -15,6 +15,10 @@ func menu_scene_look() -> String:
 
 ## GFX-334: the ridge look is a small outcrop of pack rocks (one boulder behind a row of stones), not the brown placeholder spires.
 func draw_generated_art() -> bool:
+	if look == "glade":
+		return PlaceArt.draw_glade(self, size, region_id, season, hash(display_name))
+	if look == "woods" and not explore_tags.has("herbs"):
+		return PlaceArt.draw_deep_woods(self, size, region_id, season, hash(display_name))
 	if look != "ridge":
 		return false
 	var big := Sprites.texture("place_ridge")

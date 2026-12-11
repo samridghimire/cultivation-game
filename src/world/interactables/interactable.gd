@@ -1100,6 +1100,11 @@ func _draw_art_overlay() -> void:
 	pass
 
 
+## GFX-363: subclasses draw ground under the sprite here (e.g. the moss carpet).
+func _draw_art_underlay() -> void:
+	pass
+
+
 func _draw() -> void:
 	if anchor_id != "":
 		# Artifact anchor places sit on worn earth (GFX-137: a ragged fill; the thin gold ring shows only while highlighted).
@@ -1110,6 +1115,7 @@ func _draw() -> void:
 			var ring := outline.duplicate()
 			ring.append(ring[0])
 			draw_polyline(ring, Color(UIStyle.ACCENT.r, UIStyle.ACCENT.g, UIStyle.ACCENT.b, 0.7), 1.0)
+	_draw_art_underlay()
 	var art := Sprites.first(sprite_keys())
 	if art != null:
 		var tex_size := art.get_size()

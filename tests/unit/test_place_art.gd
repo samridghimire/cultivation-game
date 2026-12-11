@@ -92,3 +92,31 @@ func test_rubble_rects() -> void:
 		for m in a:
 			assert_true(Rect2(-size / 2.0, size).grow(0.5).encloses(m), "inside the rect")
 	assert_true(PlaceArt.rubble_rects(size, "", "Spring", 5).is_empty())
+
+
+## GFX-363: Deep Woods keeps its trees off the trail; the glade and the moss ring are seeded and inside their rects.
+func test_misty_spots_layouts() -> void:
+	var size := Vector2(160, 110)
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:
+		for s: Dictionary in PlaceArt.trail_clear_trees(size, "misty_forest", season, 7):
+			assert_true(absf((s["pos"] as Vector2).x) >= 24.0, "no tree on the trail")
+		var a := PlaceArt.scatter_tufts(Vector2(180, 90), "misty_forest", season, 3, 11, 4, false)
+		assert_eq(a.size(), 11, "glade tufts " + season)
+		assert_eq(a.size(), PlaceArt.scatter_tufts(Vector2(180, 90), "misty_forest", season, 3, 11, 4, false).size())
+		var ring := PlaceArt.moss_ring(Vector2(110, 80), "misty_forest", season, 3)
+		assert_eq(ring.size(), 5, "moss ring " + season)
+		for t: Dictionary in ring + a:
+			assert_true(Rect2(-100, -60, 200, 120).encloses(t["rect"]), "inside")
+
+
+## GFX-363: Herb Valley is the glade look, Deep Woods stays woods; both validate.
+func test_misty_forest_looks() -> void:
+	var data := GameData.load_from_dir()
+	assert_eq(data.load_errors.size(), 0, str(data.load_errors))
+	var looks := {}
+	for p: Dictionary in data.regions["misty_forest"]["places"]:
+		if p.get("type", "") == "explore":
+			looks[p["display_name"]] = p["look"]
+	assert_eq(looks["Herb Valley"], "glade")
+	assert_eq(looks["Deep Woods"], "woods")
+	assert_eq(PixelPlace.explore_kind("glade", ["herbs"]), "explore_glade")

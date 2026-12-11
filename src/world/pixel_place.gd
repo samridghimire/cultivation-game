@@ -225,6 +225,8 @@ static func rows(kind: String, horizontal: bool = true, active: bool = false, co
 			c = _winter_woods() if winter else _woods()
 		"explore_woods_herbs":
 			c = _winter_woods(true) if winter else _woods(true)
+		"explore_glade":
+			c = _glade()
 		"explore_ruins":
 			c = _ruins()
 		"explore_reeds":
@@ -843,6 +845,16 @@ static func _woods(herbs: bool = false) -> Array:
 		for p: Array in [[22, 31], [32, 33], [21, 35], [33, 29]]:
 			rect(c, p[0], p[1], 1, 3, "v")
 			rect(c, p[0] - 1, p[1], 3, 1, "g")
+	return c
+
+
+## GFX-363: a glade (fallback when the region has no pack tufts): a grass oval with herb tufts, no trees.
+static func _glade() -> Array:
+	var c := canvas(54, 30)
+	ell(c, 27, 18, 25, 10, "v")
+	for p: Array in [[14, 14], [24, 20], [34, 13], [42, 19], [20, 12], [30, 22]]:
+		rect(c, p[0], p[1], 1, 3, "v")
+		rect(c, p[0] - 1, p[1], 3, 1, "g")
 	return c
 
 

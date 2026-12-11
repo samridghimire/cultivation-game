@@ -193,6 +193,90 @@ static func draw_isle(ci: CanvasItem, size: Vector2, region_id: String, season: 
 		ci.draw_texture_rect(t["tex"], t["rect"], false)
 
 
+## GFX-363: tufts (grass and flowers) scattered over an oval of `size`, seeded; each {tex, rect (centred coordinates), front (y > 0)}.
+## The first `flowers` of the `count` are flower sprites; `ring` true places them on a ring round the centre instead of inside.
+static func scatter_tufts(size: Vector2, region_id: String, season: String, seed: int, count: int, flowers: int, ring: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var k := float(Sprites.scale())
+	for i in count:
+		var tex := Sprites.for_place("decor_flower" if i < flowers else "decor_grass", region_id, season)
+		if tex == null:
+			continue
+		var px := tex.get_size() * k
+		var a := TAU * (float(i) + rng.randf_range(-0.2, 0.2)) / float(count)
+		var rr := 0.9 if ring else sqrt(rng.randf_range(0.1, 0.85))
+		var c := Vector2(cos(a) * size.x * 0.42 * rr, sin(a) * size.y * 0.36 * rr)
+		out.append({"tex": tex, "rect": Rect2(c - Vector2(px.x / 2.0, px.y * 0.8), px), "front": c.y > 0.0})
+	return out
+
+
+## GFX-363: the trees of a woods site that stay clear of the trail down its middle (|x| >= 24).
+static func trail_clear_trees(size: Vector2, region_id: String, season: String, seed: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for s: Dictionary in tree_group_spots("explore_woods", size, region_id, season, seed):
+		if absf((s["pos"] as Vector2).x) >= 24.0:
+			out.append(s)
+	return out
+
+
+## GFX-363: Deep Woods: a dark undergrowth patch, a dirt trail running up into it from the lower edge, shaded tufts, the
+## trees either side and a small signpost at the trail mouth. False (nothing drawn) when the region has no tree sprite.
+static func draw_deep_woods(ci: CanvasItem, size: Vector2, region_id: String, season: String, seed: int) -> bool:
+	if region_id == "" or season == "" or tree_group_spots("explore_woods", size, region_id, season, seed).is_empty():
+		return false
+	var h := size / 2.0
+	ragged_ellipse(ci, Vector2(0, h.y * 0.1), h * Vector2(0.95, 0.8), Color(0.1, 0.2, 0.12, 0.55), seed)
+	ragged_ellipse(ci, Vector2(0, h.y * 0.1), h * Vector2(0.8, 0.62), Color(0.08, 0.16, 0.1, 0.6), seed + 1)
+	var trail := Rect2(-9, -h.y * 0.3, 18, h.y * 1.3)
+	var psc := float(Sprites.scale())
+	var ptex := GroundTiles.path_texture(Color("7a6244"), region_id, Vector2i(ceili(trail.size.x / psc), ceili(trail.size.y / psc)), GroundTiles.ground_season(season, {}), "grass")
+	ci.draw_texture_rect(ptex, trail, false)
+	for t: Dictionary in scatter_tufts(size, region_id, season, seed, 7, 0, false):
+		ci.draw_texture_rect(t["tex"], t["rect"], false, Color(0.55, 0.72, 0.58))
+	for s: Dictionary in trail_clear_trees(size, region_id, season, seed):
+		var px: Vector2 = s["px"]
+		var p: Vector2 = s["pos"]
+		contact_shadow(ci, p, px.x * 0.6)
+		ci.draw_texture_rect(s["tex"], Rect2(p - Vector2(px.x / 2.0, px.y), px), false)
+	draw_signpost(ci, Vector2(18, h.y - 2.0))
+	return true
+
+
+## GFX-363: a small wooden signpost (post and board) standing at `base`.
+static func draw_signpost(ci: CanvasItem, base: Vector2) -> void:
+	contact_shadow(ci, base, 14.0)
+	ci.draw_rect(Rect2(base + Vector2(-2, -22), Vector2(4, 22)), Color("4f3d26"))
+	ci.draw_rect(Rect2(base + Vector2(-9, -26), Vector2(18, 9)), Color("8a6a40"))
+	ci.draw_rect(Rect2(base + Vector2(-9, -26), Vector2(18, 9)), OUTLINE, false, 1.0)
+	ci.draw_rect(Rect2(base + Vector2(-6, -22), Vector2(10, 2)), Color("4f3d26"))
+
+
+## GFX-363: Herb Valley's glade: a light grass oval with herb tufts and flowers, no trees.
+static func draw_glade(ci: CanvasItem, size: Vector2, region_id: String, season: String, seed: int) -> bool:
+	if region_id == "" or season == "" or Sprites.for_place("decor_grass", region_id, season) == null:
+		return false
+	var h := size / 2.0
+	ragged_ellipse(ci, Vector2(0, 2), h * Vector2(0.96, 0.8), Color(0.18, 0.3, 0.14, 0.4), seed)
+	ragged_ellipse(ci, Vector2.ZERO, h * Vector2(0.92, 0.74), Color(0.52, 0.72, 0.36, 0.75) if season != "Winter" else Color(0.8, 0.86, 0.86, 0.75), seed + 1)
+	for t: Dictionary in scatter_tufts(size, region_id, season, seed, 11, 4, false):
+		ci.draw_texture_rect(t["tex"], t["rect"], false)
+	return true
+
+
+## GFX-363: Mossy Clearing's carpet under the sitting stone: a moss-green oval.
+static func draw_moss_carpet(ci: CanvasItem, size: Vector2, seed: int) -> void:
+	var h := size / 2.0
+	ragged_ellipse(ci, Vector2(0, h.y * 0.25), h * Vector2(0.95, 0.62), Color(0.2, 0.34, 0.16, 0.45), seed)
+	ragged_ellipse(ci, Vector2(0, h.y * 0.2), h * Vector2(0.82, 0.5), Color(0.31, 0.5, 0.25, 0.8), seed + 1)
+
+
+## GFX-363: the ring of small flowers and tufts round the stone (5 pieces; `front` ones are drawn over the stone).
+static func moss_ring(size: Vector2, region_id: String, season: String, seed: int) -> Array[Dictionary]:
+	return scatter_tufts(Vector2(size.x, size.y * 0.8), region_id, season, seed, 5, 3, true)
+
+
 ## GFX-349b: eight pack stones in a ring (centred rect coordinates, ring radius 0.42 of the place) for a rift's base,
 ## back to front; empty when the region has no stone sprite.
 static func stone_ring_rects(size: Vector2, region_id: String, season: String, seed: int) -> Array[Rect2]:

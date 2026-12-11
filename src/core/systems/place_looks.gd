@@ -13,7 +13,7 @@ const KINDS := ["figure", "camp"]
 const ENCOUNTER_SCENES := ["river"]
 ## GFX-219: villager work activities (drawn by WorkProps in src/world).
 const ACTIVITIES: Array = ["sweep", "hoe", "fish", "read", "hawk", "chop", "sit"]
-const EXPLORE_LOOKS := ["cave", "woods", "ruins", "reeds", "ridge", "trail"]
+const EXPLORE_LOOKS := ["cave", "woods", "ruins", "reeds", "ridge", "trail", "glade"]
 ## WU-506: the scene an encounter happens in: its own `scene`, else the explore place's look, else the region's
 ## `map.wild_look`, else "village". Unknown values are skipped. Pure.
 const VILLAGE_SCENE := "village"
