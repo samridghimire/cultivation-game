@@ -68,7 +68,7 @@
       "id": "mid_autumn_festival", "decor": {"look": "moon", "colors": ["#e0b84a", "#f4ecc8", "#b83a2e"]}, "name": "Mid-Autumn Moon Festival",
       "description": "When the harvest moon is fullest, the market's traders hang lanterns from every stall, cut moon cakes for strangers and haggle with a lighter heart.",
       "monthly_chance": 1.0, "min_days": 6, "max_days": 9, "months": [8], "festival": true, "guest_line": "At the {festival}: {names} saved you a seat by the stalls; champion {champion} is sniffing fillings.",
-      "regions": ["fallen_star_market"],
+      "regions": ["fallen_star_market", "qingshi_village"],
       "start_text": "Round lanterns glow above every stall at {region}. The Mid-Autumn Moon Festival has begun.",
       "end_text": "The moon wanes over {region}; the Mid-Autumn Moon Festival is over.",
       "shop_items": ["moon_cake", "osmanthus_wine", "jade_rabbit_lantern", "osmanthus_cake"], "stall_tags": ["herb", "sweet_rice_ball"],

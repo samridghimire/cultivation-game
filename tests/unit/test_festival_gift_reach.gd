@@ -49,7 +49,7 @@ func test_validation_rejects_a_non_festival_id_and_an_unknown_item() -> void:
 	d.npcs["elder_mo"]["festival_likes"] = {"market_day": ["herb"], FEST: ["no_such_item"]}
 	var errors := Folk.validate_festival_lines(d)
 	assert_true(errors.size() >= 2, str(errors))
-	d.npcs["elder_mo"]["festival_likes"] = {"mid_autumn_festival": ["herb"]}
+	d.npcs["elder_mo"]["festival_likes"] = {"qingming_festival": ["herb"]}
 	assert_true(Folk.validate_festival_lines(d).size() >= 1, "festival not held in their region")
 	d.npcs["elder_mo"] = saved
 	assert_true(Folk.validate_festival_lines(d).is_empty())
@@ -94,3 +94,22 @@ func test_marsh_misty_and_ridge_friends_have_a_festival_gift() -> void:
 		assert_eq(Family.gift_taste(d, id, item), 0, "%s: %s is not a year-round like" % [id, item])
 		assert_eq(Family.gift_taste(d, id, item, [fest]), 1, "%s likes %s on %s" % [id, item, fest])
 	assert_true(Folk.validate_festival_lines(d).is_empty())
+
+
+func test_mid_autumn_at_home_in_qingshi() -> void:
+	## C-492: Mid-Autumn is held in Qingshi too: a stall, the shared square and a line from each villager.
+	var d := data()
+	assert_true((d.world_events["mid_autumn_festival"]["regions"] as Array).has("qingshi_village"))
+	assert_true(d.regions["qingshi_village"].has("festival_square"))
+	var stall := false
+	for p: Dictionary in d.regions["qingshi_village"]["places"]:
+		if p.get("festival_only", "") == "mid_autumn_festival":
+			stall = true
+	assert_true(stall, "a Mid-Autumn stall in Qingshi")
+	for id: String in d.npcs:
+		var npc: Dictionary = d.npcs[id]
+		if npc.get("region", "") == "qingshi_village":
+			var line: String = npc.get("festival_lines", {}).get("mid_autumn_festival", "")
+			assert_true(not line.is_empty() and line.length() <= 140, "%s Mid-Autumn line" % id)
+	for id: String in ["elder_mo", "xiao_ling"]:
+		assert_true(d.npcs[id]["festival_likes"].has("mid_autumn_festival"), "%s likes a Mid-Autumn stall item" % id)

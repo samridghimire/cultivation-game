@@ -43,6 +43,7 @@
       "places": [
         {"type": "merchant", "display_name": "Dragon Boat Dumpling Stall", "keeper": "Auntie Zhou", "festival_only": "dragon_boat_festival", "pos": [380, 720], "size": [70, 60], "color": "e0b34a", "stock_tags": ["sweet_rice_ball"]},
         {"type": "merchant", "display_name": "Lantern Sweets Stall", "keeper": "Old Fan", "festival_only": "lantern_festival", "sound": "amb_crowd", "pos": [1350, 600], "size": [70, 60], "color": "d9634a", "stock_tags": ["sweet_rice_ball", "osmanthus_wine"]},
+        {"type": "merchant", "display_name": "Moon Cake Stall", "keeper": "Granny Yue", "festival_only": "mid_autumn_festival", "sound": "amb_crowd", "pos": [1450, 800], "size": [70, 60], "color": "e0b84a", "stock_tags": ["sweet_rice_ball", "osmanthus_wine"]},
         {"type": "meditation", "anchor_id": "qingshi_rock", "display_name": "Meditation Rock", "look": "rock", "pos": [555, 355], "size": [80, 60], "label_offset": [0, 80], "color": "8c919e"},
         {"type": "meditation", "anchor_id": "qingshi_spring", "display_name": "Spirit Spring (2x qi)", "look": "spring", "pos": [1480, 160], "size": [90, 70], "color": "59b3d9", "qi_density": 2.0},
         {"type": "sect_hall", "display_name": "Sect Recruitment Hall", "pos": [1250, 750], "size": [160, 110], "color": "b33f33"},

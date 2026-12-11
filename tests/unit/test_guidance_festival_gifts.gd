@@ -33,7 +33,7 @@ func test_festival_liked_item_is_suggested_only_on_the_festival() -> void:
 
 func test_npc_without_festival_likes_is_unchanged() -> void:
 	var d := data()
-	assert_false(d.npcs["elder_mo"].get("festival_likes", {}).has("mid_autumn_festival"))
+	assert_false(d.npcs["elder_mo"].get("festival_likes", {}).has("qingming_festival"))
 	var npcs := _npcs(d)
 	var c := new_character()
 	c.add_item("green_dumpling", 2)
