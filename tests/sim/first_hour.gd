@@ -2921,7 +2921,8 @@ static func note_novelty(gs: Node, c: CharacterData, day: int, acted: String, ac
 	for npc_id: String in gs.npc_favor:
 		tiers += Folk.tier_index(gs.data, int(gs.npc_favor[npc_id])) + 1
 	var sig := {"item kind": c.inventory.size(), "friend tier": tiers, "technique": c.techniques.size(), "fight won": LifeStats.get_stat(c, "fights_won") > 0,
-		"place": c.visited_regions.size(), "season task": int(bool(c.season_tasks.get("done", false))), "breakthrough": c.realm_index * 100 + c.stage}
+		"place": c.visited_regions.size(), "season task": int(bool(c.season_tasks.get("done", false))), "breakthrough": c.realm_index * 100 + c.stage,
+		"sect step": _sect_steps(c)}  # SIM-116: a mission, lecture or contest round is progress a player sees
 	var novel: Array[String] = []
 	if not _novelty_prev.is_empty():
 		for k: String in sig:
@@ -2929,6 +2930,12 @@ static func note_novelty(gs: Node, c: CharacterData, day: int, acted: String, ac
 				novel.append(k)
 	_novelty_prev = sig
 	empty_log.append({"day": day, "novel": novel, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 70)})
+
+
+## SIM-116: sect milestones done so far (missions, lectures, contest rounds and wins, rank); a rise is something new.
+static func _sect_steps(c: CharacterData) -> int:
+	return LifeStats.get_stat(c, "missions_done") + LifeStats.get_stat(c, "lectures_attended") + LifeStats.get_stat(c, "contest_rounds_won") \
+		+ LifeStats.get_stat(c, "contest_wins") + int(c.sect.get("rank", 0)) * 10
 
 
 ## SIM-106: stretches of 7+ days with nothing new, as {from, to, days, acts: {action: weeks}, lines: {line: weeks}}.

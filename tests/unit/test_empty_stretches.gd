@@ -34,3 +34,18 @@ func test_lesson_labels_find_bais_dawn_question() -> void:
 	gs.start_session(c)
 	assert_true(FirstHour._lesson_labels(gs, "disciple_bai").has("Ask what she practices at dawn."), "the dawn question leads to the lesson")
 	gs.end_session()
+
+
+## SIM-116: a mission, lecture or contest round counts as something new in the sim's week, so a month of contest work is not "empty".
+func test_sect_steps_count_missions_lectures_and_contests() -> void:
+	var gs := _root().get_node("GameState")
+	var c := CharacterFactory.create("Newcomer", gs.data, seeded_rng(9))
+	gs.start_session(c)
+	var before: int = FirstHour._sect_steps(c)
+	LifeStats.add(c, "missions_done")
+	assert_eq(FirstHour._sect_steps(c), before + 1, "a mission")
+	LifeStats.add(c, "lectures_attended")
+	assert_eq(FirstHour._sect_steps(c), before + 2, "a lecture")
+	LifeStats.add(c, "contest_rounds_won", 2)
+	assert_eq(FirstHour._sect_steps(c), before + 4, "two contest rounds")
+	gs.end_session()

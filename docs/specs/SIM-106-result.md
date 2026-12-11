@@ -52,3 +52,17 @@ making the policy lend a hand there). Still-long stretches: seed 2 days 52-77 (2
 | 10 | 31-38, 52-73, 80-87 |
 
 friend_tier2 reached 6/10 (was 2/10), median day 93 (was 102).
+
+## SIM-116 (contest months)
+
+Traced seed 2 days 48-80 (weekly rows): day 51 mission, day 62 contest entered (the contest opens day 60; the line "The Azure
+Cloud Sect contest is open this month; enter at the sect hall" is actionable and the hints player acted on it at its first
+step), day 69 lecture, then idle. Cause: **not the card and not the policy.** The stretch finder's novelty signature
+(`note_novelty`) had no sect progress, so a week with a mission, lecture or contest round counted as "nothing new". Fix in
+`tests/sim/first_hour.gd`: a `sect step` signal (missions done + lectures + contest rounds/wins + 10 x rank). Guidance needed no
+change: the contest line exists only while entry is possible (`contest_open`), and the 20-day "Outer contest in Nd at <hall>"
+line already names the place and day before it opens.
+
+After (`first_hour_presses.gd -- 10 4 --empty-stretches`): the contest-month stretches of 15-25 days are gone (seed 2 52-77,
+seed 10 52-73, seed 3 45-62, seed 4 38-53 now at most 7 days or split). Remaining: days 30-37 favor gap (SIM-114), unseal
+(44-51), and idle stretches days 65-86 in seeds 1, 5, 6, 9 (14-21 days, line empty: nothing on the card; a new finding for the planner).
