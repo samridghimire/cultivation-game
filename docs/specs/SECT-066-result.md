@@ -70,3 +70,16 @@ Not done: per-sect tuning toward 25-60 (azure seed 2 is still 8) and the "odds a
 
 Median gate odds: azure 30 (in 25-60), blood 79 (above), pavilion 99 (above).
 No data change: `trial_power_mult` only eases (range 0.5-1.0), so it cannot fix a trial that is too EASY. Blood and pavilion seeds meet both gates only at day 1000+, by which time they are Foundation stage 1-3 and out-level the examiner. Follow-up for the planner: raise the blood/pavilion examiners' stats in data/enemies.json (or gate by Foundation stage) if 25-60 is wanted there; azure is in band, so seed 2 at 8 alone is not retuned.
+
+## C-488
+
+Blood Son `trial_power_mult` 0.5 -> 0.65, Senior Steward 0.5 -> 0.6 (data/sects.json). Probe: `sect_year.gd -- 3 1825 --ladder-report`, odds at both gates (after 1/2/3 losses):
+
+| sect | seed | before (median) | after |
+|---|---|---|---|
+| blood | 2 | ~79 median | 43 (76/87/94) |
+| pavilion | 1 | ~99 median | 57 (68/88/97) |
+| pavilion | 2 | | 36 (48/67/85) |
+| pavilion | 3 | | 19 (40/61/79) |
+
+Pavilion median 36, blood 43: in the 25-60 band, 45+ after three losses everywhere. 0.8 was too hard (odds 0-2); 0.7 gave 0-19. Blood seeds 1 and 3 never reach rank 1 in this probe (as before). Enemy stats untouched.
