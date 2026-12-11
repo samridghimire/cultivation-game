@@ -64,3 +64,15 @@ func test_missed_line_skips_unreachable_festival_and_keeps_reachable() -> void:
 	assert_eq(Guidance.season_ending(c, d, 266, {}, "qingshi_village").contains("Double Ninth"), reachable)
 	assert_true(Guidance.season_ending(c, d, 266, {}, "myriad_peaks_ridge").contains("Double Ninth"), "the current region counts")
 	assert_true(Guidance.season_ending(c, d, 266, {}).contains("Double Ninth"), "no region given: unfiltered")
+
+
+func test_double_ninth_on_azure_peak_too() -> void:
+	var d := data()
+	var regions: Array = d.world_events["double_ninth_festival"]["regions"]
+	assert_true(regions.has("azure_peak") and regions.has("myriad_peaks_ridge"))
+	assert_true(d.regions["azure_peak"].has("festival_square"))
+	for id: String in d.npcs:
+		var npc: Dictionary = d.npcs[id]
+		if npc.get("region", "") == "azure_peak":
+			var line: String = npc.get("festival_lines", {}).get("double_ninth_festival", "")
+			assert_true(not line.is_empty() and line.length() <= 120, "%s Double Ninth line" % id)
