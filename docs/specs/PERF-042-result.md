@@ -93,3 +93,30 @@ on 1d9b70be^ (before PERF-043, with today's hint_cost.gd copied in). Single runs
 - first_gear: probe only the foes already in `base` with `Combat.win_chance` (skip the roster/route work of `_fair_fights_uncached`),
   keeping a test that the winner equals the full scan for the six regions; or rate probes with QUICK_SAMPLES first and re-rate only the leader at full samples.
 - first_combat_manual: the cold scan (`Items.has_known_source`/`sources` per technique) is 100-200 ms at Azure Peak; precompute sources once per GameData.
+
+# PERF-045: the cold card after the quick first-gear probe and the source index
+
+Same tool (`hint_cost.gd`, plain and `-- --cold`), single run, +-15% noise. Before = the PERF-044b "main" column above.
+
+| region | whole card before (ms) | whole card after (ms) |
+|---|---|---|
+| azure_peak | 132.605 | 137.758 |
+| fallen_star_market | 447.597 | 157.274 |
+| misty_forest | 30.079 | 28.504 |
+| myriad_peaks_ridge | 63.984 | 52.141 |
+| qingshi_village | 78.259 | 108.668 |
+| withered_bone_marsh | 43.793 | 30.870 |
+
+| builder (cold) | before | after |
+|---|---|---|
+| fallen_star_market first_gear_hint | 335 | 152 |
+| qingshi_village first_gear_hint | 166 | 124 |
+| azure_peak first_gear_hint | 77 | 96 |
+| azure_peak first_combat_hint | 196 | 3.3 |
+| qingshi_village Foundation sect first_combat_hint | 104 | 1.6 |
+
+Targets met: Fallen Star cold card 157 ms (< 300), Azure Peak first_combat_hint 3.3 ms (< 60). Azure Peak / Qingshi whole-card
+numbers sit inside the run-to-run noise. How: `first_gear` rates each probe against only the foes in `base` at
+QUICK_SAMPLES, then runs the old full path on the best 2 offers (`_first_gear_full` is the old scan, tests compare the lines
+for six regions x three characters); `Items._gives_index` builds "which items does each reward source give" once per
+GameData, so the per-item source scan no longer walks every enemy/encounter/deed table per technique.

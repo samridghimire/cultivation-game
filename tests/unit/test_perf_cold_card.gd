@@ -1,0 +1,45 @@
+extends TestCase
+## PERF-045: the quick-probe first-gear line equals the full scan, and the item-source index gives the old per-item answer.
+
+const REGIONS := ["qingshi_village", "azure_peak", "misty_forest", "myriad_peaks_ridge", "withered_bone_marsh", "fallen_star_market"]
+
+
+func _walker(realm: int, stage: int, stones: int, seed_value: int) -> CharacterData:
+	var c := CharacterFactory.create("Buyer", data(), seeded_rng(seed_value))
+	c.realm_index = realm
+	c.stage = stage
+	c.equipment = {}
+	c.inventory = {"spirit_stone": stones}
+	return c
+
+
+func test_first_gear_quick_line_equals_full_scan() -> void:
+	for region_id: String in REGIONS:
+		if not data().regions.has(region_id):
+			continue
+		for spec: Array in [[0, 1, 60], [1, 5, 400], [2, 3, 900]]:
+			var c := _walker(int(spec[0]), int(spec[1]), int(spec[2]), 7)
+			var flags := {"_today": 40, "_season": "Spring"}
+			Guidance.clear_memos()
+			Combat._chance_cache.clear()
+			var full := Guidance._first_gear_full(c, data(), region_id, flags, 40)
+			Guidance.clear_memos()
+			Combat._chance_cache.clear()
+			var quick := Guidance.first_gear_hint(c, data(), region_id, flags, 40)
+			assert_eq(quick, full, "first gear line (%s, %s)" % [region_id, str(spec)])
+
+
+func test_gives_index_matches_per_item_scan() -> void:
+	var index := Items._gives_index(data())
+	var sources := {
+		"Dropped by creatures": data().enemies, "Reward from encounters": data().encounters, "Reward from sect missions": data().sect_missions,
+		"Reward from inheritances": data().inheritances, "Found in secret realms": data().secret_realms, "Offered at auction": data().auction_houses,
+		"Reward for deeds": data().deeds, "Reward from world events": data().world_events, "Reward from conversations": data().dialogues,
+		"Given as a gratitude gift": data().karma,
+	}
+	for item_id: String in data().items:
+		for label: String in sources:
+			assert_eq((index[label] as Dictionary).has(item_id), Items._gives(sources[label], item_id), "%s / %s" % [label, item_id])
+		for sect: SectDef in data().sects.values():
+			var old := Items._gives(sect.shop, item_id) or Items._gives(sect.ranks, item_id)
+			assert_eq((index["sect:" + sect.id] as Dictionary).has(item_id), old, "sect %s / %s" % [sect.id, item_id])

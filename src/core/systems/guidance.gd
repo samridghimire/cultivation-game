@@ -4366,7 +4366,8 @@ static func _memo_signature(c: CharacterData, data: GameData, region_id: String,
 	return "%d|%s|%d|%d|%s|%d|%d|%d" % [data.get_instance_id(), region_id, today, int(flags.get("_today", -1)), _season_in(flags), c.to_dict().hash(), flags.hash() ^ (people.hash() * 31), favor.hash()]
 
 
-static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, people: Dictionary, favor: Dictionary) -> String:
+## PERF-045: `shortlist` false is the old full scan (every offer rated with a full fair_fights), kept for the test.
+static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, people: Dictionary, favor: Dictionary, shortlist: bool = true) -> String:
 	var stones := c.item_count("spirit_stone")
 	var days_map: Dictionary = _route_day_map(c, data, region_id, -1)["days"]
 	var season := _season_in(flags)
@@ -4394,6 +4395,8 @@ static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String
 	if offers.is_empty():
 		return ""
 	var base := fair_fights(c, data, flags, today, region_id, people, favor)
+	if shortlist:
+		offers = _first_gear_shortlist(c, data, offers, base)  # PERF-045
 	var winner: Dictionary = {}
 	# PERF-043: offers whose piece gives the same combat stats rate the same fights, so each stat block is rated once.
 	var rated_by_stats: Dictionary = {}
@@ -4422,6 +4425,52 @@ static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String
 	var o: Dictionary = winner["offer"]
 	var where := "" if String(o["region"]) == region_id else " in %s" % _region_name(data, String(o["region"]))
 	return "Buy %s at %s%s (%d stones): %s %d -> %d in 100." % [Text.a(String(data.items[o["item"]].get("name", o["item"]))), o["seller"], where, int(o["price"]), winner["fight"], winner["before"], winner["after"]]
+
+
+## PERF-045: the pre-PERF-045 full scan, uncached; only tests call it.
+static func _first_gear_full(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, people: Dictionary = {}, favor: Dictionary = {}) -> String:
+	return _first_gear_scan(c, data, region_id, flags, today, people, favor, false)
+
+
+## PERF-045: offers the full rating still has to look at. Each offer's probe is rated against only the foes already in `base`
+## with Combat.QUICK_SAMPLES (a prefix of the full rating's rng stream); offers whose quick gain on some foe is within
+## FIRST_GEAR_QUICK_SLACK of FIRST_GEAR_MIN_GAIN are kept, best first, at most FIRST_GEAR_FULL_RATE of them, back in offer order.
+const FIRST_GEAR_QUICK_SLACK := 10
+const FIRST_GEAR_FULL_RATE := 2
+static func _first_gear_shortlist(c: CharacterData, data: GameData, offers: Array[Dictionary], base: Array[Dictionary]) -> Array[Dictionary]:
+	var foes: Array[Dictionary] = []
+	var before_quick: Array[float] = []
+	for b: Dictionary in base:
+		var foe: Dictionary = data.enemies.get(String(b.get("enemy_id", "")), {})
+		if foe.is_empty():
+			continue
+		foes.append(foe)
+		before_quick.append(Combat.win_chance(c, data, foe, Combat.QUICK_SAMPLES))
+	var scored: Array = []
+	var by_stats: Dictionary = {}
+	for i in offers.size():
+		var probe: Dictionary = c.equipment.duplicate()
+		probe[offers[i]["slot"]] = offers[i]["item"]
+		var stats_key := String(_with_probe(c, "equipment", probe, func() -> Variant: return Combat.rating_key(c, data)))
+		if not by_stats.has(stats_key):
+			by_stats[stats_key] = _with_probe(c, "equipment", probe, func() -> Variant:
+				var best_gain := -100
+				for j in foes.size():
+					var after_q := Combat.win_chance(c, data, foes[j], Combat.QUICK_SAMPLES)
+					best_gain = maxi(best_gain, roundi(after_q * 100.0) - roundi(before_quick[j] * 100.0))
+				return best_gain)
+		var gain: int = by_stats[stats_key]
+		if gain >= FIRST_GEAR_MIN_GAIN - FIRST_GEAR_QUICK_SLACK:
+			scored.append([gain, i])
+	scored.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var keep: Array[int] = []
+	for k in mini(FIRST_GEAR_FULL_RATE, scored.size()):
+		keep.append(int(scored[k][1]))
+	keep.sort()
+	var out: Array[Dictionary] = []
+	for idx: int in keep:
+		out.append(offers[idx])
+	return out
 
 
 ## GUIDE-309: while the next stage is STAGE_GOAL_MIN_DAYS+ days of meditation away (the quiet half-year), the best never-done

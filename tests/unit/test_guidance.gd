@@ -8634,6 +8634,7 @@ func test_first_gear_hint_silent_when_geared_poor_or_small_gain() -> void:  # GU
 	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "", {}, 100), "", "no region")
 	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "myriad_peaks_ridge", {}, -1), "", "no day")
 	d.enemies["crag_goat"] = saved
+	Combat._chance_cache.clear()  # PERF-045: the quick ratings fill the cache, so the memo of the hardened goat would survive
 	assert_eq(Guidance.first_gear_hint(_gearless_fighter(), d, "myriad_peaks_ridge", {}, 100), "", "every rated fight already won: gain < 10")
 
 

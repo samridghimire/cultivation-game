@@ -38,6 +38,7 @@ var trial_lesson_max := 0.18
 ## sects.json top-level "reputation" rules (Reputation system).
 var sect_reputation: Dictionary = {}
 var items: Dictionary = {}  # id -> Dictionary
+var gives_index: Dictionary = {}  # PERF-045: Items._gives_index (reward source -> item ids it gives)
 var source_cache: Dictionary = {}  # PERF-006: item id -> Items._scan_sources lines (the content never changes after load)
 var recipe_scrolls: Dictionary = {}  # recipe id -> first item id (data order) that teaches it
 ## items.json "restricted_tags": only merchants that stock these tags explicitly sell such items.

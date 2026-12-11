@@ -201,6 +201,8 @@ static func _scan_sources(data: GameData, item_id: String) -> Array[String]:
 		var cached: Array[String] = []
 		cached.assign(data.source_cache[item_id])
 		return cached
+	if data.source_cache.is_empty():
+		data.gives_index.clear()  # PERF-045: an emptied sources cache (injected content in tests) drops the index too
 	var lines := _compute_sources(data, item_id)
 	data.source_cache[item_id] = lines.duplicate()
 	return lines
@@ -240,22 +242,74 @@ static func _compute_sources(data: GameData, item_id: String) -> Array[String]:
 					lines.append("Gathered at %s%s" % [where, "" if year_round else " (%s)" % ", ".join(seasons)])
 	if not _recipe_makers(data, item_id).is_empty():
 		lines.append("Crafted")
-	var other := {
-		"Dropped by creatures": data.enemies, "Reward from encounters": data.encounters, "Reward from sect missions": data.sect_missions,
-		"Reward from inheritances": data.inheritances, "Found in secret realms": data.secret_realms, "Offered at auction": data.auction_houses,
-		"Reward for deeds": data.deeds, "Reward from world events": data.world_events, "Reward from conversations": data.dialogues,
-		"Given as a gratitude gift": data.karma,
-	}
+	# PERF-045: which items each reward source gives is indexed once per GameData (same answer as `_gives` per item).
+	var index := _gives_index(data)
+	var other := ["Dropped by creatures", "Reward from encounters", "Reward from sect missions", "Reward from inheritances",
+		"Found in secret realms", "Offered at auction", "Reward for deeds", "Reward from world events", "Reward from conversations",
+		"Given as a gratitude gift"]
 	for label: String in other:
-		if _gives(other[label], item_id):
+		if (index[label] as Dictionary).has(item_id):
 			lines.append(label)
 	for event: Dictionary in data.world_events.values():
 		if (event.get("shop_items", []) as Array).has(item_id):
 			lines.append("Festival stall: " + String(event.get("name", event["id"])))
 	for sect: SectDef in data.sects.values():
-		if _gives(sect.shop, item_id) or _gives(sect.ranks, item_id):
+		if (index["sect:" + sect.id] as Dictionary).has(item_id):
 			lines.append("Sect reward (%s)" % sect.name)
 	return lines
+
+
+## PERF-045: label -> {item id: true} for every reward source `_compute_sources` reports ("sect:<id>" for a sect's shop and
+## ranks), built once and held on the GameData (a reload makes a new instance).
+static func _gives_index(data: GameData) -> Dictionary:
+	if not data.gives_index.is_empty():
+		return data.gives_index
+	var index: Dictionary = {}
+	var sources := {
+		"Dropped by creatures": data.enemies, "Reward from encounters": data.encounters, "Reward from sect missions": data.sect_missions,
+		"Reward from inheritances": data.inheritances, "Found in secret realms": data.secret_realms, "Offered at auction": data.auction_houses,
+		"Reward for deeds": data.deeds, "Reward from world events": data.world_events, "Reward from conversations": data.dialogues,
+		"Given as a gratitude gift": data.karma,
+	}
+	for label: String in sources:
+		var given: Dictionary = {}
+		_collect_gives(sources[label], given)
+		index[label] = given
+	for sect: SectDef in data.sects.values():
+		var given: Dictionary = {}
+		_collect_gives(sect.shop, given)
+		_collect_gives(sect.ranks, given)
+		index["sect:" + sect.id] = given
+	data.gives_index = index
+	return index
+
+
+## PERF-045: every item id `_gives` would report true for inside `node` (same keys, same skipped branches).
+static func _collect_gives(node: Variant, out: Dictionary) -> void:
+	if node is Dictionary:
+		var dict: Dictionary = node
+		for key: Variant in dict:
+			var value: Variant = dict[key]
+			match String(key):
+				"requires", "if", "has_items", "ingredients", "cost", "consume":
+					continue
+				"items", "herbs":
+					if value is Dictionary:
+						for id: Variant in value:
+							var amount: Variant = (value as Dictionary)[id]
+							if (amount is int or amount is float) and int(amount) > 0:
+								out[String(id)] = true
+				"manuals":
+					if value is Array:
+						for id: Variant in value:
+							out[id] = true
+				"item", "item_id":
+					if value is String:
+						out[value] = true
+			_collect_gives(value, out)
+	elif node is Array:
+		for entry: Variant in node:
+			_collect_gives(entry, out)
 
 
 ## Recipe ids whose output (or great_output) is `item_id`.
