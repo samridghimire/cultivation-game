@@ -115,3 +115,8 @@ func test_earth_court_without_tile_is_not_slab() -> void:
 func test_waterfall_strip_draws() -> void:
 	var src := FileAccess.get_file_as_string("res://src/world/interactables/abode.gd")
 	assert_true(src.contains("waterfall_strip"), "abode draws it")
+
+
+func test_shrine_statue_is_dark_weathered_stone() -> void:  # GFX-360b
+	for stage in 5:
+		assert_true(Shrine.statue_tint(stage).v < 0.8, "never a pale ghost at stage %d" % stage)

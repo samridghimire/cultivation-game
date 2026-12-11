@@ -40,3 +40,14 @@ func test_layout_cache_key_per_season() -> void:
 	assert_true(not is_same(a, s), "a season change rebuilds")
 	GroundDetail.clear_cache()
 	assert_true(not is_same(a, GroundDetail.layout(r, sz, "Spring")), "clear_cache drops it")
+
+
+func test_pebbles_near_a_tree_are_capped() -> void:  # GFX-360b
+	var region := {"id": "t_pebbles", "map": {"ground_style": "grass"}}
+	var tree := Vector2(200, 200)
+	var items: Array = GroundDetail.layout(region, Vector2(480, 480), "Spring", [{"kind": "tree", "pos": tree}])["items"]
+	var near := 0
+	for it: Dictionary in items:
+		if it["color"] == GroundDetail.PEBBLE and ((it["rect"] as Rect2).position - tree).length() < GroundDetail.TREE_PEBBLE_REACH:
+			near += 1
+	assert_true(near <= GroundDetail.TREE_PEBBLES, "at most %d pebbles near the tree, got %d" % [GroundDetail.TREE_PEBBLES, near])

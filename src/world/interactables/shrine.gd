@@ -93,7 +93,7 @@ func draw_generated_art() -> bool:
 ## brightens to the pack's own colour once the shrine is whole (stage 4).
 static func statue_tint(stage: int) -> Color:
 	var f := clampf(float(stage) / 4.0, 0.0, 1.0)
-	return Color(0.62, 0.66, 0.58).lerp(Color.WHITE, f)
+	return Color(0.46, 0.48, 0.44).lerp(Color(0.74, 0.74, 0.70), f)  # GFX-360b: dark weathered stone at every stage
 
 
 ## GFX-360: the pack stones lying at the shrine's foot at `stage`: 3 staggered at stage 0, 1 at stage 1, none after.
@@ -118,6 +118,9 @@ static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning
 	var altar := Rect2(-h.x * 0.35, h.y * 0.25, h.x * 0.7, h.y * 0.55)
 	var guardian := Sprites.texture("shrine_altar")  # GFX-347: the pack's stone guardian stands on the altar spot
 	if guardian != null:
+		var plinth := Rect2(-h.x * 0.3, altar.end.y - 3.0, h.x * 0.6, 7.0)  # GFX-360b: a solid plinth under the statue
+		ci.draw_rect(plinth, STONE.darkened(0.45))
+		ci.draw_rect(plinth, OUTLINE, false, 1.5)
 		var gpx := guardian.get_size() * float(Sprites.scale())
 		ci.draw_texture_rect(guardian, Rect2(Vector2(-gpx.x / 2.0, altar.end.y - gpx.y * 0.85), gpx), false, statue_tint(stage))
 	else:
