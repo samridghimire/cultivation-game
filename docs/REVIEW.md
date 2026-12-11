@@ -3,23 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: f39e81b5
+Last reviewed commit: 5c7ae422
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-07 (reviewer): reviewed a06198bd..1bce9085 (QA-261, WU-718, SIM-101, C-475, SIM-099, C-457, GFX-335,
-  GFX-343, FOUND-008, GFX-344, GFX-345, C-476; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (GFX-335/343/344/345 map existing Ninja Adventure tiles); no SAVE_VERSION change.
-  - Fixed: C-476 lowered the rank-2 contribution but skipped its balance refresh, so `balance.sh --check` was red on
-    "sect year" (azure seed 3 now meets its contribution row on day 660). Refreshed that section; diff fully explained.
-  - Fixed: GFX-344's validation message still said look is only for deed_giver/explore/gather/secret_realm places, and
-    its test passed when a look's own sprite was missing (a typo'd look silently fell back to `place_<type>`); the test
-    now requires `place_<type>_<look>` for every look set in regions.json.
-  - Checked: FOUND-008 keeps one rng draw on the default path (roll still draws with chance 0), the card and the attempt
-    share Cultivation.failure_injury_chance, ascension/tribulation failures untouched. SIM-101's moved rank goal dedups
-    and keeps a friend line's slot. WU-718's plate is cleared on the champion card; older bout dicts fall back to `foe`.
-  - Notes (not filed): C-476 did not run the spec's 5-year rank-2 measurement (`sect_year.gd -- 3 1825`, rank-2 day
-    per sect/seed); the planner should still get that number (QA/systems). GFX-344's isle sprite is a square water crop
-    (worker follow-up). Renders not re-viewed by me.
 - 2026-12-10 (reviewer): reviewed 1bce9085..ffcabe7f (C-477, SIM-100, GFX-347, WU-719, GFX-346, SIM-102, C-480, GFX-348,
   QA-245, GFX-349, SECT-064, C-479, GFX-350, WU-720, SIM-103, QA-263, PERF-042, SIM-105, GFX-352, GFX-349b; [PLAN]/[REVIEW]
   skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (new sprites.json keys map existing
@@ -93,3 +79,23 @@ Last reviewed commit: f39e81b5
     harmless, but workers should squash. SECT-069 found blood/pavilion rank-2 gate odds median 79/99 (band 25-60) and did not
     tune (trial_power_mult cannot go above 1.0); the planner must pick enemy stats or a stage gate. C-485 measured 3 seeds
     only. GFX-354b and GFX-357 took no shots; world renders other than the screens not re-viewed by me.
+- 2026-12-11 (reviewer): reviewed f39e81b5..5c7ae422 (SECT-068, GFX-360, SIM-111, GFX-361, C-486, GFX-362, GFX-359c,
+  FEST-013, GFX-363, SIM-112, GFX-360b, PERF-045; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change (SECT-068's `sect.lecture_gift_taken` defaults to false).
+  - Fixed: `balance.sh --check` was red. FEST-013 skipped its balance run (festivals now open in every listed region, so
+    Qingming in the marsh and the Lantern Festival in Misty Forest add news/qi/price effects), and SIM-112's refresh was
+    generated before its rebase onto FEST-013 (its own commit already failed the check). Bisected with the "first hour"
+    section (clean up to GFX-359c, changes at FEST-013); PERF-045 checked neutral on two sims. Refreshed the baseline.
+  - Fixed: GFX-362 changed `isle_tufts` from 6 to 5 pieces without saying so, which silently dropped the isle's one
+    flower (`i == 5` never true; the doc still promises it). Restored.
+  - Fixed: GFX-361 inserted `waterfall_strip` under `_cave_dwelling`'s doc comment and `_draw_flat_earth_court` (+ its
+    const) under `_draw_earth_court`'s; moved the comments back. SIM-112's new test started a session without ending it.
+  - Checked: SECT-068's gift is once per sect membership (re-joining the same sect gives it again; harmless), validated
+    (item exists, 1-140 char line), hint names it only while pending, old saves get it. FEST-013 dedups per region and all
+    festivals are fixed-date, so the seeded roller still keeps the shared rng untouched; the start popup fires only for the
+    current region. PERF-045: chance cache is keyed by sample count; the gives index equals `_gives` for every item and
+    source (test), quick shortlist equals the full scan on 18 cases. SIM-111's favor gap only on locked teachers.
+  - Notes (not filed): FEST-013 lets a festival with no `months` draw the shared rng every month while active (none exist;
+    worth a validation if one is added). PERF-045's shortlist is a heuristic (best 2 by quick gain on foes already in
+    `base`); a gear offer that only helps against a foe not yet in `base` could be missed. SIM-111 and FEST-013 did not
+    run balance (FEST-013's is now refreshed). Renders not re-viewed by me.

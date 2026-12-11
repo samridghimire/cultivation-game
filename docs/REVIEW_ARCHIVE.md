@@ -3160,3 +3160,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     clinic; Meridian Rupture 450 / Damaged Meridians 250 stones, no sect-shop cure) is in its Follow-ups for the planner,
     and no sim number moved. GFX-342's female world sprite, GFX-338's Qingshi/azure_peak shots and GFX-340's
     fallen_star_market/open-rift shots were not rendered by the workers; renders not re-viewed by me.
+- 2026-12-07 (reviewer): reviewed a06198bd..1bce9085 (QA-261, WU-718, SIM-101, C-475, SIM-099, C-457, GFX-335,
+  GFX-343, FOUND-008, GFX-344, GFX-345, C-476; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-335/343/344/345 map existing Ninja Adventure tiles); no SAVE_VERSION change.
+  - Fixed: C-476 lowered the rank-2 contribution but skipped its balance refresh, so `balance.sh --check` was red on
+    "sect year" (azure seed 3 now meets its contribution row on day 660). Refreshed that section; diff fully explained.
+  - Fixed: GFX-344's validation message still said look is only for deed_giver/explore/gather/secret_realm places, and
+    its test passed when a look's own sprite was missing (a typo'd look silently fell back to `place_<type>`); the test
+    now requires `place_<type>_<look>` for every look set in regions.json.
+  - Checked: FOUND-008 keeps one rng draw on the default path (roll still draws with chance 0), the card and the attempt
+    share Cultivation.failure_injury_chance, ascension/tribulation failures untouched. SIM-101's moved rank goal dedups
+    and keeps a friend line's slot. WU-718's plate is cleared on the champion card; older bout dicts fall back to `foe`.
+  - Notes (not filed): C-476 did not run the spec's 5-year rank-2 measurement (`sect_year.gd -- 3 1825`, rank-2 day
+    per sect/seed); the planner should still get that number (QA/systems). GFX-344's isle sprite is a square water crop
+    (worker follow-up). Renders not re-viewed by me.
