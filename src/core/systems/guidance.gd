@@ -766,26 +766,27 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		if begin_short.length() <= SHORT_HINT_CHARS:
 			return begin_short
 	# GUIDE-283: GUIDE-278's friendship lines keep the whole item and villager name.
-	# SIM-105: friend-progress lines keep their "n/goal" favor figure (cut the verb clause, never the figure). The figure sits
-	# outside the SHORT_HINT_CHARS budget, so a long name still fits whole.
+	# SIM-105: friend-progress lines keep their "n/goal" favor figure (cut the verb clause, never the figure). SIM-113: the figure
+	# counts inside the SHORT_HINT_CHARS budget; a name too long for it is cut at a word.
 	re.compile("^(Make a friend|Become friends): lend (.+?) a hand(?: tomorrow)? \\(.*favor (\\d+)/(\\d+)\\)")
 	var lend := re.search(line)
 	if lend != null:
 		var fig := " %s/%s" % [lend.get_string(3), lend.get_string(4)]
 		for t: String in ["%s: lend %s a hand" % [lend.get_string(1), lend.get_string(2)], "%s: lend %s" % [lend.get_string(1), lend.get_string(2)], "Lend %s a hand" % lend.get_string(2)]:
-			if t.length() <= SHORT_HINT_CHARS:
+			if t.length() + fig.length() <= SHORT_HINT_CHARS:
 				return t + fig
-		return "Lend %s%s" % [lend.get_string(2), fig]
+		return cut_at_word("Lend %s" % lend.get_string(2), SHORT_HINT_CHARS - fig.length()) + fig
 	re.compile("^(?:Grow closer|Become friends): give (.+?) the (.+?) they like(?:, on sale here)? \\(favor (\\d+)/(\\d+)\\)")
 	var gift := re.search(line)
 	if gift != null:
 		var gfig := " %s/%s" % [gift.get_string(3), gift.get_string(4)]
 		for t: String in ["Grow closer: %s for %s" % [gift.get_string(2), gift.get_string(1)], "Gift for %s: %s" % [gift.get_string(1), gift.get_string(2)], "Gift %s: %s" % [gift.get_string(1), gift.get_string(2)]]:
-			if t.length() <= SHORT_HINT_CHARS:
+			if t.length() + gfig.length() <= SHORT_HINT_CHARS:
 				return t + gfig
-		# Villager and item together are too long: the item alone, whole, beats a cut name.
+		# Villager and item together are too long: the item alone beats a cut name; SIM-113: the figure counts in the budget.
 		var item_only := "Gift: %s" % gift.get_string(2)
-		return (item_only if item_only.length() <= SHORT_HINT_CHARS else gift.get_string(2)) + gfig
+		# GUIDE-283 keeps the whole item name even when it alone overruns (test_short_hint_names).
+		return (item_only if item_only.length() + gfig.length() <= SHORT_HINT_CHARS else gift.get_string(2)) + gfig
 	re.compile("^Grow closer: (.+?)'s birthday (?:in (\\d+) days?|is today); a (.+?) would mean a lot\\.|^Grow closer: (.+?)'s birthday is today: give the (.+?)\\.")
 	var bday := re.search(line)
 	if bday != null:

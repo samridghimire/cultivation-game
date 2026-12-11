@@ -13,14 +13,15 @@ func _names() -> Array[String]:
 
 func _check(line: String, whole_name: String = "") -> void:
 	var s := Guidance.short_hint(line, data())
-	# A name longer than the limit is kept whole rather than cut (SIM-105: the " 45/60" figure adds 6).
-	assert_true(s.length() <= maxi(Guidance.SHORT_HINT_CHARS, whole_name.length()) + 6, "too long (%d): %s" % [s.length(), s])
+	# SIM-113: the " 45/60" figure counts inside the budget; only a name longer than the limit is kept whole (plus its figure).
+	var fig_len := 6 if s.ends_with("/60") else 0
+	assert_true(s.length() <= maxi(Guidance.SHORT_HINT_CHARS, whole_name.length() + fig_len), "too long (%d): %s" % [s.length(), s])
 	var last := s.get_slice(" ", s.get_slice_count(" ") - 1).to_lower()
 	assert_false(Guidance.STOP_WORDS.has(last) or Guidance.DANGLING_WORDS.has(last), "dangling word: %s" % s)
 	for n in _names():
 		# A name that starts inside the result must fit entirely in it.
 		var at := line.find(n)
-		if at >= 0 and s.find(n.get_slice(" ", 0)) >= 0 and n.contains(" "):
+		if at >= 0 and Array(s.split(" ")).has(n.get_slice(" ", 0)) and n.contains(" "):
 			assert_true(s.contains(n), "partial name '%s' in: %s" % [n, s])
 
 

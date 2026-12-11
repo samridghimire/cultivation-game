@@ -447,3 +447,17 @@ func test_short_hint_keeps_the_friend_figure() -> void:
 	assert_true(gift.contains("48/60") and gift.contains("Realgar Wine"), gift)
 	var tea := Guidance.short_hint("Grow closer: share tea at Mo's (favor 48/60).", gs.data)
 	assert_true(tea.contains("48/60"), tea)
+
+
+## SIM-113: the whole short friend line, figure included, fits SHORT_HINT_CHARS even with a 3-digit goal.
+func test_short_friend_lines_fit_with_the_figure() -> void:
+	var gs := _gs()
+	var lines: Array[String] = [
+		"Make a friend: lend Broker Qian the Younger Gatekeeper a hand (haul crates, 1 day, favor 121/140).",
+		"Become friends: lend Broker Qian a hand tomorrow (haul crates, 1 day, favor 121/140).",
+		"Grow closer: give Hunter Ma the Realgar Wine they like (favor 148/160).",
+	]
+	for line: String in lines:
+		var s := Guidance.short_hint(line, gs.data)
+		assert_true(s.length() <= Guidance.SHORT_HINT_CHARS, "%d: %s" % [s.length(), s])
+		assert_true(s.ends_with("/160") or s.ends_with("/140"), s)
