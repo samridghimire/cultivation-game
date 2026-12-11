@@ -1333,6 +1333,13 @@ func test_rock_clusters_never_form_a_straight_row() -> void:
 					if absf(o.size.x - m.size.x) < 0.5 and absf(o.end.y - m.end.y) < 3.0:
 						same += 1
 				assert_true(same < 3, "seed %d rect %s: %d stones on one line" % [seed_value, r, same])
+			if ms.size() >= 3:  # GFX-373: three or more need real vertical spread, never a 4-stone strip
+				var lo := 1.0e9
+				var hi := -1.0e9
+				for m in ms:
+					lo = minf(lo, m.end.y)
+					hi = maxf(hi, m.end.y)
+				assert_true(hi - lo >= 4.0, "seed %d rect %s: %d stones within %.1f px" % [seed_value, r, ms.size(), hi - lo])
 
 
 ## GFX-357: terrace ledge stones are seeded, two variants, never a continuous row.

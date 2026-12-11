@@ -3110,10 +3110,12 @@ func _draw_rock_cluster(r: Rect2, seed_value: int, big: bool) -> bool:
 	var members := Scenery.rock_cluster(r, tex.get_size(), Sprites.scale(), seed_value)
 	for m in members:
 		full = maxf(full, m.size.x)
+	var mi := 0
 	for m in members:
 		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
-		# GFX-357: the smaller stones of a group use the second pack stone, so a row is never identical copies
-		draw_texture_rect(alt if (alt != null and m.size.x < full) else tex, m, false)
+		# GFX-357, GFX-373: the smaller stones and every second one of a group use the second pack stone, so a row is never identical copies
+		draw_texture_rect(alt if (alt != null and (m.size.x < full or mi % 2 == 1)) else tex, m, false)
+		mi += 1
 	return true
 
 

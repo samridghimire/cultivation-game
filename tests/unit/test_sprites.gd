@@ -437,3 +437,12 @@ func test_peak_seasonal_keys() -> void:
 			var winter := Sprites.for_place(base, rid, "Winter")
 			assert_true(winter != null, "%s %s winter" % [base, rid])
 			assert_true(winter != Sprites.for_place(base, rid, "Summer"), "%s %s winter differs" % [base, rid])
+
+
+## GFX-373: the peaks' pine groves have single-pine and bare-tree variants in every season, so the three-pine clump is not stamped everywhere.
+func test_peak_grove_variants_resolve() -> void:
+	for rid in ["azure_peak", "myriad_peaks_ridge"]:
+		for season in ["Spring", "Summer", "Autumn", "Winter"]:
+			for base in ["landmark_pine", "landmark_pine_alt1", "landmark_pine_alt2"]:
+				assert_true(Sprites.for_place(base, rid, season) != null, "%s %s %s" % [base, rid, season])
+		assert_true(Sprites.for_place("landmark_pine_alt1", rid, "Spring") != Sprites.for_place("landmark_pine", rid, "Spring"), "single pine differs from the clump")

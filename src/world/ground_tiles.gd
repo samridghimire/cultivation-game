@@ -754,7 +754,7 @@ static func _alpine_trails(img: Image, rid: String, trails: Array) -> void:
 static func _alpine_meadow(img: Image, rid: String, season: String, n: int, density: float = 1.0) -> void:
 	var size_px := Vector2i(img.get_width(), img.get_height())
 	var cold := density < 1.0  # GFX-191: sparse rocky ridge: grey-green moss, lichen, rust grass in autumn
-	var moss_col := Color("6a7a4c") if cold else Color("4f7a4a")  # GFX-220: muted olive alpine turf on the ridge
+	var moss_col := Color("77766a") if cold else Color("4f7a4a")  # GFX-220: muted olive alpine turf on the ridge
 	var blade_col := Color("6e8a66") if cold else Color("5f8c4e")
 	if season == "Autumn" and cold:
 		blade_col = Color("94603a")
