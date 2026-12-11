@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-11 [SIM-115] Tested: the Pavilion hall's quiet chamber shows in every qi figure for its members.
+- 2026-12-11 [GFX-356b] Blood Lotus women now wear red robes.
+- 2026-12-11 [SIM-113] Short friend hint lines fit with their favor figure.
+- 2026-12-11 [C-488] Blood Lotus and Pavilion rank-2 examiners are a real fight now.
+- 2026-12-11 [GFX-364] Every tab row in the game uses the same wooden tab look.
+- 2026-12-11 [FEST-014] The "you missed a festival" line skips festivals you couldn't reach, and some friends love festival-day gifts.
+- 2026-12-11 [PERF-045] The Next steps card opens faster in a new region (Fallen Star Market 448 -> 157 ms).
+- 2026-12-11 [GFX-360b] Farmer Tian's spare field is a soil bed and the Old Shrine statue is solid stone.
+- 2026-12-11 [SIM-112] The test player learns a fighting style when a teacher offers it (tooling, sim baseline).
+- 2026-12-11 [GFX-363] Misty Forest's Deep Woods, Herb Valley and Mossy Clearing look like places.
+- 2026-12-11 [FEST-013] A festival listed in two regions is held in both every year.
+- 2026-12-11 [GFX-359c] Coloured button text is readable on the wooden buttons.
 - 2026-12-11 [GFX-362] The marsh's fishing shore has a mooring post and its west exit a boardwalk you can see.
 - 2026-12-11 [C-486] The Double Ninth Festival on Myriad Peaks Ridge: chrysanthemum wine, a climb and festival stalls.
 - 2026-12-11 [GFX-361] No more red ring round the festival square; the market's Vault Seal and Envoy court look like places.

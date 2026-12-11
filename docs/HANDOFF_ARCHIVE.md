@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-10 19:10
+- 7 landed since 13:10 (SECT-067, GFX-349d, SIM-104b, GFX-357, GFX-359, SIM-109, GFX-354b). Review at 900d9c5f, FEST-013
+  filed (claimed). Claimed: FEST-013, SIM-111, GFX-358, C-483.
+- Planner shots (Summer Qingshi/marsh/market + screenshot_screens): GFX-359's wood skins show on no screen (buttons still
+  flat dark; pack button_normal.png is orange) -> GFX-359b at the top. Shrine rubble, flat spare field, grid lily pads,
+  Meditation Rock post -> GFX-360. Festival red ring, Vault Seal block, Envoy slab, Waterfall Cave -> GFX-361. Marsh
+  fishing spot and exit invisible -> GFX-362. Name plates near-only already exists (`show_all_labels` setting), no task.
+- New also: SECT-069 (both-gates odds per sect), SIM-112 (empty stretches round 2), SIM-113 (hint length + loose asserts),
+  C-487 (Double Ninth friends), QA-265 (owed sims and shots).
+
 ## Planner 2026-12-10 13:10
 - 13 landed since 07:15 (WU-721, C-472, SIM-107, GFX-354 part, SECT-066 part, GFX-349c part 1, PERF-044 part 1, SECT-065,
   GFX-353, WU-722, GFX-356, SIM-108, C-478). Review at 0dc147de, QA-264 filed. Nothing claimed.

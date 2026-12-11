@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-11 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-107 | systems | "Goal: Learn a fighting style" names the nearest usable source (teacher or manual, days, price) or the stones short; sim walks there. Locked-teacher figure -> SIM-111. |
+| C-472 | content | Inner contest rounds are sect-styled stat copies (same stats). Inner contest tuning -> C-485. |
+| WU-721 | world-ui | Three foods remapped to distinct pack icons, 20 shares get a baked `icon_tint`; no two icons share texture+region+tint. |
+| SIM-106 | systems | `first_hour_presses.gd --empty-stretches`; 26 stretches in 10 seeds (SIM-106-result.md). Fixes -> SIM-107 (style teacher), C-483 (first friend), lecture note later. |
+| GFX-348b | world-ui | Autumn/winter tufts, flowers and snow mounds for six regions; every decor key has a _winter variant or reason. Mounds read as litter -> GFX-354. |
+| C-481 | content | Tao Huaijin (Core, Pavilion Appraiser) is the Pavilion examiner with trial/contest lines; Shen Wuya stays hall elder. Validation -> SECT-065. |
+| GFX-351 | world-ui | Members walk in their sect's pack sheet (Azure blue, Blood Lotus red, Pavilion yellow) on world, stage and cards. Women's sheets -> GFX-356; shots -> GFX-356. |
+| PERF-043 | systems | first_gear_hint rates each distinct stat block once (`Combat.rating_key`). Before/after ms, `_untried_hint` -> PERF-044. |
+| GFX-349b | world-ui | Rift stone ring, Crystal Vein boulders with gems, Herb Patch earth rim. Arrival posts, isle, Waterfall Cave, Envoy slab -> GFX-349c. |
+| GFX-352 | world-ui | Fields on TilesetFloor dirt with grass rim (reviewer fixed corner keys), pack crops, rail fence. Winter bars, spare field -> GFX-354; rented-plot shot -> QA-262. |
+| SIM-105 | systems | Short friend lines keep the n/goal favor; home call names the region. Favor on the friend page -> WU-722. |
+| PERF-042 | systems | `hint_cost.gd --cold`; cold card 35-432 ms (PERF-042-result.md), first_gear_hint chain -> PERF-043. |
 | QA-263 | qa | Sect-year refreshed (C-477); no seed reaches rank 2 in 5 years, trial odds 0 at readiness (QA-263-result.md) -> SECT-066; injury report -> SIM-109. |
 | SIM-103 | systems | `Guidance.cure_earning_hint`: "Earn N stones for the clinic: ..." for slowing injuries. Sim policy and injury report -> SIM-109. |
 | WU-720 | world-ui | `Items.cure_tag`: treasury/shop rows that cure your injury sort first with a green "Cures your <injury>" line. Shot -> QA-262. |
