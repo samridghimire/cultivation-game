@@ -49,6 +49,18 @@ static func festival_wares(data: GameData, events: Array, place: Dictionary, reg
 	return out
 
 
+## SIM-120: display name of the first open festival stall of `region_id` that sells `item_id` today, or "".
+static func festival_stall_selling(data: GameData, events: Array, region_id: String, today: int, item_id: String) -> String:
+	var item: Dictionary = data.items.get(item_id, {})
+	for place: Dictionary in data.regions.get(region_id, {}).get("places", []):
+		if not place.has("festival_only") or not festival_open(place, events, region_id, today):
+			continue
+		var tags: Array = place.get("stock_tags", [])
+		if Items.merchant_sells(data, item, tags, int(place.get("max_price", 0)), today) or WorldEvents.shop_items(data, events, region_id, tags).has(item_id):
+			return String(place.get("display_name", "stall"))
+	return ""
+
+
 ## GUIDE-221: names of up to `limit` wares of the first open festival stall of `region_id` ([] when none).
 static func open_stall_wares(data: GameData, events: Array, region_id: String, today: int, limit: int) -> PackedStringArray:
 	for place: Dictionary in data.regions.get(region_id, {}).get("places", []):

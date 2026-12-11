@@ -352,7 +352,7 @@ func _rebuild() -> void:
 				t += "  %s\n" % row["note"]
 		t += "\n"
 	var density := GameState.hint_density()
-	var hints := Guidance.hints(p, data, density, 4, GameState.npcs, GameState.world_flags, GameState.current_region, GameClock.total_days, GameState.npc_favor)
+	var hints := Guidance.hints(p, data, density, 4, GameState.npcs, GameState.world_flags, GameState.current_region, GameClock.total_days, GameState.npc_favor, false, GameState.world_events)
 	if not hints.is_empty():
 		t += "[color=#%s]Next steps[/color]\n" % accent
 		t += next_steps_text(hints, InputConfig.current_label("toggle_journal")) + "\n"

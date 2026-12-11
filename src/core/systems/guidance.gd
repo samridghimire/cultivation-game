@@ -1347,11 +1347,11 @@ static func _remedy_pill(c: CharacterData, data: GameData) -> String:
 ## stands (region x sect bonus), used for the days-to-next-stage estimate.
 ## `people` (the NPCs, optional) enables the family hints. `flags` (world flags)
 ## and `region_id` drive the newcomer hints shown while Mortal or Qi Refining.
-static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit: int = 5, people: Dictionary = {}, flags: Dictionary = {}, region_id: String = "", today: int = -1, favor: Dictionary = {}, short: bool = false) -> PackedStringArray:
+static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit: int = 5, people: Dictionary = {}, flags: Dictionary = {}, region_id: String = "", today: int = -1, favor: Dictionary = {}, short: bool = false, events: Array = []) -> PackedStringArray:
 	if short:
 		# GUIDE-220: the HUD's Next steps panel is narrow; ask for a few extra so duplicates after shortening can go.
 		var shorts: PackedStringArray = []
-		for line in hints(c, data, density, limit + 2, people, flags, region_id, today, favor, false):
+		for line in hints(c, data, density, limit + 2, people, flags, region_id, today, favor, false, events):
 			var one := short_hint(line, data)
 			if one != "" and not shorts.has(one):
 				shorts.append(one)
@@ -1360,6 +1360,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		return shorts
 	var out: PackedStringArray = []
 	flags = with_season(flags, today)
+	if not events.is_empty():  # SIM-120: festival likes and stalls for the gift lines
+		flags = flags.duplicate()
+		flags["_events"] = events
 	# GUIDE-209: the arrival line leads for the day it was posted; GUIDE-210: only in the region it was posted for.
 	if today >= 0 and int(flags.get("arrival_day", -1)) == today and String(flags.get("arrival_line", "")) != "" \
 			and String(flags.get("arrival_region", "")) == region_id:
@@ -2009,7 +2012,7 @@ static func almanac_hint(c: CharacterData, data: GameData, flags: Dictionary, re
 		"gather_bonus":
 			what = _omen_place_line(c, data, region_id, "gather", "gathering")
 		"gift_favor":
-			var friend := _gift_friend(c, data, people, favor, region_id)
+			var friend := _gift_friend(c, data, people, favor, region_id, flags)
 			if friend != "":
 				what = "Good for gifts: give %s something today." % friend
 		"sell_mult":
@@ -2049,8 +2052,32 @@ static func _is_cultivation_pill(data: GameData, item_id: String) -> bool:
 	return bool(item.get("usable", false)) and (effects.has("qi") or effects.has("breakthrough_bonus"))
 
 
+## SIM-120: festival ids running in `npc_id`'s region, from the world events hints() put in flags ("_events").
+static func _festivals(data: GameData, flags: Dictionary, npc_id: String) -> Array:
+	var events: Array = flags.get("_events", [])
+	if events.is_empty():
+		return []
+	return Family.festivals_for(data, events, npc_id)
+
+
+## SIM-120: ", on sale here", or ", from the <stall>" when only a festival stall sells it.
+static func _on_sale_note(data: GameData, flags: Dictionary, region_id: String, item_id: String) -> String:
+	if not merchant_place(data, region_id, item_id).is_empty():
+		return ", on sale here"
+	var stall := _festival_stall_for(data, flags, region_id, item_id)
+	return ", from the %s" % stall if stall != "" else ", on sale here"
+
+
+## SIM-120: the name of an open festival stall in `region_id` that sells `item_id` today, "" when none.
+static func _festival_stall_for(data: GameData, flags: Dictionary, region_id: String, item_id: String) -> String:
+	var events: Array = flags.get("_events", [])
+	if events.is_empty() or not flags.has("_today"):
+		return ""
+	return Places.festival_stall_selling(data, events, region_id, int(flags["_today"]), item_id)
+
+
 ## The name of the friend here with the highest favor who would take a gift from your pack, else "".
-static func _gift_friend(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary, region_id: String) -> String:
+static func _gift_friend(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary, region_id: String, flags: Dictionary = {}) -> String:
 	if people.is_empty():
 		return ""
 	var best_name := ""
@@ -2060,7 +2087,7 @@ static func _gift_friend(c: CharacterData, data: GameData, people: Dictionary, f
 		if f <= best_favor or f <= 0:
 			continue
 		for item_id: String in c.inventory:
-			if Family.check_gift(c, npc, f, item_id, data) == "":
+			if Family.check_gift(c, npc, f, item_id, data, false, _festivals(data, flags, npc.id)) == "":
 				best_name = npc.name
 				best_favor = f
 				break
@@ -3762,7 +3789,7 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 				# GUIDE-292: never suggest giving away the only pill held (it may be the next breakthrough's).
 				if _is_cultivation_pill(data, item_id) and c.item_count(item_id) <= 1:
 					continue
-				if Family.gift_taste(data, id, item_id) == 1 and Family.check_gift(c, npc, f, item_id, data) == "":
+				if Family.gift_taste(data, id, item_id, _festivals(data, flags, id)) == 1 and Family.check_gift(c, npc, f, item_id, data, false, _festivals(data, flags, id)) == "":
 					gift_best = id
 					gift_best_favor = f
 					gift_item = item_id
@@ -3871,16 +3898,16 @@ static func grow_closer_hint(c: CharacterData, data: GameData, people: Dictionar
 	var bag := ""
 	var shop := ""
 	for item_id: String in data.items:
-		if Family.gift_taste(data, best, item_id) != 1 or Family.gift_value(data, item_id) <= 0:
+		if Family.gift_taste(data, best, item_id, _festivals(data, flags, best)) != 1 or Family.gift_value(data, item_id) <= 0:
 			continue
-		if bag == "" and c.item_count(item_id) > 0 and Family.check_gift(c, npc, best_favor, item_id, data) == "":
+		if bag == "" and c.item_count(item_id) > 0 and Family.check_gift(c, npc, best_favor, item_id, data, false, _festivals(data, flags, best)) == "":
 			bag = item_id
-		elif shop == "" and not merchant_place(data, region_id, item_id).is_empty():
+		elif shop == "" and (not merchant_place(data, region_id, item_id).is_empty() or _festival_stall_for(data, flags, region_id, item_id) != ""):
 			shop = item_id
 	var item_id := bag if bag != "" else shop
 	if item_id == "":
 		return ""
-	var gift := "Grow closer: give %s the %s they like%s (favor %d/%d)." % [npc.name, String(data.items[item_id].get("name", item_id)), "" if bag != "" else ", on sale here", best_favor, close_min if candidate == "" else limit]
+	var gift := "Grow closer: give %s the %s they like%s (favor %d/%d)." % [npc.name, String(data.items[item_id].get("name", item_id)), "" if bag != "" else _on_sale_note(data, flags, region_id, item_id), best_favor, close_min if candidate == "" else limit]
 	if candidate != "" and (gift + suffix).length() <= 96:
 		return gift.trim_suffix(".") + suffix + "."
 	return gift
@@ -3911,12 +3938,12 @@ static func birthday_gift_hint(c: CharacterData, data: GameData, people: Diction
 		return ""
 	var item_id := ""
 	for iid: String in data.items:
-		if Family.gift_taste(data, best, iid) != 1 or Family.gift_value(data, iid) <= 0:
+		if Family.gift_taste(data, best, iid, _festivals(data, flags, best)) != 1 or Family.gift_value(data, iid) <= 0:
 			continue
 		if c.item_count(iid) > 0:
 			item_id = iid
 			break
-		if item_id == "" and not merchant_place(data, region_id, iid).is_empty():
+		if item_id == "" and (not merchant_place(data, region_id, iid).is_empty() or _festival_stall_for(data, flags, region_id, iid) != ""):
 			item_id = iid
 	if item_id == "":
 		return ""
