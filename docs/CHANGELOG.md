@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-11 [GFX-362] The marsh's fishing shore has a mooring post and its west exit a boardwalk you can see.
+- 2026-12-11 [C-486] The Double Ninth Festival on Myriad Peaks Ridge: chrysanthemum wine, a climb and festival stalls.
+- 2026-12-11 [GFX-361] No more red ring round the festival square; the market's Vault Seal and Envoy court look like places.
+- 2026-12-11 [SIM-111] A teacher you can't learn from yet shows how much favor you still need.
+- 2026-12-11 [SECT-068] Your first sect lecture leaves you a lesson note to keep.
+- 2026-12-11 [GFX-360] Qingshi's shrine rubble, spare field and pond lilies look tidier.
+- 2026-12-11 [PERF-044b] The Next steps card's cold cost measured again (tooling).
+- 2026-12-11 [GFX-359b] Buttons and tabs now really show the wooden art-pack skin.
+- 2026-12-11 [C-485] A new inner disciple can now win the sect's inner contest within a couple of years.
+- 2026-12-11 [SECT-069] Rank-2 promotion odds measured for every sect (tooling).
+- 2026-12-11 [GFX-358] Azure Peak and the ridge have rocky ground and a varied cliff edge.
 - 2026-12-10 [GFX-354b] Winter's snowy tufts and flowers gather beside trees and stones instead of covering paths.
 - 2026-12-10 [SIM-109] The test player earns the clinic's fee before treating an injury (sim tooling).
 - 2026-12-10 [GFX-359] Wooden button, tab and scrollbar skins from the art pack (not yet showing on screens, see GFX-359b).

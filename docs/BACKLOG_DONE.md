@@ -3,9 +3,18 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-10 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-11 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| QA-263 | qa | Sect-year refreshed (C-477); no seed reaches rank 2 in 5 years, trial odds 0 at readiness (QA-263-result.md) -> SECT-066; injury report -> SIM-109. |
+| SIM-103 | systems | `Guidance.cure_earning_hint`: "Earn N stones for the clinic: ..." for slowing injuries. Sim policy and injury report -> SIM-109. |
+| WU-720 | world-ui | `Items.cure_tag`: treasury/shop rows that cure your injury sort first with a green "Cures your <injury>" line. Shot -> QA-262. |
+| GFX-350 | world-ui | Duel stage stump, fence (TilesetVillageAbandoned) and pool (TilesetWater) props in pack art. River, lantern, pool tint -> GFX-353. |
+| C-479 | content | Defeat lines for the 64 remaining foes (Core+, Nascent Soul+, trial puppets, spar bouts). |
+| SECT-064 | systems | `hall_qi_density` per sect (Pavilion 2.2) for members at their hall; Pavilion first Foundation ~day 1000. Baseline refresh -> QA-263. |
+| GFX-349 | world-ui | Part 1: Herb Patch pack tufts, Mossy Clearing small stone, Crater Vault Seal carved slab. Items 4-7 and new flat pieces -> GFX-349b. |
+| QA-245 | qa | Lost-trial shot uses the real odds; Inner Disciple perks card shot. Hall/digest/journal shots -> QA-262. |
+| GFX-348 | world-ui | Winter field soil keeps its earth under a cool tint; snowy decor stones in six regions. Fields read as decks -> GFX-352; seasonal decor and shots -> GFX-348b. |
 | C-480 | content | Per-sect `elder_lines` on sect, trial and contest cards; Pavilion elders are Shen Wuya (Core). Separate examiner -> C-481, SECT-065. |
 | SIM-102 | systems | A lend that raises favor no longer retires the sim's card line: tier-2 friend 10/10 seeds in all three starts (worst ~145 days). Visible progress -> SIM-105. |
 | GFX-346 | world-ui | 32-px icon area (16-px pack icons at 2x), dimmed pack gear silhouettes in empty slots. Shared food icons -> WU-721. |

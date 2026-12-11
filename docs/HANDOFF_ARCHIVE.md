@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-10 13:10
+- 13 landed since 07:15 (WU-721, C-472, SIM-107, GFX-354 part, SECT-066 part, GFX-349c part 1, PERF-044 part 1, SECT-065,
+  GFX-353, WU-722, GFX-356, SIM-108, C-478). Review at 0dc147de, QA-264 filed. Nothing claimed.
+- SIM-104's finished commit 3b9d2410 sits only on `claude/SIM-104-duty-missed-on-road-landed` (never pushed to main, branch
+  not cleaned): SIM-104b cherry-picks it and pays the balance runs SIM-108/SIM-104/C-472 skipped.
+- Planner shots (Autumn Qingshi/Misty/Azure/ridge, journal, techniques): shrine ghost, flat well/herb beds, Waterfall Cave ->
+  GFX-349d; checkerboard terraces and identical stone rows -> GFX-357; flat buttons/tabs -> GFX-359 (pack Theme Wood);
+  flat peaks ground and the left-edge tile column -> GFX-358. New also: SECT-067 (spec file), SIM-111, SECT-068 (lecture
+  note, SIM-106 fix 2), PERF-044b, SIM-110, GFX-354b, GFX-356b, C-485, C-486 (Double Ninth on the ridge).
+
 ## Planner 2026-12-10 12:10
 - 11 landed since 00:10 (SIM-103, QA-263, PERF-042, SIM-105, GFX-352, GFX-349b, PERF-043, GFX-351, C-481, GFX-348b,
   SIM-106). Review at ffcabe7f, nothing filed. Claimed: SIM-104 (also an odd `-landed` branch, nothing on main), WU-721.

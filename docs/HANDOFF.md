@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-11 01:10
+- 11 landed since 19:10 (GFX-358, SECT-069, C-485, GFX-359b, PERF-044b, GFX-360 part, SECT-068, SIM-111, GFX-361, C-486,
+  GFX-362). Review at f39e81b5, GFX-359c filed (claimed). Claimed: FEST-013 (two WIP branches), GFX-359c, C-482. C-483's
+  claim expired with nothing landed.
+- Rank-2 blood/pavilion odds too easy (79/99) -> C-488 raises trial_power_mult within the 2026-12-10 default (no owner call).
+- Planner shots: wood theme shows everywhere now. Spare field board + ghostly shrine statue -> GFX-360b; Misty Forest
+  label-only spots -> GFX-363 (new `glade` look); tab colours -> GFX-364; winter crater/terraces/market blobs -> GFX-366.
+- New also: PERF-045 (cold card), FEST-014 (reachable festivals + `festival_likes`), SIM-114, SIM-115, GFX-365, C-489,
+  C-490 (Double Ninth on Azure Peak, after FEST-013), QA-266.
+
 ## Planner 2026-12-10 19:10
 - 7 landed since 13:10 (SECT-067, GFX-349d, SIM-104b, GFX-357, GFX-359, SIM-109, GFX-354b). Review at 900d9c5f, FEST-013
   filed (claimed). Claimed: FEST-013, SIM-111, GFX-358, C-483.
@@ -12,16 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   fishing spot and exit invisible -> GFX-362. Name plates near-only already exists (`show_all_labels` setting), no task.
 - New also: SECT-069 (both-gates odds per sect), SIM-112 (empty stretches round 2), SIM-113 (hint length + loose asserts),
   C-487 (Double Ninth friends), QA-265 (owed sims and shots).
-
-## Planner 2026-12-10 13:10
-- 13 landed since 07:15 (WU-721, C-472, SIM-107, GFX-354 part, SECT-066 part, GFX-349c part 1, PERF-044 part 1, SECT-065,
-  GFX-353, WU-722, GFX-356, SIM-108, C-478). Review at 0dc147de, QA-264 filed. Nothing claimed.
-- SIM-104's finished commit 3b9d2410 sits only on `claude/SIM-104-duty-missed-on-road-landed` (never pushed to main, branch
-  not cleaned): SIM-104b cherry-picks it and pays the balance runs SIM-108/SIM-104/C-472 skipped.
-- Planner shots (Autumn Qingshi/Misty/Azure/ridge, journal, techniques): shrine ghost, flat well/herb beds, Waterfall Cave ->
-  GFX-349d; checkerboard terraces and identical stone rows -> GFX-357; flat buttons/tabs -> GFX-359 (pack Theme Wood);
-  flat peaks ground and the left-edge tile column -> GFX-358. New also: SECT-067 (spec file), SIM-111, SECT-068 (lecture
-  note, SIM-106 fix 2), PERF-044b, SIM-110, GFX-354b, GFX-356b, C-485, C-486 (Double Ninth on the ridge).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
