@@ -2,7 +2,7 @@ extends SceneTree
 ## SIM-017: the first hour measured in menu presses. The hints player (tests/sim/first_hour.gd) counts the presses of every
 ## action it takes (PRESS_COST: open + choose + confirm, plus travel); this prints, per milestone, the median and worst of N
 ## seeds for presses and in-game days. A milestone held at day 0 counts as 0. "never" = not reached in the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue]
 ## SIM-023: --start=<region_id> plays from that region; --starts=a,b,c prints one table per start (the baseline's "first hour in every start").
 ## (--trace: one seed, each week's top 4 hint lines and the action taken until its first win, first technique and first friend; every run prints each seed's first_win day.)
 
@@ -24,6 +24,7 @@ func _run() -> void:
 	var trace_seed := -1
 	var starts: Array = [""]
 	FirstHour.empty_stretches = args.has("--empty-stretches")  # SIM-106
+	FirstHour.stay_rogue = args.has("--rogue")  # SIM-118: the hints player never joins a sect
 	for a in args:
 		if a.begins_with("--trace="):
 			trace_seed = int(a.substr(8))
@@ -72,6 +73,9 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 				days[m].append(int(first[m]["day"]) - start_day if start_day <= int(first[m]["day"]) else int(first[m]["day"]))
 		if FirstHour.empty_stretches:
 			_print_stretches(s)
+		if FirstHour.empty_stretches and FirstHour.stay_rogue:  # SIM-118: what the card said on the weeks the player had nothing to do
+			for k: String in FirstHour.hints_log.get("idle_lists", {}):
+				print("seed %d idle card x%d: %s" % [s, int(FirstHour.hints_log["idle_lists"][k]), k.substr(0, 400)])
 		gs.end_session()
 	print("first hour in presses (hints player, seeds 1-%d, %d months%s)" % [seeds, months, (", start " + FirstHour.start_region) if FirstHour.start_region != "" else ""])
 	print("  %-20s %7s %14s %14s %14s %14s" % ["milestone", "reached", "presses med", "presses worst", "days med", "days worst"])

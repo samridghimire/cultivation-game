@@ -10446,11 +10446,13 @@ static func season_status_line(data: GameData, region_id: String, tasks: Array, 
 	var where := String(left[0].get("where", ""))
 	if where != "" and not where.begins_with("("):
 		var place := with_road_days(where.trim_prefix("at the ").trim_prefix("at "), left[0])
-		var full := "%s%s at %s" % [head, String(left[0]["text"]).trim_suffix("."), place]
+		# SIM-118: a place that carries its own preposition ("by the village paths") reads "Gather petals by the village paths", not "at by".
+		var prep := "" if place.begins_with("by ") or place.begins_with("on ") or place.begins_with("in ") or place.begins_with("near ") else "at "
+		var full := "%s%s %s%s" % [head, String(left[0]["text"]).trim_suffix("."), prep, place]
 		if full.length() <= 84:  # GUIDE-352: was 70; the road days need the room
 			return full
 		var item := cut_at_word(String(left[0]["text"]).trim_suffix("."), maxi(10, 84 - head.length() - place.length() - 4))
-		return "%s%s at %s" % [head, item, place]
+		return "%s%s %s%s" % [head, item, prep, place]
 	return head + short
 
 

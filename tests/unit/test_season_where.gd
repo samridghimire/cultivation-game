@@ -163,3 +163,15 @@ func test_winter_boar_weight_in_forest() -> void:
 			boar += float(e["weight"])
 	assert_eq(boar, 8.0)
 	assert_true(boar / total > 0.5, "boar is over half of the winter pool")
+
+
+## SIM-118: a place with its own preposition ("by the village paths") never reads "at by the village paths".
+func test_status_line_keeps_a_places_own_preposition() -> void:
+	var data: GameData = _gs().data
+	var tasks: Array = [
+		{"text": "Gather 3 Peach Blossom Petals.", "where": "by the village paths", "region": "", "days": 0, "done": false, "n": 0, "count": 3},
+		{"text": "Land a fish.", "where": "at the Village Pond Jetty", "region": "", "days": 0, "done": false, "n": 0, "count": 1}]
+	var line := Guidance.season_status_line(data, SeasonTasks.REGION, tasks, "spring")
+	assert_eq(line, "Spring tasks 0/2: Gather 3 Peach Blossom Petals by the village paths")
+	tasks[0]["where"] = "at the Village Workshop"
+	assert_eq(Guidance.season_status_line(data, SeasonTasks.REGION, tasks, "spring"), "Spring tasks 0/2: Gather 3 Peach Blossom Petals at Village Workshop")
