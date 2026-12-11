@@ -887,7 +887,8 @@ func test_qi_refining_rogue_sect_hint_wording_unchanged() -> void:
 	var c := _fresh()
 	c.realm_index = 1
 	var hint := Guidance._sect_hint(c, data())
-	assert_true(hint == "" or hint.begins_with("As a rogue cultivator you could join") or hint.begins_with("Join "))
+	assert_true(hint.begins_with("Join Azure Cloud Sect at a sect hall: "), hint)
+	assert_true(hint.ends_with("Blood Lotus Sect or Myriad Treasure Pavilion would also take you."), hint)
 
 
 func test_rogue_sect_hint_says_what_membership_gives() -> void:
@@ -1904,7 +1905,8 @@ func test_mission_hint_skips_deadly_fights() -> void:
 	assert_true(weak, "a bare QR1 disciple is outmatched by the mist wolf")
 	c.stage = 1
 	var hint := Guidance._mission_hint(c, d, {})
-	assert_true(hint == "" or hint.contains("ready") or hint.contains("dangerous"))
+	assert_true(hint.begins_with("The best pays 90 contribution: Escort Mortal Villagers (10 days), one of 4 missions ready at a sect hall."), hint)
+	assert_true(hint.ends_with("2 more are too dangerous for you yet."), hint)
 	var strong := new_character()
 	strong.realm_index = 2
 	strong.stage = 5
@@ -6499,7 +6501,7 @@ func test_find_note_names_meal_and_sell_price() -> void:
 func test_find_note_without_use_is_only_the_sell_note() -> void:
 	var note := Guidance.find_note(data(), "willow_branch", "qingshi_village")
 	assert_false(note.contains("Used in"), note)
-	assert_true(note == "" or note.begins_with("sells for about"), note)
+	assert_eq(note, "sells for about 2")
 
 
 func test_find_note_caps_uses_at_two() -> void:
@@ -7201,7 +7203,8 @@ func test_almanac_hint_names_place_for_each_omen_kind() -> void:
 	var gather := Guidance.almanac_hint(c, data(), {}, "qingshi_village", _omen_day(c, "gather_bonus"))
 	assert_true(gather.begins_with("Good for gathering: "), gather)
 	var sell := Guidance.almanac_hint(c, data(), {}, "qingshi_village", _omen_day(c, "sell_mult"))
-	assert_true(sell == "" or sell.begins_with("Good for trade: "), sell)
+	# a bag of two spirit grass is below SELL_HINT_MIN (and kept for use), so a sell omen has nothing to name: the line is intentionally empty
+	assert_eq(sell, "")
 	var practice := Guidance.almanac_hint(c, data(), {}, "qingshi_village", _omen_day(c, "practice_mult"))
 	assert_true(practice.begins_with("Good for practice: work on "), practice)
 	var gifts := Guidance.almanac_hint(c, data(), {}, "qingshi_village", _omen_day(c, "gift_favor"))
@@ -7486,7 +7489,7 @@ func test_far_style_teacher_fallback_names_person_and_days() -> void:
 	for region_id: String in ["myriad_peaks_ridge", "azure_peak", "withered_bone_marsh", "fallen_star_market"]:
 		var line := Guidance.fighting_hint(c, d, region_id, npcs, {})  # GUIDE-353: no stones, no line unless a teacher is named
 		assert_false(line == "You know no fighting style.", region_id)
-		assert_true(line == "" or line.contains("can teach you") or line.contains("Buy "), region_id + ": " + line)
+		assert_eq(line, "", region_id)  # GUIDE-353: with no stones and no named teacher in reach the line is intentionally empty
 		assert_false(line.contains("No style"), region_id + ": " + line)
 	var t := Guidance.style_teacher(c, npcs, d, "azure_peak", {})
 	assert_true(bool(t.get("far", false)), str(t))
@@ -8016,7 +8019,7 @@ func test_place_clause_names_board_hall_and_site() -> void:
 	assert_eq(Guidance._place_clause(c, d, "", "bounty"), "")
 	# another region: the board's name, region and days
 	var far := Guidance._place_clause(c, d, "misty_forest", "bounty")
-	assert_true(far == "" or far.contains("Bounty Board") and far.contains(" · "), far)
+	assert_eq(far, " (Hunters' Bounty Board, Qingshi · 3d)")
 
 
 func test_fight_target_names_non_chore_places_in_qingshi() -> void:
