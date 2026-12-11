@@ -73,10 +73,7 @@ func draw_generated_art() -> bool:
 		if rented:
 			draw_rect(rect, Color(0.3, 0.18, 0.08, 0.18))
 		if not PlaceArt.soil_rim_fits(rect, pack_soil):  # GFX-360/371: a small bed gets no soil rim, so it shows its own dark rows
-			var ry := rect.position.y + 8.0
-			while ry < rect.end.y - 6.0:
-				draw_rect(Rect2(rect.position.x + 4.0, ry, rect.size.x - 8.0, 3.0), Color(0.25, 0.15, 0.07, 0.45))
-				ry += 12.0
+			_draw_tilled_marks(rect, hash(plot_key), bool(lay["snow"]))
 	else:
 		draw_colored_polygon(outline, soil.darkened(0.15))
 	var vertical: bool = lay["vertical"]
@@ -118,6 +115,26 @@ func draw_generated_art() -> bool:
 	if pack_soil == null and (FieldPlots.is_frozen(place, GameClock.total_days) if not place.is_empty() else false):
 		draw_rect(rect, Color(0.8, 0.9, 1.0, 0.2))
 	return true
+
+
+## GFX-375: a small bed's hand-tilled look: short uneven furrows that stop short of the edges, clods, weed tufts and a
+## hoe leaning on the fence corner (a procedural hoe: the pack has no tool sprite).
+func _draw_tilled_marks(rect: Rect2, seed: int, snow: bool) -> void:
+	var marks := PlaceArt.tilled_marks(rect, seed)
+	for r: Rect2 in marks["rows"]:
+		draw_rect(r, Color(0.25, 0.15, 0.07, 0.5))
+		draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(0.62, 0.46, 0.3, 0.35))
+	for c: Rect2 in marks["clods"]:
+		draw_rect(c, Color(0.4, 0.28, 0.16))
+		draw_rect(Rect2(c.position, Vector2(c.size.x, 1.0)), Color(0.58, 0.44, 0.28))
+	for w: Vector2 in marks["weeds"]:
+		var wc := Color(0.7, 0.78, 0.8) if snow else Color(0.36, 0.55, 0.24)
+		draw_line(w, w + Vector2(-2, -4), wc, 1.0)
+		draw_line(w, w + Vector2(0, -5), wc, 1.0)
+		draw_line(w, w + Vector2(2, -4), wc, 1.0)
+	var hb: Vector2 = marks["hoe"]  # handle from the ground up to the blade end
+	draw_line(hb, hb + Vector2(4, -20), Color("6b4a2a"), 2.0)
+	draw_rect(Rect2(hb + Vector2(2, -22), Vector2(7, 3)), Color("8d949b"))
 
 
 ## World-pixel height of a crop by growth stage 0..3: sprouts 4-6 px, ripe about a villager's head (16).

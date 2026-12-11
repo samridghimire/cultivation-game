@@ -128,3 +128,18 @@ func test_misty_forest_looks() -> void:
 	assert_eq(looks["Herb Valley"], "glade")
 	assert_eq(looks["Deep Woods"], "woods")
 	assert_eq(PixelPlace.explore_kind("glade", ["herbs"]), "explore_glade")
+
+
+## GFX-375: the small bed's tilled marks are seeded, uneven, and stay clear of the edges.
+func test_tilled_marks() -> void:
+	var rect := Rect2(-42, -48, 84, 96)
+	var a := PlaceArt.tilled_marks(rect, 5)
+	assert_eq(a["rows"].size(), PlaceArt.tilled_marks(rect, 5)["rows"].size(), "deterministic")
+	assert_true(a["rows"].size() >= 3, "several furrows")
+	var widths := {}
+	for r: Rect2 in a["rows"]:
+		assert_true(rect.grow(-4.0).encloses(r), "furrow stops short of the edge")
+		widths[snappedf(r.size.x, 1.0)] = true
+	assert_true(widths.size() > 1, "uneven lengths")
+	assert_eq(a["weeds"].size(), 3, "weed tufts")
+	assert_true(a["clods"].size() >= 4, "clods")

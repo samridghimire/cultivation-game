@@ -359,6 +359,29 @@ static func soil_texture(base: String, winter: bool) -> Texture2D:
 	return Sprites.texture(base + "_winter") if winter else Sprites.texture(base)
 
 
+## GFX-375: seeded marks of a small tilled bed in `rect`: {"rows": short furrow Rect2s (uneven length, offset, never
+## reaching the edges), "clods": small Rect2s, "weeds": 2-3 tuft base points, "hoe": the hoe's foot point at the lower right}. Pure.
+static func tilled_marks(rect: Rect2, seed: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var rows: Array[Rect2] = []
+	var y := rect.position.y + 10.0
+	while y < rect.end.y - 12.0:
+		var w := rng.randf_range(0.35, 0.7) * rect.size.x
+		var x := rect.position.x + 8.0 + rng.randf() * maxf(rect.size.x - 16.0 - w, 0.0)
+		rows.append(Rect2(x, y + rng.randf_range(-2.0, 2.0), w, 3.0))
+		if rng.randf() < 0.4 and rect.size.x > 60.0:  # a second, shorter piece on the same line
+			rows.append(Rect2(rect.position.x + 8.0 + rng.randf() * (rect.size.x * 0.3), y + 7.0, rng.randf_range(0.15, 0.3) * rect.size.x, 3.0))
+		y += rng.randf_range(11.0, 16.0)
+	var clods: Array[Rect2] = []
+	for i in 6:
+		clods.append(Rect2(rect.position + Vector2(rng.randf_range(6.0, rect.size.x - 10.0), rng.randf_range(6.0, rect.size.y - 10.0)), Vector2(rng.randi_range(2, 4), 2)))
+	var weeds: Array[Vector2] = []
+	for i in 3:
+		weeds.append(rect.position + Vector2(rng.randf_range(8.0, rect.size.x - 8.0), rng.randf_range(14.0, rect.size.y - 6.0)))
+	return {"rows": rows, "clods": clods, "weeds": weeds, "hoe": Vector2(rect.end.x - 6.0, rect.end.y - 2.0)}
+
+
 ## GFX-352: suffixes of the rim pieces of a soil bed, keyed `<base><suffix>` (+ `_winter`): corners, edges; the centre is `<base>`.
 const SOIL_RIM: Array[String] = ["_nw", "_n", "_ne", "_w", "_e", "_sw", "_s", "_se"]
 
