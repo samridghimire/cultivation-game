@@ -77,6 +77,18 @@
       "modifiers": {"encounter_tags": ["festival_autumn"], "price_mult": 0.9, "favor_mult": 2.0}
     },
     {
+      "id": "double_ninth_festival", "decor": {"look": "drum", "colors": ["#d9a21b", "#f2e6b8", "#8a5a2b"]}, "name": "Double Ninth Festival",
+      "description": "On the ninth day of the ninth month the ridge folk climb to the high places, drink chrysanthemum wine and wear dogwood sprigs against the thin cold air.",
+      "monthly_chance": 1.0, "min_days": 5, "max_days": 8, "months": [9], "festival": true,
+      "guest_line": "At the {festival}: {names} climb the heights with you; the wine is warm and the view is long.",
+      "regions": ["myriad_peaks_ridge"],
+      "start_text": "Chrysanthemum wine is poured on the heights of {region}. The Double Ninth Festival has begun.",
+      "end_text": "The dogwood sprigs have wilted on {region}; the Double Ninth Festival is over.",
+      "shop_items": ["chrysanthemum_wine", "double_ninth_cake", "dogwood_sprig", "candied_haws"], "stall_tags": ["herb", "sweet_rice_ball"],
+      "activity": {"name": "Climb the heights", "text": "You climb the ridge with a dogwood sprig in your sash and a cup of chrysanthemum wine in your hand. At the top the world lies small and clear, and the thin air settles your breath.", "days": 0, "effects": {"qi": 25, "alignment": 2}},
+      "modifiers": {"encounter_tags": ["festival_ninth"], "price_mult": 0.9, "favor_mult": 1.5}
+    },
+    {
       "id": "lantern_festival", "decor": {"look": "lanterns", "colors": ["#b83a2e", "#e0b84a", "#f08a3a"]}, "name": "Lantern Festival",
       "description": "On the first nights of winter the village floats paper lanterns down the river and burns incense for the ancestors. Strangers are fed and old grudges are set aside.",
       "monthly_chance": 1.0, "min_days": 7, "max_days": 10, "months": [10], "festival": true, "guest_line": "At the {festival}: {names} will cheer your guesses; champion {champion} has riddles ready.",

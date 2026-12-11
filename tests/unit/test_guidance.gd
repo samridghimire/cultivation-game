@@ -6701,7 +6701,7 @@ func test_season_digest_skips_unexplored_regions() -> void:
 
 func test_season_ending_names_what_leaves() -> void:
 	var c := new_character()
-	var seen := {Guidance.seen_key("mid_autumn_festival"): Calendar.year_of(266)}
+	var seen := {Guidance.seen_key("mid_autumn_festival"): Calendar.year_of(266), Guidance.seen_key("double_ninth_festival"): Calendar.year_of(266)}
 	assert_eq(Guidance.season_ending(c, data(), 266, seen), "", "nothing explored, festival seen")
 	c.visited_regions.append("misty_forest")
 	assert_eq(Guidance.season_ending(c, data(), 200), "", "mid-season")
@@ -6720,7 +6720,7 @@ func test_season_ending_said_right() -> void:
 	var c := new_character()
 	c.visited_regions.append("misty_forest")
 	var year := Calendar.year_of(266)
-	var seen := {Guidance.seen_key("mid_autumn_festival"): year}
+	var seen := {Guidance.seen_key("mid_autumn_festival"): year, Guidance.seen_key("double_ninth_festival"): year}
 	var line := Guidance.season_ending(c, data(), 266, seen)
 	assert_true(line.contains("go with them."), line)
 	assert_true(line.contains("Foxes") or line.contains("Mushrooms"), line)

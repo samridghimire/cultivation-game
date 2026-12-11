@@ -27,7 +27,7 @@ func test_festival_looks_distinct() -> void:
 			var look := FestivalStall.decor_for(id)
 			assert_false(seen.has(look), "look %s reused by %s" % [look, id])
 			seen[look] = id
-	assert_eq(seen.size(), 4)
+	assert_eq(seen.size(), 5)
 	for region: Dictionary in gs.data.regions.values():
 		for place: Dictionary in region["places"]:
 			if place.has("festival_only"):
