@@ -59,7 +59,7 @@ func test_scree_summer_identical() -> void:
 
 
 func test_paved_winter_identical() -> void:
-	_check("paved_winter", _paved("Winter"), "a1720f139f24dbff4dd3b1b1261a964334118c1cdaf4912af917a3080c665e9e")
+	_check("paved_winter", _paved("Winter"), "50b7643af7380b1bd23a27001edf883c7d40d47d1c8676cf2c42b5cfebe781fd")
 
 
 func test_paved_summer_identical() -> void:

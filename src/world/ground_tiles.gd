@@ -1015,7 +1015,7 @@ static func _winter_streets(img: Image, summer: Image, rid: String, zones: Array
 	var shades := shade_grid_for(rid, Vector2i(w, h))
 	var slush_seed := _seed_of(rid, "|slush")
 	# PERF-009: raw bytes. Snow amounts 0.2 swept stone, 0.7 kerb band, 0.55 / 0.8 earth are four lookup tables.
-	var amounts := [0.2, 0.7, 0.55, 0.8]  # GFX-366: the shaded earth (was 0.3) is frozen earth, not dark smudges under the snow
+	var amounts := [0.2, 0.7, 0.72, 0.8]  # GFX-374: shaded earth 0.72 (was 0.55); GFX-366: the shaded earth (was 0.3) is frozen earth, not dark smudges under the snow
 	var ch := _byte_to_float()
 	var lut := PackedByteArray()
 	lut.resize(4 * 3 * 256)
