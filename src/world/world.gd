@@ -2701,9 +2701,10 @@ func _draw_relief(map: Dictionary) -> void:
 				var dcol: Color = look["color"]
 				dcol.a = float(look["alpha"])
 				var stone2 := Sprites.for_place("mound", str(_region.get("id", "")), _season)
-				for lr in Scenery.drift_lumps(dr, maxi(int(look["lumps"]), 1), int(it["seed"])):
-					if not winter and _draw_rock_sprite(stone2, lr):
-						continue  # GFX-330
+				var lumps := Scenery.drift_lumps(dr, maxi(int(look["lumps"]), 1), int(it["seed"]))
+				if not winter and _draw_drift_stones(lumps, int(it["seed"])):  # GFX-377
+					continue
+				for lr in lumps:
 					_draw_drift_mound(lr, int(it["seed"]) + int(lr.position.x), dcol, winter)
 
 
@@ -2872,13 +2873,17 @@ func _draw_ridge_turf(map: Dictionary, keep: Array[Rect2]) -> void:
 		var c: Vector2 = t["center"]
 		var r := Rect2(c - Vector2(float(t["rx"]), float(t["ry"])), Vector2(float(t["rx"]), float(t["ry"])) * 2.0)
 		var tone := turf.lightened(0.08) if bool(t["near"]) else turf
-		draw_colored_polygon(Scenery.shadow_blob(c + Vector2(0, 1), Vector2(float(t["rx"]) + 1.5, float(t["ry"]) + 1.5), int(t["seed"])), Color(tone.darkened(0.3), 0.3))
-		draw_colored_polygon(Scenery.shadow_blob(c, Vector2(float(t["rx"]), float(t["ry"])), int(t["seed"]) + 1), Color(tone, 0.4))
+		# GFX-377: no hard-edged oval stain: a faint wash fading into the slate, a ring of sparse blades and lichen flecks
+		draw_colored_polygon(Scenery.shadow_blob(c, Vector2(float(t["rx"]), float(t["ry"])) * 0.8, int(t["seed"]) + 1), Color(tone, 0.1))
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(t["seed"])
-		for i in 7:
-			var q := (c + Vector2(rng.randf_range(-r.size.x, r.size.x), rng.randf_range(-r.size.y, r.size.y)) * 0.4).floor()
-			draw_rect(Rect2(q, Vector2(1, 2)), tone.lightened(0.18))
+		for i in 12:
+			var q := (c + Vector2(rng.randf_range(-r.size.x, r.size.x), rng.randf_range(-r.size.y, r.size.y)) * 0.42).floor()
+			if i % 4 == 3:  # a lichen fleck
+				draw_rect(Rect2(q, Vector2(2, 1)), Color("8f9a78", 0.7))
+			else:  # a grass blade pair
+				draw_rect(Rect2(q, Vector2(1, 2)), tone.lightened(0.22))
+				draw_rect(Rect2(q + Vector2(2, 1), Vector2(1, 2)), tone.lightened(0.12))
 
 
 ## GFX-159: a ridge patch: lichen = clumps of small greenish spots, rust = soft smudge, shale = angular dark plates with a lit edge.
@@ -3116,7 +3121,11 @@ func _draw_rock_cluster(r: Rect2, seed_value: int, big: bool) -> bool:
 	for m in members:
 		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
 		# GFX-357, GFX-373: the smaller stones and every second one of a group use the second pack stone, so a row is never identical copies
-		draw_texture_rect(alt if (alt != null and (m.size.x < full or mi % 2 == 1)) else tex, m, false)
+		if alt != null and (m.size.x < full or mi % 2 == 1):  # GFX-377: the second stone at its own integer scale, never stretched into the slot
+			var asz := alt.get_size() * float(maxi(1, int(minf(m.size.x / alt.get_size().x, m.size.y / alt.get_size().y))))
+			draw_texture_rect(alt, Rect2(Vector2(m.get_center().x - asz.x / 2.0, m.end.y - asz.y), asz), false)
+		else:
+			draw_texture_rect(tex, m, false)
 		mi += 1
 	return true
 
@@ -3137,6 +3146,21 @@ func _draw_rock_strip(r: Rect2, seed_value: int = 0) -> bool:
 		_draw_rock_sprite(tex, Rect2(x, r.position.y, w, r.size.y), Scenery.rock_strip_shift(seed_value, i))
 		x += w
 		i += 1
+	return true
+
+
+## GFX-377: a remnant drift outside winter as staggered pack stones (Scenery.drift_stone_plan), a contact shadow under each.
+## False without the mound sprite, so the green mounds stay as the fallback.
+func _draw_drift_stones(lumps: Array[Rect2], seed_value: int) -> bool:
+	var rid := str(_region.get("id", ""))
+	var stone := Sprites.for_place("mound", rid, _season)
+	if stone == null:
+		return false
+	var alt := Sprites.for_place("decor_stone_alt", rid, _season)
+	for sp: Dictionary in Scenery.drift_stone_plan(lumps, seed_value):
+		var sr: Rect2 = sp["rect"]
+		PlaceArt.contact_shadow(self, Vector2(sr.get_center().x, sr.end.y), minf(sr.size.x, 24.0))
+		_draw_rock_sprite(alt if (bool(sp["alt"]) and alt != null) else stone, sr)
 	return true
 
 
@@ -3200,10 +3224,9 @@ func _draw_crags(map: Dictionary) -> void:
 			var a := 0.95 if winter else float(look["alpha"]) * 0.8
 			var dcol: Color = look["color"]
 			var parts: Array[Rect2] = Scenery.drift_lumps(dr, int(look["lumps"]), int(it["seed"]))
-			var stone := Sprites.for_place("mound", str(_region.get("id", "")), _season)
+			if not winter and _draw_drift_stones(parts, int(it["seed"])):
+				continue  # GFX-330/377: staggered pack stones instead of a green blob or an even row
 			for pr in parts:
-				if not winter and _draw_rock_sprite(stone, pr):
-					continue  # GFX-330: a pack stone instead of a green blob
 				_draw_drift_mound(pr, int(it["seed"]) + int(pr.position.x), Color(0.91, 0.94, 0.97, a) if winter else Color(dcol, a), winter)
 
 
@@ -4206,6 +4229,11 @@ func _draw_decor(d: Dictionary) -> void:
 		var z := float(maxi(1, roundi(Sprites.scale() * k)))
 		if d["kind"] == "rock":
 			z = float(Sprites.scale())  # GFX-334: a pack rock never grows past the pixel scale (no 4x outlined blobs)
+			if k < 1.2:  # GFX-377: the small stones of a group are the second pack stone at 1x, so a group has real size variety
+				var small := Sprites.for_place("decor_stone_alt", str(_region.get("id", "")), _season)
+				if small != null:
+					tex = small
+					z = 1.0
 		var sz := tex.get_size() * z
 		draw_texture_rect(tex, Rect2(p - Vector2(sz.x / 2.0, sz.y), sz), false)
 		return

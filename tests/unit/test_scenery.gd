@@ -1342,6 +1342,29 @@ func test_rock_clusters_never_form_a_straight_row() -> void:
 				assert_true(hi - lo >= 4.0, "seed %d rect %s: %d stones within %.1f px" % [seed_value, r, ms.size(), hi - lo])
 
 
+## GFX-377: decor rock groups keep 26 px between neighbours (no overlapping row) and never put 3 on one base line.
+func test_rock_group_members_are_staggered() -> void:
+	var out: Array[Dictionary] = [{"pos": Vector2(100, 100)}, {"pos": Vector2(130, 102)}]
+	assert_false(Scenery._rock_staggered(out, Vector2(110, 120), 2), "too close to the first")
+	assert_false(Scenery._rock_staggered(out, Vector2(160, 103), 2), "a third stone on the line")
+	assert_true(Scenery._rock_staggered(out, Vector2(160, 118), 2), "clear and off the line")
+	assert_true(Scenery._rock_staggered(out, Vector2(100, 100), 0), "an empty group accepts anything")
+
+
+## GFX-377: a ridge look's front stones are at most 3, deterministic, and never share one base line.
+func test_ridge_front_stones_staggered() -> void:
+	var sprite := Vector2(29, 27)
+	for sd in 60:
+		var r := Rect2(-85, 0, 170, 50)
+		var plan := Scenery.ridge_front_stones(r, sprite, 2, sd)
+		assert_eq(plan, Scenery.ridge_front_stones(r, sprite, 2, sd), "deterministic")
+		assert_true(plan.size() >= 1 and plan.size() <= 3, "1-3 stones")
+		for i in plan.size():
+			for j in range(i + 1, plan.size()):
+				var dy := absf((plan[i]["rect"] as Rect2).end.y - (plan[j]["rect"] as Rect2).end.y)
+				assert_true(dy >= 5.0, "seed %d: stones %d and %d on one base line (%.1f)" % [sd, i, j, dy])
+
+
 ## GFX-357: terrace ledge stones are seeded, two variants, never a continuous row.
 func test_ledge_stones_stable_and_irregular() -> void:
 	var poly := PackedVector2Array([Vector2(0, 0), Vector2(100, 0), Vector2(100, 20), Vector2(0, 20)])

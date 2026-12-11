@@ -420,6 +420,34 @@ static func undergrowth(region: Dictionary, decor: Array[Dictionary]) -> Array[D
 	return out
 
 
+## GFX-377: the stones in front of a ridge look's boulder: at most 3 of rock_cluster's members, widened apart and given distinct
+## base lines (0, -8 and +6 px, shifted by the seed), so the outcrop never reads as an even row. Rects stay inside `r` vertically
+## only when there is room; returns [{rect: Rect2, alt: bool}] (every second one is the small second stone).
+static func ridge_front_stones(r: Rect2, sprite: Vector2, max_scale: int, seed_value: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var members := rock_cluster(r, sprite, max_scale, seed_value)
+	var lifts: Array[float] = [0.0, 8.0, 16.0]
+	var off := absi(hash([seed_value, "ridge_front"])) % 3
+	for i in mini(members.size(), 3):
+		var m: Rect2 = members[i]
+		m.position.y = r.end.y - m.size.y - lifts[(i + off) % 3]
+		out.append({"rect": m, "alt": i % 2 == 1})
+	return out
+
+
+## GFX-377: a new rock of a group keeps 26 px from the group's earlier rocks (the last `count` of `out`) and never joins two others
+## on one base line (within 6 px in y), so a group is never an even row.
+static func _rock_staggered(out: Array[Dictionary], pos: Vector2, count: int) -> bool:
+	var level := 0
+	for i in range(maxi(out.size() - count, 0), out.size()):
+		var q: Vector2 = out[i]["pos"]
+		if q.distance_to(pos) < 26.0:
+			return false
+		if absf(q.y - pos.y) < 6.0:
+			level += 1
+	return level < 2
+
+
 ## GFX-053: a group of 3-6 rocks in 2-3 sizes (scale 0.7..1.9) around a clear centre; returns how many were placed.
 static func _place_rock_group(out: Array[Dictionary], cfg: Dictionary, color: Color, budget: int, size: Vector2,
 		blocked: Array[Rect2], spots: Array[Vector2], rng: RandomNumberGenerator) -> int:
@@ -440,7 +468,7 @@ static func _place_rock_group(out: Array[Dictionary], cfg: Dictionary, color: Co
 	for i in want:
 		for attempt in TRIES:
 			var pos := centre + Vector2.from_angle(rng.randf_range(0.0, TAU)) * rng.randf_range(0.0, ROCK_CLUSTER_RADIUS)
-			if pos.x > EDGE and pos.y > EDGE and pos.x < size.x - EDGE and pos.y < size.y - EDGE and is_clear(pos, blocked, spots):
+			if pos.x > EDGE and pos.y > EDGE and pos.x < size.x - EDGE and pos.y < size.y - EDGE and is_clear(pos, blocked, spots) and _rock_staggered(out, pos, placed):
 				var item := _decor_item("rock", pos, color, cfg, rng)
 				item["scale"] = float(sizes[rng.randi_range(0, 2)]) if i > 0 else 1.9
 				out.append(item)
@@ -2569,6 +2597,27 @@ static func drift_lumps(r: Rect2, lumps: int, seed_value: int) -> Array[Rect2]:
 		var h := r.size.y * rng.randf_range(0.7, 1.0)
 		out.append(Rect2(x, r.end.y - h, w, h))
 		x += w + (gap_list[i] if i < n - 1 else 0.0)
+	return out
+
+
+## GFX-377: the pack stones of a remnant drift outside winter: `lumps` (drift_lumps) with a seeded stagger so no two neighbours share
+## a base line: every stone is lifted or dropped a few px, one in four goes missing (when 4+), alternate stones use the second
+## sprite (`alt`). Returns [{rect: Rect2, alt: bool}]; never 3 stones on one base line.
+static func drift_stone_plan(lumps: Array[Rect2], seed_value: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, "drift_stone_plan"])
+	var lifts: Array[float] = [0.0, 7.0, 14.0, 3.5, 10.5]  # 3.5 px apart: a base line is never shared by three
+	var off := rng.randi_range(0, 4)
+	var skip := rng.randi_range(0, lumps.size() - 1) if lumps.size() >= 4 else -1
+	for i in lumps.size():
+		if i == skip:
+			continue
+		var lift: float = lifts[(i + off) % 5]
+		var r: Rect2 = lumps[i]
+		r.position.y -= lift
+		r.position.x += rng.randf_range(-3.0, 3.0)
+		out.append({"rect": r, "alt": (i + off) % 2 == 1})
 	return out
 
 

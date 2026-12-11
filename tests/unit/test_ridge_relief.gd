@@ -116,6 +116,22 @@ func test_drift_lumps_have_gaps() -> void:
 			assert_true(gap >= 3.99 and gap <= 10.01, "4-10 px gaps")
 
 
+## GFX-377: remnant-drift pack stones are staggered: never 3 on one base line, deterministic, at most one dropped.
+func test_drift_stone_plan_never_forms_a_row() -> void:
+	for sd in 80:
+		for n in [3, 4, 5]:
+			var lumps := Scenery.drift_lumps(Rect2(0, 0, 165, 22), n, sd)
+			var plan := Scenery.drift_stone_plan(lumps, sd)
+			assert_eq(plan, Scenery.drift_stone_plan(lumps, sd), "deterministic")
+			assert_true(plan.size() >= n - 1 and plan.size() <= n, "at most one dropped")
+			for a in plan:
+				var same := 0
+				for b in plan:
+					if absf((a["rect"] as Rect2).end.y - (b["rect"] as Rect2).end.y) < 3.0:
+						same += 1
+				assert_true(same < 3, "seed %d n %d: %d stones on one line" % [sd, n, same])
+
+
 func test_crag_outline_tapers() -> void:
 	var r := Rect2(0, 0, 100, 50)
 	for sd in 20:

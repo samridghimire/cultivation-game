@@ -28,11 +28,18 @@ func draw_generated_art() -> bool:
 	var sd := hash(display_name)
 	var back := Rect2(-big.get_size().x / 2.0, -size.y / 2.0, big.get_size().x, size.y * 0.55)
 	var front := Rect2(-size.x / 2.0, 0.0, size.x, size.y / 2.0)
-	for part: Array in [[back, big], [front, small]]:
-		var tex: Texture2D = part[1]
-		for m in Scenery.rock_cluster(part[0], tex.get_size(), Sprites.scale(), sd):
-			PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
-			draw_texture_rect(tex, m, false)
+	for m in Scenery.rock_cluster(back, big.get_size(), Sprites.scale(), sd):
+		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
+		draw_texture_rect(big, m, false)
+	var alt := Sprites.for_place("decor_stone_alt", region_id, season)
+	for st: Dictionary in Scenery.ridge_front_stones(front, small.get_size(), Sprites.scale(), sd):  # GFX-377: staggered, two stones
+		var m: Rect2 = st["rect"]
+		var tex: Texture2D = alt if (bool(st["alt"]) and alt != null) else small
+		if tex == alt:  # the second stone at its own integer scale, never stretched into the slot
+			var asz := alt.get_size() * float(maxi(1, int(minf(m.size.x / alt.get_size().x, m.size.y / alt.get_size().y))))
+			m = Rect2(Vector2(m.get_center().x - asz.x / 2.0, m.end.y - asz.y), asz)
+		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
+		draw_texture_rect(tex, m, false)
 	return true
 
 
