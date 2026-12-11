@@ -7,7 +7,7 @@ extends SceneTree
 ## Days are counted from the day the character joined (a mortal cannot join before the first breakthrough, so "day 0" is that day); "reported" is days after joining.
 ## SIM-029: also prints, per seed, the day (after joining, checked at each month end) each SECT-035 goal row (report, lecture, mission, rank 1)
 ## was first seen done, or "never" with the hints player's top hint line at the end of the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/sect_year.gd -- [seeds] [days] [--sects=a,b,c] [--contest-odds] [--ladder-report] [--no-contest]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/sect_year.gd -- [seeds] [days] [--sects=a,b,c] [--contest-odds] [--ladder-report] [--week-trace] [--no-contest]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const DEFAULT_SECTS: Array[String] = ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]
@@ -42,7 +42,8 @@ func _run() -> void:
 	FirstHour.injury_report = injury_rep
 	var injury_trace := args.has("--injury-trace")  # SIM-098: also print the weekly actions during each injury that lasted 60+ days
 	var found_rep := args.has("--foundation-report")  # SIM-100: weeks per activity and region before/after Foundation
-	FirstHour.record_weeks = injury_trace or found_rep
+	var week_trace_rep := args.has("--week-trace")  # SIM-124: print every week (day, region, act, card line, top hint) up to day 400
+	FirstHour.record_weeks = injury_trace or found_rep or week_trace_rep
 	var month_rep := args.has("--month-report")  # SIM-101: per month at rank 1+: board, card lines, missions, away days, contribution per source
 	var months := int(ceil(days / 30.0))
 	for sect_id in sects:
@@ -165,6 +166,10 @@ func _run() -> void:
 			var out: Dictionary = FirstHour.play(gs, clock, s, months, false, hook)
 			if injury_rep:
 				_print_injuries(sect_id, s, days, injury_trace)
+			if week_trace_rep:
+				for w: Dictionary in FirstHour.week_trace:
+					if int(w["day"]) <= 400:
+						print("      wk d%d %s realm %d stones %s: %s | %s | top %s" % [int(w["day"]), w.get("region", "?"), int(w.get("realm", 0)), str(w.get("stones", "?")), w["acted"], String(w.get("line", "")).substr(0, 70), str(w.get("top", "")).substr(0, 160)])
 			if found_rep:
 				_print_foundation_weeks(sect_id, s, gs)
 			var joined: int = int(out["sect_day"]) - day0 if int(out["sect_day"]) >= 0 else -1

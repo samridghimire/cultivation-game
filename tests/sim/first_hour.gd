@@ -2630,7 +2630,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# friend and sect errands (practising from day 15 delayed the first Friend by ~55 days).
 		if acted == "" and day >= 120 and day - int(done.get("last_practise_day", -999)) >= 21:
 			for line: String in steps:
-				if line.begins_with("Practise ") and line.contains(" on the Techniques screen"):
+				if line.begins_with("Practise ") and line.contains(" on the Techniques"):
 					acted = _act_on_hint(gs, c, done, line, day)
 					if acted != "":
 						acted_line = line
@@ -3700,7 +3700,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		# QA-237: the goal names the first hop out of the village; the player travels there.
 		_walk_to(gs, c, "misty_forest")
 		return "travel" if gs.get_node("/root/GameClock").total_days != day_before else ""
-	if line.begins_with("Practise ") and line.contains(" on the Techniques screen"):
+	if line.begins_with("Practise ") and line.contains(" on the Techniques"):
 		var practise_id := Techniques.practice_pick(c, gs.data)
 		if practise_id == "":
 			return ""
