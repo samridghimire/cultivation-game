@@ -556,6 +556,8 @@ func _rebuild() -> void:
 	_sell_tab.set_pressed_no_signal(_selling)
 	var buys := not (_stock_tags.is_empty() and _buy_tags.is_empty())
 	_sell_tab.disabled = not buys
+	UIStyle.style_tab(_buy_tab, not _selling)
+	UIStyle.style_tab(_sell_tab, _selling)
 	_sell_tab.tooltip_text = "This merchant buys nothing." if not buys else ""
 	for child in _list.get_children():
 		_list.remove_child(child)
@@ -573,6 +575,7 @@ func _rebuild() -> void:
 		tb.name = "Cat" + cat.replace(" ", "").replace("&", "")
 		tb.toggle_mode = true
 		tb.set_pressed_no_signal(cat == _category)
+		UIStyle.style_tab(tb, cat == _category)
 		_cat_row.add_child(tb)
 	var ids := filter_by_category(data, all_ids, _category)
 	_refresh_sell_all()

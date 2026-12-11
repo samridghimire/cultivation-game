@@ -88,3 +88,32 @@ func test_nine_slice_centres_are_plain() -> void:
 				if not img.get_pixel(x, y).is_equal_approx(first):
 					plain = false
 		assert_true(plain, "%s: 9-slice centre is one colour" % key)
+
+
+## GFX-364: every tab row (journal, inventory, shop Buy/Sell and categories) uses style_tab's plank, and unselected tabs are
+## never dimmed by a modulate.
+func test_every_tab_row_uses_style_tab() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs: Node = root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Tabber", gs.data, seeded_rng()))
+	var plain := UIStyle.wood_box("ui_tab")
+	var lit := UIStyle.wood_box("ui_tab_selected")
+	var j := JournalScreen.new()
+	root.add_child(j)
+	j.open()
+	j.set_page("journal")
+	for tab in j._tabs.get_children():
+		var b := tab as Button
+		assert_eq(b.modulate, Color.WHITE, "%s not dimmed" % b.name)
+		var tex := (b.get_theme_stylebox("normal") as StyleBoxTexture).texture
+		var want := lit.texture if b.name == "Tab_journal" else plain.texture
+		assert_true(tex == want, "journal tab %s on the right plank" % b.name)
+	j.queue_free()
+	var shop := ShopScreen.new()
+	root.add_child(shop)
+	shop.open("Merchant Sun")
+	assert_true((shop._buy_tab.get_theme_stylebox("normal") as StyleBoxTexture).texture == lit.texture, "Buy selected")
+	assert_true((shop._sell_tab.get_theme_stylebox("normal") as StyleBoxTexture).texture == plain.texture, "Sell plain")
+	for tb in shop._cat_row.get_children():
+		assert_true((tb as Button).get_theme_stylebox("normal") is StyleBoxTexture, "%s is a tab plank" % tb.name)
+	shop.queue_free()

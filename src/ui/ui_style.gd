@@ -164,11 +164,19 @@ static func wood_box(key: String, margin_x: float = 10.0, margin_y: float = 4.0)
 
 ## GFX-359: gives a tab button the wood tab skin (the selected one the lighter plank); no-op when the keys do not resolve.
 static func style_tab(b: Button, selected: bool) -> void:
+	# GFX-364: one rule for every tab: unselected = plain plank, selected = lighter plank, disabled = disabled plank.
+	# Focus keeps the theme's accent outline (the "focus" stylebox is not overridden here).
 	var box := wood_box("ui_tab_selected" if selected else "ui_tab")
 	if box == null:
 		return
+	b.modulate = Color.WHITE
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		b.add_theme_stylebox_override(state, box)
+	for c in ["font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, WOOD_TEXT)
+	var dis := wood_box("ui_button_disabled")
+	if dis != null:
+		b.add_theme_stylebox_override("disabled", dis)
 
 
 ## GFX-359: Button (and so the tab buttons) in the wood skin when the keys resolve; the default flat boxes otherwise.
