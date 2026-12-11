@@ -7,6 +7,7 @@ extends PanelContainer
 signal closed
 
 const PRACTICE_DAYS: Array[int] = [7, 30]
+const BADGE_WIDTH := 96.0
 const KIND_NAMES := {"cultivation": "Cultivation Art", "combat": "Combat Art", "body": "Body Tempering", "method": "Cultivation Method"}
 
 var _list: VBoxContainer
@@ -24,7 +25,7 @@ var _selected := ""
 
 func _init() -> void:
 	add_theme_stylebox_override("panel", UIStyle.panel_style())
-	custom_minimum_size = Vector2(760, 0)
+	custom_minimum_size = Vector2(920, 0)
 	visible = false
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -35,7 +36,7 @@ func _init() -> void:
 	columns.add_theme_constant_override("separation", 16)
 	box.add_child(columns)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(300, 360)
+	scroll.custom_minimum_size = Vector2(420, 360)  # GFX-370: about 45% of the panel
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	columns.add_child(scroll)
 	_list = VBoxContainer.new()
@@ -43,10 +44,12 @@ func _init() -> void:
 	scroll.add_child(_list)
 
 	var details := VBoxContainer.new()
-	details.custom_minimum_size = Vector2(420, 0)
+	details.custom_minimum_size = Vector2(440, 0)
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_theme_constant_override("separation", 8)
 	columns.add_child(details)
 	_name = UIStyle.label("", 20, UIStyle.ACCENT)
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # GFX-370: the full name lives here
 	details.add_child(_name)
 	_info = UIStyle.label("", 14, Color(0.7, 0.7, 0.7))
 	details.add_child(_info)
@@ -64,7 +67,7 @@ func _init() -> void:
 	_payoff.visible = false
 	details.add_child(_payoff)
 	_xp_bar = ProgressBar.new()
-	_xp_bar.custom_minimum_size = Vector2(400, 14)
+	_xp_bar.custom_minimum_size = Vector2(420, 14)
 	_xp_bar.show_percentage = false
 	details.add_child(_xp_bar)
 	_actions = HFlowContainer.new()
@@ -140,10 +143,10 @@ func _rebuild() -> void:
 	if not methods.has(_selected) and not ids.has(_selected):
 		_selected = (methods + ids)[0] if not (methods + ids).is_empty() else ""
 	if not methods.is_empty():
-		_list.add_child(UIStyle.label("Cultivation Methods", 16, Color(0.75, 0.75, 0.75)))
+		_add_header("Methods", methods.size())
 		for tech_id in methods:
 			_add_entry(tech_id)
-		_list.add_child(UIStyle.label("Techniques", 16, Color(0.75, 0.75, 0.75)))
+		_add_header("Techniques", ids.size())
 	if ids.is_empty():
 		_add_hint("You know no techniques. Manuals can be bought or found while exploring.")
 	var fighting := combat_hint(p, data, GameState.current_region)
@@ -167,6 +170,13 @@ static func combat_hint(c: CharacterData, data: GameData, region_id: String) -> 
 	return Guidance.first_combat_hint(c, data, region_id)
 
 
+## GFX-370: a small section header with the group's count ("Methods 1").
+func _add_header(title: String, count: int) -> void:
+	var l := UIStyle.label("%s  %d" % [title, count], 16, Color(0.75, 0.75, 0.75))
+	l.name = "Header" + title
+	_list.add_child(l)
+
+
 func _add_hint(text: String) -> void:
 	var hint := UIStyle.label(text, 16, Color(0.7, 0.7, 0.7))
 	hint.name = "Hint%d" % _list.get_child_count()
@@ -182,11 +192,13 @@ func _add_entry(tech_id: String) -> void:
 	var suffix := "Lv %d" % Techniques.level(p, tech_id) if Techniques.knows(p, tech_id) else "(manual)"
 	if def.is_method() and Techniques.main_method(p, data) == tech_id:
 		suffix = "(main)" if not Techniques.knows(p, tech_id) else suffix + "  (main)"
-	var b := UIStyle.button("%s  %s" % [def.name, suffix], _select.bind(tech_id))
+	var b := UIStyle.button(def.name, _select.bind(tech_id))
 	b.name = tech_id
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.icon = kind_icon(def)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # long names wrap instead of being cut
+	b.clip_text = true  # GFX-370: one line per row, the full name is in the detail header
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.tooltip_text = def.name
 	b.custom_minimum_size = Vector2(0, 40)
 	var frac := practice_fraction(p, data, tech_id)
 	if frac >= 0.0:
@@ -203,6 +215,18 @@ func _add_entry(tech_id: String) -> void:
 		bar.offset_bottom = -3.0
 		b.add_child(bar)
 	UIStyle.style_list_row(b)  # GFX-367
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:  # room for the badge on the right
+		var box := b.get_theme_stylebox(state).duplicate() as StyleBox
+		box.content_margin_right = BADGE_WIDTH
+		b.add_theme_stylebox_override(state, box)
+	var badge := UIStyle.label(suffix, 14, UIStyle.WOOD_TEXT)
+	badge.name = "Badge"
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	badge.offset_left = -BADGE_WIDTH
+	badge.offset_right = -8.0
+	b.add_child(badge)
 	b.toggle_mode = true
 	b.button_pressed = tech_id == _selected
 	b.focus_entered.connect(_select.bind(tech_id))

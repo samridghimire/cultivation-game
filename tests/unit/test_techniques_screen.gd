@@ -60,7 +60,8 @@ func test_screen_marks_main_method_and_switches() -> void:
 	screen._rebuild()
 	assert_eq(screen._selected, "verdant_spring_method", "main method preselected")
 	var main_entry := screen._list.get_node("verdant_spring_method") as Button
-	assert_true(main_entry.text.ends_with("(main)"), main_entry.text)
+	assert_true((main_entry.get_node("Badge") as Label).text.ends_with("(main)"), "badge shows the main marker")
+	assert_eq(main_entry.text, data().techniques["verdant_spring_method"].name, "row text is the name only")
 	assert_true(screen._actions.get_node_or_null("SetMain") == null, "no switch button for the main method")
 	screen._select(data().starter_method)
 	var set_main := screen._actions.get_node("SetMain") as Button
@@ -163,3 +164,26 @@ func test_practice_fraction_and_kind_glyphs() -> void:
 	assert_eq(TechniquesScreen.kind_glyph(data().techniques["blood_shadow_flight"]), "movement")
 	assert_eq(TechniquesScreen.kind_glyph(data().techniques["bone_armor_scripture"]), "defense")
 	assert_true(TechniquesScreen.kind_icon(data().techniques["iron_fist"]) != null)
+
+
+## GFX-370: every row is one line: the longest technique name is clipped with an ellipsis, with headers carrying counts.
+func test_rows_one_line_with_badge_and_section_counts() -> void:
+	var gs := _root().get_node("GameState")
+	var c := new_character()
+	var longest := ""
+	for id in data().techniques:
+		var n: String = data().techniques[id].name
+		if n.length() > longest.length():
+			longest = n
+	gs.start_session(c)
+	var screen := TechniquesScreen.new()
+	screen._rebuild()
+	assert_true(screen._list.get_node_or_null("HeaderMethods") != null, "methods header")
+	assert_true((screen._list.get_node("HeaderMethods") as Label).text.ends_with("%d" % TechniquesScreen.method_ids(c, data()).size()))
+	var font := ThemeDB.fallback_font
+	var row_w: float = screen._list.get_parent().custom_minimum_size.x - TechniquesScreen.BADGE_WIDTH - 30.0
+	for child in screen._list.get_children():
+		if child is Button:
+			assert_true((child as Button).clip_text, "rows clip")
+	assert_true(font.get_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > 0.0 and row_w > 200.0)
+	screen.free()
