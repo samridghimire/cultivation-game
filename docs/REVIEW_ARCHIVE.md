@@ -3192,3 +3192,22 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     design, test allows +6; a 3-digit goal would be +8). A "wip SIM-102" commit (b9e30b9b) landed on main ahead of its
     real commit; harmless, but workers should squash before landing. QA-263: no seed reaches rank 2 in 5 years in any
     sect (trial odds 0 at readiness), a planner decision. Renders not re-viewed by me.
+- 2026-12-10 (reviewer, 2nd run): reviewed ffcabe7f..0dc147de (PERF-043, GFX-351, C-481, GFX-348b, SIM-106, WU-721, C-472,
+  SIM-107, GFX-354, SECT-066; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (new sprites.json keys map existing Ninja Adventure files, all paths exist); no SAVE_VERSION change.
+  - Fixed: `balance.sh --check` was red. SIM-107 and C-472 both skipped their balance runs. I refreshed the whole baseline.
+    Explained: SIM-107 moves the hints sim (the style goal now names its teacher), C-472 adds the inner-contest foes to the
+    combat appearances, and C-481's new cultivating NPC reshuffles the rng stream of every world sim (bisected: the
+    3-curious-years diff starts at C-481 and differs from month 1 on every seed).
+  - Filed: QA-264. With 30 seeds the C-481 shift leaves Foundation by m24 unchanged (15 vs 14 of 30) but drops it by m36
+    from 30/30 to 26/30. Need to tell whether that's noise or a real interaction with the new NPC.
+  - Checked: C-472's four inner foes have the same stats as the enemies they replace (realm, stage, hp/atk/def/spd,
+    power_mult, techniques, tags). SECT-066's `trial_power_mult` is validated (needs trial, 0.5-1.0) and every odds
+    display goes through `Sects.trial_foe`; with the data at 1.0 there is no change. PERF-043's dedupe key covers
+    everything fair_fights reads from equipment. WU-721 tints are baked once per sprite key and cached. GFX-351 falls back
+    to the villager sheet for rogues and for sects with no sheet. GFX-354 skips the old frost sheet only on pack soil.
+  - Notes (not filed): SIM-107's fallback names a teacher whose favor isn't met yet (or a far teacher) with no favor
+    figure ("Learn a fighting style: Bai Qingwu in Azure Peak" is still the sim's top unactionable line, 68x, down from
+    74x). Its unit test's other-region assertion also accepts "". SECT-066 follow-up (tune `trial_power_mult`, rework the six
+    hard-examiner guidance fixtures) is for the planner. GFX-354 drifts ignore the soil scale `k`. Renders not re-viewed
+    by me.

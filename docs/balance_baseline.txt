@@ -1879,7 +1879,7 @@ Hints player: 520 weeks, 268 meditated with nothing to act on (0 of them prepari
   unactionable x66: Treat your injuries: the Hermit Physician
   unactionable x52: Sit with Bai Qingwu
   acted x30: Lecture at the Azure Cloud Hall: this
-  acted x20: Become friends: lend Bai Qingwu a hand N/N
+  acted x20: Become friends: lend Bai Qingwu N/N
   acted x20: Sect mission ready: Escort Mortal Villagers (N contribution to the nex
   acted x12: Sect mission ready: Chase Off the Crag Goat (N contribution to the nex
   acted x12: Treat your injuries: the Hermit Physician
@@ -1949,7 +1949,7 @@ Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days 
 
 Sect year: azure_cloud_sect (home azure_peak), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-       contests (SIM-093): joined d55, entered on days [427], rounds won 2/3, worst-round odds in 100 at entry [100], rank 1 never
+       contests (SIM-093): joined d55, entered on days [427], rounds won 2/3, worst-round odds in 100 at entry [0], rank 1 never
   1          53         4         5          355         0         0        24/0         0      55
        goal rows (day after joining, month-end check): report 67, lecture 67, mission 32, rank 1 never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
        contests (SIM-093): joined d30, entered on days [84, 421], rounds won 4/5, worst-round odds in 100 at entry [0, 100], rank 1 on day 393 after joining
@@ -1963,27 +1963,28 @@ Sect year: azure_cloud_sect (home azure_peak), hints player, 730 days
 
 Sect year: blood_lotus_sect (home withered_bone_marsh), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-       contests (SIM-093): joined d24, entered on days [151, 511], rounds won 3/5, worst-round odds in 100 at entry [32, 99], rank 1 never
-  1           0         4         5          300         0         0        25/0         0      24
-       goal rows (day after joining, month-end check): report 0, lecture 91, mission 0, rank 1 never  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 29 days (level 1 now). Each level raises your odds in a fight.
-       contests (SIM-093): joined d24, entered on days [151, 511], rounds won 4/5, worst-round odds in 100 at entry [36, 100], rank 1 on day 489 after joining
-  2           0         4        12          685         0         0        25/0        25      24
-       goal rows (day after joining, month-end check): perk never, rank_mission never, realm 493, contribution never  | top hint: Home to Qingshi (9d): Winter task: Land 2 Silver Carp
-       contests (SIM-093): joined d24, entered on days [151, 511], rounds won 3/5, worst-round odds in 100 at entry [17, 100], rank 1 never
-  3           0         4         7          335         0         0        25/0         0      24
-       goal rows (day after joining, month-end check): report 0, lecture 84, mission 0, rank 1 never  | top hint: Become friends: lend Old Monster Gui a hand (sorting scrolls, 1 day, favor 29/40).
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [-1, 513, -1]
-  rank 1 (contest champion): 1/3 seeds, median day after joining 489, days [-1, 489, -1]
+       contests (SIM-093): joined d24, entered on days [151, 511], rounds won 4/5, worst-round odds in 100 at entry [32, 99], rank 1 on day 489 after joining
+  1           0         4        30         1940         0         0        25/0        35      24
+       goal rows (day after joining, month-end check): perk 500, rank_mission never, realm never, contribution 668  | top hint: Home to Qingshi (9d): Spring task: Gather 3 Village Mugwort
+  [SECT-036] day 587: trial odds 0 in 100
+       contests (SIM-093): joined d24, entered on days [151, 511], rounds won 6/6, worst-round odds in 100 at entry [36, 100], rank 1 on day 129 after joining
+  2           0         4        42         2350         0         1        25/0        95      24
+       goal rows (day after joining, month-end check): perk 363, rank_mission never, realm 563, contribution 335  | top hint: Practise Iron Fist on the Techniques screen: level 2 in about 25 days (level 1 now). Each level raises your odds in a fight.
+       contests (SIM-093): joined d24, entered on days [151, 511], rounds won 4/6, worst-round odds in 100 at entry [0, 0], rank 1 never
+  3           0         4         7          355         0         0        25/0         0      24
+       goal rows (day after joining, month-end check): report 0, lecture 84, mission 0, rank 1 never  | top hint: Home to Qingshi (9d): Winter task: Land 2 Silver Carp
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [513, 153, -1]
+  rank 1 (contest champion): 2/3 seeds, median day after joining 489, days [489, 129, -1]
 
 Sect year: myriad_treasure_pavilion (home fallen_star_market), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
        contests (SIM-093): joined d30, entered on days [241, 601], rounds won 4/4, worst-round odds in 100 at entry [90, 99], rank 1 on day 212 after joining
   1          57         4        40         2640         0         1        25/0       136      30
        goal rows (day after joining, month-end check): perk 506, realm never, contribution 466  | top hint: Home to Qingshi (10d): Spring task: Gather 3 Village Mugwort
-       contests (SIM-093): joined d30, entered on days [241, 611], rounds won 3/4, worst-round odds in 100 at entry [83, 100], rank 1 on day 212 after joining
+       contests (SIM-093): joined d30, entered on days [241, 611], rounds won 3/4, worst-round odds in 100 at entry [83, 0], rank 1 on day 212 after joining
   2          64         4        37         2575         0         1        25/0       128      30
        goal rows (day after joining, month-end check): perk 290, rank_mission never, realm never, contribution 525  | top hint: Good for practice: work on Basic Breathing Method.
-       contests (SIM-093): joined d55, entered on days [241, 615], rounds won 2/4, worst-round odds in 100 at entry [61, 100], rank 1 never
+       contests (SIM-093): joined d55, entered on days [241, 615], rounds won 2/4, worst-round odds in 100 at entry [0, 0], rank 1 never
   3          57         4         5          375         0         0        24/0         0      55
        goal rows (day after joining, month-end check): report 71, lecture 71, mission 34, rank 1 never  | top hint: Home to Qingshi (10d): Winter task: Land 2 Silver Carp
   first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [242, 242, -1]
@@ -2008,8 +2009,8 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
       met 154 foes in all, evaded 15; stage by month 3/6/12: 0/0/0; 139 fights rated <50%: 37, 50-75%: 10, 75-95%: 11, >95%: 81
   azure_peak rogue                  5     2     3      0      0     172      1
       met 99 foes in all, evaded 26; stage by month 3/6/12: 0/0/1; 81 fights rated <50%: 12, 50-75%: 9, 75-95%: 22, >95%: 38
-  azure_peak sect                  15     4     1      1      0     213      1
-      met 197 foes in all, evaded 22; stage by month 3/6/12: 0/1/1; 178 fights rated <50%: 24, 50-75%: 10, 75-95%: 18, >95%: 126
+  azure_peak sect                  14     4     1      1      0     193      1
+      met 198 foes in all, evaded 21; stage by month 3/6/12: 0/1/1; 180 fights rated <50%: 25, 50-75%: 12, 75-95%: 18, >95%: 125
   withered_bone_marsh rogue        11     3     2      1      0     468      1
       met 125 foes in all, evaded 28; stage by month 3/6/12: 0/0/1; 97 fights rated <50%: 11, 50-75%: 8, 75-95%: 33, >95%: 45
   withered_bone_marsh sect         20     3     1      1      0     782      1
@@ -2018,10 +2019,10 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
       met 86 foes in all, evaded 11; stage by month 3/6/12: 0/1/2; 81 fights rated <50%: 3, 50-75%: 3, 75-95%: 14, >95%: 61
   myriad_peaks_ridge sect          19     1     0      0      0     821      2
       met 183 foes in all, evaded 8; stage by month 3/6/12: 0/1/2; 181 fights rated <50%: 10, 50-75%: 5, 75-95%: 15, >95%: 151
-  median of all runs: won 9 lost 2 fled 0 injuries 0 lives 0 stones 205 stage 0
-  runs with no artifact life spent: 113 of 120
-  rated odds of every fight fought (all runs): 1460 fights rated <50%: 203, 50-75%: 100, 75-95%: 236, >95%: 921
-  foe report (fights rated >95%): fog_antler_stag 392, rogue_cultivator 110, mist_shrouded_leopard 84, moon_ridge_elk 63, blood_lotus_raider 46, grey_fang_alpha 42, bandit_chieftain 27, outer_disciple_bully 22
+  median of all runs: won 9 lost 2 fled 0 injuries 0 lives 0 stones 204 stage 0
+  runs with no artifact life spent: 112 of 120
+  rated odds of every fight fought (all runs): 1462 fights rated <50%: 204, 50-75%: 102, 75-95%: 236, >95%: 920
+  foe report (fights rated >95%): fog_antler_stag 392, rogue_cultivator 108, mist_shrouded_leopard 85, moon_ridge_elk 64, blood_lotus_raider 46, grey_fang_alpha 42, bandit_chieftain 27, outer_disciple_bully 22
   median win share of fought fights: 82%
 
 ## first Foundation Establishment year, fighting sensed threats (seeds 1-10)
@@ -2042,8 +2043,8 @@ First Foundation Establishment year: 10 seeds, sensed threats: fight
       met 150 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 151 fights rated <50%: 46, 50-75%: 11, 75-95%: 13, >95%: 81
   azure_peak rogue                  2     8     0      2      0      65      1
       met 106 foes in all, evaded 8; stage by month 3/6/12: 0/0/1; 104 fights rated <50%: 57, 50-75%: 6, 75-95%: 17, >95%: 24
-  azure_peak sect                  14     4     0      2      0     194      1
-      met 199 foes in all, evaded 8; stage by month 3/6/12: 0/1/1; 194 fights rated <50%: 49, 50-75%: 9, 75-95%: 20, >95%: 116
+  azure_peak sect                  14     4     0      1      0     204      1
+      met 200 foes in all, evaded 8; stage by month 3/6/12: 0/1/1; 195 fights rated <50%: 48, 50-75%: 9, 75-95%: 20, >95%: 118
   withered_bone_marsh rogue         3     7     0      2      0      90      0
       met 126 foes in all, evaded 12; stage by month 3/6/12: 0/0/0; 114 fights rated <50%: 50, 50-75%: 9, 75-95%: 25, >95%: 30
   withered_bone_marsh sect         20     5     0      2      0     782      1
@@ -2053,9 +2054,9 @@ First Foundation Establishment year: 10 seeds, sensed threats: fight
   myriad_peaks_ridge sect          19     1     0      0      0     821      2
       met 188 foes in all, evaded 4; stage by month 3/6/12: 0/1/2; 189 fights rated <50%: 18, 50-75%: 6, 75-95%: 15, >95%: 150
   median of all runs: won 9 lost 3 fled 0 injuries 0 lives 0 stones 170 stage 0
-  runs with no artifact life spent: 103 of 120
-  rated odds of every fight fought (all runs): 1621 fights rated <50%: 425, 50-75%: 98, 75-95%: 237, >95%: 861
-  foe report (fights rated >95%): fog_antler_stag 379, rogue_cultivator 93, mist_shrouded_leopard 75, moon_ridge_elk 61, blood_lotus_raider 48, grey_fang_alpha 36, bandit_chieftain 24, sect_senior_tester 20
+  runs with no artifact life spent: 102 of 120
+  rated odds of every fight fought (all runs): 1622 fights rated <50%: 424, 50-75%: 98, 75-95%: 237, >95%: 863
+  foe report (fights rated >95%): fog_antler_stag 380, rogue_cultivator 92, mist_shrouded_leopard 76, moon_ridge_elk 61, blood_lotus_raider 47, grey_fang_alpha 36, bandit_chieftain 24, sect_senior_tester 20
   median win share of fought fights: 75%
 
 ## first Core Formation year (seeds 1-10)
