@@ -2384,7 +2384,7 @@ func _done_goal_texts() -> Array[String]:
 	var out: Array[String] = []
 	if GameState.player == null:
 		return out
-	for goal in Guidance.goal_ladder(_goals_ladder, GameState.player, GameState.data, GameState.world_flags, GameState.clan, GameClock.total_days):
+	for goal in Guidance.goal_ladder(_goals_ladder, GameState.player, GameState.data, GameState.world_flags, GameState.clan, GameClock.total_days, GameState.current_region):
 		if goal["done"]:
 			out.append(str(goal["text"]))
 	return out
@@ -2404,7 +2404,7 @@ func _announce_goals_done() -> void:
 		return
 	var now := Guidance.goal_ladder_id(c, GameState.data, GameState.world_flags)
 	if now == _goals_ladder or now == "sect" or _goals_ladder == "sect":
-		var goals := Guidance.goal_ladder(_goals_ladder, c, GameState.data, GameState.world_flags, GameState.clan, GameClock.total_days)
+		var goals := Guidance.goal_ladder(_goals_ladder, c, GameState.data, GameState.world_flags, GameState.clan, GameClock.total_days, GameState.current_region)
 		var text := goals_done_banner(_goals_done, goals, _goals_ladder, InputConfig.current_label("toggle_journal"))
 		if text != "":
 			_banner.announce("Goal done", text, UIStyle.ACCENT, 1.5)

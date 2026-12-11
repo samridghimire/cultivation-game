@@ -7448,7 +7448,7 @@ static func _echoes_goal(line: String, goal_lines: PackedStringArray) -> bool:
 
 
 ## The newcomer ladder: {text, done} in order.
-static func first_goals(c: CharacterData, data: GameData, flags: Dictionary) -> Array[Dictionary]:
+static func first_goals(c: CharacterData, data: GameData, flags: Dictionary, region_id: String = "") -> Array[Dictionary]:
 	var stage_3 := c.realm_index > 1 or (c.realm_index == 1 and c.stage >= 2)
 	# GOAL-007: the village-life goals; a veteran (3rd Layer or beyond) is not dragged back to them.
 	var fish_where := _first_place_of_type(data, "qingshi_village", "fishing")
@@ -7463,13 +7463,46 @@ static func first_goals(c: CharacterData, data: GameData, flags: Dictionary) -> 
 		["Cook a meal" + (" at %s" % cook_where if cook_where != "" else ""), stage_3 or not c.cooked_meals.is_empty()],
 		["Learn a fighting style", Techniques.knows_kind(c, data, "combat")],
 		["Reach Qi Refining", c.realm_index >= 1],
-		["Join a sect, or explore the wilds as a rogue", not c.is_rogue() or LifeStats.get_stat(c, "encounters") >= 5],
+		[_rogue_goal_text(c, data, region_id), not c.is_rogue() or LifeStats.get_stat(c, "encounters") >= 5],
 		["Win your first fight", LifeStats.get_stat(c, "fights_won") >= 1],
 		["Reach the 3rd Layer of Qi Refining", stage_3],
 	]
 	var out: Array[Dictionary] = []
 	for row: Array in rows:
 		out.append({"text": row[0], "done": row[1]})
+	return out
+
+
+## SIM-125: the rogue's goal row. A rogue with an accepting sect's hall in this region keeps "Join a sect, or ...";
+## otherwise it names where to explore and how far along: "Explore the wilds as a rogue: Village Outskirts or Misty Forest (2/5 outings)".
+static func _rogue_goal_text(c: CharacterData, data: GameData, region_id: String) -> String:
+	var plain := "Join a sect, or explore the wilds as a rogue"
+	if not c.is_rogue():
+		return plain
+	for sect_id: String in Sects.accepting_sects(c, data):
+		if region_id != "" and Sects.home_region(data, sect_id) == region_id:
+			return plain
+	var places := rogue_explore_places(c, data, region_id if region_id != "" else String(data.start_region))
+	if places.is_empty():
+		return plain
+	return "Explore the wilds as a rogue: %s (%d/5 outings)" % [" or ".join(places), mini(5, LifeStats.get_stat(c, "encounters"))]
+
+
+## SIM-125: up to two explore places to try: the first one in `region_id`, then the first one in the nearest
+## other region (fewest route days) that has one. [] when no region has any.
+static func rogue_explore_places(c: CharacterData, data: GameData, region_id: String) -> Array[String]:
+	var out: Array[String] = []
+	var here := _first_place_of_type(data, region_id, "explore")
+	if here != "":
+		out.append(here)
+	var map := _route_day_map(c, data, region_id, NEAREST_HOPS)
+	for r: String in map["order"]:
+		if r == region_id:
+			continue
+		var there := _first_place_of_type(data, r, "explore")
+		if there != "":
+			out.append(there)
+			break
 	return out
 
 
@@ -7488,7 +7521,7 @@ static func goal_target(c: CharacterData, data: GameData, flags: Dictionary, npc
 				return {"place": hall} if hall != "" else {}
 			return {}
 		return {}
-	var goals := first_goals(c, data, flags)
+	var goals := first_goals(c, data, flags, region_id)
 	for i in goals.size():
 		if bool(goals[i]["done"]):
 			continue
@@ -7502,6 +7535,11 @@ static func goal_target(c: CharacterData, data: GameData, flags: Dictionary, npc
 			4:
 				var cook := _first_place_of_type(data, data.start_region, "workshop")
 				return {"place": cook} if cook != "" else {}
+			7:
+				if c.is_rogue():
+					var wild := rogue_explore_places(c, data, region_id if region_id != "" else String(data.start_region))
+					return {"place": wild[0]} if not wild.is_empty() else {}
+				return {}
 			5:
 				var t := style_teacher(c, npcs, data, region_id if region_id != "" else data.start_region, favor)
 				return {"npc": String(t["npc_id"])} if not t.is_empty() else {}
@@ -8109,9 +8147,9 @@ static func goal_ladder_id(c: CharacterData, data: GameData = null, flags: Dicti
 
 
 ## The goals of ladder `id` (goal_ladder_id), done or not; [] for "".
-static func goal_ladder(id: String, c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, today: int = 0) -> Array[Dictionary]:
+static func goal_ladder(id: String, c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, today: int = 0, region_id: String = "") -> Array[Dictionary]:
 	if id == "first":
-		return first_goals(c, data, flags)
+		return first_goals(c, data, flags, region_id)
 	if id == "road":
 		return road_goals(c, data, flags, today)
 	if id == "sect":
@@ -8414,7 +8452,7 @@ static func journal(c: CharacterData, data: GameData, flags: Dictionary, today: 
 	# and life stats) the ladder would otherwise never go away.
 	if c.realm_index <= 1 and not first_goals_done(c, data, flags):
 		var flagged := false
-		for goal in first_goals(c, data, flags):
+		for goal in first_goals(c, data, flags, region_id):
 			var tone := "dim"
 			if not goal["done"]:
 				tone = "normal" if flagged else "warning"
@@ -8982,7 +9020,7 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 				return _body_art_goal_text(c, data, region_id, flags, String(row["text"]))
 		var lines := goals(c, data, flags, clan, density, region_id, today)
 		return lines[0] if not lines.is_empty() else ""
-	var goal_rows := first_goals(c, data, flags)
+	var goal_rows := first_goals(c, data, flags, region_id)
 	for i in goal_rows.size():
 		if goal_rows[i]["done"]:
 			continue

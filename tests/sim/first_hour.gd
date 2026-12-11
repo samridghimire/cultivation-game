@@ -3287,6 +3287,29 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				gs.use_item(food)
 				did = "meal"
 		return did
+	if line.begins_with("Headman Zhou has work today: "):
+		# SIM-125: the same call the headman's menu makes: the deed the line names, taken at Qingshi.
+		for deed: Dictionary in Deeds.available(gs.data, "headman", gs.world_flags):
+			if line.contains(String(deed["name"])):
+				_walk_to(gs, c, "qingshi_village")
+				if gs.current_region != "qingshi_village":
+					return ""
+				var before_day := _day(gs)
+				gs.perform_deed(String(deed["id"]))
+				return "headman" if _day(gs) > before_day else ""
+		return ""
+	if line.begins_with("Goal: Explore the wilds as a rogue:"):
+		# SIM-125: travel to the first named explore place's region and explore once.
+		for rid: String in gs.data.regions:
+			for place: Dictionary in gs.data.regions[rid].get("places", []):
+				if String(place.get("type", "")) == "explore" and line.contains(String(place.get("display_name", ""))):
+					_walk_to(gs, c, rid)
+					if gs.current_region != rid:
+						return ""
+					var enc_before := LifeStats.get_stat(c, "encounters")
+					gs.explore()
+					return "explore_goal" if LifeStats.get_stat(c, "encounters") > enc_before else ""
+		return ""
 	if line.begins_with("You are ready to break through") and Cultivation.can_attempt_breakthrough(c, gs.data):
 		# GUIDE-275: the line says to attempt it; a player does (pills first, as the breakthrough window's Take button does).
 		for pill_id in Guidance.breakthrough_item_ids(c, gs.data):

@@ -8327,6 +8327,35 @@ func test_past_elder_mo() -> void:
 	assert_true(Guidance.first_goals(c, data(), {})[0]["done"], "Qi Refining rogue")
 
 
+## SIM-125: a rogue's goal row names where to explore and how far along; an accepting sect's hall in the region keeps the old text.
+func test_rogue_goal_names_explore_place() -> void:
+	var c := _fresh()
+	c.realm_index = 1
+	LifeStats.add(c, "encounters", 2)
+	var row := String(Guidance.first_goals(c, data(), {}, "qingshi_village")[7]["text"])
+	assert_eq(row, "Explore the wilds as a rogue: Village Outskirts or Deep Woods (2/5 outings)")
+	assert_eq(Guidance.goal_target(c, data(), _first_goals_flags_to_row_7(c), {}, "qingshi_village"), {"place": "Village Outskirts"})
+	# An accepting sect's hall in the region keeps the old line.
+	var at_hall := String(Guidance.first_goals(c, data(), {}, "azure_peak")[7]["text"])
+	assert_eq(at_hall, "Join a sect, or explore the wilds as a rogue")
+	# A sect member sees the old line (and no explore count).
+	c.sect = {"id": data().sects.keys()[0], "rank": 0, "contribution": 0, "spent": 0}
+	assert_eq(String(Guidance.first_goals(c, data(), {}, "qingshi_village")[7]["text"]), "Join a sect, or explore the wilds as a rogue")
+
+
+## Marks rows 0-6 done so goal_target reaches the rogue row; returns the flags to pass.
+func _first_goals_flags_to_row_7(c: CharacterData) -> Dictionary:
+	c.techniques = {"basic_breathing": 1}
+	for tech_id: String in data().techniques:
+		if (data().techniques[tech_id] as TechniqueDef).kind == "combat":
+			c.techniques[tech_id] = 1
+			break
+	LifeStats.add(c, "foraged")
+	LifeStats.add(c, "harvests")
+	c.cooked_meals = {"x": 1}
+	return {Guidance.ELDER_MO_FLAG: true}
+
+
 func _finish_sect_goals(c: CharacterData) -> void:
 	c.sect["reported"] = true
 	c.sect["rank"] = maxi(1, int(c.sect.get("rank", 0)))
