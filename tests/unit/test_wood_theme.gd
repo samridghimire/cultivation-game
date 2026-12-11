@@ -27,7 +27,7 @@ func test_highlight_colours_readable_on_wood() -> void:
 	for key in ["ui_button_normal", "ui_button_hover", "ui_button_pressed"]:
 		var img := Sprites.texture(key).get_image()
 		var c := img.get_pixel(img.get_width() / 2, img.get_height() / 2)
-		for col: Color in [UIStyle.WOOD_HIGHLIGHT, UIStyle.WOOD_GOOD, UIStyle.WOOD_DIM, UIStyle.WOOD_TEXT]:
+		for col: Color in [UIStyle.WOOD_HIGHLIGHT, UIStyle.WOOD_GOOD, UIStyle.WOOD_TEXT]:  # GFX-372: WOOD_DIM is checked on LIST_ROW
 			assert_true(_ratio(c, col) >= 4.5, "%s: %s readable (%.2f)" % [key, col.to_html(), _ratio(c, col)])
 
 
@@ -127,6 +127,9 @@ func test_style_list_row_is_quiet_but_focusable() -> void:
 	assert_true(b.get_theme_stylebox("normal") is StyleBoxFlat, "rows are flat, not planks")
 	# GFX-367: price/highlight text on the quiet row fill and the dark panel
 	var fill: Color = (b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color
-	for col: Color in [UIStyle.WOOD_TEXT, UIStyle.WOOD_HIGHLIGHT, UIStyle.WOOD_GOOD, UIStyle.WOOD_DIM]:
+	for col: Color in [UIStyle.WOOD_TEXT, UIStyle.WOOD_HIGHLIGHT, UIStyle.WOOD_GOOD, UIStyle.WOOD_DIM, UIStyle.ROW_DANGER]:
 		assert_true(_ratio(fill, col) >= 4.5, "%s readable on the row fill" % col.to_html())
+	# GFX-372: one row fill (not the navy PANEL); dimmed rows visibly dimmer than normal text
+	assert_true(fill == UIStyle.LIST_ROW, "row fill is LIST_ROW")
+	assert_true(_ratio(UIStyle.WOOD_TEXT, UIStyle.WOOD_DIM) >= 1.25, "WOOD_DIM is visibly dimmer than WOOD_TEXT")
 	b.free()

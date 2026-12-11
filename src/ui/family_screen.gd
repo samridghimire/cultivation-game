@@ -212,6 +212,7 @@ func _rebuild() -> void:
 		for id in group[1]:
 			var person: CharacterData = people[id]
 			var b := UIStyle.button(person.name, _select.bind(String(id)))
+			UIStyle.style_list_row(b)  # GFX-372
 			b.icon = figure_texture(person, 2)
 			b.expand_icon = false
 			b.add_theme_constant_override("icon_max_width", PixelFigure.SIZE.x * 2)

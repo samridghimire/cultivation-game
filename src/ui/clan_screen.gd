@@ -335,6 +335,7 @@ static func _key_name(key: String) -> String:
 func _entry(label: String, key: String, dim: bool) -> Button:
 	var b := UIStyle.button(label, _select.bind(key))
 	b.name = _key_name(key)
+	UIStyle.style_list_row(b)  # GFX-372
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.toggle_mode = true
 	b.focus_entered.connect(_select.bind(key))

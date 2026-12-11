@@ -66,6 +66,11 @@ static func danger_color(danger: String) -> Color:
 
 
 ## Recolors a button's text in every state (normal, hover, focus, pressed).
+static func row_danger_color(danger: String) -> Color:
+	return ROW_DANGER if danger == "Deadly" else danger_color(danger)
+
+
+## Recolors a button's text in every state (normal, hover, focus, pressed).
 static func tint_button_text(b: Button, color: Color) -> void:
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(state, color)
@@ -144,7 +149,12 @@ const WOOD_HIGHLIGHT := Color("ffe08a")
 ## GFX-359c: light green for "ready / good" rows on wood.
 const WOOD_GOOD := Color("b8f0a0")
 ## GFX-359c: muted tan for finished or dimmed rows on wood.
-const WOOD_DIM := Color("ead9bc")
+const WOOD_DIM := Color("cdb89a")
+## GFX-372: light red for "Deadly"/blocked text on list rows (the DANGER_COLORS red is dark on the brown panel).
+const ROW_DANGER := Color("ff9a8a")
+## GFX-372: the one quiet fill of every list row: the recoloured ui_panel's olive-brown centre (about 5a4a32) darkened a
+## step, so rows sit inside the wood panel instead of looking like navy cards; the hover plank stays the bright selected row.
+const LIST_ROW := Color("4a3c28")
 
 
 ## A 9-sliced StyleBoxTexture of sprite `key`, or null when the key does not resolve.
@@ -183,8 +193,8 @@ static func style_tab(b: Button, selected: bool) -> void:
 ## line; hover, focus-selected and pressed (the selected toggle) show the hover plank, so the chosen row is the bright one.
 static func style_list_row(b: Button) -> void:
 	var flat := StyleBoxFlat.new()
-	flat.bg_color = PANEL.lightened(0.07)
-	flat.border_color = PANEL.darkened(0.5)
+	flat.bg_color = LIST_ROW
+	flat.border_color = LIST_ROW.darkened(0.45)
 	flat.border_width_bottom = 1
 	flat.set_corner_radius_all(2)
 	flat.content_margin_left = 8.0

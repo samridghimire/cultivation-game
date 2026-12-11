@@ -354,6 +354,7 @@ static func cure_first(p: CharacterData, data: GameData, ids: Array[String]) -> 
 func _add_entry(id: String, label: String, available: bool, cure: String = "") -> void:
 	var b := UIStyle.button(label, _select.bind(id))
 	b.name = id
+	UIStyle.style_list_row(b)  # GFX-372
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.toggle_mode = true
 	b.button_pressed = id == _selected
@@ -491,7 +492,7 @@ func _rebuild_missions() -> void:
 		var danger := Sects.mission_danger(p, data, mission_id)
 		_add_entry(mission_id, label, Sects.check_mission(p, data, mission_id, GameState.world_flags) == "")
 		if danger != "":
-			UIStyle.tint_button_text(_list.get_child(-1) as Button, UIStyle.danger_color(danger))
+			UIStyle.tint_button_text(_list.get_child(-1) as Button, UIStyle.row_danger_color(danger))
 	_show_details()
 
 

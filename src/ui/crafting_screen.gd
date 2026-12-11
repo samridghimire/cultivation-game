@@ -280,6 +280,7 @@ func _rebuild() -> void:
 		ItemIcon.apply(b, ItemIcon.for_id(data, str((data.recipes[recipe_id].get("output", {}) as Dictionary).get("item", ""))))
 		if ready:
 			b.add_theme_color_override("font_color", UIStyle.WOOD_GOOD)
+		UIStyle.style_list_row(b)  # GFX-372
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.toggle_mode = true
 		b.button_pressed = recipe_id == _selected

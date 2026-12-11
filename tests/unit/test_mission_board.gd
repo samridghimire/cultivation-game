@@ -203,7 +203,7 @@ func test_board_shows_colored_danger_for_fight_missions() -> void:
 			continue
 		fights += 1
 		assert_true(b.text.contains("[%s, " % ("Easy" if danger == "Weak" else danger)) and b.text.ends_with(" in 100]") or b.text.ends_with(" in 100, to the death]"), b.text)
-		assert_eq(b.get_theme_color("font_color"), UIStyle.danger_color(danger))
+		assert_eq(b.get_theme_color("font_color"), UIStyle.row_danger_color(danger))
 		board._select(mission_id)
 		assert_true(board._danger.visible)
 		assert_eq(board._danger.text, MissionBoard.danger_text(danger))
