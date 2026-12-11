@@ -159,7 +159,7 @@ func sprite_keys() -> PackedStringArray:
 func _draw_art_underlay() -> void:
 	if art_look != "moss":
 		return
-	PlaceArt.draw_moss_carpet(self, size, hash(display_name))
+	PlaceArt.draw_moss_carpet(self, size, hash(display_name), season)
 	for t: Dictionary in PlaceArt.moss_ring(size, region_id, season, hash(display_name)):
 		if not t["front"]:
 			draw_texture_rect(t["tex"], t["rect"], false)

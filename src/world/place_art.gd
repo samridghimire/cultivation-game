@@ -227,14 +227,15 @@ static func draw_deep_woods(ci: CanvasItem, size: Vector2, region_id: String, se
 	if region_id == "" or season == "" or tree_group_spots("explore_woods", size, region_id, season, seed).is_empty():
 		return false
 	var h := size / 2.0
-	ragged_ellipse(ci, Vector2(0, h.y * 0.1), h * Vector2(0.95, 0.8), Color(0.1, 0.2, 0.12, 0.55), seed)
-	ragged_ellipse(ci, Vector2(0, h.y * 0.1), h * Vector2(0.8, 0.62), Color(0.08, 0.16, 0.1, 0.6), seed + 1)
+	var uc := undergrowth_colors(season)
+	ragged_ellipse(ci, Vector2(0, h.y * 0.1), h * Vector2(0.95, 0.8), uc[0], seed)
+	ragged_ellipse(ci, Vector2(0, h.y * 0.1), h * Vector2(0.8, 0.62), uc[1], seed + 1)
 	var trail := Rect2(-9, -h.y * 0.3, 18, h.y * 1.3)
 	var psc := float(Sprites.scale())
 	var ptex := GroundTiles.path_texture(Color("7a6244"), region_id, Vector2i(ceili(trail.size.x / psc), ceili(trail.size.y / psc)), GroundTiles.ground_season(season, {}), "grass")
 	ci.draw_texture_rect(ptex, trail, false)
 	for t: Dictionary in scatter_tufts(size, region_id, season, seed, 7, 0, false):
-		ci.draw_texture_rect(t["tex"], t["rect"], false, Color(0.55, 0.72, 0.58))
+		ci.draw_texture_rect(t["tex"], t["rect"], false, Color(0.55, 0.72, 0.58) if season == "Spring" or season == "Summer" else Color(0.85, 0.85, 0.85))
 	for s: Dictionary in trail_clear_trees(size, region_id, season, seed):
 		var px: Vector2 = s["px"]
 		var p: Vector2 = s["pos"]
@@ -259,17 +260,38 @@ static func draw_glade(ci: CanvasItem, size: Vector2, region_id: String, season:
 		return false
 	var h := size / 2.0
 	ragged_ellipse(ci, Vector2(0, 2), h * Vector2(0.96, 0.8), Color(0.18, 0.3, 0.14, 0.4), seed)
-	ragged_ellipse(ci, Vector2.ZERO, h * Vector2(0.92, 0.74), Color(0.52, 0.72, 0.36, 0.75) if season != "Winter" else Color(0.8, 0.86, 0.86, 0.75), seed + 1)
+	ragged_ellipse(ci, Vector2.ZERO, h * Vector2(0.92, 0.74), (Color(0.8, 0.86, 0.86, 0.75) if season == "Winter" else (Color(0.62, 0.56, 0.28, 0.75) if season == "Autumn" else Color(0.52, 0.72, 0.36, 0.75))), seed + 1)
 	for t: Dictionary in scatter_tufts(size, region_id, season, seed, 11, 4, false):
 		ci.draw_texture_rect(t["tex"], t["rect"], false)
 	return true
 
 
 ## GFX-363: Mossy Clearing's carpet under the sitting stone: a moss-green oval.
-static func draw_moss_carpet(ci: CanvasItem, size: Vector2, seed: int) -> void:
+static func draw_moss_carpet(ci: CanvasItem, size: Vector2, seed: int, season: String = "") -> void:
 	var h := size / 2.0
-	ragged_ellipse(ci, Vector2(0, h.y * 0.25), h * Vector2(0.95, 0.62), Color(0.2, 0.34, 0.16, 0.45), seed)
-	ragged_ellipse(ci, Vector2(0, h.y * 0.2), h * Vector2(0.82, 0.5), Color(0.31, 0.5, 0.25, 0.8), seed + 1)
+	var c := moss_colors(season)
+	ragged_ellipse(ci, Vector2(0, h.y * 0.25), h * Vector2(0.95, 0.62), c[0], seed)
+	ragged_ellipse(ci, Vector2(0, h.y * 0.2), h * Vector2(0.82, 0.5), c[1], seed + 1)
+
+
+## GFX-369: [rim, fill] of the moss carpet per season: snow-dusted pale in Winter, olive-brown in Autumn.
+static func moss_colors(season: String) -> Array[Color]:
+	match season:
+		"Winter":
+			return [Color(0.55, 0.62, 0.66, 0.4), Color(0.86, 0.9, 0.92, 0.85)]
+		"Autumn":
+			return [Color(0.3, 0.26, 0.12, 0.45), Color(0.5, 0.45, 0.2, 0.8)]
+	return [Color(0.2, 0.34, 0.16, 0.45), Color(0.31, 0.5, 0.25, 0.8)]
+
+
+## GFX-369: [outer, inner] undergrowth colours of Deep Woods per season (snow-grey in Winter, warm brown in Autumn).
+static func undergrowth_colors(season: String) -> Array[Color]:
+	match season:
+		"Winter":
+			return [Color(0.62, 0.7, 0.74, 0.5), Color(0.78, 0.84, 0.87, 0.55)]
+		"Autumn":
+			return [Color(0.22, 0.17, 0.09, 0.55), Color(0.17, 0.13, 0.07, 0.6)]
+	return [Color(0.1, 0.2, 0.12, 0.55), Color(0.08, 0.16, 0.1, 0.6)]
 
 
 ## GFX-363: the ring of small flowers and tufts round the stone (5 pieces; `front` ones are drawn over the stone).

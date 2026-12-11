@@ -109,6 +109,14 @@ func test_misty_spots_layouts() -> void:
 			assert_true(Rect2(-100, -60, 200, 120).encloses(t["rect"]), "inside")
 
 
+## GFX-369: the moss carpet and Deep Woods undergrowth change with the season (Winter is lighter than Spring).
+func test_misty_seasonal_colours() -> void:
+	assert_true(PlaceArt.moss_colors("Winter")[1].v > PlaceArt.moss_colors("Spring")[1].v, "winter moss is snowy")
+	assert_true(PlaceArt.moss_colors("Autumn")[1] != PlaceArt.moss_colors("Spring")[1], "autumn moss differs")
+	assert_true(PlaceArt.undergrowth_colors("Winter")[1].v > PlaceArt.undergrowth_colors("Spring")[1].v, "winter undergrowth is pale")
+	assert_true(PlaceArt.undergrowth_colors("Autumn")[0] != PlaceArt.undergrowth_colors("Spring")[0], "autumn undergrowth differs")
+
+
 ## GFX-363: Herb Valley is the glade look, Deep Woods stays woods; both validate.
 func test_misty_forest_looks() -> void:
 	var data := GameData.load_from_dir()
