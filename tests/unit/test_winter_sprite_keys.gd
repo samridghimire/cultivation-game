@@ -20,6 +20,8 @@ const SUMMER_OK := {
 	"decor_tree_dead_withered_bone_marsh": "a bare dead tree reads the same in snow",
 	"decor_tree_willow_withered_bone_marsh": "marsh willows are grey-green and withered all year",
 	"landmark_pine_withered_bone_marsh": "a withered marsh pine, evergreen and grey",
+	"landmark_pine_alt1_withered_bone_marsh": "a single bare dead tree reads the same in snow",
+	"landmark_pine_alt2_withered_bone_marsh": "a withered swamp tree, grey-green all year",
 	"decor_stone": "generic fallback stone; every region has its own winter stone",
 	"decor_stone_alt": "generic fallback stone; every region has its own winter stone",
 	"landmark_cliff": "bare cliff face",

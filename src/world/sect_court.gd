@@ -201,10 +201,10 @@ static func plank_color(snowy: bool) -> Color:
 ## GFX-142: the boardwalk platform outline: ragged (amp 6) with one seeded corner missing, so it is never a rectangle.
 static func reed_hall_outline(court: Rect2) -> PackedVector2Array:
 	var seed_v := hash(str(court))
-	var edge := Scenery.ragged_outline(court, seed_v, 14.0, 6.0)
+	var edge := Scenery.ragged_outline(court, seed_v, 8.0, 2.5)  # GFX-368: a clean, slightly worn rim (was amp 6, a ragged blob)
 	var corners := [court.position, Vector2(court.end.x, court.position.y), court.end, Vector2(court.position.x, court.end.y)]
 	var cor: Vector2 = corners[absi(seed_v) % 4]
-	var cut := minf(court.size.x, court.size.y) * 0.3
+	var cut := minf(court.size.x, court.size.y) * 0.14
 	var mid := court.get_center()
 	var out := PackedVector2Array()
 	for q in edge:

@@ -110,11 +110,11 @@ static func draw_print(canvas: CanvasItem, p: Vector2, angle: float, shape: Stri
 			canvas.draw_rect(Rect2(-6, -9, 12, 3), col)
 			canvas.draw_rect(Rect2(-6, 7, 12, 3), col)
 			canvas.draw_rect(Rect2(-12, -3, 5, 6), col)
-		"webbed":  # a wide fan with a web between four toes
-			canvas.draw_rect(Rect2(-6, -10, 12, 20), col)
-			canvas.draw_rect(Rect2(6, -12, 5, 4), col)
-			canvas.draw_rect(Rect2(6, 8, 5, 4), col)
-			canvas.draw_rect(Rect2(8, -3, 5, 6), col)
+		"webbed":  # GFX-368: a toad's hind foot: a webbed fan opening forward (+x) with four round toe tips
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(-6, -2), Vector2(4, -9), Vector2(9, -5), Vector2(10, 0), Vector2(9, 5), Vector2(4, 9), Vector2(-6, 2)]), col)
+			canvas.draw_circle(Vector2(-6, 0), 3.0, col)  # the heel
+			for ty in [-8.0, -3.0, 3.0, 8.0]:
+				canvas.draw_circle(Vector2(11, ty * 0.9), 1.6, col)
 		_:  # pad and four toes
 			canvas.draw_rect(Rect2(-8, -6, 11, 12), col)
 			for t in 4:

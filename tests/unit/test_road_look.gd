@@ -153,3 +153,12 @@ func test_bog_bed_contains_every_board() -> void:
 		for pud in Scenery.bog_puddles(rect, 5):
 			assert_true(rect.encloses(pud) and not bed.intersects(pud), "puddle on the verge")
 		assert_true(Scenery.bog_bed_polygon(rect, 3).size() >= 4, "polygon")
+
+
+## GFX-368: the Reed Hall platform rim is clean (small wobble), and the marsh groves have two single-tree alternatives.
+func test_reed_hall_rim_is_clean_and_marsh_groves_vary() -> void:
+	var court := Rect2(100, 100, 240, 120)
+	for q in SectCourt.reed_hall_outline(court):
+		assert_true(court.grow(4.0).has_point(q), "rim wobble stays within 4 px of the court")
+	for key in ["landmark_pine_alt1_withered_bone_marsh", "landmark_pine_alt2_withered_bone_marsh"]:
+		assert_true(Sprites.texture(key) != null, key + " loads")

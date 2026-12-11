@@ -3238,6 +3238,11 @@ func _draw_landmark(lm: Dictionary) -> void:
 	var tex := Sprites.for_place("landmark_" + str(lm["kind"]), str(_region.get("id", "")), _season)
 	if tex != null and lm["kind"] != "cliff":
 		if lm["kind"] == "pine":  # GFX-319: a grove sprite keeps its proportions, bottom-centre on the landmark
+			var variant := absi(hash(str(lm["pos"]))) % 3  # GFX-368: some groves are a single bare or swamp tree (an `_alt` sprite) so the clump is not repeated
+			if variant > 0:
+				var alt := Sprites.for_place("landmark_pine_alt%d" % variant, str(_region.get("id", "")), _season)
+				if alt != null and alt != tex:
+					tex = alt
 			var gsz := tex.get_size() * float(Sprites.scale())
 			if not Scenery.grove_clear(_region, lm, gsz):  # GFX-325: a grove over a place or path is not drawn
 				return
