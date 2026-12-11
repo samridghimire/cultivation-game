@@ -274,7 +274,7 @@ func _ready() -> void:
 		aura.npc_id = npc_id
 		aura.name = "FriendAura"
 		aura.show_behind_parent = true
-		aura.position = Vector2(size.x / 2.0, size.y - 2.0)
+		aura.position = FriendAura.foot_offset(size)
 		add_child(aura)
 	home = position
 	_walk_to = home

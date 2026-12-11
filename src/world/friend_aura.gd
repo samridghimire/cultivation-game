@@ -10,6 +10,12 @@ var npc_id := ""
 var override_realm := -1  ## screenshots/tests: force a realm index (-1 = the villager's own)
 
 
+## GFX-365: where the aura sits in an NPC's local space. NPC art is centred on the node (feet at size.y / 2),
+## so the aura is centred under the feet (it used to sit half a body right and down, a stray ellipse).
+static func foot_offset(npc_size: Vector2) -> Vector2:
+	return Vector2(0.0, npc_size.y / 2.0 - 2.0)
+
+
 ## {alpha, radius, pulse (alpha swing), rim (bool)} for a realm index; alpha 0 = no aura.
 static func aura_for(realm_index: int) -> Dictionary:
 	if realm_index < 1:

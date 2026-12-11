@@ -27,3 +27,9 @@ func test_color_for_main_root() -> void:
 	c.spiritual_roots = {"fire": 20, "water": 60}
 	assert_eq(FriendAura.color_for(c), CharacterSheet.ELEMENT_COLORS["water"])
 	assert_eq(FriendAura.color_for(CharacterData.new()), FriendAura.FALLBACK)
+
+
+func test_aura_centred_under_the_feet() -> void:
+	var o := FriendAura.foot_offset(Vector2(30, 30))
+	assert_eq(o.x, 0.0)
+	assert_true(o.y > 10.0 and o.y <= 15.0)

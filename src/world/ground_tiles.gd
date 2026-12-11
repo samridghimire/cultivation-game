@@ -837,7 +837,8 @@ static func _byte_to_float() -> PackedFloat32Array:
 
 ## GFX-358: the pack tiles a scree (mountain) ground mixes in: the rocky grey-brown dirt tile of TilesetFloor (flipped per cell).
 const PACK_FLOOR_PATH := "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetFloor.png"
-const PACK_GROUND_TILES: Array[Rect2i] = [Rect2i(192, 240, 16, 16)]
+## GFX-365: tile 1 is the pebbled gravel cell, so a mountain mixes two ground textures.
+const PACK_GROUND_TILES: Array[Rect2i] = [Rect2i(192, 240, 16, 16), Rect2i(192, 288, 16, 16)]
 static var _pack_floor: Image = null
 
 
