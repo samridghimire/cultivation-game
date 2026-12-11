@@ -86,3 +86,9 @@ The old `test_bare_rogue_gets_first_combat_hint_instead` returned early; it now 
 
 friend_tier2: never (0/10) -> 6/10, median day 93 (the hints player now lends to Bai Qingwu).
 Seed 8 still has 67-81 (14, lend + heal) and seed 2 52-63 (11): not in scope; see Follow-ups.
+
+## C-483 (first sect friend, re-measured on main after SIM-114)
+
+`first_hour_presses.gd -- 10 4 --empty-stretches`: friend_tier2 reached 9/10 seeds, median day 52 (min 27, max 60; seed 3 never).
+Target was a median <= day 65, so no data change: SIM-114's lend policy fixed it. Seed 3 never reaching Friend is a sim-policy
+question for QA, not a gift-list one.
