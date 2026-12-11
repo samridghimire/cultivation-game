@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 3a37b2f5
+Last reviewed commit: d4e52df7
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-10 (reviewer, 3rd run): reviewed 0dc147de..900d9c5f (GFX-349c, PERF-044, SECT-065, GFX-353, WU-722, GFX-356,
-  SIM-108, C-478, SECT-067, GFX-349d, SIM-104b; [PLAN]/[REVIEW] skipped). Main green (5552 tests). No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets (GFX-356 maps the pack's Woman/Princess sheets, both present); no SAVE_VERSION change.
-  - Fixed: `balance.sh --check` was red again. SIM-104b's refresh was generated before SECT-067 (trial_power_mult 0.5)
-    was on main; only the time-breakdown and sect-year sections differed (azure seed 2 rank-2 trial odds 0 -> 8 in 100,
-    as SECT-067's own result quotes; more members reach rank 2, so the duty/mission counts move). Applied that diff.
-  - Filed: FEST-013 (P0, systems). C-478 put a second region in the Lantern Festival and Qingming `regions`, but
-    `WorldEvents.roll` starts an event in ONE random region, so Qingshi's Lantern Festival and Azure Peak's Qingming
-    contest now happen only in about half the years (champion streaks break). The spec meant "also"; fix is one
-    instance per region for festivals.
-  - Checked: PERF-044's memo signature covers day, season, character, flags, people and favor, and clear_memos resets it.
-    SECT-065 validator + examiner fallback are tested. SIM-108 passes the character to qi_density (hall chamber on the
-    card). SIM-104's `duty_line_due` keeps the old rule and only adds the walk-home case. WU-722's bar is display only.
-    GFX-349c/d, GFX-353 fall back to the old drawing when a sprite key is missing.
-  - Notes (not filed): SIM-104b's commit quotes duty-short figures from before rebasing; not re-measured on main. Renders
-    not re-viewed by me.
 - 2026-12-10 (reviewer, 4th run): reviewed 900d9c5f..f39e81b5 (GFX-357, GFX-359, SIM-109, GFX-354b, GFX-358, SECT-069,
   C-485, GFX-359b, PERF-044b; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary
   assets (new sprites.json keys map existing Ninja Adventure Theme Wood / TilesetFloor files); no SAVE_VERSION change.
@@ -99,3 +83,20 @@ Last reviewed commit: 3a37b2f5
     SIM-110 shows the rival round at 0 in 100 for most sect-year entries: the rival is out of reach at the first contest,
     a planner tuning question. GFX-373's 4-stone row under Beast Ridge is still a worker follow-up. GFX-370/372 took no
     shots; renders not re-viewed by me.
+- 2026-12-11 (reviewer, 4th run): reviewed 3a37b2f5..d4e52df7 (SIM-122, GFX-376, C-492, SIM-114, GFX-369, GFX-374,
+  GFX-375, C-483, GFX-378, SIM-126, SIM-125, GFX-377; [PLAN] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
+  no new binary assets (GFX-374/378 add sprites.json keys only); no SAVE_VERSION change.
+  - Fixed: SIM-125 made the rogue goal row's text depend on the region (place names, or "Join a sect, ..." near an
+    accepting hall) and on the outing count even once done. hud.gd's "Goal done" banner compares done-goal texts, so a
+    rogue with 5 outings still on the first ladder got a fresh "Goal done" banner on every trip between regions. The
+    done row now always reads "Join a sect, or explore the wilds as a rogue"; test added.
+  - Checked: SIM-122's festival-months validator and stronger rank-2 odds test. SIM-126's buy line only fires when
+    lending is blocked, no bag gift and no lend-tomorrow; liked-item filter first, so it is cheap; tests cover
+    bag/afford cases (festival-stall-only case not tested). SIM-125 reads "accepting sect's hall in this region" for
+    the spec's "open invitation" (there is no invitation state; reasonable). GFX-377's stagger helpers are pure and
+    seeded and GroundCache VERSION was bumped. SIM-114 is sim-only.
+  - Notes (not filed): SIM-125's own measurement shows the rogue hints player now reaches friend_tier2 in 1/10 seeds by
+    day 90 (was median day 69), since the explore goal outranks the friend lines; the planner should weigh that
+    (C-494 / SIM-127 territory). SIM-125's baseline refresh (53146c3d) landed after SIM-126 but SIM-126 never ran a
+    check; QA-268 should confirm `balance.sh --check` after both. C-483 landed as a measurement only (no data change).
+    GFX renders not re-viewed by me.

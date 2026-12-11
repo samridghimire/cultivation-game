@@ -3211,3 +3211,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     74x). Its unit test's other-region assertion also accepts "". SECT-066 follow-up (tune `trial_power_mult`, rework the six
     hard-examiner guidance fixtures) is for the planner. GFX-354 drifts ignore the soil scale `k`. Renders not re-viewed
     by me.
+- 2026-12-10 (reviewer, 3rd run): reviewed 0dc147de..900d9c5f (GFX-349c, PERF-044, SECT-065, GFX-353, WU-722, GFX-356,
+  SIM-108, C-478, SECT-067, GFX-349d, SIM-104b; [PLAN]/[REVIEW] skipped). Main green (5552 tests). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (GFX-356 maps the pack's Woman/Princess sheets, both present); no SAVE_VERSION change.
+  - Fixed: `balance.sh --check` was red again. SIM-104b's refresh was generated before SECT-067 (trial_power_mult 0.5)
+    was on main; only the time-breakdown and sect-year sections differed (azure seed 2 rank-2 trial odds 0 -> 8 in 100,
+    as SECT-067's own result quotes; more members reach rank 2, so the duty/mission counts move). Applied that diff.
+  - Filed: FEST-013 (P0, systems). C-478 put a second region in the Lantern Festival and Qingming `regions`, but
+    `WorldEvents.roll` starts an event in ONE random region, so Qingshi's Lantern Festival and Azure Peak's Qingming
+    contest now happen only in about half the years (champion streaks break). The spec meant "also"; fix is one
+    instance per region for festivals.
+  - Checked: PERF-044's memo signature covers day, season, character, flags, people and favor, and clear_memos resets it.
+    SECT-065 validator + examiner fallback are tested. SIM-108 passes the character to qi_density (hall chamber on the
+    card). SIM-104's `duty_line_due` keeps the old rule and only adds the walk-home case. WU-722's bar is display only.
+    GFX-349c/d, GFX-353 fall back to the old drawing when a sprite key is missing.
+  - Notes (not filed): SIM-104b's commit quotes duty-short figures from before rebasing; not re-measured on main. Renders
+    not re-viewed by me.

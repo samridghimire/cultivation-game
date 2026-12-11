@@ -7477,7 +7477,9 @@ static func first_goals(c: CharacterData, data: GameData, flags: Dictionary, reg
 ## otherwise it names where to explore and how far along: "Explore the wilds as a rogue: Village Outskirts or Misty Forest (2/5 outings)".
 static func _rogue_goal_text(c: CharacterData, data: GameData, region_id: String) -> String:
 	var plain := "Join a sect, or explore the wilds as a rogue"
-	if not c.is_rogue():
+	# Review: a done row keeps one text everywhere; hud.gd's "Goal done" banner compares done texts, so a region-dependent
+	# done text would re-announce the goal on every trip.
+	if not c.is_rogue() or LifeStats.get_stat(c, "encounters") >= 5:
 		return plain
 	for sect_id: String in Sects.accepting_sects(c, data):
 		if region_id != "" and Sects.home_region(data, sect_id) == region_id:

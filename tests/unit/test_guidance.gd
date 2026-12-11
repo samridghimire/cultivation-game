@@ -8343,6 +8343,19 @@ func test_rogue_goal_names_explore_place() -> void:
 	assert_eq(String(Guidance.first_goals(c, data(), {}, "qingshi_village")[7]["text"]), "Join a sect, or explore the wilds as a rogue")
 
 
+## Review: a done rogue row has one text in every region, so travelling never re-announces it (hud goals_done_banner).
+func test_done_rogue_goal_text_is_region_independent() -> void:
+	var c := _fresh()
+	c.realm_index = 1
+	LifeStats.add(c, "encounters", 5)
+	var texts := {}
+	for region_id: String in ["qingshi_village", "azure_peak", ""]:
+		var row: Dictionary = Guidance.first_goals(c, data(), {}, region_id)[7]
+		assert_true(row["done"], region_id)
+		texts[String(row["text"])] = true
+	assert_eq(texts.keys(), ["Join a sect, or explore the wilds as a rogue"])
+
+
 ## Marks rows 0-6 done so goal_target reaches the rogue row; returns the flags to pass.
 func _first_goals_flags_to_row_7(c: CharacterData) -> Dictionary:
 	c.techniques = {"basic_breathing": 1}
