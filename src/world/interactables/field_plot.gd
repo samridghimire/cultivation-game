@@ -72,7 +72,7 @@ func draw_generated_art() -> bool:
 		PlaceArt.draw_soil(self, rect, pack_soil, bool(lay["snow"]), hash(plot_key), "field_soil")
 		if rented:
 			draw_rect(rect, Color(0.3, 0.18, 0.08, 0.18))
-		if rect.size.y < 3.0 * 16.0 * float(Sprites.scale()):  # GFX-360: a small bed gets no soil rim, so it shows its own dark rows
+		if not PlaceArt.soil_rim_fits(rect, pack_soil):  # GFX-360/371: a small bed gets no soil rim, so it shows its own dark rows
 			var ry := rect.position.y + 8.0
 			while ry < rect.end.y - 6.0:
 				draw_rect(Rect2(rect.position.x + 4.0, ry, rect.size.x - 8.0, 3.0), Color(0.25, 0.15, 0.07, 0.45))
@@ -92,7 +92,8 @@ func draw_generated_art() -> bool:
 	closed.append(outline[0])
 	if pack_soil != null:
 		closed = PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y), rect.position])
-	draw_polyline(closed, Color(0.16, 0.11, 0.07), 2.0)
+	if pack_soil == null:  # GFX-371: pack soil has its own edge, no dark outline round it
+		draw_polyline(closed, Color(0.16, 0.11, 0.07), 2.0)
 	for strip: Rect2 in lay["border"]:  # a low wattle fence on one or two sides only
 		draw_rect(strip, Color("7a5a38"))
 		draw_rect(Rect2(strip.position, Vector2(strip.size.x, 1.0)) if strip.size.x > strip.size.y else Rect2(strip.position, Vector2(1.0, strip.size.y)), Color("a8814e"))

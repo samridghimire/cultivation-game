@@ -398,6 +398,12 @@ static func draw_crop(ci: CanvasItem, base: Vector2, style: String) -> bool:
 	return true
 
 
+## GFX-371: true when `rect` holds at least 4x4 soil cells, so the grass rim leaves a real interior.
+static func soil_rim_fits(rect: Rect2, tex: Texture2D) -> bool:
+	var step := tex.get_size() * float(Sprites.scale())
+	return int(ceil((rect.size.x - 0.01) / step.x)) >= 4 and int(ceil((rect.size.y - 0.01) / step.y)) >= 4
+
+
 ## GFX-347: tiles `tex` over `rect` at the world's integer pixel scale (partial tiles are cropped, never stretched).
 ## GFX-352: with `bed` (a soil base such as "field_soil") whose rim pieces exist, the outer ring of cells is the grass-edged
 ## rim, the last column/row keeping its far side (so the rim is never cropped away).
@@ -407,7 +413,8 @@ static func draw_soil(ci: CanvasItem, rect: Rect2, tex: Texture2D, winter: bool 
 	var cols := maxi(int(ceil((rect.size.x - 0.01) / step.x)), 1)
 	var rows := maxi(int(ceil((rect.size.y - 0.01) / step.y)), 1)
 	# GFX-349d: a bed with no interior cell (a small plot) would be all bright grass rim: plain earth then
-	var rim := bed != "" and has_soil_rim(bed, winter) and cols >= 3 and rows >= 3
+	# GFX-371: and a bed under 4x4 cells (the 84x96 spare field) is plain earth too: a 3-cell bed was all rim round one cell
+	var rim := bed != "" and has_soil_rim(bed, winter) and soil_rim_fits(rect, tex)
 	for j in rows:
 		var y := rect.position.y + j * step.y
 		var h := minf(step.y, rect.end.y - y)

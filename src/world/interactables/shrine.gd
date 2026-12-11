@@ -118,9 +118,7 @@ static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning
 	var altar := Rect2(-h.x * 0.35, h.y * 0.25, h.x * 0.7, h.y * 0.55)
 	var guardian := Sprites.texture("shrine_altar")  # GFX-347: the pack's stone guardian stands on the altar spot
 	if guardian != null:
-		var plinth := Rect2(-h.x * 0.3, altar.end.y - 3.0, h.x * 0.6, 7.0)  # GFX-360b: a solid plinth under the statue
-		ci.draw_rect(plinth, STONE.darkened(0.45))
-		ci.draw_rect(plinth, OUTLINE, false, 1.5)
+		# GFX-371: no extra plinth rect: the sprite carries its own pedestal and the rect showed as a grey box behind it
 		var gpx := guardian.get_size() * float(Sprites.scale())
 		ci.draw_texture_rect(guardian, Rect2(Vector2(-gpx.x / 2.0, altar.end.y - gpx.y * 0.85), gpx), false, statue_tint(stage))
 	else:

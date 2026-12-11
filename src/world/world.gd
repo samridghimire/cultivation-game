@@ -1959,7 +1959,8 @@ func _draw_square_ground() -> void:
 	for t: Rect2 in _square["tracks"]:
 		_fill_poly(Scenery.ragged_outline(t, hash(str(t)), 10.0, 3.0), fill.darkened(0.06))
 	var stone_tones := [Color("a8a49a"), Color("8a867c"), Color("b4b0a6")]
-	for st: Dictionary in _square["stones"]:
+	# GFX-371: the pack tree brings its own two stones; the flat flagstone ring is only the no-sprites fallback
+	for st: Dictionary in ([] if _square_pack_tree() else _square["stones"]):
 		var sr: Rect2 = st["rect"]
 		var sc: Color = stone_tones[int(st["tone"])]
 		draw_rect(Rect2(sr.position + Vector2(1, 1), sr.size), sc.darkened(0.3))
@@ -2027,6 +2028,11 @@ func _draw_square_props() -> void:
 
 ## GFX-336: the square's tree as a pack round tree (by season) with three pack stones around its foot, a contact shadow under each.
 ## False without both sprites, so the procedural tree and stone ring stay as the fallback.
+func _square_pack_tree() -> bool:
+	var rid := str(_region.get("id", ""))
+	return Sprites.for_place("decor_tree_round", rid, _season) != null and Sprites.for_place("decor_stone", rid, _season) != null
+
+
 func _draw_square_tree_pack(tp: Vector2) -> bool:
 	var rid := str(_region.get("id", ""))
 	var tree := Sprites.for_place("decor_tree_round", rid, _season)
