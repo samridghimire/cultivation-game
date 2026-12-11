@@ -33,3 +33,4 @@ func test_lesson_labels_find_bais_dawn_question() -> void:
 	var c := CharacterFactory.create("Newcomer", gs.data, seeded_rng(9))
 	gs.start_session(c)
 	assert_true(FirstHour._lesson_labels(gs, "disciple_bai").has("Ask what she practices at dawn."), "the dawn question leads to the lesson")
+	gs.end_session()

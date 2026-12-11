@@ -171,7 +171,7 @@ static func isle_tufts(size: Vector2, region_id: String, season: String, seed: i
 	var out: Array[Dictionary] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	for i in 5:
+	for i in 6:
 		var kind := "decor_flower" if i == 5 else "decor_grass"
 		var tex := Sprites.for_place(kind, region_id, season)
 		if tex == null:
@@ -858,7 +858,6 @@ static func _stele(ci: CanvasItem, h: Vector2, c: Color) -> void:
 		ci.draw_line(Vector2(-h.x * 0.25, y), Vector2(h.x * 0.25, y), c.lightened(0.4), 2.0)
 
 
-## A cliff face with a curtained cave door: a cultivator's dwelling.
 ## GFX-361: a narrow falling-water strip (pale blue streaks over a darker blue column, a foam splash at its foot) down the
 ## right side of a cave's rock face. Icy in winter. Returns the streak count (0 = nothing drawn).
 static func waterfall_strip(ci: CanvasItem, size: Vector2, winter: bool = false) -> int:
@@ -881,6 +880,7 @@ static func waterfall_strip(ci: CanvasItem, size: Vector2, winter: bool = false)
 	return n
 
 
+## A cliff face with a curtained cave door: a cultivator's dwelling.
 static func _cave_dwelling(ci: CanvasItem, h: Vector2, c: Color) -> void:
 	var rock := STONE.lerp(c, 0.5)
 	ci.draw_colored_polygon(PackedVector2Array([Vector2(-h.x, h.y), Vector2(-h.x, -h.y * 0.4), Vector2(-h.x * 0.4, -h.y), Vector2(h.x * 0.5, -h.y * 0.8), Vector2(h.x, -h.y * 0.2), Vector2(h.x, h.y)]), rock)

@@ -290,8 +290,9 @@ static func _draw_planks_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy:
 		ci.draw_line(Vector2(rx, court.position.y - 1.0), Vector2(rx - 1.0, court.position.y - 9.0), reed, 1.0)
 
 
-## GFX-121: pale stone flags on a raised terrace, a step along the front and snow on the edge in winter.
-## GFX-349d: `tile` (pack earth) at the sprite scale over the court with a darker kerb and the three steps; no slab.
+const FLAT_EARTH := Color("8a6d4b")
+
+
 ## GFX-361: packed earth drawn without a texture: a brown fill, seeded darker and lighter flecks, a dark rim and the steps.
 static func _draw_flat_earth_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool) -> void:
 	ci.draw_rect(court, FLAT_EARTH)
@@ -311,9 +312,8 @@ static func _draw_flat_earth_court(ci: CanvasItem, hall: Rect2, court: Rect2, sn
 		ci.draw_rect(Rect2(st.position.x, st.end.y - 1.0, w, 1.0), Color(0.3, 0.26, 0.2))
 
 
-const FLAT_EARTH := Color("8a6d4b")
-
-
+## GFX-121: pale stone flags on a raised terrace, a step along the front and snow on the edge in winter.
+## GFX-349d: `tile` (pack earth) at the sprite scale over the court with a darker kerb and the three steps; no slab.
 static func _draw_earth_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool, tile: Texture2D) -> void:
 	var step := tile.get_size() * float(Sprites.scale())
 	var y := court.position.y
