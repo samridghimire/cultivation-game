@@ -2,6 +2,19 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-11 [GFX-369] Misty Forest's woods, glade and moss ring keep their look in Autumn and Winter.
+- 2026-12-11 [SIM-114] Balance sim: the test player lends a hand when a friend is a few favor short.
+- 2026-12-11 [C-492] The Mid-Autumn Festival comes to Qingshi too, with a moon cake stall and villagers' festival lines.
+- 2026-12-11 [GFX-376] Myriad Peaks Ridge landmarks look like what they are: a stone seat on a dais, a proper pavilion.
+- 2026-12-11 [SIM-122] Data checks: a festival must name its months; more review guards tested.
+- 2026-12-11 [SIM-118] Balance sim: measures the rogue's empty weeks; the season task line reads correctly.
+- 2026-12-11 [QA-20261211-1] Test bookkeeping: a missing test uid file is tracked.
+- 2026-12-11 [GFX-372] Every list on the wood panels uses the same quiet row look.
+- 2026-12-11 [C-493] More friends have their own thank-you and festival-memory lines.
+- 2026-12-11 [GFX-373] Myriad Peaks Ridge looks more like a mountain ridge: broken stone rows, varied groves, greyer ground.
+- 2026-12-11 [SIM-120] Next steps names a friend's favourite festival treat and the stall that sells it.
+- 2026-12-11 [GFX-370] The techniques screen has a wider list with one-line rows and level badges.
+- 2026-12-11 [SIM-119] Balance sim: the test player follows the short lend-a-hand line.
 - 2026-12-11 [SIM-110] The sect contest odds now count the final round against your rival.
 - 2026-12-11 [C-482] Friends in the marsh, the forest and on the ridge love certain festival-stall gifts on their festival days.
 - 2026-12-11 [GFX-371] Farmer Tian's spare field is plain tilled earth; the village square and shrine lose their stray boxes.

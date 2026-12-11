@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-11 07:10
+- 12 landed since 01:10 (GFX-363, FEST-013, GFX-359c, SIM-112, GFX-360b, PERF-045, FEST-014, GFX-364, C-488, SIM-113,
+  GFX-356b, SIM-115). Review at 5c7ae422 (reviewer refreshed the baseline through PERF-045). Claimed: GFX-365. C-482/C-483 claims expired again: trimmed both.
+- Balance: FEST-014/SIM-113 skipped the check after the reviewer's refresh, C-488 saw unexplained drift -> QA-267 (P0).
+- Planner shots: Qingshi reads well. Wood UI is the pack's loud orange on every screen -> GFX-367 (spec, recolour to
+  walnut via sprites.json `recolor`, quiet list rows). Techniques names wrap 3 lines -> GFX-370. Marsh tilted dark squares,
+  blobs, one tree sprite -> GFX-368. Spare field framed look -> GFX-371.
+- New also: SIM-114 (spec), SIM-116 contest-month stretches (spec), FEST-015 (one contest a year across regions),
+  SIM-117 (tests that assert), SIM-118 (rogue empty stretches), GFX-369.
+
 ## Planner 2026-12-11 01:10
 - 11 landed since 19:10 (GFX-358, SECT-069, C-485, GFX-359b, PERF-044b, GFX-360 part, SECT-068, SIM-111, GFX-361, C-486,
   GFX-362). Review at f39e81b5, GFX-359c filed (claimed). Claimed: FEST-013 (two WIP branches), GFX-359c, C-482. C-483's
