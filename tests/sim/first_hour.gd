@@ -3006,6 +3006,56 @@ static func _is_practise_line(line: String) -> bool:
 	return line.begins_with("Practise ") and (line.contains(" on the Techniques") or line.ends_with(" on"))
 
 
+## SIM-135: the three contest-training lines (SIM-133) as the card shows them, long or short (cut at SHORT_HINT_CHARS).
+## The mission's name sits between "Sect mission: " / "Mission: " and " (+"; "" when the line is not a mission line.
+static func training_mission_name(line: String) -> String:
+	var rest := ""
+	if line.begins_with("Sect mission: "):
+		rest = line.trim_prefix("Sect mission: ")
+	elif line.begins_with("Mission: "):
+		rest = line.trim_prefix("Mission: ")
+	else:
+		return ""
+	var at := rest.find(" (+")
+	return rest.substr(0, at) if at > 0 else ""
+
+
+## "Spar with <Name> here to train for the contest" (or its cut form) -> "<Name>", else "".
+static func training_spar_name(line: String) -> String:
+	if not line.begins_with("Spar with "):
+		return ""
+	var rest := line.trim_prefix("Spar with ")
+	var at := rest.find(" here")
+	return rest.substr(0, at) if at > 0 else ""
+
+
+## "Train for the contest: meditate at <place>[ in <region>]" -> {place, region} (either may be cut short), else {}.
+static func training_meditate_target(line: String) -> Dictionary:
+	var head := "Train for the contest: meditate at "
+	if not line.begins_with(head):
+		return {}
+	var rest := line.trim_prefix(head)
+	var at := rest.find(" in ")
+	if at < 0:
+		return {"place": rest, "region": ""}
+	return {"place": rest.substr(0, at), "region": rest.substr(at + 4)}
+
+
+## "Floor N of the <realm>: ..." (the fair-odds form, not "... is beyond you") -> realm id, else "".
+static func floor_line_realm(line: String, data: GameData) -> String:
+	if not line.begins_with("Floor ") or line.contains(" is beyond you"):
+		return ""
+	var of_at := line.find(" of the ")
+	var colon := line.find(": ")
+	if of_at < 0 or colon < of_at:
+		return ""
+	var realm_name := line.substr(of_at + " of the ".length(), colon - of_at - " of the ".length())
+	for realm_id: String in data.secret_realms:
+		if String(data.secret_realms[realm_id].get("name", "")) == realm_name:
+			return realm_id
+	return ""
+
+
 static func empty_stretch_rows(rows: Array[Dictionary], min_days: int = 7) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var start := -1
@@ -3663,7 +3713,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		var won: int = LifeStats.get_stat(c, "fights_won")
 		_explore(gs)
 		return "fight" if LifeStats.get_stat(c, "fights_won") > won else ""
-	if line.contains("would spar with you") or line.begins_with("Spar with "):
+	if line.contains("would spar with you") or (line.begins_with("Spar with ") and training_spar_name(line) == ""):
 		var spar_before := int(spar_log["bouts"])
 		var was := spar_hint
 		spar_hint = true
@@ -3684,6 +3734,57 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		if home != "":
 			_walk_to(gs, c, home)
 		return "sect_home" if home != "" and gs.get_node("/root/GameClock").total_days != day_before else ""
+	# SIM-135: the contest-training lines (SIM-133) and an open secret realm's next floor.
+	if not c.is_rogue() and training_mission_name(line) != "":
+		var want := training_mission_name(line)
+		for id: String in Sects.available_missions(c, gs.data, gs.world_flags):
+			var mname := String(gs.data.sect_missions[id]["name"])
+			if (mname == want or mname.begins_with(want)) and Sects.check_mission(c, gs.data, id, gs.world_flags) == "":
+				_take_one_mission(gs, c, done, kinds, [] as Array[Dictionary], id, day)
+				return "mission"
+		return ""
+	if training_spar_name(line) != "":
+		var spar_name := training_spar_name(line)
+		for npc_id: String in gs.npcs:
+			var partner: CharacterData = gs.npcs[npc_id]
+			if partner.name == spar_name and gs.check_spar(npc_id) == "":
+				gs.spar_with(npc_id)
+				spar_log["bouts"] += 1
+				return "spar"
+		return ""
+	var train_at := training_meditate_target(line)
+	if not train_at.is_empty():
+		var train_region := ""
+		if String(train_at["region"]) == "":
+			train_region = gs.current_region
+		else:
+			for rid: String in gs.data.regions:
+				if String(gs.data.regions[rid].get("name", "")).begins_with(String(train_at["region"])):
+					train_region = rid
+					break
+		if train_region == "":
+			return ""
+		_walk_to(gs, c, train_region)
+		if gs.current_region != train_region or not c.alive:
+			return ""
+		gs.cultivate(7, gs.hint_density())
+		return "train"
+	var floor_realm := floor_line_realm(line, gs.data)
+	if floor_realm != "" and day - int(done.get("last_delve_day", -999)) >= 7:
+		var floor_def := SecretRealms.realm(gs.data, floor_realm)
+		var floor_target := String(floor_def.get("region", ""))
+		var floor_next := SecretRealms.next_floor(c, floor_def, day)
+		var floor_walk := 0 if floor_target == gs.current_region else Guidance.route_days(c, gs.data, gs.current_region, floor_target)
+		if floor_walk >= 0 and not floor_next.is_empty() and c.item_count("spirit_stone") >= SecretRealms.entry_cost(c, floor_def, day) and floor_walk + int(floor_next.get("days", 0)) < SecretRealms.days_until_close(floor_def, day):
+			var floors_before := SecretRealms.floors_cleared(c, floor_def, day)
+			var home_region: String = gs.current_region
+			if _go_to(gs, c, floor_target):
+				gs.enter_secret_realm(floor_realm)
+				done["last_delve_day"] = day
+				if c.alive and gs.current_region != home_region:
+					_go_to(gs, c, home_region)
+				return "delve" if SecretRealms.floors_cleared(c, floor_def, _day(gs)) != floors_before or gs.get_node("/root/GameClock").total_days != day_before else ""
+		return ""
 	if line.contains("mission") and not c.is_rogue():
 		var best := Guidance.best_mission(c, gs.data, gs.world_flags)
 		if best != "" and _mission_is_sane(gs, c, best, done, day):

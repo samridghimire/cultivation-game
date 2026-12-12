@@ -85,3 +85,27 @@ func test_sim_reads_the_short_practise_line() -> void:  # SIM-132
 	assert_true(FirstHour._is_practise_line("Practise Rippling Moon Sword Art on"), "short card form")
 	assert_true(FirstHour._is_practise_line("Practise Rippling Moon Sword Art on the Techniques screen: level 3 now"), "long form")
 	assert_false(FirstHour._is_practise_line("Lecture at the Azure Cloud Hall: this"), "other line")
+
+
+func test_sim_reads_the_contest_training_lines() -> void:  # SIM-135
+	assert_eq(FirstHour.training_mission_name("Sect mission: Cull the Mist Wolves (+12 contribution toward Qi Pill)"), "Cull the Mist Wolves", "long form")
+	assert_eq(FirstHour.training_mission_name("Mission: Cull the Mist Wolves (+12 for Qi Pill)"), "Cull the Mist Wolves", "short form")
+	assert_eq(FirstHour.training_mission_name("Mission: Answer the Sect's Call (+8)"), "Answer the Sect's Call", "cut form")
+	assert_eq(FirstHour.training_mission_name("Lecture at the Azure Cloud Hall: this"), "", "other line")
+	assert_eq(FirstHour.training_spar_name("Spar with Bai Qingwu here to train for the contest"), "Bai Qingwu", "spar partner")
+	assert_eq(FirstHour.training_spar_name("Spar with Bai Qingwu here to train"), "Bai Qingwu", "cut spar line")
+	assert_eq(FirstHour.training_spar_name("Bai Qingwu (Friend) here would spar with you"), "", "first-spar line is another branch")
+	var t := FirstHour.training_meditate_target("Train for the contest: meditate at Spirit Spring in Misty Forest")
+	assert_eq(String(t["place"]), "Spirit Spring", "place")
+	assert_eq(String(t["region"]), "Misty Forest", "region")
+	assert_eq(String(FirstHour.training_meditate_target("Train for the contest: meditate at Old Pine")["region"]), "", "same region")
+	assert_true(FirstHour.training_meditate_target("Practise Sword on").is_empty(), "other line")
+
+
+func test_sim_reads_the_floor_line() -> void:  # SIM-135
+	var gs: Node = Engine.get_main_loop().root.get_node("GameState")
+	var realm_id := "verdant_remnant"
+	var rname := String(gs.data.secret_realms[realm_id]["name"])
+	assert_eq(FirstHour.floor_line_realm("Floor 2 of the %s: the Poacher (Risky 52), 12 days left" % rname, gs.data), realm_id, "fair form")
+	assert_eq(FirstHour.floor_line_realm("Floor 2 of the %s is beyond you (Deadly 10): practise X" % rname, gs.data), "", "beyond reach")
+	assert_eq(FirstHour.floor_line_realm("Lecture at the Hall: this", gs.data), "", "other line")
