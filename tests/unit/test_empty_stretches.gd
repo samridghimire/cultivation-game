@@ -79,3 +79,9 @@ func test_favor_gap_is_closed_by_lending_a_hand() -> void:
 	FirstHour._visit_style_teacher(gs, c, 3, true)
 	assert_true(Techniques.knows_kind(c, gs.data, "combat"), "the next visit asks the lesson and learns the style")
 	gs.end_session()
+
+
+func test_sim_reads_the_short_practise_line() -> void:  # SIM-132
+	assert_true(FirstHour._is_practise_line("Practise Rippling Moon Sword Art on"), "short card form")
+	assert_true(FirstHour._is_practise_line("Practise Rippling Moon Sword Art on the Techniques screen: level 3 now"), "long form")
+	assert_false(FirstHour._is_practise_line("Lecture at the Azure Cloud Hall: this"), "other line")

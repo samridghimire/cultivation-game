@@ -2626,11 +2626,11 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 							lend_log["refused"] = int(lend_log["refused"]) + 1
 						break
 		# SIM-042: the practice line sits mid-list behind errands the sim always takes first (case (a): it never practised, so
-		# no style ever levelled). A player who reads it practises that style, at most once per 3 weeks, from day 120 on, after the early
+		# no style ever levelled). A player who reads it practises that style, at most once a week (SIM-132: was 3 weeks, which left the sim idle for a month with the line on the card), from day 120 on, after the early
 		# friend and sect errands (practising from day 15 delayed the first Friend by ~55 days).
-		if acted == "" and day >= 120 and day - int(done.get("last_practise_day", -999)) >= 21:
+		if acted == "" and day >= 120 and day - int(done.get("last_practise_day", -999)) >= 7:
 			for line: String in steps:
-				if line.begins_with("Practise ") and line.contains(" on the Techniques"):
+				if _is_practise_line(line):
 					acted = _act_on_hint(gs, c, done, line, day)
 					if acted != "":
 						acted_line = line
@@ -2957,6 +2957,12 @@ static func _sect_steps(c: CharacterData) -> int:
 
 
 ## SIM-106: stretches of 7+ days with nothing new, as {from, to, days, acts: {action: weeks}, lines: {line: weeks}}.
+## SIM-132: the card's short form is "Practise <style> on" (cut at SHORT_HINT_CHARS), the long one "... on the Techniques screen: ...";
+## the sim only matched the long form, so it sat idle for weeks with the practise line on the card.
+static func _is_practise_line(line: String) -> bool:
+	return line.begins_with("Practise ") and (line.contains(" on the Techniques") or line.ends_with(" on"))
+
+
 static func empty_stretch_rows(rows: Array[Dictionary], min_days: int = 7) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var start := -1
@@ -3700,7 +3706,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		# QA-237: the goal names the first hop out of the village; the player travels there.
 		_walk_to(gs, c, "misty_forest")
 		return "travel" if gs.get_node("/root/GameClock").total_days != day_before else ""
-	if line.begins_with("Practise ") and line.contains(" on the Techniques"):
+	if _is_practise_line(line):
 		var practise_id := Techniques.practice_pick(c, gs.data)
 		if practise_id == "":
 			return ""
