@@ -55,7 +55,7 @@ const BEAST_KEYWORDS := [
 ## Region id -> backdrop silhouette kind (GFX-035); anything else gets low hills.
 const SILHOUETTES := {
 	"misty_forest": "pines", "azure_peak": "pines", "myriad_peaks_ridge": "pines",
-	"qingshi_village": "roofs", "fallen_star_market": "roofs",
+	"qingshi_village": "roofs", "fallen_star_market": "street",
 	"withered_bone_marsh": "reeds",
 }
 const DEFAULT_SILHOUETTE := "hills"
@@ -752,7 +752,7 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	col = col.darkened(0.2)  # the near layer sits darker than the ridge
 	var layers := backdrop_layers(rid, size.x, look_kind)
 	var crags := rid in PEAK_REGIONS
-	for s in layers["far"]:
+	for s in [] if kind == "street" else layers["far"]:  # GFX-390: a town street has no hills behind it
 		var fr := 60.0 + float(s["h"]) * 0.6
 		var fh := minf(float(s["h"]) + 14.0, top_h * 0.45)
 		if crags:  # jagged crag line instead of rounded hills
@@ -769,12 +769,14 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 		draw_rect(Rect2(0.0, horizon - 26.0, size.x, 26.0), REEDS_MIST)
 	if kind == "roofs":  # GFX-382: a low hedge along the horizon ties the far houses to the ground
 		draw_rect(Rect2(0.0, horizon - 5.0, size.x, 5.0), col.darkened(0.1).lerp(Color("3d5a34"), 0.5))
+	if kind == "street":
+		_draw_street_far(layers["near"], horizon, haze, col)
 	var piece_i := -1
 	var near_pieces: Array = layers["near"]
 	if kind == "pines":  # the darker front row draws last
 		near_pieces = near_pieces.filter(func(q): return not q.get("dark", false)) + near_pieces.filter(func(q): return q.get("dark", false))
 	var snow_caps: bool = tint["snow_caps"]
-	for s in near_pieces:
+	for s in [] if kind == "street" else near_pieces:
 		piece_i += 1
 		var x: float = s["x"]
 		var w: float = s["w"]
@@ -886,12 +888,16 @@ const ROOF_MAX_SHARE := 0.45
 const PEAK_REGIONS := ["azure_peak", "myriad_peaks_ridge"]
 ## Foreground prop kinds on the ground strip by backdrop kind (GFX-107).
 const PROP_KINDS := {"roofs": ["fence", "lantern"], "pines": ["stump", "ferns"], "reeds": ["deadtree"], "hills": ["rocks", "stump"],
-	"cave": ["rocks", "pool"], "ruins": ["rocks", "fence"], "crags": ["rocks", "rocks"], "river": ["pool", "rocks"]}
+	"street": ["awning", "lantern"], "cave": ["rocks", "pool"], "ruins": ["rocks", "fence"], "crags": ["rocks", "rocks"], "river": ["pool", "rocks"]}
 ## GFX-182: leaf-litter colour of a woods floor by ground season ("" = no snow, read as summer).
 const LITTER_COLORS := {"Spring": "7a9a48", "Summer": "5f7a34", "Autumn": "b8662a", "Winter": "8a7a5a", "": "5f7a34"}
 ## Fractions of the stage width where a prop centre may sit: clear of the fighters' feet (15-30% and 70-85%, plus margin).
 const PROP_ZONES := [[0.04, 0.12], [0.33, 0.67], [0.88, 0.96]]
 const PIXEL := 4.0
+## GFX-390: the market street: tallest far roof/pagoda tip (under ROOF_MAX_SHARE of a fighter), flagstone seams and the lantern string.
+const STREET_ROOF_H := ROOF_MAX_SHARE * PERSON_DRAW_H - 2.0
+const STREET_SEAM_ROW := 24.0
+const STREET_LANTERNS := 4
 ## GFX-388: the marsh stage: a low grey-green overcast sky (top, horizon), a mist band, murky water patches and edge-only dead trees.
 const REEDS_SKY := [Color("6f7d74"), Color("a3ae9f")]
 const REEDS_MIST := Color(0.78, 0.83, 0.76, 0.5)
@@ -957,6 +963,13 @@ static func silhouette_shapes(rid: String, kind: String, width: float) -> Array:
 				piece["h"] = 60.0 * (0.6 + r2 * 0.6)
 				piece["lantern"] = k == 1
 				step = piece["w"] + 10.0 + r3 * 70.0
+			"street":  # GFX-390: a low city wall's roofs; every 4th is a pagoda tip. h is the whole height, under the roof share
+				piece["w"] = 30.0 * (0.8 + r1 * 0.6)
+				piece["h"] = STREET_ROOF_H * (0.5 + r2 * 0.3)
+				piece["pagoda"] = k % 4 == 1
+				if piece["pagoda"]:
+					piece["h"] = STREET_ROOF_H
+				step = piece["w"] + 14.0 + r3 * 50.0
 			"reeds":
 				piece["w"] = 2.0
 				piece["h"] = 28.0 * (0.6 + r2 * 0.6)
@@ -1026,6 +1039,43 @@ static func fence_clear_x(cx: float, w: float, width: float) -> float:
 	return best
 
 
+## GFX-390: the market's far layer: a hazed city wall, small tiled roofs and pagoda tips behind it (none in a fighter's
+## column, none over STREET_ROOF_H) and a string of hanging lanterns above.
+func _draw_street_far(pieces: Array, horizon: float, haze: Color, col: Color) -> void:
+	var wall := col.lerp(haze, 0.35)
+	var roof := col.darkened(0.25).lerp(haze, 0.4)
+	draw_rect(Rect2(0.0, horizon - 8.0, size.x, 8.0), wall)
+	draw_rect(Rect2(0.0, horizon - 9.0, size.x, 1.0), wall.lightened(0.15))
+	for s in pieces:
+		var x: float = s["x"]
+		var w: float = s["w"]
+		var h: float = s["h"]
+		if x + w + 6.0 > size.x or not roof_piece_clear(x, w, size.x):
+			continue
+		var base := horizon - 8.0
+		draw_rect(Rect2(x, base - h * 0.4, w, h * 0.4), wall.lightened(0.05))
+		var rows := maxi(int((h * 0.6) / PIXEL), 1)
+		for row in rows:
+			var inset := float(row) * (w * 0.5 / float(rows)) * 0.7
+			draw_rect(Rect2(x - 3.0 + inset, base - h * 0.4 - float(row + 1) * PIXEL, w + 6.0 - inset * 2.0, PIXEL), roof if row > 0 else roof.darkened(0.15))
+		if s.get("pagoda", false):
+			draw_rect(Rect2(x + w * 0.5 - 1.0, base - h, 2.0, 3.0), roof.darkened(0.2))
+	var y0 := horizon - 34.0
+	var x0 := size.x * 0.04
+	var x1 := size.x * 0.96
+	var prev := Vector2(x0, y0)
+	for i in 17:  # a sagging cord
+		var t := float(i) / 16.0
+		var pt := Vector2(lerpf(x0, x1, t), y0 + sin(t * PI) * 8.0)
+		draw_line(prev, pt, wall.darkened(0.3), 1.0)
+		prev = pt
+	for i in STREET_LANTERNS:
+		var t2 := (float(i) + 0.5) / float(STREET_LANTERNS)
+		var lp := Vector2(lerpf(x0, x1, t2), y0 + sin(t2 * PI) * 8.0)
+		draw_rect(Rect2(lp.x - 3.0, lp.y, 6.0, 7.0), Color("d8603c").lerp(haze, 0.25))
+		draw_rect(Rect2(lp.x - 1.0, lp.y + 2.0, 2.0, 3.0), Color("f0c060"))
+
+
 ## GFX-382: a thin hazed lantern post on the horizon (the village's lantern piece is a post, not a house).
 func _draw_far_lantern(cx: float, horizon: float, haze: Color) -> void:
 	var c := Color("6b4a2e").lerp(haze, 0.5)
@@ -1041,16 +1091,16 @@ static func backdrop_layers(rid: String, width: float, kind_override: String = "
 	if kind_override == "":
 		if rid in PEAK_REGIONS:
 			kinds = ["rocks", "rocks"]
-		elif rid == "fallen_star_market":
-			kinds = ["awning", "fence"]
 	var props: Array = []
 	var count := 2 + int(unit_hash(rid, 700) * 2.99)
 	if kind == "reeds":  # GFX-388: dead trees only at the stage edges, never mid-stage
 		kinds = ["deadtree"]
 		count = 2
+	if kind == "street":  # GFX-390: stalls' awnings and lanterns only at the edges
+		count = 4
 	for i in count:
 		var zone: Array = PROP_ZONES[i % PROP_ZONES.size()]
-		if kind == "reeds":
+		if kind == "reeds" or kind == "street":
 			zone = PROP_ZONES[0] if i % 2 == 0 else PROP_ZONES[2]
 		var t := unit_hash(rid, 710 + i)
 		var pk: String = kinds[i % kinds.size()]
@@ -1128,7 +1178,8 @@ static func cloud_shapes(rid: String, width: float, sky_h: float) -> Array:
 
 ## GFX-222: how far an explore place's backdrop kind pulls the strip's grass toward its own floor
 ## (stone in a cave, mud among reeds, dust in ruins). Kinds not listed keep the region's grass.
-const LOOK_FLOORS := {"cave": [Color("585650"), 0.65], "reeds": [Color("3f4a36"), 0.5], "ruins": [Color("6a6558"), 0.45]}
+const LOOK_FLOORS := {"cave": [Color("585650"), 0.65], "reeds": [Color("3f4a36"), 0.5], "ruins": [Color("6a6558"), 0.45],
+	"street": [Color("6b665c"), 0.65]}
 
 
 ## The ground colour for a backdrop kind. Pure.
@@ -1167,6 +1218,9 @@ func _draw_ground() -> void:
 	var tex := GroundTiles.ground_texture(base, rid, Vector2i(ceili(size.x / 3.0), int(GROUND_BAND / 3.0)), false, gseason)
 	draw_texture_rect(tex, Rect2(band.position, Vector2(tex.get_size()) * 3.0), false)
 	draw_line(band.position, Vector2(size.x, band.position.y), base.darkened(0.5), 2.0)
+	var street := (look_kind if look_kind != "" else silhouette_for(rid)) == "street"
+	if street:
+		_draw_street_seams(band, rid, base)
 	if woods:
 		_draw_litter(band, rid, base, gseason)
 	else:
@@ -1182,7 +1236,7 @@ func _draw_ground() -> void:
 			else:
 				draw_rect(Rect2(tp, Vector2(2.0, 4.0)), tc)
 				draw_rect(Rect2(tp + Vector2(3.0, 1.0), Vector2(2.0, 3.0)), tc)
-	for i in 0 if woods else 14:  # 2-3 pixel tufts, placed deterministically
+	for i in 0 if woods or street else 14:  # 2-3 pixel tufts, placed deterministically
 		var tx := float((i * 97 + 31) % int(maxf(size.x, 1.0)))
 		var ty := band.position.y + 6.0 + float((i * 53) % int(GROUND_BAND - 10.0))
 		var tuft := base.lightened(0.25)
@@ -1197,7 +1251,7 @@ func _draw_ground() -> void:
 			tuft = base.lerp(Color("b08a3c"), 0.5).lightened(0.15)
 		draw_rect(Rect2(tx, ty, 2.0, 4.0), tuft)
 		draw_rect(Rect2(tx + 4.0, ty + 2.0, 2.0, 3.0), tuft)
-	if not woods:
+	if not woods and not street:
 		for sp in season_specks(gseason, rid, size.x, GROUND_BAND):
 			draw_rect(Rect2(float(sp["x"]), band.position.y + float(sp["y"]), 3.0, 2.0), sp["color"])
 	if look_kind == "river":
@@ -1214,6 +1268,22 @@ func _draw_ground() -> void:
 		_draw_prop(String(p["kind"]), Vector2(p["x"], band.position.y + float(p["y"])), base)
 	if woods and size.y >= TRUNK_MIN_STAGE_H:  # GFX-382: the short encounter strip has no room for them: they read as posts
 		_draw_trunks(band, rid, Color(map.get("ground", "4d6b3c")))
+
+
+## GFX-390: thin dark flagstone seams under the fighters: a row line every STREET_SEAM_ROW px and upright joints in a running bond.
+func _draw_street_seams(band: Rect2, rid: String, base: Color) -> void:
+	var seam := Color(base.darkened(0.3), 0.55)
+	var row := 0
+	var y := band.position.y + STREET_SEAM_ROW * 0.5
+	while y < band.end.y:
+		draw_rect(Rect2(band.position.x, y, band.size.x, 1.0), seam)
+		var step := 48.0 + unit_hash(rid, 900 + row) * 8.0
+		var x := band.position.x + (0.0 if row % 2 == 0 else step * 0.5)
+		while x < band.end.x:
+			draw_rect(Rect2(x, y, 1.0, minf(STREET_SEAM_ROW, band.end.y - y)), seam)
+			x += step
+		y += STREET_SEAM_ROW
+		row += 1
 
 
 ## WU-561: 8-14 seeded tufts/pebbles for the stage ground, as {x, y (in the band), pebble}. Never within

@@ -85,9 +85,14 @@ static func marsh_kind(kind: String, region_kind: String) -> String:
 	return "reeds" if region_kind == "reeds" and kind == "pines" else kind
 
 
+## GFX-390: in a market street a village strip takes the street look (woods, cave and ruins keep theirs).
+static func street_kind(kind: String, region_kind: String) -> String:
+	return "street" if region_kind == "street" and kind == "roofs" else kind
+
+
 ## Points the strip at an encounter. `look` is the explore place's look, "" when it did not come from one.
 func show_encounter(enc: Dictionary, look: String = "") -> void:
-	look_kind = marsh_kind(backdrop_for_look(look), silhouette_for(GameState.current_region))
+	look_kind = street_kind(marsh_kind(backdrop_for_look(look), silhouette_for(GameState.current_region)), silhouette_for(GameState.current_region))
 	_figure = figure_of(enc)
 	_foe_id = String(enc.get("id", ""))
 	_foe_beast = _figure == "beast"

@@ -565,3 +565,20 @@ func test_shrine_roof_overhang() -> void:
 	var h := Vector2(48, 48)
 	assert_true(Shrine.roof_overhang(h, 0) > 0.0)
 	assert_eq(Shrine.roof_overhang(h, 3), 0.0)
+
+
+## GFX-390: the market's fight stage is a street: awnings and lanterns at the edges, a low far layer.
+func test_market_street_stage() -> void:
+	assert_eq(DuelStage.silhouette_for("fallen_star_market"), "street")
+	assert_eq(DuelStage.silhouette_for("qingshi_village"), "roofs")
+	for w in [620.0, 1000.0, 1280.0]:
+		for p: Dictionary in DuelStage.backdrop_layers("fallen_star_market", w)["props"]:
+			assert_true(p["kind"] == "awning" or p["kind"] == "lantern", "only awning/lantern")
+			var fx := float(p["x"])
+			assert_true(fx < w * 0.12 or fx > w * 0.88, "prop at the edge, clear of both fighter columns")
+	for s: Dictionary in DuelStage.silhouette_shapes("fallen_star_market", "street", 1000.0):
+		assert_true(float(s["h"]) <= DuelStage.ROOF_MAX_SHARE * DuelStage.PERSON_DRAW_H, "far roof under the roof share")
+	assert_true(DuelStage.LOOK_FLOORS.has("street"))
+	assert_eq(EncounterScene.street_kind("roofs", "street"), "street")
+	assert_eq(EncounterScene.street_kind("cave", "street"), "cave")
+	assert_eq(EncounterScene.street_kind("roofs", "roofs"), "roofs")
