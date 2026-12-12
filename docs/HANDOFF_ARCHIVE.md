@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-11 18:10
+- 12 landed since 13:10 (SIM-119, GFX-370, SIM-120, GFX-373, C-493, GFX-372, SIM-118, SIM-122, GFX-376, C-492, SIM-114,
+  GFX-369) plus QA-20261211-1 (uid file). Review at 3a37b2f5. C-492/SIM-114 unrefreshed -> QA-268 (P0, spec).
+- Planner shots: screens consistent after GFX-372, techniques fine; mission board red/dim rows and the dialogue portrait ->
+  GFX-378 (spec). Spare field still striped -> GFX-375 (spec). Azure stone rows + ridge summer stains -> GFX-377 (spec);
+  ridge cliffs -> GFX-379; Old Shrine gargoyle -> GFX-380. `screenshot_*.gd` aborts at exit (free RIDs) after saving all PNGs.
+- New also: SIM-125 (spec, rogue goal names a place + sim does headman work), SIM-126 (spec, buy-a-gift friend line),
+  SIM-127 (other sects' first months), SIM-128 (days 90-210), C-495 (spec, Winter Solstice in Qingshi), C-494 (Hunter Ma pace).
+  C-483 unblocked.
+
 ## Planner 2026-12-11 13:10
 - 12 landed since 07:10 (C-490, GFX-365, SIM-116, GFX-367, GFX-368, FEST-015, SIM-117, GFX-366, GFX-371, C-482 with
   C-487, SIM-110). Review at 92ee8274. Claimed: SIM-114 (WIP branch), GFX-370, C-483 (waits on SIM-114: sim lending policy).

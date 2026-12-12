@@ -3,6 +3,14 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-12 06:10
+- 8 landed since 00:10 (C-495, SIM-127, SIM-128, GFX-381, GFX-382, GFX-383, SIM-132, GFX-385). Review at 5d659e44, baseline
+  refreshed. Stalled on tests: SIM-129 (2 runs), SIM-123 (2 runs), C-496 (1 run): rows now point at the branch work and say
+  land the green part first. If they stall again, split them further (code+tests vs measurement/balance as a QA task).
+- Planner shots as a Blood Lotus member in the marsh: meadow look -> GFX-387 (spec), sunny fight stage + stray bar -> GFX-388
+  (spec), short lecture line cut at "(the" -> SIM-123 (4), Qingshi season tasks in the far journal -> WU-723.
+- New: SIM-123 rewritten (spec, marsh-aware card), SIM-133 (spec, contest-wait card), SIM-134, GFX-389 (leftovers).
+
 ## Planner 2026-12-12 00:10
 - 10 landed since 18:10 (GFX-374, GFX-375, C-483, GFX-378, SIM-126, SIM-125, GFX-377, SIM-124, GFX-379, GFX-380). Review at
   d4e52df7. Claimed: C-495, SIM-123, SIM-127. SIM-126 never ran a balance check -> folded into QA-268.
@@ -12,16 +20,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - Rogue: SIM-129 (spec; friend lines vs explore goal, sims pass events), SIM-130 (spec; first gear: a 25-stone sword exists,
   the sim never buys), C-494 after SIM-129. Blood Lotus poor roots never reach rank 1: treated as intended per the owner's
   F-005d answer; SIM-131 makes the card say what raises the odds. New content: C-496 (outings), C-497 (Winter encounters).
-
-## Planner 2026-12-11 18:10
-- 12 landed since 13:10 (SIM-119, GFX-370, SIM-120, GFX-373, C-493, GFX-372, SIM-118, SIM-122, GFX-376, C-492, SIM-114,
-  GFX-369) plus QA-20261211-1 (uid file). Review at 3a37b2f5. C-492/SIM-114 unrefreshed -> QA-268 (P0, spec).
-- Planner shots: screens consistent after GFX-372, techniques fine; mission board red/dim rows and the dialogue portrait ->
-  GFX-378 (spec). Spare field still striped -> GFX-375 (spec). Azure stone rows + ridge summer stains -> GFX-377 (spec);
-  ridge cliffs -> GFX-379; Old Shrine gargoyle -> GFX-380. `screenshot_*.gd` aborts at exit (free RIDs) after saving all PNGs.
-- New also: SIM-125 (spec, rogue goal names a place + sim does headman work), SIM-126 (spec, buy-a-gift friend line),
-  SIM-127 (other sects' first months), SIM-128 (days 90-210), C-495 (spec, Winter Solstice in Qingshi), C-494 (Hunter Ma pace).
-  C-483 unblocked.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

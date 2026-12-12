@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-12 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-365 | world-ui | Market pale ellipses were FriendAuras drawn off the feet, now centred; pack gravel as a second scree ground (GroundCache 11). Stronger gravel -> GFX-373. |
+| C-490 | content | Double Ninth also on Azure Peak: festival square, climb text, lines for the five peak NPCs. Balance -> QA-267. |
+| SIM-115 | systems | No code change needed (SIM-108 already passes the member's density); test: a Pavilion member at the hall gets the 2.2 chamber figure. |
+| GFX-356b | world-ui | sprites.json `recolor {from, to}` bakes a recoloured copy; Blood Lotus women wear the Woman sheet in red. Shots -> QA-267. |
+| SIM-113 | systems | The favor figure counts inside SHORT_HINT_CHARS; long names cut at a word. Tests that accept "" -> SIM-117. |
+| C-488 | content | Blood Son trial_power_mult 0.65, Senior Steward 0.6: rank-2 gate odds blood 43, pavilion 57/36/19. Unexplained first-hour drift -> QA-267. |
+| GFX-364 | world-ui | Journal, inventory and shop tabs go through UIStyle.style_tab. Planner screen shots: orange walls -> GFX-367; techniques layout -> GFX-370. |
+| FEST-014 | systems | Missed-festival line skips unreachable festivals; npcs.json `festival_likes` (Elder Mo, Xiao Ling). Balance -> QA-267. |
 | PERF-045 | systems | First gear quick-rates probes, fully rates the best 2; item-source index. Fallen Star cold card 448 -> 157 ms. Balance -> QA-267. |
 | GFX-360b | world-ui | Spare field a 3x3 soil bed with grass rim, shrine statue dark on a plinth, at most 2 pebbles by a tree. Frame look, pink-tree stones -> GFX-371. |
 | SIM-112 | systems | Hints sim finds the teaching choice whatever its wording: style learned 10/10 (was 5), friend_tier2 6/10. Contest-month stretches -> SIM-116. |

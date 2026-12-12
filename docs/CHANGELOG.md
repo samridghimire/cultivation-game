@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-12 [GFX-385] Myriad Peaks Ridge's cliffs line its north edge; Azure Peak's stone rows mix two sizes.
+- 2026-12-12 [SIM-132] Balance sim: the test player reads the short practise line and practises weekly; days 180-270 measured.
+- 2026-12-12 [GFX-383] Qingshi's Old Shrine is light stone under a small roof, and Farmer Tian's spare field is fenced.
+- 2026-12-12 [GFX-382] Fight scenes: the village sits small and hazy behind the fighters, with thin trees at the edges.
+- 2026-12-12 [GFX-381] Winter forests show snowy pines and bare trees instead of white blobs on orange roots.
+- 2026-12-12 [SIM-128] Balance sim: the test player sits with friends from the short card line; days 90-180 measured.
+- 2026-12-12 [SIM-127] Balance sim: measured the Blood Lotus and Pavilion joiners' first months.
+- 2026-12-11 [C-495] Winter Solstice comes to Qingshi in month 11: a dumpling stall, a hearth to warm at and a folding contest.
 - 2026-12-12 [GFX-380] Qingshi's Old Shrine stands on a stone plinth with an incense bowl and offering stones.
 - 2026-12-11 [GFX-379] Myriad Peaks Ridge has rock cliffs; the Thunder-Struck Terraces' split rock takes snow in Winter.
 - 2026-12-11 [SIM-124] Balance sim: the sect ladder re-measured; the test player follows the short practice line.
