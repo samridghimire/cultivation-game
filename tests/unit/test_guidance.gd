@@ -9302,6 +9302,30 @@ func test_contest_reach_clause_when_out_of_reach() -> void:
 	# rank 1 held and rogue: nothing
 	assert_eq(Guidance.contest_reach_clause(new_character(), d, "qingshi_village"), "")
 
+## SIM-137: the out-of-reach clause on the sect line counts the sect rival in the final round (people), not only the contest's own foes.
+func test_sect_hint_reach_clause_sees_the_rival() -> void:
+	var d := GameData.load_from_dir()
+	var c := _preview_member()
+	c.sect["reported"] = true
+	c.realm_index = 1
+	c.stage = 6
+	for k: String in c.attributes:
+		c.attributes[k] = 6
+	var people := {}
+	var rival := Rivals.spawn(c, people, d, seeded_rng(), "qingshi_village")
+	rival.sect = c.sect.duplicate()
+	rival.realm_index = 2
+	rival.stage = 8
+	for k: String in rival.attributes:
+		rival.attributes[k] = 30
+	assert_true(Guidance.contest_odds(c, d, 0, people) < Guidance.CONTEST_OUT_OF_REACH, "the rival is out of reach")
+	assert_true(Guidance.contest_odds(c, d, 0) >= Guidance.CONTEST_OUT_OF_REACH, "year-1 foes alone are within reach")
+	var plain := Guidance._sect_hint(c, d, "qingshi_village")
+	assert_false(plain.contains("Out of reach"), plain)
+	var seen := Guidance._sect_hint(c, d, "qingshi_village", 0, {}, people)
+	assert_true(seen.contains("Out of reach for now"), seen)
+	assert_true(seen.contains("foes are %s" % (d.realms[2] as RealmDef).stage_label(8)), seen)
+
 ## SIM-123: a Blood Lotus member at their marsh hall is pointed at the marsh; a rogue there or anyone in Qingshi keeps Qingshi's goals.
 func test_first_goals_name_this_region_for_a_marsh_member() -> void:
 	var member := _fresh()

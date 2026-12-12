@@ -1570,7 +1570,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		if explored != "":
 			out.append(explored)
 	if c.realm_index > NEWCOMER_MAX_REALM:
-		var sect := _sect_hint(c, data, region_id)
+		var sect := _sect_hint(c, data, region_id, today, flags, people)
 		if sect != "":
 			out.append(sect)
 	var missions := "" if _mission_hint_rich(c, data) else _mission_hint(c, data, flags, region_id, today)
@@ -5748,7 +5748,7 @@ static func _hall_where(c: CharacterData, data: GameData, region_id: String) -> 
 
 
 ## Rogues: which sects would take them. Members: contribution to the next rank.
-static func _sect_hint(c: CharacterData, data: GameData, region_id: String = "") -> String:
+static func _sect_hint(c: CharacterData, data: GameData, region_id: String = "", today: int = 0, flags: Dictionary = {}, people: Dictionary = {}) -> String:
 	if c.is_rogue():
 		var open: PackedStringArray = []
 		for sect: SectDef in data.sects.values():
@@ -5802,7 +5802,7 @@ static func _sect_hint(c: CharacterData, data: GameData, region_id: String = "")
 		if not foes.is_empty() and data.enemies.has(String(foes[0])):
 			first_foe = " It opens against %s." % String(data.enemies[String(foes[0])]["name"])
 		var realm_first := "Reach %s, then w" % realm_label if realm_label != "" else "W"
-		return "%sin the outer-sect contest (%s) to become %s%s.%s%s" % [realm_first, Sects.contest_month_name(c, data), sect.rank_name(rank + 1), pays, first_foe, contest_reach_clause(c, data, region_id)]
+		return "%sin the outer-sect contest (%s) to become %s%s.%s%s" % [realm_first, Sects.contest_month_name(c, data), sect.rank_name(rank + 1), pays, first_foe, contest_reach_clause(c, data, region_id, today, flags, people)]
 	var need := int(sect.ranks[rank + 1].get("contribution", 0)) - int(c.sect["contribution"])
 	if need <= 0 and realm_label != "":
 		return "Reach %s to become %s (you have the contribution)%s." % [realm_label, sect.rank_name(rank + 1), pays]
@@ -7512,7 +7512,7 @@ static func _newcomer_hints(c: CharacterData, data: GameData, flags: Dictionary,
 			out.append(work)
 	if c.techniques.is_empty() and not technique_done:
 		out.append("Elder Mo in Qingshi Village teaches a breathing technique for free." if breathing and mo_near else TECHNIQUE_HINT)
-	var sect := _sect_hint(c, data, region_id)
+	var sect := _sect_hint(c, data, region_id, today, flags, people)
 	if sect != "":
 		out.append(sect)
 	return out
