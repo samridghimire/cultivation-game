@@ -175,3 +175,29 @@ func test_market_courts_and_lanes() -> void:
 	for pt: Rect2 in d["patches"]:
 		for fr: Rect2 in (d["courts"] as Array) + (d["lanes"] as Array):
 			assert_false(fr.intersects(pt), "earth never under paving")
+
+
+## GFX-386: the market's yard (data) adds crates, barrels, a sack and a tea table with stools, all inside the yard and clear of roads and places.
+func test_market_yard_props() -> void:
+	var r: Dictionary = data().regions["fallen_star_market"]
+	var s: Array = r["map"]["size"]
+	var yards: Array = r["map"]["market"]["yards"]
+	assert_true(yards.size() >= 1, "the market has a yard")
+	var y: Array = yards[0]
+	var yr := Rect2(float(y[0]), float(y[1]), float(y[2]), float(y[3]))
+	var ps := Scenery.yard_props(yr)
+	var kinds: Dictionary = {}
+	for p: Dictionary in ps:
+		kinds[p["kind"]] = true
+		assert_true(yr.encloses(p["rect"]), "yard prop inside its rect")
+	for k: String in ["crate", "barrel", "sack", "table", "stool"]:
+		assert_true(kinds.has(k), "yard has a %s" % k)
+	var d := Scenery.market_props(r, Vector2(float(s[0]), float(s[1])))
+	var roads: Array[Rect2] = []
+	for rd in r["map"]["paths"]:
+		roads.append(Rect2(float(rd[0]), float(rd[1]), float(rd[2]), float(rd[3])))
+	for rd in roads:
+		assert_false(rd.intersects(yr), "yard clear of roads")
+	for pl: Dictionary in r["places"]:
+		assert_false(Npcs.place_keepout(pl).intersects(yr), "yard clear of %s" % pl["display_name"])
+	assert_true((d["props"] as Array).size() >= ps.size())

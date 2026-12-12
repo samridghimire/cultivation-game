@@ -2176,7 +2176,7 @@ func _draw_market_ground() -> void:
 		return
 	var snowy := Scenery.is_snowy(_season)
 	var base := Color(_region.get("map", {}).get("ground", "6b6250"))
-	for r: Rect2 in _market_dress["patches"]:
+	for r: Rect2 in ([] if snowy else _market_dress["patches"]):  # GFX-386: no grey squares on the snow
 		draw_rect(r, base.lightened(0.1).blend(Color(0.55, 0.45, 0.3, 0.5)) if not snowy else Color(0.45, 0.42, 0.38, 0.35))  # GFX-158: bare earth showing through the snow
 	for r: Rect2 in _market_dress["cobbles"]:
 		draw_rect(r, base.darkened(0.2) if not snowy else Color(0.8, 0.83, 0.9, 0.7))
@@ -2310,6 +2310,14 @@ func _draw_market_props() -> void:
 				draw_rect(r, Color("7a5230"))
 				draw_rect(Rect2(r.position + Vector2(0, 3), Vector2(r.size.x, 1)), Color("3a2a1a"))
 				draw_rect(Rect2(r.position + Vector2(0, 7), Vector2(r.size.x, 1)), Color("3a2a1a"))
+			"table":  # GFX-386: the tea table: planks and two legs
+				draw_rect(r, Color("8a6a40"))
+				draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), Color("b89a68"))
+				draw_rect(Rect2(r.position + Vector2(2, r.size.y - 3), Vector2(2, 3)), Color("4f3d26"))
+				draw_rect(Rect2(r.end - Vector2(4, 3), Vector2(2, 3)), Color("4f3d26"))
+			"stool":
+				draw_rect(r, Color("6a4a2a"))
+				draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), Color("9a7a4a"))
 			"crate":
 				draw_rect(r, Color("a07a48"))
 				draw_rect(r, Color("5a4228"), false, 1.0)

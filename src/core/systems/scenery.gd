@@ -3489,7 +3489,31 @@ static func market_props(region: Dictionary, size: Vector2) -> Dictionary:
 			if south_posts.size() >= 2:
 				fence.append({"posts": south_posts})
 		out["fence"] = fence
+	for y: Variant in map.get("market", {}).get("yards", []):  # GFX-386: a cart yard / tea corner from data
+		var yr := Rect2(float(y[0]), float(y[1]), float(y[2]), float(y[3]))
+		for yp: Dictionary in yard_props(yr):
+			(out["props"] as Array).append(yp)
 	_market_earth_dress(out, region, roads, solid, lms, size)
+	return out
+
+
+## GFX-386: the dressing of one market yard rect: a pyramid of crates (3 under 2) at its left, two barrels and a sack beside it,
+## and a tea table with two stools at its right. Pure; every rect lies inside `r`. kinds: crate, barrel, sack, table, stool.
+static func yard_props(r: Rect2) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var base_y := r.end.y - 22.0
+	for i in 3:
+		out.append({"kind": "crate", "rect": Rect2(Vector2(r.position.x + 10.0 + float(i) * 11.0, base_y), Vector2(10, 10))})
+	for i in 2:
+		out.append({"kind": "crate", "rect": Rect2(Vector2(r.position.x + 15.0 + float(i) * 11.0, base_y - 10.0), Vector2(10, 10))})
+	out.append({"kind": "barrel", "rect": Rect2(Vector2(r.position.x + 52.0, base_y), Vector2(10, 10))})
+	out.append({"kind": "barrel", "rect": Rect2(Vector2(r.position.x + 64.0, base_y), Vector2(10, 10))})
+	out.append({"kind": "sack", "rect": Rect2(Vector2(r.position.x + 78.0, base_y + 1.0), Vector2(10, 9))})
+	var tx := r.end.x - 70.0
+	var ty := r.position.y + 28.0
+	out.append({"kind": "table", "rect": Rect2(Vector2(tx, ty), Vector2(28, 12))})
+	out.append({"kind": "stool", "rect": Rect2(Vector2(tx - 4.0, ty + 14.0), Vector2(8, 8))})
+	out.append({"kind": "stool", "rect": Rect2(Vector2(tx + 24.0, ty + 14.0), Vector2(8, 8))})
 	return out
 
 
