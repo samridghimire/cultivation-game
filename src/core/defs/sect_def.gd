@@ -5,6 +5,8 @@ extends RefCounted
 var id := ""
 var name := ""
 var description := ""
+## WU-724: optional short name (<= 14 chars) for tight HUD lines; "" = use `name`.
+var short_name := ""
 var alignment_tag := "neutral"
 var min_alignment := -1000
 var max_alignment := 1000
@@ -51,6 +53,7 @@ static func from_dict(d: Dictionary) -> SectDef:
 	s.id = d.get("id", "")
 	s.name = d.get("name", s.id)
 	s.description = d.get("description", "")
+	s.short_name = String(d.get("short_name", ""))
 	s.alignment_tag = d.get("alignment", "neutral")
 	s.min_alignment = int(d.get("min_alignment", -1000))
 	s.max_alignment = int(d.get("max_alignment", 1000))

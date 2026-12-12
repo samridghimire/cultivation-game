@@ -1276,8 +1276,10 @@ func _refresh() -> void:
 	var qi_why := ", ".join(Exploration.qi_flag_reasons(data, GameState.current_region, GameState.world_flags, GameClock.total_days, p))
 	_refresh_date_row(data)
 	_refresh_companion_chip(p)
-	_status.text = alignment_line(Alignment.tier_name(p.alignment, data), Sects.describe(p, data))
+	_status.text = status_line_fitted(p, data, _status.get_theme_font("font"), 13, STATUS_TEXT_WIDTH)
 	_region_chip.text = region_chip_text(density)
+	_region_chip.tooltip_text = ""
+	_region_chip.mouse_filter = Control.MOUSE_FILTER_PASS
 	_region_name.text = Exploration.region_name(data, GameState.current_region)
 	_fit_region_name()
 	_region_chip.add_theme_color_override("font_color", region_chip_color(density))
@@ -1285,8 +1287,14 @@ func _refresh() -> void:
 	var rift := rift_open_text(data, GameState.current_region, GameClock.total_days)
 	if rift != "":
 		extra += "   " + rift
-	if qi_why != "":
-		extra = (qi_why + "   " + extra).strip_edges()
+	if qi_why != "":  # WU-724: the reasons ride on the multiplier's own line when they fit, else its tooltip
+		var chip_font: Font = _region_chip.get_theme_font("font")
+		var with_why := region_chip_with_reasons(region_chip_text(density), qi_why)
+		var name_w := ceilf(_region_name.get_theme_font("font").get_string_size(_region_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) + 2.0
+		if name_w + 6.0 + chip_font.get_string_size(with_why, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 2.0 <= STATUS_TEXT_WIDTH:
+			_region_chip.text = with_why
+		else:
+			_region_chip.tooltip_text = qi_why
 	var estimate := next_stage_short(GameState.days_to_next_stage(density), p, data)
 	# GFX-289: the estimate and the region's extra text sit on separate lines, so no parenthesis wraps mid-phrase.
 	var lines: Array[String] = []
@@ -3531,6 +3539,40 @@ func _weather_label(data: GameData) -> String:
 ## GFX-016: "Neutral · Azure Cloud Sect, Outer Disciple" (the alignment number stays on the sheet).
 static func alignment_line(tier: String, affiliation: String) -> String:
 	return "%s · %s" % [tier, affiliation]
+
+
+## WU-724: "Qi x2.31 (sect chamber)".
+static func region_chip_with_reasons(chip: String, reasons: String) -> String:
+	return chip if reasons == "" else "%s (%s)" % [chip, reasons]
+
+
+## WU-724: the affiliation text ("Myriad Treasure Pavilion, Junior Steward") fitted to `max_chars`: the full sect name,
+## else its short_name, else a cut sect name; the rank name is never cut.
+static func fit_affiliation(sect_name: String, short_name: String, rank: String, max_chars: int) -> String:
+	var full := "%s, %s" % [sect_name, rank]
+	if full.length() <= max_chars:
+		return full
+	if short_name != "":
+		return "%s, %s" % [short_name, rank]
+	var room := max_chars - rank.length() - 3
+	if room < 3:
+		return "%s, %s" % [sect_name, rank]
+	return "%s…, %s" % [sect_name.left(room), rank]
+
+
+## WU-724: the status line for `c`, dropping the sect name to its short_name when the full line is wider than `max_width`.
+static func status_line_fitted(c: CharacterData, data: GameData, font: Font, font_size: int, max_width: float) -> String:
+	var tier := Alignment.tier_name(c.alignment, data)
+	var full := alignment_line(tier, Sects.describe(c, data))
+	if c.is_rogue() or font == null or font.get_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_width:
+		return full
+	var def: SectDef = data.sects[c.sect["id"]]
+	var rank := def.rank_name(int(c.sect["rank"]))
+	if def.short_name != "":
+		var short_line := alignment_line(tier, "%s, %s" % [def.short_name, rank])
+		if font.get_string_size(short_line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_width:
+			return short_line
+	return alignment_line(tier, "%s, %s" % [def.short_name if def.short_name != "" else def.name, rank])
 
 
 ## "~70 days to the next stage" for the status card ("" like next_layer_text).

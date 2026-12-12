@@ -504,6 +504,8 @@ func _validate() -> void:
 			load_errors.append("Sect '%s' has unknown min_realm '%s'" % [def.id, def.min_realm])
 		if def.ranks.is_empty():
 			load_errors.append("Sect '%s' has no ranks" % def.id)
+		if def.short_name.length() > 14:
+			load_errors.append("Sect '%s' short_name is longer than 14 chars" % def.id)
 		if def.robe_color != "" and not Color.html_is_valid(def.robe_color):
 			load_errors.append("Sect '%s' has an invalid robe_color '%s'" % [def.id, def.robe_color])
 		if not def.court_drill.is_empty():

@@ -73,3 +73,39 @@ func test_hunt_line_and_key_strip_fit() -> void:
 	assert_true(rect.position.x >= (hud.get("_log_panel") as Control).get_global_rect().end.x, "the strip stays right of the log: %s" % rect)
 	hud.queue_free()
 	gs.end_session()
+
+
+## WU-724: the affiliation keeps the rank whole, uses the short name first and cuts the sect only as a last resort.
+func test_fit_affiliation() -> void:
+	assert_eq(HudScript.fit_affiliation("Azure Cloud Sect", "Azure Cloud", "Outer Disciple", 40), "Azure Cloud Sect, Outer Disciple")
+	assert_eq(HudScript.fit_affiliation("Myriad Treasure Pavilion", "the Pavilion", "Junior Steward", 30), "the Pavilion, Junior Steward")
+	var cut := HudScript.fit_affiliation("Myriad Treasure Pavilion", "", "Junior Steward", 24)
+	assert_true(cut.ends_with(", Junior Steward") and cut.contains("…"), cut)
+
+
+func test_status_line_fitted_keeps_rank_whole() -> void:
+	var hud := await _build()
+	var gs: Node = _tree().root.get_node("GameState")
+	var status: Label = hud.get("_status")
+	var font: Font = status.get_theme_font("font")
+	for sid: String in gs.data.sects:
+		var sect: SectDef = gs.data.sects[sid]
+		for rank in sect.ranks.size():
+			var c := CharacterData.new()
+			c.sect = {"id": sid, "rank": rank}
+			var line: String = HudScript.status_line_fitted(c, gs.data, font, 13, HudScript.STATUS_TEXT_WIDTH)
+			assert_true(line.ends_with(sect.rank_name(rank)), "rank kept whole: " + line)
+			assert_true(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x <= HudScript.STATUS_TEXT_WIDTH or sect.short_name == "", "fits: " + line)
+	hud.queue_free()
+	gs.end_session()
+
+
+func test_qi_reasons_ride_on_the_chip_not_an_orphan_line() -> void:
+	assert_eq(HudScript.region_chip_with_reasons("Qi x2.31", "sect chamber"), "Qi x2.31 (sect chamber)")
+	assert_eq(HudScript.region_chip_with_reasons("Qi x1.0", ""), "Qi x1.0")
+	var hud := await _build()
+	var extra: Label = hud.get("_region_extra")
+	for line in extra.text.split("\n"):
+		assert_false(String(line) == "sect chamber", "no orphan reason line")
+	hud.queue_free()
+	_tree().root.get_node("GameState").end_session()
