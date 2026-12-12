@@ -2692,7 +2692,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					print("  [SIM-058] day %d (main loop) %s -> %s" % [day, line.substr(0, 90), acted if acted != "" else "no action"])
 			if acted != "":
 				acted_line = line
-				if acted != "lend" and acted != "friend_meditate":  # SIM-128: a sit repeats every cooldown; SIM-102: a lend that raised favor is progress, not a futile try (the card line reads the same each week, so 3 lends used to retire it at favor ~21 of 40)
+				if acted != "lend" and acted != "friend_meditate" and acted != "lecture":  # SIM-136: an attended lecture drops its line, and the same "(N days left)" text recurs monthly, so it must not retire; SIM-128: a sit repeats every cooldown; SIM-102: a lend that raised favor is progress, not a futile try (the card line reads the same each week, so 3 lends used to retire it at favor ~21 of 40)
 					tries[line] = int(tries.get(line, 0)) + 1
 				break
 			skipped.append(line)
