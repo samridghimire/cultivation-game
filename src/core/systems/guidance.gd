@@ -900,6 +900,9 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 	var cut := first.substr(0, SHORT_HINT_CHARS + 1)
 	var space := cut.rfind(" ")
 	cut = cut.substr(0, space) if space > 0 else cut.substr(0, SHORT_HINT_CHARS)
+	var open := cut.rfind(" (")  # SIM-123: a cut inside a parenthetical leaves "(the": drop the fragment
+	if open > 0 and cut.find(")", open) < 0:
+		cut = cut.substr(0, open)
 	return _guard_names(first, drop_trailing_stop_words(cut.rstrip(" .:;,-(")), data)
 
 
@@ -3885,6 +3888,8 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 	if soon != "":
 		var days_soon := int(data.family["lend_a_hand"].get("days", 1))
 		return "%s: lend %s a hand tomorrow (%s, %s, favor %d/%d)." % ["Become friends" if any_acq else "Make a friend", people[soon].name, Folk.lend_verb(data, soon), Calendar.format_duration(days_soon), soon_favor, goal]
+	if any_acq and _hall_member_with_villager_waiting(c, data, people, flags, region_id, today, favor, goal):
+		return ""  # SIM-123: a hall member's own region has a villager to help within the week: no nine-day road to Qingshi
 	if any_acq:
 		# GUIDE-349: nobody here can be helped: name the closest-to-friend villager elsewhere, with the trip.
 		var far := ""
@@ -3902,6 +3907,21 @@ static func make_friend_hint(c: CharacterData, data: GameData, people: Dictionar
 			var far_region := Npcs.region_of(people[far], data)
 			return "Become friends: %s in %s (%dd), favor %d/%d." % [people[far].name, String(data.regions[far_region].get("name", far_region)), route_days(c, data, region_id, far_region), far_favor, goal]
 	return ""
+
+
+## SIM-123: true when `c` is a sect member standing in a region with their hall and a villager of this region below `goal`
+## can be helped again within 7 days (so the friend line waits for them instead of naming a far region).
+static func _hall_member_with_villager_waiting(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int, favor: Dictionary, goal: int) -> bool:
+	if c.is_rogue() or Sects.hall_name(data, region_id, c) == "":
+		return false
+	for id: String in data.npcs:
+		var npc: CharacterData = people.get(id)
+		var f := int(favor.get(id, 0))
+		if npc == null or f >= goal or Npcs.region_of(npc, data) != region_id:
+			continue
+		if Folk.lend_check(c, npc, data, flags, today + 7, f, region_id) == "":
+			return true
+	return false
 
 
 ## SIM-126: "Peach Blossom Cake at Pedlar Feng (8 stones)": a liked gift (not the only cultivation pill) that this region's
@@ -7511,16 +7531,32 @@ static func _echoes_goal(line: String, goal_lines: PackedStringArray) -> bool:
 static func first_goals(c: CharacterData, data: GameData, flags: Dictionary, region_id: String = "") -> Array[Dictionary]:
 	var stage_3 := c.realm_index > 1 or (c.realm_index == 1 and c.stage >= 2)
 	# GOAL-007: the village-life goals; a veteran (3rd Layer or beyond) is not dragged back to them.
+	# SIM-123: a sect member standing at their own hall in another region (a Blood Lotus joiner in Withered Bone Marsh) is pointed
+	# at what this region offers before a nine-day road back to Qingshi; a rogue who wandered off still learns Qingshi's goals.
 	var fish_where := _first_place_of_type(data, "qingshi_village", "fishing")
 	var field_where := _first_place_of_type(data, "qingshi_village", "field_plot")
 	var cook_where := workshop_place(data, "qingshi_village")
+	var forage_text := "Pick something by the path (herbs grow along the Qingshi roads)"
+	var skip_cook := false
+	if region_id != "" and region_id != "qingshi_village" and not c.is_rogue() and Sects.hall_name(data, region_id, c) != "":
+		var here_fish := _first_place_of_type(data, region_id, "fishing")
+		var here_field := _first_place_of_type(data, region_id, "field_plot")
+		if here_fish != "" or here_field != "":
+			fish_where = here_fish
+			field_where = here_field
+		if _first_place_of_type(data, region_id, "workshop") != "":
+			cook_where = workshop_place(data, region_id)
+		else:
+			skip_cook = true  # no workshop here: a nine-day road for one meal is not a first goal
+		if not (data.regions.get(region_id, {}).get("forage", {}).get("items", []) as Array).is_empty():
+			forage_text = "Pick something by the path (herbs grow along the roads here)"
 	var fish_or_farm := "Catch a fish" + (" at %s" % fish_where if fish_where != "" else "") + ", or bring in a harvest" + (" at %s" % field_where if field_where != "" else "")
 	var rows: Array = [
 		["Talk to Elder Mo in Qingshi Village", past_elder_mo(c, flags)],
 		["Learn your first technique", not c.techniques.is_empty()],
-		["Pick something by the path (herbs grow along the Qingshi roads)", stage_3 or LifeStats.get_stat(c, "foraged") >= 1],
+		[forage_text, stage_3 or LifeStats.get_stat(c, "foraged") >= 1],
 		[fish_or_farm, stage_3 or not c.catch_log.is_empty() or LifeStats.get_stat(c, "harvests") >= 1],
-		["Cook a meal" + (" at %s" % cook_where if cook_where != "" else ""), stage_3 or not c.cooked_meals.is_empty()],
+		["Cook a meal" + (" at %s" % cook_where if cook_where != "" else ""), stage_3 or skip_cook or not c.cooked_meals.is_empty()],
 		["Learn a fighting style", Techniques.knows_kind(c, data, "combat")],
 		["Reach Qi Refining", c.realm_index >= 1],
 		[_rogue_goal_text(c, data, region_id), not c.is_rogue() or LifeStats.get_stat(c, "encounters") >= 5],
@@ -8233,9 +8269,9 @@ static func goal_ladder(id: String, c: CharacterData, data: GameData, flags: Dic
 
 
 ## The goal ladder currently shown (first, Foundation, then Core Formation goals), [] when none.
-static func active_goal_ladder(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, today: int = 0) -> Array[Dictionary]:
+static func active_goal_ladder(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, today: int = 0, region_id: String = "") -> Array[Dictionary]:
 	if c.realm_index <= 1 and not first_goals_done(c, data, flags):
-		return first_goals(c, data, flags)
+		return first_goals(c, data, flags, region_id)
 	if sect_goals_active(c, data, flags) and first_goals_done(c, data, flags):
 		return sect_goals(c, data, flags, today)
 	if foundation_goals_active(c, data, flags, clan):
@@ -9077,7 +9113,7 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 	if report != "":
 		return report
 	if first_goals_done(c, data, flags) or c.realm_index >= 2:
-		for row in active_goal_ladder(c, data, flags, clan, maxi(today, 0)):
+		for row in active_goal_ladder(c, data, flags, clan, maxi(today, 0), region_id):
 			if not row["done"] and not row.get("skip", false) and not _walk_goal_blocked(c, data, region_id, String(row["text"])):
 				return _body_art_goal_text(c, data, region_id, flags, String(row["text"]))
 		var lines := goals(c, data, flags, clan, density, region_id, today)
