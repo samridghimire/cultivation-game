@@ -3006,6 +3006,17 @@ static func _is_practise_line(line: String) -> bool:
 	return line.begins_with("Practise ") and (line.contains(" on the Techniques") or line.ends_with(" on"))
 
 
+## SIM-134: the realm goal "Goal: Reach <realm>[: about N of meditation, then a breakthrough (N percent).]" (short or long form).
+## The trial ("for the"), rank ("to become"), attempt-now and gather-qi forms are other advice.
+static func _is_reach_goal_line(line: String) -> bool:
+	if not line.begins_with("Goal: Reach "):
+		return false
+	for other: String in [" for the ", " to become ", "attempt the breakthrough", "gather qi"]:
+		if line.contains(other):
+			return false
+	return true
+
+
 ## SIM-135: the three contest-training lines (SIM-133) as the card shows them, long or short (cut at SHORT_HINT_CHARS).
 ## The mission's name sits between "Sect mission: " / "Mission: " and " (+"; "" when the line is not a mission line.
 static func training_mission_name(line: String) -> String:
@@ -3850,6 +3861,11 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		# QA-237: the goal names the first hop out of the village; the player travels there.
 		_walk_to(gs, c, "misty_forest")
 		return "travel" if gs.get_node("/root/GameClock").total_days != day_before else ""
+	if _is_reach_goal_line(line):
+		# SIM-134: "Goal: Reach <realm>: about N of meditation..." (short form "Goal: Reach <realm>"): a week of meditation, the step
+		# the line names; the sim used to skip it and spent weeks on the practise line below, so the qi never came.
+		gs.cultivate(7, gs.hint_density())
+		return "meditate_goal" if gs.get_node("/root/GameClock").total_days != day_before else ""
 	if _is_practise_line(line):
 		var practise_id := Techniques.practice_pick(c, gs.data)
 		if practise_id == "":

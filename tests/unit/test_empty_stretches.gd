@@ -87,6 +87,14 @@ func test_sim_reads_the_short_practise_line() -> void:  # SIM-132
 	assert_false(FirstHour._is_practise_line("Lecture at the Azure Cloud Hall: this"), "other line")
 
 
+func test_sim_reads_the_realm_goal_line() -> void:  # SIM-134
+	assert_true(FirstHour._is_reach_goal_line("Goal: Reach Qi Refining"), "short card form")
+	assert_true(FirstHour._is_reach_goal_line("Goal: Reach Qi Refining: about 2 months of meditation, then a breakthrough (82 percent)."), "long form")
+	assert_false(FirstHour._is_reach_goal_line("Goal: Reach Qi Refining: attempt the breakthrough (82 percent)."), "attempt now")
+	assert_false(FirstHour._is_reach_goal_line("Goal: Reach Qi Refining to become Outer Disciple (you have the contribution)."), "rank line")
+	assert_false(FirstHour._is_reach_goal_line("Practise Iron Fist on"), "other line")
+
+
 func test_sim_reads_the_contest_training_lines() -> void:  # SIM-135
 	assert_eq(FirstHour.training_mission_name("Sect mission: Cull the Mist Wolves (+12 contribution toward Qi Pill)"), "Cull the Mist Wolves", "long form")
 	assert_eq(FirstHour.training_mission_name("Mission: Cull the Mist Wolves (+12 for Qi Pill)"), "Cull the Mist Wolves", "short form")
