@@ -57,3 +57,10 @@ func test_dialogue_text_fits_beside_portrait() -> void:
 	assert_false(w.portrait_visible())
 	assert_eq(w._text.custom_minimum_size.x, float(DialogueWindow.TEXT_WIDTH))
 	w.free()
+
+
+func test_face_frame_margin_scales_with_face() -> void:
+	var base := UIStyle.wood_box("ui_faceset_box", 6.0, 6.0)
+	for s in [1, 2, 3]:
+		var f := PortraitBox.face_frame(s)
+		assert_eq(f.texture_margin_left, base.texture_margin_left * s, "frame margin x scale %d" % s)

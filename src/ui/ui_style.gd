@@ -186,13 +186,13 @@ const LIST_ROW := Color("4a3c28")
 
 
 ## A 9-sliced StyleBoxTexture of sprite `key`, or null when the key does not resolve.
-static func wood_box(key: String, margin_x: float = 10.0, margin_y: float = 4.0) -> StyleBoxTexture:
+static func wood_box(key: String, margin_x: float = 10.0, margin_y: float = 4.0, scale: int = 1) -> StyleBoxTexture:
 	var tex := Sprites.texture(key)
 	if tex == null:
 		return null
 	var tb := StyleBoxTexture.new()
 	tb.texture = tex
-	tb.set_texture_margin_all(float(Sprites.margin(key, 3)))
+	tb.set_texture_margin_all(float(Sprites.margin(key, 3) * scale))  # GFX-384: a frame around a scaled picture scales its slices
 	tb.content_margin_left = margin_x
 	tb.content_margin_right = margin_x
 	tb.content_margin_top = margin_y

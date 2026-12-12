@@ -23,6 +23,7 @@ const ELEMENT_COLORS := {
 
 var _scroll: ScrollContainer
 var _portrait: TextureRect
+var _portrait_frame: PanelContainer
 var _name_label: Label
 var _realm_label: Label
 var _age_label: Label
@@ -101,7 +102,8 @@ func _build_left_column() -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.custom_minimum_size = Vector2(LEFT_WIDTH, 0)
 	col.add_theme_constant_override("separation", 6)
-	var frame := PanelContainer.new()
+	_portrait_frame = PanelContainer.new()
+	var frame := _portrait_frame
 	frame.add_theme_stylebox_override("panel", UIStyle.panel_style())
 	_portrait = TextureRect.new()
 	_portrait.custom_minimum_size = Vector2(PixelFigure.SIZE * 4)
@@ -144,7 +146,11 @@ func _build_left_column() -> VBoxContainer:
 func _rebuild_left() -> void:
 	var p := GameState.player
 	var data := GameState.data
-	PlayerLook.show_in(_portrait, PlayerLook.portrait(p, data), 2, 4)  # GFX-342
+	var tex := PlayerLook.portrait(p, data)
+	PlayerLook.show_in(_portrait, tex, 2, 4)  # GFX-342
+	# GFX-384: a pack face sits in the same scaled faceset frame as the dialogue face.
+	var box: StyleBox = PortraitBox.face_frame(2) if PortraitBox.is_face(tex) else null
+	_portrait_frame.add_theme_stylebox_override("panel", box if box != null else UIStyle.panel_style())
 	_name_label.text = p.name
 	_age_label.text = "Age %d of %d · Born %s" % [p.age_years(), Cultivation.lifespan_years(p, data), Folk.player_birthday_text(p).replace("Month ", "M").replace(", Day ", " D")]
 	var arts_years := Cultivation.arts_lifespan_years(p, data)

@@ -37,7 +37,7 @@ func set_portrait(tex: Texture2D) -> void:
 	visible = tex != null
 	var face := is_face(tex)
 	if face and _zoom >= SCALE:  # GFX-378: a big pack face sits in the pack's faceset frame
-		var frame := UIStyle.wood_box("ui_faceset_box", 6.0, 6.0)
+		var frame := face_frame(FACE_SCALE)
 		if frame != null:
 			add_theme_stylebox_override("panel", frame)
 	_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE if face else TextureRect.EXPAND_KEEP_SIZE
@@ -46,6 +46,11 @@ func set_portrait(tex: Texture2D) -> void:
 		_rect.custom_minimum_size = tex.get_size() * (FACE_SCALE if _zoom >= SCALE else 1)
 	else:
 		_rect.custom_minimum_size = Vector2(PixelFigure.SIZE * _zoom)
+
+
+## GFX-384: the pack faceset frame with its 9-slice margins scaled by the face's integer scale.
+static func face_frame(scale: int) -> StyleBoxTexture:
+	return UIStyle.wood_box("ui_faceset_box", 6.0, 6.0, scale)
 
 
 static func is_face(tex: Texture2D) -> bool:
