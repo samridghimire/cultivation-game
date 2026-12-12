@@ -14,18 +14,33 @@ func _walker(realm: int, stage: int, stones: int, seed_value: int) -> CharacterD
 
 
 func test_first_gear_quick_line_equals_full_scan() -> void:
+	_check_quick_equals_full(data())
+
+
+## QA-271: the quick path and the full scan must agree when the forest gains encounters (C-496 saw them diverge), proved on a test-local copy.
+func test_first_gear_quick_line_equals_full_scan_with_extra_forest_encounters() -> void:
+	var d := GameData.load_from_dir()
+	var template: Dictionary = d.encounters["forest_snared_fox_kit"]
+	for i in 2:
+		var extra: Dictionary = template.duplicate(true)
+		extra["id"] = "qa271_extra_forest_%d" % i
+		d.encounters[extra["id"]] = extra
+	_check_quick_equals_full(d)
+
+
+func _check_quick_equals_full(d: GameData) -> void:
 	for region_id: String in REGIONS:
-		if not data().regions.has(region_id):
+		if not d.regions.has(region_id):
 			continue
 		for spec: Array in [[0, 1, 60], [1, 5, 400], [2, 3, 900]]:
 			var c := _walker(int(spec[0]), int(spec[1]), int(spec[2]), 7)
 			var flags := {"_today": 40, "_season": "Spring"}
 			Guidance.clear_memos()
 			Combat._chance_cache.clear()
-			var full := Guidance._first_gear_full(c, data(), region_id, flags, 40)
+			var full := Guidance._first_gear_full(c, d, region_id, flags, 40)
 			Guidance.clear_memos()
 			Combat._chance_cache.clear()
-			var quick := Guidance.first_gear_hint(c, data(), region_id, flags, 40)
+			var quick := Guidance.first_gear_hint(c, d, region_id, flags, 40)
 			assert_eq(quick, full, "first gear line (%s, %s)" % [region_id, str(spec)])
 
 

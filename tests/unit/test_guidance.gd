@@ -9302,6 +9302,22 @@ func test_contest_reach_clause_when_out_of_reach() -> void:
 	# rank 1 held and rogue: nothing
 	assert_eq(Guidance.contest_reach_clause(new_character(), d, "qingshi_village"), "")
 
+## QA-271 (SIM-131): a weak Blood Lotus member (all attributes 1, first Qi Refining layer) gets a non-empty clause that names the worst foe's stage.
+func test_contest_reach_clause_blood_lotus_names_worst_foe_stage() -> void:
+	var d := GameData.load_from_dir()
+	var c := _preview_member()
+	c.sect = {"id": "blood_lotus_sect", "rank": 0, "contribution": 0, "reported": true}
+	var clause := Guidance.contest_reach_clause(c, d, "withered_bone_marsh", 0)
+	assert_true(clause != "", "poor Blood Lotus member is out of reach")
+	var worst := Guidance._worst_contest_round(c, d, 0, {})
+	var foe: Dictionary = worst["foe"]
+	var foe_realm := d.realm_index_of(String(foe.get("realm", "mortal")))
+	var foe_stage := int(foe.get("stage", 0))
+	var realm: RealmDef = d.realms[foe_realm]
+	var label: String = realm.stage_label(foe_stage) if foe_stage > 0 else realm.name
+	assert_true(clause.contains("foes are " + label), clause)
+
+
 ## SIM-137: the out-of-reach clause on the sect line counts the sect rival in the final round (people), not only the contest's own foes.
 func test_sect_hint_reach_clause_sees_the_rival() -> void:
 	var d := GameData.load_from_dir()
