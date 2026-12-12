@@ -5744,7 +5744,7 @@ static func _sect_hint(c: CharacterData, data: GameData, region_id: String = "")
 		if not foes.is_empty() and data.enemies.has(String(foes[0])):
 			first_foe = " It opens against %s." % String(data.enemies[String(foes[0])]["name"])
 		var realm_first := "Reach %s, then w" % realm_label if realm_label != "" else "W"
-		return "%sin the outer-sect contest (%s) to become %s%s.%s" % [realm_first, Sects.contest_month_name(c, data), sect.rank_name(rank + 1), pays, first_foe]
+		return "%sin the outer-sect contest (%s) to become %s%s.%s%s" % [realm_first, Sects.contest_month_name(c, data), sect.rank_name(rank + 1), pays, first_foe, contest_reach_clause(c, data, region_id)]
 	var need := int(sect.ranks[rank + 1].get("contribution", 0)) - int(c.sect["contribution"])
 	if need <= 0 and realm_label != "":
 		return "Reach %s to become %s (you have the contribution)%s." % [realm_label, sect.rank_name(rank + 1), pays]
@@ -9915,6 +9915,36 @@ static func _worst_contest_round(c: CharacterData, data: GameData, today: int = 
 		if worst.is_empty() or chance < float(worst["odds"]):
 			worst = {"round": index, "foe_id": foe_id, "foe_name": Sects.contest_foe_short(foe), "foe": foe, "odds": chance}
 	return worst
+
+
+## SIM-131: below this chance the contest is out of reach for now and the card says what would raise it.
+const CONTEST_OUT_OF_REACH := 0.10
+
+
+## SIM-131: " Out of reach for now (odds N in 100): reach <stage> like the toughest foe, via <fastest qi source>." when the
+## outer contest's worst round is won under CONTEST_OUT_OF_REACH and `c` is below that foe's realm/stage; else "".
+static func contest_reach_clause(c: CharacterData, data: GameData, region_id: String = "", today: int = 0, flags: Dictionary = {}, people: Dictionary = {}) -> String:
+	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
+		return ""
+	var worst := _worst_contest_round(c, data, maxi(today, 0), people)
+	if worst.is_empty() or float(worst["odds"]) >= CONTEST_OUT_OF_REACH:
+		return ""
+	var foe: Dictionary = worst["foe"]
+	var foe_realm := data.realm_index_of(String(foe.get("realm", "mortal")))
+	var foe_stage := int(foe.get("stage", 0))
+	if c.realm_index > foe_realm or (c.realm_index == foe_realm and c.stage >= foe_stage):
+		return ""
+	var label: String = (data.realms[foe_realm] as RealmDef).stage_label(foe_stage) if foe_stage > 0 else (data.realms[foe_realm] as RealmDef).name
+	var source := ""
+	if region_id != "":
+		var offer := qi_pill_offer_near(c, data, region_id, flags)
+		if not offer.is_empty():
+			source = " Fastest: buy %s from %s." % [offer["name"], offer["merchant"]]
+		else:
+			var spot := best_qi_reachable(c, data, region_id, flags)
+			if not spot.is_empty() and String(spot.get("name", "")) != "":
+				source = " Fastest: meditate at %s." % spot["name"]
+	return " Out of reach for now (odds %d in 100): foes are %s.%s" % [roundi(float(worst["odds"]) * 100.0), label, source]
 
 
 ## SECT-051: the chance of beating the strongest entrant of `c`'s contest (lowest win chance over its rounds), or -1.0.

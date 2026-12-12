@@ -9277,3 +9277,28 @@ func test_contest_training_spar_partner_here() -> void:
 	rival.stage = 0
 	var favor := {rival.id: 20}
 	assert_eq(Guidance.contest_training_hint(c, d, day, {}, "qingshi_village", people, favor), "Spar with %s here to train for the contest" % rival.name)
+
+## SIM-131: a contest the player cannot win (odds < 10 in 100, below the foes' stage) says what the foes are and the fastest qi source.
+func test_contest_reach_clause_when_out_of_reach() -> void:
+	var d := GameData.load_from_dir()
+	var c := _preview_member()
+	c.sect["reported"] = true
+	c.realm_index = 1
+	c.stage = 0
+	for k: String in c.attributes:
+		c.attributes[k] = 1
+	var odds := Guidance.contest_odds(c, d, 0)
+	var clause := Guidance.contest_reach_clause(c, d, "qingshi_village")
+	if odds < Guidance.CONTEST_OUT_OF_REACH:
+		assert_true(clause.begins_with(" Out of reach for now (odds "), clause)
+		assert_true(clause.contains("foes are Qi Refining"), clause)
+	else:
+		assert_eq(clause, "")
+	# strong member: nothing
+	var strong := _preview_member()
+	strong.sect["reported"] = true
+	strong.realm_index = 4
+	strong.stage = 8
+	assert_eq(Guidance.contest_reach_clause(strong, d, "qingshi_village"), "")
+	# rank 1 held and rogue: nothing
+	assert_eq(Guidance.contest_reach_clause(new_character(), d, "qingshi_village"), "")
