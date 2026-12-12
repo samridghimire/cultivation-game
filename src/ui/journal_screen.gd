@@ -494,7 +494,15 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 	# WU-509: no empty main card; the date heading moves to the first card that has lines.
 	var asked := Guidance.asked_of_you(GameState.player, GameState.data, GameState.npcs, GameState.current_region, GameClock.total_days)
 	var main_empty: bool = tasks.is_empty() and asked.is_empty() and here.is_empty() and village.is_empty() and not lines.is_empty()
-	if not main_empty:
+	# WU-723: far from the season tasks' region they fold into one dim line, and Earning here comes first.
+	var away := -1
+	if not tasks.is_empty() and GameState.current_region != SeasonTasks.REGION:
+		away = Guidance.route_days(GameState.player, GameState.data, GameState.current_region, SeasonTasks.REGION)
+	var folded := away >= 1
+	var earning_first := folded and not earning.is_empty()
+	if earning_first:
+		_today_card("EarningCard", "Earning here", earning, "coin", true)
+	if not main_empty and not earning_first:
 		_add_head(inner)
 	if lines.is_empty():
 		var quiet := UIStyle.label(QUIET_DAY, 15, DIM)
@@ -502,7 +510,13 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 		inner.add_child(quiet)
 	# WU-517: three small headed blocks, each capped (WU-462: a done season task gets a check).
 	_block(inner, "HereBlock", "Here today", here, null, "today_row")
-	if not tasks.is_empty():
+	if folded:
+		var fl := UIStyle.label(season_folded_line(tasks, Calendar.days_left_in_season(GameClock.total_days), away), 14, DIM)
+		fl.name = "SeasonFolded"
+		fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		fl.custom_minimum_size.x = 400
+		inner.add_child(fl)
+	elif not tasks.is_empty():
 		var sh := UIStyle.label(season_header(GameState.current_region), 15, UIStyle.ACCENT)
 		sh.name = "SeasonHeader"
 		inner.add_child(sh)
@@ -551,7 +565,8 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 		_today.add_child(card)
 	else:
 		card.free()  # never added to the tree, so it would leak
-	_today_card("EarningCard", "Earning here", earning, "coin", main_empty)
+	if not earning_first:
+		_today_card("EarningCard", "Earning here", earning, "coin", main_empty)
 	_today_card("PeopleCard", "People today", people, "calendar", main_empty and earning.is_empty())
 
 
@@ -628,6 +643,15 @@ func _today_card(card_name: String, title: String, lines: PackedStringArray, ico
 ## The Today page's season section title; says where the tasks are done when the player is elsewhere (WU-466).
 static func season_header(region_id: String) -> String:
 	return "The season's tasks" if region_id == SeasonTasks.REGION else "The season's tasks (in Qingshi Village)"
+
+
+## WU-723: the one dim line that stands for the season tasks while the player is `away` days from their region.
+static func season_folded_line(tasks: Array, days_left: int, away: int) -> String:
+	var done := 0
+	for t: Dictionary in tasks:
+		if bool(t.get("done", false)):
+			done += 1
+	return "Qingshi's season tasks: %d of %d done, %d day%s left (%d day%s away)" % [done, tasks.size(), days_left, "" if days_left == 1 else "s", away, "" if away == 1 else "s"]
 
 
 ## WU-683: "2 of 3 done, 12 days left" for the season section's caption.

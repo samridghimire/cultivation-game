@@ -209,3 +209,21 @@ func test_season_task_glance() -> void:
 	assert_eq(JournalScreen.season_row_state(tasks[1], p == 1), "pointed")
 	assert_eq(JournalScreen.season_row_state(tasks[2], p == 2), "open")
 	assert_eq(JournalScreen.pointed_task_index(tasks, ""), -1)
+
+
+## WU-723: far from Qingshi the season tasks fold into one dim line and Earning here comes first.
+func test_season_tasks_fold_when_far_from_home() -> void:
+	assert_eq(JournalScreen.season_folded_line(_tasks([false, false, false]), 87, 9), "Qingshi's season tasks: 0 of 3 done, 87 days left (9 days away)")
+	assert_eq(JournalScreen.season_folded_line(_tasks([true, false, false]), 1, 1), "Qingshi's season tasks: 1 of 3 done, 1 day left (1 day away)")
+	var s := _screen()
+	var gs: Node = Engine.get_main_loop().root.get_node("GameState")
+	s._build_today(PackedStringArray(), _tasks([false, false, false]), "")
+	assert_true(s._today.find_child("SeasonFolded", true, false) == null, "in Qingshi the full block shows")
+	assert_true(s._today.find_child("SeasonHeader", true, false) != null)
+	gs.current_region = "withered_bone_marsh"
+	s._build_today(PackedStringArray(), _tasks([false, false, false]), "", PackedStringArray(["Sell herbs at the stall."]))
+	assert_true(s._today.find_child("SeasonFolded", true, false) != null, "far away: one folded line")
+	assert_true(s._today.find_child("SeasonHeader", true, false) == null)
+	assert_eq(s._today.find_children("*", "HBoxContainer", true, false).filter(func(n: Node) -> bool: return n.has_meta("season_row")).size(), 0)
+	assert_eq(String(s._today.get_child(0).name), "EarningCard", "Earning here sits above the folded line")
+	s.queue_free()
