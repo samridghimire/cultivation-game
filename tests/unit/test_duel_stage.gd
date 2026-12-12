@@ -548,3 +548,20 @@ func test_encounter_marsh_kind() -> void:
 	assert_eq(EncounterScene.marsh_kind("pines", "reeds"), "reeds")
 	assert_eq(EncounterScene.marsh_kind("pines", "pines"), "pines")
 	assert_eq(EncounterScene.marsh_kind("cave", "reeds"), "cave")
+
+
+## GFX-389: fence props stay under the roof share of a fighter and clear of both fighter columns.
+func test_fence_prop_clear_and_small() -> void:
+	assert_true(DuelStage.prop_zoom("fence", 64.0) * 64.0 <= DuelStage.ROOF_MAX_SHARE * DuelStage.PERSON_DRAW_H)
+	for w in [620.0, 900.0, 1280.0]:
+		for p in DuelStage.backdrop_layers("fallen_star_market", w)["props"]:
+			if p["kind"] == "fence":
+				var span := DuelStage.fence_span()
+				assert_true(DuelStage.roof_piece_clear(float(p["x"]) - span * 0.5, span, w), "fence clear at %s" % w)
+
+
+## GFX-389: the shrine's label clears the small roof of stages 0-2 and is untouched once the roof is whole.
+func test_shrine_roof_overhang() -> void:
+	var h := Vector2(48, 48)
+	assert_true(Shrine.roof_overhang(h, 0) > 0.0)
+	assert_eq(Shrine.roof_overhang(h, 3), 0.0)

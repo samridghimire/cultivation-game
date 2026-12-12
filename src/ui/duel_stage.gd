@@ -999,6 +999,33 @@ static func roof_piece_clear(x: float, w: float, width: float) -> bool:
 	return true
 
 
+## GFX-389: the drawn width of a fence prop (pack texture at its prop zoom; the flat fallback is 24 px).
+static func fence_span() -> float:
+	var tex := Sprites.texture("backdrop_prop_fence")
+	if tex == null:
+		return 24.0
+	return float(tex.get_width()) * roof_zoom(float(tex.get_height()))
+
+
+## GFX-389: the zoom a backdrop prop is drawn at: fences and awnings stay under ROOF_MAX_SHARE of a fighter like roofs.
+static func prop_zoom(kind: String, tex_h: float) -> float:
+	if kind == "fence" or kind == "awning":
+		return roof_zoom(tex_h)
+	return float(BACKDROP_ZOOM)
+
+
+## GFX-389: moves a piece centred at cx (span w) to the nearest spot that clears both fighter columns.
+static func fence_clear_x(cx: float, w: float, width: float) -> float:
+	if roof_piece_clear(cx - w * 0.5, w, width):
+		return cx
+	var best := width * 0.5
+	for c in [0.5, 0.06, 0.94]:
+		var x := width * float(c)
+		if roof_piece_clear(x - w * 0.5, w, width) and absf(x - cx) < absf(best - cx):
+			best = x
+	return best
+
+
 ## GFX-382: a thin hazed lantern post on the horizon (the village's lantern piece is a post, not a house).
 func _draw_far_lantern(cx: float, horizon: float, haze: Color) -> void:
 	var c := Color("6b4a2e").lerp(haze, 0.5)
@@ -1026,8 +1053,11 @@ static func backdrop_layers(rid: String, width: float, kind_override: String = "
 		if kind == "reeds":
 			zone = PROP_ZONES[0] if i % 2 == 0 else PROP_ZONES[2]
 		var t := unit_hash(rid, 710 + i)
-		props.append({"kind": kinds[i % kinds.size()], "x": width * lerpf(float(zone[0]), float(zone[1]), t),
-			"y": 8.0 + unit_hash(rid, 720 + i) * 18.0})
+		var pk: String = kinds[i % kinds.size()]
+		var px := width * lerpf(float(zone[0]), float(zone[1]), t)
+		if pk == "fence":  # GFX-389: a fence piece is wide, so its whole span stays out of the fighter columns
+			px = fence_clear_x(px, fence_span(), width)
+		props.append({"kind": pk, "x": px, "y": 8.0 + unit_hash(rid, 720 + i) * 18.0})
 	var near_seed := rid + kind_override if kind_override != "" else rid
 	return {"far": silhouette_shapes(rid + "_far", "hills", width), "near": silhouette_shapes(near_seed, kind, width), "props": props,
 		"pools": marsh_pools(rid, width) if kind == "reeds" else []}
@@ -1369,7 +1399,7 @@ func _draw_prop(kind: String, at: Vector2, ground: Color) -> void:
 	var pack := pack_prop_key(kind)
 	if pack != "":
 		var ptex := Sprites.texture(pack)
-		var pz := float(BACKDROP_ZOOM)
+		var pz := prop_zoom(kind, float(ptex.get_height()))
 		draw_texture_rect(ptex, Rect2(at.x - ptex.get_width() * pz * 0.5, at.y + 4.0 - ptex.get_height() * pz, ptex.get_width() * pz, ptex.get_height() * pz), false, prop_tint(kind, ground))
 		return
 	var dark := ground.darkened(0.6)

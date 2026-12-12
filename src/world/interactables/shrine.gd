@@ -64,6 +64,20 @@ static func need_line(stage: int, total: int) -> String:
 	return "Finish this season's three village tasks to %s." % ["clear the fallen stones", "set new posts", "repair the roof", "paint it and light the incense"][clampi(stage, 0, 3)]
 
 
+## GFX-389: how far (px) the small roof of stages 0-2 rises above the sprite box's top edge; the label sits above it.
+static func roof_overhang(h: Vector2, stage: int) -> float:
+	if stage >= 3:
+		return 0.0
+	var top := (small_roof(h)["roof"] as PackedVector2Array)[1].y  # relative to the centre
+	return maxf(0.0, -top - h.y)
+
+
+func label_rect(text: String = "") -> Rect2:
+	var r := super(text)
+	r.position.y -= roof_overhang(size / 2.0, stage_now()) + 2.0 if stage_now() < 3 else 0.0
+	return r
+
+
 func label_text() -> String:
 	var total := stage_total()
 	var stage := stage_now()
