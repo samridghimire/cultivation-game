@@ -73,7 +73,7 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 				days[m].append(int(first[m]["day"]) - start_day if start_day <= int(first[m]["day"]) else int(first[m]["day"]))
 		if FirstHour.empty_stretches:
 			_print_stretches(s)
-		if FirstHour.empty_stretches and FirstHour.stay_rogue:  # SIM-118: what the card said on the weeks the player had nothing to do
+		if FirstHour.empty_stretches and (FirstHour.stay_rogue or FirstHour.join_sect_id != ""):  # SIM-118, SIM-127: what the card said on the weeks the player had nothing to do
 			for k: String in FirstHour.hints_log.get("idle_lists", {}):
 				print("seed %d idle card x%d: %s" % [s, int(FirstHour.hints_log["idle_lists"][k]), k.substr(0, 400)])
 		gs.end_session()

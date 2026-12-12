@@ -34,7 +34,7 @@ static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list 
 static var hints_at_log: Array = []
 static var hints_at_done := {}
 static var hints_at_seed := 0
-const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Explore ", "Invite ", "Bring ", " needs a", "Buy a"]  # SIM-061: friend-request and first-gear lines; SIM-048: friend and practice lines added
+const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Sit with ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Explore ", "Invite ", "Bring ", " needs a", "Buy a"]  # SIM-061: friend-request and first-gear lines; SIM-048: friend and practice lines added
 static var fight_origin := "other"
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
 static var follow_defence := false
@@ -2806,7 +2806,7 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 			if aided != "":
 				return aided
 			continue
-		if line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
+		if line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Sit with ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
 			var did := _act_on_hint(gs, c, done, line, day)
 			if friend_debug:
 				print("  [SIM-058] day %d: %s -> %s" % [day, line.substr(0, 90), did if did != "" else "no action"])
@@ -3509,11 +3509,11 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					friend_tally["first_congrat"] = day
 				return "congratulate"
 		return ""
-	if line.begins_with("Meditate beside "):
-		# GUIDE-294: take the "Meditate with <friend>" option the line names.
+	if line.begins_with("Meditate beside ") or line.begins_with("Sit with "):
+		# GUIDE-294: take the "Meditate with <friend>" option the line names. SIM-127: the short card form is "Sit with <name>".
 		for id: String in gs.data.npcs:
 			var npc: CharacterData = gs.npcs.get(id)
-			if npc != null and line.begins_with("Meditate beside %s at " % npc.name) \
+			if npc != null and (line.begins_with("Meditate beside %s at " % npc.name) or line == "Sit with %s" % npc.name) \
 					and Folk.meditation_block(c, gs.data, npc, int(gs.npc_favor.get(id, 0)), gs.world_flags, gs.current_region, day) == "":
 				gs.meditate_with_friend(id, gs.hint_density())
 				friend_tally["meds"] = int(friend_tally["meds"]) + 1
