@@ -101,3 +101,29 @@ func test_fallen_beast_on_its_back_wu563() -> void:
 	assert_true(stage._dark[1] < DuelStage.FALLEN_DARKEN, "beast darkens less than a person")
 	assert_true(stage._dust_start < 0.0, "no dust when not animated")
 	stage.queue_free()
+
+
+## GFX-382: no far-village piece stands in a fighter's column and none is taller than ROOF_MAX_SHARE of a fighter.
+func test_far_village_clear_of_fighters_gfx382() -> void:
+	for rid in ["qingshi_village", "fallen_star_market"]:
+		for width: float in [600.0, 620.0, 1280.0]:
+			for p in DuelStage.silhouette_shapes(rid, "roofs", width):
+				var x: float = p["x"]
+				var w: float = p["w"]
+				if DuelStage.roof_piece_clear(x, w, width):
+					var cx := x + w * 0.5
+					var f := cx / width
+					assert_true(not (f >= 0.15 and f <= 0.30) and not (f >= 0.70 and f <= 0.85), "roof centre clear of feet")
+	assert_true(not DuelStage.roof_piece_clear(100.0, 60.0, 600.0), "a roof over the player's column is dropped")
+	assert_true(not DuelStage.roof_piece_clear(430.0, 60.0, 600.0), "a roof over the foe's column is dropped")
+	assert_true(DuelStage.roof_piece_clear(250.0, 60.0, 600.0), "the middle is open")
+	var tex := Sprites.texture("backdrop_roofs_house")
+	assert_true(tex != null)
+	assert_true(float(tex.get_height()) * DuelStage.roof_zoom(float(tex.get_height())) <= DuelStage.ROOF_MAX_SHARE * DuelStage.PERSON_DRAW_H, "house at most 45% of a fighter")
+
+
+## GFX-382: foreground trunks are thin posts-no-more.
+func test_trunks_are_thin_gfx382() -> void:
+	for rid in ["misty_forest", "qingshi_village", "withered_bone_marsh"]:
+		for tr in DuelStage.foreground_trunks(rid, 600.0):
+			assert_true(float(tr["w"]) <= 10.0 and float(tr["w"]) >= 6.0, "trunk width")

@@ -483,7 +483,7 @@ func _draw() -> void:
 			_draw_dust(_feet_of(who), who)
 			var plate := defeated_tag_rect(who)
 			var pc: Color = UIStyle.PANEL
-			pc.a = 0.8
+			pc.a = 0.92
 			draw_rect(plate, pc)
 			var font := ThemeDB.fallback_font
 			draw_string(font, Vector2(plate.position.x + 4.0, plate.end.y - 8.0), "Defeated", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, defeated_tag_color(who))
@@ -758,6 +758,8 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 			draw_colored_polygon(hill_arc(cx2 - fr * 0.55, horizon, fr * 0.7, fh * 0.7), far.darkened(0.06))
 			draw_colored_polygon(hill_arc(cx2 + fr * 0.6, horizon, fr * 0.6, fh * 0.55), far.darkened(0.06))
 			draw_colored_polygon(hill_arc(cx2, horizon, fr, fh), far)
+	if kind == "roofs":  # GFX-382: a low hedge along the horizon ties the far houses to the ground
+		draw_rect(Rect2(0.0, horizon - 5.0, size.x, 5.0), col.darkened(0.1).lerp(Color("3d5a34"), 0.5))
 	var piece_i := -1
 	var near_pieces: Array = layers["near"]
 	if kind == "pines":  # the darker front row draws last
@@ -768,7 +770,10 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 		var x: float = s["x"]
 		var w: float = s["w"]
 		var h: float = s["h"]
-		if kind == "roofs" and x + w + 12.0 > size.x:
+		if kind == "roofs" and (x + w + 12.0 > size.x or not roof_piece_clear(x, w, size.x)):
+			continue  # GFX-382: nothing of the village stands in a fighter's column
+		if kind == "roofs" and s.get("lantern", false):
+			_draw_far_lantern(x + w * 0.5, horizon, haze)
 			continue
 		if _draw_pack_piece(kind, s, x, w, h, horizon, haze, gseason):
 			continue
@@ -866,6 +871,9 @@ const HAZE := 0.45
 const BACKDROP_ZOOM := 2
 ## GFX-339: how far a pack backdrop piece is tinted toward the sky haze for distance.
 const BACKDROP_HAZE := 0.3
+## GFX-382: a far village is hazed more than other pack pieces, and its tallest roof is at most this share of a fighter's height.
+const ROOF_HAZE := 0.55
+const ROOF_MAX_SHARE := 0.45
 const PEAK_REGIONS := ["azure_peak", "myriad_peaks_ridge"]
 ## Foreground prop kinds on the ground strip by backdrop kind (GFX-107).
 const PROP_KINDS := {"roofs": ["fence", "lantern"], "pines": ["stump", "ferns"], "reeds": ["deadtree", "pool"], "hills": ["rocks", "stump"],
@@ -958,6 +966,31 @@ static func silhouette_shapes(rid: String, kind: String, width: float) -> Array:
 	return out
 
 
+## GFX-382: the zoom of a far village piece: 1 when it is already short enough, else halved until its
+## height is at most ROOF_MAX_SHARE of a fighter's drawn height (PERSON_DRAW_H).
+static func roof_zoom(tex_h: float) -> float:
+	var z := 1.0
+	while tex_h * z > ROOF_MAX_SHARE * PERSON_DRAW_H and z > 0.1:
+		z *= 0.5
+	return z
+
+
+## GFX-382: true when a roof piece (left edge x, width w) stands clear of both fighters' columns (15-30% and 70-85%
+## of the stage width, plus a margin) and leaves the stage edge room.
+static func roof_piece_clear(x: float, w: float, width: float) -> bool:
+	for zone in [[0.12, 0.33], [0.67, 0.88]]:
+		if x < width * float(zone[1]) and x + w > width * float(zone[0]):
+			return false
+	return true
+
+
+## GFX-382: a thin hazed lantern post on the horizon (the village's lantern piece is a post, not a house).
+func _draw_far_lantern(cx: float, horizon: float, haze: Color) -> void:
+	var c := Color("6b4a2e").lerp(haze, 0.5)
+	draw_rect(Rect2(cx - 1.0, horizon - 22.0, 2.0, 22.0), c)
+	draw_rect(Rect2(cx - 3.0, horizon - 22.0, 6.0, 7.0), Color("e0a040").lerp(haze, 0.4))
+
+
 ## The layered backdrop for a region (GFX-107): {far: ridge pieces, near: silhouette pieces, props: [{kind, x, y}]}.
 ## Deterministic per region id; no prop centre lies inside a fighter's foot zone.
 static func backdrop_layers(rid: String, width: float, kind_override: String = "") -> Dictionary:
@@ -979,6 +1012,11 @@ static func backdrop_layers(rid: String, width: float, kind_override: String = "
 	return {"far": silhouette_shapes(rid + "_far", "hills", width), "near": silhouette_shapes(near_seed, kind, width), "props": props}
 
 
+## GFX-382: foreground trunks are thin (at most TRUNK_MAX_W px) and end in a canopy shadow, not a solid post.
+## GFX-382: stages shorter than this (the encounter card's strip) draw no foreground trunks.
+const TRUNK_MIN_STAGE_H := 160.0
+const TRUNK_MIN_W := 6.0
+const TRUNK_MAX_W := 10.0
 ## GFX-182: 2-3 tall foreground trunks of a woods scene, {x, w}: centres in the outer prop zones (never a foot zone).
 static func foreground_trunks(rid: String, width: float) -> Array:
 	var out: Array = []
@@ -986,19 +1024,24 @@ static func foreground_trunks(rid: String, width: float) -> Array:
 	for i in n:
 		var zone: Array = PROP_ZONES[0] if i % 2 == 0 else PROP_ZONES[2]
 		var t := unit_hash(rid, 770 + i)
-		out.append({"x": width * lerpf(float(zone[0]), float(zone[1]), t), "w": 14.0 + unit_hash(rid, 780 + i) * 8.0})
+		out.append({"x": width * lerpf(float(zone[0]), float(zone[1]), t), "w": TRUNK_MIN_W + unit_hash(rid, 780 + i) * (TRUNK_MAX_W - TRUNK_MIN_W)})
 	return out
 
 
 func _draw_trunks(band: Rect2, rid: String, col: Color) -> void:
-	var dark := col.darkened(0.45)
+	var dark := col.darkened(0.5)
 	for tr in foreground_trunks(rid, size.x):
 		var x: float = tr["x"]
 		var w: float = tr["w"]
-		draw_rect(Rect2(x - w * 0.5, -4.0, w, band.end.y + 4.0), dark)
-		draw_rect(Rect2(x - w * 0.5, -4.0, 3.0, band.end.y + 4.0), dark.lightened(0.18))  # sun-side edge
-		draw_rect(Rect2(x + w * 0.5 - 4.0, -4.0, 4.0, band.end.y + 4.0), dark.darkened(0.25))
-		draw_rect(Rect2(x - w * 0.5 - 4.0, band.position.y + 2.0, w + 8.0, 6.0), dark)  # root flare
+		var h := band.end.y + 4.0
+		draw_rect(Rect2(x - w * 0.5, -4.0, w, h), dark)
+		draw_rect(Rect2(x - w * 0.5, -4.0, 2.0, h), dark.lightened(0.15))  # sun-side edge
+		draw_rect(Rect2(x + w * 0.5 - 2.0, -4.0, 2.0, h), dark.darkened(0.25))
+		draw_rect(Rect2(x - w * 0.5 - 2.0, band.position.y + 2.0, w + 4.0, 4.0), dark)  # root flare
+		for i in 4:  # canopy shadow: a dark leafy cap that fades out below, hiding the trunk's top
+			var cap := dark.darkened(0.2)
+			cap.a = 0.85 - 0.2 * float(i)
+			draw_rect(Rect2(x - w * 0.5 - 14.0 + 3.0 * i, -4.0 + 8.0 * i, w + 28.0 - 6.0 * i, 8.0), cap)
 
 
 static func size_hills_step(r: float) -> float:
@@ -1096,7 +1139,7 @@ func _draw_ground() -> void:
 		return
 	for p in backdrop_layers(rid, size.x, look_kind)["props"]:
 		_draw_prop(String(p["kind"]), Vector2(p["x"], band.position.y + float(p["y"])), base)
-	if woods:
+	if woods and size.y >= TRUNK_MIN_STAGE_H:  # GFX-382: the short encounter strip has no room for them: they read as posts
 		_draw_trunks(band, rid, Color(map.get("ground", "4d6b3c")))
 
 
@@ -1253,10 +1296,10 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	if key == "":
 		return false
 	var tex := Sprites.texture(key)
-	var z := 1.0 if kind == "roofs" else float(BACKDROP_ZOOM)  # a whole house at 2x would tower over the fighters
+	var z := roof_zoom(float(tex.get_height())) if kind == "roofs" else float(BACKDROP_ZOOM)  # a whole house would tower over the fighters
 	var tw := tex.get_width() * z
 	var th := tex.get_height() * z
-	var tint := Color.WHITE.lerp(haze, BACKDROP_HAZE)
+	var tint := Color.WHITE.lerp(haze, ROOF_HAZE if kind == "roofs" else BACKDROP_HAZE)
 	if kind == "roofs" or kind == "ruins":  # these pieces' x is their left edge
 		x += w * 0.5
 	var back_y := horizon - 5.0 if piece.get("back", false) else horizon
