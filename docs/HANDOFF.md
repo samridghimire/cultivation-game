@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-12 12:10
+- 11 landed since 06:10 (GFX-386, GFX-387 part 1, SIM-133, C-496, SIM-131, GFX-388, WU-723, QA-269 (1), SIM-129, GFX-384,
+  SIM-123); the stalled SIM-129/SIM-123/C-496 all landed. Review at e5948c1d, baseline refreshed there; QA-269, SIM-129 and
+  SIM-123 landed after it with no check -> QA-270 (top of qa, also their owed measurements). QA-269 row kept for (2)+(3).
+- Planner shots as a Pavilion member: market fight on Qingshi's meadow -> GFX-390 (spec); HUD cuts "Junior Stew..." and
+  orphans "sect chamber" -> WU-724 (spec); Envoy Hall bare plank square -> folded into GFX-387b; market ground is meadow
+  grass -> GFX-392. Journal (WU-723 fold) and character sheet read well.
+- Systems restocked: SIM-130/C-494 now ready (SIM-129 landed), SIM-135 (sim trains for the contest, spec), SIM-136 (days
+  270-420, spec), SIM-137 (reviewer note: clause sees today/people), SIM-138 (rogue days 90-180). C-498 marsh/city outings.
+
 ## Planner 2026-12-12 06:10
 - 8 landed since 00:10 (C-495, SIM-127, SIM-128, GFX-381, GFX-382, GFX-383, SIM-132, GFX-385). Review at 5d659e44, baseline
   refreshed. Stalled on tests: SIM-129 (2 runs), SIM-123 (2 runs), C-496 (1 run): rows now point at the branch work and say

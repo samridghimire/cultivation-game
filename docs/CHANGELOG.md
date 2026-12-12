@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-12 [SIM-123] A Blood Lotus disciple's first goals point at the marsh's own forage, fishing and workshop, and the friend line waits for a marsh villager.
+- 2026-12-12 [GFX-384] Character faces sit in the same pixel frame in dialogue and on the character sheet.
+- 2026-12-12 [SIM-129] A rogue's next steps make room for a friend after each outing instead of always pointing at the wilds.
+- 2026-12-12 [QA-269] Gift hints no longer send you to a festival stall that is closed for the year.
+- 2026-12-12 [WU-723] Far from Qingshi, the journal folds the village's season tasks into one line.
+- 2026-12-12 [GFX-388] Fights in the Withered Bone Marsh play under an overcast sky among reeds, mud and murky pools.
+- 2026-12-12 [SIM-131] When the outer-sect contest is out of reach, the goal line says what the foes are and the fastest way to more qi.
+- 2026-12-12 [C-496] Four new outings for newcomers around Qingshi and the Misty Forest: a snare line, a mugwort bank, a hollow oak and a stag's trail.
+- 2026-12-12 [SIM-133] Months before the sect contest, next steps suggest a mission, a spar or a better place to train.
+- 2026-12-12 [GFX-387] The marsh's trees are dark and drowned and its flowers dull red bog blooms.
+- 2026-12-12 [GFX-386] Fallen Star Market's empty corner holds a yard of crates, barrels and a tea table.
 - 2026-12-12 [GFX-385] Myriad Peaks Ridge's cliffs line its north edge; Azure Peak's stone rows mix two sizes.
 - 2026-12-12 [SIM-132] Balance sim: the test player reads the short practise line and practises weekly; days 180-270 measured.
 - 2026-12-12 [GFX-383] Qingshi's Old Shrine is light stone under a small roof, and Farmer Tian's spare field is fenced.

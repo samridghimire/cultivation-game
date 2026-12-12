@@ -6,6 +6,17 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-12 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-119 | systems | The hints player reads the short lend line in the quiet weeks (friend_tier2 0/10 -> 6/10). Seeds 8 (days 67-81) and 2 (52-63) left -> SIM-128. |
+| SIM-110 | systems | Contest odds and preview rate the rival's final round (people dict), so the hints player prepares. Ladder re-measure -> SIM-124; balance -> QA-267. |
+| C-482 | content | festival_likes for the marsh, forest and ridge friends (incl. C-487's Double Ninth likes). C-483's shortfall is the sim's lending policy -> after SIM-114. |
+| C-487 | content | Landed inside C-482: Double Ninth festival_likes for Ye, Xuan, Saint Lan and Wen. |
+| GFX-371 | world-ui | Spare field plain earth with furrows (no rim), square flagstone ring skipped under the pack tree, statue plinth box gone. Still a striped board -> GFX-375. |
+| GFX-366 | world-ui | Winter crater snow bowl with rim stones, market winter earth (GroundCache 12), frozen orchid terraces. Stone rows -> GFX-373; market blobs and Summer -> GFX-374. |
+| SIM-117 | systems | Six guidance tests assert exact lines (two intentional empties asserted). Unreachable guard at ~1816 -> SIM-119. |
+| FEST-015 | systems | One contest per festival a year was already enforced; the calendar says "entered this year"; test Qingshi then Misty Forest. |
+| GFX-368 | world-ui | Marsh: the dark squares were the Bog King's tracks (now webbed prints); mixed dead-tree groves; clean Reed Hall rim. Winter mud and tree -> GFX-374. |
+| GFX-367 | world-ui | Walnut recolour of button/tab skins, cream WOOD_* text, `style_list_row` for shop/techniques/inventory. Navy rows, WOOD_DIM, other screens -> GFX-372. |
+| SIM-116 | systems | Stretch finder counts sect steps (missions, lectures, contest rounds): contest-month stretches gone. Idle days 65-86 -> SIM-119. |
 | GFX-365 | world-ui | Market pale ellipses were FriendAuras drawn off the feet, now centred; pack gravel as a second scree ground (GroundCache 11). Stronger gravel -> GFX-373. |
 | C-490 | content | Double Ninth also on Azure Peak: festival square, climb text, lines for the five peak NPCs. Balance -> QA-267. |
 | SIM-115 | systems | No code change needed (SIM-108 already passes the member's density); test: a Pavilion member at the hall gets the 2.2 chamber figure. |
