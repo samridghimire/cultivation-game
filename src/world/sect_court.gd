@@ -216,8 +216,16 @@ static func reed_hall_outline(court: Rect2) -> PackedVector2Array:
 	return out
 
 
+## GFX-387: the boardwalk platform is the hall's footprint plus a one-tile (16 px) walkway on three sides and a
+## wider (32 px) apron in front, never larger than the court (the drill ground keeps the whole court).
+static func plank_platform(hall: Rect2, court: Rect2) -> Rect2:
+	var r := Rect2(hall.position - Vector2(16.0, 16.0), hall.size + Vector2(32.0, 48.0))
+	return r.intersection(court) if court.encloses(hall) else court
+
+
 ## GFX-121: a raised boardwalk platform on short stilts with a rail along its front and reeds at its edge.
-static func _draw_planks_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool) -> void:
+static func _draw_planks_court(ci: CanvasItem, hall: Rect2, full_court: Rect2, snowy: bool) -> void:
+	var court := plank_platform(hall, full_court)
 	var wood := plank_color(snowy)
 	var seam := wood.darkened(0.4)
 	var edge := reed_hall_outline(court)

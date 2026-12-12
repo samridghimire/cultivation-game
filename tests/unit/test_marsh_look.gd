@@ -85,3 +85,14 @@ func test_gate_is_a_keepout() -> void:
 	var f := Scenery.marsh_features(hash("withered_bone_marsh|marsh"), Vector2(1600, 1000), Scenery.marsh_keepouts(region, extra))
 	for reed: Dictionary in f["reeds"]:
 		assert_false(gr.has_point(reed["pos"]), "no reed on the gate")
+
+
+## GFX-387: the plank platform hugs the hall (one walkway tile at the sides) and stays inside the court.
+func test_plank_platform_hugs_hall() -> void:
+	var hall := Rect2(450, 230, 160, 110)
+	var court := Rect2(400, 190, 260, 250)
+	var plat := SectCourt.plank_platform(hall, court)
+	assert_true(court.encloses(plat), "platform inside the court")
+	assert_true(plat.encloses(hall), "platform covers the hall")
+	assert_true(plat.size.x <= hall.size.x + 33.0, "one walkway tile at the sides")
+	assert_true(plat.size.y < court.size.y, "platform smaller than the court")
