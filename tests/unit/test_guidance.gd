@@ -9289,11 +9289,10 @@ func test_contest_reach_clause_when_out_of_reach() -> void:
 		c.attributes[k] = 1
 	var odds := Guidance.contest_odds(c, d, 0)
 	var clause := Guidance.contest_reach_clause(c, d, "qingshi_village")
-	if odds < Guidance.CONTEST_OUT_OF_REACH:
-		assert_true(clause.begins_with(" Out of reach for now (odds "), clause)
-		assert_true(clause.contains("foes are Qi Refining"), clause)
-	else:
-		assert_eq(clause, "")
+	assert_true(odds < Guidance.CONTEST_OUT_OF_REACH, "an all-1 Qi Refining 1st layer member is out of reach (%f)" % odds)
+	assert_true(clause.begins_with(" Out of reach for now (odds "), clause)
+	assert_true(clause.contains("foes are Qi Refining"), clause)
+	assert_false(clause.contains("odds 0 in"), clause)
 	# strong member: nothing
 	var strong := _preview_member()
 	strong.sect["reported"] = true

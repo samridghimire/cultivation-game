@@ -9977,8 +9977,8 @@ static func _worst_contest_round(c: CharacterData, data: GameData, today: int = 
 const CONTEST_OUT_OF_REACH := 0.10
 
 
-## SIM-131: " Out of reach for now (odds N in 100): reach <stage> like the toughest foe, via <fastest qi source>." when the
-## outer contest's worst round is won under CONTEST_OUT_OF_REACH and `c` is below that foe's realm/stage; else "".
+## SIM-131: " Out of reach for now (odds N in 100): foes are <stage>. Fastest: <qi source>." when the outer contest's worst
+## round is won under CONTEST_OUT_OF_REACH and `c` is below that foe's realm/stage; else "". Odds that round to 0 read "under 1".
 static func contest_reach_clause(c: CharacterData, data: GameData, region_id: String = "", today: int = 0, flags: Dictionary = {}, people: Dictionary = {}) -> String:
 	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
 		return ""
@@ -10000,7 +10000,9 @@ static func contest_reach_clause(c: CharacterData, data: GameData, region_id: St
 			var spot := best_qi_reachable(c, data, region_id, flags)
 			if not spot.is_empty() and String(spot.get("name", "")) != "":
 				source = " Fastest: meditate at %s." % spot["name"]
-	return " Out of reach for now (odds %d in 100): foes are %s.%s" % [roundi(float(worst["odds"]) * 100.0), label, source]
+	var pct := roundi(float(worst["odds"]) * 100.0)
+	var odds_text := "under 1" if pct < 1 else str(pct)  # REVIEW: never "odds 0 in 100"
+	return " Out of reach for now (odds %s in 100): foes are %s.%s" % [odds_text, label, source]
 
 
 ## SECT-051: the chance of beating the strongest entrant of `c`'s contest (lowest win chance over its rounds), or -1.0.
