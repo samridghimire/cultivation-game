@@ -127,3 +127,14 @@ func test_far_season_task_short_line() -> void:
 	assert_false(FirstHour.far_task_matches("Land a Lotus Basset", "Land a Lotus Bass"), "needs a word boundary")
 	assert_eq(FirstHour.far_season_task_head("Practise Iron Fist on the Techniques"), "", "other line")
 	assert_eq(FirstHour.far_season_task_head("Goal: Reach the 3rd Layer: Foo (3d)"), "", "goal line")
+
+
+func test_goal_week_plan_friend_first() -> void:
+	var both := FirstHour.goal_week_plan(["Goal: Reach Qi Refining", "Sit with Bai Qingwu (3 days left)"])
+	assert_eq(both["friend"], "Sit with Bai Qingwu (3 days left)", "friend line acted first")
+	assert_eq(both["med_days"], 6, "meditation capped at 6")
+	var lend := FirstHour.goal_week_plan(["Goal: Reach Qi Refining", "Become friends: lend Bai Qingwu 26/40"])
+	assert_eq(lend["med_days"], 6, "lend line counts")
+	var alone := FirstHour.goal_week_plan(["Goal: Reach Qi Refining", "Practise Iron Fist on"])
+	assert_eq(alone["friend"], "", "no friend line")
+	assert_eq(alone["med_days"], 7, "goal alone meditates the week")

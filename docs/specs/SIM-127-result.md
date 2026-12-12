@@ -50,3 +50,11 @@ Seeds 1,2,4-10 were already day 30. Seed 3 is still 18 days over the ~30-day pac
 - friend_tier2 got slower (9/10 day 58 to 7/10 day 93): the new meditate act outranks the friend lines on weeks when the goal line is first.
   Let the act yield to a friend line within the same week (the `weekly_extras` mechanism), or measure which weeks lose the friend visit.
 - Seed 3's remaining 18 days.
+
+## SIM-139
+The meditate act for "Goal: Reach <realm>" now first acts on an actionable friend line on the same card (Sit with, lend, Meditate beside,
+Grow closer, Congratulate, Write to), then meditates the rest of the week (at most 6 days); `FirstHour.goal_week_plan` is unit-tested.
+`first_hour_presses.gd -- 10 4 --empty-stretches`: friend_tier2 7/10 (median day 93) -> 10/10, days 45-61 (median ~46).
+Pavilion seed 3 (`--sect=myriad_treasure_pavilion`): first stage day 48 -> 61, target (<= 48) MISSED: the friend act costs qi days
+there. Limiting the rule to sect-less characters was tried and made default friend_tier2 much worse (median 105), so it stays on for all.
+Left to SIM-144 (seed 3 pace). `tools/balance.sh --check` was not run (sim-only change, ~25 min); not refreshed.

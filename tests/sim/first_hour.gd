@@ -3047,6 +3047,16 @@ static func _is_reach_goal_line(line: String) -> bool:
 	return true
 
 
+## SIM-139: the week plan for a card holding the realm goal line: {"friend": the first actionable friend line on the card or "",
+## "med_days": days to meditate after acting on it (7 alone, at most 6 with a friend line)}.
+static func goal_week_plan(card: Array) -> Dictionary:
+	for line: String in card:
+		for prefix: String in ["Sit with ", "Make a friend: lend ", "Become friends: lend ", "Grow closer", "Meditate beside ", "Congratulate ", "Write to "]:
+			if line.begins_with(prefix):
+				return {"friend": line, "med_days": 6}
+	return {"friend": "", "med_days": 7}
+
+
 ## SIM-135: the three contest-training lines (SIM-133) as the card shows them, long or short (cut at SHORT_HINT_CHARS).
 ## The mission's name sits between "Sect mission: " / "Mission: " and " (+"; "" when the line is not a mission line.
 static func training_mission_name(line: String) -> String:
@@ -3902,7 +3912,18 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 	if _is_reach_goal_line(line):
 		# SIM-134: "Goal: Reach <realm>: about N of meditation..." (short form "Goal: Reach <realm>"): a week of meditation, the step
 		# the line names; the sim used to skip it and spent weeks on the practise line below, so the qi never came.
-		gs.cultivate(7, gs.hint_density())
+		# SIM-139: a friend line on the same card goes first (it usually takes a day), then the rest of the week is meditation (at most 6 days).
+		var card: Array = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events)
+		var plan := goal_week_plan(card)
+		var friend_line := String(plan["friend"])
+		if friend_line != "":
+			var friend_act := _act_on_hint(gs, c, done, friend_line, day)
+			if friend_act == "":
+				plan = {"friend": "", "med_days": 7}
+		var spent: int = gs.get_node("/root/GameClock").total_days - day_before
+		var med_days: int = mini(int(plan["med_days"]), maxi(7 - spent, 0))
+		if med_days > 0:
+			gs.cultivate(med_days, gs.hint_density())
 		return "meditate_goal" if gs.get_node("/root/GameClock").total_days != day_before else ""
 	if _is_practise_line(line):
 		var practise_id := Techniques.practice_pick(c, gs.data)
