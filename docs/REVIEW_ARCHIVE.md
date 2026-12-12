@@ -3267,3 +3267,20 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     worth a validation if one is added). PERF-045's shortlist is a heuristic (best 2 by quick gain on foes already in
     `base`); a gear offer that only helps against a foe not yet in `base` could be missed. SIM-111 and FEST-013 did not
     run balance (FEST-013's is now refreshed). Renders not re-viewed by me.
+- 2026-12-11 (reviewer, 2nd run): reviewed 5c7ae422..92ee8274 (FEST-014, GFX-364, C-488, SIM-113, GFX-356b, SIM-115,
+  C-490, GFX-365, SIM-116, GFX-367, GFX-368; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
+  no new binary assets (recolours bake existing CC0 Ninja Adventure sheets); no SAVE_VERSION change.
+  - Fixed: FEST-014's festival-only like (zongzi to Elder Mo, green dumpling to Xiao Ling on Dragon Boat day) was written to
+    `taste_<npc>_<item>` as 1, so the gift menu showed "(liked)" all year. GameState.give_gift now stores only the lasting
+    taste (`Family.gift_taste` without festivals); GameState test added.
+  - Filed: nothing new. Added C-490 (Double Ninth adds festival effects on Azure Peak) and SIM-116 (first-hour stretch
+    finder) to QA-267: both, like FEST-014, landed without `balance.sh --check`.
+  - Checked: FEST-014's festival_likes are validated (festival id, held in the NPC's region, items/tags exist) and
+    documented in npcs.json `_doc`; the missed line only skips festivals with no route. SIM-113 budgets the figure inside
+    SHORT_HINT_CHARS (gift items still whole per GUIDE-283). GFX-356b's recolour is validated, keeps alpha, cached per key.
+    GFX-365 bumped GroundCache VERSION with new golden hashes. GFX-368 grove variant is position-seeded.
+  - Notes (not filed): C-488 lowered the bare-character rank-2 odds floor to 0.0 for blood/pavilion, so that test now only
+    checks the upper bound there. GFX-367's WOOD_DIM (ead9bc) is close to WOOD_TEXT (f3e7cf): finished season-board rows
+    barely read as dimmed (spec asked ~cdb89a; the hover-plank contrast test likely forced it lighter). Hint/guidance
+    gift lines ignore festival_likes (only gifting itself uses them). GFX-364/356b/367 shots partly unrendered; renders not
+    re-viewed by me.

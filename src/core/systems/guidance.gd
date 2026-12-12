@@ -4595,7 +4595,7 @@ static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String
 
 ## SIM-130: a rogue (no sect armoury, no stipend) with an empty weapon slot hears of the cheapest grade-1 weapon a merchant within
 ## FIRST_GEAR_MAX_DAYS sells for at most STARTER_GEAR_MAX_PRICE stones, once they hold that many: the rated first-gear line when it
-## exists, else "Buy a Wooden Practice Sword at Village Smithy (24 stones): it adds 3 attack." "" otherwise. Pure.
+## exists, else "Buy a Wooden Practice Sword at Village Smithy (25 stones): it adds 3 attack." "" otherwise. Pure.
 const STARTER_GEAR_MAX_PRICE := 30
 static func starter_gear_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
 	if not c.is_rogue() or region_id == "" or today < 0 or String(c.equipment.get("weapon", "")) != "":

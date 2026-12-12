@@ -2450,6 +2450,8 @@ static func _take_one_mission(gs: Node, c: CharacterData, done: Dictionary, kind
 		done["fair_log"]["taken"].append({"kind": "mission", "chance": listed_chance, "won": LifeStats.get_stat(c, "fights_won") > won_before})
 	kinds["mission"] = true
 	if LifeStats.get_stat(c, "fights_lost") > lost_before:
+		if not done.has("lost_missions"):  # REVIEW: SIM-135's training branch reaches here before _mission_is_sane set it
+			done["lost_missions"] = {}
 		done["lost_missions"][mission_id] = {"day": today, "odds": odds_before}
 
 
