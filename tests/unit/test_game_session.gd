@@ -5288,3 +5288,14 @@ func test_festival_like_is_not_remembered_as_a_lasting_taste() -> void:
 	gs.give_gift("xiao_ling", "green_dumpling")
 	assert_true(int(gs.npc_favor["xiao_ling"]) > 0, "the gift was taken")
 	assert_false(gs.world_flags.has("taste_xiao_ling_green_dumpling"), "festival like is not a lasting taste")
+
+
+## SIM-141: equipping the bag piece makes the "Equip" line go away.
+func test_equip_item_clears_the_equip_hint() -> void:
+	var gs := _game_state()
+	var c: CharacterData = gs.player
+	c.equipment = {}
+	c.add_item("wooden_practice_sword", 1)
+	assert_eq(Guidance.equip_hint(c, gs.data), "Equip the Wooden Practice Sword from your bag.")
+	gs.equip_item("wooden_practice_sword")
+	assert_eq(Guidance.equip_hint(c, gs.data), "")

@@ -9410,3 +9410,27 @@ func test_village_smithy_sells_cheap_starter_gear() -> void:
 		if int(d.items[id]["price"]) <= 30:
 			slots[Equipment.slot_of(d, id)] = true
 	assert_true(slots.has("weapon") and slots.has("armor"), "cheap weapon and armor: " + str(slots))
+
+
+## SIM-141: a piece in the bag that fills an empty slot or beats the worn one gets an "Equip" line before any "Buy".
+func test_equip_hint_names_the_bag_piece() -> void:
+	var d := data()
+	Guidance.clear_memos()
+	var c := _fresh()
+	c.sect = {}
+	c.equipment = {}
+	c.inventory = {"spirit_stone": 30, "wooden_practice_sword": 1}
+	assert_eq(Guidance.equip_hint(c, d), "Equip the Wooden Practice Sword from your bag.")
+	assert_eq(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20), "", "no buy line with a sword in the bag")
+	var card: Array = Guidance.hints(c, d, 1.0, 12, {}, {}, "qingshi_village", 20)
+	assert_true(card.has("Equip the Wooden Practice Sword from your bag."), "on the card")
+	c.equipment = {"weapon": "iron_sword"}
+	assert_eq(Guidance.equip_hint(c, d), "", "a worse bag sword")
+	c.equipment = {}
+	c.inventory = {"padded_jacket": 1}
+	var line := Guidance.equip_hint(c, d)
+	assert_true(line.begins_with("Equip the Padded Jacket from your bag"), line)
+	if line.contains(":"):
+		assert_true(line.contains("defense"), line)
+	c.inventory = {"blood_drinker_saber": 1}
+	assert_eq(Guidance.equip_hint(c, d), "", "an alignment-locked piece is skipped")

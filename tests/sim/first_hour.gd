@@ -2812,6 +2812,12 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 			if l.contains("join") or l.begins_with("Invite") or l.begins_with("Explore") or l.contains("request") or l.contains("sect-mate"):
 				print("  [SIM-058] day %d: card: %s" % [day, l.substr(0, 150)])
 	for line: String in card_top:
+		if line.begins_with("Equip the "):  # SIM-141: a bag piece the card says to put on
+			var equip_id := _equip_id_in_line(gs, line)
+			if equip_id != "" and Equipment.check_equip(c, gs.data, equip_id) == "":
+				gs.equip_item(equip_id)
+				return "equip_gear"
+			continue
 		if line.begins_with("Buy a ") or line.begins_with("Buy an "):  # GUIDE-329: a first weapon or armour the card names
 			var gear_id := _gear_id_in_line(gs, line)
 			if gear_id != "" and _buy_gear(gs, c, gear_id):
@@ -2897,6 +2903,14 @@ static func _buy_gear(gs: Node, c: CharacterData, gear_id: String) -> bool:
 		gear_far_log["acted"] += 0 if shop == home else 1
 		return true
 	return false
+
+
+## SIM-141: the item id of the "Equip the <name> from your bag" line, "" when none matches.
+static func _equip_id_in_line(gs: Node, line: String) -> String:
+	for id: String in gs.data.items:
+		if Equipment.slot_of(gs.data, id) != "" and line.begins_with("Equip the %s from your bag" % String(gs.data.items[id].get("name", id))):
+			return id
+	return ""
 
 
 ## GUIDE-329: the item id of the "Buy a <name> at ..." line, "" when none matches.

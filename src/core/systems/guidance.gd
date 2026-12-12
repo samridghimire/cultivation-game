@@ -4493,6 +4493,58 @@ const FIRST_GEAR_MAX_DAYS := 2
 const FIRST_GEAR_MIN_GAIN := 10
 
 
+## SIM-141: a bag item that fills an empty slot, or beats what the slot holds (higher grade, else a higher stat sum; ties -> lowest id),
+## and carries no equip warning (alignment-locked pieces are skipped). Returns {"slot", "item"} per slot, "" item when none. Pure.
+static func _equip_pick(c: CharacterData, data: GameData, slot: String) -> String:
+	var held := String(c.equipment.get(slot, ""))
+	var best := ""
+	var ids: Array = data.items.keys()
+	ids.sort()
+	for item_id: String in ids:
+		if Equipment.slot_of(data, item_id) != slot or Equipment.check_equip(c, data, item_id) != "" or Equipment.equip_warning(c, data, item_id) != "":
+			continue
+		if held != "" and _equip_rank(data, item_id) <= _equip_rank(data, held):
+			continue
+		if best == "" or _equip_rank(data, item_id) > _equip_rank(data, best):
+			best = item_id
+	return best
+
+
+static func _equip_rank(data: GameData, item_id: String) -> int:
+	var eq: Dictionary = data.items.get(item_id, {}).get("equip", {})
+	var total := 0
+	for v: Variant in eq.get("stats", {}).values():
+		total += int(v)
+	return int(eq.get("grade", 1)) * 100000 + total
+
+
+## SIM-141: "Equip the Wooden Practice Sword from your bag: +3 attack." for the best bag piece (weapon slot first), "" when none.
+static func equip_hint(c: CharacterData, data: GameData) -> String:
+	for slot: String in Equipment.SLOTS:
+		var item_id := _equip_pick(c, data, slot)
+		if item_id == "":
+			continue
+		var stats: Dictionary = data.items[item_id].get("equip", {}).get("stats", {})
+		var stat := "defense" if slot == "armor" else "attack"
+		if not stats.has(stat) or stats.is_empty():
+			stat = ""
+			var top := -1
+			var keys: Array = stats.keys()
+			keys.sort()
+			for k: String in keys:
+				if int(stats[k]) > top:
+					top = int(stats[k])
+					stat = k
+		var name := String(data.items[item_id].get("name", item_id))
+		var line := "Equip the %s from your bag." % name
+		if stat != "":
+			var full := "Equip the %s from your bag: +%d %s." % [name, int(stats[stat]), stat.replace("_", " ")]
+			if full.length() <= SHORT_HINT_CHARS:
+				line = full
+		return line
+	return ""
+
+
 ## GUIDE-329: a player with an empty weapon or armour slot hears of a grade-1 piece sold within FIRST_GEAR_MAX_DAYS for
 ## <= FIRST_GEAR_BUDGET_SHARE of their stones, with a fight the card rates before -> after (in 100), e.g.
 ## "Buy a Cloth Armor at the Pedlar (20 stones): Bounty: Wolf 35 -> 52 in 100." The odds come from a probe with the piece
@@ -4540,7 +4592,7 @@ static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String
 	var offers: Array[Dictionary] = []
 	for item_id: String in data.items:
 		var slot := Equipment.slot_of(data, item_id)
-		if slot == "" or String(c.equipment.get(slot, "")) != "":
+		if slot == "" or String(c.equipment.get(slot, "")) != "" or _equip_pick(c, data, slot) != "":  # SIM-141
 			continue
 		if int(data.items[item_id].get("equip", {}).get("grade", 1)) != 1:
 			continue
@@ -4598,7 +4650,7 @@ static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String
 ## exists, else "Buy a Wooden Practice Sword at Village Smithy (25 stones): it adds 3 attack." "" otherwise. Pure.
 const STARTER_GEAR_MAX_PRICE := 30
 static func starter_gear_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
-	if not c.is_rogue() or region_id == "" or today < 0 or String(c.equipment.get("weapon", "")) != "":
+	if not c.is_rogue() or region_id == "" or today < 0 or String(c.equipment.get("weapon", "")) != "" or _equip_pick(c, data, "weapon") != "":  # SIM-141
 		return ""
 	var rated := first_gear_hint(c, data, region_id, flags, today, people, favor)
 	if rated != "":
@@ -7500,6 +7552,9 @@ static func _newcomer_hints(c: CharacterData, data: GameData, flags: Dictionary,
 	var armor := armor_hint(c, data, region_id, flags)
 	if armor != "":
 		out.append(armor)
+	var equip_line := equip_hint(c, data)  # SIM-141
+	if equip_line != "":
+		out.append(equip_line)
 	var starter_gear := starter_gear_hint(c, data, region_id, flags, today, people, favor)  # SIM-130
 	if starter_gear != "":
 		out.append(starter_gear)
