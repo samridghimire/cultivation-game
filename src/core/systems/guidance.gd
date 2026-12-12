@@ -2932,7 +2932,7 @@ static func _stall_ingredient_line(c: CharacterData, data: GameData, recipe: Dic
 static func merchant_place(data: GameData, region_id: String, item_id: String, with_stall: bool = false, today: int = -1) -> Dictionary:
 	var item: Dictionary = data.items.get(item_id, {})
 	for p: Dictionary in data.regions.get(region_id, {}).get("places", []):
-		if String(p.get("type", "")) == "merchant" and not p.has("open_days") and Items.merchant_sells(data, item, p.get("stock_tags", []), int(p.get("max_price", 0)), today):
+		if String(p.get("type", "")) == "merchant" and not p.has("open_days") and not p.has("festival_only") and Items.merchant_sells(data, item, p.get("stock_tags", []), int(p.get("max_price", 0)), today):  # QA-269: a festival stall is only open in its festival
 			return p
 	if with_stall:
 		var stall := timed_stall(data, region_id, item_id, today)

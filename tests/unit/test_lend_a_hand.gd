@@ -575,3 +575,38 @@ func test_make_friend_buy_gift_form() -> void:
 	var poor := new_character()
 	poor.add_item("spirit_stone", -poor.item_count("spirit_stone"))
 	assert_false(Guidance.make_friend_hint(poor, d, npcs, flags, "qingshi_village", 0, favor).begins_with("Become friends: buy "))
+
+
+## QA-269 (SIM-126): the liked gift is sold only by an open festival stall: the line names the stall and its price.
+func test_make_friend_buy_gift_festival_stall_only() -> void:
+	var d := GameData.load_from_dir()  # fresh copy: the test edits one villager's festival likes
+	var npcs := _npcs(d)
+	var who := "swordsman_yun"
+	var item := "sweet_rice_ball"
+	d.npcs[who]["festival_likes"] = {"qingming_festival": [item]}
+	var day := 400
+	var events: Array = [{"id": "qingming_festival", "region": "azure_peak", "start_day": day, "end_day": day + 5, "done": false}]
+	var flags := {"_events": events, "_today": day}
+	for id: String in d.npcs:
+		flags["lend_" + id] = day  # lent today: lending is blocked
+	assert_true(Guidance.merchant_place(d, "azure_peak", item).is_empty(), "no regular merchant sells it on the peak")
+	assert_eq(Guidance._festival_stall_for(d, flags, "azure_peak", item), "Qingming Offering Stall")
+	var c := new_character()
+	c.add_item("spirit_stone", 500)
+	var price := Guidance._place_price(c, d, "azure_peak", item, {})
+	var line := Guidance.make_friend_hint(c, d, npcs, flags, "azure_peak", day, {who: 25})
+	var full := "Become friends: buy Sweet Rice Ball at Qingming Offering Stall (%d stones) for %s, who likes it (favor 25/40)." % [price, npcs[who].name]
+	if full.length() > 84:
+		full = "Become friends: buy Sweet Rice Ball at Qingming Offering Stall (%d stones) for %s (favor 25/40)." % [price, npcs[who].name]
+	if full.length() > 84:
+		full = "Become friends: buy Sweet Rice Ball for %s (favor 25/40)." % npcs[who].name
+	assert_eq(line, full)
+	# The festival is over: the stall is closed, so no buy line.
+	flags["_today"] = day + 30
+	assert_false(Guidance.make_friend_hint(c, d, npcs, flags, "azure_peak", day + 30, {who: 25}).begins_with("Become friends: buy Sweet"))
+
+
+## QA-269: a closed festival stall is not "the merchant" for a gift (merchant_place skips festival_only stalls).
+func test_merchant_place_skips_festival_stalls() -> void:
+	var d := data()
+	assert_true(Guidance.merchant_place(d, "azure_peak", "sweet_rice_ball").is_empty(), "closed stalls are not merchants")
