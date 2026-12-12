@@ -3,9 +3,31 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-11 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-12 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| PERF-045 | systems | First gear quick-rates probes, fully rates the best 2; item-source index. Fallen Star cold card 448 -> 157 ms. Balance -> QA-267. |
+| GFX-360b | world-ui | Spare field a 3x3 soil bed with grass rim, shrine statue dark on a plinth, at most 2 pebbles by a tree. Frame look, pink-tree stones -> GFX-371. |
+| SIM-112 | systems | Hints sim finds the teaching choice whatever its wording: style learned 10/10 (was 5), friend_tier2 6/10. Contest-month stretches -> SIM-116. |
+| GFX-359c | world-ui | WOOD_HIGHLIGHT/GOOD/DIM text colours (>= 4.5:1 on the planks) for coloured button text. Planner shots: palette too loud -> GFX-367. |
+| FEST-013 | systems | Festivals start one instance per listed region (same dates); non-festivals keep one random region. One contest a year per festival -> FEST-015 checks it. |
+| GFX-363 | world-ui | Deep Woods undergrowth, trail and signpost; Herb Valley `glade` look; Mossy Clearing moss and flower ring. Autumn/Winter -> GFX-369. |
+| GFX-362 | world-ui | Bog Pond Shore gets a mooring post with flag at the jetty; Rotting Boardwalk exit draws planks to the map edge; every fishing place touches water. Winter marsh shots -> QA-266. |
+| C-486 | content | Double Ninth at Myriad Peaks Ridge (month 9): wine, cake, dogwood stalls, a climb, two encounters, ridge friends' lines. Missed-festival line for players who can't reach the ridge -> FEST-014; Azure Peak too -> C-490. |
+| GFX-361 | world-ui | Festival red/gold arcs gone; Envoy Hall court packed earth; Vault Seal a carved rune stone; Waterfall Cave falling-water strip. Pale ellipses at the market -> GFX-365; festival/waterfall shots -> QA-266. |
+| SIM-111 | systems | A locked teacher shows its favor gap (favor 12/20); usable sources rank first; other-region test asserts the line. Sim policy + balance run -> SIM-114. |
+| SECT-068 | systems | First lecture in each sect hands out a one-time lesson note (`lecture.first_gift`); the lecture hint names it. Baseline refreshed. |
+| GFX-360 | world-ui | Part: shrine rubble now grey stones and a fallen post, spare field furrows, lily pads not on a grid, fewer stones at the square tree. Rest -> GFX-360b. |
+| PERF-044b | systems | Cold tables in PERF-042-result.md: Fallen Star cold card 448 ms (target < 300 missed). Fixes -> PERF-045. |
+| GFX-359b | world-ui | Cause: the HUD CanvasLayer broke Theme inheritance; `UIStyle.install_default_theme()` merges the wood theme into ThemeDB. Reviewer: tabs use the plain plank. Text contrast -> GFX-359c; other screens -> GFX-364. |
+| C-485 | content | Inner-contest power_mults retuned (~0.5-0.7); 4 of 6 rank-2 seeds win an inner contest within two years. More seeds and later rounds -> C-489. |
+| SECT-069 | systems | Daily gate-odds probe (`tests/sim/gate_odds.gd`); median rank-2 odds at both gates: azure 30, blood 79, pavilion 99 (SECT-066-result.md). Tuning -> C-488. |
+| GFX-358 | world-ui | Azure Peak and the ridge mix seeded rocky-dirt patches into the scree ground; left/right cliff edges vary. Summer/Winter shots -> QA-266. |
+| GFX-349d | world-ui | Herb beds on earth with tufts, cave abodes as pack cave mouths, Old Well a stone ring, shrine statue opaque, Envoy court earth. Waterfall piece and leftovers -> GFX-361; shots -> QA-265. |
+| SECT-067 | systems | `trial_power_mult` 0.5 on all three rank-2 examiners: 6/6 seeds that make rank 1 make rank 2 in 5 years. Per-sect band and both-gates odds -> SECT-069. |
+| GFX-357 | world-ui | Stone groups stagger (never 3 in a line), terrace risers get small ledge stones, Cloud-Sword Cave a pack cave mound. Shots -> QA-265. |
+| SIM-104b | systems | Landed SIM-104's duty-on-the-road fix (duty line when route home + 1 >= days left) and refreshed the whole baseline. Re-measure -> QA-265. |
+| GFX-359 | world-ui | Wood 9-slice skins for buttons, tabs and scrollbar. Planner shots: not visible on any rendered screen -> GFX-359b. |
 | SIM-109 | systems | Hints sim earns the clinic money before treating; `--injury-report` adds multiplier and outcomes. Tables owed -> QA-265. |
 | GFX-354b | world-ui | Winter tufts/flowers halved, only beside trees, stones or the map edge, none near paths or doors; drifts follow soil scale. Shots -> QA-265. |
 | C-478 | content | Qingming also at the Withered Bone Marsh, the Lantern Festival also in the Misty Forest; Lan and Pu lantern lines. Gift lines -> C-482; ridge festival -> C-486. |

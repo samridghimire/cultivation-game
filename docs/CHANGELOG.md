@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-12 [GFX-380] Qingshi's Old Shrine stands on a stone plinth with an incense bowl and offering stones.
+- 2026-12-11 [GFX-379] Myriad Peaks Ridge has rock cliffs; the Thunder-Struck Terraces' split rock takes snow in Winter.
+- 2026-12-11 [SIM-124] Balance sim: the sect ladder re-measured; the test player follows the short practice line.
+- 2026-12-11 [GFX-377] Azure Peak and the ridge lose their straight rows of identical stones and the stain-like ground blotches.
+- 2026-12-11 [SIM-125] A rogue's goal names where to explore next (Village Outskirts or Deep Woods) and counts the outings.
+- 2026-12-11 [SIM-126] Next steps names a gift a friend likes that you can buy nearby, and where.
+- 2026-12-11 [GFX-378] Danger and unavailable rows are readable on the wood panels; dialogue faces sit in a framed box.
+- 2026-12-11 [C-483] Measured: a sect joiner who follows the hints makes a first close friend in about 52 days (no change needed).
+- 2026-12-11 [GFX-375] Farmer Tian's spare field looks tilled by hand: uneven furrows, clods, weeds and a hoe.
+- 2026-12-11 [GFX-374] The marsh's trees and the market's ground look wintry in Winter.
 - 2026-12-11 [GFX-369] Misty Forest's woods, glade and moss ring keep their look in Autumn and Winter.
 - 2026-12-11 [SIM-114] Balance sim: the test player lends a hand when a friend is a few favor short.
 - 2026-12-11 [C-492] The Mid-Autumn Festival comes to Qingshi too, with a moon cake stall and villagers' festival lines.

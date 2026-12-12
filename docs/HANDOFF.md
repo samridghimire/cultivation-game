@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-12 00:10
+- 10 landed since 18:10 (GFX-374, GFX-375, C-483, GFX-378, SIM-126, SIM-125, GFX-377, SIM-124, GFX-379, GFX-380). Review at
+  d4e52df7. Claimed: C-495, SIM-123, SIM-127. SIM-126 never ran a balance check -> folded into QA-268.
+- Planner shots: Winter trees = white blobs on the pack's orange root band -> GFX-381 (spec); duel backdrop houses at fighter
+  height, encounter strip posts -> GFX-382 (spec); shrine dark box/no roof, fence not around the field -> GFX-383 (spec);
+  GFX-384 (portrait frame), GFX-385 (mountain seasons), GFX-386 (market's empty corner). Marsh Winter, HUD, journal fine.
+- Rogue: SIM-129 (spec; friend lines vs explore goal, sims pass events), SIM-130 (spec; first gear: a 25-stone sword exists,
+  the sim never buys), C-494 after SIM-129. Blood Lotus poor roots never reach rank 1: treated as intended per the owner's
+  F-005d answer; SIM-131 makes the card say what raises the odds. New content: C-496 (outings), C-497 (Winter encounters).
+
 ## Planner 2026-12-11 18:10
 - 12 landed since 13:10 (SIM-119, GFX-370, SIM-120, GFX-373, C-493, GFX-372, SIM-118, SIM-122, GFX-376, C-492, SIM-114,
   GFX-369) plus QA-20261211-1 (uid file). Review at 3a37b2f5. C-492/SIM-114 unrefreshed -> QA-268 (P0, spec).
@@ -12,17 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - New also: SIM-125 (spec, rogue goal names a place + sim does headman work), SIM-126 (spec, buy-a-gift friend line),
   SIM-127 (other sects' first months), SIM-128 (days 90-210), C-495 (spec, Winter Solstice in Qingshi), C-494 (Hunter Ma pace).
   C-483 unblocked.
-
-## Planner 2026-12-11 13:10
-- 12 landed since 07:10 (C-490, GFX-365, SIM-116, GFX-367, GFX-368, FEST-015, SIM-117, GFX-366, GFX-371, C-482 with
-  C-487, SIM-110). Review at 92ee8274. Claimed: SIM-114 (WIP branch), GFX-370, C-483 (waits on SIM-114: sim lending policy).
-- QA-267 extended with SIM-110 (card change, no balance run) and C-482.
-- Planner shots: list rows navy on brown, plank walls on crafting/mission board -> GFX-372 (spec). Ridge = stained meadow,
-  stamped pines, Azure Peak rows of 4 identical stones -> GFX-373 (spec); ridge landmarks wrong -> GFX-376 (spec).
-  Spare field still a striped board -> GFX-375. Misty Forest reads well.
-- New also: SIM-119 (spec, idle days 65-86), SIM-120 (spec, festival likes on the card), SIM-122 (review guards),
-  SIM-123 (demonic first months), SIM-124 (ladder re-measure), GFX-374 (winter marsh/market), C-492 (spec, Mid-Autumn in
-  Qingshi), C-493 (spec, NPC thanks/festival-memory lines). NPC audit: 19/24 NPCs lack thanks_line.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

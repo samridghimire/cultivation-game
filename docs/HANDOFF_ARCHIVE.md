@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-11 13:10
+- 12 landed since 07:10 (C-490, GFX-365, SIM-116, GFX-367, GFX-368, FEST-015, SIM-117, GFX-366, GFX-371, C-482 with
+  C-487, SIM-110). Review at 92ee8274. Claimed: SIM-114 (WIP branch), GFX-370, C-483 (waits on SIM-114: sim lending policy).
+- QA-267 extended with SIM-110 (card change, no balance run) and C-482.
+- Planner shots: list rows navy on brown, plank walls on crafting/mission board -> GFX-372 (spec). Ridge = stained meadow,
+  stamped pines, Azure Peak rows of 4 identical stones -> GFX-373 (spec); ridge landmarks wrong -> GFX-376 (spec).
+  Spare field still a striped board -> GFX-375. Misty Forest reads well.
+- New also: SIM-119 (spec, idle days 65-86), SIM-120 (spec, festival likes on the card), SIM-122 (review guards),
+  SIM-123 (demonic first months), SIM-124 (ladder re-measure), GFX-374 (winter marsh/market), C-492 (spec, Mid-Autumn in
+  Qingshi), C-493 (spec, NPC thanks/festival-memory lines). NPC audit: 19/24 NPCs lack thanks_line.
+
 ## Planner 2026-12-11 07:10
 - 12 landed since 01:10 (GFX-363, FEST-013, GFX-359c, SIM-112, GFX-360b, PERF-045, FEST-014, GFX-364, C-488, SIM-113,
   GFX-356b, SIM-115). Review at 5c7ae422 (reviewer refreshed the baseline through PERF-045). Claimed: GFX-365. C-482/C-483 claims expired again: trimmed both.
