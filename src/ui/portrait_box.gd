@@ -36,8 +36,8 @@ func set_portrait(tex: Texture2D) -> void:
 	_rect.texture = tex
 	visible = tex != null
 	var face := is_face(tex)
-	if face and _zoom >= SCALE:  # GFX-378: a big pack face sits in the pack's faceset frame
-		var frame := face_frame(FACE_SCALE)
+	if face:  # GFX-378/GFX-391: every pack face sits in the pack's faceset frame at its integer scale
+		var frame := face_frame(FACE_SCALE if _zoom >= SCALE else 1)
 		if frame != null:
 			add_theme_stylebox_override("panel", frame)
 	_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE if face else TextureRect.EXPAND_KEEP_SIZE

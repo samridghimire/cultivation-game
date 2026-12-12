@@ -64,3 +64,22 @@ func test_face_frame_margin_scales_with_face() -> void:
 	for s in [1, 2, 3]:
 		var f := PortraitBox.face_frame(s)
 		assert_eq(f.texture_margin_left, base.texture_margin_left * s, "frame margin x scale %d" % s)
+
+
+## GFX-391: a pack face sits in the faceset frame at every zoom (cards use 1 and 2), a figure keeps the plain panel.
+func test_every_zoom_frames_a_pack_face() -> void:
+	var face := ImageTexture.create_from_image(Image.create(38, 38, false, Image.FORMAT_RGBA8))
+	for zoom in [1, 2, 3]:
+		var box := PortraitBox.new(zoom)
+		box.set_portrait(face)
+		var st := box.get_theme_stylebox("panel")
+		var expect := 2 if zoom >= PortraitBox.SCALE else 1
+		assert_true(st is StyleBoxTexture, "zoom %d face is in the faceset frame" % zoom)
+		if st is StyleBoxTexture:
+			assert_eq(st.texture_margin_left, PortraitBox.face_frame(expect).texture_margin_left, "zoom %d margin" % zoom)
+		box.free()
+	var fig := PortraitBox.new(2)
+	var before := fig.get_theme_stylebox("panel")
+	fig.set_portrait(PixelFigure.frame({"robe": Color.RED, "sash": Color.WHITE}, "down", 0))
+	assert_true(fig.get_theme_stylebox("panel") == before, "a placeholder figure keeps its look")
+	fig.free()
