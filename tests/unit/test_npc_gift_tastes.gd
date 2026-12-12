@@ -225,3 +225,18 @@ func test_chore_fights_are_gentle_and_pay_fairly() -> void:
 func _all_regions() -> Array:
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/regions.json"))
 	return raw["regions"] if raw is Dictionary and raw.has("regions") else raw
+
+
+## C-494: Hunter Ma likes a year-round Qingshi item (Merchant Sun, untagged stock) priced <= 15 stones.
+func test_hunter_ma_likes_a_cheap_gift_qingshi_sells() -> void:
+	var likes: Array = data().npcs["hunter_ma"].get("likes", [])
+	var found := false
+	for entry: String in likes:
+		var item: Dictionary = data().items.get(entry, {})
+		if item.is_empty() or int(item.get("price", 0)) > 15 or int(item.get("price", 0)) <= 0:
+			continue
+		for day in [0, 100, 200, 300]:
+			if Items.merchant_sells(data(), item, [], 0, day):
+				found = true
+	assert_true(found, "Hunter Ma likes no <= 15 stone item Merchant Sun sells all year")
+	assert_true(likes.has("sword_oil"))
