@@ -612,3 +612,23 @@ func test_peaks_stage_layers() -> void:
 		for wp: Dictionary in DuelStage.peak_wisps("azure_peak", w):
 			assert_true(float(wp["y"]) > 0.4 and float(wp["y"]) <= 1.0)
 	assert_true(DuelStage.prop_zoom("rocks", 30.0, true) * 30.0 <= DuelStage.ROOF_MAX_SHARE * DuelStage.PERSON_DRAW_H)
+
+
+func test_backdrop_tree_frames_follow_season_gfx394() -> void:
+	var seen := {}
+	for season in ["Spring", "Summer", "Autumn", "Winter"]:
+		var frames := DuelStage.backdrop_tree_frames(season, "misty_forest")
+		assert_eq(frames.size(), 2)
+		for key: String in frames:
+			assert_true(key.ends_with(season.to_lower()), key)
+			assert_true(Sprites.texture(key) != null, key)
+		seen[Sprites.texture(frames[0])] = true
+	assert_eq(seen.size(), 4, "four seasons, four conifer textures")
+	var summer := Sprites.texture("backdrop_pines_tree_summer").get_image()
+	var autumn := Sprites.texture("backdrop_pines_tree_autumn").get_image()
+	assert_true(summer.get_pixel(16, 12) != autumn.get_pixel(16, 12) or summer.get_data() != autumn.get_data(), "autumn crowns are recoloured")
+	assert_eq(DuelStage.backdrop_tree_frames("Bogus", "misty_forest")[0], "backdrop_pines_tree_summer")
+	for rid: String in GameState.data.regions:
+		var map: Dictionary = (GameState.data.regions[rid] as Dictionary).get("map", {})
+		if bool(map.get("no_snow", false)):
+			assert_eq(DuelStage.backdrop_tree_frames("Winter", rid)[0], "backdrop_pines_tree_summer", rid)

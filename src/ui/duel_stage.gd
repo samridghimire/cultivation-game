@@ -1480,6 +1480,20 @@ func _draw_river(band: Rect2, rid: String, season: String) -> void:
 				draw_rect(Rect2(cx + j * 4.0 - 9.0, top + wh - hh, 4.0, 5.0), reed.darkened(0.35))
 
 
+## GFX-394: the sprite keys [conifer, broadleaf] of the backdrop tree rows for `season` in region `rid`: orange/russet
+## crowns in Autumn, fresher green in Spring, the half-snow pines in Winter, plain green in Summer and in a no_snow
+## region's Winter. Unknown seasons count as Summer.
+static func backdrop_tree_frames(season: String, rid: String) -> Array:
+	var sea := season.to_lower()
+	if sea == "winter" and GameState.data != null and GameState.data.regions.has(rid):
+		var map: Dictionary = (GameState.data.regions[rid] as Dictionary).get("map", {}) if GameState.data.regions[rid] is Dictionary else {}
+		if GroundTiles.ground_season("Winter", map) == "":
+			sea = "summer"
+	if not sea in ["spring", "summer", "autumn", "winter"]:
+		sea = "summer"
+	return ["backdrop_pines_tree_" + sea, "backdrop_pines_broad_" + sea]
+
+
 ## GFX-339: the data key of the pack sprite for a backdrop piece ("" when the kind has none, the procedural shape stays).
 ## Looks up `backdrop_<kind>_<piece>_<season>` then `backdrop_<kind>_<piece>`.
 static func pack_piece_key(kind: String, piece: Dictionary, season: String) -> String:
