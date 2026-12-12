@@ -2664,7 +2664,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# SIM-042: the practice line sits mid-list behind errands the sim always takes first (case (a): it never practised, so
 		# no style ever levelled). A player who reads it practises that style, at most once a week (SIM-132: was 3 weeks, which left the sim idle for a month with the line on the card), from day 120 on, after the early
 		# friend and sect errands (practising from day 15 delayed the first Friend by ~55 days).
-		if acted == "" and day >= 120 and day - int(done.get("last_practise_day", -999)) >= 7:
+		if acted == "" and day >= 120 and day - int(done.get("last_practise_day", -999)) >= 14:
 			for line: String in steps:
 				if _is_practise_line(line):
 					acted = _act_on_hint(gs, c, done, line, day)
@@ -2682,9 +2682,16 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						acted_line = line
 						done["last_spar_day"] = day
 					break
+		# SIM-142: a practise line acted on in the last 14 days stays on top of the card (levels take weeks): the sim works the
+		# lines below it first and practises again only when they give nothing, instead of repeating it every week.
+		var practise_deferred := ""
+		var practised_recently := day - int(done.get("last_practise_day", -999)) < 14
 		for line: String in steps:
 			if acted != "":
 				break
+			if practised_recently and practise_deferred == "" and _is_practise_line(line):
+				practise_deferred = line
+				continue
 			# A line acted on HINT_MAX_TRIES times that is still there is one the policy cannot finish: a player moves on.
 			if int(tries.get(line, 0)) < HINT_MAX_TRIES:
 				acted = _act_on_hint(gs, c, done, line, day)
@@ -2692,10 +2699,17 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					print("  [SIM-058] day %d (main loop) %s -> %s" % [day, line.substr(0, 90), acted if acted != "" else "no action"])
 			if acted != "":
 				acted_line = line
+				if _is_practise_line(line):
+					done["last_practise_day"] = day
 				if acted != "lend" and acted != "friend_meditate" and acted != "lecture":  # SIM-136: an attended lecture drops its line, and the same "(N days left)" text recurs monthly, so it must not retire; SIM-128: a sit repeats every cooldown; SIM-102: a lend that raised favor is progress, not a futile try (the card line reads the same each week, so 3 lends used to retire it at favor ~21 of 40)
 					tries[line] = int(tries.get(line, 0)) + 1
 				break
 			skipped.append(line)
+		if acted == "" and practise_deferred != "":
+			acted = _act_on_hint(gs, c, done, practise_deferred, day)
+			if acted != "":
+				acted_line = practise_deferred
+				done["last_practise_day"] = day
 		if acted == "":
 			# GUIDE-275: a great beast that is not for now: the player cultivates the week (raising the odds the line rates).
 			for line in skipped:

@@ -61,3 +61,21 @@ Target (no 14+ day stretch in 7/10 seeds) NOT met: 14-day stretches remain in se
 
 Next cause: the practise line stays on top of the card after the sim practises (nothing left to practise today), hiding the
 lines below it; and "Make a friend: lend Herbalist Lan N/N" weeks take 14 days each (lend cap).
+
+## SIM-142 (the rogue's stuck practise line)
+
+Step 1 answer: the card is not stuck. `Guidance.practice_hint` is driven by `Techniques.practice_target` (a style below level 3 and
+unmastered) and shows real progress ("level N in about X days"); it correctly stays until the level is reached, so no guidance
+change. The sim was the stuck part: from day 120 the early practise block acted on it every 7 days and the main loop acted on
+the first line otherwise, so lines 2+ (lend, bounty, sit) were never reached.
+
+Fix (sim only, `tests/sim/first_hour.gd`): a practise line acted on in the last 14 days is deferred in the main loop; the sim
+works the lines below it first and practises only when they give nothing; the early block runs every 14 days; every practise
+act stamps `last_practise_day`.
+
+`first_hour_presses.gd -- 10 6 --empty-stretches --rogue --days=90-180` after: 21+ day stretches remain in seeds 2 (33),
+4 (37), 5 (36, 21), 8 (37), 10 (40); seeds 1, 3, 6, 7, 9 have none (before: 4, 6, 7, 10 sat 42-49 days). Target (8/10 seeds
+without a 21+ day stretch) NOT met: 5/10. Seeds 4 and 10 show true idle weeks on the card "Goal: Reach the Nrd Layer ||
+Summer task here: Gather ... || Home (Nd): congratulate ...", which is SIM-140's territory.
+
+Step 2 (why a lend takes 14 days): not investigated this run (lend cap, see SIM-138 note); left open.
