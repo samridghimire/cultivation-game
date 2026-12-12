@@ -3227,3 +3227,23 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     GFX-349c/d, GFX-353 fall back to the old drawing when a sprite key is missing.
   - Notes (not filed): SIM-104b's commit quotes duty-short figures from before rebasing; not re-measured on main. Renders
     not re-viewed by me.
+- 2026-12-10 (reviewer, 4th run): reviewed 900d9c5f..f39e81b5 (GFX-357, GFX-359, SIM-109, GFX-354b, GFX-358, SECT-069,
+  C-485, GFX-359b, PERF-044b; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (new sprites.json keys map existing Ninja Adventure Theme Wood / TilesetFloor files); no SAVE_VERSION change.
+  - Fixed: GFX-359 skinned unselected tabs with the 16x12 `tab_unselected.png`, whose 9-slice centre holds an inner dark
+    frame, so journal/inventory tabs drew dark bands under their text. `ui_tab` now uses the plain plank; new test that every
+    button/tab skin has a one-colour centre. Re-rendered and opened the journal.
+  - Balance: at f39e81b5 `balance.sh --check` was red on the 1095-day time breakdown (C-485 checked only the 730-day sect-year
+    section; the 3-year hints run reaches the retuned inner contests: missions 254->253, breakthrough 2->3). SECT-068's
+    baseline refresh (96485585, "after rebase onto C-485") landed meanwhile and covers it, so my refresh was dropped.
+  - Filed: GFX-359c. My `screenshot_screens.gd` shots show the shop's upgrade/hinted rows in ACCENT gold on orange wood
+    (contrast ~1.9:1); about a dozen Button `font_color` overrides need a dark highlight colour. GFX-359b's acceptance asked
+    for shop/journal/techniques shots; the worker opened only inventory.
+  - Checked: GFX-359b's cause (a CanvasLayer breaks Theme inheritance) is right and fixed at the cause (merged into the
+    default theme). SIM-109's earn-line branch only affects the sim and its baseline refresh was explained. GFX-354b's
+    winter_gather is pure and position-seeded; door zones use centred place pos. GFX-358 bumped GroundCache VERSION.
+    GFX-357's rock_cluster keeps n<=2 when there is no room to stagger.
+  - Notes (not filed): SECT-069 landed its code in an untagged "WIP" commit (a6c515ba) ahead of the [SECT-069] doc commit;
+    harmless, but workers should squash. SECT-069 found blood/pavilion rank-2 gate odds median 79/99 (band 25-60) and did not
+    tune (trial_power_mult cannot go above 1.0); the planner must pick enemy stats or a stage gate. C-485 measured 3 seeds
+    only. GFX-354b and GFX-357 took no shots; world renders other than the screens not re-viewed by me.
