@@ -582,3 +582,33 @@ func test_market_street_stage() -> void:
 	assert_eq(EncounterScene.street_kind("roofs", "street"), "street")
 	assert_eq(EncounterScene.street_kind("cave", "street"), "cave")
 	assert_eq(EncounterScene.street_kind("roofs", "roofs"), "roofs")
+
+
+## GFX-393: the Azure Peak stage: two hazed ridges under the sky share, edge-only pines and rocks clear of the fighters.
+func test_peaks_stage_layers() -> void:
+	assert_eq(DuelStage.silhouette_for("azure_peak"), "peaks")
+	assert_eq(DuelStage.silhouette_for("myriad_peaks_ridge"), "peaks")
+	assert_eq(EncounterScene.peaks_kind("pines", "peaks"), "peaks")
+	assert_eq(EncounterScene.peaks_kind("cave", "peaks"), "cave")
+	assert_eq(EncounterScene.peaks_kind("pines", "pines"), "pines")
+	assert_true(DuelStage.LOOK_FLOORS.has("peaks"))
+	for sky_h in [126.0, 90.0]:
+		var layers := DuelStage.peak_layers("azure_peak", 1000.0, sky_h)
+		assert_eq(layers.size(), 2)
+		assert_eq(layers, DuelStage.peak_layers("azure_peak", 1000.0, sky_h))
+		for li in 2:
+			assert_true((layers[li] as Array).size() > 3)
+			for pk: Dictionary in layers[li]:
+				assert_true(float(pk["h"]) < sky_h * DuelStage.PEAKS_FAR_SHARE + 0.01, "peak under 60% of the sky band")
+				assert_true(float(pk["h"]) < DuelStage.PERSON_DRAW_H + 10.0 or sky_h < 100.0)
+	for w in [620.0, 1000.0, 1280.0]:
+		var l2 := DuelStage.backdrop_layers("azure_peak", w)
+		for q: Dictionary in l2["near"]:
+			assert_true(DuelStage.roof_piece_clear(float(q["x"]) - float(q["w"]) * 0.5, float(q["w"]), w), "pine in a fighter column")
+		for pr: Dictionary in l2["props"]:
+			assert_eq(pr["kind"], "rocks")
+			for fc in [0.25, 0.75]:
+				assert_true(absf(float(pr["x"]) - w * fc) > w * 0.04, "rock clear of the fighter column")
+		for wp: Dictionary in DuelStage.peak_wisps("azure_peak", w):
+			assert_true(float(wp["y"]) > 0.4 and float(wp["y"]) <= 1.0)
+	assert_true(DuelStage.prop_zoom("rocks", 30.0, true) * 30.0 <= DuelStage.ROOF_MAX_SHARE * DuelStage.PERSON_DRAW_H)

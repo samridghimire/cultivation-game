@@ -54,7 +54,7 @@ const BEAST_KEYWORDS := [
 
 ## Region id -> backdrop silhouette kind (GFX-035); anything else gets low hills.
 const SILHOUETTES := {
-	"misty_forest": "pines", "azure_peak": "pines", "myriad_peaks_ridge": "pines",
+	"misty_forest": "pines", "azure_peak": "peaks", "myriad_peaks_ridge": "peaks",
 	"qingshi_village": "roofs", "fallen_star_market": "street",
 	"withered_bone_marsh": "reeds",
 }
@@ -721,6 +721,7 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	if season_look.has("sky"):
 		sky = [Color(String(season_look["sky"][0])), Color(String(season_look["sky"][1]))]
 	var marsh := (look_kind if look_kind != "" else silhouette_for(rid)) == "reeds"
+	var peaks := (look_kind if look_kind != "" else silhouette_for(rid)) == "peaks"
 	if marsh and not season_look.has("sky") and Calendar.season_of(GameClock.total_days).to_lower() != "winter":
 		sky = REEDS_SKY
 	var bands := 12
@@ -731,6 +732,7 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	var col := Color(map.get("ground", "4d6b3c")).darkened(0.45).lerp(haze, HAZE)
 	var kind := look_kind if look_kind != "" else silhouette_for(rid)
 	var horizon := top_h
+	var piece_kind := "pines" if kind == "peaks" else kind  # GFX-393: the peaks stage's few edge trees are pines
 	if is_raining():
 		draw_rect(Rect2(0.0, 0.0, size.x, top_h), Color(0.12, 0.14, 0.2, 0.55))
 	elif marsh:  # GFX-388: overcast, no fair-weather clouds
@@ -752,7 +754,9 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	col = col.darkened(0.2)  # the near layer sits darker than the ridge
 	var layers := backdrop_layers(rid, size.x, look_kind)
 	var crags := rid in PEAK_REGIONS
-	for s in [] if kind == "street" else layers["far"]:  # GFX-390: a town street has no hills behind it
+	if peaks:  # GFX-393: two hazed layers of steep peaks and a cloud band instead of the rounded hills
+		_draw_peaks_far(rid, horizon, top_h, far, haze, gseason, tint)
+	for s in [] if kind == "street" or peaks else layers["far"]:  # GFX-390: a town street has no hills behind it
 		var fr := 60.0 + float(s["h"]) * 0.6
 		var fh := minf(float(s["h"]) + 14.0, top_h * 0.45)
 		if crags:  # jagged crag line instead of rounded hills
@@ -773,7 +777,7 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 		_draw_street_far(layers["near"], horizon, haze, col)
 	var piece_i := -1
 	var near_pieces: Array = layers["near"]
-	if kind == "pines":  # the darker front row draws last
+	if piece_kind == "pines":  # the darker front row draws last
 		near_pieces = near_pieces.filter(func(q): return not q.get("dark", false)) + near_pieces.filter(func(q): return q.get("dark", false))
 	var snow_caps: bool = tint["snow_caps"]
 	for s in [] if kind == "street" else near_pieces:
@@ -786,9 +790,9 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 		if kind == "roofs" and s.get("lantern", false):
 			_draw_far_lantern(x + w * 0.5, horizon, haze)
 			continue
-		if _draw_pack_piece(kind, s, x, w, h, horizon, haze, gseason):
+		if _draw_pack_piece(piece_kind, s, x, w, h, horizon, haze, gseason):
 			continue
-		match kind:
+		match piece_kind:
 			"pines":  # GFX-157: stacked tiers on a trunk; the dark row stands in front
 				var c := col.darkened(0.18) if s.get("dark", false) else col
 				var base_y := horizon
@@ -888,7 +892,7 @@ const ROOF_MAX_SHARE := 0.45
 const PEAK_REGIONS := ["azure_peak", "myriad_peaks_ridge"]
 ## Foreground prop kinds on the ground strip by backdrop kind (GFX-107).
 const PROP_KINDS := {"roofs": ["fence", "lantern"], "pines": ["stump", "ferns"], "reeds": ["deadtree"], "hills": ["rocks", "stump"],
-	"street": ["awning", "lantern"], "cave": ["rocks", "pool"], "ruins": ["rocks", "fence"], "crags": ["rocks", "rocks"], "river": ["pool", "rocks"]}
+	"street": ["awning", "lantern"], "peaks": ["rocks", "rocks"], "cave": ["rocks", "pool"], "ruins": ["rocks", "fence"], "crags": ["rocks", "rocks"], "river": ["pool", "rocks"]}
 ## GFX-182: leaf-litter colour of a woods floor by ground season ("" = no snow, read as summer).
 const LITTER_COLORS := {"Spring": "7a9a48", "Summer": "5f7a34", "Autumn": "b8662a", "Winter": "8a7a5a", "": "5f7a34"}
 ## Fractions of the stage width where a prop centre may sit: clear of the fighters' feet (15-30% and 70-85%, plus margin).
@@ -898,6 +902,10 @@ const PIXEL := 4.0
 const STREET_ROOF_H := ROOF_MAX_SHARE * PERSON_DRAW_H - 2.0
 const STREET_SEAM_ROW := 24.0
 const STREET_LANTERNS := 4
+## GFX-393: the peaks stage: the far ridge stays under this share of the sky band, the near one under PEAKS_NEAR_SHARE.
+const PEAKS_FAR_SHARE := 0.55
+const PEAKS_NEAR_SHARE := 0.4
+const PEAKS_MIST := Color(0.85, 0.89, 0.92, 0.35)
 ## GFX-388: the marsh stage: a low grey-green overcast sky (top, horizon), a mist band, murky water patches and edge-only dead trees.
 const REEDS_SKY := [Color("6f7d74"), Color("a3ae9f")]
 const REEDS_MIST := Color(0.78, 0.83, 0.76, 0.5)
@@ -1021,8 +1029,8 @@ static func fence_span() -> float:
 
 
 ## GFX-389: the zoom a backdrop prop is drawn at: fences and awnings stay under ROOF_MAX_SHARE of a fighter like roofs.
-static func prop_zoom(kind: String, tex_h: float) -> float:
-	if kind == "fence" or kind == "awning":
+static func prop_zoom(kind: String, tex_h: float, capped: bool = false) -> float:
+	if kind == "fence" or kind == "awning" or kind == "rocks" and capped:
 		return roof_zoom(tex_h)
 	return float(BACKDROP_ZOOM)
 
@@ -1088,9 +1096,8 @@ func _draw_far_lantern(cx: float, horizon: float, haze: Color) -> void:
 static func backdrop_layers(rid: String, width: float, kind_override: String = "") -> Dictionary:
 	var kind := kind_override if kind_override != "" else silhouette_for(rid)
 	var kinds: Array = PROP_KINDS.get(kind, PROP_KINDS["hills"])
-	if kind_override == "":
-		if rid in PEAK_REGIONS:
-			kinds = ["rocks", "rocks"]
+	if kind_override == "" and rid in PEAK_REGIONS:
+		kinds = ["rocks", "rocks"]
 	var props: Array = []
 	var count := 2 + int(unit_hash(rid, 700) * 2.99)
 	if kind == "reeds":  # GFX-388: dead trees only at the stage edges, never mid-stage
@@ -1109,8 +1116,70 @@ static func backdrop_layers(rid: String, width: float, kind_override: String = "
 			px = fence_clear_x(px, fence_span(), width)
 		props.append({"kind": pk, "x": px, "y": 8.0 + unit_hash(rid, 720 + i) * 18.0})
 	var near_seed := rid + kind_override if kind_override != "" else rid
-	return {"far": silhouette_shapes(rid + "_far", "hills", width), "near": silhouette_shapes(near_seed, kind, width), "props": props,
+	var near: Array = silhouette_shapes(near_seed, "pines" if kind == "peaks" else kind, width)
+	if kind == "peaks":  # GFX-393: pines only at the stage edges, never in a fighter's column
+		near = near.filter(func(q): return roof_piece_clear(float(q["x"]) - float(q["w"]) * 0.5, float(q["w"]), width))
+	return {"far": silhouette_shapes(rid + "_far", "hills", width), "near": near, "props": props,
 		"pools": marsh_pools(rid, width) if kind == "reeds" else []}
+
+
+## GFX-393: the peaks stage's two ridge layers (far first), each a list of {x, w, h} peaks; h is the peak height above
+## the horizon in px, under PEAKS_FAR_SHARE (far) / PEAKS_NEAR_SHARE (near) of `sky_h`, so no ridge reaches a fighter's head
+## row. Deterministic per region.
+static func peak_layers(rid: String, width: float, sky_h: float = STAGE_HEIGHT - GROUND_BAND) -> Array:
+	var out: Array = []
+	for li in 2:
+		var cap := sky_h * (PEAKS_FAR_SHARE if li == 0 else PEAKS_NEAR_SHARE)
+		var peaks: Array = []
+		var x := -10.0 + unit_hash(rid, 800 + li) * 30.0
+		var k := 0
+		while x < width + 20.0 and k < 60:
+			var w := (70.0 + unit_hash(rid, 810 + li * 100 + k) * 60.0) * (1.0 - 0.25 * li)
+			var h := cap * (0.55 + unit_hash(rid, 820 + li * 100 + k) * 0.45)
+			peaks.append({"x": x + w * 0.5, "w": w, "h": h})
+			x += w * (0.55 + unit_hash(rid, 830 + li * 100 + k) * 0.3)
+			k += 1
+		out.append(peaks)
+	return out
+
+
+## GFX-393: a cloud band: {x, y (0..1 down the sky), w} soft bars lying across the peaks' feet. Deterministic.
+static func peak_clouds(rid: String, width: float) -> Array:
+	var out: Array = []
+	for i in 3:
+		out.append({"x": width * (0.1 + 0.8 * unit_hash(rid, 840 + i)), "y": 0.55 + unit_hash(rid, 845 + i) * 0.2, "w": width * (0.25 + unit_hash(rid, 850 + i) * 0.2)})
+	return out
+
+
+## GFX-393: mist wisps low on the floor: {x, y (0..1 down the ground band), w}. Deterministic.
+static func peak_wisps(rid: String, width: float) -> Array:
+	var out: Array = []
+	for i in 4:
+		out.append({"x": width * (0.08 + 0.84 * unit_hash(rid, 860 + i)), "y": 0.55 + unit_hash(rid, 865 + i) * 0.4, "w": 50.0 + unit_hash(rid, 870 + i) * 50.0})
+	return out
+
+
+## GFX-393: draws the peaks stage's far layers: a cloud band, then two hazed ridges of steep peaks (season-tinted).
+func _draw_peaks_far(rid: String, horizon: float, top_h: float, far: Color, haze: Color, gseason: String, tint: Dictionary) -> void:
+	var layers := peak_layers(rid, size.x, top_h)
+	var snow := Color("eef2f5")
+	for li in layers.size():
+		var c := far.lerp(haze, 0.15) if li == 0 else far.darkened(0.08)
+		for pk: Dictionary in layers[li]:
+			var cx: float = pk["x"]
+			var hw: float = float(pk["w"]) * 0.5
+			var ph: float = pk["h"]
+			draw_colored_polygon(PackedVector2Array([Vector2(cx - hw, horizon), Vector2(cx - hw * 0.35, horizon - ph * 0.62),
+				Vector2(cx - hw * 0.12, horizon - ph * 0.5), Vector2(cx, horizon - ph), Vector2(cx + hw * 0.3, horizon - ph * 0.55),
+				Vector2(cx + hw, horizon)]), c)
+			if bool(tint["snow_caps"]):
+				draw_colored_polygon(PackedVector2Array([Vector2(cx - hw * 0.2, horizon - ph * 0.68), Vector2(cx, horizon - ph),
+					Vector2(cx + hw * 0.18, horizon - ph * 0.7), Vector2(cx, horizon - ph * 0.62)]), snow)
+		if li == 0:
+			for cl: Dictionary in peak_clouds(rid, size.x):  # the cloud band lies between the ridges
+				draw_set_transform(Vector2(cl["x"], horizon - top_h * float(cl["y"]) * PEAKS_FAR_SHARE), 0.0, Vector2(1.0, 0.16))
+				draw_circle(Vector2.ZERO, float(cl["w"]) * 0.5, Color(1, 1, 1, 0.45))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## GFX-388: 2-3 murky water patches {x (centre), y (0..1 down the ground band), w} for a marsh stage, in POOL_ZONES only
@@ -1179,7 +1248,7 @@ static func cloud_shapes(rid: String, width: float, sky_h: float) -> Array:
 ## GFX-222: how far an explore place's backdrop kind pulls the strip's grass toward its own floor
 ## (stone in a cave, mud among reeds, dust in ruins). Kinds not listed keep the region's grass.
 const LOOK_FLOORS := {"cave": [Color("585650"), 0.65], "reeds": [Color("3f4a36"), 0.5], "ruins": [Color("6a6558"), 0.45],
-	"street": [Color("6b665c"), 0.65]}
+	"street": [Color("6b665c"), 0.65], "peaks": [Color("77756e"), 0.6]}
 
 
 ## The ground colour for a backdrop kind. Pure.
@@ -1219,7 +1288,8 @@ func _draw_ground() -> void:
 	draw_texture_rect(tex, Rect2(band.position, Vector2(tex.get_size()) * 3.0), false)
 	draw_line(band.position, Vector2(size.x, band.position.y), base.darkened(0.5), 2.0)
 	var street := (look_kind if look_kind != "" else silhouette_for(rid)) == "street"
-	if street:
+	var peaks := (look_kind if look_kind != "" else silhouette_for(rid)) == "peaks"
+	if street or peaks:  # GFX-393: worn stone flags on the peak floor too
 		_draw_street_seams(band, rid, base)
 	if woods:
 		_draw_litter(band, rid, base, gseason)
@@ -1257,6 +1327,11 @@ func _draw_ground() -> void:
 	if look_kind == "river":
 		_draw_river(band, rid, gseason)
 		return
+	if peaks:  # GFX-393: mist wisps low on the floor
+		for wp: Dictionary in peak_wisps(rid, size.x):
+			draw_set_transform(Vector2(wp["x"], band.position.y + float(wp["y"]) * band.size.y), 0.0, Vector2(1.0, 0.18))
+			draw_circle(Vector2.ZERO, float(wp["w"]) * 0.5, PEAKS_MIST)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for pl in backdrop_layers(rid, size.x, look_kind)["pools"]:  # GFX-388: murky marsh water between the fighters
 		var pc := REEDS_WATER if gseason != "Winter" else REEDS_WATER.lerp(Color("c9d4d6"), 0.55)
 		var pcy := band.position.y + float(pl["y"]) * band.size.y
@@ -1265,7 +1340,7 @@ func _draw_ground() -> void:
 		draw_circle(Vector2(0.0, -2.0), float(pl["w"]) * 0.42, pc)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for p in backdrop_layers(rid, size.x, look_kind)["props"]:
-		_draw_prop(String(p["kind"]), Vector2(p["x"], band.position.y + float(p["y"])), base)
+		_draw_prop(String(p["kind"]), Vector2(p["x"], band.position.y + float(p["y"])), base, peaks)
 	if woods and size.y >= TRUNK_MIN_STAGE_H:  # GFX-382: the short encounter strip has no room for them: they read as posts
 		_draw_trunks(band, rid, Color(map.get("ground", "4d6b3c")))
 
@@ -1465,11 +1540,11 @@ static func prop_tint(kind: String, ground: Color) -> Color:
 	return Color.WHITE
 
 
-func _draw_prop(kind: String, at: Vector2, ground: Color) -> void:
+func _draw_prop(kind: String, at: Vector2, ground: Color, capped: bool = false) -> void:
 	var pack := pack_prop_key(kind)
 	if pack != "":
 		var ptex := Sprites.texture(pack)
-		var pz := prop_zoom(kind, float(ptex.get_height()))
+		var pz := prop_zoom(kind, float(ptex.get_height()), capped)
 		draw_texture_rect(ptex, Rect2(at.x - ptex.get_width() * pz * 0.5, at.y + 4.0 - ptex.get_height() * pz, ptex.get_width() * pz, ptex.get_height() * pz), false, prop_tint(kind, ground))
 		return
 	var dark := ground.darkened(0.6)

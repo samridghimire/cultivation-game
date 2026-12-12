@@ -90,9 +90,14 @@ static func street_kind(kind: String, region_kind: String) -> String:
 	return "street" if region_kind == "street" and kind == "roofs" else kind
 
 
+## GFX-393: on the peaks a woods/glade strip takes the peaks look.
+static func peaks_kind(kind: String, region_kind: String) -> String:
+	return "peaks" if region_kind == "peaks" and kind == "pines" else kind
+
+
 ## Points the strip at an encounter. `look` is the explore place's look, "" when it did not come from one.
 func show_encounter(enc: Dictionary, look: String = "") -> void:
-	look_kind = street_kind(marsh_kind(backdrop_for_look(look), silhouette_for(GameState.current_region)), silhouette_for(GameState.current_region))
+	look_kind = peaks_kind(street_kind(marsh_kind(backdrop_for_look(look), silhouette_for(GameState.current_region)), silhouette_for(GameState.current_region)), silhouette_for(GameState.current_region))
 	_figure = figure_of(enc)
 	_foe_id = String(enc.get("id", ""))
 	_foe_beast = _figure == "beast"
