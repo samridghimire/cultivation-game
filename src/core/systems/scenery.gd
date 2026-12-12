@@ -1984,9 +1984,11 @@ static func high_crags(region: Dictionary) -> Array[Dictionary]:
 	var taken: Array[Rect2] = []
 	for it: Dictionary in relief_layout(region):
 		taken.append((it["rect"] as Rect2).grow(8.0))
+	var north := cliff_band(bounds)
+	var blocks := clampi(int(high.get("cliff_blocks", 0)), 0, crags)
 	for i in crags:
 		var r := Rect2(0, 0, rng.randf_range(60.0, 140.0), rng.randf_range(38.0, 64.0))
-		var it := _relief_try(r, "crag", rng, bounds, forbid, points, taken)
+		var it := _relief_try(r, "crag", rng, north if i < blocks else bounds, forbid, points, taken)  # GFX-385: cliff blocks hug the north edge
 		if not it.is_empty():
 			out.append(it)
 	for i in drifts:
@@ -1995,6 +1997,12 @@ static func high_crags(region: Dictionary) -> Array[Dictionary]:
 		if not it.is_empty():
 			out.append(it)
 	return out
+
+
+## GFX-385: the strip along the north edge of `bounds` where a high region's cliff-block crags stand.
+const CLIFF_BAND_HEIGHT: float = 130.0
+static func cliff_band(bounds: Rect2) -> Rect2:
+	return Rect2(bounds.position, Vector2(bounds.size.x, minf(CLIFF_BAND_HEIGHT, bounds.size.y)))
 
 
 ## GFX-334: a seeded cluster of pack rocks inside `r`, bottom-aligned, as on-screen rects. `sprite` is the unscaled texture size and
@@ -2623,6 +2631,9 @@ static func drift_stone_plan(lumps: Array[Rect2], seed_value: int) -> Array[Dict
 			continue
 		var lift: float = lifts[(i + off) % 5]
 		var r: Rect2 = lumps[i]
+		if (i + off) % 2 == 1:  # GFX-385: the alternate stone is a smaller one, so a row is never five of a size
+			var small := Rect2(r.position.x + r.size.x * 0.15, r.end.y - r.size.y * 0.7, r.size.x * 0.7, r.size.y * 0.7)
+			r = small
 		r.position.y -= lift
 		r.position.x += rng.randf_range(-3.0, 3.0)
 		out.append({"rect": r, "alt": (i + off) % 2 == 1})

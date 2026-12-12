@@ -132,6 +132,15 @@ func test_drift_stone_plan_never_forms_a_row() -> void:
 				assert_true(same < 3, "seed %d n %d: %d stones on one line" % [sd, n, same])
 
 
+func test_drift_stone_plan_mixes_sizes() -> void:
+	for sd in 40:
+		var plan := Scenery.drift_stone_plan(Scenery.drift_lumps(Rect2(0, 0, 165, 22), 5, sd), sd)
+		var widths := {}
+		for a in plan:
+			widths[snappedf((a["rect"] as Rect2).size.x, 0.5)] = true
+		assert_true(widths.size() >= 2, "seed %d: a row has two stone sizes" % sd)
+
+
 func test_crag_outline_tapers() -> void:
 	var r := Rect2(0, 0, 100, 50)
 	for sd in 20:

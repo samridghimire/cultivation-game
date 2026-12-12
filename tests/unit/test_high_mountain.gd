@@ -93,6 +93,22 @@ func test_high_crags_clear_deterministic_and_capped() -> void:
 	assert_true(Scenery.high_crags(r2).is_empty())
 
 
+func test_cliff_block_crags_hug_the_north_edge() -> void:
+	var data := GameData.load_from_dir()
+	var region: Dictionary = data.regions["myriad_peaks_ridge"]
+	var blocks := int(region["map"]["high"]["cliff_blocks"])
+	var sz: Array = region["map"]["size"]
+	var band := Scenery.cliff_band(Rect2(Vector2.ZERO, Vector2(float(sz[0]), float(sz[1]))).grow(-Scenery.RELIEF_BORDER))
+	var seen := 0
+	for it: Dictionary in Scenery.high_crags(region):
+		if it["kind"] != "crag":
+			continue
+		seen += 1
+		if seen <= blocks:
+			assert_true(band.encloses(it["rect"]), "cliff block crag %d in the north band" % seen)
+	assert_true(seen >= 1)
+
+
 func test_validate_rejects_bad_crags() -> void:
 	var data := GameData.load_from_dir()
 	data.regions["azure_peak"]["map"]["high"] = {"crags": 9, "drifts": 13}
