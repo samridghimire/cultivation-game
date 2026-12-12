@@ -379,7 +379,18 @@ static func tilled_marks(rect: Rect2, seed: int) -> Dictionary:
 	var weeds: Array[Vector2] = []
 	for i in 3:
 		weeds.append(rect.position + Vector2(rng.randf_range(8.0, rect.size.x - 8.0), rng.randf_range(14.0, rect.size.y - 6.0)))
-	return {"rows": rows, "clods": clods, "weeds": weeds, "hoe": Vector2(rect.end.x - 6.0, rect.end.y - 2.0)}
+	return {"rows": rows, "clods": clods, "weeds": weeds, "hoe": Vector2(rect.end.x + FENCE_SIDE + 2.0, rect.end.y - 6.0)}
+
+
+## GFX-383: the three fence runs round a field bed `rect` [top, left, right]; the bottom stays open for the path. The top run
+## overhangs both sides, the side runs are `FENCE_SIDE` wide and stand outside the bed, from its top edge to its bottom edge. Pure.
+const FENCE_SIDE := 6.0
+static func fence_segments(rect: Rect2) -> Array[Rect2]:
+	return [
+		Rect2(rect.position.x - FENCE_SIDE, rect.position.y - 14.0, rect.size.x + FENCE_SIDE * 2.0, 16.0),
+		Rect2(rect.position.x - FENCE_SIDE, rect.position.y, FENCE_SIDE, rect.size.y),
+		Rect2(rect.end.x, rect.position.y, FENCE_SIDE, rect.size.y),
+	]
 
 
 ## GFX-352: suffixes of the rim pieces of a soil bed, keyed `<base><suffix>` (+ `_winter`): corners, edges; the centre is `<base>`.

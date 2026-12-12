@@ -93,7 +93,7 @@ func draw_generated_art() -> bool:
 ## brightens to the pack's own colour once the shrine is whole (stage 4).
 static func statue_tint(stage: int) -> Color:
 	var f := clampf(float(stage) / 4.0, 0.0, 1.0)
-	return Color(0.46, 0.48, 0.44).lerp(Color(0.74, 0.74, 0.70), f)  # GFX-360b: dark weathered stone at every stage
+	return Color(0.80, 0.82, 0.84).lerp(Color(0.95, 0.95, 0.96), f)  # GFX-383: light grey stone at every stage, no dark box behind the statue
 
 
 ## GFX-360: the pack stones lying at the shrine's foot at `stage`: 3 staggered at stage 0, 1 at stage 1, none after.
@@ -114,14 +114,41 @@ static func rubble_spots(h: Vector2, stage: int) -> Array[Dictionary]:
 
 ## GFX-380: the plinth's two stone steps (bottom centre of the footprint, ci coordinates).
 static func plinth_rects(h: Vector2) -> Array[Rect2]:
-	return [Rect2(-h.x * 0.5, h.y * 0.66, h.x * 1.0, h.y * 0.2), Rect2(-h.x * 0.38, h.y * 0.5, h.x * 0.76, h.y * 0.18)]
+	return [Rect2(-h.x * 0.8, h.y * 0.66, h.x * 1.6, h.y * 0.2), Rect2(-h.x * 0.7, h.y * 0.5, h.x * 1.4, h.y * 0.18)]  # GFX-383: as wide as the 28 px statue at 2x
+
+
+## GFX-383: the small tiled roof over the statue before the shrine is whole (stages 0-2): {"roof": polygon, "posts": [Rect2]}.
+## Two posts at the statue's sides carry it; the roof's eaves overhang them. Pure.
+static func small_roof(h: Vector2) -> Dictionary:
+	var half := h.x * 0.95
+	var base := -h.y * 0.9
+	var roof := PackedVector2Array([Vector2(-half - 4.0, base), Vector2(-half + 8.0, base - h.y * 0.28), Vector2(half - 8.0, base - h.y * 0.28), Vector2(half + 4.0, base)])
+	return {"roof": roof, "posts": [Rect2(-half, base, 4.0, h.y * 0.9 + h.y * 0.5), Rect2(half - 4.0, base, 4.0, h.y * 1.1 + h.y * 0.5)]}
+
+
+static func _draw_small_roof(ci: CanvasItem, h: Vector2, stage: int) -> void:
+	var sr := small_roof(h)
+	for post: Rect2 in sr["posts"]:
+		ci.draw_rect(post, WOOD_OLD)
+		ci.draw_rect(post, OUTLINE, false, 1.0)
+	var tile := TILE_OLD.lightened(0.3) if stage >= 1 else TILE_OLD.lightened(0.18)
+	var roof: PackedVector2Array = sr["roof"]
+	ci.draw_colored_polygon(roof, tile)
+	var top := roof[1].y
+	var bot := roof[0].y
+	for k in 2:  # tile courses
+		var y := lerpf(top, bot, float(k + 1) / 3.0)
+		ci.draw_line(Vector2(roof[0].x + 3.0, y), Vector2(roof[3].x - 3.0, y), TILE_OLD.darkened(0.3), 1.0)
+	var closed := roof.duplicate()
+	closed.append(roof[0])
+	ci.draw_polyline(closed, OUTLINE, 1.5)
 
 
 static func _draw_plinth(ci: CanvasItem, h: Vector2) -> void:
 	for i in 2:
 		var r: Rect2 = plinth_rects(h)[i]
-		ci.draw_rect(r, STONE.darkened(0.05 * float(i == 0)))
-		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.35)), STONE.lightened(0.15))
+		ci.draw_rect(r, STONE.lightened(0.18 - 0.05 * float(i == 0)))
+		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.35)), STONE.lightened(0.32))
 		ci.draw_rect(r, OUTLINE, false, 1.5)
 
 
@@ -154,6 +181,8 @@ static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning
 		ci.draw_rect(altar, STONE)
 		ci.draw_rect(altar, OUTLINE, false, 1.5)
 	_draw_bowl_and_offerings(ci, h, stage, burning)
+	if stage < 3:
+		_draw_small_roof(ci, h, stage)
 	var post_col := WOOD_NEW if stage >= 4 else WOOD_OLD
 	var stones := rubble_spots(h, stage)
 	for st: Dictionary in stones:  # GFX-360: grey pack stones, staggered, instead of the beige heap
@@ -177,16 +206,12 @@ static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning
 				ci.draw_texture_rect(rubble, Rect2(Vector2(-rpx.x / 2.0, h.y - rpx.y), rpx), false)
 			for p in ([] if rubble != null else [Vector2(-0.8, 0.7), Vector2(0.7, 0.8), Vector2(0.2, 0.9), Vector2(-0.4, 0.95)]):
 				ci.draw_rect(Rect2(Vector2(p.x * h.x, p.y * h.y), Vector2(h.x * 0.25, h.y * 0.18)), STONE.darkened(0.15))
-		ci.draw_line(Vector2(-h.x * 0.6, h.y * 0.3), Vector2(-h.x * 0.45, -h.y * 0.3), WOOD_OLD, 4.0)
 		ci.draw_line(Vector2(h.x * 0.15, h.y * 0.92), Vector2(h.x * 0.85, h.y * 0.84), WOOD_OLD, 5.0)  # GFX-360: the fallen post
 		ci.draw_line(Vector2(h.x * 0.15, h.y * 0.9), Vector2(h.x * 0.85, h.y * 0.82), WOOD_OLD.lightened(0.15), 1.0)
 		return
-	if stage >= 2:
+	if stage >= 3:
 		for x in [-0.6, 0.6]:
 			ci.draw_line(Vector2(x * h.x, h.y * 0.3), Vector2(x * h.x, -h.y * 0.45), post_col, 5.0)
-	else:
-		ci.draw_line(Vector2(-h.x * 0.6, h.y * 0.3), Vector2(-h.x * 0.55, -h.y * 0.1), WOOD_OLD, 4.0)
-	if stage >= 3:
 		var tile := TILE_NEW if stage >= 4 else TILE_OLD.lightened(0.1)
 		var roof := PackedVector2Array([Vector2(-h.x * 0.9, -h.y * 0.4), Vector2(0, -h.y * 0.95), Vector2(h.x * 0.9, -h.y * 0.4), Vector2(h.x * 0.7, -h.y * 0.3), Vector2(-h.x * 0.7, -h.y * 0.3)])
 		ci.draw_colored_polygon(roof, tile)

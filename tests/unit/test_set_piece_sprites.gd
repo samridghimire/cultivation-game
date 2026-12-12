@@ -117,6 +117,6 @@ func test_waterfall_strip_draws() -> void:
 	assert_true(src.contains("waterfall_strip"), "abode draws it")
 
 
-func test_shrine_statue_is_dark_weathered_stone() -> void:  # GFX-360b
+func test_shrine_statue_is_light_grey_stone() -> void:  # GFX-383 (was GFX-360b's dark tint)
 	for stage in 5:
-		assert_true(Shrine.statue_tint(stage).v < 0.8, "never a pale ghost at stage %d" % stage)
+		assert_true(Shrine.statue_tint(stage).v >= 0.78, "light stone, not a dark box at stage %d" % stage)

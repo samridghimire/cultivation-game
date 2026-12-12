@@ -96,6 +96,9 @@ func draw_generated_art() -> bool:
 		draw_rect(Rect2(strip.position, Vector2(strip.size.x, 1.0)) if strip.size.x > strip.size.y else Rect2(strip.position, Vector2(1.0, strip.size.y)), Color("a8814e"))
 		if bool(lay["snow"]):
 			draw_rect(Rect2(strip.position, Vector2(strip.size.x, 1.0)) if strip.size.x > strip.size.y else Rect2(strip.position, Vector2(1.0, strip.size.y)), Color(0.94, 0.97, 1.0))
+	if bool(GameState.data.regions.get(GameState.current_region, {}).get("map", {}).get("yards", false)) and size.x <= 100.0:
+		_draw_fence(rect, bool(lay["snow"]))  # GFX-383: a village's small bed is fenced round
+		_draw_hoe(rect)
 	var cstyle: String = lay["crop_style"]
 	var ccolor: Color = lay["crop_color"]
 	var ch := {"sprout": 3.0, "young": 5.0, "leafy": 7.0, "ripe": 8.0}.get(cstyle, 0.0) as float
@@ -132,9 +135,30 @@ func _draw_tilled_marks(rect: Rect2, seed: int, snow: bool) -> void:
 		draw_line(w, w + Vector2(-2, -4), wc, 1.0)
 		draw_line(w, w + Vector2(0, -5), wc, 1.0)
 		draw_line(w, w + Vector2(2, -4), wc, 1.0)
-	var hb: Vector2 = marks["hoe"]  # handle from the ground up to the blade end
-	draw_line(hb, hb + Vector2(4, -20), Color("6b4a2a"), 2.0)
-	draw_rect(Rect2(hb + Vector2(2, -22), Vector2(7, 3)), Color("8d949b"))
+
+
+## GFX-383: the hoe leans against the right fence post, blade on top (foot from PlaceArt.tilled_marks).
+func _draw_hoe(rect: Rect2) -> void:
+	var hb: Vector2 = PlaceArt.tilled_marks(rect, 0)["hoe"]
+	draw_line(hb, hb + Vector2(-4, -20), Color("6b4a2a"), 2.0)
+	draw_rect(Rect2(hb + Vector2(-9, -23), Vector2(7, 3)), Color("8d949b"))
+
+
+## GFX-383: the fence round the bed's top and sides (PlaceArt.fence_segments); the bottom is open for the path.
+func _draw_fence(rect: Rect2, snow: bool) -> void:
+	var segs := PlaceArt.fence_segments(rect)
+	var top := segs[0]
+	var tex := PixelLandmark.texture("fence", top.size)
+	var tpx := Vector2(tex.get_size()) * float(Sprites.scale())
+	draw_texture_rect(tex, Rect2(top.get_center() - tpx / 2.0, tpx), false)
+	for i in [1, 2]:
+		var r := segs[i]
+		draw_rect(r, Color("6b4a2a"))
+		draw_rect(Rect2(r.position.x + (0.0 if i == 1 else r.size.x - 2.0), r.position.y, 2.0, r.size.y), Color("a8814e"))
+		for y in range(int(r.position.y), int(r.end.y), 12):  # post caps every 12 px
+			draw_rect(Rect2(r.position.x - 1.0, float(y), r.size.x + 2.0, 3.0), Color("8a6a40"))
+	if snow:
+		draw_rect(Rect2(top.position.x, top.position.y + 2.0, top.size.x, 2.0), Color(0.94, 0.97, 1.0))
 
 
 ## World-pixel height of a crop by growth stage 0..3: sprouts 4-6 px, ripe about a villager's head (16).

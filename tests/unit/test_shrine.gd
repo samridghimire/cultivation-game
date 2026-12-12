@@ -70,3 +70,23 @@ func test_plinth_steps() -> void:
 	assert_eq(r.size(), 2)
 	assert_true(r[0].size.x > r[1].size.x and r[1].end.y <= r[0].end.y, "wide step below, narrow above")
 	assert_true(r[0].end.y <= h.y, "inside the footprint")
+
+
+## GFX-383: the fence encloses the top and both sides of a bed and leaves the bottom open.
+func test_fence_segments_enclose_three_sides() -> void:
+	var rect := Rect2(100, 200, 84, 96)
+	var segs := PlaceArt.fence_segments(rect)
+	assert_eq(segs.size(), 3)
+	assert_true(segs[0].position.y < rect.position.y and segs[0].end.x > rect.end.x and segs[0].position.x < rect.position.x, "top run overhangs")
+	assert_eq(segs[1].end.x, rect.position.x, "left run stands outside the bed")
+	assert_eq(segs[2].position.x, rect.end.x, "right run stands outside the bed")
+	for s: Rect2 in segs:
+		assert_true(s.end.y <= rect.end.y, "nothing runs across the open bottom")
+		assert_false(s.intersects(Rect2(rect.position.x, rect.end.y - 1.0, rect.size.x, 6.0)), "bottom open for the path")
+
+
+## GFX-383: the pre-restoration shrine carries a small roof on two posts.
+func test_small_roof_has_two_posts() -> void:
+	var sr := Shrine.small_roof(Vector2(35, 35))
+	assert_eq((sr["posts"] as Array).size(), 2)
+	assert_eq((sr["roof"] as PackedVector2Array).size(), 4)
