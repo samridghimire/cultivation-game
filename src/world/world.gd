@@ -2178,6 +2178,19 @@ func _draw_market_ground() -> void:
 	var base := Color(_region.get("map", {}).get("ground", "6b6250"))
 	for r: Rect2 in ([] if snowy else _market_dress["patches"]):  # GFX-386: no grey squares on the snow
 		draw_rect(r, base.lightened(0.1).blend(Color(0.55, 0.45, 0.3, 0.5)) if not snowy else Color(0.45, 0.42, 0.38, 0.35))  # GFX-158: bare earth showing through the snow
+	var earth_base := Color("8a7350")  # GFX-392: worn, packed earth before the doors and along the foot paths
+	var earth_fill := _ground_fill(earth_base.lightened(0.04), snowy)
+	var earth_edge := earth_fill.darkened(0.06) if snowy else earth_base.darkened(0.14)
+	for tp: Dictionary in _market_dress.get("trodden", []):
+		_fill_poly(_grow_poly(tp["outline"], 2.0), earth_edge)
+	for tp: Dictionary in _market_dress.get("trodden", []):
+		_fill_poly(tp["outline"], earth_fill)
+		var trr: Rect2 = tp["rect"]
+		var th := absi(hash("%s|trodspeck|%s" % [_region.get("id", ""), str(trr.position)]))
+		for q in 5:  # a few darker scuffs where feet pass
+			var sp := trr.position + Vector2(float((th >> (q * 3)) % int(maxf(trr.size.x - 8.0, 1.0))) + 4.0, float((th >> (q * 3 + 1)) % int(maxf(trr.size.y - 6.0, 1.0))) + 3.0)
+			if Geometry2D.is_point_in_polygon(sp, tp["outline"]):
+				draw_rect(Rect2(sp.floor(), Vector2(3, 1)), earth_edge)
 	for r: Rect2 in _market_dress["cobbles"]:
 		draw_rect(r, base.darkened(0.2) if not snowy else Color(0.8, 0.83, 0.9, 0.7))
 	var paveb := Color(_region.get("map", {}).get("path_color", "9c917a"))
@@ -2310,6 +2323,15 @@ func _draw_market_props() -> void:
 				draw_rect(r, Color("7a5230"))
 				draw_rect(Rect2(r.position + Vector2(0, 3), Vector2(r.size.x, 1)), Color("3a2a1a"))
 				draw_rect(Rect2(r.position + Vector2(0, 7), Vector2(r.size.x, 1)), Color("3a2a1a"))
+			"cart":  # GFX-392: a handcart: plank bed, side rail, two wheels, shafts to the left
+				draw_rect(Rect2(r.position + Vector2(4, 2), Vector2(r.size.x - 4.0, r.size.y - 6.0)), Color("9a7440"))
+				draw_rect(Rect2(r.position + Vector2(4, 2), Vector2(r.size.x - 4.0, 2)), Color("c49a5c"))
+				draw_rect(Rect2(r.position + Vector2(4, r.size.y - 6.0), Vector2(r.size.x - 4.0, 1)), Color("4f3d26"))
+				draw_line(r.position + Vector2(0, r.size.y - 8.0), r.position + Vector2(5, r.size.y - 6.0), Color("5a4228"), 2.0)
+				draw_line(r.position + Vector2(0, 4), r.position + Vector2(6, 5), Color("5a4228"), 2.0)
+				for wx in [8.0, r.size.x - 6.0]:
+					draw_circle(r.position + Vector2(wx, r.size.y - 4.0), 4.0, Color("3a2a1a"))
+					draw_circle(r.position + Vector2(wx, r.size.y - 4.0), 2.0, Color("8a6a3a"))
 			"table":  # GFX-386: the tea table: planks and two legs
 				draw_rect(r, Color("8a6a40"))
 				draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), Color("b89a68"))

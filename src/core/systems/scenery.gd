@@ -3496,11 +3496,61 @@ static func market_props(region: Dictionary, size: Vector2) -> Dictionary:
 		for yp: Dictionary in yard_props(yr):
 			(out["props"] as Array).append(yp)
 	_market_earth_dress(out, region, roads, solid, lms, size)
+	out["trodden"] = market_trodden(region, roads, solid, lms, size, avenue)
+	return out
+
+
+## GFX-392: packed-earth patches worn into the ground: one in front of every stall and every building (south side, where
+## the door is), plus the `map.market.earth` [x, y, w, h] rects from data (foot paths). Each is {"rect", "outline"} (a ragged
+## polygon, seeded per region). A patch never overlaps a road, the avenue, another building or stall, or a gather place.
+static func market_trodden(region: Dictionary, roads: Array[Rect2], solid: Array[Rect2], lms: Array[Rect2], size: Vector2, avenue: Rect2) -> Array[Dictionary]:
+	var rid := str(region.get("id", ""))
+	var cands: Array[Rect2] = []
+	var own_solid: Array[int] = []  # the index of the solid rect (a place) or landmark a candidate belongs to
+	var own_lm: Array[int] = []
+	var places: Array = region.get("places", [])
+	for pi in places.size():
+		var k := Npcs.place_keepout(places[pi])
+		cands.append(Rect2(k.position.x - 8.0, k.end.y - 2.0, k.size.x + 16.0, 26.0))
+		own_solid.append(pi)
+		own_lm.append(-1)
+	for li in lms.size():
+		var lr: Rect2 = lms[li]
+		cands.append(Rect2(lr.position.x - 8.0, lr.end.y, lr.size.x + 16.0, 22.0))
+		own_solid.append(-1)
+		own_lm.append(li)
+	var gather: Array[Rect2] = []
+	for pl: Dictionary in places:
+		if str(pl.get("look", "")) == "crater":
+			gather.append(Npcs.place_keepout(pl).grow(50.0))
+	var out: Array[Dictionary] = []
+	for i in cands.size():
+		var c: Rect2 = cands[i]
+		var bad := c.position.x < 8.0 or c.position.y < 8.0 or c.end.x > size.x - 8.0 or c.end.y > size.y - 8.0 or avenue.grow(4.0).intersects(c)
+		for r in roads:
+			if r.grow(2.0).intersects(c):
+				bad = true
+		for g in gather:
+			if g.intersects(c):
+				bad = true
+		for si in solid.size():
+			if si != own_solid[i] and solid[si].intersects(c):
+				bad = true
+		for li in lms.size():
+			if li != own_lm[i] and lms[li].grow(2.0).intersects(c):
+				bad = true
+		if not bad:
+			out.append({"rect": c, "outline": ragged_outline(c, hash("%s|trod|%d" % [rid, i]), 8.0, 3.0)})
+	var n := out.size()
+	for e: Variant in region.get("map", {}).get("market", {}).get("earth", []):
+		var er := Rect2(float(e[0]), float(e[1]), float(e[2]), float(e[3]))
+		out.append({"rect": er, "outline": ragged_outline(er, hash("%s|trod|%d" % [rid, n]), 8.0, 3.0)})
+		n += 1
 	return out
 
 
 ## GFX-386: the dressing of one market yard rect: a pyramid of crates (3 under 2) at its left, two barrels and a sack beside it,
-## and a tea table with two stools at its right. Pure; every rect lies inside `r`. kinds: crate, barrel, sack, table, stool.
+## and a handcart in the middle and a tea table with two stools at its right. Pure; every rect lies inside `r`. kinds: crate, barrel, sack, cart, table, stool.
 static func yard_props(r: Rect2) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var base_y := r.end.y - 22.0
@@ -3513,6 +3563,7 @@ static func yard_props(r: Rect2) -> Array[Dictionary]:
 	out.append({"kind": "sack", "rect": Rect2(Vector2(r.position.x + 78.0, base_y + 1.0), Vector2(10, 9))})
 	var tx := r.end.x - 70.0
 	var ty := r.position.y + 28.0
+	out.append({"kind": "cart", "rect": Rect2(Vector2(r.position.x + 108.0, r.position.y + 36.0), Vector2(30, 16))})  # GFX-392: a two-wheeled handcart
 	out.append({"kind": "table", "rect": Rect2(Vector2(tx, ty), Vector2(28, 12))})
 	out.append({"kind": "stool", "rect": Rect2(Vector2(tx - 4.0, ty + 14.0), Vector2(8, 8))})
 	out.append({"kind": "stool", "rect": Rect2(Vector2(tx + 24.0, ty + 14.0), Vector2(8, 8))})

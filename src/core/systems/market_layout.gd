@@ -163,13 +163,13 @@ static func validate(region: Dictionary) -> PackedStringArray:
 		errors.append("Region '%s' map.market must be an object" % region["id"])
 		return errors
 	for key in m:
-		if String(key) == "yards":  # GFX-386: [[x, y, w, h], ...] dressed with crates, barrels and a tea table
+		if String(key) == "yards" or String(key) == "earth":  # GFX-386 / GFX-392: [[x, y, w, h], ...] dressed with crates, barrels and a tea table
 			if not (m[key] is Array):
-				errors.append("Region '%s' map.market.yards must be a list of [x, y, w, h]" % region["id"])
+				errors.append("Region '%s' map.market.%s must be a list of [x, y, w, h]" % [region["id"], key])
 			else:
 				for y: Variant in m[key]:
 					if not (y is Array and y.size() == 4):
-						errors.append("Region '%s' map.market.yards entries are [x, y, w, h]" % region["id"])
+						errors.append("Region '%s' map.market.%s entries are [x, y, w, h]" % [region["id"], key])
 			continue
 		var cap := STALL_MAX if key == "stalls" else (CART_MAX if key == "carts" else SHOPPER_MAX)
 		if not KEYS.has(String(key)):

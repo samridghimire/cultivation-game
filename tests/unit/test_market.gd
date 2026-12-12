@@ -190,7 +190,7 @@ func test_market_yard_props() -> void:
 	for p: Dictionary in ps:
 		kinds[p["kind"]] = true
 		assert_true(yr.encloses(p["rect"]), "yard prop inside its rect")
-	for k: String in ["crate", "barrel", "sack", "table", "stool"]:
+	for k: String in ["crate", "barrel", "sack", "cart", "table", "stool"]:
 		assert_true(kinds.has(k), "yard has a %s" % k)
 	var d := Scenery.market_props(r, Vector2(float(s[0]), float(s[1])))
 	var roads: Array[Rect2] = []
@@ -201,3 +201,22 @@ func test_market_yard_props() -> void:
 	for pl: Dictionary in r["places"]:
 		assert_false(Npcs.place_keepout(pl).intersects(yr), "yard clear of %s" % pl["display_name"])
 	assert_true((d["props"] as Array).size() >= ps.size())
+
+
+## GFX-392: packed earth is worn in front of the buildings and stalls and along the data foot paths, never over a road, the avenue or another building.
+func test_market_trodden_ground() -> void:
+	var r: Dictionary = data().regions["fallen_star_market"]
+	var s: Array = r["map"]["size"]
+	var d := Scenery.market_props(r, Vector2(float(s[0]), float(s[1])))
+	var trod: Array = d["trodden"]
+	assert_true(trod.size() >= 8, "the market has at least 8 trodden patches, got %d" % trod.size())
+	var data_n: int = (r["map"]["market"]["earth"] as Array).size()
+	assert_true(trod.size() > data_n, "patches beyond the data foot paths")
+	var again := Scenery.market_props(r, Vector2(float(s[0]), float(s[1])))
+	assert_eq((again["trodden"] as Array).size(), trod.size(), "deterministic")
+	for i in trod.size() - data_n:  # the auto patches only (data rects are the author's call)
+		var pr: Rect2 = trod[i]["rect"]
+		for rd in r["map"]["paths"]:
+			assert_false(Rect2(float(rd[0]), float(rd[1]), float(rd[2]), float(rd[3])).intersects(pr), "trodden patch clear of roads")
+		assert_false((d["avenue"] as Rect2).intersects(pr), "trodden patch clear of the avenue")
+		assert_true((trod[i]["outline"] as PackedVector2Array).size() >= 3, "patch has an outline")
