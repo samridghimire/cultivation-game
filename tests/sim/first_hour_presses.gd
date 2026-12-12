@@ -26,6 +26,10 @@ func _run() -> void:
 	FirstHour.empty_stretches = args.has("--empty-stretches")  # SIM-106
 	FirstHour.stay_rogue = args.has("--rogue")  # SIM-118: the hints player never joins a sect
 	for a in args:
+		if a.begins_with("--days="):
+			var win := a.substr(7).split("-")
+			stretch_from = int(win[0])
+			stretch_to = int(win[1])
 		if a.begins_with("--trace="):
 			trace_seed = int(a.substr(8))
 		if a.begins_with("--trace-friend="):
@@ -91,7 +95,11 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 			print("  %-20s %7s %14d %14d %14d %14d" % [m, reached, p[p.size() / 2], p[-1], d[d.size() / 2], d[-1]])
 
 
-## SIM-106: per seed, every stretch of 7+ days (days 1-90) with nothing new, and what the hints player did in it.
+## SIM-106/SIM-128: per seed, every stretch of 7+ days (days 1-90, or --days=A-B) with nothing new, and what the hints player did in it.
+var stretch_from := 0
+var stretch_to := 90
+
+
 func _print_stretches(s: int) -> void:
 	var rows: Array[Dictionary] = []
 	var base := -1
@@ -99,8 +107,10 @@ func _print_stretches(s: int) -> void:
 		if base < 0:
 			base = int(r["day"])
 		var rel := int(r["day"]) - base
-		if rel > 90:
+		if rel > stretch_to:
 			break
+		if rel < stretch_from:
+			continue
 		rows.append({"day": rel, "novel": r["novel"], "acted": r["acted"], "line": r["line"]})
 	for st in FirstHour.empty_stretch_rows(rows):
 		var acts: Array[String] = []
