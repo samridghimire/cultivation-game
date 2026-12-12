@@ -103,19 +103,48 @@ static func rubble_spots(h: Vector2, stage: int) -> Array[Dictionary]:
 	if stage > 1 or Sprites.texture("decor_stone") == null:
 		return out
 	var all: Array[Dictionary] = [
-		{"key": "decor_stone", "pos": Vector2(-h.x * 0.62, h.y * 0.88), "scale": 0.75},
-		{"key": "decor_stone_alt" if Sprites.texture("decor_stone_alt") != null else "decor_stone", "pos": Vector2(-h.x * 0.05, h.y * 1.0), "scale": 0.6},
-		{"key": "decor_stone", "pos": Vector2(h.x * 0.45, h.y * 0.8), "scale": 0.5},
+		{"key": "decor_stone", "pos": Vector2(-h.x * 0.85, h.y * 0.9), "scale": 0.6},
+		{"key": "decor_stone_alt" if Sprites.texture("decor_stone_alt") != null else "decor_stone", "pos": Vector2(-h.x * 0.6, h.y * 1.0), "scale": 0.45},
+		{"key": "decor_stone", "pos": Vector2(h.x * 0.8, h.y * 0.95), "scale": 0.5},
 	]
 	if stage == 1:
 		return [all[1]]
 	return all
 
 
+## GFX-380: the plinth's two stone steps (bottom centre of the footprint, ci coordinates).
+static func plinth_rects(h: Vector2) -> Array[Rect2]:
+	return [Rect2(-h.x * 0.5, h.y * 0.66, h.x * 1.0, h.y * 0.2), Rect2(-h.x * 0.38, h.y * 0.5, h.x * 0.76, h.y * 0.18)]
+
+
+static func _draw_plinth(ci: CanvasItem, h: Vector2) -> void:
+	for i in 2:
+		var r: Rect2 = plinth_rects(h)[i]
+		ci.draw_rect(r, STONE.darkened(0.05 * float(i == 0)))
+		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.35)), STONE.lightened(0.15))
+		ci.draw_rect(r, OUTLINE, false, 1.5)
+
+
+## GFX-380: the stone incense bowl in front of the plinth (smoking only while burning), and 1-2 small
+## offering stones either side of it from stage 1 on; none rise above the plinth, so the label stays clear.
+static func _draw_bowl_and_offerings(ci: CanvasItem, h: Vector2, stage: int, burning: bool) -> void:
+	var c := Vector2(0, h.y * 0.97)
+	PlaceArt.ellipse(ci, c + Vector2(0, 3), Vector2(h.x * 0.14, h.y * 0.07), Color(0, 0, 0, 0.3))
+	ci.draw_rect(Rect2(c + Vector2(-h.x * 0.15, -h.y * 0.12), Vector2(h.x * 0.3, h.y * 0.18)), STONE.darkened(0.1))
+	PlaceArt.ellipse(ci, c + Vector2(0, -h.y * 0.12), Vector2(h.x * 0.15, h.y * 0.06), DARK)
+	ci.draw_rect(Rect2(c + Vector2(-h.x * 0.15, -h.y * 0.12), Vector2(h.x * 0.3, h.y * 0.18)), OUTLINE, false, 1.0)
+	if stage < 1:
+		return
+	for p: Vector2 in [Vector2(-h.x * 0.32, h.y * 1.0), Vector2(h.x * 0.3, h.y * 0.94)]:
+		PlaceArt.ellipse(ci, p, Vector2(h.x * 0.09, h.y * 0.07), STONE.lightened(0.05))
+		PlaceArt.ellipse(ci, p + Vector2(0, -2), Vector2(h.x * 0.06, h.y * 0.04), STONE.lightened(0.2))
+
+
 ## Draws the shrine for `stage` into `ci`; `h` is half the footprint; `t` animates the incense smoke.
 static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning: bool = true) -> void:
 	PlaceArt.ellipse(ci, Vector2(0, h.y * 0.8), Vector2(h.x * 0.9, h.y * 0.2), Color(0, 0, 0, 0.3))
 	var altar := Rect2(-h.x * 0.35, h.y * 0.25, h.x * 0.7, h.y * 0.55)
+	_draw_plinth(ci, h)  # GFX-380: a two-step stone plinth under the guardian
 	var guardian := Sprites.texture("shrine_altar")  # GFX-347: the pack's stone guardian stands on the altar spot
 	if guardian != null:
 		# GFX-371: no extra plinth rect: the sprite carries its own pedestal and the rect showed as a grey box behind it
@@ -124,6 +153,7 @@ static func draw_stage(ci: CanvasItem, h: Vector2, stage: int, t: float, burning
 	else:
 		ci.draw_rect(altar, STONE)
 		ci.draw_rect(altar, OUTLINE, false, 1.5)
+	_draw_bowl_and_offerings(ci, h, stage, burning)
 	var post_col := WOOD_NEW if stage >= 4 else WOOD_OLD
 	var stones := rubble_spots(h, stage)
 	for st: Dictionary in stones:  # GFX-360: grey pack stones, staggered, instead of the beige heap

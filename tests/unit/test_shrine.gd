@@ -61,3 +61,12 @@ func test_rubble_spots_by_stage() -> void:
 		assert_eq(Shrine.rubble_spots(h, st).size(), 0)
 	assert_true(s0[0]["pos"].y != s0[1]["pos"].y and s0[1]["pos"].y != s0[2]["pos"].y and s0[0]["pos"].y != s0[2]["pos"].y, "staggered, not a line")
 
+
+
+## GFX-380: the plinth is two stacked steps inside the footprint, the lower one wider.
+func test_plinth_steps() -> void:
+	var h := Vector2(35, 35)
+	var r := Shrine.plinth_rects(h)
+	assert_eq(r.size(), 2)
+	assert_true(r[0].size.x > r[1].size.x and r[1].end.y <= r[0].end.y, "wide step below, narrow above")
+	assert_true(r[0].end.y <= h.y, "inside the footprint")
