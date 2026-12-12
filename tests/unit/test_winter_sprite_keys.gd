@@ -62,3 +62,22 @@ func _collect(o: Variant, out: Array) -> void:
 				out.append(k)
 			else:
 				_collect(v, out)
+
+
+## GFX-381: winter trees keep a dark base and half the round ones are bare.
+func test_winter_tree_kind_and_recolors() -> void:
+	var bare := 0
+	for i in 40:
+		var k := Scenery.winter_tree_kind("round", Vector2(i * 13, i * 7))
+		assert_eq(k, Scenery.winter_tree_kind("round", Vector2(i * 13, i * 7)), "deterministic")
+		if k == "round_bare":
+			bare += 1
+	assert_true(bare > 5 and bare < 35, "a mix of bare and round")
+	assert_eq(Scenery.winter_tree_kind("round", Vector2(0, 0), "Spring"), "round")
+	assert_eq(Scenery.winter_tree_kind("pine", Vector2(0, 0)), "pine")
+	var f := FileAccess.open("res://data/sprites.json", FileAccess.READ)
+	var sprites: Dictionary = (JSON.parse_string(f.get_as_text()) as Dictionary)["sprites"]
+	for key in sprites:
+		if str(key).begins_with("decor_tree_") and str(key).ends_with("_winter") and not str(key).contains("_bare_") and not str(key).contains("_dead_"):
+			var rc: Variant = (sprites[key] as Dictionary).get("recolor")
+			assert_true(rc is Dictionary and Sprites.recolor_errors(str(key), rc as Dictionary).is_empty(), "%s has a valid recolor" % key)

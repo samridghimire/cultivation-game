@@ -4236,6 +4236,11 @@ func _decor_sprite(d: Dictionary) -> Texture2D:
 	var kind := str(d["kind"])
 	if kind == "tree":
 		kind = "tree_" + str(d.get("tree_kind", "round"))
+		if _season == "Winter":  # GFX-381: about half of the round trees are bare in Winter (when the region has that sprite)
+			var bare := Scenery.winter_tree_kind(str(d.get("tree_kind", "round")), d["pos"], _season)
+			var bare_tex := Sprites.for_place("decor_tree_" + bare, str(_region.get("id", "")), _season) if bare != "round" else null
+			if bare_tex != null and bare != "round":
+				return bare_tex
 	elif _season == "Winter" and (kind == "flower" or kind == "grass"):
 		return null  # the placeholder shows a frost glint / nothing on snow
 	return Sprites.for_place("decor_" + kind, str(_region.get("id", "")), _season)
