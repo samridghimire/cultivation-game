@@ -9302,3 +9302,55 @@ func test_contest_reach_clause_when_out_of_reach() -> void:
 	assert_eq(Guidance.contest_reach_clause(strong, d, "qingshi_village"), "")
 	# rank 1 held and rogue: nothing
 	assert_eq(Guidance.contest_reach_clause(new_character(), d, "qingshi_village"), "")
+
+## SIM-123: a Blood Lotus member at their marsh hall is pointed at the marsh; a rogue there or anyone in Qingshi keeps Qingshi's goals.
+func test_first_goals_name_this_region_for_a_marsh_member() -> void:
+	var member := _fresh()
+	member.sect = {"id": "blood_lotus_sect", "rank": 0, "contribution": 0, "spent": 0}
+	var rogue := _fresh()
+	var marsh := Guidance.first_goals(member, data(), {}, "withered_bone_marsh")
+	assert_eq(String(marsh[2]["text"]), "Pick something by the path (herbs grow along the roads here)")
+	assert_eq(String(marsh[4]["text"]), "Cook a meal at Bonefire Workbench in Withered Bone Marsh")
+	assert_false(String(marsh[3]["text"]).contains("Village Pond Jetty"), marsh[3]["text"])
+	var home := Guidance.first_goals(member, data(), {}, "qingshi_village")
+	assert_eq(String(home[2]["text"]), "Pick something by the path (herbs grow along the Qingshi roads)")
+	assert_eq(String(home[4]["text"]), "Cook a meal at Village Workshop in Qingshi Village")
+	for region in ["withered_bone_marsh", "qingshi_village", ""]:
+		var r := Guidance.first_goals(rogue, data(), {}, region)
+		assert_eq(String(r[2]["text"]), "Pick something by the path (herbs grow along the Qingshi roads)", region)
+		assert_eq(String(r[4]["text"]), "Cook a meal at Village Workshop in Qingshi Village", region)
+
+
+## SIM-123: a marsh member with a marsh villager to help within the week is not sent to Qingshi for a friend.
+func test_friend_line_stays_in_the_marsh_for_a_hall_member() -> void:
+	var d := data()
+	var npcs := {}
+	Npcs.ensure_all(npcs, d, seeded_rng(3))
+	var c := _fresh()
+	c.sect = {"id": "blood_lotus_sect", "rank": 0, "contribution": 0, "spent": 0}
+	var line := Guidance.make_friend_hint(c, d, npcs, {}, "withered_bone_marsh", 0, {})
+	assert_true(line.begins_with("Make a friend: lend "), line)
+	var marsh_named := false
+	for id: String in d.npcs:
+		if Npcs.region_of(npcs[id], d) == "withered_bone_marsh" and line.contains(npcs[id].name):
+			marsh_named = true
+	assert_true(marsh_named, line)
+	var flags := {}
+	var favor := {}
+	for id: String in d.npcs:
+		if Npcs.region_of(npcs[id], d) == "withered_bone_marsh":
+			flags["lend_" + id] = 0  # lent today: again in 7 days
+			favor[id] = 30
+	favor["hunter_ma"] = 25
+	var waiting := Guidance.make_friend_hint(c, d, npcs, flags, "withered_bone_marsh", 0, favor)
+	assert_false(waiting.contains("Qingshi"), waiting)
+
+
+## SIM-123: a cut inside a parenthetical drops the fragment instead of ending on "(the".
+func test_short_hint_drops_an_unclosed_parenthesis() -> void:
+	var line := "Lecture at the Blood Lotus Reed Hall (the elder gives a lesson note): this month (12 days left)."
+	var short := Guidance.short_hint(line, data())
+	assert_false(short.contains("(the"), short)
+	assert_true(short.length() <= Guidance.SHORT_HINT_CHARS, short)
+	var other := Guidance.short_hint("Rest and recover at the Village Healing Hall (the healer waives the fee for newcomers to the village)", data())
+	assert_true(other.count("(") == other.count(")"), other)

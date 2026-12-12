@@ -228,6 +228,8 @@ static var recharge_first := false
 static var hint_missions := false
 ## QA-158: never join a sect (the rogue path).
 static var stay_rogue := false
+## SIM-123: the demonic newcomer: takes the most demonic enabled encounter choice and joins only the Blood Lotus Sect.
+static var demonic_path := false
 ## SIM-012: --start=<region_id> moves the newcomer there at day 0 (the creation screen only offers data.start_region, so
 ## this is a what-if), --join=<sect_id> joins that sect at day 0 when it takes a mortal, else at the first chance.
 static var start_region := ""
@@ -261,7 +263,7 @@ static var _memo := {}
 
 
 static func play_cached(gs: Node, clock: Node, seed_value: int, months: int, curious: bool = false, no_help: bool = false, wait_for_pill: int = 0) -> Dictionary:
-	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, enter_contests, prepare_policy, start_region, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, sect_method, stay_rogue, body_art, trial_report, sect_report, core_report, activity_report, qi_probe]
+	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, sect_method, stay_rogue, body_art, trial_report, sect_report, core_report, activity_report, qi_probe]
 	if not _memo.has(key):
 		_memo[key] = play(gs, clock, seed_value, months, curious, Callable(), no_help, wait_for_pill)
 		gs.end_session()
@@ -2358,6 +2360,18 @@ static func _everything_month(gs: Node, c: CharacterData, kinds: Dictionary, tod
 ## QA-126: the first open choice that is not a fight rated below 50% (a player reads the
 ## odds on the choice before accepting a duel); 0 when every choice is a bad fight.
 static func encounter_choice(c: CharacterData, data: GameData, encounter: Dictionary, flags: Dictionary, people: Dictionary) -> int:
+	if demonic_path:  # SIM-123: the most demonic choice that can be taken (alignment effect < 0), else the usual pick
+		var worst := 0
+		var pick := -1
+		for choice: Dictionary in Exploration.choices(c, data, encounter, flags, people):
+			if choice["disabled"]:
+				continue
+			var shift := int((encounter["choices"][int(choice["index"])].get("effects", {}) as Dictionary).get("alignment", 0))
+			if shift < worst:
+				worst = shift
+				pick = int(choice["index"])
+		if pick >= 0:
+			return pick
 	for choice: Dictionary in Exploration.choices(c, data, encounter, flags, people):
 		if choice["disabled"]:
 			continue
@@ -2481,6 +2495,10 @@ static func _recharge_with_spare_stones(gs: Node, c: CharacterData) -> bool:
 static func parse_start_arg(arg: String) -> bool:
 	if arg.begins_with("--start="):
 		start_region = arg.substr(8)
+		return true
+	if arg == "--path=demonic":
+		demonic_path = true
+		join_sect_id = "blood_lotus_sect"
 		return true
 	if arg.begins_with("--join="):
 		join_sect_id = arg.substr(7)
