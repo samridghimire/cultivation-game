@@ -9353,3 +9353,36 @@ func test_short_hint_drops_an_unclosed_parenthesis() -> void:
 	assert_true(short.length() <= Guidance.SHORT_HINT_CHARS, short)
 	var other := Guidance.short_hint("Rest and recover at the Village Healing Hall (the healer waives the fee for newcomers to the village)", data())
 	assert_true(other.count("(") == other.count(")"), other)
+
+
+## SIM-130: a gearless rogue with the stones hears of the cheapest weapon at the village smithy.
+func test_starter_gear_hint_for_a_gearless_rogue() -> void:
+	var d := data()
+	Guidance.clear_memos()
+	var c := _fresh()
+	c.sect = {}
+	c.inventory = {"spirit_stone": 30}
+	assert_eq(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20), "Buy a Wooden Practice Sword at Village Smithy (25 stones): it adds 3 attack.")
+	assert_true(Array(Guidance.hints(c, d, 1.0, 12, {}, {}, "qingshi_village", 20)).has("Buy a Wooden Practice Sword at Village Smithy (25 stones): it adds 3 attack."), "on the card's list")
+	c.inventory = {"spirit_stone": 10}
+	assert_eq(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20), "", "too poor")
+	c.inventory = {"spirit_stone": 30}
+	c.equipment = {"weapon": "wooden_practice_sword"}
+	assert_eq(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20), "", "armed")
+	c.equipment = {}
+	c.sect = {"id": d.sects.keys()[0], "rank": 0, "contribution": 0, "spent": 0}
+	assert_eq(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20), "", "a sect member has the armoury")
+
+
+## SIM-130: the Qingshi smithy sells a weapon and an armor for 30 stones or less.
+func test_village_smithy_sells_cheap_starter_gear() -> void:
+	var d := data()
+	var stock: Array = []
+	for p: Dictionary in d.regions["qingshi_village"].get("places", []):
+		if String(p.get("display_name", "")) == "Village Smithy":
+			stock = p["stock_tags"]
+	var slots := {}
+	for id: String in stock:
+		if int(d.items[id]["price"]) <= 30:
+			slots[Equipment.slot_of(d, id)] = true
+	assert_true(slots.has("weapon") and slots.has("armor"), "cheap weapon and armor: " + str(slots))

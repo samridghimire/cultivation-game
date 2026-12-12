@@ -4593,6 +4593,44 @@ static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String
 	return "Buy %s at %s%s (%d stones): %s %d -> %d in 100." % [Text.a(String(data.items[o["item"]].get("name", o["item"]))), o["seller"], where, int(o["price"]), winner["fight"], winner["before"], winner["after"]]
 
 
+## SIM-130: a rogue (no sect armoury, no stipend) with an empty weapon slot hears of the cheapest grade-1 weapon a merchant within
+## FIRST_GEAR_MAX_DAYS sells for at most STARTER_GEAR_MAX_PRICE stones, once they hold that many: the rated first-gear line when it
+## exists, else "Buy a Wooden Practice Sword at Village Smithy (24 stones): it adds 3 attack." "" otherwise. Pure.
+const STARTER_GEAR_MAX_PRICE := 30
+static func starter_gear_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
+	if not c.is_rogue() or region_id == "" or today < 0 or String(c.equipment.get("weapon", "")) != "":
+		return ""
+	var rated := first_gear_hint(c, data, region_id, flags, today, people, favor)
+	if rated != "":
+		return rated
+	var stones := c.item_count("spirit_stone")
+	var days_map: Dictionary = _route_day_map(c, data, region_id, -1)["days"]
+	var season := _season_in(flags)
+	var best: Dictionary = {}
+	var ids: Array = data.items.keys()
+	ids.sort()
+	for item_id: String in ids:
+		if Equipment.slot_of(data, item_id) != "weapon" or int(data.items[item_id].get("equip", {}).get("grade", 1)) != 1:
+			continue
+		for rid: String in days_map:
+			if int(days_map[rid]) > FIRST_GEAR_MAX_DAYS:
+				continue
+			var place := merchant_place(data, rid, item_id)
+			if place.is_empty() or not seller_open(place, flags):
+				continue
+			var price := _place_price(c, data, rid, item_id, place, season)
+			if price > stones or price > STARTER_GEAR_MAX_PRICE:
+				continue
+			if best.is_empty() or [price, int(days_map[rid])] < [int(best["price"]), int(best["days"])]:
+				best = {"item": item_id, "region": rid, "days": int(days_map[rid]), "price": price, "seller": String(place.get("display_name", "a merchant"))}
+	if best.is_empty():
+		return ""
+	var o_item: Dictionary = data.items[best["item"]]
+	var where := "" if String(best["region"]) == region_id else " in %s" % _region_name(data, String(best["region"]))
+	var attack := int(o_item.get("equip", {}).get("stats", {}).get("attack", 0))
+	return "Buy %s at %s%s (%d stones): it adds %d attack." % [Text.a(String(o_item.get("name", best["item"]))), best["seller"], where, int(best["price"]), attack]
+
+
 ## PERF-045: the pre-PERF-045 full scan, uncached; only tests call it.
 static func _first_gear_full(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, people: Dictionary = {}, favor: Dictionary = {}) -> String:
 	return _first_gear_scan(c, data, region_id, flags, today, people, favor, false)
@@ -4602,7 +4640,7 @@ static func _first_gear_full(c: CharacterData, data: GameData, region_id: String
 ## with Combat.QUICK_SAMPLES (a prefix of the full rating's rng stream); offers whose quick gain on some foe is within
 ## FIRST_GEAR_QUICK_SLACK of FIRST_GEAR_MIN_GAIN are kept, best first, at most FIRST_GEAR_FULL_RATE of them, back in offer order.
 const FIRST_GEAR_QUICK_SLACK := 10
-const FIRST_GEAR_FULL_RATE := 2
+const FIRST_GEAR_FULL_RATE := 4
 ## SIM-122: the shortlist rates only the foes already in `base` (the fair fights without the piece). A piece that only helps
 ## against a foe the piece itself makes fair is not shortlisted; the card ignores it on purpose, because the line must name a
 ## fight the player already sees on the card, and the shortlist stays cheap (PERF-045). A test pins this.
@@ -7462,6 +7500,9 @@ static func _newcomer_hints(c: CharacterData, data: GameData, flags: Dictionary,
 	var armor := armor_hint(c, data, region_id, flags)
 	if armor != "":
 		out.append(armor)
+	var starter_gear := starter_gear_hint(c, data, region_id, flags, today, people, favor)  # SIM-130
+	if starter_gear != "":
+		out.append(starter_gear)
 	var body_art := treasury_body_art_hint(c, data)
 	if body_art != "":
 		out.append(body_art)

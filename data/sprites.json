@@ -434,6 +434,7 @@
 		"icon_rain_loach": {"path": "res://assets/third_party/ninja_adventure/Items/Food/Shrimp.png", "icon_tint": "#a0c8d8", "pack": "ninja_adventure"},
 		"icon_qi_gathering_pill": {"path": "res://assets/third_party/ninja_adventure/Items/Potion/LifePot.png", "pack": "ninja_adventure"},
 		"icon_iron_sword": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Weapon/Sword2.png", "pack": "ninja_adventure"},
+		"icon_padded_jacket": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Armor/ArmorIron.png", "pack": "ninja_adventure", "icon_tint": "c9a77a"},
 		"icon_iron_scale_armor": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Armor/ArmorIron.png", "pack": "ninja_adventure"},
 		"icon_manual_iron_fist": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Book/BookRock.png", "pack": "ninja_adventure"},
 		"icon_village_mugwort": {"path": "res://assets/third_party/ninja_adventure/Items/Resource/Grass.png", "icon_tint": "#a0d890", "pack": "ninja_adventure"},

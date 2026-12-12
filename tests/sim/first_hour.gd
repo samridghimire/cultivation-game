@@ -213,6 +213,8 @@ static var home_call_cooldown := -1
 static var weekly_extras := false
 ## SIM-057: a player who reads the card also attends the year-end gathering, delves a fair secret realm floor and crafts once.
 static var follow_card := false
+## SIM-130: stones a gearless rogue saves before the sim stops taking headman errands for them.
+const GEAR_SAVING_STONES := 30
 static var hints_log := {"acted": {}, "idle_weeks": 0, "weeks": 0, "unmatched": {}}
 ## QA-145: once a month, before meditating, move to the faster spot Guidance.far_qi_offer names when it saves >= 30 days
 ## net of the round trip, and stay there (the new region is home from then on).
@@ -2643,6 +2645,20 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						if Folk.lend_check(c, lend_npc, gs.data, gs.world_flags, day, int(gs.npc_favor.get(lend_id, 0)), gs.current_region) != "":
 							lend_log["refused"] = int(lend_log["refused"]) + 1
 						break
+		# SIM-130: a rogue with no gear who is saving for the smithy's cheapest piece runs the headman's errands for stones (the line
+		# sits below the visible card; a player standing in Qingshi sees it on the headman's menu).
+		if acted == "" and stay_rogue and c.alive and c.equipment.is_empty():
+			for line: String in Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
+				var gear_id := _gear_id_in_line(gs, line)
+				if gear_id != "" and _buy_gear(gs, c, gear_id):
+					acted = "first_gear"
+					acted_line = line
+					break
+				if line.begins_with("Headman Zhou has work today: ") and c.item_count("spirit_stone") < GEAR_SAVING_STONES:
+					acted = _act_on_hint(gs, c, done, line, day)
+					if acted != "":
+						acted_line = line
+					break
 		# SIM-042: the practice line sits mid-list behind errands the sim always takes first (case (a): it never practised, so
 		# no style ever levelled). A player who reads it practises that style, at most once a week (SIM-132: was 3 weeks, which left the sim idle for a month with the line on the card), from day 120 on, after the early
 		# friend and sect errands (practising from day 15 delayed the first Friend by ~55 days).
@@ -2796,28 +2812,8 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 	for line: String in card_top:
 		if line.begins_with("Buy a ") or line.begins_with("Buy an "):  # GUIDE-329: a first weapon or armour the card names
 			var gear_id := _gear_id_in_line(gs, line)
-			if gear_id != "" and c.item_count("spirit_stone") >= int(gs.data.items[gear_id].get("price", 0)):
-				var home: String = gs.current_region
-				var shop := home  # SIM-061: the seller here, else the nearest one within 2 days
-				if Guidance.merchant_selling(gs.data, home, gear_id) == "":
-					shop = ""
-					var best_days := 3
-					for rid: String in gs.data.regions:
-						var d := Guidance.route_days(c, gs.data, home, rid)
-						if d >= 0 and d < best_days and Guidance.merchant_selling(gs.data, rid, gear_id) != "":
-							best_days = d
-							shop = rid
-				if shop == "":
-					continue
-				if _go_to(gs, c, shop):
-					gs.buy_item(gear_id)
-					if c.item_count(gear_id) > 0:
-						gs.equip_item(gear_id)
-				if c.alive and gs.current_region != home:
-					_walk_to(gs, c, home)
-				if c.item_count(gear_id) == 0 and not c.equipment.is_empty():
-					gear_far_log["acted"] += 0 if shop == home else 1
-					return "first_gear"
+			if gear_id != "" and _buy_gear(gs, c, gear_id):
+				return "first_gear"
 			continue
 		if line.begins_with("Bring ") or line.contains(" needs a ") or line.contains(" needs an "):  # SIM-061: GUIDE-330's friend-request line
 			var aided := _act_on_friend_request(gs, c, done, line)
@@ -2870,6 +2866,35 @@ static func _act_on_friend_request(gs: Node, c: CharacterData, done: Dictionary,
 			return "friend_aid"
 		return ""
 	return ""
+
+
+## SIM-130: walks to the seller of `gear_id` (here, else the nearest within 2 days), buys and equips it, walks home.
+## True when the piece ended up equipped.
+static func _buy_gear(gs: Node, c: CharacterData, gear_id: String) -> bool:
+	if c.item_count("spirit_stone") < int(gs.data.items[gear_id].get("price", 0)):
+		return false
+	var home: String = gs.current_region
+	var shop := home  # SIM-061: the seller here, else the nearest one within 2 days
+	if Guidance.merchant_selling(gs.data, home, gear_id) == "":
+		shop = ""
+		var best_days := 3
+		for rid: String in gs.data.regions:
+			var d := Guidance.route_days(c, gs.data, home, rid)
+			if d >= 0 and d < best_days and Guidance.merchant_selling(gs.data, rid, gear_id) != "":
+				best_days = d
+				shop = rid
+	if shop == "":
+		return false
+	if _go_to(gs, c, shop):
+		gs.buy_item(gear_id)
+		if c.item_count(gear_id) > 0:
+			gs.equip_item(gear_id)
+	if c.alive and gs.current_region != home:
+		_walk_to(gs, c, home)
+	if c.item_count(gear_id) == 0 and not c.equipment.is_empty():
+		gear_far_log["acted"] += 0 if shop == home else 1
+		return true
+	return false
 
 
 ## GUIDE-329: the item id of the "Buy a <name> at ..." line, "" when none matches.
