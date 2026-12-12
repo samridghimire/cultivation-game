@@ -1610,7 +1610,7 @@ static func _learn_fighting_style(gs: Node, c: CharacterData, done: Dictionary, 
 static func _follow_spar_hint(gs: Node, c: CharacterData, today: int) -> void:
 	if not spar_hint or not c.alive:
 		return
-	for h: String in Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, today, gs.npc_favor):
+	for h: String in Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, today, gs.npc_favor, false, gs.world_events):
 		if not h.contains(" here would spar with you"):
 			continue
 		for npc_id: String in gs.npcs:
@@ -2770,9 +2770,9 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, day: int) -> String:
 	if not c.injuries.is_empty():
 		return ""
-	var card_top: Array = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor).slice(0, 2)  # the ranked hints, as --hint-rank counts them
+	var card_top: Array = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events).slice(0, 2)  # the ranked hints, as --hint-rank counts them
 	if friend_debug:
-		for l: String in Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor).slice(0, 5):
+		for l: String in Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events).slice(0, 5):
 			if l.contains("join") or l.begins_with("Invite") or l.begins_with("Explore") or l.contains("request") or l.contains("sect-mate"):
 				print("  [SIM-058] day %d: card: %s" % [day, l.substr(0, 150)])
 	for line: String in card_top:
@@ -2940,7 +2940,7 @@ static func note_novelty(gs: Node, c: CharacterData, day: int, acted: String, ac
 		tiers += Folk.tier_index(gs.data, int(gs.npc_favor[npc_id])) + 1
 	var sig := {"item kind": c.inventory.size(), "friend tier": tiers, "technique": c.techniques.size(), "fight won": LifeStats.get_stat(c, "fights_won") > 0,
 		"place": c.visited_regions.size(), "season task": int(bool(c.season_tasks.get("done", false))), "breakthrough": c.realm_index * 100 + c.stage,
-		"sect step": _sect_steps(c)}  # SIM-116: a mission, lecture or contest round is progress a player sees
+		"sect step": _sect_steps(c), "outing": LifeStats.get_stat(c, "encounters")}  # SIM-129: an explore outing counts  # SIM-116: a mission, lecture or contest round is progress a player sees
 	var novel: Array[String] = []
 	if not _novelty_prev.is_empty():
 		for k: String in sig:
@@ -3074,7 +3074,7 @@ static var hidden_errands: Array[String] = []
 ## SIM-048: what the HUD's Next steps card shows with default settings (hud_hints = 2), top first, mirroring hud.gd's
 ## `_refresh`: the goal line, the hunt line, the season one-left line near the village, then the first 2 hints.
 static func visible_lines(gs: Node, c: CharacterData, day: int) -> PackedStringArray:
-	return Guidance.visible_next_steps(c, gs.data, gs.clan, gs.hint_density(), gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, gs.season_tasks())
+	return Guidance.visible_next_steps(c, gs.data, gs.clan, gs.hint_density(), gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, gs.season_tasks(), 2, gs.world_events)
 
 
 ## SIM-010: what the HUD's Next steps card lists (see visible_lines), with the sect rank/duty/contest lines first.
@@ -3100,7 +3100,7 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	for shown: String in visible_lines(gs, c, day):
 		lines.append(shown)
 	var t3 := Time.get_ticks_usec()
-	var ranked := Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor)
+	var ranked := Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events)
 	# SIM-048: hint lines 3-5 are hidden; only the 1-day errands among them are read (see weekly_extras).
 	hidden_errands.clear()
 	for h: String in ranked.slice(2):
@@ -3109,7 +3109,7 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	for target: int in hints_at:
 		if day >= target and not hints_at_done.has(target):
 			hints_at_done[target] = true
-			hints_at_log.append({"seed": hints_at_seed, "target": target, "day": day, "lines": Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor)})
+			hints_at_log.append({"seed": hints_at_seed, "target": target, "day": day, "lines": Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events)})
 	if hint_rank and not rank_muted:
 		for prefix: String in HINT_RANK_PREFIXES:
 			for i in ranked.size():

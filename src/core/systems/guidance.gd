@@ -9090,10 +9090,30 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 		if i == 0 and not elder_mo_walkable(c, data, region_id):
 			continue
 		var row_text := String(goal_rows[i]["text"])
+		# SIM-129: after an outing the rogue's explore row yields the top spot for a week to a friend line.
+		if row_text.begins_with("Explore the wilds as a rogue:") and explore_yields_to_friend(c, data, flags, region_id, today, people, favor):
+			continue
 		if row_text == "Learn a fighting style":
 			return row_text + style_goal_step(c, data, flags, region_id, people, favor, today)
 		return _with_manual_step(c, data, flags, region_id, row_text)
 	return ""
+
+
+## SIM-129: how many days after an outing the rogue's explore goal gives way to a friend line.
+const EXPLORE_YIELD_DAYS := 7
+
+
+## SIM-129: true when the last outing (latest `encounter_last_day`) was fewer than EXPLORE_YIELD_DAYS ago and a friend
+## line exists, so the explore goal should not top the card. Pure.
+static func explore_yields_to_friend(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int, people: Dictionary, favor: Dictionary) -> bool:
+	if today < 0 or people.is_empty() or c.encounter_last_day.is_empty():
+		return false
+	var last := -1
+	for id: Variant in c.encounter_last_day:
+		last = maxi(last, int(c.encounter_last_day[id]))
+	if last < 0 or today - last >= EXPLORE_YIELD_DAYS:
+		return false
+	return make_friend_hint(c, data, people, with_season(flags, today), region_id, today, favor) != ""
 
 
 ## SIM-107: what to append to the goal "Learn a fighting style": ": Hunter Ma in Qingshi (5 stones)" for the nearest
@@ -10639,7 +10659,7 @@ static func season_status_line(data: GameData, region_id: String, tasks: Array, 
 
 ## SIM-048: what the HUD's Next steps card shows with `hint_count` lines (default 2): the goal, the hunt, the season line, then the
 ## first hints without goal echoes. Mirrors hud.gd `_refresh`; the hints-policy sim acts only on these lines.
-static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData, density: float, people: Dictionary, flags: Dictionary, region_id: String, today: int, favor: Dictionary, season_tasks: Array, hint_count: int = 2) -> PackedStringArray:
+static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData, density: float, people: Dictionary, flags: Dictionary, region_id: String, today: int, favor: Dictionary, season_tasks: Array, hint_count: int = 2, events: Array = []) -> PackedStringArray:
 	var out := PackedStringArray()
 	if hint_count <= 0:
 		return out
@@ -10650,7 +10670,7 @@ static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData,
 	if hunt != "":
 		out.append(hunt)
 	var season := season_status_line(data, region_id, season_tasks, SeasonTasks.season_name(today))
-	var hints := hints(c, data, density, hint_count + 2, people, flags, region_id, today, favor, true)
+	var hints := hints(c, data, density, hint_count + 2, people, flags, region_id, today, favor, true, events)
 	var shown: PackedStringArray = drop_goal_echoes(goal, hints).slice(0, hint_count)
 	var one := one_season_line(season, shown)
 	if String(one["season"]) != "":
