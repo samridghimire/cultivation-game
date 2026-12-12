@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-12 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-374 | world-ui | Winter marsh groves snow-capped or bare; market shaded earth takes more snow. Market grey squares -> GFX-386; Azure stones -> GFX-385. |
+| GFX-369 | world-ui | Misty Forest spots keep reading in Autumn and Winter. Herb Valley winter pale rock -> GFX-374. |
+| SIM-114 | systems | The hints player lends a hand when the card names a favor gap. Owed measurement and balance -> QA-268. |
+| C-492 | content | Mid-Autumn also in Qingshi: Moon Cake Stall, five villagers' lines, festival_likes. Balance -> QA-268. |
+| GFX-376 | world-ui | Patriarch's Last Seat a stone seat on a dais, pavilion and other ridge landmarks redrawn. Terrace snow, other seasons -> GFX-379. |
+| SIM-122 | systems | Validator rejects festivals without months; first-gear shortlist and review guards tested. |
+| SIM-118 | systems | `--rogue` flag and docs/specs/SIM-118-result.md; season status wording. Headman errands, rogue goal, first gear -> SIM-125; Hunter Ma pace -> C-494. |
+| GFX-372 | world-ui | One list-row look on the wood panels (inventory, shop, techniques, crafting, mission board). Planner shot 18:10: consistent; contrast of red/dim rows -> GFX-378. |
+| C-493 | content | thanks_line / festival_memory_line for the friends who lacked them; Azure Peak festival_likes. |
+| GFX-373 | world-ui | Ridge: stone rows broken, grove variants, greyer ground. Azure 4-stone rows, stains, outcrops -> GFX-377/GFX-379. |
+| SIM-120 | systems | Festival gifts on the card; names an open festival stall when only it sells the liked item. Lend-form gift -> SIM-126. |
+| GFX-370 | world-ui | Techniques: wider list, one-line rows with level badge, section counts. Planner shot 18:10: reads well. |
 | SIM-119 | systems | The hints player reads the short lend line in the quiet weeks (friend_tier2 0/10 -> 6/10). Seeds 8 (days 67-81) and 2 (52-63) left -> SIM-128. |
 | SIM-110 | systems | Contest odds and preview rate the rival's final round (people dict), so the hints player prepares. Ladder re-measure -> SIM-124; balance -> QA-267. |
 | C-482 | content | festival_likes for the marsh, forest and ridge friends (incl. C-487's Double Ninth likes). C-483's shortfall is the sim's lending policy -> after SIM-114. |

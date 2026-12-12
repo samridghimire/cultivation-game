@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-12 [SIM-138] Balance sim: a rogue test player works the short season-task line far from home; days 90-180 measured.
+- 2026-12-12 [GFX-387b] The Withered Bone Marsh has wide murky pools, a half-sunk palace gate, and a flagstone forecourt before the Envoy Hall.
+- 2026-12-12 [GFX-391] Friend, letter, banner and meditation cards show faces in the same pixel frame as dialogue.
+- 2026-12-12 [SIM-134] Balance sim: the test player meditates toward the card's realm goal; the Pavilion's first layer measured.
+- 2026-12-12 [SIM-137] When the contest is out of reach, the goal line counts this year's real foes, including your rival in the final round.
+- 2026-12-12 [WU-724] The status panel shows your sect's short name and full rank, and the qi multiplier says why it is high.
+- 2026-12-12 [GFX-390] Fights in Fallen Star Market take place on a flagstone street under the city wall and lantern strings.
+- 2026-12-12 [SIM-135] Balance sim: the test player trains for the sect contest with missions, spars and meditation.
+- 2026-12-12 [SIM-130] A rogue with no weapon is told where to buy a cheap practice sword; the Village Smithy sells a Padded Jacket.
+- 2026-12-12 [C-497] Four Winter-only finds for newcomers: snowbound mugwort, a hungry fox kit, a reed cutter frozen in the marsh, an ice-fishing hole.
+- 2026-12-12 [GFX-389] The Old Shrine's name sits above its roof, and fight-scene fences stay small and clear of the fighters.
 - 2026-12-12 [SIM-123] A Blood Lotus disciple's first goals point at the marsh's own forage, fishing and workshop, and the friend line waits for a marsh villager.
 - 2026-12-12 [GFX-384] Character faces sit in the same pixel frame in dialogue and on the character sheet.
 - 2026-12-12 [SIM-129] A rogue's next steps make room for a friend after each outing instead of always pointing at the wilds.
