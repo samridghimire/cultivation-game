@@ -3008,6 +3008,20 @@ static func _is_practise_line(line: String) -> bool:
 	return line.begins_with("Practise ") and (line.contains(" on the Techniques") or line.ends_with(" on"))
 
 
+## SIM-138: the far season task's short card form "Land a Lotus Bass: Misty Forest (3d)" (SIM-138: the sim only matched the
+## long "Season task: ..." form, so a rogue sat idle with this line on the card). Returns the task text's head ("Land a Lotus Bass") or "".
+static func far_season_task_head(line: String) -> String:
+	if line.begins_with("Season") or line.begins_with("Goal:"):
+		return ""
+	var m := RegEx.create_from_string("^([A-Z][^:]+?): [A-Z][A-Za-z ]+(?:, [A-Z][A-Za-z ]+)? \\(\\d+d\\)$").search(line)
+	return m.get_string(1) if m != null else ""
+
+
+## SIM-138: true when the task text `text` is the one the short far line head names.
+static func far_task_matches(text: String, head: String) -> bool:
+	return head != "" and (text == head or text.begins_with(head + " ") or text.begins_with(head + "."))
+
+
 ## SIM-134: the realm goal "Goal: Reach <realm>[: about N of meditation, then a breakthrough (N percent).]" (short or long form).
 ## The trial ("for the"), rank ("to become"), attempt-now and gather-qi forms are other advice.
 static func _is_reach_goal_line(line: String) -> bool:
@@ -3601,6 +3615,14 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				_season_gather(gs, c, t)
 				return "season_task"
 		return ""
+	var far_head := far_season_task_head(line)
+	if far_head != "":
+		# SIM-138: the short far-task form; work the matching open task as the long form does.
+		for t: Dictionary in SeasonTasks.tasks_for(gs.data, day):
+			if far_task_matches(String(t["text"]), far_head) and String(t["kind"]) != "hunt" and _season_task_left(gs, c, t) > 0:
+				_season_tries = 0
+				_season_gather(gs, c, t)
+				return "season_task"
 	if line.begins_with("Congratulate "):
 		# GUIDE-294: the line names the friend in this region; congratulate them.
 		for id: String in gs.data.npcs:

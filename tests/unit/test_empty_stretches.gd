@@ -117,3 +117,13 @@ func test_sim_reads_the_floor_line() -> void:  # SIM-135
 	assert_eq(FirstHour.floor_line_realm("Floor 2 of the %s: the Poacher (Risky 52), 12 days left" % rname, gs.data), realm_id, "fair form")
 	assert_eq(FirstHour.floor_line_realm("Floor 2 of the %s is beyond you (Deadly 10): practise X" % rname, gs.data), "", "beyond reach")
 	assert_eq(FirstHour.floor_line_realm("Lecture at the Hall: this", gs.data), "", "other line")
+
+
+## SIM-138: the far season task's short card form is matched to its task text.
+func test_far_season_task_short_line() -> void:
+	var head := FirstHour.far_season_task_head("Land a Lotus Bass: Misty Forest (3d)")
+	assert_eq(head, "Land a Lotus Bass", "head of the short far line")
+	assert_true(FirstHour.far_task_matches("Land a Lotus Bass from the forest pond.", head), "task text matches")
+	assert_false(FirstHour.far_task_matches("Land a Lotus Basset", "Land a Lotus Bass"), "needs a word boundary")
+	assert_eq(FirstHour.far_season_task_head("Practise Iron Fist on the Techniques"), "", "other line")
+	assert_eq(FirstHour.far_season_task_head("Goal: Reach the 3rd Layer: Foo (3d)"), "", "goal line")

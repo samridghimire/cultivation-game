@@ -45,3 +45,19 @@ first_gear 0/10, sect_joined 0/10. **first_gear is not reached in 90 days.**
 Why: the explore goal now outranks the friend lines on the card, so the player spends days 20-55 on outings (3-4 per seed;
 the "novelty" measure does not count them, so the stretch still reads as empty) and starts lending about 3 weeks later than
 before (SIM-118: friend_tier2 median day 69; now 1/10 by day 90). The first_gear cause (no stones for gear) is unchanged.
+
+## SIM-138 (the rogue's second season, days 90-180)
+
+`first_hour_presses.gd -- 10 6 --empty-stretches --rogue --days=90-180`, main after SIM-130.
+
+Before: 8 of 10 seeds had one stretch of 49 days (days ~96-145) on the card "Practise Iron Fist on the Techniques" plus
+"Land a Lotus Bass: Misty Forest (Nd)" (the summer fishing task, short far form). The sim only matched the long
+"Season task: ..." form, so it never fished; the practise act alone does not count as novelty.
+
+Cause fixed (sim only): `FirstHour.far_season_task_head` / `far_task_matches` match the short far form and work the open task
+(`_season_gather`). After: seeds 1, 2, 3, 8, 9 drop to stretches of 7-18 days (lend Herbalist Lan / bounty lines); seeds 4, 6, 7, 10
+still sit 42-49 days on the practise line (practise x5-7, never fish: the task is not open for them). Seed 5: 36 + 28.
+Target (no 14+ day stretch in 7/10 seeds) NOT met: 14-day stretches remain in seeds 1, 2, 3, 9, and 4/5/6/7/10 are long.
+
+Next cause: the practise line stays on top of the card after the sim practises (nothing left to practise today), hiding the
+lines below it; and "Make a friend: lend Herbalist Lan N/N" weeks take 14 days each (lend cap).
