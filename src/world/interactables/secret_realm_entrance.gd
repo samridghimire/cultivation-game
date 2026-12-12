@@ -39,12 +39,15 @@ func _draw_art_overlay() -> void:
 
 ## GFX-349b: the rift sits in a ring of pack stones; the shimmering glow is at most half the place (false: procedural art).
 func sprite_keys() -> PackedStringArray:
-	return PackedStringArray() if art_kind == "secret_realm_pavilion" else super()
+	return PackedStringArray() if art_kind in ["secret_realm_pavilion", "secret_realm_gate"] else super()
 
 
 func draw_generated_art() -> bool:
 	if art_kind == "secret_realm_pavilion":  # GFX-376: a roofed pavilion, not the pack's oven-like arch
 		RidgeArt.pavilion(self, size / 2.0, color)
+		return true
+	if art_kind == "secret_realm_gate":  # GFX-387b: a wide half-sunk ruin, not a door-sized arch
+		PlaceArt.sunken_gate(self, size, winter)
 		return true
 	if art_kind != "secret_realm":
 		return false

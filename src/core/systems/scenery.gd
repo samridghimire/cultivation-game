@@ -3003,6 +3003,8 @@ static func marsh_features(region_seed: int, size: Vector2, keepouts: Array[Rect
 	while pools.size() < want and tries < 800:
 		tries += 1
 		var rx := rng.randf_range(15.0, 45.0)  # GFX-136: pools 30-90 px wide
+		if pools.size() < 5:  # GFX-387b: the first five are wide murky patches (rect 60-140 px)
+			rx = rng.randf_range(26.0, 58.0)
 		var ry := rx * rng.randf_range(0.4, 0.65)
 		var c := Vector2(rng.randf_range(rx + 40.0, size.x - rx - 40.0), rng.randf_range(ry + 40.0, size.y - ry - 40.0))
 		var rect := Rect2(c - Vector2(rx, ry) * 1.2, Vector2(rx, ry) * 2.4)

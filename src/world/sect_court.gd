@@ -302,7 +302,8 @@ const FLAT_EARTH := Color("8a6d4b")
 
 
 ## GFX-361: packed earth drawn without a texture: a brown fill, seeded darker and lighter flecks, a dark rim and the steps.
-static func _draw_flat_earth_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy: bool) -> void:
+static func _draw_flat_earth_court(ci: CanvasItem, hall: Rect2, full_court: Rect2, snowy: bool) -> void:
+	var court := plank_platform(hall, full_court)  # GFX-387b: the hall's footprint plus a one-tile walkway, not the whole court
 	ci.draw_rect(court, FLAT_EARTH)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(court.position.x * 31.0 + court.position.y * 17.0)
@@ -318,6 +319,15 @@ static func _draw_flat_earth_court(ci: CanvasItem, hall: Rect2, court: Rect2, sn
 		var st := Rect2(hall.get_center().x - w / 2.0, hall.end.y + 6.0 * i, w, 6.0)
 		ci.draw_rect(st, Color(0.55, 0.5, 0.42).lightened(0.12 - 0.04 * i))
 		ci.draw_rect(Rect2(st.position.x, st.end.y - 1.0, w, 1.0), Color(0.3, 0.26, 0.2))
+	# A short flagstone forecourt from the steps toward the avenue.
+	var flag := Color(0.6, 0.58, 0.54) if not snowy else Color(0.82, 0.85, 0.88)
+	var fx := hall.get_center().x - 22.0
+	var fy := court.end.y
+	for r in 3:
+		for c in 2:
+			var st := Rect2(fx + c * 23.0 + (r % 2) * 5.0, fy + r * 14.0, 21.0, 12.0)
+			ci.draw_rect(st, flag)
+			ci.draw_rect(st, flag.darkened(0.3), false, 1.0)
 
 
 ## GFX-121: pale stone flags on a raised terrace, a step along the front and snow on the edge in winter.

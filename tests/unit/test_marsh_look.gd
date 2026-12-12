@@ -32,7 +32,7 @@ func test_nothing_overlaps_keepouts() -> void:
 	var f := Scenery.marsh_features(hash("withered_bone_marsh|marsh"), Vector2(1600, 1000), keep)
 	for pool: Dictionary in f["pools"]:
 		var r: Rect2 = pool["rect"]
-		assert_true(r.size.x <= 110.0, "pool no wider than ~90 px plus margin")
+		assert_true(r.size.x <= 140.0, "pool no wider than ~140 px")
 		for k in keep:
 			assert_false(k.intersects(r), "pool in a keepout")
 	for m: Dictionary in f["mud"]:
@@ -96,3 +96,14 @@ func test_plank_platform_hugs_hall() -> void:
 	assert_true(plat.encloses(hall), "platform covers the hall")
 	assert_true(plat.size.x <= hall.size.x + 33.0, "one walkway tile at the sides")
 	assert_true(plat.size.y < court.size.y, "platform smaller than the court")
+
+
+## GFX-387b: at least four wide (60+ px rect) murky patches exist.
+func test_wide_murky_patches() -> void:
+	var keep := Scenery.marsh_keepouts(_bone_marsh())
+	var f := Scenery.marsh_features(hash("withered_bone_marsh|marsh"), Vector2(1600, 1000), keep)
+	var wide := 0
+	for pool: Dictionary in f["pools"]:
+		if (pool["rect"] as Rect2).size.x >= 62.0:
+			wide += 1
+	assert_true(wide >= 4, "4+ wide patches, got %d" % wide)

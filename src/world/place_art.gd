@@ -864,6 +864,35 @@ static func _realm_motif(ci: CanvasItem, h: Vector2, c: Color, t: float, look: S
 			ci.draw_polyline(PackedVector2Array([Vector2(h.x * 0.2, -h.y), Vector2(-h.x * 0.15, -h.y * 0.2), Vector2(h.x * 0.15, -h.y * 0.1), Vector2(-h.x * 0.2, h.y * 0.8)]), bright, 3.0)
 
 
+## GFX-387b: the Sunken Palace Gate: two broken stone pillars and a lintel about twice the place's width, the lower
+## third standing in murky water. Drawn in the place's local top-left space; `size` is the place rect (the interact rect).
+static func sunken_gate(ci: CanvasItem, size: Vector2, snowy: bool = false) -> void:
+	var stone := Color("8b8f94") if not snowy else Color("c3cad2")
+	var dark := stone.darkened(0.35)
+	var water := Color(0.2, 0.3, 0.22, 0.75)
+	var mid := Vector2(size.x * 0.5, size.y * 0.62)
+	var span := size.x * 1.0  # pillar centres span +-span: the ruin is ~2x the place's width plus the pillars
+	ellipse(ci, mid + Vector2(0, size.y * 0.3), Vector2(span * 1.25, size.y * 0.38), water)
+	for side in [-1.0, 1.0]:
+		var x: float = mid.x + side * span * 0.85
+		var h: float = size.y * (0.95 if side < 0.0 else 0.72)  # the right pillar is broken short
+		var col := Rect2(Vector2(x - 11.0, mid.y + size.y * 0.15 - h), Vector2(22.0, h))
+		ci.draw_rect(col, stone)
+		ci.draw_rect(col, dark, false, 2.0)
+		for k in 3:
+			ci.draw_line(Vector2(col.position.x + 2.0, col.position.y + 10.0 + k * 14.0), Vector2(col.end.x - 2.0, col.position.y + 10.0 + k * 14.0), dark, 1.0)
+		if side > 0.0:  # a jagged broken top
+			ci.draw_rect(Rect2(col.position + Vector2(3, -5), Vector2(8, 5)), stone)
+			ci.draw_rect(Rect2(col.position + Vector2(13, -2), Vector2(6, 2)), stone)
+	var lintel := Rect2(Vector2(mid.x - span * 0.85 - 16.0, mid.y - size.y * 0.8), Vector2(span * 1.1, 12.0))  # stops short: the lintel is broken too
+	ci.draw_rect(lintel, stone)
+	ci.draw_rect(lintel, dark, false, 2.0)
+	ellipse(ci, mid + Vector2(0, size.y * 0.42), Vector2(span * 1.0, size.y * 0.18), water)  # the waterline over the pillar feet
+	for i in 5:
+		var rx: float = mid.x - span * 1.0 + i * span * 0.5
+		ci.draw_line(Vector2(rx, mid.y + size.y * 0.4), Vector2(rx + 2.0, mid.y + size.y * 0.4 - 14.0), Color("5c6a3a"), 2.0)
+
+
 ## A grand hall with three hanging banners.
 static func _auction_hall(ci: CanvasItem, h: Vector2, c: Color) -> void:
 	var wall := Rect2(Vector2(-h.x, -h.y * 0.25), Vector2(h.x * 2.0, h.y * 1.25))
