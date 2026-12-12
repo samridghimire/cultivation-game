@@ -661,6 +661,14 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 			return line.substr(0, colon + 2) + short_today_item(line.substr(colon + 2))
 	if line.length() <= SHORT_HINT_CHARS:
 		return line
+	if line.begins_with("Sect mission: ") and line.contains(" contribution toward "):  # SIM-133
+		var mm := RegEx.create_from_string("^Sect mission: (.+?) \\(\\+(\\d+) contribution toward (.+)\\)$").search(line)
+		if mm != null:
+			var full := "Mission: %s (+%s for %s)" % [mm.get_string(1), mm.get_string(2), mm.get_string(3)]
+			if full.length() <= SHORT_HINT_CHARS:
+				return full
+			var tail := " (+%s)" % mm.get_string(2)
+			return cut_at_word("Mission: " + mm.get_string(1), SHORT_HINT_CHARS - tail.length()) + tail
 	var fight := _short_fight(line, data)
 	if fight != "":
 		return fight
@@ -1748,9 +1756,61 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 					friend_at = i
 					break
 			out.insert(mini(maxi(1, friend_at + 1), out.size()), rank_goal)  # a friend line in the first three keeps its slot
+	if today >= 0:
+		var training := contest_training_hint(c, data, today, flags, region_id, people, favor)  # SIM-133
+		if training != "":
+			var tr_at := out.find(training)
+			if tr_at >= 0:
+				out.remove_at(tr_at)
+			var crowded := false  # friend lines and urgent lines keep their slots: the training line fills a quiet card only
+			for i in mini(2, out.size()):
+				if _friend_slot_protected(out[i]) or out[i].begins_with("Grow closer") or out[i].begins_with("Become friends") or out[i].begins_with("Make a friend") or out[i].begins_with("Sit with") or out[i].contains(" would join "):
+					crowded = true
+			if not crowded:
+				out.insert(mini(1, out.size()), training)
 	if out.size() > limit:
 		out.resize(limit)
 	return out
+
+
+## SIM-133: months before an outer-sect contest the card still offers one concrete way to raise the odds: a sect mission
+## toward a treasury item the contribution cannot yet buy, else a spar here, else a better qi spot. "" for rogues, members
+## whose next rank is not by contest, a contest 30 days away or less (the odds lines take over), or when nothing applies.
+const CONTEST_TRAINING_MIN_DAYS := 30
+
+static func contest_training_hint(c: CharacterData, data: GameData, today: int, flags: Dictionary = {}, region_id: String = "", people: Dictionary = {}, favor: Dictionary = {}) -> String:
+	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
+		return ""
+	if Sects.days_until_contest(c, data, today) <= CONTEST_TRAINING_MIN_DAYS:
+		return ""
+	# 1. A mission that pays contribution toward the cheapest treasury item not yet affordable.
+	var balance := Sects.contribution_balance(c)
+	var rank := int(c.sect.get("rank", 0))
+	var goal_item := ""
+	var goal_cost := 0
+	for entry: Dictionary in Sects.shop_items(c, data):
+		var cost := int(entry["contribution"])
+		if cost <= balance or int(entry.get("min_rank", 0)) > rank:
+			continue
+		if goal_item == "" or cost < goal_cost:
+			goal_item = String(entry["item_id"])
+			goal_cost = cost
+	var best := best_mission(c, data, flags)
+	if goal_item != "" and best != "":
+		var m: Dictionary = data.sect_missions[best]
+		return "Sect mission: %s (+%d contribution toward %s)" % [String(m.get("name", best)), int(m.get("contribution", 0)), String(data.items[goal_item].get("name", goal_item))]
+	# 2. A spar with someone here.
+	var partner := _region_people(c, data, people, favor, region_id, today, "spar", flags)
+	if not partner.is_empty():
+		return "Spar with %s here to train for the contest" % partner[0].name
+	# 3. A better place to cultivate.
+	if region_id != "":
+		var here := best_qi_in_region(c, data, region_id, flags)
+		var spot := best_qi_reachable(c, data, region_id, flags)
+		if not spot.is_empty() and float(spot["density"]) > float(here["density"]) * 1.2 and String(spot.get("name", "")) != "":
+			var there := "" if String(spot["region"]) == region_id else " in " + Exploration.region_name(data, String(spot["region"]))
+			return "Train for the contest: meditate at %s%s" % [String(spot["name"]), there]
+	return ""
 
 
 ## GUIDE-349: hint slots the HUD card shows.

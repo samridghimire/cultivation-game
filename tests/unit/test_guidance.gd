@@ -9219,3 +9219,61 @@ func test_best_qi_includes_hall_chamber_for_members_only() -> void:
 	assert_true(float(Guidance.best_qi_in_region(c, d, "fallen_star_market")["density"]) >= 2.2 - 0.001)
 	assert_true(float(Guidance.best_qi_reachable(c, d, "fallen_star_market")["density"]) >= 2.2 - 0.001)
 	assert_almost_eq(float(Guidance.best_qi_in_region(c, d, "qingshi_village")["density"]), float(Guidance.best_qi_in_region(new_character(), d, "qingshi_village")["density"]), 0.001)
+
+
+## SIM-133: the contest-training line for an outer disciple months before the contest.
+func _training_member(d: GameData, contribution: int) -> CharacterData:
+	var c := _preview_member()
+	c.sect["rank"] = 0
+	c.sect["reported"] = true
+	c.sect["contribution"] = contribution
+	c.sect["spent"] = 0
+	return c
+
+
+func _training_day(d: GameData) -> int:
+	var month := int(d.sects["azure_cloud_sect"].contest.get("month", 3))
+	return Calendar.DAYS_PER_YEAR + (month - 1) * Calendar.DAYS_PER_MONTH - 200
+
+
+func test_contest_training_mission_toward_treasury_item() -> void:
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 60)
+	var day := _training_day(d)
+	assert_eq(Sects.days_until_contest(c, d, day), 200)
+	var best := Guidance.best_mission(c, d, {})
+	assert_true(best != "", "a mission is ready")
+	var m: Dictionary = d.sect_missions[best]
+	var line := Guidance.contest_training_hint(c, d, day, {}, "azure_peak")
+	assert_eq(line, "Sect mission: %s (+%d contribution toward Recipe Scroll: Clear Heart Pill)" % [String(m["name"]), int(m["contribution"])])
+	# the card's second hint line
+	var hints := Guidance.hints(c, d, 1.0, 5, {}, {}, "azure_peak", day, {}, true)
+	assert_true(hints.size() > 1 and hints[1].begins_with("Mission: "), str(hints))
+	assert_true(hints[1].length() <= Guidance.SHORT_HINT_CHARS, hints[1])
+
+
+func test_contest_training_falls_back_to_qi_spot_and_goes_quiet_near_the_contest() -> void:
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 600)  # every rank-0 item is affordable: no mission goal
+	var day := _training_day(d)
+	var line := Guidance.contest_training_hint(c, d, day, {}, "qingshi_village")
+	var spot := Guidance.best_qi_reachable(c, d, "qingshi_village")
+	assert_eq(line, "Train for the contest: meditate at Cloud-Sea Cliff (5x qi) in Azure Peak")
+	assert_eq(String(spot["name"]), "Cloud-Sea Cliff (5x qi)")
+	# 20 days out the odds lines take over
+	assert_eq(Guidance.contest_training_hint(c, d, day + 180, {}, "qingshi_village"), "")
+	# rogues and rank 1 members get nothing
+	var rogue := _fresh()
+	assert_eq(Guidance.contest_training_hint(rogue, d, day, {}, "qingshi_village"), "")
+
+
+func test_contest_training_spar_partner_here() -> void:
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 600)
+	var day := _training_day(d)
+	var people := {}
+	var rival := Rivals.spawn(c, people, d, seeded_rng(), "qingshi_village")
+	rival.realm_index = 1
+	rival.stage = 0
+	var favor := {rival.id: 20}
+	assert_eq(Guidance.contest_training_hint(c, d, day, {}, "qingshi_village", people, favor), "Spar with %s here to train for the contest" % rival.name)
