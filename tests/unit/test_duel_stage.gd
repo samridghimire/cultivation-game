@@ -526,3 +526,25 @@ func test_river_water_is_pack_tiles() -> void:  # GFX-353
 	assert_eq(DuelStage.river_tile_tint("Summer"), Color.WHITE)
 	assert_true(DuelStage.prop_tint("pool", Color("4d6b3c")) != Color.WHITE)
 	assert_eq(DuelStage.prop_tint("rocks", Color("4d6b3c")), Color.WHITE)
+
+
+## GFX-388: the marsh stage: overcast sky, pools clear of the fighters, dead trees only at the edges.
+func test_marsh_stage_layers() -> void:
+	for w in [620.0, 1000.0, 1280.0]:
+		var layers := DuelStage.backdrop_layers("withered_bone_marsh", w)
+		var pools: Array = layers["pools"]
+		assert_true(pools.size() >= 2 and pools.size() <= 3, "2-3 pools")
+		for p: Dictionary in pools:
+			for fc in [0.25, 0.75]:
+				assert_true(absf(float(p["x"]) - w * fc) - float(p["w"]) * 0.5 > w * 0.04, "pool clear of fighter column")
+		for pr: Dictionary in layers["props"]:
+			assert_eq(pr["kind"], "deadtree")
+			assert_true(float(pr["x"]) < w * 0.12 or float(pr["x"]) > w * 0.88, "dead trees at the edges")
+	assert_eq(DuelStage.backdrop_layers("qingshi_village", 620.0)["pools"].size(), 0)
+	assert_true((DuelStage.REEDS_SKY[0] as Color).v < 0.55, "low overcast sky")
+
+
+func test_encounter_marsh_kind() -> void:
+	assert_eq(EncounterScene.marsh_kind("pines", "reeds"), "reeds")
+	assert_eq(EncounterScene.marsh_kind("pines", "pines"), "pines")
+	assert_eq(EncounterScene.marsh_kind("cave", "reeds"), "cave")

@@ -720,6 +720,9 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	var sky := sky_colors(Calendar.season_of(GameClock.total_days))
 	if season_look.has("sky"):
 		sky = [Color(String(season_look["sky"][0])), Color(String(season_look["sky"][1]))]
+	var marsh := (look_kind if look_kind != "" else silhouette_for(rid)) == "reeds"
+	if marsh and not season_look.has("sky") and Calendar.season_of(GameClock.total_days).to_lower() != "winter":
+		sky = REEDS_SKY
 	var bands := 12
 	for i in bands:
 		var c: Color = (sky[0] as Color).lerp(sky[1], float(i) / float(bands - 1))
@@ -730,6 +733,8 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	var horizon := top_h
 	if is_raining():
 		draw_rect(Rect2(0.0, 0.0, size.x, top_h), Color(0.12, 0.14, 0.2, 0.55))
+	elif marsh:  # GFX-388: overcast, no fair-weather clouds
+		pass
 	else:
 		for c in cloud_shapes(rid, size.x, top_h):
 			draw_set_transform(Vector2(c["x"], c["y"]), 0.0, Vector2(1.0, 0.3))
@@ -742,6 +747,8 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	var snow := Color("eef2f5")
 	var far := far_color(map_ground_color(map), sky)
 	far = far.lerp(haze, float(tint["far_lerp"]))
+	if marsh:  # GFX-388: the hills are lost in the mist
+		far = far.lerp(haze, 0.7)
 	col = col.darkened(0.2)  # the near layer sits darker than the ridge
 	var layers := backdrop_layers(rid, size.x, look_kind)
 	var crags := rid in PEAK_REGIONS
@@ -758,6 +765,8 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 			draw_colored_polygon(hill_arc(cx2 - fr * 0.55, horizon, fr * 0.7, fh * 0.7), far.darkened(0.06))
 			draw_colored_polygon(hill_arc(cx2 + fr * 0.6, horizon, fr * 0.6, fh * 0.55), far.darkened(0.06))
 			draw_colored_polygon(hill_arc(cx2, horizon, fr, fh), far)
+	if marsh:  # GFX-388: a mist band lying on the horizon
+		draw_rect(Rect2(0.0, horizon - 26.0, size.x, 26.0), REEDS_MIST)
 	if kind == "roofs":  # GFX-382: a low hedge along the horizon ties the far houses to the ground
 		draw_rect(Rect2(0.0, horizon - 5.0, size.x, 5.0), col.darkened(0.1).lerp(Color("3d5a34"), 0.5))
 	var piece_i := -1
@@ -876,13 +885,19 @@ const ROOF_HAZE := 0.55
 const ROOF_MAX_SHARE := 0.45
 const PEAK_REGIONS := ["azure_peak", "myriad_peaks_ridge"]
 ## Foreground prop kinds on the ground strip by backdrop kind (GFX-107).
-const PROP_KINDS := {"roofs": ["fence", "lantern"], "pines": ["stump", "ferns"], "reeds": ["deadtree", "pool"], "hills": ["rocks", "stump"],
+const PROP_KINDS := {"roofs": ["fence", "lantern"], "pines": ["stump", "ferns"], "reeds": ["deadtree"], "hills": ["rocks", "stump"],
 	"cave": ["rocks", "pool"], "ruins": ["rocks", "fence"], "crags": ["rocks", "rocks"], "river": ["pool", "rocks"]}
 ## GFX-182: leaf-litter colour of a woods floor by ground season ("" = no snow, read as summer).
 const LITTER_COLORS := {"Spring": "7a9a48", "Summer": "5f7a34", "Autumn": "b8662a", "Winter": "8a7a5a", "": "5f7a34"}
 ## Fractions of the stage width where a prop centre may sit: clear of the fighters' feet (15-30% and 70-85%, plus margin).
 const PROP_ZONES := [[0.04, 0.12], [0.33, 0.67], [0.88, 0.96]]
 const PIXEL := 4.0
+## GFX-388: the marsh stage: a low grey-green overcast sky (top, horizon), a mist band, murky water patches and edge-only dead trees.
+const REEDS_SKY := [Color("6f7d74"), Color("a3ae9f")]
+const REEDS_MIST := Color(0.78, 0.83, 0.76, 0.5)
+const REEDS_WATER := Color("2f4a44")
+## Fractions of the stage width where marsh water may lie: between the fighter columns and near the stage edges.
+const POOL_ZONES := [[0.33, 0.66], [0.04, 0.11], [0.89, 0.96]]
 
 
 ## The distant ridge colour (GFX-157): the ground hue, darkened, one haze lerp, and always at least
@@ -1003,13 +1018,34 @@ static func backdrop_layers(rid: String, width: float, kind_override: String = "
 			kinds = ["awning", "fence"]
 	var props: Array = []
 	var count := 2 + int(unit_hash(rid, 700) * 2.99)
+	if kind == "reeds":  # GFX-388: dead trees only at the stage edges, never mid-stage
+		kinds = ["deadtree"]
+		count = 2
 	for i in count:
 		var zone: Array = PROP_ZONES[i % PROP_ZONES.size()]
+		if kind == "reeds":
+			zone = PROP_ZONES[0] if i % 2 == 0 else PROP_ZONES[2]
 		var t := unit_hash(rid, 710 + i)
 		props.append({"kind": kinds[i % kinds.size()], "x": width * lerpf(float(zone[0]), float(zone[1]), t),
 			"y": 8.0 + unit_hash(rid, 720 + i) * 18.0})
 	var near_seed := rid + kind_override if kind_override != "" else rid
-	return {"far": silhouette_shapes(rid + "_far", "hills", width), "near": silhouette_shapes(near_seed, kind, width), "props": props}
+	return {"far": silhouette_shapes(rid + "_far", "hills", width), "near": silhouette_shapes(near_seed, kind, width), "props": props,
+		"pools": marsh_pools(rid, width) if kind == "reeds" else []}
+
+
+## GFX-388: 2-3 murky water patches {x (centre), y (0..1 down the ground band), w} for a marsh stage, in POOL_ZONES only
+## (the middle, and the edges), so none lies under a fighter's column (15-30% and 70-85% of the width). Deterministic.
+static func marsh_pools(rid: String, width: float) -> Array:
+	var out: Array = []
+	var n := 2 + int(unit_hash(rid, 730) * 1.99)
+	for i in n:
+		var zone: Array = POOL_ZONES[i % POOL_ZONES.size()]
+		var w := width * (0.07 + unit_hash(rid, 740 + i) * 0.05)
+		var lo := width * float(zone[0]) + w * 0.5
+		var hi := width * float(zone[1]) - w * 0.5
+		var cx := lo if hi <= lo else lerpf(lo, hi, unit_hash(rid, 750 + i))
+		out.append({"x": cx, "y": 0.35 + unit_hash(rid, 755 + i) * 0.4, "w": w})
+	return out
 
 
 ## GFX-382: foreground trunks are thin (at most TRUNK_MAX_W px) and end in a canopy shadow, not a solid post.
@@ -1097,7 +1133,7 @@ func _draw_ground() -> void:
 	var woods := look_kind == "pines"
 	if woods:  # GFX-182: leaf litter, not meadow
 		base = base.lerp(Color(String(LITTER_COLORS.get(gseason, "5f7a34"))), 0.3)
-	base = ground_for_look(base, look_kind)
+	base = ground_for_look(base, look_kind if look_kind != "" else silhouette_for(rid))
 	var tex := GroundTiles.ground_texture(base, rid, Vector2i(ceili(size.x / 3.0), int(GROUND_BAND / 3.0)), false, gseason)
 	draw_texture_rect(tex, Rect2(band.position, Vector2(tex.get_size()) * 3.0), false)
 	draw_line(band.position, Vector2(size.x, band.position.y), base.darkened(0.5), 2.0)
@@ -1137,6 +1173,13 @@ func _draw_ground() -> void:
 	if look_kind == "river":
 		_draw_river(band, rid, gseason)
 		return
+	for pl in backdrop_layers(rid, size.x, look_kind)["pools"]:  # GFX-388: murky marsh water between the fighters
+		var pc := REEDS_WATER if gseason != "Winter" else REEDS_WATER.lerp(Color("c9d4d6"), 0.55)
+		var pcy := band.position.y + float(pl["y"]) * band.size.y
+		draw_set_transform(Vector2(pl["x"], pcy), 0.0, Vector2(1.0, 0.22))
+		draw_circle(Vector2.ZERO, float(pl["w"]) * 0.5, pc.darkened(0.25))
+		draw_circle(Vector2(0.0, -2.0), float(pl["w"]) * 0.42, pc)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for p in backdrop_layers(rid, size.x, look_kind)["props"]:
 		_draw_prop(String(p["kind"]), Vector2(p["x"], band.position.y + float(p["y"])), base)
 	if woods and size.y >= TRUNK_MIN_STAGE_H:  # GFX-382: the short encounter strip has no room for them: they read as posts
@@ -1296,7 +1339,9 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	if key == "":
 		return false
 	var tex := Sprites.texture(key)
-	var z := roof_zoom(float(tex.get_height())) if kind == "roofs" else float(BACKDROP_ZOOM)  # a whole house would tower over the fighters
+	var z := roof_zoom(float(tex.get_height())) if kind == "roofs" else float(BACKDROP_ZOOM)
+	if kind == "reeds":  # GFX-388: tufts of two heights, staggered
+		z = 1.0 if h < 24.0 else 2.0  # a whole house would tower over the fighters
 	var tw := tex.get_width() * z
 	var th := tex.get_height() * z
 	var tint := Color.WHITE.lerp(haze, ROOF_HAZE if kind == "roofs" else BACKDROP_HAZE)

@@ -80,9 +80,14 @@ static func backdrop_for_look(look: String) -> String:
 	return String(LOOK_BACKDROPS.get(look, ""))
 
 
+## GFX-388: in a marsh region a woods/glade strip would show lush green trees in a marsh card: it takes the marsh look.
+static func marsh_kind(kind: String, region_kind: String) -> String:
+	return "reeds" if region_kind == "reeds" and kind == "pines" else kind
+
+
 ## Points the strip at an encounter. `look` is the explore place's look, "" when it did not come from one.
 func show_encounter(enc: Dictionary, look: String = "") -> void:
-	look_kind = backdrop_for_look(look)
+	look_kind = marsh_kind(backdrop_for_look(look), silhouette_for(GameState.current_region))
 	_figure = figure_of(enc)
 	_foe_id = String(enc.get("id", ""))
 	_foe_beast = _figure == "beast"
