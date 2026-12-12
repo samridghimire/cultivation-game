@@ -1247,8 +1247,8 @@ static func cloud_shapes(rid: String, width: float, sky_h: float) -> Array:
 
 ## GFX-222: how far an explore place's backdrop kind pulls the strip's grass toward its own floor
 ## (stone in a cave, mud among reeds, dust in ruins). Kinds not listed keep the region's grass.
-const LOOK_FLOORS := {"cave": [Color("585650"), 0.65], "reeds": [Color("3f4a36"), 0.5], "ruins": [Color("6a6558"), 0.45],
-	"street": [Color("6b665c"), 0.65], "peaks": [Color("77756e"), 0.6]}
+const LOOK_FLOORS := {"cave": [Color("585650"), 0.65], "reeds": [Color("34372a"), 0.8], "ruins": [Color("6a6558"), 0.45],
+	"street": [Color("706759"), 0.88], "peaks": [Color("77756e"), 0.6]}
 
 
 ## The ground colour for a backdrop kind. Pure.

@@ -2020,6 +2020,8 @@ static func rock_cluster(r: Rect2, sprite: Vector2, max_scale: int, seed_value: 
 	var n := clampi(int(floor(r.size.x / (sprite.x * float(sc)) + 0.25)), 1, 4)
 	if r.size.y - size.y < 9.0:
 		n = mini(n, 2)  # GFX-357, GFX-373: under ~9 px of vertical room the stones read as one line, so no row of 3+
+	elif r.size.y - size.y < 16.0:
+		n = mini(n, 3)  # GFX-389b: with under 16 px of room a row of 4-5 stones still reads as a line
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var span_x := r.size.x - size.x
@@ -2030,7 +2032,7 @@ static func rock_cluster(r: Rect2, sprite: Vector2, max_scale: int, seed_value: 
 		var y := r.position.y + span_y - (rng.randf_range(0.0, 1.5) if n > 1 else 0.0)  # GFX-357: even stones sit on the base line
 		var msize := size
 		if n > 1 and i % 2 == 1:  # GFX-357: every other stone is lifted 4-10 px off the line and one scale smaller
-			var lift := minf(rng.randf_range(6.0, 10.0), span_y)
+			var lift := minf(rng.randf_range(6.0, 10.0) + (3.0 if i >= 3 else 0.0), span_y)  # GFX-389b: the 4th+ rides higher still
 			if sc > 1:
 				msize = sprite * float(sc - 1)
 				y += size.y - msize.y

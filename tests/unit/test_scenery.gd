@@ -1388,3 +1388,20 @@ func test_ridge_cliff_blocks() -> void:
 	var data := GameData.load_from_dir()
 	var region: Dictionary = data.regions["myriad_peaks_ridge"]
 	assert_eq(int(region["map"]["high"]["cliff_blocks"]), 3)
+
+
+## GFX-389b: a wide, shallow boulder rect gets at most 3 stones, so it never reads as a row of five.
+func test_rock_cluster_shallow_wide_rect_is_not_a_row_of_five() -> void:
+	var r := Rect2(0, 0, 300, 24)
+	for s in 20:
+		var m := Scenery.rock_cluster(r, Vector2(16, 12), 1, s)
+		assert_true(m.size() <= 3, "seed %d gave %d stones" % [s, m.size()])
+
+
+## GFX-389b: every Winter landmark pine recolours the orange root band like the decor trees.
+func test_winter_landmark_pines_recolour_roots() -> void:
+	var f := FileAccess.open("res://data/sprites.json", FileAccess.READ)
+	var sprites: Dictionary = (JSON.parse_string(f.get_as_text()) as Dictionary)["sprites"]
+	for key: String in sprites:
+		if key.begins_with("landmark_pine_") and key.ends_with("_winter"):
+			assert_true((sprites[key] as Dictionary).has("recolor"), "%s has no recolor" % key)

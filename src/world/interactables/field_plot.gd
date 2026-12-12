@@ -67,6 +67,7 @@ func draw_generated_art() -> bool:
 	var lay := Scenery.plot_layout(rect, hash("%s|%s" % [plot_key, size]), season, stage, no_snow)
 	var soil := color if rented else color.lightened(0.12)
 	var outline: PackedVector2Array = lay["outline"]
+	var hoe_drawn := false  # GFX-389b: the hoe leans on the bed in either branch, once
 	var pack_soil := PlaceArt.soil_texture("field_soil", bool(lay["snow"]))  # GFX-347: pack earth; rented plots get darker furrows
 	if pack_soil != null:
 		PlaceArt.draw_soil(self, rect, pack_soil, bool(lay["snow"]), hash(plot_key), "field_soil")
@@ -74,6 +75,8 @@ func draw_generated_art() -> bool:
 			draw_rect(rect, Color(0.3, 0.18, 0.08, 0.18))
 		if not PlaceArt.soil_rim_fits(rect, pack_soil):  # GFX-360/371: a small bed gets no soil rim, so it shows its own dark rows
 			_draw_tilled_marks(rect, hash(plot_key), bool(lay["snow"]))
+			_draw_hoe(rect)
+			hoe_drawn = true
 	else:
 		draw_colored_polygon(outline, soil.darkened(0.15))
 	var vertical: bool = lay["vertical"]
@@ -98,7 +101,8 @@ func draw_generated_art() -> bool:
 			draw_rect(Rect2(strip.position, Vector2(strip.size.x, 1.0)) if strip.size.x > strip.size.y else Rect2(strip.position, Vector2(1.0, strip.size.y)), Color(0.94, 0.97, 1.0))
 	if bool(GameState.data.regions.get(GameState.current_region, {}).get("map", {}).get("yards", false)) and size.x <= 100.0:
 		_draw_fence(rect, bool(lay["snow"]))  # GFX-383: a village's small bed is fenced round
-		_draw_hoe(rect)
+		if not hoe_drawn:
+			_draw_hoe(rect)
 	var cstyle: String = lay["crop_style"]
 	var ccolor: Color = lay["crop_color"]
 	var ch := {"sprout": 3.0, "young": 5.0, "leafy": 7.0, "ripe": 8.0}.get(cstyle, 0.0) as float
