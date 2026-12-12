@@ -89,6 +89,19 @@
       "modifiers": {"encounter_tags": ["festival_ninth"], "price_mult": 0.9, "favor_mult": 1.5}
     },
     {
+      "id": "winter_solstice_festival", "decor": {"look": "lanterns", "colors": ["#c9362b", "#f2e6b8", "#7a8fa8"]}, "name": "Winter Solstice Dumpling Night",
+      "description": "On the longest night the village crowds into the lane around a shared hearth, folds dumplings for anyone without a family fire and eats until the cold gives up.",
+      "monthly_chance": 1.0, "min_days": 3, "max_days": 5, "months": [11], "festival": true,
+      "guest_line": "At the {festival}: {names} saved you a spot by the hearth; champion {champion} is rolling dough.",
+      "regions": ["qingshi_village"],
+      "start_text": "A shared hearth is lit in the lane at {region}, and steam rises from every pot. The Winter Solstice has begun.",
+      "end_text": "The hearth at {region} burns down to embers; the Winter Solstice is over and the days begin to lengthen.",
+      "shop_items": ["winter_dumplings", "sweet_rice_ball", "ginger_sugar_soup", "candied_haws"], "stall_tags": ["herb", "sweet_rice_ball"],
+      "activity": {"name": "Warm yourself at the shared hearth", "text": "You squeeze onto a bench among the villagers, and a bowl of broth is pressed into your hands. The fire cracks, the old tales start, and a slow warmth gathers in your dantian.", "days": 0, "effects": {"qi": 20, "alignment": 2}, "bonus": {"attribute": "charisma", "min": 12, "text": "Your easy talk makes the whole bench laugh, and an old aunt tucks a hot dumpling into your sleeve for the road.", "effects": {"items": {"winter_dumplings": 1}}}},
+      "contest": {"name": "Dumpling folding", "practice_place": "elder", "champion_greeting": "Back with your clumsy fingers, {player}? My dumplings still hold their soup, and yours?", "text": "Villagers race to fold a tray of dumplings; the neatest pleats, and the fewest burst skins, win the hearth-keeper's ladle.", "attribute": "comprehension", "profession": "", "rivals": 3, "prizes": [{"items": {"spirit_stone": 10, "winter_dumplings": 2, "hearth_keepers_ladle": 1}, "favor_all": 3, "renown": 2}, {"items": {"winter_dumplings": 2}, "favor_all": 2}, {"favor_all": 1}], "win_text": ["Your pleats are tight as a lotus, and not one skin bursts in the pot; the hearth-keeper hands you the ladle.", "Flour to the elbows, you fold the last dumpling as the sand runs out, and the lane cheers.", "The old aunts inspect your tray, find nothing to scold, and crown you with a floury hand."], "lose_text": ["{winner}'s dumplings come out round and perfect, and yours sag into the broth.", "Two of your skins burst in the pot, and {winner} wins the ladle to a warm roar.", "{winner} folds faster and neater. You eat your failures, and they taste fine."]},
+      "modifiers": {"encounter_tags": ["festival_solstice"], "price_mult": 0.9, "favor_mult": 2.0}
+    },
+    {
       "id": "lantern_festival", "decor": {"look": "lanterns", "colors": ["#b83a2e", "#e0b84a", "#f08a3a"]}, "name": "Lantern Festival",
       "description": "On the first nights of winter the village floats paper lanterns down the river and burns incense for the ancestors. Strangers are fed and old grudges are set aside.",
       "monthly_chance": 1.0, "min_days": 7, "max_days": 10, "months": [10], "festival": true, "guest_line": "At the {festival}: {names} will cheer your guesses; champion {champion} has riddles ready.",

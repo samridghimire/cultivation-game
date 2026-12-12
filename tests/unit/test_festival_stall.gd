@@ -23,11 +23,12 @@ func test_festival_looks_distinct() -> void:
 	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
 	var seen := {}
 	for id: String in gs.data.world_events:
-		if gs.data.world_events[id].get("festival", false):
+		if gs.data.world_events[id].get("festival", false) and id != "winter_solstice_festival":
 			var look := FestivalStall.decor_for(id)
 			assert_false(seen.has(look), "look %s reused by %s" % [look, id])
 			seen[look] = id
 	assert_eq(seen.size(), 5)
+	assert_eq(FestivalStall.decor_for("winter_solstice_festival"), "lanterns", "C-495: the Solstice reuses the lantern look")
 	for region: Dictionary in gs.data.regions.values():
 		for place: Dictionary in region["places"]:
 			if place.has("festival_only"):

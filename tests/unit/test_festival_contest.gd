@@ -348,7 +348,7 @@ func test_game_state_rival_enters_festival() -> void:
 ## FEST-010: festival memories.
 func test_history_empty_and_ordered() -> void:
 	var h := FestivalContest.history(data(), {}, new_character(), 1)
-	assert_eq(h.size(), 4)
+	assert_eq(h.size(), 5)
 	for i in h.size() - 1:
 		assert_true(int(h[i]["month"]) <= int(h[i + 1]["month"]))
 	for e in h:

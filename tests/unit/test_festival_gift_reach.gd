@@ -113,3 +113,24 @@ func test_mid_autumn_at_home_in_qingshi() -> void:
 			assert_true(not line.is_empty() and line.length() <= 140, "%s Mid-Autumn line" % id)
 	for id: String in ["elder_mo", "xiao_ling"]:
 		assert_true(d.npcs[id]["festival_likes"].has("mid_autumn_festival"), "%s likes a Mid-Autumn stall item" % id)
+
+
+func test_winter_solstice_at_home_in_qingshi() -> void:
+	## C-495: a Winter Solstice festival fills Qingshi's winter: month 11, a stall, the square and a line from each villager.
+	var d := data()
+	var ev: Dictionary = d.world_events["winter_solstice_festival"]
+	assert_eq(ev["regions"], ["qingshi_village"])
+	assert_eq(int(ev["months"][0]), 11)
+	assert_eq(Calendar.season_of(Calendar.DAYS_PER_YEAR - 1), "Winter")
+	var stall := false
+	for p: Dictionary in d.regions["qingshi_village"]["places"]:
+		if p.get("festival_only", "") == "winter_solstice_festival":
+			stall = true
+	assert_true(stall, "a Solstice stall in Qingshi")
+	for id: String in d.npcs:
+		var npc: Dictionary = d.npcs[id]
+		if npc.get("region", "") == "qingshi_village":
+			var line: String = npc.get("festival_lines", {}).get("winter_solstice_festival", "")
+			assert_true(not line.is_empty() and line.length() <= 140, "%s Solstice line" % id)
+	for id: String in ["elder_mo", "xiao_ling"]:
+		assert_true(d.npcs[id]["festival_likes"].has("winter_solstice_festival"), "%s likes a Solstice item" % id)

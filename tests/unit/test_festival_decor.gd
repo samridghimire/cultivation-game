@@ -5,7 +5,7 @@ extends TestCase
 func test_layout_counts_and_clearance() -> void:
 	var blockers: Array[Rect2] = [Rect2(700, 780, 70, 60)]
 	var size := Vector2(2000, 1600)
-	for id in ["dragon_boat_festival", "lantern_festival", "mid_autumn_festival", "qingming_festival"]:
+	for id in ["dragon_boat_festival", "lantern_festival", "mid_autumn_festival", "qingming_festival", "winter_solstice_festival"]:
 		var poles := FestivalDecor.layout(Vector2(1000, 800), id, blockers, size)
 		assert_true(poles.size() >= 6 and poles.size() <= 8, "%s pole count %d" % [id, poles.size()])
 		for p in poles:

@@ -6734,7 +6734,7 @@ func test_season_ending_said_right() -> void:
 	# Winter's Lantern Festival (month 10) is behind on day 357; its season-mate in month 12 is not yet.
 	c.visited_regions.clear()
 	assert_true(Guidance.season_ending(c, data(), 357, {}).contains("Lantern Festival"))
-	assert_eq(Guidance.season_ending(c, data(), 357, {Guidance.seen_key("lantern_festival"): Calendar.year_of(357)}), "")
+	assert_eq(Guidance.season_ending(c, data(), 357, {Guidance.seen_key("lantern_festival"): Calendar.year_of(357), Guidance.seen_key("winter_solstice_festival"): Calendar.year_of(357)}), "")
 	# Qingming sits in spring's last month (C-307): spring's end still names it as missed.
 	assert_true(Guidance.season_ending(c, data(), 87, {}).contains("Qingming"), Guidance.season_ending(c, data(), 87, {}))
 
