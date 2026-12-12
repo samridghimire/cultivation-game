@@ -3,29 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 5d659e44
+Last reviewed commit: e5948c1d
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-11 (reviewer): reviewed f39e81b5..5c7ae422 (SECT-068, GFX-360, SIM-111, GFX-361, C-486, GFX-362, GFX-359c,
-  FEST-013, GFX-363, SIM-112, GFX-360b, PERF-045; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets; no SAVE_VERSION change (SECT-068's `sect.lecture_gift_taken` defaults to false).
-  - Fixed: `balance.sh --check` was red. FEST-013 skipped its balance run (festivals now open in every listed region, so
-    Qingming in the marsh and the Lantern Festival in Misty Forest add news/qi/price effects), and SIM-112's refresh was
-    generated before its rebase onto FEST-013 (its own commit already failed the check). Bisected with the "first hour"
-    section (clean up to GFX-359c, changes at FEST-013); PERF-045 checked neutral on two sims. Refreshed the baseline.
-  - Fixed: GFX-362 changed `isle_tufts` from 6 to 5 pieces without saying so, which silently dropped the isle's one
-    flower (`i == 5` never true; the doc still promises it). Restored.
-  - Fixed: GFX-361 inserted `waterfall_strip` under `_cave_dwelling`'s doc comment and `_draw_flat_earth_court` (+ its
-    const) under `_draw_earth_court`'s; moved the comments back. SIM-112's new test started a session without ending it.
-  - Checked: SECT-068's gift is once per sect membership (re-joining the same sect gives it again; harmless), validated
-    (item exists, 1-140 char line), hint names it only while pending, old saves get it. FEST-013 dedups per region and all
-    festivals are fixed-date, so the seeded roller still keeps the shared rng untouched; the start popup fires only for the
-    current region. PERF-045: chance cache is keyed by sample count; the gives index equals `_gives` for every item and
-    source (test), quick shortlist equals the full scan on 18 cases. SIM-111's favor gap only on locked teachers.
-  - Notes (not filed): FEST-013 lets a festival with no `months` draw the shared rng every month while active (none exist;
-    worth a validation if one is added). PERF-045's shortlist is a heuristic (best 2 by quick gain on foes already in
-    `base`); a gear offer that only helps against a foe not yet in `base` could be missed. SIM-111 and FEST-013 did not
-    run balance (FEST-013's is now refreshed). Renders not re-viewed by me.
 - 2026-12-11 (reviewer, 2nd run): reviewed 5c7ae422..92ee8274 (FEST-014, GFX-364, C-488, SIM-113, GFX-356b, SIM-115,
   C-490, GFX-365, SIM-116, GFX-367, GFX-368; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
   no new binary assets (recolours bake existing CC0 Ninja Adventure sheets); no SAVE_VERSION change.
@@ -95,3 +75,20 @@ Last reviewed commit: 5d659e44
   - Notes (not filed): C-495's contest uses comprehension where the spec asked for dexterity or a cooking profession
     (minor). SIM-124/127 follow-ups (Blood Lotus rank 1 unreachable at Qi Refining; Blood Lotus friend/goal lines point
     at Qingshi) and SIM-128's (no actionable sect line days ~125-180) are planner calls. GFX renders not re-viewed by me.
+- 2026-12-12 (reviewer, 2nd run): reviewed 5d659e44..e5948c1d (GFX-383, SIM-132, GFX-385, GFX-386, GFX-387, SIM-133,
+  C-496, SIM-131, GFX-388, WU-723; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (GFX-387 changes sprites.json keys only); no SAVE_VERSION change.
+  - Fixed: `balance.sh --check` was red. C-496 (4 newcomer encounters, village/forest tags) and SIM-133 (a new card line)
+    both skipped it. The diff is broad but rng-shaped (new encounters reshuffle exploration rolls: road encounters,
+    injuries, stage days move both ways; no deaths, no lost sect gates); hints player first_gear 4/10 -> 7/10 and fewer
+    unactable "Rise to Inner Disciple" goal rows (74 -> 44) plausibly SIM-133's. Refreshed the baseline.
+  - Fixed: SIM-131's clause printed "odds 0 in 100" (seen for a weak Azure member); now "odds under 1 in 100". Its test only
+    asserted the clause when odds happened to be < 0.10; now asserts that precondition. Doc comment matched to the text.
+  - Fixed: C-496's Stag Sign success text promised "a cast antler tine" but pays a Hill Dog Fang; text now names the fang.
+  - Checked: SIM-133's training line only fills card slot 2 when no friend/urgent line holds the first two, is "" within
+    30 days of the contest and for rogues; probed an Azure outer disciple: no duplicate mission line on the card. WU-723's
+    fold uses route_days and only applies with tasks away from Qingshi. GFX-386's yard validator and props (sack draws
+    via the default branch). GFX-388's pools avoid fighter columns (tested). GFX-385's crags are not in GroundCache.
+  - Notes (not filed): SIM-131's clause uses today=0 and no `people`, so a later-year/rival foe is not counted (same as the
+    rest of `_sect_hint`). GFX-383 moved the field hoe into the village-only fence branch, so fields outside a `yards`
+    region (or wider than 100 px) no longer draw a hoe. GFX renders not re-viewed by me.

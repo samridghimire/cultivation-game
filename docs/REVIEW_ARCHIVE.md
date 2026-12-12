@@ -3247,3 +3247,23 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     harmless, but workers should squash. SECT-069 found blood/pavilion rank-2 gate odds median 79/99 (band 25-60) and did not
     tune (trial_power_mult cannot go above 1.0); the planner must pick enemy stats or a stage gate. C-485 measured 3 seeds
     only. GFX-354b and GFX-357 took no shots; world renders other than the screens not re-viewed by me.
+- 2026-12-11 (reviewer): reviewed f39e81b5..5c7ae422 (SECT-068, GFX-360, SIM-111, GFX-361, C-486, GFX-362, GFX-359c,
+  FEST-013, GFX-363, SIM-112, GFX-360b, PERF-045; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change (SECT-068's `sect.lecture_gift_taken` defaults to false).
+  - Fixed: `balance.sh --check` was red. FEST-013 skipped its balance run (festivals now open in every listed region, so
+    Qingming in the marsh and the Lantern Festival in Misty Forest add news/qi/price effects), and SIM-112's refresh was
+    generated before its rebase onto FEST-013 (its own commit already failed the check). Bisected with the "first hour"
+    section (clean up to GFX-359c, changes at FEST-013); PERF-045 checked neutral on two sims. Refreshed the baseline.
+  - Fixed: GFX-362 changed `isle_tufts` from 6 to 5 pieces without saying so, which silently dropped the isle's one
+    flower (`i == 5` never true; the doc still promises it). Restored.
+  - Fixed: GFX-361 inserted `waterfall_strip` under `_cave_dwelling`'s doc comment and `_draw_flat_earth_court` (+ its
+    const) under `_draw_earth_court`'s; moved the comments back. SIM-112's new test started a session without ending it.
+  - Checked: SECT-068's gift is once per sect membership (re-joining the same sect gives it again; harmless), validated
+    (item exists, 1-140 char line), hint names it only while pending, old saves get it. FEST-013 dedups per region and all
+    festivals are fixed-date, so the seeded roller still keeps the shared rng untouched; the start popup fires only for the
+    current region. PERF-045: chance cache is keyed by sample count; the gives index equals `_gives` for every item and
+    source (test), quick shortlist equals the full scan on 18 cases. SIM-111's favor gap only on locked teachers.
+  - Notes (not filed): FEST-013 lets a festival with no `months` draw the shared rng every month while active (none exist;
+    worth a validation if one is added). PERF-045's shortlist is a heuristic (best 2 by quick gain on foes already in
+    `base`); a gear offer that only helps against a foe not yet in `base` could be missed. SIM-111 and FEST-013 did not
+    run balance (FEST-013's is now refreshed). Renders not re-viewed by me.
