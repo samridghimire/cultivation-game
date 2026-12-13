@@ -244,8 +244,17 @@ static func _decor_item(kind: String, pos: Vector2, color: Color, cfg: Dictionar
 
 ## GFX-381: in Winter about half of the round trees (by position, no rng) are the bare pack tree instead of the white crown.
 ## Returns "round_bare" or `kind` unchanged; other kinds and other seasons are never touched.
-static func winter_tree_kind(kind: String, pos: Vector2, season: String = "Winter") -> String:
-	if kind != "round" or season != "Winter":
+static func winter_tree_kind(kind: String, pos: Vector2, season: String = "Winter", region_id: String = "") -> String:
+	if season != "Winter":
+		return kind
+	if region_id == "misty_forest":  # GFX-403: the forest is mostly bare crowns and dark pines, a third at most is white
+		var h := (((int(pos.x) * 73856093) ^ (int(pos.y) * 19349663)) >> 5) & 7
+		if kind == "round":
+			return "round_bare" if h < 6 else kind
+		if kind == "pine":
+			return "pine_green" if h < 5 else kind
+		return kind
+	if kind != "round":
 		return kind
 	return "round_bare" if ((int(pos.x) * 73856093) ^ (int(pos.y) * 19349663)) >> 5 & 1 == 0 else kind
 

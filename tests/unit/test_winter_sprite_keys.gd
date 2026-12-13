@@ -81,3 +81,38 @@ func test_winter_tree_kind_and_recolors() -> void:
 		if str(key).begins_with("decor_tree_") and str(key).ends_with("_winter") and not str(key).contains("_bare_") and not str(key).contains("_dead_"):
 			var rc: Variant = (sprites[key] as Dictionary).get("recolor")
 			assert_true(rc is Dictionary and Sprites.recolor_errors(str(key), rc as Dictionary).is_empty(), "%s has a valid recolor" % key)
+
+
+## GFX-403: Misty Forest in Winter is mostly bare crowns and dark pines; no more than about a third is white.
+func test_misty_forest_winter_crowns() -> void:
+	var bare := 0
+	var green := 0
+	for i in 50:
+		var pos := Vector2(i * 37 + 11, i * 53 + 5)
+		if Scenery.winter_tree_kind("round", pos, "Winter", "misty_forest") == "round_bare":
+			bare += 1
+		if Scenery.winter_tree_kind("pine", pos, "Winter", "misty_forest") == "pine_green":
+			green += 1
+	assert_true(bare >= 20, "misty_forest Winter: at least 40%% of round trees are bare (%d)" % bare)
+	assert_true(green >= 20, "misty_forest Winter: at least 40%% of pines are dark green (%d)" % green)
+	assert_eq(Scenery.winter_tree_kind("pine", Vector2(5, 5), "Summer", "misty_forest"), "pine")
+	assert_eq(Scenery.winter_tree_kind("pine", Vector2(5, 5), "Winter", "azure_peak"), "pine")
+
+
+## GFX-403: no Misty Forest scenery tree survives on a place rect.
+func test_misty_forest_trees_clear_of_places() -> void:
+	var data := GameData.load_from_dir()
+	var region: Dictionary = data.regions["misty_forest"] if data.regions.has("misty_forest") else {}
+	assert_true(not region.is_empty(), "region found")
+	var blockers := Scenery.tree_blockers(region)
+	var rng := seeded_rng()
+	for d in Scenery.place(region, rng):
+		if str(d["kind"]) != "tree":
+			continue
+		var sz := Vector2(32, 32) * float(Sprites.scale())
+		if Scenery.tree_clear(d["pos"], sz, blockers):
+			for p: Dictionary in region.get("places", []):
+				var ps: Array = p["size"]
+				var pp: Array = p["pos"]
+				var pr := Rect2(Vector2(float(pp[0]), float(pp[1])) - Vector2(float(ps[0]), float(ps[1])) / 2.0, Vector2(float(ps[0]), float(ps[1])))
+				assert_true(not pr.has_point(d["pos"]), "tree trunk at %s off the place" % str(d["pos"]))
