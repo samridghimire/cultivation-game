@@ -3,26 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 33cc971c
+Last reviewed commit: 503c4cfa
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-12 (reviewer, 2nd run): reviewed 5d659e44..e5948c1d (GFX-383, SIM-132, GFX-385, GFX-386, GFX-387, SIM-133,
-  C-496, SIM-131, GFX-388, WU-723; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
-  binary assets (GFX-387 changes sprites.json keys only); no SAVE_VERSION change.
-  - Fixed: `balance.sh --check` was red. C-496 (4 newcomer encounters, village/forest tags) and SIM-133 (a new card line)
-    both skipped it. The diff is broad but rng-shaped (new encounters reshuffle exploration rolls: road encounters,
-    injuries, stage days move both ways; no deaths, no lost sect gates); hints player first_gear 4/10 -> 7/10 and fewer
-    unactable "Rise to Inner Disciple" goal rows (74 -> 44) plausibly SIM-133's. Refreshed the baseline.
-  - Fixed: SIM-131's clause printed "odds 0 in 100" (seen for a weak Azure member); now "odds under 1 in 100". Its test only
-    asserted the clause when odds happened to be < 0.10; now asserts that precondition. Doc comment matched to the text.
-  - Fixed: C-496's Stag Sign success text promised "a cast antler tine" but pays a Hill Dog Fang; text now names the fang.
-  - Checked: SIM-133's training line only fills card slot 2 when no friend/urgent line holds the first two, is "" within
-    30 days of the contest and for rogues; probed an Azure outer disciple: no duplicate mission line on the card. WU-723's
-    fold uses route_days and only applies with tasks away from Qingshi. GFX-386's yard validator and props (sack draws
-    via the default branch). GFX-388's pools avoid fighter columns (tested). GFX-385's crags are not in GroundCache.
-  - Notes (not filed): SIM-131's clause uses today=0 and no `people`, so a later-year/rival foe is not counted (same as the
-    rest of `_sect_hint`). GFX-383 moved the field hoe into the village-only fence branch, so fields outside a `yards`
-    region (or wider than 100 px) no longer draw a hoe. GFX renders not re-viewed by me.
 - 2026-12-12 (reviewer, 3rd run): reviewed e5948c1d..5e62cb43 (GFX-389, GFX-387 part 2, C-497, SIM-130, SIM-135, GFX-390,
   WU-724; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (SIM-130's
   jacket icon tints an existing Ninja Adventure sheet); no SAVE_VERSION change (WU-724's sect short_name is data only).
@@ -103,3 +86,20 @@ Last reviewed commit: 33cc971c
     later commits (GFX-403, SIM-144) do not touch sim numbers.
   - Notes (not filed): goal_region does not see SIM-149's foe name, so the HUD goal arrow does not point at the named
     foe's region when it is a trip away. GFX renders not re-viewed by me.
+- 2026-12-13 (reviewer, 3rd run): reviewed 33cc971c..503c4cfa (QA-275, GFX-401, GFX-405, SIM-151, C-502, GFX-404,
+  SIM-153, GFX-407, SIM-154, GFX-408; [PLAN]/[REVIEW] skipped). Main green (5735 passed). No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (sprites.json regions/recolours of Ninja Adventure frames); no SAVE_VERSION change. Nothing filed.
+  - Fixed: GFX-401's lecture keepout loop called `world._named_stands()` (settles every named NPC) once per NPC plus once;
+    it now iterates the values of one call.
+  - Checked: SIM-153's `_goal_pass_off` guard skips memoising and `_goal_way_fight` while set, and restores the old value,
+    so goal_region -> fair_fights -> goal_region cannot recurse (this closes my last run's goal-arrow note). SIM-151's
+    hunt-in suffix only when no same-realm foe is rated and the current region is under danger 2. SIM-154's errand line
+    skips realm gates above the player, ignores missing items via a copied character and names their source; the
+    "doubled" check compares the hint clause against the friend line. C-502 deeds are realm-gated via requires.min_realm
+    (Elder Mo gained deed_context elder_mo_errand); the GameState test covers the refusal and payout. GFX-405's recipe ->
+    scroll change only affects ItemIcon (kind_of has no other caller). GFX-408 `recolor.rows` validated; GroundCache
+    bumped. GFX-404 is a screenshot helper only.
+  - Notes (not filed): SIM-154's line is inserted after the season/friend lines, so `limit` trimming applies later as
+    usual; the hint-clause match is a substring test and could hide the errand if another line shares its wording.
+    SIM-151/153/154 did not run `balance.sh --check` (card text only; sims do not act on these lines). GFX renders not
+    re-viewed by me.

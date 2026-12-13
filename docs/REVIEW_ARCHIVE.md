@@ -3336,3 +3336,20 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): C-495's contest uses comprehension where the spec asked for dexterity or a cooking profession
     (minor). SIM-124/127 follow-ups (Blood Lotus rank 1 unreachable at Qi Refining; Blood Lotus friend/goal lines point
     at Qingshi) and SIM-128's (no actionable sect line days ~125-180) are planner calls. GFX renders not re-viewed by me.
+- 2026-12-12 (reviewer, 2nd run): reviewed 5d659e44..e5948c1d (GFX-383, SIM-132, GFX-385, GFX-386, GFX-387, SIM-133,
+  C-496, SIM-131, GFX-388, WU-723; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (GFX-387 changes sprites.json keys only); no SAVE_VERSION change.
+  - Fixed: `balance.sh --check` was red. C-496 (4 newcomer encounters, village/forest tags) and SIM-133 (a new card line)
+    both skipped it. The diff is broad but rng-shaped (new encounters reshuffle exploration rolls: road encounters,
+    injuries, stage days move both ways; no deaths, no lost sect gates); hints player first_gear 4/10 -> 7/10 and fewer
+    unactable "Rise to Inner Disciple" goal rows (74 -> 44) plausibly SIM-133's. Refreshed the baseline.
+  - Fixed: SIM-131's clause printed "odds 0 in 100" (seen for a weak Azure member); now "odds under 1 in 100". Its test only
+    asserted the clause when odds happened to be < 0.10; now asserts that precondition. Doc comment matched to the text.
+  - Fixed: C-496's Stag Sign success text promised "a cast antler tine" but pays a Hill Dog Fang; text now names the fang.
+  - Checked: SIM-133's training line only fills card slot 2 when no friend/urgent line holds the first two, is "" within
+    30 days of the contest and for rogues; probed an Azure outer disciple: no duplicate mission line on the card. WU-723's
+    fold uses route_days and only applies with tasks away from Qingshi. GFX-386's yard validator and props (sack draws
+    via the default branch). GFX-388's pools avoid fighter columns (tested). GFX-385's crags are not in GroundCache.
+  - Notes (not filed): SIM-131's clause uses today=0 and no `people`, so a later-year/rival foe is not counted (same as the
+    rest of `_sect_hint`). GFX-383 moved the field hoe into the village-only fence branch, so fields outside a `yards`
+    region (or wider than 100 px) no longer draw a hoe. GFX renders not re-viewed by me.

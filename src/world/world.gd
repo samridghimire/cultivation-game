@@ -527,8 +527,8 @@ func _refresh_lecture_scene() -> void:
 		var asz := _vec(abode.get("size", [80, 60]))
 		avoid.append(Rect2(_vec(abode.get("pos", [0, 0])) - asz / 2.0, asz))
 	var named_here: Array[Vector2] = []
-	for sid: String in _named_stands():  # GFX-401: nobody sits on a named person or their plate
-		named_here.append(_named_stands()[sid])
+	for stand: Vector2 in _named_stands().values():  # GFX-401: nobody sits on a named person or their plate ([REVIEW] settled once)
+		named_here.append(stand)
 	avoid.append_array(LectureHallScene.stand_keepouts(named_here))
 	var mate_id := Sects.lecture_mate(GameState.player, GameState.data, GameState.npcs, GameState.world_flags)
 	var mate_name: String = GameState.npcs[mate_id].name if mate_id != "" else ""
