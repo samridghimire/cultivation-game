@@ -107,3 +107,17 @@ func test_wide_murky_patches() -> void:
 		if (pool["rect"] as Rect2).size.x >= 62.0:
 			wide += 1
 	assert_true(wide >= 4, "4+ wide patches, got %d" % wide)
+
+
+func test_pool_rims_are_broken_and_outside() -> void:
+	var region := _bone_marsh()
+	var f := Scenery.marsh_features(hash("withered_bone_marsh|marsh"), Vector2(1600, 1000), Scenery.marsh_keepouts(region))
+	for pool: Dictionary in f["pools"]:
+		var pts: PackedVector2Array = pool["pts"]
+		var c: Vector2 = pool["center"]
+		var s := hash(str(pool["rect"]))
+		var rim := Scenery.pool_rim(pts, c, s)
+		assert_eq(rim.size(), Scenery.pool_rim(pts, c, s).size(), "rim deterministic")
+		assert_true(rim.size() > 0 and rim.size() < pts.size(), "rim is broken, not a full ring: %d of %d" % [rim.size(), pts.size()])
+		for t: Dictionary in rim:
+			assert_true((t["pos"] as Vector2).distance_to(c) > 5.0, "tuft outside the water centre")

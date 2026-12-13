@@ -871,6 +871,10 @@ func _build_decor() -> void:
 	_market_dress = Scenery.market_props(_region, map_size) if _region.get("map", {}).has("market") else {}
 	if str(_region.get("map", {}).get("ground_style", "")) == "bog":
 		_marsh = Scenery.marsh_features(hash(GameState.current_region + "|marsh"), map_size, Scenery.marsh_keepouts(_region, _gate_keepouts()))
+		var rim: Array[Dictionary] = []  # GFX-395: broken reed/mud rims on the pools
+		for pool: Dictionary in _marsh.get("pools", []):
+			rim.append_array(Scenery.pool_rim(pool["pts"], pool["center"], hash(str(pool["rect"]))))
+		_marsh["rim"] = rim
 	_edge = Scenery.edge_props(_region, map_size)
 	_crags = Scenery.high_crags(_region)
 	_peak = PeakDressing.layout(_region)
@@ -2476,6 +2480,19 @@ func _draw_marsh_life(map: Dictionary) -> void:
 		reed_col = Color("a8683a")
 	elif gs == "Winter":
 		reed_col = Color("9a9a68")
+	for rt: Dictionary in _marsh.get("rim", []):  # GFX-395: mud lumps and reed tufts ringing the pools (Autumn tawny, Winter snowed)
+		var rp: Vector2 = rt["pos"]
+		if bool(rt["mud"]):
+			draw_circle(rp, 3.0, Color("5a6068") if winter else Color("2e3524"))
+			draw_circle(rp + Vector2(-1, -1), 1.5, Color("e8eef4") if winter else Color("3d452f"))
+			continue
+		var rh: float = rt["h"]
+		var rl: float = rt["lean"]
+		draw_line(rp, rp + Vector2(rl, -rh), reed_col, 1.0)
+		draw_line(rp + Vector2(2, 0), rp + Vector2(2 - rl, -rh * 0.7), reed_col.darkened(0.15), 1.0)
+		draw_line(rp + Vector2(-2, 0), rp + Vector2(-2 + rl * 1.5, -rh * 0.6), reed_col.lightened(0.1), 1.0)
+		if winter:
+			draw_rect(Rect2(rp + Vector2(rl - 1.5, -rh - 1.0), Vector2(4, 2)), Color("f4f8ff"))
 	for f: Dictionary in _marsh.get("fringe", []):
 		var fb: Vector2 = f["pos"]
 		var fh: float = f["h"]

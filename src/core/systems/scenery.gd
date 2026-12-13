@@ -2991,6 +2991,32 @@ static func _under_any(p: Vector2, rects: Array[Rect2]) -> bool:
 	return false
 
 
+## GFX-395: a broken rim of reed tufts and mud lumps around one marsh pool (`pts` around `center`). Seeded, never a closed ring:
+## 2-3 gaps of about a fifth of the circle each are left bare. Returns [{"pos": Vector2, "h": float, "lean": float, "mud": bool}];
+## every entry lies just outside the pool outline (1.12-1.3 x its radius).
+static func pool_rim(pts: PackedVector2Array, center: Vector2, rim_seed: int) -> Array[Dictionary]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rim_seed
+	var gaps: Array[Vector2] = []  # [start angle fraction, length fraction]
+	var gap_n := rng.randi_range(2, 3)
+	for g in gap_n:
+		gaps.append(Vector2((float(g) + rng.randf_range(0.0, 0.4)) / float(gap_n), rng.randf_range(0.12, 0.2)))
+	var out: Array[Dictionary] = []
+	var n := pts.size()
+	for i in n:
+		var f := float(i) / float(maxi(n, 1))
+		var in_gap := false
+		for g: Vector2 in gaps:
+			if fposmod(f - g.x, 1.0) < g.y:
+				in_gap = true
+		if in_gap or rng.randf() < 0.3:
+			continue
+		var at := center + (pts[i] - center) * rng.randf_range(1.12, 1.3)
+		var mud := rng.randf() < 0.35
+		out.append({"pos": at, "h": rng.randf_range(7.0, 13.0) if not mud else 0.0, "lean": rng.randf_range(-3.0, 3.0), "mud": mud})
+	return out
+
+
 ## GFX-125: shallow pools, reed clumps and lily pads of a bog region's ground. Pure and seeded: the same seed and size
 ## give the same output, and no pool or clump touches a keepout rect (roads, places, landmarks, arrival ring).
 ## Returns {"pools": [{"pts": PackedVector2Array, "center": Vector2, "rect": Rect2, "lilies": Array[Dictionary]}],
