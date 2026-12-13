@@ -176,3 +176,32 @@ func test_common_pills_have_distinct_icons() -> void:
 		var sig := "%s|%s" % [e.get("path"), str(e.get("icon_tint", "")).to_lower()]
 		assert_true(not seen.has(sig), id + " shares its icon with " + str(seen.get(sig, "")))
 		seen[sig] = id
+
+
+func _icon_key(id: String) -> String:
+	for key: String in ["icon_" + id, "icon_" + ItemIcon.kind_of(data().items[id])]:
+		if Sprites.texture(key) != null:
+			return key
+	return ""
+
+
+## GFX-398: hides, pelts and fangs no longer show the generic feather frame.
+func test_materials_do_not_show_the_feather() -> void:
+	var feather: Texture2D = Sprites.texture("icon_beast_material")
+	for id: String in data().items:
+		var low := id.to_lower()
+		if low.contains("hide") or low.contains("pelt") or low.contains("fang") or low.contains("talon"):
+			if data().items[id].has("equip"):
+				continue
+			var key := _icon_key(id)
+			assert_true(key != "", id + " has an icon")
+			if feather != null:
+				assert_true(Sprites.texture(key) != feather, id + " is not the feather")
+
+
+func test_starter_spoils_have_icons() -> void:
+	for foe: String in ["wild_boar", "mist_wolf", "hill_dog", "bog_leech_swarm"]:
+		var items: Dictionary = (data().enemies[foe].rewards as Dictionary).get("items", {}) if data().enemies.has(foe) else {}
+		for id: String in items:
+			assert_true(data().items.has(id), id)
+			assert_true(_icon_key(id) != "", id + " icon key exists")
