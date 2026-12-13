@@ -219,6 +219,9 @@ static func validate_sheets(data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	var allowed: Array = data.get("npc_allowed_sheets", []) as Array
 	var pools: Dictionary = data.get("npc_pools", {}) as Dictionary
+	for m: Variant in data.get("masked_sheets", []) as Array:
+		if not allowed.has(str(m)):
+			errors.append("masked_sheets: %s is not in npc_allowed_sheets" % m)
 	for region: String in pools:
 		for sheet: Variant in pools[region] as Array:
 			if not allowed.has(str(sheet)):
@@ -348,7 +351,29 @@ static func pool_pick(region: String, npc_id: String) -> String:
 	var sheets := pool(region)
 	if sheets.is_empty():
 		return ""
+	if not region.begins_with("sect_"):
+		sheets = mortal_sheets(sheets)
+		if sheets.is_empty():
+			sheets = mortal_sheets(pool("qingshi_village"))
+		if sheets.is_empty():
+			return ""
 	return str(sheets[absi(npc_id.hash()) % sheets.size()])
+
+
+## GFX-409: data/sprites.json "masked_sheets": folders only named NPCs and sect members may draw.
+static func masked_sheets() -> Array:
+	_ensure()
+	return _data.get("masked_sheets", []) as Array
+
+
+## GFX-409: `sheets` without the masked/red/orange-skinned folders (what a mortal villager may draw).
+static func mortal_sheets(sheets: Array) -> Array:
+	var masked := masked_sheets()
+	var out: Array = []
+	for s: Variant in sheets:
+		if not masked.has(str(s)):
+			out.append(s)
+	return out
 
 
 ## GFX-320: the sheet a member of `sect_id` draws (pool "sect_<id>", same id, same sheet), "" when the sect has none.

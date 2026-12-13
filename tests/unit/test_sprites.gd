@@ -458,3 +458,17 @@ func test_qingshi_trees_have_no_orange_trunk() -> void:
 			for x in img.get_width():
 				var c := img.get_pixel(x, y)
 				assert_false(c.a > 0.5 and c.to_html(false) == "e46d3a", "%s has orange pixel at %d,%d" % [season, x, y])
+
+
+func test_gfx409_mortal_villagers_never_draw_masked_sheets() -> void:
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))
+	var masked: Array = parsed["masked_sheets"]
+	assert_true(masked.has("Villager2"))
+	assert_true(masked.size() >= 5)
+	assert_eq(Sprites.validate_sheets(parsed), [] as Array[String])
+	for region: String in parsed["npc_pools"]:
+		if region.begins_with("sect_"):
+			continue
+		for i in 60:
+			var sheet := Sprites.pool_pick(region, "npc_%d" % i)
+			assert_true(sheet != "" and not masked.has(sheet), "%s npc_%d -> %s" % [region, i, sheet])
