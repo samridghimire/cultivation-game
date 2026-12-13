@@ -525,6 +525,10 @@ func _refresh_lecture_scene() -> void:
 	for abode: Dictionary in _region.get("abodes", []):
 		var asz := _vec(abode.get("size", [80, 60]))
 		avoid.append(Rect2(_vec(abode.get("pos", [0, 0])) - asz / 2.0, asz))
+	var named_here: Array[Vector2] = []
+	for sid: String in _named_stands():  # GFX-401: nobody sits on a named person or their plate
+		named_here.append(_named_stands()[sid])
+	avoid.append_array(LectureHallScene.stand_keepouts(named_here))
 	var mate_id := Sects.lecture_mate(GameState.player, GameState.data, GameState.npcs, GameState.world_flags)
 	var mate_name: String = GameState.npcs[mate_id].name if mate_id != "" else ""
 	_lecture_scene.setup(true, GameState.data.sects[String(GameState.player.sect["id"])], hall, blockers, map_size, not MotionFx.reduced() and bool(Settings.get_value("ambient_effects")), mate_id, mate_name, avoid)

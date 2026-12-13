@@ -58,6 +58,15 @@ static func layout(hall: Rect2, map_size: Vector2, blockers: Array[Vector2] = []
 	return _build(centre, bounds, blockers)
 
 
+## GFX-401: keep-out rects for named people standing at `stands`: the figure and the name plate above it, so the
+## mat and seats never sit on a named NPC or under their plate. Pass them in `avoid`.
+static func stand_keepouts(stands: Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for p: Vector2 in stands:
+		out.append(Rect2(p + Vector2(-34.0, -52.0), Vector2(68.0, 66.0)))
+	return out
+
+
 ## True when neither the mat nor a seat (with a margin) touches an `avoid` rect.
 static func _clear_of(lay: Dictionary, avoid: Array[Rect2]) -> bool:
 	for r in avoid:

@@ -149,3 +149,16 @@ func test_mate_plate_inside_view_and_off_place_label() -> void:  # WU-699
 	assert_false(r2.intersects(label), "plate moved off the place label")
 	var r3 := LectureHallScene.plate_rect_for(Vector2(600, 400), view, [])
 	assert_eq(r3.position, Vector2(540, 412))
+
+
+func test_lecture_keeps_off_named_npc_stands() -> void:  # GFX-401
+	var hall := Rect2(900, 675, 160, 110)
+	var map := Vector2(1600, 1000)
+	var stands: Array[Vector2] = [Vector2(1200, 700), Vector2(1140, 590)]  # Bai Qingwu and Patriarch Lin's work spots
+	var lay := LectureHallScene.layout(hall, map, [], LectureHallScene.stand_keepouts(stands))
+	assert_eq((lay["seats"] as Array).size(), 4)
+	for p: Vector2 in lay["seats"]:
+		for s in stands:
+			assert_true(p.distance_to(s) >= 28.0, "a seat is %s px from a named NPC" % p.distance_to(s))
+	for s in stands:
+		assert_false((lay["mat"] as Rect2).grow(14.0).has_point(s))
