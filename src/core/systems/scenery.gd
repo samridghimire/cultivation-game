@@ -20,7 +20,7 @@ const TREE_KINDS: PackedStringArray = ["round", "pine", "willow", "dead", "bambo
 const MAX_CLUSTERS := 12
 const CLUSTER_RADIUS := 60.0
 ## Decor keys beyond DEFAULTS' counts and colours.
-const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead"]
+const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring"]
 ## map.decor.undergrowth_kinds (GFX-144): weights for what grows under groves (filler kinds; logs always come on top).
 const UNDERGROWTH_KINDS: PackedStringArray = ["fern", "bush", "mushroom", "reed", "stone"]
 const DEFAULT_UNDERGROWTH := {"fern": 6.0, "bush": 4.0}
@@ -33,6 +33,8 @@ const GROVE_GAP := 40.0
 ## groves' undergrowth grows round them; the world draws one merged shadow per mass.
 const MAX_CANOPY_MASSES := 20
 const CANOPY_RADIUS := 85.0
+## map.decor.rock_ring (GFX-400): rocks keep this many px clear of every place and path rect (opt-in; 0 = the usual clearance).
+const MAX_ROCK_RING := 120.0
 ## map.decor.rock_clusters (GFX-053): boulder groups of 3-6 rocks in 2-3 sizes, seeded before the scatter.
 const MAX_ROCK_CLUSTERS := 12
 const ROCK_CLUSTER_RADIUS := 45.0
@@ -95,13 +97,15 @@ static func place(region: Dictionary, rng: RandomNumberGenerator) -> Array[Dicti
 				_place_canopy_mass(out, cfg, color, size, blocked, spots, rng, grove_centres, m)
 			for c in clampi(int(cfg.get("clusters", 0)), 0, MAX_CLUSTERS):
 				budget -= _place_clump(out, cfg, color, budget, size, blocked, spots, rng)
+		var kind_blocked := blocked
 		if kind == "rock":
+			kind_blocked = blocked + rock_ring_rects(region, float(cfg.get("rock_ring", 0.0)))
 			for c in clampi(int(cfg.get("rock_clusters", 0)), 0, MAX_ROCK_CLUSTERS):
-				budget -= _place_rock_group(out, cfg, color, budget, size, blocked, spots, rng)
+				budget -= _place_rock_group(out, cfg, color, budget, size, kind_blocked, spots, rng)
 		for i in budget:
 			for attempt in TRIES:
 				var pos := Vector2(rng.randf_range(EDGE, size.x - EDGE), rng.randf_range(EDGE, size.y - EDGE))
-				if is_clear(pos, blocked, spots):
+				if is_clear(pos, kind_blocked, spots):
 					out.append(_decor_item(kind, pos, color, cfg, rng))
 					break
 	var rows := clampi(int(cfg.get("edge_belt", 0)), 0, MAX_EDGE_BELT)
@@ -483,6 +487,21 @@ static func _place_rock_group(out: Array[Dictionary], cfg: Dictionary, color: Co
 				placed += 1
 				break
 	return placed
+
+
+## GFX-400: place and path rects grown by `ring` px (empty when ring <= 0); rocks avoid them.
+static func rock_ring_rects(region: Dictionary, ring: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if ring <= 0.0:
+		return out
+	for r in region.get("map", {}).get("paths", []):
+		out.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])).grow(ring))
+	for p: Dictionary in region.get("places", []) + region.get("abodes", []):
+		var pos: Array = p.get("pos", [0, 0])
+		var sz: Array = p.get("size", [64, 64])
+		var size := Vector2(float(sz[0]), float(sz[1]))
+		out.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - size / 2.0, size).grow(ring))
+	return out
 
 
 ## Paths grown by PATH_CLEARANCE, places and abodes grown by CLEARANCE (both are centered on pos).
@@ -2246,6 +2265,9 @@ static func validate(data: GameData) -> PackedStringArray:
 			elif key == "canopy_masses":
 				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 0 or int(decor[key]) > MAX_CANOPY_MASSES:
 					errors.append("Region '%s' map.decor.canopy_masses must be 0-%d" % [region["id"], MAX_CANOPY_MASSES])
+			elif key == "rock_ring":
+				if not (decor[key] is float or decor[key] is int) or float(decor[key]) < 0.0 or float(decor[key]) > MAX_ROCK_RING:
+					errors.append("Region '%s' map.decor.rock_ring must be 0-%d" % [region["id"], int(MAX_ROCK_RING)])
 			elif key == "rock_clusters":
 				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 0 or int(decor[key]) > MAX_ROCK_CLUSTERS:
 					errors.append("Region '%s' map.decor.rock_clusters must be 0-%d" % [region["id"], MAX_ROCK_CLUSTERS])

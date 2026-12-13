@@ -1405,3 +1405,28 @@ func test_winter_landmark_pines_recolour_roots() -> void:
 	for key: String in sprites:
 		if key.begins_with("landmark_pine_") and key.ends_with("_winter"):
 			assert_true((sprites[key] as Dictionary).has("recolor"), "%s has no recolor" % key)
+
+
+func test_azure_peak_rocks_are_few_and_keep_a_ring() -> void:
+	var d := GameData.load_from_dir()
+	var region: Dictionary = d.regions["azure_peak"]
+	var cfg := Scenery.settings(region)
+	assert_true(int(cfg["rocks"]) <= 10 and int(cfg["rock_clusters"]) <= 5, "gravel cut back")
+	var ring := Scenery.rock_ring_rects(region, 48.0)
+	assert_true(ring.size() > 0)
+	for seed_value in [1, 7, 21]:
+		var rocks := 0
+		for it in Scenery.place(region, seeded_rng(seed_value)):
+			if it["kind"] != "rock":
+				continue
+			rocks += 1
+			for r in ring:
+				assert_false(r.has_point(it["pos"]), "rock within 48 px of a place or path")
+		assert_true(rocks <= 10, "rock count within the budget")
+
+
+func test_rock_ring_is_opt_in_and_validated() -> void:
+	assert_eq(Scenery.rock_ring_rects(_region(), 0.0).size(), 0)
+	var d := GameData.new()
+	d.regions = {"bad": {"id": "bad", "map": {"decor": {"rock_ring": 500}}}}
+	assert_eq(Scenery.validate(d).size(), 1)
