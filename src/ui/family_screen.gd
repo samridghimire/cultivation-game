@@ -16,7 +16,7 @@ const RANK_WORDS := {"wife": "Wife", "concubine": "Concubine", "dao_companion": 
 
 var _list: VBoxContainer
 var _name: Label
-var _portrait: TextureRect
+var _portrait: PortraitBox
 var _relation: Label
 var _info: Label
 var _actions: HBoxContainer
@@ -47,15 +47,9 @@ func _init() -> void:
 	details.custom_minimum_size = Vector2(480, 0)
 	details.add_theme_constant_override("separation", 8)
 	columns.add_child(details)
-	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", UIStyle.panel_style())
-	_portrait = TextureRect.new()
-	_portrait.custom_minimum_size = Vector2(PixelFigure.SIZE * 5)
-	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	frame.add_child(_portrait)
+	_portrait = PortraitBox.new(PortraitBox.SCALE)  # WU-725: the pack face in its frame, else the figure
 	var framed := CenterContainer.new()
-	framed.add_child(frame)
+	framed.add_child(_portrait)
 	details.add_child(framed)
 	_name = UIStyle.label("", 20, UIStyle.ACCENT)
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -154,6 +148,18 @@ static func look_of(person: CharacterData) -> Dictionary:
 	return look
 
 
+## WU-725: the pack face of a relative (same pick as every other card), null for the placeholder figure.
+static func face_of(person: CharacterData) -> Texture2D:
+	var tex: Texture2D = NPC_SCRIPT.face_for_id(person.id)
+	return tex if PortraitBox.is_face(tex) else null
+
+
+## WU-725: what the detail box shows: the pack face, else the figure frame.
+static func portrait_of(person: CharacterData) -> Texture2D:
+	var face := face_of(person)
+	return face if face != null else PixelFigure.frame(look_of(person), "down", 0)
+
+
 ## The figure of `person` scaled `zoom`x (nearest) for button icons.
 static func figure_texture(person: CharacterData, zoom: int) -> Texture2D:
 	var img := PixelFigure.frame(look_of(person), "down", 0).get_image()
@@ -213,10 +219,11 @@ func _rebuild() -> void:
 			var person: CharacterData = people[id]
 			var b := UIStyle.button(person.name, _select.bind(String(id)))
 			UIStyle.style_list_row(b)  # GFX-372
-			b.icon = figure_texture(person, 2)
+			var face := face_of(person)
+			b.icon = face if face != null else figure_texture(person, 2)  # WU-725
 			b.expand_icon = false
-			b.add_theme_constant_override("icon_max_width", PixelFigure.SIZE.x * 2)
-			b.custom_minimum_size.y = PixelFigure.SIZE.y * 2 + 4
+			b.add_theme_constant_override("icon_max_width", face.get_width() if face != null else PixelFigure.SIZE.x * 2)
+			b.custom_minimum_size.y = (face.get_height() if face != null else PixelFigure.SIZE.y * 2) + 4
 			var tag := UIStyle.label(row_tag(person, data), 13, Color(0.65, 0.65, 0.65))
 			tag.name = "Tag"
 			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -257,12 +264,12 @@ func _show_details() -> void:
 	_name.visible = person != null
 	_info.visible = person != null
 	_relation.visible = person != null
-	_portrait.get_parent().get_parent().visible = person != null
+	_portrait.visible = person != null
 	if person == null:
 		return
 	_name.text = person.name
 	_relation.text = "%s, age %d" % [relation_word(p, person), person.age_years()]
-	_portrait.texture = PixelFigure.frame(look_of(person), "down", 0)
+	_portrait.set_portrait(portrait_of(person))
 	_portrait.modulate = Color.WHITE if person.alive else Color(1, 1, 1, 0.5)
 	_info.text = "\n".join(person_lines(p, person, data, GameState.npcs, GameState.npc_favor, GameState.clan))
 	if not person.alive:

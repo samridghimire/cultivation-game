@@ -181,3 +181,29 @@ func _list_scroll(node: Node) -> ScrollContainer:
 	for n in node.find_children("*", "ScrollContainer", true, false):
 		return n
 	return null
+
+
+## WU-725: every family row has an icon, a pack face when the person has one; the detail box is a framed PortraitBox.
+func test_family_rows_use_pack_faces_or_fallback() -> void:
+	var gs: Node = _root().get_node("GameState")
+	var me := new_character()
+	gs.start_session(me)
+	var c: CharacterData = gs.player
+	var wife := Npcs.spawn(gs.npcs, gs.data, seeded_rng(40), {"gender": "female", "region": gs.current_region})
+	wife.age_days = 25 * Calendar.DAYS_PER_YEAR
+	Family.marry(c, wife, "wife")
+	var screen := FamilyScreen.new()
+	_root().add_child(screen)
+	screen.open()
+	var row := screen._list.get_node(NodePath(wife.id)) as Button
+	assert_true(row.icon != null, "row has an icon")
+	var face := FamilyScreen.face_of(wife)
+	if face != null:
+		assert_true(PortraitBox.is_face(row.icon), "pack face on the row")
+	assert_true(screen._portrait is PortraitBox)
+	assert_true(screen._portrait.visible, "detail portrait shown")
+	var tex := FamilyScreen.portrait_of(wife)
+	assert_true(tex != null, "face or documented figure fallback")
+	screen.close()
+	screen.free()
+	gs.end_session()

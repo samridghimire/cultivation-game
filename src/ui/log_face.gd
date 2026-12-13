@@ -7,6 +7,8 @@ extends RefCounted
 const MARK_OPEN := "\u0001"
 const MARK_CLOSE := "\u0002"
 const SIZE := 16
+## WU-725: a pack face (38x38) shrinks by an integer 2x to this chip size; a person without one keeps the SIZE head.
+const FACE_SIZE := 19
 
 static var _cache: Dictionary = {}  ## WU-657: "npc id|look hash" -> head texture, so a log rebuild reuses it
 
@@ -33,6 +35,13 @@ static func texture(npc_id: String) -> Texture2D:
 	var key := "%s|%d" % [npc_id, look.hash()]  # a changed look is a new key
 	if _cache.has(key):
 		return _cache[key]
+	var face := preload("res://src/world/interactables/npc.gd").face_for_id(npc_id)
+	if face != null and PortraitBox.is_face(face):
+		var fimg := face.get_image()
+		fimg.resize(FACE_SIZE, FACE_SIZE, Image.INTERPOLATE_NEAREST)
+		var ftex := ImageTexture.create_from_image(fimg)
+		_cache[key] = ftex
+		return ftex
 	var full := PixelFigure.frame(look, "down", 0)
 	var img := full.get_image().get_region(Rect2i(0, 0, mini(full.get_width(), SIZE), mini(full.get_height(), SIZE)))
 	var tex := ImageTexture.create_from_image(img)
@@ -40,7 +49,7 @@ static func texture(npc_id: String) -> Texture2D:
 	return tex
 
 
-## A SIZE x SIZE face control for `npc_id`, or null when there is no face.
+## A chip-sized face control for `npc_id`, or null when there is no face.
 static func face_rect(npc_id: String) -> TextureRect:
 	var tex := texture(npc_id)
 	if tex == null:
@@ -51,7 +60,7 @@ static func face_rect(npc_id: String) -> TextureRect:
 	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	r.custom_minimum_size = Vector2(SIZE, SIZE)
+	r.custom_minimum_size = tex.get_size()
 	r.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	return r
 
@@ -65,6 +74,6 @@ static func append(label: RichTextLabel, line: String) -> void:
 	var parts := decode(line)
 	var tex: Texture2D = texture(String(parts["npc"])) if parts["npc"] != "" else null
 	if tex != null:
-		label.add_image(tex, SIZE, SIZE)
+		label.add_image(tex, int(tex.get_width()), int(tex.get_height()))
 		label.append_text(" ")
 	label.append_text(String(parts["text"]))
