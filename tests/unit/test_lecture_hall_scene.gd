@@ -162,3 +162,33 @@ func test_lecture_keeps_off_named_npc_stands() -> void:  # GFX-401
 			assert_true(p.distance_to(s) >= 28.0, "a seat is %s px from a named NPC" % p.distance_to(s))
 	for s in stands:
 		assert_false((lay["mat"] as Rect2).grow(14.0).has_point(s))
+
+
+func test_every_sect_court_seats_keep_28px_off_npc_spots() -> void:  # GFX-410
+	var data := GameData.load_from_dir()
+	var checked := 0
+	for sid: String in data.sects:
+		var rid := Sects.home_region(data, sid)
+		var region: Dictionary = data.regions.get(rid, {})
+		if region.is_empty():
+			continue
+		var c := CharacterData.new()
+		c.sect = {"id": sid, "rank": 0, "contribution": 0}
+		var place: Dictionary = {}
+		for pl: Dictionary in region.get("places", []):
+			if SectCourt.drill_sect_id(pl, rid, data.sects) == sid:
+				place = pl
+		if place.is_empty():
+			continue
+		var sz := Vector2(float((place.get("size", [64, 64]) as Array)[0]), float((place.get("size", [64, 64]) as Array)[1]))
+		var pos := Vector2(float((place["pos"] as Array)[0]), float((place["pos"] as Array)[1]))
+		var spots: Array[Vector2] = []
+		for sp: Array in region.get("npc_spots", []):
+			spots.append(Vector2(float(sp[0]), float(sp[1])))
+		var map := Vector2(float((region["size"] as Array)[0]), float((region["size"] as Array)[1])) if region.has("size") else Vector2(1600, 1000)
+		var lay := LectureHallScene.layout(Rect2(pos - sz / 2.0, sz), map, spots, [])
+		for p: Vector2 in lay["seats"]:
+			for s in spots:
+				assert_true(p.distance_to(s) >= 28.0, "%s: a seat is %s px from an npc spot" % [sid, p.distance_to(s)])
+		checked += 1
+	assert_true(checked >= 3, "all three sect courts checked")
