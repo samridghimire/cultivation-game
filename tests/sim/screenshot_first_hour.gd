@@ -18,6 +18,7 @@ extends SceneTree
 ## WU-640: `-- --reduce-motion` turns the reduce_motion setting on for any shot.
 ## GFX-262: `-- --friend-rose=<npc_id>` plays the friend's light column in their region: friend_rose.png.
 ## WU-655: `--friend-news-far=<npc_id>` queues that friend's news and opens the journal page from azure_peak: friend_news_far.png.
+## GFX-404: `--family` gives the player a spouse, two children and a parent (tests/sim/family_shot_setup.gd) and renders family_screen.png.
 ## WU-654: `--log-faces` posts face and no-face log rows (one wrapped) and renders log_faces_hud.png and log_faces_screen.png.
 ## WU-652: `--home-letter` shows a home-news letter with "Travel home (10 days)": letter_home.png.
 ## WU-659: `--outing` shows the outing summary card (3 items and a sect-mate): outing_card.png.
@@ -622,6 +623,15 @@ func _start() -> void:
 				(hud.get("_friend_thanks_card") as Control).call("open", tid, String(gs.data.npcs[tid].get("name", tid)), "spirit_herb")
 				hud.call("_update_modal"), "close": func() -> void: (hud.get("_friend_thanks_card") as Control).visible = false})
 			special = true
+	if OS.get_cmdline_user_args().has("--family"):  # GFX-404: the family screen with a spouse, two children and a parent
+		var fam_ids: Dictionary = load("res://tests/sim/family_shot_setup.gd").setup(gs)
+		var fscreen: Control = hud.get("_screens")["toggle_family"]
+		shots.append({"name": "family_screen", "open": func() -> void:
+			hud.get("_banner").visible = false
+			fscreen.open()
+			(fscreen as Object).call("_select", fam_ids["son"])
+			hud.call("_update_modal"), "close": fscreen.close})
+		special = true
 	if OS.get_cmdline_user_args().has("--log-faces"):  # WU-654: face rows in the HUD log and the message log
 		var lscreen: Control = hud.get("_screens")["toggle_message_log"]
 		var post_rows: Callable = func() -> void:

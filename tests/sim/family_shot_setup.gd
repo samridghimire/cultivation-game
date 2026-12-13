@@ -1,0 +1,24 @@
+extends RefCounted
+## GFX-404: builds the family the `--family` screenshot flag shows (a spouse, two children of different ages and a parent)
+## through the same Family/Npcs calls a save would hold. Static so a unit test can run it headless.
+
+
+## Returns the ids by role: {"spouse", "parent", "son", "daughter"}. `gs` is the GameState node (session started).
+static func setup(gs: Node) -> Dictionary:
+	var c: CharacterData = gs.player
+	var wife := Npcs.spawn(gs.npcs, gs.data, _rng(11), {"gender": "female", "age_years": 28, "region": gs.current_region})
+	Family.marry(c, wife, "wife")
+	var son := Npcs.spawn(gs.npcs, gs.data, _rng(12), {"gender": "male", "age_years": 7, "region": gs.current_region})
+	var daughter := Npcs.spawn(gs.npcs, gs.data, _rng(13), {"gender": "female", "age_years": 2, "region": gs.current_region})
+	var father := Npcs.spawn(gs.npcs, gs.data, _rng(14), {"gender": "male", "age_years": 55, "region": gs.current_region})
+	for kid in [son, daughter]:
+		kid.parents = [c.id, wife.id] as Array[String]
+	c.children.append_array([son.id, daughter.id])
+	c.parents = [father.id] as Array[String]
+	return {"spouse": wife.id, "parent": father.id, "son": son.id, "daughter": daughter.id}
+
+
+static func _rng(seed_value: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_value
+	return r
