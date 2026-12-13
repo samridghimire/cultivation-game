@@ -9624,7 +9624,7 @@ func test_realm_errand_hint_here_and_away() -> void:
 	c.add_item("qi_condensing_grass", 3)
 	var text := Guidance.realm_errand_hint(c, d, {}, "qingshi_village", 10)
 	assert_eq(text, "Elder Mo has a task for a Foundation Establishment cultivator: fetch herbs for his tea.")
-	var away := Guidance.realm_errand_hint(c, d, {"mo_tea_herbs_done": true}, "qingshi_village", 10)
+	var away := Guidance.realm_errand_hint(c, d, {"mo_tea_herbs_done": true, "qian_debtor_done": true}, "qingshi_village", 10)  # C-503: Qian has one too
 	assert_eq(away, "Bai Qingwu has a task for a Foundation Establishment cultivator: drive the elk off her terraces (Azure Peak, 10 days away).")
 
 
@@ -9636,7 +9636,7 @@ func test_realm_errand_hint_item_source_tail() -> void:
 func test_realm_errand_hint_gates() -> void:
 	var d := data()
 	assert_eq(Guidance.realm_errand_hint(_qr(2, 0), d, {}, "qingshi_village", 10), "", "not at Qi Refining")
-	assert_eq(Guidance.realm_errand_hint(_foundation(), d, {"mo_tea_herbs_done": true, "bai_elk_done": true}, "qingshi_village", 10), "", "silent when both done")
+	assert_eq(Guidance.realm_errand_hint(_foundation(), d, {"mo_tea_herbs_done": true, "bai_elk_done": true, "qian_debtor_done": true}, "qingshi_village", 10), "", "silent when all done")
 	assert_eq(Guidance.realm_errand_hint(_foundation(), d, {}, "qingshi_village", -1), "", "needs today")
 
 

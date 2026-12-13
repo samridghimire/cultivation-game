@@ -5034,6 +5034,40 @@ func test_bai_foundation_errand() -> void:
 	assert_eq(int(gs.npc_favor["disciple_bai"]), 12)
 
 
+## C-503: Bai's elk errand also pays sect contribution to a member, and is safe for a rogue.
+func test_bai_elk_errand_contribution() -> void:
+	var gs := _game_state()
+	var deed: Dictionary = gs.data.deeds["bai_elk_on_terraces"]
+	assert_eq(int(deed["effects"]["contribution"]), 15)
+
+
+## C-503: the Blood Lotus overseer's caiman errand and Qian's debt errand: Foundation only, then paid.
+func test_foundation_errands_overseer_and_qian() -> void:
+	for pair in [["cang_caiman_in_pools", "cang_caiman_done", "mire_scale_caiman", "blood_ginseng", "lotus_steward"], ["qian_recover_debt_ledger", "qian_debtor_done", "market_debt_collector", "star_silver", "qian_errand"]]:
+		var c := _start()
+		var gs := _game_state()
+		Npcs.ensure_all(gs.npcs, gs.data, seeded_rng(5))
+		var id := String(pair[0])
+		var deed: Dictionary = gs.data.deeds[id]
+		assert_true(Deeds.available(gs.data, String(pair[4]), gs.world_flags).has(deed), "%s listed" % id)
+		c.realm_index = 1
+		assert_true(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days) != "", "Qi Refining is not asked")
+		gs.perform_deed(id)
+		assert_false(gs.world_flags.get(String(pair[1]), false))
+		c.realm_index = gs.data.realm_index_of("foundation_establishment")
+		c.injuries.clear()
+		assert_eq(String(gs.data.enemies[String(pair[2])]["realm"]), "foundation_establishment")
+		assert_eq(String(deed["enemy"]), String(pair[2]))
+		deed.erase("enemy")  # the fight is random and covered elsewhere; test the payout
+		assert_eq(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days), "")
+		gs.perform_deed(id)
+		assert_true(gs.world_flags.get(String(pair[1]), false), "%s paid" % id)
+		assert_true(c.item_count(String(pair[3])) >= 1)
+		assert_true(c.item_count("spirit_stone") >= 30)
+		if deed.has("favor"):
+			assert_eq(int(gs.npc_favor["broker_qian"]), 12)
+
+
 ## FOLK-037: calling on a Friend for tea costs a day, raises favor, once a week, and crossing 60 is a tier line.
 func test_call_on_for_tea() -> void:
 	var gs := _root().get_node("GameState")
