@@ -197,7 +197,7 @@ func test_gfx004_npc_mapping_files_and_pool() -> void:
 		var t := Sprites.texture("npc_%s_down" % id)
 		assert_true(t != null, id)
 		assert_eq(Sprites.frame_count("npc_%s_down" % id), 4)
-		seen[(t as AtlasTexture).atlas.resource_path] = true
+		seen[Sprites.sheet_id(t as AtlasTexture)] = true
 	assert_eq(seen.size(), 4)  # no two named NPCs share a sheet
 	assert_eq(Sprites.pool_pick("qingshi_village", "npc_77"), Sprites.pool_pick("qingshi_village", "npc_77"))
 	assert_eq(Sprites.pool_pick("no_such_region", "npc_77"), "")
@@ -419,7 +419,7 @@ func test_gfx338_every_npc_has_named_sheet_and_face() -> void:
 		assert_eq(Sprites.frame_count("npc_%s_down" % id), 4)
 		assert_true(Sprites.texture("npc_%s_idle_down" % id) != null and Sprites.texture("npc_%s_attack_down" % id) != null, id + " idle/attack")
 		assert_true(npc_script.face_for_id(id) != null, id + " has a face")
-		var sheet := ((t as AtlasTexture).atlas.resource_path) if t is AtlasTexture else ""
+		var sheet := Sprites.sheet_id(t as AtlasTexture) if t is AtlasTexture else ""
 		var key := String(n["region"]) + sheet
 		assert_false(by_region.has(key), id + " shares a sheet in its region")
 		by_region[key] = true
@@ -472,3 +472,29 @@ func test_gfx409_mortal_villagers_never_draw_masked_sheets() -> void:
 		for i in 60:
 			var sheet := Sprites.pool_pick(region, "npc_%d" % i)
 			assert_true(sheet != "" and not masked.has(sheet), "%s npc_%d -> %s" % [region, i, sheet])
+
+
+func test_gfx412_sheet_recolor_applies_and_validates() -> void:
+	var path := "res://assets/third_party/ninja_adventure/Actor/Character/Villager/SpriteSheet.png"
+	var rc: Variant = Sprites.sheet_recolor_for(path)
+	assert_true(rc is Dictionary, "Villager has a sheet_recolor")
+	var key := Sprites.ensure_sheet("Villager") + "idle_down"
+	var tex := Sprites.texture(key)
+	assert_true(tex != null)
+	var img := tex.get_image()
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.0:
+				assert_false(c.to_html(false) == "ef914f", "old orange skin gone")
+	assert_true(Sprites.sheet_recolor_for("res://x/Actor/Character/Caveman/SpriteSheet.png") == null)
+	var bad := {"npc_allowed_sheets": ["Villager"], "sheet_recolor": {"Villager": {"from": ["zz"], "to": ["112233"]}, "Sultan": {"from": ["112233"], "to": ["445566"]}}}
+	assert_eq(Sprites.validate_sheets(bad).size(), 2)
+
+
+func test_gfx412_every_non_sect_pool_has_three_mortal_looks() -> void:
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))
+	for region: String in parsed["npc_pools"]:
+		if region.begins_with("sect_"):
+			continue
+		assert_true(Sprites.mortal_sheets(Sprites.pool(region)).size() >= 3, region)

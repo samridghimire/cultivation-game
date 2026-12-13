@@ -46,6 +46,9 @@ static func texture(key: String) -> Texture2D:
 		var loaded: Variant = load(path)
 		if loaded is Texture2D:
 			tex = loaded
+			var own_recolor: Variant = entry.get("recolor")
+			if not (own_recolor is Dictionary):
+				tex = _sheet_baked(path, tex)  # GFX-412: the folder-wide face fix, baked once per sheet
 			var region: Variant = entry.get("region")
 			if region is Array and (region as Array).size() == 4:
 				var r: Array = region
@@ -58,6 +61,40 @@ static func texture(key: String) -> Texture2D:
 				tex = _recolored(tex, recolor as Dictionary)
 	_cache[key] = tex
 	return tex
+
+
+## GFX-412: the source path of an atlas's sheet, also for a recolour-baked one.
+static func sheet_id(at: AtlasTexture) -> String:
+	return at.atlas.resource_path if at.atlas.resource_path != "" else at.atlas.resource_name
+
+
+static var _baked_sheets: Dictionary = {}
+
+
+## GFX-412: `tex` (the whole sheet at `path`) with its folder's sheet_recolor applied, cached; `tex` when none.
+## The baked copy keeps the source path in resource_name so tests and callers can still tell sheets apart.
+static func _sheet_baked(path: String, tex: Texture2D) -> Texture2D:
+	var rc: Variant = sheet_recolor_for(path)
+	if not (rc is Dictionary):
+		return tex
+	if not _baked_sheets.has(path):
+		var baked := _recolored(tex, rc as Dictionary)
+		baked.resource_name = path
+		_baked_sheets[path] = baked
+	return _baked_sheets[path]
+
+
+## GFX-412: data/sprites.json "sheet_recolor" entry ({from, to}) for the Actor/Character folder `path` points into, or null.
+static func sheet_recolor_for(path: String) -> Variant:
+	var marker := "/Actor/Character/"
+	var at := path.find(marker)
+	if at < 0:
+		return null
+	_ensure()
+	var map: Variant = _data.get("sheet_recolor", {})
+	if map is Dictionary:
+		return (map as Dictionary).get(path.substr(at + marker.length()).get_slice("/", 0))
+	return null
 
 
 ## GFX-356b: a baked copy of `tex` with each colour of recolor.from swapped for the same index of recolor.to
@@ -226,6 +263,13 @@ static func validate_sheets(data: Dictionary) -> Array[String]:
 		for sheet: Variant in pools[region] as Array:
 			if not allowed.has(str(sheet)):
 				errors.append("npc_pools.%s: sheet %s is not in npc_allowed_sheets" % [region, sheet])
+	var sr: Variant = data.get("sheet_recolor", {})
+	if sr is Dictionary:
+		for folder: String in sr:
+			if not allowed.has(folder):
+				errors.append("sheet_recolor: %s is not in npc_allowed_sheets" % folder)
+			var rc0: Variant = (sr as Dictionary)[folder]
+			errors.append_array(recolor_errors("sheet_recolor.%s" % folder, rc0 as Dictionary) if rc0 is Dictionary else ["sheet_recolor.%s: not an object" % folder])
 	var sprites: Dictionary = data.get("sprites", {}) as Dictionary
 	var marker := "/Actor/Character/"
 	for key: String in sprites:
