@@ -9768,3 +9768,31 @@ func test_errand_line_kept_when_the_friend_line_carries_another_errand() -> void
 		if line == errand:
 			shown += 1
 	assert_eq(shown, 1, "the errand line shows once")
+
+
+## SIM-156: the sect treasury line for gear that beats the worn piece, a manual, and the cases with none.
+func _treasury_member(sect_id: String, rank: int, contribution: int) -> CharacterData:
+	var c := new_character()
+	c.realm_index = 2
+	c.stage = 0
+	c.sect = {"id": sect_id, "rank": rank, "contribution": contribution, "spent": 0}
+	return c
+
+
+func test_treasury_line_names_gear_that_beats_the_worn_piece() -> void:
+	var d := data()
+	var c := _treasury_member("myriad_treasure_pavilion", 1, 250)
+	var pill := Guidance.sect_pill_entry(c, d)  # the breakthrough pill's contribution stays in reserve
+	c.sect["contribution"] = 250 + (int(pill["cost"]) if not pill.is_empty() else 0)
+	assert_eq(Guidance.sect_treasury_hint(c, d), "Claim the Cold Iron Saber from the sect treasury (200 contribution): +15 attack.")
+	c.equipment["weapon"] = "cold_iron_saber"
+	assert_eq(Guidance.sect_treasury_hint(c, d), "Claim the Manual: Drifting Wind Step from the sect treasury (160 contribution): it teaches Drifting Wind Step.", "worn piece ties: the manual is next")
+
+
+func test_treasury_line_is_empty_when_contribution_is_short_or_for_a_rogue() -> void:
+	var d := data()
+	var short := _treasury_member("myriad_treasure_pavilion", 1, 100)  # short of every piece, reserve or not
+	assert_eq(Guidance.sect_treasury_hint(short, d), "")
+	var rogue := new_character()
+	rogue.realm_index = 2
+	assert_eq(Guidance.sect_treasury_hint(rogue, d), "")

@@ -1544,6 +1544,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var equip_late := equip_hint(c, data)
 		if equip_late != "" and not out.has(equip_late):
 			out.append(equip_late)
+	var treasury_claim := sect_treasury_hint(c, data)  # SIM-156
+	if treasury_claim != "" and not out.has(treasury_claim):
+		out.append(treasury_claim)
 	var omen_hint := almanac_hint(c, data, flags, region_id, today, people, favor)
 	if omen_hint != "":
 		out.append(omen_hint)
@@ -4606,6 +4609,49 @@ static func equip_hint(c: CharacterData, data: GameData) -> String:
 			if full.length() <= SHORT_HINT_CHARS:
 				line = full
 		return line
+	return ""
+
+
+## SIM-156: "Claim the Cold Iron Saber from the sect treasury (200 contribution): +15 attack." for the best treasury piece
+## `c` can claim now that beats the slot's worn piece (same compare as equip_hint), else "Claim the <Manual> from the sect
+## treasury (N contribution): it teaches <Art>." for an art `c` lacks (not a faster method: sect_method_hint owns that).
+## Keeps the breakthrough pill's contribution in reserve while it is still to claim. "" for rogues or when nothing fits. Pure.
+static func sect_treasury_hint(c: CharacterData, data: GameData) -> String:
+	if c.is_rogue():
+		return ""
+	var reserve := 0
+	if c.breakthrough_pill == "" and breakthrough_items(c, data).is_empty():
+		var pill := sect_pill_entry(c, data)
+		if not pill.is_empty():
+			reserve = int(pill["cost"])
+	var balance := Sects.contribution_balance(c)
+	var best_gear := ""
+	var manual := ""
+	for entry: Dictionary in Sects.shop_items(c, data):
+		var item_id := String(entry["item_id"])
+		var cost := int(entry["contribution"])
+		if Sects.check_purchase(c, data, item_id) != "" or (reserve > 0 and balance - cost < reserve):
+			continue
+		var slot := Equipment.slot_of(data, item_id)
+		if slot != "":
+			if Equipment.equip_warning(c, data, item_id) != "" or Items.realm_block(c, data, item_id) != "":
+				continue
+			var held := String(c.equipment.get(slot, ""))
+			if held != "" and _equip_rank(data, item_id) <= _equip_rank(data, held):
+				continue
+			if best_gear == "" or _equip_rank(data, item_id) > _equip_rank(data, best_gear):
+				best_gear = item_id
+			continue
+		var tech_id := Items.manual_technique(data, item_id)
+		if manual == "" and tech_id != "" and not Techniques.knows(c, tech_id) and c.item_count(item_id) == 0 and not Techniques.is_faster_method(c, data, tech_id):
+			manual = item_id
+	if best_gear != "":
+		var stats: Dictionary = data.items[best_gear].get("equip", {}).get("stats", {})
+		var stat := "defense" if Equipment.slot_of(data, best_gear) == "armor" else "attack"
+		var line := "Claim the %s from the sect treasury (%d contribution)" % [data.items[best_gear].name, int(Sects.shop_entry(c, data, best_gear)["contribution"])]
+		return line + (": +%d %s." % [int(stats[stat]), stat] if stats.has(stat) else ".")
+	if manual != "":
+		return "Claim the %s from the sect treasury (%d contribution): it teaches %s." % [data.items[manual].name, int(Sects.shop_entry(c, data, manual)["contribution"]), data.techniques[Items.manual_technique(data, manual)].name]
 	return ""
 
 
