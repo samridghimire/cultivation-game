@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-13 18:10
+- 10 landed since 12:10 (GFX-404, SIM-153, GFX-407, SIM-154, GFX-408, GFX-409, C-503, SIM-155, GFX-411, GFX-410). Review at
+  503c4cfa: green, nothing filed. SIM-147 and SIM-152 claimed at run time.
+- Planner shots (Qingshi/market Autumn, forest/marsh Summer): orange-faced `Villager` sheet still in Qingshi, marsh mortal
+  pool down to OldWoman after GFX-409, red hooded figures in market/marsh/forest -> GFX-412 (docs/specs/GFX-412.md); rust-red
+  marsh trees read as coral -> GFX-413 (spec). Forest Summer and market look fine.
+- New: SIM-158 (spec, SIM-153/154 tests and the substring match), SIM-159 (Core pill road, after SIM-157; SIM-157/156 now
+  spec); WU-726 (spec, HUD arrow test + shot), GFX-414 (Winter leftovers), GFX-415 (fight stages per start); C-505 (spec,
+  Blood Lotus NPC in the marsh), C-500 now spec; QA-278 (owed shots of this round).
+
 ## Planner 2026-12-13 12:10
 - 12 landed since 06:10 (GFX-397, C-501, SIM-148, GFX-402, SIM-144, SIM-150, GFX-403, QA-275 part 1, GFX-401, GFX-405,
   SIM-151, C-502). Review at 33cc971c: green, nothing filed. SIM-147 and GFX-404 claimed at run time.
@@ -11,16 +21,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - New: SIM-153 (spec, goal arrow follows the named foe, reviewer note), SIM-154 (spec, Foundation errand on the card),
   SIM-155 (road to Core); C-503 (spec, errands for Blood Lotus/Pavilion + contribution pay), C-504 (Summer marsh/market);
   GFX-410 (sect courts); QA-277 (owed measurements/shots, absorbs QA-275 parts 2-3). SIM-147 got the duty-line repeat.
-
-## Planner 2026-12-13 06:10
-- 11 landed since 00:10 (SIM-140, WU-725, SIM-145, SIM-146, GFX-399, GFX-400, C-499, QA-270, GFX-396, GFX-398, SIM-149).
-  Review at 865f3a49 (whole-baseline refresh, QA-274 filed); GFX-396/398 and SIM-149 landed after it. SIM-144, SIM-147 and
-  GFX-397 claimed at run time.
-- Closed 18 stale QA rows (QA-199..QA-266, archived in BACKLOG_DONE) and moved F-005d (owner pacing) to 2nd in QA.
-- Planner shots: Qingshi peach trunks and the forest stage "stump" read as fire -> GFX-402 (spec; the stump region is really
-  an orange bush in TilesetVillageAbandoned); Misty Forest Winter buried in snow puffs -> GFX-403 (spec).
-- New: SIM-150 (spec), SIM-151, SIM-152 (the card at Foundation/Core), SIM-148 now spec; C-502 (Foundation errands, spec);
-  GFX-404 (family shot), GFX-405 (last shared icons), GFX-406 (Azure rock bias); QA-275, QA-276.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

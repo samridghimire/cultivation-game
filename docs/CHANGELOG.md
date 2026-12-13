@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-13 [GFX-410] Disciples in the Blood Lotus and Pavilion courts no longer crowd onto named people either.
+- 2026-12-13 [GFX-411] Qingshi's Winter snow drifts no longer look like little faces.
+- 2026-12-13 [SIM-155] Near the end of Foundation Establishment, the card names the Core Formation pill, where to get it and your odds without it.
+- 2026-12-13 [C-503] The Blood Lotus Sect and Broker Qian have errands for a Foundation cultivator; Bai Qingwu's errand pays sect contribution.
+- 2026-12-13 [GFX-409] Ordinary villagers no longer wear masks or red and orange faces.
+- 2026-12-13 [GFX-408] Qingshi's trees no longer cover Headman Zhou or Farmer Tian, and Autumn trunks are brown.
+- 2026-12-13 [SIM-154] A Foundation errand gets its own line on the card, naming who asks and where the item comes from.
+- 2026-12-13 [GFX-407] Misty Forest's places in Winter are no longer buried in white puffs.
+- 2026-12-13 [SIM-153] The goal arrow points toward the foe the "Win a fight" goal names.
+- 2026-12-13 [GFX-404] Screenshot tool: a family scene for checking the family screen.
 - 2026-12-13 [C-502] Elder Mo and Bai Qingwu each have an errand for a Foundation Establishment cultivator.
 - 2026-12-13 [SIM-151] When no Foundation foe is near, the "Win a fight" goal says where to hunt and how far it is.
 - 2026-12-13 [GFX-405] Scales, quills and tails get their own icons; recipes look like rolled scrolls, manuals like books.

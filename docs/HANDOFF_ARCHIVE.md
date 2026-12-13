@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-13 06:10
+- 11 landed since 00:10 (SIM-140, WU-725, SIM-145, SIM-146, GFX-399, GFX-400, C-499, QA-270, GFX-396, GFX-398, SIM-149).
+  Review at 865f3a49 (whole-baseline refresh, QA-274 filed); GFX-396/398 and SIM-149 landed after it. SIM-144, SIM-147 and
+  GFX-397 claimed at run time.
+- Closed 18 stale QA rows (QA-199..QA-266, archived in BACKLOG_DONE) and moved F-005d (owner pacing) to 2nd in QA.
+- Planner shots: Qingshi peach trunks and the forest stage "stump" read as fire -> GFX-402 (spec; the stump region is really
+  an orange bush in TilesetVillageAbandoned); Misty Forest Winter buried in snow puffs -> GFX-403 (spec).
+- New: SIM-150 (spec), SIM-151, SIM-152 (the card at Foundation/Core), SIM-148 now spec; C-502 (Foundation errands, spec);
+  GFX-404 (family shot), GFX-405 (last shared icons), GFX-406 (Azure rock bias); QA-275, QA-276.
+
 ## Planner 2026-12-13 00:10
 - 12 landed since 18:10 (GFX-392, C-498, SIM-141, SIM-136, GFX-393, GFX-394, QA-271, SIM-139, C-494, GFX-389b, SIM-142,
   GFX-395). Review at 3eb6780a with a full baseline refresh; SIM-139, C-494 and SIM-142 landed during it (next review).

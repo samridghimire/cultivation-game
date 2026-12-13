@@ -6,6 +6,16 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-13 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-393 | world-ui | Azure Peak and Myriad Peaks Ridge fight on a "peaks" backdrop: hazed peaks, cloud band, stone-flag floor. Spring/ridge shots -> QA-273. |
+| SIM-136 | systems | The sim keeps attending the monthly lecture: days 270-420 longest idle 73 -> 41 days. Lost-contest card line -> SIM-146; repeating lines -> SIM-147. |
+| SIM-141 | systems | Guidance.equip_hint names the best bag piece per slot; buy lines yield to it. Past Qi Refining it is silent -> SIM-145. |
+| C-498 | content | Four marsh/city newcomer encounters (leech gatherer, bone carver, porter, short-change seller). Reviewer refreshed the baseline and fixed the texts. |
+| GFX-392 | world-ui | Market: packed-earth patches before every stall, data foot paths, a handcart in the yard. Cart sprite -> GFX-397; Winter/Autumn shots -> QA-273. |
+| SIM-138 | systems | The sim works the short far season-task line: rogue seeds 1,2,3,8,9 idle 7-18 days (was 49). Practise line stuck on top, 14-day lends -> SIM-142. |
+| GFX-387b | world-ui | Marsh: five wide murky pools, Sunken Palace Gate a half-sunk ruin, Envoy Hall court trimmed to a flagstone forecourt. Reed rims, pillar art, seasons -> GFX-395. |
+| GFX-391 | world-ui | Every card frames pack faces at integer scale (chips 1x, boxes 2x). Family screen and log rows -> WU-725. |
+| SIM-134 | systems | The sim meditates a week for the card's "Goal: Reach" line: Pavilion seed 3 first stage day 66 -> 48. friend_tier2 slowed (median 58 -> 93) -> SIM-139; seed 3 pace -> SIM-144. |
+| SIM-137 | systems | The out-of-reach clause gets today, flags and people, so later-year foes and the rival round count. |
 | WU-724 | world-ui | Sects get a short_name for the HUD status line; the rank is never cut; qi reasons ride on the Qi chip. Shots -> QA-272. |
 | GFX-390 | world-ui | Fallen Star Market fights: flagstone street floor, hazed city wall, lantern string, awnings at the edges. Greenish floor, Winter -> GFX-389b. |
 | SIM-135 | systems | The sim acts on the contest-training mission/spar/meditate lines and the secret-realm floor line. Reviewer fixed a lost-mission crash. Home-hunt and invite lines -> SIM-140. |
