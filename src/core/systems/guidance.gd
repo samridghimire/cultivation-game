@@ -9127,6 +9127,8 @@ static func fair_fights(c: CharacterData, data: GameData, flags: Dictionary, tod
 		for f: Dictionary in _fair_memo[key]:
 			hit.append(f.duplicate(true))
 		return hit
+	if _goal_pass_off:  # SIM-153: a goal_region lookup inside fair_fights: no goal pass, and nothing memoised
+		return _fair_fights_uncached(c, data, flags, today, region_id, people, favor)
 	var result := _fair_fights_uncached(c, data, flags, today, region_id, people, favor)
 	if _fair_memo.size() >= FAIR_MEMO_MAX:
 		_fair_memo.erase(_fair_memo.keys()[0])
@@ -9139,6 +9141,8 @@ static func fair_fights(c: CharacterData, data: GameData, flags: Dictionary, tod
 
 ## GUIDE-255: fair_fights results by (data, region, day, flags, rival, player), oldest entry dropped past FAIR_MEMO_MAX.
 static var _fair_memo: Dictionary = {}
+## SIM-153: true while `_win_fight_goal_region` rates fights; `_goal_way_fight` then skips (it calls goal_region: no recursion).
+static var _goal_pass_off := false
 const FAIR_MEMO_MAX := 8
 
 
@@ -9428,6 +9432,27 @@ static func _foe_region_hint(c: CharacterData, data: GameData, region_id: String
 const FOE_REGION_MIN_DANGER := 2
 
 
+## SIM-153: the region the "Win a fight against a <realm> foe" goal names: the best rated foe's region (here -> ""),
+## else the nearest danger-2+ region of the ": hunt in X" suffix. Never calls goal_region through fair_fights' goal pass.
+static func _win_fight_goal_region(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int) -> String:
+	if region_id == "":
+		return ""
+	var best := {}
+	var was := _goal_pass_off
+	_goal_pass_off = true
+	var fights := fair_fights(c, data, flags, today, region_id)
+	_goal_pass_off = was
+	for f: Dictionary in fights:
+		var foe: Dictionary = data.enemies.get(String(f.get("enemy_id", "")), {})
+		if foe.is_empty() or int(data.realm_index_of(String(foe.get("realm", "")))) != c.realm_index:
+			continue
+		if best.is_empty() or float(f["chance"]) > float(best["chance"]):
+			best = f
+	if not best.is_empty():
+		return hinted_region(data, "%s %s" % [best.get("text", ""), best.get("label", "")], region_id) if int(best.get("days", 0)) > 0 else ""
+	return hinted_region(data, _foe_region_hint(c, data, region_id), region_id)
+
+
 static func _body_art_goal_text(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, text: String) -> String:
 	if text != "Learn a body art and wear armor" or Techniques.knows_kind(c, data, "body"):
 		return text
@@ -9527,6 +9552,8 @@ static func goal_region(c: CharacterData, data: GameData, flags: Dictionary, reg
 	if region_id == "":
 		return ""
 	var text := hud_goal_text(c, data, flags, region_id, today, null, 1.0, {}, {}, false)  # SIM-149: fair_fights calls this; no foe naming (recursion)
+	if text.begins_with("Win a fight against a ") and text.ends_with(" foe"):
+		return _win_fight_goal_region(c, data, flags, region_id, today)  # SIM-153: where the card's named foe / hunt suffix points
 	return hinted_region(data, text, region_id) if text != "" else ""
 
 
@@ -9534,7 +9561,7 @@ static func goal_region(c: CharacterData, data: GameData, flags: Dictionary, reg
 ## fight found, put first, so one trip serves both. Never swaps an easy first entry for a lower-odds one.
 const FAIR_FIGHT_GOAL_EXTRA_DAYS := 2
 static func _goal_way_fight(found: Array[Dictionary], c: CharacterData, data: GameData, flags: Dictionary, today: int, region_id: String, may_rate: bool) -> void:
-	if not may_rate:
+	if not may_rate or _goal_pass_off:
 		return
 	var goal := goal_region(c, data, flags, region_id, today)
 	if goal == "":

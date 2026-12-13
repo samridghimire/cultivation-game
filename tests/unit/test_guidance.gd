@@ -9547,6 +9547,23 @@ func test_foundation_foe_goal_names_a_rated_foe() -> void:
 		assert_true(Guidance._foe_region_hint(weak, d, "qingshi_village").contains("("), hint)
 
 
+## SIM-153: the goal arrow follows the foe the card names (and the hunt suffix), without recursing.
+func test_win_fight_goal_region_follows_the_named_foe() -> void:
+	var d := data()
+	var weak := _fresh()
+	weak.realm_index = 2
+	var hint := Guidance._foe_region_hint(weak, d, "qingshi_village")
+	assert_true(hint != "", "a weak Foundation player in Qingshi is told where to hunt")
+	var want := Guidance.hinted_region(d, hint, "qingshi_village")
+	assert_true(want != "", hint)
+	assert_eq(Guidance._win_fight_goal_region(weak, d, {}, "qingshi_village", 10), want)
+	assert_eq(Guidance._win_fight_goal_region(weak, d, {}, "", 10), "")
+	var out := Guidance.fair_fights(weak, d, {}, 10, "qingshi_village")  # must return, not overflow the stack
+	assert_true(out.size() >= 0)
+	assert_false(Guidance._goal_pass_off, "the guard is released")
+	assert_eq(Guidance.goal_region(_fresh(), d, {}, "misty_forest"), "qingshi_village", "Qi Refining goal unchanged")
+
+
 func test_gear_line_leads_the_goal_when_the_fight_is_hard() -> void:  # SIM-148
 	var goal := "Goal: Qi Refining 2nd Layer in about 12 days at Qingshi Village (x1.0)"
 	var gear := "Buy a Cloth Armor at the Pedlar (20 stones): Bounty: Wolf 40 -> 60 in 100."
