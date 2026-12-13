@@ -7760,7 +7760,16 @@ func test_every_teacher_errand_reads_right() -> void:
 		if not deed.has("favor"):
 			continue
 		var npc_id := String((deed["favor"] as Dictionary).keys()[0])
-		var clause := Guidance._errand_clause(c, d, npc_id, {}, 10)
+		var gate := String((deed.get("requires", {}) as Dictionary).get("min_realm", ""))
+		c.realm_index = d.realm_index_of(gate) if gate != "" else 0  # C-502: a realm-gated errand reads at its realm
+		var flags: Dictionary = {}
+		for other: Dictionary in d.deeds.values():  # C-502: one errand per context reads at a time; close the others
+			if other["id"] != deed_id and other.get("context", "") == deed.get("context", "") and other.has("favor") and other.has("blocked_by_flag"):
+				flags[other["blocked_by_flag"]] = true
+		for item_id: String in (deed.get("effects", {}).get("items", {}) as Dictionary):
+			if int(deed["effects"]["items"][item_id]) < 0:
+				c.add_item(item_id, -int(deed["effects"]["items"][item_id]))
+		var clause := Guidance._errand_clause(c, d, npc_id, flags, 10)
 		assert_true(clause.contains(String(deed["hint"])), "%s: %s" % [deed_id, clause])
 		assert_false(clause.contains("help with "), clause)
 		assert_false(clause.contains("  "), clause)

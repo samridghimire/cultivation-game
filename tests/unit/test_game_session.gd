@@ -4987,6 +4987,53 @@ func test_teacher_favor_errands_raise_favor_once() -> void:
 		assert_eq(int(gs.npc_favor[npc_id]), gained, "%s once only" % deed_id)
 
 
+## C-502: Elder Mo's Foundation errand: gated on realm, takes three Qi Condensing Grass, pays a Cloud-Mist Qi Pill.
+func test_mo_foundation_errand() -> void:
+	var c := _start()
+	var gs := _game_state()
+	Npcs.ensure_all(gs.npcs, gs.data, seeded_rng(5))
+	var deed: Dictionary = gs.data.deeds["mo_foundation_tea_herbs"]
+	assert_true(Deeds.available(gs.data, String(gs.data.npcs["elder_mo"]["deed_context"]), gs.world_flags).has(deed))
+	c.add_item("qi_condensing_grass", 3)
+	c.realm_index = 1
+	gs.npc_favor["elder_mo"] = 0
+	assert_true(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days) != "", "Qi Refining is not asked")
+	gs.perform_deed("mo_foundation_tea_herbs")
+	assert_false(gs.world_flags.get("mo_tea_herbs_done", false))
+	assert_eq(c.item_count("qi_condensing_grass"), 3)
+	c.realm_index = gs.data.realm_index_of("foundation_establishment")
+	assert_eq(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days), "")
+	gs.perform_deed("mo_foundation_tea_herbs")
+	assert_true(gs.world_flags.get("mo_tea_herbs_done", false))
+	assert_eq(c.item_count("qi_condensing_grass"), 0)
+	assert_eq(c.item_count("cloud_mist_qi_pill"), 1)
+	assert_eq(int(gs.npc_favor["elder_mo"]), 12)
+
+
+## C-502: Bai's Foundation errand: a Qi Refining disciple is refused, a Foundation one beats the elk and is paid.
+func test_bai_foundation_errand() -> void:
+	var c := _start()
+	var gs := _game_state()
+	Npcs.ensure_all(gs.npcs, gs.data, seeded_rng(5))
+	var deed: Dictionary = gs.data.deeds["bai_elk_on_terraces"]
+	assert_true(Deeds.available(gs.data, String(gs.data.npcs["disciple_bai"]["deed_context"]), gs.world_flags).has(deed))
+	c.realm_index = 1
+	assert_true(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days) != "", "Qi Refining is not asked")
+	gs.perform_deed("bai_elk_on_terraces")
+	assert_false(gs.world_flags.get("bai_elk_done", false))
+	c.realm_index = gs.data.realm_index_of("foundation_establishment")
+	c.injuries.clear()
+	assert_eq(String(deed["enemy"]), "moon_ridge_elk")
+	assert_eq(String(gs.data.enemies["moon_ridge_elk"]["realm"]), "foundation_establishment")
+	deed.erase("enemy")  # the fight itself is random and covered by test_deed_with_enemy_needs_a_win; test the payout
+	gs.npc_favor["disciple_bai"] = 0
+	assert_eq(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days), "")
+	gs.perform_deed("bai_elk_on_terraces")
+	assert_true(gs.world_flags.get("bai_elk_done", false), "a Foundation cultivator who beats the elk is paid")
+	assert_eq(c.item_count("nine_leaf_soul_grass"), 2)
+	assert_eq(int(gs.npc_favor["disciple_bai"]), 12)
+
+
 ## FOLK-037: calling on a Friend for tea costs a day, raises favor, once a week, and crossing 60 is a tier line.
 func test_call_on_for_tea() -> void:
 	var gs := _root().get_node("GameState")
