@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-13 [SIM-149] Past Qi Refining, the "Win a fight against a Foundation foe" goal names the best foe to try and your odds.
+- 2026-12-13 [GFX-398] Materials such as Boar Hide get icons that look like what they are.
+- 2026-12-13 [GFX-396] Each kind of pill has its own icon in the shop and the bag.
+- 2026-12-13 [QA-270] Measurements of the rogue's explore and friend lines and the Blood Lotus first goals (docs only).
+- 2026-12-13 [C-499] New outings on Azure Peak for a fresh Azure Cloud disciple.
+- 2026-12-13 [GFX-400] Azure Peak's meadow is no longer strewn with boulders; rocks keep off the roads and places.
+- 2026-12-13 [GFX-399] Qingshi's fight stage in Autumn shows a small hazed village behind plain wooden fences.
+- 2026-12-13 [SIM-146] After a lost sect contest the card says what to do next and remembers how far you got.
+- 2026-12-13 [SIM-145] A better weapon or armour in your bag gets an "Equip ..." line at every realm, not just early on.
+- 2026-12-13 [WU-725] The family screen and message-log rows show the same pixel-art faces as the rest of the game.
+- 2026-12-13 [SIM-140] Balance sim: the test player acts on the home-hunt and invitation lines.
 - 2026-12-13 [GFX-395] Marsh pools have broken rims of reeds and mud that turn tawny in Autumn and carry snow in Winter.
 - 2026-12-12 [SIM-142] Balance sim: the rogue test player works the lines below a practise line it already followed.
 - 2026-12-12 [GFX-389b] Winter landmark pines, Azure Peak boulder rows, the field hoe and the marsh and market floors cleaned up.

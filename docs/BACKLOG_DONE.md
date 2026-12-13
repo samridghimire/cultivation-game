@@ -6,6 +6,35 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-13 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-388 | world-ui | Marsh fight stage: overcast sky, mist, mud floor, murky pools between the columns, dead trees at the edges. Bright ground under reeds -> GFX-389. |
+| SIM-131 | systems | The outer-contest goal line says what the foes are and the fastest qi source when odds < 10 in 100. Reviewer: "under 1 in 100"; today/people -> SIM-137; tests -> QA-271. |
+| C-496 | content | Four newcomer encounters (snare line, mugwort bank, hollow oak, stag sign). Reviewer refreshed the baseline and fixed the Stag Sign text. Fragile test -> QA-271. |
+| SIM-133 | systems | Contest-training line in card slot 2 months before the contest (mission toward a treasury item / spar / qi spot). Sim acting on it -> SIM-135. |
+| GFX-387 | world-ui | Part 1: marsh trees dark olive, sunflowers dull crimson bog flowers. Ponds, gate, hall square -> GFX-387b. |
+| GFX-386 | world-ui | Market Winter grey squares gone, stray field removed, a data-driven yard (crates, barrels, sack, tea table). Cart, trodden ground -> GFX-392. |
+| GFX-385 | world-ui | Ridge cliff blocks in a north-edge band (Scenery.cliff_band); drift stone rows mix two sizes. Azure relief boulders, terrace dusting -> GFX-389. |
+| SIM-132 | systems | Sim reads the short "Practise <style> on" line; practise throttle 21 -> 7 days; idle card printed. Contest-wait card, recruit line -> SIM-133. |
+| GFX-383 | world-ui | Shrine light stone, statue-wide plinth, small roof at stages 0-2; spare field fenced on three sides, hoe on the post. Label hides roof -> GFX-389. |
+| GFX-382 | world-ui | Qingshi duel backdrop: far roofs small and hazed, fighter columns clear, thin trunks, none on the encounter strip. Fence props -> GFX-389; marsh stage -> GFX-388. |
+| GFX-381 | world-ui | Winter: half-snow pines, dark-umber root band, about half the round trees bare. Pale orange pixels -> GFX-389. |
+| QA-264 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-265 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-266 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-262 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-256 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-259 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-255 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-248 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-243 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-244 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-242 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-236 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-225 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-253 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-207 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-237 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-221 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
+| QA-199 | qa | Closed (planner 2026-12-13 06:10): stale; its windows were superseded by the reviewer's whole-baseline refreshes (latest 865f3a49) and later GFX reworks. |
 | SIM-128 | systems | Sim acts on the short "Sit with" line and repeats sits; `--days=A-B`. Contest-wait stretches, injury line -> SIM-133. |
 | SIM-127 | systems | `--sect=` measured for Blood Lotus and Pavilion; sim reads "Meditate beside". Blood Lotus card -> SIM-123; Pavilion seed 3 -> SIM-134. |
 | C-495 | content | Winter Solstice in Qingshi (month 11): Hearth Dumpling Stall, winter dumplings, ladle keepsake, two encounters, lines. Balance refreshed by the reviewer. |

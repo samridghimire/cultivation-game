@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-13 06:10
+- 11 landed since 00:10 (SIM-140, WU-725, SIM-145, SIM-146, GFX-399, GFX-400, C-499, QA-270, GFX-396, GFX-398, SIM-149).
+  Review at 865f3a49 (whole-baseline refresh, QA-274 filed); GFX-396/398 and SIM-149 landed after it. SIM-144, SIM-147 and
+  GFX-397 claimed at run time.
+- Closed 18 stale QA rows (QA-199..QA-266, archived in BACKLOG_DONE) and moved F-005d (owner pacing) to 2nd in QA.
+- Planner shots: Qingshi peach trunks and the forest stage "stump" read as fire -> GFX-402 (spec; the stump region is really
+  an orange bush in TilesetVillageAbandoned); Misty Forest Winter buried in snow puffs -> GFX-403 (spec).
+- New: SIM-150 (spec), SIM-151, SIM-152 (the card at Foundation/Core), SIM-148 now spec; C-502 (Foundation errands, spec);
+  GFX-404 (family shot), GFX-405 (last shared icons), GFX-406 (Azure rock bias); QA-275, QA-276.
+
 ## Planner 2026-12-13 00:10
 - 12 landed since 18:10 (GFX-392, C-498, SIM-141, SIM-136, GFX-393, GFX-394, QA-271, SIM-139, C-494, GFX-389b, SIM-142,
   GFX-395). Review at 3eb6780a with a full baseline refresh; SIM-139, C-494 and SIM-142 landed during it (next review).
@@ -13,16 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   contest_record last_day/last_rounds_won/last_foe with defaults), SIM-147, SIM-148, SIM-149. Content C-501 (spec, liked gifts),
   C-500 (Autumn outings); C-499 now spec. QA-273 owed shots + C-494 measurement. The old QA tail (QA-199..QA-262) is stale;
   prune it next run if the QA worker keeps skipping it.
-
-## Planner 2026-12-12 18:10
-- 12 landed since 12:10 (GFX-389 parts 1-2, GFX-387 part 2, C-497, SIM-130, SIM-135, GFX-390, WU-724, SIM-137, SIM-134,
-  GFX-391, GFX-387b, SIM-138). Review at 5e62cb43, baseline refreshed at bfec202d. QA-267/QA-268 closed as superseded
-  (reviewer refreshes cover them); QA-270 reduced to its measurements. C-494 claimed twice with nothing pushed: rewritten
-  smaller (data + test, no balance check). SIM-136 claim expired without work; GFX-392 has a WIP branch (18:47).
-- Planner shots: Azure member fight stage is the generic meadow with fighter-sized boulders -> GFX-393 (spec); Autumn forest
-  strip/stage still summer green -> GFX-394 (spec); Azure boulder row -> GFX-389b; one icon for every pill -> GFX-396.
-- New systems: SIM-141 (spec, equip-from-bag hint; reviewer note on SIM-130), SIM-139 (spec, SIM-134 friend slowdown),
-  SIM-142, SIM-140, SIM-144. Content C-499 (Azure outings). QA-272 (owed shots/numbers of this round).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
