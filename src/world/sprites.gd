@@ -436,7 +436,9 @@ static func faceset_for_key(key: String) -> Texture2D:
 		if not ResourceLoader.exists(face):
 			return null
 	var loaded: Variant = load(face)
-	return loaded if loaded is Texture2D else null
+	if not (loaded is Texture2D):
+		return null
+	return _sheet_baked(face, loaded)  # GFX-412: the portrait gets the same folder-wide face fix as the walking sheet
 
 
 ## GFX-321: the face of the pack sheet `npc` (an Npc node) draws from; null for a placeholder person.

@@ -3,29 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 503c4cfa
+Last reviewed commit: 75bb0e91
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-12 (reviewer, 3rd run): reviewed e5948c1d..5e62cb43 (GFX-389, GFX-387 part 2, C-497, SIM-130, SIM-135, GFX-390,
-  WU-724; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (SIM-130's
-  jacket icon tints an existing Ninja Adventure sheet); no SAVE_VERSION change (WU-724's sect short_name is data only).
-  - Fixed: SIM-135's contest-training branch calls `_take_one_mission` before `_mission_is_sane` creates
-    `done["lost_missions"]`, so a lost training mission raised a SCRIPT ERROR and aborted that hints-player month (seen
-    twice in "first hour in every start"). `_take_one_mission` now creates the dict itself.
-  - Fixed: `balance.sh --check` was red: C-497 (4 Winter encounters) and SIM-130 (padded jacket, rogue starter-gear line,
-    FIRST_GEAR_FULL_RATE 2 -> 4) both skipped it. Refreshed the whole baseline. Explained: encounter rng reshuffle (rival
-    story, curious years, deaths 16 -> 13, none new); rogue start first_gear 0/10 -> 9/10 (SIM-130); hints player weeks with
-    nothing to act on 153 -> 107 and new "Spar with Bai Qingwu" acts (SIM-135). SIM-130 doc comment price fixed (25).
-  - Filed: nothing new.
-  - Checked: starter_gear_hint is rogue-only, empty-weapon-slot only, priced <= 30 and within FIRST_GEAR_MAX_DAYS; buying
-    auto-equips. C-497's encounters are season-gated, flag-blocked, no deaths. WU-724's short_name is validated (<= 14) and
-    documented; the rank is never cut. GFX-389's label_rect ternary parses as intended. GFX-387b's plank_platform falls back
-    to the court when the hall is outside it (tested).
-  - Notes (not filed): first_gear for the sect-start hints player dropped in 4 of 6 starts ("first hour in every start":
-    qingshi 4 -> 3, marsh 7 -> 5, two others -1), likely SIM-135's training lines or the wider FIRST_GEAR_FULL_RATE
-    shortlist; QA-270 can weigh it. starter_gear_hint still suggests buying a weapon when one sits unequipped in the pack
-    (needs a hint-player balance refresh to fix, so left). WU-724's fit_affiliation is only used by its test.
-    FIRST_GEAR_FULL_RATE 4 doubles PERF-045's full ratings per call; perf tests stayed green. GFX renders not re-viewed.
 - 2026-12-12 (reviewer, 4th run): reviewed 5e62cb43..3eb6780a (SIM-137, SIM-134, GFX-391, GFX-387b, SIM-138, GFX-392,
   C-498, SIM-141, SIM-136, GFX-393, GFX-394, QA-271; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (GFX-394 adds sprites.json recolours of existing Ninja Adventure tiles); no SAVE_VERSION change.
@@ -103,3 +83,19 @@ Last reviewed commit: 503c4cfa
     usual; the hint-clause match is a substring test and could hide the errand if another line shares its wording.
     SIM-151/153/154 did not run `balance.sh --check` (card text only; sims do not act on these lines). GFX renders not
     re-viewed by me.
+- 2026-12-13 (reviewer, 4th run): reviewed 503c4cfa..75bb0e91 (GFX-409, C-503, SIM-155, GFX-411, GFX-410, SIM-158,
+  SIM-157, C-500, GFX-413, GFX-412; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers (SIM-157
+  added an open design question to DESIGN.md, as allowed); no new binary assets (recolours of Ninja Adventure frames); no
+  SAVE_VERSION change. Nothing filed.
+  - Fixed: GFX-412's sheet_recolor reached only the walking sheets; the dialogue portrait (`Sprites.faceset_for_key`) still
+    loaded the raw Faceset.png, and the Villager and Hunter facesets carry the same ef914f skin / d14b34 hair, so a villager
+    walked with a human face and spoke with the orange one. The faceset now goes through `_sheet_baked` (cached per path);
+    test `test_gfx412_faceset_shares_sheet_recolor`.
+  - Checked: GFX-409 pool_pick filters masked sheets only outside `sect_` pools, falls back to Qingshi's mortal looks;
+    validated. GFX-412 `sheet_id` keeps sheets apart via resource_name for the baked copies (only tests read it); a sprite
+    with its own recolor skips the folder bake. SIM-158 drops the errand line only on the exact `_errand_clause`.
+    C-503 deeds: Cang's caiman errand has no favor/hint, so `realm_errand_hint` never names it (worker follow-up, C-505
+    filed by the planner); C-500 encounters are Autumn-only, flag-blocked, mortal..qi_refining. GFX-411 bumped GroundCache.
+  - Notes (not filed): C-503's +15 contribution on Bai's elk errand goes to whatever sect the player belongs to, so a
+    Blood Lotus member earns Blood Lotus contribution for an Azure disciple's chore (Effects only skips rogues). SIM-157 /
+    SIM-155 / GFX-410 are tests/docs only. GFX renders not re-viewed by me.

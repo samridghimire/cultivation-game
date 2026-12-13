@@ -492,6 +492,18 @@ func test_gfx412_sheet_recolor_applies_and_validates() -> void:
 	assert_eq(Sprites.validate_sheets(bad).size(), 2)
 
 
+## REVIEW (GFX-412): the dialogue portrait of a recoloured sheet gets the same fix as the walking sheet.
+func test_gfx412_faceset_shares_sheet_recolor() -> void:
+	var face := Sprites.faceset_for_key(Sprites.ensure_sheet("Villager") + "down")
+	assert_true(face != null, "Villager has a face")
+	var img := face.get_image()
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.0:
+				assert_false(c.to_html(false) in ["ef914f", "d14b34"], "old orange skin / red hair gone from the face")
+
+
 func test_gfx412_every_non_sect_pool_has_three_mortal_looks() -> void:
 	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sprites.json"))
 	for region: String in parsed["npc_pools"]:
