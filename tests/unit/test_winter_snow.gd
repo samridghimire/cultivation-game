@@ -75,3 +75,12 @@ func test_dimmed_label_keeps_backing() -> void:
 	assert_true(Interactable.plate_alpha(0.0) == 0.0)
 	assert_true(Interactable.plate_alpha(0.1) >= 0.4 * 0.6)
 	assert_true(Interactable.plate_alpha(1.0) == 0.4)
+
+
+## GFX-411: snow patches are longer than tall and carry at most one grass tip, never a side-by-side pair of dots.
+func test_patches_are_flat_with_single_tip() -> void:
+	var lay: Dictionary = WinterSnow.layout(_region("qingshi_village"), Vector2(1600, 1200))
+	for p: Dictionary in lay["patches"]:
+		var r: Rect2 = p["rect"]
+		assert_true(r.size.x > r.size.y, "patch longer than tall")
+		assert_true((p["specks"] as Array).size() <= 1, "at most one grass tip")

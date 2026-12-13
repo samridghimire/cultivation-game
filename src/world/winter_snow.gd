@@ -91,7 +91,8 @@ static func _build(region: Dictionary, map_size: Vector2) -> Dictionary:
 	var anchor := Vector2.ZERO
 	while patches.size() < count and tries < count * 8:
 		tries += 1
-		var size := Vector2(rng.randf_range(8.0, 40.0), rng.randf_range(6.0, 24.0))
+		var wide := rng.randf_range(10.0, 42.0)  # GFX-411: longer than tall (2-3 seeded proportions), never a round ghost shape
+		var size := Vector2(wide, wide * [0.28, 0.4, 0.55][rng.randi_range(0, 2)])
 		var pos: Vector2
 		if cluster_left > 0:  # GFX-295: patches come in groups of 2-4 lying near each other
 			pos = anchor + Vector2(rng.randf_range(-50.0, 50.0), rng.randf_range(-30.0, 30.0))
@@ -104,9 +105,8 @@ static func _build(region: Dictionary, map_size: Vector2) -> Dictionary:
 		if not _clear(r, roads, solids, Rect2(), spots, map_size):
 			continue
 		var specks: Array[Rect2] = []
-		if size.x > 24.0:  # the larger patches show bare earth through
-			for k in 2:
-				specks.append(Rect2(pos + Vector2(rng.randf_range(0.25, 0.7) * size.x, rng.randf_range(0.3, 0.6) * size.y), Vector2(3, 2)))
+		if size.x > 24.0:  # GFX-411: the larger patches get ONE grass tip poking out at the lower edge (never a side-by-side pair)
+			specks.append(Rect2(pos + Vector2(rng.randf_range(0.25, 0.7) * size.x, size.y - 2.0), Vector2(2, 3)))
 		patches.append({"rect": r, "seed": rng.randi(), "specks": specks, "rim": rng.randf() < 0.4})
 	return {"drifts": drifts, "patches": patches}
 

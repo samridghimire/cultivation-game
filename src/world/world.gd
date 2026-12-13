@@ -1884,10 +1884,11 @@ func _draw_snow_patches(layout: Dictionary) -> void:
 		var r: Rect2 = p["rect"]
 		if bool(p.get("rim", false)):  # GFX-295: old snow with a thin bare-earth rim
 			_fill_poly(Scenery.ragged_outline(r.grow(2.0), int(p["seed"]), minf(r.size.y, 10.0), 3.0), Color(0.42, 0.36, 0.26, 0.4))
-		_fill_poly(Scenery.ragged_outline(r.grow(1.0), int(p["seed"]), minf(r.size.y, 10.0), 3.0), Color(0.62, 0.7, 0.82, 0.35))
+		var lower := Rect2(r.position + Vector2(0, 1.5), r.size)  # GFX-411: a soft blue-grey shadow on the lower edge
+		_fill_poly(Scenery.ragged_outline(lower.grow(1.0), int(p["seed"]), minf(r.size.y, 10.0), 3.0), Color(0.55, 0.64, 0.8, 0.4))
 		_fill_poly(Scenery.ragged_outline(r, int(p["seed"]), minf(r.size.y, 10.0), 3.0), Color(0.95, 0.97, 1.0, 0.75))
 		for sp: Rect2 in p["specks"]:
-			draw_rect(sp, Color("6a5a40"))
+			draw_rect(sp, Color("6f7f48"))  # a grass tip
 
 
 ## GFX-293: soft white banks against walls, fences and road edges: stacked rounded mounds with a blue-grey lower edge.
