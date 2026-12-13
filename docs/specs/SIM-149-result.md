@@ -22,3 +22,13 @@ while the same goal's fair-fight lines are elsewhere. Fix (guidance.gd `_foe_goa
 - Rogue weeks that idle at day 57-69 while the goal says "Reach ... Middle" (days to stage): check whether meditating is
   blocked (bottleneck / qi spot far away) and whether the sim should meditate.
 - The same foe naming for the Core and later "Win a fight" goals is covered (same code path) but unmeasured.
+
+## SIM-150
+
+Every "Reach <realm> Middle" row (Foundation, Core, Nascent, generic ladder, Foundation road row) now reads
+"Reach <realm> Middle: meditate, about N at ordinary qi" plus the faster-spot/method clause where the region is known
+(`Guidance._stage_goal_text`). The sim already parses it as a reach-goal line (`_is_reach_goal_line`), so it meditates a week on it.
+
+Measured after, `first_hour_presses.gd -- 3 12 --realm=2 --rogue --empty-stretches`: first_stage day 17, first_win day 17
+in 3/3 seeds. No before run was taken, so the 7+ day stretch comparison is not recorded; seeds 2/3 idling at days 57-70 was not
+re-traced. `tools/balance.sh --check` moved hints-player rows (first_gear, sworn_friend); baseline refreshed.

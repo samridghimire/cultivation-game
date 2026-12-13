@@ -1786,41 +1786,41 @@ Quiet stretches, hints policy, 10 seeds, 1095 days
   [SECT-036] day 561: trial odds 96 in 100
   seed  2: 170 new days, longest stretch  56 days
   seed  2 realm.stage at day: { 365: "1.7", 730: "2.2", 1095: "2.3" }
-  seed  3:  86 new days, longest stretch  47 days
+  seed  3:  84 new days, longest stretch  47 days
   seed  3 realm.stage at day: { 365: "1.5", 730: "1.8" }
   [SECT-036] day 902: trial odds 96 in 100
-  seed  4: 132 new days, longest stretch  79 days
+  seed  4: 134 new days, longest stretch  79 days
   seed  4 realm.stage at day: { 365: "1.5", 730: "1.7" }
   [SECT-036] day 794: trial odds 51 in 100
   seed  5: 130 new days, longest stretch  42 days
   seed  5 realm.stage at day: { 365: "2.2", 730: "2.3" }
   seed  6:  81 new days, longest stretch  66 days
   seed  6 realm.stage at day: { 365: "1.5", 730: "1.8" }
-  seed  7:  83 new days, longest stretch  84 days
+  seed  7:  82 new days, longest stretch  84 days
   seed  7 realm.stage at day: { 365: "1.7", 730: "2.1" }
-  [SECT-036] day 723: trial odds 100 in 100
-  seed  8: 152 new days, longest stretch  36 days
+  [SECT-036] day 692: trial odds 100 in 100
+  seed  8: 150 new days, longest stretch  36 days
   seed  8 realm.stage at day: { 365: "1.8", 730: "2.3" }
-  seed  9:  70 new days, longest stretch  84 days
+  seed  9:  69 new days, longest stretch  84 days
   seed  9 realm.stage at day: { 365: "1.5", 730: "2.0" }
-  [SECT-036] day 717: trial odds 100 in 100
-  seed 10: 139 new days, longest stretch  70 days
+  [SECT-036] day 776: trial odds 100 in 100
+  seed 10: 129 new days, longest stretch  70 days
   seed 10 realm.stage at day: { 365: "1.7", 730: "2.2" }
-SIM-015 sect: 369 sect months over 10 seeds, 1 stipends skipped for missed duty (duty met 368 months); realms at end: ["1.8", "2.3", "2.1", "2.0", "2.3", "1.8", "2.3", "2.3", "2.2", "2.3"]
+SIM-015 sect: 369 sect months over 10 seeds, 1 stipends skipped for missed duty (duty met 368 months); realms at end: ["1.8", "2.3", "2.1", "2.1", "2.3", "1.8", "2.3", "2.3", "2.2", "2.3"]
 Stretch (days between new things): median 6, max 84; median of per-seed medians 6, of per-seed maxes 70
-New days per month (median over seeds): 8 7 6 4 2 1 0 1 2 3 2 1 2 2 4 4 4 4 4 4 4 3 2 2 3 3 2 4 3 2 4 4 4 3 3 1 0
+New days per month (median over seeds): 8 7 6 4 2 1 0 1 2 3 2 1 2 2 4 4 4 4 3 4 4 3 2 2 3 3 2 4 3 2 3 4 4 3 2 1 0
   longest 1: seed 7, days 155-239 (84 days), months 6-8, actions: meditate,explore,lecture,friend_meditate,practise,spar
   longest 2: seed 9, days 150-234 (84 days), months 6-8, actions: meditate,explore,friend_meditate,spar,practise
   longest 3: seed 1, days 901-980 (79 days), months 31-33, actions: meditate,explore,breakthrough
 
-Hints player: 1480 weeks, 314 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 295, "sect_report": 10, "contest": 32, "teacher": 10, "meditate_goal": 48, "lecture": 222, "friend_meditate": 120, "unseal": 33, "spar": 100, "practise": 82, "heal": 23, "home_call": 7, "congratulate": 19, "heal_far": 11, "breakthrough": 4, "trial": 5, "armor": 7, "invite": 4, "use_item": 1, "outing": 17, "lend": 4 }
+Hints player: 1480 weeks, 302 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 292, "sect_report": 10, "contest": 32, "teacher": 10, "meditate_goal": 72, "lecture": 213, "friend_meditate": 115, "unseal": 34, "spar": 100, "practise": 82, "heal": 25, "home_call": 7, "congratulate": 21, "heal_far": 11, "breakthrough": 4, "trial": 5, "armor": 8, "invite": 4, "use_item": 1, "outing": 16, "lend": 4 }
   unactionable x467: Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
-  unactionable x167: Goal: Win a fight against a Foundation foe
-  unactionable x93: Qingshi (Nd): task, Land N Silver Carp
-  unactionable x60: Goal: Claim a cave abode
-  unactionable x58: Bai Qingwu would join the Azure Cloud Sect
-  acted x212: Lecture at the Azure Cloud Hall: this
-  acted x120: Sit with Bai Qingwu
+  unactionable x178: Goal: Win a fight against a Foundation foe
+  unactionable x95: Qingshi (Nd): task, Land N Silver Carp
+  unactionable x64: Goal: Claim a cave abode
+  unactionable x57: Bai Qingwu would join the Azure Cloud Sect
+  acted x203: Lecture at the Azure Cloud Hall: this
+  acted x115: Sit with Bai Qingwu
   acted x95: Spar with Bai Qingwu here to train
   acted x89: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
   acted x72: Practise Rippling Moon Sword Art on
@@ -2104,11 +2104,11 @@ first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_villag
   first_friend           10/10             21             21             38             39
   friend_tier2           10/10             24             30             45             61
   close_friend            7/10            138            156            377            536
-  sworn_friend            4/10            216            225            539            737
+  sworn_friend            5/10            204            216            610            737
   first_lesson            7/10            138            156            377            536
   first_friend_scene      9/10             24             27             45             53
   first_technique        10/10              3              3             10             10
-  first_gear              6/10            153            231            439            776
+  first_gear              5/10            150            174            434            580
   first_breakthrough     10/10             17             30             30             61
   sect_joined            10/10             17             30             30             61
 seed 1 first_win day 10
@@ -2147,12 +2147,12 @@ first hour in presses (hints player, seeds 1-10, 24 months, start withered_bone_
   first_win              10/10              3              3             10             10
   first_friend           10/10             24             24             46             47
   friend_tier2           10/10             30             75             60            181
-  close_friend            6/10            141            159            411            649
-  sworn_friend            3/10            213            222            585            674
-  first_lesson            6/10            141            159            411            649
+  close_friend            7/10            141            159            411            649
+  sworn_friend            4/10            216            222            650            674
+  first_lesson            7/10            141            159            411            649
   first_friend_scene      9/10             30             75             60            181
   first_technique        10/10              3              3             10             10
-  first_gear              6/10            141            189            441            573
+  first_gear              6/10            141            195            441            587
   first_breakthrough     10/10             20             33             39             71
   sect_joined            10/10             20             33             39             71
 seed 1 first_win day 14
@@ -2236,11 +2236,11 @@ first hour in presses (hints player, seeds 1-10, 24 months, start azure_peak)
   first_friend           10/10             24             24             47             47
   friend_tier2           10/10             30             63             61            143
   close_friend            5/10            150            156            411            445
-  sworn_friend            3/10            210            222            544            680
+  sworn_friend            2/10            210            210            544            544
   first_lesson            5/10            150            156            411            445
   first_friend_scene      9/10             30             63             61            143
   first_technique        10/10              3              3             10             10
-  first_gear              6/10            153            174            443            512
+  first_gear              5/10            141            159            434            448
   first_breakthrough     10/10             20             33             40             72
   sect_joined            10/10             20             33             40             72
 seed 1 first_win day 10
@@ -2280,11 +2280,11 @@ first hour in presses (hints player, seeds 1-10, 24 months, start fallen_star_ma
   first_friend           10/10             24             24             48             48
   friend_tier2           10/10             30             33             61             71
   close_friend            4/10            138            165            448            467
-  sworn_friend            4/10            192            219            589            649
+  sworn_friend            4/10            174            192            553            577
   first_lesson            4/10            138            165            448            467
   first_friend_scene      7/10             27             30             55             62
   first_technique        10/10              3              3             10             10
-  first_gear             10/10            150            198            439            601
+  first_gear             10/10            150            204            439            615
   first_breakthrough     10/10             20             33             40             71
   sect_joined            10/10             20             45             40             91
 seed 1 first_win day 10
@@ -2324,11 +2324,11 @@ first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
   first_friend           10/10             24             24             41             41
   friend_tier2           10/10             33             72             60            148
   close_friend            6/10            129            147            358            416
-  sworn_friend            5/10            177            192            537            633
+  sworn_friend            5/10            177            180            500            546
   first_lesson            6/10            129            147            358            416
   first_friend_scene      8/10             27             72             48            148
   first_technique        10/10              3              3             10             10
-  first_gear              6/10            156            195            486            539
+  first_gear              7/10            159            201            477            553
   first_breakthrough     10/10             20             33             33             64
   sect_joined            10/10             20             45             33             84
 

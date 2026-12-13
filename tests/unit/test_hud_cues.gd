@@ -191,7 +191,7 @@ func test_goal_text_foundation_middle_then_great_beast() -> void:
 		LifeStats.add(c, stat)
 	c.body_stage = 1
 	var flags := {Guidance.beat_realm_flag("foundation_establishment"): true, Guidance.ELDER_MO_FLAG: true}
-	assert_eq(HUD.goal_text(c, d, flags, null, 1.0, "qingshi_village", 100), "Goal: Reach Foundation Establishment Middle")
+	assert_true(HUD.goal_text(c, d, flags, null, 1.0, "qingshi_village", 100).begins_with("Goal: Reach Foundation Establishment Middle"))
 	c.stage = 1
 	var after := HUD.goal_text(c, d, flags, null, 1.0, "qingshi_village", 100)
 	assert_true(after.begins_with("Goal: Beat a great beast of your realm: "), after)

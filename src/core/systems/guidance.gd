@@ -7835,6 +7835,25 @@ static func _layer_goal_text(c: CharacterData, data: GameData, label: String, ta
 	return "%s: meditate (Cultivate on the action menu), about %s at ordinary qi" % [label, Calendar.format_duration(days)]
 
 
+## SIM-150: the post-Qi-Refining twin of `_layer_goal_text`: "Reach <realm> Middle: meditate, about N at ordinary qi (clause)".
+## `target_stage` is 0-based; any other realm, or a stage already reached, gets `label` unchanged.
+static func _stage_goal_text(c: CharacterData, data: GameData, label: String, realm_index: int, target_stage: int, density: float = 1.0, region_id: String = "", flags: Dictionary = {}) -> String:
+	if c.realm_index != realm_index or c.stage >= target_stage:
+		return label
+	var per_day := Cultivation.qi_per_day(c, data, 1.0)
+	if per_day <= 0.0:
+		return label
+	var realm: RealmDef = data.realms[c.realm_index]
+	var remaining := realm.qi_required(c.stage) - c.qi
+	for stage in range(c.stage + 1, target_stage):
+		remaining += realm.qi_required(stage)
+	var days := maxi(1, ceili(remaining / per_day - 0.000001))
+	var clause := ""
+	if region_id != "":
+		clause = _goal_speedup_clause(c, data, density, region_id, flags, days)
+	return "%s: meditate, about %s at ordinary qi%s" % [label, Calendar.format_duration(days), clause]
+
+
 ## GOAL-008: goals that lead out of the village, shown one at a time once the first ladder is done.
 ## A veteran (Foundation or above) sees them done. Day counts and names come from data.
 static func road_goals(c: CharacterData, data: GameData, flags: Dictionary, today: int = 0) -> Array[Dictionary]:
@@ -7920,7 +7939,7 @@ static func _core_road_rows(c: CharacterData, data: GameData, today: int) -> Arr
 	var vet := c.realm_index >= 3
 	var rows: Array[Dictionary] = []
 	var next_name: String = data.realms[mini(c.realm_index + 1, data.realms.size() - 1)].name
-	rows.append({"text": "Reach %s Middle" % data.realms[2].name, "done": vet or (c.realm_index == 2 and c.stage >= 1), "region": ""})
+	rows.append({"text": _stage_goal_text(c, data, "Reach %s Middle" % data.realms[2].name, 2, 1), "done": vet or (c.realm_index == 2 and c.stage >= 1), "region": ""})
 	# GOAL-012: the realm each win happened in is recorded; the soonest beast not yet beaten in Foundation is named (return beasts too).
 	var next_great := _next_great(c, data, today, "", true)
 	var beast_rid: String = next_great["region"]
@@ -8203,9 +8222,9 @@ static func beat_realm_flag(realm_id: String) -> String:
 
 
 ## The Foundation Establishment ladder (FOUND-004): {text, done} in order.
-static func foundation_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> Array[Dictionary]:
+static func foundation_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "") -> Array[Dictionary]:
 	var rows: Array = [
-		["Reach Foundation Establishment Middle", c.realm_index > 2 or (c.realm_index == 2 and c.stage >= 1)],
+		[_stage_goal_text(c, data, "Reach Foundation Establishment Middle", 2, 1, density, region_id, flags), c.realm_index > 2 or (c.realm_index == 2 and c.stage >= 1)],
 		["Learn a body art and wear armor", Techniques.knows_kind(c, data, "body") and String(c.equipment.get("armor", "")) != ""],
 		["Win a fight against a Foundation foe", bool(flags.get(beat_realm_flag("foundation_establishment"), false))],
 		["Claim a cave abode", c.abode != ""],
@@ -8229,10 +8248,10 @@ static func foundation_goals_active(c: CharacterData, data: GameData, flags: Dic
 
 
 ## The Core Formation ladder (CORE-001): {text, done} in order.
-static func core_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> Array[Dictionary]:
+static func core_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "") -> Array[Dictionary]:
 	var core := data.realm_index_of("core_formation")
 	var rows: Array = [
-		["Reach Core Formation Middle", c.realm_index > core or (c.realm_index == core and c.stage >= 1)],
+		[_stage_goal_text(c, data, "Reach Core Formation Middle", core, 1, density, region_id, flags), c.realm_index > core or (c.realm_index == core and c.stage >= 1)],
 		["Win a fight against a Core Formation foe", bool(flags.get(beat_realm_flag("core_formation"), false))],
 		["Clear a secret realm floor", LifeStats.get_stat(c, "realm_floors_cleared") >= 1],
 		["Temper your body to Golden Body", c.body_stage >= 4],
@@ -8254,10 +8273,10 @@ static func core_goals_active(c: CharacterData, data: GameData, flags: Dictionar
 
 
 ## The Nascent Soul ladder (NS-007): {text, done} in order.
-static func nascent_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> Array[Dictionary]:
+static func nascent_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "") -> Array[Dictionary]:
 	var nascent := data.realm_index_of("nascent_soul")
 	var rows: Array = [
-		["Reach Nascent Soul Middle", c.realm_index > nascent or (c.realm_index == nascent and c.stage >= 1)],
+		[_stage_goal_text(c, data, "Reach Nascent Soul Middle", nascent, 1, density, region_id, flags), c.realm_index > nascent or (c.realm_index == nascent and c.stage >= 1)],
 		["Win a fight against a Nascent Soul foe", bool(flags.get(beat_realm_flag("nascent_soul"), false))],
 		["Claim an inheritance", LifeStats.get_stat(c, "inheritances_claimed") >= 1],
 	]
@@ -8319,11 +8338,11 @@ const REALM_GOAL_TABLE := {
 
 ## The goal ladder of `realm_id` (a REALM_GOAL_TABLE key): reach Middle, beat a foe of the realm, claim
 ## its inheritance once data has one, and temper the body where the table says so. {text, done} in order.
-static func realm_goals(c: CharacterData, data: GameData, flags: Dictionary, realm_id: String) -> Array[Dictionary]:
+static func realm_goals(c: CharacterData, data: GameData, flags: Dictionary, realm_id: String, density: float = 1.0, region_id: String = "") -> Array[Dictionary]:
 	var index := data.realm_index_of(realm_id)
 	var realm_name: String = data.realms[index].name
 	var rows: Array = [
-		["Reach %s Middle" % realm_name, c.realm_index > index or (c.realm_index == index and c.stage >= 1)],
+		[_stage_goal_text(c, data, "Reach %s Middle" % realm_name, index, 1, density, region_id, flags), c.realm_index > index or (c.realm_index == index and c.stage >= 1)],
 		["Win a fight against a %s foe" % realm_name, bool(flags.get(beat_realm_flag(realm_id), false))],
 	]
 	if _has_realm_inheritance(data, realm_id):
@@ -8349,8 +8368,8 @@ static func realm_goals_active(c: CharacterData, data: GameData, flags: Dictiona
 
 
 ## The Soul Formation ladder (SOUL-001).
-static func soul_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> Array[Dictionary]:
-	return realm_goals(c, data, flags, "soul_formation")
+static func soul_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "") -> Array[Dictionary]:
+	return realm_goals(c, data, flags, "soul_formation", density, region_id)
 
 
 static func soul_goals_active(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> bool:
@@ -8358,8 +8377,8 @@ static func soul_goals_active(c: CharacterData, data: GameData, flags: Dictionar
 
 
 ## The Void Refinement ladder (VOID-001).
-static func void_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> Array[Dictionary]:
-	return realm_goals(c, data, flags, "void_refinement")
+static func void_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "") -> Array[Dictionary]:
+	return realm_goals(c, data, flags, "void_refinement", density, region_id)
 
 
 static func void_goals_active(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> bool:
@@ -8367,8 +8386,8 @@ static func void_goals_active(c: CharacterData, data: GameData, flags: Dictionar
 
 
 ## The Body Integration ladder (BI-001).
-static func body_integration_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> Array[Dictionary]:
-	return realm_goals(c, data, flags, "body_integration")
+static func body_integration_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "") -> Array[Dictionary]:
+	return realm_goals(c, data, flags, "body_integration", density, region_id)
 
 
 static func body_integration_goals_active(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> bool:
@@ -8376,8 +8395,8 @@ static func body_integration_goals_active(c: CharacterData, data: GameData, flag
 
 
 ## The Mahayana ladder (MAHA-001).
-static func mahayana_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> Array[Dictionary]:
-	return realm_goals(c, data, flags, "mahayana")
+static func mahayana_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "") -> Array[Dictionary]:
+	return realm_goals(c, data, flags, "mahayana", density, region_id)
 
 
 static func mahayana_goals_active(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> bool:
@@ -8385,8 +8404,8 @@ static func mahayana_goals_active(c: CharacterData, data: GameData, flags: Dicti
 
 
 ## The Tribulation Transcendence ladder (TT-001). No ascension goal yet (END-001 is blocked).
-static func tribulation_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> Array[Dictionary]:
-	return realm_goals(c, data, flags, "tribulation_transcendence")
+static func tribulation_goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "") -> Array[Dictionary]:
+	return realm_goals(c, data, flags, "tribulation_transcendence", density, region_id)
 
 
 static func tribulation_goals_active(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null) -> bool:
@@ -8414,7 +8433,7 @@ static func goal_ladder_id(c: CharacterData, data: GameData = null, flags: Dicti
 
 
 ## The goals of ladder `id` (goal_ladder_id), done or not; [] for "".
-static func goal_ladder(id: String, c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, today: int = 0, region_id: String = "") -> Array[Dictionary]:
+static func goal_ladder(id: String, c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, today: int = 0, region_id: String = "", density: float = 1.0) -> Array[Dictionary]:
 	if id == "first":
 		return first_goals(c, data, flags, region_id)
 	if id == "road":
@@ -8422,45 +8441,45 @@ static func goal_ladder(id: String, c: CharacterData, data: GameData, flags: Dic
 	if id == "sect":
 		return sect_goals(c, data, flags, today)
 	if id == "foundation":
-		return foundation_goals(c, data, flags, clan)
+		return foundation_goals(c, data, flags, clan, density, region_id)
 	if id == "core":
-		return core_goals(c, data, flags, clan)
+		return core_goals(c, data, flags, clan, density, region_id)
 	if id == "nascent":
-		return nascent_goals(c, data, flags, clan)
+		return nascent_goals(c, data, flags, clan, density, region_id)
 	for realm_id: String in REALM_GOAL_TABLE:
 		if REALM_GOAL_TABLE[realm_id]["ladder"] == id:
-			return realm_goals(c, data, flags, realm_id)
+			return realm_goals(c, data, flags, realm_id, density, region_id)
 	for realm_id: String in REALM_GOAL_TABLE:
 		if realm_goals_active(c, data, flags, realm_id):
-			return realm_goals(c, data, flags, realm_id)
+			return realm_goals(c, data, flags, realm_id, density, region_id)
 	var none: Array[Dictionary] = []
 	return none
 
 
 ## The goal ladder currently shown (first, Foundation, then Core Formation goals), [] when none.
-static func active_goal_ladder(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, today: int = 0, region_id: String = "") -> Array[Dictionary]:
+static func active_goal_ladder(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, today: int = 0, region_id: String = "", density: float = 1.0) -> Array[Dictionary]:
 	if c.realm_index <= 1 and not first_goals_done(c, data, flags):
 		return first_goals(c, data, flags, region_id)
 	if sect_goals_active(c, data, flags) and first_goals_done(c, data, flags):
 		return sect_goals(c, data, flags, today)
 	if foundation_goals_active(c, data, flags, clan):
-		return foundation_goals(c, data, flags, clan)
+		return foundation_goals(c, data, flags, clan, density, region_id)
 	if road_goals_active(c, data, flags):
 		return road_goals(c, data, flags, today)
 	if core_goals_active(c, data, flags, clan):
-		return core_goals(c, data, flags, clan)
+		return core_goals(c, data, flags, clan, density, region_id)
 	if nascent_goals_active(c, data, flags, clan):
-		return nascent_goals(c, data, flags, clan)
+		return nascent_goals(c, data, flags, clan, density, region_id)
 	if soul_goals_active(c, data, flags, clan):
-		return soul_goals(c, data, flags, clan)
+		return soul_goals(c, data, flags, clan, density, region_id)
 	if void_goals_active(c, data, flags, clan):
-		return void_goals(c, data, flags, clan)
+		return void_goals(c, data, flags, clan, density, region_id)
 	if body_integration_goals_active(c, data, flags, clan):
-		return body_integration_goals(c, data, flags, clan)
+		return body_integration_goals(c, data, flags, clan, density, region_id)
 	if mahayana_goals_active(c, data, flags, clan):
-		return mahayana_goals(c, data, flags, clan)
+		return mahayana_goals(c, data, flags, clan, density, region_id)
 	if tribulation_goals_active(c, data, flags, clan):
-		return tribulation_goals(c, data, flags, clan)
+		return tribulation_goals(c, data, flags, clan, density, region_id)
 	var none: Array[Dictionary] = []
 	return none
 
@@ -8744,7 +8763,7 @@ static func journal(c: CharacterData, data: GameData, flags: Dictionary, today: 
 			_add(out, "Road goals", ("[x] " if goal["done"] else "[ ] ") + String(goal["text"]), road_tone)
 	if foundation_goals_active(c, data, flags, clan):
 		var found_flagged := false
-		for goal in foundation_goals(c, data, flags, clan):
+		for goal in foundation_goals(c, data, flags, clan, density, region_id):
 			var found_tone := "dim"
 			if not goal["done"]:
 				found_tone = "normal" if found_flagged else "warning"
@@ -8752,7 +8771,7 @@ static func journal(c: CharacterData, data: GameData, flags: Dictionary, today: 
 			_add(out, "Foundation goals", ("[x] " if goal["done"] else "[ ] ") + String(goal["text"]), found_tone)
 	if core_goals_active(c, data, flags, clan):
 		var core_flagged := false
-		for goal in core_goals(c, data, flags, clan):
+		for goal in core_goals(c, data, flags, clan, density, region_id):
 			var core_tone := "dim"
 			if not goal["done"]:
 				core_tone = "normal" if core_flagged else "warning"
@@ -8760,7 +8779,7 @@ static func journal(c: CharacterData, data: GameData, flags: Dictionary, today: 
 			_add(out, "Core Formation goals", ("[x] " if goal["done"] else "[ ] ") + String(goal["text"]), core_tone)
 	if nascent_goals_active(c, data, flags, clan):
 		var nascent_flagged := false
-		for goal in nascent_goals(c, data, flags, clan):
+		for goal in nascent_goals(c, data, flags, clan, density, region_id):
 			var nascent_tone := "dim"
 			if not goal["done"]:
 				nascent_tone = "normal" if nascent_flagged else "warning"
@@ -8770,7 +8789,7 @@ static func journal(c: CharacterData, data: GameData, flags: Dictionary, today: 
 		if not realm_goals_active(c, data, flags, realm_id):
 			continue
 		var flagged := false
-		for goal in realm_goals(c, data, flags, realm_id):
+		for goal in realm_goals(c, data, flags, realm_id, density, region_id):
 			var tone := "dim"
 			if not goal["done"]:
 				tone = "normal" if flagged else "warning"
@@ -9282,7 +9301,7 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 	if report != "":
 		return report
 	if first_goals_done(c, data, flags) or c.realm_index >= 2:
-		for row in active_goal_ladder(c, data, flags, clan, maxi(today, 0), region_id):
+		for row in active_goal_ladder(c, data, flags, clan, maxi(today, 0), region_id, density):
 			if not row["done"] and not row.get("skip", false) and not _walk_goal_blocked(c, data, region_id, String(row["text"])):
 				var body := _body_art_goal_text(c, data, region_id, flags, String(row["text"]))
 				return _foe_goal_text(c, data, flags, region_id, today, people, favor, body) if name_foe else body

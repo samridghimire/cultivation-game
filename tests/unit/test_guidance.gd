@@ -2488,7 +2488,7 @@ func test_soul_goals_rows_and_ladder() -> void:
 	assert_eq(goals.size(), 4 if has_body else 3)
 	for g in goals:
 		assert_false(g["done"])
-	assert_eq(goals[0]["text"], "Reach Soul Formation Middle")
+	assert_true(String(goals[0]["text"]).begins_with("Reach Soul Formation Middle"))
 	assert_true(Guidance.soul_goals_active(c, data(), {}))
 	assert_eq(Guidance.goal_ladder_id(c), "soul")
 	assert_eq(Guidance.active_goal_ladder(c, data(), {}).size(), goals.size())
@@ -2520,7 +2520,7 @@ func test_void_goals_rows_and_ladder() -> void:
 	assert_eq(goals.size(), 2 + (1 if has_inh else 0) + (1 if has_body else 0))
 	for g in goals:
 		assert_false(g["done"])
-	assert_eq(goals[0]["text"], "Reach Void Refinement Middle")
+	assert_true(String(goals[0]["text"]).begins_with("Reach Void Refinement Middle"))
 	assert_true(Guidance.void_goals_active(c, d, {}))
 	assert_eq(Guidance.goal_ladder_id(c), "void")
 	assert_eq(Guidance.goal_ladder("void", c, d, {}).size(), goals.size())
@@ -2556,7 +2556,7 @@ func test_body_integration_goals_rows_and_ladder() -> void:
 	assert_eq(goals.size(), 2 + (1 if has_inh else 0) + (1 if has_body else 0))
 	for g in goals:
 		assert_false(g["done"])
-	assert_eq(goals[0]["text"], "Reach Body Integration Middle")
+	assert_true(String(goals[0]["text"]).begins_with("Reach Body Integration Middle"))
 	assert_true(Guidance.body_integration_goals_active(c, d, {}))
 	assert_eq(Guidance.goal_ladder_id(c), "body")
 	assert_eq(Guidance.goal_ladder("body", c, d, {}).size(), goals.size())
@@ -2591,7 +2591,7 @@ func test_mahayana_goals_rows_and_ladder() -> void:
 	assert_eq(goals.size(), 2 + (1 if has_inh else 0))
 	for g in goals:
 		assert_false(g["done"])
-	assert_eq(goals[0]["text"], "Reach Mahayana Middle")
+	assert_true(String(goals[0]["text"]).begins_with("Reach Mahayana Middle"))
 	assert_true(Guidance.mahayana_goals_active(c, d, {}))
 	assert_eq(Guidance.goal_ladder_id(c), "mahayana")
 	assert_eq(Guidance.goal_ladder("mahayana", c, d, {}).size(), goals.size())
@@ -2626,7 +2626,7 @@ func test_tribulation_goals_rows_and_ladder() -> void:
 	assert_eq(goals.size(), 2 + (1 if has_inh else 0))
 	for g in goals:
 		assert_false(g["done"])
-	assert_eq(goals[0]["text"], "Reach Tribulation Transcendence Middle")
+	assert_true(String(goals[0]["text"]).begins_with("Reach Tribulation Transcendence Middle"))
 	assert_true(Guidance.tribulation_goals_active(c, d, {}))
 	assert_eq(Guidance.goal_ladder_id(c), "tribulation")
 	assert_eq(Guidance.goal_ladder("tribulation", c, d, {}).size(), goals.size())
@@ -3341,7 +3341,7 @@ func test_realm_goals_table_matches_named_ladders() -> void:
 		c.realm_index = d.realm_index_of(realm_id)
 		var rows := Guidance.realm_goals(c, d, {}, realm_id)
 		var name: String = d.realms[c.realm_index].name
-		assert_eq(rows[0]["text"], "Reach %s Middle" % name, realm_id)
+		assert_true(String(rows[0]["text"]).begins_with("Reach %s Middle" % name), realm_id)
 		assert_eq(rows[1]["text"], "Win a fight against a %s foe" % name, realm_id)
 		assert_eq(Guidance.goal_ladder(Guidance.goal_ladder_id(c), c, d, {}).size(), rows.size(), realm_id)
 
@@ -6563,7 +6563,7 @@ func test_core_road_goals_appear_at_foundation_and_done_edges() -> void:
 	var c := _foundation_walker()
 	var goals := Guidance.road_goals(c, data(), flags, 100)
 	assert_eq(goals.size(), 15)
-	assert_eq(goals[11]["text"], "Reach Foundation Establishment Middle")
+	assert_true(String(goals[11]["text"]).begins_with("Reach Foundation Establishment Middle: meditate, about "))
 	assert_false(goals[11]["done"])
 	assert_true(String(goals[12]["text"]).begins_with("Beat a great beast of your realm: "), String(goals[12]["text"]))
 	for day in [100, 101, 102, 103, 104, 105, 106]:  # GOAL-012: any beast not yet beaten in Foundation is named, a Qi Refining one too
@@ -9541,3 +9541,37 @@ func test_gear_line_leads_the_goal_when_the_fight_is_hard() -> void:  # SIM-148
 	assert_eq(Guidance._gear_before_goal(easy, goal), easy, "55 in 100 leaves the order")
 	var none := PackedStringArray([gear])
 	assert_eq(Guidance._gear_before_goal(none, ""), none, "no goal on the card")
+
+
+## SIM-150: every "Reach <realm> Middle" row names the act and the time, like the Qi Refining layer goals.
+func _remaining_days(c: CharacterData) -> int:
+	var realm: RealmDef = data().realms[c.realm_index]
+	return maxi(1, ceili((realm.qi_required(c.stage) - c.qi) / Cultivation.qi_per_day(c, data(), 1.0) - 0.000001))
+
+
+func test_foundation_middle_goal_names_meditation_and_days() -> void:
+	var c := _foundation_walker()
+	c.qi = 0.0
+	var text := String(Guidance.foundation_goals(c, data(), {})[0]["text"])
+	assert_true(text.begins_with("Reach Foundation Establishment Middle: meditate, about "), text)
+	assert_true(text.contains("at ordinary qi"), text)
+	assert_true(text.contains(Calendar.format_duration(_remaining_days(c))), text)
+
+
+func test_foundation_middle_goal_plain_once_reached_or_in_other_realm() -> void:
+	var c := _foundation_walker()
+	c.stage = 1
+	assert_eq(String(Guidance.foundation_goals(c, data(), {})[0]["text"]), "Reach Foundation Establishment Middle")
+	var qr := _foundation_walker()
+	qr.realm_index = 1
+	assert_eq(String(Guidance.foundation_goals(qr, data(), {})[0]["text"]), "Reach Foundation Establishment Middle")
+
+
+func test_core_middle_goal_names_meditation_and_days() -> void:
+	var c := _foundation_walker()
+	c.realm_index = data().realm_index_of("core_formation")
+	c.stage = 0
+	c.qi = 0.0
+	var text := String(Guidance.core_goals(c, data(), {})[0]["text"])
+	assert_true(text.begins_with("Reach Core Formation Middle: meditate, about "), text)
+	assert_true(text.contains(Calendar.format_duration(_remaining_days(c))), text)
