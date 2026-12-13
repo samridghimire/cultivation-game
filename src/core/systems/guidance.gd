@@ -5737,7 +5737,21 @@ static func pill_saving_goal(c: CharacterData, data: GameData, region_id: String
 		var offer := sell_offer(c, data, region_id, flags)
 		if not offer.is_empty():
 			line += " Selling your materials would bring about %d." % int(offer["total"])
+		line += _pill_months_clause(c, data, region_id, flags, price - stones)
 	return line + sect_pill_rank_clause(c, data)
+
+
+## SIM-159: " At the best pay here (Headman Zhou, 4.5 stones a day) that is about 22 months of work." for the stones
+## still missing; "" with no region or no paying row here. Months are 30 days.
+static func _pill_months_clause(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, missing: int) -> String:
+	if region_id == "" or missing <= 0:
+		return ""
+	var rows := Earnings.earning_options(c, data, flags, region_id, c.age_days)
+	if rows.is_empty() or float(rows[0]["per_day"]) <= 0.0:
+		return ""
+	var per_day := float(rows[0]["per_day"])
+	var months := maxi(1, ceili(float(missing) / (per_day * 30.0)))
+	return " At the best pay here (%s, %.1f stones a day) that is about %d month%s of work." % [String(rows[0]["place"]), per_day, months, "" if months == 1 else "s"]
 
 
 ## " As Inner Disciple you could claim it for 250 contribution." when the sect treasury sells the next
