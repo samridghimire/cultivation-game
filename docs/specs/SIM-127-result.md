@@ -58,3 +58,10 @@ Grow closer, Congratulate, Write to), then meditates the rest of the week (at mo
 Pavilion seed 3 (`--sect=myriad_treasure_pavilion`): first stage day 48 -> 61, target (<= 48) MISSED: the friend act costs qi days
 there. Limiting the rule to sect-less characters was tried and made default friend_tier2 much worse (median 105), so it stays on for all.
 Left to SIM-144 (seed 3 pace). `tools/balance.sh --check` was not run (sim-only change, ~25 min); not refreshed.
+
+## SIM-144: Pavilion seed 3, the slow first stage (traced, closed: seed roots + a fair trade)
+`first_hour_presses.gd -- 10 3 --sect=myriad_treasure_pavilion --trace=3` against seed 1 (first_stage day 30). Seed 3's first_stage is day 61.
+- Days 7-12: talk, forage, fish, cook (same as seed 1). Day 20: seed 3 learns Merchant Sun's fighting style (a fair trade, 15 stones, week 20-27) while seed 1 had already filled its mortal qi and reported at the Azure hall on day 20.
+- Days 27-41: "Goal: Reach Qi Refining", meditating at density 1.0 in the village. Seed 3 had 255/300 qi on day 27, 274 on day 34, 295 on day 41: about 3 qi a day (its roots), so ~15 days of meditation was still owed. The card line names the step (meditate) and no faster spot exists for a mortal (the qi chamber needs sect membership; the faster-spot clause needs 90+ days saved), so nothing game-side is missing or wrong.
+- Day 51: sect_report at Azure Peak; the first layer follows. No empty weeks: every week had an act the card named.
+Result: the seed's roots plus the week spent learning the style. No game or sim change; the ~30-day pace is a median, not a floor for a slow-roots seed. Closed.
