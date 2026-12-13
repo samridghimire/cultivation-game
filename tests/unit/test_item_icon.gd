@@ -205,3 +205,31 @@ func test_starter_spoils_have_icons() -> void:
 		for id: String in items:
 			assert_true(data().items.has(id), id)
 			assert_true(_icon_key(id) != "", id + " icon key exists")
+
+
+## GFX-405: an icon frame shared across kinds (or by many items) is listed; manuals and scrolls never share one.
+func _frame_groups() -> Dictionary:
+	var groups: Dictionary = {}
+	for id: String in data().items:
+		var item: Dictionary = data().items[id]
+		var key := ItemIcon.frame_key(id, item)
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(id)
+	return groups
+
+
+func test_no_icon_frame_is_shared_by_a_manual_and_a_scroll() -> void:
+	for key: String in _frame_groups():
+		var kinds: Dictionary = {}
+		for id: String in _frame_groups()[key]:
+			kinds[_kind(id)] = true
+		assert_false(kinds.has("manual") and kinds.has("scroll"), "manual and scroll share " + key)
+
+
+func test_beast_materials_python_scale_quill_and_tail_have_distinct_frames() -> void:
+	var seen: Dictionary = {}
+	for id: String in ["python_scale", "iron_quill", "fox_spirit_tail"]:
+		seen[ItemIcon.frame_key(id, data().items[id])] = true
+		assert_false(ItemIcon.frame_key(id, data().items[id]).ends_with("feather.png||"), id)
+	assert_eq(seen.size(), 3)

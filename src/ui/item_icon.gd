@@ -78,7 +78,9 @@ static func kind_of(item: Dictionary) -> String:
 		return slot if slot in ["weapon", "accessory"] else "armor"
 	if tags.has("talisman") or item.has("combat"):
 		return "talisman"
-	if effects.has("learn_recipe") or effects.has("learn_technique"):
+	if effects.has("learn_recipe"):
+		return "scroll"  # GFX-405: a recipe is a rolled scroll, a technique manual a bound book
+	if effects.has("learn_technique"):
 		return "manual"
 	if tags.has("scripture") or tags.has("inscription") or tags.has("formation"):
 		return "scroll"
@@ -106,6 +108,17 @@ static func tint_for(item_id: String, item: Dictionary) -> Color:
 	if item.has("color") and str(item["color"]) != "":
 		return Color(str(item["color"]))
 	return Color.from_hsv(float(absi(item_id.hash()) % 360) / 360.0, 0.6, 0.85)
+
+
+## GFX-405: which picture an item shows, as one comparable string (sprite path + tint, or the generated glyph's kind).
+## Two items with the same string look identical; the audit test uses it.
+static func frame_key(item_id: String, item: Dictionary) -> String:
+	var kind := kind_of(item)
+	for key: String in ["icon_" + item_id, "icon_" + kind]:
+		var entry: Dictionary = Sprites._entry(key)
+		if Sprites.texture(key) != null and entry.has("path"):
+			return "%s|%s|%s" % [entry["path"], str(entry.get("region", "")), str(entry.get("icon_tint", ""))]
+	return "glyph:" + (item_id if kind in TINTED_KINDS or kind in ["pill", "herb", "fish"] else kind)
 
 
 ## The icon for an item: a Sprites override when present, else the generated glyph (cached per item id).
