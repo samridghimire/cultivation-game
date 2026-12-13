@@ -9529,7 +9529,13 @@ func test_foundation_foe_goal_names_a_rated_foe() -> void:
 	assert_true(found, "some region rates a Foundation foe for a strong player")
 	var weak := _fresh()
 	weak.realm_index = 2
-	assert_eq(Guidance._foe_goal_text(weak, d, {}, "qingshi_village", 10, {}, {}, bare), bare)
+	var hint := Guidance._foe_goal_text(weak, d, {}, "qingshi_village", 10, {}, {}, bare)
+	assert_true(hint.begins_with(bare + ": hunt in "), hint)  # SIM-151: no foe rated here names where to hunt
+	assert_eq(Guidance._foe_goal_text(weak, d, {}, "withered_bone_marsh", 10, {}, {}, bare), bare, "already in a dangerous region: bare")
+	assert_eq(Guidance._foe_region_hint(weak, d, ""), "")
+	var days := Guidance.route_days(weak, d, "qingshi_village", "withered_bone_marsh")
+	if days > 0:
+		assert_true(Guidance._foe_region_hint(weak, d, "qingshi_village").contains("("), hint)
 
 
 func test_gear_line_leads_the_goal_when_the_fight_is_hard() -> void:  # SIM-148

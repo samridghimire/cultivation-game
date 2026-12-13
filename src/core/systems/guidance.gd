@@ -9399,11 +9399,33 @@ static func _foe_goal_text(c: CharacterData, data: GameData, flags: Dictionary, 
 		if best.is_empty() or float(f["chance"]) > float(best["chance"]):
 			best = f
 	if best.is_empty():
-		return text
+		return text + _foe_region_hint(c, data, region_id)
 	var line := "%s: %s, %d in 100" % [text, String(best["enemy"]), roundi(float(best["chance"]) * 100.0)]
 	if int(best.get("days", 0)) > 0:
 		line += " (%s)" % Calendar.format_duration(int(best["days"]))
 	return line
+
+
+## SIM-151: when no foe of the goal's realm is rated fair here, name the nearest reachable region of danger 2+ to hunt in:
+## ": hunt in Withered Bone Marsh (3d)". "" when the player is already in such a region or none is reachable.
+static func _foe_region_hint(c: CharacterData, data: GameData, region_id: String) -> String:
+	if region_id == "" or int(data.regions.get(region_id, {}).get("danger", 0)) >= FOE_REGION_MIN_DANGER:
+		return ""
+	var best_id := ""
+	var best_days := 0
+	for id: String in data.regions:
+		if int(data.regions[id].get("danger", 0)) < FOE_REGION_MIN_DANGER:
+			continue
+		var days := route_days(c, data, region_id, id)
+		if days > 0 and (best_id == "" or days < best_days):
+			best_id = id
+			best_days = days
+	if best_id == "":
+		return ""
+	return ": hunt in %s (%s)" % [String(data.regions[best_id].get("name", best_id)), Calendar.format_duration(best_days)]
+
+
+const FOE_REGION_MIN_DANGER := 2
 
 
 static func _body_art_goal_text(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, text: String) -> String:

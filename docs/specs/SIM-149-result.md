@@ -32,3 +32,14 @@ Every "Reach <realm> Middle" row (Foundation, Core, Nascent, generic ladder, Fou
 Measured after, `first_hour_presses.gd -- 3 12 --realm=2 --rogue --empty-stretches`: first_stage day 17, first_win day 17
 in 3/3 seeds. No before run was taken, so the 7+ day stretch comparison is not recorded; seeds 2/3 idling at days 57-70 was not
 re-traced. `tools/balance.sh --check` moved hints-player rows (first_gear, sworn_friend); baseline refreshed.
+
+## SIM-151 (Blood Lotus and Pavilion at Foundation)
+
+`first_hour_presses.gd -- 3 12 --realm=2 --empty-stretches --join=<sect>`, 3 seeds, a year each. No 7+ day empty stretch
+in either sect (first_stage/first_win day 17-19). Most common card lines: the "Win a fight against a Foundation foe" goal
+(named foe on most weeks), "Your sect duty is N / N contribution", "Goal: Rank N (...)" (Blood Lotus) and
+"Broker Qian would join the Myriad Treasure" / season tasks (Pavilion).
+Biggest gap: seed 2 of both sects showed the goal bare for several weeks while the player stood at home (no foe rated
+there). Fix: `Guidance._foe_region_hint` appends ": hunt in <nearest region of danger 2+> (Nd)" when no foe is rated here.
+
+Follow-ups: the sect duty line repeats week after week at N / N contribution (SIM-147 covers repeats); `tools/balance.sh --check` not run (card text only, sim acts on the "Win a fight" prefix).
