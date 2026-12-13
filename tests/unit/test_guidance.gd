@@ -9450,3 +9450,26 @@ func test_equip_hint_names_the_bag_piece() -> void:
 		assert_true(line.contains("defense"), line)
 	c.inventory = {"blood_drinker_saber": 1}
 	assert_eq(Guidance.equip_hint(c, d), "", "an alignment-locked piece is skipped")
+
+
+## SIM-145: the equip line shows past Qi Refining too, with a short form for long names.
+func test_equip_hint_past_qi_refining() -> void:
+	var d := data()
+	Guidance.clear_memos()
+	var c := _fresh()
+	c.sect = {}
+	c.realm_index = 2
+	c.equipment = {"weapon": "wooden_practice_sword"}
+	c.inventory = {"spirit_stone": 30, "iron_sword": 1}
+	var line := Guidance.equip_hint(c, d)
+	assert_true(line.begins_with("Equip the Iron Sword from your bag"), line)
+	var card: Array = Guidance.hints(c, d, 1.0, 12, {}, {}, "qingshi_village", 20)
+	assert_true(card.has(line), "on the foundation card: " + str(card))
+	c.equipment = {"weapon": "iron_sword"}
+	c.inventory = {"spirit_stone": 30}
+	Guidance.clear_memos()
+	assert_eq(Guidance.equip_hint(c, d), "")
+	var long_line := "Equip the Wooden Practice Sword from your bag."
+	var short := Guidance.short_hint(long_line, d)
+	assert_eq(short, "Equip Wooden Practice Sword (bag)")
+	assert_true(short.length() <= Guidance.SHORT_HINT_CHARS)

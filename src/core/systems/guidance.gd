@@ -661,6 +661,9 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 			return line.substr(0, colon + 2) + short_today_item(line.substr(colon + 2))
 	if line.length() <= SHORT_HINT_CHARS:
 		return line
+	if line.begins_with("Equip the ") and line.contains(" from your bag"):  # SIM-145
+		var eq_name := line.trim_prefix("Equip the ").split(" from your bag")[0]
+		return cut_at_word("Equip %s" % eq_name, SHORT_HINT_CHARS - " (bag)".length()) + " (bag)"
 	if line.begins_with("Sect mission: ") and line.contains(" contribution toward "):  # SIM-133
 		var mm := RegEx.create_from_string("^Sect mission: (.+?) \\(\\+(\\d+) contribution toward (.+)\\)$").search(line)
 		if mm != null:
@@ -1524,6 +1527,10 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.append(buy)
 	var newcomer := _newcomer_hints(c, data, flags, region_id, today, people, favor) if c.realm_index <= NEWCOMER_MAX_REALM else PackedStringArray()
 	out.append_array(newcomer)
+	if c.realm_index > NEWCOMER_MAX_REALM:  # SIM-145: the equip line at every realm
+		var equip_late := equip_hint(c, data)
+		if equip_late != "" and not out.has(equip_late):
+			out.append(equip_late)
 	var omen_hint := almanac_hint(c, data, flags, region_id, today, people, favor)
 	if omen_hint != "":
 		out.append(omen_hint)
@@ -4501,7 +4508,7 @@ static func _equip_pick(c: CharacterData, data: GameData, slot: String) -> Strin
 	var ids: Array = data.items.keys()
 	ids.sort()
 	for item_id: String in ids:
-		if Equipment.slot_of(data, item_id) != slot or Equipment.check_equip(c, data, item_id) != "" or Equipment.equip_warning(c, data, item_id) != "":
+		if Equipment.slot_of(data, item_id) != slot or Equipment.check_equip(c, data, item_id) != "" or Equipment.equip_warning(c, data, item_id) != "" or Items.realm_block(c, data, item_id) != "":
 			continue
 		if held != "" and _equip_rank(data, item_id) <= _equip_rank(data, held):
 			continue
