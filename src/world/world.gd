@@ -45,6 +45,7 @@ var _last_label_pos := Vector2.INF
 var _region: Dictionary = {}
 ## Scenery.place() output, drawn under everything else.
 var _decor: Array[Dictionary] = []
+var _place_keepouts: Array[Rect2] = []  # GFX-407: place rects, for white winter crowns
 ## GFX-139: Scenery.undergrowth of the region's tree groves, drawn under the decor.
 var _undergrowth: Array[Dictionary] = []
 var _square: Dictionary = {}  ## GFX-131: Scenery.village_square of a map.square region, else empty
@@ -864,6 +865,7 @@ func _build_landmark_bodies() -> void:
 func _build_decor() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(GameState.current_region)
+	_place_keepouts = Scenery.place_rects(_region)
 	_decor = Scenery.place(_region, rng)
 	_decor = SectCourt.filter_decor(_region, _decor)  # GFX-071/082: nothing grows on the gate or a travel place
 	_decor = Scenery.filter_label_decor(_region, _decor)  # GFX-271: no tree on a place label
@@ -4237,10 +4239,13 @@ func _draw_undergrowth(u: Dictionary) -> void:
 				for a in [-0.9, -0.45, 0.0, 0.45, 0.9]:
 					draw_line(p, p + Vector2(sin(a) * 9.0 * sgn, -cos(a) * 9.0) * k, leaf.lightened(0.1 * absf(a)), 1.5)
 		"bush":
-			var col := Color("e4ecf2") if snowy else leaf.darkened(0.1)
+			var col := leaf.darkened(0.25) if snowy else leaf.darkened(0.1)  # GFX-407: a dark shrub with a thin snow cap, not a white heap
 			draw_circle(p + Vector2(-4, 0) * k, 5.0 * k, col)
 			draw_circle(p + Vector2(4, 0) * k, 5.5 * k, col.lightened(0.08))
 			draw_circle(p + Vector2(0, -3) * k, 5.0 * k, col.lightened(0.15))
+			if snowy:
+				draw_line(p + Vector2(-5, -6) * k, p + Vector2(3, -8) * k, Color("e4ecf2"), 1.5)
+				draw_line(p + Vector2(3, -5) * k, p + Vector2(8, -3) * k, Color("e4ecf2"), 1.5)
 		"mushroom":
 			if snowy:
 				draw_circle(p, 4.0 * k, Color("dbe5ee"))
@@ -4288,7 +4293,7 @@ func _decor_sprite(d: Dictionary) -> Texture2D:
 	if kind == "tree":
 		kind = "tree_" + str(d.get("tree_kind", "round"))
 		if _season == "Winter":  # GFX-381: about half of the round trees are bare in Winter (when the region has that sprite)
-			var bare := Scenery.winter_tree_kind(str(d.get("tree_kind", "round")), d["pos"], _season, str(_region.get("id", "")))
+			var bare := Scenery.winter_tree_kind(str(d.get("tree_kind", "round")), d["pos"], _season, str(_region.get("id", "")), _place_keepouts)
 			var bare_tex := Sprites.for_place("decor_tree_" + bare, str(_region.get("id", "")), _season) if bare != "round" else null
 			if bare_tex != null and bare != str(d.get("tree_kind", "round")):
 				return bare_tex

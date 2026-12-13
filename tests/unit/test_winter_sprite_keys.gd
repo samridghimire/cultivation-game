@@ -116,3 +116,30 @@ func test_misty_forest_trees_clear_of_places() -> void:
 				var pp: Array = p["pos"]
 				var pr := Rect2(Vector2(float(pp[0]), float(pp[1])) - Vector2(float(ps[0]), float(ps[1])) / 2.0, Vector2(float(ps[0]), float(ps[1])))
 				assert_true(not pr.has_point(d["pos"]), "tree trunk at %s off the place" % str(d["pos"]))
+
+
+## GFX-407: Misty Forest in Winter keeps at most ~5 white round crowns, none within 24 px of a place.
+func test_misty_forest_winter_white_crowns_off_places() -> void:
+	var region: Dictionary = data().regions["misty_forest"]
+	var rects := Scenery.place_rects(region)
+	var white := 0
+	for d in Scenery.place(region, seeded_rng()):
+		if str(d["kind"]) != "tree":
+			continue
+		var k := Scenery.winter_tree_kind(str(d.get("tree_kind", "round")), d["pos"], "Winter", "misty_forest", rects)
+		if k == "round":
+			white += 1
+			for r in rects:
+				assert_false(r.grow(24.0).has_point(d["pos"]), "white crown within 24 px of a place")
+	assert_true(white <= 6, "at most a handful of white crowns (%d)" % white)
+	var near := Vector2(0, 0)
+	for i in 400:
+		var pos := Vector2(i * 31 + 3, i * 17 + 9)
+		if Scenery.winter_tree_kind("round", pos, "Winter", "misty_forest", _one_rect(pos)) == "round":
+			near = pos
+	assert_eq(near, Vector2(0, 0), "a place rect always turns the crown bare")
+
+
+func _one_rect(pos: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = [Rect2(pos - Vector2(5, 5), Vector2(10, 10))]
+	return out

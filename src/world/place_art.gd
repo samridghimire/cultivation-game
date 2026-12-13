@@ -98,7 +98,10 @@ static func tree_group_spots(kind: String, size: Vector2, region_id: String, sea
 	if not kind.begins_with("explore_woods") or region_id == "" or season == "":
 		return spots
 	var texes: Array[Texture2D] = []
-	for tk in ["pine", "round"]:
+	var kinds: Array[String] = ["pine", "round"]
+	if region_id == "misty_forest" and season == "Winter":  # GFX-407: dark pines and bare crowns, not white puffs
+		kinds = ["pine_green", "round_bare"]
+	for tk in kinds:
 		var t := Sprites.for_place("decor_tree_" + tk, region_id, season)
 		if t != null:
 			texes.append(t)

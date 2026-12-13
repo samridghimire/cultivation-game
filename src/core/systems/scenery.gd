@@ -242,15 +242,33 @@ static func _decor_item(kind: String, pos: Vector2, color: Color, cfg: Dictionar
 	return item
 
 
+const MISTY_PLACE_KEEPOUT := 24.0  # GFX-407: no white crown this close to a place rect
+
+
+## GFX-407: the rects of a region's places and abodes (no clearance), for keeping white winter crowns away from them.
+static func place_rects(region: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for p: Dictionary in region.get("places", []) + region.get("abodes", []):
+		var pos: Array = p.get("pos", [0, 0])
+		var sz: Array = p.get("size", [64, 64])
+		var size := Vector2(float(sz[0]), float(sz[1]))
+		out.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - size / 2.0, size))
+	return out
+
+
 ## GFX-381: in Winter about half of the round trees (by position, no rng) are the bare pack tree instead of the white crown.
 ## Returns "round_bare" or `kind` unchanged; other kinds and other seasons are never touched.
-static func winter_tree_kind(kind: String, pos: Vector2, season: String = "Winter", region_id: String = "") -> String:
+static func winter_tree_kind(kind: String, pos: Vector2, season: String = "Winter", region_id: String = "", keepouts: Array[Rect2] = []) -> String:
 	if season != "Winter":
 		return kind
 	if region_id == "misty_forest":  # GFX-403: the forest is mostly bare crowns and dark pines, a third at most is white
 		var h := (((int(pos.x) * 73856093) ^ (int(pos.y) * 19349663)) >> 5) & 7
-		if kind == "round":
-			return "round_bare" if h < 6 else kind
+		if kind == "round":  # GFX-407: one round tree in 16 keeps the white crown, never within 24 px of a place
+			var white := (((int(pos.x) * 73856093) ^ (int(pos.y) * 19349663)) >> 5) & 15 == 0
+			for r in keepouts:
+				if r.grow(MISTY_PLACE_KEEPOUT).has_point(pos):
+					white = false
+			return kind if white else "round_bare"
 		if kind == "pine":
 			return "pine_green" if h < 5 else kind
 		return kind
