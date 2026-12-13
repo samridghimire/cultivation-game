@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-13 00:10
+- 12 landed since 18:10 (GFX-392, C-498, SIM-141, SIM-136, GFX-393, GFX-394, QA-271, SIM-139, C-494, GFX-389b, SIM-142,
+  GFX-395). Review at 3eb6780a with a full baseline refresh; SIM-139, C-494 and SIM-142 landed during it (next review).
+  SIM-140 and WU-725 claimed at 00:05/00:35.
+- Planner shots (Qingshi Autumn, Azure member Spring): Qingshi fight stage one lone hut + flame-like props -> GFX-399 (spec);
+  Boar Hide feather icon -> GFX-398; Azure meadow strewn with grey boulders -> GFX-400 (spec); disciples clumped -> GFX-401.
+- New systems: SIM-145 (spec, equip line past Qi Refining, reviewer note), SIM-146 (spec, card after a lost contest, adds
+  contest_record last_day/last_rounds_won/last_foe with defaults), SIM-147, SIM-148, SIM-149. Content C-501 (spec, liked gifts),
+  C-500 (Autumn outings); C-499 now spec. QA-273 owed shots + C-494 measurement. The old QA tail (QA-199..QA-262) is stale;
+  prune it next run if the QA worker keeps skipping it.
+
 ## Planner 2026-12-12 18:10
 - 12 landed since 12:10 (GFX-389 parts 1-2, GFX-387 part 2, C-497, SIM-130, SIM-135, GFX-390, WU-724, SIM-137, SIM-134,
   GFX-391, GFX-387b, SIM-138). Review at 5e62cb43, baseline refreshed at bfec202d. QA-267/QA-268 closed as superseded

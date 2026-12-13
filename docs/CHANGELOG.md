@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-13 [C-502] Elder Mo and Bai Qingwu each have an errand for a Foundation Establishment cultivator.
+- 2026-12-13 [SIM-151] When no Foundation foe is near, the "Win a fight" goal says where to hunt and how far it is.
+- 2026-12-13 [GFX-405] Scales, quills and tails get their own icons; recipes look like rolled scrolls, manuals like books.
+- 2026-12-13 [GFX-401] On Azure Peak the lecture disciples no longer pile onto Bai Qingwu and Patriarch Lin.
+- 2026-12-13 [QA-275] A test checks that a lost sect contest is remembered and explained on the card.
+- 2026-12-13 [GFX-403] Misty Forest in Winter shows bare trees and dark pines instead of a field of white puffs.
+- 2026-12-13 [SIM-150] "Reach <realm> Middle" goals say to meditate and about how long it takes.
+- 2026-12-13 [SIM-144] Balance sim: a slow Pavilion start traced to weak roots; no game change.
+- 2026-12-13 [GFX-402] Qingshi's peach trees have brown trunks, and the forest fight stage lost its flame-like bush.
+- 2026-12-13 [SIM-148] When a fight is hard and gear would help, the gear line comes before "meditate".
+- 2026-12-13 [C-501] A test makes sure every early friend likes a gift a newcomer can buy nearby.
+- 2026-12-13 [GFX-397] The Sunken Palace Gate in the marsh is drawn from pixel-art stone pillars and blocks your path.
 - 2026-12-13 [SIM-149] Past Qi Refining, the "Win a fight against a Foundation foe" goal names the best foe to try and your odds.
 - 2026-12-13 [GFX-398] Materials such as Boar Hide get icons that look like what they are.
 - 2026-12-13 [GFX-396] Each kind of pill has its own icon in the shop and the bag.

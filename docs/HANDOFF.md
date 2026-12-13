@@ -3,6 +3,15 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-13 12:10
+- 12 landed since 06:10 (GFX-397, C-501, SIM-148, GFX-402, SIM-144, SIM-150, GFX-403, QA-275 part 1, GFX-401, GFX-405,
+  SIM-151, C-502). Review at 33cc971c: green, nothing filed. SIM-147 and GFX-404 claimed at run time.
+- Planner shots (Winter, misty_forest + qingshi_village): forest places still white puff rings -> GFX-407 (spec); Headman
+  Zhou inside a white tree crown + Autumn orange trunks -> GFX-408 (spec); orange/red-faced villagers -> GFX-409.
+- New: SIM-153 (spec, goal arrow follows the named foe, reviewer note), SIM-154 (spec, Foundation errand on the card),
+  SIM-155 (road to Core); C-503 (spec, errands for Blood Lotus/Pavilion + contribution pay), C-504 (Summer marsh/market);
+  GFX-410 (sect courts); QA-277 (owed measurements/shots, absorbs QA-275 parts 2-3). SIM-147 got the duty-line repeat.
+
 ## Planner 2026-12-13 06:10
 - 11 landed since 00:10 (SIM-140, WU-725, SIM-145, SIM-146, GFX-399, GFX-400, C-499, QA-270, GFX-396, GFX-398, SIM-149).
   Review at 865f3a49 (whole-baseline refresh, QA-274 filed); GFX-396/398 and SIM-149 landed after it. SIM-144, SIM-147 and
@@ -12,17 +21,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   an orange bush in TilesetVillageAbandoned); Misty Forest Winter buried in snow puffs -> GFX-403 (spec).
 - New: SIM-150 (spec), SIM-151, SIM-152 (the card at Foundation/Core), SIM-148 now spec; C-502 (Foundation errands, spec);
   GFX-404 (family shot), GFX-405 (last shared icons), GFX-406 (Azure rock bias); QA-275, QA-276.
-
-## Planner 2026-12-13 00:10
-- 12 landed since 18:10 (GFX-392, C-498, SIM-141, SIM-136, GFX-393, GFX-394, QA-271, SIM-139, C-494, GFX-389b, SIM-142,
-  GFX-395). Review at 3eb6780a with a full baseline refresh; SIM-139, C-494 and SIM-142 landed during it (next review).
-  SIM-140 and WU-725 claimed at 00:05/00:35.
-- Planner shots (Qingshi Autumn, Azure member Spring): Qingshi fight stage one lone hut + flame-like props -> GFX-399 (spec);
-  Boar Hide feather icon -> GFX-398; Azure meadow strewn with grey boulders -> GFX-400 (spec); disciples clumped -> GFX-401.
-- New systems: SIM-145 (spec, equip line past Qi Refining, reviewer note), SIM-146 (spec, card after a lost contest, adds
-  contest_record last_day/last_rounds_won/last_foe with defaults), SIM-147, SIM-148, SIM-149. Content C-501 (spec, liked gifts),
-  C-500 (Autumn outings); C-499 now spec. QA-273 owed shots + C-494 measurement. The old QA tail (QA-199..QA-262) is stale;
-  prune it next run if the QA worker keeps skipping it.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

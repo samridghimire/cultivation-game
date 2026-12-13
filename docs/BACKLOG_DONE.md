@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-13 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-724 | world-ui | Sects get a short_name for the HUD status line; the rank is never cut; qi reasons ride on the Qi chip. Shots -> QA-272. |
+| GFX-390 | world-ui | Fallen Star Market fights: flagstone street floor, hazed city wall, lantern string, awnings at the edges. Greenish floor, Winter -> GFX-389b. |
+| SIM-135 | systems | The sim acts on the contest-training mission/spar/meditate lines and the secret-realm floor line. Reviewer fixed a lost-mission crash. Home-hunt and invite lines -> SIM-140. |
+| SIM-130 | systems | A gearless rogue sees "Buy a Wooden Practice Sword ... (25 stones)"; Padded Jacket at the smithy; rogue first_gear 0/10 -> 9/10 (day 7). Buy-while-one-is-in-the-bag -> SIM-141; result doc -> QA-272. |
+| C-497 | content | Four Winter-only newcomer encounters: snowbound mugwort, a fox kit, a frozen reed cutter, an ice-fishing hole. |
+| GFX-389 | world-ui | Parts 1-2: shrine label above its roof; duel-stage fences under 45% of a fighter and out of the fighter columns. Parts 3-6 -> GFX-389b. |
+| QA-268 | qa | Superseded (planner 2026-12-12 18:10): the reviewer refreshed and explained the whole baseline at 8170b2e1, 8bbd5a5a and bfec202d. |
+| QA-267 | qa | Superseded (planner 2026-12-12 18:10): same; the old windows are covered by the reviewer's refreshes. |
+| SIM-123 | systems | A Blood Lotus member's first goals and friend line point at the marsh; short hints drop an unclosed "(". Measurement and balance -> QA-270. |
+| GFX-384 | world-ui | One 9-slice face frame scaled with the face, also on the character sheet. Re-shoots -> QA-269 (3); other screens -> GFX-391. |
+| SIM-129 | systems | The rogue's explore goal yields to the friend line for 7 days after an outing; sims pass world events to the hints. Measurement and balance -> QA-270. |
+| WU-723 | world-ui | Far from Qingshi the Today page folds home season tasks into one dim line. Planner shot 12:10 (Pavilion member): reads well. |
 | GFX-388 | world-ui | Marsh fight stage: overcast sky, mist, mud floor, murky pools between the columns, dead trees at the edges. Bright ground under reeds -> GFX-389. |
 | SIM-131 | systems | The outer-contest goal line says what the foes are and the fastest qi source when odds < 10 in 100. Reviewer: "under 1 in 100"; today/people -> SIM-137; tests -> QA-271. |
 | C-496 | content | Four newcomer encounters (snare line, mugwort bank, hollow oak, stag sign). Reviewer refreshed the baseline and fixed the Stag Sign text. Fragile test -> QA-271. |
