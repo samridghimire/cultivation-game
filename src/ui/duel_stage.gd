@@ -772,7 +772,12 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	if marsh:  # GFX-388: a mist band lying on the horizon
 		draw_rect(Rect2(0.0, horizon - 26.0, size.x, 26.0), REEDS_MIST)
 	if kind == "roofs":  # GFX-382: a low hedge along the horizon ties the far houses to the ground
-		draw_rect(Rect2(0.0, horizon - 5.0, size.x, 5.0), col.darkened(0.1).lerp(Color("3d5a34"), 0.5))
+		var hedge := col.darkened(0.1).lerp(Color("3d5a34"), 0.5)
+		if gseason == "Autumn":  # GFX-399: an ochre hedge in autumn, a snow line in winter
+			hedge = hedge.lerp(Color("a88a52"), 0.5)
+		draw_rect(Rect2(0.0, horizon - 5.0, size.x, 5.0), hedge)
+		if snow_caps_hedge(gseason):
+			draw_rect(Rect2(0.0, horizon - 6.0, size.x, 2.0), snow)
 	if kind == "street":
 		_draw_street_far(layers["near"], horizon, haze, col)
 	var piece_i := -1
@@ -780,6 +785,10 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	if piece_kind == "pines":  # the darker front row draws last
 		near_pieces = near_pieces.filter(func(q): return not q.get("dark", false)) + near_pieces.filter(func(q): return q.get("dark", false))
 	var snow_caps: bool = tint["snow_caps"]
+	if kind == "roofs":  # GFX-399: the village is laid out in the free gaps, not filtered from a random row
+		near_pieces = []
+		for slot in far_roof_slots(size.x):
+			near_pieces.append({"x": slot["x"], "w": slot["w"], "h": slot["h"]})
 	for s in [] if kind == "street" else near_pieces:
 		piece_i += 1
 		var x: float = s["x"]
@@ -1002,6 +1011,38 @@ static func silhouette_shapes(rid: String, kind: String, width: float) -> Array:
 	return out
 
 
+## GFX-399: a drawn far roof's width (the pack house at its capped zoom) and the free x gaps of a stage of `width`
+## (clear of the fighter columns and the stage edges).
+const FAR_ROOF_W := 32.0
+const FAR_ROOF_GAP := 14.0
+
+
+static func snow_caps_hedge(season: String) -> bool:
+	return bool(season_tint(season)["snow_caps"])
+
+
+## GFX-399: where the far village's roofs stand: [{x (left edge), w, h}], packed into the free gaps (0-12%, 33-67%, 88-100%
+## of the width) with seeded jitter, so 3-5 show at a dialog's stage width. Never overlaps a fighter column.
+static func far_roof_slots(width: float) -> Array:
+	var out: Array = []
+	var gaps := [[6.0, width * 0.12 - 4.0], [width * 0.33 + 4.0, width * 0.67 - 4.0], [width * 0.88 + 4.0, width - 12.0]]
+	var k := 0
+	for g in gaps:
+		var lo: float = g[0]
+		var hi: float = g[1]
+		var n := int(floor((hi - lo + FAR_ROOF_GAP) / (FAR_ROOF_W + FAR_ROOF_GAP)))
+		if n <= 0:
+			continue
+		var slack := (hi - lo) - n * FAR_ROOF_W - (n - 1) * FAR_ROOF_GAP
+		for i in n:
+			var x := lo + i * (FAR_ROOF_W + FAR_ROOF_GAP) + slack * unit_hash("far_roofs", k) * 0.5
+			var h := 60.0 * (0.6 + unit_hash("far_roofs_h", k) * 0.5)
+			if roof_piece_clear(x, FAR_ROOF_W, width):
+				out.append({"x": x, "w": FAR_ROOF_W, "h": h})
+			k += 1
+	return out
+
+
 ## GFX-382: the zoom of a far village piece: 1 when it is already short enough, else halved until its
 ## height is at most ROOF_MAX_SHARE of a fighter's drawn height (PERSON_DRAW_H).
 static func roof_zoom(tex_h: float) -> float:
@@ -1022,10 +1063,7 @@ static func roof_piece_clear(x: float, w: float, width: float) -> bool:
 
 ## GFX-389: the drawn width of a fence prop (pack texture at its prop zoom; the flat fallback is 24 px).
 static func fence_span() -> float:
-	var tex := Sprites.texture("backdrop_prop_fence")
-	if tex == null:
-		return 24.0
-	return float(tex.get_width()) * roof_zoom(float(tex.get_height()))
+	return 24.0  # GFX-399: the fence is drawn flat (see pack_prop_key)
 
 
 ## GFX-389: the zoom a backdrop prop is drawn at: fences and awnings stay under ROOF_MAX_SHARE of a fighter like roofs.
@@ -1543,6 +1581,8 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 
 ## GFX-339: pack prop sprite key for a foreground prop kind, "" when none.
 static func pack_prop_key(kind: String) -> String:
+	if kind == "fence":  # GFX-399: the pack's palisade has orange tops that read as flames; draw plain brown pickets
+		return ""
 	var key := "backdrop_prop_" + kind
 	return key if Sprites.texture(key) != null else ""
 

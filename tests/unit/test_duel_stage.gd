@@ -513,8 +513,9 @@ func test_backdrop_pack_keys_gfx339() -> void:
 		assert_true(found, "backdrop kind %s resolves a pack key" % kind)
 	assert_eq(DuelStage.pack_piece_key("roofs", {"lantern": true}, "Spring"), "")
 	assert_true(DuelStage.pack_prop_key("rocks") != "")
-	for kind in ["stump", "fence", "pool", "rocks", "ferns", "deadtree"]:  # GFX-350
+	for kind in ["stump", "pool", "rocks", "ferns", "deadtree"]:  # GFX-350
 		assert_true(DuelStage.pack_prop_key(kind) != "", "prop %s resolves a pack texture" % kind)
+	assert_eq(DuelStage.pack_prop_key("fence"), "")  # GFX-399: the pack palisade has orange tops; flat brown pickets instead
 	assert_eq(DuelStage.pack_prop_key("lantern"), "")  # the pack has no standing lantern; stays procedural
 
 
@@ -632,3 +633,23 @@ func test_backdrop_tree_frames_follow_season_gfx394() -> void:
 		var map: Dictionary = (GameState.data.regions[rid] as Dictionary).get("map", {})
 		if bool(map.get("no_snow", false)):
 			assert_eq(DuelStage.backdrop_tree_frames("Winter", rid)[0], "backdrop_pines_tree_summer", rid)
+
+
+## GFX-399: the far village shows 3+ roofs at the dialog and strip widths, none in a fighter column, none overlapping.
+func test_far_roof_slots() -> void:
+	for w in [596.0, 656.0, 900.0]:
+		var slots := DuelStage.far_roof_slots(w)
+		assert_true(slots.size() >= 3, "3+ roofs at %s" % w)
+		for i in slots.size():
+			var a: Dictionary = slots[i]
+			assert_true(DuelStage.roof_piece_clear(float(a["x"]), float(a["w"]), w), "clear of columns at %s" % w)
+			assert_true(float(a["x"]) + float(a["w"]) + 12.0 <= w, "inside the stage edge")
+			if i > 0:
+				assert_true(float(a["x"]) >= float(slots[i - 1]["x"]) + float(slots[i - 1]["w"]), "no overlap at %s" % w)
+	assert_eq(DuelStage.far_roof_slots(596.0), DuelStage.far_roof_slots(596.0))
+
+
+## GFX-399: the hedge gets a snow line in Winter only.
+func test_hedge_snow_line() -> void:
+	assert_true(DuelStage.snow_caps_hedge("Winter"))
+	assert_false(DuelStage.snow_caps_hedge("Autumn"))
