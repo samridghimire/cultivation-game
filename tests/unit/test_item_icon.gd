@@ -165,3 +165,14 @@ func test_icon_tint_multiplies_pack_icon() -> void:
 	var tex := ItemIcon.texture("tint_probe", {"id": "tint_probe"})
 	assert_eq(tex.get_image().get_pixel(0, 0).to_html(false), "ff0000")
 	Sprites.clear_overrides()
+
+
+## GFX-396: the common pills resolve to different icon key + tint combinations.
+func test_common_pills_have_distinct_icons() -> void:
+	var seen: Dictionary = {}
+	for id: String in ["qi_gathering_pill", "fox_spirit_pill", "clear_heart_pill", "spirit_gathering_pill", "foundation_establishment_pill", "superior_qi_gathering_pill"]:
+		var e: Dictionary = Sprites._entry("icon_" + id)
+		assert_true(not e.is_empty(), id + " has its own icon entry")
+		var sig := "%s|%s" % [e.get("path"), str(e.get("icon_tint", "")).to_lower()]
+		assert_true(not seen.has(sig), id + " shares its icon with " + str(seen.get(sig, "")))
+		seen[sig] = id
