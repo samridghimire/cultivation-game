@@ -64,3 +64,12 @@ func test_marsh_stones_are_village_size_and_gate_has_pack_art() -> void:
 		assert_true(r.get_size().y * float(Sprites.scale()) <= 32.0, "marsh stone too tall in " + season)
 	var keys := PackedStringArray(["place_" + PixelPlace.realm_kind("gate") + "_withered_bone_marsh", "place_" + PixelPlace.realm_kind("gate")])
 	assert_true(Sprites.first(keys) != null, "marsh gate resolves pack art")
+
+
+## GFX-397: the Sunken Palace Gate's pack pillars resolve and sit wholly inside the place rect.
+func test_sunken_gate_pillars_inside_place_rect() -> void:
+	assert_true(Sprites.texture("ruin_pillar_tall") != null, "tall pillar sprite")
+	assert_true(Sprites.texture("ruin_pillar_broken") != null, "broken pillar sprite")
+	var size := Vector2(90, 80)
+	for r in PlaceArt.sunken_gate_pillars(size):
+		assert_true(Rect2(Vector2.ZERO, size).encloses(r), "pillar %s inside the place rect" % [r])

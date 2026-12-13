@@ -198,6 +198,8 @@
 		"place_meditation_altar": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [227, 196, 44, 42], "pack": "ninja_adventure"},
 		"place_meditation_ledge": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [272, 227, 63, 45], "pack": "ninja_adventure"},
 		"place_meditation_room": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [0, 2, 60, 47], "pack": "ninja_adventure"},
+		"ruin_pillar_tall": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [32, 54, 18, 36], "pack": "ninja_adventure"},
+		"ruin_pillar_broken": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [49, 60, 14, 30], "pack": "ninja_adventure"},
 		"place_secret_realm_gate": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [192, 127, 82, 50], "pack": "ninja_adventure"},
 		"place_secret_realm_pavilion": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [128, 163, 47, 43], "pack": "ninja_adventure"},
 		"place_ridge": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [273, 226, 63, 47], "pack": "ninja_adventure"},

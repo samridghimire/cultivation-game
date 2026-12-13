@@ -19,6 +19,16 @@ func label_text() -> String:
 
 func _ready() -> void:
 	super._ready()
+	if art_kind == "secret_realm_gate":  # GFX-397: the pillar feet block the player; the gap between them stays open
+		var body := StaticBody2D.new()
+		for r in PlaceArt.sunken_gate_pillars(size):
+			var shape := CollisionShape2D.new()
+			var box := RectangleShape2D.new()
+			box.size = Vector2(r.size.x * 0.6, 10.0)
+			shape.shape = box
+			shape.position = r.position - size / 2.0 + Vector2(r.size.x * 0.5, r.size.y - 5.0)
+			body.add_child(shape)
+		add_child(body)
 	set_process(true)  # GFX-289: the open rift's motes and pulse keep moving (see _process)
 
 
