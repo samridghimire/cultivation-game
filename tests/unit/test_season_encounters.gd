@@ -185,3 +185,23 @@ func test_new_forest_encounters_are_small_and_flagged() -> void:
 		if has_favor:
 			favor += 1
 	assert_true(favor <= 1, "at most one favor-bearing forest encounter (%d)" % favor)
+
+
+const C500_IDS := ["village_autumn_toppled_persimmon_cart", "village_autumn_kite_in_ginkgo", "forest_autumn_chestnuts_under_boar", "forest_autumn_mushroom_ring"]
+
+
+func test_c500_autumn_finds_are_autumn_only_newcomer_and_one_shot() -> void:
+	var found := 0
+	for id: String in C500_IDS:
+		var e: Dictionary = data().encounters[id]
+		found += 1
+		assert_eq(e["seasons"], ["autumn"], str(e["id"]) + " is autumn only")
+		assert_eq(e["max_realm"], "qi_refining", str(e["id"]) + " stops at Qi Refining")
+		assert_true(e.has("scene") and e.has("blocked_by_flag"), str(e["id"]) + " has a scene and is one-shot")
+		var checked := false
+		for c: Dictionary in e["choices"]:
+			if c.has("check"):
+				checked = true
+				assert_true(c.has("on_fail"), str(e["id"]) + " check has a mild on_fail")
+		assert_true(checked, str(e["id"]) + " has an attribute check")
+	assert_eq(found, 4)
