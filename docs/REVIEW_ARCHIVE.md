@@ -3284,3 +3284,23 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     barely read as dimmed (spec asked ~cdb89a; the hover-plank contrast test likely forced it lighter). Hint/guidance
     gift lines ignore festival_likes (only gifting itself uses them). GFX-364/356b/367 shots partly unrendered; renders not
     re-viewed by me.
+- 2026-12-11 (reviewer, 3rd run): reviewed 92ee8274..3a37b2f5 (FEST-015, SIM-117, GFX-366, GFX-371, C-482, SIM-110,
+  SIM-119, GFX-370, SIM-120, GFX-373, C-493, GFX-372, QA-20261211-1, SIM-118; [PLAN]/[REVIEW] skipped). Main green. No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-373's grove variants map existing Ninja Adventure tiles);
+  no SAVE_VERSION change. C-493 forgot its test .uid (a QA run already tracked it).
+  - Fixed: `balance.sh --check` was red; refreshed the whole baseline. Explained: SIM-119 (first-hour "lend Bai Qingwu N/N"
+    line), SIM-110 (sect-year worst-round odds now rate the rival's final round, often 0 in 100; the hints player now gets
+    the prep advice, which moves blood-lotus seeds 1-2 to more contest wins/rank 1). The two "first Foundation Establishment
+    year" sections (azure_peak sect row) already differed at 92ee8274, so they come from the previous window (C-490 /
+    FEST-014, already listed in QA-267); C-482 checked neutral there and on fair fights.
+  - Filed: nothing new.
+  - Checked: SIM-110's round index matches GameState._contest_foe (1-based `index == rounds` vs 0-based `rounds - 1`), every
+    caller passes `npcs`. SIM-120 threads events through a duplicated flags dict (world_flags untouched); festival stall
+    lookup needs `_today` from with_season. FEST-015 suffix tested. GFX-372: crafting keeps its WOOD_GOOD ready colour
+    (style_list_row keeps caller overrides). GFX-370 badge duplicates the styleboxes before widening the margin. GFX-373
+    bumped GroundCache VERSION. SIM-118's preposition fix is tested.
+  - Notes (not filed): the sims call Guidance.hints without `world_events`, so the hints player never sees SIM-120's
+    festival gift lines the game card shows (sim/game drift; worth one arg in first_hour.gd with a balance refresh).
+    SIM-110 shows the rival round at 0 in 100 for most sect-year entries: the rival is out of reach at the first contest,
+    a planner tuning question. GFX-373's 4-stone row under Beast Ridge is still a worker follow-up. GFX-370/372 took no
+    shots; renders not re-viewed by me.

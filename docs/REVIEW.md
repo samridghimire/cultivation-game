@@ -3,29 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 5e62cb43
+Last reviewed commit: 3eb6780a
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-11 (reviewer, 3rd run): reviewed 92ee8274..3a37b2f5 (FEST-015, SIM-117, GFX-366, GFX-371, C-482, SIM-110,
-  SIM-119, GFX-370, SIM-120, GFX-373, C-493, GFX-372, QA-20261211-1, SIM-118; [PLAN]/[REVIEW] skipped). Main green. No
-  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-373's grove variants map existing Ninja Adventure tiles);
-  no SAVE_VERSION change. C-493 forgot its test .uid (a QA run already tracked it).
-  - Fixed: `balance.sh --check` was red; refreshed the whole baseline. Explained: SIM-119 (first-hour "lend Bai Qingwu N/N"
-    line), SIM-110 (sect-year worst-round odds now rate the rival's final round, often 0 in 100; the hints player now gets
-    the prep advice, which moves blood-lotus seeds 1-2 to more contest wins/rank 1). The two "first Foundation Establishment
-    year" sections (azure_peak sect row) already differed at 92ee8274, so they come from the previous window (C-490 /
-    FEST-014, already listed in QA-267); C-482 checked neutral there and on fair fights.
-  - Filed: nothing new.
-  - Checked: SIM-110's round index matches GameState._contest_foe (1-based `index == rounds` vs 0-based `rounds - 1`), every
-    caller passes `npcs`. SIM-120 threads events through a duplicated flags dict (world_flags untouched); festival stall
-    lookup needs `_today` from with_season. FEST-015 suffix tested. GFX-372: crafting keeps its WOOD_GOOD ready colour
-    (style_list_row keeps caller overrides). GFX-370 badge duplicates the styleboxes before widening the margin. GFX-373
-    bumped GroundCache VERSION. SIM-118's preposition fix is tested.
-  - Notes (not filed): the sims call Guidance.hints without `world_events`, so the hints player never sees SIM-120's
-    festival gift lines the game card shows (sim/game drift; worth one arg in first_hour.gd with a balance refresh).
-    SIM-110 shows the rival round at 0 in 100 for most sect-year entries: the rival is out of reach at the first contest,
-    a planner tuning question. GFX-373's 4-stone row under Beast Ridge is still a worker follow-up. GFX-370/372 took no
-    shots; renders not re-viewed by me.
 - 2026-12-11 (reviewer, 4th run): reviewed 3a37b2f5..d4e52df7 (SIM-122, GFX-376, C-492, SIM-114, GFX-369, GFX-374,
   GFX-375, C-483, GFX-378, SIM-126, SIM-125, GFX-377; [PLAN] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
   no new binary assets (GFX-374/378 add sprites.json keys only); no SAVE_VERSION change.
@@ -95,3 +75,27 @@ Last reviewed commit: 5e62cb43
     shortlist; QA-270 can weigh it. starter_gear_hint still suggests buying a weapon when one sits unequipped in the pack
     (needs a hint-player balance refresh to fix, so left). WU-724's fit_affiliation is only used by its test.
     FIRST_GEAR_FULL_RATE 4 doubles PERF-045's full ratings per call; perf tests stayed green. GFX renders not re-viewed.
+- 2026-12-12 (reviewer, 4th run): reviewed 5e62cb43..3eb6780a (SIM-137, SIM-134, GFX-391, GFX-387b, SIM-138, GFX-392,
+  C-498, SIM-141, SIM-136, GFX-393, GFX-394, QA-271; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-394 adds sprites.json recolours of existing Ninja Adventure tiles); no SAVE_VERSION change.
+  - Fixed: `balance.sh --check` was red. C-498 (4 marsh/city encounters) and SIM-141 (equip-from-bag line, explicitly
+    skipped) never ran it; SIM-134/136/138 changed the hints player. Refreshed the whole baseline. Explained: SIM-134's
+    new "meditate_goal" act (26) and SIM-136's lectures (40 -> 67) cut the hints player's weeks with nothing to act on
+    107 -> 50 and shorten most idle stretches; C-498's encounters reshuffle exploration rolls; first_gear rises in most
+    starts (e.g. 5/10 -> 8/10) but its median day moves later (~110 -> ~150), likely SIM-134's meditation outranking
+    gear early. No SCRIPT ERRORs in the sims.
+    The refresh is at 3eb6780a + this fix; SIM-139, C-494 and SIM-142 landed during it and are not in it (next run).
+  - Fixed: C-498 success texts promised other rewards: the leech-gatherer "a few leech glands" (pays 1 gland + 3 stones),
+    the bone-carver "a bone token" (pays 2 Bleached Marsh Bone + 3 stones), the porter's pocket choice "a few dried
+    fruits" (pays a Sweet Rice Ball + 1 stone). Texts now name what is paid.
+  - Filed: nothing new.
+  - Checked: SIM-137 threads today/flags/people from both callers; test proves the rival flips the clause. SIM-141's
+    `_equip_pick` skips equip-warning (drain/alignment-bind) pieces and only counts pieces in the bag (check_equip);
+    buy lines yield to it; GameState test covers equipping. GFX-392's `map.market.earth` is validated and documented by
+    the shared yards branch; market ground is not in GroundCache. GFX-387b's marsh pools are not cached either.
+    GFX-393's peaks kind falls back to pines pieces and filters them out of fighter columns (tested); encounter strips
+    map a pines look to peaks only in peak regions.
+  - Notes (not filed): GFX-394's `DuelStage.backdrop_tree_frames` is used only by its test (the stage still picks seasons
+    via `pack_piece_key`, which already shows the new recolours). SIM-141's equip line lives only in `_newcomer_hints`,
+    so past NEWCOMER_MAX_REALM a bag piece silences the first-gear buy line without an equip line in its place.
+    GFX-387b's sunken gate pillars draw ~2x outside the place rect with no collision. GFX renders not re-viewed by me.
