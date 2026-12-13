@@ -9607,3 +9607,51 @@ func test_core_middle_goal_names_meditation_and_days() -> void:
 	var text := String(Guidance.core_goals(c, data(), {})[0]["text"])
 	assert_true(text.begins_with("Reach Core Formation Middle: meditate, about "), text)
 	assert_true(text.contains(Calendar.format_duration(_remaining_days(c))), text)
+
+
+## SIM-154: a Foundation errand reaches the card without a friend line.
+func _foundation() -> CharacterData:
+	var c := new_character()
+	c.realm_index = 2
+	c.stage = 0
+	c.inventory = {}
+	return c
+
+
+func test_realm_errand_hint_here_and_away() -> void:
+	var d := data()
+	var c := _foundation()
+	c.add_item("qi_condensing_grass", 3)
+	var text := Guidance.realm_errand_hint(c, d, {}, "qingshi_village", 10)
+	assert_eq(text, "Elder Mo has a task for a Foundation Establishment cultivator: fetch herbs for his tea.")
+	var away := Guidance.realm_errand_hint(c, d, {"mo_tea_herbs_done": true}, "qingshi_village", 10)
+	assert_eq(away, "Bai Qingwu has a task for a Foundation Establishment cultivator: drive the elk off her terraces (Azure Peak, 10 days away).")
+
+
+func test_realm_errand_hint_item_source_tail() -> void:
+	var text := Guidance.realm_errand_hint(_foundation(), data(), {}, "qingshi_village", 10)
+	assert_eq(text, "Elder Mo has a task for a Foundation Establishment cultivator: fetch herbs for his tea; Qi Condensing Grass from Herb Patch in Misty Forest.")
+
+
+func test_realm_errand_hint_gates() -> void:
+	var d := data()
+	assert_eq(Guidance.realm_errand_hint(_qr(2, 0), d, {}, "qingshi_village", 10), "", "not at Qi Refining")
+	assert_eq(Guidance.realm_errand_hint(_foundation(), d, {"mo_tea_herbs_done": true, "bai_elk_done": true}, "qingshi_village", 10), "", "silent when both done")
+	assert_eq(Guidance.realm_errand_hint(_foundation(), d, {}, "qingshi_village", -1), "", "needs today")
+
+
+func test_realm_errand_not_doubled_with_friend_line() -> void:
+	var d := data()
+	var c := _foundation()
+	var lines := Guidance.hints(c, d, 1.0, 8, {}, {}, "qingshi_village", 10)
+	var seen := 0
+	var errand_at := -1
+	var season_at := 99
+	for i in lines.size():
+		if lines[i].contains("fetch herbs for his tea"):
+			seen += 1
+			errand_at = i
+		if lines[i].begins_with("Season task:"):
+			season_at = i
+	assert_true(errand_at < season_at, "errand line ranks above season tasks: " + str(lines))
+	assert_eq(seen, 1, str(lines))

@@ -1673,6 +1673,15 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			season_at = 0  # GUIDE-320: stay until the task is done
 			stay_lead = season_line
 		out.insert(mini(season_at, out.size()), season_line)
+	var errand_line := realm_errand_hint(c, data, flags, region_id, today)  # SIM-154: below the friend lines, above season tasks
+	if errand_line != "":
+		var doubled := false
+		for line in out:
+			if line.contains(String(errand_line.get_slice(": ", 1).get_slice(";", 0).get_slice(" (", 0).trim_suffix("."))):
+				doubled = true
+		if not doubled:
+			var at := out.find(season_line) if season_line != "" else -1
+			out.insert((at + (1 if stay_lead != "" else 0)) if at >= 0 else mini(3, out.size()), errand_line)
 	out = _merge_better_qi(out, c, data, density, region_id, flags)
 	out = _merge_practise_advice(out)
 	out = _merge_sell_advice(out, sell)
@@ -6944,6 +6953,62 @@ static func next_teacher_hint(c: CharacterData, npcs: Dictionary, data: GameData
 			line += "."
 			break
 	return line
+
+
+## SIM-154: a copy of `c` that holds the items `deed` takes, so a missing item does not hide the errand (the line names the source).
+static func _with_errand_items(c: CharacterData, deed: Dictionary) -> CharacterData:
+	var items: Dictionary = deed.get("effects", {}).get("items", {})
+	var need: Dictionary = {}
+	for item_id: String in items:
+		if int(items[item_id]) < 0 and c.item_count(item_id) < -int(items[item_id]):
+			need[item_id] = -int(items[item_id]) - c.item_count(item_id)
+	if need.is_empty():
+		return c
+	var copy := CharacterData.from_dict(c.to_dict())
+	for item_id: String in need:
+		copy.add_item(item_id, int(need[item_id]))
+	return copy
+
+
+## SIM-154: one card line for the nearest realm-gated NPC errand the player can do now ("Elder Mo has a task for a
+## Foundation Establishment cultivator: fetch herbs for his tea (Qingshi Village, 2d away); Qi Condensing Grass from ..."), or "".
+## Only deeds of a named NPC's own deed_context with `requires.min_realm` set (<= the player's realm) and `favor` > 0.
+static func realm_errand_hint(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int) -> String:
+	if today < 0 or region_id == "":
+		return ""
+	var best: Dictionary = {}
+	for npc_id: String in data.npcs:
+		var def: Dictionary = data.npcs[npc_id]
+		var context := String(def.get("deed_context", ""))
+		var home := String(def.get("region", ""))
+		if context == "" or home == "" or not data.regions.has(home):
+			continue
+		for deed: Dictionary in Deeds.available(data, context, flags):
+			var gate := String(deed.get("requires", {}).get("min_realm", ""))
+			if gate == "" or int(deed.get("favor", {}).get(npc_id, 0)) <= 0 or String(deed.get("hint", "")) == "":
+				continue
+			if data.realm_index_of(gate) > c.realm_index or Deeds.check(_with_errand_items(c, deed), data, deed, flags, today) != "":
+				continue
+			var days := 0 if home == region_id else route_days(c, data, region_id, home)
+			if days < 0:
+				continue
+			if best.is_empty() or days < int(best["days"]):
+				best = {"npc_id": npc_id, "deed": deed, "home": home, "days": days}
+	if best.is_empty():
+		return ""
+	var npc_id: String = best["npc_id"]
+	var deed: Dictionary = best["deed"]
+	var line := "%s has a task for a %s cultivator: %s" % [String(data.npcs[npc_id].get("name", npc_id)), data.realms[c.realm_index].name, String(deed["hint"])]
+	if int(best["days"]) > 0:
+		line += " (%s, %s away)" % [Exploration.region_name(data, String(best["home"])), Calendar.format_duration(int(best["days"]))]
+	var items: Dictionary = deed.get("effects", {}).get("items", {})
+	for item_id: String in items:
+		var short := -int(items[item_id]) - c.item_count(item_id)
+		if int(items[item_id]) < 0 and short > 0 and data.items.has(item_id):
+			var source := errand_source(c, data, item_id, region_id, today)
+			if source != "":
+				line += "; %s from %s" % [String(data.items[item_id].get("name", item_id)), source.replace("gathered at ", "").replace("sold at ", "")]
+	return line + "."
 
 
 ## GUIDE-254: "check his snare line (2 days, +12 favor)" for an available deed whose `favor` names `npc_id`
