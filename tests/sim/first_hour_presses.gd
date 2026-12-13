@@ -2,7 +2,7 @@ extends SceneTree
 ## SIM-017: the first hour measured in menu presses. The hints player (tests/sim/first_hour.gd) counts the presses of every
 ## action it takes (PRESS_COST: open + choose + confirm, plus travel); this prints, per milestone, the median and worst of N
 ## seeds for presses and in-game days. A milestone held at day 0 counts as 0. "never" = not reached in the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones]
 ## SIM-023: --start=<region_id> plays from that region; --starts=a,b,c prints one table per start (the baseline's "first hour in every start").
 ## (--trace: one seed, each week's top 4 hint lines and the action taken until its first win, first technique and first friend; every run prints each seed's first_win day.)
 
@@ -60,7 +60,9 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 		if trace_seed >= 0 and s != trace_seed:
 			continue
 		FirstHour.trace_first_win = trace_seed >= 0 and not FirstHour.trace_friend and not FirstHour.trace_tier2
-		FirstHour.play(gs, clock, s, months)
+		var played: Dictionary = FirstHour.play(gs, clock, s, months)
+		if OS.get_cmdline_user_args().has("--stones"):  # SIM-157: stones held at each month's end, to read a monthly income
+			print("seed %d stones by month: %s" % [s, played.get("stones", [])])
 		var first: Dictionary = FirstHour.press_log["first"]
 		if first.has("first_win"):
 			var fw := int(first["first_win"]["day"])

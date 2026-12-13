@@ -54,3 +54,21 @@ does, through the same generic helpers (`_pill_goal_applies` covers every cultiv
 - Next steps, when the purse covers it: "Buy a Core Forming Pill at Merchant Sun (3000 stones): +25 percent to break through." (or "... in Qingshi Village (3 days, 3000 stones)." from afar)
 No code gap; exact-text tests added in test_guidance.gd (`test_core_road_*`). The only thing that stays open is that 3000 stones
 is far above a Foundation rogue's income: see SIM-157.
+
+## SIM-157 (what a Foundation rogue earns with)
+
+`first_hour_presses.gd -- 3 12 --realm=2 --rogue --stones` (new `--stones` flag: stones held at each month's end), seeds 1-3:
+stones by month 30, 30, 30, 30, 33, 33 ... 33 (seed 1), flat 30 (seeds 2, 3). The hints player earns about **0 stones a month**
+at Foundation: no card line sends it to work for money (the money line, `empty_purse_hint`, only fires below ~15 stones or
+the next manual's price, and the player holds 30), so the sim never takes a wage, a gather or a bounty.
+
+What the game offers a Foundation rogue, by `Earnings.earning_options` in every region (`tests/sim/foundation_income.gd`, days 10-280):
+- Headman Zhou's errand (Qingshi Village): **4.5 stones/day**, the best row anywhere; Ledger Copyist Ye 3.0, Woodcutter Bai 2.0 (all mortal wages).
+- Gathering 0.8-2.3 a day (Old Quarry Tailings 2.2, Corpse-Lily Bog 1.2-2.2, Cloud-Sea Orchid Terraces 1.5), fishing 1.0-2.7 (Bog Pond Shore best).
+- Bounty board fights at Foundation (data/bounties.json): five, 100-140 stones each (600 in all), cooldown 150 days each, 60 days to hunt:
+  at most ~4 stones/day averaged if the player wins all five on every cycle, and the card has no row for them.
+- Nothing pays above ~10 stones/day; a Foundation rogue's best realistic income is ~4.5/day (Zhou) + ~4/day (all bounties) = 8.5/day at 100 percent of the player's time.
+
+**Months to hold 3000 stones (the Core Forming Pill): ~12 months at the 8.5/day ceiling with no cultivating, ~22 months on Zhou's wage alone,
+and never at the sim's measured 0.** Over 24 months for any player who also cultivates. No card change: nothing realm-fit beats the mortal wage, so there is
+nothing better to name (do not invent prices). See Follow-ups in the commit for SIM-159 and the design question in DESIGN.md.
