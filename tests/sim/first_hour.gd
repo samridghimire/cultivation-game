@@ -6,6 +6,7 @@ extends RefCounted
 ## waiting, retreats), measured at ~60 clock days per month for a curious seed. So every `day` figure the sims print (Foundation day,
 ## seal days, breakthrough days) is the game clock's `total_days`, and a 36-month run ends near day 2000, not 1080.
 
+const CombatBalance := preload("res://tests/sim/combat_balance.gd")
 const CHORES: Array[String] = ["chore_gather_herbs", "chore_widow_roof", "chore_drive_off_boar"]
 const SPRING_DENSITY := 2.0  # Spirit Spring, see data/regions.json
 
@@ -235,6 +236,8 @@ static var demonic_path := false
 ## SIM-012: --start=<region_id> moves the newcomer there at day 0 (the creation screen only offers data.start_region, so
 ## this is a what-if), --join=<sect_id> joins that sect at day 0 when it takes a mortal, else at the first chance.
 static var start_region := ""
+## SIM-149: --realm=N lifts the newcomer to layer 0 of realm N with that realm's typical techniques and gear (0 = a normal start).
+static var start_realm := 0
 static var join_sect_id := ""
 ## QA-212: with artifact_report on, play() unseals each Creation Artifact function the day it is ready (cheapest first, never feeds stones)
 ## and artifact_log (per seed: {open: {id: day}, foundation: day, energy: {source: total}}) records when.
@@ -265,7 +268,7 @@ static var _memo := {}
 
 
 static func play_cached(gs: Node, clock: Node, seed_value: int, months: int, curious: bool = false, no_help: bool = false, wait_for_pill: int = 0) -> Dictionary:
-	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, sect_method, stay_rogue, body_art, trial_report, sect_report, core_report, activity_report, qi_probe]
+	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, start_realm, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, sect_method, stay_rogue, body_art, trial_report, sect_report, core_report, activity_report, qi_probe]
 	if not _memo.has(key):
 		_memo[key] = play(gs, clock, seed_value, months, curious, Callable(), no_help, wait_for_pill)
 		gs.end_session()
@@ -283,6 +286,8 @@ static func play(gs: Node, clock: Node, seed_value: int, months: int, curious: b
 	var saves: Node = gs.get_node("/root/SaveManager")
 	var autosave_was: bool = saves.autosave_enabled
 	saves.autosave_enabled = false  # a sim month must not write the autosave slot (QA-137)
+	if start_realm > 0:
+		_lift_to_realm(c, gs.data, start_realm)
 	gs.start_session(c)
 	gs.pending_event = ""
 	if start_region != "" and gs.data.regions.has(start_region):
@@ -2511,6 +2516,18 @@ static func _recharge_with_spare_stones(gs: Node, c: CharacterData) -> bool:
 	return false
 
 
+## SIM-149: puts `c` at layer 0 of `realm_index` with qi 0 and CombatBalance's typical techniques and gear.
+static func _lift_to_realm(c: CharacterData, data: GameData, realm_index: int) -> void:
+	var typical := CombatBalance.typical_player(data, realm_index, 0)
+	c.realm_index = realm_index
+	c.stage = 0
+	c.qi = 0.0
+	for tech_id: String in typical.techniques:
+		c.techniques[tech_id] = typical.techniques[tech_id]
+	for slot: String in typical.equipment:
+		c.equipment[slot] = typical.equipment[slot]
+
+
 ## SIM-012: reads `--start=<region_id>` and `--join=<sect_id>` from a command line; returns true for an argument it consumed.
 static func parse_start_arg(arg: String) -> bool:
 	if arg.begins_with("--start="):
@@ -2519,6 +2536,9 @@ static func parse_start_arg(arg: String) -> bool:
 	if arg == "--path=demonic":
 		demonic_path = true
 		join_sect_id = "blood_lotus_sect"
+		return true
+	if arg.begins_with("--realm="):
+		start_realm = int(arg.substr(8))
 		return true
 	if arg.begins_with("--join="):
 		join_sect_id = arg.substr(7)

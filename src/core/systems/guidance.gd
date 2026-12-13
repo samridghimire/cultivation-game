@@ -9253,7 +9253,7 @@ static func current_goal_text(c: CharacterData, data: GameData, flags: Dictionar
 
 ## GUIDE-266: exactly the text the HUD's Goal line shows after "Goal: " ("" = none): the first unfinished first goal,
 ## then the realm ladder's next step, then the first generic goal. The HUD calls this; the goal-way fight reads it too.
-static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, region_id: String = "", today: int = -1, clan: ClanData = null, density: float = 1.0, people: Dictionary = {}, favor: Dictionary = {}) -> String:
+static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, region_id: String = "", today: int = -1, clan: ClanData = null, density: float = 1.0, people: Dictionary = {}, favor: Dictionary = {}, name_foe: bool = true) -> String:
 	# SECT-036: a new disciple's first step is the report at the hall; it leads the Goal row, ahead of every routine goal.
 	var report := report_hint(c, data, region_id)
 	if report != "":
@@ -9261,7 +9261,8 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 	if first_goals_done(c, data, flags) or c.realm_index >= 2:
 		for row in active_goal_ladder(c, data, flags, clan, maxi(today, 0), region_id):
 			if not row["done"] and not row.get("skip", false) and not _walk_goal_blocked(c, data, region_id, String(row["text"])):
-				return _body_art_goal_text(c, data, region_id, flags, String(row["text"]))
+				var body := _body_art_goal_text(c, data, region_id, flags, String(row["text"]))
+				return _foe_goal_text(c, data, flags, region_id, today, people, favor, body) if name_foe else body
 		var lines := goals(c, data, flags, clan, density, region_id, today)
 		return lines[0] if not lines.is_empty() else ""
 	var goal_rows := first_goals(c, data, flags, region_id)
@@ -9343,6 +9344,26 @@ static func style_goal_step(c: CharacterData, data: GameData, flags: Dictionary,
 ## SIM-078: the Foundation goal "Learn a body art and wear armor" names where to learn it when the sect treasury or a
 ## merchant here can sell it now ("Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution)"); any
 ## other goal text, and a goal with no source in reach, comes back unchanged.
+## SIM-149: "Win a fight against a Foundation foe" names the best-rated foe of that realm among the fair fights
+## ("...: Iron Wolf, 55 in 100", plus " (Nd)" when it is a trip away); the bare text when none is rated or `today` is unknown.
+static func _foe_goal_text(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int, people: Dictionary, favor: Dictionary, text: String) -> String:
+	if today < 0 or not text.begins_with("Win a fight against a ") or not text.ends_with(" foe"):
+		return text
+	var best := {}
+	for f: Dictionary in fair_fights(c, data, flags, today, region_id, people, favor):
+		var foe: Dictionary = data.enemies.get(String(f.get("enemy_id", "")), {})
+		if foe.is_empty() or int(data.realm_index_of(String(foe.get("realm", "")))) != c.realm_index:
+			continue
+		if best.is_empty() or float(f["chance"]) > float(best["chance"]):
+			best = f
+	if best.is_empty():
+		return text
+	var line := "%s: %s, %d in 100" % [text, String(best["enemy"]), roundi(float(best["chance"]) * 100.0)]
+	if int(best.get("days", 0)) > 0:
+		line += " (%s)" % Calendar.format_duration(int(best["days"]))
+	return line
+
+
 static func _body_art_goal_text(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, text: String) -> String:
 	if text != "Learn a body art and wear armor" or Techniques.knows_kind(c, data, "body"):
 		return text
@@ -9441,7 +9462,7 @@ static func _with_manual_step(c: CharacterData, data: GameData, flags: Dictionar
 static func goal_region(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int = 0) -> String:
 	if region_id == "":
 		return ""
-	var text := hud_goal_text(c, data, flags, region_id, today)
+	var text := hud_goal_text(c, data, flags, region_id, today, null, 1.0, {}, {}, false)  # SIM-149: fair_fights calls this; no foe naming (recursion)
 	return hinted_region(data, text, region_id) if text != "" else ""
 
 

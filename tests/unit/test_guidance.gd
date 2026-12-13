@@ -9502,3 +9502,31 @@ func test_contest_after_hint_lines() -> void:
 	Sects.record_contest(won, d, 3, 3, lost_day, "outer")
 	assert_eq(Guidance.contest_after_hint(won, d, today, {}, "qingshi_village"), "")
 	assert_eq(Guidance.contest_after_hint(_fresh(), d, today, {}, "qingshi_village"), "")
+
+
+## SIM-149: the Foundation "Win a fight against a Foundation foe" goal names the best rated foe of the realm; bare when none is rated.
+func test_foundation_foe_goal_names_a_rated_foe() -> void:
+	var d := data()
+	var bare := "Win a fight against a Foundation foe"
+	var c := _fresh()
+	c.realm_index = 2
+	c.stage = 3
+	c.techniques["iron_fist"] = {"level": d.techniques["iron_fist"].max_level, "xp": 0.0}
+	assert_eq(Guidance._foe_goal_text(c, d, {}, "qingshi_village", -1, {}, {}, bare), bare, "no day, no change")
+	assert_eq(Guidance._foe_goal_text(c, d, {}, "qingshi_village", 10, {}, {}, "Claim a cave abode"), "Claim a cave abode")
+	var found := false
+	for region_id: String in d.regions:
+		var best := {}
+		for f: Dictionary in Guidance.fair_fights(c, d, {}, 10, region_id):
+			if d.enemies.get(String(f.get("enemy_id", "")), {}).get("realm", "") == "foundation_establishment" and (best.is_empty() or float(f["chance"]) > float(best["chance"])):
+				best = f
+		if best.is_empty():
+			continue
+		found = true
+		var text := Guidance._foe_goal_text(c, d, {}, region_id, 10, {}, {}, bare)
+		assert_true(text.begins_with("%s: %s, %d in 100" % [bare, best["enemy"], roundi(float(best["chance"]) * 100.0)]), text)
+		break
+	assert_true(found, "some region rates a Foundation foe for a strong player")
+	var weak := _fresh()
+	weak.realm_index = 2
+	assert_eq(Guidance._foe_goal_text(weak, d, {}, "qingshi_village", 10, {}, {}, bare), bare)
