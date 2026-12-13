@@ -5299,3 +5299,33 @@ func test_equip_item_clears_the_equip_hint() -> void:
 	assert_eq(Guidance.equip_hint(c, gs.data), "Equip the Wooden Practice Sword from your bag.")
 	gs.equip_item("wooden_practice_sword")
 	assert_eq(Guidance.equip_hint(c, gs.data), "")
+
+
+## QA-275 (SIM-146): a lost outer contest records when, how far and to whom, shows the after-contest card line, and survives a save round trip.
+func test_lost_contest_sets_record_and_card_line() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var clock := _root().get_node("GameClock")
+	c.alignment = 0
+	c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 0, "reported": true}
+	for k: String in c.attributes:
+		c.attributes[k] = 1
+	var month := int(gs.data.sects["azure_cloud_sect"].contest["month"])
+	clock.total_days = Calendar.DAYS_PER_YEAR + (month - 1) * Calendar.DAYS_PER_MONTH + 2
+	gs.enter_sect_contest()
+	var kind := Sects.contest_kind(c, gs.data)
+	var rec: Dictionary = c.contest_record.get(kind, {})
+	assert_eq(int(rec.get("last_day", -1)), clock.total_days, "the day it ended")
+	assert_eq(int(rec.get("last_rounds_won", -1)), 0, "lost in round 1")
+	assert_true(String(rec.get("last_foe", "")) != "", "names the foe")
+	var line := Guidance.contest_after_hint(c, gs.data, clock.total_days + 1)
+	assert_true(line.begins_with("Lost the %s contest in round 1 to %s. Next one in " % [kind, rec["last_foe"]]), line)
+	# a round-2 loss, recorded directly
+	Sects.record_contest(c, gs.data, 1, 3, clock.total_days, kind, "Gao Ming")
+	assert_true(Guidance.contest_after_hint(c, gs.data, clock.total_days + 1).begins_with("Lost the %s contest in round 2 to Gao Ming." % kind))
+	var back := CharacterData.from_dict(c.to_dict())
+	var r2: Dictionary = back.contest_record[kind]
+	assert_eq(int(r2["last_day"]), clock.total_days)
+	assert_eq(int(r2["last_rounds_won"]), 1)
+	assert_eq(String(r2["last_foe"]), "Gao Ming")
+	gs.end_session()
