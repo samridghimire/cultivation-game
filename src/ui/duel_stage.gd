@@ -1378,7 +1378,7 @@ func _draw_ground() -> void:
 		draw_circle(Vector2(0.0, -2.0), float(pl["w"]) * 0.42, pc)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for p in backdrop_layers(rid, size.x, look_kind)["props"]:
-		_draw_prop(String(p["kind"]), Vector2(p["x"], band.position.y + float(p["y"])), base, peaks)
+		_draw_prop(String(p["kind"]), Vector2(p["x"], band.position.y + float(p["y"])), base, peaks, gseason)
 	if woods and size.y >= TRUNK_MIN_STAGE_H:  # GFX-382: the short encounter strip has no room for them: they read as posts
 		_draw_trunks(band, rid, Color(map.get("ground", "4d6b3c")))
 
@@ -1581,6 +1581,8 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 
 ## GFX-339: pack prop sprite key for a foreground prop kind, "" when none.
 static func pack_prop_key(kind: String) -> String:
+	if kind == "stump":  # GFX-402: the pack's "stump" is an orange-leafed bush that reads as a flame; the brown stump is drawn
+		return ""
 	if kind == "fence":  # GFX-399: the pack's palisade has orange tops that read as flames; draw plain brown pickets
 		return ""
 	var key := "backdrop_prop_" + kind
@@ -1594,7 +1596,7 @@ static func prop_tint(kind: String, ground: Color) -> Color:
 	return Color.WHITE
 
 
-func _draw_prop(kind: String, at: Vector2, ground: Color, capped: bool = false) -> void:
+func _draw_prop(kind: String, at: Vector2, ground: Color, capped: bool = false, season: String = "") -> void:
 	var pack := pack_prop_key(kind)
 	if pack != "":
 		var ptex := Sprites.texture(pack)
@@ -1615,6 +1617,8 @@ func _draw_prop(kind: String, at: Vector2, ground: Color, capped: bool = false) 
 		"stump":
 			draw_rect(Rect2(at.x - 8.0, at.y - 8.0, 16.0, 12.0), wood.darkened(0.2))
 			draw_rect(Rect2(at.x - 8.0, at.y - 10.0, 16.0, 4.0), wood.lightened(0.2))
+			if snow_caps_hedge(season):  # GFX-402: a snow line on the cut top in winter
+				draw_rect(Rect2(at.x - 8.0, at.y - 12.0, 16.0, 2.0), Color("e8eef2"))
 		"ferns":
 			for i in 4:
 				draw_rect(Rect2(at.x - 8.0 + i * 4.0, at.y - 4.0 - (i % 2) * 5.0, 3.0, 8.0 + (i % 2) * 5.0), ground.lightened(0.2))

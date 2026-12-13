@@ -446,3 +446,15 @@ func test_peak_grove_variants_resolve() -> void:
 			for base in ["landmark_pine", "landmark_pine_alt1", "landmark_pine_alt2"]:
 				assert_true(Sprites.for_place(base, rid, season) != null, "%s %s %s" % [base, rid, season])
 		assert_true(Sprites.for_place("landmark_pine_alt1", rid, "Spring") != Sprites.for_place("landmark_pine", rid, "Spring"), "single pine differs from the clump")
+
+
+## GFX-402: Qingshi's round trees no longer stand on bright orange (fire-coloured) trunks.
+func test_qingshi_trees_have_no_orange_trunk() -> void:
+	for season in ["spring", "summer", "winter"]:
+		var tex: Texture2D = Sprites.texture("decor_tree_round_qingshi_village_" + season)
+		assert_true(tex != null, "tree texture " + season)
+		var img := tex.get_image()
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				assert_false(c.a > 0.5 and c.to_html(false) == "e46d3a", "%s has orange pixel at %d,%d" % [season, x, y])
