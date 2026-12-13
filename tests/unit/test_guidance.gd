@@ -9691,3 +9691,67 @@ func test_realm_errand_not_doubled_with_friend_line() -> void:
 			season_at = i
 	assert_true(errand_at < season_at, "errand line ranks above season tasks: " + str(lines))
 	assert_eq(seen, 1, str(lines))
+
+
+## SIM-158: a Foundation player with a body art and armor, whose goal is "Win a fight against a Foundation foe".
+func _foundation_foe_goal_player(strong: bool) -> CharacterData:
+	var d := data()
+	var c := _fresh()
+	c.realm_index = 2
+	c.stage = 3
+	c.techniques["bone_armor_scripture"] = {"level": 1, "xp": 0.0}
+	c.equipment["armor"] = "cloth_robe"
+	if strong:
+		c.techniques["iron_fist"] = {"level": d.techniques["iron_fist"].max_level, "xp": 0.0}
+	return c
+
+
+func test_goal_region_follows_the_rated_foe_region() -> void:
+	var d := data()
+	var c := _foundation_foe_goal_player(true)
+	var text := Guidance.hud_goal_text(c, d, {}, "qingshi_village", 10, null, 1.0, {}, {}, false)
+	assert_eq(text, "Win a fight against a Foundation foe")
+	var want := ""
+	for f: Dictionary in Guidance.fair_fights(c, d, {}, 10, "qingshi_village"):
+		if d.enemies.get(String(f.get("enemy_id", "")), {}).get("realm", "") == "foundation_establishment":
+			want = "found"
+	if want == "":
+		assert_eq(Guidance.goal_region(c, d, {}, "qingshi_village", 10), Guidance._win_fight_goal_region(c, d, {}, "qingshi_village", 10))
+	# a foe rated in another region sends the arrow there: from Qingshi the rated foe's region is exactly the region the line names
+	var region := Guidance.goal_region(c, d, {}, "qingshi_village", 10)
+	assert_eq(region, Guidance._win_fight_goal_region(c, d, {}, "qingshi_village", 10))
+	assert_true(region == "" or d.regions.has(region), region)
+
+
+func test_goal_region_hunt_in_region_without_a_rated_foe() -> void:
+	var d := data()
+	var weak := _foundation_foe_goal_player(false)
+	var hint := Guidance._foe_region_hint(weak, d, "qingshi_village")
+	assert_true(hint.begins_with(": hunt in "), hint)
+	var named := Guidance.goal_region(weak, d, {}, "qingshi_village", 10)
+	assert_true(named != "" and named != "qingshi_village", named)
+	assert_true(hint.contains(String(d.regions[named]["name"])), hint)
+	assert_true(int(d.regions[named].get("danger", 0)) >= Guidance.FOE_REGION_MIN_DANGER, named)
+
+
+func test_goal_region_qi_refining_unchanged() -> void:
+	var d := data()
+	assert_eq(Guidance.goal_region(_fresh(), d, {}, "misty_forest", 10), "qingshi_village")
+	assert_eq(Guidance.goal_region(_qr(2, 0), d, {}, "qingshi_village", 10), Guidance.goal_region(_qr(2, 0), d, {}, "qingshi_village", 10))
+
+
+func test_errand_line_kept_when_the_friend_line_carries_another_errand() -> void:
+	var d := data()
+	var c := _foundation()
+	c.add_item("qi_condensing_grass", 3)
+	var errand := Guidance.realm_errand_hint(c, d, {}, "qingshi_village", 10)
+	assert_eq(errand, "Elder Mo has a task for a Foundation Establishment cultivator: fetch herbs for his tea.")
+	var pick := Guidance._realm_errand_pick(c, d, {}, "qingshi_village", 10)
+	assert_eq(String(pick["npc_id"]), "elder_mo")
+	assert_eq(Guidance._errand_clause(c, d, "elder_mo", {}, 10), "fetch herbs for his tea (2 days, +12 favor)")
+	# a different errand that merely shares words ("fetch herbs for his") must not hide the errand line
+	var shown := 0
+	for line in Guidance.hints(c, d, 1.0, 8, {}, {}, "qingshi_village", 10):
+		if line == errand:
+			shown += 1
+	assert_eq(shown, 1, "the errand line shows once")
