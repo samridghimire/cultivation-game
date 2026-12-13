@@ -3304,3 +3304,20 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     SIM-110 shows the rival round at 0 in 100 for most sect-year entries: the rival is out of reach at the first contest,
     a planner tuning question. GFX-373's 4-stone row under Beast Ridge is still a worker follow-up. GFX-370/372 took no
     shots; renders not re-viewed by me.
+- 2026-12-11 (reviewer, 4th run): reviewed 3a37b2f5..d4e52df7 (SIM-122, GFX-376, C-492, SIM-114, GFX-369, GFX-374,
+  GFX-375, C-483, GFX-378, SIM-126, SIM-125, GFX-377; [PLAN] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
+  no new binary assets (GFX-374/378 add sprites.json keys only); no SAVE_VERSION change.
+  - Fixed: SIM-125 made the rogue goal row's text depend on the region (place names, or "Join a sect, ..." near an
+    accepting hall) and on the outing count even once done. hud.gd's "Goal done" banner compares done-goal texts, so a
+    rogue with 5 outings still on the first ladder got a fresh "Goal done" banner on every trip between regions. The
+    done row now always reads "Join a sect, or explore the wilds as a rogue"; test added.
+  - Checked: SIM-122's festival-months validator and stronger rank-2 odds test. SIM-126's buy line only fires when
+    lending is blocked, no bag gift and no lend-tomorrow; liked-item filter first, so it is cheap; tests cover
+    bag/afford cases (festival-stall-only case not tested). SIM-125 reads "accepting sect's hall in this region" for
+    the spec's "open invitation" (there is no invitation state; reasonable). GFX-377's stagger helpers are pure and
+    seeded and GroundCache VERSION was bumped. SIM-114 is sim-only.
+  - Notes (not filed): SIM-125's own measurement shows the rogue hints player now reaches friend_tier2 in 1/10 seeds by
+    day 90 (was median day 69), since the explore goal outranks the friend lines; the planner should weigh that
+    (C-494 / SIM-127 territory). SIM-125's baseline refresh (53146c3d) landed after SIM-126 but SIM-126 never ran a
+    check; QA-268 should confirm `balance.sh --check` after both. C-483 landed as a measurement only (no data change).
+    GFX renders not re-viewed by me.

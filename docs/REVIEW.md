@@ -3,26 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 3eb6780a
+Last reviewed commit: 865f3a49
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-11 (reviewer, 4th run): reviewed 3a37b2f5..d4e52df7 (SIM-122, GFX-376, C-492, SIM-114, GFX-369, GFX-374,
-  GFX-375, C-483, GFX-378, SIM-126, SIM-125, GFX-377; [PLAN] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
-  no new binary assets (GFX-374/378 add sprites.json keys only); no SAVE_VERSION change.
-  - Fixed: SIM-125 made the rogue goal row's text depend on the region (place names, or "Join a sect, ..." near an
-    accepting hall) and on the outing count even once done. hud.gd's "Goal done" banner compares done-goal texts, so a
-    rogue with 5 outings still on the first ladder got a fresh "Goal done" banner on every trip between regions. The
-    done row now always reads "Join a sect, or explore the wilds as a rogue"; test added.
-  - Checked: SIM-122's festival-months validator and stronger rank-2 odds test. SIM-126's buy line only fires when
-    lending is blocked, no bag gift and no lend-tomorrow; liked-item filter first, so it is cheap; tests cover
-    bag/afford cases (festival-stall-only case not tested). SIM-125 reads "accepting sect's hall in this region" for
-    the spec's "open invitation" (there is no invitation state; reasonable). GFX-377's stagger helpers are pure and
-    seeded and GroundCache VERSION was bumped. SIM-114 is sim-only.
-  - Notes (not filed): SIM-125's own measurement shows the rogue hints player now reaches friend_tier2 in 1/10 seeds by
-    day 90 (was median day 69), since the explore goal outranks the friend lines; the planner should weigh that
-    (C-494 / SIM-127 territory). SIM-125's baseline refresh (53146c3d) landed after SIM-126 but SIM-126 never ran a
-    check; QA-268 should confirm `balance.sh --check` after both. C-483 landed as a measurement only (no data change).
-    GFX renders not re-viewed by me.
 - 2026-12-12 (reviewer): reviewed d4e52df7..5d659e44 (SIM-124, GFX-379, GFX-380, C-495, SIM-127, SIM-128, GFX-381,
   GFX-382; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-379/381
   add sprites.json keys / recolours over existing Ninja Adventure files); no SAVE_VERSION change.
@@ -99,3 +82,24 @@ Last reviewed commit: 3eb6780a
     via `pack_piece_key`, which already shows the new recolours). SIM-141's equip line lives only in `_newcomer_hints`,
     so past NEWCOMER_MAX_REALM a bag piece silences the first-gear buy line without an equip line in its place.
     GFX-387b's sunken gate pillars draw ~2x outside the place rect with no collision. GFX renders not re-viewed by me.
+- 2026-12-13 (reviewer): reviewed 3eb6780a..865f3a49 (SIM-139, C-494, GFX-389b x2, SIM-142, GFX-395, SIM-140, WU-725,
+  SIM-145, SIM-146, GFX-399, GFX-400, C-499; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
+  no new binary assets (sprites.json keys and recolours only); no SAVE_VERSION change (SIM-146's last_day/last_rounds_won/
+  last_foe load with defaults in CharacterData.from_dict).
+  - Fixed: balance baseline. SIM-139, SIM-140, SIM-142, SIM-145, SIM-146, C-494 and C-499 skipped `balance.sh --check`;
+    refreshed the whole baseline at 865f3a49. Only hints-player sections moved (exploration/economy unchanged by C-499).
+    Explained by the sim-policy commits (SIM-139 goal-week friend first, SIM-140 home/hunt/invite acts and the new idle
+    judge, SIM-142 practise every 14 days) plus SIM-145/146 card lines and C-494 (friend_tier2 ~105 -> ~45 days in all seeds).
+    Not explained: Foundation (hints player, 1095 days) median 515 -> 591, 9/10 -> 8/10 seeds -> filed QA-274.
+  - Fixed: SIM-146's after-contest line replaced the training line's slot but left the bare training line on the card when
+    another producer listed it, so the clause showed twice; it is now removed (test_guidance assertion).
+  - Fixed: C-499 text typo ("moulds" -> "moults").
+  - Filed: QA-274 (P0 reviewer fixes): attribute and fix the hints player's later Foundation.
+  - Checked: SIM-146's record_contest now records round-1 losses (best_round stays 0, so record lines stay hidden;
+    LifeStats rounds only added when > 0; old records seeded with `wins` before the new one is made). SIM-145 skips
+    realm-blocked pieces; short form tested. C-499 encounter texts match their payouts; items exist; Azure-only tag tested.
+    WU-725 log chips cache the halved face per look key. GFX-400 `rock_ring` validated (0-120) and only widens rock keepouts.
+  - Notes (not filed): SIM-139 caps goal-week meditation at 6 days whenever a friend line is on the card, even when the friend
+    act took no day (part of QA-274). SIM-146 has no GameState integration test of a seeded lost contest (worker follow-up).
+    SIM-140 redefined an "idle" week (any act counts as not idle), so stretch numbers before/after are not comparable.
+    GFX renders not re-viewed by me.

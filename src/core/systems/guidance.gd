@@ -1780,6 +1780,8 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var training := contest_training_hint(c, data, today, flags, region_id, people, favor)  # SIM-133
 		var after := contest_after_hint(c, data, today, flags, region_id, people, favor)  # SIM-146: replaces the training line
 		if after != "":
+			if training != "" and out.has(training):  # REVIEW: the after line already carries the training clause
+				out.remove_at(out.find(training))
 			training = after
 		if training != "":
 			var tr_at := out.find(training)

@@ -9493,6 +9493,10 @@ func test_contest_after_hint_lines() -> void:
 	assert_true(short.length() <= Guidance.SHORT_HINT_CHARS, short)
 	var hints := Guidance.hints(c, d, 1.0, 5, {}, {}, "qingshi_village", today, {}, true)
 	assert_true(hints.has(short), str(hints))
+	var raw_training := Guidance.contest_training_hint(c, d, today, {}, "qingshi_village")
+	if raw_training != "":  # REVIEW: the after line carries the training clause, so the bare training line is not listed too
+		var long_hints := Guidance.hints(c, d, 1.0, 12, {}, {}, "qingshi_village", today, {}, false)
+		assert_false(long_hints.has(raw_training), str(long_hints))
 	assert_eq(Guidance.contest_after_hint(c, d, lost_day + 31, {}, "qingshi_village"), "")
 	var won := _training_member(d, 600)
 	Sects.record_contest(won, d, 3, 3, lost_day, "outer")
