@@ -274,6 +274,8 @@ static func winter_tree_kind(kind: String, pos: Vector2, season: String = "Winte
 		return kind
 	if kind != "round":
 		return kind
+	if region_id == "qingshi_village":  # GFX-408: the village's white snow crowns are rare (one in four), the rest are bare
+		return "round_bare" if (((int(pos.x) * 73856093) ^ (int(pos.y) * 19349663)) >> 5) & 3 != 0 else kind
 	return "round_bare" if ((int(pos.x) * 73856093) ^ (int(pos.y) * 19349663)) >> 5 & 1 == 0 else kind
 
 
@@ -608,6 +610,41 @@ static func tree_blockers(region: Dictionary, skip_groves: bool = false) -> Arra
 			continue
 		out.append(rects[i])
 	return out
+
+
+## GFX-408: rects a tree CROWN must stay off so trees frame people and never cover them: every place rect grown 12 px,
+## and for each named NPC of the region (`npc_defs`: region npcs' defs) every stand (pos and spots) with its figure (grown 16)
+## and its name plate (120x18, centred 28 px above the stand).
+static func crown_keepouts(region: Dictionary, npc_defs: Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for p: Dictionary in region.get("places", []):
+		var pos: Array = p.get("pos", [0, 0])
+		var sz: Array = p.get("size", [64, 64])
+		var size := Vector2(float(sz[0]), float(sz[1]))
+		out.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - size / 2.0, size).grow(12.0))
+	for d: Dictionary in npc_defs:
+		if str(d.get("region", "")) != str(region.get("id", "")):
+			continue
+		var stands: Array[Vector2] = []
+		var pa: Array = d.get("pos", [])
+		if pa.size() == 2:
+			stands.append(Vector2(float(pa[0]), float(pa[1])))
+		for v: Variant in (d.get("spots", {}) as Dictionary).values():
+			if v is Array and (v as Array).size() == 2:
+				stands.append(Vector2(float(v[0]), float(v[1])))
+		for s: Vector2 in stands:
+			out.append(Rect2(s - Vector2(15.0, 15.0), Vector2(30.0, 30.0)).grow(16.0))
+			out.append(Rect2(s + Vector2(-60.0, -37.0), Vector2(120.0, 18.0)))
+	return out
+
+
+## GFX-408: a tree sprite of `size` (bottom centre on `pos`) whose WHOLE crown rect misses every keepout.
+static func crown_clear(pos: Vector2, size: Vector2, keepouts: Array[Rect2]) -> bool:
+	var crown := Rect2(pos - Vector2(size.x / 2.0, size.y), size)
+	for k in keepouts:
+		if crown.intersects(k):
+			return false
+	return true
 
 
 ## GFX-325: a grove landmark's sprite (bottom-centre on its rect) stands clear of places, paths and other landmarks.

@@ -918,11 +918,15 @@ func _tree_sprite_size(d: Dictionary) -> Vector2:
 ## GFX-322: pack trees whose trunk or lower crown would cover a place, landmark, exit or path are dropped (once per build).
 func _filter_pack_trees(decor: Array[Dictionary]) -> Array[Dictionary]:
 	var blockers := Scenery.tree_blockers(_region)
+	var npc_defs: Array = GameState.data.npcs.values() if GameState.has_session() else []
+	var people := Scenery.crown_keepouts(_region, npc_defs)  # GFX-408: crowns stay off places, named people and their plates
 	var out: Array[Dictionary] = []
 	for d in decor:
 		if str(d["kind"]) == "tree":
 			var sz := _tree_sprite_size(d)
 			if sz != Vector2.ZERO and not Scenery.tree_clear(d["pos"], sz, blockers):
+				continue
+			if sz != Vector2.ZERO and not Scenery.crown_clear(d["pos"], sz, people):
 				continue
 		elif str(d["kind"]) == "rock":  # GFX-337: decor stones keep clear of stalls and place art like trees do
 			var rtex := _decor_sprite(d)

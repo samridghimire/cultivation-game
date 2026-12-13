@@ -74,7 +74,10 @@ static func _recolored(tex: Texture2D, recolor: Dictionary) -> Texture2D:
 	var map: Dictionary = {}
 	for i in from.size():
 		map[Color.html(str(from[i])).to_rgba32() >> 8] = Color.html(str(to_list[i]))
-	for y in img.get_height():
+	var rows: Array = recolor.get("rows", [])  # GFX-408: optional [first, end) pixel rows the swap is limited to (a trunk, not the crown)
+	var y0 := int(rows[0]) if rows.size() == 2 else 0
+	var y1 := mini(int(rows[1]), img.get_height()) if rows.size() == 2 else img.get_height()
+	for y in range(y0, y1):
 		for x in img.get_width():
 			var c := img.get_pixel(x, y)
 			var swap: Variant = map.get(c.to_rgba32() >> 8)
@@ -92,6 +95,9 @@ static func recolor_errors(label: String, recolor: Dictionary) -> Array[String]:
 	if not (from is Array and to_list is Array) or (from as Array).is_empty() or (from as Array).size() != (to_list as Array).size():
 		errors.append("%s: from and to must be non-empty arrays of equal length" % label)
 		return errors
+	var rows: Variant = recolor.get("rows")
+	if rows != null and not (rows is Array and (rows as Array).size() == 2 and int(rows[0]) < int(rows[1])):
+		errors.append("%s: rows must be [first, end) with first < end" % label)
 	for v: Variant in (from as Array) + (to_list as Array):
 		var h := str(v)
 		if h.length() != 6 or not h.is_valid_hex_number():
