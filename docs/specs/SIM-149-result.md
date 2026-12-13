@@ -43,3 +43,14 @@ Biggest gap: seed 2 of both sects showed the goal bare for several weeks while t
 there). Fix: `Guidance._foe_region_hint` appends ": hunt in <nearest region of danger 2+> (Nd)" when no foe is rated here.
 
 Follow-ups: the sect duty line repeats week after week at N / N contribution (SIM-147 covers repeats); `tools/balance.sh --check` not run (card text only, sim acts on the "Win a fight" prefix).
+
+## SIM-155 (the road to Core)
+
+Probed a Foundation Late (last stage) character with `Guidance.goals`, `pill_saving_goal`, `pill_buy_line` instead of a
+week trace (a 12-month run from layer 0 does not reach the peak). The card already names everything the Qi Refining peak
+does, through the same generic helpers (`_pill_goal_applies` covers every cultivation realm):
+- Goals: "Reach Core Formation: gather qi, then attempt a breakthrough (15 percent)." (odds without the pill; "15 percent, 40 with your Core Forming Pill" once held)
+- Goals: "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village)." (source in reach: Qingshi Village)
+- Next steps, when the purse covers it: "Buy a Core Forming Pill at Merchant Sun (3000 stones): +25 percent to break through." (or "... in Qingshi Village (3 days, 3000 stones)." from afar)
+No code gap; exact-text tests added in test_guidance.gd (`test_core_road_*`). The only thing that stays open is that 3000 stones
+is far above a Foundation rogue's income: see SIM-157.

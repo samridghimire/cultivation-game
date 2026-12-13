@@ -2145,6 +2145,42 @@ func test_pill_saving_goal_at_foundation() -> void:
 	assert_false(_has(Guidance.goals(late, d, {}), "Save for"))
 
 
+## SIM-155: the road to Core at Foundation Late names the pill, its source, its price and the odds, whether the
+## player cannot afford it, can buy it, or holds it.
+func _foundation_late(stones: int) -> CharacterData:
+	var c := _qr(0, stones)
+	c.realm_index = 2
+	c.stage = data().realms[2].stage_count() - 1
+	return c
+
+
+func test_core_road_cannot_afford() -> void:
+	var c := _foundation_late(20)
+	var goals := Guidance.goals(c, data(), {}, null, 1.0, "qingshi_village")
+	assert_true(_has(goals, "Reach Core Formation:"))
+	var odds := roundi(Cultivation.breakthrough_chance(c, data()) * 100)
+	assert_true(_has(goals, "breakthrough (%d percent)." % odds))
+	assert_true(_has(goals, "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village)."))
+	assert_eq(Guidance.pill_buy_line(c, data(), "qingshi_village"), "")
+
+
+func test_core_road_can_buy() -> void:
+	var c := _foundation_late(3200)
+	assert_eq(Guidance.pill_buy_line(c, data(), "qingshi_village"), "Buy a Core Forming Pill at Merchant Sun (3000 stones): +25 percent to break through.")
+	assert_eq(Guidance.pill_buy_line(c, data(), "misty_forest"), "Buy Core Forming Pill at Merchant Sun in Qingshi Village (3 days, 3000 stones).")
+	assert_eq(Guidance.pill_saving_goal(c, data(), "qingshi_village"), "Save for a Core Forming Pill (+25 percent): 3000 stones, you can afford it now. Sold at Merchant Sun (Qingshi Village).")
+
+
+func test_core_road_pill_held() -> void:
+	var c := _foundation_late(0)
+	c.add_item("core_forming_pill", 1)
+	var goals := Guidance.goals(c, data(), {})
+	var chance := Cultivation.breakthrough_chance(c, data())
+	assert_true(_has(goals, "breakthrough (%d percent, %d with your Core Forming Pill)." % [roundi(chance * 100), roundi((chance + 0.25) * 100)]))
+	assert_false(_has(goals, "Save for"))
+	assert_eq(Guidance.pill_buy_line(c, data(), "qingshi_village"), "")
+
+
 func test_pill_saving_goal_mentions_sellable_loot() -> void:
 	var d := data()
 	var c := _qr(0, 20)
