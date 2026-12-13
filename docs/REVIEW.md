@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 865f3a49
+Last reviewed commit: 33cc971c
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-12 (reviewer): reviewed d4e52df7..5d659e44 (SIM-124, GFX-379, GFX-380, C-495, SIM-127, SIM-128, GFX-381,
-  GFX-382; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-379/381
-  add sprites.json keys / recolours over existing Ninja Adventure files); no SAVE_VERSION change.
-  - Fixed: `balance.sh --check` was red. C-495 (new month-11 Solstice festival) never ran it, SIM-127's refresh did not
-    cover the curious sections, and SIM-128 changed the hints player after that. Refreshed the baseline; the diff is
-    explained: curious sims move with the new festival's encounters/stall, and SIM-128's repeated sits lift the hints
-    player's close_friend from 4/10 (median day ~458) to 7/10 (~158) in first_hour_presses.
-  - Checked: GFX-379's cliff_blocks key is validated (cap HIGH_CRAG_MAX) and falls back to the old crag drawing when the
-    sprite is missing. GFX-381's winter_tree_kind is pure and position-hashed, decor only (no GroundCache change needed).
-    GFX-382's roof zoom/column-clear helpers are static and tested. GFX-380's bowl/offerings stay below the plinth.
-    C-495's stall sits inside the map (centred pos, bottom at y 995 of 1000, like the market's City Gate); item and
-    festival fields match the other festivals. SIM-124/127/128 are sim-only.
-  - Notes (not filed): C-495's contest uses comprehension where the spec asked for dexterity or a cooking profession
-    (minor). SIM-124/127 follow-ups (Blood Lotus rank 1 unreachable at Qi Refining; Blood Lotus friend/goal lines point
-    at Qingshi) and SIM-128's (no actionable sect line days ~125-180) are planner calls. GFX renders not re-viewed by me.
 - 2026-12-12 (reviewer, 2nd run): reviewed 5d659e44..e5948c1d (GFX-383, SIM-132, GFX-385, GFX-386, GFX-387, SIM-133,
   C-496, SIM-131, GFX-388, WU-723; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
   binary assets (GFX-387 changes sprites.json keys only); no SAVE_VERSION change.
@@ -103,3 +88,18 @@ Last reviewed commit: 865f3a49
     act took no day (part of QA-274). SIM-146 has no GameState integration test of a seeded lost contest (worker follow-up).
     SIM-140 redefined an "idle" week (any act counts as not idle), so stretch numbers before/after are not comparable.
     GFX renders not re-viewed by me.
+- 2026-12-13 (reviewer, 2nd run): reviewed 865f3a49..33cc971c (GFX-396, QA-270, GFX-398, SIM-149, GFX-397, C-501,
+  SIM-148, GFX-402, SIM-144, SIM-150, GFX-403; [PLAN]/[REVIEW] skipped). Main green (5718 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (sprites.json keys/recolours of Ninja Adventure frames); no SAVE_VERSION change.
+  Nothing fixed, nothing filed.
+  - Checked: SIM-149's foe naming is off in goal_region (name_foe=false) so fair_fights -> goal_region does not recurse.
+    SIM-150 makes "Reach <realm> Middle" rows dynamic ("...: meditate, about N ..."); no code matches that row text
+    exactly (_echoes_goal slices at ":" and _walk_goal_blocked only checks "Walk to"/"Visit Fallen Star"), the HUD test
+    was loosened to begins_with. SIM-148's move only fires when the stage goal line is on the card and a rated gear line
+    under 50 in 100 follows it. GFX-403's misty_forest branch is position-hashed, decor only; world.gd now uses the
+    swapped key for pines too. GFX-397's pillar collision boxes sit at the feet inside the place rect, gap left open.
+    C-501 is an audit + data test (no data change).
+  - Balance: not re-run. SIM-148 skipped `--check`, but SIM-150 refreshed the baseline after SIM-148/149 landed; the
+    later commits (GFX-403, SIM-144) do not touch sim numbers.
+  - Notes (not filed): goal_region does not see SIM-149's foe name, so the HUD goal arrow does not point at the named
+    foe's region when it is a trip away. GFX renders not re-viewed by me.

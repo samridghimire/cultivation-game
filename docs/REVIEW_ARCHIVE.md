@@ -3321,3 +3321,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     (C-494 / SIM-127 territory). SIM-125's baseline refresh (53146c3d) landed after SIM-126 but SIM-126 never ran a
     check; QA-268 should confirm `balance.sh --check` after both. C-483 landed as a measurement only (no data change).
     GFX renders not re-viewed by me.
+- 2026-12-12 (reviewer): reviewed d4e52df7..5d659e44 (SIM-124, GFX-379, GFX-380, C-495, SIM-127, SIM-128, GFX-381,
+  GFX-382; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-379/381
+  add sprites.json keys / recolours over existing Ninja Adventure files); no SAVE_VERSION change.
+  - Fixed: `balance.sh --check` was red. C-495 (new month-11 Solstice festival) never ran it, SIM-127's refresh did not
+    cover the curious sections, and SIM-128 changed the hints player after that. Refreshed the baseline; the diff is
+    explained: curious sims move with the new festival's encounters/stall, and SIM-128's repeated sits lift the hints
+    player's close_friend from 4/10 (median day ~458) to 7/10 (~158) in first_hour_presses.
+  - Checked: GFX-379's cliff_blocks key is validated (cap HIGH_CRAG_MAX) and falls back to the old crag drawing when the
+    sprite is missing. GFX-381's winter_tree_kind is pure and position-hashed, decor only (no GroundCache change needed).
+    GFX-382's roof zoom/column-clear helpers are static and tested. GFX-380's bowl/offerings stay below the plinth.
+    C-495's stall sits inside the map (centred pos, bottom at y 995 of 1000, like the market's City Gate); item and
+    festival fields match the other festivals. SIM-124/127/128 are sim-only.
+  - Notes (not filed): C-495's contest uses comprehension where the spec asked for dexterity or a cooking profession
+    (minor). SIM-124/127 follow-ups (Blood Lotus rank 1 unreachable at Qi Refining; Blood Lotus friend/goal lines point
+    at Qingshi) and SIM-128's (no actionable sect line days ~125-180) are planner calls. GFX renders not re-viewed by me.
