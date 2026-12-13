@@ -79,3 +79,23 @@ without a 21+ day stretch) NOT met: 5/10. Seeds 4 and 10 show true idle weeks on
 Summer task here: Gather ... || Home (Nd): congratulate ...", which is SIM-140's territory.
 
 Step 2 (why a lend takes 14 days): not investigated this run (lend cap, see SIM-138 note); left open.
+
+## SIM-129 (the rogue's explore goal yields to the friend line for 7 days after an outing; measured by QA-270)
+
+`first_hour_presses.gd -- 10 4 --empty-stretches --rogue`, 20eb234e^ vs 20eb234e (same seeds 1-10):
+
+| | 20eb234e^ | 20eb234e |
+|---|---|---|
+| friend_tier2 reached | 0/10 | 0/10 (target >= 5/10 by day 90 NOT met) |
+| first_friend | 1/10 (day 66) | 1/10 (day 66) |
+| first_stage days (med / worst) | 27 / 66 | 27 / 66 |
+| explore_goal outings in the empty stretches (day 20-90) | x3-4 in seeds 1, 2, 4-9 | none |
+| idle stretches (days 20-90) | 70 / 63 / 21+28 / 70 / 21+42 / 70 / 70 / 35+28 ... (long, on the explore line) | 42 / 35 / 28 / 42 / 42 / 42 / 42 / 7 / 42 / 42 (all on "Practise Iron Fist") |
+
+Reading: the explore line no longer holds the card (every explore_goal act is gone from the stretches), but nothing took its
+place: the 70-day stretches shrink to 42 days (days 48-90) and sit on the practise line (spar x1, practise x3, idle x2). No seed
+gains a friend: friend_tier2 stays 0/10 and the median day is "never". The friend line is not reached because the practise line
+now tops the card (the SIM-142 finding), so SIM-129 alone does not buy friend_tier2. Follow-up: work the lines below the practise
+line (lend) while the practise line is on top.
+
+## (QA-270 note) SIM-123 is in docs/specs/SIM-123-result.md.
