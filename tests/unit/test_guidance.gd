@@ -9473,3 +9473,28 @@ func test_equip_hint_past_qi_refining() -> void:
 	var short := Guidance.short_hint(long_line, d)
 	assert_eq(short, "Equip Wooden Practice Sword (bag)")
 	assert_true(short.length() <= Guidance.SHORT_HINT_CHARS)
+
+
+## SIM-146: the card line after a lost contest.
+func test_contest_after_hint_lines() -> void:
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 600)
+	var month := int(d.sects["azure_cloud_sect"].contest.get("month", 3))
+	var lost_day := Calendar.DAYS_PER_YEAR + (month - 1) * Calendar.DAYS_PER_MONTH + 3
+	Sects.record_contest(c, d, 1, 3, lost_day, "outer", "Gao Ming")
+	var today := lost_day + 5
+	var days := Sects.days_until_contest(c, d, today)
+	var clause := Guidance.contest_training_hint(c, d, today, {}, "qingshi_village")
+	clause = clause.substr(0, 1).to_lower() + clause.substr(1) if clause != "" else "train your qi"
+	var want := "Lost the outer contest in round 2 to Gao Ming. Next one in %s (~%d days): %s." % [Sects.contest_month_name(c, d), days, clause]
+	assert_eq(Guidance.contest_after_hint(c, d, today, {}, "qingshi_village"), want)
+	var short := Guidance.short_hint(want, d)
+	assert_true(short.begins_with("Next contest in %s: " % Sects.contest_month_name(c, d)), short)
+	assert_true(short.length() <= Guidance.SHORT_HINT_CHARS, short)
+	var hints := Guidance.hints(c, d, 1.0, 5, {}, {}, "qingshi_village", today, {}, true)
+	assert_true(hints.has(short), str(hints))
+	assert_eq(Guidance.contest_after_hint(c, d, lost_day + 31, {}, "qingshi_village"), "")
+	var won := _training_member(d, 600)
+	Sects.record_contest(won, d, 3, 3, lost_day, "outer")
+	assert_eq(Guidance.contest_after_hint(won, d, today, {}, "qingshi_village"), "")
+	assert_eq(Guidance.contest_after_hint(_fresh(), d, today, {}, "qingshi_village"), "")

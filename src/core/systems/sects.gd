@@ -1534,19 +1534,22 @@ static func enter_contest(c: CharacterData, data: GameData, total_days: int) -> 
 ## SECT-048: records a finished contest: `rounds_won` bouts won of `rounds` in `total_days`' year.
 ## Counts rounds, and a full win (all rounds won) once. Returns true on a full win.
 ## SECT-052: kept per kind; pass `kind` when a prize may have changed the rank since entry.
-static func record_contest(c: CharacterData, data: GameData, rounds_won: int, rounds: int, total_days: int, kind: String = "") -> bool:
-	if rounds_won <= 0:
-		return false
+static func record_contest(c: CharacterData, data: GameData, rounds_won: int, rounds: int, total_days: int, kind: String = "", foe_short: String = "") -> bool:
 	if kind == "":
 		kind = contest_kind(c, data)
-	LifeStats.add(c, "contest_rounds_won", rounds_won)
+	if rounds_won > 0:
+		LifeStats.add(c, "contest_rounds_won", rounds_won)
 	for k: String in ["outer", "inner"]:  # REVIEW: records keep their own count; an older save's are seeded first
 		if c.contest_record.has(k) and not (c.contest_record[k] as Dictionary).has("wins"):
 			c.contest_record[k]["wins"] = kind_wins(c, k)
 	var rec: Dictionary = c.contest_record.get(kind, {})
 	rec["wins"] = int(rec.get("wins", 0))
 	rec["best_round"] = maxi(int(rec.get("best_round", 0)), rounds_won)
+	# SIM-146: when and how the latest contest of this kind ended (a round-1 loss too); last_foe "" on a full win
+	rec["last_day"] = total_days
+	rec["last_rounds_won"] = rounds_won
 	var full := rounds > 0 and rounds_won >= rounds
+	rec["last_foe"] = "" if full else foe_short
 	if full:
 		LifeStats.add(c, "contest_wins")
 		rec["wins"] = int(rec["wins"]) + 1

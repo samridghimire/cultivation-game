@@ -664,6 +664,16 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 	if line.begins_with("Equip the ") and line.contains(" from your bag"):  # SIM-145
 		var eq_name := line.trim_prefix("Equip the ").split(" from your bag")[0]
 		return cut_at_word("Equip %s" % eq_name, SHORT_HINT_CHARS - " (bag)".length()) + " (bag)"
+	if line.begins_with("Lost the ") and line.contains(". Next one in "):  # SIM-146
+		var lost := RegEx.new()
+		lost.compile("^Lost the .*?\\. Next one in (\\w+) \\(~\\d+ days\\): (.*?)\\.?$")
+		var lm := lost.search(line)
+		if lm != null:
+			var head := "Next contest in %s: " % lm.get_string(1)
+			var clause := lm.get_string(2)
+			clause = clause.substr(0, 1).to_upper() + clause.substr(1)
+			var tight := head + short_hint(clause, data)
+			return tight if tight.length() <= SHORT_HINT_CHARS else cut_at_word(tight, SHORT_HINT_CHARS)
 	if line.begins_with("Sect mission: ") and line.contains(" contribution toward "):  # SIM-133
 		var mm := RegEx.create_from_string("^Sect mission: (.+?) \\(\\+(\\d+) contribution toward (.+)\\)$").search(line)
 		if mm != null:
@@ -1768,6 +1778,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			out.insert(mini(maxi(1, friend_at + 1), out.size()), rank_goal)  # a friend line in the first three keeps its slot
 	if today >= 0:
 		var training := contest_training_hint(c, data, today, flags, region_id, people, favor)  # SIM-133
+		var after := contest_after_hint(c, data, today, flags, region_id, people, favor)  # SIM-146: replaces the training line
+		if after != "":
+			training = after
 		if training != "":
 			var tr_at := out.find(training)
 			if tr_at >= 0:
@@ -1821,6 +1834,34 @@ static func contest_training_hint(c: CharacterData, data: GameData, today: int, 
 			var there := "" if String(spot["region"]) == region_id else " in " + Exploration.region_name(data, String(spot["region"]))
 			return "Train for the contest: meditate at %s%s" % [String(spot["name"]), there]
 	return ""
+
+
+## SIM-146: within 30 days after a lost contest of the current kind: where it ended, when the next one is and the
+## training clause that still applies. "" for a win, a rogue, or later than 30 days after.
+const CONTEST_AFTER_DAYS := 30
+
+static func contest_after_hint(c: CharacterData, data: GameData, today: int, flags: Dictionary = {}, region_id: String = "", people: Dictionary = {}, favor: Dictionary = {}) -> String:
+	if c.is_rogue() or not data.sects.has(String(c.sect.get("id", ""))):
+		return ""
+	var kind := Sects.contest_kind(c, data)
+	var rec: Dictionary = c.contest_record.get(kind, {})
+	var last_day := int(rec.get("last_day", -1))
+	if last_day < 0 or today < last_day or today - last_day > CONTEST_AFTER_DAYS:
+		return ""
+	var foe := String(rec.get("last_foe", ""))
+	if foe == "":
+		return ""  # a full win
+	var contest := Sects.contest_def(c, data)
+	var month := int(contest.get("month", 0))
+	if month < 1 or month > 12:
+		return ""
+	var names := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+	var days := Sects.days_until_contest(c, data, today)
+	if days < 0:
+		return ""
+	var clause := contest_training_hint(c, data, today, flags, region_id, people, favor)
+	clause = clause.substr(0, 1).to_lower() + clause.substr(1) if clause != "" else "train your qi"
+	return "Lost the %s contest in round %d to %s. Next one in %s (~%d days): %s." % [kind, int(rec.get("last_rounds_won", 0)) + 1, foe, names[month - 1], days, clause]
 
 
 ## GUIDE-349: hint slots the HUD card shows.

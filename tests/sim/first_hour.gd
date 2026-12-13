@@ -3118,9 +3118,23 @@ static func goal_week_plan(card: Array) -> Dictionary:
 	return {"friend": "", "med_days": 7}
 
 
+## SIM-146: the training clause of a "Lost the ... Next one in <Month> (~N days): <clause>." / "Next contest in <Month>:
+## <clause>" line, capitalised; any other line comes back unchanged.
+static func after_clause(line: String) -> String:
+	var clause := ""
+	if line.begins_with("Lost the ") and line.contains("): "):
+		clause = line.substr(line.find("): ") + 3).trim_suffix(".")
+	elif line.begins_with("Next contest in ") and line.contains(": "):
+		clause = line.substr(line.find(": ") + 2)
+	else:
+		return line
+	return clause.substr(0, 1).to_upper() + clause.substr(1)
+
+
 ## SIM-135: the three contest-training lines (SIM-133) as the card shows them, long or short (cut at SHORT_HINT_CHARS).
 ## The mission's name sits between "Sect mission: " / "Mission: " and " (+"; "" when the line is not a mission line.
 static func training_mission_name(line: String) -> String:
+	line = after_clause(line)
 	var rest := ""
 	if line.begins_with("Sect mission: "):
 		rest = line.trim_prefix("Sect mission: ")
@@ -3134,6 +3148,7 @@ static func training_mission_name(line: String) -> String:
 
 ## "Spar with <Name> here to train for the contest" (or its cut form) -> "<Name>", else "".
 static func training_spar_name(line: String) -> String:
+	line = after_clause(line)
 	if not line.begins_with("Spar with "):
 		return ""
 	var rest := line.trim_prefix("Spar with ")
@@ -3143,6 +3158,7 @@ static func training_spar_name(line: String) -> String:
 
 ## "Train for the contest: meditate at <place>[ in <region>]" -> {place, region} (either may be cut short), else {}.
 static func training_meditate_target(line: String) -> Dictionary:
+	line = after_clause(line)
 	var head := "Train for the contest: meditate at "
 	if not line.begins_with(head):
 		return {}

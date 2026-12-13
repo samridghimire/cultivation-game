@@ -3961,12 +3961,14 @@ func enter_sect_contest() -> void:
 	EventBus.post("You enter the %s's %s." % [sect.name, Sects.contest_name(player, data)])
 	var won := 0
 	var index := 0
+	var beaten_by := ""  # SIM-146: the foe who ended the run
 	while true:
 		var round_def := Sects.contest_round(player, data, index)
 		if round_def.is_empty():
 			break
 		var foe := _contest_foe(index, round_def)
 		if not fight_enemy(foe):
+			beaten_by = Sects.contest_foe_short(foe)
 			EventBus.sect_contest_bout.emit(String(player.sect["id"]), {"round": index + 1, "rounds": int(Sects.contest_def(player, data).get("rounds", 0)), "won": false,
 				"foe": String(foe.get("name", "your foe")), "foe_label": Sects.contest_foe_label(foe), "prize": {}, "next_foe": "", "rival": foe.has("person"), "foe_person": (Rivals.rival_of(player, npcs).id if foe.has("person") and Rivals.rival_of(player, npcs) != null else "")})
 			if foe.has("person"):
@@ -3987,7 +3989,7 @@ func enter_sect_contest() -> void:
 		if foe.has("person"):
 			_note_contest_rival(true)
 		index += 1
-	var champion := Sects.record_contest(player, data, won, int(Sects.contest_def(player, data).get("rounds", 0)), GameClock.total_days, contest_kind)
+	var champion := Sects.record_contest(player, data, won, int(Sects.contest_def(player, data).get("rounds", 0)), GameClock.total_days, contest_kind, beaten_by)
 	if champion:
 		FolkNews.queue(player, data, npc_favor, "contest")  # FOLK-049: friends cheer a champion
 		if contest_kind == "outer" and Sects.promote_by_contest(player, data):  # SECT-050

@@ -845,3 +845,36 @@ func test_rank2_examiner_is_fair_at_foundation_early() -> void:
 			c.techniques = {"iron_fist": {"level": 3, "xp": 0.0}}
 		var odds: float = Guidance.trial_odds(c, d)
 		assert_true(odds >= 0.25 and odds < 0.75, "%s odds %s" % [sid, odds])
+
+
+## SIM-146: a loss stores when it happened, the rounds won and the foe; a round-1 loss too, without a best round.
+func test_record_contest_stores_the_last_loss() -> void:
+	var c := _contest_member()
+	assert_false(Sects.record_contest(c, data(), 1, 3, 1000, "", "Gao Ming"))
+	var rec: Dictionary = c.contest_record["outer"]
+	assert_eq(int(rec["last_day"]), 1000)
+	assert_eq(int(rec["last_rounds_won"]), 1)
+	assert_eq(String(rec["last_foe"]), "Gao Ming")
+	assert_eq(int(rec["best_round"]), 1)
+	var rounds_won := LifeStats.get_stat(c, "contest_rounds_won")
+	assert_false(Sects.record_contest(c, data(), 0, 3, 1400, "", "Li Wen"))
+	rec = c.contest_record["outer"]
+	assert_eq(int(rec["last_day"]), 1400)
+	assert_eq(int(rec["last_rounds_won"]), 0)
+	assert_eq(String(rec["last_foe"]), "Li Wen")
+	assert_eq(int(rec["best_round"]), 1, "a round-1 loss keeps the best round")
+	assert_eq(LifeStats.get_stat(c, "contest_rounds_won"), rounds_won)
+	assert_true(Sects.record_contest(c, data(), 3, 3, 1800))
+	assert_eq(String(c.contest_record["outer"]["last_foe"]), "", "a full win has no beating foe")
+	var back := CharacterData.from_dict(c.to_dict())
+	assert_eq(int(back.contest_record["outer"]["last_day"]), 1800)
+
+
+func test_old_contest_record_reads_default_last_loss() -> void:
+	var d := new_character().to_dict()
+	d["contest_record"] = {"outer": {"best_round": 2, "last_year": 3, "sect": "azure_cloud_sect"}}
+	var back := CharacterData.from_dict(d)
+	var rec: Dictionary = back.contest_record["outer"]
+	assert_eq(int(rec.get("last_day", -1)), -1)
+	assert_eq(int(rec.get("last_rounds_won", 0)), 0)
+	assert_eq(String(rec.get("last_foe", "")), "")
