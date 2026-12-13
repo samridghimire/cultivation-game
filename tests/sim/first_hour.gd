@@ -2016,6 +2016,22 @@ static func _trace_hunt(gs: Node, c: CharacterData, t: Dictionary, day: int) -> 
 		week_trace.append({"day": day, "acted": "season_hunt", "line": "hunt %s (%d left)" % [String(t["target"]), _season_task_left(gs, c, t)], "top": ""})
 
 
+## SIM-140: at home, hunt the open season hunt task whose foe is named `reason` ({beast}); "season_hunt" or "".
+static func _home_hunt(gs: Node, c: CharacterData, reason: Dictionary) -> String:
+	for t: Dictionary in SeasonTasks.tasks_for(gs.data, _day(gs)):
+		if String(t["kind"]) != "hunt" or _season_task_left(gs, c, t) <= 0:
+			continue
+		if String(gs.data.enemies.get(String(t["target"]), {}).get("name", "")) != String(reason["beast"]):
+			continue
+		var hunts_before := int(season_task_log["hunts"])
+		var back: String = gs.current_region
+		_season_hunt(gs, c, t)
+		if c.alive and gs.current_region != back:
+			_walk_to(gs, c, back)
+		return "season_hunt" if int(season_task_log["hunts"]) > hunts_before else ""
+	return ""
+
+
 static func _season_hunt(gs: Node, c: CharacterData, t: Dictionary) -> void:
 	var target := String(t["target"])
 	var enemy: Dictionary = gs.data.enemies.get(target, {})
@@ -3050,6 +3066,37 @@ static func far_task_matches(text: String, head: String) -> bool:
 	return head != "" and (text == head or text.begins_with(head + " ") or text.begins_with(head + "."))
 
 
+## SIM-140: the home line, long ("Home to Qingshi (10d): hunt 3 Wild Boar (fair); ...") or short ("Home (10d): hunt 3 Wild Boar").
+## Returns {days, reasons: Array[String]} or {} when the line is not a home line.
+static func home_call_parts(line: String) -> Dictionary:
+	var m := RegEx.create_from_string("^Home(?: to Qingshi)? \\((\\d+)d\\): (.+)$").search(line)
+	if m == null:
+		return {}
+	var reasons: Array[String] = []
+	for part: String in m.get_string(2).split("; "):
+		reasons.append(part)
+	return {"days": int(m.get_string(1)), "reasons": reasons}
+
+
+## SIM-140: the beast a home line's hunt reason names ("hunt 3 Wild Boar (fair)" -> {count: 3, beast: "Wild Boar"}), else {}.
+static func home_hunt_reason(parts: Dictionary) -> Dictionary:
+	for reason: String in parts.get("reasons", []):
+		var m := RegEx.create_from_string("^hunt (\\d+) ([A-Z][A-Za-z' -]*?)(?: \\(.*)?$").search(reason)
+		if m != null:
+			return {"count": int(m.get_string(1)), "beast": m.get_string(2)}
+	return {}
+
+
+## SIM-140: the friend an invite-flow line names: "Invite <Name> to your sect", "Invite <Name> into the ...", or the waiting
+## form "<Name> would join [the <sect>] once ..."; "" for any other line.
+static func invite_line_name(line: String) -> String:
+	var m := RegEx.create_from_string("^Invite (.+?) (?:to your sect|into the )").search(line)
+	if m != null:
+		return m.get_string(1)
+	var w := RegEx.create_from_string("^(.+?) would join ").search(line)
+	return w.get_string(1) if w != null and not line.begins_with("Grow closer") else ""
+
+
 ## SIM-134: the realm goal "Goal: Reach <realm>[: about N of meditation, then a breakthrough (N percent).]" (short or long form).
 ## The trial ("for the"), rank ("to become"), attempt-now and gather-qi forms are other advice.
 static func _is_reach_goal_line(line: String) -> bool:
@@ -3129,7 +3176,8 @@ static func empty_stretch_rows(rows: Array[Dictionary], min_days: int = 7) -> Ar
 	var last := -1
 	for r in rows:
 		var day := int(r["day"])
-		if (r["novel"] as Array).is_empty():
+		# SIM-140: a week is idle only when the card had no new line and the sim took no act.
+		if (r["novel"] as Array).is_empty() and String(r["acted"]) == "(idle)":
 			if start < 0:
 				start = last if last >= 0 else day
 				acts = {}
@@ -3578,9 +3626,12 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				gs.call_on(id)
 				return "tea" if int(gs.npc_favor.get(id, 0)) > favor_before else ""
 		return ""
-	if line.begins_with("Home to Qingshi (") and not c.is_rogue():
+	var home_parts := home_call_parts(line)
+	if not home_parts.is_empty():
 		# SIM-040: walk home, do the errands the Qingshi lines name (congratulate, season task), then walk back to the hall.
-		var hall_home := Sects.home_region(gs.data, String(c.sect["id"]))
+		# SIM-140: the short "Home (Nd): ..." form too, a hunt reason ("hunt N <beast>") works the open hunt task, and a rogue returns to where it set out.
+		var hall_home: String = gs.current_region if c.is_rogue() else Sects.home_region(gs.data, String(c.sect["id"]))
+		var hunt_reason := home_hunt_reason(home_parts)
 		if gs.get_node("/root/GameClock").total_days < home_call_cooldown and gs.current_region != SeasonTasks.REGION:
 			return ""
 		_walk_to(gs, c, SeasonTasks.REGION)
@@ -3599,6 +3650,8 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					errand_line = errand
 					break
 			var errand_res := "" if errand_line == "" else _act_on_hint(gs, c, done, errand_line, here_day)
+			if errand_res == "" and not hunt_reason.is_empty() and stayed == 0:
+				errand_res = _home_hunt(gs, c, hunt_reason)
 			if record_weeks:  # SIM-065: what the home trip did at Qingshi
 				print("  home_call day %d in %s: errand '%s' -> '%s'" % [here_day, gs.current_region, errand_line.substr(0, 70), errand_res])
 			if errand_res == "":
@@ -4002,11 +4055,13 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			gs.join_outing()
 			return "outing"
 		return ""
-	if line.begins_with("Invite ") and not c.is_rogue():
+	if invite_line_name(line) != "" and not c.is_rogue():
 		# GUIDE-311: walk to the friend the line names and invite them into the sect.
+		# SIM-140: the short form and the "<Name> would join ..." line (acts only once the game offers the invite).
+		var invitee := invite_line_name(line)
 		for npc_id: String in gs.npcs:
 			var friend: CharacterData = gs.npcs[npc_id]
-			if line.begins_with("Invite %s " % friend.name) and gs.can_invite_friend(npc_id):
+			if friend.name == invitee and gs.can_invite_friend(npc_id):
 				var where := Npcs.region_of(friend, gs.data)
 				if where != "" and gs.current_region != where:
 					_walk_to(gs, c, where)

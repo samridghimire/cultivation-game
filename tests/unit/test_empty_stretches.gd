@@ -8,7 +8,7 @@ func _root() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root
 
 
-func _row(day: int, novel: Array, acted: String = "spar") -> Dictionary:
+func _row(day: int, novel: Array, acted: String = "(idle)") -> Dictionary:
 	return {"day": day, "novel": novel, "acted": acted, "line": "Spar with Hunter Ma 3/9"}
 
 
@@ -19,12 +19,35 @@ func test_finds_stretch_of_seven_plus_days() -> void:
 	assert_eq(int(out[0]["from"]), 0)
 	assert_eq(int(out[0]["to"]), 14)
 	assert_eq(int(out[0]["days"]), 14)
-	assert_eq(int(out[0]["acts"]["spar"]), 2)
+	assert_eq(int(out[0]["acts"]["(idle)"]), 2)
 
 
 func test_short_gap_is_not_a_stretch() -> void:
 	var rows: Array[Dictionary] = [_row(0, ["place"]), _row(7, ["technique"]), _row(13, [])]
 	assert_true(FirstHour.empty_stretch_rows(rows).is_empty(), "a week with nothing new is not a stretch")
+
+
+## SIM-140: a week the sim acted in is not idle, even with nothing new.
+func test_acted_week_is_not_idle() -> void:
+	var rows: Array[Dictionary] = [_row(0, ["place"]), _row(7, [], "home_call"), _row(14, [], "spar"), _row(19, [])]
+	assert_true(FirstHour.empty_stretch_rows(rows).is_empty(), "acts break the stretch")
+
+
+## SIM-140: the home, hunt and invite card forms.
+func test_home_and_invite_forms() -> void:
+	var long := FirstHour.home_call_parts("Home to Qingshi (10d): congratulate Xiao Ling on Qi Refining; hunt 3 Wild Boar (fair)")
+	assert_eq(int(long["days"]), 10, "days")
+	assert_eq((long["reasons"] as Array).size(), 2, "two reasons")
+	assert_eq(FirstHour.home_hunt_reason(long), {"count": 3, "beast": "Wild Boar"}, "hunt reason, odds dropped")
+	var short := FirstHour.home_call_parts("Home (8d): hunt 2 Wild Boar")
+	assert_eq(int(short["days"]), 8, "short form days")
+	assert_eq(FirstHour.home_hunt_reason(short), {"count": 2, "beast": "Wild Boar"}, "short hunt")
+	assert_true(FirstHour.home_call_parts("Home to Qingshi (Winter)").is_empty(), "not a home line")
+	assert_true(FirstHour.home_hunt_reason(FirstHour.home_call_parts("Home (5d): Winter: Ice Perch")).is_empty(), "no hunt")
+	assert_eq(FirstHour.invite_line_name("Invite Bai Qingwu to your sect"), "Bai Qingwu", "short invite")
+	assert_eq(FirstHour.invite_line_name("Invite Bai Qingwu into the Azure Cloud Sect: you would train together"), "Bai Qingwu", "long invite")
+	assert_eq(FirstHour.invite_line_name("Bai Qingwu would join the Azure Cloud Sect once you are rank 2"), "Bai Qingwu", "waiting form")
+	assert_eq(FirstHour.invite_line_name("Grow closer: share tea at X's so they would join your sect."), "", "tea line")
 
 
 ## SIM-112: the hints player finds Bai Qingwu's lesson choice (her choice is worded "Ask what she practices at dawn.", not "Show me").
