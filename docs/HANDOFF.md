@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-13 00:10
+- 12 landed since 18:10 (GFX-392, C-498, SIM-141, SIM-136, GFX-393, GFX-394, QA-271, SIM-139, C-494, GFX-389b, SIM-142,
+  GFX-395). Review at 3eb6780a with a full baseline refresh; SIM-139, C-494 and SIM-142 landed during it (next review).
+  SIM-140 and WU-725 claimed at 00:05/00:35.
+- Planner shots (Qingshi Autumn, Azure member Spring): Qingshi fight stage one lone hut + flame-like props -> GFX-399 (spec);
+  Boar Hide feather icon -> GFX-398; Azure meadow strewn with grey boulders -> GFX-400 (spec); disciples clumped -> GFX-401.
+- New systems: SIM-145 (spec, equip line past Qi Refining, reviewer note), SIM-146 (spec, card after a lost contest, adds
+  contest_record last_day/last_rounds_won/last_foe with defaults), SIM-147, SIM-148, SIM-149. Content C-501 (spec, liked gifts),
+  C-500 (Autumn outings); C-499 now spec. QA-273 owed shots + C-494 measurement. The old QA tail (QA-199..QA-262) is stale;
+  prune it next run if the QA worker keeps skipping it.
+
 ## Planner 2026-12-12 18:10
 - 12 landed since 12:10 (GFX-389 parts 1-2, GFX-387 part 2, C-497, SIM-130, SIM-135, GFX-390, WU-724, SIM-137, SIM-134,
   GFX-391, GFX-387b, SIM-138). Review at 5e62cb43, baseline refreshed at bfec202d. QA-267/QA-268 closed as superseded
@@ -12,16 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   strip/stage still summer green -> GFX-394 (spec); Azure boulder row -> GFX-389b; one icon for every pill -> GFX-396.
 - New systems: SIM-141 (spec, equip-from-bag hint; reviewer note on SIM-130), SIM-139 (spec, SIM-134 friend slowdown),
   SIM-142, SIM-140, SIM-144. Content C-499 (Azure outings). QA-272 (owed shots/numbers of this round).
-
-## Planner 2026-12-12 12:10
-- 11 landed since 06:10 (GFX-386, GFX-387 part 1, SIM-133, C-496, SIM-131, GFX-388, WU-723, QA-269 (1), SIM-129, GFX-384,
-  SIM-123); the stalled SIM-129/SIM-123/C-496 all landed. Review at e5948c1d, baseline refreshed there; QA-269, SIM-129 and
-  SIM-123 landed after it with no check -> QA-270 (top of qa, also their owed measurements). QA-269 row kept for (2)+(3).
-- Planner shots as a Pavilion member: market fight on Qingshi's meadow -> GFX-390 (spec); HUD cuts "Junior Stew..." and
-  orphans "sect chamber" -> WU-724 (spec); Envoy Hall bare plank square -> folded into GFX-387b; market ground is meadow
-  grass -> GFX-392. Journal (WU-723 fold) and character sheet read well.
-- Systems restocked: SIM-130/C-494 now ready (SIM-129 landed), SIM-135 (sim trains for the contest, spec), SIM-136 (days
-  270-420, spec), SIM-137 (reviewer note: clause sees today/people), SIM-138 (rogue days 90-180). C-498 marsh/city outings.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

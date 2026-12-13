@@ -3,9 +3,21 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-12 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-13 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-128 | systems | Sim acts on the short "Sit with" line and repeats sits; `--days=A-B`. Contest-wait stretches, injury line -> SIM-133. |
+| SIM-127 | systems | `--sect=` measured for Blood Lotus and Pavilion; sim reads "Meditate beside". Blood Lotus card -> SIM-123; Pavilion seed 3 -> SIM-134. |
+| C-495 | content | Winter Solstice in Qingshi (month 11): Hearth Dumpling Stall, winter dumplings, ladle keepsake, two encounters, lines. Balance refreshed by the reviewer. |
+| GFX-380 | world-ui | Old Shrine: two-step plinth, incense bowl, offering stones, rubble to the sides. Planner shot 12-12: dark box, no roof -> GFX-383. |
+| GFX-379 | world-ui | The ridge's first 3 crags are pack cliff blocks (`map.high.cliff_blocks`); split rock dusted in Winter. Other seasons, north edge -> GFX-385. |
+| SIM-124 | systems | Ladder re-measured (SIM-110-result.md): azure s1, pavilion s3 reach rank 1; sim matches the short practice line; `--week-trace`. Poor-roots Blood Lotus -> SIM-131. |
+| GFX-377 | world-ui | Stone rows staggered (ridge front stones, decor rock groups, drifts); ridge turf blotches a faint wash; GroundCache 14. Leftovers and seasons -> GFX-385. |
+| SIM-125 | systems | The rogue goal names where to explore; the sim explores and runs headman errands; baseline refreshed. Reviewer: done goal keeps one text. friend_tier2 1/10 -> SIM-129; gear -> SIM-130. |
+| SIM-126 | systems | The friend line names a liked gift the merchant or an open festival stall sells. No balance check -> QA-268; festival-stall test -> QA-269. |
+| GFX-378 | world-ui | Row text colours reach 4.5:1 (tested), dim mission rows, dialogue face in the pack FacesetBox. Frame scale, sheet portrait, re-shots -> GFX-384. |
+| C-483 | content | Measured on main after SIM-114: friend_tier2 9/10, median day 52; no data change. Seed 3 and Bai Qingwu -> QA-269. |
+| GFX-375 | world-ui | Spare field: short uneven furrows, clods, weed tufts, a leaning hoe. Fence around it and hoe on a post -> GFX-383. |
 | GFX-374 | world-ui | Winter marsh groves snow-capped or bare; market shaded earth takes more snow. Market grey squares -> GFX-386; Azure stones -> GFX-385. |
 | GFX-369 | world-ui | Misty Forest spots keep reading in Autumn and Winter. Herb Valley winter pale rock -> GFX-374. |
 | SIM-114 | systems | The hints player lends a hand when the card names a favor gap. Owed measurement and balance -> QA-268. |

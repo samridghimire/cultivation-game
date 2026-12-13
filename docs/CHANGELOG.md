@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-13 [GFX-395] Marsh pools have broken rims of reeds and mud that turn tawny in Autumn and carry snow in Winter.
+- 2026-12-12 [SIM-142] Balance sim: the rogue test player works the lines below a practise line it already followed.
+- 2026-12-12 [GFX-389b] Winter landmark pines, Azure Peak boulder rows, the field hoe and the marsh and market floors cleaned up.
+- 2026-12-12 [C-494] Hunter Ma also likes Sword Oil, which Merchant Sun sells all year, so a rogue has a gift for him.
+- 2026-12-12 [SIM-139] Balance sim: the test player's meditation yields to visits with friends.
+- 2026-12-12 [QA-271] Tests pin the first-gear line and a weak Blood Lotus disciple's contest reach clause.
+- 2026-12-12 [GFX-394] Trees behind fights and encounters turn russet in Autumn, fresh green in Spring and snowy in Winter.
+- 2026-12-12 [GFX-393] Fights on Azure Peak and Myriad Peaks Ridge take place on stone flags below hazed peaks and clouds.
+- 2026-12-12 [SIM-136] Balance sim: the test player keeps attending the monthly sect lecture.
+- 2026-12-12 [SIM-141] A weapon or armour in your bag that beats what you wear gets an "Equip ..." line before any buy line.
+- 2026-12-12 [C-498] Four newcomer outings in the marsh and the market: a stuck leech gatherer, a bone carver, a porter's spilled crates, a short-changing seller.
+- 2026-12-12 [GFX-392] Fallen Star Market has trodden earth before its stalls, foot paths and a handcart.
 - 2026-12-12 [SIM-138] Balance sim: a rogue test player works the short season-task line far from home; days 90-180 measured.
 - 2026-12-12 [GFX-387b] The Withered Bone Marsh has wide murky pools, a half-sunk palace gate, and a flagstone forecourt before the Envoy Hall.
 - 2026-12-12 [GFX-391] Friend, letter, banner and meditation cards show faces in the same pixel frame as dialogue.
@@ -992,37 +1004,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-15 [TEACH-001] The game knows what each villager can teach and what friendship it takes.
 - 2026-11-15 [GFX-138] Every Qingshi house has a footpath, the village square has a fuller ring of flagstones, and the market's crater scorch and crates look less regular.
 - 2026-11-15 [C-354] Villagers talk about the day's omen.
-- 2026-11-14 [C-364] Core Formation wilds have tougher, trickier foes; fewer Core fights are foregone conclusions.
-- 2026-11-14 [GUIDE-240] After three easy wins over the same beast, the HUD suggests a fair fight instead.
-- 2026-11-14 [LOG-007] The Creation Artifact's energy gains no longer post their own weekly line; they ride on the breakthrough line that caused them.
-- 2026-11-14 [GFX-148] Winter road verges get ragged snow banks, shadows under places are soft blobs, and the Reed Hall has a jetty to its pool.
-- 2026-11-14 [QA-218] Balance baseline refreshed: a curious player learns a first fighting style around day 45.
-- 2026-11-14 [GFX-147] Herb terraces step down the hill in ragged bands, and the Azure Cloud Hall court has a kerb, lanterns and a winter snow edge.
-- 2026-11-14 [SKIP-001] A long meditation wakes you for a festival, a hunted great beast, a ripe crop, rent, a request or a secret realm opening.
-- 2026-11-14 [GFX-146] The marsh boardwalk is a narrow, wobbling walk on pilings with missing boards over murky water.
-- 2026-11-14 [GUIDE-239] From day one the HUD tells you Hunter Ma teaches the Iron Fist and how to win his favor.
-- 2026-11-14 [C-360] Evening forecasts speak in a few words of the village almanac.
-- 2026-11-14 [GFX-145] Myriad Peaks Ridge gets jagged rock ledges, irregular boulders, ragged snow drifts and soft cloud puffs.
-- 2026-11-14 [WU-536] Easy fights show a short two-line report, with every blow one button away.
-- 2026-11-14 [GUIDE-238] Without a fighting style, the hint now names a villager who can teach you one and what they like, before the manual.
-- 2026-11-14 [LOG-006] A fight that was never in doubt gets a two-line summary (outcome and best blow) ready for the combat report.
-- 2026-11-14 [GFX-144] Qingshi's outskirts, Azure Peak, the marsh and Myriad Peaks Ridge grow real groves with fitting undergrowth.
-- 2026-11-14 [SPOT-002] Named villagers like Hunter Ma no longer stand on road crossings, at the arrival point or on top of each other.
-- 2026-11-14 [C-363] Once you know the Iron Fist, Hunter Ma stops offering the lesson and offers to spar with you instead.
-- 2026-11-14 [GFX-142] Ponds have lobed, ragged shores (snowy in winter), places stand on rough ground instead of plates, and the Reed Hall platform has notches.
-- 2026-11-14 [GFX-143] Farmer Tian's Spare Field and every rented plot look like tilled fields with furrows and crops by stage and season.
-- 2026-11-14 [LOG-005] Repeated practice really folds into one log line now, and the great-beast reminder only comes when you hunt that beast.
-- 2026-11-14 [QA-213] The economy balance sim runs twice as fast with identical output.
-- 2026-11-14 [SHOP-005] No hint or "who sells this" answer sends you for festival goods out of season.
-- 2026-11-14 [C-361] Seven new Core Formation encounters and three new Core foes on the ridge, in the deep bog and on Azure Peak.
-- 2026-11-14 [GFX-141] Roads show two wandering wheel tracks with footprints and ragged verges; the marsh boardwalk is old boards.
-- 2026-11-14 [GFX-139] Misty Forest grows in dense groves with glades, ferns, mushrooms and fallen logs instead of an even sprinkle of trees.
-- 2026-11-14 [SHOP-004] Buy hints never send you for festival goods out of season, and a shop remembers up to four errands per region, even after a save.
-- 2026-11-14 [GFX-137] The herb patch, quarry tailings, bog pool and abode sit on ragged ground instead of flat ellipse plates.
-- 2026-11-14 [LOG-004] The log is quieter: repeated practice folds into one line, forecasts only when the weather changes or turns bad, great-beast eves only when the beast is near.
-- 2026-11-14 [GFX-136] Withered Bone Marsh looks like a marsh: murky pools, mud, dead trees and half-sunk bones, and the Reed Hall stands on stilts.
-- 2026-11-14 [GFX-140] Fields have ragged edges, furrows and crops that change with the season, and a scarecrow stands in Qingshi.
-- 2026-11-14 [SPOT-001] Villagers no longer crowd together at one spot or at a region entrance.
-- 2026-11-14 [C-362] Hunter Ma teaches you the Iron Fist for free once he likes you enough.
-- 2026-11-14 [GFX-135] Ponds have ragged natural shores with reeds and shallows, and streams wind instead of running ruler straight.
-Entries before 2026-11-14 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-15 are in docs/CHANGELOG_ARCHIVE.md.
