@@ -9530,3 +9530,14 @@ func test_foundation_foe_goal_names_a_rated_foe() -> void:
 	var weak := _fresh()
 	weak.realm_index = 2
 	assert_eq(Guidance._foe_goal_text(weak, d, {}, "qingshi_village", 10, {}, {}, bare), bare)
+
+
+func test_gear_line_leads_the_goal_when_the_fight_is_hard() -> void:  # SIM-148
+	var goal := "Goal: Qi Refining 2nd Layer in about 12 days at Qingshi Village (x1.0)"
+	var gear := "Buy a Cloth Armor at the Pedlar (20 stones): Bounty: Wolf 40 -> 60 in 100."
+	var out := Guidance._gear_before_goal(PackedStringArray(["Ask Elder Mo.", goal, gear]), goal)
+	assert_eq(out, PackedStringArray(["Ask Elder Mo.", gear, goal]), "40 in 100 puts gear first")
+	var easy := PackedStringArray(["Ask Elder Mo.", goal, gear.replace("40 -> 60", "55 -> 70")])
+	assert_eq(Guidance._gear_before_goal(easy, goal), easy, "55 in 100 leaves the order")
+	var none := PackedStringArray([gear])
+	assert_eq(Guidance._gear_before_goal(none, ""), none, "no goal on the card")

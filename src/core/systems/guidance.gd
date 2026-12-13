@@ -1520,6 +1520,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var quiet_first := quiet_first_hint(c, data, region_id, today, flags, people, favor)  # GUIDE-309
 		if quiet_first != "" and not out.has(quiet_first):
 			out.append(quiet_first)
+	var stage_goal_line := ""
 	var mortal_nudge := mortal_crafter_hint(c, data, region_id, today, flags)
 	if mortal_nudge != "":
 		out.append(mortal_nudge)
@@ -1532,11 +1533,13 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			stage_goal = sect_rank_goal_hint(c, data, flags)  # GUIDE-305: the second half-year's goal
 		if stage_goal != "" and not out.has(stage_goal):
 			out.append(stage_goal)
+			stage_goal_line = stage_goal
 	var buy := buy_ingredient_hint(c, data, region_id, Calendar.season_of(today) if today >= 0 else "", today)
 	if buy != "":
 		out.append(buy)
 	var newcomer := _newcomer_hints(c, data, flags, region_id, today, people, favor) if c.realm_index <= NEWCOMER_MAX_REALM else PackedStringArray()
 	out.append_array(newcomer)
+	out = _gear_before_goal(out, stage_goal_line)  # SIM-148
 	if c.realm_index > NEWCOMER_MAX_REALM:  # SIM-145: the equip line at every realm
 		var equip_late := equip_hint(c, data)
 		if equip_late != "" and not out.has(equip_late):
@@ -4593,6 +4596,26 @@ static func equip_hint(c: CharacterData, data: GameData) -> String:
 				line = full
 		return line
 	return ""
+
+
+const GEAR_BEFORE_GOAL_BELOW := 50  ## SIM-148: a first-gear line whose fight starts under this (in 100) leads the stage goal.
+
+
+## SIM-148: when a rated gear line ("Buy ... (N stones): Fight 40 -> 60 in 100.") starts a fight below GEAR_BEFORE_GOAL_BELOW
+## and sits after the stage goal (the meditate line), it moves to just before it. Pure; `out` unchanged otherwise.
+static func _gear_before_goal(out: PackedStringArray, goal: String) -> PackedStringArray:
+	var goal_at := out.find(goal) if goal != "" else -1
+	if goal_at < 0:
+		return out
+	var rx := RegEx.create_from_string("^Buy .* stones\\): .* (\\d+) -> (\\d+) in 100\\.$")
+	for i in range(goal_at + 1, out.size()):
+		var m := rx.search(out[i])
+		if m != null and int(m.get_string(1)) < GEAR_BEFORE_GOAL_BELOW:
+			var line := out[i]
+			out.remove_at(i)
+			out.insert(goal_at, line)
+			break
+	return out
 
 
 ## GUIDE-329: a player with an empty weapon or armour slot hears of a grade-1 piece sold within FIRST_GEAR_MAX_DAYS for
