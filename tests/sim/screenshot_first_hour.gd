@@ -36,6 +36,7 @@ extends SceneTree
 ## GFX-261: `--inner-contest-month` does the same for the inner contest's month.
 ## WU-645: add `--map-home` to --map-sect to select Qingshi (its badge and tooltip).
 ## QA-247: `--practice-level=<tech_id>` renders practice_level.png (a session that levels the art: the level-up card) and practice_row.png (a second, non-levelling session's log row).
+## WU-726: `--goal-foe` with `--realm=2 --member=<sect_id>`: a Foundation member whose "Win a fight" goal names a foe in another region; the player stands by the road marker. Shot is goal_foe.png.
 ## QA-247: `--reported` with --member reports to the sect through GameState (the calendar then shows duties).
 ## WU-638: `--friend-joined` with --member=<sect_id> brings Xiao Ling into the sect (she stands at its hall).
 ## WU-669: `--year-end` with --member=<sect_id> (and --friend-joined): year_end_letter.png, year_end_hall.png, year_end_court.png (GFX-285: lanterns and guests), year_end_card.png. WU-695: also pass `--reported`, otherwise the notice text is empty and the card is not shown (needs_report leads).
@@ -240,6 +241,14 @@ func _start() -> void:
 				member_shot = mid
 				if OS.get_cmdline_user_args().has("--reported"):  # QA-247
 					gs.report_to_sect()
+	if OS.get_cmdline_user_args().has("--goal-foe") and member_shot != "":  # WU-726: a Foundation member with a fair fight to win elsewhere
+		c.realm_index = 2
+		c.stage = 3
+		c.techniques["bone_armor_scripture"] = {"level": 1, "xp": 0.0}
+		c.equipment["armor"] = "cloth_robe"
+		gs.report_to_sect()
+		gs.current_region = gs.data.start_region  # Azure Peak is itself a danger-2 region (the foe is local: no arrow); Qingshi sends you to hunt elsewhere
+		region_list = [gs.current_region]
 	if (OS.get_cmdline_user_args().has("--contest-month") or OS.get_cmdline_user_args().has("--inner-contest-month")) and member_shot != "":  # GFX-253
 		var cm := int(gs.data.sects[member_shot].contest.get("month", 1))
 		if OS.get_cmdline_user_args().has("--inner-contest-month"):  # GFX-261
@@ -1075,8 +1084,13 @@ func _start() -> void:
 		_walk_along()
 		_focus_on(), "close": func() -> void: pass})
 	if region_list.size() == 1:
-		shots.append({"name": ("member_" + member_shot) if member_shot != "" else "region_" + region_list[0] + ("_open" if OS.get_cmdline_user_args().has("--realm-open") else ""), "open": func() -> void:
+		shots.append({"name": ("goal_foe" if OS.get_cmdline_user_args().has("--goal-foe") else "member_" + member_shot) if member_shot != "" else "region_" + region_list[0] + ("_open" if OS.get_cmdline_user_args().has("--realm-open") else ""), "open": func() -> void:
 			_first_visit_card(gs, region_list[0])
+			if OS.get_cmdline_user_args().has("--goal-foe"):  # WU-726: stand beside the road marker the goal card points at
+				for rd in world.get_children():
+					if "hint_region" in rd and str(rd.get("hint_region")) != "":
+						_teleport_player((rd as Node2D).position + Vector2(0, 90))
+						break
 			var lec: Node = world.get("_lecture_scene")
 			if OS.get_cmdline_user_args().has("--lecture-day") and lec != null and lec.visible:  # WU-674: frame the open lecture
 				_teleport_player((lec.call("mat_rect") as Rect2).get_center() + Vector2(0, -70))

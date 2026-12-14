@@ -471,3 +471,25 @@ func test_person_plate_pad_keeps_whole_plate_inside() -> void:
 	var left := Interactable.clamp_label_left(1250.0, 60.0, 0.0, 1280.0, 8.0, 3.0, 30.0)
 	assert_eq(left + 60.0 + 30.0, 1272.0)
 	assert_eq(Interactable.clamp_label_left(-20.0, 60.0, 0.0, 1280.0, 8.0, 10.0, 3.0), 18.0)
+
+
+## WU-726: the HUD goal card's named foe sends the world's road marker toward that foe's region, and it clears on arrival.
+func test_goal_foe_marks_the_road_toward_the_foe_region() -> void:
+	var d := data()
+	var c := CharacterData.new()
+	c.realm_index = 2
+	c.stage = 3
+	c.techniques["bone_armor_scripture"] = {"level": 1, "xp": 0.0}
+	c.equipment["armor"] = "cloth_robe"
+	var road: Interactable = load("res://src/world/interactables/travel_point.gd").new()
+	road.display_name = "Village Gate"
+	var foe_region := Guidance.goal_region(c, d, {}, "qingshi_village", 10)
+	assert_true(foe_region != "" and foe_region != "qingshi_village", "the goal names a foe region: " + foe_region)
+	var text := Guidance.hud_goal_text(c, d, {}, "qingshi_village", 10)
+	assert_eq(Guidance.hinted_region(d, text, "qingshi_village"), foe_region, text)
+	assert_eq(Interactable.hinted_targets(text, [road], d, "qingshi_village", c), [road])
+	# in the foe's region: the card's own hint no longer points at a road
+	var there := Guidance.hud_goal_text(c, d, {}, foe_region, 10)
+	var arrival := Guidance.hinted_region(d, there, foe_region)
+	assert_true(arrival != foe_region, "no road marker toward the region the player stands in")
+	road.free()
