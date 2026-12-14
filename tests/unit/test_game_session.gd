@@ -5034,6 +5034,54 @@ func test_bai_foundation_errand() -> void:
 	assert_eq(int(gs.npc_favor["disciple_bai"]), 12)
 
 
+## C-506: Patriarch Lin's gale-hawk errand: refused below Core, pays crystals and Azure contribution at Core.
+func test_lin_core_errand() -> void:
+	var c := _start()
+	var gs := _game_state()
+	Npcs.ensure_all(gs.npcs, gs.data, seeded_rng(5))
+	var deed: Dictionary = gs.data.deeds["lin_hawk_over_shrine"]
+	assert_true(Deeds.available(gs.data, String(gs.data.npcs["patriarch_lin"]["deed_context"]), gs.world_flags).has(deed))
+	c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 0, "spent": 0}
+	c.realm_index = gs.data.realm_index_of("foundation_establishment")
+	assert_true(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days) != "", "Foundation is not asked")
+	gs.perform_deed("lin_hawk_over_shrine")
+	assert_false(gs.world_flags.get("lin_hawk_done", false))
+	c.realm_index = gs.data.realm_index_of("core_formation")
+	c.injuries.clear()
+	assert_eq(String(gs.data.enemies[String(deed["enemy"])]["realm"]), "core_formation")
+	deed.erase("enemy")  # the fight is random and covered elsewhere; test the payout
+	gs.npc_favor["patriarch_lin"] = 0
+	assert_eq(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days), "")
+	gs.perform_deed("lin_hawk_over_shrine")
+	assert_true(gs.world_flags.get("lin_hawk_done", false))
+	assert_eq(c.item_count("azure_crystal"), 2)
+	assert_eq(int(c.sect.get("contribution", 0)), 40)
+	assert_eq(int(gs.npc_favor["patriarch_lin"]), 12)
+
+
+## C-506: Sage Wen's seal-ink errand: refused below Core, takes three Thunder Char, pays jade and flags at Core.
+func test_wen_core_errand() -> void:
+	var c := _start()
+	var gs := _game_state()
+	Npcs.ensure_all(gs.npcs, gs.data, seeded_rng(5))
+	var deed: Dictionary = gs.data.deeds["wen_thunder_char_ink"]
+	assert_true(Deeds.available(gs.data, String(gs.data.npcs["sage_wen"]["deed_context"]), gs.world_flags).has(deed))
+	c.add_item("thunder_char", 3)
+	c.realm_index = gs.data.realm_index_of("foundation_establishment")
+	gs.npc_favor["sage_wen"] = 0
+	assert_true(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days) != "", "Foundation is not asked")
+	gs.perform_deed("wen_thunder_char_ink")
+	assert_false(gs.world_flags.get("wen_char_done", false))
+	assert_eq(c.item_count("thunder_char"), 3)
+	c.realm_index = gs.data.realm_index_of("core_formation")
+	gs.perform_deed("wen_thunder_char_ink")
+	assert_true(gs.world_flags.get("wen_char_done", false))
+	assert_eq(c.item_count("thunder_char"), 0)
+	assert_eq(c.item_count("earth_vein_jade"), 1)
+	assert_eq(c.item_count("formation_flags"), 2)
+	assert_eq(int(gs.npc_favor["sage_wen"]), 12)
+
+
 ## C-503: Bai's elk errand also pays sect contribution to a member, and is safe for a rogue.
 func test_bai_elk_errand_contribution() -> void:
 	var gs := _game_state()
