@@ -18,6 +18,7 @@ extends SceneTree
 ## WU-640: `-- --reduce-motion` turns the reduce_motion setting on for any shot.
 ## GFX-262: `-- --friend-rose=<npc_id>` plays the friend's light column in their region: friend_rose.png.
 ## WU-655: `--friend-news-far=<npc_id>` queues that friend's news and opens the journal page from azure_peak: friend_news_far.png.
+## GFX-419: `--faces-sheet` renders faces_sheet.png: every named NPC of the story regions (walking sprite 2x, dialogue face 2x, name), grouped by region.
 ## GFX-404: `--family` gives the player a spouse, two children and a parent (tests/sim/family_shot_setup.gd) and renders family_screen.png.
 ## WU-654: `--log-faces` posts face and no-face log rows (one wrapped) and renders log_faces_hud.png and log_faces_screen.png.
 ## WU-652: `--home-letter` shows a home-news letter with "Travel home (10 days)": letter_home.png.
@@ -632,6 +633,18 @@ func _start() -> void:
 				(hud.get("_friend_thanks_card") as Control).call("open", tid, String(gs.data.npcs[tid].get("name", tid)), "spirit_herb")
 				hud.call("_update_modal"), "close": func() -> void: (hud.get("_friend_thanks_card") as Control).visible = false})
 			special = true
+	if OS.get_cmdline_user_args().has("--faces-sheet"):  # GFX-419: every named face on one sheet
+		var sheet_holder: Array = []
+		shots.append({"name": "faces_sheet", "open": func() -> void:
+			hud.get("_banner").visible = false
+			var layer := CanvasLayer.new()
+			layer.layer = 100
+			root.add_child(layer)
+			sheet_holder.append(layer)
+			layer.add_child(_faces_sheet_panel(gs)), "close": func() -> void:
+			for l: Node in sheet_holder:
+				l.queue_free()})
+		special = true
 	if OS.get_cmdline_user_args().has("--family"):  # GFX-404: the family screen with a spouse, two children and a parent
 		var fam_ids: Dictionary = load("res://tests/sim/family_shot_setup.gd").setup(gs)
 		var fscreen: Control = hud.get("_screens")["toggle_family"]
@@ -2006,3 +2019,62 @@ func _skip_night_shot(gs: Node, id: String) -> Dictionary:
 		world.call("_apply_day_phase", 0.5, 1.0)
 		hud.call("_show_time_skip", {"title": "Meditating", "days": 3, "lines": ["+0 qi"]})
 		, "settle": 20, "close": func() -> void: hud.get("_time_skip").close()}
+
+
+## GFX-419: the faces sheet: a region column per group, one row per named NPC (sprite, face, name), 1280x800.
+func _faces_sheet_panel(gs: Node) -> Control:
+	var bg := ColorRect.new()
+	bg.color = Color(0.13, 0.12, 0.14)
+	bg.size = Vector2(1280, 800)
+	var regions: Array = ["qingshi_village", "misty_forest", "withered_bone_marsh", "fallen_star_market", "azure_peak"]
+	var col_w := 250.0
+	var npc_script: GDScript = load("res://src/world/interactables/npc.gd")
+	for ci in range(regions.size()):
+		var rid: String = regions[ci]
+		var head := Label.new()
+		head.text = rid
+		head.position = Vector2(8 + ci * col_w, 4)
+		head.add_theme_font_size_override("font_size", 14)
+		bg.add_child(head)
+		var row := 0
+		for n: Variant in gs.data.npcs.values():
+			var nid := ""
+			var nname := ""
+			var region := ""
+			if n is Dictionary:
+				nid = String(n.get("id", ""))
+				nname = String(n.get("name", nid))
+				region = String(n.get("region", ""))
+			else:
+				nid = String(n.get("id"))
+				nname = String(n.get("name"))
+				region = String(n.get("region"))
+			if region != rid:
+				continue
+			var y := 28.0 + row * 120.0
+			var x := 8.0 + ci * col_w
+			var tex := Sprites.texture("npc_%s_idle_down" % nid)
+			if tex != null:
+				var tr := TextureRect.new()
+				tr.texture = tex
+				tr.stretch_mode = TextureRect.STRETCH_KEEP
+				tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				tr.scale = Vector2(2, 2)
+				tr.position = Vector2(x, y)
+				bg.add_child(tr)
+			var face: Texture2D = npc_script.call("face_for_id", nid)
+			if face != null:
+				var fr := TextureRect.new()
+				fr.texture = face
+				fr.stretch_mode = TextureRect.STRETCH_KEEP
+				fr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				fr.scale = Vector2(2, 2)
+				fr.position = Vector2(x + 90, y)
+				bg.add_child(fr)
+			var lab := Label.new()
+			lab.text = nname
+			lab.position = Vector2(x, y + 96)
+			lab.add_theme_font_size_override("font_size", 11)
+			bg.add_child(lab)
+			row += 1
+	return bg

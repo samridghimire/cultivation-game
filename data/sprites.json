@@ -778,10 +778,13 @@
 		"Villager": {"from": ["ef914f", "d14b34"], "to": ["d9a070", "7a8f5f"]},
 		"Hunter": {"from": ["ef914f", "d14b34"], "to": ["d9a070", "8a5a3a"]},
 		"Noble": {"from": ["ef914f"], "to": ["d9a070"]},
+		"Monk": {"from": ["ef914f"], "to": ["d9a070"]},
+		"OldMan2": {"from": ["ef914f", "d14b34"], "to": ["d9a070", "a8683f"]},
+		"Villager2": {"from": ["d14b34"], "to": ["a8683f"]},
 		"Monk2": {"from": ["ef914f"], "to": ["d9a070"]},
 		"Inspector": {"from": ["ef914f"], "to": ["d9a070"]},
 		"OldMan": {"from": ["ef914f"], "to": ["d9a070"]},
-		"FighterWhite": {"from": ["ef914f"], "to": ["d9a070"]},
+		"FighterWhite": {"from": ["ef914f", "e0394c"], "to": ["d9a070", "6b4f3a"]},
 		"Master": {"from": ["ef914f"], "to": ["d9a070"]}
 	},
 	"npc_pools": {
