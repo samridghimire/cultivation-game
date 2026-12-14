@@ -65,7 +65,7 @@ func test_practice_days_trains_weakest_combat_technique() -> void:
 	Techniques.learn(c, d, "stone_skin")
 	c.techniques["stone_skin"]["level"] = 2
 	var before := Techniques.level(c, "stone_skin")
-	var notes := Effects.apply(c, d, {"practice_days": 30}, {})
+	var notes: PackedStringArray = Effects.apply(c, d, {"practice_days": 30}, {})
 	assert_eq(notes.size(), 1)
 	assert_true(String(notes[0]).begins_with("Your Iron Fist improves"), notes[0])
 	assert_eq(Techniques.level(c, "stone_skin"), before)
@@ -76,7 +76,7 @@ func test_practice_days_falls_back_to_any_technique() -> void:
 	var d := data()
 	var c := new_character()
 	Techniques.learn(c, d, "basic_breathing")
-	var notes := Effects.apply(c, d, {"practice_days": 5}, {})
+	var notes: PackedStringArray = Effects.apply(c, d, {"practice_days": 5}, {})
 	assert_eq(notes.size(), 1)
 	assert_true(String(notes[0]).begins_with("Your "), notes[0])
 
@@ -102,7 +102,7 @@ func test_practice_days_names_the_level_only_when_gained() -> void:
 	var d := data()
 	var c := new_character()
 	Techniques.learn(c, d, "iron_fist")
-	var notes := Effects.apply(c, d, {"practice_days": 1}, {})
+	var notes: PackedStringArray = Effects.apply(c, d, {"practice_days": 1}, {})
 	assert_eq(Array(notes), ["Your Iron Fist improves"])
 	c.techniques["iron_fist"]["xp"] = Techniques.xp_to_next(c, d, "iron_fist") + float(c.techniques["iron_fist"]["xp"]) - 0.01
 	notes = Effects.apply(c, d, {"practice_days": 1}, {})
@@ -138,7 +138,7 @@ func test_profession_xp_adds_experience_and_promotes() -> void:
 	var d := data()
 	var c := new_character()
 	c.professions["alchemist"] = {"rank": 0, "xp": 0.0}
-	var notes := Effects.apply(c, d, {"profession_xp": {"alchemist": 3}}, {})
+	var notes: PackedStringArray = Effects.apply(c, d, {"profession_xp": {"alchemist": 3}}, {})
 	assert_eq(Array(notes), ["+3 %s experience" % d.professions["alchemist"].name])
 	assert_eq(Professions.xp_of(c, "alchemist"), 3.0)
 	notes = Effects.apply(c, d, {"profession_xp": {"alchemist": 500}}, {})
@@ -179,7 +179,7 @@ func test_profession_xp_validation() -> void:
 func test_renown_effect() -> void:
 	var d := data()
 	var c := new_character()
-	var notes := Effects.apply(c, d, {"renown": 5}, {}, "qingshi_village")
+	var notes: PackedStringArray = Effects.apply(c, d, {"renown": 5}, {}, "qingshi_village")
 	assert_eq(Renown.value(c, "qingshi_village"), 5)
 	assert_true(", ".join(notes).contains("+5 renown in"), str(notes))
 	var none := Effects.apply(c, d, {"renown": 5}, {})
@@ -198,7 +198,7 @@ func test_contribution_pays_sect_members_only() -> void:
 	var c := new_character()
 	c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 0, "spent": 0, "month_earned": 0}
 	var before := int(c.sect["contribution"])
-	var notes := Effects.apply(c, d, {"contribution": 20}, {})
+	var notes: PackedStringArray = Effects.apply(c, d, {"contribution": 20}, {})
 	assert_eq(int(c.sect["contribution"]), before + 20)
 	assert_true(Array(notes).has("+20 sect contribution"), str(notes))
 	var rogue := new_character()
@@ -211,3 +211,26 @@ func test_contribution_validation() -> void:
 	assert_eq(Effects.validate(d, {"contribution": 20}, "t").size(), 0)
 	for bad: Variant in [0, 501, "20"]:
 		assert_eq(Effects.validate(d, {"contribution": bad}, "t").size(), 1, str(bad))
+
+
+## SIM-161: contribution_sect is validated and gates who is paid contribution.
+func test_contribution_sect_validation_and_pay() -> void:
+	var d := data()
+	assert_eq(Effects.validate(d, {"contribution": 15, "contribution_sect": "azure_cloud_sect"}, "t").size(), 0)
+	assert_eq(Effects.validate(d, {"contribution": 15, "contribution_sect": "no_such_sect"}, "t").size(), 1, "unknown sect")
+	assert_eq(Effects.validate(d, {"contribution_sect": "azure_cloud_sect"}, "t").size(), 1, "needs contribution")
+	var effects := {"contribution": 15, "contribution_sect": "azure_cloud_sect"}
+	var c := new_character()
+	assert_eq(Effects.contribution_for(c, effects), 0, "rogue")
+	c.sect = {"id": "blood_lotus_sect", "rank": 0, "contribution": 0}
+	assert_eq(Effects.contribution_for(c, effects), 0, "other sect")
+	assert_eq(Effects.contribution_for(c, {"contribution": 15}), 15, "ungated pays any member")
+	c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 0}
+	assert_eq(Effects.contribution_for(c, effects), 15, "own sect")
+	var notes: PackedStringArray = Effects.apply(c, d, effects, {})
+	assert_eq(int(c.sect["contribution"]), 15)
+	c.sect = {"id": "blood_lotus_sect", "rank": 0, "contribution": 0}
+	notes = Effects.apply(c, d, effects, {})
+	assert_eq(int(c.sect["contribution"]), 0)
+	assert_false(" ".join(notes).contains("contribution"), "nothing posted when skipped")
+	assert_eq(String(d.deeds["bai_elk_on_terraces"]["effects"]["contribution_sect"]), "azure_cloud_sect")

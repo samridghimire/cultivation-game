@@ -5041,6 +5041,21 @@ func test_bai_elk_errand_contribution() -> void:
 	assert_eq(int(deed["effects"]["contribution"]), 15)
 
 
+## SIM-161: a Blood Lotus member who does the elk errand gets the items, not Azure's contribution.
+func test_bai_elk_errand_pays_contribution_only_to_azure() -> void:
+	for sect_id in ["blood_lotus_sect", "azure_cloud_sect"]:
+		var c := _start()
+		var gs := _game_state()
+		c.sect = {"id": sect_id, "rank": 0, "contribution": 0, "spent": 0}
+		c.realm_index = gs.data.realm_index_of("foundation_establishment")
+		c.injuries.clear()
+		gs.data.deeds["bai_elk_on_terraces"].erase("enemy")
+		var before := int(c.sect.get("contribution", 0))
+		gs.perform_deed("bai_elk_on_terraces")
+		assert_eq(c.item_count("nine_leaf_soul_grass"), 2, sect_id)
+		assert_eq(int(c.sect.get("contribution", 0)) - before, 15 if sect_id == "azure_cloud_sect" else 0, sect_id)
+
+
 ## C-503: the Blood Lotus overseer's caiman errand and Qian's debt errand: Foundation only, then paid.
 func test_foundation_errands_overseer_and_qian() -> void:
 	for pair in [["cang_caiman_in_pools", "cang_caiman_done", "mire_scale_caiman", "blood_ginseng", "reed_warden_errand"], ["qian_recover_debt_ledger", "qian_debtor_done", "market_debt_collector", "star_silver", "qian_errand"]]:

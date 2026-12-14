@@ -32,6 +32,8 @@ extends RefCounted
 ##                              needs a region_id passed to apply(), else it does nothing
 ##   contribution: int          sect contribution (1..500) for a sect member (Sects.add_contribution);
 ##                              a rogue gets nothing
+##   contribution_sect: String  (SIM-161) only members of this sect (sects.json id) get `contribution`; needs
+##                              `contribution`. Absent: any sect member gets it.
 ##   learn_dish: String         learn a taught home meal (recipes.json home_meals `taught`, see cooking.gd)
 ##   shorten_injury: int        ease every injury by this many days (1..60, Injuries.shorten); needs an injury
 ##   villager_favor / elder_favor: int  favor change with the person an encounter named ({villager} / {elder},
@@ -109,8 +111,8 @@ static func apply(c: CharacterData, data: GameData, effects: Dictionary, flags: 
 				if bool(gain["first_title"]):
 					LifeStats.add(c, "renown_titles")
 				notes.append("Your name is %s in %s now" % [String(gain["new_tier"]).to_lower(), region_name])
-	if effects.has("contribution") and not c.is_rogue():
-		var gained := int(effects["contribution"])
+	if contribution_for(c, effects) > 0:
+		var gained := contribution_for(c, effects)
 		var promoted := Sects.add_contribution(c, data, gained)
 		notes.append("+%d sect contribution" % gained)
 		if promoted:
@@ -247,8 +249,18 @@ const KEYS: Array[String] = [
 	"qi", "alignment", "items", "breakthrough_bonus", "breakthrough_realm", "set_flag", "clear_flag", "flag_days",
 	"learn_technique", "heal_injury", "burn_lifespan", "extend_lifespan", "learn_recipe", "dao_insight",
 	"buff", "reputation", "witnessed", "attributes", "bloodline", "practice_days",
-	"profession_xp", "renown", "contribution", "villager_favor", "elder_favor", "shorten_injury", "injury", "learn_dish",
+	"profession_xp", "renown", "contribution", "contribution_sect", "villager_favor", "elder_favor", "shorten_injury", "injury", "learn_dish",
 ]
+
+
+## SIM-161: the sect contribution `effects` pays `c`: 0 for a rogue, and for a member of a sect other than `contribution_sect`.
+static func contribution_for(c: CharacterData, effects: Dictionary) -> int:
+	if not effects.has("contribution") or c.is_rogue():
+		return 0
+	var only := String(effects.get("contribution_sect", ""))
+	if only != "" and String(c.sect["id"]) != only:
+		return 0
+	return int(effects["contribution"])
 
 
 ## Problems with an effects block from data: unknown keys and unknown ids.
@@ -315,6 +327,11 @@ static func validate(data: GameData, effects: Dictionary, where: String) -> Pack
 		var contribution: Variant = effects["contribution"]
 		if not (contribution is int or (contribution is float and contribution == floorf(contribution))) or int(contribution) < 1 or int(contribution) > 500:
 			errors.append("%s: contribution must be an int 1..500" % where)
+	if effects.has("contribution_sect"):
+		if not effects.has("contribution"):
+			errors.append("%s: contribution_sect needs contribution" % where)
+		if not data.sects.has(String(effects["contribution_sect"])):
+			errors.append("%s: unknown sect '%s' in contribution_sect" % [where, effects["contribution_sect"]])
 	if effects.has("flag_days"):
 		var days: Variant = effects["flag_days"]
 		if not (days is int or (days is float and days == floorf(days))) or int(days) < 1 or not effects.has("set_flag"):

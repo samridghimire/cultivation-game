@@ -24,7 +24,7 @@ static func earning_options(c: CharacterData, data: GameData, flags: Dictionary,
 				continue
 			for deed in Deeds.available(data, String(place["deed_context"]), flags):
 				var stones := int(deed.get("effects", {}).get("items", {}).get("spirit_stone", 0))
-				var contribution := int(deed.get("effects", {}).get("contribution", 0))
+				var contribution := Effects.contribution_for(c, deed.get("effects", {}))
 				var worth := float(contribution) * (Sects.contribution_value(data, String(c.sect["id"])) if not c.is_rogue() else 0.0)
 				# GUIDE-230: a wage is a good, repeatable errand, never a one-time crime or a fight.
 				if (stones <= 0 and worth <= 0.0) or not Deeds.is_repeatable(deed) or int(deed.get("effects", {}).get("alignment", 0)) < 0 \
