@@ -4637,7 +4637,7 @@ static func sect_treasury_hint(c: CharacterData, data: GameData) -> String:
 			continue
 		var slot := Equipment.slot_of(data, item_id)
 		if slot != "":
-			if Equipment.equip_warning(c, data, item_id) != "" or Items.realm_block(c, data, item_id) != "":
+			if c.item_count(item_id) > 0 or Equipment.equip_warning(c, data, item_id) != "" or Items.realm_block(c, data, item_id) != "":
 				continue
 			var held := String(c.equipment.get(slot, ""))
 			if held != "" and _equip_rank(data, item_id) <= _equip_rank(data, held):
@@ -5772,7 +5772,9 @@ static func next_realm_pill_price(c: CharacterData, data: GameData) -> int:
 ## "Save for a Foundation Establishment Pill (+25 percent): ..." in the last three stages of
 ## any cultivation realm while no pill is held or taken; "" otherwise.
 ## GUIDE-155: when c cannot afford the pill and `region_id` has a buyer, adds what selling loot there would bring.
-static func pill_saving_goal(c: CharacterData, data: GameData, region_id: String = "", flags: Dictionary = {}) -> String:
+## REVIEW: `today` is the world day (GameClock.total_days); the months-of-work clause needs it (seasons, omens and bounty
+## cooldowns are keyed on it, not on c.age_days) and is left out when it is unknown (-1).
+static func pill_saving_goal(c: CharacterData, data: GameData, region_id: String = "", flags: Dictionary = {}, today: int = -1) -> String:
 	if not _pill_goal_applies(c, data):
 		return ""
 	var pill := next_realm_pill(c, data)
@@ -5786,20 +5788,20 @@ static func pill_saving_goal(c: CharacterData, data: GameData, region_id: String
 		var offer := sell_offer(c, data, region_id, flags)
 		if not offer.is_empty():
 			line += " Selling your materials would bring about %d." % int(offer["total"])
-		line += _pill_months_clause(c, data, region_id, flags, price - stones)
+		line += _pill_months_clause(c, data, region_id, flags, price - stones, today)
 	return line + sect_pill_rank_clause(c, data)
 
 
 ## SIM-159: " At the best pay here (Headman Zhou, 4.5 stones a day) that is about 22 months of work." for the stones
 ## still missing; "" with no region or no paying row here. Months are 30 days.
-static func _pill_months_clause(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, missing: int) -> String:
-	if region_id == "" or missing <= 0:
+static func _pill_months_clause(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, missing: int, today: int) -> String:
+	if region_id == "" or missing <= 0 or today < 0:
 		return ""
 	var wages: Array[Dictionary] = []
-	for r: Dictionary in Earnings.earning_options(c, data, flags, region_id, c.age_days):
+	for r: Dictionary in Earnings.earning_options(c, data, flags, region_id, today):
 		if String(r["kind"]) != "bounty":
 			wages.append(r)
-	var board := Earnings.bounty_cooldown_rate(c, data, region_id, c.age_days)
+	var board := Earnings.bounty_cooldown_rate(c, data, region_id, today)
 	if wages.is_empty() or float(wages[0]["per_day"]) <= 0.0:
 		if board <= 0.5:
 			return ""
@@ -8694,7 +8696,7 @@ static func goals(c: CharacterData, data: GameData, flags: Dictionary, clan: Cla
 			out.append("Reach %s: gather qi, then attempt a breakthrough (%s)." % [next_name, odds])
 		var saving := sect_pill_claim(c, data)
 		if saving == "":
-			saving = pill_saving_goal(c, data, region_id, flags)
+			saving = pill_saving_goal(c, data, region_id, flags, today)
 		if saving == "":
 			saving = pill_source_goal(c, data)
 		if saving != "":

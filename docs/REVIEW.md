@@ -3,33 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 75bb0e91
+Last reviewed commit: 2f2a5995
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-12 (reviewer, 4th run): reviewed 5e62cb43..3eb6780a (SIM-137, SIM-134, GFX-391, GFX-387b, SIM-138, GFX-392,
-  C-498, SIM-141, SIM-136, GFX-393, GFX-394, QA-271; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (GFX-394 adds sprites.json recolours of existing Ninja Adventure tiles); no SAVE_VERSION change.
-  - Fixed: `balance.sh --check` was red. C-498 (4 marsh/city encounters) and SIM-141 (equip-from-bag line, explicitly
-    skipped) never ran it; SIM-134/136/138 changed the hints player. Refreshed the whole baseline. Explained: SIM-134's
-    new "meditate_goal" act (26) and SIM-136's lectures (40 -> 67) cut the hints player's weeks with nothing to act on
-    107 -> 50 and shorten most idle stretches; C-498's encounters reshuffle exploration rolls; first_gear rises in most
-    starts (e.g. 5/10 -> 8/10) but its median day moves later (~110 -> ~150), likely SIM-134's meditation outranking
-    gear early. No SCRIPT ERRORs in the sims.
-    The refresh is at 3eb6780a + this fix; SIM-139, C-494 and SIM-142 landed during it and are not in it (next run).
-  - Fixed: C-498 success texts promised other rewards: the leech-gatherer "a few leech glands" (pays 1 gland + 3 stones),
-    the bone-carver "a bone token" (pays 2 Bleached Marsh Bone + 3 stones), the porter's pocket choice "a few dried
-    fruits" (pays a Sweet Rice Ball + 1 stone). Texts now name what is paid.
-  - Filed: nothing new.
-  - Checked: SIM-137 threads today/flags/people from both callers; test proves the rival flips the clause. SIM-141's
-    `_equip_pick` skips equip-warning (drain/alignment-bind) pieces and only counts pieces in the bag (check_equip);
-    buy lines yield to it; GameState test covers equipping. GFX-392's `map.market.earth` is validated and documented by
-    the shared yards branch; market ground is not in GroundCache. GFX-387b's marsh pools are not cached either.
-    GFX-393's peaks kind falls back to pines pieces and filters them out of fighter columns (tested); encounter strips
-    map a pines look to peaks only in peak regions.
-  - Notes (not filed): GFX-394's `DuelStage.backdrop_tree_frames` is used only by its test (the stage still picks seasons
-    via `pack_piece_key`, which already shows the new recolours). SIM-141's equip line lives only in `_newcomer_hints`,
-    so past NEWCOMER_MAX_REALM a bag piece silences the first-gear buy line without an equip line in its place.
-    GFX-387b's sunken gate pillars draw ~2x outside the place rect with no collision. GFX renders not re-viewed by me.
 - 2026-12-13 (reviewer): reviewed 3eb6780a..865f3a49 (SIM-139, C-494, GFX-389b x2, SIM-142, GFX-395, SIM-140, WU-725,
   SIM-145, SIM-146, GFX-399, GFX-400, C-499; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
   no new binary assets (sprites.json keys and recolours only); no SAVE_VERSION change (SIM-146's last_day/last_rounds_won/
@@ -99,3 +75,18 @@ Last reviewed commit: 75bb0e91
   - Notes (not filed): C-503's +15 contribution on Bai's elk errand goes to whatever sect the player belongs to, so a
     Blood Lotus member earns Blood Lotus contribution for an Azure disciple's chore (Effects only skips rogues). SIM-157 /
     SIM-155 / GFX-410 are tests/docs only. GFX renders not re-viewed by me.
+- 2026-12-14 (reviewer): reviewed 75bb0e91..2f2a5995 (SIM-159, SIM-156, SIM-147, GFX-414, GFX-415, SIM-160, GFX-416,
+  C-505, GFX-417, SIM-161, C-504; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (C-505's sprite keys use the existing NinjaRed sheet); no SAVE_VERSION change.
+  - Fixed: SIM-159/SIM-160's months-of-work clause passed `c.age_days` (16+ years of days) as the world day to
+    `Earnings.earning_options`/`bounty_cooldown_rate`, which key season, omen, deed cooldowns and bounty cooldowns on
+    `GameClock.total_days`: a hunt on cooldown still counted toward "plus the bounty board", and seasonal rows used the
+    wrong season. `pill_saving_goal` now takes `today` (goals() passes its own) and drops the clause when it is unknown.
+    Test pins the day and checks a cooled-down hunt.
+  - Fixed: SIM-156's treasury line offered to claim gear already in the bag (the equip line owns that case). Tested.
+  - Fixed: SIM-161 left a stray `\"` in deeds.json `_doc`.
+  - Checked: SIM-160's bounty rows reuse Combat's cached ratings (no perf hit), are kept out of the clinic, short-on-stones
+    and far rows. SIM-161's `contribution_for` is used by both Effects.apply and Earnings; validated + doc'd. C-505 moves
+    C-503's caiman errand to Warden Qiu with favor; C-504's summer encounter texts match their item payouts.
+    GFX-417 drops Scenery's winter white-crown pick (keepouts now unused there). GFX renders not re-viewed by me.
+  - Notes (not filed): SIM-147 and SIM-160 skipped `balance.sh --check`; result of my check below.

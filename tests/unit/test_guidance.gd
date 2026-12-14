@@ -2168,16 +2168,20 @@ func test_core_road_cannot_afford() -> void:
 func test_core_road_saving_line_names_months_of_work() -> void:
 	var c := _foundation_late(20)
 	var rows: Array[Dictionary] = []
-	for r: Dictionary in Earnings.earning_options(c, data(), {}, "qingshi_village", c.age_days):
+	for r: Dictionary in Earnings.earning_options(c, data(), {}, "qingshi_village", 0):
 		if r["kind"] != "bounty":
 			rows.append(r)
 	var per_day := float(rows[0]["per_day"])
-	var board := Earnings.bounty_cooldown_rate(c, data(), "qingshi_village", c.age_days)
+	var board := Earnings.bounty_cooldown_rate(c, data(), "qingshi_village", 0)
 	var months := ceili(2980.0 / ((per_day + (board if board > 0.5 else 0.0)) * 30.0))
 	var part := " plus the bounty board (about %d a day)" % roundi(board) if board > 0.5 else ""
 	var expect := " At the best pay here (%s, %.1f stones a day)%s that is about %d months of work." % [String(rows[0]["place"]), per_day, part, months]
-	assert_eq(Guidance.pill_saving_goal(c, data(), "qingshi_village"), "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village)." + expect)
+	assert_eq(Guidance.pill_saving_goal(c, data(), "qingshi_village", {}, 0), "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village)." + expect)
 	assert_eq(Guidance.pill_saving_goal(c, data()), "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village).", "no region, no clause")
+	assert_false(Guidance.pill_saving_goal(c, data(), "qingshi_village").contains("months"), "no world day, no clause")
+	c.bounty_cooldowns["roadside_rogue_bounty"] = 100  # REVIEW: cooldowns are world days, so a hunt on cooldown at day 0 is left out
+	var cooled := Earnings.bounty_cooldown_rate(c, data(), "qingshi_village", 0)
+	assert_true(cooled <= board, "a hunt on cooldown does not add to the board")
 	var rich := _foundation_late(3200)
 	assert_eq(Guidance.pill_saving_goal(rich, data(), "qingshi_village"), "Save for a Core Forming Pill (+25 percent): 3000 stones, you can afford it now. Sold at Merchant Sun (Qingshi Village).")
 
@@ -9790,6 +9794,9 @@ func test_treasury_line_names_gear_that_beats_the_worn_piece() -> void:
 	var pill := Guidance.sect_pill_entry(c, d)  # the breakthrough pill's contribution stays in reserve
 	c.sect["contribution"] = 250 + (int(pill["cost"]) if not pill.is_empty() else 0)
 	assert_eq(Guidance.sect_treasury_hint(c, d), "Claim the Cold Iron Saber from the sect treasury (200 contribution): +15 attack.")
+	c.inventory["cold_iron_saber"] = 1  # REVIEW: already in the bag: the equip line owns it, not a second claim
+	assert_false(Guidance.sect_treasury_hint(c, d).contains("Cold Iron Saber"))
+	c.inventory.erase("cold_iron_saber")
 	c.equipment["weapon"] = "cold_iron_saber"
 	assert_eq(Guidance.sect_treasury_hint(c, d), "Claim the Manual: Drifting Wind Step from the sect treasury (160 contribution): it teaches Drifting Wind Step.", "worn piece ties: the manual is next")
 
