@@ -2376,14 +2376,27 @@ func _draw_market_earth() -> void:
 		draw_line(s + Vector2(1, 2), s + Vector2(6, 1), Color("b39c52"), 1.0)
 
 
+## GFX-416: a wobbling oval inside a mud patch's rect (`k` scales it), no square corners.
+static func _mud_blob(r: Rect2, seed: int, k: float) -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var pts := PackedVector2Array()
+	var c := r.get_center()
+	for i in 20:
+		var a := TAU * float(i) / 20.0
+		var w := rng.randf_range(0.88, 1.0) * k
+		pts.append(c + Vector2(cos(a) * r.size.x * 0.5 * w, sin(a) * r.size.y * 0.5 * w))
+	return pts
+
+
 ## GFX-125: shallow pools of a bog (pale ice with a crack in winter, ripples in rain). Drawn under the landmarks.
 func _draw_marsh_pools() -> void:
 	var winter := GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter"
 	for m: Dictionary in _marsh.get("mud", []):  # GFX-136: dark mud patches
-		var mp: PackedVector2Array = m["pts"]
 		var mr: Rect2 = m["rect"]
-		draw_colored_polygon(mp, Color("3a3f2a") if not winter else Color("5a6068"))
-		draw_colored_polygon(Scenery.ragged_outline(mr.grow(-5.0), hash(str(mr)) + 1, 6.0, 3.0), Color("464b32") if not winter else Color("6c737a"))
+		var mp := _mud_blob(mr, hash(str(mr)), 1.0)  # GFX-416: soft ovals, not square blots
+		draw_colored_polygon(mp, Color("3a3f2a", 0.55) if not winter else Color("5a6068"))
+		draw_colored_polygon(_mud_blob(mr, hash(str(mr)) + 1, 0.62), Color("464b32", 0.6) if not winter else Color("6c737a"))
 		if winter:
 			for i in range(0, mp.size() - 1, 3):
 				draw_line(mp[i], mp[i + 1], Color(0.94, 0.97, 1.0, 0.8), 1.0)
