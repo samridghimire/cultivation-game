@@ -114,3 +114,28 @@ or travel, not the lend.)
 
 **Balance run.** See the SIM-162 commit: `tools/balance.sh --check` at main showed nearly every section moved (the baseline was
 37 commits old), so it was refreshed whole.
+
+## QA-274
+
+Hints player Foundation day (`tools/balance.sh --section "time breakdown"`, median / worst / reached):
+
+| commit | result |
+|---|---|
+| 5a941c1a [C-500] | 591 / 902 / 9 of 10 |
+| 8c4cb712 [SIM-147] | 621 / 881 / 9 of 10 |
+| db359f59 [SIM-160] | 621 / 881 / 9 of 10 |
+| 560e8384 [GFX-416] | 621 / 881 / 9 of 10 |
+| a375bbe5 [C-505] | **861 / 978 / 10 of 10** |
+| 1ce3b135 [GFX-417] .. f3e77589 | 861 / 978 / 10 of 10 |
+
+The jump is C-505 (Warden Qiu, a new named NPC in the marsh: the NPC list and the layout reshuffle, so the sect seeds
+draw a different random stream). Per-seed Foundation days (sum of the breakdown days), before -> after:
+seeds 2, 5, 7, 8, 10 identical (621, 269, 539, 445, 439); seed 1 1071 -> 868, 3 683 -> 896, 4 881 -> 978, 6 772 -> 972,
+9 815 -> 861. Only the five seeds that draw after the NPC list moved changed; their mean is 844 -> 915, and the median
+sits between two of them, so a 70-day mean shift moved it 240. So it is not a game gap: no card line sent a player away
+from meditating (the card text for the five seeds is the same set of lines), it is seed noise amplified by a median
+of ten. The slower seeds spent more days in breakthrough tries (seed 3: 21 -> 56) and at the QR peak (3 -> 31).
+
+Sim policy fix (the reviewer's note): SIM-139 capped a goal week at 6 meditation days whenever a friend line was on the
+card, even when the friend act took no day. Now the week keeps 7 days when the act spent none. Result: Foundation day
+median 861 -> 621, worst 978, reached 9/10.

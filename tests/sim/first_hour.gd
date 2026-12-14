@@ -4033,7 +4033,9 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			if friend_act == "":
 				plan = {"friend": "", "med_days": 7}
 		var spent: int = gs.get_node("/root/GameClock").total_days - day_before
-		var med_days: int = mini(int(plan["med_days"]), maxi(7 - spent, 0))
+		# QA-274: a friend act that took no day leaves the whole week to meditation (the cap of 6 only pays for a day the act spent).
+		var week_days: int = int(plan["med_days"]) if spent > 0 or friend_line == "" else 7
+		var med_days: int = mini(week_days, maxi(7 - spent, 0))
 		if med_days > 0:
 			gs.cultivate(med_days, gs.hint_density())
 		return "meditate_goal" if gs.get_node("/root/GameClock").total_days != day_before else ""

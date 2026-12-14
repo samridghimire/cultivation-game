@@ -1876,13 +1876,13 @@ Hints player: 520 weeks, 44 meditated with nothing to act on (0 of them preparin
 ## time breakdown (hints player, seeds 1-10, 1095 days)
 
 Quiet stretches, hints policy, 10 seeds, 1095 days
-  seed  1: 112 new days, longest stretch 112 days
-  seed  1 realm.stage at day: { 365: "1.5", 730: "1.8", 1095: "2.1" }
+  seed  1: 107 new days, longest stretch  56 days
+  seed  1 realm.stage at day: { 365: "1.5", 730: "2.0", 1095: "2.2" }
   [SECT-036] day 621: trial odds 96 in 100
-  seed  2: 165 new days, longest stretch  56 days
+  seed  2: 173 new days, longest stretch  56 days
   seed  2 realm.stage at day: { 365: "1.6", 730: "2.1", 1095: "2.3" }
-  seed  3:  86 new days, longest stretch  56 days
-  seed  3 realm.stage at day: { 365: "1.5", 730: "1.8" }
+  seed  3:  91 new days, longest stretch  39 days
+  seed  3 realm.stage at day: { 365: "1.5", 730: "1.8", 1095: "1.8" }
   [SECT-036] day 978: trial odds 96 in 100
   seed  4: 119 new days, longest stretch  79 days
   seed  4 realm.stage at day: { 365: "1.5", 730: "1.8" }
@@ -1901,29 +1901,29 @@ Quiet stretches, hints policy, 10 seeds, 1095 days
   [SECT-036] day 724: trial odds 100 in 100
   seed 10: 137 new days, longest stretch  70 days
   seed 10 realm.stage at day: { 365: "1.7", 730: "2.2" }
-SIM-015 sect: 369 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 369 months); realms at end: ["2.1", "2.3", "2.1", "2.0", "2.3", "2.0", "2.3", "2.3", "2.1", "2.3"]
-Stretch (days between new things): median 6, max 112; median of per-seed medians 6, of per-seed maxes 66
-New days per month (median over seeds): 8 7 6 4 2 1 0 1 3 2 2 2 2 2 3 3 3 5 3 3 3 3 2 2 4 2 3 3 3 2 3 2 3 4 1 0 0
-  longest 1: seed 1, days 875-987 (112 days), months 30-33, actions: meditate,explore,meditate_goal,spar,lecture
-  longest 2: seed 9, days 164-255 (91 days), months 6-9, actions: meditate,explore,unseal,practise,spar
-  longest 3: seed 9, days 868-950 (82 days), months 29-32, actions: meditate,explore,friend_meditate,contest,heal,lecture,breakthrough,spar,unseal
+SIM-015 sect: 369 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 369 months); realms at end: ["2.3", "2.3", "1.8", "2.0", "2.3", "2.0", "2.3", "2.3", "2.1", "2.3"]
+Stretch (days between new things): median 6, max 91; median of per-seed medians 6, of per-seed maxes 56
+New days per month (median over seeds): 8 7 6 4 2 1 0 1 3 2 2 1 1 2 3 3 3 5 3 3 3 3 2 2 4 2 2 3 3 3 3 2 4 3 2 0 0
+  longest 1: seed 9, days 164-255 (91 days), months 6-9, actions: meditate,explore,unseal,practise,spar
+  longest 2: seed 9, days 868-950 (82 days), months 29-32, actions: meditate,explore,friend_meditate,contest,heal,lecture,breakthrough,spar,unseal
+  longest 3: seed 4, days 141-220 (79 days), months 5-8, actions: meditate,explore,lecture,heal,friend_meditate,unseal,practise,spar
 
-Hints player: 1480 weeks, 300 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 266, "sect_report": 10, "contest": 31, "teacher": 10, "meditate_goal": 79, "lecture": 227, "friend_meditate": 112, "unseal": 35, "spar": 104, "practise": 82, "heal": 25, "home_call": 6, "congratulate": 20, "heal_far": 10, "outing": 18, "breakthrough": 4, "trial": 5, "armor": 7, "invite": 4, "use_item": 1, "delve": 1, "lend": 4 }
-  unactionable x370: Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
-  unactionable x209: Goal: Win a fight against a Foundation foe
-  unactionable x109: Qingshi (Nd): task, Land N Silver Carp
+Hints player: 1480 weeks, 320 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 267, "sect_report": 10, "contest": 31, "teacher": 10, "meditate_goal": 63, "lecture": 228, "friend_meditate": 114, "unseal": 35, "spar": 105, "practise": 82, "heal": 25, "home_call": 7, "congratulate": 21, "outing": 17, "armor": 8, "trial": 5, "invite": 4, "use_item": 1, "delve": 1, "heal_far": 8, "breakthrough": 4, "lend": 4 }
+  unactionable x381: Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
+  unactionable x233: Goal: Win a fight against a Foundation foe
+  unactionable x115: Qingshi (Nd): task, Land N Silver Carp
   unactionable x76: Goal: Finish a mission for a Inner Disciple
-  unactionable x62: Goal: Learn a body art and wear armor
-  acted x217: Lecture at the Azure Cloud Hall: this
-  acted x112: Sit with Bai Qingwu
-  acted x98: Spar with Bai Qingwu here to train
+  unactionable x59: Bai Qingwu would join the Azure Cloud Sect
+  acted x218: Lecture at the Azure Cloud Hall: this
+  acted x114: Sit with Bai Qingwu
+  acted x99: Spar with Bai Qingwu here to train
   acted x72: Practise Rippling Moon Sword Art on
-  acted x66: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
+  acted x68: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
 
 Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days / qi gained per activity
-  seed  1: cultivate 532/24810, travel 38/0, fights 34/520, chores/work 53/260, lend/social 51/3439, crafting 1/0, injured/resting 9/0, practise 49/0, breakthrough 49/0, events/waiting 52/235 | days at QR peak 18
+  seed  1: cultivate 432/21142, travel 38/0, fights 30/120, chores/work 38/60, lend/social 41/2560, crafting 1/0, injured/resting 9/80, practise 49/0, breakthrough 28/0, events/waiting 52/110 | days at QR peak 15
   seed  2: cultivate 243/17856, travel 52/0, fights 37/1840, chores/work 141/400, lend/social 25/1836, crafting 1/0, injured/resting 9/0, practise 49/0, breakthrough 28/0, events/waiting 36/395 | days at QR peak 16
-  seed  3: cultivate 538/23512, travel 58/0, fights 14/470, chores/work 44/160, lend/social 63/3763, crafting 1/0, injured/resting 6/0, practise 70/160, breakthrough 56/0, events/waiting 46/695 | days at QR peak 31
+  seed  3: cultivate 659/23405, travel 121/0, fights 15/670, chores/work 49/260, lend/social 75/3856, crafting 1/0, injured/resting 6/0, practise 70/160, breakthrough 56/0, events/waiting 47/695 | days at QR peak 27
   seed  4: cultivate 542/19032, travel 20/80, fights 46/1760, chores/work 177/700, lend/social 51/2516, crafting 1/0, injured/resting 6/0, practise 63/0, breakthrough 28/0, events/waiting 44/915 | days at QR peak 8
   seed  5: cultivate 122/17060, travel 10/0, fights 15/120, chores/work 38/60, lend/social 17/867, crafting 1/0, injured/resting 3/0, practise 49/0, breakthrough 14/0, events/waiting 0/0 | days at QR peak 2
   seed  6: cultivate 541/21226, travel 10/0, fights 37/2240, chores/work 185/560, lend/social 53/2757, crafting 1/0, injured/resting 9/0, practise 63/0, breakthrough 35/0, events/waiting 38/15 | days at QR peak 12
@@ -1931,8 +1931,8 @@ Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days 
   seed  8: cultivate 214/18473, travel 24/0, fights 21/670, chores/work 48/260, lend/social 25/2691, crafting 1/0, injured/resting 6/0, practise 49/0, breakthrough 35/0, events/waiting 22/15 | days at QR peak 9
   seed  9: cultivate 584/22933, travel 10/0, fights 25/480, chores/work 43/160, lend/social 53/2599, crafting 1/0, injured/resting 9/0, practise 63/0, breakthrough 35/0, events/waiting 38/15 | days at QR peak 17
   seed 10: cultivate 250/17153, travel 10/0, fights 13/120, chores/work 38/60, lend/social 28/1897, crafting 1/0, injured/resting 3/0, practise 63/0, breakthrough 14/0, events/waiting 19/15 | days at QR peak 7
-  medians (days/qi): cultivate 532/19481, travel 20/0, fights 25/520, chores/work 48/260, lend/social 51/2599, crafting 1/0, injured/resting 6/0, practise 63/0, breakthrough 35/0, events/waiting 38/15; days at QR peak 14
-  Foundation day (hints player): median 861, worst 978, reached 10/10 seeds
+  medians (days/qi): cultivate 432/19481, travel 20/0, fights 25/670, chores/work 48/260, lend/social 41/2560, crafting 1/0, injured/resting 6/0, practise 63/0, breakthrough 28/0, events/waiting 38/15; days at QR peak 14
+  Foundation day (hints player): median 621, worst 978, reached 9/10 seeds
 
 
 ## sect year (hints player, seeds 1-3, 730 days)
