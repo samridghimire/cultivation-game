@@ -163,3 +163,17 @@ func test_new_shelter_leaves_storm_spots_alone() -> void:
 				moved += 1
 				assert_eq(String(b.get("id", "")), "extra_clinic", "moved only to the new shelter")
 	assert_true(moved * 2 < people.size() * 14, "fewer than half move (%d of 560 spots)" % moved)
+
+
+## QA-279: a generated body never stands under a named NPC's plate, whatever the ids or layout.
+func test_clear_label_overlaps_keeps_bodies_off_plates() -> void:
+	var plate := Rect2(90, 40, 120, 14)
+	var stands: Array[Vector2] = [Vector2(150, 50)]  # body right under the plate
+	var none: Array[Vector2] = []
+	var sz: Array[Vector2] = [Vector2(60, 14)]
+	var plates: Array[Rect2] = [plate]
+	var out := Npcs.clear_label_overlaps(stands, none, sz, Vector2.ZERO, Callable(), [] as Array[Rect2], plates)
+	assert_false(Npcs.body_under_plate(out[0], plates), "moved off the plate")
+	assert_true(out[0] != stands[0])
+	var clear: Array[Vector2] = [Vector2(400, 400)]
+	assert_eq(Npcs.clear_label_overlaps(clear, none, sz, Vector2.ZERO, Callable(), [] as Array[Rect2], plates), clear)

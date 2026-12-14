@@ -760,17 +760,26 @@ static func label_collides(stand: Vector2, label_size: Vector2, figures: Array[V
 	return player_pos != Vector2.ZERO and rect.intersects(Rect2(player_pos.x - 12.0, player_pos.y - 22.0, 24.0, 34.0))
 
 
+## QA-279: true when a body standing at `stand` would sit under one of `plates` (name plates already drawn, e.g. a named NPC's).
+static func body_under_plate(stand: Vector2, plates: Array[Rect2]) -> bool:
+	var body := Rect2(stand.x - 12.0, stand.y - 4.0, 24.0, 20.0)
+	for r in plates:
+		if body.intersects(r):
+			return true
+	return false
+
+
 ## WU-625: placement rule for generated villagers: a stand whose name label would cover another figure's head
 ## (`figures`: named villagers, other stands) or the player's body moves to the nearest free spot (24-96 px away in
 ## 8 directions; `ok` rejects a candidate, e.g. off walkable ground). Deterministic, no rng; a clear layout comes
 ## out unchanged. `label_sizes` has one size per stand; `blockers` are rects (place labels, props) no label may cover.
-static func clear_label_overlaps(stands: Array[Vector2], figures: Array[Vector2], label_sizes: Array[Vector2], player_pos: Vector2 = Vector2.ZERO, ok: Callable = Callable(), blockers: Array[Rect2] = []) -> Array[Vector2]:
+static func clear_label_overlaps(stands: Array[Vector2], figures: Array[Vector2], label_sizes: Array[Vector2], player_pos: Vector2 = Vector2.ZERO, ok: Callable = Callable(), blockers: Array[Rect2] = [], plates: Array[Rect2] = []) -> Array[Vector2]:
 	var everyone: Array[Vector2] = figures.duplicate()
 	everyone.append_array(stands)
 	var base := figures.size()
 	for i in stands.size():
 		var size := label_sizes[i] if i < label_sizes.size() else Vector2(120, 14)
-		if not label_collides(everyone[base + i], size, everyone, player_pos, blockers):
+		if not label_collides(everyone[base + i], size, everyone, player_pos, blockers) and not body_under_plate(everyone[base + i], plates):
 			continue
 		var origin := everyone[base + i]
 		var done := false
@@ -780,7 +789,7 @@ static func clear_label_overlaps(stands: Array[Vector2], figures: Array[Vector2]
 				if ok.is_valid() and not bool(ok.call(cand)):
 					continue
 				everyone[base + i] = cand
-				if not label_collides(cand, size, everyone, player_pos, blockers):
+				if not label_collides(cand, size, everyone, player_pos, blockers) and not body_under_plate(cand, plates):
 					done = true
 					break
 			if done:

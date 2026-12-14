@@ -1439,10 +1439,12 @@ func _clear_generated_labels(neighbours: Array[CharacterData], stands: Dictionar
 			sizes.append(Interactable.label_text_size(title))
 	var figures: Array[Vector2] = []
 	var blockers: Array[Rect2] = []
+	var plates: Array[Rect2] = []  # QA-279: named folk's plates; no generated body stands under one
 	for n in get_children():
 		if n is Interactable:
 			if n.is_person():
 				figures.append(n.position)
+				plates.append(n.label_rect(n.label_text()))
 			elif n.label_text() != "":
 				blockers.append(n.label_rect(n.label_text()))
 	var region := _region
@@ -1457,7 +1459,7 @@ func _clear_generated_labels(neighbours: Array[CharacterData], stands: Dictionar
 			if p.distance_to(a) < Npcs.ARRIVAL_CLEAR:
 				return false
 		return true
-	var moved := Npcs.clear_label_overlaps(list, figures, sizes, player.position, ok, blockers)
+	var moved := Npcs.clear_label_overlaps(list, figures, sizes, player.position, ok, blockers, plates)
 	for i in ids.size():
 		stands[ids[i]] = moved[i]
 
