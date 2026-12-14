@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: c9030a07
+Last reviewed commit: 85e3c28e
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-13 (reviewer, 2nd run): reviewed 865f3a49..33cc971c (GFX-396, QA-270, GFX-398, SIM-149, GFX-397, C-501,
-  SIM-148, GFX-402, SIM-144, SIM-150, GFX-403; [PLAN]/[REVIEW] skipped). Main green (5718 passed). No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets (sprites.json keys/recolours of Ninja Adventure frames); no SAVE_VERSION change.
-  Nothing fixed, nothing filed.
-  - Checked: SIM-149's foe naming is off in goal_region (name_foe=false) so fair_fights -> goal_region does not recurse.
-    SIM-150 makes "Reach <realm> Middle" rows dynamic ("...: meditate, about N ..."); no code matches that row text
-    exactly (_echoes_goal slices at ":" and _walk_goal_blocked only checks "Walk to"/"Visit Fallen Star"), the HUD test
-    was loosened to begins_with. SIM-148's move only fires when the stage goal line is on the card and a rated gear line
-    under 50 in 100 follows it. GFX-403's misty_forest branch is position-hashed, decor only; world.gd now uses the
-    swapped key for pines too. GFX-397's pillar collision boxes sit at the feet inside the place rect, gap left open.
-    C-501 is an audit + data test (no data change).
-  - Balance: not re-run. SIM-148 skipped `--check`, but SIM-150 refreshed the baseline after SIM-148/149 landed; the
-    later commits (GFX-403, SIM-144) do not touch sim numbers.
-  - Notes (not filed): goal_region does not see SIM-149's foe name, so the HUD goal arrow does not point at the named
-    foe's region when it is a trip away. GFX renders not re-viewed by me.
 - 2026-12-13 (reviewer, 3rd run): reviewed 33cc971c..503c4cfa (QA-275, GFX-401, GFX-405, SIM-151, C-502, GFX-404,
   SIM-153, GFX-407, SIM-154, GFX-408; [PLAN]/[REVIEW] skipped). Main green (5735 passed). No BACKLOG/CHANGELOG edits by workers; no new
   binary assets (sprites.json regions/recolours of Ninja Adventure frames); no SAVE_VERSION change. Nothing filed.
@@ -88,4 +73,20 @@ Last reviewed commit: c9030a07
     breakdown (c9030a07), so the baseline is current. Not re-run by me.
   - Notes (not filed): SIM-152's test returns early (vacuous pass) if Azure Peak ever rates a Core foe. GFX renders not
     re-viewed by me.
+  - Fixed/filed: nothing.
+- 2026-12-14 (reviewer, 3rd run): reviewed c9030a07..85e3c28e (SIM-163, GFX-422, SIM-166, C-507, GFX-425, SIM-165,
+  GFX-406, SIM-169, GFX-426, GFX-427; [PLAN]/[REVIEW] skipped). Main green (5787 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (sprites.json regions/recolours of Ninja Adventure frames); no SAVE_VERSION change.
+  - Checked: SIM-169's new branches (favor-gated teacher, nearest-region teacher/manual) are unreachable with today's data
+    (every region has a free teacher or a seller), covered by data-copy tests; `local_first_teacher` now reads per-NPC favor.
+    GFX-406's `rock_bias` is validated, opt-in (Azure Peak only), draws extra rng only when set; GroundCache bumped.
+    GFX-426's `thin_overlapping` runs in every region, not only Azure Peak: unfiltered it drops ~40-50% of scattered trees,
+    but after world.gd's own filters the Qingshi and Misty Forest shots (Spring, day 1) are near-identical before/after
+    (I rendered both), so no regression. `terrace_earth` changed for every region's terraces (lighter beds), as specced.
+    SIM-163/SIM-166 are sim-only; SIM-166's 0.5-odds bounty branch never fires today (its line never reaches the card).
+    C-507/SIM-165 are tests only.
+  - Balance: not re-run. SIM-169's live text only changes when favor opens a teacher earlier; GFX commits do not touch sims.
+  - Notes (not filed): if SIM-169's nearest-region branch ever fires, the hints sim cannot act on it: "ask Elder Mo (free)
+    in Qingshi Village (Nd)" hits first_hour.gd's "ask " handler, which looks for Elder Mo in the current region, and the
+    old bare-goal walk-home branch no longer matches; a "buy X at the Y in <region>" form would try to buy here.
   - Fixed/filed: nothing.

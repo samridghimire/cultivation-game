@@ -3418,3 +3418,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     act took no day (part of QA-274). SIM-146 has no GameState integration test of a seeded lost contest (worker follow-up).
     SIM-140 redefined an "idle" week (any act counts as not idle), so stretch numbers before/after are not comparable.
     GFX renders not re-viewed by me.
+- 2026-12-13 (reviewer, 2nd run): reviewed 865f3a49..33cc971c (GFX-396, QA-270, GFX-398, SIM-149, GFX-397, C-501,
+  SIM-148, GFX-402, SIM-144, SIM-150, GFX-403; [PLAN]/[REVIEW] skipped). Main green (5718 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (sprites.json keys/recolours of Ninja Adventure frames); no SAVE_VERSION change.
+  Nothing fixed, nothing filed.
+  - Checked: SIM-149's foe naming is off in goal_region (name_foe=false) so fair_fights -> goal_region does not recurse.
+    SIM-150 makes "Reach <realm> Middle" rows dynamic ("...: meditate, about N ..."); no code matches that row text
+    exactly (_echoes_goal slices at ":" and _walk_goal_blocked only checks "Walk to"/"Visit Fallen Star"), the HUD test
+    was loosened to begins_with. SIM-148's move only fires when the stage goal line is on the card and a rated gear line
+    under 50 in 100 follows it. GFX-403's misty_forest branch is position-hashed, decor only; world.gd now uses the
+    swapped key for pines too. GFX-397's pillar collision boxes sit at the feet inside the place rect, gap left open.
+    C-501 is an audit + data test (no data change).
+  - Balance: not re-run. SIM-148 skipped `--check`, but SIM-150 refreshed the baseline after SIM-148/149 landed; the
+    later commits (GFX-403, SIM-144) do not touch sim numbers.
+  - Notes (not filed): goal_region does not see SIM-149's foe name, so the HUD goal arrow does not point at the named
+    foe's region when it is a trip away. GFX renders not re-viewed by me.
