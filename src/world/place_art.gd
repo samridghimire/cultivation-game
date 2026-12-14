@@ -266,7 +266,24 @@ static func draw_glade(ci: CanvasItem, size: Vector2, region_id: String, season:
 	ragged_ellipse(ci, Vector2.ZERO, h * Vector2(0.92, 0.74), (Color(0.8, 0.86, 0.86, 0.75) if season == "Winter" else (Color(0.62, 0.56, 0.28, 0.75) if season == "Autumn" else Color(0.52, 0.72, 0.36, 0.75))), seed + 1)
 	for t: Dictionary in scatter_tufts(size, region_id, season, seed, 11, 4, false):
 		ci.draw_texture_rect(t["tex"], t["rect"], false)
+	if season == "Winter":  # GFX-414: green sprigs poking through the snow, so the valley still reads as a herb place
+		for r: Rect2 in winter_sprigs(size, seed):
+			ci.draw_rect(r, Color("4a7f4b"))
+			ci.draw_rect(Rect2(r.position + Vector2(1, -2), Vector2(1, 2)), Color("74a334"))
 	return true
+
+
+## GFX-414: 7 seeded 3x2 px green sprig bases inside the glade oval (centred coordinates). Pure.
+static func winter_sprigs(size: Vector2, seed: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed + 77
+	for i in 7:
+		var a := rng.randf() * TAU
+		var d := sqrt(rng.randf()) * 0.8
+		var c := Vector2(cos(a) * size.x * 0.5 * d, sin(a) * size.y * 0.5 * d)
+		out.append(Rect2(c.round(), Vector2(3, 2)))
+	return out
 
 
 ## GFX-363: Mossy Clearing's carpet under the sitting stone: a moss-green oval.

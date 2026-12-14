@@ -143,3 +143,13 @@ func test_tilled_marks() -> void:
 	assert_true(widths.size() > 1, "uneven lengths")
 	assert_eq(a["weeds"].size(), 3, "weed tufts")
 	assert_true(a["clods"].size() >= 4, "clods")
+
+
+func test_winter_sprigs_inside_glade_and_deterministic() -> void:  # GFX-414
+	var size := Vector2(180, 90)
+	var a := PlaceArt.winter_sprigs(size, 5)
+	assert_eq(a.size(), 7, "seven sprigs")
+	assert_eq(a, PlaceArt.winter_sprigs(size, 5), "same seed, same sprigs")
+	var oval := Rect2(-size / 2.0, size)
+	for r: Rect2 in a:
+		assert_true(oval.encloses(r), "sprig stays inside the glade")
