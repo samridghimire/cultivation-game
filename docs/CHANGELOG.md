@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-14 [SIM-165] Tests confirm the first-technique goal names the free teacher on day one in the marsh and the market.
+- 2026-12-14 [GFX-425] Myriad Peaks Ridge's pines turn gold and amber in Autumn instead of lime green.
+- 2026-12-14 [C-507] Checked that every Foundation-era friend in Azure Peak, the ridge and the marsh likes a gift you can find or buy nearby.
+- 2026-12-14 [SIM-166] Measured what bounties pay a Foundation rogue; the card's estimate holds (sim tooling only).
+- 2026-12-14 [GFX-422] Misty Forest's flowers and Winter sprigs are drawn at their real size, and two market brokers no longer have red-orange faces.
+- 2026-12-14 [SIM-163] Sim tooling: the hints player claims from the sect treasury, and contribution is traced month by month.
+- 2026-12-14 [SIM-168] Foundation goals say where to go: which foe to explore for, which mission board, and who sells a body art.
+- 2026-12-14 [GFX-421] Fight backdrops have depth: the far village sits small and hazy behind the fighters, and Winter forest far trees are dark pines.
+- 2026-12-14 [QA-274] The sim's slow Foundation day traced to random noise; its goal weeks fixed (sim tooling only).
+- 2026-12-14 [GFX-420] Every named villager and cultivator has a face of their own; no two share a look.
+- 2026-12-14 [C-506] Two errands for Core Formation cultivators: Patriarch Lin's gale hawk and Sage Wen's thunder-char.
+- 2026-12-14 [SIM-152] At Core Formation, the fight goal names a region where a winnable foe can be hunted.
 - 2026-12-14 [GFX-419] Named villagers' faces were checked side by side; a peddler's red face, an old man's pink face and a swordsman's clown-red hair now look natural.
 - 2026-12-14 [WU-726] Tests and a screenshot confirm the road marker points toward the region where the goal's foe can be hunted.
 - 2026-12-14 [GFX-418] Fight backdrops: the forest's orange "cat" trunk is grey-brown, Qingshi's far roofs are muted, and the market street has crates and barrels.

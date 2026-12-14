@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-14 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-153 | systems | The HUD goal arrow follows the foe the "Win a fight" goal names (best rated foe's region, else the hunt-in region). Tests -> SIM-158, HUD assert -> WU-726. |
+| GFX-404 | world-ui | `--family` shot flag renders the family screen (spouse, two children, a parent). |
+| C-502 | content | Foundation errands: Elder Mo's tea herbs (3 Qi Condensing Grass -> Cloud-Mist Qi Pill) and Bai Qingwu's elk on the terraces (-> 2 Nine-Leaf Soul Grass), gated by `requires.min_realm`. Contribution pay and two more sects -> C-503; on the card -> SIM-154. |
+| SIM-151 | systems | Blood Lotus and Pavilion at Foundation measured (no 7+ day stretch); a bare 'Win a fight' goal names where to hunt (": hunt in <region> (Nd)"). Duty line repeating at N / N -> SIM-147; goal arrow -> SIM-153. |
+| GFX-405 | world-ui | Own icons for scale, quill and tail; recipes are rolled scrolls, manuals bound books (ItemIcon.frame_key audit test). Shots -> QA-277. |
+| GFX-401 | world-ui | Azure Peak's lecture scene keeps off named NPCs' stands and plates (seats >= 28 px). Generated-folk picker and the other sects -> GFX-410. |
+| QA-275 | qa | Part 1: GameState test for a lost contest (day, rounds, foe, card line, save round-trip). Parts 2-3 -> QA-277. |
+| GFX-403 | world-ui | Misty Forest in Winter: bare crowns and dark pines instead of white puffs (position-hashed). Place art and remaining puffs -> GFX-407. |
+| SIM-150 | systems | Every "Reach <realm> Middle" goal says meditate, about N at ordinary qi, plus the faster-spot clause; baseline refreshed. Rogue re-trace -> QA-277. |
+| SIM-144 | systems | Pavilion seed 3 traced: slow roots plus a fair trade, no game gap (docs/specs/SIM-127-result.md). |
+| GFX-402 | world-ui | Qingshi peach trunks brown; the forest stage's orange 'stump' replaced. Autumn crowns sharing the trunk colour -> GFX-408. |
+| SIM-148 | systems | With a rated fight under 50 in 100 the gear line goes above the meditate goal. Before/after measurement -> QA-277. |
 | C-501 | content | Gift-taste audit test: every befriendable newcomer NPC in the four starts likes something cheap and near (no data change needed). |
 | GFX-397 | world-ui | The Sunken Palace Gate drawn from Ninja Adventure stone pieces, inside its place rect, with collision at the pillars' feet. Cart: no pack cart. Gate shot -> QA-277. |
 | SIM-149 | systems | `--realm=N` for the hints player; a year at Foundation measured (docs/specs/SIM-149-result.md). The Foundation 'Win a fight' goal names the best rated foe and odds. Rogue idle at 'Reach ... Middle' -> SIM-150. |

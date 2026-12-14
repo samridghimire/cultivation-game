@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-14 00:10
+- 10 landed since 18:10 (SIM-158, C-500, SIM-157, GFX-412, GFX-413, SIM-159, SIM-156, SIM-147, GFX-414, GFX-415). Review at
+  75bb0e91: green; its C-503 note -> SIM-161 (spec). C-505 and WU-726 claimed at run time; SIM-152's claim is 6h old.
+- Planner shots (Spring, four starts): Sunken Palace Gate pillars flesh-pink/lime (fleshy lumps), dark blots by the marsh
+  boardwalk, a red-orange monster-like figure in the market street -> GFX-416 (spec); person-sized sunflowers over Qingshi
+  and Misty Forest in Spring -> GFX-417 (spec). Qingshi reads well otherwise.
+- New: SIM-160 (spec, bounty row on the money line), SIM-161 (spec, `contribution_sect`), SIM-162 (owed balance run of
+  SIM-147/C-500 + rogue lend week), SIM-163 (sim claims from the treasury), SIM-165 (first-technique goal says where),
+  SIM-164 blocked on (SIM-157); GFX-418 (fight-stage leftovers), GFX-419 (named faces sheet); C-506 (spec, Core errands).
+
 ## Planner 2026-12-13 18:10
 - 10 landed since 12:10 (GFX-404, SIM-153, GFX-407, SIM-154, GFX-408, GFX-409, C-503, SIM-155, GFX-411, GFX-410). Review at
   503c4cfa: green, nothing filed. SIM-147 and SIM-152 claimed at run time.
