@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-13 18:10
+- 10 landed since 12:10 (GFX-404, SIM-153, GFX-407, SIM-154, GFX-408, GFX-409, C-503, SIM-155, GFX-411, GFX-410). Review at
+  503c4cfa: green, nothing filed. SIM-147 and SIM-152 claimed at run time.
+- Planner shots (Qingshi/market Autumn, forest/marsh Summer): orange-faced `Villager` sheet still in Qingshi, marsh mortal
+  pool down to OldWoman after GFX-409, red hooded figures in market/marsh/forest -> GFX-412 (docs/specs/GFX-412.md); rust-red
+  marsh trees read as coral -> GFX-413 (spec). Forest Summer and market look fine.
+- New: SIM-158 (spec, SIM-153/154 tests and the substring match), SIM-159 (Core pill road, after SIM-157; SIM-157/156 now
+  spec); WU-726 (spec, HUD arrow test + shot), GFX-414 (Winter leftovers), GFX-415 (fight stages per start); C-505 (spec,
+  Blood Lotus NPC in the marsh), C-500 now spec; QA-278 (owed shots of this round).
+
 ## Planner 2026-12-13 12:10
 - 12 landed since 06:10 (GFX-397, C-501, SIM-148, GFX-402, SIM-144, SIM-150, GFX-403, QA-275 part 1, GFX-401, GFX-405,
   SIM-151, C-502). Review at 33cc971c: green, nothing filed. SIM-147 and GFX-404 claimed at run time.

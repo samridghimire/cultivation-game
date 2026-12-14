@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-14 [GFX-419] Named villagers' faces were checked side by side; a peddler's red face, an old man's pink face and a swordsman's clown-red hair now look natural.
+- 2026-12-14 [WU-726] Tests and a screenshot confirm the road marker points toward the region where the goal's foe can be hunted.
+- 2026-12-14 [GFX-418] Fight backdrops: the forest's orange "cat" trunk is grey-brown, Qingshi's far roofs are muted, and the market street has crates and barrels.
+- 2026-12-14 [SIM-162] Balance sim baseline refreshed; the rogue's lending weeks traced (docs only).
+- 2026-12-14 [C-504] Four small Summer finds in the marsh and the market: a heron's dropped catfish, a stranded raft, a tipped melon barrow and a leaking water cask.
+- 2026-12-14 [SIM-161] Sect errands pay contribution only to members of that sect.
+- 2026-12-14 [GFX-417] Spring daisies and Summer flowers are flower-sized instead of person-sized sunflowers, and Misty Forest's Winter trees stay bare.
+- 2026-12-14 [C-505] Warden Qiu of the Blood Lotus keeps the marsh's Reed Hall and gives the caiman errand.
+- 2026-12-14 [GFX-416] The Sunken Palace Gate's pillars read as grey stone and the marsh's mud patches are soft ovals.
+- 2026-12-14 [SIM-160] The "Earning here" card lists bounty-board hunts you can win, with stones a day.
 - 2026-12-14 [GFX-415] The marsh fight stage has ashen dead trees and dull reeds instead of red coral and lime grass.
 - 2026-12-14 [GFX-414] Misty Forest's Winter pines are dark with snowy tops, Herb Valley shows green sprigs, and wall drifts look like snow.
 - 2026-12-14 [SIM-147] Balance sim: the simulated player takes a free unsealing at once instead of leaving it on the card for weeks.
@@ -940,111 +950,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-17 [QA-169] The sim measures a combined trial preparation: a body art lifts the weakest seeds, armor and practice add a little more.
 - 2026-11-17 [QA-164] The sim's qi-pill buyer can travel for the hinted pill; it never does, because the hint only looks away when nothing is sold locally.
 - 2026-11-17 [WU-556] Shops say once what a manual teaches and why Buy is greyed; the character sheet says "Son/Daughter of the ... family".
-- 2026-11-16 [GFX-176] Every stall in the Fallen Star Market has a cobbled lane to a street or court.
-- 2026-11-16 [QA-171] The sim reports days per activity until Foundation: sect missions explain why a far-qi sect member is slower than a rogue.
-- 2026-11-16 [WU-555] Names of wandering villagers and roamers step aside from place names as they move.
-- 2026-11-16 [GFX-178] Streams in the forest, on Azure Peak and the ridge wander with pebbles, riffles and reeds.
-- 2026-11-16 [SEASON-025] The season-task sim waits for a wanted stall's market day and reports why tasks fail.
-- 2026-11-16 [QA-227] The sim can do the steward's chores and reports Inner Disciple and Foundation days per seed.
-- 2026-11-16 [GFX-177] The Withered Bone Marsh gets reed fringes, floating leaves, mist and wet peat, changing by season.
-- 2026-11-16 [SEASON-024] The season-task sim plays more like a player, and a test checks every year-1 season task has a place within reach.
-- 2026-11-16 [WU-553] A villager you spar with appears on the duel stage in their own clothes and colours.
-- 2026-11-16 [QA-165] The sim can treat its injuries (`--heal-injuries`); healing costs the far-qi rogue about 140 days but half its lead survives.
-- 2026-11-16 [GUIDE-250] The fair fight one road away still shows when fights at home use up the hint's budget.
-- 2026-11-16 [WU-551] Techniques show a kind icon and a practice bar, and the detail pane says how much practice the next level needs.
-- 2026-11-16 [WU-554] The character sheet shows your gear as a strip of icons and stats; press a slot to take it off.
-- 2026-11-16 [SPAR-003] The spar hint no longer names a villager who would refuse to spar.
-- 2026-11-16 [C-375] Maple Carp at the Qingshi jetty in autumn, a gift Xiao Ling likes that needs no rain.
-- 2026-11-16 [WU-552] Encounter cards have real titles, and river encounters draw a riverbank.
-- 2026-11-16 [QA-174] The sect sim can take one board mission a month (`--mission-monthly`).
-- 2026-11-16 [C-378] The Feral Hill Dog drops a Hill Dog Fang, used for a Fang Hunting Knife and liked by Hunter Ma.
-- 2026-11-16 [GFX-175] Myriad Peaks Ridge has damp hollows, scree, lichen and grass between its rocks, changing with the season.
-- 2026-11-16 [GFX-173] Terrace gather sites on the ridge and Azure Peak follow the hill as bowed steps, with lightning-scorched and misty variants.
-- 2026-11-16 [QA-215] The curious-years sim can do the elder's season tasks (`--season-tasks`); shots can centre on a villager or place (`--focus=`).
-- 2026-11-16 [WU-548] A friendly spar plays on the duel stage with HP bars and ends with a result block; the loser kneels.
-- 2026-11-16 [C-379] The first-fights sim now rates Qi Refining layers 1-7; the middle layers have fair foes in the Misty Forest.
-- 2026-11-16 [GUIDE-249] When home holds only easy fights, Next steps points to a fair fight one road away.
-- 2026-11-16 [WU-550] Screenshot flags for the sensed-foe prompt and for season encounters.
-- 2026-11-16 [GFX-174] The Fallen Star Market reads as a city: flagstone courts, cobbled stall lanes, packed earth only at the edges.
-- 2026-11-16 [ART-015] The artifact gains a little energy each month from Foundation on, and the Spirit Garden now opens well after the Inner World.
-- 2026-11-16 [QA-224] The chat-teacher sim travels, gifts and asks its teacher for the lesson instead of buying a manual.
-- 2026-11-16 [WU-549] Map names no longer touch: every label gets the soft plate and a minimum gap.
-- 2026-11-16 [GUIDE-248] Far hints to buy, sell, gather or finish season tasks say how many days away they are.
-- 2026-11-16 [FIGHT-002] The fight prompt and journal say why a fight is deadly or easy.
-- 2026-11-16 [GFX-171] The Meteor Crater Field is a real bowl with a rim instead of a black hole.
-- 2026-11-16 [GFX-172] Ridge and Azure Peak roads wander and have irregular flagstones.
-- 2026-11-16 [WU-546] The first-visit arrival card wraps between the HUD cards instead of covering them.
-- 2026-11-16 [WU-547] A beaten beast lies on its side where it fell.
-- 2026-11-16 [C-377] Two fair fights near home for early Qi Refining: the Feral Hill Dog and the Spear Deserter.
-- 2026-11-16 [C-376] Eight seasonal happenings for newcomers, from kite day to a snowbound traveller.
-- 2026-11-16 [GFX-169] Autumn fights stand on autumn ground; spring fights have blossoms.
-- 2026-11-16 [ART-012] Creation Artifact seals open over a life: your own progress feeds them, and some seals keep their energy.
-- 2026-11-16 [QA-220] The sims can measure when a newcomer learns a first fighting style.
-- 2026-11-16 [QA-222] Sim reports explain why their days run past their months.
-- 2026-11-16 [QA-223] Balance baseline refreshed after the log and label changes.
-- 2026-11-16 [C-374] Qingshi villagers have gifts you can find in autumn and winter too.
-- 2026-11-16 [LOG-009] Fewer repeated forecasts, and practice folds into one line at month end.
-- 2026-11-16 [GFX-170] Azure Peak has a mossy stone road with grassy verges.
-- 2026-11-16 [GFX-168] The market avenue ends at the crater instead of paving through it.
-- 2026-11-16 [WU-545] Villager and roamer names no longer sit on place names.
-- 2026-11-16 [GUIDE-247] Easy-fight hints for another region say how many days away it is.
-- 2026-11-16 [SEASON-023] Season tasks in the journal read correctly and name a stall that wants goods today.
-- 2026-11-16 [C-373] The regional teachers like gifts you can find in their own region.
-- 2026-11-16 [C-372] The four regional teachers each give a last errand with a keepsake after you master their art.
-- 2026-11-16 [GFX-167] Ridge terraces, snow drifts and the scree trail look less like boxes and bars.
-- 2026-11-16 [GUIDE-246] The far-teacher hint fits on the HUD card and says how many days away the teacher is.
-- 2026-11-16 [TEACH-005] A style learned from a manual or shop no longer counts as taught by a villager.
-- 2026-11-16 [WU-544] Arriving in a new region tells you who teaches there; the world map lists teachers of regions you have seen.
-- 2026-11-15 [GFX-166] Ridge terraces show earth bands, ledges have a lit edge and loose stones, and pebbles are flat stones.
-- 2026-11-15 [QA-212] The curious-years sim reports the day each artifact seal opens and where its energy came from.
-- 2026-11-15 [LOG-008] Tomorrow's omen forecast is skipped when today already brings the same omen.
-- 2026-11-15 [C-371] The regional teachers say goodbye when you master their art and remember the lesson in conversation.
-- 2026-11-15 [GUIDE-245] With no fighting style, the hint names the nearest teacher anywhere and how many days away.
-- 2026-11-15 [GFX-165] The winter crater is one snow bowl, and fight backdrops vary more between pieces.
-- 2026-11-15 [WU-543] The screenshot tool can show regional teachers' cards with flags and realms set.
-- 2026-11-15 [GUIDE-244] The Today chip names the first thing in full in play ("Blank Talisman Paper", "Morning Dew Grass +1").
-- 2026-11-15 [QA-219] First-hour and log-noise balance baseline refreshed.
-- 2026-11-15 [GFX-164] Myriad Peaks Ridge has visible slope bands, lighter speckle and a darker trail edge.
-- 2026-11-15 [C-368] Every Qingshi villager likes something a newcomer can get in spring or summer.
-- 2026-11-15 [QA-209] The screenshot tool can stage fights and encounters in any region.
-- 2026-11-15 [C-367] Marsh, Azure Peak, the ridge and the market each have a villager who teaches a fighting or movement art.
-- 2026-11-15 [GFX-162] The market's crater ring sits under the main street, and marsh pilings and reeds look less regular.
-- 2026-11-15 [GFX-161] Fights and encounters in winter stand in snow and autumn ones under ochre hills; the woods edge has depth.
-- 2026-11-15 [GFX-163] Trees cast flat shadows on the ground instead of grey bubbles.
-- 2026-11-15 [GUIDE-243] The Today chip tries to name the first thing in full, with +N for the rest.
-- 2026-11-15 [C-370] Hunter Ma and Xiao Ling each ask one last errand of a graduated student and give a keepsake for it.
-- 2026-11-15 [TEACH-004] Mastering a style by any means brings your teacher's farewell, and only the villager who taught you takes pride in it.
-- 2026-11-15 [WU-542] The villager card and the Arts screen show who taught each style and when your next practice day is.
-- 2026-11-15 [GFX-159] Myriad Peaks Ridge has banded slate ground with lichen, shale and dark-footed scree instead of flat speckle.
-- 2026-11-15 [GFX-158] In winter the Fallen Star Market keeps its swept streets, with snow banked at the kerbs and bare earth showing in the lots.
-- 2026-11-15 [GUIDE-242] Next steps tells you when your teacher is free to practise with you today.
-- 2026-11-15 [TEACH-002] A villager can now teach up to three lessons.
-- 2026-11-15 [GFX-160] Herb terraces read as planted bands on the hillside instead of stacked trays.
-- 2026-11-15 [C-369] Xiao Ling and Elder Mo remember the lessons they gave you.
-- 2026-11-15 [GFX-157] Fight and encounter backdrops have hazy ridges, tiered pines and lit village walls.
-- 2026-11-15 [TEACH-003] Teachers grow fonder of you as you improve the style they taught you.
-- 2026-11-15 [SPAR-002] Once you master a style your teacher sends you off with a farewell and a parting kindness, and the practice bouts end.
-- 2026-11-15 [WU-541] A lesson you can take today shows as ready on the villager card, and Talk says a lesson is waiting.
-- 2026-11-15 [GFX-156] The marsh road is a raised bed of boards with a muddy verge and puddles, not a wall-to-wall plank floor.
-- 2026-11-15 [GFX-155] The Fallen Star Market has packed earth between its streets, with loose flags, straw, cart ruts and kerbs.
-- 2026-11-15 [WU-540] Villagers' names no longer sit on place names or buildings, and nobody stands on a hall stair.
-- 2026-11-15 [GFX-154] The Azure Cloud Hall court is a warm grey with varied flags, and herb terraces overlap as one planted slope.
-- 2026-11-15 [GFX-153] Ridge snow drifts follow the season, crags read as rock with snow caps in winter, and stepping stones show on dark trails.
-- 2026-11-15 [SKIP-003] The "turn this off in Settings" tip comes with the first early wake of any kind; the teacher hint rests 21 days after you meet that teacher.
-- 2026-11-15 [SPAR-001] The villager who taught you a fighting style practises it with you once a week, even while you are both mortal.
-- 2026-11-15 [C-366] Xiao Ling teaches Stone Skin once you are friends.
-- 2026-11-15 [WU-539] A named villager's menu shows your favor and hearts, the likes you have learned and how close each lesson is.
-- 2026-11-15 [GFX-152] The marsh's north-south boardwalk is narrow, winter boards sit over dark ice, and the Reed Hall stands on long planks.
-- 2026-11-15 [GUIDE-241] Once you know a fighting style, Next steps now and then names the nearest villager with something new to teach.
-- 2026-11-15 [GFX-151] The Azure Cloud Hall court is worn stone with moss, cracks and a processional strip, reached by a deep stone stair.
-- 2026-11-15 [C-365] Sect hunts now send you after elder jade pythons and poison toads, true Core Formation fights with richer spoils.
-- 2026-11-15 [WU-537] A villager's menu lists what they can teach and what friendship it needs.
-- 2026-11-15 [GFX-150] Ridge ledges have stepped rock silhouettes, cloud wisps are puffy, terraces curve and the ridge ground has lichen and shale patches.
-- 2026-11-15 [SKIP-002] Long gathering and work stretches also stop for festivals and hunts, paid for the days worked; requests wake you the day before.
-- 2026-11-15 [NPCFOE-001] Rival cultivators you fight are tougher and keep pace with your stage.
-- 2026-11-15 [WU-538] A setting turns off waking from long meditation for festivals and hunts.
-- 2026-11-15 [GFX-149] Mountain roads are worn trails with stepping stones instead of paved highways.
-- 2026-11-15 [TEACH-001] The game knows what each villager can teach and what friendship it takes.
-- 2026-11-15 [GFX-138] Every Qingshi house has a footpath, the village square has a fuller ring of flagstones, and the market's crater scorch and crates look less regular.
-- 2026-11-15 [C-354] Villagers talk about the day's omen.
-Entries before 2026-11-15 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-17 are in docs/CHANGELOG_ARCHIVE.md.

@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-14 06:10
+- 10 landed since 00:10 (SIM-160, GFX-416, C-505, GFX-417, SIM-161, C-504, SIM-162, GFX-418, WU-726, GFX-419). Review at
+  2f2a5995: green. SIM-152 (2nd claim, 06:06) and SIM-165 claimed at run time.
+- **QA worker silent:** last QA commit 2026-12-13 10:24, no QA claim branch. QA-274 moved to systems and re-scoped: the
+  hints player's Foundation day went 591 (6d8bcd32) -> 861 (f3e77589); bisect that window. Owner notified.
+- Planner shots (Qingshi Summer, faces sheet): Qingshi/HUD/inventory/sheet fine; duplicate named faces -> GFX-420 (spec),
+  fight-stage far village flat on the fighters' line -> GFX-421 (spec). Baseline's unactionable Foundation goals -> SIM-168.
+- New: SIM-166 (spec, bounty row measured), SIM-167 (after SIM-152), SIM-168 (spec); GFX-422 (GFX-416/417 re-shots),
+  GFX-425 (Myriad Peaks Ridge seasons); C-507 (spec, Foundation gift tastes); QA-279 (spec, plate-overlap test).
+
 ## Planner 2026-12-14 00:10
 - 10 landed since 18:10 (SIM-158, C-500, SIM-157, GFX-412, GFX-413, SIM-159, SIM-156, SIM-147, GFX-414, GFX-415). Review at
   75bb0e91: green; its C-503 note -> SIM-161 (spec). C-505 and WU-726 claimed at run time; SIM-152's claim is 6h old.
@@ -12,16 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - New: SIM-160 (spec, bounty row on the money line), SIM-161 (spec, `contribution_sect`), SIM-162 (owed balance run of
   SIM-147/C-500 + rogue lend week), SIM-163 (sim claims from the treasury), SIM-165 (first-technique goal says where),
   SIM-164 blocked on (SIM-157); GFX-418 (fight-stage leftovers), GFX-419 (named faces sheet); C-506 (spec, Core errands).
-
-## Planner 2026-12-13 18:10
-- 10 landed since 12:10 (GFX-404, SIM-153, GFX-407, SIM-154, GFX-408, GFX-409, C-503, SIM-155, GFX-411, GFX-410). Review at
-  503c4cfa: green, nothing filed. SIM-147 and SIM-152 claimed at run time.
-- Planner shots (Qingshi/market Autumn, forest/marsh Summer): orange-faced `Villager` sheet still in Qingshi, marsh mortal
-  pool down to OldWoman after GFX-409, red hooded figures in market/marsh/forest -> GFX-412 (docs/specs/GFX-412.md); rust-red
-  marsh trees read as coral -> GFX-413 (spec). Forest Summer and market look fine.
-- New: SIM-158 (spec, SIM-153/154 tests and the substring match), SIM-159 (Core pill road, after SIM-157; SIM-157/156 now
-  spec); WU-726 (spec, HUD arrow test + shot), GFX-414 (Winter leftovers), GFX-415 (fight stages per start); C-505 (spec,
-  Blood Lotus NPC in the marsh), C-500 now spec; QA-278 (owed shots of this round).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

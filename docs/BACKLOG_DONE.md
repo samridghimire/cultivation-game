@@ -6,6 +6,16 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-14 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-501 | content | Gift-taste audit test: every befriendable newcomer NPC in the four starts likes something cheap and near (no data change needed). |
+| GFX-397 | world-ui | The Sunken Palace Gate drawn from Ninja Adventure stone pieces, inside its place rect, with collision at the pillars' feet. Cart: no pack cart. Gate shot -> QA-277. |
+| SIM-149 | systems | `--realm=N` for the hints player; a year at Foundation measured (docs/specs/SIM-149-result.md). The Foundation 'Win a fight' goal names the best rated foe and odds. Rogue idle at 'Reach ... Middle' -> SIM-150. |
+| GFX-398 | world-ui | Boar Hide and other materials get their own pack icons. python_scale, iron_quill, fox_spirit_tail still share the feather -> GFX-405. |
+| GFX-396 | world-ui | One icon per kind of pill (qi, healing, breakthrough, ...). Manuals vs scrolls -> GFX-405; shop/inventory shots -> QA-276. |
+| QA-270 | qa | SIM-129 and SIM-123 measurements written (docs only). Marsh-start SIM-123 run -> QA-275. |
+| C-499 | content | Azure Peak outings: new Azure-only newcomer encounters (items and stones). Reviewer refreshed the baseline and fixed a typo. |
+| GFX-400 | world-ui | Azure Peak meadow thinned of boulders; rocks kept off roads and places (`rock_ring`). Slope/bank bias -> GFX-406; arrival shots -> QA-276. |
+| GFX-399 | world-ui | Qingshi fight stage in Autumn: 3-6 far roofs in free gaps, plain brown fence pickets, ochre hedge (snow line in Winter). Forest-stage 'stump' -> GFX-402. |
+| SIM-146 | systems | After a lost contest the card says what next (contest_record last_day/last_rounds_won/last_foe with defaults). Reviewer removed a duplicate training line. Integration test -> QA-275. |
 | SIM-145 | systems | The equip-from-bag line works at every realm and skips realm-blocked pieces. |
 | WU-725 | world-ui | Pack faces on the family screen and message-log rows (halved face cached per look). Shots -> QA-276 / GFX-404. |
 | SIM-140 | systems | The sim acts on the home/hunt and invite card forms; an idle week is now one with no act. Measurement -> QA-275. |
