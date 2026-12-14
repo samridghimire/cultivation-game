@@ -8306,7 +8306,7 @@ static func _rank_goals(c: CharacterData, data: GameData, sect: SectDef) -> Arra
 			tier_mission = true
 			break
 	if tier_mission:
-		out.append({"key": "rank_mission", "text": "Finish a mission for a %s" % sect.rank_name(rank), "done": LifeStats.get_stat(c, "rank_missions_done") >= 1})
+		out.append({"key": "rank_mission", "text": "Finish a mission for %s" % SeasonTasks.a_or_an(sect.rank_name(rank)), "done": LifeStats.get_stat(c, "rank_missions_done") >= 1})
 	if rank + 1 < sect.ranks.size():
 		var def: Dictionary = sect.ranks[rank + 1]
 		var min_realm := data.realm_index_of(String(def.get("min_realm", "mortal")))
@@ -9454,7 +9454,7 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 	if first_goals_done(c, data, flags) or c.realm_index >= 2:
 		for row in active_goal_ladder(c, data, flags, clan, maxi(today, 0), region_id, density):
 			if not row["done"] and not row.get("skip", false) and not _walk_goal_blocked(c, data, region_id, String(row["text"])):
-				var body := _body_art_goal_text(c, data, region_id, flags, String(row["text"]))
+				var body := _mission_goal_text(c, data, region_id, _body_art_goal_text(c, data, region_id, flags, String(row["text"])))
 				return _foe_goal_text(c, data, flags, region_id, today, people, favor, body) if name_foe else body
 		var lines := goals(c, data, flags, clan, density, region_id, today)
 		return lines[0] if not lines.is_empty() else ""
@@ -9550,7 +9550,8 @@ static func _foe_goal_text(c: CharacterData, data: GameData, flags: Dictionary, 
 		if best.is_empty() or float(f["chance"]) > float(best["chance"]):
 			best = f
 	if best.is_empty():
-		return text + _foe_region_hint(c, data, region_id, today, flags)
+		var hint := _foe_region_hint(c, data, region_id, today, flags)
+		return text + (hint if hint != "" else _explore_here_hint(c, data, region_id, today, flags))
 	var line := "%s: %s, %d in 100" % [text, String(best["enemy"]), roundi(float(best["chance"]) * 100.0)]
 	if int(best.get("days", 0)) > 0:
 		line += " (%s)" % Calendar.format_duration(int(best["days"]))
@@ -9581,6 +9582,30 @@ static func _foe_region_hint(c: CharacterData, data: GameData, region_id: String
 
 
 const FOE_REGION_MIN_DANGER := 2
+
+
+## SIM-168: standing in a hunt region that rates no foe of the player's realm fair, name the likeliest one to explore for
+## and its odds, with the GUIDE-276 clause for tipping them: ": explore here for the Iron Wolf (30 in 100), eat Stew first".
+## "" outside a danger-2+ region, without a day, or when the region has no foe of the realm.
+static func _explore_here_hint(c: CharacterData, data: GameData, region_id: String, today: int, flags: Dictionary) -> String:
+	if region_id == "" or today < 0 or int(data.regions.get(region_id, {}).get("danger", 0)) < FOE_REGION_MIN_DANGER:
+		return ""
+	var tags: Array = data.regions.get(region_id, {}).get("encounter_tags", [])
+	var best_id := ""
+	var best_chance := -1.0
+	for enemy_id: String in Exploration.eligible_fights(c, data, tags, flags, Calendar.season_of(today), region_id, today):
+		var foe: Dictionary = data.enemies[enemy_id]
+		if int(data.realm_index_of(String(foe.get("realm", "")))) != c.realm_index:
+			continue
+		var chance := Combat.win_chance(c, data, foe)
+		if chance > best_chance:
+			best_id = enemy_id
+			best_chance = chance
+	if best_id == "":
+		return ""
+	var out := ": explore here for the %s (%d in 100)" % [String(data.enemies[best_id].get("name", best_id)), roundi(best_chance * 100.0)]
+	var prep := even_prep_clause(c, data, best_id, region_id, today, flags)
+	return out + (", " + prep if prep != "" else "")
 
 
 ## SIM-152: ": hunt in <region> (Nd)" for the nearest other region where a foe of the player's realm is rated fair; "" when none.
@@ -9628,6 +9653,20 @@ static func _win_fight_goal_region(c: CharacterData, data: GameData, flags: Dict
 	return hinted_region(data, _foe_region_hint(c, data, region_id, today, flags), region_id)
 
 
+## SIM-168: "Finish a mission for an Inner Disciple" names the board: "... at the Azure Hall mission board" here, or
+## "... at the Azure Hall mission board in Azure Peak (2d)" when away. Other goals, and no known hall, come back unchanged.
+static func _mission_goal_text(c: CharacterData, data: GameData, region_id: String, text: String) -> String:
+	if region_id == "" or not text.begins_with("Finish a mission for "):
+		return text
+	var where := _hall_where(c, data, region_id)
+	if where == "at a sect hall":
+		return text
+	if where.ends_with(" here"):
+		return "%s %s mission board" % [text, where.trim_suffix(" here")]
+	var i := where.find(" in ")
+	return "%s %s mission board%s" % [text, where.substr(0, i), where.substr(i)] if i > 0 else text
+
+
 static func _body_art_goal_text(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, text: String) -> String:
 	if text != "Learn a body art and wear armor" or Techniques.knows_kind(c, data, "body"):
 		return text
@@ -9640,6 +9679,16 @@ static func _body_art_goal_text(c: CharacterData, data: GameData, region_id: Str
 			var price := merchant_price(c, data, region_id, String(here["item_id"]), _season_in(flags))
 			if price <= c.item_count("spirit_stone"):
 				return "Buy %s from the %s here (%d stones)" % [data.items[here["item_id"]]["name"], here["merchant"], price]
+		# SIM-168: no manual in reach to buy now: name the nearest seller, its price, and the shortfall when there is one.
+		var pick := func(r: String) -> String: return String(_body_manual_merchant(c, data, r).get("item_id", ""))
+		var far := nearest_selling(c, data, region_id, pick)
+		if not far.is_empty():
+			var item_id := String(far["result"])
+			var cost := merchant_price(c, data, String(far["region_id"]), item_id, _season_in(flags))
+			var seller := merchant_selling(data, String(far["region_id"]), item_id)
+			var short := cost - c.item_count("spirit_stone")
+			var where := "here" if int(far["days"]) == 0 else _far_where(c, data, region_id, far)
+			return "%s: %s at the %s %s, %d stones%s" % [text, data.items[item_id]["name"], seller, where, cost, ", earn %d more first" % short if short > 0 else ""]
 	return text
 
 

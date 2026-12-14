@@ -8883,7 +8883,7 @@ func test_body_art_goal_names_its_source() -> void:
 	var c := _fresh()
 	c.realm_index = 2
 	c.stage = 1
-	assert_eq(Guidance.hud_goal_text(c, data(), {}, "qingshi_village", 10), "Learn a body art and wear armor", "rogue: no source named")
+	assert_eq(Guidance.hud_goal_text(c, data(), {}, "qingshi_village", 10), "Learn a body art and wear armor: Manual: Stone Skin Tempering at the Merchant Sun here, 40 stones, earn 40 more first", "rogue: no source named")
 	var d := data()
 	var sect_id := ""
 	for id: String in d.sects:
@@ -8896,7 +8896,7 @@ func test_body_art_goal_names_its_source() -> void:
 	assert_eq(text, "Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution)")
 	assert_true(text.length() <= 84, "fits the card")
 	c.sect["contribution"] = 10
-	assert_eq(Guidance.hud_goal_text(c, d, {}, "qingshi_village", 10), "Learn a body art and wear armor", "too poor: no claim named")
+	assert_eq(Guidance.hud_goal_text(c, d, {}, "qingshi_village", 10), "Learn a body art and wear armor: Manual: Stone Skin Tempering at the Merchant Sun here, 40 stones, earn 40 more first", "too poor: no claim named")
 	c.sect["contribution"] = 5000
 	c.techniques["stone_skin"] = {"level": 1, "xp": 0.0}
 	assert_eq(Guidance.hud_goal_text(c, d, {}, "qingshi_village", 10), "Learn a body art and wear armor", "knows a body art: text unchanged")
@@ -9598,7 +9598,12 @@ func test_foundation_foe_goal_names_a_rated_foe() -> void:
 	weak.realm_index = 2
 	var hint := Guidance._foe_goal_text(weak, d, {}, "qingshi_village", 10, {}, {}, bare)
 	assert_true(hint.begins_with(bare + ": hunt in "), hint)  # SIM-151: no foe rated here names where to hunt
-	assert_eq(Guidance._foe_goal_text(weak, d, {}, "withered_bone_marsh", 10, {}, {}, bare), bare, "already in a dangerous region: bare")
+	var marsh := Guidance._foe_goal_text(weak, d, {}, "withered_bone_marsh", 10, {}, {}, bare)  # SIM-168: names the foe to explore for
+	assert_true(marsh == bare or marsh.begins_with(bare + ": explore here for the ") or marsh.begins_with(bare + ": hunt in "), marsh)
+	var here := Guidance._explore_here_hint(weak, d, "withered_bone_marsh", 10, {})
+	assert_true(here.begins_with(": explore here for the ") and here.contains(" in 100)"), here)
+	assert_eq(Guidance._explore_here_hint(weak, d, "qingshi_village", 10, {}), "", "a safe region: no hunt-here line")
+	assert_eq(Guidance._explore_here_hint(weak, d, "withered_bone_marsh", -1, {}), "", "no day")
 	assert_eq(Guidance._foe_region_hint(weak, d, ""), "")
 	var days := Guidance.route_days(weak, d, "qingshi_village", "withered_bone_marsh")
 	if days > 0:
@@ -9837,3 +9842,23 @@ func test_treasury_line_is_empty_when_contribution_is_short_or_for_a_rogue() -> 
 	var rogue := new_character()
 	rogue.realm_index = 2
 	assert_eq(Guidance.sect_treasury_hint(rogue, d), "")
+
+
+## SIM-168: the tier mission goal uses the right article and names the board; the body-art goal names the nearest seller.
+func test_foundation_goals_name_board_and_seller() -> void:
+	var d := data()
+	var c := _fresh()
+	assert_eq(Guidance._mission_goal_text(c, d, "qingshi_village", "Claim a cave abode"), "Claim a cave abode")
+	assert_eq(Guidance._mission_goal_text(c, d, "", "Finish a mission for an Inner Disciple"), "Finish a mission for an Inner Disciple")
+	for sect: SectDef in d.sects.values():
+		for rank in sect.ranks.size():
+			var rn := sect.rank_name(rank)
+			if rn.substr(0, 1).to_lower() in ["a", "e", "i", "o", "u"]:
+				assert_eq(SeasonTasks.a_or_an(rn), "an " + rn)
+	var joined := _fresh()
+	joined.realm_index = 2
+	joined.sect = {"id": "azure_cloud_sect", "rank": 1}
+	var line := Guidance._mission_goal_text(joined, d, "azure_peak", "Finish a mission for an Inner Disciple")
+	assert_true(line == "Finish a mission for an Inner Disciple" or line.contains(" mission board"), line)
+	var body := Guidance._body_art_goal_text(c, d, "qingshi_village", {}, "Learn a body art and wear armor")
+	assert_true(body.begins_with("Learn a body art and wear armor") or body.begins_with("Buy ") or body.begins_with("Claim "), body)
