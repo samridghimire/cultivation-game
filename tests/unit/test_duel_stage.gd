@@ -656,6 +656,24 @@ func test_far_roof_slots() -> void:
 	assert_eq(DuelStage.far_roof_slots(596.0), DuelStage.far_roof_slots(596.0))
 
 
+## GFX-421: the far village sits on a back line above the fighters' feet, small, and mixes two roof pieces.
+func test_far_roofs_have_depth() -> void:
+	var horizon := DuelStage.STAGE_HEIGHT - DuelStage.GROUND_BAND
+	var feet := DuelStage.STAGE_HEIGHT - DuelStage.FEET_INSET
+	assert_true(DuelStage.far_roof_base(horizon) <= feet - 20.0, "base well above the fighters' baseline")
+	for key in ["backdrop_roofs_house", "backdrop_roofs_hall"]:
+		var tex := Sprites.texture(key)
+		assert_true(tex != null, key)
+		assert_true(float(tex.get_height()) * DuelStage.far_roof_zoom(float(tex.get_height())) < 0.3 * DuelStage.PERSON_DRAW_H, key + " small")
+	var alts := 0
+	for slot in DuelStage.far_roof_slots(596.0):
+		if bool(slot["alt"]):
+			alts += 1
+	assert_true(alts >= 1 and alts < DuelStage.far_roof_slots(596.0).size(), "two distinct pieces")
+	assert_eq(DuelStage.pack_piece_key("roofs", {"alt": true}, "Summer"), "backdrop_roofs_hall")
+	assert_eq(DuelStage.pack_piece_key("roofs", {}, "Summer"), "backdrop_roofs_house")
+
+
 ## GFX-399: the hedge gets a snow line in Winter only.
 func test_hedge_snow_line() -> void:
 	assert_true(DuelStage.snow_caps_hedge("Winter"))

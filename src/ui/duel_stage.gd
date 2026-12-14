@@ -788,7 +788,7 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	if kind == "roofs":  # GFX-399: the village is laid out in the free gaps, not filtered from a random row
 		near_pieces = []
 		for slot in far_roof_slots(size.x):
-			near_pieces.append({"x": slot["x"], "w": slot["w"], "h": slot["h"]})
+			near_pieces.append({"x": slot["x"], "w": slot["w"], "h": slot["h"], "alt": slot.get("alt", false)})
 	for s in [] if kind == "street" else near_pieces:
 		piece_i += 1
 		var x: float = s["x"]
@@ -1038,7 +1038,7 @@ static func far_roof_slots(width: float) -> Array:
 			var x := lo + i * (FAR_ROOF_W + FAR_ROOF_GAP) + slack * unit_hash("far_roofs", k) * 0.5
 			var h := 60.0 * (0.6 + unit_hash("far_roofs_h", k) * 0.5)
 			if roof_piece_clear(x, FAR_ROOF_W, width):
-				out.append({"x": x, "w": FAR_ROOF_W, "h": h})
+				out.append({"x": x, "w": FAR_ROOF_W, "h": h, "alt": k % 3 == 1})  # GFX-421: every third roof is the red-tiled hall
 			k += 1
 	return out
 
@@ -1050,6 +1050,16 @@ static func roof_zoom(tex_h: float) -> float:
 	while tex_h * z > ROOF_MAX_SHARE * PERSON_DRAW_H and z > 0.1:
 		z *= 0.5
 	return z
+
+
+## GFX-421: the far village's zoom: half the fighter-height-capped zoom, so a house reads as distant.
+static func far_roof_zoom(tex_h: float) -> float:
+	return roof_zoom(tex_h) * 0.5
+
+
+## GFX-421: the y of the far village's base line: on the hill line, a few px above the hedge.
+static func far_roof_base(horizon: float) -> float:
+	return horizon - 6.0
 
 
 ## GFX-382: true when a roof piece (left edge x, width w) stands clear of both fighters' columns (15-30% and 70-85%
@@ -1546,7 +1556,7 @@ static func pack_piece_key(kind: String, piece: Dictionary, season: String) -> S
 		"hills":
 			name = "hills_rock"
 		"roofs":
-			name = "roofs_house" if not piece.get("lantern", false) else ""
+			name = ("roofs_hall" if piece.get("alt", false) else "roofs_house") if not piece.get("lantern", false) else ""
 		"cave":  # GFX-343: TilesetVillageAbandoned's mossy mound with a dark mouth
 			name = "cave_mound"
 		"ruins":  # GFX-343: its broken wall stub with a grave marker
@@ -1566,7 +1576,7 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	if key == "":
 		return false
 	var tex := Sprites.texture(key)
-	var z := roof_zoom(float(tex.get_height())) if kind == "roofs" else float(BACKDROP_ZOOM)
+	var z := far_roof_zoom(float(tex.get_height())) if kind == "roofs" else float(BACKDROP_ZOOM)
 	if kind == "reeds":  # GFX-388: tufts of two heights, staggered
 		z = 1.0 if h < 24.0 else 2.0  # a whole house would tower over the fighters
 	var tw := tex.get_width() * z
@@ -1575,6 +1585,8 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	if kind == "roofs" or kind == "ruins":  # these pieces' x is their left edge
 		x += w * 0.5
 	var back_y := horizon - 5.0 if piece.get("back", false) else horizon
+	if kind == "roofs":  # GFX-421: a back line above the hedge, so the village sits behind the fighters' ground
+		back_y = far_roof_base(horizon)
 	draw_texture_rect(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), false, tint)
 	return true
 
