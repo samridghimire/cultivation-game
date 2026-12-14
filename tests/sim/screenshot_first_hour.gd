@@ -2026,8 +2026,8 @@ func _faces_sheet_panel(gs: Node) -> Control:
 	var bg := ColorRect.new()
 	bg.color = Color(0.13, 0.12, 0.14)
 	bg.size = Vector2(1280, 800)
-	var regions: Array = ["qingshi_village", "misty_forest", "withered_bone_marsh", "fallen_star_market", "azure_peak"]
-	var col_w := 250.0
+	var regions: Array = ["qingshi_village", "misty_forest", "withered_bone_marsh", "fallen_star_market", "azure_peak", "myriad_peaks_ridge"]
+	var col_w := 213.0
 	var npc_script: GDScript = load("res://src/world/interactables/npc.gd")
 	for ci in range(regions.size()):
 		var rid: String = regions[ci]
@@ -2051,7 +2051,7 @@ func _faces_sheet_panel(gs: Node) -> Control:
 				region = String(n.get("region"))
 			if region != rid:
 				continue
-			var y := 28.0 + row * 120.0
+			var y := 28.0 + row * 126.0
 			var x := 8.0 + ci * col_w
 			var tex := Sprites.texture("npc_%s_idle_down" % nid)
 			if tex != null:
@@ -2068,8 +2068,8 @@ func _faces_sheet_panel(gs: Node) -> Control:
 				fr.texture = face
 				fr.stretch_mode = TextureRect.STRETCH_KEEP
 				fr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				fr.scale = Vector2(2, 2)
-				fr.position = Vector2(x + 90, y)
+				fr.scale = Vector2(1.5, 1.5)
+				fr.position = Vector2(x + 60, y)
 				bg.add_child(fr)
 			var lab := Label.new()
 			lab.text = nname
