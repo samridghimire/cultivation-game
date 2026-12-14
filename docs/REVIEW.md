@@ -89,4 +89,8 @@ Last reviewed commit: 2f2a5995
     and far rows. SIM-161's `contribution_for` is used by both Effects.apply and Earnings; validated + doc'd. C-505 moves
     C-503's caiman errand to Warden Qiu with favor; C-504's summer encounter texts match their item payouts.
     GFX-417 drops Scenery's winter white-crown pick (keepouts now unused there). GFX renders not re-viewed by me.
-  - Notes (not filed): SIM-147 and SIM-160 skipped `balance.sh --check`; result of my check below.
+  - Fixed: balance baseline. SIM-147 and SIM-160 (and C-504/C-505 content) skipped `balance.sh --check`; refreshed the
+    whole baseline at fa502519. Explained: C-504's summer encounters and C-505's new NPC reshuffle rolls in the plain
+    sims (QR9 1/10 -> 0/10 seeds in the first-hour sim, others within a few days); SIM-147 (unseal at once), SIM-156
+    (treasury claim goal lines, now on the card) and SIM-160 move the hints players' weeks. No SCRIPT ERRORs.
+  - Filed: nothing new.
