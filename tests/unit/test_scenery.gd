@@ -1457,3 +1457,28 @@ func test_rock_bias_helpers_and_validation() -> void:
 	var d := GameData.new()
 	d.regions = {"bad": {"id": "bad", "map": {"decor": {"rock_bias": 900}}}}
 	assert_eq(Scenery.validate(d).size(), 1)
+
+
+func test_thin_overlapping_drops_stacked_trees() -> void:  # GFX-426
+	var decor: Array[Dictionary] = [{"pos": Vector2(100, 100)}, {"pos": Vector2(104, 98)}, {"pos": Vector2(300, 300)}, {"pos": Vector2(120, 100)}]
+	var out := Scenery.thin_overlapping(decor, 28.0)
+	assert_eq(out.size(), 2)
+	assert_eq(out[0]["pos"], Vector2(100, 100))
+	assert_eq(out[1]["pos"], Vector2(300, 300))
+
+
+func test_terrace_earth_lighter_than_ground_on_olive() -> void:  # GFX-426
+	var olive := Color("8a7a3c")
+	assert_true(Scenery.terrace_earth(olive, 0, false).get_luminance() > olive.get_luminance(), "band 0 lighter than the ground")
+	assert_true(Scenery.terrace_earth(olive, 2, false).get_luminance() < Scenery.terrace_earth(olive, 0, false).get_luminance())
+
+
+func test_azure_autumn_bare_tree_not_red() -> void:  # GFX-426
+	var tex := Sprites.for_place("landmark_pine_alt2", "azure_peak", "Autumn")
+	assert_true(tex != null)
+	var img := tex.get_image()
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.5:
+				assert_true(c.r - c.g < 0.15, "no brick-red pixel in the bare tree")

@@ -152,7 +152,7 @@ static func ledge_stones(poly: PackedVector2Array, seed_value: int, region_id: S
 		var sz := tex.get_size() * (1.0 if i % 3 != 2 else 0.75)
 		var y := _poly_y_at(poly, half, x) - sz.y + rng.randf_range(-3.0, 5.0)
 		out.append({"tex": tex, "rect": Rect2(Vector2(x - sz.x / 2.0, y), sz)})
-		x += sz.x + rng.randf_range(16.0, 30.0)  # a gap or two between stones: never a continuous row
+		x += sz.x + rng.randf_range(30.0, 48.0)  # GFX-426: wider gaps, a few stones per riser not a scatter; a gap or two between stones: never a continuous row
 		i += 1
 	return out
 

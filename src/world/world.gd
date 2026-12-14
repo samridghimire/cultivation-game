@@ -921,6 +921,7 @@ func _filter_pack_trees(decor: Array[Dictionary]) -> Array[Dictionary]:
 	var npc_defs: Array = GameState.data.npcs.values() if GameState.has_session() else []
 	var people := Scenery.crown_keepouts(_region, npc_defs)  # GFX-408: crowns stay off places, named people and their plates
 	var out: Array[Dictionary] = []
+	var pack_trees: Array[Dictionary] = []  # GFX-426: pack trees stacked on each other are thinned below
 	for d in decor:
 		if str(d["kind"]) == "tree":
 			var sz := _tree_sprite_size(d)
@@ -928,12 +929,23 @@ func _filter_pack_trees(decor: Array[Dictionary]) -> Array[Dictionary]:
 				continue
 			if sz != Vector2.ZERO and not Scenery.crown_clear(d["pos"], sz, people):
 				continue
+			if sz != Vector2.ZERO:
+				pack_trees.append(d)
 		elif str(d["kind"]) == "rock":  # GFX-337: decor stones keep clear of stalls and place art like trees do
 			var rtex := _decor_sprite(d)
 			if rtex != null and not Scenery.tree_clear(d["pos"], rtex.get_size() * float(Sprites.scale()), blockers):
 				continue
 		out.append(d)
-	return out
+	var thinned := Scenery.thin_overlapping(pack_trees)
+	var kept_pos: Dictionary = {}
+	for t in thinned:
+		kept_pos[t["pos"]] = true
+	var result: Array[Dictionary] = []
+	for d in out:
+		if str(d["kind"]) == "tree" and _tree_sprite_size(d) != Vector2.ZERO and not kept_pos.has(d["pos"]):
+			continue
+		result.append(d)
+	return result
 
 
 ## WU-423: one beast node per Wildlife roamer of today, at a seeded spot clear of places, paths and the arrival point.
@@ -3066,7 +3078,7 @@ func _draw_terrace_places() -> void:
 			draw_polyline(split, Color("f2e48a") if not snowy else Color("dfe8f0"), 1.0)
 			draw_polyline(split, Color(0.08, 0.07, 0.06, 0.35), 9.0)  # GFX-376: a scorched streak round the split
 			RidgeArt.split_rock(self, Vector2(r.end.x - sz.x * 0.12, r.end.y - 4.0), snowy)
-		elif variant == "orchid":  # a wisp of mist drifting over the lower steps
+		elif variant == "orchid" and (_season == "Spring" or _season == "Summer"):  # a wisp of mist over the lower steps (GFX-426: not in Autumn/Winter, it read as grey smears)
 			var mrng := RandomNumberGenerator.new()
 			mrng.seed = seed_value
 			for k in 4:

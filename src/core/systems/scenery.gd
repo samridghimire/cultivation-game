@@ -647,6 +647,24 @@ static func tree_blockers(region: Dictionary, skip_groves: bool = false) -> Arra
 	return out
 
 
+## GFX-426: pack trees drawn on top of one another (feet closer than `min_dist`) read as one ghosted, striped crown. Keeps the
+## first of every such group, in order; `decor` entries are {pos, ...}. Pure.
+static func thin_overlapping(decor: Array[Dictionary], min_dist: float = 28.0) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var kept: Array[Vector2] = []
+	for d in decor:
+		var p: Vector2 = d["pos"]
+		var clear := true
+		for q in kept:
+			if p.distance_to(q) < min_dist:
+				clear = false
+				break
+		if clear:
+			kept.append(p)
+			out.append(d)
+	return out
+
+
 ## GFX-408: rects a tree CROWN must stay off so trees frame people and never cover them: every place rect grown 12 px,
 ## and for each named NPC of the region (`npc_defs`: region npcs' defs) every stand (pos and spots) with its figure (grown 16)
 ## and its name plate (120x18, centred 28 px above the stand).
@@ -2662,9 +2680,9 @@ static func terrace_end_alpha(x: float, left: float, right: float, ramp: float =
 ## GFX-160: the soil of band `i` on a hillside whose ground colour is `ground`: the ground warmed toward brown and darkened a
 ## little more for each band down (no fixed brown that reads as wood on slate ground); a grey cast in snow.
 static func terrace_earth(ground: Color, i: int, snowy: bool) -> Color:
-	var c := ground.lerp(Color("8a6a40"), 0.3).darkened(0.1 + 0.04 * float(i))
-	if ground.get_luminance() < 0.4:  # GFX-166: on dark slate the band is a lighter weathered earth, not a dark box
-		c = ground.lerp(Color("8a7a5c"), 0.45).lightened(0.1 - 0.04 * float(i))
+	# GFX-426: every band is a weathered earth a shade LIGHTER than the ground (stepped beds, not dark smears), still a
+	# little darker for each band down (GFX-166 did this for dark slate; autumn's olive ground needed it too).
+	var c := ground.lerp(Color("8a7a5c"), 0.45).lightened(0.12 - 0.04 * float(i))
 	return c.lerp(Color("8a8f94"), 0.2) if snowy else c
 
 
