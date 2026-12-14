@@ -9471,7 +9471,7 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 			continue
 		if row_text == "Learn a fighting style":
 			return row_text + style_goal_step(c, data, flags, region_id, people, favor, today)
-		return _with_manual_step(c, data, flags, region_id, row_text)
+		return _with_manual_step(c, data, flags, region_id, row_text, favor)
 	return ""
 
 
@@ -9717,7 +9717,7 @@ static func _walk_goal_blocked(c: CharacterData, data: GameData, region_id: Stri
 
 ## GUIDE-286: the name of the first named NPC (by id) in `region_id` whose dialogue teaches a technique the player lacks
 ## through a choice whose own `if` passes (and whose entry choice's `if` passes), "" when none. Scans data.dialogues.
-static func local_first_teacher(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}) -> String:
+static func local_first_teacher(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, favor: Dictionary = {}) -> String:
 	if region_id == "":
 		return ""
 	var ctx := {"player": c, "npc": null, "data": data, "flags": flags, "favor": 0, "today": -1}
@@ -9727,6 +9727,7 @@ static func local_first_teacher(c: CharacterData, data: GameData, region_id: Str
 		var def: Dictionary = data.npcs[npc_id]
 		if String(def.get("region", "")) != region_id or not data.dialogues.has(String(def.get("dialogue", ""))):
 			continue
+		ctx["favor"] = int(favor.get(npc_id, 0))  # SIM-169: the player's favor with this NPC opens favor-gated lessons
 		var nodes: Dictionary = data.dialogues[String(def["dialogue"])].get("nodes", {})
 		for node_id: String in nodes:
 			for choice: Dictionary in nodes[node_id].get("choices", []):
@@ -9737,6 +9738,68 @@ static func local_first_teacher(c: CharacterData, data: GameData, region_id: Str
 					continue
 				return String(def.get("name", npc_id))
 	return ""
+
+
+## SIM-169: the first teacher in `region_id` whose lesson is closed only by favor: {name, npc_id, need} (need = the favor the
+## gating `if`s ask for), {} when none. A lesson the player's favor already opens is local_first_teacher's.
+static func local_first_teacher_gated(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, favor: Dictionary = {}) -> Dictionary:
+	if region_id == "":
+		return {}
+	var ids: Array = data.npcs.keys()
+	ids.sort()
+	for npc_id: String in ids:
+		var def: Dictionary = data.npcs[npc_id]
+		if String(def.get("region", "")) != region_id or not data.dialogues.has(String(def.get("dialogue", ""))):
+			continue
+		var have := int(favor.get(npc_id, 0))
+		var now := {"player": c, "npc": null, "data": data, "flags": flags, "favor": have, "today": -1}
+		var open := {"player": c, "npc": null, "data": data, "flags": flags, "favor": 1000000, "today": -1}
+		var nodes: Dictionary = data.dialogues[String(def["dialogue"])].get("nodes", {})
+		for node_id: String in nodes:
+			for choice: Dictionary in nodes[node_id].get("choices", []):
+				var tech_id := String(choice.get("effects", {}).get("learn_technique", ""))
+				if tech_id == "" or c.techniques.has(tech_id) or not data.techniques.has(tech_id):
+					continue
+				if Dialogue.unmet_reason(choice.get("if", {}), open) != "" or not _entry_choice_open(nodes, node_id, open):
+					continue
+				if Dialogue.unmet_reason(choice.get("if", {}), now) == "" and _entry_choice_open(nodes, node_id, now):
+					continue
+				var need := int(choice.get("if", {}).get("min_favor", 0))
+				for other_id: String in nodes:
+					for link: Dictionary in nodes[other_id].get("choices", []):
+						if String(link.get("next", "")) == node_id:
+							need = maxi(need, int(link.get("if", {}).get("min_favor", 0)))
+				if need > have:
+					return {"name": String(def.get("name", npc_id)), "npc_id": npc_id, "need": need}
+	return {}
+
+
+## SIM-169: the nearest other region (by route days) with a free teacher or a buyable combat manual, as
+## {region, days, text} ("" text = none); the start region's Elder Mo counts.
+static func _nearest_first_technique(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, favor: Dictionary) -> Dictionary:
+	var best := {}
+	var ids: Array = data.regions.keys()
+	ids.sort()
+	for id: String in ids:
+		if id == region_id:
+			continue
+		var days := route_days(c, data, region_id, id)
+		if days < 0 or (not best.is_empty() and days >= int(best["days"])):
+			continue
+		var text := ""
+		if id == data.start_region:
+			text = "ask Elder Mo (free)"
+		else:
+			var teacher := local_first_teacher(c, data, id, flags, favor)
+			if teacher != "":
+				text = "ask %s (free)" % teacher
+			else:
+				var found := first_combat_manual(c, data, id)
+				if not found.is_empty() and String(found["merchant"]) != "":
+					text = "buy %s at the %s" % [data.items[found["item"]]["name"], found["merchant"]]
+		if text != "":
+			best = {"region": id, "days": days, "text": text}
+	return best
 
 
 ## GUIDE-286: true when `node_id` is reachable: a choice elsewhere links to it with passing `if`, (an entry node with no incoming link does not count).
@@ -9753,14 +9816,20 @@ static func _entry_choice_open(nodes: Dictionary, node_id: String, ctx: Dictiona
 ## GUIDE-275: "Learn your first technique" away from the start region, where a merchant sells a combat manual: the goal
 ## names the step ("Buy Cloud-Parting Palm at the Pedlar Kong, 40 stones", or how many stones to earn first).
 ## `text` unchanged otherwise (the start region's Elder Mo teaches for free).
-static func _with_manual_step(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, text: String) -> String:
+static func _with_manual_step(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, text: String, favor: Dictionary = {}) -> String:
 	if text != "Learn your first technique" or region_id == "" or region_id == data.start_region:
 		return text
-	var teacher := local_first_teacher(c, data, region_id, flags)
+	var teacher := local_first_teacher(c, data, region_id, flags, favor)
 	if teacher != "":
 		return "%s: ask %s (free)" % [text, teacher]
 	var found := first_combat_manual(c, data, region_id)
 	if found.is_empty() or String(found["merchant"]) == "":
+		var gated := local_first_teacher_gated(c, data, region_id, flags, favor)
+		if not gated.is_empty():
+			return "%s: %s teaches at favor %d (you have %d; lend a hand)" % [text, gated["name"], gated["need"], int(favor.get(gated["npc_id"], 0))]
+		var near := _nearest_first_technique(c, data, flags, region_id, favor)
+		if not near.is_empty():
+			return "%s: %s in %s (%dd)" % [text, near["text"], _region_name(data, near["region"]), int(near["days"])]
 		return text
 	var price := merchant_price(c, data, region_id, String(found["item"]), _season_in(flags))
 	var name: String = data.items[found["item"]]["name"]

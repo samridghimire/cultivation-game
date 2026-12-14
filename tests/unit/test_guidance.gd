@@ -8276,6 +8276,49 @@ func test_first_technique_goal_names_the_teacher_on_day_one_starts() -> void:
 	assert_eq(Guidance.hud_goal_text(c, d, flags, d.start_region, 1), "Learn your first technique")
 
 
+## SIM-169: a copy of the game data where Azure Peak has no merchant, and no free teacher (`only_gated`) or no teacher at all.
+func _bare_azure_peak(remove_all_npcs: bool) -> GameData:
+	var d := GameData.load_from_dir()
+	var places: Array = []
+	for place: Dictionary in d.regions["azure_peak"].get("places", []):
+		if place.get("type", "") != "merchant":
+			places.append(place)
+	d.regions["azure_peak"]["places"] = places
+	for npc_id: String in d.npcs.keys():
+		var def: Dictionary = d.npcs[npc_id]
+		if String(def.get("region", "")) == "azure_peak" and (remove_all_npcs or String(def.get("name", "")) == "Hermit Gu"):
+			d.npcs.erase(npc_id)
+	return d
+
+
+## SIM-169: a favor-gated teacher is named with the favor it asks; with the favor the plain "(free)" form returns.
+func test_first_technique_goal_names_a_favor_gated_teacher() -> void:
+	var c := _fresh()
+	c.techniques = {}
+	var d := _bare_azure_peak(false)
+	var flags := {Guidance.ELDER_MO_FLAG: true}
+	var gated := Guidance.local_first_teacher_gated(c, d, "azure_peak", flags, {})
+	assert_eq(String(gated.get("npc_id", "")), "disciple_bai")
+	var need := int(gated["need"])
+	assert_true(need > 0, "gate asks favor")
+	var low := Guidance.hud_goal_text(c, d, flags, "azure_peak", 1, null, 1.0, {}, {"disciple_bai": 3})
+	assert_eq(low, "Learn your first technique: Bai Qingwu teaches at favor %d (you have 3; lend a hand)" % need)
+	var high := Guidance.hud_goal_text(c, d, flags, "azure_peak", 1, null, 1.0, {}, {"disciple_bai": need})
+	assert_eq(high, "Learn your first technique: ask Bai Qingwu (free)")
+
+
+## SIM-169: a region with no teacher and no seller names the nearest one, with the days; the goal arrow follows.
+func test_first_technique_goal_names_the_nearest_region() -> void:
+	var c := _fresh()
+	c.techniques = {}
+	var d := _bare_azure_peak(true)
+	var flags := {Guidance.ELDER_MO_FLAG: true}
+	var text := Guidance.hud_goal_text(c, d, flags, "azure_peak", 1)
+	assert_true(text.begins_with("Learn your first technique: ") and text.ends_with("d)"), text)
+	var target := Guidance.goal_region(c, d, flags, "azure_peak", 1)
+	assert_true(target != "" and target != "azure_peak" and text.contains(Exploration.region_name(d, target)), "arrow points at the named region: %s / %s" % [target, text])
+
+
 ## GUIDE-275: injured with no healer to name, the line says how long rest takes.
 func test_treat_injuries_line_names_the_rest_days() -> void:
 	var c := _fresh()
