@@ -23,6 +23,8 @@ const SPRING_DENSITY := 2.0  # Spirit Spring, see data/regions.json
 ## GUIDE-307: --hint-rank: per tracked line prefix, days shown and how often it ranked 1st, 2nd, 3rd or lower in Guidance.hints.
 static var hint_rank := false
 static var hint_rank_log := {}
+## SIM-163: items the hints player claimed from the sect treasury through the card's "Claim the <item> from the sect treasury" line.
+static var treasury_claims: Array = []
 ## SIM-061: friend-request deliveries and far-gear trips the test player made.
 static var friend_aid_log := {"delivered": 0}
 static var gear_far_log := {"acted": 0}
@@ -4078,6 +4080,18 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		return _buy_needed_items(gs, c, done, line, day)
 	if line.begins_with("Good for fishing") and not Guidance.first_goals(c, gs.data, gs.world_flags)[3]["done"]:
 		return _act_on_hint(gs, c, done, "Goal: Catch a fish", day)
+	if line.begins_with("Claim the ") and line.contains(" from the sect treasury") and not c.is_rogue():
+		# SIM-163: the SIM-156 claim line names the item; claim it through the call the treasury screen uses.
+		for entry: Dictionary in Sects.shop_items(c, gs.data):
+			var claim_id := String(entry["item_id"])
+			if line.begins_with("Claim the %s from" % String(gs.data.items[claim_id].get("name", claim_id))):
+				var owned := c.item_count(claim_id)
+				gs.buy_with_contribution(claim_id)
+				if c.item_count(claim_id) > owned:
+					treasury_claims.append({"day": gs.get_node("/root/GameClock").total_days, "item": claim_id})
+					return "treasury"
+				return ""
+		return ""
 	if line.begins_with("Your sect treasury sells ") or line.contains("from your sect treasury"):
 		var claim := Guidance._body_manual_treasury(c, gs.data)
 		if claim.is_empty():

@@ -64,6 +64,10 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 		var played: Dictionary = FirstHour.play(gs, clock, s, months)
 		if OS.get_cmdline_user_args().has("--stones"):  # SIM-157: stones held at each month's end, to read a monthly income
 			print("seed %d stones by month: %s" % [s, played.get("stones", [])])
+		if OS.get_cmdline_user_args().has("--contribution"):  # SIM-163: contribution held at each month's end, and what the card's claim line took
+			print("seed %d contribution by month: %s" % [s, played.get("contribution", [])])
+			print("seed %d treasury claims: %s" % [s, FirstHour.treasury_claims])
+		FirstHour.treasury_claims = []
 		var first: Dictionary = FirstHour.press_log["first"]
 		if first.has("first_win"):
 			var fw := int(first["first_win"]["day"])

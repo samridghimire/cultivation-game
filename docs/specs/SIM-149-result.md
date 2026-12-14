@@ -85,3 +85,22 @@ Method: `first_hour_presses.gd -- 3 12 --realm=3 --empty-stretches`, with `--rog
 Biggest gap and fix: at Azure Peak the foe goal had no foe and no region (`_foe_region_hint` gave up in any danger-2+ region).
 It now names the nearest other region that rates a Core foe ("...: hunt in Misty Forest (7 days)"; `_rated_foe_region_hint`).
 The 'Win a fight' foe naming itself works at Core (same code path, Python 75 in 100).
+
+## SIM-163 (the sim claims from the treasury; contribution at Foundation)
+
+New: `first_hour.gd` acts on the SIM-156 line "Claim the <item> from the sect treasury ..." (it matched neither the old
+"from your sect treasury" act nor any other, so the sims never took it); it calls `gs.buy_with_contribution`, the call the
+treasury screen uses, and logs each claim in `FirstHour.treasury_claims`. New flag `first_hour_presses.gd --contribution`
+prints contribution held at each month's end and the claims. Run: `-- 3 12 --realm=2 --join=<sect>`, seeds 1-3.
+
+| sect | contribution by month (seed 1; seed 2 identical) | seed 3 | claims |
+|---|---|---|---|
+| azure_cloud_sect | 0, 70 x7, then 85 | 0, 30 x6, 240, 255 | none |
+| blood_lotus_sect | 0 x5, 70 x3, then 85 | same as seed 1 | none |
+
+Result: a Foundation member holds **70-255 contribution all year and earns about 15 a year** (a mission or two), so the
+claim line never has an affordable, rank-fit gear or manual: the first gear is Azure's guard robe (650, rank 2) or Blood
+Lotus's saber (1900) and robe (2000); the cheap rows are pills the card handles elsewhere. Claims before and after the act:
+none, so fight odds against the card's named foe are unchanged (no balance sections move; `balance.sh --check` not needed).
+The gap is income, not the act: contribution at Foundation grows ~15 a year against 650+ for the first gear row.
+Follow-up: a contribution source for Foundation members (mission pay, a monthly stipend) or a cheaper first gear row.
