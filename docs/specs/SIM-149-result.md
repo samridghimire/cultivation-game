@@ -104,3 +104,23 @@ Lotus's saber (1900) and robe (2000); the cheap rows are pills the card handles 
 none, so fight odds against the card's named foe are unchanged (no balance sections move; `balance.sh --check` not needed).
 The gap is income, not the act: contribution at Foundation grows ~15 a year against 650+ for the first gear row.
 Follow-up: a contribution source for Foundation members (mission pay, a monthly stipend) or a cheaper first gear row.
+
+## SIM-160/166 (does the bounty row pay a Foundation rogue?)
+
+Method: `first_hour_presses.gd -- 3 12 --realm=2 --rogue --stones` at db359f59^ (before SIM-160) and at main, then a new probe
+`tests/sim/bounty_income.gd -- 3 360` (a Foundation Middle rogue makes the rounds of Qingshi, Misty Forest, the marsh and the ridge,
+takes the best listed bounty rated >= 50 in 100 through `FirstHour._take_best_bounty`, i.e. `GameState.take_bounty`, and meditates a week otherwise).
+
+1. **The hints player never takes a bounty for money.** Before and after SIM-160 the stones by month are identical: 30 flat (seeds 1-3),
+   +3 from a drop in two seeds. Even over 48 months (`-- 3 48 ...`) the card never prints the "Save for a Core Forming Pill ... plus the bounty board"
+   line: the rogue spends ~2 years on "Reach Foundation Establishment Middle: meditate" and then the top line is "Win a fight against a
+   Foundation foe" (the sim wins it and idles). So the bounty row never reaches this player's card; the money line
+   fires only below ~15 stones. I added the sim act anyway (`first_hour.gd`: a "Save for ..." line naming "the bounty board" takes the best bounty
+   rated >= 0.5); it fires 0 times in the 12 and 48 month runs, so no balance numbers move.
+2. **Probe (360 days, 3 seeds; bounty pay only, loot from the fights is extra):**
+   seed 1: 10 taken, 10 won, 1223 stones = **3.40 a day** (card estimate 2.12); seed 2: 0 taken (no bounty rated >= 50 from the rounds, estimate 0.00);
+   seed 3: 8 taken, 7 won, 814 stones = **2.25 a day** (estimate 2.14). The fights add 600-1000 stones of drops on top (7.1 and 5.2 a day in all).
+   The probe's numbers differ a little between runs (the fights use the global session rng), the ranges hold.
+3. **The SIM-159 months estimate is in the right range:** the card's board rate (`Earnings.bounty_cooldown_rate`) is 0.6-1.0x of what the probe
+   earned, inside the 2x bound where it has any rate, and 0 where the probe earned 0. No change to `bounty_cooldown_rate` or the months clause.
+   The remaining gap (a Foundation rogue with 30 stones is never prompted to hunt for the Core pill) is the SIM-164/DESIGN question, not a card bug.

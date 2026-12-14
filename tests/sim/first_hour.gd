@@ -1543,12 +1543,12 @@ static func _take_listed_bounty(gs: Node, c: CharacterData, done: Dictionary, fa
 
 
 ## SIM-016: "Goal: Finish a bounty": the offer here with the best rated odds, taken when they are >= 0.7 (the board's rating).
-static func _take_best_bounty(gs: Node, c: CharacterData, done: Dictionary, kinds: Dictionary) -> void:
+static func _take_best_bounty(gs: Node, c: CharacterData, done: Dictionary, kinds: Dictionary, min_chance: float = 0.7) -> void:
 	if not c.alive or not c.bounty.is_empty():
 		return
 	var today: int = gs.get_node("/root/GameClock").total_days
 	var picked := {}
-	var best := 0.7
+	var best := min_chance
 	for b: Dictionary in Bounties.offers(c, gs.data, today, gs.current_region):
 		var foe: Dictionary = gs.data.enemies.get(String(b.get("enemy", "")), {})
 		if foe.is_empty() or Bounties.check_take(c, gs.data, String(b["id"]), today) != "":
@@ -4012,6 +4012,10 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 	if line.begins_with("Goal: Finish a bounty"):
 		# SIM-016: the board here; the offer with the best rated odds when they are >= 0.7.
 		_take_best_bounty(gs, c, done, kinds)
+		return "bounty" if kinds.has("bounty") else ""
+	if line.begins_with("Save for ") and line.contains("the bounty board"):
+		# SIM-166: the pill saving line (SIM-159) names the board as income: take the best bounty here when rated >= 0.5.
+		_take_best_bounty(gs, c, done, kinds, 0.5)
 		return "bounty" if kinds.has("bounty") else ""
 	if line.begins_with("Goal: Cook a meal"):
 		# SIM-016: the workshop is in the village; cook the cheapest dish the pack (or the stalls here) can fill.
