@@ -9916,3 +9916,37 @@ func test_foundation_goals_name_board_and_seller() -> void:
 	assert_true(line == "Finish a mission for an Inner Disciple" or line.contains(" mission board"), line)
 	var body := Guidance._body_art_goal_text(c, d, "qingshi_village", {}, "Learn a body art and wear armor")
 	assert_true(body.begins_with("Learn a body art and wear armor") or body.begins_with("Buy ") or body.begins_with("Claim "), body)
+
+
+## SIM-170: a Foundation member short of a treasury row hears of the board mission that pays toward it.
+func test_sect_work_hint_names_mission_item_and_price() -> void:
+	var d := data()
+	var c := _treasury_member("azure_cloud_sect", 2, 70)
+	var goal := Guidance._treasury_goal(c, d)
+	assert_false(goal.is_empty())
+	var best := Guidance.best_mission(c, d)
+	assert_true(best != "", "a mission is ready for the precondition")
+	var m: Dictionary = d.sect_missions[best]
+	var item_name := String(d.items[String(goal["item_id"])]["name"])
+	var want := "Sect mission: %s (+%d contribution; %s at %d, you have 70)" % [m["name"], int(m["contribution"]), item_name, int(goal["cost"])]
+	var hall := Sects.home_region(d, "azure_cloud_sect")
+	assert_eq(Guidance.sect_work_hint(c, d, {}, hall), want)
+	var far := ""
+	for rid: String in d.regions:  # a region with no hall of its own: the hint ends with the walk to the hall
+		var line := Guidance.sect_work_hint(c, d, {}, rid)
+		if line.ends_with("d)"):
+			far = line
+			break
+	assert_true(far.begins_with(want), "some region sits away from a hall: " + far)
+
+
+func test_sect_work_hint_is_empty_for_rogue_mortal_and_rich_members() -> void:
+	var d := data()
+	var rogue := new_character()
+	rogue.realm_index = 2
+	assert_eq(Guidance.sect_work_hint(rogue, d), "")
+	var mortal := _treasury_member("azure_cloud_sect", 0, 70)
+	mortal.realm_index = 1
+	assert_eq(Guidance.sect_work_hint(mortal, d), "")
+	var rich := _treasury_member("azure_cloud_sect", 3, 10000000)
+	assert_eq(Guidance.sect_work_hint(rich, d), "")

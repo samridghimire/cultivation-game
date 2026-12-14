@@ -1547,6 +1547,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var treasury_claim := sect_treasury_hint(c, data)  # SIM-156
 	if treasury_claim != "" and not out.has(treasury_claim):
 		out.append(treasury_claim)
+	var sect_work := sect_work_hint(c, data, flags, region_id, today, people, favor)  # SIM-170
+	if sect_work != "" and not out.has(sect_work):
+		out.append(sect_work)
 	var omen_hint := almanac_hint(c, data, flags, region_id, today, people, favor)
 	if omen_hint != "":
 		out.append(omen_hint)
@@ -1826,17 +1829,8 @@ static func contest_training_hint(c: CharacterData, data: GameData, today: int, 
 	if Sects.days_until_contest(c, data, today) <= CONTEST_TRAINING_MIN_DAYS:
 		return ""
 	# 1. A mission that pays contribution toward the cheapest treasury item not yet affordable.
-	var balance := Sects.contribution_balance(c)
-	var rank := int(c.sect.get("rank", 0))
-	var goal_item := ""
-	var goal_cost := 0
-	for entry: Dictionary in Sects.shop_items(c, data):
-		var cost := int(entry["contribution"])
-		if cost <= balance or int(entry.get("min_rank", 0)) > rank:
-			continue
-		if goal_item == "" or cost < goal_cost:
-			goal_item = String(entry["item_id"])
-			goal_cost = cost
+	var goal := _treasury_goal(c, data)
+	var goal_item := String(goal.get("item_id", ""))
 	var best := best_mission(c, data, flags)
 	if goal_item != "" and best != "":
 		var m: Dictionary = data.sect_missions[best]
@@ -1853,6 +1847,49 @@ static func contest_training_hint(c: CharacterData, data: GameData, today: int, 
 			var there := "" if String(spot["region"]) == region_id else " in " + Exploration.region_name(data, String(spot["region"]))
 			return "Train for the contest: meditate at %s%s" % [String(spot["name"]), there]
 	return ""
+
+
+## SIM-133/SIM-170: the cheapest treasury item `c` may claim at their rank but cannot yet afford: {item_id, cost, balance}, {} if none.
+static func _treasury_goal(c: CharacterData, data: GameData) -> Dictionary:
+	var balance := Sects.contribution_balance(c)
+	var rank := int(c.sect.get("rank", 0))
+	var goal_item := ""
+	var goal_cost := 0
+	for entry: Dictionary in Sects.shop_items(c, data):
+		var cost := int(entry["contribution"])
+		if cost <= balance or int(entry.get("min_rank", 0)) > rank:
+			continue
+		if goal_item == "" or cost < goal_cost:
+			goal_item = String(entry["item_id"])
+			goal_cost = cost
+	if goal_item == "":
+		return {}
+	return {"item_id": goal_item, "cost": goal_cost, "balance": balance}
+
+
+## SIM-170: a Foundation+ sect member short of a treasury row hears of the board mission that pays toward it:
+## "Sect mission: <name> (+N contribution; <item> at <cost>, you have <balance>)" plus " (Nd)" when the hall is in another
+## region. "" for rogues, mortal-realm members, a member who can afford every claimable row, no safe mission, or while
+## contest_training_hint already speaks (no double). Pure.
+static func sect_work_hint(c: CharacterData, data: GameData, flags: Dictionary = {}, region_id: String = "", today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
+	if c.is_rogue() or not data.sects.has(String(c.sect.get("id", ""))) or c.realm_index < 2:
+		return ""
+	var goal := _treasury_goal(c, data)
+	if goal.is_empty():
+		return ""
+	var best := best_mission(c, data, flags)
+	if best == "":
+		return ""
+	if today >= 0 and contest_training_hint(c, data, today, flags, region_id, people, favor) != "":
+		return ""
+	var m: Dictionary = data.sect_missions[best]
+	var line := "Sect mission: %s (+%d contribution; %s at %d, you have %d)" % [String(m.get("name", best)), int(m.get("contribution", 0)), String(data.items[String(goal["item_id"])].get("name", "")), int(goal["cost"]), int(goal["balance"])]
+	if region_id != "":
+		var pick := func(r: String) -> String: return Sects.hall_name(data, r, c)
+		var far := nearest_selling(c, data, region_id, pick)
+		if not far.is_empty() and int(far["days"]) > 0:
+			line += " (%dd)" % int(far["days"])
+	return line
 
 
 ## SIM-146: within 30 days after a lost contest of the current kind: where it ended, when the next one is and the
