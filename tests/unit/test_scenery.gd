@@ -1430,3 +1430,30 @@ func test_rock_ring_is_opt_in_and_validated() -> void:
 	var d := GameData.new()
 	d.regions = {"bad": {"id": "bad", "map": {"decor": {"rock_ring": 500}}}}
 	assert_eq(Scenery.validate(d).size(), 1)
+
+
+func test_azure_peak_rocks_lean_toward_cliffs_and_stream() -> void:
+	var d := GameData.load_from_dir()
+	var region: Dictionary = d.regions["azure_peak"]
+	var feats := Scenery.rock_feature_rects(region)
+	assert_true(feats.size() >= 5, "four cliffs and a stream")
+	var near := 0
+	var total := 0
+	for seed_value in [1, 2, 3, 7, 21, 99]:
+		for it in Scenery.place(region, seeded_rng(seed_value)):
+			if it["kind"] == "rock":
+				total += 1
+				if Scenery.rock_feature_distance(it["pos"], feats) <= 140.0:
+					near += 1
+	assert_true(total > 0 and float(near) / float(total) >= 0.6, "rocks near cliffs/stream: %d of %d" % [near, total])
+
+
+func test_rock_bias_helpers_and_validation() -> void:
+	var feats: Array[Rect2] = [Rect2(0, 0, 100, 50)]
+	assert_eq(Scenery.rock_feature_distance(Vector2(50, 25), feats), 0.0)
+	assert_eq(Scenery.rock_feature_distance(Vector2(100, 90), feats), 40.0)
+	assert_eq(Scenery.rock_feature_distance(Vector2(5, 5), [] as Array[Rect2]), INF)
+	assert_true(Scenery.rock_bias_keep(Vector2(50, 100), feats, 60.0, seeded_rng(1)))
+	var d := GameData.new()
+	d.regions = {"bad": {"id": "bad", "map": {"decor": {"rock_bias": 900}}}}
+	assert_eq(Scenery.validate(d).size(), 1)

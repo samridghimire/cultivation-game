@@ -20,7 +20,7 @@ const TREE_KINDS: PackedStringArray = ["round", "pine", "willow", "dead", "bambo
 const MAX_CLUSTERS := 12
 const CLUSTER_RADIUS := 60.0
 ## Decor keys beyond DEFAULTS' counts and colours.
-const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring"]
+const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring", "rock_bias"]
 ## map.decor.undergrowth_kinds (GFX-144): weights for what grows under groves (filler kinds; logs always come on top).
 const UNDERGROWTH_KINDS: PackedStringArray = ["fern", "bush", "mushroom", "reed", "stone"]
 const DEFAULT_UNDERGROWTH := {"fern": 6.0, "bush": 4.0}
@@ -35,6 +35,10 @@ const MAX_CANOPY_MASSES := 20
 const CANOPY_RADIUS := 85.0
 ## map.decor.rock_ring (GFX-400): rocks keep this many px clear of every place and path rect (opt-in; 0 = the usual clearance).
 const MAX_ROCK_RING := 120.0
+## map.decor.rock_bias (GFX-406): rocks lean toward cliff and stream landmarks. A candidate within this many px of one is always
+## kept; any other is kept with ROCK_BIAS_FAR chance (opt-in; 0 = even scatter).
+const MAX_ROCK_BIAS := 300.0
+const ROCK_BIAS_FAR := 0.12
 ## map.decor.rock_clusters (GFX-053): boulder groups of 3-6 rocks in 2-3 sizes, seeded before the scatter.
 const MAX_ROCK_CLUSTERS := 12
 const ROCK_CLUSTER_RADIUS := 45.0
@@ -98,14 +102,19 @@ static func place(region: Dictionary, rng: RandomNumberGenerator) -> Array[Dicti
 			for c in clampi(int(cfg.get("clusters", 0)), 0, MAX_CLUSTERS):
 				budget -= _place_clump(out, cfg, color, budget, size, blocked, spots, rng)
 		var kind_blocked := blocked
+		var bias_feats: Array[Rect2] = []
+		var bias_reach := 0.0
 		if kind == "rock":
 			kind_blocked = blocked + rock_ring_rects(region, float(cfg.get("rock_ring", 0.0)))
+			bias_reach = clampf(float(cfg.get("rock_bias", 0.0)), 0.0, MAX_ROCK_BIAS)
+			if bias_reach > 0.0:
+				bias_feats = rock_feature_rects(region)
 			for c in clampi(int(cfg.get("rock_clusters", 0)), 0, MAX_ROCK_CLUSTERS):
-				budget -= _place_rock_group(out, cfg, color, budget, size, kind_blocked, spots, rng)
+				budget -= _place_rock_group(out, cfg, color, budget, size, kind_blocked, spots, rng, bias_feats, bias_reach)
 		for i in budget:
-			for attempt in TRIES:
+			for attempt in TRIES * (4 if bias_reach > 0.0 else 1):
 				var pos := Vector2(rng.randf_range(EDGE, size.x - EDGE), rng.randf_range(EDGE, size.y - EDGE))
-				if is_clear(pos, kind_blocked, spots):
+				if is_clear(pos, kind_blocked, spots) and (bias_reach <= 0.0 or rock_bias_keep(pos, bias_feats, bias_reach, rng)):
 					out.append(_decor_item(kind, pos, color, cfg, rng))
 					break
 	var rows := clampi(int(cfg.get("edge_belt", 0)), 0, MAX_EDGE_BELT)
@@ -487,7 +496,7 @@ static func _rock_staggered(out: Array[Dictionary], pos: Vector2, count: int) ->
 
 ## GFX-053: a group of 3-6 rocks in 2-3 sizes (scale 0.7..1.9) around a clear centre; returns how many were placed.
 static func _place_rock_group(out: Array[Dictionary], cfg: Dictionary, color: Color, budget: int, size: Vector2,
-		blocked: Array[Rect2], spots: Array[Vector2], rng: RandomNumberGenerator) -> int:
+		blocked: Array[Rect2], spots: Array[Vector2], rng: RandomNumberGenerator, bias_feats: Array[Rect2] = [], bias_reach: float = 0.0) -> int:
 	var want := mini(rng.randi_range(3, 6), budget)
 	if want <= 0:
 		return 0
@@ -495,7 +504,7 @@ static func _place_rock_group(out: Array[Dictionary], cfg: Dictionary, color: Co
 	var found := false
 	for attempt in TRIES * 3:
 		centre = Vector2(rng.randf_range(EDGE + ROCK_CLUSTER_RADIUS, size.x - EDGE - ROCK_CLUSTER_RADIUS), rng.randf_range(EDGE + ROCK_CLUSTER_RADIUS, size.y - EDGE - ROCK_CLUSTER_RADIUS))
-		if is_clear(centre, blocked, spots):
+		if is_clear(centre, blocked, spots) and (bias_reach <= 0.0 or rock_bias_keep(centre, bias_feats, bias_reach, rng)):
 			found = true
 			break
 	if not found:
@@ -512,6 +521,36 @@ static func _place_rock_group(out: Array[Dictionary], cfg: Dictionary, color: Co
 				placed += 1
 				break
 	return placed
+
+
+## GFX-406: the cliff and stream landmark rects (centred on pos) that rocks lean toward.
+static func rock_feature_rects(region: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for lm: Dictionary in region.get("map", {}).get("landmarks", []):
+		if String(lm.get("kind", "")) != "cliff" and String(lm.get("kind", "")) != "stream":
+			continue
+		var pos: Array = lm.get("pos", [0, 0])
+		var sz: Array = lm.get("size", [64, 64])
+		var size := Vector2(float(sz[0]), float(sz[1]))
+		out.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - size / 2.0, size))
+	return out
+
+
+## GFX-406: px from `pos` to the nearest rect of `feats` (0 inside one; INF when there are none).
+static func rock_feature_distance(pos: Vector2, feats: Array[Rect2]) -> float:
+	var best := INF
+	for r in feats:
+		var dx := maxf(maxf(r.position.x - pos.x, pos.x - r.end.x), 0.0)
+		var dy := maxf(maxf(r.position.y - pos.y, pos.y - r.end.y), 0.0)
+		best = minf(best, sqrt(dx * dx + dy * dy))
+	return best
+
+
+## GFX-406: seeded keep/skip for a rock candidate: always within `reach` px of a feature, else ROCK_BIAS_FAR of the time.
+static func rock_bias_keep(pos: Vector2, feats: Array[Rect2], reach: float, rng: RandomNumberGenerator) -> bool:
+	if rock_feature_distance(pos, feats) <= reach:
+		return true
+	return rng.randf() < ROCK_BIAS_FAR
 
 
 ## GFX-400: place and path rects grown by `ring` px (empty when ring <= 0); rocks avoid them.
@@ -2328,6 +2367,9 @@ static func validate(data: GameData) -> PackedStringArray:
 			elif key == "rock_ring":
 				if not (decor[key] is float or decor[key] is int) or float(decor[key]) < 0.0 or float(decor[key]) > MAX_ROCK_RING:
 					errors.append("Region '%s' map.decor.rock_ring must be 0-%d" % [region["id"], int(MAX_ROCK_RING)])
+			elif key == "rock_bias":
+				if not (decor[key] is float or decor[key] is int) or float(decor[key]) < 0.0 or float(decor[key]) > MAX_ROCK_BIAS:
+					errors.append("Region '%s' map.decor.rock_bias must be 0-%d" % [region["id"], int(MAX_ROCK_BIAS)])
 			elif key == "rock_clusters":
 				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 0 or int(decor[key]) > MAX_ROCK_CLUSTERS:
 					errors.append("Region '%s' map.decor.rock_clusters must be 0-%d" % [region["id"], MAX_ROCK_CLUSTERS])
