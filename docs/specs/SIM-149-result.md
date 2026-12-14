@@ -72,3 +72,16 @@ What the game offers a Foundation rogue, by `Earnings.earning_options` in every 
 **Months to hold 3000 stones (the Core Forming Pill): ~12 months at the 8.5/day ceiling with no cultivating, ~22 months on Zhou's wage alone,
 and never at the sim's measured 0.** Over 24 months for any player who also cultivates. No card change: nothing realm-fit beats the mortal wage, so there is
 nothing better to name (do not invent prices). See Follow-ups in the commit for SIM-159 and the design question in DESIGN.md.
+
+## SIM-152 (Core Formation)
+
+Method: `first_hour_presses.gd -- 3 12 --realm=3 --empty-stretches`, with `--rogue` and with `--join=azure_cloud_sect` (3 seeds, a year).
+- Rogue: first_stage/first_win day 9 in 3/3, no sect, no 7+ day idle stretch printed.
+- Azure: first_win day 14 in 3/3. The card's top line over the year is "Goal: Win a fight against a Core Formation foe".
+  Seed 1 names "Thunderwing Roc, N in N"; seeds 2 and 3 (the player at Azure Peak, danger 3) printed the **bare** goal for 10+ weeks.
+- Probe (typical Core player, day 10): Qingshi, Misty Forest, the marsh and Myriad Peaks Ridge rate the Jade-Scaled Python at 75 in 100;
+  Azure Peak and Fallen Star Market rate no Core foe.
+
+Biggest gap and fix: at Azure Peak the foe goal had no foe and no region (`_foe_region_hint` gave up in any danger-2+ region).
+It now names the nearest other region that rates a Core foe ("...: hunt in Misty Forest (7 days)"; `_rated_foe_region_hint`).
+The 'Win a fight' foe naming itself works at Core (same code path, Python 75 in 100).

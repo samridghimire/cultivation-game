@@ -9550,7 +9550,7 @@ static func _foe_goal_text(c: CharacterData, data: GameData, flags: Dictionary, 
 		if best.is_empty() or float(f["chance"]) > float(best["chance"]):
 			best = f
 	if best.is_empty():
-		return text + _foe_region_hint(c, data, region_id)
+		return text + _foe_region_hint(c, data, region_id, today, flags)
 	var line := "%s: %s, %d in 100" % [text, String(best["enemy"]), roundi(float(best["chance"]) * 100.0)]
 	if int(best.get("days", 0)) > 0:
 		line += " (%s)" % Calendar.format_duration(int(best["days"]))
@@ -9559,9 +9559,13 @@ static func _foe_goal_text(c: CharacterData, data: GameData, flags: Dictionary, 
 
 ## SIM-151: when no foe of the goal's realm is rated fair here, name the nearest reachable region of danger 2+ to hunt in:
 ## ": hunt in Withered Bone Marsh (3d)". "" when the player is already in such a region or none is reachable.
-static func _foe_region_hint(c: CharacterData, data: GameData, region_id: String) -> String:
-	if region_id == "" or int(data.regions.get(region_id, {}).get("danger", 0)) >= FOE_REGION_MIN_DANGER:
+## SIM-152: already in such a region with no foe of the goal's realm rated here, it names the nearest other region that rates one
+## (when `today` is known): ": hunt in Myriad Peaks Ridge (5d)".
+static func _foe_region_hint(c: CharacterData, data: GameData, region_id: String, today: int = -1, flags: Dictionary = {}) -> String:
+	if region_id == "":
 		return ""
+	if int(data.regions.get(region_id, {}).get("danger", 0)) >= FOE_REGION_MIN_DANGER:
+		return _rated_foe_region_hint(c, data, region_id, today, flags)
 	var best_id := ""
 	var best_days := 0
 	for id: String in data.regions:
@@ -9577,6 +9581,30 @@ static func _foe_region_hint(c: CharacterData, data: GameData, region_id: String
 
 
 const FOE_REGION_MIN_DANGER := 2
+
+
+## SIM-152: ": hunt in <region> (Nd)" for the nearest other region where a foe of the player's realm is rated fair; "" when none.
+static func _rated_foe_region_hint(c: CharacterData, data: GameData, region_id: String, today: int, flags: Dictionary) -> String:
+	if today < 0:
+		return ""
+	var best_id := ""
+	var best_days := 0
+	var was := _goal_pass_off
+	_goal_pass_off = true
+	for id: String in data.regions:
+		var days := route_days(c, data, region_id, id)
+		if id == region_id or days <= 0 or (best_id != "" and days >= best_days):
+			continue
+		for f: Dictionary in fair_fights(c, data, flags, today, id):
+			var foe: Dictionary = data.enemies.get(String(f.get("enemy_id", "")), {})
+			if not foe.is_empty() and int(data.realm_index_of(String(foe.get("realm", "")))) == c.realm_index:
+				best_id = id
+				best_days = days
+				break
+	_goal_pass_off = was
+	if best_id == "":
+		return ""
+	return ": hunt in %s (%s)" % [String(data.regions[best_id].get("name", best_id)), Calendar.format_duration(best_days)]
 
 
 ## SIM-153: the region the "Win a fight against a <realm> foe" goal names: the best rated foe's region (here -> ""),
@@ -9597,7 +9625,7 @@ static func _win_fight_goal_region(c: CharacterData, data: GameData, flags: Dict
 			best = f
 	if not best.is_empty():
 		return hinted_region(data, "%s %s" % [best.get("text", ""), best.get("label", "")], region_id) if int(best.get("days", 0)) > 0 else ""
-	return hinted_region(data, _foe_region_hint(c, data, region_id), region_id)
+	return hinted_region(data, _foe_region_hint(c, data, region_id, today, flags), region_id)
 
 
 static func _body_art_goal_text(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, text: String) -> String:

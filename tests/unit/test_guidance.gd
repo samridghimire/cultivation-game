@@ -9605,6 +9605,35 @@ func test_foundation_foe_goal_names_a_rated_foe() -> void:
 		assert_true(Guidance._foe_region_hint(weak, d, "qingshi_village").contains("("), hint)
 
 
+## SIM-152: at Core Formation, standing on Azure Peak (danger 3, no Core foe rated there) the goal names the nearest region that rates one.
+func test_core_foe_goal_names_a_region_when_here_rates_none() -> void:
+	var d := data()
+	var bare := "Win a fight against a Core Formation foe"
+	var c := _fresh()
+	var typical := preload("res://tests/sim/combat_balance.gd").typical_player(d, 3, 0)
+	c.realm_index = 3
+	c.stage = 0
+	for tech_id: String in typical.techniques:
+		c.techniques[tech_id] = typical.techniques[tech_id]
+	for slot: String in typical.equipment:
+		c.equipment[slot] = typical.equipment[slot]
+	var here := "azure_peak"
+	var rated_here := false
+	for f: Dictionary in Guidance.fair_fights(c, d, {}, 10, here):
+		if d.enemies.get(String(f.get("enemy_id", "")), {}).get("realm", "") == "core_formation":
+			rated_here = true
+	if rated_here:
+		return
+	var text := Guidance._foe_goal_text(c, d, {}, here, 10, {}, {}, bare)
+	assert_true(text.begins_with(bare + ": hunt in "), text)
+	assert_true(text.ends_with(")"), text)
+	assert_eq(Guidance._foe_goal_text(c, d, {}, here, -1, {}, {}, bare), bare, "no day, no change")
+	var want := Guidance.hinted_region(d, text.substr(bare.length()), here)
+	assert_true(want != "" and want != here, text)
+	assert_eq(Guidance._win_fight_goal_region(c, d, {}, here, 10), want)
+	assert_false(Guidance._goal_pass_off, "the guard is released")
+
+
 ## SIM-153: the goal arrow follows the foe the card names (and the hunt suffix), without recursing.
 func test_win_fight_goal_region_follows_the_named_foe() -> void:
 	var d := data()
