@@ -1,0 +1,68 @@
+{
+  "id": "reed_warden_qiu",
+  "entries": [
+    {
+      "node": "greet"
+    }
+  ],
+  "nodes": {
+    "greet": {
+      "text": "Mind the planks, {player}. The Reed Hall keeps its pools red and its doors shut. I keep the doors. State your business or let the mist have you.",
+      "choices": [
+        {
+          "label": "Ask what the warden guards.",
+          "next": "guard"
+        },
+        {
+          "label": "Ask about the pools.",
+          "next": "pools"
+        },
+        {
+          "label": "Ask why he stands the gate alone.",
+          "next": "first_secret",
+          "if": {
+            "min_favor": 10,
+            "not_flag": "secret_reed_warden_qiu"
+          },
+          "effects": {
+            "items": {
+              "leech_gland": 1
+            },
+            "set_flag": "secret_reed_warden_qiu"
+          }
+        },
+        {
+          "label": "Leave.",
+          "next": "end"
+        }
+      ]
+    },
+    "guard": {
+      "text": "Anything that crawls out of the reeds wanting in, and anything inside wanting out. Both are tiresome. Both bleed the same.",
+      "choices": [
+        {
+          "label": "...",
+          "next": "greet"
+        }
+      ]
+    },
+    "pools": {
+      "text": "Lotus roots drink the old battlefield. Take a cup of that water and your qi turns hot and quick. Take two and you will not turn anything again.",
+      "choices": [
+        {
+          "label": "...",
+          "next": "greet"
+        }
+      ]
+    },
+    "first_secret": {
+      "text": "Qiu slides a dried leech gland across the rail. \"Spare. The south pools drown the careless; keep to the plank edge and you will not need my help.\"",
+      "choices": [
+        {
+          "label": "Thank you.",
+          "next": "greet"
+        }
+      ]
+    }
+  }
+}

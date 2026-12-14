@@ -5043,7 +5043,7 @@ func test_bai_elk_errand_contribution() -> void:
 
 ## C-503: the Blood Lotus overseer's caiman errand and Qian's debt errand: Foundation only, then paid.
 func test_foundation_errands_overseer_and_qian() -> void:
-	for pair in [["cang_caiman_in_pools", "cang_caiman_done", "mire_scale_caiman", "blood_ginseng", "lotus_steward"], ["qian_recover_debt_ledger", "qian_debtor_done", "market_debt_collector", "star_silver", "qian_errand"]]:
+	for pair in [["cang_caiman_in_pools", "cang_caiman_done", "mire_scale_caiman", "blood_ginseng", "reed_warden_errand"], ["qian_recover_debt_ledger", "qian_debtor_done", "market_debt_collector", "star_silver", "qian_errand"]]:
 		var c := _start()
 		var gs := _game_state()
 		Npcs.ensure_all(gs.npcs, gs.data, seeded_rng(5))
@@ -5065,7 +5065,9 @@ func test_foundation_errands_overseer_and_qian() -> void:
 		assert_true(c.item_count(String(pair[3])) >= 1)
 		assert_true(c.item_count("spirit_stone") >= 30)
 		if deed.has("favor"):
-			assert_eq(int(gs.npc_favor["broker_qian"]), 12)
+			var giver: String = String(deed["favor"].keys()[0])
+			assert_true(giver in ["broker_qian", "reed_warden_qiu"])
+			assert_eq(int(gs.npc_favor[giver]), 12)
 
 
 ## FOLK-037: calling on a Friend for tea costs a day, raises favor, once a week, and crossing 60 is a tier line.
