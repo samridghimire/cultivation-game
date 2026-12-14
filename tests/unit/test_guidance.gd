@@ -8265,6 +8265,17 @@ func test_first_technique_goal_in_the_marsh_names_gui_only_when_open() -> void:
 	assert_eq(Guidance.local_first_teacher(c, d, "withered_bone_marsh", flags), "", "known: no teacher line")
 
 
+## SIM-165: day-1 "Learn your first technique" names the free teacher in the market and marsh starts; Qingshi keeps the plain goal.
+func test_first_technique_goal_names_the_teacher_on_day_one_starts() -> void:
+	var c := _fresh()
+	c.techniques = {}
+	var d := data()
+	var flags := {Guidance.ELDER_MO_FLAG: true}
+	assert_eq(Guidance.hud_goal_text(c, d, flags, "fallen_star_market", 1), "Learn your first technique: ask Hua Qingyi (free)")
+	assert_eq(Guidance.hud_goal_text(c, d, flags, "withered_bone_marsh", 1), "Learn your first technique: ask Old Monster Gui (free)")
+	assert_eq(Guidance.hud_goal_text(c, d, flags, d.start_region, 1), "Learn your first technique")
+
+
 ## GUIDE-275: injured with no healer to name, the line says how long rest takes.
 func test_treat_injuries_line_names_the_rest_days() -> void:
 	var c := _fresh()
