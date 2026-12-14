@@ -16,7 +16,7 @@ func _regions() -> Dictionary:
 
 ## Item ids obtainable in `region` in every season: always-stocked merchants (<= 15 stones), season- and weather-free
 ## catches, gathers and forage.
-func _year_round(region: Dictionary) -> Dictionary:
+func _year_round(region: Dictionary, max_price: int = 15) -> Dictionary:
 	var ids: Dictionary = {}
 	for place: Dictionary in region.get("places", []):
 		if place.get("festival_only", "") != "":
@@ -24,7 +24,7 @@ func _year_round(region: Dictionary) -> Dictionary:
 		if String(place.get("type", "")) == "merchant":
 			for item_id: String in data().items:
 				var item: Dictionary = data().items[item_id]
-				if int(item.get("price", 0)) <= 15 and Items.merchant_sells(data(), item, place.get("stock_tags", []), int(place.get("max_price", 0))):
+				if int(item.get("price", 0)) <= max_price and Items.merchant_sells(data(), item, place.get("stock_tags", []), int(place.get("max_price", 0))):
 					ids[item_id] = true
 		for table: String in ["catch_table", "gather_table"]:
 			for e: Dictionary in place.get(table, []):
@@ -36,10 +36,10 @@ func _year_round(region: Dictionary) -> Dictionary:
 	return ids
 
 
-func _near(regions: Dictionary, start: String) -> Array:
+func _near(regions: Dictionary, start: String, hops: int = 2) -> Array:
 	var seen: Array = [start]
 	var frontier: Array = [start]
-	for hop: int in 2:
+	for hop: int in hops:
 		var next: Array = []
 		for rid: String in frontier:
 			for route: Dictionary in regions.get(rid, {}).get("routes", []):
@@ -67,3 +67,25 @@ func test_every_start_npc_has_a_year_round_cheap_like() -> void:
 			if ok:
 				break
 		assert_true(ok, "%s (%s) likes nothing a newcomer gets year-round for <= 15 stones" % [npc_id, rid])
+
+
+const FOUNDATION_NPCS: Array = ["swordsman_yun", "hermit_gu", "disciple_bai", "patriarch_lin", "hermit_zhi", "alchemist_ye",
+	"lord_xuan", "saint_lan", "sage_wen", "reed_warden_qiu"]
+
+
+## C-507: the Foundation-tier named NPCs each like something gatherable year-round in their region or buyable
+## (<= 60 stones) within one region hop.
+func test_every_foundation_npc_has_a_year_round_like_within_one_hop() -> void:
+	var regions := _regions()
+	for npc_id: String in FOUNDATION_NPCS:
+		var def: Dictionary = data().npcs[npc_id]
+		var rid := String(def["region"])
+		var ok := false
+		for near: String in _near(regions, rid, 1):
+			for item_id: String in _year_round(regions[near], 60):
+				if Family.gift_taste(data(), npc_id, item_id) == 1:
+					ok = true
+					break
+			if ok:
+				break
+		assert_true(ok, "%s (%s) likes nothing a Foundation player gets year-round within one hop for <= 60 stones" % [npc_id, rid])
