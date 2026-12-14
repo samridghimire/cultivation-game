@@ -3,9 +3,19 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-13 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-14 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-145 | systems | The equip-from-bag line works at every realm and skips realm-blocked pieces. |
+| WU-725 | world-ui | Pack faces on the family screen and message-log rows (halved face cached per look). Shots -> QA-276 / GFX-404. |
+| SIM-140 | systems | The sim acts on the home/hunt and invite card forms; an idle week is now one with no act. Measurement -> QA-275. |
+| GFX-395 | world-ui | Marsh pools get a broken rim of reed tufts and mud lumps; reeds tawny in Autumn, snowy in Winter. Gate pillar art -> GFX-397; Autumn/Winter shots -> QA-273. |
+| SIM-142 | systems | Sim defers a practise line acted on in the last 14 days; rogue seeds 6, 7 no longer idle 42-49 days (target 8/10 not met). Seeds 4/10 -> SIM-140; 14-day lend -> SIM-147. |
+| GFX-389b | world-ui | Leftovers: Winter landmark pines, Azure boulder rows, hoe in both field branches, marsh and market floors. |
+| C-494 | content | Hunter Ma also likes Sword Oil (6 stones, Merchant Sun, year-round). friend_tier2 measurement -> QA-273; every villager -> C-501. |
+| SIM-139 | systems | The sim's meditate act yields to friend lines. Pavilion seed 3 first stage 48 -> 61 -> SIM-144. |
+| QA-271 | qa | Quick first-gear line equals the full scan with two extra forest encounters (test-local); weak Blood Lotus reach clause pinned. |
+| GFX-394 | world-ui | Backdrop trees follow the season (Autumn russet, Spring fresh, Winter half-snow pines). Qingshi Autumn stage floor/props -> GFX-399. |
 | GFX-393 | world-ui | Azure Peak and Myriad Peaks Ridge fight on a "peaks" backdrop: hazed peaks, cloud band, stone-flag floor. Spring/ridge shots -> QA-273. |
 | SIM-136 | systems | The sim keeps attending the monthly lecture: days 270-420 longest idle 73 -> 41 days. Lost-contest card line -> SIM-146; repeating lines -> SIM-147. |
 | SIM-141 | systems | Guidance.equip_hint names the best bag piece per slot; buy lines yield to it. Past Qi Refining it is silent -> SIM-145. |

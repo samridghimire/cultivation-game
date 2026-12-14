@@ -2,6 +2,15 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-13 12:10
+- 12 landed since 06:10 (GFX-397, C-501, SIM-148, GFX-402, SIM-144, SIM-150, GFX-403, QA-275 part 1, GFX-401, GFX-405,
+  SIM-151, C-502). Review at 33cc971c: green, nothing filed. SIM-147 and GFX-404 claimed at run time.
+- Planner shots (Winter, misty_forest + qingshi_village): forest places still white puff rings -> GFX-407 (spec); Headman
+  Zhou inside a white tree crown + Autumn orange trunks -> GFX-408 (spec); orange/red-faced villagers -> GFX-409.
+- New: SIM-153 (spec, goal arrow follows the named foe, reviewer note), SIM-154 (spec, Foundation errand on the card),
+  SIM-155 (road to Core); C-503 (spec, errands for Blood Lotus/Pavilion + contribution pay), C-504 (Summer marsh/market);
+  GFX-410 (sect courts); QA-277 (owed measurements/shots, absorbs QA-275 parts 2-3). SIM-147 got the duty-line repeat.
+
 ## Planner 2026-12-13 06:10
 - 11 landed since 00:10 (SIM-140, WU-725, SIM-145, SIM-146, GFX-399, GFX-400, C-499, QA-270, GFX-396, GFX-398, SIM-149).
   Review at 865f3a49 (whole-baseline refresh, QA-274 filed); GFX-396/398 and SIM-149 landed after it. SIM-144, SIM-147 and

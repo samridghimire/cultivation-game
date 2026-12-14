@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-14 00:10
+- 10 landed since 18:10 (SIM-158, C-500, SIM-157, GFX-412, GFX-413, SIM-159, SIM-156, SIM-147, GFX-414, GFX-415). Review at
+  75bb0e91: green; its C-503 note -> SIM-161 (spec). C-505 and WU-726 claimed at run time; SIM-152's claim is 6h old.
+- Planner shots (Spring, four starts): Sunken Palace Gate pillars flesh-pink/lime (fleshy lumps), dark blots by the marsh
+  boardwalk, a red-orange monster-like figure in the market street -> GFX-416 (spec); person-sized sunflowers over Qingshi
+  and Misty Forest in Spring -> GFX-417 (spec). Qingshi reads well otherwise.
+- New: SIM-160 (spec, bounty row on the money line), SIM-161 (spec, `contribution_sect`), SIM-162 (owed balance run of
+  SIM-147/C-500 + rogue lend week), SIM-163 (sim claims from the treasury), SIM-165 (first-technique goal says where),
+  SIM-164 blocked on (SIM-157); GFX-418 (fight-stage leftovers), GFX-419 (named faces sheet); C-506 (spec, Core errands).
+
 ## Planner 2026-12-13 18:10
 - 10 landed since 12:10 (GFX-404, SIM-153, GFX-407, SIM-154, GFX-408, GFX-409, C-503, SIM-155, GFX-411, GFX-410). Review at
   503c4cfa: green, nothing filed. SIM-147 and SIM-152 claimed at run time.
@@ -12,15 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - New: SIM-158 (spec, SIM-153/154 tests and the substring match), SIM-159 (Core pill road, after SIM-157; SIM-157/156 now
   spec); WU-726 (spec, HUD arrow test + shot), GFX-414 (Winter leftovers), GFX-415 (fight stages per start); C-505 (spec,
   Blood Lotus NPC in the marsh), C-500 now spec; QA-278 (owed shots of this round).
-
-## Planner 2026-12-13 12:10
-- 12 landed since 06:10 (GFX-397, C-501, SIM-148, GFX-402, SIM-144, SIM-150, GFX-403, QA-275 part 1, GFX-401, GFX-405,
-  SIM-151, C-502). Review at 33cc971c: green, nothing filed. SIM-147 and GFX-404 claimed at run time.
-- Planner shots (Winter, misty_forest + qingshi_village): forest places still white puff rings -> GFX-407 (spec); Headman
-  Zhou inside a white tree crown + Autumn orange trunks -> GFX-408 (spec); orange/red-faced villagers -> GFX-409.
-- New: SIM-153 (spec, goal arrow follows the named foe, reviewer note), SIM-154 (spec, Foundation errand on the card),
-  SIM-155 (road to Core); C-503 (spec, errands for Blood Lotus/Pavilion + contribution pay), C-504 (Summer marsh/market);
-  GFX-410 (sect courts); QA-277 (owed measurements/shots, absorbs QA-275 parts 2-3). SIM-147 got the duty-line repeat.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

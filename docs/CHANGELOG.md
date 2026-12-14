@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-14 [GFX-415] The marsh fight stage has ashen dead trees and dull reeds instead of red coral and lime grass.
+- 2026-12-14 [GFX-414] Misty Forest's Winter pines are dark with snowy tops, Herb Valley shows green sprigs, and wall drifts look like snow.
+- 2026-12-14 [SIM-147] Balance sim: the simulated player takes a free unsealing at once instead of leaving it on the card for weeks.
+- 2026-12-14 [SIM-156] A sect member at Foundation sees which treasury gear or manual their contribution can claim and what it improves.
+- 2026-12-13 [SIM-159] The Core Formation pill's saving line says about how many months of work the missing stones are.
+- 2026-12-13 [GFX-412] Villagers and hunters have human faces, and the marsh, forest and Azure Peak crowds look varied again.
+- 2026-12-13 [GFX-413] The marsh's bare trees look like dead wood instead of red coral, and its willows droop.
+- 2026-12-13 [C-500] Four small Autumn finds in Qingshi and Misty Forest: a persimmon cart, a stuck kite, chestnuts and a mushroom ring.
+- 2026-12-13 [SIM-157] Balance sim: what a Foundation rogue can earn, measured (docs only).
+- 2026-12-13 [SIM-158] The "Foundation errand" line no longer hides when another line only shares a few words with it.
 - 2026-12-13 [GFX-410] Disciples in the Blood Lotus and Pavilion courts no longer crowd onto named people either.
 - 2026-12-13 [GFX-411] Qingshi's Winter snow drifts no longer look like little faces.
 - 2026-12-13 [SIM-155] Near the end of Foundation Establishment, the card names the Core Formation pill, where to get it and your odds without it.
