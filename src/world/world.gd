@@ -4313,6 +4313,8 @@ func _draw_decor(d: Dictionary) -> void:
 	var tex := _decor_sprite(d)
 	if tex != null:
 		var z := float(maxi(1, roundi(Sprites.scale() * k)))
+		if d["kind"] == "flower":
+			z = 1.0  # GFX-417: a pack flower is drawn 1x (16 px), no taller than half a person
 		if d["kind"] == "rock":
 			z = float(Sprites.scale())  # GFX-334: a pack rock never grows past the pixel scale (no 4x outlined blobs)
 			if k < 1.2:  # GFX-377: the small stones of a group are the second pack stone at 1x, so a group has real size variety

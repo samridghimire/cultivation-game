@@ -510,3 +510,14 @@ func test_gfx412_every_non_sect_pool_has_three_mortal_looks() -> void:
 		if region.begins_with("sect_"):
 			continue
 		assert_true(Sprites.mortal_sheets(Sprites.pool(region)).size() >= 3, region)
+
+
+## GFX-417: no sunflower frame in Spring in any start region except the marsh's own recoloured flower; Summer too (houses draw their own).
+func test_spring_flowers_are_not_sunflowers() -> void:
+	for region in ["qingshi_village", "misty_forest", "fallen_star_market", "azure_peak", "myriad_peaks_ridge"]:
+		for season in ["Spring", "Summer"]:
+			var key := "decor_flower_%s_%s" % [region, season.to_lower()]
+			assert_true(Sprites.for_place("decor_flower", region, season) != null, key + " resolves")
+			var entry: Dictionary = Sprites._entry(key)
+			assert_false(entry.is_empty(), key + " has its own entry")
+			assert_true(entry.get("region", []) != [0, 176, 16, 16], key + " is not the sunflower frame")

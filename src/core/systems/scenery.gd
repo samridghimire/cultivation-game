@@ -263,12 +263,8 @@ static func winter_tree_kind(kind: String, pos: Vector2, season: String = "Winte
 		return kind
 	if region_id == "misty_forest":  # GFX-403: the forest is mostly bare crowns and dark pines, a third at most is white
 		var h := (((int(pos.x) * 73856093) ^ (int(pos.y) * 19349663)) >> 5) & 7
-		if kind == "round":  # GFX-407: one round tree in 16 keeps the white crown, never within 24 px of a place
-			var white := (((int(pos.x) * 73856093) ^ (int(pos.y) * 19349663)) >> 5) & 15 == 0
-			for r in keepouts:
-				if r.grow(MISTY_PLACE_KEEPOUT).has_point(pos):
-					white = false
-			return kind if white else "round_bare"
+		if kind == "round":  # GFX-417: no round white blob is left in the forest in Winter: every round tree is a bare crown
+			return "round_bare"
 		if kind == "pine":
 			return "pine_green" if h < 5 else kind
 		return kind
