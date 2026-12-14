@@ -93,4 +93,5 @@ Last reviewed commit: 2f2a5995
     whole baseline at fa502519. Explained: C-504's summer encounters and C-505's new NPC reshuffle rolls in the plain
     sims (QR9 1/10 -> 0/10 seeds in the first-hour sim, others within a few days); SIM-147 (unseal at once), SIM-156
     (treasury claim goal lines, now on the card) and SIM-160 move the hints players' weeks. No SCRIPT ERRORs.
+    SIM-162 landed the same refresh meanwhile: both baselines are byte-identical, so the fix above moves no sim number.
   - Filed: nothing new.
