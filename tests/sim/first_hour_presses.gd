@@ -2,7 +2,7 @@ extends SceneTree
 ## SIM-017: the first hour measured in menu presses. The hints player (tests/sim/first_hour.gd) counts the presses of every
 ## action it takes (PRESS_COST: open + choose + confirm, plus travel); this prints, per milestone, the median and worst of N
 ## seeds for presses and in-game days. A milestone held at day 0 counts as 0. "never" = not reached in the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones] [--week-trace]
 ## SIM-023: --start=<region_id> plays from that region; --starts=a,b,c prints one table per start (the baseline's "first hour in every start").
 ## (--trace: one seed, each week's top 4 hint lines and the action taken until its first win, first technique and first friend; every run prints each seed's first_win day.)
 
@@ -24,6 +24,7 @@ func _run() -> void:
 	var trace_seed := -1
 	var starts: Array = [""]
 	FirstHour.empty_stretches = args.has("--empty-stretches")  # SIM-106
+	FirstHour.record_weeks = args.has("--week-trace")  # SIM-162: print every week (day, region, act, card line, top hint)
 	FirstHour.stay_rogue = args.has("--rogue")  # SIM-118: the hints player never joins a sect
 	for a in args:
 		if a.begins_with("--days="):
@@ -77,6 +78,10 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 			if first.has(m):
 				presses[m].append(int(first[m]["presses"]))
 				days[m].append(int(first[m]["day"]) - start_day if start_day <= int(first[m]["day"]) else int(first[m]["day"]))
+		if FirstHour.record_weeks:
+			for w: Dictionary in FirstHour.week_trace:
+				print("      wk d%d %s: %s | %s | top %s" % [int(w["day"]), w.get("region", "?"), w["acted"], String(w.get("line", "")).substr(0, 70), str(w.get("top", "")).substr(0, 160)])
+			FirstHour.week_trace.clear()
 		if FirstHour.empty_stretches:
 			_print_stretches(s)
 		if FirstHour.empty_stretches:  # SIM-118, SIM-127, SIM-132 (every joiner): what the card said on the weeks the player had nothing to do

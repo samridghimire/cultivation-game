@@ -99,3 +99,18 @@ now tops the card (the SIM-142 finding), so SIM-129 alone does not buy friend_ti
 line (lend) while the practise line is on top.
 
 ## (QA-270 note) SIM-123 is in docs/specs/SIM-123-result.md.
+
+## SIM-162 (the rogue's lend week, and the balance run)
+
+**Lend week.** `first_hour_presses.gd -- 10 14 --rogue --week-trace` (new flag: prints every week's day, region, act, card line and
+top hints). The lend deed takes 1 day and has a 7-day cooldown (`data/family.json` `lend_a_hand`: days 1, cooldown_days 7), and the
+card line only appears for a villager in the player's own region (`Folk.lend_check` with `region_id`), so there is no walk there
+and back and no refused lend retried. Consecutive lends in a seed fall exactly 7 days apart (d110, d117, d124; d266, d273 ...
+d301). The "14 days" came from weeks where the sim acted on another line first: e.g. d103 `season_task` (a 3-day trip), then the
+next lend on d116/d118, or d124 `unseal` / d131 `unseal` then a 51-day gap (travel to Fallen Star Market and a different
+villager at favor 0/40). So the sim is right and the game line needs no "(Nd)": it names a person who is here, and the
+cooldown is the only wait. No sim fix, no game change. (The 14-day figure in SIM-142's step 2 was a week lost to a season task
+or travel, not the lend.)
+
+**Balance run.** See the SIM-162 commit: `tools/balance.sh --check` at main showed nearly every section moved (the baseline was
+37 commits old), so it was refreshed whole.
