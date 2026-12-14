@@ -2167,10 +2167,15 @@ func test_core_road_cannot_afford() -> void:
 ## SIM-159: the saving line says how many months of the best pay here the missing stones are.
 func test_core_road_saving_line_names_months_of_work() -> void:
 	var c := _foundation_late(20)
-	var rows := Earnings.earning_options(c, data(), {}, "qingshi_village", c.age_days)
+	var rows: Array[Dictionary] = []
+	for r: Dictionary in Earnings.earning_options(c, data(), {}, "qingshi_village", c.age_days):
+		if r["kind"] != "bounty":
+			rows.append(r)
 	var per_day := float(rows[0]["per_day"])
-	var months := ceili(2980.0 / (per_day * 30.0))
-	var expect := " At the best pay here (%s, %.1f stones a day) that is about %d months of work." % [String(rows[0]["place"]), per_day, months]
+	var board := Earnings.bounty_cooldown_rate(c, data(), "qingshi_village", c.age_days)
+	var months := ceili(2980.0 / ((per_day + (board if board > 0.5 else 0.0)) * 30.0))
+	var part := " plus the bounty board (about %d a day)" % roundi(board) if board > 0.5 else ""
+	var expect := " At the best pay here (%s, %.1f stones a day)%s that is about %d months of work." % [String(rows[0]["place"]), per_day, part, months]
 	assert_eq(Guidance.pill_saving_goal(c, data(), "qingshi_village"), "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village)." + expect)
 	assert_eq(Guidance.pill_saving_goal(c, data()), "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village).", "no region, no clause")
 	var rich := _foundation_late(3200)

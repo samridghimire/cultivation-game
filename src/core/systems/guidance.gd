@@ -3270,7 +3270,7 @@ static func cure_earning_hint(c: CharacterData, data: GameData, region_id: Strin
 	var rows := Earnings.earning_options(c, data, flags, region_id, today)
 	var row: Dictionary = {}
 	for r: Dictionary in rows:
-		if not String(r["kind"]) in ["job", "mission"] and float(r["per_day"]) > 0.0:
+		if not String(r["kind"]) in ["job", "mission", "bounty"] and float(r["per_day"]) > 0.0:
 			row = r
 			break
 	if row.is_empty():
@@ -3837,7 +3837,10 @@ static func empty_purse_hint(c: CharacterData, data: GameData, region_id: String
 		wanted = maxi(wanted, merchant_price(c, data, region_id, String(manual["item_id"]), _season_in(flags)))
 	if c.item_count("spirit_stone") >= wanted:
 		return ""
-	var rows := Earnings.earning_options(c, data, flags, region_id, today)
+	var rows: Array[Dictionary] = []
+	for r: Dictionary in Earnings.earning_options(c, data, flags, region_id, today):
+		if String(r["kind"]) != "bounty":  # SIM-160: a once-per-cooldown hunt is not the daily "short on stones" line
+			rows.append(r)
 	# GUIDE-232: only when nothing here pays 2 a day, a better road away may be named.
 	if rows.is_empty() or float(rows[0]["per_day"]) < 2.0:
 		var far := Earnings.far_row(c, data, flags, region_id, today)
@@ -5792,12 +5795,21 @@ static func pill_saving_goal(c: CharacterData, data: GameData, region_id: String
 static func _pill_months_clause(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, missing: int) -> String:
 	if region_id == "" or missing <= 0:
 		return ""
-	var rows := Earnings.earning_options(c, data, flags, region_id, c.age_days)
-	if rows.is_empty() or float(rows[0]["per_day"]) <= 0.0:
-		return ""
-	var per_day := float(rows[0]["per_day"])
-	var months := maxi(1, ceili(float(missing) / (per_day * 30.0)))
-	return " At the best pay here (%s, %.1f stones a day) that is about %d month%s of work." % [String(rows[0]["place"]), per_day, months, "" if months == 1 else "s"]
+	var wages: Array[Dictionary] = []
+	for r: Dictionary in Earnings.earning_options(c, data, flags, region_id, c.age_days):
+		if String(r["kind"]) != "bounty":
+			wages.append(r)
+	var board := Earnings.bounty_cooldown_rate(c, data, region_id, c.age_days)
+	if wages.is_empty() or float(wages[0]["per_day"]) <= 0.0:
+		if board <= 0.5:
+			return ""
+		var only := maxi(1, ceili(float(missing) / (board * 30.0)))
+		return " At the bounty board (about %d a day) that is about %d month%s of work." % [roundi(board), only, "" if only == 1 else "s"]
+	var per_day := float(wages[0]["per_day"])
+	var total := per_day + (board if board > 0.5 else 0.0)
+	var months := maxi(1, ceili(float(missing) / (total * 30.0)))
+	var board_part := " plus the bounty board (about %d a day)" % roundi(board) if board > 0.5 else ""
+	return " At the best pay here (%s, %.1f stones a day)%s that is about %d month%s of work." % [String(wages[0]["place"]), per_day, board_part, months, "" if months == 1 else "s"]
 
 
 ## " As Inner Disciple you could claim it for 250 contribution." when the sect treasury sells the next

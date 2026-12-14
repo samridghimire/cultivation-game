@@ -466,3 +466,41 @@ func test_every_town_has_a_wage() -> void:
 		assert_true(_kinds(rows).has("chore"), region + " has an errands row")
 	for id in ["chore_split_firewood", "chore_clear_deadfall", "chore_carry_crates", "chore_sweep_stalls"]:
 		assert_true(Deeds.is_repeatable(data().deeds[id]), id)
+
+
+## SIM-160: a Foundation player in Qingshi sees the roadside rogue bounty as a "bounty" row worth stones x odds / days.
+func test_foundation_bounty_row() -> void:
+	var c := new_character()
+	c.realm_index = 2
+	c.stage = 3
+	var d := data()
+	var b: Dictionary = d.bounties["roadside_rogue_bounty"]
+	var odds := Combat.win_chance_at_least(c, d, d.enemies["roadside_rogue_cultivator"], 0.5, Combat.RATING_SAMPLES, 0.15)
+	var rows := Earnings.earning_options(c, d, {}, "qingshi_village", 0)
+	var row: Dictionary = {}
+	for r: Dictionary in rows:
+		if r["kind"] == "bounty" and r["note"] == d.enemies["roadside_rogue_cultivator"]["name"]:
+			row = r
+	if odds < 0.5:
+		assert_true(row.is_empty(), "rated under 50 in 100: no row")
+		return
+	var span := 1.0 / float(d.bounty_config.get("hunt_chance", 0.3)) + 1.0
+	assert_false(row.is_empty(), str(rows))
+	assert_true(absf(float(row["per_day"]) - float(Bounties.paid_stones(c, d, b)) * odds / span) < 0.001)
+	assert_true(bool(row["once"]))
+	assert_true(Earnings.lines([row] as Array[Dictionary], d)[0].begins_with("Hunt the "))
+
+
+func test_bounty_row_needs_a_takeable_hunt() -> void:
+	var c := new_character()
+	c.realm_index = 2
+	c.stage = 3
+	var d := data()
+	for id: String in d.bounties:
+		c.bounty_cooldowns[id] = 99999
+	for r: Dictionary in Earnings.earning_options(c, d, {}, "qingshi_village", 0):
+		assert_false(r["kind"] == "bounty", "everything on cooldown")
+	assert_eq(Earnings.bounty_cooldown_rate(c, d, "qingshi_village", 0), 0.0)
+	var qr := new_character()
+	var kinds := _kinds(Earnings.earning_options(qr, d, {}, "qingshi_village", 0))
+	assert_false(kinds.has("bounty"), "a day-1 newcomer: no Foundation bounty, and no Qi Refining one rates 50")

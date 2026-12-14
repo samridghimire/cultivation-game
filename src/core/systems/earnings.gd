@@ -54,8 +54,56 @@ static func earning_options(c: CharacterData, data: GameData, flags: Dictionary,
 	var mission := _best_mission(c, data, flags, region_id)
 	if not mission.is_empty():
 		rows.append(mission)
+	var bounty := _best_bounty(c, data, region_id, today)
+	if not bounty.is_empty():
+		rows.append(bounty)
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["per_day"]) > float(b["per_day"]))
 	return rows.slice(0, MAX_ROWS)
+
+
+## SIM-160: the bounty hunt paying the most stones a day that `c` could take now and wins at least 50 in 100:
+## paid stones x odds / (travel days + 1 / hunt_chance + 1 day of fighting). Row {kind: "bounty", place, per_day, note
+## (the foe), once: true, cooldown_rate}: a hunt pays once per cooldown. {} when none qualifies.
+static func _best_bounty(c: CharacterData, data: GameData, region_id: String, today: int) -> Dictionary:
+	var best := {}
+	var rows := _bounty_rows(c, data, region_id, today)
+	for r: Dictionary in rows:
+		if float(r["per_day"]) > float(best.get("per_day", 0.0)):
+			best = r
+	return best
+
+
+## SIM-160: every takeable bounty rated >= 50 in 100 as a row (see `_best_bounty`).
+static func _bounty_rows(c: CharacterData, data: GameData, region_id: String, today: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if region_id == "" or not data.regions.has(region_id):
+		return out
+	var days_map: Dictionary = Guidance._route_day_map(c, data, region_id, -1)["days"]
+	var hunt_days := 1.0 / maxf(0.05, float(data.bounty_config.get("hunt_chance", 0.3))) + 1.0
+	for b: Dictionary in Bounties.offers(c, data, today, region_id):
+		var where := String(b["region"])
+		if Bounties.check_take(c, data, String(b["id"]), today) != "" or not days_map.has(where):
+			continue
+		var enemy: Dictionary = data.enemies.get(String(b.get("enemy", "")), {})
+		if enemy.is_empty():
+			continue
+		var odds := Combat.win_chance_at_least(c, data, enemy, 0.5, Combat.RATING_SAMPLES, 0.15)
+		if odds < 0.5:
+			continue
+		var stones := float(Bounties.paid_stones(c, data, b)) * odds
+		var span := float(days_map[where]) + hunt_days
+		var rate := stones / span
+		out.append({"kind": "bounty", "place": "the bounty board", "per_day": rate, "note": String(enemy.get("name", b["enemy"])), "once": true,
+			"cooldown_rate": stones / maxf(float(int(b.get("cooldown_days", 0))), span)})
+	return out
+
+
+## SIM-160: stones a day the bounty board pays when every takeable hunt is repeated each cooldown.
+static func bounty_cooldown_rate(c: CharacterData, data: GameData, region_id: String, today: int) -> float:
+	var total := 0.0
+	for r: Dictionary in _bounty_rows(c, data, region_id, today):
+		total += float(r["cooldown_rate"])
+	return total
 
 
 ## GUIDE-234: the sect mission paying the most stones a day that `c` can take from a hall in `region_id` now
@@ -136,7 +184,7 @@ static func far_row(c: CharacterData, data: GameData, flags: Dictionary, region_
 			continue
 		var days := float(route["days"])
 		for row: Dictionary in earning_options(c, data, flags, String(route["to"]), today):
-			if String(row["kind"]) == "craft":
+			if String(row["kind"]) in ["craft", "bounty"]:
 				continue
 			var value := float(row["per_day"]) * FAR_STAY_DAYS / (FAR_STAY_DAYS + 2.0 * days)
 			if value >= FAR_GAIN * local_best and value > best_value and value > 0.0:
@@ -274,6 +322,9 @@ static func lines(rows: Array[Dictionary], data: GameData = null) -> PackedStrin
 			continue
 		var n := maxi(1, roundi(float(r["per_day"])))
 		var stones_word := "stone" if n == 1 else "stones"
+		if String(r["kind"]) == "bounty":
+			out.append("Hunt the %s for the bounty board: about %d %s a day." % [r["note"], n, stones_word])
+			continue
 		if String(r["kind"]) == "mission":
 			out.append("Sect mission %s%s: about %d %s a day, +%d contribution (worth about %d stones at the treasury)." % [r["note"], _paren(String(r["note"]), String(r["place"])), n, stones_word, int(r["contribution"]), int(r["worth"])])
 			continue
