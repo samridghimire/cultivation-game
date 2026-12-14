@@ -205,3 +205,23 @@ func test_c500_autumn_finds_are_autumn_only_newcomer_and_one_shot() -> void:
 				assert_true(c.has("on_fail"), str(e["id"]) + " check has a mild on_fail")
 		assert_true(checked, str(e["id"]) + " has an attribute check")
 	assert_eq(found, 4)
+
+
+const C504_IDS := ["marsh_summer_heron_at_dusk", "marsh_summer_raft_on_mudbank", "market_summer_melon_barrow", "market_summer_leaking_cask"]
+
+
+func test_c504_summer_finds_are_summer_only_newcomer_and_one_shot() -> void:
+	var found := 0
+	for id: String in C504_IDS:
+		var e: Dictionary = data().encounters[id]
+		found += 1
+		assert_eq(e["seasons"], ["summer"], str(e["id"]) + " is summer only")
+		assert_eq(e["max_realm"], "qi_refining", str(e["id"]) + " stops at Qi Refining")
+		assert_true(e.has("scene") and e.has("blocked_by_flag"), str(e["id"]) + " has a scene and is one-shot")
+		var checked := false
+		for c: Dictionary in e["choices"]:
+			if c.has("check"):
+				checked = true
+				assert_true(c.has("on_fail"), str(e["id"]) + " check has a mild on_fail")
+		assert_true(checked, str(e["id"]) + " has an attribute check")
+	assert_eq(found, 4)
