@@ -2697,6 +2697,15 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					if acted != "":
 						acted_line = line
 					break
+		# SIM-147: an "Unseal <power> in the artifact" line costs no stones and no days, and the weekly spar / practise lines
+		# below take the whole week when they fire, so it stayed on the card for 70+ days (56 weekly repeats in 2 seeds). A player takes it at once.
+		if acted == "":
+			for line: String in steps:
+				if line.begins_with("Unseal "):
+					acted = _act_on_hint(gs, c, done, line, day)
+					if acted != "":
+						acted_line = line
+					break
 		# SIM-042: the practice line sits mid-list behind errands the sim always takes first (case (a): it never practised, so
 		# no style ever levelled). A player who reads it practises that style, at most once a week (SIM-132: was 3 weeks, which left the sim idle for a month with the line on the card), from day 120 on, after the early
 		# friend and sect errands (practising from day 15 delayed the first Friend by ~55 days).
