@@ -575,9 +575,15 @@ func test_market_street_stage() -> void:
 	assert_eq(DuelStage.silhouette_for("qingshi_village"), "roofs")
 	for w in [620.0, 1000.0, 1280.0]:
 		for p: Dictionary in DuelStage.backdrop_layers("fallen_star_market", w)["props"]:
-			assert_true(p["kind"] == "awning" or p["kind"] == "lantern", "only awning/lantern")
+			assert_true(p["kind"] in ["awning", "lantern", "crate", "barrel"], "only street props")
 			var fx := float(p["x"])
 			assert_true(fx < w * 0.12 or fx > w * 0.88, "prop at the edge, clear of both fighter columns")
+	for w in [620.0, 1000.0, 1280.0]:  # GFX-418: the foe side (right edge) has 1-2 props of its own
+		var right := 0
+		for p: Dictionary in DuelStage.backdrop_layers("fallen_star_market", w)["props"]:
+			if float(p["x"]) > w * 0.88:
+				right += 1
+		assert_true(right >= 1 and right <= 2, "foe side has 1-2 street props")
 	for s: Dictionary in DuelStage.silhouette_shapes("fallen_star_market", "street", 1000.0):
 		assert_true(float(s["h"]) <= DuelStage.ROOF_MAX_SHARE * DuelStage.PERSON_DRAW_H, "far roof under the roof share")
 	assert_true(DuelStage.LOOK_FLOORS.has("street"))

@@ -901,7 +901,7 @@ const ROOF_MAX_SHARE := 0.45
 const PEAK_REGIONS := ["azure_peak", "myriad_peaks_ridge"]
 ## Foreground prop kinds on the ground strip by backdrop kind (GFX-107).
 const PROP_KINDS := {"roofs": ["fence", "lantern"], "pines": ["stump", "ferns"], "reeds": ["deadtree"], "hills": ["rocks", "stump"],
-	"street": ["awning", "lantern"], "peaks": ["rocks", "rocks"], "cave": ["rocks", "pool"], "ruins": ["rocks", "fence"], "crags": ["rocks", "rocks"], "river": ["pool", "rocks"]}
+	"street": ["awning", "lantern", "crate", "barrel"], "peaks": ["rocks", "rocks"], "cave": ["rocks", "pool"], "ruins": ["rocks", "fence"], "crags": ["rocks", "rocks"], "river": ["pool", "rocks"]}
 ## GFX-182: leaf-litter colour of a woods floor by ground season ("" = no snow, read as summer).
 const LITTER_COLORS := {"Spring": "7a9a48", "Summer": "5f7a34", "Autumn": "b8662a", "Winter": "8a7a5a", "": "5f7a34"}
 ## Fractions of the stage width where a prop centre may sit: clear of the fighters' feet (15-30% and 70-85%, plus margin).
@@ -1634,6 +1634,16 @@ func _draw_prop(kind: String, at: Vector2, ground: Color, capped: bool = false, 
 			draw_rect(Rect2(at.x - 10.0, at.y - 6.0, 14.0, 10.0), Color("7a7a78"))
 			draw_rect(Rect2(at.x + 2.0, at.y - 10.0, 10.0, 14.0), Color("8e8c88"))
 			draw_rect(Rect2(at.x - 10.0, at.y - 6.0, 14.0, 2.0), Color("a8a6a0"))
+		"crate":  # GFX-418: a plain stacked crate for the market's edges
+			draw_rect(Rect2(at.x - 9.0, at.y - 12.0, 18.0, 16.0), wood.lightened(0.1))
+			draw_rect(Rect2(at.x - 9.0, at.y - 12.0, 18.0, 3.0), wood.lightened(0.3))
+			draw_rect(Rect2(at.x - 9.0, at.y - 4.0, 18.0, 2.0), wood.darkened(0.25))
+			draw_rect(Rect2(at.x - 1.0, at.y - 12.0, 2.0, 16.0), wood.darkened(0.25))
+		"barrel":  # GFX-418: a hooped barrel
+			draw_rect(Rect2(at.x - 7.0, at.y - 14.0, 14.0, 18.0), wood.lightened(0.05))
+			draw_rect(Rect2(at.x - 8.0, at.y - 11.0, 16.0, 2.0), Color("3a3028"))
+			draw_rect(Rect2(at.x - 8.0, at.y - 1.0, 16.0, 2.0), Color("3a3028"))
+			draw_rect(Rect2(at.x - 7.0, at.y - 15.0, 14.0, 2.0), wood.lightened(0.3))
 		"awning":
 			draw_rect(Rect2(at.x - 12.0, at.y - 4.0, 3.0, 8.0), wood)
 			draw_rect(Rect2(at.x + 9.0, at.y - 4.0, 3.0, 8.0), wood)
