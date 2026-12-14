@@ -1052,9 +1052,9 @@ static func roof_zoom(tex_h: float) -> float:
 	return z
 
 
-## GFX-421: the far village's zoom: half the fighter-height-capped zoom, so a house reads as distant.
+## GFX-421/428: the far village's zoom: three quarters of the fighter-height-capped zoom, so a house reads as distant.
 static func far_roof_zoom(tex_h: float) -> float:
-	return roof_zoom(tex_h) * 0.5
+	return roof_zoom(tex_h) * 0.75
 
 
 ## GFX-421: the y of the far village's base line: on the hill line, a few px above the hedge.
@@ -1588,6 +1588,9 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	if kind == "roofs":  # GFX-421: a back line above the hedge, so the village sits behind the fighters' ground
 		back_y = far_roof_base(horizon)
 	draw_texture_rect(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), false, tint)
+	if kind == "pines" and snow_caps_hedge(gseason):  # GFX-428: a 1-2 px light top on the dark frosted crowns
+		var cap_w := maxf(2.0, tw * 0.22)
+		draw_rect(Rect2(x - cap_w * 0.5, back_y - th, cap_w, 2.0), Color("dfe8ee").lerp(haze, 0.25))
 	return true
 
 
