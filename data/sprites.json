@@ -783,7 +783,8 @@
 		"OldMan2": {"from": ["ef914f", "d14b34", "e0394c", "8f3e56", "a5608b", "d3a2c0"], "to": ["d9a070", "a8683f", "a8683f", "6b4f3a", "8a7a6a", "c9b8a0"]}, "SorcererOrange": {"from": ["ef914f"], "to": ["d9a070"]}, "Villager4": {"from": ["ef914f"], "to": ["d9a070"]},
 		"Villager2": {"from": ["d14b34"], "to": ["a8683f"]},
 		"Monk2": {"from": ["ef914f"], "to": ["d9a070"]},
-		"Inspector": {"from": ["ef914f"], "to": ["d9a070"]},
+		"Inspector": {"from": ["ef914f", "d14b34"], "to": ["d9a070", "a8683f"]},
+		"NinjaGray": {"from": ["ef914f", "d14b34"], "to": ["d9a070", "a8683f"]},
 		"OldMan": {"from": ["ef914f"], "to": ["d9a070"]},
 		"FighterWhite": {"from": ["ef914f", "e0394c"], "to": ["d9a070", "6b4f3a"]},
 		"Master": {"from": ["ef914f"], "to": ["d9a070"]}

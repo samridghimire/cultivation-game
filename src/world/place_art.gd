@@ -179,7 +179,7 @@ static func isle_tufts(size: Vector2, region_id: String, season: String, seed: i
 		var tex := Sprites.for_place(kind, region_id, season)
 		if tex == null:
 			continue
-		var px := tex.get_size() * float(Sprites.scale())
+		var px := tex.get_size() * (1.0 if kind == "decor_flower" else float(Sprites.scale()))  # GFX-422: a flower is drawn 1x
 		var a := TAU * (float(i) + rng.randf_range(-0.2, 0.2)) / 6.0
 		var r := 0.0 if i == 5 else 0.55
 		var c := Vector2(cos(a) * size.x * 0.4 * r, sin(a) * size.y * 0.32 * r)
@@ -207,7 +207,7 @@ static func scatter_tufts(size: Vector2, region_id: String, season: String, seed
 		var tex := Sprites.for_place("decor_flower" if i < flowers else "decor_grass", region_id, season)
 		if tex == null:
 			continue
-		var px := tex.get_size() * k
+		var px := tex.get_size() * (1.0 if i < flowers or season == "Winter" else k)  # GFX-422: a flower is drawn 1x (16 px); Winter sprigs too
 		var a := TAU * (float(i) + rng.randf_range(-0.2, 0.2)) / float(count)
 		var rr := 0.9 if ring else sqrt(rng.randf_range(0.1, 0.85))
 		var c := Vector2(cos(a) * size.x * 0.42 * rr, sin(a) * size.y * 0.36 * rr)
@@ -567,7 +567,7 @@ static func draw_bed_tufts(ci: CanvasItem, rect: Rect2, region_id: String, seaso
 	var n := count if count > 0 else clampi(int(rect.size.x * rect.size.y / 1400.0), 3, 9)
 	for i in n:
 		var t: Texture2D = bloom if bloom != null and i % 3 == 2 else tuft
-		var px := t.get_size() * k
+		var px := t.get_size() * (1.0 if t == bloom else k)  # GFX-422: a flower is drawn 1x
 		var p := Vector2(rng.randf_range(rect.position.x + px.x / 2.0, rect.end.x - px.x / 2.0), rng.randf_range(rect.position.y + px.y, rect.end.y))
 		ci.draw_texture_rect(t, Rect2(p - Vector2(px.x / 2.0, px.y), px), false)
 

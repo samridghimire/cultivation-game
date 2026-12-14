@@ -109,6 +109,22 @@ func test_misty_spots_layouts() -> void:
 			assert_true(Rect2(-100, -60, 200, 120).encloses(t["rect"]), "inside")
 
 
+## GFX-422: a place's flowers are drawn 1x (16 px), never at the pixel scale.
+func test_place_flowers_one_x() -> void:
+	for season in ["Spring", "Summer"]:
+		var a := PlaceArt.scatter_tufts(Vector2(180, 90), "misty_forest", season, 3, 11, 4, false)
+		for i in 4:
+			assert_true((a[i]["rect"] as Rect2).size.x <= 16.0, "flower 1x " + season)
+		for t: Dictionary in PlaceArt.isle_tufts(Vector2(120, 90), "misty_forest", season, 3):
+			if t["key"] == "decor_flower":
+				assert_true((t["rect"] as Rect2).size.x <= 16.0, "isle flower 1x " + season)
+
+
+func test_winter_sprigs_one_x() -> void:
+	for t: Dictionary in PlaceArt.scatter_tufts(Vector2(180, 90), "misty_forest", "Winter", 3, 11, 4, false):
+		assert_true((t["rect"] as Rect2).size.x <= 16.0, "winter sprig 1x")
+
+
 ## GFX-369: the moss carpet and Deep Woods undergrowth change with the season (Winter is lighter than Spring).
 func test_misty_seasonal_colours() -> void:
 	assert_true(PlaceArt.moss_colors("Winter")[1].v > PlaceArt.moss_colors("Spring")[1].v, "winter moss is snowy")

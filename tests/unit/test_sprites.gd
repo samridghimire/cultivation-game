@@ -521,3 +521,11 @@ func test_spring_flowers_are_not_sunflowers() -> void:
 			var entry: Dictionary = Sprites._entry(key)
 			assert_false(entry.is_empty(), key + " has its own entry")
 			assert_true(entry.get("region", []) != [0, 176, 16, 16], key + " is not the sunflower frame")
+
+
+## GFX-422: the market's masked brokers (NinjaGray, Inspector) lose the orange-red face colour.
+func test_gfx422_market_brokers_recoloured() -> void:
+	for sheet in ["NinjaGray", "Inspector"]:
+		var rc: Variant = Sprites.sheet_recolor_for("res://x/Actor/Character/%s/SpriteSheet.png" % sheet)
+		assert_true(rc is Dictionary, sheet + " has a sheet_recolor")
+		assert_true((rc as Dictionary)["from"].has("d14b34"), sheet + " recolours the red face tone")
