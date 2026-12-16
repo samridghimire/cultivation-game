@@ -5082,6 +5082,55 @@ func test_wen_core_errand() -> void:
 	assert_eq(int(gs.npc_favor["sage_wen"]), 12)
 
 
+## C-509: Warden Qiu's serpent errand: refused below Core, pays at Core, contribution only to Blood Lotus.
+func test_qiu_core_errand() -> void:
+	var c := _start()
+	var gs := _game_state()
+	Npcs.ensure_all(gs.npcs, gs.data, seeded_rng(5))
+	var deed: Dictionary = gs.data.deeds["qiu_serpent_in_deep_bog"]
+	assert_true(Deeds.available(gs.data, String(gs.data.npcs["reed_warden_qiu"]["deed_context"]), gs.world_flags).has(deed))
+	c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 0, "spent": 0}
+	c.realm_index = gs.data.realm_index_of("foundation_establishment")
+	assert_true(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days) != "", "Foundation is not asked")
+	gs.perform_deed("qiu_serpent_in_deep_bog")
+	assert_false(gs.world_flags.get("qiu_serpent_done", false))
+	c.realm_index = gs.data.realm_index_of("core_formation")
+	c.injuries.clear()
+	assert_eq(String(gs.data.enemies[String(deed["enemy"])]["realm"]), "core_formation")
+	deed.erase("enemy")  # the fight is random and covered elsewhere; test the payout
+	gs.npc_favor["reed_warden_qiu"] = 0
+	assert_eq(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days), "")
+	gs.perform_deed("qiu_serpent_in_deep_bog")
+	assert_true(gs.world_flags.get("qiu_serpent_done", false))
+	assert_eq(c.item_count("blood_ginseng"), 2)
+	assert_eq(int(c.sect.get("contribution", 0)), 0, "an Azure member gets no Blood Lotus contribution")
+	assert_eq(int(gs.npc_favor["reed_warden_qiu"]), 12)
+
+
+## C-509: Broker Qian's consignment: takes two star-silver, pays jade and stones, contribution only to the Pavilion.
+func test_qian_core_errand() -> void:
+	var c := _start()
+	var gs := _game_state()
+	Npcs.ensure_all(gs.npcs, gs.data, seeded_rng(5))
+	var deed: Dictionary = gs.data.deeds["qian_star_silver_consignment"]
+	assert_true(Deeds.available(gs.data, String(gs.data.npcs["broker_qian"]["deed_context"]), gs.world_flags).has(deed))
+	c.add_item("star_silver", 2)
+	c.realm_index = gs.data.realm_index_of("foundation_establishment")
+	gs.npc_favor["broker_qian"] = 0
+	assert_true(Deeds.check(c, gs.data, deed, gs.world_flags, GameClock.total_days) != "", "Foundation is not asked")
+	gs.perform_deed("qian_star_silver_consignment")
+	assert_false(gs.world_flags.get("qian_consignment_done", false))
+	assert_eq(c.item_count("star_silver"), 2)
+	c.realm_index = gs.data.realm_index_of("core_formation")
+	c.sect = {"id": "myriad_treasure_pavilion", "rank": 0, "contribution": 0, "spent": 0}
+	gs.perform_deed("qian_star_silver_consignment")
+	assert_true(gs.world_flags.get("qian_consignment_done", false))
+	assert_eq(c.item_count("star_silver"), 0)
+	assert_eq(c.item_count("earth_vein_jade"), 1)
+	assert_eq(int(c.sect.get("contribution", 0)), 40)
+	assert_eq(int(gs.npc_favor["broker_qian"]), 12)
+
+
 ## C-503: Bai's elk errand also pays sect contribution to a member, and is safe for a rogue.
 func test_bai_elk_errand_contribution() -> void:
 	var gs := _game_state()
