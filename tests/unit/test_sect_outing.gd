@@ -29,7 +29,7 @@ func test_window_phases() -> void:
 
 func test_once_a_year_and_home_region_only() -> void:
 	var c := _disciple()
-	var day := 250
+	var day := 200  # inside the Autumn window (C-511)
 	assert_true(Sects.check_outing(c, data(), day, "qingshi_village") != "", "leaves from the home region")
 	assert_eq(Sects.check_outing(c, data(), day, "azure_peak"), "")
 	var pay := Sects.take_outing(c, data(), day)
@@ -87,3 +87,21 @@ func test_unreachable_region_is_skipped() -> void:
 	assert_true(Sects.check_outing(c, d, 250, home) != "")
 	assert_eq(Sects.outing_line(c, d, 250), "")
 	def["region_pool"] = saved
+
+
+## C-511: every sect's outing lies inside Autumn and clear of its contest months.
+func test_outings_lie_in_autumn() -> void:
+	for sect_id: String in data().sects:
+		var s: SectDef = data().sects[sect_id]
+		if s.outing.is_empty():
+			continue
+		var lo := int(s.outing["day_min"])
+		var hi := int(s.outing["day_max"])
+		assert_eq(Calendar.season_of(lo), "Autumn", "%s day_min" % sect_id)
+		assert_eq(Calendar.season_of(hi), "Autumn", "%s day_max" % sect_id)
+		assert_true(hi - lo >= 40, "%s window >= 40 days" % sect_id)
+		for key in ["contest", "inner_contest"]:
+			var blk: Variant = s.get(key)
+			if blk is Dictionary and not (blk as Dictionary).is_empty():
+				var m := int((blk as Dictionary)["month"])
+				assert_true(m * 30 - 30 > hi or m * 30 - 1 < lo, "%s outing overlaps %s month %d" % [sect_id, key, m])

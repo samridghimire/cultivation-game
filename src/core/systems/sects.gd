@@ -1042,6 +1042,8 @@ static func validate_outings(data: GameData) -> PackedStringArray:
 		var hi := int(o.get("day_max", -1))
 		if lo < OUTING_NOTICE_DAYS or hi < lo or hi >= Calendar.DAYS_PER_YEAR:
 			errors.append("%s needs %d <= day_min <= day_max < %d" % [label, OUTING_NOTICE_DAYS, Calendar.DAYS_PER_YEAR])
+		elif Calendar.season_of(lo) != "Autumn" or Calendar.season_of(hi) != "Autumn":
+			errors.append("%s window %d..%d must lie inside Autumn (year days 180..269)" % [label, lo, hi])
 		if int(o.get("days", 0)) < 1 or int(o.get("days", 0)) > 30:
 			errors.append("%s needs days 1..30" % label)
 		if int(o.get("contribution", -1)) < 0:
