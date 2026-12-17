@@ -498,3 +498,18 @@ func test_wild_hunt_never_shows_an_easy_lethal_or_non_beast_target() -> void:
 	_finish(gs)
 	gs.data.enemies.erase("t_easy_lethal")
 	gs.data.enemies.erase("t_bandit")
+
+
+## C-514: a bounty with a min_stage always names the realm it counts in, and the
+## stage exists in that realm; the foes rated 0-30% at their realm's gate open later.
+func test_min_stage_names_a_realm() -> void:
+	for id: String in data().bounties:
+		var b: Dictionary = data().bounties[id]
+		if not b.has("min_stage"):
+			continue
+		assert_true(b.has("min_realm"), id + " has min_stage without min_realm")
+		var idx: int = data().realm_index_of(String(b.get("min_realm", "")))
+		assert_true(idx >= 0, id + " min_realm unknown")
+		assert_true(int(b["min_stage"]) < data().realms[idx].stage_count(), id + " min_stage past the realm")
+	for id: String in ["azure_crane_bounty", "rogue_cultivator_bounty", "ridge_stone_ape_bounty", "sword_madman_bounty"]:
+		assert_true(int(data().bounties[id].get("min_stage", 0)) >= 3, id + " should open at a later stage")

@@ -27,7 +27,7 @@ First win: median day 14, seeds with no win in 12 months: 0; first-win foes: { "
 Road encounters (QA-118): 0/10 seeds met one; {  }
 Sect contribution (QA-146): m06 median 0, m12 median 0; stage at m12: { "QR4": 2, "QR6": 1, "QR3": 3, "QR8": 1, "QR5": 2, "QR7": 1 }
 Stones at the QR9 bottleneck (QA-146): median -1 (0/10 seeds reached it)
-Bounties (QA-146), offered by region (ids once per seed): { "qingshi_village": 16, "fallen_star_market": 10, "myriad_peaks_ridge": 10, "misty_forest": 10 }; taken (times): {  }
+Bounties (QA-146), offered by region (ids once per seed): { "qingshi_village": 16, "misty_forest": 10 }; taken (times): {  }
 Lines by category: { "warning": 63, "danger": 21, "info": 447, "almanac": 166, "world": 202, "progress": 243, "artifact": 82 }
 
 ## first hour, curious player (seeds 1-10)
@@ -65,7 +65,7 @@ Armor shopping (QA-140): armor worn by day 364 median (10/10 seeds); 0 loot sale
 Road encounters (QA-118): 4/10 seeds met one; { "road_milestone_carver": 2, "road_fallen_rogue": 1, "road_star_market_cracked_slate": 1, "road_overturned_cart": 1, "road_talisman_peddler": 1, "road_lost_child": 1 }
 Sect contribution (QA-146): m06 median 1054, m12 median 2758; stage at m12: { "QR7": 4, "QR6": 4, "QR9": 1, "QR8": 1 }
 Stones at the QR9 bottleneck (QA-146): median 202 (1/10 seeds reached it)
-Bounties (QA-146), offered by region (ids once per seed): { "qingshi_village": 22, "fallen_star_market": 10, "myriad_peaks_ridge": 10, "azure_peak": 5, "misty_forest": 18 }; taken (times): { "qingshi_village": 25 }
+Bounties (QA-146), offered by region (ids once per seed): { "qingshi_village": 22, "misty_forest": 18 }; taken (times): { "qingshi_village": 25 }
 Lines by category: { "warning": 222, "danger": 661, "info": 1852, "almanac": 1574, "world": 1260, "karma": 266, "progress": 2200, "artifact": 125, "travel": 37, "normal": 4, "social": 3 }
 
 ## log noise (seeds 1-5, 12 months)
@@ -879,7 +879,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Mortal    warehouse_stray_dog    mission drive_off_warehouse_ forced                   entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
   Mortal    wild_boar              encounter village_boar       forced                   entry 100%  peak 100%  talisman 100%  bare  96%  veteran on appearance 100%  TRIVIAL
   Qi Refini azure_cloud_raider     mission answer_blood_lotus_c forced                   entry  93%  peak 100%  talisman 100%  bare   0%  veteran on appearance  99%  OK
-  Qi Refini azure_crane            bounty azure_crane_bounty    evadable                 entry   1%  peak  90%  talisman  12%  bare   0%  veteran on appearance   3%  HARD
+  Qi Refini azure_crane            bounty azure_crane_bounty    evadable                 entry  53%  peak  90%  talisman  89%  bare   0%  veteran on appearance  68%  OK
   Qi Refini azure_crane            encounter mountain_azure_cra evadable                 entry  53%  peak  90%  talisman  89%  bare   0%  veteran on appearance  68%  OK
   Qi Refini azure_outer_novice     contest azure_cloud_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare  24%  veteran on appearance 100%  TRIVIAL
   Qi Refini azure_outer_senior     contest azure_cloud_sect rou evadable                 entry  80%  peak 100%  talisman 100%  bare   0%  veteran on appearance  93%  OK
@@ -947,13 +947,13 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Qi Refini remnant_ape            realm verdant_remnant floor  forced                   entry  97%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Qi Refini remnant_poacher        realm verdant_remnant floor  forced                   entry 100%  peak 100%  talisman 100%  bare  13%  veteran on appearance 100%  TRIVIAL
   Qi Refini road_deserter          encounter road_deserter      forced                   entry 100%  peak 100%  talisman 100%  bare   1%  veteran on appearance 100%  TRIVIAL
-  Qi Refini rogue_cultivator       bounty rogue_cultivator_boun evadable                 entry   0%  peak  92%  talisman  17%  bare   0%  veteran on appearance   7%  HARD
+  Qi Refini rogue_cultivator       bounty rogue_cultivator_boun evadable                 entry  45%  peak  92%  talisman  87%  bare   0%  veteran on appearance  84%  HARD
   Qi Refini rogue_cultivator       encounter incursion_blood_sc evadable                 entry  56%  peak  92%  talisman  90%  bare   0%  veteran on appearance  95%  OK
   Qi Refini rogue_cultivator       encounter marsh_corpse_refin evadable                 entry  56%  peak  92%  talisman  90%  bare   0%  veteran on appearance  95%  OK
   Qi Refini rogue_cultivator       encounter wild_rogue         evadable                 entry  56%  peak  92%  talisman  90%  bare   0%  veteran on appearance  95%  OK
   Qi Refini salt_road_captain      bounty salt_road_captain_bou evadable                 entry 100%  peak 100%  talisman 100%  bare  10%  veteran on appearance 100%  TRIVIAL
   Qi Refini sect_senior_tester     choice village_sect_senior_t forced                   entry 100%  peak 100%  talisman 100%  bare   4%  veteran on appearance 100%  TRIVIAL
-  Qi Refini stone_ape              bounty ridge_stone_ape_bount evadable                 entry   0%  peak  77%  talisman   3%  bare   0%  veteran on appearance   0%  HARD
+  Qi Refini stone_ape              bounty ridge_stone_ape_bount evadable                 entry  45%  peak  77%  talisman  81%  bare   0%  veteran on appearance  70%  HARD
   Qi Refini stone_ape              encounter mountain_ape       evadable                 entry  72%  peak  77%  talisman  92%  bare   0%  veteran on appearance  84%  OK
   Qi Refini sword_mound_shade      trial sword_mound_traveller  forced                   entry   1%  peak  93%  talisman  22%  bare   0%  veteran on appearance   5%  HARD
   Qi Refini tournament_contender   choice tournament_bout/Enter forced                   entry  63%  peak 100%  talisman  97%  bare   0%  veteran on appearance  97%  OK
@@ -980,7 +980,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio bandit_chieftain       mission bleed_the_chieftain  forced                   entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
   Foundatio bandit_chieftain       mission break_bandit_chiefta forced                   entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
   Foundatio bandit_chieftain       mission guard_chieftain_road forced                   entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
-  Foundatio blood_eyed_wolf        bounty blood_eyed_wolf_bount evadable                 entry  29%  peak  94%  talisman  95%  bare   0%  veteran on appearance  97%  HARD
+  Foundatio blood_eyed_wolf        bounty blood_eyed_wolf_bount evadable                 entry  64%  peak  94%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio blood_eyed_wolf        choice rival_cornered_by_bea forced                   entry  29%  peak  94%  talisman  95%  bare   0%  veteran on appearance  97%  HARD
   Foundatio blood_eyed_wolf        encounter marsh_blood_eyed_w evadable                 entry  64%  peak  94%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio blood_inner_reaver_chief contest blood_lotus_sect inn evadable                 entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
@@ -1009,7 +1009,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio demonic_cultivator     mission silence_a_talebearer forced                   entry  69%  peak  95%  talisman  98%  bare   0%  veteran on appearance  98%  OK
   Foundatio demonic_cultivator     realm sunken_sword_tomb floo forced                   entry  32%  peak  95%  talisman  93%  bare   0%  veteran on appearance  92%  HARD
   Foundatio drowned_venom_husk     encounter drowned_venom_husk evadable                 entry  69%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
-  Foundatio drowned_yin_ghost      bounty drowned_yin_ghost_bou evadable                 entry  18%  peak  83%  talisman  78%  bare   0%  veteran on appearance  92%  HARD
+  Foundatio drowned_yin_ghost      bounty drowned_yin_ghost_bou evadable                 entry  36%  peak  83%  talisman  94%  bare   0%  veteran on appearance  98%  HARD
   Foundatio drowned_yin_ghost      encounter marsh_drowned_yin_ evadable                 entry  70%  peak  83%  talisman  99%  bare   0%  veteran on appearance 100%  OK
   Foundatio flame_tailed_fox       encounter wild_flame_fox     evadable                 entry  48%  peak  89%  talisman  96%  bare   0%  veteran on appearance 100%  HARD
   Foundatio grey_fang_alpha        contest blood_lotus_sect inn evadable                 entry  57%  peak  98%  talisman  96%  bare   0%  veteran on appearance  97%  OK
@@ -1049,13 +1049,14 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio star_vault_warden      realm fallen_star_vault floo forced                   entry   0%  peak   0%  talisman   0%  bare   0%  veteran on appearance   0%  UNBEATABLE
   Foundatio stone_hide_boar_king   bounty stone_hide_boar_king_ evadable                 entry  70%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
   Foundatio stone_hide_boar_king   encounter forest_boar_king   evadable                 entry  70%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
+  Foundatio sword_madman           bounty sword_madman_bounty   evadable                 entry  46%  peak  46%  talisman  93%  bare   0%  veteran on appearance  99%  HARD
   Foundatio sword_madman           encounter wild_sword_madman  evadable                 entry  46%  peak  46%  talisman  93%  bare   0%  veteran on appearance  99%  HARD
   Foundatio sword_madman           realm fallen_star_vault floo forced                   entry   3%  peak  46%  talisman  49%  bare   0%  veteran on appearance  70%  HARD
   Foundatio thunder_horn_ram       great roamer myriad_peaks_ri evadable                 entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
   Foundatio tournament_champion    choice tournament_final/Chal forced                   entry  13%  peak  74%  talisman  74%  bare   0%  veteran on appearance  78%  HARD
   Foundatio vengeful_sect_elder    encounter wounded_traveller_ evadable                 entry   1%  peak  50%  talisman  42%  bare   0%  veteran on appearance  55%  HARD
   Core Form azure_grand_elder_shadow trial azure_cloud_sect rank  forced                   entry  65%  peak  96%  talisman  99%  bare   0%  veteran on appearance 100%  OK
-  Core Form black_iron_bear_king   bounty black_iron_bear_king_ evadable                 entry  24%  peak  90%  talisman  73%  bare   0%  veteran on appearance 100%  HARD
+  Core Form black_iron_bear_king   bounty black_iron_bear_king_ evadable                 entry  41%  peak  90%  talisman  90%  bare   0%  veteran on appearance 100%  HARD
   Core Form black_iron_bear_king   choice ridge_cracked_beast_w forced                   entry  24%  peak  90%  talisman  73%  bare   0%  veteran on appearance 100%  HARD
   Core Form black_iron_bear_king   encounter mountain_bear_king evadable                 entry  41%  peak  90%  talisman  90%  bare   0%  veteran on appearance 100%  HARD
   Core Form black_iron_bear_king   mission tear_bear_kings_hear forced                   entry  71%  peak  90%  talisman  96%  bare   0%  veteran on appearance 100%  OK
@@ -1074,6 +1075,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Core Form jade_python            choice marsh_jade_python_nes forced                   entry  75%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Core Form jade_python            encounter wild_python_lair   evadable                 entry  75%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Core Form jade_python_great      mission slay_jade_python     forced                   entry  54%  peak  99%  talisman  96%  bare   0%  veteran on appearance 100%  OK
+  Core Form mire_serpent           bounty mire_serpent_bounty   evadable                 entry  65%  peak 100%  talisman  98%  bare   0%  veteran on appearance 100%  OK
   Core Form mire_serpent           choice marsh_lantern_in_the_ forced                   entry  65%  peak 100%  talisman  98%  bare   0%  veteran on appearance 100%  OK
   Core Form mire_serpent           choice marsh_mire_serpent_wa forced                   entry  65%  peak 100%  talisman  98%  bare   0%  veteran on appearance 100%  OK
   Core Form mire_serpent           choice marsh_serpent_nest/Dr forced                   entry  65%  peak 100%  talisman  98%  bare   0%  veteran on appearance 100%  OK
@@ -1085,12 +1087,12 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Core Form nether_ghost_king      encounter ruins_ghost_king   evadable                 entry  52%  peak  52%  talisman  95%  bare   0%  veteran on appearance 100%  OK
   Core Form nether_ghost_king      mission seal_ghost_king      forced                   entry  52%  peak  52%  talisman  95%  bare   0%  veteran on appearance 100%  OK
   Core Form nether_ghost_king      realm drowned_yin_palace flo forced                   entry   5%  peak  52%  talisman  38%  bare   0%  veteran on appearance 100%  HARD
+  Core Form storm_wildcat          bounty storm_wildcat_bounty  evadable                 entry  62%  peak 100%  talisman  98%  bare   0%  veteran on appearance 100%  OK
   Core Form storm_wildcat          choice ridge_storm_wildcat_d forced                   entry  62%  peak 100%  talisman  98%  bare   0%  veteran on appearance 100%  OK
   Core Form storm_wildcat          choice wild_wildcat_den/Face forced                   entry  62%  peak 100%  talisman  98%  bare   0%  veteran on appearance 100%  OK
   Core Form storm_wildcat          roamer myriad_peaks_ridge    evadable                 entry  62%  peak 100%  talisman  98%  bare   0%  veteran on appearance 100%  OK
-  Core Form sword_madman           bounty sword_madman_bounty   evadable                 entry 100%  peak 100%  talisman 100%  bare  73%  veteran on appearance 100%  TRIVIAL
   Core Form thunder_patriarch_puppet trial thunder_patriarch_seat forced                   entry  52%  peak  99%  talisman  95%  bare   0%  veteran on appearance 100%  OK
-  Core Form thunderwing_roc        bounty thunderwing_roc_bount evadable                 entry  30%  peak  92%  talisman  90%  bare   0%  veteran on appearance 100%  HARD
+  Core Form thunderwing_roc        bounty thunderwing_roc_bount evadable                 entry  60%  peak  92%  talisman  97%  bare   0%  veteran on appearance 100%  OK
   Core Form thunderwing_roc        encounter mountain_thunderwi evadable                 entry  60%  peak  92%  talisman  97%  bare   0%  veteran on appearance 100%  OK
   Core Form thunderwing_roc        mission escort_roc_feather   forced                   entry  60%  peak  92%  talisman  97%  bare   0%  veteran on appearance 100%  OK
   Core Form thunderwing_roc        realm drowned_yin_palace flo forced                   entry  30%  peak  92%  talisman  90%  bare   0%  veteran on appearance 100%  HARD
@@ -1375,7 +1377,7 @@ flagged: 0
 Peak curve, 100 fights per foe. Typical player vs the realm's own foes at their data stage.
   realm                      foes  Early   Peak  | player hp/atk/def at Peak | plain foe hp/atk/def at Peak | training atk/def/hp
   foundation_establishment     40   32%   96%  |  1133/ 283/ 202 |  1053/ 257/ 187 | 10/10/40
-  core_formation               19   49%   99%  |  3891/ 953/ 727 |  3580/ 878/ 667 | 13/13/52
+  core_formation               18   49%   99%  |  3891/ 953/ 727 |  3580/ 878/ 667 | 13/13/52
   nascent_soul                  8   41%   98%  | 13087/3219/2562 | 12004/2948/2317 | 16/16/64
   soul_formation                6   31%   91%  | 41397/10194/8261 | 39803/9793/7898 | 19/19/76
   void_refinement               6    8%   76%  | 123531/30411/24688 | 130783/32222/26536 | 22/22/88
@@ -1511,19 +1513,19 @@ Best gathering anywhere for this realm: qingshi_village at 5.3 stones/week (a bo
 
 Bounty-hunter sim: 10 seeds, 12 months, Core Formation layer 1, sword_madman_bounty in fallen_star_market (reward 100 stones)
   seed  bounties  hunt weeks  stones  stones/month  injuries  lives spent
-     1         3          13     300          25.0         0            0
-     2         3           5     300          25.0         0            0
-     3         3          10     300          25.0         0            0
-     4         3           5     300          25.0         0            0
-     5         3          14     300          25.0         2            0
-     6         3           8     300          25.0         0            0
-     7         3           9     300          25.0         1            0
-     8         3          14     300          25.0         0            0
-     9         3           7     300          25.0         0            0
-    10         3          10     300          25.0         0            0
-Hunt weeks per bounty claimed: 3.2; fights won 31, lost 5 (86% won)
-Gathering in fallen_star_market: 1.8 stones/week (best place). One bounty = 56.18 weeks of gather income; a week hunting earns 31.6 stones.
-Best gathering anywhere for this realm: myriad_peaks_ridge at 5.6 stones/week (a bounty week earns 5.6x that).
+     1         0           0       0           0.0         0            0
+     2         0           0       0           0.0         0            0
+     3         0           0       0           0.0         0            0
+     4         0           0       0           0.0         0            0
+     5         0           0       0           0.0         0            0
+     6         0           0       0           0.0         0            0
+     7         0           0       0           0.0         0            0
+     8         0           0       0           0.0         0            0
+     9         0           0       0           0.0         0            0
+    10         0           0       0           0.0         0            0
+Hunt weeks per bounty claimed: 0.0; fights won 0, lost 0 (0% won)
+Gathering in fallen_star_market: 1.8 stones/week (best place). One bounty = 56.18 weeks of gather income; a week hunting earns 10000.0 stones.
+Best gathering anywhere for this realm: myriad_peaks_ridge at 5.6 stones/week (a bounty week earns 1779.2x that).
 
 
 ## fishing (Novice/Angler/Old Hand, 100 trips per cell)
@@ -1743,53 +1745,53 @@ Hints player: 520 weeks, 49 meditated with nothing to act on (0 of them preparin
 Quiet stretches, hints policy, 10 seeds, 1095 days
   seed  1:  55 new days, longest stretch 259 days
   seed  1 realm.stage at day: { 365: "1.6", 730: "2.0" }
-  [SECT-036] day 999: trial odds 96 in 100
-  seed  2:  89 new days, longest stretch  56 days
+  [SECT-036] day 761: trial odds 96 in 100
+  seed  2: 123 new days, longest stretch  56 days
   seed  2 realm.stage at day: { 365: "1.8", 730: "2.0" }
-  seed  3:  88 new days, longest stretch  72 days
-  seed  3 realm.stage at day: { 365: "1.5", 730: "1.8", 1095: "2.0" }
+  seed  3:  74 new days, longest stretch 196 days
+  seed  3 realm.stage at day: { 365: "1.5", 730: "1.8" }
   [SECT-036] day 882: trial odds 96 in 100
-  seed  4: 117 new days, longest stretch  79 days
+  seed  4: 123 new days, longest stretch  79 days
   seed  4 realm.stage at day: { 365: "1.5", 730: "1.8" }
-  [SECT-036] day 962: trial odds 100 in 100
-  seed  5:  87 new days, longest stretch  69 days
+  [SECT-036] day 703: trial odds 98 in 100
+  seed  5: 116 new days, longest stretch  69 days
   seed  5 realm.stage at day: { 365: "2.0", 730: "2.0" }
   [SECT-036] day 777: trial odds 100 in 100
-  seed  6: 120 new days, longest stretch  66 days
+  seed  6: 133 new days, longest stretch  66 days
   seed  6 realm.stage at day: { 365: "1.5", 730: "1.8" }
-  seed  7:  73 new days, longest stretch 140 days
+  seed  7: 101 new days, longest stretch 140 days
   seed  7 realm.stage at day: { 365: "1.7", 730: "2.0" }
-  [SECT-036] day 992: trial odds 100 in 100
-  seed  8:  89 new days, longest stretch  48 days
+  [SECT-036] day 747: trial odds 100 in 100
+  seed  8: 122 new days, longest stretch  48 days
   seed  8 realm.stage at day: { 365: "2.0", 730: "2.0" }
   seed  9:  58 new days, longest stretch 175 days
   seed  9 realm.stage at day: { 365: "1.5", 730: "2.0" }
   [SECT-036] day 637: trial odds 98 in 100
-  seed 10: 114 new days, longest stretch  70 days
+  seed 10: 134 new days, longest stretch  70 days
   seed 10 realm.stage at day: { 365: "1.8", 730: "2.0" }
-SIM-015 sect: 369 sect months over 10 seeds, 1 stipends skipped for missed duty (duty met 368 months); realms at end: ["2.0", "2.0", "2.0", "2.0", "2.1", "2.0", "2.0", "2.0", "2.0", "2.0"]
-Stretch (days between new things): median 7, max 259; median of per-seed medians 7, of per-seed maxes 72
-New days per month (median over seeds): 8 7 6 4 2 1 0 1 2 2 2 2 2 2 2 3 2 3 3 3 2 2 2 1 2 2 3 2 2 3 3 3 2 3 1 0 0
+SIM-015 sect: 369 sect months over 10 seeds, 5 stipends skipped for missed duty (duty met 364 months); realms at end: ["2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0"]
+Stretch (days between new things): median 6, max 259; median of per-seed medians 6, of per-seed maxes 79
+New days per month (median over seeds): 8 7 6 4 2 1 0 1 2 2 2 2 2 2 4 4 3 4 3 3 4 2 3 3 2 3 4 4 4 4 3 3 3 3 4 0 0
   longest 1: seed 1, days 792-1051 (259 days), months 27-36, actions: meditate,explore,meditate_goal,contest,spar
-  longest 2: seed 1, days 617-792 (175 days), months 21-27, actions: meditate,explore,friend_meditate,breakthrough,meditate_goal,spar
-  longest 3: seed 9, days 870-1045 (175 days), months 30-35, actions: meditate,explore,spar,meditate_goal
+  longest 2: seed 3, days 795-991 (196 days), months 27-34, actions: meditate,explore,lecture,breakthrough,contest,meditate_goal
+  longest 3: seed 1, days 617-792 (175 days), months 21-27, actions: meditate,explore,friend_meditate,breakthrough,meditate_goal,spar
 
-Hints player: 1480 weeks, 130 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 249, "sect_report": 10, "contest": 31, "teacher": 10, "meditate_goal": 461, "lecture": 130, "friend_meditate": 84, "unseal": 30, "spar": 95, "practise": 84, "heal": 15, "home_call": 5, "congratulate": 16, "outing": 6, "trial": 6, "use_item": 1, "heal_far": 8, "armor": 2, "breakthrough": 1, "invite": 3, "mate_outing": 1, "lend": 4 }
-  unactionable x342: Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
-  unactionable x53: Qingshi (Nd): task, Land N Silver Carp
+Hints player: 1480 weeks, 124 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 278, "sect_report": 10, "contest": 30, "teacher": 10, "meditate_goal": 343, "lecture": 189, "friend_meditate": 103, "unseal": 30, "spar": 103, "practise": 84, "heal": 17, "home_call": 3, "congratulate": 18, "outing": 8, "invite": 7, "trial": 6, "armor": 6, "use_item": 1, "heal_far": 6, "mate_outing": 3, "lend": 4 }
+  unactionable x323: Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
+  unactionable x79: Qingshi (Nd): task, Land N Silver Carp
+  unactionable x61: Goal: Rank N (Core Disciple) in Azure
   unactionable x52: Home to Qingshi (Nd): Winter: Ice Perch
   unactionable x49: Goal: Finish a mission for an Inner Disciple at the Azure Cloud Hall m
-  unactionable x34: Bai Qingwu would join the Azure Cloud Sect
-  acted x375: Goal: Reach Foundation Establishment Middle: meditate, about N years, 
-  acted x120: Lecture at the Azure Cloud Hall: this
+  acted x276: Goal: Reach Foundation Establishment Middle: meditate, about N years, 
+  acted x179: Lecture at the Azure Cloud Hall: this
+  acted x103: Sit with Bai Qingwu
   acted x89: Spar with Bai Qingwu here to train
-  acted x84: Sit with Bai Qingwu
   acted x74: Practise Rippling Moon Sword Art on
 
 Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days / qi gained per activity
   seed  1: cultivate 377/18399, travel 32/40, fights 21/120, chores/work 38/60, lend/social 39/2426, crafting 1/0, injured/resting 6/0, practise 56/0, breakthrough 14/0, events/waiting 19/15 | days at QR peak 5
   seed  2: cultivate 222/20282, travel 10/0, fights 15/0, chores/work 37/0, lend/social 25/2078, crafting 1/0, injured/resting 3/0, practise 49/0, breakthrough 28/0, events/waiting 0/0 | days at QR peak 11
-  seed  3: cultivate 562/23106, travel 126/200, fights 16/520, chores/work 49/260, lend/social 69/4262, crafting 1/0, injured/resting 9/0, practise 70/0, breakthrough 56/0, events/waiting 58/15 | days at QR peak 25
+  seed  3: cultivate 476/21407, travel 46/160, fights 10/320, chores/work 44/160, lend/social 55/3327, crafting 1/0, injured/resting 6/0, practise 70/0, breakthrough 42/0, events/waiting 38/15 | days at QR peak 15
   seed  4: cultivate 522/18987, travel 20/80, fights 46/1760, chores/work 162/800, lend/social 43/2032, crafting 1/0, injured/resting 3/0, practise 63/0, breakthrough 21/0, events/waiting 1/20 | days at QR peak 4
   seed  5: cultivate 122/17060, travel 10/0, fights 15/120, chores/work 38/60, lend/social 17/867, crafting 1/0, injured/resting 3/0, practise 49/0, breakthrough 14/0, events/waiting 0/0 | days at QR peak 2
   seed  6: cultivate 434/15482, travel 10/0, fights 33/2600, chores/work 178/560, lend/social 41/2179, crafting 1/0, injured/resting 3/0, practise 63/0, breakthrough 14/0, events/waiting 0/0 | days at QR peak 3
@@ -1797,10 +1799,10 @@ Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days 
   seed  8: cultivate 186/15605, travel 24/0, fights 16/720, chores/work 38/60, lend/social 21/2217, crafting 1/0, injured/resting 3/0, practise 56/0, breakthrough 21/0, events/waiting 3/0 | days at QR peak 8
   seed  9: cultivate 501/20249, travel 10/0, fights 21/320, chores/work 43/160, lend/social 45/2296, crafting 1/0, injured/resting 6/0, practise 63/0, breakthrough 21/0, events/waiting 19/15 | days at QR peak 8
   seed 10: cultivate 272/19661, travel 10/0, fights 25/1560, chores/work 102/360, lend/social 28/1527, crafting 1/0, injured/resting 3/0, practise 63/0, breakthrough 28/0, events/waiting 0/0 | days at QR peak 8
-  medians (days/qi): cultivate 377/19661, travel 10/0, fights 21/520, chores/work 48/160, lend/social 39/2217, crafting 1/0, injured/resting 3/0, practise 63/0, breakthrough 21/0, events/waiting 3/15; days at QR peak 8
-  Foundation day (hints player): median 603, worst 1016, reached 10/10 seeds
-  Foundation day spread: mean 615, p25 390, p75 777
-  Foundation day per seed: 603, 390, 1016, 882, 269, 777, 585, 369, 730, 532
+  medians (days/qi): cultivate 377/19661, travel 10/0, fights 21/400, chores/work 44/160, lend/social 39/2217, crafting 1/0, injured/resting 3/0, practise 63/0, breakthrough 21/0, events/waiting 3/15; days at QR peak 8
+  Foundation day (hints player): median 603, worst 882, reached 10/10 seeds
+  Foundation day spread: mean 592, p25 390, p75 777
+  Foundation day per seed: 603, 390, 788, 882, 269, 777, 585, 369, 730, 532
 
 
 ## sect year (hints player, seeds 1-3, 730 days)
@@ -1812,12 +1814,12 @@ Sect year: azure_cloud_sect (home azure_peak), hints player, 730 days
        goal rows (day after joining, month-end check): perk 416, rank_mission never, realm never, contribution 544  | top hint: Today in Azure Peak: Azure Pine Needles and Morning Dew Grass by the path.
   [SECT-036] day 602: trial odds 82 in 100
        contests (SIM-093): joined d30, entered on days [84, 439], rounds won 4/5, worst-round odds in 100 at entry [0, 100], rank 1 on day 411 after joining
-  2          53         5        25         2385         0         0        25/0       116      30
+  2          53         5        29         2580         0         0        25/0       116      30
        goal rows (day after joining, month-end check): realm 509, contribution never  | top hint: Home to Qingshi (10d): Spring task: Gather 3 Village Mugwort
   [SECT-036] day 657: trial odds 100 in 100
        contests (SIM-093): joined d30, entered on days [84, 426], rounds won 3/4, worst-round odds in 100 at entry [0, 100], rank 1 on day 398 after joining
-  3          53        10        26         2600         0         0        25/0       102      30
-       goal rows (day after joining, month-end check): realm 627, contribution 529  | top hint: Home to Qingshi (10d): Spring task: Gather 3 Village Mugwort
+  3          53        12        30         2795         0         0        25/0       102      30
+       goal rows (day after joining, month-end check): realm 627, contribution 529  | top hint: At this pace you die before Core Formation: ~260 yrs needed, 235 left
   first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [423, 441, 428]
   rank 1 (contest champion): 3/3 seeds, median day after joining 398, days [361, 411, 398]
 
@@ -1841,7 +1843,7 @@ Sect year: myriad_treasure_pavilion (home fallen_star_market), hints player, 730
   1          57        13        35         2610         0         1        25/0       144      30
        goal rows (day after joining, month-end check): perk 598, realm never, contribution 550  | top hint: Your sect treasury hands out the Golden Abacus Method (qi x1.8, yours x1.0) for 650 contribution (you have 2350). Claim it at the sect treasury and learn it there.
        contests (SIM-093): joined d30, entered on days [244, 606], rounds won 2/3, worst-round odds in 100 at entry [0, 100], rank 1 on day 577 after joining
-  2          64        10         8          455         0         0        25/0        32      30
+  2          64        12        13          605         0         0        25/0        32      30
        goal rows (day after joining, month-end check): perk never, rank_mission never, realm never, contribution never  | top hint: Home to Qingshi (10d): Spring task: Gather 3 Village Mugwort
        contests (SIM-093): joined d61, entered on days [246, 601], rounds won 2/4, worst-round odds in 100 at entry [0, 0], rank 1 never
   3          57        18         5          405         0         0        24/0         0      61
@@ -1859,7 +1861,7 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
   qingshi_village sect             11     3     0      0      0     167      0
       met 132 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 132 fights rated <50%: 12, 50-75%: 21, 75-95%: 24, >95%: 75
   misty_forest rogue                7     2     1      0      0     246      0
-      met 115 foes in all, evaded 23; stage by month 3/6/12: 0/0/0; 92 fights rated <50%: 12, 50-75%: 9, 75-95%: 22, >95%: 49
+      met 114 foes in all, evaded 23; stage by month 3/6/12: 0/0/0; 91 fights rated <50%: 12, 50-75%: 9, 75-95%: 22, >95%: 48
   misty_forest sect                16     3     2      1      0     470      0
       met 213 foes in all, evaded 26; stage by month 3/6/12: 0/0/0; 187 fights rated <50%: 22, 50-75%: 5, 75-95%: 33, >95%: 127
   fallen_star_market rogue          2     2     2      0      0      47      0
@@ -1880,8 +1882,8 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
       met 174 foes in all, evaded 14; stage by month 3/6/12: 0/0/0; 160 fights rated <50%: 13, 50-75%: 7, 75-95%: 20, >95%: 120
   median of all runs: won 9 lost 2 fled 1 injuries 0 lives 0 stones 223 stage 0
   runs with no artifact life spent: 117 of 120
-  rated odds of every fight fought (all runs): 1346 fights rated <50%: 194, 50-75%: 131, 75-95%: 241, >95%: 780
-  foe report (fights rated >95%): fog_antler_stag 396, rogue_cultivator 100, mist_shrouded_leopard 80, moon_ridge_elk 64, blood_lotus_raider 38, corpse_refiner_puppets 20, caravan_raider 15, bandit_chieftain 14
+  rated odds of every fight fought (all runs): 1345 fights rated <50%: 194, 50-75%: 131, 75-95%: 241, >95%: 779
+  foe report (fights rated >95%): fog_antler_stag 396, rogue_cultivator 100, mist_shrouded_leopard 80, moon_ridge_elk 64, blood_lotus_raider 38, corpse_refiner_puppets 20, caravan_raider 15, bandit_chieftain 12
   median win share of fought fights: 82%
 
 ## first Foundation Establishment year, fighting sensed threats (seeds 1-10)
@@ -1893,7 +1895,7 @@ First Foundation Establishment year: 10 seeds, sensed threats: fight
   qingshi_village sect             11     3     0      0      0     167      0
       met 132 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 132 fights rated <50%: 12, 50-75%: 21, 75-95%: 24, >95%: 75
   misty_forest rogue                7     2     0      1      0     246      0
-      met 114 foes in all, evaded 8; stage by month 3/6/12: 0/0/0; 106 fights rated <50%: 27, 50-75%: 9, 75-95%: 25, >95%: 45
+      met 113 foes in all, evaded 8; stage by month 3/6/12: 0/0/0; 105 fights rated <50%: 27, 50-75%: 9, 75-95%: 25, >95%: 44
   misty_forest sect                14     5     0      2      0     374      0
       met 210 foes in all, evaded 5; stage by month 3/6/12: 0/0/0; 205 fights rated <50%: 48, 50-75%: 5, 75-95%: 38, >95%: 114
   fallen_star_market rogue          3     4     0      1      0      63      0
@@ -1914,8 +1916,8 @@ First Foundation Establishment year: 10 seeds, sensed threats: fight
       met 173 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 172 fights rated <50%: 24, 50-75%: 5, 75-95%: 23, >95%: 120
   median of all runs: won 8 lost 3 fled 0 injuries 1 lives 0 stones 146 stage 0
   runs with no artifact life spent: 110 of 120
-  rated odds of every fight fought (all runs): 1512 fights rated <50%: 401, 50-75%: 131, 75-95%: 259, >95%: 721
-  foe report (fights rated >95%): fog_antler_stag 376, rogue_cultivator 78, mist_shrouded_leopard 73, moon_ridge_elk 65, blood_lotus_raider 40, corpse_refiner_puppets 17, caravan_raider 15, bandit_chieftain 14
+  rated odds of every fight fought (all runs): 1511 fights rated <50%: 401, 50-75%: 131, 75-95%: 259, >95%: 720
+  foe report (fights rated >95%): fog_antler_stag 376, rogue_cultivator 78, mist_shrouded_leopard 73, moon_ridge_elk 65, blood_lotus_raider 40, corpse_refiner_puppets 17, caravan_raider 15, bandit_chieftain 12
   median win share of fought fights: 73%
 
 ## first Core Formation year (seeds 1-10)
@@ -1927,7 +1929,7 @@ First Core Formation year: 10 seeds, sensed threats: slip away
   qingshi_village sect              1     0     0      0      0      18      0
       met 13 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 13 fights rated <50%: 2, 50-75%: 11, 75-95%: 0, >95%: 0
   misty_forest rogue                4     3     0      0      1    3384      0
-      met 67 foes in all, evaded 8; stage by month 3/6/12: 0/0/0; 59 fights rated <50%: 15, 50-75%: 16, 75-95%: 23, >95%: 5
+      met 68 foes in all, evaded 8; stage by month 3/6/12: 0/0/0; 60 fights rated <50%: 15, 50-75%: 16, 75-95%: 24, >95%: 5
   misty_forest sect                 4     2     0      0      0    2312      0
       met 66 foes in all, evaded 9; stage by month 3/6/12: 0/0/0; 57 fights rated <50%: 11, 50-75%: 22, 75-95%: 20, >95%: 4
   fallen_star_market rogue          1     1     0      0      0      28      0
@@ -1937,9 +1939,9 @@ First Core Formation year: 10 seeds, sensed threats: slip away
   azure_peak rogue                  3     4     0      1      1    2240      0
       met 69 foes in all, evaded 6; stage by month 3/6/12: 0/0/0; 63 fights rated <50%: 20, 50-75%: 22, 75-95%: 16, >95%: 5
   azure_peak sect                   4     2     0      1      0    1908      0
-      met 65 foes in all, evaded 6; stage by month 3/6/12: 0/0/0; 59 fights rated <50%: 16, 50-75%: 16, 75-95%: 23, >95%: 4
+      met 62 foes in all, evaded 5; stage by month 3/6/12: 0/0/0; 57 fights rated <50%: 16, 50-75%: 17, 75-95%: 21, >95%: 3
   withered_bone_marsh rogue         3     4     0      2      0    1281      0
-      met 76 foes in all, evaded 9; stage by month 3/6/12: 0/0/0; 67 fights rated <50%: 23, 50-75%: 9, 75-95%: 33, >95%: 2
+      met 75 foes in all, evaded 9; stage by month 3/6/12: 0/0/0; 66 fights rated <50%: 23, 50-75%: 10, 75-95%: 31, >95%: 2
   withered_bone_marsh sect          5     0     0      0      0    2367      0
       met 74 foes in all, evaded 10; stage by month 3/6/12: 0/0/0; 64 fights rated <50%: 15, 50-75%: 13, 75-95%: 25, >95%: 11
   myriad_peaks_ridge rogue          3     1     0      0      0    3689      0
@@ -1948,8 +1950,8 @@ First Core Formation year: 10 seeds, sensed threats: slip away
       met 34 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 31 fights rated <50%: 7, 50-75%: 8, 75-95%: 11, >95%: 5
   median of all runs: won 2 lost 1 fled 0 injuries 0 lives 0 stones 213 stage 0
   runs with no artifact life spent: 98 of 120
-  rated odds of every fight fought (all runs): 494 fights rated <50%: 118, 50-75%: 167, 75-95%: 166, >95%: 43
-  foe report (fights rated >95%): storm_wildcat 10, jade_python 9, myriad_poison_toad 5, mire_serpent 4, gale_hawk 3, gen_72 1
+  rated odds of every fight fought (all runs): 492 fights rated <50%: 118, 50-75%: 169, 75-95%: 163, >95%: 42
+  foe report (fights rated >95%): storm_wildcat 9, jade_python 9, myriad_poison_toad 5, mire_serpent 4, gale_hawk 3, gen_72 1
   median win share of fought fights: 67%
 
 ## first hour, curious practiser (seeds 1-10, 12 months)
@@ -2067,12 +2069,12 @@ first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_villag
   first_win              10/10              3              3             10             10
   first_friend           10/10             21             21             38             39
   friend_tier2           10/10             24             30             45             61
-  close_friend            8/10            129            144            358            500
-  sworn_friend            8/10            183            210            591            628
-  first_lesson            8/10            129            144            358            500
-  first_friend_scene      9/10             24             27             45             53
+  close_friend            9/10            129            204            358            650
+  sworn_friend            8/10            192            210            591            718
+  first_lesson            9/10            129            204            358            650
+  first_friend_scene     10/10             24            207             45            657
   first_technique        10/10              3              3             10             10
-  first_gear              3/10            144            150            439            441
+  first_gear              4/10            189            255            453            635
   first_breakthrough     10/10             17             30             30             61
   sect_joined            10/10             17             30             30             61
 seed 1 first_win day 10
@@ -2111,9 +2113,9 @@ first hour in presses (hints player, seeds 1-10, 24 months, start withered_bone_
   first_win              10/10              3              3             10             10
   first_friend           10/10             24             24             46             47
   friend_tier2           10/10             30             75             60            181
-  close_friend            8/10            132            138            391            439
-  sworn_friend            6/10            174            204            530            630
-  first_lesson            8/10            132            138            391            439
+  close_friend            8/10            138            159            391            559
+  sworn_friend            6/10            189            204            587            629
+  first_lesson            8/10            138            159            391            559
   first_friend_scene      9/10             30             75             60            181
   first_technique        10/10              3              3             10             10
   first_gear              4/10             48            153            106            446
@@ -2199,12 +2201,12 @@ first hour in presses (hints player, seeds 1-10, 24 months, start azure_peak)
   first_win              10/10              3              3             10             10
   first_friend           10/10             24             24             47             47
   friend_tier2           10/10             30             63             61            143
-  close_friend            8/10            138            150            391            659
-  sworn_friend            5/10            165            198            468            609
-  first_lesson            8/10            138            150            391            659
+  close_friend            7/10            132            150            377            426
+  sworn_friend            4/10            174            222            454            630
+  first_lesson            7/10            132            150            377            426
   first_friend_scene      9/10             30             63             61            143
   first_technique        10/10              3              3             10             10
-  first_gear              3/10             48            168            109            439
+  first_gear              5/10            147            255            426            635
   first_breakthrough     10/10             20             33             40             72
   sect_joined            10/10             20             33             40             72
 seed 1 first_win day 10
@@ -2243,12 +2245,12 @@ first hour in presses (hints player, seeds 1-10, 24 months, start fallen_star_ma
   first_win              10/10              3              3             10             10
   first_friend           10/10             24             24             48             48
   friend_tier2           10/10             30             33             61             71
-  close_friend            4/10            120            138            366            376
-  sworn_friend            4/10            171            186            520            541
-  first_lesson            4/10            120            138            366            376
+  close_friend            6/10            138            165            376            585
+  sworn_friend            6/10            171            210            541            662
+  first_lesson            6/10            138            165            376            585
   first_friend_scene      7/10             27             30             55             62
   first_technique        10/10              3              3             10             10
-  first_gear              4/10            126            138            428            434
+  first_gear              4/10            138            150            428            434
   first_breakthrough     10/10             20             33             40             71
   sect_joined            10/10             20             45             40             91
 seed 1 first_win day 10
@@ -2287,12 +2289,12 @@ first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
   first_win              10/10              3              3             10             10
   first_friend           10/10             24             24             41             41
   friend_tier2           10/10             33             72             60            148
-  close_friend            6/10            120            153            324            576
-  sworn_friend            5/10            180            210            533            651
-  first_lesson            6/10            120            153            324            576
+  close_friend            6/10            120            201            324            661
+  sworn_friend            5/10            186            210            547            651
+  first_lesson            6/10            120            201            324            661
   first_friend_scene      8/10             27             72             48            148
   first_technique        10/10              3              3             10             10
-  first_gear              3/10             45            135             94            441
+  first_gear              5/10            135            249            434            635
   first_breakthrough     10/10             20             33             33             64
   sect_joined            10/10             20             45             33             84
 
@@ -2312,7 +2314,7 @@ Rogue's first season (hints player, seeds 1-10, 180 days, start qingshi_village)
   10        41     55        24      24 azure_cloud_sect                34  lect 83
   Medians: first friend 57 (10/10); first style 73 (10/10); first fair win 24 (10/10); sect joined 24 (10/10); first report 34 (10/10); first lecture 101 (10/10)
   Most-shown hints the player could not act on (all seeds):
-      49 x Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
-      22 x Goal: Claim Manual: Flowing Water Sutra from the treasury (N/N)
-      22 x Season task for Qingshi: Race
+      46 x Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
+      23 x Season task for Qingshi: Race
+      15 x Goal: Reach the Nrd Layer of Qi Refining
 

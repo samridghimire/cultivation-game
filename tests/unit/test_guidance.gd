@@ -9694,6 +9694,9 @@ func test_core_foe_goal_names_a_region_when_here_rates_none() -> void:
 	d.bounties.erase("storm_wildcat_bounty")
 	d.bounties["sword_madman_bounty"]["min_realm"] = "core_formation"
 	d.bounties["sword_madman_bounty"].erase("max_realm")
+	# C-514: the Core bounties now open at stage 1; pin them at the gate as before.
+	for bid: String in ["thunderwing_roc_bounty", "black_iron_bear_king_bounty", "sword_madman_bounty"]:
+		d.bounties[bid].erase("min_stage")
 	var bare := "Win a fight against a Core Formation foe"
 	var c := _fresh()
 	var typical := preload("res://tests/sim/combat_balance.gd").typical_player(d, 3, 0)
