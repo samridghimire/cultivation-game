@@ -4346,7 +4346,7 @@ func _draw_decor(d: Dictionary) -> void:
 					tex = small
 					z = 1.0
 		var sz := tex.get_size() * z
-		draw_texture_rect(tex, Rect2(p - Vector2(sz.x / 2.0, sz.y), sz), false)
+		draw_texture_rect(tex, Rect2(p - Vector2(sz.x / 2.0, sz.y), sz), false, Scenery.grass_tint(_season) if d["kind"] == "grass" else Color.WHITE)
 		return
 	match d["kind"]:
 		"tree":

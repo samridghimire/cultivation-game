@@ -20,7 +20,7 @@ const TREE_KINDS: PackedStringArray = ["round", "pine", "willow", "dead", "bambo
 const MAX_CLUSTERS := 12
 const CLUSTER_RADIUS := 60.0
 ## Decor keys beyond DEFAULTS' counts and colours.
-const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring", "rock_bias"]
+const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring", "rock_bias", "grass_clump"]
 ## map.decor.undergrowth_kinds (GFX-144): weights for what grows under groves (filler kinds; logs always come on top).
 const UNDERGROWTH_KINDS: PackedStringArray = ["fern", "bush", "mushroom", "reed", "stone"]
 const DEFAULT_UNDERGROWTH := {"fern": 6.0, "bush": 4.0}
@@ -39,6 +39,12 @@ const MAX_ROCK_RING := 120.0
 ## kept; any other is kept with ROCK_BIAS_FAR chance (opt-in; 0 = even scatter).
 const MAX_ROCK_BIAS := 300.0
 const ROCK_BIAS_FAR := 0.12
+## map.decor.grass_clump (GFX-432): number of tuft-clump centres (3-7 tufts each, within GRASS_CLUMP_RADIUS), seeded near
+## fences, walls, tree feet and path edges; the rest of the grass budget scatters with GRASS_CLUMP_LONE keep chance.
+const MAX_GRASS_CLUMP := 12
+const GRASS_CLUMP_RADIUS := 34.0
+const GRASS_CLUMP_LONE := 0.15
+const GRASS_ANCHOR_REACH := 70.0
 ## map.decor.rock_clusters (GFX-053): boulder groups of 3-6 rocks in 2-3 sizes, seeded before the scatter.
 const MAX_ROCK_CLUSTERS := 12
 const ROCK_CLUSTER_RADIUS := 45.0
@@ -111,6 +117,17 @@ static func place(region: Dictionary, rng: RandomNumberGenerator) -> Array[Dicti
 				bias_feats = rock_feature_rects(region)
 			for c in clampi(int(cfg.get("rock_clusters", 0)), 0, MAX_ROCK_CLUSTERS):
 				budget -= _place_rock_group(out, cfg, color, budget, size, kind_blocked, spots, rng, bias_feats, bias_reach)
+		if kind == "grass":
+			var clumps := clampi(int(cfg.get("grass_clump", 0)), 0, MAX_GRASS_CLUMP)
+			if clumps > 0:
+				budget -= _place_grass_clumps(out, cfg, color, clumps, budget, size, blocked, spots, rng, grass_anchors(region, out))
+				for i in budget:  # lone tufts: a low keep chance
+					for attempt in TRIES:
+						var lp := Vector2(rng.randf_range(EDGE, size.x - EDGE), rng.randf_range(EDGE, size.y - EDGE))
+						if is_clear(lp, blocked, spots) and rng.randf() < GRASS_CLUMP_LONE:
+							out.append(_decor_item(kind, lp, color, cfg, rng))
+							break
+				continue
 		for i in budget:
 			for attempt in TRIES * (4 if bias_reach > 0.0 else 1):
 				var pos := Vector2(rng.randf_range(EDGE, size.x - EDGE), rng.randf_range(EDGE, size.y - EDGE))
@@ -242,6 +259,62 @@ static func _place_edge_belt(out: Array[Dictionary], cfg: Dictionary, color: Col
 				if is_clear(pos2, blocked, spots):
 					out.append(_decor_item("tree", pos2, color, cfg, rng))
 			y2 += EDGE_STEP
+
+
+## GFX-432: modulate for a pack grass tuft: darker and less saturated in Spring/Summer so it sits on the lawn.
+static func grass_tint(season: String) -> Color:
+	if season == "Spring" or season == "Summer":
+		return Color(0.78, 0.84, 0.74)
+	return Color.WHITE
+
+
+## GFX-432: points grass clumps gather near: tree feet (already placed in `out`), fence/wall/house landmarks and path rect edges.
+static func grass_anchors(region: Dictionary, out: Array[Dictionary]) -> Array[Vector2]:
+	var pts: Array[Vector2] = []
+	for it: Dictionary in out:
+		if it["kind"] == "tree":
+			pts.append(it["pos"] + Vector2(0, 10))
+	var map: Dictionary = region.get("map", {})
+	for lm: Dictionary in map.get("landmarks", []):
+		if not ["fence", "wall", "house", "well"].has(String(lm.get("kind", ""))):
+			continue
+		var pos: Array = lm.get("pos", [0, 0])
+		var sz: Array = lm.get("size", [32, 32])
+		var c := Vector2(float(pos[0]), float(pos[1]))
+		var h := Vector2(float(sz[0]), float(sz[1])) / 2.0
+		for off in [Vector2(-h.x, h.y + 10.0), Vector2(0, h.y + 10.0), Vector2(h.x, h.y + 10.0)]:
+			pts.append(c + off)
+	for p in map.get("paths", []):
+		var r := Rect2(float(p[0]), float(p[1]), float(p[2]), float(p[3]))
+		var x := r.position.x
+		while x < r.end.x:
+			pts.append(Vector2(x, r.position.y - 14.0))
+			pts.append(Vector2(x, r.end.y + 14.0))
+			x += 90.0
+	return pts
+
+
+## GFX-432: `clumps` centres picked from `anchors` (3-7 tufts each); returns how many tufts were placed (<= budget).
+static func _place_grass_clumps(out: Array[Dictionary], cfg: Dictionary, color: Color, clumps: int, budget: int, size: Vector2,
+		blocked: Array[Rect2], spots: Array[Vector2], rng: RandomNumberGenerator, anchors: Array[Vector2]) -> int:
+	var placed := 0
+	for c in clumps:
+		var centre := Vector2(rng.randf_range(EDGE, size.x - EDGE), rng.randf_range(EDGE, size.y - EDGE))
+		if not anchors.is_empty():
+			centre = anchors[rng.randi_range(0, anchors.size() - 1)] + Vector2(rng.randf_range(-GRASS_ANCHOR_REACH, GRASS_ANCHOR_REACH), rng.randf_range(-GRASS_ANCHOR_REACH, GRASS_ANCHOR_REACH)) * 0.5
+		var n := rng.randi_range(3, 7)
+		for t in n:
+			if placed >= budget:
+				return placed
+			for attempt in TRIES:
+				var pos := centre + Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * GRASS_CLUMP_RADIUS
+				if pos.x < EDGE or pos.y < EDGE or pos.x > size.x - EDGE or pos.y > size.y - EDGE:
+					continue
+				if is_clear(pos, blocked, spots):
+					out.append(_decor_item("grass", pos, color, cfg, rng))
+					placed += 1
+					break
+	return placed
 
 
 static func _decor_item(kind: String, pos: Vector2, color: Color, cfg: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
@@ -2385,6 +2458,9 @@ static func validate(data: GameData) -> PackedStringArray:
 			elif key == "rock_ring":
 				if not (decor[key] is float or decor[key] is int) or float(decor[key]) < 0.0 or float(decor[key]) > MAX_ROCK_RING:
 					errors.append("Region '%s' map.decor.rock_ring must be 0-%d" % [region["id"], int(MAX_ROCK_RING)])
+			elif key == "grass_clump":
+				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 0 or int(decor[key]) > MAX_GRASS_CLUMP:
+					errors.append("Region '%s' map.decor.grass_clump must be 0-%d" % [region["id"], MAX_GRASS_CLUMP])
 			elif key == "rock_bias":
 				if not (decor[key] is float or decor[key] is int) or float(decor[key]) < 0.0 or float(decor[key]) > MAX_ROCK_BIAS:
 					errors.append("Region '%s' map.decor.rock_bias must be 0-%d" % [region["id"], int(MAX_ROCK_BIAS)])

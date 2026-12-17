@@ -1502,3 +1502,24 @@ func test_cave_mouth_arch_inside_block() -> void:
 	var arch := RidgeArt.cave_mouth_arch(88.0, 48.0, 60.0)[0] as PackedVector2Array
 	for p in arch:
 		assert_true(absf(p.x) <= 44.0 and p.y <= 60.0 and p.y >= 60.0 - 48.0, "arch point inside block")
+
+func test_grass_clumps_gather_tufts() -> void:  # GFX-432
+	var r: Dictionary = data().regions.get("qingshi_village", {})
+	assert_true(not r.is_empty() and float(r["map"]["decor"].get("grass_clump", 0)) > 0.0, "qingshi uses grass_clump")
+	var tufts: Array[Vector2] = []
+	for it in Scenery.place(r, seeded_rng(7)):
+		if it["kind"] == "grass":
+			tufts.append(it["pos"])
+	assert_true(tufts.size() >= 20)
+	var near := 0
+	for i in tufts.size():
+		for j in tufts.size():
+			if i != j and tufts[i].distance_to(tufts[j]) <= 45.0:
+				near += 1
+				break
+	assert_true(float(near) / float(tufts.size()) >= 0.6, "clumped tufts: %d of %d" % [near, tufts.size()])
+	assert_eq(Scenery.grass_tint("Winter"), Color.WHITE)
+	assert_true(Scenery.grass_tint("Spring").v < 0.9)
+	var bad := GameData.new()
+	bad.regions = {"bad": {"id": "bad", "map": {"decor": {"grass_clump": 99}}}}
+	assert_eq(Scenery.validate(bad).size(), 1)
