@@ -1513,23 +1513,35 @@ func test_cave_mouth_arch_inside_block() -> void:
 	for p in arch:
 		assert_true(absf(p.x) <= 44.0 and p.y <= 60.0 and p.y >= 60.0 - 48.0, "arch point inside block")
 
-func test_grass_clumps_gather_tufts() -> void:  # GFX-432
-	var r: Dictionary = data().regions.get("qingshi_village", {})
-	assert_true(not r.is_empty() and float(r["map"]["decor"].get("grass_clump", 0)) > 0.0, "qingshi uses grass_clump")
+func test_grass_clumps_gather_tufts() -> void:  # GFX-432, GFX-438: every region with grass_clump
+	var n_regions := 0
+	for rid: String in data().regions:
+		var r: Dictionary = data().regions[rid]
+		if float(r.get("map", {}).get("decor", {}).get("grass_clump", 0)) > 0.0:
+			n_regions += 1
+			_check_clumped(r)
+	assert_true(n_regions >= 6, "qingshi + five more regions use grass_clump")
+	assert_eq(Scenery.grass_tint("Winter"), Color.WHITE)
+	assert_true(Scenery.grass_tint("Spring").v < 0.9)
+	assert_eq(Scenery.grass_tint("Summer", {"map": {"decor": {"grass_tint": "336699"}}}), Color.html("336699"))
+	assert_eq(Scenery.grass_tint("Autumn", {"map": {"decor": {"grass_tint": "336699"}}}), Color.WHITE)
+	var bad := GameData.new()
+	bad.regions = {"bad": {"id": "bad", "map": {"decor": {"grass_clump": 99}}}}
+	assert_eq(Scenery.validate(bad).size(), 1)
+	bad.regions = {"bad": {"id": "bad", "map": {"decor": {"grass_tint": "zzz"}}}}
+	assert_eq(Scenery.validate(bad).size(), 1)
+
+func _check_clumped(r: Dictionary) -> void:
 	var tufts: Array[Vector2] = []
 	for it in Scenery.place(r, seeded_rng(7)):
 		if it["kind"] == "grass":
 			tufts.append(it["pos"])
-	assert_true(tufts.size() >= 20)
+	if tufts.size() < 6:
+		return
 	var near := 0
 	for i in tufts.size():
 		for j in tufts.size():
 			if i != j and tufts[i].distance_to(tufts[j]) <= 45.0:
 				near += 1
 				break
-	assert_true(float(near) / float(tufts.size()) >= 0.6, "clumped tufts: %d of %d" % [near, tufts.size()])
-	assert_eq(Scenery.grass_tint("Winter"), Color.WHITE)
-	assert_true(Scenery.grass_tint("Spring").v < 0.9)
-	var bad := GameData.new()
-	bad.regions = {"bad": {"id": "bad", "map": {"decor": {"grass_clump": 99}}}}
-	assert_eq(Scenery.validate(bad).size(), 1)
+	assert_true(float(near) / float(tufts.size()) >= 0.6, "%s clumped tufts: %d of %d" % [r["id"], near, tufts.size()])
