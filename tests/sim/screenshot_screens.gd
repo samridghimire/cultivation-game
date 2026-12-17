@@ -6,6 +6,7 @@ extends SceneTree
 ## PNGs go to user://screenshots/screens/<name>.png (OUT_DIR). Never writes saves.
 ## GFX-343: `-- --fight-look=cave` (or ruins, reeds, river...) also sets the explore place's look for the encounter card (encounter_<id>_<look>.png).
 ## WU-720: `-- --injury=<id>` (default damaged_meridians) sets the injury of the treasury_cure_<size> shot (cure tag + cure-first sort).
+## GFX-440: add `-- --season=Winter` to start the fight-region shots on that season.
 ## QA-209: `-- --fight-region=<id>[,<id>]` also shoots combat_report_<id> / encounter_<id> staged in those regions.
 ## WU-116: append `-- --first-hour` for a fresh character in Qingshi Village instead (creation,
 ## intro, Elder Mo, the merchant's shop, exploring, a lost fight, the day-1 journal). Check each PNG
@@ -4228,6 +4229,11 @@ func _build_fight_region_shots(gs: Node, report: Control, _lines: PackedStringAr
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--fight-region="):
 			ids = arg.trim_prefix("--fight-region=").split(",", false)
+	for arg: String in OS.get_cmdline_user_args():  # GFX-440: `--season=Winter` starts the fight shots on that season's first day
+		if arg.begins_with("--season="):
+			var sidx := ["Spring", "Summer", "Autumn", "Winter"].find(arg.substr(9).capitalize())
+			if sidx >= 0:
+				root.get_node("GameClock").total_days = sidx * 3 * Calendar.DAYS_PER_MONTH
 	var fight_look := ""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--fight-look="):
@@ -4249,6 +4255,13 @@ func _build_fight_region_shots(gs: Node, report: Control, _lines: PackedStringAr
 		var home: String = gs.current_region
 		shots.append({"name": "combat_report_" + rid, "open": func() -> void:
 			gs.current_region = rid
+			gs.pending_encounter = ""  # GFX-440: a pending card would draw over the stage
+			var guard := 0
+			while gs.in_dialogue() and guard < 40:  # the season jump can start the rival's first meeting
+				gs.choose_dialogue(0)
+				guard += 1
+			hud.get("_dialogue").close()
+			hud.get("_season_card").close()
 			report.show_fight("Stone Ape", false, short_lines, "", PackedStringArray(), trace, 100, 100), "close": func() -> void:
 			report.close()
 			gs.current_region = home})

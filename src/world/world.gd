@@ -4014,7 +4014,12 @@ func _draw_road(rect: Rect2, base: Color, snowy: bool) -> void:
 			"stub":
 				draw_rect(r, Color("7a5a38").darkened(0.3))
 			"piling":
-				draw_rect(r, Color("2b2118"))
+				if snowy:  # GFX-440: a darker post with a thin ice rim, so it still reads against the snow
+					draw_rect(r.grow(1.0), Color(0.72, 0.84, 0.93, 0.85))
+					draw_rect(r, Color("150e08"))
+					draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(0.93, 0.95, 1.0, 0.9))
+				else:
+					draw_rect(r, Color("2b2118"))
 			"rut", "edge":
 				if str(rmap.get("ground_style", "grass")) in ["grass", "litter"]:
 					continue  # GFX-185: Scenery.dirt_road draws the ruts and verge
