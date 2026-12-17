@@ -9681,8 +9681,7 @@ func test_core_foe_goal_names_a_region_when_here_rates_none() -> void:
 	for f: Dictionary in Guidance.fair_fights(c, d, {}, 10, here):
 		if d.enemies.get(String(f.get("enemy_id", "")), {}).get("realm", "") == "core_formation":
 			rated_here = true
-	if rated_here:
-		return
+	assert_false(rated_here, "precondition: Azure Peak rates no Core foe (data changed? pick another region)")
 	var text := Guidance._foe_goal_text(c, d, {}, here, 10, {}, {}, bare)
 	assert_true(text.begins_with(bare + ": hunt in "), text)
 	assert_true(text.ends_with(")"), text)
