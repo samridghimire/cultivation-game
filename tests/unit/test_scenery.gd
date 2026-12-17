@@ -1545,3 +1545,18 @@ func _check_clumped(r: Dictionary) -> void:
 				near += 1
 				break
 	assert_true(float(near) / float(tufts.size()) >= 0.6, "%s clumped tufts: %d of %d" % [r["id"], near, tufts.size()])
+
+
+## GFX-442: no grass tuft sprite overlaps a terrace bed or field.
+func test_tufts_keep_off_terraces_and_fields() -> void:
+	var region: Dictionary = data().regions["qingshi_village"]
+	var beds := Scenery.bed_rects(region)
+	assert_true(beds.size() >= 1)
+	for seed_value in [1, 2, 3]:
+		for d in Scenery.place(region, seeded_rng(seed_value)):
+			if String(d["kind"]) != "grass":
+				continue
+			var pos: Vector2 = d["pos"]
+			var box := Rect2(pos - Vector2(Scenery.TUFT_HALF_W, Scenery.TUFT_REACH), Vector2(Scenery.TUFT_HALF_W * 2.0, Scenery.TUFT_REACH))
+			for b in beds:
+				assert_false(box.intersects(b), "tuft at %s over a bed" % str(pos))

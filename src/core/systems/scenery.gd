@@ -138,6 +138,47 @@ static func place(region: Dictionary, rng: RandomNumberGenerator) -> Array[Dicti
 	if rows > 0:
 		_place_edge_belt(out, cfg, Color(String(cfg["tree_color"])), rows, size, blocked, spots, rng)
 	spread_dead_trees(out, cfg.get("tree_kinds", {}))
+	return drop_tufts_on_beds(region, out)
+
+
+## GFX-442: a tuft sprite draws up to TUFT_REACH above and TUFT_HALF_W either side of its point; drop tufts whose sprite
+## would overlap a terrace bed (a place tagged "terraces", grown 8 px) or a field landmark.
+const TUFT_REACH: float = 48.0
+const TUFT_HALF_W: float = 24.0
+
+static func bed_rects(region: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for p: Dictionary in region.get("places", []):
+		if (p.get("tags", []) as Array).has("terraces"):
+			var pos: Array = p.get("pos", [0, 0])
+			var sz: Array = p.get("size", [64, 64])
+			var size := Vector2(float(sz[0]), float(sz[1]))
+			out.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - size / 2.0, size).grow(8.0))
+	for lm: Dictionary in region.get("map", {}).get("landmarks", []):
+		if String(lm.get("kind", "")) == "field":
+			var pos: Array = lm["pos"]
+			var sz: Array = lm["size"]
+			var size := Vector2(float(sz[0]), float(sz[1]))
+			out.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - size / 2.0, size))
+	return out
+
+
+static func drop_tufts_on_beds(region: Dictionary, items: Array[Dictionary]) -> Array[Dictionary]:
+	var beds := bed_rects(region)
+	if beds.is_empty():
+		return items
+	var out: Array[Dictionary] = []
+	for d in items:
+		var keep := true
+		if String(d.get("kind", "")) == "grass":
+			var pos: Vector2 = d["pos"]
+			var box := Rect2(pos - Vector2(TUFT_HALF_W, TUFT_REACH), Vector2(TUFT_HALF_W * 2.0, TUFT_REACH))
+			for b in beds:
+				if box.intersects(b):
+					keep = false
+					break
+		if keep:
+			out.append(d)
 	return out
 
 
