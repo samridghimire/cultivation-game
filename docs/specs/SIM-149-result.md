@@ -183,3 +183,14 @@ Middle rogue with the fight goal met and 40 stones (probe, now `test_foundation_
 "Reach Core Formation: about 284 years of meditation (...), then a breakthrough (21 percent)." and "Save for a Core Forming Pill
 (+25 percent): 3000 stones, you have 40 ..." at stages Middle and Late, i.e. the saving line is not suppressed above 15 stones.
 No game-side change was needed; test added.
+
+## Core Formation (SIM-167 subsection, written by SIM-182)
+
+`first_hour_presses.gd -- 2 24 --realm=3 --week-trace`, first weeks of each seed (card line truncated by the sim):
+
+- Seed 1 (qingshi_village, d7-d28): `meditate_goal | Goal: Reach Core Formation Middle: meditate, about 204 years, 5 months...` (top hints: goal, "Spring tasks 0/3: Land a Peach-Blossom Bream...").
+- Seed 2 (qingshi_village, d7-d28): `meditate_goal | Goal: Reach Core Formation Middle: meditate, about 102 years, 1 month...` (same second hint).
+
+The sim truncates the goal line before the parenthesised speed-up clause, so the clause text is covered by the exact-text tests
+(`test_long_core_goal_names_better_qi_spot`, `..._faster_method`, `..._abode`, `..._affordable_qi_pill`). The abode and pill branches
+are reached only when no better spot or method exists; both conditions already require an affordable/reachable offer, so no branch condition changed.

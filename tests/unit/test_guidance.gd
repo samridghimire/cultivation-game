@@ -10033,7 +10033,7 @@ func test_long_core_goal_names_better_qi_spot() -> void:
 	assert_true(clause.contains("meditates x"), clause)
 	assert_true(clause.contains(GameData.plain_name(String(best["name"]))), clause)
 	var text := String(Guidance.core_goals(c, data(), {}, null, 1.0, "qingshi_village")[0]["text"])
-	assert_true(text.ends_with(clause) or text.contains("about"), text)
+	assert_true(text.ends_with(clause), text)
 
 
 func test_long_core_goal_names_faster_method() -> void:
@@ -10051,6 +10051,43 @@ func test_long_core_goal_names_faster_method() -> void:
 		return  # no faster method exists in this data; the spot clause covers the goal
 	var clause := Guidance._long_goal_speedup(c, d, 99.0, "qingshi_village", {}, days)  # density 99: no better spot
 	assert_true(clause.contains(" method is faster: about "), clause)
+
+
+## SIM-182: a data copy with no faster method, so the abode and pill branches are reachable.
+func _no_method_data() -> GameData:
+	var d := GameData.load_from_dir()
+	var c := _core_long()
+	for tech_id: String in d.techniques.keys():
+		if Techniques.is_faster_method(c, d, tech_id):
+			d.techniques.erase(tech_id)
+	return d
+
+
+func test_long_core_goal_names_abode() -> void:
+	var c := _core_long()
+	var d := _no_method_data()
+	var days := _remaining_days(c)
+	var abode_id := Guidance._abode_pick(c, d)
+	assert_true(abode_id != "", "precondition: an abode fits a Core cultivator")
+	var seclusion := float(d.abodes[abode_id].get("qi_density", 1.0))
+	assert_true(seclusion > 1.001, "precondition: it gathers extra qi")
+	var clause := Guidance._long_goal_speedup(c, d, 99.0, "", {}, days)
+	assert_eq(clause, " (%s gathers qi x%s in seclusion: about %s)" % [Abodes.abode_name(d, abode_id), Exploration.format_density(seclusion), Calendar.format_rough(ceili(days / seclusion))])
+
+
+func test_long_core_goal_names_affordable_qi_pill() -> void:
+	var c := _core_long()
+	var d := _no_method_data()
+	c.abode = String(d.abodes.keys()[0])  # housed: no abode clause
+	c.inventory = {"spirit_stone": 5000}
+	var days := _remaining_days(c)
+	var offer := Guidance.qi_pill_offer(c, d, "qingshi_village", {})
+	if offer.is_empty():
+		return  # no pill sold within reach at this realm: the branch correctly stays silent
+	var clause := Guidance._long_goal_speedup(c, d, 99.0, "qingshi_village", {}, days)
+	assert_eq(clause, " (a %s from %s is about %s of meditation each)" % [offer["name"], offer["merchant"], Calendar.format_rough(int(offer["days"]))])
+	c.inventory = {}
+	assert_eq(Guidance._long_goal_speedup(c, d, 99.0, "qingshi_village", {}, days), "", "no stones: nothing to name")
 
 
 func test_short_core_goal_gets_no_speedup_clause() -> void:
