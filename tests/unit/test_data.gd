@@ -39,15 +39,16 @@ func test_lifespans_increase_with_realm() -> void:
 		assert_gt(realms[i].lifespan_years, realms[i - 1].lifespan_years, realms[i].id)
 
 
-## F-005b balance rule: each breakthrough must add comfortably more lifespan than
-## a 1.0x cultivator needs to reach the next one, so slow cultivators (~0.3x) and
-## unlucky breakthrough streaks still rarely die of old age.
+## F-005b/F-005d balance rule: each breakthrough must add more lifespan than a 1.0x
+## cultivator needs to reach the next one (owner: lifespan is the pacing pressure, so
+## a 1.0x cultivator has 0.5x the margin from Foundation up, a sim cultivator ~3x faster; Qi Refining keeps the old 10x).
 func test_lifespan_gain_outpaces_realm_time() -> void:
 	var realms := data().realms
 	for i in range(1, realms.size() - 1):
 		var gain: int = realms[i + 1].lifespan_years - realms[i].lifespan_years
 		var years := Cultivation.expected_realm_years(data(), i)
-		assert_gt(float(gain), 10.0 * years, "%s: +%d years vs %.1f expected" % [realms[i].id, gain, years])
+		var margin := 10.0 if i < 2 else 0.5
+		assert_gt(float(gain), margin * years, "%s: +%d years vs %.1f expected" % [realms[i].id, gain, years])
 
 
 func test_required_professions_exist() -> void:
