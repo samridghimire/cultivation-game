@@ -2784,6 +2784,12 @@ static func orchid_riser_color(season_name: String) -> Color:
 	return Color("4a5260") if season_name == "Winter" else Color("4a3e2c")
 
 
+## GFX-434: the flat bed tone of Qingshi's Herb Slope row `i` (0 = top) by season name: herb-green in Spring/Summer, straw in Autumn,
+## snow in Winter (the orchid beds' tones, a touch earthier), lower rows a shade darker. Always lighter than `orchid_riser_color`.
+static func herb_bed_color(season_name: String, i: int) -> Color:
+	return orchid_bed_color(season_name, i).lerp(Color("8a7a5c"), 0.15 if season_name != "Winter" else 0.0)
+
+
 ## GFX-160: the soil of band `i` on a hillside whose ground colour is `ground`: the ground warmed toward brown and darkened a
 ## little more for each band down (no fixed brown that reads as wood on slate ground); a grey cast in snow.
 static func terrace_earth(ground: Color, i: int, snowy: bool) -> Color:

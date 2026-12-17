@@ -1497,6 +1497,16 @@ func test_orchid_terrace_beds_and_risers() -> void:
 	assert_true(bands.size() >= 3 and bands.size() <= 5, "3-5 stacked beds")
 
 
+## GFX-434: Herb Slope beds are flat per-season tones, clearly lighter than the riser line, and not brown soil dark.
+func test_herb_slope_beds() -> void:
+	for season_name in ["Spring", "Summer", "Autumn", "Winter"]:
+		var riser := Scenery.orchid_riser_color(season_name)
+		for i in 3:
+			assert_true(Scenery.herb_bed_color(season_name, i).get_luminance() - riser.get_luminance() >= 0.2, "%s herb bed %d lighter than riser" % [season_name, i])
+	assert_true(Scenery.herb_bed_color("Spring", 0).g > Scenery.herb_bed_color("Spring", 0).b, "Spring herb beds are green")
+	assert_true(Scenery.herb_bed_color("Winter", 0).get_luminance() > 0.8, "Winter herb beds are white")
+
+
 ## GFX-430: the Cloud-Sword Cave mouth: an opening polygon inside the two-block width and its lower part.
 func test_cave_mouth_arch_inside_block() -> void:
 	var arch := RidgeArt.cave_mouth_arch(88.0, 48.0, 60.0)[0] as PackedVector2Array

@@ -3773,6 +3773,7 @@ func _draw_terraces() -> void:
 		var size := Vector2(float(place["size"][0]), float(place["size"][1]))
 		var r := Rect2(_vec(place["pos"]) - size / 2.0, size).grow(8.0)
 		var winter := GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter"
+		var season_name := String(GroundTiles.ground_season(_season, _region.get("map", {})))  # GFX-434: flat seasonal beds with dark risers, like the orchid terraces
 		var soil := Color("6b5236") if not winter else Color("8c8f94")
 		var lit := Color("b8a37a") if not winter else Color("e8eef4")
 		var rows: int = look["rows"]
@@ -3780,9 +3781,9 @@ func _draw_terraces() -> void:
 			var rh := r.size.y / float(rows)
 			for i in rows:
 				var band := Rect2(r.position.x + float(i) * 6.0, r.position.y + float(i) * rh, r.size.x - float(i) * 12.0, rh)
-				draw_rect(band, soil.darkened(0.15 * float(rows - 1 - i)))
+				draw_rect(band, Scenery.herb_bed_color(season_name, i))
 				draw_rect(Rect2(band.position, Vector2(band.size.x, 3.0)), lit)  # lit stone lip
-				draw_rect(Rect2(band.position.x, band.position.y + 3.0, band.size.x, 3.0), soil.darkened(0.5))  # shadow face
+				draw_rect(Rect2(band.position.x, band.end.y - 2.0, band.size.x, 2.0), Scenery.orchid_riser_color(season_name))  # dark riser line under each bed
 				if look["herbs"]:
 					var x := band.position.x + 8.0
 					while x < band.end.x - 8.0:
