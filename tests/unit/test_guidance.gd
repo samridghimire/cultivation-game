@@ -3357,6 +3357,15 @@ func test_idle_hint_replaces_gather_line() -> void:
 	assert_true(gather, str(fresh))
 
 
+func test_format_duration_rough_and_place_density() -> void:
+	assert_eq("in about " + Calendar.format_duration_rough(14800), "in about 41 years", "long goal")
+	assert_eq("in about " + Calendar.format_duration_rough(400), "in about 13 months", "400 days")
+	assert_eq(Calendar.format_duration_rough(40), "40 days", "short stays exact")
+	assert_eq(Calendar.format_duration_rough(1), "1 day", "singular")
+	assert_eq(Guidance._place_with_density("Cloud-Sea Cliff (5x qi)", 5.0), "Cloud-Sea Cliff (5x qi)", "no doubled multiplier")
+	assert_eq(Guidance._place_with_density("Qingshi Village", 1.0), "Qingshi Village (x1.0)", "plain place keeps its density")
+
+
 func test_stage_goal_hint() -> void:
 	var c := _fresh()
 	c.realm_index = 1
@@ -3364,7 +3373,7 @@ func test_stage_goal_hint() -> void:
 	c.qi = 0.0
 	var line := Guidance.stage_goal_hint(c, data(), "qingshi_village")
 	assert_true(line.begins_with("Goal: Qi Refining 5th Layer in about "), line)
-	assert_true(line.contains(" at ") and line.contains("(x"), line)
+	assert_true(line.contains(" at ") and (line.contains("(x") or line.contains("x qi)")), line)
 	c.qi = data().realms[1].qi_required(3) - 1.0
 	assert_eq(Guidance.stage_goal_hint(c, data(), "qingshi_village"), "", "a near stage needs no goal line")
 	c.qi = 0.0

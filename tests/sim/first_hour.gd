@@ -3495,9 +3495,10 @@ static func _buy_needed_items(gs: Node, c: CharacterData, done: Dictionary, line
 static func _goal_region(data: GameData, line: String) -> String:
 	var at := line.rfind(" at ")
 	var open := line.rfind(" (x")
-	if at < 0 or open < at:
+	if at < 0:
 		return ""
-	var place := line.substr(at + 4, open - at - 4)
+	# SIM-184: a place whose name already ends in "(5x qi)" carries no " (xN)" suffix.
+	var place := line.substr(at + 4, open - at - 4) if open > at else line.substr(at + 4)
 	for id: String in data.regions:
 		var region: Dictionary = data.regions[id]
 		if String(region.get("name", "")) == place:

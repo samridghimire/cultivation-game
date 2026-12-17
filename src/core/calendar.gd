@@ -105,10 +105,15 @@ static func format_duration(days: int) -> String:
 	return "%s and %s" % [", ".join(parts.slice(0, parts.size() - 1)), parts[parts.size() - 1]]
 
 
-## Rough duration for long waits: days under 60, months under 2 years, else years.
-static func format_rough(days: int) -> String:
+## Rough duration for long waits: exact under 60 days, "N months" under 2 years, else "N years" (SIM-184).
+static func format_duration_rough(days: int) -> String:
 	if days < 60:
-		return "%d day%s" % [days, "" if days == 1 else "s"]
+		return Text.count_of(days, "day")
 	if days < 2 * DAYS_PER_YEAR:
-		return "%d months" % roundi(days / float(DAYS_PER_MONTH))
-	return "%d years" % roundi(days / float(DAYS_PER_YEAR))
+		return Text.count_of(roundi(days / float(DAYS_PER_MONTH)), "month")
+	return Text.count_of(roundi(days / float(DAYS_PER_YEAR)), "year")
+
+
+## Older name of format_duration_rough, kept for its many callers.
+static func format_rough(days: int) -> String:
+	return format_duration_rough(days)

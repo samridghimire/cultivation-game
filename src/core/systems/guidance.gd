@@ -2923,7 +2923,14 @@ static func stage_goal_hint(c: CharacterData, data: GameData, region_id: String,
 	var place := String(best["name"])
 	if place == "":
 		place = String(data.regions.get(String(best["region"]), {}).get("name", "a meditation spot"))
-	return "Goal: %s in about %s at %s (x%s)" % [target, Calendar.format_duration(days), place, String.num(float(best["density"]), 1)]
+	return "Goal: %s in about %s at %s" % [target, Calendar.format_duration_rough(days), _place_with_density(place, float(best["density"]))]
+
+
+## SIM-184: "Cloud-Sea Cliff (x5.0)", or the name alone when it already ends in "(5x qi)".
+static func _place_with_density(place: String, density: float) -> String:
+	if place.contains("x qi)"):
+		return place
+	return "%s (x%s)" % [place, String.num(density, 1)]
 
 
 ## GUIDE-305: "Goal: Rank 2 (Inner Disciple) in the Azure Cloud Sect: 140/300 contribution, ~40 days of missions" for a
