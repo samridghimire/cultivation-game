@@ -120,3 +120,24 @@ func test_game_state_buy_with_contribution() -> void:
 	assert_eq(Sects.contribution_balance(c), 50 - int(Sects.shop_entry(c, gs.data, "qi_gathering_pill")["contribution"]))
 	assert_eq(clock.total_days, days, "buying takes no time")
 	gs.end_session()
+
+
+## C-513: Foundation-grade treasury gear is earnable (SIM-173): contribution 1200-1600 for grade 4, and
+## contribution per stone within ~25% of Azure's guard robe (0.81).
+func test_treasury_gear_cost_bands() -> void:
+	var checked: int = 0
+	for sect_id in data().sects:
+		for row in data().sects[sect_id].shop:
+			var item: Dictionary = data().items.get(String(row["item_id"]), {})
+			var equip: Dictionary = item.get("equip", {})
+			if equip.is_empty() or int(equip.get("grade", 0)) < 3:
+				continue
+			var cost: int = int(row["contribution"])
+			var ratio: float = float(cost) / float(maxi(1, int(item.get("price", 1))))
+			assert_true(ratio >= 0.6 and ratio <= 1.02, "%s ratio %.2f" % [row["item_id"], ratio])
+			if int(equip["grade"]) == 3:
+				assert_true(cost >= 600 and cost <= 900, "%s cost %d" % [row["item_id"], cost])
+			else:
+				assert_true(cost >= 1200 and cost <= 1600, "%s cost %d" % [row["item_id"], cost])
+			checked += 1
+	assert_true(checked >= 4, "azure robe, two Blood Lotus pieces, star river sword")
