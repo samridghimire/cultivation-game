@@ -66,3 +66,20 @@ func test_small_court_and_blockers() -> void:
 	assert_gt(a.size(), 1)
 	for p in a:
 		assert_true(p.distance_to(blockers[0]) >= 24.0)
+
+
+func test_flank_columns_never_stand_on_the_hall() -> void:  # GFX-437
+	var hall := Rect2(370, 175, 160, 110)
+	var court := Rect2(372, 175, 156, 190)  # so narrow that the flank x clamps into the hall
+	for p in CourtDrill.positions(court, 6, hall):
+		assert_false(hall.grow(CourtDrill.FLANK_CLEAR - 1.0).has_point(p), "no figure inside the hall footprint")
+
+
+func test_isle_has_water_ring_and_one_bloom() -> void:  # GFX-437
+	var pads := PlaceArt.isle_pads(Vector2(100, 70), 5)
+	assert_true(pads[0].get("water", false))
+	var blooms := 0
+	for p in pads:
+		blooms += 1 if p.get("bloom", false) else 0
+	assert_eq(blooms, 1)
+	assert_eq(pads, PlaceArt.isle_pads(Vector2(100, 70), 5))

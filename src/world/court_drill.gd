@@ -11,6 +11,7 @@ const DOOR_CLEAR := 48.0  ## the free column down to the hall door
 const MIN_GAP := 22.0
 const BLOCKER_CLEAR := 24.0  ## from a person's stand or a place's anchor
 const SLOT := 30.0
+const FLANK_CLEAR := 10.0  ## a flank column keeps this far outside the hall's footprint
 const FLANK_TOP := 36.0  ## first flank slot, below the hall's top edge
 const FORMS: Array[String] = ["sword", "fist", "ledger"]
 
@@ -92,6 +93,8 @@ static func _flank_slots(court: Rect2, hall: Rect2, blockers: Array[Vector2], ta
 	var xs: Array[float] = [hall.position.x - SLOT, hall.end.x + SLOT]
 	for c in 2:
 		var x := clampf(xs[c], court.position.x + EDGE, court.end.x - EDGE)
+		if x > hall.position.x - FLANK_CLEAR and x < hall.end.x + FLANK_CLEAR:  # GFX-437: a clamped column never stands on the hall
+			continue
 		var y := hall.position.y + FLANK_TOP  # GFX-247: heads clear of the hall's name plate
 		while y <= court.end.y - EDGE:
 			var p := Vector2(x, y)

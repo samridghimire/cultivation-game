@@ -187,8 +187,26 @@ static func isle_tufts(size: Vector2, region_id: String, season: String, seed: i
 	return out
 
 
+## GFX-437: the isle's water ring (first entry, {water, c, r}) and lotus pads round it ({c, r}); the last pad is a pale bloom. Seeded.
+static func isle_pads(size: Vector2, seed: int) -> Array[Dictionary]:
+	var h := size / 2.0
+	var out: Array[Dictionary] = [{"water": true, "c": Vector2(0, 3), "r": h * Vector2(0.98, 0.8)}]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed + 31
+	for i in 7:
+		var a := TAU * (float(i) + rng.randf_range(-0.2, 0.2)) / 7.0
+		var rr := Vector2(cos(a) * h.x * 0.82, sin(a) * h.y * 0.66 + 3.0)
+		out.append({"c": rr, "r": Vector2(4.0, 3.0) if i == 3 else Vector2(7.0, 4.5), "bloom": i == 3})
+	return out
+
+
 static func draw_isle(ci: CanvasItem, size: Vector2, region_id: String, season: String, seed: int) -> void:
 	var h := size / 2.0
+	for p: Dictionary in isle_pads(size, seed):  # GFX-437: a water ring with lotus pads, behind the earth
+		if p.get("water", false):
+			ragged_ellipse(ci, p["c"], p["r"], Color("2a3d3a"), seed + 7)
+		else:
+			ragged_ellipse(ci, p["c"], p["r"], Color("4c7a3c") if not p.get("bloom", false) else Color("f1dce6"), seed + 9)
 	ragged_ellipse(ci, Vector2(0, 4), h * Vector2(0.62, 0.5), Color(0.2, 0.15, 0.1, 0.55), seed)
 	ragged_ellipse(ci, Vector2.ZERO, h * Vector2(0.6, 0.48), Color("5a4a30"), seed + 1)
 	ragged_ellipse(ci, Vector2(0, -2), h * Vector2(0.5, 0.38), Color("4f6a3a"), seed + 2)
