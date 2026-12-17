@@ -38,3 +38,20 @@ buy-pill picks, mission extra pay, `Items.pill_useful_now`, `Items.describe_effe
 Meaning in days at 1.0x, density 1: Superior Qi Gathering Pill 400 qi = 400 Foundation days before, 10 qi (~10 days) now;
 Cloud-Mist 5000 qi -> 125; Earth Marrow 40000 -> ~1068 Core qi (~222 Core days at 4.8/day, above the ~60-day floor, no data change).
 Not measured this run: the `simulate_life.gd` / sect-year before/after numbers. `balance.sh --check` ran (see the commit's Follow-ups).
+
+## SIM-177: pacing from Nascent Soul up
+
+`simulate_life.gd -- 100 1.0 1 real`, avg age a realm is reached (survivors only), before -> after; "share" = years spent in the realm / its lifespan cap.
+
+| Realm | Before | After | Years in realm after | Share of cap |
+|---|---|---|---|---|
+| Nascent Soul | 309 | 337 | 900 | 30% |
+| Soul Formation | 329 | 1237 | 1609 | 27% |
+| Void Refinement | 373 | 2846 | 2957 | 25% |
+| Body Integration | 435 | 5803 | 4338 | 17% |
+| Mahayana | 709 | 10141 | 11944 | 24% |
+| Tribulation Transcendence | 1054 | 22085 | (final realm) | |
+
+Heavenly roots (5 lives): Nascent 77, Soul 234, Void 563, Body 1186, Mahayana 2424, Tribulation 5115 (2-4x faster than the mix). Old-age deaths 7 -> 58 per 100 lives (12 in Nascent, 18 Soul, 13 Void, 7 Body): poor roots die in a realm, as the owner asked; the mean is survivor-biased, so the true share is a little higher.
+
+Data: `base_qi_per_day` Nascent 900 -> 13.5, Soul 6000 -> 66, Void 40000 -> 300, Body 250000 -> 2200, Mahayana 1.3M -> 9700, Tribulation 4.5M -> 50000, each with `fixed_qi_scale` = new/old. Nascent is included (it took only 20 years, so Soul Formation could not be paced without it). test_data's lifespan rule is 0.15x from Nascent up (a 1.0x cultivator at density 1 is ~5x slower than the sim player). Body Integration (17%) is the lowest share; tune up if the owner wants it nearer 30%.

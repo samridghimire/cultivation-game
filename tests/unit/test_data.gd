@@ -47,7 +47,8 @@ func test_lifespan_gain_outpaces_realm_time() -> void:
 	for i in range(1, realms.size() - 1):
 		var gain: int = realms[i + 1].lifespan_years - realms[i].lifespan_years
 		var years := Cultivation.expected_realm_years(data(), i)
-		var margin := 10.0 if i < 2 else 0.5
+		# SIM-177: from Nascent Soul up a 1.0x cultivator at density 1 is ~5x slower than the sim's real player (a realm takes 20-30% of its lifespan there), so only 0.15x is required.
+		var margin := 10.0 if i < 2 else (0.5 if i < 4 else 0.15)
 		assert_gt(float(gain), margin * years, "%s: +%d years vs %.1f expected" % [realms[i].id, gain, years])
 
 
