@@ -10,7 +10,9 @@ extends SceneTree
 ##   best breakthrough pill it can afford before a major breakthrough.
 ##   `density` is ignored.
 ## Heavenly-root lives are also reported separately.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_life.gd -- [lives] [density] [seed] [basic|real]
+## QA-280: a 5th argument forces the root grade (its element count, 1 = Heavenly ... 5 = Pseudo; 0 = any) and a 6th
+## argument `pills` makes the "real" player spend every spirit stone on Superior Qi Gathering Pills.
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_life.gd -- [lives] [density] [seed] [basic|real] [roots] [pills]
 
 const START_AGE_YEARS := 16
 const STEP_DAYS := 10
@@ -32,6 +34,8 @@ const PILLS := {
 	"tribulation_transcendence": ["tribulation_transcendence_pill"],
 }
 const HEAVENLY_ELEMENTS := 1
+const QI_PILL := "superior_qi_gathering_pill"
+var _spend_on_pills := false
 
 
 func _initialize() -> void:
@@ -44,6 +48,8 @@ func _run() -> void:
 	var density := float(args[1]) if args.size() > 1 else 1.0
 	var seed_value := int(args[2]) if args.size() > 2 else 1
 	var profile := String(args[3]) if args.size() > 3 else "basic"
+	var forced_roots := int(args[4]) if args.size() > 4 else 0
+	_spend_on_pills = args.size() > 5 and String(args[5]) == "pills"
 	var data := GameData.load_from_dir()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -51,6 +57,8 @@ func _run() -> void:
 	var heavenly := _new_stats(data)
 	for n in lives:
 		var c := CharacterFactory.create("Sim%d" % n, data, rng)
+		while forced_roots > 0 and c.spiritual_roots.size() != forced_roots:
+			c.spiritual_roots = SpiritualRoots.roll(data, rng)
 		c.age_days = START_AGE_YEARS * Calendar.DAYS_PER_YEAR
 		var life := _live(c, data, rng, profile, density)
 		_add(all, data, life)
@@ -91,6 +99,9 @@ func _live(c: CharacterData, data: GameData, rng: RandomNumberGenerator, profile
 		elif c.realm_index >= data.realms.size() - 1 and Cultivation.is_at_bottleneck(c, data):
 			return {"ages": reached, "final_realm": c.realm_index, "old_age": false, "pills": pills}
 		else:
+			if real and _spend_on_pills:
+				while Items.buy(c, data, QI_PILL)["ok"]:
+					Items.use(c, data, QI_PILL, {})
 			var d := density
 			if real:
 				d = (MORTAL_DENSITY if c.realm_index == 0 else CULTIVATOR_DENSITY) * Sects.cultivation_bonus(c, data)

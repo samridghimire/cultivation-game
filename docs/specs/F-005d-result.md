@@ -13,3 +13,18 @@ Old-age deaths per 100 lives: before 0 (0 pills bought), after 7 (6 in Core, 1 i
 Changes (data/realms.json only): Foundation `base_qi_per_day` 40 -> 1.0, Core Formation 180 -> 4.8. The F-005b rule in test_data (lifespan gain > 10x 1.0x realm years) is relaxed from Foundation up to 0.5x (Foundation 550y gain vs 532y expected, Core 2200 vs 1452); Qi Refining keeps 10x.
 
 Not done: Foundation age stays 17 because the owner froze Qi Refining; higher realms (Soul Formation up) are unchanged and now follow Nascent ~20 years apart (follow-up).
+
+## QA-280: roots and the qi-pill player (100 lives each, seed 1, `real` profile)
+
+`simulate_life.gd -- 100 1.0 1 real [roots] [pills]` (new args: `roots` = element count 1 Heavenly .. 5 Pseudo, 0 any; `pills` = spend every stone on Superior Qi Gathering Pills, 400 qi each, instead of saving for breakthrough pills). The sim prints the **average** age, not the median.
+
+| Run | Foundation | Core | Nascent | Old-age deaths (per 100) |
+|---|---|---|---|---|
+| Mixed roots (as rolled) | 17 | 99 | 309 | 7 (1 Foundation, 6 Core) |
+| Heavenly | 16 | 40 | 104 | 0 |
+| Pseudo | 18 | 146 | 483 | 21 (1 Foundation, 20 Core) |
+| Mixed roots, stones all on qi pills | 17 | 92 | 325 | 9 (3 Foundation, 6 Core) |
+
+- Heavenly reaches Core 2.5x faster than the mixed average and Nascent 3x faster: inside the owner's "2-3x". Pseudo is 1.5x slower than average and 20% die of old age in Core, as the owner asked.
+- The pill run reaches Core ~7% sooner on average (92 vs 99), far below the 30% threshold, because the sim's income is one month of alchemy a year (a few hundred stones, not the 300-stone Bog Lily). It also takes no breakthrough pills (the stones are gone), so Nascent comes later (325 vs 309). Foundation deaths rose 1 -> 3 for the same reason.
+- Not measured: a player with a large stone/contribution income (sect treasury pills, Bog Lily, sect-mission qi). The sim cannot model it; the 300-stone Bog Lily (7000 qi, ~1/20 of Foundation's qi) remains the biggest fixed source. No design question added: the threshold in QA-280 (30% sooner) was not reached. No data change.
