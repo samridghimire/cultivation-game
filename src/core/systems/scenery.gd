@@ -1534,18 +1534,29 @@ static func path_tiles(region: Dictionary, path_rect: Rect2, weather: String = "
 		var planks := 0
 		var missing := 0
 		var prev_missing := false
+		var next_break := 70.0 + rng.randf() * 60.0  # GFX-436: a broken span (2-3 boards gone, water showing) every 110-190 px
+		var break_left := 0
 		pos = inset
 		while pos < len_total - inset - 4.0:
 			var l := minf(6.0 + rng.randf() * 6.0, len_total - inset - pos)
 			var pflag := ""
 			var proll := rng.randf()
 			planks += 1
+			if break_left == 0 and pos >= next_break and pos < len_total - 50.0:
+				break_left = rng.randi_range(2, 3)
+				next_break = pos + rng.randf_range(110.0, 190.0)
 			# GFX-141: a rotted board is rare (<= 1 in 14) and never two in a row
-			if proll < 0.06 and not prev_missing and float(missing + 1) * 14.0 <= float(planks):
+			if break_left > 0:
+				pflag = "missing"
+				break_left -= 1
+				missing += 1
+			elif proll < 0.06 and not prev_missing and float(missing + 1) * 14.0 <= float(planks):
 				pflag = "missing"
 				missing += 1
 			elif proll < 0.16:
 				pflag = "dark"
+			elif proll < 0.26:
+				pflag = "grey"  # GFX-436: a third plank tone, a sun-bleached board
 			prev_missing = pflag == "missing"
 			var mid := pos + l * 0.5
 			var wi := mini(int(mid / 60.0), wob_pos.size() - 2)

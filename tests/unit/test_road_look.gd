@@ -55,7 +55,7 @@ func test_road_verge_both_edges_deterministic_and_clear() -> void:
 	assert_true(top > 5 and bottom > 5, "both long edges")
 
 
-func test_boardwalk_missing_boards_are_rare_and_never_adjacent() -> void:
+func test_boardwalk_missing_boards_are_rare() -> void:
 	var rect := Rect2(0, 470, 1600, 60)
 	var planks: Array = []
 	for t in Scenery.path_tiles(_region("bog", "murky"), rect):
@@ -64,10 +64,8 @@ func test_boardwalk_missing_boards_are_rare_and_never_adjacent() -> void:
 	var missing := 0
 	for i in planks.size():
 		if planks[i]["flag"] == "missing":
-			missing += 1
-			if i > 0:
-				assert_true(planks[i - 1]["flag"] != "missing", "no two in a row")
-	assert_true(float(missing) <= float(planks.size()) / 12.0, "rare")
+			missing += 1  # GFX-436: runs of 2-3 are deliberate broken spans (see test_marsh_boardwalk_bends_and_breaks)
+	assert_true(float(missing) <= float(planks.size()) / 6.0, "rare")
 
 
 ## GFX-146: the boardwalk is a centred walkway with mud verges, pilings 24-60 px apart (GFX-162: uneven, a few leaning, three reed tuft shapes) and a stub by each missing board.
@@ -162,3 +160,40 @@ func test_reed_hall_rim_is_clean_and_marsh_groves_vary() -> void:
 		assert_true(court.grow(4.0).has_point(q), "rim wobble stays within 4 px of the court")
 	for key in ["landmark_pine_alt1_withered_bone_marsh", "landmark_pine_alt2_withered_bone_marsh"]:
 		assert_true(Sprites.texture(key) != null, key + " loads")
+
+
+## GFX-436: the marsh boardwalk bends (not one y), breaks in 2-3 board gaps, and stays one connected route to every place.
+func test_marsh_boardwalk_bends_and_breaks() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var region: Dictionary = gs.data.regions["withered_bone_marsh"]
+	var rects: Array[Rect2] = []
+	for p: Array in region["map"]["paths"]:
+		rects.append(Rect2(p[0], p[1], p[2], p[3]))
+	var ys := {}
+	for rc in rects:
+		if rc.size.x > rc.size.y and rc.size.x > 300.0:
+			ys[rc.position.y] = true
+	assert_true(ys.size() >= 2, "the boardwalk steps to a second y")
+	# every path rect touches another one: a single connected route
+	for i in rects.size():
+		var touches := false
+		for j in rects.size():
+			if i != j and rects[i].intersects(rects[j]):
+				touches = true
+		assert_true(touches, "path %d joins the network" % i)
+	var spawn: Array = region["spawn"] if region.has("spawn") else region["map"].get("spawn", [120, 500])
+	var gaps := 0
+	for rc in rects:
+		if rc.size.x > 300.0:
+			var run := 0
+			for t in Scenery.path_tiles(region, rc):
+				if t["kind"] == "plank":
+					if t["flag"] == "missing":
+						run += 1
+					else:
+						if run >= 2:
+							gaps += 1
+						assert_true(run <= 3, "a gap is at most 3 boards")
+						run = 0
+	assert_true(gaps >= 3, "broken spans along the boardwalk")
+	assert_true(rects[0].has_point(Vector2(float(spawn[0]), float(spawn[1]))), "spawn on the first stretch")

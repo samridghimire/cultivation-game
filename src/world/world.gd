@@ -3997,6 +3997,8 @@ func _draw_road(rect: Rect2, base: Color, snowy: bool) -> void:
 					continue
 				if t["flag"] == "dark":
 					c = c.darkened(0.15)
+				elif t["flag"] == "grey":
+					c = c.lerp(Color("8a8878"), 0.45)  # GFX-436
 				draw_rect(r, c)
 				draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)) if r.size.x >= r.size.y else Rect2(r.position, Vector2(1.0, r.size.y)), c.lightened(0.15))
 				if posmod(hash(Vector2i(r.position)), 23) == 0:  # GFX-177: a post sunk in mud at intervals
