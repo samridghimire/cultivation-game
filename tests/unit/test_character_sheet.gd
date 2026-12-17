@@ -203,3 +203,12 @@ func test_sheet_age_line_names_the_arts_share() -> void:
 	sheet.open()
 	assert_true(sheet._age_label.text.contains("+6 yrs from arts"), sheet._age_label.text)
 	sheet.free()
+
+
+func test_pace_line_plurals() -> void:
+	# WU-727: "~1 year", never "~1 years".
+	assert_eq(CharacterSheet.pace_line(1, 57), "Next realm at this pace: ~1 year (57 years left)")
+	assert_eq(CharacterSheet.pace_line(3, 1), "Next realm at this pace: ~3 years (1 year left)")
+	assert_eq(Text.count_of(1, "day"), "1 day")
+	assert_eq(Text.count_of(0, "day"), "0 days")
+	assert_eq(Text.count_of(2, "day"), "2 days")

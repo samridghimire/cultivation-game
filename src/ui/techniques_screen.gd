@@ -361,7 +361,7 @@ func _show_details() -> void:
 			_mastery.text = "Level %d / %d   %d / %d practice to Lv %d   ~%.1f per day" % [lvl, def.max_level, int(have), int(needed), lvl + 1, Techniques.xp_per_day(p)]
 			var to_next := Techniques.days_to_next(p, data, def.id)
 			if to_next > 0:
-				_mastery.text += ", %d days to level %d" % [to_next, lvl + 1]
+				_mastery.text += ", %s to level %d" % [Text.count_of(to_next, "day"), lvl + 1]
 			_xp_bar.max_value = needed
 			_xp_bar.value = have
 			_payoff.text = payoff_text(p, data, def.id, GameState.current_region, GameClock.total_days, GameState.world_flags)
@@ -374,7 +374,7 @@ func _show_details() -> void:
 				_actions.add_child(UIStyle.button("Practice %s" % Calendar.format_duration(days), _practice.bind(days)))
 		if not def.activation.is_empty():
 			_bonuses.text = Techniques.describe_activation(p, data, def.id)
-			var activate := UIStyle.button("Activate (-%d years)" % int(def.activation.get("lifespan_cost", 0)), _activate)
+			var activate := UIStyle.button("Activate (-%s)" % Text.count_of(int(def.activation.get("lifespan_cost", 0)), "year"), _activate)
 			activate.disabled = Techniques.can_activate(p, data, def.id) != ""
 			_actions.add_child(activate)
 	else:

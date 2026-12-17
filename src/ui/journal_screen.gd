@@ -371,7 +371,7 @@ static func month_lines(status: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
 	var duty := int(status.get("duty", 0))
 	if duty > 0:
-		out.append("Duty: %d / %d contribution, %d days left" % [int(status["progress"]), duty, int(status["days_left"])])
+		out.append("Duty: %d / %d contribution, %s left" % [int(status["progress"]), duty, Text.count_of(int(status["days_left"]), "day")])
 	else:
 		out.append("No duty this month")
 	var pay: Dictionary = status.get("stipend", {})

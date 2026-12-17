@@ -19,6 +19,11 @@ static func join_and(items: PackedStringArray) -> String:
 	return "%s and %s" % [", ".join(items.slice(0, items.size() - 1)), items[items.size() - 1]]
 
 
+## "1 day", "3 days": a count with its unit, singular only at exactly 1 (WU-727).
+static func count_of(n: int, unit: String) -> String:
+	return "%d %s" % [n, unit if n == 1 else unit + "s"]
+
+
 ## `noun` for `count` of them: "Spirit Herb" x1 stays, x3 is "Spirit Herbs". Only the last word is inflected,
 ## except in a "Kind: Title" name, where the kind is ("Manuals: Iron Fist", not "Manual: Iron Fists").
 static func plural(noun: String, count: int) -> String:

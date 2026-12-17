@@ -364,7 +364,7 @@ static func deal_note(c: CharacterData, region_id: String, today: int) -> String
 	if mult >= 1.0:
 		return ""
 	var left: int = int(c.shop_deals[region_id]["until"]) - today
-	return "  A friend's price: -%d%% (%d days left)" % [roundi((1.0 - mult) * 100.0), left]
+	return "  A friend's price: -%d%% (%s left)" % [roundi((1.0 - mult) * 100.0), Text.count_of(left, "day")]
 
 
 ## Price of one `item_id` on the current tab.

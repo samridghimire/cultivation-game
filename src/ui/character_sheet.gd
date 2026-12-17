@@ -161,9 +161,9 @@ func _rebuild_left() -> void:
 	if pace >= 0.0:
 		var pace_at := Cultivation.pace_region(p, data, GameState.current_region)
 		if pace_at != "":
-			_age_label.text += "\nNext realm: ~%d yrs (%d left, cultivating at %s)" % [ceili(pace), Cultivation.years_left(p, data), Exploration.region_name(data, pace_at)]
+			_age_label.text += "\nNext realm: ~%s (%s left, cultivating at %s)" % [Text.count_of(ceili(pace), "yr"), Text.count_of(Cultivation.years_left(p, data), "yr"), Exploration.region_name(data, pace_at)]
 		else:
-			_age_label.text += "\nNext realm at this pace: ~%d years (%d left)" % [ceili(pace), Cultivation.years_left(p, data)]
+			_age_label.text += "\n" + pace_line(ceili(pace), Cultivation.years_left(p, data))
 		_age_label.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if Cultivation.outlives_lifespan(p, data, pace_density) else Color("bbbbbb"))
 	else:
 		_age_label.add_theme_color_override("font_color", Color("bbbbbb"))
@@ -681,7 +681,7 @@ static func people_lines(c: CharacterData, data: GameData, people: Dictionary, f
 		var request := Letters.open_request(c, String(entry[2]), today) if today >= 0 else {}
 		if not request.is_empty():
 			var item_id := String(request["item"])
-			line += " (asked for %s, %d days left)" % [String(data.items.get(item_id, {}).get("name", item_id)), int(request["until"]) - today]
+			line += " (asked for %s, %s left)" % [String(data.items.get(item_id, {}).get("name", item_id)), Text.count_of(int(request["until"]) - today, "day")]
 		if int(entry[3]) >= int(data.karma.get("gratitude", {}).get("repay", {}).get("min_gratitude", 1)) and int(entry[3]) > 0:
 			line += " (owes you)"
 		if int(entry[4]) > 0:
@@ -783,3 +783,8 @@ func _unequip(slot: String) -> void:
 func _on_player_changed_rebuild() -> void:
 	if visible:
 		_rebuild()
+
+
+## The "next realm" pace line (WU-727): "~1 year (57 years left)".
+static func pace_line(pace_years: int, years_left: int) -> String:
+	return "Next realm at this pace: ~%s (%s left)" % [Text.count_of(pace_years, "year"), Text.count_of(years_left, "year")]

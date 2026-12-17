@@ -444,7 +444,7 @@ static func label_for(p: CharacterData, data: GameData, mission_id: String, call
 	var mission: Dictionary = data.sect_missions[mission_id]
 	var label := String(mission["name"])
 	if mission_id == call_id:
-		label += " (the sect's call: %d days left)" % call_left
+		label += " (the sect's call: %s left)" % Text.count_of(call_left, "day")
 	if mission_id == best_id:
 		label += " (best pay)"
 	var wait := Sects.mission_cooldown_left(p, mission_id)

@@ -429,7 +429,7 @@ static func familiarity_lines(c: CharacterData, data: GameData, region_id: Strin
 		out.append("Seen %d of %d happenings" % [progress["met"], progress["total"]])
 	var deep := Exploration.next_deep_path(c, data, region_id)
 	if deep >= 0:
-		out.append("Deeper paths after %d days" % deep)
+		out.append("Deeper paths after %s" % Text.count_of(deep, "day"))
 	return out
 
 
@@ -501,7 +501,7 @@ static func region_marks(c: CharacterData, data: GameData, people: Dictionary, e
 			enter = " (you can enter)"
 		marks.append({"kind": "event", "text": "%s (%s left)%s" % [WorldEvents.active_label(data, instance["id"]), Calendar.format_duration(maxi(0, int(instance["end_day"]) - total_days)), enter]})
 	for req in Letters.requests_in_region(c, data, people, region_id, total_days):
-		marks.append({"kind": "letter", "text": "Letter: %s asked for %d %s (%d days left)" % [req["name"], req["count"], Items.item_plural(data, String(req["item_id"]), int(req["count"])), req["days_left"]]})
+		marks.append({"kind": "letter", "text": "Letter: %s asked for %d %s (%s left)" % [req["name"], req["count"], Items.item_plural(data, String(req["item_id"]), int(req["count"])), Text.count_of(int(req["days_left"]), "day")]})
 	marks.append_array(bounty_marks(c, data, total_days, region_id))
 	return marks
 

@@ -188,7 +188,7 @@ static func delivery_hint(c: CharacterData, data: GameData, today: int) -> Strin
 	for i in c.commissions.size():
 		if check_deliver(c, data, i) == "":
 			var order: Dictionary = c.commissions[i]
-			return "Deliver your %d %s order at a workshop (%d days left)." % [int(order["count"]), Items.item_plural(data, String(order["item"]), int(order["count"])), days_left(order, today)]
+			return "Deliver your %d %s order at a workshop (%s left)." % [int(order["count"]), Items.item_plural(data, String(order["item"]), int(order["count"])), Text.count_of(days_left(order, today), "day")]
 	return ""
 
 
