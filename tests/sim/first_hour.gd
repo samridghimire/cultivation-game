@@ -2732,12 +2732,19 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# SIM-142: a practise line acted on in the last 14 days stays on top of the card (levels take weeks): the sim works the
 		# lines below it first and practises again only when they give nothing, instead of repeating it every week.
 		var practise_deferred := ""
+		var goal_deferred := ""
 		var practised_recently := day - int(done.get("last_practise_day", -999)) < 14
 		for line: String in steps:
 			if acted != "":
 				break
 			if practised_recently and practise_deferred == "" and _is_practise_line(line):
 				practise_deferred = line
+				continue
+			# SIM-178: a sect member's reach goal ("meditate, about 92 years") is first on the card and its ETA changes weekly, so it never
+			# retires and the board mission under it was never read. A member who sees a sect mission line works that first and
+			# meditates the week only when the mission gives nothing.
+			if goal_deferred == "" and not c.is_rogue() and _is_reach_goal_line(line) and _has_sect_mission_line(steps):
+				goal_deferred = line
 				continue
 			# A line acted on HINT_MAX_TRIES times that is still there is one the policy cannot finish: a player moves on.
 			if int(tries.get(line, 0)) < HINT_MAX_TRIES:
@@ -2752,6 +2759,10 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					tries[line] = int(tries.get(line, 0)) + 1
 				break
 			skipped.append(line)
+		if acted == "" and goal_deferred != "":
+			acted = _act_on_hint(gs, c, done, goal_deferred, day)
+			if acted != "":
+				acted_line = goal_deferred
 		if acted == "" and practise_deferred != "":
 			acted = _act_on_hint(gs, c, done, practise_deferred, day)
 			if acted != "":
@@ -3130,6 +3141,14 @@ static func invite_line_name(line: String) -> String:
 
 ## SIM-134: the realm goal "Goal: Reach <realm>[: about N of meditation, then a breakthrough (N percent).]" (short or long form).
 ## The trial ("for the"), rank ("to become"), attempt-now and gather-qi forms are other advice.
+## SIM-178: true when the card holds a board-mission line ("Sect mission: <name> ...") or the rank goal ("Goal: Rank 2 ...: N/M contribution, ~D of missions", cut short on the card).
+static func _has_sect_mission_line(card: Array) -> bool:
+	for line: String in card:
+		if line.begins_with("Sect mission: ") or line.begins_with("Goal: Rank "):
+			return true
+	return false
+
+
 static func _is_reach_goal_line(line: String) -> bool:
 	if not line.begins_with("Goal: Reach "):
 		return false
@@ -3958,7 +3977,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					_go_to(gs, c, home_region)
 				return "delve" if SecretRealms.floors_cleared(c, floor_def, _day(gs)) != floors_before or gs.get_node("/root/GameClock").total_days != day_before else ""
 		return ""
-	if line.contains("mission") and not c.is_rogue():
+	if (line.contains("mission") or line.begins_with("Goal: Rank ")) and not c.is_rogue():  # SIM-178: the rank goal is a mission line (it ends "of missions", cut short on the card)
 		var best := Guidance.best_mission(c, gs.data, gs.world_flags)
 		if best != "" and _mission_is_sane(gs, c, best, done, day):
 			var fair2: Array[Dictionary] = []

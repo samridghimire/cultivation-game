@@ -149,3 +149,27 @@ members are rank 1, and Blood Lotus's gear rows cost 1900-2000. Azure seeds 1-2 
 No price change: Azure's 650 row is reached in 4-6 months by the two seeds that work the board (the target); Blood Lotus's
 rows (1900-2000) are far beyond the ~650 a year the board pays here, which is an open balance question for the planner.
 Follow-ups: why Azure seed 3 and the plateau after ~month 7 stop taking missions; whether Blood Lotus gear should cost ~1000.
+
+## SIM-178 (the member who never takes a mission)
+
+`first_hour_presses.gd -- 3 12 --realm=2 --join=azure_cloud_sect --contribution` on current main: contribution **0,70,70,... 70 (seeds 1, 2) and 30 (seed 3)**,
+i.e. nobody takes a mission any more (SIM-173's 320/710 for seeds 1-2 had regressed too).
+
+Trace (`--week-trace`): the card is `Goal: Reach Foundation Establishment Middle: meditate, about 92 years...`, a lecture/friend line and
+`Sect mission: Cull the Grey-Fang Pack`, every week. The mission line is on the card; it is the **sim's choice**: the sim acts on the card's lines in order,
+and the reach goal comes first. A line acted on 3 times is retired, but after F-005d the goal's ETA text changes every week ("92 years, 3 months" ->
+"91 years, 8 months"), so it never retires and the sim meditates every week forever. Later (month 4+) the mission line is replaced by the short
+`Goal: Rank 2 (Core Disciple) in Azure...` line, which the sim had no handler for outside `--sect-report`.
+Not game-side: the line was present, and missions were takeable (`best_mission` = cull_grey_fang_pack, no cooldown) every traced week.
+
+Fix (tests/sim/first_hour.gd): a sect member whose card shows a `Sect mission:` or `Goal: Rank` line works that first and takes the reach goal's
+meditation week only when the mission gives nothing; `Goal: Rank n` lines take the best sane mission.
+
+| seed | before | after |
+|---|---|---|
+| Azure 1, 3 | 70 / 30 flat | 0,280,670,775,985,1165,1375, then flat 1375 |
+| Azure 2 | 70 flat | 0,70,70,175,310,595,610, then flat 610 |
+
+Plateau: seeds 1/3 stop at month 7 at 1375 and seed 2 at month 6 at 610 (the `Goal: Rank` line goes away once the rank's contribution is held, and no mission line
+replaces it). Not traced further.
+Follow-ups: (1) why the card shows no mission line once the next rank's contribution is met (the member could still earn toward treasury rows: SIM-170's line only fires below a row's price); (2) Azure seed 2 stops earning at 610 in month 6.
