@@ -92,3 +92,39 @@ func test_hunts_sorted_by_odds_with_bands() -> void:
 	var dead: Array[Dictionary] = [{"chance": 0.0}, {"chance": 0.1}]
 	assert_true(B.all_deadly(dead))
 	assert_true(not B.all_deadly([] as Array[Dictionary]))
+
+
+class ColorSource extends Node:
+	var display_name := "Board"
+
+	func menu_options() -> Array[Dictionary]:
+		var B: GDScript = load("res://src/world/interactables/bounty_board.gd")
+		return [
+			{"label": "Easy", "action": func() -> void: pass, "color": B.hunt_color(0.95)},
+			{"label": "Deadly", "action": func() -> void: pass, "color": B.hunt_color(0.0), "disabled": true},
+		]
+
+
+## WU-730: a built menu applies each option's `color` to its button.
+func test_menu_tints_rows_by_color() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu := ChoiceMenu.new()
+	tree.root.add_child(menu)
+	var source := ColorSource.new()
+	tree.root.add_child(source)
+	menu.open_for(source)
+	await tree.process_frame
+	var buttons: Array = menu._buttons.get_children()
+	var easy := buttons[0] as Button
+	var deadly := buttons[1] as Button
+	assert_true(easy.get_theme_color("font_color") != deadly.get_theme_color("font_color"), "Deadly row has its own colour")
+	assert_true(deadly.get_theme_color("font_disabled_color") != easy.get_theme_color("font_color"), "disabled row is tinted, muted")
+	menu.queue_free()
+	source.queue_free()
+
+
+func test_info_label_is_short() -> void:
+	var B: GDScript = load("res://src/world/interactables/bounty_board.gd")
+	var s: String = B.info_label("Foundation Establishment Late in about 41 years, 10 months and 6 days at Cloud-Sea Cliff (5x qi) (x5.0)")
+	assert_eq(s, "Nothing here suits you yet. Next: Foundation Establishment Late in about 41 years at Cloud-Sea Cliff")
+	assert_eq(B.info_label(""), "Nothing here suits you yet. Grow stronger first")

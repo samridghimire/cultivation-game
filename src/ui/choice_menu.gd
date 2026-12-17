@@ -200,6 +200,7 @@ func _rebuild() -> void:
 		b.tooltip_text = reason
 		if option.has("color"):
 			UIStyle.tint_button_text(b, option["color"])
+			b.add_theme_color_override("font_disabled_color", Color(option["color"]).lerp(Color("d8cbb0"), 0.35))  # WU-730: a disabled row keeps its hue, muted
 		var refused := b.disabled and reason != ""
 		var warn := refused or String(option.get("tone", "")) == "warning"
 		# A warning-toned option keeps its own description, only tinted.

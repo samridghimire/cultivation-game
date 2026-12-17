@@ -36,6 +36,21 @@ static func hunt_color(chance: float) -> Color:
 	return col.darkened(0.25) if band == "Deadly" else col
 
 
+## WU-730: the short info row: the stage and place, without the long duration or the qi multiplier tail.
+static func info_label(goal: String) -> String:
+	if goal == "":
+		return "Nothing here suits you yet. Grow stronger first"
+	var out := goal
+	var comma := out.find(",")
+	var at := out.find(" at ")
+	if comma >= 0 and at > comma:
+		out = out.substr(0, comma) + out.substr(at)  # drop "10 months and 6 days"
+	var paren := out.find(" (")
+	if paren >= 0:
+		out = out.substr(0, paren)  # drop the qi multiplier tail
+	return "Nothing here suits you yet. Next: %s" % out
+
+
 ## WU-729: true when there are hunts and every one is Deadly.
 static func all_deadly(rows: Array[Dictionary]) -> bool:
 	if rows.is_empty():
@@ -64,12 +79,14 @@ func get_options() -> Array[Dictionary]:
 		var label := "Hunt: %s in %s%s, %s (%s)" % [enemy.get("name", b["enemy"]), Exploration.region_name(data, String(b["region"])), distance_note(c, data, GameState.current_region, String(b["region"])), pay, UIStyle.odds_text(c, data, enemy, bool(enemy.get("lethal", false)))]
 		var reason := Bounties.check_take(c, data, String(b["id"]), today)
 		var chance := Combat.win_chance(c, data, enemy)
+		if hunt_band(chance) == "Deadly":
+			label += "  [Deadly]"  # WU-730: the row's end says it too
 		hunts.append({"label": label, "description": Warnings.append_to(c, "%s (%s to finish)" % [b["text"], Calendar.format_duration(int(b["days"]))]), "action": GameState.take_bounty.bind(String(b["id"])), "disabled": reason != "", "reason": reason, "keep_open": true, "chance": chance, "color": hunt_color(chance)})
 	hunts = sort_hunts(hunts)
 	options.append_array(hunts)
 	if all_deadly(hunts):
 		var goal := Guidance.stage_goal_hint(c, data, GameState.current_region).trim_prefix("Goal: ")
-		options.append({"label": "Nothing here suits you yet: %s" % (goal if goal != "" else "grow stronger first"), "disabled": true, "reason": "Take on easier work until you are stronger.", "action": func() -> void: pass})
+		options.append({"label": info_label(goal), "disabled": true, "reason": "Take on easier work until you are stronger.", "action": func() -> void: pass})
 	var village_beast := GameState.village_hunt_quarry()  # WILD-016
 	if village_beast != "":
 		var vname: String = data.enemies.get(village_beast, {}).get("name", village_beast)
