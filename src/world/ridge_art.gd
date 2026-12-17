@@ -83,3 +83,40 @@ static func split_rock(ci: CanvasItem, at: Vector2, snowy: bool = false) -> void
 		var snow := Color("eef3f8")
 		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-14, -8), at + Vector2(-5, -14), at + Vector2(-4, -9), at + Vector2(-9, -6)]), snow)
 		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -12), at + Vector2(10, -9), at + Vector2(7, -5), at + Vector2(2, -7)]), snow)
+
+
+## GFX-430: a cave mouth in a hillside: two pack cliff blocks side by side (stone, never lime) with a dark arched opening and a
+## lit lintel stone over it. `h` is half the place footprint; origin is the centre. Falls back to flat stone if the pack key is missing.
+static func cave_mouth(ci: CanvasItem, h: Vector2, tint: Color) -> void:
+	var bottom := h.y * 0.9
+	PlaceArt.ellipse(ci, Vector2(0, bottom), Vector2(h.x * 0.95, h.y * 0.16), Color(0, 0, 0, 0.3))
+	var tex := Sprites.texture("cliff_block")
+	var bw := h.x * 1.5
+	var bh := h.y * 1.55
+	if tex != null:
+		var sz := tex.get_size()
+		bw = sz.x * 2.0
+		bh = sz.y
+		for i in 2:
+			ci.draw_texture_rect(tex, Rect2(Vector2(-sz.x + sz.x * float(i), bottom - sz.y), sz), false)
+	else:
+		_block(ci, Rect2(-bw / 2.0, bottom - bh, bw, bh), STONE.lerp(tint, 0.15))
+	var arch := cave_mouth_arch(bw, bh, bottom)[0] as PackedVector2Array
+	ci.draw_colored_polygon(arch, Color("14161c"))
+	ci.draw_polyline(arch, OUTLINE, 2.0)
+	var top_y := arch[arch.size() / 2].y
+	ci.draw_rect(Rect2(-bw * 0.2, top_y - 5.0, bw * 0.4, 3.0), STONE_LIGHT)  # lintel highlight
+
+
+## GFX-430: the cave opening polygon (a round-topped doorway, bottom on `bottom`) for a mouth `bw` wide in a block `bh` tall,
+## wrapped as [polygon] so callers can add more later. Always inside the block's width and sits in its lower 60%.
+static func cave_mouth_arch(bw: float, bh: float, bottom: float) -> Array:
+	var w := bw * 0.34
+	var ht := bh * 0.55
+	var pts := PackedVector2Array()
+	pts.append(Vector2(-w, bottom))
+	for i in 9:
+		var a := PI - PI * float(i) / 8.0
+		pts.append(Vector2(cos(a) * w, bottom - ht * 0.45 - sin(a) * ht * 0.55))
+	pts.append(Vector2(w, bottom))
+	return [pts]

@@ -25,8 +25,8 @@ func test_every_site_resolves_a_sprite() -> void:
 	for type in ["inheritance", "meditation"]:
 		for entry: Array in _places(type):
 			var n := _node(entry[0], entry[1])
-			assert_true(n.art_look in ["isle", "stone_seat"] or Sprites.first(n.sprite_keys()) != null, "%s %s resolves a sprite" % [type, entry[1].get("display_name", "")])
-			if n.art_look != "" and n.art_look != "isle":  # GFX-349c: the isle is drawn from pack tufts (PlaceArt.draw_isle), no single sprite  # REVIEW: a typo'd look must not fall back to the plain sprite unnoticed
+			assert_true(n.art_look in ["isle", "stone_seat", "cave"] or Sprites.first(n.sprite_keys()) != null, "%s %s resolves a sprite" % [type, entry[1].get("display_name", "")])
+			if n.art_look != "" and n.art_look != "isle" and n.art_look != "cave":  # GFX-430: the cave mouth is code-drawn; GFX-349c: the isle is drawn from pack tufts (PlaceArt.draw_isle), no single sprite  # REVIEW: a typo'd look must not fall back to the plain sprite unnoticed
 				assert_true(Sprites.texture("place_%s_%s" % [type, n.art_look]) != null, "%s %s: no sprite place_%s_%s" % [type, entry[1].get("display_name", ""), type, n.art_look])
 			n.free()
 
@@ -36,6 +36,9 @@ func test_no_two_inheritance_sites_share_a_sprite() -> void:
 	for entry: Array in _places("inheritance"):
 		var n := _node(entry[0], entry[1])
 		var key := ""
+		if n.art_look == "cave":  # GFX-430: code-drawn cliff-block mouth, no sprite to share
+			n.free()
+			continue
 		for k in n.sprite_keys():
 			if Sprites.texture(k) != null:
 				key = k

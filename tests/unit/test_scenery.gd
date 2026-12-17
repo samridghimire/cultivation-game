@@ -1482,3 +1482,23 @@ func test_azure_autumn_bare_tree_not_red() -> void:  # GFX-426
 			var c := img.get_pixel(x, y)
 			if c.a > 0.5:
 				assert_true(c.r - c.g < 0.15, "no brick-red pixel in the bare tree")
+
+
+## GFX-430: Orchid Terrace beds are one flat tone per season with a clearly darker riser line; Winter stays white with a dark riser.
+func test_orchid_terrace_beds_and_risers() -> void:
+	for season_name in ["Spring", "Summer", "Autumn", "Winter"]:
+		var riser := Scenery.orchid_riser_color(season_name)
+		for i in 4:
+			var bed := Scenery.orchid_bed_color(season_name, i)
+			assert_true(bed.get_luminance() - riser.get_luminance() >= 0.2, "%s bed %d lighter than its riser" % [season_name, i])
+	assert_true(Scenery.orchid_bed_color("Winter", 0).get_luminance() > 0.8, "Winter beds are white")
+	assert_true(Scenery.orchid_bed_color("Spring", 0).g > Scenery.orchid_bed_color("Spring", 0).r, "Spring beds are green")
+	var bands := Scenery.terrace_bands(Rect2(695, 670, 130, 80), 3)
+	assert_true(bands.size() >= 3 and bands.size() <= 5, "3-5 stacked beds")
+
+
+## GFX-430: the Cloud-Sword Cave mouth: an opening polygon inside the two-block width and its lower part.
+func test_cave_mouth_arch_inside_block() -> void:
+	var arch := RidgeArt.cave_mouth_arch(88.0, 48.0, 60.0)[0] as PackedVector2Array
+	for p in arch:
+		assert_true(absf(p.x) <= 44.0 and p.y <= 60.0 and p.y >= 60.0 - 48.0, "arch point inside block")

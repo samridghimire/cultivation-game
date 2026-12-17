@@ -2677,6 +2677,26 @@ static func terrace_end_alpha(x: float, left: float, right: float, ramp: float =
 	return clampf(minf(x - left, right - x) / ramp, 0.0, 1.0)
 
 
+## GFX-430: the flat bed tone of one Orchid Terrace band by season name ("Spring"/"Summer"/"Autumn"/"Winter"); lower bands a shade darker.
+## Spring/Summer green, Autumn straw, Winter snow white. Never the same as `orchid_riser_color`.
+static func orchid_bed_color(season_name: String, i: int) -> Color:
+	var base := Color("7fa35a")
+	match season_name:
+		"Autumn":
+			base = Color("c2a45e")
+		"Winter":
+			base = Color("e8eef4")
+		"Summer":
+			base = Color("6f9a4c")
+	return base.darkened(0.05 * float(i))
+
+
+## GFX-430: the dark 2 px riser line under each Orchid Terrace bed, season-toned (earth in Spring-Autumn, blue-grey stone in Winter).
+## Always at least 0.3 darker (luminance) than `orchid_bed_color`.
+static func orchid_riser_color(season_name: String) -> Color:
+	return Color("4a5260") if season_name == "Winter" else Color("4a3e2c")
+
+
 ## GFX-160: the soil of band `i` on a hillside whose ground colour is `ground`: the ground warmed toward brown and darkened a
 ## little more for each band down (no fixed brown that reads as wood on slate ground); a grey cast in snow.
 static func terrace_earth(ground: Color, i: int, snowy: bool) -> Color:

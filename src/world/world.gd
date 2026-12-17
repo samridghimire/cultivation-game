@@ -3011,13 +3011,16 @@ func _draw_terrace_places() -> void:
 			var earth := Scenery.terrace_earth(ground, i, snowy)
 			if snowy and variant == "orchid":  # GFX-366: a snow-capped ledge: the band is frozen earth under a snow blanket
 				earth = earth.lerp(Color(0.86, 0.89, 0.94), 0.55)
+			var season_name := String(GroundTiles.ground_season(_season, _region.get("map", {})))
+			if variant == "orchid":  # GFX-430: flat per-season beds with a dark riser line, so they read as stepped fields
+				earth = Scenery.orchid_bed_color(season_name, i)
 			if variant == "scorched" and i == 1:  # GFX-173: one scorched step
 				earth = earth.darkened(0.35)
 			var left: float = poly[0].x
 			var right: float = poly[poly.size() / 2 - 1].x
 			var colors := PackedColorArray()
 			for q in poly:
-				colors.append(Color(earth, Scenery.terrace_end_alpha(q.x, left, right)))
+				colors.append(Color(earth, maxf(Scenery.terrace_end_alpha(q.x, left, right), 0.92) if variant == "orchid" else Scenery.terrace_end_alpha(q.x, left, right)))  # GFX-430: orchid beds stay solid to their ends
 			draw_polygon(poly, colors)
 			var half := poly.size() / 2
 			# a slightly darker earth lip under the band (earth tone, not a dark outline)
@@ -3027,7 +3030,13 @@ func _draw_terrace_places() -> void:
 				lip.append(poly[q] + Vector2(0, -2.0))
 				lip_cols.append(Color(earth.darkened(0.35), 0.85 * Scenery.terrace_end_alpha(poly[q].x, left, right)))
 			draw_polyline_colors(lip, lip_cols, 4.0)  # GFX-167: the riser under each band's lit top
-			for ls: Dictionary in PlaceArt.ledge_stones(poly, seed_value + i * 53, rid, _season):  # GFX-357: small irregular pack stones along the riser
+			if variant == "orchid":  # GFX-430: a solid dark riser line along the bed's lower edge, full strength
+				var riser := PackedVector2Array()
+				for q in range(half, poly.size()):
+					riser.append(poly[q] + Vector2(0, -1.0))
+				riser.reverse()
+				draw_polyline(riser, Scenery.orchid_riser_color(season_name), 2.0)
+			for ls: Dictionary in ([] if variant == "orchid" else PlaceArt.ledge_stones(poly, seed_value + i * 53, rid, _season)):  # GFX-430: orchid beds have the dark riser line instead of boulders  # GFX-357: small irregular pack stones along the riser
 				var lt: Texture2D = ls["tex"]
 				var lr: Rect2 = ls["rect"]
 				draw_texture_rect(lt, lr, false)
