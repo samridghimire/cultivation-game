@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-14 12:10
+- 12 landed since 06:10 (SIM-152, C-506, GFX-420, QA-274, SIM-168, GFX-421, SIM-163, GFX-422, SIM-166, C-507, GFX-425,
+  SIM-165). Review at c9030a07: green, nothing filed. GFX-406 and QA-279 claimed at run time (QA-279 since 09:11).
+- QA worker still lands rarely: F-005d (owner's pacing answer, 9 days old) moved to systems with a spec note.
+- Planner shots (Autumn: Qingshi, Azure Peak; screenshot_screens.gd): Qingshi, map, mission board, encounter fine. Azure
+  Peak Autumn misfits -> GFX-426 (spec); bare first-technique goal at Azure Peak -> SIM-169 (spec). The screens shot's
+  combat_report is staged lines (not a bug). Both shot scripts exit with "Aborted" (134) after saving: xvfb/ALSA only?
+- New: SIM-169, SIM-170 (spec file), SIM-171, SIM-172; GFX-426 (spec file), GFX-427 (spec), GFX-428; C-508 (spec
+  file), C-509 (spec), C-510. Owner question added: real CC0 sound from the pack's Audio folder (DESIGN.md).
+
 ## Planner 2026-12-14 06:10
 - 10 landed since 00:10 (SIM-160, GFX-416, C-505, GFX-417, SIM-161, C-504, SIM-162, GFX-418, WU-726, GFX-419). Review at
   2f2a5995: green. SIM-152 (2nd claim, 06:06) and SIM-165 claimed at run time.

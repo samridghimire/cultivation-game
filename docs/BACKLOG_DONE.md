@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-17 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-160 | systems | The money line gets a bounty row ("Hunt the <foe> for the bounty board: about N stones a day", hunts rated >= 50 in 100); the months clause adds the board when it pays > 0.5/day. Rogue before/after -> SIM-166. |
+| GFX-415 | world-ui | Summer fight stages shot in all four starts; the marsh stage's dead trees and reeds recoloured ashen/dull. Forest 'cat' prop, Qingshi roofs, market foe side -> GFX-418. |
+| GFX-414 | world-ui | Misty Forest Winter pines dark with snow tops, Herb Valley sprigs, wall/road drifts ragged with a blue-grey edge. Round snow-blob trees, sprig size -> GFX-417. |
+| SIM-147 | systems | The sim takes the free Unseal line at once (card repeats 56 -> 14); duty line already leaves once met. Balance run, rogue lend week -> SIM-162. |
+| SIM-156 | systems | A sect member sees "Claim the <gear> from the sect treasury (N contribution): ..." for claimable gear that beats theirs, else a missing manual; breakthrough pill reserve kept. Contribution trace -> SIM-163. |
+| SIM-159 | systems | The Core pill saving line says how many months of the best pay here the missing stones are. Bounty fights as income -> SIM-160. |
+| GFX-412 | world-ui | `sheet_recolor` per sheet: Villager/Hunter and others lose orange skin and red hair; marsh, forest and Azure mortal pools refilled (>= 3 looks). Reviewer baked it into portraits too. Named-face audit -> GFX-419. |
+| GFX-413 | world-ui | Withered Bone Marsh trees recoloured ashen grey-brown; willows use a drooping olive frame. Spring shot -> GFX-416. |
+| C-500 | content | Four Autumn-only newcomer encounters (persimmon cart, kite, chestnuts, mushroom ring). Balance run -> SIM-162. |
 | SIM-157 | systems | A Foundation rogue measured: ~0 stones/month in the sim, best pay Zhou 4.5/day, bounties <= ~4/day; no prices changed; design question (SIM-157) in DESIGN.md. |
 | SIM-158 | systems | Goal-region tests for the Foundation foe goal; the errand line is dropped only on the exact errand clause. |
 | GFX-410 | world-ui | Generated sect folk keep off named stands in all three sect courts (Blood Lotus and Pavilion halls checked). |

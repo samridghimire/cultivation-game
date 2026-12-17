@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-17 [GFX-430] Azure Peak's Orchid Terraces read as stepped beds in every season, and Cloud-Sword Cave is a dark mouth in the cliff.
+- 2026-12-17 [QA-280] Measured realm pacing by spiritual root: Heavenly roots reach Core about 2.5x faster, Pseudo roots often die of old age in Core.
+- 2026-12-17 [WU-727] The character sheet and menus count years and days with the right plurals ("~1 year (57 years left)").
+- 2026-12-17 [C-511] Sect autumn outings now happen in Autumn, not on snowy Winter days.
+- 2026-12-17 [SIM-173] A Foundation sect member's card shows the mission-board line where it can be seen, so members actually earn toward treasury gear.
+- 2026-12-17 [SIM-174] The Foundation-year sim counts friendly sect spars apart from real fights.
+- 2026-12-17 [F-005d] Realm pacing follows the owner's lifespan caps: Core Formation around age 100, Nascent Soul around 300.
+- 2026-12-17 [GFX-429] Azure Peak in Winter: dark frosted pines with snow caps, rocks with a thin snow line instead of white domes.
+- 2026-12-17 [GFX-431] Hermit Zhi looks like an old white-haired hermit, not a bandit.
 - 2026-12-17 [SIM-171] The balance report shows the spread of Foundation days (mean, quartiles, every seed), so noise is easy to tell from a real change.
 - 2026-12-16 [C-509] Core Formation errands from Warden Qiu in the marsh and Broker Qian in the market, paying their own sect's contribution.
 - 2026-12-14 [QA-279] Wandering villagers never stand under a named character's name plate.
