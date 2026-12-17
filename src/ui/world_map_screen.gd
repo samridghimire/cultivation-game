@@ -927,6 +927,11 @@ func _draw_map() -> void:
 		for route: Dictionary in data.regions[region_id].get("routes", []):
 			var snow := Weather.travel_extra_days(data, GameState.current_region, GameClock.total_days) if region_id == GameState.current_region else 0
 			texts[region_id + ">" + String(route.get("to", ""))] = route_days_label(GameState.player, data, route, snow)
+	# REVIEW: chip_layout reads the lower id's direction; a road out of the current region shows the snow-delayed days either way.
+	for route: Dictionary in data.regions.get(GameState.current_region, {}).get("routes", []):
+		var out_key := GameState.current_region + ">" + String(route.get("to", ""))
+		if texts.has(out_key):
+			texts[String(route.get("to", "")) + ">" + GameState.current_region] = texts[out_key]
 	for chip: Dictionary in chip_layout(data, _positions, _rects, texts, font):
 		var crect: Rect2 = chip["rect"]
 		_canvas.draw_rect(crect, Color(0.96, 0.92, 0.8))

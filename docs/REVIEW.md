@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 74053324
+Last reviewed commit: f21c8ffc
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-14 (reviewer, 2nd run): reviewed 2f2a5995..c9030a07 (SIM-162, GFX-418, WU-726, GFX-419, SIM-152, C-506,
-  GFX-420, QA-274, SIM-168 x2, GFX-421; [PLAN]/[REVIEW] skipped). Main green (5770 passed). No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (GFX-420/421 point sprite keys at existing Ninja Adventure sheets/tilesets); no SAVE_VERSION
-  change.
-  - Checked: SIM-152's `_rated_foe_region_hint` runs uncached `fair_fights` per region under `_goal_pass_off` (6 regions,
-    acceptable) and restores the guard. SIM-168's explore-here line only fires when SIM-152 names no region; the new body-art
-    and mission goal forms keep the sim's `begins_with("Goal: Learn a body art")` / `contains` matches working. QA-274's
-    7-day goal week is sim-only. C-506's Lin errand pays Azure contribution via `contribution_sect` (SIM-161), so it no
-    longer leaks into a non-Azure sect; both errands once-only, flag-blocked, tested in test_game_session.gd.
-    GFX-420 test guards distinct sheet+recolour per named NPC.
-  - Balance: SIM-152 and C-506 skipped `balance.sh --check`; SIM-168 ran it after both and refreshed only the time
-    breakdown (c9030a07), so the baseline is current. Not re-run by me.
-  - Notes (not filed): SIM-152's test returns early (vacuous pass) if Azure Peak ever rates a Core foe. GFX renders not
-    re-viewed by me.
-  - Fixed/filed: nothing.
 - 2026-12-14 (reviewer, 3rd run): reviewed c9030a07..85e3c28e (SIM-163, GFX-422, SIM-166, C-507, GFX-425, SIM-165,
   GFX-406, SIM-169, GFX-426, GFX-427; [PLAN]/[REVIEW] skipped). Main green (5787 passed). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (sprites.json regions/recolours of Ninja Adventure frames); no SAVE_VERSION change.
@@ -83,3 +68,14 @@ Last reviewed commit: 74053324
   - Balance: C-513 skipped `balance.sh --check` (the hints member may buy gear sooner); not re-run by me, planner to schedule.
   - Notes (not filed): SIM-167's `test_long_core_goal_names_better_qi_spot` final assert (`ends_with(clause) or
     contains("about")`) is always true. Meditation-qi `%d` posts (cultivate, log_fold, respawn) remain, whole by design.
+- 2026-12-17 (reviewer, 4th run): reviewed 74053324..f21c8ffc (GFX-438, WU-728, SIM-172, WU-729, SIM-183, GFX-439,
+  GFX-440, SIM-177, SIM-184, GFX-441, C-514, WU-730; [PLAN]/[REVIEW] skipped). Main green (5841 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-729/730's sorted, band-coloured hunt rows (ChoiceMenu tints disabled rows too); WU-730's info_label
+    still trims SIM-184's rougher goal text correctly. SIM-184 keeps format_rough as an alias. GFX-439's body pass
+    now sees persons whose own plate is hidden. C-514's min_stage gates pass the data test; SIM-177's lifespan test
+    margin is relaxed only from Nascent Soul up, as its spec says. C-514 refreshed the balance baseline after SIM-177.
+  - Fixed: WU-728's chip_layout draws each road's day chip from the lower region id's direction, so a road out of
+    the current region (when its id sorts higher) lost the snow-delayed days. The current region's outgoing labels
+    now fill both directions.
+  - Filed: nothing new.

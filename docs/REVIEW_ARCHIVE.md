@@ -3486,3 +3486,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     (treasury claim goal lines, now on the card) and SIM-160 move the hints players' weeks. No SCRIPT ERRORs.
     SIM-162 landed the same refresh meanwhile: both baselines are byte-identical, so the fix above moves no sim number.
   - Filed: nothing new.
+- 2026-12-14 (reviewer, 2nd run): reviewed 2f2a5995..c9030a07 (SIM-162, GFX-418, WU-726, GFX-419, SIM-152, C-506,
+  GFX-420, QA-274, SIM-168 x2, GFX-421; [PLAN]/[REVIEW] skipped). Main green (5770 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-420/421 point sprite keys at existing Ninja Adventure sheets/tilesets); no SAVE_VERSION
+  change.
+  - Checked: SIM-152's `_rated_foe_region_hint` runs uncached `fair_fights` per region under `_goal_pass_off` (6 regions,
+    acceptable) and restores the guard. SIM-168's explore-here line only fires when SIM-152 names no region; the new body-art
+    and mission goal forms keep the sim's `begins_with("Goal: Learn a body art")` / `contains` matches working. QA-274's
+    7-day goal week is sim-only. C-506's Lin errand pays Azure contribution via `contribution_sect` (SIM-161), so it no
+    longer leaks into a non-Azure sect; both errands once-only, flag-blocked, tested in test_game_session.gd.
+    GFX-420 test guards distinct sheet+recolour per named NPC.
+  - Balance: SIM-152 and C-506 skipped `balance.sh --check`; SIM-168 ran it after both and refreshed only the time
+    breakdown (c9030a07), so the baseline is current. Not re-run by me.
+  - Notes (not filed): SIM-152's test returns early (vacuous pass) if Azure Peak ever rates a Core foe. GFX renders not
+    re-viewed by me.
+  - Fixed/filed: nothing.
