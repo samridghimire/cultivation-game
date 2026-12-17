@@ -111,13 +111,19 @@ static func _recolored(tex: Texture2D, recolor: Dictionary) -> Texture2D:
 	var map: Dictionary = {}
 	for i in from.size():
 		map[Color.html(str(from[i])).to_rgba32() >> 8] = Color.html(str(to_list[i]))
+	var top_rows: Array = recolor.get("top_rows", [])  # GFX-429: rows [first, end) that use `top_to` instead of `to` (a snow top over a dark crown)
+	var top_map: Dictionary = {}
+	if top_rows.size() == 2 and recolor.get("top_to") is Array and (recolor["top_to"] as Array).size() == from.size():
+		for i in from.size():
+			top_map[Color.html(str(from[i])).to_rgba32() >> 8] = Color.html(str(recolor["top_to"][i]))
 	var rows: Array = recolor.get("rows", [])  # GFX-408: optional [first, end) pixel rows the swap is limited to (a trunk, not the crown)
 	var y0 := int(rows[0]) if rows.size() == 2 else 0
 	var y1 := mini(int(rows[1]), img.get_height()) if rows.size() == 2 else img.get_height()
 	for y in range(y0, y1):
 		for x in img.get_width():
 			var c := img.get_pixel(x, y)
-			var swap: Variant = map.get(c.to_rgba32() >> 8)
+			var in_top := not top_map.is_empty() and y >= int(top_rows[0]) and y < int(top_rows[1])
+			var swap: Variant = (top_map if in_top else map).get(c.to_rgba32() >> 8)
 			if swap != null and c.a > 0.0:
 				var n: Color = swap
 				img.set_pixel(x, y, Color(n.r, n.g, n.b, c.a))
@@ -135,7 +141,10 @@ static func recolor_errors(label: String, recolor: Dictionary) -> Array[String]:
 	var rows: Variant = recolor.get("rows")
 	if rows != null and not (rows is Array and (rows as Array).size() == 2 and int(rows[0]) < int(rows[1])):
 		errors.append("%s: rows must be [first, end) with first < end" % label)
-	for v: Variant in (from as Array) + (to_list as Array):
+	var top_rows: Variant = recolor.get("top_rows")
+	if top_rows != null and not (top_rows is Array and (top_rows as Array).size() == 2 and int(top_rows[0]) < int(top_rows[1]) and recolor.get("top_to") is Array and (recolor["top_to"] as Array).size() == (from as Array).size()):
+		errors.append("%s: top_rows must be [first, end) with a top_to list as long as from" % label)
+	for v: Variant in (from as Array) + (to_list as Array) + (recolor.get("top_to", []) as Array):
 		var h := str(v)
 		if h.length() != 6 or not h.is_valid_hex_number():
 			errors.append("%s: %s is not a 6-digit hex colour" % [label, h])

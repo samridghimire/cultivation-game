@@ -1954,6 +1954,9 @@ func _process(_d: float) -> bool:
 		return true
 	var shot: Dictionary = shots[index]
 	if not opened:
+		var stale: Variant = hud.get("_letter_card_n")  # GFX-429: a sect notice left open by the arrival must not cover the next shot
+		if stale != null and (stale as Control).visible:
+			(stale as Control).visible = false
 		(shot["open"] as Callable).call()
 		hud.call("_update_modal")  # WU-404: the dim backdrop and hidden prompt, as in play
 		opened = true
