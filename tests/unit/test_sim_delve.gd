@@ -49,3 +49,17 @@ func test_not_when_unreachable_poor_injured_or_too_late() -> void:
 	c.add_item("spirit_stone", 50)
 	c.realm_index = data.realm_index_of("foundation_establishment")
 	assert_false(FirstHour.should_delve(c, data, REALM, d, 3), "above the realm's range")
+
+
+func test_far_first_technique_line_parses() -> void:
+	var data: GameData = _gs().data
+	var ask := FirstHour.parse_far_first_technique(data, "Goal: Learn your first technique: ask Aunt Lin (free) in Qingshi Village (12d)")
+	assert_eq(ask.get("verb"), "ask")
+	assert_eq(ask.get("who"), "Aunt Lin")
+	assert_eq(ask.get("region_id"), "qingshi_village")
+	var buy := FirstHour.parse_far_first_technique(data, "Goal: Learn your first technique: buy Cloud-Parting Palm at the Pedlar Kong in Qingshi Village (9d)")
+	assert_eq(buy.get("verb"), "buy")
+	assert_eq(buy.get("item_name"), "Cloud-Parting Palm")
+	assert_eq(buy.get("who"), "Pedlar Kong")
+	assert_true(FirstHour.parse_far_first_technique(data, "Goal: Learn your first technique: ask Elder Mo (free)").is_empty())
+	assert_true(FirstHour.parse_far_first_technique(data, "Goal: Reach Core (3d)").is_empty())

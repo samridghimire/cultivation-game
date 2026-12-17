@@ -3508,12 +3508,46 @@ static func _goal_region(data: GameData, line: String) -> String:
 	return ""
 
 
+## SIM-175: parses a first-technique goal that names another region ("... ask Aunt Lin (free) in Withered Bone Marsh (12d)",
+## "... buy Cloud-Parting Palm at the Pedlar Kong in Azure Peak (9d)") into {verb, who, item_name, region_id}; {} for any other line.
+static func parse_far_first_technique(data: GameData, line: String) -> Dictionary:
+	var marker := "Learn your first technique: "
+	if not line.contains(marker) or not line.ends_with("d)"):
+		return {}
+	var body := line.get_slice(marker, 1)
+	var cut := body.rfind(" (")
+	if cut < 0:
+		return {}
+	body = body.substr(0, cut)
+	var at := body.rfind(" in ")
+	if at < 0:
+		return {}
+	var region_name := body.substr(at + 4)
+	var action := body.substr(0, at)
+	var region_id := ""
+	for id: String in data.regions:
+		if String(data.regions[id].get("name", id)) == region_name:
+			region_id = id
+	if region_id == "":
+		return {}
+	if action.begins_with("ask ") and action.ends_with(" (free)"):
+		return {"verb": "ask", "who": action.trim_prefix("ask ").trim_suffix(" (free)"), "item_name": "", "region_id": region_id}
+	if action.begins_with("buy ") and action.contains(" at the "):
+		return {"verb": "buy", "who": action.get_slice(" at the ", 1), "item_name": action.trim_prefix("buy ").get_slice(" at the ", 0), "region_id": region_id}
+	return {}
+
+
 ## SIM-010: acts on one Next-steps line when a known action fits it; returns the action's name, "" when none did anything.
 static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: String, day: int) -> String:
 	var kinds := {}
 	var stones_before := c.item_count("spirit_stone")
 	var day_before: int = gs.get_node("/root/GameClock").total_days
 	var inv_before := c.inventory.size()
+	var far := parse_far_first_technique(gs.data, line)
+	if not far.is_empty() and gs.current_region != String(far["region_id"]):
+		# SIM-175: the goal names another region's teacher or seller: travel first, the next week's line is the local form.
+		_walk_to(gs, c, String(far["region_id"]))
+		return "travel" if gs.current_region == String(far["region_id"]) else ""
 	if line.begins_with("Goal: Learn your first technique: buy "):
 		# GUIDE-275: the goal names a manual a merchant here sells and the stones are in hand.
 		var manual := cheapest_combat_manual(gs, c)
