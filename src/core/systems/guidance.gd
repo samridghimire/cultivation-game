@@ -8043,6 +8043,8 @@ static func _stage_goal_text(c: CharacterData, data: GameData, label: String, re
 	var clause := ""
 	if region_id != "":
 		clause = _goal_speedup_clause(c, data, density, region_id, flags, days)
+		if clause == "" and days > LONG_GOAL_DAYS:
+			clause = _long_goal_speedup(c, data, density, region_id, flags, days)
 	return "%s: meditate, about %s at ordinary qi%s" % [label, Calendar.format_duration(days), clause]
 
 
@@ -8698,6 +8700,42 @@ static func _faster_spot(c: CharacterData, data: GameData, density: float, regio
 
 static func _faster_spot_clause(c: CharacterData, data: GameData, density: float, region_id: String, flags: Dictionary, days: int) -> String:
 	return String(_faster_spot(c, data, density, region_id, flags, days).get("clause", ""))
+
+
+## SIM-167: a goal further off than this many days gets one clause naming the biggest speed-up when GUIDE-201's has none.
+const LONG_GOAL_DAYS := 5 * 365
+
+
+## SIM-167: " (<the single biggest speed-up>)" for a long meditation goal, in this order: (a) the best reachable qi spot,
+## (b) a faster cultivation method not yet known, (c) an abode, (d) an affordable qi pill. "" when nothing applies.
+static func _long_goal_speedup(c: CharacterData, data: GameData, density: float, region_id: String, flags: Dictionary, days: int) -> String:
+	var best := best_qi_reachable(c, data, region_id, flags)
+	if not best.is_empty() and float(best["density"]) > density + 0.001 and String(best["name"]) != "":
+		var days_best := Cultivation.days_to_bottleneck(c, data, float(best["density"]))
+		if days_best > 0 and days_best < days:
+			return " (%s in %s meditates x%s: about %s from there)" % [GameData.plain_name(String(best["name"])), Exploration.region_name(data, String(best["region"])), Exploration.format_density(float(best["density"]) / maxf(density, 0.001)), Calendar.format_rough(days_best)]
+	var main_rate := Techniques.method_rate_of(c, data, Techniques.main_method(c, data))
+	var ids: Array = data.techniques.keys()
+	ids.sort()
+	var pick := ""
+	var pick_rate := main_rate
+	for tech_id: String in ids:
+		if Techniques.is_faster_method(c, data, tech_id) and Techniques.method_rate_of(c, data, tech_id) > pick_rate:
+			pick = tech_id
+			pick_rate = Techniques.method_rate_of(c, data, tech_id)
+	if pick != "" and main_rate > 0.0:
+		return " (the %s method is faster: about %s)" % [data.techniques[pick].name, Calendar.format_rough(ceili(days * main_rate / pick_rate))]
+	if c.abode == "" and not data.abodes.is_empty():
+		var abode_id := _abode_pick(c, data)
+		if abode_id != "":
+			var seclusion := float(data.abodes[abode_id].get("qi_density", 1.0))
+			if seclusion > 1.001:
+				return " (%s gathers qi x%s in seclusion: about %s)" % [Abodes.abode_name(data, abode_id), Exploration.format_density(seclusion), Calendar.format_rough(ceili(days / seclusion))]
+	if region_id != "":
+		var offer := qi_pill_offer(c, data, region_id, flags)
+		if not offer.is_empty():
+			return " (a %s from %s is about %s of meditation each)" % [offer["name"], offer["merchant"], Calendar.format_rough(int(offer["days"]))]
+	return ""
 
 
 ## GUIDE-201: the one parenthesis after the realm goal's meditation time: the sect method (when

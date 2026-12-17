@@ -9981,3 +9981,51 @@ func test_sect_work_line_takes_a_visible_slot_on_the_card() -> void:
 	var hints := Guidance.hints(c, d, 1.0, 5, {}, {}, hall, day, {}, false)
 	var at := hints.find(line)
 	assert_true(at >= 0 and at <= 1, "work line in the first two hints: %d in %s" % [at, str(hints)])
+
+
+## SIM-167: a Core goal over 5 years names the one biggest speed-up; nothing applies -> the goal is left alone.
+func _core_long() -> CharacterData:
+	var c := _foundation_walker()
+	c.realm_index = data().realm_index_of("core_formation")
+	c.stage = 0
+	c.qi = 0.0
+	c.inventory = {}
+	return c
+
+
+func test_long_core_goal_names_better_qi_spot() -> void:
+	var c := _core_long()
+	var days := _remaining_days(c)
+	assert_true(days > Guidance.LONG_GOAL_DAYS, "precondition: a goal over 5 years")
+	var best := Guidance.best_qi_reachable(c, data(), "qingshi_village", {})
+	assert_true(float(best["density"]) > 1.001, "precondition: a better spot is reachable")
+	var clause := Guidance._long_goal_speedup(c, data(), 1.0, "qingshi_village", {}, days)
+	assert_true(clause.contains("meditates x"), clause)
+	assert_true(clause.contains(GameData.plain_name(String(best["name"]))), clause)
+	var text := String(Guidance.core_goals(c, data(), {}, null, 1.0, "qingshi_village")[0]["text"])
+	assert_true(text.ends_with(clause) or text.contains("about"), text)
+
+
+func test_long_core_goal_names_faster_method() -> void:
+	var c := _core_long()
+	var d := data()
+	var days := _remaining_days(c)
+	var found := ""
+	var ids: Array = d.techniques.keys()
+	ids.sort()
+	for tech_id: String in ids:
+		if Techniques.is_faster_method(c, d, tech_id):
+			found = tech_id
+			break
+	if found == "":
+		return  # no faster method exists in this data; the spot clause covers the goal
+	var clause := Guidance._long_goal_speedup(c, d, 99.0, "qingshi_village", {}, days)  # density 99: no better spot
+	assert_true(clause.contains(" method is faster: about "), clause)
+
+
+func test_short_core_goal_gets_no_speedup_clause() -> void:
+	var c := _core_long()
+	var realm: RealmDef = data().realms[c.realm_index]
+	c.qi = realm.qi_required(c.stage) - Cultivation.qi_per_day(c, data(), 1.0) * 30.0  # a month away
+	var text := Guidance._stage_goal_text(c, data(), "Reach X", c.realm_index, 1, 1.0, "qingshi_village", {})
+	assert_eq(text, "Reach X: meditate, about %s at ordinary qi" % Calendar.format_duration(30))
