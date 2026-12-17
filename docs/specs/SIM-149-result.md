@@ -124,3 +124,28 @@ takes the best listed bounty rated >= 50 in 100 through `FirstHour._take_best_bo
 3. **The SIM-159 months estimate is in the right range:** the card's board rate (`Earnings.bounty_cooldown_rate`) is 0.6-1.0x of what the probe
    earned, inside the 2x bound where it has any rate, and 0 where the probe earned 0. No change to `bounty_cooldown_rate` or the months clause.
    The remaining gap (a Foundation rogue with 30 stones is never prompted to hunt for the Core pill) is the SIM-164/DESIGN question, not a card bug.
+
+
+## SIM-173 (does the mission-board line pay for the guard robe?)
+
+`first_hour_presses.gd -- 3 12 --realm=2 --join=<sect> --contribution`, contribution held at each month's end.
+
+Before (35de6cac^) and after SIM-170 as landed were **identical**: the card line existed but sat below the card's two visible
+hints (behind the lecture and tea lines), so the sim (which reads exactly what the card shows) never took a mission from it.
+Fix (game-side, `Guidance.hints`): the work line moves to the second hint slot unless both slots are friend/urgent lines.
+
+| sect / seed | before (12 months) | after (12 months) |
+|---|---|---|
+| Azure 1 | 0,70,70,70,70,70,70,70,85,85,85,85 | 0,70,70,320,710,710,710,710,725,725,725,725 |
+| Azure 2 | 0,70,70,70,70,70,70,70,85,85,85,85 | 0,70,70,175,490,625,805,805,820,820,820,820 |
+| Azure 3 | 0,30,30,30,30,30,30,240,255,255,255,255 | unchanged (255) |
+| Blood 1, 3 | 0,0,0,0,0,70,70,70,85,85,85,85 | 0,0,0,0,0,390,630,630,645,645,645,645 |
+| Blood 2 | 0,0,0,0,0,70,70,70,85,85,85,85 | 0,0,0,0,30,100,130,475,700,700,700,700 |
+
+Contribution a year: 255-820 (Azure) and 645-700 (Blood) against SIM-163's 85, so ~3x or more (Azure 1, 2 and Blood: 8-10x).
+Missions taken: 2-4 in the first six months, then the member stops (contribution plateaus).
+First treasury claim: none in 12 months in either sect (`treasury claims: []`): the guard robe is a rank-2 row and the sim's
+members are rank 1, and Blood Lotus's gear rows cost 1900-2000. Azure seeds 1-2 hold 650+ by month 5-6.
+No price change: Azure's 650 row is reached in 4-6 months by the two seeds that work the board (the target); Blood Lotus's
+rows (1900-2000) are far beyond the ~650 a year the board pays here, which is an open balance question for the planner.
+Follow-ups: why Azure seed 3 and the plateau after ~month 7 stop taking missions; whether Blood Lotus gear should cost ~1000.

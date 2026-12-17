@@ -9950,3 +9950,35 @@ func test_sect_work_hint_is_empty_for_rogue_mortal_and_rich_members() -> void:
 	assert_eq(Guidance.sect_work_hint(mortal, d), "")
 	var rich := _treasury_member("azure_cloud_sect", 3, 10000000)
 	assert_eq(Guidance.sect_work_hint(rich, d), "")
+
+
+## SIM-173: with an outer contest 40 days away the SIM-133 training line speaks and the SIM-170 work line stays off the card.
+func test_sect_work_hint_stays_off_the_card_while_a_contest_is_forty_days_away() -> void:
+	var d := GameData.load_from_dir()  # fresh data: earlier tests give rank 1 back its trial on the shared copy
+	var c := _training_member(d, 70)
+	c.realm_index = 2
+	var day := Calendar.DAYS_PER_YEAR
+	while Sects.days_until_contest(c, d, day) > 40 and day < 3 * Calendar.DAYS_PER_YEAR:
+		day += 1
+	assert_eq(Sects.days_until_contest(c, d, day), 40, "precondition: the contest is 40 days away")
+	var hall := Sects.home_region(d, "azure_cloud_sect")
+	var training := Guidance.contest_training_hint(c, d, day, {}, hall)
+	assert_true(training.begins_with("Sect mission: ") and training.contains(" toward "), "precondition: SIM-133 fires: [%s] hall=%s day=%d goal=%s best=%s" % [training, hall, day, str(Guidance._treasury_goal(c, d)), Guidance.best_mission(c, d, {})])
+	assert_eq(Guidance.sect_work_hint(c, d, {}, hall, day), "")
+	var hints := Guidance.hints(c, d, 1.0, 5, {}, {}, hall, day, {}, true)
+	for h: String in hints:
+		assert_false(h.begins_with("Sect mission: ") and h.contains(" contribution; "), "no work line beside the training line: " + h)
+
+
+## SIM-173: a quiet card shows the work line in its first two hints (it used to sit below the fold, so nobody took the mission).
+func test_sect_work_line_takes_a_visible_slot_on_the_card() -> void:
+	var d := data()
+	var c := _treasury_member("azure_cloud_sect", 1, 70)
+	c.sect["reported"] = true
+	var hall := Sects.home_region(d, "azure_cloud_sect")
+	var day := Calendar.DAYS_PER_YEAR + 5 * Calendar.DAYS_PER_MONTH + 10
+	var line := Guidance.sect_work_hint(c, d, {}, hall, day)
+	assert_true(line != "", "precondition: the line exists")
+	var hints := Guidance.hints(c, d, 1.0, 5, {}, {}, hall, day, {}, false)
+	var at := hints.find(line)
+	assert_true(at >= 0 and at <= 1, "work line in the first two hints: %d in %s" % [at, str(hints)])

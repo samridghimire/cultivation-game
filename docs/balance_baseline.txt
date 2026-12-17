@@ -1879,18 +1879,18 @@ Quiet stretches, hints policy, 10 seeds, 1095 days
   seed  1:  91 new days, longest stretch 307 days
   seed  1 realm.stage at day: { 365: "1.5", 730: "2.0", 1095: "2.0" }
   [SECT-036] day 621: trial odds 96 in 100
-  seed  2: 161 new days, longest stretch  56 days
+  seed  2: 140 new days, longest stretch  63 days
   seed  2 realm.stage at day: { 365: "1.6", 730: "2.0", 1095: "2.0" }
   seed  3:  91 new days, longest stretch  39 days
   seed  3 realm.stage at day: { 365: "1.5", 730: "1.8", 1095: "1.8" }
   [SECT-036] day 978: trial odds 96 in 100
-  seed  4: 119 new days, longest stretch  79 days
+  seed  4: 115 new days, longest stretch  79 days
   seed  4 realm.stage at day: { 365: "1.5", 730: "1.8" }
-  [SECT-036] day 752: trial odds 98 in 100
-  seed  5: 114 new days, longest stretch  90 days
+  [SECT-036] day 941: trial odds 98 in 100
+  seed  5:  87 new days, longest stretch  90 days
   seed  5 realm.stage at day: { 365: "2.0", 730: "2.0" }
   [SECT-036] day 972: trial odds 100 in 100
-  seed  6: 120 new days, longest stretch  66 days
+  seed  6: 116 new days, longest stretch  66 days
   seed  6 realm.stage at day: { 365: "1.5", 730: "1.8" }
   seed  7:  59 new days, longest stretch 252 days
   seed  7 realm.stage at day: { 365: "1.7", 730: "2.0" }
@@ -1898,27 +1898,27 @@ Quiet stretches, hints policy, 10 seeds, 1095 days
   seed  8 realm.stage at day: { 365: "1.8", 730: "2.0" }
   seed  9:  73 new days, longest stretch  91 days
   seed  9 realm.stage at day: { 365: "1.5", 730: "1.8" }
-  [SECT-036] day 719: trial odds 98 in 100
-  seed 10: 122 new days, longest stretch  70 days
+  [SECT-036] day 992: trial odds 98 in 100
+  seed 10:  87 new days, longest stretch  70 days
   seed 10 realm.stage at day: { 365: "1.7", 730: "2.0" }
-SIM-015 sect: 369 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 369 months); realms at end: ["2.0", "2.0", "1.8", "2.0", "2.0", "2.0", "2.0", "2.0", "1.8", "2.0"]
-Stretch (days between new things): median 6, max 307; median of per-seed medians 6, of per-seed maxes 90
-New days per month (median over seeds): 8 7 6 4 2 1 0 1 3 2 2 1 1 2 3 3 3 5 3 2 3 2 3 2 3 2 2 3 3 3 3 2 4 3 1 0 0
+SIM-015 sect: 369 sect months over 10 seeds, 2 stipends skipped for missed duty (duty met 367 months); realms at end: ["2.0", "2.0", "1.8", "2.0", "2.1", "2.0", "2.0", "2.0", "1.8", "2.0"]
+Stretch (days between new things): median 7, max 307; median of per-seed medians 7, of per-seed maxes 90
+New days per month (median over seeds): 8 7 6 4 2 1 0 1 3 2 2 1 1 2 2 2 2 3 2 1 2 2 2 2 2 2 2 2 2 3 3 2 2 1 1 0 0
   longest 1: seed 1, days 788-1095 (307 days), months 27-37, actions: meditate,explore,spar,meditate_goal
   longest 2: seed 8, days 788-1050 (262 days), months 27-35, actions: meditate,explore,meditate_goal,contest,spar,unseal
   longest 3: seed 7, days 791-1043 (252 days), months 27-35, actions: meditate,explore,meditate_goal,contest,spar
 
-Hints player: 1480 weeks, 178 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 272, "sect_report": 10, "contest": 31, "teacher": 10, "meditate_goal": 339, "lecture": 152, "friend_meditate": 78, "unseal": 30, "spar": 109, "practise": 82, "heal": 22, "home_call": 6, "congratulate": 15, "outing": 12, "trial": 5, "use_item": 1, "delve": 1, "armor": 1, "heal_far": 9, "breakthrough": 1, "invite": 2, "lend": 4 }
+Hints player: 1480 weeks, 179 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "mission": 212, "sect_report": 10, "contest": 32, "teacher": 10, "meditate_goal": 393, "lecture": 153, "friend_meditate": 78, "unseal": 30, "spar": 109, "practise": 82, "heal": 22, "home_call": 7, "congratulate": 15, "outing": 12, "trial": 5, "use_item": 1, "delve": 1, "armor": 2, "heal_far": 9, "breakthrough": 1, "invite": 3, "lend": 4 }
   unactionable x401: Goal: Rise to Inner Disciple: Win the outer-sect contest (March)
   unactionable x75: Goal: Finish a mission for an Inner Disciple at the Azure Cloud Hall m
   unactionable x72: Qingshi (Nd): task, Land N Silver Carp
   unactionable x42: Home to Qingshi (Nd): Winter: Ice Perch
   unactionable x38: Bai Qingwu would join the Azure Cloud Sect
-  acted x277: Goal: Reach Foundation Establishment Middle: meditate, about N years, 
-  acted x142: Lecture at the Azure Cloud Hall: this
+  acted x312: Goal: Reach Foundation Establishment Middle: meditate, about N years, 
+  acted x143: Lecture at the Azure Cloud Hall: this
   acted x103: Spar with Bai Qingwu here to train
   acted x78: Sit with Bai Qingwu
-  acted x75: Sect mission ready: Sweep the Cloud Stair (N contribution to the next 
+  acted x72: Practise Rippling Moon Sword Art on
 
 Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days / qi gained per activity
   seed  1: cultivate 432/21142, travel 38/0, fights 30/120, chores/work 38/60, lend/social 41/2560, crafting 1/0, injured/resting 9/80, practise 49/0, breakthrough 28/0, events/waiting 52/110 | days at QR peak 15
@@ -1949,8 +1949,8 @@ Sect year: azure_cloud_sect (home azure_peak), hints player, 730 days
        goal rows (day after joining, month-end check): report 67, lecture 95, mission 32, rank 1 never  | top hint: Home to Qingshi (10d): Spring task: Gather 3 Village Mugwort
   [SECT-036] day 686: trial odds 100 in 100
        contests (SIM-093): joined d30, entered on days [84, 421], rounds won 3/4, worst-round odds in 100 at entry [0, 100], rank 1 on day 393 after joining
-  3          53        11        29         2660         0         0        25/0        88      30
-       goal rows (day after joining, month-end check): realm 656, contribution 526  | top hint: Lecture at the Azure Cloud Hall: this month (8 days left).
+  3          53        11        26         2495         0         0        25/0        88      30
+       goal rows (day after joining, month-end check): realm 656, contribution 526  | top hint: Home to Qingshi (10d): Spring task: Gather 3 Village Mugwort
   first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [428, -1, 423]
   rank 1 (contest champion): 2/3 seeds, median day after joining 393, days [366, -1, 393]
 
@@ -2294,7 +2294,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start myriad_peaks_r
   first_lesson            7/10             51             54            158            178
   first_friend_scene     10/10             21             24             56             63
   first_technique         0/10          never              -          never              -
-  first_gear              9/10             72             87            334            516
+  first_gear              0/10          never              -          never              -
   first_breakthrough     10/10              3              9             14             24
   sect_joined            10/10             15             15             42             42
 seed 1 first_win day 10

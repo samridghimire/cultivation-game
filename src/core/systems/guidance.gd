@@ -1813,6 +1813,14 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 					crowded = true
 			if not crowded:
 				out.insert(mini(1, out.size()), training)
+	if sect_work != "" and out.has(sect_work) and out.find(sect_work) > 1:  # SIM-173: the work line fills a quiet card's second slot (it sat below the fold behind a lecture and a tea line)
+		var work_crowded := out.size() >= 2  # one friend line keeps slot 0; the work line takes slot 1 unless both slots are friend/urgent lines
+		for i in mini(2, out.size()):
+			if not (_friend_slot_protected(out[i]) or out[i].begins_with("Grow closer") or out[i].begins_with("Become friends") or out[i].begins_with("Make a friend") or out[i].begins_with("Sit with") or out[i].contains(" would join ")):
+				work_crowded = false
+		if not work_crowded:
+			out.remove_at(out.find(sect_work))
+			out.insert(mini(1, out.size()), sect_work)
 	if out.size() > limit:
 		out.resize(limit)
 	return out
