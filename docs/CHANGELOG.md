@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-17 [SIM-171] The balance report shows the spread of Foundation days (mean, quartiles, every seed), so noise is easy to tell from a real change.
+- 2026-12-16 [C-509] Core Formation errands from Warden Qiu in the marsh and Broker Qian in the market, paying their own sect's contribution.
+- 2026-12-14 [QA-279] Wandering villagers never stand under a named character's name plate.
+- 2026-12-14 [SIM-170] A Foundation sect member's card names the best sect mission and the treasury gear it saves toward.
+- 2026-12-14 [GFX-428] Fight backdrops' far roofs are larger, and Winter forest far pines carry snow.
+- 2026-12-14 [C-508] Eight seasonal encounters for Foundation cultivators, two each season, in Azure Peak, the ridge, Misty Forest and the marsh.
+- 2026-12-14 [GFX-427] Ridge boulders in Winter keep a thin snow line instead of white puffs; the last lime sapling turns gold in Autumn.
+- 2026-12-14 [GFX-426] Azure Peak in Autumn: amber pines, no doubled tree crowns, a grey-brown bare tree and lighter terraces.
+- 2026-12-14 [SIM-169] "Learn your first technique" always says who teaches it and what they ask, or where the nearest teacher is.
+- 2026-12-14 [GFX-406] Azure Peak's rocks gather by the cliffs and the stream instead of scattering evenly.
 - 2026-12-14 [SIM-165] Tests confirm the first-technique goal names the free teacher on day one in the marsh and the market.
 - 2026-12-14 [GFX-425] Myriad Peaks Ridge's pines turn gold and amber in Autumn instead of lime green.
 - 2026-12-14 [C-507] Checked that every Foundation-era friend in Azure Peak, the ridge and the marsh likes a gift you can find or buy nearby.

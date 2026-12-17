@@ -3,9 +3,19 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-14 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-17 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-157 | systems | A Foundation rogue measured: ~0 stones/month in the sim, best pay Zhou 4.5/day, bounties <= ~4/day; no prices changed; design question (SIM-157) in DESIGN.md. |
+| SIM-158 | systems | Goal-region tests for the Foundation foe goal; the errand line is dropped only on the exact errand clause. |
+| GFX-410 | world-ui | Generated sect folk keep off named stands in all three sect courts (Blood Lotus and Pavilion halls checked). |
+| GFX-411 | world-ui | Qingshi Winter drifts: no dot pairs, seeded long shapes with a blue-grey lower edge. Road-bank/wall drifts -> GFX-414. |
+| SIM-155 | systems | At Foundation Late/peak the card names the Core Formation pill, its source and the odds without it. 3000-stone price vs rogue income -> SIM-157/SIM-159. |
+| C-503 | content | Foundation errands for Blood Lotus (on Overseer Cang's place, no favor) and Broker Qian (debt collector, star-silver + 40 stones); Bai's errand pays contribution. Marsh Blood Lotus NPC -> C-505. |
+| GFX-409 | world-ui | Generated mortals never draw masked, red or orange-skinned sheets (`masked_sheets`). Villager sheet, thin pools, named faces -> GFX-412. |
+| GFX-408 | world-ui | Qingshi trees keep off named NPCs; Autumn trunks recoloured below the crown (`recolor.rows`). Shots -> QA-278. |
+| SIM-154 | systems | A Foundation errand (C-502) gets its own card line naming the giver and the item source. Substring match -> SIM-158. |
+| GFX-407 | world-ui | Misty Forest Winter places without white puff rings. Herb Valley sprigs, big snow pines -> GFX-414. |
 | SIM-153 | systems | The HUD goal arrow follows the foe the "Win a fight" goal names (best rated foe's region, else the hunt-in region). Tests -> SIM-158, HUD assert -> WU-726. |
 | GFX-404 | world-ui | `--family` shot flag renders the family screen (spouse, two children, a parent). |
 | C-502 | content | Foundation errands: Elder Mo's tea herbs (3 Qi Condensing Grass -> Cloud-Mist Qi Pill) and Bai Qingwu's elk on the terraces (-> 2 Nine-Leaf Soul Grass), gated by `requires.min_realm`. Contribution pay and two more sects -> C-503; on the card -> SIM-154. |

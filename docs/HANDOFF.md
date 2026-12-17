@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-17 01:10
+- 10 landed since 2026-12-14 12:10 (GFX-406, SIM-169, GFX-426, GFX-427, C-508, GFX-428, SIM-170, QA-279, C-509, SIM-171).
+  Review at 85e3c28e: green. No run of any agent between 2026-12-14 18:26 and 2026-12-16 23:57 (usage ran out, most
+  likely); owner notified with AGENTS.md's advice (slow the B workers first).
+- F-005d moved to the top of systems with a "do not skip" note. SIM-170 skipped its measurement and price call -> SIM-173.
+- Planner shots (Qingshi Spring; Azure Peak Winter as a member): GFX-429/430 (spec files), GFX-431..433, WU-727, C-511.
+  The `--member` shot run leaves the sect notice card over every later shot (script only; GFX-429 part 5).
+- New: SIM-173 (spec), SIM-174 (spec), SIM-175; GFX-429 (spec), GFX-430 (spec), GFX-431 (spec), GFX-432, GFX-433, WU-727;
+  C-511 (spec), C-512; C-510 now spec'd (C-508 on main).
+
 ## Planner 2026-12-14 12:10
 - 12 landed since 06:10 (SIM-152, C-506, GFX-420, QA-274, SIM-168, GFX-421, SIM-163, GFX-422, SIM-166, C-507, GFX-425,
   SIM-165). Review at c9030a07: green, nothing filed. GFX-406 and QA-279 claimed at run time (QA-279 since 09:11).
@@ -12,16 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   combat_report is staged lines (not a bug). Both shot scripts exit with "Aborted" (134) after saving: xvfb/ALSA only?
 - New: SIM-169, SIM-170 (spec file), SIM-171, SIM-172; GFX-426 (spec file), GFX-427 (spec), GFX-428; C-508 (spec
   file), C-509 (spec), C-510. Owner question added: real CC0 sound from the pack's Audio folder (DESIGN.md).
-
-## Planner 2026-12-14 06:10
-- 10 landed since 00:10 (SIM-160, GFX-416, C-505, GFX-417, SIM-161, C-504, SIM-162, GFX-418, WU-726, GFX-419). Review at
-  2f2a5995: green. SIM-152 (2nd claim, 06:06) and SIM-165 claimed at run time.
-- **QA worker silent:** last QA commit 2026-12-13 10:24, no QA claim branch. QA-274 moved to systems and re-scoped: the
-  hints player's Foundation day went 591 (6d8bcd32) -> 861 (f3e77589); bisect that window. Owner notified.
-- Planner shots (Qingshi Summer, faces sheet): Qingshi/HUD/inventory/sheet fine; duplicate named faces -> GFX-420 (spec),
-  fight-stage far village flat on the fighters' line -> GFX-421 (spec). Baseline's unactionable Foundation goals -> SIM-168.
-- New: SIM-166 (spec, bounty row measured), SIM-167 (after SIM-152), SIM-168 (spec); GFX-422 (GFX-416/417 re-shots),
-  GFX-425 (Myriad Peaks Ridge seasons); C-507 (spec, Foundation gift tastes); QA-279 (spec, plate-overlap test).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
