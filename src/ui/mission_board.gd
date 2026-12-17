@@ -268,7 +268,7 @@ static func shop_info_text(c: CharacterData, data: GameData, entry: Dictionary) 
 static func shop_item_lines(c: CharacterData, data: GameData, item_id: String) -> PackedStringArray:
 	if Equipment.is_equipment(data, item_id):
 		return InventoryScreen.describe_equipment(c, data, item_id)
-	var lines := Items.describe_effects(data.items.get(item_id, {}).get("effects", {}), data)
+	var lines := Items.describe_effects(data.items.get(item_id, {}).get("effects", {}), data, c)
 	var note := method_note(c, data, item_id)
 	if note != "":
 		lines.append(note)
@@ -617,7 +617,7 @@ func _show_details() -> void:
 	var reqs := requirement_lines(p, data, mission, GameState.current_region, GameClock.total_days)
 	_requirements.visible = not reqs.is_empty()
 	_requirements.text = "Requires:\n  " + "\n  ".join(coloured_requirement_lines(p, data, mission, reqs))
-	var rewards := Items.describe_effects(mission.get("rewards", {}), data)
+	var rewards := Items.describe_effects(mission.get("rewards", {}), data, p)
 	_rewards.visible = not rewards.is_empty()
 	_rewards.text = "Rewards:\n  " + "\n  ".join(rewards)
 	var reason := Sects.check_mission(p, data, _selected, GameState.world_flags)

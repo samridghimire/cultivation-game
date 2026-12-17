@@ -776,7 +776,7 @@ func _show_details() -> void:
 	_description.text = String(item.get("description", ""))
 	_trend_line.text = trend_text(Items.season_trend(data, _selected, GameState.price_season()), GameState.price_season())
 	_trend_line.visible = _trend_line.text != ""
-	var lines := Items.describe_effects(item.get("effects", {}), data)
+	var lines := Items.describe_effects(item.get("effects", {}), data, GameState.player)
 	if manual_technique(data, _selected) != "":
 		for i in range(lines.size() - 1, -1, -1):  # compare_text says it once
 			if lines[i].begins_with("Teaches the technique:"):

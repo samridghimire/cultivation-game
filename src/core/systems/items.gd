@@ -8,10 +8,11 @@ const SELL_RATE := 0.5
 
 ## Human-readable summary of an effects dictionary (see Effects for the keys).
 ## Never prints raw ids.
-static func describe_effects(effects: Dictionary, data: GameData) -> PackedStringArray:
+## `c` (optional): shows qi as it lands in the character's realm (SIM-176 fixed_qi_scale).
+static func describe_effects(effects: Dictionary, data: GameData, c: CharacterData = null) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if effects.has("qi"):
-		lines.append("+%d qi" % int(effects["qi"]))
+		lines.append("+%d qi" % int(Cultivation.fixed_qi(c, data, float(effects["qi"])) if c != null else float(effects["qi"])))
 	if effects.has("breakthrough_bonus"):
 		lines.append("+%d%% to your next breakthrough" % int(float(effects["breakthrough_bonus"]) * 100))
 	if effects.has("burn_lifespan"):
@@ -430,7 +431,8 @@ static func pill_useful_now(c: CharacterData, data: GameData, item: Dictionary) 
 	if effects.has("heal_injury") or effects.has("shorten_injury"):
 		return true  # Effects.check already refused these without a matching injury
 	var need := maxf(Cultivation.qi_required(c, data) - c.qi, 0.0)
-	return float(effects.get("qi", 0.0)) >= 0.1 * need and float(effects.get("qi", 0.0)) > 0.0
+	var qi := Cultivation.fixed_qi(c, data, float(effects.get("qi", 0.0)))
+	return qi >= 0.1 * need and qi > 0.0
 
 
 ## WU-532: the Buy tab's order: the `hinted` item first, then items useful now (see useful_now), then the rest in

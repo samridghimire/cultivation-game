@@ -4727,10 +4727,10 @@ func test_sect_line_best_pays_first() -> void:
 
 func test_mission_extra_pay_names_stones_and_qi() -> void:
 	var d := data()
-	assert_eq(Guidance._mission_extra_pay(d.sect_missions["cull_mist_wolves"]), " and 100 qi")
-	assert_eq(Guidance._mission_extra_pay(d.sect_missions["deliver_cold_iron"]), " and 85 spirit stones")
-	assert_eq(Guidance._mission_extra_pay(d.sect_missions["escort_mortal_villagers"]), "")
-	assert_eq(Guidance._mission_extra_pay({"rewards": {"qi": 5, "items": {"spirit_stone": 7}}}), " and 7 spirit stones and 5 qi")
+	assert_eq(Guidance._mission_extra_pay(d.sect_missions["cull_mist_wolves"], new_character(), d), " and 100 qi")
+	assert_eq(Guidance._mission_extra_pay(d.sect_missions["deliver_cold_iron"], new_character(), d), " and 85 spirit stones")
+	assert_eq(Guidance._mission_extra_pay(d.sect_missions["escort_mortal_villagers"], new_character(), d), "")
+	assert_eq(Guidance._mission_extra_pay({"rewards": {"qi": 5, "items": {"spirit_stone": 7}}}, new_character(), d), " and 7 spirit stones and 5 qi")
 
 
 func test_single_ready_mission_line_names_extra_pay() -> void:
@@ -4745,7 +4745,7 @@ func test_single_ready_mission_line_names_extra_pay() -> void:
 		if line == "":
 			continue  # not ready for this disciple
 		var m: Dictionary = d.sect_missions[id]
-		var head := "(%d contribution%s, " % [int(m["contribution"]), Guidance._mission_extra_pay(m)]
+		var head := "(%d contribution%s, " % [int(m["contribution"]), Guidance._mission_extra_pay(m, new_character(), d)]
 		assert_true(line.contains(head), line)
 		checked += 1
 	assert_true(checked >= 1)
@@ -4758,7 +4758,7 @@ func test_sect_line_best_pays_names_extra_reward() -> void:
 	c.techniques = {"iron_fist": {"level": 3, "xp": 0.0}}
 	var best := Guidance.best_mission(c, d)
 	var line := _line_with(Guidance.hints(c, d, 1.0, 20, {}, {}, "qingshi_village"), "The best pays ")
-	var extra := Guidance._mission_extra_pay(d.sect_missions[best])
+	var extra := Guidance._mission_extra_pay(d.sect_missions[best], new_character(), d)
 	assert_true(line.begins_with("The best pays %d contribution%s: " % [int(d.sect_missions[best]["contribution"]), extra]), line)
 
 

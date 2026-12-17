@@ -5723,7 +5723,7 @@ static func qi_pill_offer(c: CharacterData, data: GameData, region_id: String, f
 			continue
 		for item_id: String in data.items:
 			var item: Dictionary = data.items[item_id]
-			var qi := float(item.get("effects", {}).get("qi", 0.0))
+			var qi := Cultivation.fixed_qi(c, data, float(item.get("effects", {}).get("qi", 0.0)))
 			if qi <= 0.0 or qi > room or not item_id.ends_with("_pill") or not Items.feeds_cultivation(data, item_id) or Items.realm_block(c, data, item_id) != "" or not Items.merchant_sells(data, item, place.get("stock_tags", []), int(place.get("max_price", 0)), arrival):
 				continue
 			var price := _place_price(c, data, region_id, item_id, place, _season_in(flags))
@@ -5805,7 +5805,7 @@ static func best_selling_within(c: CharacterData, data: GameData, region_id: Str
 
 ## GUIDE-131: the qi `count` of `item_id` can add before the realm's bottleneck stops qi.
 static func usable_qi(c: CharacterData, data: GameData, item_id: String, count: int = 1) -> float:
-	var qi := float(data.items.get(item_id, {}).get("effects", {}).get("qi", 0.0))
+	var qi := Cultivation.fixed_qi(c, data, float(data.items.get(item_id, {}).get("effects", {}).get("qi", 0.0)))
 	return minf(qi * count, Cultivation.qi_to_bottleneck(c, data))
 
 
@@ -6304,9 +6304,9 @@ static func _mission_hint(c: CharacterData, data: GameData, flags: Dictionary = 
 			var contribution := int(m.get("contribution", 0))
 			var duration := Calendar.format_duration(int(m.get("days", 1)))
 			if ready == 1:
-				text = "Sect mission ready: %s (%d contribution%s, %s) %s." % [name, contribution, _mission_extra_pay(m), duration, _hall_where(c, data, region_id)]
+				text = "Sect mission ready: %s (%d contribution%s, %s) %s." % [name, contribution, _mission_extra_pay(m, c, data), duration, _hall_where(c, data, region_id)]
 			else:
-				text = "The best pays %d contribution%s: %s (%s), one of %d missions ready %s." % [contribution, _mission_extra_pay(m), name, duration, ready, _hall_where(c, data, region_id)]
+				text = "The best pays %d contribution%s: %s (%s), one of %d missions ready %s." % [contribution, _mission_extra_pay(m, c, data), name, duration, ready, _hall_where(c, data, region_id)]
 			text += too_dangerous_text
 	elif cooling != "":
 		var cm: Dictionary = data.sect_missions[cooling]
@@ -6682,13 +6682,13 @@ static func best_mission(c: CharacterData, data: GameData, flags: Dictionary = {
 
 
 ## " and 75 spirit stones" / " and 100 qi" / both: what a mission pays besides contribution.
-static func _mission_extra_pay(m: Dictionary) -> String:
+static func _mission_extra_pay(m: Dictionary, c: CharacterData, data: GameData) -> String:
 	var rewards: Dictionary = m.get("rewards", {})
 	var parts: Array[String] = []
 	var stones := int(rewards.get("items", {}).get("spirit_stone", 0))
 	if stones > 0:
 		parts.append("%d spirit stones" % stones)
-	var qi := int(rewards.get("qi", 0))
+	var qi := int(Cultivation.fixed_qi(c, data, float(rewards.get("qi", 0))))
 	if qi > 0:
 		parts.append("%d qi" % qi)
 	return "" if parts.is_empty() else " and " + " and ".join(parts)
@@ -7498,9 +7498,9 @@ static func _best_buy_scan(c: CharacterData, data: GameData, region_id: String, 
 						continue
 					kind = "armor"
 					gain = float(defense - worn)
-				elif float(item.get("effects", {}).get("qi", 0.0)) > 0.0 and float(item["effects"]["qi"]) <= room and item_id.ends_with("_pill") and Items.feeds_cultivation(data, item_id) and stones - price >= QI_BUY_KEEP:
+				elif float(item.get("effects", {}).get("qi", 0.0)) > 0.0 and Cultivation.fixed_qi(c, data, float(item["effects"]["qi"])) <= room and item_id.ends_with("_pill") and Items.feeds_cultivation(data, item_id) and stones - price >= QI_BUY_KEEP:
 					kind = "pill"
-					gain = float(item["effects"]["qi"])
+					gain = Cultivation.fixed_qi(c, data, float(item["effects"]["qi"]))
 				elif not knows_style and Items.manual_technique(data, item_id) != "" and data.techniques[Items.manual_technique(data, item_id)].kind == "combat" and data.realm_index_of(data.techniques[Items.manual_technique(data, item_id)].min_realm) <= c.realm_index and c.item_count(item_id) == 0:
 					kind = "style"
 				if kind == "":
@@ -7789,7 +7789,7 @@ static func _newcomer_hints(c: CharacterData, data: GameData, flags: Dictionary,
 			if c.item_count(item_id) > 0 and Items.feeds_cultivation(data, item_id) and Items.realm_block(c, data, item_id) == "" and not _ready_mission_wants(c, data, item_id, flags):
 				var count := c.item_count(item_id)
 				# GUIDE-131: qi past the bottleneck is lost; never steer a player to waste a pill.
-				if float(fx["qi"]) > 2.0 * Cultivation.qi_to_bottleneck(c, data):
+				if Cultivation.fixed_qi(c, data, float(fx["qi"])) > 2.0 * Cultivation.qi_to_bottleneck(c, data):
 					continue
 				var qi := usable_qi(c, data, item_id, count)
 				var rate := Cultivation.qi_per_day(c, data, float(best_qi_in_region(c, data, region_id, flags)["density"]))

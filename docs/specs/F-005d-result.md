@@ -28,3 +28,13 @@ Not done: Foundation age stays 17 because the owner froze Qi Refining; higher re
 - Heavenly reaches Core 2.5x faster than the mixed average and Nascent 3x faster: inside the owner's "2-3x". Pseudo is 1.5x slower than average and 20% die of old age in Core, as the owner asked.
 - The pill run reaches Core ~7% sooner on average (92 vs 99), far below the 30% threshold, because the sim's income is one month of alchemy a year (a few hundred stones, not the 300-stone Bog Lily). It also takes no breakthrough pills (the stones are gone), so Nascent comes later (325 vs 309). Foundation deaths rose 1 -> 3 for the same reason.
 - Not measured: a player with a large stone/contribution income (sect treasury pills, Bog Lily, sect-mission qi). The sim cannot model it; the 300-stone Bog Lily (7000 qi, ~1/20 of Foundation's qi) remains the biggest fixed source. No design question added: the threshold in QA-280 (30% sooner) was not reached. No data change.
+
+## SIM-176
+
+`realms.json` `fixed_qi_scale` (Foundation 0.025 = 1.0/40, Core 0.0267 = 4.8/180; others 1.0) scales every lump-sum qi gain
+through `Cultivation.fixed_qi`: `Effects.apply` `qi` (pills, deeds, encounters, mission rewards), Devouring. Meditation/seclusion
+rates are untouched. Hints that show or plan with item qi (qi pill offer and its days / qi per stone, usable_qi, starter and
+buy-pill picks, mission extra pay, `Items.pill_useful_now`, `Items.describe_effects` given a character) use the scaled value.
+Meaning in days at 1.0x, density 1: Superior Qi Gathering Pill 400 qi = 400 Foundation days before, 10 qi (~10 days) now;
+Cloud-Mist 5000 qi -> 125; Earth Marrow 40000 -> ~1068 Core qi (~222 Core days at 4.8/day, above the ~60-day floor, no data change).
+Not measured this run: the `simulate_life.gd` / sect-year before/after numbers. `balance.sh --check` ran (see the commit's Follow-ups).

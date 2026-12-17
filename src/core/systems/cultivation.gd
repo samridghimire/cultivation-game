@@ -13,6 +13,14 @@ static func qi_per_day(c: CharacterData, data: GameData, density: float = 1.0) -
 	return realm.base_qi_per_day * SpiritualRoots.cultivation_multiplier(c.spiritual_roots, data) * comprehension_mult * density * Techniques.cultivation_multiplier(c, data) * Injuries.cultivation_multiplier(c, data) * (1.0 + Bloodlines.bonus(c, data, "qi_mult"))
 
 
+## A fixed qi amount (pill, deed, encounter, mission, Devouring) as it lands in the
+## character's current realm. SIM-176: when a realm's base_qi_per_day is retuned,
+## `fixed_qi_scale` keeps lump sums the same size in meditation days. Never apply
+## it to per-day rates.
+static func fixed_qi(c: CharacterData, data: GameData, amount: float) -> float:
+	return amount * data.realms[c.realm_index].fixed_qi_scale
+
+
 ## Cultivate for `days`. Returns {qi_gained, stages_gained, at_bottleneck}.
 static func cultivate(c: CharacterData, data: GameData, days: int, density: float = 1.0) -> Dictionary:
 	var result := add_qi(c, data, qi_per_day(c, data, density) * days)

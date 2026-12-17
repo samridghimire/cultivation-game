@@ -475,6 +475,8 @@ func _validate() -> void:
 		if String(ascension.get("description", "")).length() > 120:
 			load_errors.append("realms.json ascension description must be <= 120 chars")
 	for realm in realms:
+		if realm.fixed_qi_scale <= 0.0 or realm.fixed_qi_scale > 1.0:
+			load_errors.append("Realm '%s': fixed_qi_scale must be > 0 and <= 1" % realm.id)
 		if realm.failure_injury_chance > 1.0 or (realm.failure_injury_chance < 0.0 and realm.failure_injury_chance != -1.0):
 			load_errors.append("Realm '%s': failure_injury_chance must be 0..1" % realm.id)
 		if realm.description.strip_edges() == "":

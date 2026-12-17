@@ -10,6 +10,8 @@ var stage_names: PackedStringArray = [""]
 var qi_base := 0.0
 var qi_growth := 1.0
 var base_qi_per_day := 0.0
+## Multiplier on fixed qi gains (items, deeds, Devouring) in this realm (SIM-176).
+var fixed_qi_scale := 1.0
 var lifespan_years := 0
 ## Chance to break INTO this realm from the previous realm's final stage.
 var breakthrough_chance := 1.0
@@ -34,6 +36,7 @@ static func from_dict(d: Dictionary) -> RealmDef:
 	r.qi_base = float(d.get("qi_base", 0))
 	r.qi_growth = float(d.get("qi_growth", 1))
 	r.base_qi_per_day = float(d.get("base_qi_per_day", 0))
+	r.fixed_qi_scale = float(d.get("fixed_qi_scale", 1.0))
 	r.lifespan_years = int(d.get("lifespan_years", 0))
 	r.breakthrough_chance = float(d.get("breakthrough_chance", 1))
 	r.failure_qi_loss = float(d.get("failure_qi_loss", 0))

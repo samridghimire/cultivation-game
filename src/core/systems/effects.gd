@@ -133,7 +133,7 @@ static func apply(c: CharacterData, data: GameData, effects: Dictionary, flags: 
 				LifeStats.record_stones(c, delta)
 			notes.append("%+d %s" % [delta, data.items.get(item_id, {}).get("name", item_id)])
 	if effects.has("qi"):
-		var result := Cultivation.add_qi(c, data, float(effects["qi"]))
+		var result := Cultivation.add_qi(c, data, Cultivation.fixed_qi(c, data, float(effects["qi"])))
 		LifeStats.add(c, "qi_gathered", int(result["qi_gained"]))
 		notes.append("+%d qi" % int(result["qi_gained"]))
 	if effects.has("burn_lifespan") and Cultivation.burn_lifespan(c, int(effects["burn_lifespan"])):

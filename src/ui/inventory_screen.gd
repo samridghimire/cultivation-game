@@ -261,7 +261,7 @@ func _show_details() -> void:
 	_picture.texture = ItemIcon.for_id(data, _selected)
 	_picture_frame.visible = _picture.texture != null
 	_description.text = String(item.get("description", ""))
-	var lines := describe_effects(item.get("effects", {}), data)
+	var lines := Items.describe_effects(item.get("effects", {}), data, GameState.player)
 	if int(item.get("price", 0)) > 0:
 		lines.append("Shops ask about %d spirit stones" % int(item["price"]))
 	var equippable := _selected != "" and Equipment.is_equipment(data, _selected)
