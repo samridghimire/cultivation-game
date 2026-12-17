@@ -22,7 +22,7 @@ static func friendly_regions(data: GameData, realm_index: int) -> Array[String]:
 
 ## Plays `months` months. `fight_threats` answers every sensed threat with a fight instead of slipping away
 ## (QA-045). Returns {won, lost, fled, evaded, injuries, lives_spent, stones, stage, alive, odds, stage_m3,
-## stage_m6}; `odds` is the rated win chance of every fight actually fought, `evaded` counts foes the
+## stage_m6}; `odds` is the rated win chance of every real fight fought (each ends won or lost; sect spars are counted in `spars`, SIM-174), `evaded` counts foes the
 ## player slipped past without being asked (overwhelming killing intent).
 static func play(gs: Node, seed_value: int, realm_index: int, region_id: String, sect: bool, months: int = 12, fight_threats: bool = false) -> Dictionary:
 	gs.rng.seed = seed_value
@@ -54,7 +54,11 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 	var foes: Array = []
 	var evaded := [0]
 	var bus: Node = gs.get_node("/root/EventBus")
+	var spars := [0]
 	var on_fight := func(enemy: Dictionary) -> void:
+		if enemy.get("spar", false):
+			spars[0] += 1  # SIM-174: a sect spar is never lethal and GameState counts it as neither won nor lost
+			return
 		var chance := Combat.win_chance(c, gs.data, enemy)
 		odds.append(chance)
 		foes.append([String(enemy.get("id", enemy.get("name", "?"))), chance])
@@ -98,6 +102,7 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 	bus.message_posted.disconnect(on_message)
 	var out := {
 		"evaded": evaded[0],
+		"spars": spars[0],
 		"odds": odds,
 		"foes": foes,
 		"stage_m3": stage_m3 if months > 3 else c.stage,
