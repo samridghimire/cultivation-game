@@ -162,7 +162,7 @@ static func care_needed(place: Dictionary, item_id: String) -> int:
 
 ## Why `c` cannot press qi into the field today, or "" (FARM-004). Needs a cultivator, enough qi,
 ## an unfrozen field with an unripe crop, and no earlier nourishing today.
-static func check_nourish(c: CharacterData, place: Dictionary, plot_key: String, today: int) -> String:
+static func check_nourish(c: CharacterData, data: GameData, place: Dictionary, plot_key: String, today: int) -> String:
 	if not rented(c, plot_key, today):
 		return "Rent the field first."
 	if c.realm_index < 1:
@@ -176,23 +176,24 @@ static func check_nourish(c: CharacterData, place: Dictionary, plot_key: String,
 		return "The ground is frozen."
 	if int(_entry(c, plot_key).get("nourished_day", -1)) == today:
 		return "You already nourished the field today."
-	var cost := nourish_cost(place)
+	var cost := nourish_cost(place, c, data)
 	if c.qi < cost:
-		return "You need %d qi." % cost
+		return "You need %s qi." % Text.qi_amount(cost)
 	return ""
 
 
-static func nourish_cost(place: Dictionary) -> int:
-	return int(place.get("nourish_qi", DEFAULT_NOURISH_QI))
+## The qi a nourish costs `c`: the data's size scaled by the realm's fixed_qi_scale (QA-282), at least 0.1.
+static func nourish_cost(place: Dictionary, c: CharacterData, data: GameData) -> float:
+	return maxf(Cultivation.fixed_qi(c, data, float(place.get("nourish_qi", DEFAULT_NOURISH_QI))), 0.1)
 
 
 ## Spends the qi and advances every growing crop by 2 days (3 with a Wood root 50+), never past ripe.
 ## Returns {ok, reason, item, days_left} where item/days_left describe the first growing crop.
-static func nourish(c: CharacterData, place: Dictionary, plot_key: String, today: int) -> Dictionary:
-	var reason := check_nourish(c, place, plot_key, today)
+static func nourish(c: CharacterData, data: GameData, place: Dictionary, plot_key: String, today: int) -> Dictionary:
+	var reason := check_nourish(c, data, place, plot_key, today)
 	if reason != "":
 		return {"ok": false, "reason": reason}
-	c.qi -= nourish_cost(place)
+	c.qi -= nourish_cost(place, c, data)
 	var step := 3 if int(c.spiritual_roots.get("wood", 0)) >= WOOD_MIN_PURITY else 2
 	var entry: Dictionary = c.field_plots[plot_key]
 	entry["nourished_day"] = today

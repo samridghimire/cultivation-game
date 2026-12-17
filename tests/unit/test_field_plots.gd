@@ -236,7 +236,7 @@ func _growing(days_left: int = 10) -> CharacterData:
 
 func test_nourish_advances_and_costs_qi() -> void:
 	var c := _growing()
-	var r := FieldPlots.nourish(c, _place(), KEY, 10)
+	var r := FieldPlots.nourish(c, data(), _place(), KEY, 10)
 	assert_true(r["ok"])
 	assert_eq(c.field_plots[KEY]["crops"][0]["days_left"], 8)
 	assert_eq(c.qi, 70.0)
@@ -247,11 +247,11 @@ func test_nourish_advances_and_costs_qi() -> void:
 func test_nourish_wood_root_and_cap_at_ripe() -> void:
 	var c := _growing(2)
 	c.spiritual_roots = {"wood": 60}
-	FieldPlots.nourish(c, _place(), KEY, 10)
+	FieldPlots.nourish(c, data(), _place(), KEY, 10)
 	assert_eq(c.field_plots[KEY]["crops"][0]["days_left"], 0, "never past ripe")
 	var d := _growing()
 	d.spiritual_roots = {"wood": 60}
-	FieldPlots.nourish(d, _place(), KEY, 10)
+	FieldPlots.nourish(d, data(), _place(), KEY, 10)
 	assert_eq(d.field_plots[KEY]["crops"][0]["days_left"], 7)
 
 
@@ -259,18 +259,31 @@ func test_nourish_refusals() -> void:
 	var p := _place()
 	var c := _growing()
 	c.realm_index = 0
-	assert_true(FieldPlots.check_nourish(c, p, KEY, 10).contains("cultivator"), "mortal")
+	assert_true(FieldPlots.check_nourish(c, data(), p, KEY, 10).contains("cultivator"), "mortal")
 	c.realm_index = 1
 	c.qi = 5.0
-	assert_true(FieldPlots.check_nourish(c, p, KEY, 10).contains("30 qi"), "no qi")
+	assert_true(FieldPlots.check_nourish(c, data(), p, KEY, 10).contains("30 qi"), "no qi")
 	c.qi = 100.0
-	assert_eq(FieldPlots.check_nourish(c, p, KEY, 10), "")
-	FieldPlots.nourish(c, p, KEY, 10)
-	assert_true(FieldPlots.check_nourish(c, p, KEY, 10).contains("already"), "once a day")
-	assert_eq(FieldPlots.check_nourish(c, p, KEY, 11), "", "next day is fine")
-	assert_true(FieldPlots.check_nourish(_growing(0), p, KEY, 10).contains("growing"), "ripe")
-	assert_true(FieldPlots.check_nourish(_growing(), p, KEY, _day_of("Winter")).contains("frozen") or FieldPlots.check_nourish(_growing(), p, KEY, _day_of("Winter")).contains("Rent"), "frozen or rent lapsed")
-	assert_true(FieldPlots.check_nourish(_farmer(), p, KEY, 10).contains("Rent"), "not rented")
+	assert_eq(FieldPlots.check_nourish(c, data(), p, KEY, 10), "")
+	FieldPlots.nourish(c, data(), p, KEY, 10)
+	assert_true(FieldPlots.check_nourish(c, data(), p, KEY, 10).contains("already"), "once a day")
+	assert_eq(FieldPlots.check_nourish(c, data(), p, KEY, 11), "", "next day is fine")
+	assert_true(FieldPlots.check_nourish(_growing(0), data(), p, KEY, 10).contains("growing"), "ripe")
+	assert_true(FieldPlots.check_nourish(_growing(), data(), p, KEY, _day_of("Winter")).contains("frozen") or FieldPlots.check_nourish(_growing(), data(), p, KEY, _day_of("Winter")).contains("Rent"), "frozen or rent lapsed")
+	assert_true(FieldPlots.check_nourish(_farmer(), data(), p, KEY, 10).contains("Rent"), "not rented")
+
+
+func test_nourish_cost_scales_with_realm() -> void:
+	var c := _growing()
+	assert_eq(FieldPlots.nourish_cost(_place(), c, data()), 30.0, "Qi Refining stays 30")
+	c.realm_index = 2
+	assert_true(absf(FieldPlots.nourish_cost(_place(), c, data()) - 0.75) < 0.001, "Foundation 0.75")
+	c.qi = 0.5
+	assert_true(FieldPlots.check_nourish(c, data(), _place(), KEY, 10).contains("0.5 qi") or FieldPlots.check_nourish(c, data(), _place(), KEY, 10).contains("0.8 qi"), "scaled need text")
+	c.qi = 1.0
+	assert_eq(FieldPlots.check_nourish(c, data(), _place(), KEY, 10), "")
+	FieldPlots.nourish(c, data(), _place(), KEY, 10)
+	assert_true(absf(c.qi - 0.25) < 0.001, "spent 0.75")
 
 
 func test_nourish_cost_validation() -> void:
@@ -289,9 +302,9 @@ func test_care_counts_from_water_and_nourish_once_a_day() -> void:
 	assert_true(FieldPlots.water(c, p, KEY, 10, "clear")["ok"])
 	assert_false(FieldPlots.water(c, p, KEY, 10, "clear")["ok"], "not twice a day")
 	assert_eq(int(c.field_plots[KEY]["crops"][0]["care"]), 1)
-	FieldPlots.nourish(c, p, KEY, 10)
+	FieldPlots.nourish(c, data(), p, KEY, 10)
 	assert_eq(int(c.field_plots[KEY]["crops"][0]["care"]), 2, "nourish adds its own day")
-	FieldPlots.nourish(c, p, KEY, 10)
+	FieldPlots.nourish(c, data(), p, KEY, 10)
 	assert_eq(int(c.field_plots[KEY]["crops"][0]["care"]), 2, "refused nourish adds nothing")
 
 

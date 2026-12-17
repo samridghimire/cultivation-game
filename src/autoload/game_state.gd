@@ -5400,7 +5400,7 @@ func nourish_field() -> void:
 	var place := FieldPlots.place_def(data, current_region)
 	if not _can_act() or place.is_empty():
 		return
-	var result := FieldPlots.nourish(player, place, FieldPlots.key(current_region, place), GameClock.total_days)
+	var result := FieldPlots.nourish(player, data, place, FieldPlots.key(current_region, place), GameClock.total_days)
 	if result["ok"]:
 		var name: String = data.items.get(result["item"], {}).get("name", result["item"])
 		var left := int(result["days_left"])
