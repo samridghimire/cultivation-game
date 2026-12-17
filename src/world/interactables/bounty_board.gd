@@ -13,11 +13,45 @@ static func distance_note(c: CharacterData, data: GameData, from_id: String, to_
 	return ""
 
 
+## WU-729: hunt rows best odds first (stable for ties); each row carries "chance" (0..1). Pure.
+static func sort_hunts(rows: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for r: Dictionary in rows:
+		var i := out.size()
+		while i > 0 and float(out[i - 1]["chance"]) < float(r["chance"]):
+			i -= 1
+		out.insert(i, r)
+	return out
+
+
+## WU-729: the Combat rating band ("Weak", "Even", "Risky", "Dangerous", "Deadly") of a hunt's win chance.
+static func hunt_band(chance: float) -> String:
+	return Combat.label_for_chance(chance)
+
+
+## WU-729: the row's text colour: its band's row colour, Deadly dimmed (still selectable).
+static func hunt_color(chance: float) -> Color:
+	var band := hunt_band(chance)
+	var col := UIStyle.row_danger_color(band)
+	return col.darkened(0.25) if band == "Deadly" else col
+
+
+## WU-729: true when there are hunts and every one is Deadly.
+static func all_deadly(rows: Array[Dictionary]) -> bool:
+	if rows.is_empty():
+		return false
+	for r: Dictionary in rows:
+		if hunt_band(float(r["chance"])) != "Deadly":
+			return false
+	return true
+
+
 func get_options() -> Array[Dictionary]:
 	var c: CharacterData = GameState.player
 	var data: GameData = GameState.data
 	var today := GameClock.total_days
 	var options: Array[Dictionary] = []
+	var hunts: Array[Dictionary] = []
 	var tasks := GameState.season_tasks()  # WU-466
 	if not tasks.is_empty() and GameState.current_region == SeasonTasks.REGION:
 		options.append({"label": SeasonBoard.option_label(tasks, SeasonTasks.season_name(today)), "action": EventBus.season_board_requested.emit})
@@ -29,7 +63,13 @@ func get_options() -> Array[Dictionary]:
 			pay += " (+%d%% for your name)" % roundi((Renown.bounty_multiplier(c, data, String(b["region"])) - 1.0) * 100.0)
 		var label := "Hunt: %s in %s%s, %s (%s)" % [enemy.get("name", b["enemy"]), Exploration.region_name(data, String(b["region"])), distance_note(c, data, GameState.current_region, String(b["region"])), pay, UIStyle.odds_text(c, data, enemy, bool(enemy.get("lethal", false)))]
 		var reason := Bounties.check_take(c, data, String(b["id"]), today)
-		options.append({"label": label, "description": Warnings.append_to(c, "%s (%s to finish)" % [b["text"], Calendar.format_duration(int(b["days"]))]), "action": GameState.take_bounty.bind(String(b["id"])), "disabled": reason != "", "reason": reason, "keep_open": true})
+		var chance := Combat.win_chance(c, data, enemy)
+		hunts.append({"label": label, "description": Warnings.append_to(c, "%s (%s to finish)" % [b["text"], Calendar.format_duration(int(b["days"]))]), "action": GameState.take_bounty.bind(String(b["id"])), "disabled": reason != "", "reason": reason, "keep_open": true, "chance": chance, "color": hunt_color(chance)})
+	hunts = sort_hunts(hunts)
+	options.append_array(hunts)
+	if all_deadly(hunts):
+		var goal := Guidance.stage_goal_hint(c, data, GameState.current_region).trim_prefix("Goal: ")
+		options.append({"label": "Nothing here suits you yet: %s" % (goal if goal != "" else "grow stronger first"), "disabled": true, "reason": "Take on easier work until you are stronger.", "action": func() -> void: pass})
 	var village_beast := GameState.village_hunt_quarry()  # WILD-016
 	if village_beast != "":
 		var vname: String = data.enemies.get(village_beast, {}).get("name", village_beast)

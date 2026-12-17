@@ -76,3 +76,19 @@ func test_distance_note_here_near_and_far() -> void:
 			break
 	assert_true(board.distance_note(c, d, "qingshi_village", near).ends_with(" away)"))
 	assert_eq(board.distance_note(c, d, "qingshi_village", far), "")
+
+
+func test_hunts_sorted_by_odds_with_bands() -> void:
+	var B: GDScript = load("res://src/world/interactables/bounty_board.gd")
+	var rows: Array[Dictionary] = [{"chance": 0.0}, {"chance": 0.55}, {"chance": 0.95}]
+	var sorted: Array[Dictionary] = B.sort_hunts(rows)
+	assert_eq(sorted[0]["chance"], 0.95)
+	assert_eq(sorted[1]["chance"], 0.55)
+	assert_eq(sorted[2]["chance"], 0.0)
+	assert_eq(B.hunt_band(0.95), "Weak")
+	assert_eq(B.hunt_band(0.55), "Risky")
+	assert_eq(B.hunt_band(0.0), "Deadly")
+	assert_true(not B.all_deadly(rows))
+	var dead: Array[Dictionary] = [{"chance": 0.0}, {"chance": 0.1}]
+	assert_true(B.all_deadly(dead))
+	assert_true(not B.all_deadly([] as Array[Dictionary]))
