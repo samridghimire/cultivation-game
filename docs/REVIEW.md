@@ -3,26 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 85e3c28e
+Last reviewed commit: 2c0e2cdd
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-13 (reviewer, 3rd run): reviewed 33cc971c..503c4cfa (QA-275, GFX-401, GFX-405, SIM-151, C-502, GFX-404,
-  SIM-153, GFX-407, SIM-154, GFX-408; [PLAN]/[REVIEW] skipped). Main green (5735 passed). No BACKLOG/CHANGELOG edits by workers; no new
-  binary assets (sprites.json regions/recolours of Ninja Adventure frames); no SAVE_VERSION change. Nothing filed.
-  - Fixed: GFX-401's lecture keepout loop called `world._named_stands()` (settles every named NPC) once per NPC plus once;
-    it now iterates the values of one call.
-  - Checked: SIM-153's `_goal_pass_off` guard skips memoising and `_goal_way_fight` while set, and restores the old value,
-    so goal_region -> fair_fights -> goal_region cannot recurse (this closes my last run's goal-arrow note). SIM-151's
-    hunt-in suffix only when no same-realm foe is rated and the current region is under danger 2. SIM-154's errand line
-    skips realm gates above the player, ignores missing items via a copied character and names their source; the
-    "doubled" check compares the hint clause against the friend line. C-502 deeds are realm-gated via requires.min_realm
-    (Elder Mo gained deed_context elder_mo_errand); the GameState test covers the refusal and payout. GFX-405's recipe ->
-    scroll change only affects ItemIcon (kind_of has no other caller). GFX-408 `recolor.rows` validated; GroundCache
-    bumped. GFX-404 is a screenshot helper only.
-  - Notes (not filed): SIM-154's line is inserted after the season/friend lines, so `limit` trimming applies later as
-    usual; the hint-clause match is a substring test and could hide the errand if another line shares its wording.
-    SIM-151/153/154 did not run `balance.sh --check` (card text only; sims do not act on these lines). GFX renders not
-    re-viewed by me.
 - 2026-12-13 (reviewer, 4th run): reviewed 503c4cfa..75bb0e91 (GFX-409, C-503, SIM-155, GFX-411, GFX-410, SIM-158,
   SIM-157, C-500, GFX-413, GFX-412; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers (SIM-157
   added an open design question to DESIGN.md, as allowed); no new binary assets (recolours of Ninja Adventure frames); no
@@ -90,3 +73,17 @@ Last reviewed commit: 85e3c28e
     in Qingshi Village (Nd)" hits first_hour.gd's "ask " handler, which looks for Elder Mo in the current region, and the
     old bare-goal walk-home branch no longer matches; a "buy X at the Y in <region>" form would try to buy here.
   - Fixed/filed: nothing.
+- 2026-12-17 (reviewer): reviewed 85e3c28e..2c0e2cdd (C-508, GFX-428, SIM-170, QA-279, C-509, SIM-171, GFX-431, GFX-429,
+  F-005d, SIM-174; [PLAN]/[REVIEW] skipped). Main green (5797 passed). No BACKLOG/CHANGELOG edits by workers; no new binary assets
+  (sprites.json recolours of Ninja Adventure frames); no SAVE_VERSION change.
+  - Checked: F-005d is data-only (realms.json Foundation 40 -> 1.0, Core 180 -> 4.8 qi/day), qi is a float so sub-1 rates
+    do not truncate, baseline refreshed in the same commit; result numbers hit the owner's Core 80-120 / Nascent 300-450.
+    test_data's lifespan rule relaxed to 0.5x from Foundation up, matching the owner's 'lifespan is the pressure'.
+    SIM-174 closes C-508's follow-up (sect spars counted apart; QA-045 test back on seed 2). SIM-170 shares
+    `_treasury_goal` with contest_training_hint and skips when that line speaks. QA-279's plate check is pure, in Npcs.
+    C-508/C-509 content is realm-gated, once-only, flag-blocked; C-509's contribution goes via `contribution_sect`.
+    GFX-429 `top_rows`/`top_to` validated in recolor_errors; GroundCache bumped.
+  - Filed: QA-280 (P0): F-005d left every fixed-qi source (pills, missions, deeds, encounters, Devouring) at its old size,
+    so in Foundation one Superior Qi pill is now ~400 meditation days and the Bog Lily (no min_realm) ~1/20 of the realm;
+    the result sim bought no pills. Also the spec's Heavenly/Pseudo root runs were not done. Measure, then ask the owner.
+  - Notes (not filed): SIM-170 skipped its spec's steps 4-5 (planner already filed SIM-173). GFX renders not re-viewed by me.

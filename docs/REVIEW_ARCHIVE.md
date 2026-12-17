@@ -3433,3 +3433,20 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     later commits (GFX-403, SIM-144) do not touch sim numbers.
   - Notes (not filed): goal_region does not see SIM-149's foe name, so the HUD goal arrow does not point at the named
     foe's region when it is a trip away. GFX renders not re-viewed by me.
+- 2026-12-13 (reviewer, 3rd run): reviewed 33cc971c..503c4cfa (QA-275, GFX-401, GFX-405, SIM-151, C-502, GFX-404,
+  SIM-153, GFX-407, SIM-154, GFX-408; [PLAN]/[REVIEW] skipped). Main green (5735 passed). No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (sprites.json regions/recolours of Ninja Adventure frames); no SAVE_VERSION change. Nothing filed.
+  - Fixed: GFX-401's lecture keepout loop called `world._named_stands()` (settles every named NPC) once per NPC plus once;
+    it now iterates the values of one call.
+  - Checked: SIM-153's `_goal_pass_off` guard skips memoising and `_goal_way_fight` while set, and restores the old value,
+    so goal_region -> fair_fights -> goal_region cannot recurse (this closes my last run's goal-arrow note). SIM-151's
+    hunt-in suffix only when no same-realm foe is rated and the current region is under danger 2. SIM-154's errand line
+    skips realm gates above the player, ignores missing items via a copied character and names their source; the
+    "doubled" check compares the hint clause against the friend line. C-502 deeds are realm-gated via requires.min_realm
+    (Elder Mo gained deed_context elder_mo_errand); the GameState test covers the refusal and payout. GFX-405's recipe ->
+    scroll change only affects ItemIcon (kind_of has no other caller). GFX-408 `recolor.rows` validated; GroundCache
+    bumped. GFX-404 is a screenshot helper only.
+  - Notes (not filed): SIM-154's line is inserted after the season/friend lines, so `limit` trimming applies later as
+    usual; the hint-clause match is a substring test and could hide the errand if another line shares its wording.
+    SIM-151/153/154 did not run `balance.sh --check` (card text only; sims do not act on these lines). GFX renders not
+    re-viewed by me.
