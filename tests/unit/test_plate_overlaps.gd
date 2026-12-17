@@ -98,3 +98,53 @@ func test_plates_stay_off_place_art() -> void:
 		world.queue_free()
 		gs.end_session()
 	assert_true(bad.is_empty(), "plates over place art: %s" % ["; ".join(bad)])
+
+
+## GFX-439: one spawn (region, total_days, character seed): every person whose figure rect meets a drawn place label.
+func _people_under_labels(region: String, day: int, seed_n: int) -> Array[String]:
+	var tree := Engine.get_main_loop() as SceneTree
+	var gs := tree.root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Wanderer", gs.data, seeded_rng(seed_n)))
+	tree.root.get_node("GameClock").total_days = day
+	gs.current_region = region
+	var world: Node = load("res://src/world/world.tscn").instantiate()
+	tree.root.add_child(world)
+	for i in 4:
+		await tree.process_frame
+	world.call("_spread_on_screen")
+	var view: Rect2 = world.get_canvas_transform().affine_inverse() * world.get_viewport_rect()
+	var labels: Array[Interactable] = []
+	for node in world.get_children():
+		if node is Interactable and not (node as Interactable).is_person():
+			var n := node as Interactable
+			if n.label_drawn() and not n.label_covered and float(n.get("label_fade")) >= MIN_ALPHA and view.intersects(n.drawn_label_rect(view)):
+				labels.append(n)
+	var out: Array[String] = []
+	for node in world.get_children():
+		if not (node is Interactable) or not (node as Interactable).is_person() or not (node as Interactable).visible:
+			continue
+		var p := node as Interactable
+		var body := Interactable.person_figure_rect(p)
+		if not view.intersects(body):
+			continue
+		for l in labels:
+			if l.drawn_label_rect(view).intersects(body):
+				out.append("%s day %d seed %d: '%s' under '%s'" % [region, day, seed_n, p.display_name, l.label_text()])
+	world.queue_free()
+	gs.end_session()
+	return out
+
+
+## GFX-439: on the first day of each season, in every region, for several characters, no person stands under a
+## place label. (Headless windows are 128 px, which would make every label count as off screen: use 1280x800.)
+func test_no_place_label_over_a_person() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var old_size := tree.root.size
+	tree.root.size = Vector2i(1280, 800)
+	var bad: Array[String] = []
+	for day in [0, 90, 180, 270]:
+		for region: String in REGIONS:
+			for seed_n in [1, 2, 3, 4, 5]:
+				bad.append_array(await _people_under_labels(region, day, seed_n))
+	tree.root.size = old_size
+	assert_true(bad.is_empty(), "place labels over people: %s" % ["; ".join(bad)])

@@ -734,7 +734,7 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 		if changed:
 			node._redraw_label()
 	_final_separate(ranked, view)
-	_clear_of_bodies(ranked, view, player_pos)
+	_clear_of_bodies(ranked, view, player_pos, nodes)
 	_pin_person_labels(ranked, view, occupied, player_pos)
 	_clear_own_faces(ranked, view, occupied, player_pos, figure_blockers)
 
@@ -950,9 +950,9 @@ static func _final_separate(ranked: Array, view: Rect2) -> void:
 
 ## WU-590: a place label never sits over a villager's or the player's body (sprite top to feet, 2 px wider each side):
 ## it moves up, then down, by its own height, else fades to 40% while overlapped.
-static func _clear_of_bodies(ranked: Array, view: Rect2, player_pos: Vector2) -> void:
+static func _clear_of_bodies(ranked: Array, view: Rect2, player_pos: Vector2, everyone: Array = []) -> void:
 	var bodies: Array[Rect2] = []
-	for node: Interactable in ranked:
+	for node: Interactable in (everyone if not everyone.is_empty() else ranked):  # GFX-439: a person whose own plate is hidden still has a body
 		if node.is_person() and node.visible:
 			bodies.append(person_figure_rect(node).grow_individual(2.0, 0.0, 2.0, 0.0))
 	if player_pos != Vector2.ZERO:

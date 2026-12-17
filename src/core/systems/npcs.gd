@@ -769,6 +769,16 @@ static func body_under_plate(stand: Vector2, plates: Array[Rect2]) -> bool:
 	return false
 
 
+## GFX-439: true when an adult figure (head to feet, 32 x 42 px around `stand`, as Interactable.person_figure_rect) would stand under one of `labels`
+## (fixed place labels): the label would cover their head or body.
+static func figure_under_label(stand: Vector2, labels: Array[Rect2]) -> bool:
+	var fig := Rect2(stand.x - 16.0, stand.y - 26.0, 32.0, 42.0)
+	for r in labels:
+		if fig.intersects(r):
+			return true
+	return false
+
+
 ## WU-625: placement rule for generated villagers: a stand whose name label would cover another figure's head
 ## (`figures`: named villagers, other stands) or the player's body moves to the nearest free spot (24-96 px away in
 ## 8 directions; `ok` rejects a candidate, e.g. off walkable ground). Deterministic, no rng; a clear layout comes
@@ -779,7 +789,7 @@ static func clear_label_overlaps(stands: Array[Vector2], figures: Array[Vector2]
 	var base := figures.size()
 	for i in stands.size():
 		var size := label_sizes[i] if i < label_sizes.size() else Vector2(120, 14)
-		if not label_collides(everyone[base + i], size, everyone, player_pos, blockers) and not body_under_plate(everyone[base + i], plates):
+		if not label_collides(everyone[base + i], size, everyone, player_pos, blockers) and not body_under_plate(everyone[base + i], plates) and not figure_under_label(everyone[base + i], blockers):
 			continue
 		var origin := everyone[base + i]
 		var done := false
@@ -789,7 +799,7 @@ static func clear_label_overlaps(stands: Array[Vector2], figures: Array[Vector2]
 				if ok.is_valid() and not bool(ok.call(cand)):
 					continue
 				everyone[base + i] = cand
-				if not label_collides(cand, size, everyone, player_pos, blockers) and not body_under_plate(cand, plates):
+				if not label_collides(cand, size, everyone, player_pos, blockers) and not body_under_plate(cand, plates) and not figure_under_label(cand, blockers):
 					done = true
 					break
 			if done:

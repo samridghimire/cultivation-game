@@ -177,3 +177,14 @@ func test_clear_label_overlaps_keeps_bodies_off_plates() -> void:
 	assert_true(out[0] != stands[0])
 	var clear: Array[Vector2] = [Vector2(400, 400)]
 	assert_eq(Npcs.clear_label_overlaps(clear, none, sz, Vector2.ZERO, Callable(), [] as Array[Rect2], plates), clear)
+
+
+## GFX-439: a stand whose figure (head to feet) sits under a place label moves clear of it.
+func test_figure_under_label_moves() -> void:
+	var label := Rect2(100, 100, 150, 18)
+	assert_true(Npcs.figure_under_label(Vector2(150, 130), [label] as Array[Rect2]), "head under the label")
+	assert_false(Npcs.figure_under_label(Vector2(150, 170), [label] as Array[Rect2]), "clear below it")
+	var stands: Array[Vector2] = [Vector2(150, 130)]
+	var sizes: Array[Vector2] = [Vector2(80, 14)]
+	var out := Npcs.clear_label_overlaps(stands, [] as Array[Vector2], sizes, Vector2.ZERO, Callable(), [label] as Array[Rect2])
+	assert_false(Npcs.figure_under_label(out[0], [label] as Array[Rect2]), "moved off the label")
