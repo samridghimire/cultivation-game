@@ -194,3 +194,10 @@ No game-side change was needed; test added.
 The sim truncates the goal line before the parenthesised speed-up clause, so the clause text is covered by the exact-text tests
 (`test_long_core_goal_names_better_qi_spot`, `..._faster_method`, `..._abode`, `..._affordable_qi_pill`). The abode and pill branches
 are reached only when no better spot or method exists; both conditions already require an affordable/reachable offer, so no branch condition changed.
+## SIM-185
+
+`first_hour_presses.gd -- 3 24 --realm=3 --week-trace` (24 months, 3 seeds = 288 traced weeks per variant).
+- Rogue (`--rogue`): 288/288 weeks are `meditate_goal`; card "Goal: Reach Core Formation Middle: meditate, about 204 years, 5 months ..." followed by "Spring tasks 0/3: Land a Peach-Blossom Bream at Village Pond Jetty" and further lines. Idle weeks (no actionable line at all): 0; the sim just prefers meditation.
+- Azure member (`--join=azure_cloud_sect`): 221 `meditate_goal`, 37 lecture, 9 mission, 6 contest, 3 sect_report, 3 spar, 3 unseal, 3 invite, 2 home_call, 1 outing. Every `meditate_goal` card still lists "Sect mission: Sweep the Cloud Stair", a Qingshi task and a friend line, so none is idle.
+- Found: the Core goal line printed an exact duration ("204 years, 5 months and 22 days"), which SIM-184 missed (`_stage_goal_text`). Now `format_duration_rough` ("about 204 years"); test added.
+- Follow-up for the planner: the sim takes meditation over a listed mission/task each week at Core; not a guidance gap.

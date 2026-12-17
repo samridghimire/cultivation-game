@@ -8052,7 +8052,7 @@ static func _stage_goal_text(c: CharacterData, data: GameData, label: String, re
 		clause = _goal_speedup_clause(c, data, density, region_id, flags, days)
 		if clause == "" and days > LONG_GOAL_DAYS:
 			clause = _long_goal_speedup(c, data, density, region_id, flags, days)
-	return "%s: meditate, about %s at ordinary qi%s" % [label, Calendar.format_duration(days), clause]
+	return "%s: meditate, about %s at ordinary qi%s" % [label, Calendar.format_duration_rough(days), clause]
 
 
 ## GOAL-008: goals that lead out of the village, shown one at a time once the first ladder is done.

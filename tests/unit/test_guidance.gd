@@ -9762,7 +9762,7 @@ func test_foundation_middle_goal_names_meditation_and_days() -> void:
 	var text := String(Guidance.foundation_goals(c, data(), {})[0]["text"])
 	assert_true(text.begins_with("Reach Foundation Establishment Middle: meditate, about "), text)
 	assert_true(text.contains("at ordinary qi"), text)
-	assert_true(text.contains(Calendar.format_duration(_remaining_days(c))), text)
+	assert_true(text.contains(Calendar.format_duration_rough(_remaining_days(c))), text)
 
 
 func test_foundation_middle_goal_plain_once_reached_or_in_other_realm() -> void:
@@ -9781,7 +9781,7 @@ func test_core_middle_goal_names_meditation_and_days() -> void:
 	c.qi = 0.0
 	var text := String(Guidance.core_goals(c, data(), {})[0]["text"])
 	assert_true(text.begins_with("Reach Core Formation Middle: meditate, about "), text)
-	assert_true(text.contains(Calendar.format_duration(_remaining_days(c))), text)
+	assert_true(text.contains(Calendar.format_duration_rough(_remaining_days(c))), text)
 
 
 ## SIM-154: a Foundation errand reaches the card without a friend line.
@@ -10095,7 +10095,7 @@ func test_short_core_goal_gets_no_speedup_clause() -> void:
 	var realm: RealmDef = data().realms[c.realm_index]
 	c.qi = realm.qi_required(c.stage) - Cultivation.qi_per_day(c, data(), 1.0) * 30.0  # a month away
 	var text := Guidance._stage_goal_text(c, data(), "Reach X", c.realm_index, 1, 1.0, "qingshi_village", {})
-	assert_eq(text, "Reach X: meditate, about %s at ordinary qi" % Calendar.format_duration(30))
+	assert_eq(text, "Reach X: meditate, about %s at ordinary qi" % Calendar.format_duration_rough(30))
 
 
 ## SIM-183: the sheet's pace lines. Within the lifespan: unchanged; beyond it: the verdict plus the biggest speed-up.
@@ -10126,3 +10126,12 @@ func test_pace_lines_beyond_lifespan_with_nothing_known() -> void:
 	var lines := Guidance.pace_lines(c, d, 1282, 218, 99.0, "", {})
 	assert_eq(lines[0], "Next realm at this pace: ~1282 years: longer than your 218 years left")
 	assert_eq(lines[1], "No faster way known yet")
+
+
+func test_long_core_stage_goal_reads_rough_years() -> void:
+	# SIM-185: the Core goal line printed "204 years, 5 months and 22 days"; years-long goals are rounded like stage_goal_hint's.
+	var c := _core_long()
+	var realm: RealmDef = data().realms[c.realm_index]
+	c.qi = realm.qi_required(c.stage) - Cultivation.qi_per_day(c, data(), 1.0) * 15000.0
+	var text := Guidance._stage_goal_text(c, data(), "Reach X", c.realm_index, 1, 1.0, "", {})
+	assert_eq(text, "Reach X: meditate, about 42 years at ordinary qi")
