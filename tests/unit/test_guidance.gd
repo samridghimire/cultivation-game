@@ -9666,7 +9666,13 @@ func test_foundation_foe_goal_names_a_rated_foe() -> void:
 
 ## SIM-152: at Core Formation, standing on Azure Peak (danger 3, no Core foe rated there) the goal names the nearest region that rates one.
 func test_core_foe_goal_names_a_region_when_here_rates_none() -> void:
-	var d := data()
+	# C-512: the premise is "no Core foe rated here" from roamers and encounters; the two new easy Core bounties and the
+	# sword madman's Foundation cap change which fights fit under the rating cap, so pin the board as it was.
+	var d := GameData.load_from_dir()
+	d.bounties.erase("mire_serpent_bounty")
+	d.bounties.erase("storm_wildcat_bounty")
+	d.bounties["sword_madman_bounty"]["min_realm"] = "core_formation"
+	d.bounties["sword_madman_bounty"].erase("max_realm")
 	var bare := "Win a fight against a Core Formation foe"
 	var c := _fresh()
 	var typical := preload("res://tests/sim/combat_balance.gd").typical_player(d, 3, 0)

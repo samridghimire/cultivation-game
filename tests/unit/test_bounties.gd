@@ -22,7 +22,7 @@ func _errors_after(mutate: Callable) -> Array:
 
 
 func test_shipped_bounties_validate() -> void:
-	assert_eq(data().bounties.size(), 18)
+	assert_eq(data().bounties.size(), 20)
 	var puppet: Dictionary = data().bounties["marsh_corpse_puppet_bounty"]
 	assert_eq(puppet["min_realm"], "qi_refining", "C-081: the marsh posts a Qi Refining bounty")
 	assert_eq(int(_count_in("qingshi_village")), 4, "C-064/C-218/C-228: Qingshi posts four bounties")
@@ -31,6 +31,23 @@ func test_shipped_bounties_validate() -> void:
 		regions[b["region"]] = int(regions.get(b["region"], 0)) + 1
 	assert_eq(regions.size(), data().regions.size(), "every region posts a bounty")
 	assert_eq(_errors_after(func(_d: GameData) -> void: pass), [])
+
+
+func test_core_bounties_pay_the_core_band() -> void:
+	## C-512: every bounty open to Core Formation pays 350-450 stones, 90 days, cooldown 200; sword madman is a Foundation foe.
+	var core := 0
+	for b: Dictionary in data().bounties.values():
+		if b["min_realm"] != "core_formation":
+			continue
+		core += 1
+		assert_true(int(b["reward_stones"]) >= 350 and int(b["reward_stones"]) <= 450, "%s pays the Core band" % b["id"])
+		assert_eq(int(b["days"]), 90, "%s days" % b["id"])
+		assert_eq(int(b["cooldown_days"]), 200, "%s cooldown" % b["id"])
+		assert_eq(data().enemies[b["enemy"]]["realm"], "core_formation", "%s hunts a Core foe" % b["id"])
+	assert_eq(core, 4, "ridge, Azure Peak, marsh, Misty Forest: four Core bounties")
+	var sm: Dictionary = data().bounties["sword_madman_bounty"]
+	assert_eq(sm["min_realm"], "foundation_establishment")
+	assert_eq(sm["max_realm"], "foundation_establishment")
 
 
 func test_validator_rejects_bad_bounties() -> void:
