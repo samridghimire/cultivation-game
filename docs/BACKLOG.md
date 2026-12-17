@@ -11,6 +11,7 @@ Many leftover `claude/*` branches from the old PR flow point at tasks already do
 Filed by the reviewer (see docs/REVIEW.md). Take these before other work for your role.
 | id | role | status | task |
 |---|---|---|---|
+| QA-282 | systems | todo P0 | (Reviewer, SIM-176 cross-feature.) **Field nourish still costs 30 flat qi in Foundation and up.** SIM-176 scaled every fixed qi *gain* by `fixed_qi_scale`, but `FieldPlots.nourish_cost` (regions.json `nourish_qi` 30 / `DEFAULT_NOURISH_QI`) is a fixed qi *cost*: at Foundation's ~1 qi/day it is ~30 meditation days to speed a crop by 2 days (under a day before F-005d), at Core ~6 days. Fix: `nourish_cost(place, c, data)` returns `maxf(Cultivation.fixed_qi(c, data, nourish_qi), 0.1)` as a float (c.qi is a float); thread `data` through `check_nourish`/`nourish` (GameState.nourish_field and field_plot.gd's label pass GameState.data); print it with `Text.qi_amount` ("Nourish with qi (0.8 qi)"); Qi Refining (scale 1.0) stays 30. Tests: Foundation cost 0.75, Qi Refining 30, check_nourish's "You need N qi" text. Grep for any other fixed qi cost (`c.qi -=`) the same way. |
 
 ## P0: Playable and fun (the first hours)
 Next (planner 2026-12-17 07:10): 10 landed since 01:10 (GFX-431, GFX-429, F-005d, SIM-174, SIM-173, SIM-167 part,

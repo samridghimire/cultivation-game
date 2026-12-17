@@ -19,6 +19,14 @@ static func join_and(items: PackedStringArray) -> String:
 	return "%s and %s" % [", ".join(items.slice(0, items.size() - 1)), items[items.size() - 1]]
 
 
+## A qi amount for messages: whole numbers as is, a small fraction with one decimal ("0.4"), so a
+## fixed-qi gain scaled down in Foundation and up (SIM-176 fixed_qi_scale) never reads "+0 qi" (REVIEW).
+static func qi_amount(qi: float) -> String:
+	if absf(qi) >= 10.0 or is_equal_approx(qi, roundf(qi)):
+		return "%d" % int(qi)
+	return "%.1f" % qi
+
+
 ## "1 day", "3 days": a count with its unit, singular only at exactly 1 (WU-727).
 static func count_of(n: int, unit: String) -> String:
 	return "%d %s" % [n, unit if n == 1 else unit + "s"]

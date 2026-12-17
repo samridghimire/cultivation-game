@@ -12,7 +12,7 @@ const SELL_RATE := 0.5
 static func describe_effects(effects: Dictionary, data: GameData, c: CharacterData = null) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if effects.has("qi"):
-		lines.append("+%d qi" % int(Cultivation.fixed_qi(c, data, float(effects["qi"])) if c != null else float(effects["qi"])))
+		lines.append("+%s qi" % Text.qi_amount(Cultivation.fixed_qi(c, data, float(effects["qi"])) if c != null else float(effects["qi"])))
 	if effects.has("breakthrough_bonus"):
 		lines.append("+%d%% to your next breakthrough" % int(float(effects["breakthrough_bonus"]) * 100))
 	if effects.has("burn_lifespan"):

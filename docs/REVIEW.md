@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 2c0e2cdd
+Last reviewed commit: 40104bc8
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-13 (reviewer, 4th run): reviewed 503c4cfa..75bb0e91 (GFX-409, C-503, SIM-155, GFX-411, GFX-410, SIM-158,
-  SIM-157, C-500, GFX-413, GFX-412; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers (SIM-157
-  added an open design question to DESIGN.md, as allowed); no new binary assets (recolours of Ninja Adventure frames); no
-  SAVE_VERSION change. Nothing filed.
-  - Fixed: GFX-412's sheet_recolor reached only the walking sheets; the dialogue portrait (`Sprites.faceset_for_key`) still
-    loaded the raw Faceset.png, and the Villager and Hunter facesets carry the same ef914f skin / d14b34 hair, so a villager
-    walked with a human face and spoke with the orange one. The faceset now goes through `_sheet_baked` (cached per path);
-    test `test_gfx412_faceset_shares_sheet_recolor`.
-  - Checked: GFX-409 pool_pick filters masked sheets only outside `sect_` pools, falls back to Qingshi's mortal looks;
-    validated. GFX-412 `sheet_id` keeps sheets apart via resource_name for the baked copies (only tests read it); a sprite
-    with its own recolor skips the folder bake. SIM-158 drops the errand line only on the exact `_errand_clause`.
-    C-503 deeds: Cang's caiman errand has no favor/hint, so `realm_errand_hint` never names it (worker follow-up, C-505
-    filed by the planner); C-500 encounters are Autumn-only, flag-blocked, mortal..qi_refining. GFX-411 bumped GroundCache.
-  - Notes (not filed): C-503's +15 contribution on Bai's elk errand goes to whatever sect the player belongs to, so a
-    Blood Lotus member earns Blood Lotus contribution for an Azure disciple's chore (Effects only skips rogues). SIM-157 /
-    SIM-155 / GFX-410 are tests/docs only. GFX renders not re-viewed by me.
 - 2026-12-14 (reviewer): reviewed 75bb0e91..2f2a5995 (SIM-159, SIM-156, SIM-147, GFX-414, GFX-415, SIM-160, GFX-416,
   C-505, GFX-417, SIM-161, C-504; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
   binary assets (C-505's sprite keys use the existing NinjaRed sheet); no SAVE_VERSION change.
@@ -87,3 +71,20 @@ Last reviewed commit: 2c0e2cdd
     so in Foundation one Superior Qi pill is now ~400 meditation days and the Bog Lily (no min_realm) ~1/20 of the realm;
     the result sim bought no pills. Also the spec's Heavenly/Pseudo root runs were not done. Measure, then ask the owner.
   - Notes (not filed): SIM-170 skipped its spec's steps 4-5 (planner already filed SIM-173). GFX renders not re-viewed by me.
+- 2026-12-17 (reviewer, 2nd run): reviewed 2c0e2cdd..40104bc8 (SIM-173, SIM-167, C-511, WU-727, QA-280, GFX-430,
+  GFX-432, C-510, SIM-176, GFX-433, SIM-178, GFX-436; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change.
+  - Fixed: SIM-176 scales fixed qi in Foundation/Core, but `describe_effects` and the Effects note printed "+%d qi", so every
+    food item (8-25 qi -> 0.2-0.6) read "+0 qi" in the shop/inventory and "+0 qi" when eaten. New `Text.qi_amount` shows a
+    sub-10 fraction with one decimal; test in test_fixed_qi.gd.
+  - Filed: QA-282 (P0): field nourish is a fixed qi *cost* (30) that SIM-176 did not scale: ~30 Foundation meditation days
+    to speed a crop 2 days.
+  - Checked: SIM-176 add_qi callers (only Effects/Devouring are fixed; cultivate/preview are rates); `fixed_qi_scale`
+    validated and doc'd; hint math (usable_qi, qi-pill shopping, GUIDE-131) uses the scaled value. C-511 outings validated
+    to lie in Autumn. C-510's four Core encounters are once-only, flag-blocked, season- and realm-gated. WU-727's
+    `Text.count_of` is a pure helper. GFX-430's `look: cave` is wired via regions.json. SIM-173/SIM-178/SIM-167/QA-280 are
+    hint ordering, sims and tests.
+  - Balance: C-511 and SIM-176 both saw a large `balance.sh --check` diff and did not refresh; QA-281 (P0) already covers
+    it. Not re-run by me.
+  - Notes (not filed): the "+%d qi" sites in time_skip.gd, sect_card.gd, delve_card.gd and guidance's pill gain_text still
+    truncate; they sum many days or show pill gains in hints, so fractions are rarer there. GFX renders not re-viewed by me.

@@ -3450,3 +3450,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     usual; the hint-clause match is a substring test and could hide the errand if another line shares its wording.
     SIM-151/153/154 did not run `balance.sh --check` (card text only; sims do not act on these lines). GFX renders not
     re-viewed by me.
+- 2026-12-13 (reviewer, 4th run): reviewed 503c4cfa..75bb0e91 (GFX-409, C-503, SIM-155, GFX-411, GFX-410, SIM-158,
+  SIM-157, C-500, GFX-413, GFX-412; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers (SIM-157
+  added an open design question to DESIGN.md, as allowed); no new binary assets (recolours of Ninja Adventure frames); no
+  SAVE_VERSION change. Nothing filed.
+  - Fixed: GFX-412's sheet_recolor reached only the walking sheets; the dialogue portrait (`Sprites.faceset_for_key`) still
+    loaded the raw Faceset.png, and the Villager and Hunter facesets carry the same ef914f skin / d14b34 hair, so a villager
+    walked with a human face and spoke with the orange one. The faceset now goes through `_sheet_baked` (cached per path);
+    test `test_gfx412_faceset_shares_sheet_recolor`.
+  - Checked: GFX-409 pool_pick filters masked sheets only outside `sect_` pools, falls back to Qingshi's mortal looks;
+    validated. GFX-412 `sheet_id` keeps sheets apart via resource_name for the baked copies (only tests read it); a sprite
+    with its own recolor skips the folder bake. SIM-158 drops the errand line only on the exact `_errand_clause`.
+    C-503 deeds: Cang's caiman errand has no favor/hint, so `realm_errand_hint` never names it (worker follow-up, C-505
+    filed by the planner); C-500 encounters are Autumn-only, flag-blocked, mortal..qi_refining. GFX-411 bumped GroundCache.
+  - Notes (not filed): C-503's +15 contribution on Bai's elk errand goes to whatever sect the player belongs to, so a
+    Blood Lotus member earns Blood Lotus contribution for an Azure disciple's chore (Effects only skips rogues). SIM-157 /
+    SIM-155 / GFX-410 are tests/docs only. GFX renders not re-viewed by me.

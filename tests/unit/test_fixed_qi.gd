@@ -56,3 +56,14 @@ func test_rejects_bad_fixed_qi_scale() -> void:
 			if "fixed_qi_scale" in e:
 				found = true
 		assert_true(found, "fixed_qi_scale %s rejected" % bad)
+
+
+## REVIEW: a food item's few qi, scaled in Foundation, reads "+0.3 qi", never "+0 qi".
+func test_small_scaled_qi_never_reads_zero() -> void:
+	var f := _in_realm("foundation_establishment")
+	assert_eq(Items.describe_effects({"qi": 12}, data(), f)[0], "+0.3 qi")
+	var r := Effects.apply(f, data(), {"qi": 12}, {})
+	assert_true(str(r).contains("+0.3 qi"), str(r))
+	assert_eq(Items.describe_effects({"qi": 400}, data(), f)[0], "+10 qi")
+	assert_eq(Text.qi_amount(150.0), "150")
+	assert_eq(Text.qi_amount(3.72), "3.7")
