@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-17 [C-512] Core Formation bounties pay like Core work (350-420 stones) and the sword madman is a Foundation hunt.
+- 2026-12-17 [QA-282] Nourishing a field no longer costs a Foundation cultivator a month of meditation.
+- 2026-12-17 [GFX-437] Pure Lotus Isle is a real isle in a ring of water, lily pads and a bloom; sect guards no longer stand on the Reed Hall.
+- 2026-12-17 [SIM-175] The hints sim follows a first-technique goal into another region.
+- 2026-12-17 [SIM-167] A Core goal that would take years names the biggest speed-up (a better spot, method, abode or qi pill).
+- 2026-12-17 [QA-281] The balance baseline is current again; every moved number has a cause.
+- 2026-12-17 [GFX-436] The marsh boardwalk bends and has broken spans with water showing, instead of a straight fence.
+- 2026-12-17 [SIM-178] The sect sim takes missions from the board, so members earn ten times more contribution a year.
+- 2026-12-17 [GFX-433] Winter fight backdrops show frosted dark pines instead of lime ones.
+- 2026-12-17 [SIM-176] Pills, deeds, missions and food keep their worth in meditation days at Foundation and Core.
+- 2026-12-17 [C-510] Four once-only seasonal encounters for Core Formation cultivators.
+- 2026-12-17 [GFX-432] Qingshi's grass grows in clumps by trees, fences and paths instead of an even lime spray.
 - 2026-12-17 [GFX-430] Azure Peak's Orchid Terraces read as stepped beds in every season, and Cloud-Sword Cave is a dark mouth in the cliff.
 - 2026-12-17 [QA-280] Measured realm pacing by spiritual root: Heavenly roots reach Core about 2.5x faster, Pseudo roots often die of old age in Core.
 - 2026-12-17 [WU-727] The character sheet and menus count years and days with the right plurals ("~1 year (57 years left)").
@@ -951,34 +963,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-18 [GFX-189] Woods in winter look like a snowy grove instead of dark blobs.
 - 2026-11-18 [QA-231] The sim learns to run a teacher's errand first: a first fighting style in about three weeks.
 - 2026-11-18 [GFX-188] Qingshi's houses look lived in: drying racks, laundry, a sleeping cat, hens.
-- 2026-11-17 [WU-561] Fight stage: a beaten foe's shadow lies under it, and beasts are drawn at a sensible size.
-- 2026-11-17 [GUIDE-253] The qi-pill hint weighs every market within reach, minus the trip's lost meditation.
-- 2026-11-17 [GUIDE-254] The "no fighting style" hint tells you about the teacher's errand that earns his favor fast.
-- 2026-11-17 [C-384] The teachers away from Qingshi like gifts you can buy or gather nearby in every season.
-- 2026-11-17 [C-381] A second 5th-layer foe in Misty Forest, the Quill-Back Porcupine, whose quills make a starter jerkin.
-- 2026-11-17 [GFX-186] Misty Forest reads as a forest: canopy masses with undergrowth, and the odd vertical tint bands are gone.
-- 2026-11-17 [GFX-185] Dirt roads wander, with broken wheel ruts and grass tufts at the verge, and side lanes fan into them.
-- 2026-11-17 [PERF-008] A region load timing script; the paved market in winter loads over 3x faster.
-- 2026-11-17 [GFX-182] Encounters in the woods look like woods: tall trunks at the edges and leaf litter, no village fence.
-- 2026-11-17 [WU-557] A screenshot pass of the river encounters, rain and spars; screenshot tweens no longer leak.
-- 2026-11-17 [QA-230] Investigated why one simulated life reaches the Core Disciple trial late: bad luck, not a rule problem.
-- 2026-11-17 [GFX-184] On rainy days the ground looks wet: puddles with ripples on paths and yards, and some are still there the next day.
-- 2026-11-17 [QA-228] The sim's sect member can walk home for the steward's chores; it does not raise the duty share and costs ~330 days to Foundation.
-- 2026-11-17 [QA-229] The sim measures qi per meditation day: the sect bonus works; early sect members just stay at Qingshi's weak spot.
-- 2026-11-17 [QA-226] Tests pin the hill dog's odds by stage and the "Well below you" reason.
-- 2026-11-17 [C-380] Hunter Ma asks for help with his snare line on day one, so his Iron Fist lesson can come within the first month.
-- 2026-11-17 [GFX-183] Village trees have a trunk, layered lit leaves, a shadow that follows the trunk and fallen leaves in autumn.
-- 2026-11-17 [WU-560] A shot pass of the shop, character sheet, speaker portraits, woodland edge and ridge scree found no layout defects.
-- 2026-11-17 [GUIDE-251] The qi-pill hint names a better pill one road away when the trip pays for itself.
-- 2026-11-17 [GFX-181] The village meadow has grass tufts and season flowers or leaves, and the worn yards have ragged edges.
-- 2026-11-17 [WU-559] Explore odds say "Mostly/Sometimes/Rarely quiet", and price lines in the bag and auction read naturally.
-- 2026-11-17 [GFX-179] Crags, ledges and boulders on the ridge sit on a fan of scree with a shadow at their foot.
-- 2026-11-17 [QA-124] The crafter sim can walk to the far market the buy hint names; a talisman master in Misty Forest only crafts that way.
-- 2026-11-17 [SEASON-026] The season-task sim tries every week and a second place, finishing 4 of 24 year-1 sets instead of 1.
-- 2026-11-17 [C-383] Nine once-only season encounters fill the forest, mountain, marsh and village gaps for newcomers.
-- 2026-11-17 [WU-558] Story dialogues show the speaker's face, such as your rival's at your first meeting.
-- 2026-11-17 [GFX-180] The village's map border is a layered woodland edge of shrubs, small trees and rocks that changes with the season.
-- 2026-11-17 [QA-169] The sim measures a combined trial preparation: a body art lifts the weakest seeds, armor and practice add a little more.
-- 2026-11-17 [QA-164] The sim's qi-pill buyer can travel for the hinted pill; it never does, because the hint only looks away when nothing is sold locally.
-- 2026-11-17 [WU-556] Shops say once what a manual teaches and why Buy is greyed; the character sheet says "Son/Daughter of the ... family".
-Entries before 2026-11-17 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-18 are in docs/CHANGELOG_ARCHIVE.md.

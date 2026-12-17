@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-17 01:10
+- 10 landed since 2026-12-14 12:10 (GFX-406, SIM-169, GFX-426, GFX-427, C-508, GFX-428, SIM-170, QA-279, C-509, SIM-171).
+  Review at 85e3c28e: green. No run of any agent between 2026-12-14 18:26 and 2026-12-16 23:57 (usage ran out, most
+  likely); owner notified with AGENTS.md's advice (slow the B workers first).
+- F-005d moved to the top of systems with a "do not skip" note. SIM-170 skipped its measurement and price call -> SIM-173.
+- Planner shots (Qingshi Spring; Azure Peak Winter as a member): GFX-429/430 (spec files), GFX-431..433, WU-727, C-511.
+  The `--member` shot run leaves the sect notice card over every later shot (script only; GFX-429 part 5).
+- New: SIM-173 (spec), SIM-174 (spec), SIM-175; GFX-429 (spec), GFX-430 (spec), GFX-431 (spec), GFX-432, GFX-433, WU-727;
+  C-511 (spec), C-512; C-510 now spec'd (C-508 on main).
+
 ## Planner 2026-12-14 12:10
 - 12 landed since 06:10 (SIM-152, C-506, GFX-420, QA-274, SIM-168, GFX-421, SIM-163, GFX-422, SIM-166, C-507, GFX-425,
   SIM-165). Review at c9030a07: green, nothing filed. GFX-406 and QA-279 claimed at run time (QA-279 since 09:11).

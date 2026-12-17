@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-17 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-420 | world-ui | Hua Qingyi, Hermit Zhi, Sage Wen and Ye Zhuoran get their own sheets; OldMan2 not pink; faces sheet has the ridge; test guards distinct looks. Re-shots -> GFX-428. |
+| C-506 | content | Core Formation errands: Patriarch Lin's gale hawk (2 Azure Crystal + 40 Azure contribution) and Sage Wen's thunder char (jade + flags); once-only, tested. |
+| SIM-152 | systems | At Core Formation in a danger-2+ region with no foe rated, the fight goal names the nearest region that rates one (docs/specs/SIM-149-result.md "SIM-152"). Next gap -> SIM-167. |
+| GFX-419 | world-ui | `--faces-sheet` shot; Peddler Hei, OldMan2, Hermit Gu, Yun Feng recoloured. Duplicate looks, sect folk and Myriad Peaks Ridge -> GFX-420. |
+| WU-726 | world-ui | Integration test: the road marker points toward the named foe's region and clears on arrival; `--goal-foe` shot. |
+| GFX-418 | world-ui | Forest stage trunk grey-brown, Qingshi far roofs muted, market street gets crates and barrels. Winter forest far trees and far-roof depth -> GFX-421. |
+| SIM-162 | systems | Baseline refreshed (37 commits of drift); `--week-trace`; the rogue's lend week is cooldown 7 same-region, the long gaps are season-task/travel weeks. |
+| C-504 | content | Four Summer-only newcomer encounters in the marsh and the market. Reviewer refreshed the baseline. |
+| SIM-161 | systems | Deed field `contribution_sect` (validated, Effects.contribution_for); Bai's elk errand pays only Azure members; Earnings uses the same rule. |
+| GFX-417 | world-ui | Spring daisies / Summer red flowers per region at 1x; Misty Forest Winter round trees bare. Other regions' shots -> GFX-422. |
+| C-505 | content | Warden Qiu (Blood Lotus, Foundation) by the Reed Hall; the caiman errand moves to him with favor 12. Plate-overlap test fragility -> QA-279. |
+| GFX-416 | world-ui | Sunken Palace Gate pillars grey/olive stone; marsh mud blots drawn as soft ovals. Re-shots and the market figure -> GFX-422. |
 | SIM-160 | systems | The money line gets a bounty row ("Hunt the <foe> for the bounty board: about N stones a day", hunts rated >= 50 in 100); the months clause adds the board when it pays > 0.5/day. Rogue before/after -> SIM-166. |
 | GFX-415 | world-ui | Summer fight stages shot in all four starts; the marsh stage's dead trees and reeds recoloured ashen/dull. Forest 'cat' prop, Qingshi roofs, market foe side -> GFX-418. |
 | GFX-414 | world-ui | Misty Forest Winter pines dark with snow tops, Herb Valley sprigs, wall/road drifts ragged with a blue-grey edge. Round snow-blob trees, sprig size -> GFX-417. |

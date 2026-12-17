@@ -1,7 +1,37 @@
 # Changelog archive
 
-Entries before 2026-11-17, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-11-18, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-17 [WU-561] Fight stage: a beaten foe's shadow lies under it, and beasts are drawn at a sensible size.
+- 2026-11-17 [GUIDE-253] The qi-pill hint weighs every market within reach, minus the trip's lost meditation.
+- 2026-11-17 [GUIDE-254] The "no fighting style" hint tells you about the teacher's errand that earns his favor fast.
+- 2026-11-17 [C-384] The teachers away from Qingshi like gifts you can buy or gather nearby in every season.
+- 2026-11-17 [C-381] A second 5th-layer foe in Misty Forest, the Quill-Back Porcupine, whose quills make a starter jerkin.
+- 2026-11-17 [GFX-186] Misty Forest reads as a forest: canopy masses with undergrowth, and the odd vertical tint bands are gone.
+- 2026-11-17 [GFX-185] Dirt roads wander, with broken wheel ruts and grass tufts at the verge, and side lanes fan into them.
+- 2026-11-17 [PERF-008] A region load timing script; the paved market in winter loads over 3x faster.
+- 2026-11-17 [GFX-182] Encounters in the woods look like woods: tall trunks at the edges and leaf litter, no village fence.
+- 2026-11-17 [WU-557] A screenshot pass of the river encounters, rain and spars; screenshot tweens no longer leak.
+- 2026-11-17 [QA-230] Investigated why one simulated life reaches the Core Disciple trial late: bad luck, not a rule problem.
+- 2026-11-17 [GFX-184] On rainy days the ground looks wet: puddles with ripples on paths and yards, and some are still there the next day.
+- 2026-11-17 [QA-228] The sim's sect member can walk home for the steward's chores; it does not raise the duty share and costs ~330 days to Foundation.
+- 2026-11-17 [QA-229] The sim measures qi per meditation day: the sect bonus works; early sect members just stay at Qingshi's weak spot.
+- 2026-11-17 [QA-226] Tests pin the hill dog's odds by stage and the "Well below you" reason.
+- 2026-11-17 [C-380] Hunter Ma asks for help with his snare line on day one, so his Iron Fist lesson can come within the first month.
+- 2026-11-17 [GFX-183] Village trees have a trunk, layered lit leaves, a shadow that follows the trunk and fallen leaves in autumn.
+- 2026-11-17 [WU-560] A shot pass of the shop, character sheet, speaker portraits, woodland edge and ridge scree found no layout defects.
+- 2026-11-17 [GUIDE-251] The qi-pill hint names a better pill one road away when the trip pays for itself.
+- 2026-11-17 [GFX-181] The village meadow has grass tufts and season flowers or leaves, and the worn yards have ragged edges.
+- 2026-11-17 [WU-559] Explore odds say "Mostly/Sometimes/Rarely quiet", and price lines in the bag and auction read naturally.
+- 2026-11-17 [GFX-179] Crags, ledges and boulders on the ridge sit on a fan of scree with a shadow at their foot.
+- 2026-11-17 [QA-124] The crafter sim can walk to the far market the buy hint names; a talisman master in Misty Forest only crafts that way.
+- 2026-11-17 [SEASON-026] The season-task sim tries every week and a second place, finishing 4 of 24 year-1 sets instead of 1.
+- 2026-11-17 [C-383] Nine once-only season encounters fill the forest, mountain, marsh and village gaps for newcomers.
+- 2026-11-17 [WU-558] Story dialogues show the speaker's face, such as your rival's at your first meeting.
+- 2026-11-17 [GFX-180] The village's map border is a layered woodland edge of shrubs, small trees and rocks that changes with the season.
+- 2026-11-17 [QA-169] The sim measures a combined trial preparation: a body art lifts the weakest seeds, armor and practice add a little more.
+- 2026-11-17 [QA-164] The sim's qi-pill buyer can travel for the hinted pill; it never does, because the hint only looks away when nothing is sold locally.
+- 2026-11-17 [WU-556] Shops say once what a manual teaches and why Buy is greyed; the character sheet says "Son/Daughter of the ... family".
 - 2026-11-16 [GFX-176] Every stall in the Fallen Star Market has a cobbled lane to a street or court.
 - 2026-11-16 [QA-171] The sim reports days per activity until Foundation: sect missions explain why a far-qi sect member is slower than a rogue.
 - 2026-11-16 [WU-555] Names of wandering villagers and roamers step aside from place names as they move.
