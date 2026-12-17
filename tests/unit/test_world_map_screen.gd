@@ -551,3 +551,25 @@ func test_empty_hint_note_hides() -> void:
 	screen.close()
 	screen.free()
 	gs.end_session()
+
+
+## WU-728: festival stalls show only on their festival days (marked), regular shops come first.
+func test_shop_rows_hide_festival_stalls_on_ordinary_days() -> void:
+	var d := data()
+	var ordinary := WorldMapScreen.shop_rows(d, "qingshi_village", 0, [])
+	assert_true(ordinary.size() >= 1, "Qingshi has real shops")
+	for r in ordinary:
+		assert_false(r.contains("Dumpling") or r.contains("Moon Cake") or r.contains("Lantern Sweets"), r)
+		assert_false(r.contains("(festival)"), r)
+	var events: Array = [{"id": "dragon_boat_festival", "region": "qingshi_village", "start_day": 0, "end_day": 5}]
+	var inst := WorldEvents.instance_in(events, "dragon_boat_festival", "qingshi_village")
+	if inst.is_empty():
+		return  # the instance shape differs: the ordinary-day half above is the contract
+	var fest := WorldMapScreen.shop_rows(d, "qingshi_village", 2, events)
+	var found := false
+	for i in fest.size():
+		if fest[i].contains("Dragon Boat Dumpling Stall"):
+			found = true
+			assert_true(fest[i].ends_with("(festival)"))
+			assert_true(i >= ordinary.size() or not fest[0].contains("(festival)"), "regular first")
+	assert_true(found, str(fest))

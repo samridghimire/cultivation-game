@@ -142,3 +142,23 @@ func test_mark_bbcode_colours_the_bullet() -> void:  # GFX-197
 	var s := WorldMapScreen.mark_bbcode({"kind": "sect", "text": "A hall [x]"})
 	assert_true(s.begins_with("[color=#6fa8e8]●[/color]"))
 	assert_true(s.contains("[lb]x]"))
+
+
+## WU-728: on the shipped map no day chip touches a region box (name + glyph row) or another chip.
+func test_shipped_map_chips_clear_labels_and_each_other() -> void:
+	var d := data()
+	var font := ThemeDB.fallback_font
+	var positions := {}
+	var rects := {}
+	for id: String in WorldMapScreen.layout(d):
+		var c := WorldMapScreen.center_of(WorldMapScreen.layout(d)[id])
+		positions[id] = c
+		rects[id] = WorldMapScreen.node_rect("* " + Exploration.region_name(d, id), c, font, 14)
+	var chips := WorldMapScreen.chip_layout(d, positions, rects, {}, font, 0.0)
+	assert_true(chips.size() >= 5)
+	for i in chips.size():
+		var r: Rect2 = chips[i]["rect"]
+		for id: String in rects:
+			assert_false(WorldMapScreen.node_footprint(rects[id]).intersects(r), "%s>%s chip hits %s" % [chips[i]["a"], chips[i]["b"], id])
+		for j in range(i + 1, chips.size()):
+			assert_false(r.intersects(chips[j]["rect"]), "chips %d and %d overlap" % [i, j])

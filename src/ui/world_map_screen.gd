@@ -148,23 +148,36 @@ func _set_block(title: String, body: Label, text: String) -> void:
 	(_heads[title] as Label).visible = text != ""
 
 
-## WU-528: "Shop name · good, good +N" per merchant, at most SHOP_CAP then "+N more shops".
-static func shop_rows(data: GameData, region_id: String) -> PackedStringArray:
-	var out := PackedStringArray()
-	var total := 0
+## WU-528: "Shop name · good, good +N" per merchant open on `today`, at most SHOP_CAP then "+N more shops".
+## WU-728: regular shops first; a festival stall (`festival_only`) appears only while its event runs in the
+## region (the world's own rule, Places.festival_open), marked "(festival)"; stalls closed today are left out.
+static func shop_rows(data: GameData, region_id: String, today: int = 0, events: Array = []) -> PackedStringArray:
+	var regular: Array[Dictionary] = []
+	var festival: Array[Dictionary] = []
 	for p: Dictionary in data.regions.get(region_id, {}).get("places", []):
 		if String(p.get("type", "")) != "merchant":
 			continue
-		total += 1
-		if out.size() >= SHOP_CAP:
+		if not Places.is_open(p, today) or not Places.festival_open(p, events, region_id, today):
 			continue
+		if p.has("festival_only"):
+			festival.append(p)
+		else:
+			regular.append(p)
+	var shops := regular + festival
+	var out := PackedStringArray()
+	for p: Dictionary in shops:
+		if out.size() >= SHOP_CAP:
+			break
 		var goods := Guidance.merchant_goods_list(p)
 		var text := ", ".join(goods.slice(0, 2)) if not goods.is_empty() else "pills and sundries"
 		if goods.size() > 2:
 			text += " +%d" % (goods.size() - 2)
-		out.append("%s · %s" % [p.get("display_name", "Merchant"), text])
-	if total > SHOP_CAP:
-		out.append("+%d more shops" % (total - SHOP_CAP))
+		var row := "%s · %s" % [p.get("display_name", "Merchant"), text]
+		if p.has("festival_only"):
+			row += " (festival)"
+		out.append(row)
+	if shops.size() > SHOP_CAP:
+		out.append("+%d more shops" % (shops.size() - SHOP_CAP))
 	return out
 
 
@@ -356,18 +369,52 @@ static func day_label_pos(a: Vector2, b: Vector2, boxes: Array[Rect2], taken: Ar
 static func chip_pos(a: Vector2, b: Vector2, boxes: Array[Rect2], taken: Array[Rect2], size: Vector2 = Vector2(36, 22)) -> Vector2:
 	var best := a.lerp(b, 0.5)
 	var best_gap := -INF
-	for i in 9:
-		var c := a.lerp(b, 0.1 + 0.1 * i)
-		var rect := Rect2(c - size / 2.0, size)
-		if taken.any(func(n: Rect2) -> bool: return n.grow(2.0).intersects(rect)):
-			continue
-		var gap := INF
-		for box: Rect2 in boxes:
-			gap = minf(gap, rect_gap(rect, box))
-		if gap > best_gap + 0.01:
-			best_gap = gap
-			best = c
+	var dir := (b - a).normalized()
+	var normal := Vector2(-dir.y, dir.x)
+	# WU-728: stay on the road if a clear spot exists there; otherwise slide the chip sideways, nearest offset first.
+	for offset: float in [0.0, 14.0, -14.0, 28.0, -28.0, 42.0, -42.0]:
+		for i in 17:  # every 0.05 along the road
+			var c := a.lerp(b, 0.1 + 0.05 * i) + normal * offset
+			var rect := Rect2(c - size / 2.0, size)
+			if taken.any(func(n: Rect2) -> bool: return n.grow(2.0).intersects(rect)):
+				continue
+			var gap := INF
+			for box: Rect2 in boxes:
+				gap = minf(gap, rect_gap(rect, box))
+			if gap > best_gap + 0.01:
+				best_gap = gap
+				best = c
+		if best_gap >= 3.0:
+			return best
 	return best
+
+
+## WU-728: every route's day chip as {a, b, text, rect}, each route once, placed by chip_pos against
+## the region footprints (grown by `pad`) and the chips placed before it. Shared by the drawing and its test.
+static func chip_layout(data: GameData, positions: Dictionary, rects: Dictionary, texts: Dictionary, font: Font, pad: float = 4.0) -> Array[Dictionary]:
+	var boxes: Array[Rect2] = []
+	for r: Rect2 in rects.values():
+		boxes.append(node_footprint(r).grow(pad))
+	var out: Array[Dictionary] = []
+	var taken: Array[Rect2] = []
+	var done := {}
+	var ids: Array = positions.keys()
+	ids.sort()
+	for region_id: String in ids:
+		for route: Dictionary in data.regions[region_id].get("routes", []):
+			var to: String = route.get("to", "")
+			var key := [region_id, to] if region_id < to else [to, region_id]
+			if done.has(key) or not positions.has(to):
+				continue
+			done[key] = true
+			var text := String(texts.get(region_id + ">" + to, "%dd" % int(route.get("days", 1))))
+			var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14) + Vector2(10, 4)
+			var centre := chip_pos(positions[region_id], positions[to], boxes, taken, size)
+			var rect := Rect2(centre - size / 2.0, size)
+			taken.append(rect)
+			out.append({"a": region_id, "b": to, "text": text, "rect": rect})
+	return out
+
 
 
 ## GFX-197: one details line for a mark: a bullet in the mark's pip colour, then its text.
@@ -862,11 +909,7 @@ func _draw_map() -> void:
 		return
 	_draw_land(data)
 	var font := ThemeDB.fallback_font
-	var node_rects: Array[Rect2] = []
-	for r: Rect2 in _rects.values():
-		node_rects.append(node_footprint(r))
 	var drawn := {}
-	var taken: Array[Rect2] = []
 	for region_id in _positions:
 		for route: Dictionary in data.regions[region_id].get("routes", []):
 			var to: String = route.get("to", "")
@@ -879,15 +922,16 @@ func _draw_map() -> void:
 			var seg := clip_to_rects(a, b, node_footprint(_rects[region_id]), node_footprint(_rects[to]))
 			if seg.size() == 2:
 				_draw_dashed(seg[0], seg[1], LOCKED_COLOR if _route_gated(data, region_id, to) else ROUTE_COLOR)
+	var texts := {}
+	for region_id in _positions:
+		for route: Dictionary in data.regions[region_id].get("routes", []):
 			var snow := Weather.travel_extra_days(data, GameState.current_region, GameClock.total_days) if region_id == GameState.current_region else 0
-			var days := route_days_label(GameState.player, data, route, snow)
-			var size := font.get_string_size(days, HORIZONTAL_ALIGNMENT_LEFT, -1, 14) + Vector2(10, 4)
-			var centre := chip_pos(a, b, node_rects, taken, size)
-			var pos := centre - size / 2.0
-			taken.append(Rect2(pos, size))
-			_canvas.draw_rect(Rect2(pos, size), Color(0.96, 0.92, 0.8))
-			_canvas.draw_rect(Rect2(pos, size), INK_COLOR, false, 1.0)
-			_canvas.draw_string(font, pos + Vector2(5, size.y - 5), days, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK_COLOR)
+			texts[region_id + ">" + String(route.get("to", ""))] = route_days_label(GameState.player, data, route, snow)
+	for chip: Dictionary in chip_layout(data, _positions, _rects, texts, font):
+		var crect: Rect2 = chip["rect"]
+		_canvas.draw_rect(crect, Color(0.96, 0.92, 0.8))
+		_canvas.draw_rect(crect, INK_COLOR, false, 1.0)
+		_canvas.draw_string(font, crect.position + Vector2(5, crect.size.y - 5), String(chip["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK_COLOR)
 	for region_id in _positions:
 		var rect: Rect2 = _rects[region_id]
 		if is_unexplored(GameState.player, region_id, GameState.current_region):  # WU-530: dotted border
@@ -1014,7 +1058,7 @@ func _show_details() -> void:
 			if line != "":
 				you.append(line)
 		_set_block("You here", _you, "\n".join(you))
-		_set_block("Shops", _shops, "\n".join(shop_rows(data, _selected)))
+		_set_block("Shops", _shops, "\n".join(shop_rows(data, _selected, GameClock.total_days, GameState.world_events)))
 		var places := place_names(data, _selected)
 		var place_text := capped_list(places) if not places.is_empty() else "none known"
 		var familiar := familiarity_lines(GameState.player, data, _selected, GameState.current_region, GameState.world_flags)
