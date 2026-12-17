@@ -3466,3 +3466,23 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): C-503's +15 contribution on Bai's elk errand goes to whatever sect the player belongs to, so a
     Blood Lotus member earns Blood Lotus contribution for an Azure disciple's chore (Effects only skips rogues). SIM-157 /
     SIM-155 / GFX-410 are tests/docs only. GFX renders not re-viewed by me.
+- 2026-12-14 (reviewer): reviewed 75bb0e91..2f2a5995 (SIM-159, SIM-156, SIM-147, GFX-414, GFX-415, SIM-160, GFX-416,
+  C-505, GFX-417, SIM-161, C-504; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (C-505's sprite keys use the existing NinjaRed sheet); no SAVE_VERSION change.
+  - Fixed: SIM-159/SIM-160's months-of-work clause passed `c.age_days` (16+ years of days) as the world day to
+    `Earnings.earning_options`/`bounty_cooldown_rate`, which key season, omen, deed cooldowns and bounty cooldowns on
+    `GameClock.total_days`: a hunt on cooldown still counted toward "plus the bounty board", and seasonal rows used the
+    wrong season. `pill_saving_goal` now takes `today` (goals() passes its own) and drops the clause when it is unknown.
+    Test pins the day and checks a cooled-down hunt.
+  - Fixed: SIM-156's treasury line offered to claim gear already in the bag (the equip line owns that case). Tested.
+  - Fixed: SIM-161 left a stray `\"` in deeds.json `_doc`.
+  - Checked: SIM-160's bounty rows reuse Combat's cached ratings (no perf hit), are kept out of the clinic, short-on-stones
+    and far rows. SIM-161's `contribution_for` is used by both Effects.apply and Earnings; validated + doc'd. C-505 moves
+    C-503's caiman errand to Warden Qiu with favor; C-504's summer encounter texts match their item payouts.
+    GFX-417 drops Scenery's winter white-crown pick (keepouts now unused there). GFX renders not re-viewed by me.
+  - Fixed: balance baseline. SIM-147 and SIM-160 (and C-504/C-505 content) skipped `balance.sh --check`; refreshed the
+    whole baseline at fa502519. Explained: C-504's summer encounters and C-505's new NPC reshuffle rolls in the plain
+    sims (QR9 1/10 -> 0/10 seeds in the first-hour sim, others within a few days); SIM-147 (unseal at once), SIM-156
+    (treasury claim goal lines, now on the card) and SIM-160 move the hints players' weeks. No SCRIPT ERRORs.
+    SIM-162 landed the same refresh meanwhile: both baselines are byte-identical, so the fix above moves no sim number.
+  - Filed: nothing new.

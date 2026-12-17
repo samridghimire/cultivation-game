@@ -242,3 +242,15 @@ func test_qi_worth_line_says_when_qi_will_not_fit() -> void:
 func test_price_wording_says_shops_ask() -> void:
 	var text := "\n".join(InventoryScreen.use_lines(data(), "boar_hide", "qingshi_village"))
 	assert_true(text.contains("They pay") and not text.contains("Sells for"), text)
+
+
+func test_qi_worth_line_uses_scaled_qi_in_foundation() -> void:
+	# REVIEW: SIM-176 scales fixed qi in Foundation; the worth line must not price a pill at its Qi Refining size.
+	var data := data()
+	var c := new_character()
+	c.realm_index = data.realm_index_of("foundation_establishment")
+	var rate := Cultivation.qi_per_day(c, data, float(Guidance.best_qi_in_region(c, data, "qingshi_village", {})["density"]))
+	var qi := Cultivation.fixed_qi(c, data, 80.0)
+	assert_true(qi < 80.0, "Foundation scales fixed qi down")
+	var line := InventoryScreen.qi_worth_line(c, data, "spirit_herb", "qingshi_village", {})
+	assert_eq(line, "Worth about %s of meditation here" % Calendar.format_duration(maxi(1, ceili(qi / rate))))

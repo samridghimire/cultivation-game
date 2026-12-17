@@ -6688,9 +6688,9 @@ static func _mission_extra_pay(m: Dictionary, c: CharacterData, data: GameData) 
 	var stones := int(rewards.get("items", {}).get("spirit_stone", 0))
 	if stones > 0:
 		parts.append("%d spirit stones" % stones)
-	var qi := int(Cultivation.fixed_qi(c, data, float(rewards.get("qi", 0))))
-	if qi > 0:
-		parts.append("%d qi" % qi)
+	var qi := Cultivation.fixed_qi(c, data, float(rewards.get("qi", 0)))
+	if qi > 0.04:
+		parts.append("%s qi" % Text.qi_amount(qi))
 	return "" if parts.is_empty() else " and " + " and ".join(parts)
 
 
@@ -7797,7 +7797,7 @@ static func _newcomer_hints(c: CharacterData, data: GameData, flags: Dictionary,
 					out.append("Use your %s (Inventory, I) to gather qi at once." % item["name"])
 				else:
 					var label: String = String(item["name"]) if count == 1 else "%d %s" % [count, Items.item_plural(data, item_id, count)]
-					out.append("Use your %s (Inventory, I): %d qi at once, about %s of meditation here." % [label, roundi(qi), Calendar.format_duration(maxi(1, ceili(qi / rate)))])
+					out.append("Use your %s (Inventory, I): %s qi at once, about %s of meditation here." % [label, Text.qi_amount(qi), Calendar.format_duration(maxi(1, ceili(qi / rate)))])
 				break
 		if out.is_empty() or not String(out[out.size() - 1]).begins_with("Use your"):
 			var offer := qi_pill_offer_near(c, data, region_id, flags)
