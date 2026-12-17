@@ -139,3 +139,6 @@ of ten. The slower seeds spent more days in breakthrough tries (seed 3: 21 -> 56
 Sim policy fix (the reviewer's note): SIM-139 capped a goal week at 6 meditation days whenever a friend line was on the
 card, even when the friend act took no day. Now the week keeps 7 days when the act spent none. Result: Foundation day
 median 861 -> 621, worst 978, reached 9/10.
+
+SIM-171: the time breakdown now prints the Foundation day's mean, p25 and p75 and the per-seed days. Watch the mean (649):
+with 9 reached seeds the median and p75 are single seeds that jump by 240 days on an rng reshuffle, while one seed moves the mean by only ~70.

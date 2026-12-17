@@ -132,14 +132,24 @@ func _print_breakdown() -> void:
 	print("  medians (days/qi): %s; days at QR peak %.0f" % [", ".join(med), _median(peaks)])
 	# SIM-099: the Foundation day (the breakdown's days summed) per seed; seeds that never got there are counted apart.
 	var f_days: Array = []
+	var per_seed: Array[String] = []  # SIM-171: seed order, "-" for a seed that never got there
 	for r2: Dictionary in _breakdown_rows:
 		if r2.has("foundation_day"):
 			f_days.append(int(r2["foundation_day"]))
+			per_seed.append(str(int(r2["foundation_day"])))
+		else:
+			per_seed.append("-")
 	f_days.sort()
 	if f_days.is_empty():
 		print("  Foundation day: none of %d seeds reached it" % _breakdown_rows.size())
 	else:
 		print("  Foundation day (hints player): median %.0f, worst %d, reached %d/%d seeds" % [_median(f_days), f_days[-1], f_days.size(), _breakdown_rows.size()])
+		# SIM-171: the median alone is knife-edge; the mean and the quartiles tell noise from a regression.
+		var total: float = 0.0
+		for d: int in f_days:
+			total += float(d)
+		print("  Foundation day spread: mean %.0f, p25 %d, p75 %d" % [total / float(f_days.size()), f_days[f_days.size() / 4], f_days[(f_days.size() * 3) / 4]])
+	print("  Foundation day per seed: %s" % ", ".join(per_seed))
 	print("")
 	_breakdown_rows.clear()
 

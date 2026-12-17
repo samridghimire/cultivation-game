@@ -1933,6 +1933,8 @@ Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days 
   seed 10: cultivate 250/17153, travel 10/0, fights 13/120, chores/work 38/60, lend/social 28/1897, crafting 1/0, injured/resting 3/0, practise 63/0, breakthrough 14/0, events/waiting 19/15 | days at QR peak 7
   medians (days/qi): cultivate 432/19481, travel 20/0, fights 25/670, chores/work 48/260, lend/social 41/2560, crafting 1/0, injured/resting 6/0, practise 63/0, breakthrough 28/0, events/waiting 38/15; days at QR peak 14
   Foundation day (hints player): median 621, worst 978, reached 9/10 seeds
+  Foundation day spread: mean 649, p25 445, p75 861
+  Foundation day per seed: 718, 621, -, 978, 269, 972, 539, 445, 861, 439
 
 
 ## sect year (hints player, seeds 1-3, 730 days)
