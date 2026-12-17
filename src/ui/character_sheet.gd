@@ -163,7 +163,7 @@ func _rebuild_left() -> void:
 		if pace_at != "":
 			_age_label.text += "\nNext realm: ~%s (%s left, cultivating at %s)" % [Text.count_of(ceili(pace), "yr"), Text.count_of(Cultivation.years_left(p, data), "yr"), Exploration.region_name(data, pace_at)]
 		else:
-			_age_label.text += "\n" + pace_line(ceili(pace), Cultivation.years_left(p, data))
+			_age_label.text += "\n" + "\n".join(Guidance.pace_lines(p, data, ceili(pace), Cultivation.years_left(p, data), pace_density, GameState.current_region, GameState.world_flags))
 		_age_label.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if Cultivation.outlives_lifespan(p, data, pace_density) else Color("bbbbbb"))
 	else:
 		_age_label.add_theme_color_override("font_color", Color("bbbbbb"))

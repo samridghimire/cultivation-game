@@ -8738,6 +8738,25 @@ static func _long_goal_speedup(c: CharacterData, data: GameData, density: float,
 	return ""
 
 
+## SIM-183: the sheet's "next realm at this pace" text as lines. Within the lifespan: the plain line. Beyond it: the line says
+## so, and a second line names the single biggest speed-up (SIM-167's helper, so the card and the sheet agree).
+static func pace_lines(c: CharacterData, data: GameData, pace_years: int, years_left: int, density: float, region_id: String, flags: Dictionary) -> PackedStringArray:
+	var pace_text := Text.count_of(pace_years, "year")
+	var left_text := Text.count_of(years_left, "year")
+	if pace_years <= years_left:
+		return PackedStringArray(["Next realm at this pace: ~%s (%s left)" % [pace_text, left_text]])
+	var out := PackedStringArray(["Next realm at this pace: ~%s: longer than your %s left" % [pace_text, left_text]])
+	var days := Cultivation.days_to_bottleneck(c, data, density)
+	var clause := ""
+	if days > 0:
+		clause = _long_goal_speedup(c, data, density, region_id, flags, days)
+	if clause == "":
+		out.append("No faster way known yet")
+	else:
+		out.append("Biggest speed-up: " + clause.strip_edges().trim_prefix("(").trim_suffix(")"))
+	return out
+
+
 ## GUIDE-201: the one parenthesis after the realm goal's meditation time: the sect method (when
 ## `_method_offer_leads`) or the faster qi spot, whichever saves more days; ties go to the method (no travel).
 static func _goal_speedup_clause(c: CharacterData, data: GameData, density: float, region_id: String, flags: Dictionary, days: int) -> String:
