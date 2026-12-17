@@ -64,7 +64,7 @@ static func devour(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ran
 		chance *= 1.0 - BodyTempering.injury_resistance(c, data)
 		if rng.randf() < chance and Injuries.inflict(c, data, injury_id):
 			injury = injury_id
-	return {"ok": true, "reason": "", "qi": int(gained["qi_gained"]), "stages": int(gained["stages_gained"]), "alignment": shift, "injury": injury, "days": int(r.get("days", 0))}
+	return {"ok": true, "reason": "", "qi": float(gained["qi_gained"]), "stages": int(gained["stages_gained"]), "alignment": shift, "injury": injury, "days": int(r.get("days", 0))}
 
 
 ## Load errors for data/demonic_arts.json.

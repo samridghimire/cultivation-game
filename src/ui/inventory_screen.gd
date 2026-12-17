@@ -153,8 +153,8 @@ static func filtered_ids(c: CharacterData, data: GameData, category: String) -> 
 
 
 ## Human-readable summary of an effects dictionary; see Items.describe_effects.
-static func describe_effects(effects: Dictionary, data: GameData) -> PackedStringArray:
-	return Items.describe_effects(effects, data)
+static func describe_effects(effects: Dictionary, data: GameData, c: CharacterData = null) -> PackedStringArray:
+	return Items.describe_effects(effects, data, c)
 
 
 ## Detail lines for an equipment item: slot + stats, and what it would replace.

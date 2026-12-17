@@ -492,6 +492,8 @@ func test_delve_card_builds_for_each_outcome() -> void:
 		assert_eq(card.title_text(), "Verdant Remnant, floor 1/3: Overgrown Gardens")
 		assert_true(card.next_text().contains("Collapsed Library"))
 	assert_eq(DelveCard.gain_text({"injury": "Broken bones"}), "Injured: Broken bones")
+	assert_eq(DelveCard.gain_text({"qi": 0.4}), "+0.4 qi")
+	assert_eq(DelveCard.gain_text({"qi": 120.0}), "+120 qi")
 	var done := base.duplicate()
 	done["cleared_all"] = true
 	assert_eq(DelveCard.next_line(done, c, gs.data), "Every floor plundered.")

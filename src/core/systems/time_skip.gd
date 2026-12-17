@@ -64,9 +64,9 @@ static func summarize(title: String, days: int, before: Dictionary, after: Dicti
 	if rose:
 		lines.append("Cultivation rose to %s" % realm_label)
 	else:
-		var qi := int(float(after["qi"]) - float(before["qi"]))
-		if qi > 0:
-			lines.append("+%d qi" % qi)
+		var qi := float(after["qi"]) - float(before["qi"])
+		if qi > 0.04:
+			lines.append("+%s qi" % Text.qi_amount(qi))
 	var stones := int(after["stones"]) - int(before["stones"])
 	if stones != 0:
 		lines.append("%+d spirit stones" % stones)

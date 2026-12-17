@@ -7515,7 +7515,7 @@ static func _best_buy_scan(c: CharacterData, data: GameData, region_id: String, 
 	for kind: String in order:
 		if not (best[kind] as Dictionary).is_empty():
 			var offer: Dictionary = best[kind]
-			offer["gain_text"] = ("+%d defence" % int(offer["gain"])) if kind == "armor" else (("+%d qi" % int(offer["gain"])) if kind == "pill" else "a fighting style")
+			offer["gain_text"] = ("+%d defence" % int(offer["gain"])) if kind == "armor" else (("+%s qi" % Text.qi_amount(float(offer["gain"]))) if kind == "pill" else "a fighting style")
 			return offer
 	return {}
 

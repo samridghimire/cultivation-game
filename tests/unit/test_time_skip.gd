@@ -333,3 +333,11 @@ func test_tea_card_seats_and_restores() -> void:
 	overlay.free()
 	npc.free()
 	player.free()
+
+
+## SIM-180: a Foundation character's tiny food qi reads with a decimal, not "+0 qi".
+func test_summary_shows_fractional_qi() -> void:
+	var before := {"qi": 10.0, "realm_index": 2, "stage": 0, "stones": 50}
+	var after := {"qi": 10.4, "realm_index": 2, "stage": 0, "stones": 50}
+	var s := TimeSkip.summarize("Rest", 1, before, after, "Foundation Early", 0)
+	assert_eq(Array(s["lines"]), ["+0.4 qi"])

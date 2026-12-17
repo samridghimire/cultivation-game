@@ -380,8 +380,8 @@ func fit_log() -> void:
 
 ## "Devour their cultivation (+N qi, alignment -100, heart demon risk 25%)".
 static func devour_label(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
-	return "Devour their cultivation (+%d qi, alignment %+d, heart demon risk %d%%)" % [
-		Devouring.qi_gain(data, enemy), int(Devouring.rules(data).get("alignment", 0)), roundi(Devouring.heart_demon_chance(c, data) * 100.0)]
+	return "Devour their cultivation (+%s qi, alignment %+d, heart demon risk %d%%)" % [
+		Text.qi_amount(Cultivation.fixed_qi(c, data, float(Devouring.qi_gain(data, enemy)))), int(Devouring.rules(data).get("alignment", 0)), roundi(Devouring.heart_demon_chance(c, data) * 100.0)]
 
 
 func _show_devour(victory: bool) -> void:

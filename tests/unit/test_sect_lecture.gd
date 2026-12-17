@@ -30,7 +30,7 @@ func test_qi_matches_the_rate() -> void:
 	var expected := Cultivation.qi_per_day(c, data(), 1.5) * int(lecture["qi_days"])
 	var before := c.qi
 	var result := Sects.attend_lecture(c, data(), seeded_rng(), 0, 1.5)
-	assert_eq(result["qi"], int(expected))
+	assert_true(absf(float(result["qi"]) - expected) < 0.001)
 	assert_true(absf((c.qi - before) - expected) < 1.0)
 
 

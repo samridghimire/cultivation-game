@@ -150,8 +150,8 @@ func open(result: Dictionary) -> void:
 static func gain_text(result: Dictionary) -> String:
 	if String(result.get("injury", "")) != "":
 		return "Injured: %s" % result["injury"]
-	if int(result.get("qi", 0)) > 0:
-		return "+%d qi" % int(result["qi"])
+	if float(result.get("qi", 0)) > 0.04:
+		return "+%s qi" % Text.qi_amount(float(result["qi"]))
 	return ""
 
 

@@ -4206,8 +4206,8 @@ func attend_lecture() -> void:
 	var scene: String = result["line"] if result["line"] != "" else "You attend %s." % result["name"]
 	if bool(result.get("qi_capped", false)):
 		EventBus.post("%s Your qi is at a bottleneck; the words settle in your mind instead." % scene, "progress")
-	elif int(result["qi"]) > 0:
-		EventBus.post("%s (+%d qi)" % [scene, int(result["qi"])], "progress")
+	elif float(result["qi"]) > 0.04:
+		EventBus.post("%s (+%s qi)" % [scene, Text.qi_amount(float(result["qi"]))], "progress")
 	else:
 		EventBus.post(scene, "progress")
 	if String(result.get("gift_item", "")) != "":  # SECT-068
@@ -5215,7 +5215,7 @@ func devour() -> void:
 		EventBus.post(result["reason"], "warning")
 		EventBus.player_changed.emit()
 		return
-	EventBus.post("You press your palm to the fallen %s's dantian and drink their cultivation dry: +%d qi. (Alignment %+d, now %s)" % [enemy.get("name", "cultivator"), result["qi"], result["alignment"], Alignment.tier_name(player.alignment, data)], "karma")
+	EventBus.post("You press your palm to the fallen %s's dantian and drink their cultivation dry: +%s qi. (Alignment %+d, now %s)" % [enemy.get("name", "cultivator"), Text.qi_amount(float(result["qi"])), result["alignment"], Alignment.tier_name(player.alignment, data)], "karma")
 	_artifact_whisper("first_demonic_act")
 	if result["stages"] > 0:
 		EventBus.post("Your cultivation rises to %s!" % Cultivation.realm_label(player, data), "progress")

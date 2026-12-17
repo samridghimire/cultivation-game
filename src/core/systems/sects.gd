@@ -1300,14 +1300,14 @@ static func attend_lecture(c: CharacterData, data: GameData, rng: RandomNumberGe
 	var lecture := lecture_def(c, data)
 	c.sect["lecture_month"] = _month_index(total_days)
 	LifeStats.add(c, "lectures_attended")
-	var qi := 0
+	var qi := 0.0
 	var qi_capped := false  # SECT-037: true only when a bottleneck stopped the qi
 	var qi_days := int(lecture.get("qi_days", 0))
 	if qi_days > 0:
 		if Cultivation.is_at_bottleneck(c, data):
 			qi_capped = true
 		else:
-			qi = int(Cultivation.cultivate(c, data, qi_days, density)["qi_gained"])
+			qi = float(Cultivation.cultivate(c, data, qi_days, density)["qi_gained"])
 	var gift_item := ""
 	var gift_line := ""
 	if lecture_gift_pending(c, data):  # SECT-068: the first lecture of each sect leaves a lesson note

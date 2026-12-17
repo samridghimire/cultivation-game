@@ -223,3 +223,11 @@ func test_new_friend_dishes_each_taught_by_one_lesson() -> void:
 			c.add_item(String(item_id), 3)
 		assert_true(Cooking.cook(c, data(), dish_id)["ok"])
 		assert_eq(c.item_count(dish_id), 1)
+
+
+## SIM-180: a dish's qi shows the Foundation-scaled value, never "+0 qi".
+func test_describe_scales_qi_for_the_character() -> void:
+	var c := new_character()
+	c.realm_index = 2
+	assert_true(Cooking.describe(data(), "clear_well_tea", c).contains("+0.4 qi"), Cooking.describe(data(), "clear_well_tea", c))
+	assert_true(Cooking.describe(data(), "clear_well_tea").contains("+15 qi"))
