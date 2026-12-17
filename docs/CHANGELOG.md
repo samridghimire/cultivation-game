@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-17 [GFX-439] Place labels no longer sit on top of villagers.
+- 2026-12-17 [SIM-183] The character sheet warns when the next realm would take longer than the life you have left, and names the biggest speed-up.
+- 2026-12-17 [WU-729] The bounty board lists the hunts you can win first and says when none suits you yet.
+- 2026-12-17 [SIM-172] A Foundation rogue whose fight goal is met is pointed at the road to Core instead of idling (test only).
+- 2026-12-17 [WU-728] The world map lists only the shops open today, and its travel-day badges no longer cover region names.
+- 2026-12-17 [GFX-438] Every region's grass grows in tinted clumps instead of a lime spray.
+- 2026-12-17 [C-513] Blood Lotus and Pavilion treasury weapons and armour cost contribution a Foundation member can earn.
+- 2026-12-17 [SIM-180] Small qi amounts on cards and in the log show a decimal instead of "+0 qi".
+- 2026-12-17 [GFX-434] Qingshi's Herb Slope reads as stepped terraces.
+- 2026-12-17 [GFX-435] The market broker Shen Wuya looks like a merchant, not an armoured soldier.
 - 2026-12-17 [C-512] Core Formation bounties pay like Core work (350-420 stones) and the sword madman is a Foundation hunt.
 - 2026-12-17 [QA-282] Nourishing a field no longer costs a Foundation cultivator a month of meditation.
 - 2026-12-17 [GFX-437] Pure Lotus Isle is a real isle in a ring of water, lily pads and a bloom; sect guards no longer stand on the Reed Hall.

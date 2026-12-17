@@ -6,6 +6,16 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-17 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-406 | world-ui | Azure Peak's rocks lean toward cliffs and the stream (`map.decor.rock_bias`); GroundCache 18. Owed arrival check -> GFX-430. |
+| SIM-165 | systems | Measured: the day-1 goal already names the free teacher in the market and marsh starts; exact-text test added. Azure Peak at favor 0 still bare (planner shot) -> SIM-169. |
+| GFX-425 | world-ui | Myriad Peaks Ridge Autumn pines gold/amber instead of lime (test: no green pixels); four seasons and fight stages shot. Lime sapling, Winter boulder puffs -> GFX-427. |
+| C-507 | content | C-501 gift audit extended to the ten Foundation NPCs (Azure Peak, the ridge, Warden Qiu): all already like something near and cheap; no data change. |
+| SIM-166 | systems | Bounty probe `tests/sim/bounty_income.gd`: a Foundation rogue earns 2.3-3.4 stones a day from bounties; the card estimate is 0.6-1.0x (within 2x), no game change. The rogue idles after the fight goal -> SIM-172. |
+| GFX-422 | world-ui | Misty Forest place flowers and Winter sprigs at 1x; the market's "red-orange figure" was two brokers' face tone, recoloured. Waterfall Cave snow blob, Herb Patch -> GFX-427. |
+| SIM-163 | systems | The sim claims from the treasury (`buy_with_contribution`); `--contribution` trace: a Foundation member holds 70-255 contribution and earns ~15 a year, so no gear row is ever affordable -> SIM-170. |
+| SIM-168 | systems | Foundation goals name something: the fight goal in a hunt region names the foe and odds, "an Inner Disciple" at the mission board, the body-art goal names seller and price. Time breakdown refreshed (c9030a07). |
+| GFX-421 | world-ui | Fight stages: far roofs on a back line at half size, hazed, house + red-tiled hall; Winter Misty Forest far trees dark frosted green. Roof size, snow caps -> GFX-428. |
+| QA-274 | systems | Bisected 591 -> 861 to C-505 (an NPC reshuffles the sect seeds' rng: noise); sim goal week keeps 7 days when the friend act took none; Foundation day median back to 621, 9/10. Knife-edge median -> SIM-171. |
 | GFX-420 | world-ui | Hua Qingyi, Hermit Zhi, Sage Wen and Ye Zhuoran get their own sheets; OldMan2 not pink; faces sheet has the ridge; test guards distinct looks. Re-shots -> GFX-428. |
 | C-506 | content | Core Formation errands: Patriarch Lin's gale hawk (2 Azure Crystal + 40 Azure contribution) and Sage Wen's thunder char (jade + flags); once-only, tested. |
 | SIM-152 | systems | At Core Formation in a danger-2+ region with no foe rated, the fight goal names the nearest region that rates one (docs/specs/SIM-149-result.md "SIM-152"). Next gap -> SIM-167. |
