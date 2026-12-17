@@ -173,3 +173,13 @@ meditation week only when the mission gives nothing; `Goal: Rank n` lines take t
 Plateau: seeds 1/3 stop at month 7 at 1375 and seed 2 at month 6 at 610 (the `Goal: Rank` line goes away once the rank's contribution is held, and no mission line
 replaces it). Not traced further.
 Follow-ups: (1) why the card shows no mission line once the next rank's contribution is met (the member could still earn toward treasury rows: SIM-170's line only fires below a row's price); (2) Azure seed 2 stops earning at 610 in month 6.
+
+## SIM-172
+
+`first_hour_presses.gd -- 2 48 --realm=2 --rogue --empty-stretches --week-trace`: after SIM-176's retuning both seeds meditate
+toward Foundation Middle for the whole 48 months (384 of 384 traced weeks are `meditate_goal`, card "Goal: Reach Foundation
+Establishment Middle: meditate, about 43 years ..."), so the idle week no longer occurs in the sim. A hand-built Foundation
+Middle rogue with the fight goal met and 40 stones (probe, now `test_foundation_middle_fight_goal_met_still_has_acts`) shows
+"Reach Core Formation: about 284 years of meditation (...), then a breakthrough (21 percent)." and "Save for a Core Forming Pill
+(+25 percent): 3000 stones, you have 40 ..." at stages Middle and Late, i.e. the saving line is not suppressed above 15 stones.
+No game-side change was needed; test added.

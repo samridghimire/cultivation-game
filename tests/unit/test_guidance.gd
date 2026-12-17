@@ -2164,6 +2164,18 @@ func test_core_road_cannot_afford() -> void:
 	assert_eq(Guidance.pill_buy_line(c, data(), "qingshi_village"), "")
 
 
+## SIM-172: a Foundation Middle rogue with the fight goal met still has an act: the next stage is the Core road and the
+## Core pill saving line shows above the old 15-stone money line threshold (40 stones here).
+func test_foundation_middle_fight_goal_met_still_has_acts() -> void:
+	var c := _foundation_late(40)
+	c.stage = 1
+	var flags := {Guidance.beat_realm_flag("foundation_establishment"): true}
+	var goals := Guidance.goals(c, data(), flags, null, 1.0, "qingshi_village", 100)
+	assert_true(_has(goals, "Reach Core Formation: about "))
+	assert_true(_has(goals, "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 40. Sold at Merchant Sun (Qingshi Village)."))
+	assert_true(Guidance.hud_goal_text(c, data(), flags, "qingshi_village", 100) != "", "the Goal row is never empty")
+
+
 ## SIM-159: the saving line says how many months of the best pay here the missing stones are.
 func test_core_road_saving_line_names_months_of_work() -> void:
 	var c := _foundation_late(20)
