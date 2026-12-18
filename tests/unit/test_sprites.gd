@@ -555,3 +555,22 @@ func test_gfx448_validation_catches_bad_looks() -> void:
 	var bad := {"npc_allowed_sheets": ["Villager"], "foe_sheets": {"bandit": "Caveman"},
 		"foe_look_by_enemy": {"mountain_bandit": "ghost_look"}}
 	assert_eq(Sprites.validate_sheets(bad).size(), 2)  # sheet not allowed + unknown look
+
+
+## C-521: every person foe (not a beast, undead, puppet, ghost or construct) resolves a pack look on the fight stage.
+func test_c521_every_person_foe_has_a_look() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	## Person-like foes the id filter in foe_look_sheet skips on purpose (spirit, puppet-like or ghost-named).
+	var exempt := ["azure_grand_elder_shadow", "golden_abacus_guardian", "ghost_banner_lord"]
+	for id: String in gs.data.enemies:
+		var tags: Array = (gs.data.enemies[id] as Dictionary).get("tags", []) as Array
+		if tags.has("beast") or tags.has("undead"):
+			continue
+		var sheet := Sprites.foe_look_sheet(id, tags)
+		if sheet == "":
+			var skipped := false
+			for word: String in ["shade", "husk", "puppet", "ghost", "colossus", "construct", "guardian"]:
+				skipped = skipped or id.contains(word)
+			assert_true(skipped or exempt.has(id), id + " is a person foe with no look")
+	for id: String in ["void_tribunal_censor", "blood_sea_deacon", "heavenly_mandate_elder", "hidden_tribulation_elder"]:
+		assert_true(Sprites.foe_look_sheet(id, ["cultivator"]) != "", id)
