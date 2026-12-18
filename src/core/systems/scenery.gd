@@ -20,7 +20,7 @@ const TREE_KINDS: PackedStringArray = ["round", "pine", "willow", "dead", "bambo
 const MAX_CLUSTERS := 12
 const CLUSTER_RADIUS := 60.0
 ## Decor keys beyond DEFAULTS' counts and colours.
-const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring", "rock_bias", "grass_clump", "grass_tint"]
+const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring", "rock_bias", "grass_clump", "grass_tint", "grass_tint_autumn", "grass_tint_winter"]
 ## map.decor.undergrowth_kinds (GFX-144): weights for what grows under groves (filler kinds; logs always come on top).
 const UNDERGROWTH_KINDS: PackedStringArray = ["fern", "bush", "mushroom", "reed", "stone"]
 const DEFAULT_UNDERGROWTH := {"fern": 6.0, "bush": 4.0}
@@ -304,12 +304,19 @@ static func _place_edge_belt(out: Array[Dictionary], cfg: Dictionary, color: Col
 
 ## GFX-432: modulate for a pack grass tuft: darker and less saturated in Spring/Summer so it sits on the lawn.
 static func grass_tint(season: String, region: Dictionary = {}) -> Color:
-	if season == "Spring" or season == "Summer":
-		var hex: Variant = region.get("map", {}).get("decor", {}).get("grass_tint", "")  # GFX-438: a region's own multiply tint
-		if hex is String and Color.html_is_valid(hex):
-			return Color.html(hex)
-		return Color(0.78, 0.84, 0.74)
-	return Color.WHITE
+	var decor: Dictionary = region.get("map", {}).get("decor", {})
+	var key := "grass_tint"  # GFX-438: a region's own multiply tint
+	var fallback := Color(0.78, 0.84, 0.74)
+	if season == "Autumn":  # GFX-445: straw/olive tufts
+		key = "grass_tint_autumn"
+		fallback = Color.html("a39a5e")
+	elif season == "Winter":  # GFX-445: pale frosted tufts
+		key = "grass_tint_winter"
+		fallback = Color.html("c8cbbd")
+	var hex: Variant = decor.get(key, "")
+	if hex is String and Color.html_is_valid(hex):
+		return Color.html(hex)
+	return fallback
 
 
 ## GFX-432: points grass clumps gather near: tree feet (already placed in `out`), fence/wall/house landmarks and path rect edges.
@@ -2527,9 +2534,9 @@ static func validate(data: GameData) -> PackedStringArray:
 			elif key == "grass_clump":
 				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 0 or int(decor[key]) > MAX_GRASS_CLUMP:
 					errors.append("Region '%s' map.decor.grass_clump must be 0-%d" % [region["id"], MAX_GRASS_CLUMP])
-			elif key == "grass_tint":
+			elif key in ["grass_tint", "grass_tint_autumn", "grass_tint_winter"]:
 				if not (decor[key] is String and Color.html_is_valid(decor[key])):
-					errors.append("Region '%s' map.decor.grass_tint is not a color" % region["id"])
+					errors.append("Region '%s' map.decor.%s is not a color" % [region["id"], key])
 			elif key == "rock_bias":
 				if not (decor[key] is float or decor[key] is int) or float(decor[key]) < 0.0 or float(decor[key]) > MAX_ROCK_BIAS:
 					errors.append("Region '%s' map.decor.rock_bias must be 0-%d" % [region["id"], int(MAX_ROCK_BIAS)])

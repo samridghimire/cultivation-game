@@ -1521,14 +1521,19 @@ func test_grass_clumps_gather_tufts() -> void:  # GFX-432, GFX-438: every region
 			n_regions += 1
 			_check_clumped(r)
 	assert_true(n_regions >= 6, "qingshi + five more regions use grass_clump")
-	assert_eq(Scenery.grass_tint("Winter"), Color.WHITE)
+	assert_true(Scenery.grass_tint("Winter") != Scenery.grass_tint("Summer"))  # GFX-445
+	assert_true(Scenery.grass_tint("Autumn") != Scenery.grass_tint("Summer"))
+	assert_true(Scenery.grass_tint("Autumn") != Scenery.grass_tint("Winter"))
+	assert_eq(Scenery.grass_tint("Winter", {"map": {"decor": {"grass_tint_winter": "ddeeff"}}}), Color.html("ddeeff"))
 	assert_true(Scenery.grass_tint("Spring").v < 0.9)
 	assert_eq(Scenery.grass_tint("Summer", {"map": {"decor": {"grass_tint": "336699"}}}), Color.html("336699"))
-	assert_eq(Scenery.grass_tint("Autumn", {"map": {"decor": {"grass_tint": "336699"}}}), Color.WHITE)
+	assert_eq(Scenery.grass_tint("Autumn", {"map": {"decor": {"grass_tint": "336699"}}}), Scenery.grass_tint("Autumn"))
 	var bad := GameData.new()
 	bad.regions = {"bad": {"id": "bad", "map": {"decor": {"grass_clump": 99}}}}
 	assert_eq(Scenery.validate(bad).size(), 1)
 	bad.regions = {"bad": {"id": "bad", "map": {"decor": {"grass_tint": "zzz"}}}}
+	assert_eq(Scenery.validate(bad).size(), 1)
+	bad.regions = {"bad": {"id": "bad", "map": {"decor": {"grass_tint_winter": "zzz"}}}}
 	assert_eq(Scenery.validate(bad).size(), 1)
 
 func _check_clumped(r: Dictionary) -> void:
