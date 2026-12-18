@@ -141,3 +141,14 @@ func test_treasury_gear_cost_bands() -> void:
 				assert_true(cost >= 1200 and cost <= 1600, "%s cost %d" % [row["item_id"], cost])
 			checked += 1
 	assert_true(checked >= 4, "azure robe, two Blood Lotus pieces, star river sword")
+
+
+func test_every_sect_has_first_foundation_gear() -> void:
+	for sect_id in data().sects:
+		var found: bool = false
+		for row in data().sects[sect_id].shop:
+			var equip: Dictionary = data().items.get(String(row["item_id"]), {}).get("equip", {})
+			var cost: int = int(row["contribution"])
+			if not equip.is_empty() and int(equip.get("grade", 0)) == 3 and cost >= 500 and cost <= 900:
+				found = true
+		assert_true(found, "%s has no grade-3 gear at 500-900 contribution" % sect_id)
