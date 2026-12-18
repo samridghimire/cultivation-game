@@ -793,6 +793,7 @@
 		"Monk2": {"from": ["ef914f"], "to": ["d9a070"]},
 		"Inspector": {"from": ["ef914f", "d14b34"], "to": ["d9a070", "a8683f"]},
 		"NinjaGray": {"from": ["ef914f", "d14b34"], "to": ["d9a070", "a8683f"]},
+		"NinjaDark": {"from": ["4e484a", "5f7160", "ef914f", "d14b34"], "to": ["2c282e", "3a4a3c", "d9a070", "a8683f"]},
 		"OldMan": {"from": ["ef914f"], "to": ["d9a070"]},
 		"FighterWhite": {"from": ["ef914f", "e0394c"], "to": ["d9a070", "6b4f3a"]},
 		"Master": {"from": ["ef914f"], "to": ["d9a070"]}

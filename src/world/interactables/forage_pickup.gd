@@ -12,6 +12,8 @@ const MIN_GAP := 40.0
 const OUTLINE := Color("2a2018")
 const SHADOW := Color("1c2a1a")
 const TINT_MIX := 0.55  # how far herb leaf colours move toward an item's forage_tint
+## GFX-452: Winter herbs are a darker frosted green with a snow dusting on the leaf highlights (no cyan).
+const WINTER_HERB := {"a": Color("3a5a40"), "b": Color("d4dcd6"), "s": Color("2c4634")}
 const KINDS := {
 	"herb": {"colors": {"a": Color("3f9a4e"), "b": Color("8fd684"), "s": Color("2f7a3c"), "d": SHADOW},
 		"tinted": ["a", "b"], "rows": [
@@ -43,6 +45,7 @@ var taken := false
 var _t := 0.0
 var _sparkle := false
 var _pop := 0.0
+var _no_snow := false  # set by the world for a region without snow (map.no_snow)
 static var _cache: Dictionary = {}
 
 
@@ -71,7 +74,7 @@ static func sprite_kind(tags: Array) -> String:
 
 
 ## Texture for a sprite kind; `tint` (a hex colour, herbs only) shifts the leaf colours toward it. Cached per (kind, tint).
-static func texture_for(kind: String, tint: String = "") -> Texture2D:
+static func texture_for(kind: String, tint: String = "", winter: bool = false) -> Texture2D:
 	var def: Dictionary = KINDS[kind]
 	var tint_color := Color.WHITE
 	var use_tint: bool = tint != "" and (def.get("tinted", []) as Array).size() > 0 and Color.html_is_valid(tint)
@@ -79,10 +82,13 @@ static func texture_for(kind: String, tint: String = "") -> Texture2D:
 		tint_color = Color(tint)
 	else:
 		tint = ""
-	var key := "%s|%s" % [kind, tint]
+	var frosted: bool = winter and kind == "herb"
+	var key := "%s|%s|%s" % [kind, tint, "w" if frosted else ""]
 	if not _cache.has(key):
 		var pal: Dictionary = (def["colors"] as Dictionary).duplicate()
-		if use_tint:
+		if frosted:
+			pal.merge(WINTER_HERB, true)
+		elif use_tint:
 			for k: String in def["tinted"]:
 				pal[k] = (pal[k] as Color).lerp(tint_color, TINT_MIX)
 		var rows: Array = def["rows"]
@@ -177,7 +183,8 @@ func _physics_process(delta: float) -> void:
 
 func draw_generated_art() -> bool:
 	var def: Dictionary = GameState.data.items.get(item_id, {}) if GameState.data != null else {}
-	var tex := texture_for(sprite_kind(def.get("tags", [])), String(def.get("forage_tint", "")))
+	var winter := Calendar.season_of(GameClock.total_days) == "Winter" and not _no_snow
+	var tex := texture_for(sprite_kind(def.get("tags", [])), String(def.get("forage_tint", "")), winter)
 	var half := float(SIZE) / 2.0 * PX
 	var disc := PackedVector2Array()
 	for i in 20:

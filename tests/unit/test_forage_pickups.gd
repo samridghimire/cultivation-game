@@ -103,3 +103,26 @@ func test_forage_tint_validated() -> void:
 	d["forage_tint"] = "#8fc8c0"
 	gs.data.load_errors.clear()
 	assert_true(found)
+
+
+## GFX-452: the Winter herb is a darker frosted green with a snow dusting and no cyan-dominant pixel.
+func test_winter_herb_is_frosted_and_not_cyan() -> void:
+	var summer := ForagePickup.texture_for("herb", "", false).get_image()
+	var winter := ForagePickup.texture_for("herb", "", true).get_image()
+	assert_true(ForagePickup.texture_for("herb", "", true) != ForagePickup.texture_for("herb", "", false))
+	var lum_s := 0.0
+	var lum_w := 0.0
+	var snow := 0
+	for y in winter.get_height():
+		for x in winter.get_width():
+			var c := winter.get_pixel(x, y)
+			if c.a < 0.5:
+				continue
+			assert_false(c.b > c.r + 40.0 / 255.0 and c.g > c.r + 40.0 / 255.0, "no cyan pixel")
+			lum_w += c.g
+			lum_s += summer.get_pixel(x, y).g
+			if c.r > 0.75 and c.g > 0.75:
+				snow += 1
+	assert_true(lum_w < lum_s, "Winter herb is darker than Summer's")
+	assert_true(snow > 0, "Winter herb has a snow dusting")
+	assert_true(ForagePickup.texture_for("mushroom", "", true) == ForagePickup.texture_for("mushroom", "", false), "non-herbs are unchanged")

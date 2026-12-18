@@ -1069,6 +1069,7 @@ func _build_forage() -> void:
 			continue
 		var pickup := ForagePickup.new()
 		pickup.setup(slot, String(n["item"]), int(n["amount"]), spots[slot])
+		pickup._no_snow = bool((_region.get("map", {}) as Dictionary).get("no_snow", false))
 		add_child(pickup)
 		move_child(pickup, player.get_index())
 
