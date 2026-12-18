@@ -1193,6 +1193,14 @@ func _validate_combat() -> void:
 				for tag: Variant in tag_list:
 					if not (tag is String) or String(tag) == "":
 						load_errors.append("enemies.json %s: tags must be non-empty strings" % enemy["id"])
+		if enemy.has("strike_verbs"):
+			var sv: Variant = enemy["strike_verbs"]
+			if not (sv is Array) or (sv as Array).is_empty():
+				load_errors.append("enemies.json %s: strike_verbs must be a non-empty list" % enemy["id"])
+			else:
+				for verb: Variant in sv:
+					if not (verb is String) or String(verb) == "" or String(verb).length() > 40:
+						load_errors.append("enemies.json %s: strike_verbs must be non-empty strings of at most 40 characters" % enemy["id"])
 		if enemy.has("power_mult"):
 			var pm: Variant = enemy["power_mult"]
 			if (typeof(pm) != TYPE_INT and typeof(pm) != TYPE_FLOAT) or float(pm) < 0.5 or float(pm) > 1.5:

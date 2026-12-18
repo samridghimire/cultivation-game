@@ -151,6 +151,16 @@ static func defeat_line(enemy: Dictionary, foe_cap: String) -> String:
 	return line.replace("{foe}", foe_cap)
 
 
+const STRIKE_VERBS: Dictionary = {
+	"wolf|fox|dog|leopard|tiger|wildcat|alpha": ["bites you", "lunges at your throat"],
+	"boar|rhino|ram|tusker|elk|stag|goat": ["gores you", "charges you"],
+	"ape|bear": ["pounds you", "swipes at you"],
+	"snake|eel|python|serpent|caiman": ["strikes at you", "coils around you"],
+	"crow|crane|hawk|eagle|roc|condor|peng": ["rakes you with its talons", "dives at you"],
+	"beast": ["lunges at you", "mauls you"],
+	"person": ["strikes you", "slashes at you"],
+}
+
 ## Fights to the end. Returns {victory, draw, escaped, rounds, log, player_hp,
 ## player_max_hp, enemy_hp, enemy_max_hp, talismans_used}. Readied combat
 ## talismans (CombatTalismans) strike first, shield the player, or turn a
@@ -244,12 +254,10 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 					if not quiet:
 						lines.append("You evade %s's attack." % foe)
 				else:
-					if enemy_moves.is_empty():
-						if not quiet:
-							lines.append("%s hits you%s%s for %d. (You: %d hp)" % [foe_cap, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(p["max_hp"])), hit["damage"], maxi(player_hp, 0)])
-					else:
-						if not quiet:
-							lines.append("%s attacks with %s%s%s for %d. (You: %d hp)" % [foe_cap, enemy_moves[(rounds - 1) % enemy_moves.size()], " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(p["max_hp"])), hit["damage"], maxi(player_hp, 0)])
+					if not quiet:
+						var named := not enemy_moves.is_empty() and (rounds == 1 or bool(hit["crit"]) or rounds % 3 == 0)
+						var how: String = "attacks with " + enemy_moves[(rounds - 1) % enemy_moves.size()] if named else strike_verb(enemy, rounds)
+						lines.append("%s %s%s%s for %d. (You: %d hp)" % [foe_cap, how, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(p["max_hp"])), hit["damage"], maxi(player_hp, 0)])
 			if not quiet:
 				trace.append([maxi(player_hp, 0), maxi(enemy_hp, 0)])
 	var victory := enemy_hp <= 0
@@ -321,6 +329,29 @@ static func summary(result: Dictionary, foe: String, rated: float) -> Array[Stri
 static func foe_name(enemy: Dictionary) -> String:
 	var enemy_name := String(enemy.get("name", "enemy"))
 	return enemy_name if bool(enemy.get("proper_name", false)) else "the " + enemy_name
+
+
+## SIM-191: the verb phrase for a foe's plain strike on `round_no` ("slashes at you"). Picks from the
+## enemy's `strike_verbs`, else from STRIKE_VERBS by id keyword and "beast" tag, by a hash of
+## (enemy id, round). Text only: never touches an rng.
+static func strike_verb(enemy: Dictionary, round_no: int) -> String:
+	var verbs: Array = []
+	var own: Variant = enemy.get("strike_verbs", [])
+	if own is Array and not (own as Array).is_empty():
+		verbs = own
+	else:
+		var id := String(enemy.get("id", ""))
+		var beast: bool = "beast" in enemy.get("tags", [])
+		var key := "person"
+		if beast:
+			key = "beast"
+			for k: String in STRIKE_VERBS:
+				for word: String in String(k).split("|"):
+					if id.contains(word):
+						key = k
+		verbs = STRIKE_VERBS[key]
+	var h: int = absi((String(enemy.get("id", "")) + ":" + str(round_no)).hash())
+	return String(verbs[h % verbs.size()])
 
 
 ## Names of the techniques in `ids` that add attack, for the fight log. Never

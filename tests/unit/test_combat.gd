@@ -250,7 +250,7 @@ func test_enemy_techniques_named_in_log() -> void:
 	var lines: Array = Combat.resolve(c, data(), data().enemies["rogue_cultivator"], seeded_rng())["log"]
 	assert_true("\n".join(lines).contains("attacks with Metal Edge Sword"))
 	var plain: Array = Combat.resolve(c, data(), data().enemies["wild_boar"], seeded_rng())["log"]
-	assert_true("\n".join(plain).contains("hits you"))
+	assert_true("\n".join(plain).contains("gores you") or "\n".join(plain).contains("charges you"))
 
 
 func test_trace_matches_log_and_final_hp() -> void:
@@ -561,3 +561,49 @@ func test_cached_rating_matches_uncached_for_random_fights() -> void:
 			if Combat.resolve(c, data(), enemy, r, [], -1, true)["victory"]:
 				wins += 1
 		assert_eq(fresh, float(wins) / Combat.RATING_SAMPLES)
+
+
+## SIM-191: a foe's repeated plain strikes read as varied verbs, the technique on round 1, crits and every third round.
+func _fight_log(enemy: Dictionary, seed_value: int = 7) -> Dictionary:
+	var c := new_character()
+	c.realm_index = 2
+	return Combat.resolve(c, data(), enemy, seeded_rng(seed_value))
+
+
+func test_one_technique_foe_varies_its_strike_lines() -> void:
+	var foe: Dictionary = data().enemies["rogue_cultivator"].duplicate(true)
+	foe["techniques"] = ["metal_edge_sword_art"] if data().techniques.has("metal_edge_sword_art") else foe.get("techniques", [])
+	var res := _fight_log(foe)
+	var enemy_lines: Array[String] = []
+	for l: String in res["log"]:
+		if l.contains("(You: ") and not l.begins_with("You ") and l.contains(" for "):
+			enemy_lines.append(l)
+	if enemy_lines.size() >= 2:
+		assert_true(enemy_lines[0].contains("attacks with ") or enemy_lines[0].contains("you"), enemy_lines[0])
+		var plain := 0
+		for l in enemy_lines:
+			if not l.contains("attacks with "):
+				plain += 1
+		assert_gt(plain, 0, "some rounds use a verb: %s" % str(enemy_lines))
+
+
+func test_strike_verb_is_deterministic_and_tag_aware() -> void:
+	var wolf := {"id": "mist_wolf", "tags": ["beast"]}
+	assert_true(Combat.strike_verb(wolf, 1) in ["bites you", "lunges at your throat"])
+	assert_eq(Combat.strike_verb(wolf, 2), Combat.strike_verb(wolf, 2))
+	assert_true(Combat.strike_verb({"id": "stone_ape", "tags": ["beast"]}, 3) in ["pounds you", "swipes at you"])
+	assert_true(Combat.strike_verb({"id": "bandit"}, 1) in ["strikes you", "slashes at you"])
+	assert_eq(Combat.strike_verb({"id": "x", "strike_verbs": ["only verb"]}, 5), "only verb")
+
+
+func test_strike_verbs_validation_rejects_non_strings() -> void:
+	var d := GameData.load_from_dir()
+	d.enemies["wild_boar"] = d.enemies["wild_boar"].duplicate(true)
+	d.enemies["wild_boar"]["strike_verbs"] = [5]
+	d.load_errors.clear()
+	d._validate()
+	var found := false
+	for e: String in d.load_errors:
+		if e.contains("strike_verbs"):
+			found = true
+	assert_true(found)

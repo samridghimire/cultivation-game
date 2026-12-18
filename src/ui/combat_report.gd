@@ -263,7 +263,7 @@ static func styled_line(line: String) -> String:
 		tint = UIStyle.ACCENT
 	elif line.begins_with("You burn ") or line.begins_with("You hurl ") or line.contains("who owes you a debt"):
 		tint = UIStyle.ACCENT.darkened(0.35)
-	elif line.contains(" hits you") or line.contains(" attacks with "):
+	elif line.contains(" hits you") or line.contains(" attacks with ") or (line.contains(" for ") and line.contains("(You: ") and not line.begins_with("You ")):
 		tint = UIStyle.CATEGORY_COLORS["warning"]
 	if tint == Color.WHITE:
 		return line
