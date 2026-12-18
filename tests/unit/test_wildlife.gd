@@ -65,7 +65,7 @@ func test_wild_regions_have_roamers() -> void:
 	for id: String in ["misty_forest", "azure_peak", "withered_bone_marsh", "myriad_peaks_ridge"]:
 		var def: Dictionary = d.regions[id].get("roamers", {})
 		var entries: Array = def.get("enemies", [])
-		assert_true(entries.size() >= 3 and entries.size() <= 8, "%s entries" % id)
+		assert_true(entries.size() >= 3 and entries.size() <= 9, "%s entries" % id)
 		var seasonal := false
 		for e: Dictionary in entries:
 			assert_false(bool(d.enemies[e["enemy"]].get("lethal", false)))
@@ -805,3 +805,19 @@ func test_region_threat_mortal_ridge_is_deadly_core_is_weak_at_home() -> void:
 	var home := Wildlife.region_threat(core, d, "qingshi_village", 100)
 	assert_true(not Wildlife.is_grave(String(home["label"])), str(home))
 	assert_eq(String(Wildlife.region_threat(core, d, "no_such_region", 1)["label"]), "")
+
+
+## C-515: Misty Forest's wilds hold the storm wildcat for Core explorers only.
+func test_misty_forest_storm_wildcat_core_only() -> void:
+	var d := data()
+	var core := d.realm_index_of("core_formation")
+	var fe := d.realm_index_of("foundation_establishment")
+	var core_seen := false
+	var fe_seen := false
+	for day in range(0, 400):
+		for r: Dictionary in Wildlife.roamers(d, "misty_forest", day, core, {}):
+			core_seen = core_seen or String(r["enemy"]) == "storm_wildcat"
+		for r: Dictionary in Wildlife.roamers(d, "misty_forest", day, fe, {}):
+			fe_seen = fe_seen or String(r["enemy"]) == "storm_wildcat"
+	assert_true(core_seen, "a Core explorer can meet the storm wildcat in Misty Forest")
+	assert_false(fe_seen, "a Foundation explorer cannot")
