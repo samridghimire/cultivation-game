@@ -152,6 +152,7 @@ extends SceneTree
 ## WU-252: `--hint-shot` also writes hint_buy_ingredient_[poor_][journal_]<size>.png and hint_thin_defence_long_[journal_]<size>.png (longest thin-defence line); all fit at 1280x720 and 1280x800. With the injury the HUD panel drops the hint lines by design (_fit_status_panel), so the journal carries them.
 ## WU-243: `-- --hint-shot` also writes hint_thin_defence_<size>.png / hint_idle_crafter_<size>.png (HUD) and *_journal_<size>.png (Next steps); checked at 1280x720 and 1280x800, nothing clipped.
 
+const CombatBalance := preload("res://tests/sim/combat_balance.gd")
 const OUT_DIR := "user://screenshots/screens"
 const SETTLE_FRAMES := 6
 
@@ -294,9 +295,12 @@ func _start() -> void:
 		n += 1
 		if n >= 15:
 			break
-	var techs: Array = gs.data.techniques.keys()
-	for k in mini(4, techs.size()):
-		Techniques.learn(c, gs.data, techs[k])
+	# SIM-195: iron_fist and stone_skin at the typical Foundation level (the hints player held Lv 1-2 arts, see SIM-195-result.md), no demonic arts.
+	var tech_lv := mini(5, CombatBalance.tech_level(gs.data, c.realm_index))
+	for tech_id: String in CombatBalance.TECHNIQUES:
+		if gs.data.techniques.has(tech_id):
+			Techniques.learn(c, gs.data, tech_id)
+			(c.techniques[tech_id] as Dictionary)["level"] = tech_lv
 	gs.join_sect("azure_cloud_sect")
 	# SIM-192: a member at this stage owns a weapon and armour and holds some qi; `-- --bare` keeps the empty slots and 0 qi.
 	if not OS.get_cmdline_user_args().has("--bare"):

@@ -2,11 +2,12 @@ extends SceneTree
 ## SIM-017: the first hour measured in menu presses. The hints player (tests/sim/first_hour.gd) counts the presses of every
 ## action it takes (PRESS_COST: open + choose + confirm, plus travel); this prints, per milestone, the median and worst of N
 ## seeds for presses and in-game days. A milestone held at day 0 counts as 0. "never" = not reached in the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones] [--week-trace]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones] [--week-trace] [--foundation-snapshot]
 ## SIM-023: --start=<region_id> plays from that region; --starts=a,b,c prints one table per start (the baseline's "first hour in every start").
 ## (--trace: one seed, each week's top 4 hint lines and the action taken until its first win, first technique and first friend; every run prints each seed's first_win day.)
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
+const CombatBalance := preload("res://tests/sim/combat_balance.gd")
 
 
 func _initialize() -> void:
@@ -61,7 +62,14 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 		if trace_seed >= 0 and s != trace_seed:
 			continue
 		FirstHour.trace_first_win = trace_seed >= 0 and not FirstHour.trace_friend and not FirstHour.trace_tier2
-		var played: Dictionary = FirstHour.play(gs, clock, s, months)
+		var snap := {"done": false}
+		var hook := Callable()
+		if OS.get_cmdline_user_args().has("--foundation-snapshot"):
+			hook = func(_month: int) -> void: _foundation_hook(gs, clock, s, snap)
+		var played: Dictionary = FirstHour.play(gs, clock, s, months, false, hook)
+		if hook.is_valid() and not snap["done"]:  # SIM-195: never reached Foundation
+			var pc: CharacterData = gs.player
+			print("SNAP seed %d never reached Foundation: realm %d stage %d on day %d" % [s, pc.realm_index, pc.stage, clock.total_days])
 		if OS.get_cmdline_user_args().has("--stones"):  # SIM-157: stones held at each month's end, to read a monthly income
 			print("seed %d stones by month: %s" % [s, played.get("stones", [])])
 		if OS.get_cmdline_user_args().has("--contribution"):  # SIM-163: contribution held at each month's end, and what the card's claim line took
@@ -104,6 +112,57 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 			print("  %-20s %7s %14s %14s %14s %14s" % [m, reached, "never", "-", "never", "-"])
 		else:
 			print("  %-20s %7s %14d %14d %14d %14d" % [m, reached, p[p.size() / 2], p[-1], d[d.size() / 2], d[-1]])
+
+
+## SIM-195: --foundation-snapshot. When the hints player first reaches Foundation Establishment, prints one SNAP line (day, sect, gear,
+## arts, attributes, derived stats, stones, win chance against every Foundation bounty foe and the roadside rogue), then the same for
+## Balance.typical_player and one-part-at-a-time swaps (gear only, arts only, attributes only), and ends the seed (the character is
+## marked dead so the sim stops at the month's end).
+func _foundation_hook(gs: Node, clock: Node, s: int, snap: Dictionary) -> void:
+	var c: CharacterData = gs.player
+	var data: GameData = gs.data
+	var fe := -1
+	for i in data.realms.size():
+		if (data.realms[i] as RealmDef).id == "foundation_establishment":
+			fe = i
+	if snap["done"] or fe < 0 or c.realm_index < fe:
+		return
+	snap["done"] = true
+	var foes: Array[String] = []
+	for b: Dictionary in data.bounties.values():
+		var e: Dictionary = data.enemies.get(String(b["enemy"]), {})
+		if String(b.get("min_realm", "")) == "foundation_establishment" and not foes.has(String(b["enemy"])) and not e.is_empty():
+			foes.append(String(b["enemy"]))
+	if not foes.has("roadside_rogue_cultivator"):
+		foes.append("roadside_rogue_cultivator")
+	print("SNAP seed %d day %d sect %s stage %d stones %d" % [s, clock.total_days, "rogue" if c.is_rogue() else String(c.sect.get("id", "")), c.stage, c.item_count("spirit_stone")])
+	_snap_line("played", c, data, foes)
+	var typ := CombatBalance.typical_player(data, fe, c.stage)
+	_snap_line("typical", typ, data, foes)
+	var gear := CharacterData.from_dict(c.to_dict())
+	gear.equipment = typ.equipment.duplicate()
+	_snap_line("played+typ gear", gear, data, foes)
+	var arts := CharacterData.from_dict(c.to_dict())
+	arts.techniques = typ.techniques.duplicate(true)
+	_snap_line("played+typ arts", arts, data, foes)
+	var attrs := CharacterData.from_dict(c.to_dict())
+	attrs.attributes = typ.attributes.duplicate()
+	_snap_line("played+typ attrs", attrs, data, foes)
+	c.alive = false
+
+
+func _snap_line(label: String, c: CharacterData, data: GameData, foes: Array[String]) -> void:
+	var st := Combat.stats(c, data)
+	var asum := 0
+	for k in c.attributes:
+		asum += int(c.attributes[k])
+	var arts: Array[String] = []
+	for t in c.techniques:
+		arts.append("%s:%d" % [t, int((c.techniques[t] as Dictionary).get("level", 1))])
+	var odds: Array[String] = []
+	for f in foes:
+		odds.append("%s %d" % [f, roundi(Combat.win_chance(c, data, data.enemies[f]) * 100.0)])
+	print("SNAP   %-18s attrs %d hp %d atk %d def %d | gear %s/%s | arts %s | odds %s" % [label, asum, st["max_hp"], st["attack"], st["defense"], c.equipment.get("weapon", "-"), c.equipment.get("armor", "-"), ",".join(arts), "; ".join(odds)])
 
 
 ## SIM-106/SIM-128: per seed, every stretch of 7+ days (days 1-90, or --days=A-B) with nothing new, and what the hints player did in it.
