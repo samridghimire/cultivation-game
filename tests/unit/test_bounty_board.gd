@@ -135,3 +135,17 @@ func test_info_label_is_short() -> void:
 	var s: String = B.info_label("Foundation Establishment Late in about 41 years, 10 months and 6 days at Cloud-Sea Cliff (5x qi) (x5.0)")
 	assert_eq(s, "Nothing here suits you yet. Next: Foundation Establishment Late in about 41 years at Cloud-Sea Cliff")
 	assert_eq(B.info_label(""), "Nothing here suits you yet. Grow stronger first")
+
+
+func test_deadly_row_gets_fair_at_suffix_or_nothing() -> void:
+	var gs := _start()
+	var options: Array[Dictionary] = _board().get_options()
+	for o: Dictionary in options:
+		if not o.has("chance"):
+			continue
+		var label := String(o["label"])
+		if Combat.label_for_chance(float(o["chance"])) == "Deadly":
+			assert_true(label.contains(" · fair at ") or label.ends_with("in 100") or label.ends_with("to the death"), label)
+		else:
+			assert_false(label.contains("fair at"), label)
+	assert_true(gs != null)

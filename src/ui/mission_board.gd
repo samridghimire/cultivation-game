@@ -460,6 +460,8 @@ static func label_for(p: CharacterData, data: GameData, mission_id: String, call
 	if danger != "":
 		var foe: Dictionary = data.enemies[String(mission["enemy"])]
 		label += "  [%s]" % UIStyle.odds_text(p, data, foe, bool(foe.get("lethal", false)))
+		if danger == "Deadly":
+			label += Guidance.fair_from_suffix(p, data, foe)  # SIM-197
 		if low_artifact_warning(p, data, mission_id) != "":
 			label += " !"
 	return label

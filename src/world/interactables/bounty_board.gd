@@ -89,6 +89,8 @@ func get_options() -> Array[Dictionary]:
 			pay += " (+%d%%)" % roundi((Renown.bounty_multiplier(c, data, String(b["region"])) - 1.0) * 100.0)
 		var chance := Combat.win_chance(c, data, enemy)
 		var label := hunt_label(String(enemy.get("name", b["enemy"])), chance, Exploration.region_name(data, String(b["region"])), distance_note(c, data, GameState.current_region, String(b["region"])), pay, bool(enemy.get("lethal", false)))
+		if hunt_band(chance) == "Deadly":
+			label += Guidance.fair_from_suffix(c, data, enemy)  # SIM-197
 		var reason := Bounties.check_take(c, data, String(b["id"]), today)
 		hunts.append({"label": label, "description": Warnings.append_to(c, "%s (%s to finish)%s" % [b["text"], Calendar.format_duration(int(b["days"])), " The extra pay is your renown in %s." % Exploration.region_name(data, String(b["region"])) if paid > int(b["reward_stones"]) else ""]), "action": GameState.take_bounty.bind(String(b["id"])), "disabled": reason != "", "reason": reason, "keep_open": true, "chance": chance, "color": hunt_color(chance)})
 	hunts = sort_hunts(hunts)

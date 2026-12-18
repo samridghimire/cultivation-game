@@ -29,6 +29,8 @@ const OUTGROWN_FAIR_MIN := 0.4
 const OUTGROWN_FAIR_MAX := 0.85
 ## GUIDE-259: a foe whose first 40 fights win this far below FAIR_FIGHT_MIN_CHANCE is dropped without the full rating.
 static var fair_quick_margin: float = 0.15  # tests set 2.0 to switch the quick stage off
+const FAIR_FROM_MAX_STEPS := 12  # SIM-197
+static var _fair_from_cache: Dictionary = {}
 const FAIR_FIGHT_MIN_CHANCE := 0.7  # "Even" or better (Combat.label_for_chance)
 const FASTER_SPOT_MIN_SAVED := 90  ## GUIDE-197: days a faster qi spot must save (or a third of the wait, if more) to be named.
 const MISSION_HINT_RICH := 2000  ## GUIDE-197: a duty-met member holding this much contribution gets no mission hint.
@@ -6901,6 +6903,49 @@ static func fight_floor(c: CharacterData, enemy: Dictionary) -> float:
 	if c.artifact_lives >= 0 and c.artifact_lives <= LOW_ARTIFACT_LIVES:
 		return 0.9
 	return 0.7
+
+
+## SIM-197: the first stage (up to the next realm's peak, at most FAIR_FROM_MAX_STEPS steps) at which `c`, keeping
+## its gear, arts and attributes, would rate `enemy` at `fight_floor` or better: {realm_index, stage, label}, or {}
+## when none (or when `enemy` is empty). Uses Combat.win_chance's fixed seed, so it draws nothing from GameState.rng.
+static func fair_from(c: CharacterData, data: GameData, enemy: Dictionary) -> Dictionary:
+	if c == null or enemy.is_empty() or c.realm_index >= data.realms.size():
+		return {}
+	var floor_chance := fight_floor(c, enemy)
+	var probe: CharacterData = CharacterData.from_dict(c.to_dict())
+	var last_realm := mini(c.realm_index + 1, data.realms.size() - 1)
+	for step in FAIR_FROM_MAX_STEPS + 1:
+		if step > 0:
+			var realm: RealmDef = data.realms[probe.realm_index]
+			if probe.stage + 1 < realm.stage_count():
+				probe.stage += 1
+			elif probe.realm_index < last_realm:
+				probe.realm_index += 1
+				probe.stage = 0
+			else:
+				return {}
+		if Combat.win_chance(probe, data, enemy) >= floor_chance:
+			return {"realm_index": probe.realm_index, "stage": probe.stage, "label": short_stage_label(probe.realm_index, probe.stage, data)}
+	return {}
+
+
+## SIM-197: "Foundation Middle", "Qi Refining 6th Layer" (the realm card's stage name without "Establishment").
+static func short_stage_label(realm_index: int, stage: int, data: GameData) -> String:
+	var realm: RealmDef = data.realms[realm_index]
+	var name := realm.name.replace(" Establishment", "")
+	if stage < 0 or stage >= realm.stage_count() or realm.stage_names[stage] == "":
+		return name
+	return "%s %s" % [name, realm.stage_names[stage]]
+
+
+## SIM-197: " · fair at <Stage>" for a Deadly row's foe, "" when no step up to the next realm's peak makes it fair.
+## Cached per (foe, character rating) so a board open rates each foe once.
+static func fair_from_suffix(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+	var key := "%d|%s|%d|%d|%s" % [data.get_instance_id(), enemy.get("id", ""), c.realm_index, c.stage, Combat.rating_key(c, data)]
+	if not _fair_from_cache.has(key):
+		_fair_from_cache[key] = String(fair_from(c, data, enemy).get("label", ""))
+	var label: String = _fair_from_cache[key]
+	return "" if label == "" else " · fair at %s" % label
 
 
 ## Announcements for features that just became available and whose flag
