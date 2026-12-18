@@ -4205,9 +4205,16 @@ func _build_shots(gs: Node) -> void:
 			break
 	var report: Control = hud.get("_combat_report")
 	var lines := PackedStringArray()
-	for i in 30:
-		lines.append("Round %d: you strike the Stone Ape for 123. (Stone Ape: 4567 hp)" % i)
-	shots.append({"name": "combat_report", "open": func() -> void: report.show_fight("Stone Ape", false, lines), "close": report.close})
+	var fight := _real_fight(gs)
+	shots.append({"name": "combat_report", "open": func() -> void:
+		if fight.is_empty():
+			report.show_fight("Stone Ape", false, lines)
+		else:
+			var res: Dictionary = fight["result"]
+			var foe: Dictionary = fight["enemy"]
+			report.show_fight(Combat.foe_name(foe).trim_prefix("the ").capitalize(), bool(res["victory"]), res["log"], "", PackedStringArray(), res["trace"],
+					int(res["player_max_hp"]), int(res["enemy_max_hp"]), false, (report.get_script() as GDScript).call("rating_line", gs.player, gs.data, foe), str(foe.get("id", "")), foe.get("tags", []))
+			report.skip(), "close": report.close})
 	_build_fight_region_shots(gs, report, lines)
 	var board: Node = load("res://src/world/interactables/bounty_board.gd").new()
 	board.display_name = "Qingshi Bounty Board"
@@ -4220,6 +4227,33 @@ func _build_shots(gs: Node) -> void:
 	if menu_source != null:
 		var menu: Control = hud.get("_choice_menu")
 		shots.append({"name": "choice_menu", "open": func() -> void: menu.open_for(menu_source), "close": menu.close})
+
+
+## SIM-188: a real seeded `Combat.resolve` for the screens shot: the first enemy (in file order) the screens
+## character beats at 0.5-0.9 odds, preferring its own realm; re-seeded until it is a win. {} if none fits.
+func _real_fight(gs: Node) -> Dictionary:
+	var pick: Dictionary = {}
+	for pass_idx in 2:
+		for id: String in gs.data.enemies:
+			var foe: Dictionary = gs.data.enemies[id]
+			if pass_idx == 0 and String(foe.get("realm", "")) != gs.data.realms[gs.player.realm_index].id:
+				continue
+			var odds := Combat.win_chance(gs.player, gs.data, foe)
+			if odds >= 0.5 and odds <= 0.9:
+				pick = foe
+				break
+		if not pick.is_empty():
+			break
+	if pick.is_empty():
+		push_warning("SIM-188: no foe at 0.5-0.9 odds; combat_report falls back to the stub")
+		return {}
+	for seed_value in range(1, 200):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var res := Combat.resolve(gs.player, gs.data, pick, rng)
+		if bool(res["victory"]):
+			return {"enemy": pick, "result": res}
+	return {}
 
 
 ## QA-209: `-- --fight-region=a,b` stages the combat report and an encounter card in each region, so
