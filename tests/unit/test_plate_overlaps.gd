@@ -6,10 +6,11 @@ const REGIONS := ["qingshi_village", "withered_bone_marsh", "azure_peak", "misty
 const MIN_ALPHA := 0.35
 
 
-func _overlaps(region: String) -> Array[String]:
+func _overlaps(region: String, day: int = 0) -> Array[String]:
 	var tree := Engine.get_main_loop() as SceneTree
 	var gs := tree.root.get_node("GameState")
 	gs.start_session(CharacterFactory.create("Wanderer", gs.data, seeded_rng(3)))
+	tree.root.get_node("GameClock").total_days = day
 	gs.current_region = region
 	var world: Node = load("res://src/world/world.tscn").instantiate()
 	tree.root.add_child(world)
@@ -40,15 +41,15 @@ func _overlaps(region: String) -> Array[String]:
 		var ar := a.drawn_label_rect(view).grow(Interactable.PLATE_PAD)
 		for j in range(i + 1, plates.size()):
 			if ar.intersects(plates[j].drawn_label_rect(view).grow(Interactable.PLATE_PAD)):
-				out.append("%s: plate '%s' x plate '%s'" % [region, a.label_text(), plates[j].label_text()])
+				out.append("%s d%d: plate '%s' x plate '%s'" % [region, a.label_text(), plates[j].label_text()])
 		for o in others:
 			if ar.intersects(o.drawn_label_rect(view).grow(Interactable.PLATE_PAD)):
-				out.append("%s: plate '%s' x label '%s'" % [region, a.label_text(), o.label_text()])
+				out.append("%s d%d: plate '%s' x label '%s'" % [region, day, a.label_text(), o.label_text()])
 		for p in people:  # the face and body; a plate grazing the hat is fine (own_face_shift's rule)
 			var body := Interactable.person_figure_rect(p)
 			var core := Rect2(body.position + Vector2(0, 11.0), body.size - Vector2(0, 11.0))
 			if p != a and ar.intersects(core):
-				out.append("%s: plate '%s' over the body of '%s'" % [region, a.label_text(), p.display_name])
+				out.append("%s d%d: plate '%s' over the body of '%s'" % [region, day, a.label_text(), p.display_name])
 	world.queue_free()
 	gs.end_session()
 	return out
@@ -148,3 +149,16 @@ func test_no_place_label_over_a_person() -> void:
 				bad.append_array(await _people_under_labels(region, day, seed_n))
 	tree.root.size = old_size
 	assert_true(bad.is_empty(), "place labels over people: %s" % ["; ".join(bad)])
+
+
+## GFX-446: the plate sweep also holds in every season of Qingshi and Azure Peak at 1280x800.
+func test_no_plate_overlaps_in_any_season() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var old_size := tree.root.size
+	tree.root.size = Vector2i(1280, 800)
+	var all: Array[String] = []
+	for day in [0, 90, 180, 270]:
+		for region in ["qingshi_village", "azure_peak"]:
+			all.append_array(await _overlaps(region, day))
+	tree.root.size = old_size
+	assert_true(all.is_empty(), "seasonal plate overlaps: %s" % ["; ".join(all)])

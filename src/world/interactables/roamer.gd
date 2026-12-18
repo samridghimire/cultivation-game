@@ -291,7 +291,7 @@ const ARRIVAL_CLEAR := 260.0  # WU-515: no beast within this of a travel place o
 
 
 ## GFX-062: rects (grown by KEEP_CLEAR) and points a roamer must not spawn near: every place and NPC home point.
-static func keep_clear_zones(region: Dictionary) -> Dictionary:
+static func keep_clear_zones(region: Dictionary, extra_points: Array[Vector2] = []) -> Dictionary:
 	var rects: Array[Rect2] = []
 	for place: Dictionary in region.get("places", []):
 		var sz := Vector2(float(place.get("size", [64, 64])[0]), float(place.get("size", [64, 64])[1]))
@@ -300,6 +300,7 @@ static func keep_clear_zones(region: Dictionary) -> Dictionary:
 	var points: Array[Vector2] = []
 	for spot: Array in region.get("npc_spots", []):
 		points.append(Vector2(float(spot[0]), float(spot[1])))
+	points.append_array(extra_points)  # GFX-446: where the region's people stand and work
 	var arrival: Array[Vector2] = []
 	for place: Dictionary in region.get("places", []):
 		if String(place.get("type", "")) == "travel":

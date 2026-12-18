@@ -953,7 +953,17 @@ func _build_roamers() -> void:
 	for node in get_children():
 		if node is Roamer:
 			node.queue_free()
-	_clear_zones = Roamer.keep_clear_zones(_region)
+	var folk_points: Array[Vector2] = []  # GFX-446: a beast's plate never lands on a named person's post
+	for nd: Dictionary in GameState.data.npcs.values():
+		if String(nd.get("region", "")) != String(_region.get("id", "")):
+			continue
+		for key: String in ["pos"]:
+			if nd.has(key):
+				folk_points.append(_vec(nd[key]))
+		var work: Array = nd.get("spots", {}).get("work", [])
+		if work.size() == 2:
+			folk_points.append(_vec(work))
+	_clear_zones = Roamer.keep_clear_zones(_region, folk_points)
 	var blocked: Array[Rect2] = Scenery.landmark_rects(_region)
 	for place: Dictionary in _region.get("places", []):
 		var sz := _vec(place.get("size", [64, 64]))
