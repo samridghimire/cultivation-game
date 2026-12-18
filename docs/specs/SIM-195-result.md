@@ -23,3 +23,24 @@ neither lever was even in reach. Both seeds hold Lv 1-2 arts, not Lv 5.
 
 Screens character (SIM-195 part 2): iron_fist + stone_skin at Lv 5, Iron Sword + Iron Scale Armor: bounty board reads
 Boar King 77, Roadside Rogue 53, Fading Yin Ghost 28 in 100.
+
+## SIM-200: does practising reach a typical Foundation fighter?
+
+`first_hour_presses.gd -- 10 48 --foundation-snapshot [--practise] [--body-art]`, 10 seeds, 48 months, all 10 reach Foundation in every row. The hints player
+only ran the practise / body-art policies through `_curious_month` before; SIM-200 also runs them once a month in `_hints_month`.
+SIM-199 (`Guidance.art_lag_hint`) is not on main yet, so this is the plain practise hint only. Typical fighter (`typical_player`): arts Lv 5, odds 47/73/73/4/24/8 against the six foes.
+
+| Row | Median Foundation day | Median top art level | Mean odds vs the six foes (median of seeds) | Practice days (median) | Median stones | Seeds with armour at Foundation |
+|---|---|---|---|---|---|---|
+| default | 511 | 2 | 0 | 0 | 42 | 2/10 |
+| --practise | 707 | 3 | 0.7 | 169 | 88 | 3/10 |
+| --body-art | 620 | 2 | 1.3 | 0 | 34 | 2/10 |
+| --practise --body-art | 798 | 3 | 2.9 | 169 | 20 | 3/10 |
+
+Deaths/injuries are not in the SNAP block (not measured). Main method is Common Qi Gathering (rate 1.00) in all 40 runs.
+
+1. Practising reaches Lv 3 at a cost of about 170 days, and Foundation arrives 38% later (511 -> 707), well over the ~10% line.
+2. Even then the odds stay near zero: Lv 3 arts are still far from the typical Lv 5, and the foes are all Deadly.
+3. A body art lifts odds a little (0 -> 1.3) and costs ~110 days; both together reach only 2.9 mean odds at +56% days.
+4. Most seeds (7-8 of 10) reach Foundation with no armour in every row (SIM-201 should act).
+5. The starter method is never replaced before Foundation (SIM-203 should act); practice alone is not the lever, gear and a method are untested here.

@@ -2,7 +2,9 @@ extends SceneTree
 ## SIM-017: the first hour measured in menu presses. The hints player (tests/sim/first_hour.gd) counts the presses of every
 ## action it takes (PRESS_COST: open + choose + confirm, plus travel); this prints, per milestone, the median and worst of N
 ## seeds for presses and in-game days. A milestone held at day 0 counts as 0. "never" = not reached in the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones] [--week-trace] [--foundation-snapshot] [--pelts]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones] [--week-trace] [--foundation-snapshot] [--practise] [--body-art] [--pelts]
+## SIM-200: --practise makes the hints player follow the practise hint (FirstHour.practise_hint); --body-art makes it learn a body art
+## (FirstHour.body_art). With either flag the SNAP line also shows the main method, its qi rate and the days spent practising.
 ## SIM-023: --start=<region_id> plays from that region; --starts=a,b,c prints one table per start (the baseline's "first hour in every start").
 ## (--trace: one seed, each week's top 4 hint lines and the action taken until its first win, first technique and first friend; every run prints each seed's first_win day.)
 
@@ -26,6 +28,8 @@ func _run() -> void:
 	var starts: Array = [""]
 	FirstHour.empty_stretches = args.has("--empty-stretches")  # SIM-106
 	FirstHour.record_weeks = args.has("--week-trace")  # SIM-162: print every week (day, region, act, card line, top hint)
+	FirstHour.practise_hint = args.has("--practise")  # SIM-200
+	FirstHour.body_art = args.has("--body-art")  # SIM-200
 	FirstHour.stay_rogue = args.has("--rogue")  # SIM-118: the hints player never joins a sect
 	for a in args:
 		if a.begins_with("--days="):
@@ -63,6 +67,7 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 			continue
 		FirstHour.trace_first_win = trace_seed >= 0 and not FirstHour.trace_friend and not FirstHour.trace_tier2
 		var snap := {"done": false}
+		FirstHour.practise_days = 0
 		var hook := Callable()
 		if OS.get_cmdline_user_args().has("--foundation-snapshot"):
 			hook = func(_month: int) -> void: _foundation_hook(gs, clock, s, snap)
@@ -148,7 +153,9 @@ func _foundation_hook(gs: Node, clock: Node, s: int, snap: Dictionary) -> void:
 			foes.append(String(b["enemy"]))
 	if not foes.has("roadside_rogue_cultivator"):
 		foes.append("roadside_rogue_cultivator")
-	print("SNAP seed %d day %d sect %s stage %d stones %d" % [s, clock.total_days, "rogue" if c.is_rogue() else String(c.sect.get("id", "")), c.stage, c.item_count("spirit_stone")])
+	var mm := Techniques.main_method(c, data)
+	var mm_line := "" if not (OS.get_cmdline_user_args().has("--practise") or OS.get_cmdline_user_args().has("--body-art")) else " method %s rate %.2f practise_days %d" % [mm, Techniques.method_rate_of(c, data, mm), FirstHour.practise_days]
+	print("SNAP seed %d day %d sect %s stage %d stones %d%s" % [s, clock.total_days, "rogue" if c.is_rogue() else String(c.sect.get("id", "")), c.stage, c.item_count("spirit_stone"), mm_line])
 	_snap_line("played", c, data, foes)
 	var typ := CombatBalance.typical_player(data, fe, c.stage)
 	_snap_line("typical", typ, data, foes)

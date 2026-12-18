@@ -45,6 +45,8 @@ static var follow_defence := false
 static var defence_log := {}
 ## QA-123: the curious player follows GUIDE-081's practice hint: while it speaks, practise that style to its next level.
 static var practise_hint := false
+## SIM-200: days spent practising by _follow_practice_hint in the last play() (reset by the caller).
+static var practise_days := 0
 ## QA-123: day of the first win over a Mist Wolf in the last play() (-1 = none); read by tests/sim/simulate_practise.gd.
 static var wolf_win_day := -1
 ## QA-136: the curious player attempts an open sect promotion trial when the hint's odds are >= TRIAL_MIN_ODDS
@@ -2272,6 +2274,7 @@ static func _follow_practice_hint(gs: Node, c: CharacterData) -> void:
 	var id := Techniques.practice_target(c, gs.data)
 	var days := mini(Techniques.days_to_next(c, gs.data, id), 60)
 	if id != "" and days > 0:
+		practise_days += days
 		gs.practice_technique(id, days)
 
 
@@ -2585,6 +2588,13 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					gs.cultivate(k, gs.hint_density())
 					day = gs.get_node("/root/GameClock").total_days
 					break
+		# SIM-200: the opt-in practise / body-art policies (off by default) run once a month for the hints player too.
+		if week == 0 and c.alive:
+			if practise_hint:
+				_follow_practice_hint(gs, c)
+			if body_art:
+				_body_art_month(gs, c, day)
+			day = gs.get_node("/root/GameClock").total_days
 		# SIM-079: the delve comes before the season/friend passes, which can take 90+ days and eat the realm's 60-day window.
 		if hints_policy and c.alive and not c.techniques.is_empty():
 			_delve_month(gs, c)
