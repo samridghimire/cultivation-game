@@ -1573,14 +1573,21 @@ func current_prompt_rect() -> Rect2:
 
 ## WU-441: where the "[E] <name>" chip goes: just above the target's name label, else just below it, clamped
 ## inside `screen` and clear of `avoid` rects whenever a free spot exists (else the clamped spot above).
-static func prompt_rect(target_label_rect: Rect2, screen: Rect2, avoid: Array[Rect2], chip_size: Vector2 = Vector2(190, 30), figure: Vector2 = NO_FIGURE, figures: Array[Rect2] = []) -> Rect2:
+static func prompt_rect(target_label_rect: Rect2, screen: Rect2, avoid: Array[Rect2], chip_size: Vector2 = Vector2(190, 30), figure: Vector2 = NO_FIGURE, figures: Array[Rect2] = [], sprites: Array[Rect2] = []) -> Rect2:
 	var x := target_label_rect.get_center().x - chip_size.x / 2.0
 	var above_y := target_label_rect.position.y - chip_size.y - 2.0
 	var below_y := target_label_rect.end.y + 2.0
 	var first := Rect2()
 	var tries: Array[float] = [above_y, below_y, above_y - chip_size.y - 2.0, below_y + chip_size.y + 2.0]
+	# WU-735: then the same four rows shifted half a chip left and right, before any non-strict fallback.
+	var xs: Array[float] = [x, x, x, x]
+	var n := tries.size()
+	for shift in [-chip_size.x / 2.0, chip_size.x / 2.0]:
+		for k in n:
+			tries.append(tries[k])
+			xs.append(x + shift)
 	for i in tries.size():
-		var r := Rect2(Vector2(x, tries[i]), chip_size)
+		var r := Rect2(Vector2(xs[i], tries[i]), chip_size)
 		r.position.x = clampf(r.position.x, screen.position.x, maxf(screen.position.x, screen.end.x - chip_size.x))
 		r.position.y = clampf(r.position.y, screen.position.y, maxf(screen.position.y, screen.end.y - chip_size.y))
 		if i == 0:
@@ -1613,6 +1620,8 @@ static func prompt_rect(target_label_rect: Rect2, screen: Rect2, avoid: Array[Re
 				if strict and _hits_any(r, avoid):
 					continue
 				var d := r.get_center().distance_to(lc)
+				if not strict:  # WU-735: least overlap first; a sprite counts 3x a label
+					d += _overlap_cost(r, avoid, sprites) * 0.01
 				if d < best_d:
 					best_d = d
 					best = r
@@ -1627,6 +1636,14 @@ static func prompt_rect(target_label_rect: Rect2, screen: Rect2, avoid: Array[Re
 		r.position.y = clampf(r.position.y, screen.position.y, maxf(screen.position.y, screen.end.y - chip_size.y))
 		return r
 	return first
+
+
+static func _overlap_cost(r: Rect2, avoid: Array[Rect2], sprites: Array[Rect2]) -> float:
+	var cost := 0.0
+	for a in avoid:
+		var i := r.intersection(a)
+		cost += i.size.x * i.size.y * (3.0 if sprites.has(a) else 1.0)
+	return cost
 
 
 static func _hits_any(r: Rect2, rects: Array[Rect2]) -> bool:
@@ -1668,6 +1685,7 @@ func _place_prompt() -> void:
 		var cr: Rect2 = (stall as FestivalStall).caption_screen_rect()
 		if cr.size != Vector2.ZERO:
 			avoid.append(cr)
+	var sprite_rects: Array[Rect2] = []
 	for other: Node in parent.get_children():  # GFX-240: the chip keeps off other places' sprites
 		var oi := other as Interactable
 		if oi == null or oi == target:
@@ -1676,11 +1694,13 @@ func _place_prompt() -> void:
 			if oi.label_text() != "" and oi.label_drawn_ignoring_target():
 				avoid.append(xf * oi.label_rect(oi.label_text()))
 			continue
-		avoid.append(xf * Rect2(oi.position - oi.size / 2.0, oi.size))
+		var sr: Rect2 = xf * Rect2(oi.position - oi.size / 2.0, oi.size)
+		avoid.append(sr)
+		sprite_rects.append(sr)
 	var figs := _figure_screen_rects(parent)
 	for fr in figs:  # GFX-281: the chip never sits on the player or the friend behind
 		avoid.append(fr)
-	var rect := prompt_rect(label_rect, screen, avoid, chip, figure, figs)
+	var rect := prompt_rect(label_rect, screen, avoid, chip, figure, figs, sprite_rects)
 	if _prompt_floating == false:
 		_prompt.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		_prompt_floating = true

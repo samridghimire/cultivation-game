@@ -203,3 +203,21 @@ func test_merchant_is_a_stall() -> void:
 	assert_false(plain.is_stall(), "plain place is not")
 	m.free()
 	plain.free()
+
+
+## WU-735: label above blocked by a person's label, below by the board sprite, left by a rock: the chip is clear of the rock.
+func test_prompt_rect_crowded_keeps_off_a_landmark() -> void:
+	var screen := Rect2(0, 0, 1280, 800)
+	var chip := Vector2(220, 30)
+	var label := Rect2(600, 400, 120, 18)
+	var figure := Vector2(660, 440)
+	var person_label := Rect2(560, 340, 200, 26)
+	var board := Rect2(600, 420, 120, 60)
+	var rock := Rect2(330, 380, 260, 60)
+	var player := HUD.figure_rect(figure + Vector2(40, 20))
+	var avoid: Array[Rect2] = [person_label, board, rock, player]
+	var sprites: Array[Rect2] = [board, rock]
+	var figs: Array[Rect2] = [player]
+	var r: Rect2 = HUD.prompt_rect(label, screen, avoid, chip, figure, figs, sprites)
+	assert_false(r.intersects(rock), "chip clear of the rock")
+	assert_false(r.intersects(board), "chip clear of the board")
