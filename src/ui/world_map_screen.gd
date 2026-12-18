@@ -41,6 +41,7 @@ var _canvas: Control
 var _name: Label
 var _info: Label
 var details_scroll: ScrollContainer  ## WU-731
+var scroll_hint: Label  ## WU-733: shown only while the info pane overflows
 var _description: Label
 var _hint_note: Label
 var _sect_note: Label  ## WU-607: "Home of <sect>" / "Report at <hall>"
@@ -92,7 +93,8 @@ func _init() -> void:
 	right.add_theme_constant_override("separation", 4)
 	columns.add_child(right)
 	right.add_child(details_scroll)
-	right.add_child(UIStyle.label("[PgUp/PgDn] or right stick: scroll", 14, Color(0.6, 0.6, 0.6)))
+	scroll_hint = UIStyle.label("[PgUp/PgDn] or right stick: scroll", 14, Color(0.6, 0.6, 0.6))
+	right.add_child(scroll_hint)
 	var details := VBoxContainer.new()
 	details.custom_minimum_size = Vector2(320, 0)
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -202,9 +204,16 @@ func _wrapped(l: Label) -> Label:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	scroll_hint.visible = pane_overflows()
 	var dir := Input.get_axis("scroll_up", "scroll_down")
 	if dir != 0.0:
 		details_scroll.scroll_vertical += int(dir * 600.0 * delta)
+
+
+## WU-733: true when the info pane's content is taller than its viewport.
+func pane_overflows() -> bool:
+	var content: Control = details_scroll.get_child(0)
+	return content.get_combined_minimum_size().y > details_scroll.size.y + 1.0
 
 
 func _unhandled_input(event: InputEvent) -> void:

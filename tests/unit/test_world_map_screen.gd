@@ -372,6 +372,27 @@ func test_info_pane_scrolls_and_shops_come_last() -> void:
 	gs.end_session()
 
 
+## WU-733: the scroll hint shows only while the info pane overflows.
+func test_scroll_hint_only_when_overflowing() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs := root.get_node("GameState")
+	gs.start_session(new_character())
+	var screen := WorldMapScreen.new()
+	root.add_child(screen)
+	screen.open()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	assert_eq(screen.scroll_hint.visible, screen.pane_overflows(), "hint follows overflow")
+	screen._you.text = "x\n".repeat(80)
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	assert_true(screen.pane_overflows(), "long text overflows")
+	assert_true(screen.scroll_hint.visible, "hint shown when overflowing")
+	screen.close()
+	screen.free()
+	gs.end_session()
+
+
 func test_hint_note_marks_only_the_hinted_region() -> void:
 	var hint := "Armor keeps you standing. The Heavenforge Smithy in Fallen Star Market (10 days) sells Stone Ape Bracers for 160 stones."
 	assert_eq(WorldMapScreen.hint_note(data(), hint, "qingshi_village", "fallen_star_market"), "Your hint points here.")
