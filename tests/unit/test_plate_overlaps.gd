@@ -41,7 +41,7 @@ func _overlaps(region: String, day: int = 0) -> Array[String]:
 		var ar := a.drawn_label_rect(view).grow(Interactable.PLATE_PAD)
 		for j in range(i + 1, plates.size()):
 			if ar.intersects(plates[j].drawn_label_rect(view).grow(Interactable.PLATE_PAD)):
-				out.append("%s d%d: plate '%s' x plate '%s'" % [region, a.label_text(), plates[j].label_text()])
+				out.append("%s d%d: plate '%s' x plate '%s'" % [region, day, a.label_text(), plates[j].label_text()])
 		for o in others:
 			if ar.intersects(o.drawn_label_rect(view).grow(Interactable.PLATE_PAD)):
 				out.append("%s d%d: plate '%s' x label '%s'" % [region, day, a.label_text(), o.label_text()])
@@ -56,9 +56,13 @@ func _overlaps(region: String, day: int = 0) -> Array[String]:
 
 
 func test_no_plate_overlaps_in_any_region() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var old_size := tree.root.size
+	tree.root.size = Vector2i(1280, 800)  # QA-284: the real view; headless windows are 128 px
 	var all: Array[String] = []
 	for region: String in REGIONS:
 		all.append_array(await _overlaps(region))
+	tree.root.size = old_size
 	assert_true(all.is_empty(), "plate overlaps: %s" % ["; ".join(all)])
 
 
@@ -66,6 +70,8 @@ func test_no_plate_overlaps_in_any_region() -> void:
 func test_plates_stay_off_place_art() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var gs := tree.root.get_node("GameState")
+	var old_size := tree.root.size
+	tree.root.size = Vector2i(1280, 800)  # QA-284: the real view
 	var bad: Array[String] = []
 	for region: String in REGIONS:
 		gs.start_session(CharacterFactory.create("Wanderer", gs.data, seeded_rng(3)))
@@ -98,6 +104,7 @@ func test_plates_stay_off_place_art() -> void:
 					bad.append("%s: '%s' over '%s'" % [region, n.label_text(), a.display_name])
 		world.queue_free()
 		gs.end_session()
+	tree.root.size = old_size
 	assert_true(bad.is_empty(), "plates over place art: %s" % ["; ".join(bad)])
 
 
