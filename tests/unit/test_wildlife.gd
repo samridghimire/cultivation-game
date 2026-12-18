@@ -65,7 +65,7 @@ func test_wild_regions_have_roamers() -> void:
 	for id: String in ["misty_forest", "azure_peak", "withered_bone_marsh", "myriad_peaks_ridge"]:
 		var def: Dictionary = d.regions[id].get("roamers", {})
 		var entries: Array = def.get("enemies", [])
-		assert_true(entries.size() >= 3 and entries.size() <= 9, "%s entries" % id)
+		assert_true(entries.size() >= 3 and entries.size() <= 12, "%s entries" % id)
 		var seasonal := false
 		for e: Dictionary in entries:
 			assert_false(bool(d.enemies[e["enemy"]].get("lethal", false)))
@@ -416,6 +416,18 @@ func test_tracks_the_day_before_a_walk_only() -> void:
 	assert_false(Wildlife.tracks_today(d, "misty_forest", 6, 0), "realm the beast ignores")
 	assert_true(Wildlife.tracks_today(d, "misty_forest", 6, 3))
 	d.regions["misty_forest"]["roamers"]["great"] = old
+
+
+## C-518: Azure Peak, the marsh and the ridge each have a fat beast in every season.
+func test_wild_regions_have_an_in_season_beast_every_season() -> void:
+	var d := _gdata()
+	for region_id: String in ["azure_peak", "withered_bone_marsh", "myriad_peaks_ridge"]:
+		for season: String in ["spring", "summer", "autumn", "winter"]:
+			var found := false
+			for entry: Dictionary in d.regions[region_id]["roamers"]["enemies"]:
+				if (entry.get("in_season", []) as Array).has(season):
+					found = true
+			assert_true(found, "%s has an in-season beast in %s" % [region_id, season])
 
 
 ## WILD-013: in-season beasts.
