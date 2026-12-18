@@ -2325,7 +2325,9 @@ static func crag_uses_small(r: Rect2, big: Vector2) -> bool:
 
 
 ## GFX-109: map.relief keys and limits.
-const RELIEF_KEYS: PackedStringArray = ["ledges", "snow", "boulders"]
+const RELIEF_KEYS: PackedStringArray = ["ledges", "snow", "boulders", "near"]
+## map.relief.near (GFX-443): px; ledges and boulders sit within this distance of a cliff or stream landmark (opt-in; 0 = anywhere).
+const RELIEF_MAX_NEAR := 300.0
 const RELIEF_MAX := 12
 const RELIEF_BORDER := 24.0
 const RELIEF_PATH_GAP := 12.0
@@ -2367,14 +2369,18 @@ static func relief_layout(region: Dictionary) -> Array[Dictionary]:
 	var taken: Array[Rect2] = []
 	var snow := clampf(float(relief.get("snow", 0.0)), 0.0, 1.0)
 	var items: Array[Dictionary] = []
+	var near := clampf(float(relief.get("near", 0.0)), 0.0, RELIEF_MAX_NEAR)
+	var near_feats: Array[Rect2] = []
+	if near > 0.0:
+		near_feats = rock_feature_rects(region)
 	for i in clampi(int(relief.get("ledges", 0)), 0, RELIEF_MAX):
 		var r := Rect2(0, 0, rng.randf_range(60.0, 180.0), rng.randf_range(18.0, 36.0))
-		var it := _relief_try(r, "ledge", rng, bounds, forbid, points, taken)
+		var it := _relief_try(r, "ledge", rng, bounds, forbid, points, taken, near_feats, near)
 		if not it.is_empty():
 			items.append(it)
 	for i in clampi(int(relief.get("boulders", 0)), 0, RELIEF_MAX):
 		var r := Rect2(0, 0, rng.randf_range(40.0, 70.0), rng.randf_range(40.0, 70.0))
-		var it := _relief_try(r, "boulders", rng, bounds, forbid, points, taken)
+		var it := _relief_try(r, "boulders", rng, bounds, forbid, points, taken, near_feats, near)
 		if not it.is_empty():
 			items.append(it)
 	out.append_array(items)
@@ -2391,9 +2397,11 @@ static func relief_layout(region: Dictionary) -> Array[Dictionary]:
 	return out
 
 
-static func _relief_try(r: Rect2, kind: String, rng: RandomNumberGenerator, bounds: Rect2, forbid: Array[Rect2], points: Array[Vector3], taken: Array[Rect2]) -> Dictionary:
-	for attempt in RELIEF_TRIES:
+static func _relief_try(r: Rect2, kind: String, rng: RandomNumberGenerator, bounds: Rect2, forbid: Array[Rect2], points: Array[Vector3], taken: Array[Rect2], near_feats: Array[Rect2] = [], near: float = 0.0) -> Dictionary:
+	for attempt in RELIEF_TRIES * (3 if near > 0.0 else 1):
 		var cand := Rect2(Vector2(rng.randf_range(bounds.position.x, bounds.end.x - r.size.x), rng.randf_range(bounds.position.y, bounds.end.y - r.size.y)).round(), r.size.round())
+		if near > 0.0 and rock_feature_distance(cand.get_center(), near_feats) > near:
+			continue
 		if _relief_fits(cand, bounds, forbid, points, taken):
 			# leave room below for a drift
 			taken.append(cand.grow(4.0))
@@ -2469,6 +2477,9 @@ static func validate(data: GameData) -> PackedStringArray:
 				for key in relief:
 					if not RELIEF_KEYS.has(String(key)):
 						errors.append("Region '%s' map.relief has unknown key '%s'" % [region["id"], key])
+					elif key == "near":
+						if not ((relief[key] is float or relief[key] is int) and float(relief[key]) >= 0.0 and float(relief[key]) <= RELIEF_MAX_NEAR):
+							errors.append("Region '%s' map.relief.near must be 0-%d" % [region["id"], int(RELIEF_MAX_NEAR)])
 					elif key == "snow":
 						if not ((relief[key] is float or relief[key] is int) and float(relief[key]) >= 0.0 and float(relief[key]) <= 1.0):
 							errors.append("Region '%s' map.relief.snow must be 0-1" % region["id"])

@@ -1560,3 +1560,30 @@ func test_tufts_keep_off_terraces_and_fields() -> void:
 			var box := Rect2(pos - Vector2(Scenery.TUFT_HALF_W, Scenery.TUFT_REACH), Vector2(Scenery.TUFT_HALF_W * 2.0, Scenery.TUFT_REACH))
 			for b in beds:
 				assert_false(box.intersects(b), "tuft at %s over a bed" % str(pos))
+
+
+## GFX-443: Azure Peak's meadow has few small rocks, clustered and off the road.
+func test_azure_peak_rocks_are_sparse_and_off_the_road() -> void:
+	var region: Dictionary = data().regions["azure_peak"]
+	var road := Scenery.rock_ring_rects(region, 56.0)
+	for seed_value in [1, 2, 3]:
+		var rocks := 0
+		for d in Scenery.place(region, seeded_rng(seed_value)):
+			if String(d["kind"]) == "rock":
+				rocks += 1
+				assert_false(road[0].has_point(d["pos"]), "rock on the road at %s" % str(d["pos"]))
+		assert_true(rocks <= 6, "Azure Peak has %d small rocks" % rocks)
+
+
+## GFX-443: Azure Peak's relief (ledge and boulder stones) is sparse and leans toward its cliffs and stream.
+func test_azure_peak_relief_hugs_features() -> void:
+	var region: Dictionary = data().regions["azure_peak"]
+	var feats := Scenery.rock_feature_rects(region)
+	var items := Scenery.relief_layout(region)
+	var count := 0
+	for it in items:
+		if String(it["kind"]) == "drift":
+			continue
+		count += 1
+		assert_true(Scenery.rock_feature_distance((it["rect"] as Rect2).get_center(), feats) <= 160.0)
+	assert_true(count <= 6, "%d relief rocks" % count)
