@@ -517,6 +517,19 @@ func test_min_stage_names_a_realm() -> void:
 		assert_true(int(data().bounties[id].get("min_stage", 0)) >= 3, id + " should open at a later stage")
 
 
+## C-517: the two bounties that had no fair stage now name weaker variants whose entry
+## odds (typical player at min_realm/min_stage) land in the 40-60% band.
+func test_wolf_and_ghost_bounties_enter_fair() -> void:
+	var CB: GDScript = load("res://tests/sim/combat_balance.gd")
+	for id: String in ["blood_eyed_wolf_bounty", "drowned_yin_ghost_bounty"]:
+		var b: Dictionary = data().bounties[id]
+		var realm: int = data().realm_index_of(String(b["min_realm"]))
+		var stage: int = int(b.get("min_stage", 0))
+		var enemy: Dictionary = data().enemies[String(b["enemy"])]
+		var rate: float = CB.win_rate(CB.typical_player(data(), realm, stage), data(), enemy, 200)
+		assert_true(rate >= 0.38 and rate <= 0.62, "%s entry odds %.2f outside 40-60%%" % [id, rate])
+
+
 func test_hunt_label_one_shape() -> void:
 	var board: GDScript = load("res://src/world/interactables/bounty_board.gd")
 	assert_eq(board.hunt_label("Boar", 0.0, "Misty Forest", " (3 days away)", "143 stones (+30%)", true), "[Deadly] Boar · Misty Forest (3 days away) · 143 stones (+30%) · 0 in 100, to the death")
