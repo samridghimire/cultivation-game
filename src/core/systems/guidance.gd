@@ -1858,7 +1858,7 @@ static func contest_training_hint(c: CharacterData, data: GameData, today: int, 
 
 
 ## SIM-133/SIM-170: the cheapest treasury item `c` may claim at their rank but cannot yet afford: {item_id, cost, balance}, {} if none.
-static func _treasury_goal(c: CharacterData, data: GameData) -> Dictionary:
+static func _treasury_goal(c: CharacterData, data: GameData, with_locked: bool = false) -> Dictionary:
 	var balance := Sects.contribution_balance(c)
 	var rank := int(c.sect.get("rank", 0))
 	var goal_item := ""
@@ -1870,9 +1870,21 @@ static func _treasury_goal(c: CharacterData, data: GameData) -> Dictionary:
 		if goal_item == "" or cost < goal_cost:
 			goal_item = String(entry["item_id"])
 			goal_cost = cost
+	var locked_rank := 0
+	if goal_item == "" and with_locked:
+		# SIM-179: every row this rank may claim is paid for; name the cheapest unaffordable row of the next rank that has one.
+		for entry: Dictionary in Sects.shop_items(c, data):
+			var cost := int(entry["contribution"])
+			var need_rank := int(entry.get("min_rank", 0))
+			if cost <= balance or need_rank <= rank:
+				continue
+			if goal_item == "" or need_rank < locked_rank or (need_rank == locked_rank and cost < goal_cost):
+				goal_item = String(entry["item_id"])
+				goal_cost = cost
+				locked_rank = need_rank
 	if goal_item == "":
 		return {}
-	return {"item_id": goal_item, "cost": goal_cost, "balance": balance}
+	return {"item_id": goal_item, "cost": goal_cost, "balance": balance, "rank": locked_rank}
 
 
 ## SIM-170: a Foundation+ sect member short of a treasury row hears of the board mission that pays toward it:
@@ -1882,7 +1894,7 @@ static func _treasury_goal(c: CharacterData, data: GameData) -> Dictionary:
 static func sect_work_hint(c: CharacterData, data: GameData, flags: Dictionary = {}, region_id: String = "", today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
 	if c.is_rogue() or not data.sects.has(String(c.sect.get("id", ""))) or c.realm_index < 2:
 		return ""
-	var goal := _treasury_goal(c, data)
+	var goal := _treasury_goal(c, data, true)
 	if goal.is_empty():
 		return ""
 	var best := best_mission(c, data, flags)
@@ -1891,7 +1903,8 @@ static func sect_work_hint(c: CharacterData, data: GameData, flags: Dictionary =
 	if today >= 0 and contest_training_hint(c, data, today, flags, region_id, people, favor) != "":
 		return ""
 	var m: Dictionary = data.sect_missions[best]
-	var line := "Sect mission: %s (+%d contribution; %s at %d, you have %d)" % [String(m.get("name", best)), int(m.get("contribution", 0)), String(data.items[String(goal["item_id"])].get("name", "")), int(goal["cost"]), int(goal["balance"])]
+	var rank_tag := " (Rank %d)" % (int(goal["rank"]) + 1) if int(goal.get("rank", 0)) > 0 else ""  # SIM-179
+	var line := "Sect mission: %s (+%d contribution; %s%s at %d, you have %d)" % [String(m.get("name", best)), int(m.get("contribution", 0)), String(data.items[String(goal["item_id"])].get("name", "")), rank_tag, int(goal["cost"]), int(goal["balance"])]
 	if region_id != "":
 		var pick := func(r: String) -> String: return Sects.hall_name(data, r, c)
 		var far := nearest_selling(c, data, region_id, pick)
@@ -2946,7 +2959,11 @@ static func sect_rank_goal_hint(c: CharacterData, data: GameData, flags: Diction
 	var need := int(sect.ranks[rank + 1].get("contribution", 0))
 	var have := int(c.sect["contribution"])
 	if need <= have:
-		return ""
+		# SIM-179: the contribution is there but something else gates the rank: say what.
+		var needs := Sects.rank_needs(c, data)
+		if needs.is_empty() or Sects.next_by_contest(c, data):  # a contest rank has its own contest lines
+			return ""
+		return "Sect: %s for Rank %d (%s)" % [" and ".join(needs), rank + 1, sect.rank_name(rank + 1)]
 	var rate := 0.0
 	for id: String in Sects.available_missions(c, data, flags):
 		var m: Dictionary = data.sect_missions[id]

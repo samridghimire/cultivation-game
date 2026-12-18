@@ -9981,6 +9981,28 @@ func test_sect_work_hint_is_empty_for_rogue_mortal_and_rich_members() -> void:
 	assert_eq(Guidance.sect_work_hint(rich, d), "")
 
 
+## SIM-179: (b) every claimable row paid for, a higher-rank row exists: the mission line names it with its rank.
+func test_sect_work_hint_names_a_higher_rank_row_when_all_claimable_are_paid() -> void:
+	var d := data()
+	var c := _treasury_member("azure_cloud_sect", 1, 1375)
+	var goal := Guidance._treasury_goal(c, d, true)
+	assert_eq(String(goal.get("item_id", "")), "core_forming_pill")
+	assert_eq(int(goal["rank"]), 2)
+	var best := Guidance.best_mission(c, d)
+	var m: Dictionary = d.sect_missions[best]
+	var want := "Sect mission: %s (+%d contribution; %s (Rank 3) at 3200, you have 1375)" % [m["name"], int(m["contribution"]), String(d.items["core_forming_pill"]["name"])]
+	var hall := Sects.home_region(d, "azure_cloud_sect")
+	assert_eq(Guidance.sect_work_hint(c, d, {}, hall), want)
+
+
+## SIM-179: (a) the contribution is there but the realm is short: the card says what the rank still needs.
+func test_sect_rank_goal_hint_names_the_missing_realm() -> void:
+	var d := data()
+	var c := _treasury_member("azure_cloud_sect", 1, 2500)
+	c.realm_index = 1
+	assert_eq(Guidance.sect_rank_goal_hint(c, d), "Sect: reach Foundation Establishment for Rank 2 (Core Disciple)")
+
+
 ## SIM-173: with an outer contest 40 days away the SIM-133 training line speaks and the SIM-170 work line stays off the card.
 func test_sect_work_hint_stays_off_the_card_while_a_contest_is_forty_days_away() -> void:
 	var d := GameData.load_from_dir()  # fresh data: earlier tests give rank 1 back its trial on the shared copy

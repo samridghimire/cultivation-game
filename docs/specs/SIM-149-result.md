@@ -201,3 +201,22 @@ are reached only when no better spot or method exists; both conditions already r
 - Azure member (`--join=azure_cloud_sect`): 221 `meditate_goal`, 37 lecture, 9 mission, 6 contest, 3 sect_report, 3 spar, 3 unseal, 3 invite, 2 home_call, 1 outing. Every `meditate_goal` card still lists "Sect mission: Sweep the Cloud Stair", a Qingshi task and a friend line, so none is idle.
 - Found: the Core goal line printed an exact duration ("204 years, 5 months and 22 days"), which SIM-184 missed (`_stage_goal_text`). Now `format_duration_rough` ("about 204 years"); test added.
 - Follow-up for the planner: the sim takes meditation over a listed mission/task each week at Core; not a guidance gap.
+
+## SIM-179 (a member always has something to earn toward)
+`first_hour_presses.gd -- 3 12 --realm=2 --join=azure_cloud_sect --contribution --week-trace`. All three seeds are Inner Disciples
+(rank 1: the next rank, Core Disciple, needs 2000 contribution + Foundation + the Pavilion Warden trial). Plateaus were 1375 / 610 / 1375.
+First week after the plateau (seed 1, d230, balance 1375): the card was "Goal: Reach Foundation Establishment Middle ..." + "At this pace
+you die before Core" + the Core Disciple rank goal; no mission line, because `_treasury_goal` found every row of rank 0-1 affordable.
+Seed 2 (610) is the same with balance 610: its mission line was there but the sim never took it (below).
+
+Two causes: (1) game: `_treasury_goal` ignored rows above the member's rank; (2) sim: `tries` retired a mission line after 3 takes,
+but mission lines carry only the mission name and recur monthly, so every board mission was retired by month 6-7.
+Fixes: `sect_work_hint` now falls back to the cheapest unaffordable row of the lowest higher rank, "(Rank n)" tagged ("Core Forming Pill (Rank 3) at 3200");
+`sect_rank_goal_hint` says "Sect: reach <realm> for Rank n (<name>)" when the contribution is met but the realm is short (contest ranks keep their contest lines);
+(c) already exists as SIM-156's `sect_treasury_hint`. The sim no longer retires a taken mission line.
+
+| contribution by month 1..12 | before | after |
+|---|---|---|
+| seed 1 | 280, 670, 775, 985, 1165, 1375, 1375 ... 1375 | 565, 805, 805, 1120, 1255, 1495, 1810, 2020, 2125, 2650, 2785 |
+| seed 2 | 70, 70, 175, 310, 595, 610 ... 610 | 70, 70, 175, 310, 595, 610, 745, 850, 985, 1120, 1270 |
+| seed 3 | 280, 670, 775, 985, 1165, 1375 ... 1375 | 565, 805, 805, 1300, 1540, 1855, 2200, 2335, 2470, 2605, 2965 |
