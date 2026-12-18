@@ -94,3 +94,22 @@ func test_remembered_items_float_to_the_top() -> void:
 	var out := Items.shop_order(c, data(), ids, "", ["moon_cake", "zongzi", "not_in_stock"])
 	assert_eq(out.slice(0, 2), ["moon_cake", "zongzi"])
 	assert_eq(out.size(), ids.size())
+
+
+## SIM-193: per slot only the single best affordable upgrade is "for you".
+func test_best_for_you_picks_best_affordable_weapon() -> void:
+	var c := new_character()
+	c.add_item("spirit_stone", 1810)
+	var ids := ["ma_skinning_knife", "wooden_practice_sword", "fang_hunting_knife", "iron_sword"]
+	assert_eq(Equipment.best_for_you(c, data(), ids, 1810), {"weapon": "iron_sword"})
+	assert_eq(Items.for_you_ids(c, data(), ids, ""), ["iron_sword"])
+	assert_eq(Items.shop_order(c, data(), ids, "")[0], "iron_sword")
+
+
+func test_best_for_you_poor_player_and_no_upgrade() -> void:
+	var c := new_character()
+	var ids := ["wooden_practice_sword", "fang_hunting_knife", "iron_sword"]
+	assert_eq(Equipment.best_for_you(c, data(), ids, 30), {"weapon": "wooden_practice_sword"})
+	assert_eq(Equipment.best_for_you(c, data(), ids, 5), {})
+	c.equipment["weapon"] = "iron_sword"
+	assert_eq(Equipment.best_for_you(c, data(), ids, 1000), {})

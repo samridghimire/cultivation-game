@@ -162,3 +162,40 @@ static func validate(data: GameData) -> PackedStringArray:
 			if not STAT_KEYS.has(key):
 				errors.append("Item '%s' equip has unknown stat '%s'" % [item["id"], key])
 	return errors
+
+
+## SIM-193: the one best affordable upgrade per slot, `slot -> item_id`. "Best" is the highest attack
+## for a weapon and the highest defence for armour (ties go to the cheaper item). An item counts only
+## when it is a strict upgrade of the worn piece (as `Items.useful_now`) and `prices[id]` (default: the
+## item's base price) fits in `stones`. A slot with no such item is absent.
+static func best_for_you(c: CharacterData, data: GameData, item_ids: Array, stones: int, prices: Dictionary = {}) -> Dictionary:
+	var best: Dictionary = {}
+	var best_score: Dictionary = {}
+	var best_price: Dictionary = {}
+	for raw: Variant in item_ids:
+		var id := String(raw)
+		if not is_equipment(data, id) or not Items.useful_now(c, data, id):
+			continue
+		var price := int(prices.get(id, data.items[id].get("price", 0)))
+		if price > stones:
+			continue
+		var slot := slot_of(data, id)
+		var key := "attack" if slot == "weapon" else "defense"
+		var main := int(data.items[id]["equip"].get("stats", {}).get(key, 0))
+		var rank := main
+		if not best.has(slot) or rank > int(best_score[slot]) or (rank == int(best_score[slot]) and price < int(best_price[slot])):
+			best[slot] = id
+			best_score[slot] = rank
+			best_price[slot] = price
+	return best
+
+
+## Total stat points `item_id` adds over what `c` wears in its slot.
+static func gain_of(c: CharacterData, data: GameData, item_id: String) -> int:
+	var worn := String(c.equipment.get(slot_of(data, item_id), ""))
+	var gain := 0
+	for stat in STAT_KEYS:
+		var val := int(data.items[item_id].get("equip", {}).get("stats", {}).get(stat, 0))
+		var worn_val := 0 if worn == "" else int(data.items[worn].get("equip", {}).get("stats", {}).get(stat, 0))
+		gain += val - worn_val
+	return gain

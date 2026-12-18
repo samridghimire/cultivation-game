@@ -440,6 +440,9 @@ static func pill_useful_now(c: CharacterData, data: GameData, item: Dictionary) 
 ## SHOP-004: `remembered` (item ids, newest first) float to the top ahead of the rest, in that order.
 static func shop_order(c: CharacterData, data: GameData, ids: Array, hinted: String, remembered: Array = []) -> Array:
 	var first: Array = []
+	var best_gear: Array = []  # SIM-193: the best affordable upgrade per slot leads
+	var gear_upgrades: Array = []  # other upgrades, biggest gain first, after the other useful rows
+	var best_ids: Array = Equipment.best_for_you(c, data, ids, c.item_count("spirit_stone")).values()
 	var useful: Array = []
 	var rest: Array = []
 	var pinned: Array = []
@@ -451,20 +454,29 @@ static func shop_order(c: CharacterData, data: GameData, ids: Array, hinted: Str
 			continue
 		if hinted != "" and String(id) == hinted:
 			first.append(id)
+		elif best_ids.has(id):
+			best_gear.append(id)
 		elif useful_now(c, data, String(id)):
-			useful.append(id)
+			if Equipment.is_equipment(data, String(id)):
+				gear_upgrades.append(id)
+			else:
+				useful.append(id)
 		else:
 			rest.append(id)
-	return first + pinned + useful + rest
+	gear_upgrades.sort_custom(func(a: Variant, b: Variant) -> bool: return Equipment.gain_of(c, data, String(a)) > Equipment.gain_of(c, data, String(b)))
+	return first + pinned + best_gear + useful + gear_upgrades + rest
 
 
 ## WU-533: at most `MAX_FOR_YOU` rows carry the "(for you)" tag: the first ones after the hinted item.
 const MAX_FOR_YOU := 4
 static func for_you_ids(c: CharacterData, data: GameData, ordered: Array, hinted: String) -> Array:
 	var out: Array = []
+	var best_ids: Array = Equipment.best_for_you(c, data, ordered, c.item_count("spirit_stone")).values()
 	for id: Variant in ordered:
 		if out.size() >= MAX_FOR_YOU:
 			break
+		if Equipment.is_equipment(data, String(id)) and not best_ids.has(id):
+			continue  # SIM-193: only the best upgrade per slot is "for you"
 		if String(id) != hinted and useful_now(c, data, String(id)):
 			out.append(id)
 	return out
