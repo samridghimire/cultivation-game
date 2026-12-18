@@ -428,11 +428,15 @@ func test_in_season_helpers_and_validation() -> void:
 	assert_true(Wildlife.in_season_now(d, "misty_forest", "mist_fox", autumn_day))
 	assert_false(Wildlife.in_season_now(d, "misty_forest", "mist_fox", summer_day))
 	assert_false(Wildlife.in_season_now(d, "misty_forest", "wild_boar", autumn_day))
-	assert_eq(Wildlife.season_clause(d, "misty_forest", autumn_day), "Fat Mist Foxes run in Misty Forest this autumn.")
-	assert_eq(Wildlife.season_clause(d, "misty_forest", summer_day), "Fat Wild Boars run in Misty Forest this summer.")
-	assert_eq(Wildlife.season_clause(d, "misty_forest", 9 * 30), "Fat Den Wolves run in Misty Forest this winter.")
-	assert_true(Wildlife.season_clause(d, "withered_bone_marsh", summer_day).begins_with("Fat Mist Pythons"))
+	assert_eq(Wildlife.season_clause(d, "misty_forest", autumn_day), "Mist Foxes are fat this autumn in Misty Forest: double fox spirit tails.")
+	assert_eq(Wildlife.season_clause(d, "misty_forest", summer_day), "Wild Boars are fat this summer in Misty Forest: double boar hides.")
+	assert_eq(Wildlife.season_clause(d, "misty_forest", 9 * 30), "Den Wolves are fat this winter in Misty Forest: double mist wolf pelts.")
+	assert_true(Wildlife.season_clause(d, "withered_bone_marsh", summer_day).begins_with("Mist Pythons are fat"))
 	var old: Dictionary = d.regions["misty_forest"]["roamers"]
+	d.regions["misty_forest"]["roamers"] = {"count": [1, 1], "enemies": [{"enemy": "mist_fox", "weight": 1, "in_season": ["autumn"]}, {"enemy": "wild_boar", "weight": 1, "in_season": ["autumn"]}]}
+	assert_eq(Wildlife.season_clause(d, "misty_forest", autumn_day), "Mist Foxes and Wild Boars are fat this autumn in Misty Forest: double spoils.")
+	d.regions["misty_forest"]["roamers"] = {"count": [1, 1], "enemies": [{"enemy": "mist_fox", "weight": 1, "in_season": ["autumn"]}, {"enemy": "wild_boar", "weight": 1, "in_season": ["autumn"]}, {"enemy": "den_wolf", "weight": 1, "in_season": ["autumn"]}]}
+	assert_eq(Wildlife.season_clause(d, "misty_forest", autumn_day), "Mist Foxes and Wild Boars and more are fat this autumn in Misty Forest: double spoils.")
 	d.regions["misty_forest"]["roamers"] = {"count": [1, 1], "enemies": [{"enemy": "mist_fox", "weight": 1, "in_season": ["monsoon"]}]}
 	assert_eq(Wildlife.validate(d).size(), 1)
 	d.regions["misty_forest"]["roamers"] = {"count": [1, 1], "enemies": [{"enemy": "mist_fox", "weight": 1, "in_season": "autumn"}]}

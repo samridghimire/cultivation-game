@@ -3835,7 +3835,7 @@ func test_arrival_never_posts_a_season_line_twice() -> void:  # WU-464
 	gs.travel(String(route["to"]))
 	var seen := {}
 	for m: Dictionary in EventBus.history:
-		if String(m["text"]).contains(" run in "):
+		if String(m["text"]).contains(" are fat this "):
 			assert_false(seen.has(m["text"]), "season sentence posted once")
 			seen[m["text"]] = true
 	var sc := Wildlife.season_clause(gs.data, gs.current_region, GameClock.total_days)

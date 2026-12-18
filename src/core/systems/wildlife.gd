@@ -266,15 +266,32 @@ static func in_season_now(data: GameData, region_id: String, enemy_id: String, d
 	return false
 
 
-## WILD-013: "Fat Mist Foxes run in Misty Forest this autumn." for the first in-season beast kind, "" if none.
+## WILD-013 / SIM-186: "Den Wolves are fat this winter in Myriad Peaks Ridge: double mist wolf pelts." for the in-season
+## beasts of the region ("" if none). One beast names its first non-stone reward item; several say "double spoils"
+## (max 2 names, then "and more").
 static func season_clause(data: GameData, region_id: String, day: int) -> String:
 	var season := Calendar.season_of(day).to_lower()
+	var ids: Array[String] = []
 	for e: Dictionary in data.regions.get(region_id, {}).get("roamers", {}).get("enemies", []):
-		if (e.get("in_season", []) as Array).has(season):
-			var n := String(data.enemies.get(String(e["enemy"]), {}).get("name", e["enemy"]))
-			var plural := Text.plural(n, 2)
-			return "Fat %s run in %s this %s." % [plural, Exploration.region_name(data, region_id), season]
-	return ""
+		if (e.get("in_season", []) as Array).has(season) and not ids.has(String(e["enemy"])):
+			ids.append(String(e["enemy"]))
+	if ids.is_empty():
+		return ""
+	var names: Array[String] = []
+	for id in ids.slice(0, 2):
+		names.append(Text.plural(String(data.enemies.get(id, {}).get("name", id)), 2))
+	var who := " and ".join(names)
+	if ids.size() > 2:
+		who = " and ".join(names) + " and more"
+	var spoils := "spoils"
+	if ids.size() == 1:
+		for item_id: Variant in data.enemies.get(ids[0], {}).get("rewards", {}).get("items", {}):
+			if String(item_id) == "spirit_stone":
+				continue
+			var item_name := String(data.items.get(String(item_id), {}).get("name", String(item_id)))
+			spoils = Text.plural(item_name, 2).to_lower()
+			break
+	return "%s %s fat this %s in %s: double %s." % [who, "are", season, Exploration.region_name(data, region_id), spoils]
 
 
 static func flag_key(region_id: String, slot: int) -> String:
