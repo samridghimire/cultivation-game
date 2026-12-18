@@ -12,7 +12,11 @@ extends SceneTree
 ## Heavenly-root lives are also reported separately.
 ## QA-280: a 5th argument forces the root grade (its element count, 1 = Heavenly ... 5 = Pseudo; 0 = any) and a 6th
 ## argument `pills` makes the "real" player spend every spirit stone on Superior Qi Gathering Pills.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_life.gd -- [lives] [density] [seed] [basic|real] [roots] [pills]
+## QA-283: a 7th argument `contribution` is the sect contribution a member earns a year (SIM-178 measured 610-1375 for the
+## hints player); the member spends it at the sect treasury on the qi pill with the most qi per contribution it may claim.
+## The output adds median/p25/p75 ages and the share of all qi that came from pills.
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_life.gd -- [lives] [density] [seed] [basic|real] [roots] [pills] [contribution] [stop_realm_index]
+## (8th: stop each life on reaching that realm index, e.g. 4 = Nascent Soul, for a fast run.)
 
 const START_AGE_YEARS := 16
 const STEP_DAYS := 10
@@ -34,8 +38,14 @@ const PILLS := {
 	"tribulation_transcendence": ["tribulation_transcendence_pill"],
 }
 const HEAVENLY_ELEMENTS := 1
+## The qi share is counted up to and including Core Formation (realm index 3), the stretch the owner's caps cover.
+const CORE_INDEX := 3
 const QI_PILL := "superior_qi_gathering_pill"
 var _spend_on_pills := false
+var _contribution_per_year := 0
+var _stop_realm := 1000
+var _pill_qi := 0.0
+var _total_qi := 0.0
 
 
 func _initialize() -> void:
@@ -50,6 +60,8 @@ func _run() -> void:
 	var profile := String(args[3]) if args.size() > 3 else "basic"
 	var forced_roots := int(args[4]) if args.size() > 4 else 0
 	_spend_on_pills = args.size() > 5 and String(args[5]) == "pills"
+	_contribution_per_year = int(args[6]) if args.size() > 6 else 0
+	_stop_realm = int(args[7]) if args.size() > 7 else 1000
 	var data := GameData.load_from_dir()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -64,6 +76,7 @@ func _run() -> void:
 		_add(all, data, life)
 		if c.spiritual_roots.size() == HEAVENLY_ELEMENTS:
 			_add(heavenly, data, life)
+	print("Qi from treasury qi pills: %.1f%% of the %d qi cultivated before Nascent (all lives)" % [100.0 * _pill_qi / maxf(_total_qi, 1.0), int(_total_qi)])
 	print("Profile %s, density %s, seed %d." % [profile, "best reachable" if profile == "real" else "%.1f" % density, seed_value])
 	_print(all, data, "All lives")
 	_print(heavenly, data, "Heavenly Root lives")
@@ -78,6 +91,8 @@ func _live(c: CharacterData, data: GameData, rng: RandomNumberGenerator, profile
 	var real := profile == "real"
 	var last_work_year := -1
 	while true:
+		if c.realm_index >= _stop_realm:
+			return {"ages": reached, "final_realm": c.realm_index, "old_age": false, "pills": pills}
 		if Cultivation.years_left(c, data) <= 0:
 			return {"ages": reached, "final_realm": c.realm_index, "old_age": true, "pills": pills}
 		if real:
@@ -87,6 +102,9 @@ func _live(c: CharacterData, data: GameData, rng: RandomNumberGenerator, profile
 				last_work_year = c.age_years()
 				var work_days := WORK_MONTHS_PER_YEAR * Calendar.DAYS_PER_MONTH
 				Professions.work(c, data, PROFESSION, work_days)
+				if _contribution_per_year > 0 and not c.is_rogue():
+					Sects.add_contribution(c, data, _contribution_per_year)
+					_spend_contribution(c, data)
 				_pass(c, work_days)
 				continue
 		if Cultivation.can_attempt_breakthrough(c, data):
@@ -105,9 +123,37 @@ func _live(c: CharacterData, data: GameData, rng: RandomNumberGenerator, profile
 			var d := density
 			if real:
 				d = (MORTAL_DENSITY if c.realm_index == 0 else CULTIVATOR_DENSITY) * Sects.cultivation_bonus(c, data)
+			var before := c.qi
 			Cultivation.cultivate(c, data, STEP_DAYS, d)
+			if c.realm_index <= CORE_INDEX:
+				_total_qi += maxf(c.qi - before, 0.0)
 		_pass(c, STEP_DAYS)
 	return {}
+
+
+## QA-283: spends the contribution balance on the treasury qi pill with the most qi per contribution, best first.
+func _spend_contribution(c: CharacterData, data: GameData) -> void:
+	while true:
+		var best := ""
+		var best_ratio := 0.0
+		for entry: Dictionary in Sects.shop_items(c, data):
+			var id := String(entry["item_id"])
+			var qi := float(data.items.get(id, {}).get("effects", {}).get("qi", 0))
+			if qi <= 0.0 or Sects.check_purchase(c, data, id) != "":
+				continue
+			var ratio := qi / float(entry["contribution"])
+			if ratio > best_ratio:
+				best_ratio = ratio
+				best = id
+		if best == "" or not Sects.buy_with_contribution(c, data, best)["ok"]:
+			return
+		var before := c.qi
+		var used := Items.use(c, data, best, {})
+		if not used["ok"]:
+			return
+		if c.realm_index <= CORE_INDEX:
+			_pill_qi += maxf(c.qi - before, 0.0)
+			_total_qi += maxf(c.qi - before, 0.0)
 
 
 func _pass(c: CharacterData, days: int) -> void:
@@ -159,4 +205,6 @@ func _print(stats: Dictionary, data: GameData, title: String) -> void:
 		var sum := 0
 		for a: int in list:
 			sum += a
-		print("  %-28s reached by %3d/%d, avg age %d, lifespan %d, old-age deaths here %d" % [data.realms[i].name, list.size(), lives, sum / list.size(), data.realms[i].lifespan_years, stats["deaths_in"][i]])
+		var sorted := list.duplicate()
+		sorted.sort()
+		print("  %-28s reached by %3d/%d, avg age %d (p25 %d, median %d, p75 %d), lifespan %d, old-age deaths here %d" % [data.realms[i].name, list.size(), lives, sum / list.size(), sorted[sorted.size() / 4], sorted[sorted.size() / 2], sorted[sorted.size() * 3 / 4], data.realms[i].lifespan_years, stats["deaths_in"][i]])

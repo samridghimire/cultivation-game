@@ -55,3 +55,20 @@ Not measured this run: the `simulate_life.gd` / sect-year before/after numbers. 
 Heavenly roots (5 lives): Nascent 77, Soul 234, Void 563, Body 1186, Mahayana 2424, Tribulation 5115 (2-4x faster than the mix). Old-age deaths 7 -> 58 per 100 lives (12 in Nascent, 18 Soul, 13 Void, 7 Body): poor roots die in a realm, as the owner asked; the mean is survivor-biased, so the true share is a little higher.
 
 Data: `base_qi_per_day` Nascent 900 -> 13.5, Soul 6000 -> 66, Void 40000 -> 300, Body 250000 -> 2200, Mahayana 1.3M -> 9700, Tribulation 4.5M -> 50000, each with `fixed_qi_scale` = new/old. Nascent is included (it took only 20 years, so Soul Formation could not be paced without it). test_data's lifespan rule is 0.15x from Nascent up (a 1.0x cultivator at density 1 is ~5x slower than the sim player). Body Integration (17%) is the lowest share; tune up if the owner wants it nearer 30%.
+
+## QA-283: do sect members still keep to the owner's caps?
+
+Tool: `simulate_life.gd` now takes a 7th arg (sect contribution earned a year; the member spends it at the Azure treasury on the qi pill with the most qi per contribution it may claim: Qi Gathering / Superior 10 qi per point, Cloud-Mist 20 at Rank 2), an 8th (stop each life at a realm index; 4 = Nascent Soul, makes a run take ~1 min instead of ~20) and prints p25/median/p75 plus the share of qi from treasury pills. Command: `simulate_life.gd -- 100 1.0 1 real 0 x <contribution> 4`. Everyone is the same sim player (Azure member from Qi Refining, one month of alchemy a year, stones on breakthrough pills); "rogue" below means the 0-contribution row (the sim's member earns no contribution at all, so it is the best stand-in for a player who never works missions). Seed 1, 100 lives, survivors only. Only Azure was run: other sects' treasuries sell no larger qi pill than Azure's (Cloud-Mist is Azure-only; Blood Lotus has Qi Gathering at 15, Myriad Treasure Spirit Gathering at 80 = 11 qi per point), so they sit between the 0 and 600 rows.
+
+| Contribution a year | Foundation median | Core p25 / median / p75 | Nascent p25 / median / p75 | Qi from pills before Nascent | Old-age deaths (of 100) |
+|---|---|---|---|---|---|
+| 0 (rogue-like) | 17 | 69 / 96 / 133 | 197 / 273 / 391 | 0% | 14 |
+| 600 (SIM-178 low) | 17 | 72 / 99 / 118 | 244 / 326 / 426 | 2.1% | 9 |
+| 1400 (SIM-178 high) | 17 | 58 / 73 / 100 | 168 / 249 / 368 | 4.0% | 7 |
+
+- Pills stay a small share of the qi (2-4%), because the Foundation/Core `fixed_qi_scale` (SIM-176) makes a 400-qi pill worth ~10 Foundation days. At 600 a year nothing moves (the 0 and 600 rows differ by sim noise: the rng is shared across lives, so one changed purchase reshuffles later lives).
+- At 1400 a year the median Core age falls 96 -> 73 (-24%) and the median Nascent age 273 -> 249 (-9%). Core before ~80 is now the median life, not only the lucky quarter (the 0-contribution p25 is already 69, a Heavenly/Dual-root effect, as in QA-280).
+- Nascent before ~300: already true for the median life with or without pills (273/326/249), because SIM-177 retuned from Nascent up and the old "~300" cap is about the Nascent age of a mixed-root life; the sect-pill player is not what breaks it.
+- Not modelled: stones on qi pills as well, Foundation/Core breakthrough pills bought with contribution (Azure sells the Foundation pill at 250), the Bog Lily, and the pill reserve GUIDE-135 would keep. Foundation age is frozen at 17 by the owner.
+
+Follow-ups: (1) If the owner wants Core "before ~80" to stay for the lucky quarter only, a 1400-a-year member breaks it (median 73): cap contribution qi pills (QA-150's 2-a-month hint) before GUIDE-135 is unblocked. (2) Measured with one seed; a 3-seed rerun would tighten the 600-row noise.
