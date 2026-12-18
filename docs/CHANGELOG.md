@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-18 [C-518] Every wild region has a fat beast in every season, with double spoils.
+- 2026-12-18 [SIM-193] The shop's "for you" tag marks the one best upgrade per slot you can afford, listed first.
+- 2026-12-18 [SIM-192] The screens screenshot's mid-game character wears iron gear and holds some qi.
+- 2026-12-18 [SIM-191] Fight logs read like fights: foes name their art on key rounds and otherwise slash, gore and strike.
+- 2026-12-18 [GFX-447] The marsh fight stage's reeds turn straw-grey in Winter.
+- 2026-12-18 [SIM-190] When no bounty suits you, the board names the gear that would make one fair.
+- 2026-12-18 [GFX-449] Winter bushes look frosted and the Meditation Rock is grey stone under snow.
+- 2026-12-18 [C-517] The blood-eyed wolf and drowned ghost bounties are fair fights when they first appear.
+- 2026-12-18 [GFX-448] Bandits and rogue cultivators look like people on the fight stage.
+- 2026-12-18 [SIM-189] The sect card names the rank trial and your odds in it.
+- 2026-12-18 [GFX-446] Roaming beasts keep clear of villagers' posts, so name plates no longer stack in any season.
+- 2026-12-18 [WU-733] The world map shows its scroll hint only when the info pane overflows.
 - 2026-12-18 [SIM-188] The screens screenshot shows a real fight, so the fight report can be checked by eye.
 - 2026-12-18 [SIM-187] The "Easy fight" hint points at the season's fat beast when you can win, and says what it doubles.
 - 2026-12-18 [GFX-445] Grass tufts turn straw in Autumn and frost-pale in Winter.

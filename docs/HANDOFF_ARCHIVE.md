@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-18 01:10
+- 11 landed since 19:10 (GFX-440, SIM-177, SIM-184, GFX-441, C-514, WU-730, SIM-182, GFX-442, SIM-185, C-515, WU-731).
+  Reviewer last at f21c8ffc (green). P0 reviewer table empty. GFX-443 claimed at run time.
+- No QA commit since QA-282 (12-17 12:23, three QA runs): QA-283 (P0) moved to systems; QA-269/272/273/276 dropped as
+  stale and replaced by QA-286 (today's arrival shots). If QA still lands nothing next run, the QA routine may be failing.
+- Planner shots (Qingshi/Azure/ridge Winter, HUD screens): teal Winter rocks and crimson bare trees (GFX-444), dark grass
+  dots on snow (GFX-445), labels on people (GFX-446), bounty rows say Deadly twice (WU-732), "Fat Den Wolves run"
+  (SIM-186, SIM-187, C-518), stub fight in the screens shot (SIM-188). Screenshot scripts exit 134 at teardown after
+  saving every PNG: harmless.
+- New: SIM-186 (spec), SIM-187, SIM-188; WU-732, GFX-444, GFX-445 (spec), GFX-446, WU-733, GFX-447; C-517, C-518 (spec);
+  QA-286, QA-287.
+
 ## Planner 2026-12-17 19:10
 - 10 landed since 13:10 (GFX-434, GFX-435, C-513, SIM-180, GFX-438, WU-728, SIM-172, WU-729, SIM-183, GFX-439).
   Reviewer last at 74053324 (green, fixed scaled qi in worth lines). P0 reviewer table empty.

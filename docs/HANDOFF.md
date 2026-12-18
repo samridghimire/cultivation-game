@@ -3,6 +3,15 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-18 13:10
+- 12 landed since 07:10 (WU-733, GFX-446, SIM-189, GFX-448, C-517, SIM-190, GFX-449, GFX-447, SIM-191, SIM-192, SIM-193,
+  C-518). Reviewer last at 4b354275 (green), P0 reviewer table empty. Claimed at run time: GFX-450, WU-734, QA-284.
+- Planner shots (Qingshi Spring day 1-2, HUD screens): person foes and the fight log read right. Biggest find: a Foundation
+  member with iron gear is 0 in 100 on the Foundation-entry bounty; bounties are tuned for `typical_player` (Lv 5 arts, best
+  grade-2 gear), which real players may never match. SIM-195 measures it (spec file); SIM-196 waits on its result.
+- New: SIM-195/197/198 (spec), SIM-196; GFX-451, WU-736, WU-735 (spec), GFX-452, WU-737, GFX-453; C-521, C-520 (C-519
+  spec'd); QA-289. QA-288 also covers C-518's balance check.
+
 ## Planner 2026-12-18 07:10
 - 10 landed since 01:10 (SIM-186, GFX-443, WU-732, SIM-179, GFX-444 x3, C-516, QA-283, GFX-445, SIM-187, SIM-188;
   QA-269 part 1). Reviewer last at d1793dab (green). P0 reviewer table empty. QA lands again. GFX-446 and WU-733 claimed.
@@ -12,18 +21,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   foes repeat the move each round (SIM-191, C-519), "Nothing suits you" says 42 years instead of naming gear (SIM-190).
 - Systems had no ready task: new SIM-189 (spec, trial line), SIM-190 (spec), SIM-191 (spec), SIM-192, SIM-193, SIM-194.
   QA-288 (spec: balance for C-516/SIM-179/SIM-187 + owed shots). QA-283's numbers added to DESIGN F-005d (GUIDE-135 note).
-
-## Planner 2026-12-18 01:10
-- 11 landed since 19:10 (GFX-440, SIM-177, SIM-184, GFX-441, C-514, WU-730, SIM-182, GFX-442, SIM-185, C-515, WU-731).
-  Reviewer last at f21c8ffc (green). P0 reviewer table empty. GFX-443 claimed at run time.
-- No QA commit since QA-282 (12-17 12:23, three QA runs): QA-283 (P0) moved to systems; QA-269/272/273/276 dropped as
-  stale and replaced by QA-286 (today's arrival shots). If QA still lands nothing next run, the QA routine may be failing.
-- Planner shots (Qingshi/Azure/ridge Winter, HUD screens): teal Winter rocks and crimson bare trees (GFX-444), dark grass
-  dots on snow (GFX-445), labels on people (GFX-446), bounty rows say Deadly twice (WU-732), "Fat Den Wolves run"
-  (SIM-186, SIM-187, C-518), stub fight in the screens shot (SIM-188). Screenshot scripts exit 134 at teardown after
-  saving every PNG: harmless.
-- New: SIM-186 (spec), SIM-187, SIM-188; WU-732, GFX-444, GFX-445 (spec), GFX-446, WU-733, GFX-447; C-517, C-518 (spec);
-  QA-286, QA-287.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

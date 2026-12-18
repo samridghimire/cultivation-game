@@ -3,9 +3,21 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-17 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-18 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-172 | systems | Idle week gone after SIM-176: both seeds meditate toward Foundation Middle; exact-text test for the Core road line; no game change. |
+| WU-728 | world-ui | Map shop rows list only shops open today (festival stalls marked), day chips slide clear of region boxes (`chip_layout`). Planner shot: chips clear; info pane overflows -> WU-731. |
+| GFX-438 | world-ui | Grass clumps and per-region `grass_tint` in every region; Misty root flares brown; GroundCache 22. Marsh tufts and red-brown flares -> GFX-442. |
+| C-513 | content | Blood Lotus/Pavilion grade-4 treasury gear 1450-1600 contribution (about 0.6-0.8 per stone). Balance check -> QA-284; first-tier gear rows -> C-516. |
+| SIM-180 | systems | Time-skip, lecture card, delve card, Devour, pill offer use `Text.qi_amount`; lecture/Devour carry float qi. |
+| GFX-434 | world-ui | Qingshi's Herb Slope terraces: flat seasonal beds with dark risers. Tufts over the beds -> GFX-442. |
+| GFX-435 | world-ui | Shen Wuya wears the Villager3 merchant sheet. |
+| C-512 | content | Sword madman bounty Foundation-only (100); new Core bounties: mire serpent (marsh, 360), storm wildcat (Misty Forest, 350), both ~62-65% at entry. Madman 3% at Foundation entry -> C-514; Misty Forest Core explore foe -> C-515. |
+| QA-282 | systems | Field nourish qi cost scales with `fixed_qi_scale` (Foundation/Core no longer pay ~30 meditation days). |
+| GFX-437 | world-ui | Pure Lotus Isle is a water ring with pads and a bloom; the court drill flank never stands on the Reed Hall. |
+| SIM-175 | systems | The hints sim parses SIM-169's far first-technique forms and walks to the named region first. |
+| SIM-167 | systems | A meditation goal over 5 years names one speed-up (qi spot, method, abode, qi pill). Abode/pill exact-text tests and trace -> SIM-182. |
 | QA-281 | qa | Baseline refreshed (stale since SIM-173); diffs explained as F-005d pacing, C-511 outings and per-seed noise; no regression. |
 | GFX-436 | world-ui | The marsh boardwalk bends, has broken spans with water showing and a third plank tone; GroundCache 21. Faint Winter pilings -> GFX-440. |
 | SIM-178 | systems | The hints sim works a shown mission/rank line before the reach goal: Azure contribution a year 70 -> 610-1375. Plateau at month 6-7 -> SIM-179. |
