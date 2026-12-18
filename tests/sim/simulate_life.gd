@@ -15,7 +15,7 @@ extends SceneTree
 ## QA-283: a 7th argument `contribution` is the sect contribution a member earns a year (SIM-178 measured 610-1375 for the
 ## hints player); the member spends it at the sect treasury on the qi pill with the most qi per contribution it may claim.
 ## The output adds median/p25/p75 ages and the share of all qi that came from pills.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_life.gd -- [lives] [density] [seed] [basic|real] [roots] [pills] [contribution] [stop_realm_index]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_life.gd -- [lives] [density] [seed] [basic|real] [roots] [pills] [contribution] [stop_realm_index] [pill_cap_per_month]
 ## (8th: stop each life on reaching that realm index, e.g. 4 = Nascent Soul, for a fast run.)
 
 const START_AGE_YEARS := 16
@@ -44,6 +44,7 @@ const QI_PILL := "superior_qi_gathering_pill"
 var _spend_on_pills := false
 var _contribution_per_year := 0
 var _stop_realm := 1000
+var _pill_cap_per_month := 0  # SIM-194: >0 limits treasury qi pills to this many a month (24 a year at 2)
 var _pill_qi := 0.0
 var _total_qi := 0.0
 
@@ -62,6 +63,7 @@ func _run() -> void:
 	_spend_on_pills = args.size() > 5 and String(args[5]) == "pills"
 	_contribution_per_year = int(args[6]) if args.size() > 6 else 0
 	_stop_realm = int(args[7]) if args.size() > 7 else 1000
+	_pill_cap_per_month = int(args[8]) if args.size() > 8 else 0
 	var data := GameData.load_from_dir()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -133,7 +135,10 @@ func _live(c: CharacterData, data: GameData, rng: RandomNumberGenerator, profile
 
 ## QA-283: spends the contribution balance on the treasury qi pill with the most qi per contribution, best first.
 func _spend_contribution(c: CharacterData, data: GameData) -> void:
+	var bought := 0
 	while true:
+		if _pill_cap_per_month > 0 and bought >= _pill_cap_per_month * 12:
+			return
 		var best := ""
 		var best_ratio := 0.0
 		for entry: Dictionary in Sects.shop_items(c, data):
@@ -147,6 +152,7 @@ func _spend_contribution(c: CharacterData, data: GameData) -> void:
 				best = id
 		if best == "" or not Sects.buy_with_contribution(c, data, best)["ok"]:
 			return
+		bought += 1
 		var before := c.qi
 		var used := Items.use(c, data, best, {})
 		if not used["ok"]:

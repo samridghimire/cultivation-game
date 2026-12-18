@@ -220,3 +220,14 @@ Fixes: `sect_work_hint` now falls back to the cheapest unaffordable row of the l
 | seed 1 | 280, 670, 775, 985, 1165, 1375, 1375 ... 1375 | 565, 805, 805, 1120, 1255, 1495, 1810, 2020, 2125, 2650, 2785 |
 | seed 2 | 70, 70, 175, 310, 595, 610 ... 610 | 70, 70, 175, 310, 595, 610, 745, 850, 985, 1120, 1270 |
 | seed 3 | 280, 670, 775, 985, 1165, 1375 ... 1375 | 565, 805, 805, 1300, 1540, 1855, 2200, 2335, 2470, 2605, 2965 |
+
+## SIM-187 (SIM-194): what the season-beast hint changes
+
+`first_hour_presses.gd -- 10 12 --pelts` (new flag: one PELTS line per seed with fights won/lost/fled, injuries, stones and pelts held at month 12), run at df9a0be4^ (e7bc5055) and df9a0be4, seeds 1-10, 12 months, hints player:
+
+| Commit | Alive | Fights won / lost / fled | Injuries | Stones, sum of 10 seeds | Pelts held, sum |
+|---|---|---|---|---|---|
+| df9a0be4^ | 10/10 | 52 / 5 / 0 | 0 | 352 | 39 |
+| df9a0be4 | 10/10 | 52 / 5 / 0 | 0 | 352 | 39 |
+
+The two outputs are line-for-line identical: the hints player's first-year choices do not change with the "Easy fight: ... double pelts this <season>" wording, so the hint costs no deaths or injuries (0 of 10 either way) and also earns nothing measurable in the sim. A human who reads the line may still take the fight; the sim player already fought whichever beast its chances listed. Follow-up: none for safety; if the owner wants the season beast to be a real income lever, the sim needs a policy that prefers it (not built).

@@ -2,7 +2,7 @@ extends SceneTree
 ## SIM-017: the first hour measured in menu presses. The hints player (tests/sim/first_hour.gd) counts the presses of every
 ## action it takes (PRESS_COST: open + choose + confirm, plus travel); this prints, per milestone, the median and worst of N
 ## seeds for presses and in-game days. A milestone held at day 0 counts as 0. "never" = not reached in the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones] [--week-trace] [--foundation-snapshot]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones] [--week-trace] [--foundation-snapshot] [--pelts]
 ## SIM-023: --start=<region_id> plays from that region; --starts=a,b,c prints one table per start (the baseline's "first hour in every start").
 ## (--trace: one seed, each week's top 4 hint lines and the action taken until its first win, first technique and first friend; every run prints each seed's first_win day.)
 
@@ -70,6 +70,10 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 		if hook.is_valid() and not snap["done"]:  # SIM-195: never reached Foundation
 			var pc: CharacterData = gs.player
 			print("SNAP seed %d never reached Foundation: realm %d stage %d on day %d" % [s, pc.realm_index, pc.stage, clock.total_days])
+		if OS.get_cmdline_user_args().has("--pelts"):  # SIM-194: fights, injuries and stones at the end of the run, to compare two commits
+			var pc2: CharacterData = gs.player
+			var stones_by_month: Array = played.get("stones", [])
+			print("PELTS seed %d: alive %s, fights won %d lost %d fled %d, injuries %d, stones %d, pelts held %d" % [s, pc2.alive, int(played.get("fights_won", 0)), int(played.get("fights_lost", 0)), int(played.get("fights_fled", 0)), int(played.get("injuries", 0)), int(stones_by_month[-1]) if not stones_by_month.is_empty() else -1, _pelt_count(pc2)])
 		if OS.get_cmdline_user_args().has("--stones"):  # SIM-157: stones held at each month's end, to read a monthly income
 			print("seed %d stones by month: %s" % [s, played.get("stones", [])])
 		if OS.get_cmdline_user_args().has("--contribution"):  # SIM-163: contribution held at each month's end, and what the card's claim line took
@@ -112,6 +116,15 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 			print("  %-20s %7s %14s %14s %14s %14s" % [m, reached, "never", "-", "never", "-"])
 		else:
 			print("  %-20s %7s %14d %14d %14d %14d" % [m, reached, p[p.size() / 2], p[-1], d[d.size() / 2], d[-1]])
+
+
+## SIM-194: pelts and hides held (items whose id contains "pelt" or "hide").
+func _pelt_count(c: CharacterData) -> int:
+	var n := 0
+	for id: String in c.inventory:
+		if id.contains("pelt") or id.contains("hide"):
+			n += c.item_count(id)
+	return n
 
 
 ## SIM-195: --foundation-snapshot. When the hints player first reaches Foundation Establishment, prints one SNAP line (day, sect, gear,

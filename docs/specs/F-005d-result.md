@@ -72,3 +72,21 @@ Tool: `simulate_life.gd` now takes a 7th arg (sect contribution earned a year; t
 - Not modelled: stones on qi pills as well, Foundation/Core breakthrough pills bought with contribution (Azure sells the Foundation pill at 250), the Bog Lily, and the pill reserve GUIDE-135 would keep. Foundation age is frozen at 17 by the owner.
 
 Follow-ups: (1) If the owner wants Core "before ~80" to stay for the lucky quarter only, a 1400-a-year member breaks it (median 73): cap contribution qi pills (QA-150's 2-a-month hint) before GUIDE-135 is unblocked. (2) Measured with one seed; a 3-seed rerun would tighten the 600-row noise.
+
+## QA-283 (3 seeds), with a 2-a-month pill cap (SIM-194)
+
+`simulate_life.gd` takes a 9th argument, the most treasury qi pills a member buys per month (the member spends once a year, so 2 = 24 pills per yearly spend; 0 = no cap). Command: `simulate_life.gd -- 100 1.0 <seed> real 0 x <contribution> 4 <cap>`, seeds 1-3, 100 lives each, Azure member as in QA-283. Cells are the mean of the three seeds' median age (the three values in brackets).
+
+| Contribution a year | Pill cap | Core median age | Nascent median age | Qi from pills (to Core) | Old-age deaths per 100 |
+|---|---|---|---|---|---|
+| 0 | none | 99 (96/105/98) | 309 (273/327/327) | 0% | 10 |
+| 600 | none | 93 (99/92/90) | 313 (326/290/323) | 2.0% | 8 |
+| 1400 | none | 85 (73/89/93) | 286 (249/296/315) | 4.4% | 8 |
+| 600 | 2 a month | 98 (98/107/91) | 309 (314/330/285) | 1.2% | 9 |
+| 1400 | 2 a month | 98 (98/107/91) | 309 (314/330/285) | 1.2% | 9 |
+
+- The seed-1 numbers match QA-283 exactly; the 1400 row's median Core age is 85 over 3 seeds, not 73 (seed 1 was the luckiest). Without a cap a 1400-a-year member reaches Core ~14 years (14%) sooner than a 0-contribution one and Nascent ~23 years (7%) sooner; at 600 a year the gain is inside the seed noise (-6 years Core, +4 Nascent).
+- The cap makes 600 and 1400 identical, because 24 pills a year (10 qi each at 10 contribution) is already below what 600 buys: the cap is binding at both. With it, qi from pills falls to 1.2% and the Core median is within 1 year of the 0-contribution row (98 vs 99) in every seed's mean. So QA-150's 2-a-month hint removes the whole contribution speed-up before Nascent, not just the extra at 1400.
+- For the owner's GUIDE-135 question: an uncapped hint costs the "Core before ~80" rule only for a lucky quarter (median 85), while a 2-a-month cap keeps the median at ~98. A cap of 4 a month would sit between; not run.
+
+Follow-ups: a cap of 4 a month, if the owner wants a middle row.
