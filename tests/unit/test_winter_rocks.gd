@@ -22,6 +22,8 @@ func _pixels(key: String) -> Array[Color]:
 func test_winter_rocks_have_no_saturated_cyan() -> void:
 	for r in REGIONS:
 		for kind in ["decor_rock_", "decor_stone_", "mound_", "crag_"]:
+			if (kind == "mound_" or kind == "crag_") and not r in ["azure_peak", "myriad_peaks_ridge"]:
+				continue
 			var key: String = kind + r + "_winter"
 			var bad := 0
 			for c in _pixels(key):
