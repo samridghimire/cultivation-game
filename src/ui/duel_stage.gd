@@ -676,7 +676,7 @@ static func season_grass(base: Color, season: String) -> Color:
 		"Autumn":
 			return base.lerp(Color("8a7a3a"), 0.6)
 		"Spring":
-			return base.lerp(Color("6fae4a"), 0.35).lightened(0.06)
+			return base.lerp(Color("55873a"), 0.3)  # GFX-450: the map's darker spring green, not lime
 		"Winter":
 			return base.lerp(Color("dfe7ee"), 0.7)
 	return base
@@ -1599,12 +1599,14 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 
 
 ## GFX-339: pack prop sprite key for a foreground prop kind, "" when none.
-static func pack_prop_key(kind: String) -> String:
+static func pack_prop_key(kind: String, season: String = "") -> String:
 	if kind == "stump":  # GFX-402: the pack's "stump" is an orange-leafed bush that reads as a flame; the brown stump is drawn
 		return ""
 	if kind == "fence":  # GFX-399: the pack's palisade has orange tops that read as flames; draw plain brown pickets
 		return ""
 	var key := "backdrop_prop_" + kind
+	if season == "Winter" and Sprites.texture(key + "_winter") != null:  # GFX-450: dry grey-green ferns on snow, not lime
+		return key + "_winter"
 	return key if Sprites.texture(key) != null else ""
 
 
@@ -1616,7 +1618,7 @@ static func prop_tint(kind: String, ground: Color) -> Color:
 
 
 func _draw_prop(kind: String, at: Vector2, ground: Color, capped: bool = false, season: String = "") -> void:
-	var pack := pack_prop_key(kind)
+	var pack := pack_prop_key(kind, season)
 	if pack != "":
 		var ptex := Sprites.texture(pack)
 		var pz := prop_zoom(kind, float(ptex.get_height()), capped)

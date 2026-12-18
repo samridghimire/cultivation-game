@@ -518,6 +518,27 @@ func test_backdrop_pack_keys_gfx339() -> void:
 	assert_eq(DuelStage.pack_prop_key("stump"), "")  # GFX-402: the pack "stump" is an orange bush; the brown stump is drawn
 	assert_eq(DuelStage.pack_prop_key("fence"), "")  # GFX-399: the pack palisade has orange tops; flat brown pickets instead
 	assert_eq(DuelStage.pack_prop_key("lantern"), "")  # the pack has no standing lantern; stays procedural
+	assert_eq(DuelStage.pack_prop_key("ferns", "Winter"), "backdrop_prop_ferns_winter")  # GFX-450
+	assert_eq(DuelStage.pack_prop_key("ferns", "Spring"), "backdrop_prop_ferns")
+
+
+## GFX-450: the encounter/fight backdrop pieces keep to the map's darker greens: no lime (a very bright, yellow-green pixel).
+func test_backdrop_pieces_have_no_lime() -> void:
+	var keys: Array = ["backdrop_pines_tree_spring", "backdrop_pines_broad_spring", "backdrop_pines_tree_autumn", "backdrop_prop_ferns",
+		"backdrop_prop_ferns_winter", "backdrop_cave_mound", "backdrop_cave_mound_winter", "backdrop_ruins_wall", "backdrop_ruins_wall_winter"]
+	for key: String in keys:
+		var tex := Sprites.texture(key)
+		assert_true(tex != null, key)
+		if tex == null:
+			continue
+		var img := tex.get_image()
+		var lime := 0
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a > 0.5 and c.g > 0.62 and c.g > c.b * 2.2 and c.r > 0.45:
+					lime += 1
+		assert_eq(lime, 0, "%s has %d lime pixels" % [key, lime])
 
 
 func test_river_water_is_pack_tiles() -> void:  # GFX-353
