@@ -264,6 +264,9 @@ func test_fair_fight_line() -> void:
 	assert_eq(HUD.fair_fight_line(named), "Fair fight: Boar (80 in 100)")
 	var here: Array[Dictionary] = [{"text": "x", "chance": 0.99, "kind": "roamer", "enemy": "Wild Boar", "short": "Wild Boar roams here"}]
 	assert_eq(HUD.fair_fight_line(here), "Easy fight: Wild Boar roams here (99 in 100)")
+	# SIM-187: an in-season beast says why
+	var season: Array[Dictionary] = [{"text": "x", "chance": 0.92, "kind": "roamer", "enemy": "Den Wolf", "short": "Den Wolf (double den wolf pelts this winter)"}]
+	assert_eq(HUD.fair_fight_line(season), "Easy fight: Den Wolf (double den wolf pelts this winter, 92 in 100)")
 	var far: Array[Dictionary] = [{"text": "x", "chance": 0.99, "kind": "roamer", "enemy": "Wild Boar", "short": "Wild Boar in Withered Bone Marsh (6 days)", "days": 6}]
 	assert_eq(HUD.fair_fight_line(far), "Easy fight: Wild Boar in Withered Bone Marsh (6 days, 99 in 100)")
 

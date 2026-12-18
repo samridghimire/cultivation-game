@@ -10157,3 +10157,47 @@ func test_long_core_stage_goal_reads_rough_years() -> void:
 	c.qi = realm.qi_required(c.stage) - Cultivation.qi_per_day(c, data(), 1.0) * 15000.0
 	var text := Guidance._stage_goal_text(c, data(), "Reach X", c.realm_index, 1, 1.0, "", {})
 	assert_eq(text, "Reach X: meditate, about 42 years at ordinary qi")
+
+
+## SIM-187: the day (searched from `from`) a roamer of `region` is in season (or not) and its win chance passes `ok`.
+func _season_roamer_day(c: CharacterData, region: String, in_season: bool, wins: bool) -> int:
+	var d := data()
+	for t in range(0, 800):
+		for r in Wildlife.roamers(d, region, t, c.realm_index, {}):
+			var id := String(r["enemy"])
+			var ok := Combat.win_chance(c, d, d.enemies[id]) >= Guidance.FAIR_FIGHT_MIN_CHANCE
+			if Wildlife.in_season_now(d, region, id, t) == in_season and ok == wins:
+				return t
+	return -1
+
+
+## SIM-187: an in-season beast the player can win is named first with why, in its own region only.
+func test_in_season_roamer_is_named_with_its_spoils() -> void:
+	var c := _fighter()
+	c.sect = {}
+	var d := data()
+	var day := _season_roamer_day(c, "myriad_peaks_ridge", true, true)
+	assert_true(day >= 0, "a winnable in-season roamer exists on the Ridge")
+	var here := Guidance.fair_fights(c, d, {}, day, "myriad_peaks_ridge")
+	assert_eq(here[0]["kind"], "roamer")
+	assert_true(bool(here[0].get("season", false)))
+	assert_true(bool(here[0]["walkup"]))
+	var short := String(here[0]["short"])
+	assert_true(short.contains(" (double ") and short.contains(" this %s)" % Calendar.season_of(day).to_lower()), short)
+
+
+## SIM-187: out of season (or too strong) the old line stays.
+func test_out_of_season_roamer_keeps_the_plain_line() -> void:
+	var c := _fighter()
+	c.sect = {}
+	var d := data()
+	var day := _season_roamer_day(c, "myriad_peaks_ridge", false, true)
+	assert_true(day >= 0, "a winnable out-of-season roamer exists")
+	for f in Guidance.fair_fights(c, d, {}, day, "myriad_peaks_ridge"):
+		if f["kind"] == "roamer":
+			assert_false(bool(f.get("season", false)))
+			assert_eq(f["short"], "%s roams here" % f["enemy"])
+	var deadly := _season_roamer_day(c, "myriad_peaks_ridge", true, false)
+	if deadly >= 0:
+		for f in Guidance.fair_fights(c, d, {}, deadly, "myriad_peaks_ridge"):
+			assert_false(bool(f.get("season", false)))

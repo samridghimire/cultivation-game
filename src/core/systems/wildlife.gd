@@ -283,15 +283,19 @@ static func season_clause(data: GameData, region_id: String, day: int) -> String
 	var who := " and ".join(names)
 	if ids.size() > 2:
 		who = " and ".join(names) + " and more"
-	var spoils := "spoils"
-	if ids.size() == 1:
-		for item_id: Variant in data.enemies.get(ids[0], {}).get("rewards", {}).get("items", {}):
-			if String(item_id) == "spirit_stone":
-				continue
-			var item_name := String(data.items.get(String(item_id), {}).get("name", String(item_id)))
-			spoils = Text.plural(item_name, 2).to_lower()
-			break
+	var spoils := spoils_noun(data, ids[0]) if ids.size() == 1 else "spoils"
 	return "%s %s fat this %s in %s: double %s." % [who, "are", season, Exploration.region_name(data, region_id), spoils]
+
+
+## SIM-187: what an enemy's double spoils are called: its first non-stone reward item, plural and lower-case
+## ("mist wolf pelts"), or "spoils" when it drops no item.
+static func spoils_noun(data: GameData, enemy_id: String) -> String:
+	for item_id: Variant in data.enemies.get(enemy_id, {}).get("rewards", {}).get("items", {}):
+		if String(item_id) == "spirit_stone":
+			continue
+		var item_name := String(data.items.get(String(item_id), {}).get("name", String(item_id)))
+		return Text.plural(item_name, 2).to_lower()
+	return "spoils"
 
 
 static func flag_key(region_id: String, slot: int) -> String:

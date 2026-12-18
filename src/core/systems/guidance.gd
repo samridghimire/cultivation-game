@@ -9497,8 +9497,9 @@ static func _fair_fights_uncached(c: CharacterData, data: GameData, flags: Dicti
 			rated += 1
 			_rate_fight(found, c, data, Mentorship.spar_enemy(rival, data, c), "rival", "Challenge %s" % rival.name, 0, "Spar %s" % rival.name)
 	var roaming: Dictionary = {}
-	if found.size() < FAIR_FIGHTS_MAX and region_id != "" and rated < FAIR_FIGHT_MAX_RATED:
-		roaming = _roamer_fight(found, c, data, flags, today, region_id)
+	if region_id != "" and rated < FAIR_FIGHT_MAX_RATED:
+		# SIM-187: with the list already full, only the season's beast here (double spoils) may still join it
+		roaming = _roamer_fight(found, c, data, flags, today, region_id, found.size() >= FAIR_FIGHTS_MAX)
 		if not roaming.is_empty():
 			rated += 1
 	if found.size() < FAIR_FIGHTS_MAX and region_id != "":
@@ -10100,7 +10101,7 @@ static func hud_fight_order(entries: Array) -> Array:
 ## GUIDE-205: a beast that roams the current region today (walk up to it), else one that roams a region one
 ## route away, rated like any fair fight. Adds at most one "roamer" entry to `found` and returns {enemy_id: true}
 ## for the beast it names ({} when none). Wildlife.roamers is deterministic (no game rng).
-static func _roamer_fight(found: Array[Dictionary], c: CharacterData, data: GameData, flags: Dictionary, today: int, region_id: String) -> Dictionary:
+static func _roamer_fight(found: Array[Dictionary], c: CharacterData, data: GameData, flags: Dictionary, today: int, region_id: String, season_only: bool = false) -> Dictionary:
 	var spots: Array[Dictionary] = [{"region": region_id, "days": 0}]
 	for route: Dictionary in data.regions.get(region_id, {}).get("routes", []):
 		spots.append({"region": String(route.get("to", "")), "days": int(route.get("days", 1))})
@@ -10108,8 +10109,14 @@ static func _roamer_fight(found: Array[Dictionary], c: CharacterData, data: Game
 		var where := String(spot["region"])
 		if not data.regions.has(where):
 			continue
-		for r in Wildlife.roamers(data, where, today, c.realm_index, flags):
+		var beasts := Wildlife.roamers(data, where, today, c.realm_index, flags)
+		if int(spot["days"]) == 0:  # SIM-187: the season's beast (double spoils) is offered before the rest
+			beasts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				return Wildlife.in_season_now(data, where, String(a["enemy"]), today) and not Wildlife.in_season_now(data, where, String(b["enemy"]), today))
+		for r in beasts:
 			var enemy_id := String(r["enemy"])
+			if season_only and not (int(spot["days"]) == 0 and Wildlife.in_season_now(data, where, enemy_id, today)):
+				continue
 			var enemy: Dictionary = data.enemies.get(enemy_id, {})
 			if enemy.is_empty() or Combat.win_chance(c, data, enemy) < FAIR_FIGHT_MIN_CHANCE:
 				continue
@@ -10119,7 +10126,15 @@ static func _roamer_fight(found: Array[Dictionary], c: CharacterData, data: Game
 			if int(spot["days"]) > 0:
 				label = "A %s roams %s today, %s away" % [name, _region_name(data, where), Calendar.format_duration(int(spot["days"]))]
 				short = "%s in %s (%s)" % [name, _region_name(data, where), Calendar.format_duration(int(spot["days"]))]
+			var in_season := int(spot["days"]) == 0 and Wildlife.in_season_now(data, where, enemy_id, today)
+			if in_season:
+				var why := "double %s this %s" % [Wildlife.spoils_noun(data, enemy_id), Calendar.season_of(today).to_lower()]
+				label = "A %s roams here today (%s), walk up to it" % [name, why]
+				short = "%s (%s)" % [name, why]
+			var before := found.size()
 			_rate_fight(found, c, data, enemy, "roamer", label, 0, short, int(spot["days"]), name + (" roams here today" if int(spot["days"]) == 0 else " in %s, %s away" % [_region_name(data, where), Calendar.format_duration(int(spot["days"]))]))
+			if in_season and found.size() > before:
+				found[before]["season"] = true
 			return {enemy_id: true}
 	return {}
 
@@ -10189,6 +10204,9 @@ static func fair_fight_before(a: Dictionary, b: Dictionary) -> bool:
 	# GUIDE-215: the nearest fight first (travel days from here).
 	if int(a.get("days", 0)) != int(b.get("days", 0)):
 		return int(a.get("days", 0)) < int(b.get("days", 0))
+	# SIM-187: the in-season beast here (double spoils) leads the same-distance fights.
+	if bool(a.get("season", false)) != bool(b.get("season", false)):
+		return bool(a.get("season", false))
 	var a_easy := float(a["chance"]) >= EASY_FIGHT_CHANCE
 	var b_easy := float(b["chance"]) >= EASY_FIGHT_CHANCE
 	if a_easy != b_easy:
@@ -10207,7 +10225,7 @@ static func _rate_fight(found: Array[Dictionary], c: CharacterData, data: GameDa
 	var chance := Combat.win_chance_at_least(c, data, enemy, FAIR_FIGHT_MIN_CHANCE, Combat.RATING_SAMPLES, fair_quick_margin)
 	if chance < FAIR_FIGHT_MIN_CHANCE:
 		return
-	found.append({"text": fight_text({"chance": chance}, label), "chance": chance, "kind": kind, "enemy": String(enemy.get("name", "")), "stones": stones, "short": short, "days": days, "walkup": kind == "roamer" and short.ends_with("roams here"), "enemy_id": String(enemy.get("id", "")), "worth": spoils_worth(data, enemy), "label": label, "phrase": phrase})
+	found.append({"text": fight_text({"chance": chance}, label), "chance": chance, "kind": kind, "enemy": String(enemy.get("name", "")), "stones": stones, "short": short, "days": days, "walkup": kind == "roamer" and days == 0, "enemy_id": String(enemy.get("id", "")), "worth": spoils_worth(data, enemy), "label": label, "phrase": phrase})
 
 
 ## GUIDE-276: an Even fight (FAIR_FIGHT_MIN_CHANCE <= chance < EASY_FIGHT_CHANCE) gets "prep", one short clause
