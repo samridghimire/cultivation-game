@@ -1709,6 +1709,8 @@ static func opaque_rows(tex: Texture2D) -> Rect2:
 	if _opaque_rows_cache.has(tex):
 		return _opaque_rows_cache[tex]
 	var img := tex.get_image()
+	if img == null:  # [REVIEW] a texture with no readable image keeps its full rect
+		return Rect2(Vector2.ZERO, tex.get_size())
 	var top := -1
 	var bottom := -1
 	for y in img.get_height():

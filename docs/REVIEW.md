@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 88e29c03
+Last reviewed commit: e337c960
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-17 (reviewer, 3rd run): reviewed 40104bc8..74053324 (QA-281, SIM-167, SIM-175, GFX-437, QA-282, C-512, GFX-435,
-  GFX-434, SIM-180, C-513; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets
-  (GFX-435 re-points sprites.json at the existing Villager3 sheet); no SAVE_VERSION change.
-  - Fixed: `InventoryScreen.qi_worth_line` (inventory, shop and mission board) used the item's unscaled qi, so from
-    Foundation on a pill read "worth" ~40x its real meditation days, and "Only N of its M qi fit" mixed scaled and unscaled
-    numbers. Now scaled by `fixed_qi` and printed with `Text.qi_amount`; Foundation test added.
-  - Fixed: SIM-180 kept `%d` in guidance's mission pay (`_mission_extra_pay`: a 30-qi mission reward is 0.75 at Foundation,
-    so the clause vanished) and the "Use your pill: N qi at once" hint (1.25 read "1"). Both use `Text.qi_amount` now.
-  - Checked: QA-282 nourish cost goes through `fixed_qi` (min 0.1), all callers updated. SIM-167's long-goal clause only runs
-    when GUIDE-201 gives none. C-512's new Core bounties are Core-gated, foes exist; the Foundation sword madman's 3% entry
-    odds are already C-514. C-513 lowers Blood Lotus/Pavilion gear contribution only. GFX-437's flank skip, GFX-434's bed
-    tones are draw-only. GFX renders not re-viewed by me.
-  - Balance: C-513 skipped `balance.sh --check` (the hints member may buy gear sooner); not re-run by me, planner to schedule.
-  - Notes (not filed): SIM-167's `test_long_core_goal_names_better_qi_spot` final assert (`ends_with(clause) or
-    contains("about")`) is always true. Meditation-qi `%d` posts (cultivate, log_fold, respawn) remain, whole by design.
 - 2026-12-17 (reviewer, 4th run): reviewed 74053324..f21c8ffc (GFX-438, WU-728, SIM-172, WU-729, SIM-183, GFX-439,
   GFX-440, SIM-177, SIM-184, GFX-441, C-514, WU-730; [PLAN]/[REVIEW] skipped). Main green (5841 passed). No
   BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change.
@@ -68,4 +53,16 @@ Last reviewed commit: 88e29c03
     to LOW_ARTIFACT_LIVES (floor 0.9) a board kept the 0.7-floor "fair at" stage. Key now includes the floor; test added.
   - Notes (not filed): C-518 skipped `balance.sh --check` (more in-season beasts may move the economy sim); SIM-197's
     bounty/mission shots not re-rendered. GFX renders not re-viewed by me.
+  - Filed: nothing new.
+- 2026-12-18 (reviewer, 4th run): reviewed 88e29c03..e337c960 (C-519, SIM-194, WU-735, SIM-196, WU-737, GFX-452,
+  SIM-199, C-521, SIM-200, WU-739, GFX-455; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
+  no new binary assets (GFX-452/455, C-521 recolour or map existing pack sheets); no SAVE_VERSION change.
+  - Checked: SIM-199's art+gear lever skips multi-art groups with gear, and an unequippable piece can't pass where the bare
+    art already failed. lagging_arts drops activated arts while the bounty art lever (SIM-196) keeps them, which is fine.
+    SIM-194's pill cap is per yearly spend call (cap*12). WU-739's compact_goal strip matches guidance.gd's report text
+    exactly; WU-735's extra tries keep the clamp. WU-737 hides Recharge at full lives.
+  - Fixed: GFX-455's DuelStage.opaque_rows called get_image() with no null check; a texture with no readable image
+    now keeps its full rect instead of crashing the fight stage.
+  - Notes (not filed): GFX-452 sets ForagePickup._no_snow (a private var) from world.gd; WU-735/GFX-452/C-521 took no
+    shots. SIM-199's typical_level vs combat_balance Lv 5 mismatch is in its own Follow-ups. GFX renders not re-viewed by me.
   - Filed: nothing new.

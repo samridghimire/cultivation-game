@@ -3548,3 +3548,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     it. Not re-run by me.
   - Notes (not filed): the "+%d qi" sites in time_skip.gd, sect_card.gd, delve_card.gd and guidance's pill gain_text still
     truncate; they sum many days or show pill gains in hints, so fractions are rarer there. GFX renders not re-viewed by me.
+- 2026-12-17 (reviewer, 3rd run): reviewed 40104bc8..74053324 (QA-281, SIM-167, SIM-175, GFX-437, QA-282, C-512, GFX-435,
+  GFX-434, SIM-180, C-513; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets
+  (GFX-435 re-points sprites.json at the existing Villager3 sheet); no SAVE_VERSION change.
+  - Fixed: `InventoryScreen.qi_worth_line` (inventory, shop and mission board) used the item's unscaled qi, so from
+    Foundation on a pill read "worth" ~40x its real meditation days, and "Only N of its M qi fit" mixed scaled and unscaled
+    numbers. Now scaled by `fixed_qi` and printed with `Text.qi_amount`; Foundation test added.
+  - Fixed: SIM-180 kept `%d` in guidance's mission pay (`_mission_extra_pay`: a 30-qi mission reward is 0.75 at Foundation,
+    so the clause vanished) and the "Use your pill: N qi at once" hint (1.25 read "1"). Both use `Text.qi_amount` now.
+  - Checked: QA-282 nourish cost goes through `fixed_qi` (min 0.1), all callers updated. SIM-167's long-goal clause only runs
+    when GUIDE-201 gives none. C-512's new Core bounties are Core-gated, foes exist; the Foundation sword madman's 3% entry
+    odds are already C-514. C-513 lowers Blood Lotus/Pavilion gear contribution only. GFX-437's flank skip, GFX-434's bed
+    tones are draw-only. GFX renders not re-viewed by me.
+  - Balance: C-513 skipped `balance.sh --check` (the hints member may buy gear sooner); not re-run by me, planner to schedule.
+  - Notes (not filed): SIM-167's `test_long_core_goal_names_better_qi_spot` final assert (`ends_with(clause) or
+    contains("about")`) is always true. Meditation-qi `%d` posts (cultivate, log_fold, respawn) remain, whole by design.
