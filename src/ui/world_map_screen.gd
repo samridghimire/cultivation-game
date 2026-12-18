@@ -40,6 +40,7 @@ const MARK_COLORS := {
 var _canvas: Control
 var _name: Label
 var _info: Label
+var details_scroll: ScrollContainer  ## WU-731
 var _description: Label
 var _hint_note: Label
 var _sect_note: Label  ## WU-607: "Home of <sect>" / "Report at <hall>"
@@ -83,10 +84,15 @@ func _init() -> void:
 
 	# The details scroll so long region notes never push the screen past a
 	# Steam Deck's height.
-	var details_scroll := ScrollContainer.new()
-	details_scroll.custom_minimum_size = Vector2(340, CANVAS_SIZE.y)
+	details_scroll = ScrollContainer.new()
+	details_scroll.name = "DetailsScroll"
+	details_scroll.custom_minimum_size = Vector2(340, CANVAS_SIZE.y - 22)
 	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	columns.add_child(details_scroll)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 4)
+	columns.add_child(right)
+	right.add_child(details_scroll)
+	right.add_child(UIStyle.label("[PgUp/PgDn] or right stick: scroll", 14, Color(0.6, 0.6, 0.6)))
 	var details := VBoxContainer.new()
 	details.custom_minimum_size = Vector2(320, 0)
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -102,8 +108,8 @@ func _init() -> void:
 	details.add_child(_sect_note)
 	_description = _wrapped(UIStyle.label("", 16))
 	details.add_child(_description)
+	_you = _block(details, "You here", Color(0.85, 0.85, 0.85))  # WU-731: shops run long, so they come last
 	_today = _block(details, "Today", Color(0.8, 0.9, 0.8))
-	_you = _block(details, "You here", Color(0.85, 0.85, 0.85))
 	_shops = _block(details, "Shops", Color(0.85, 0.85, 0.85))
 	_places = _block(details, "Places", Color(0.85, 0.85, 0.85))
 	_foes = RichTextLabel.new()
@@ -193,6 +199,14 @@ func _wrapped(l: Label) -> Label:
 	return l
 
 
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	var dir := Input.get_axis("scroll_up", "scroll_down")
+	if dir != 0.0:
+		details_scroll.scroll_vertical += int(dir * 600.0 * delta)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -204,6 +218,7 @@ func open() -> void:
 	_hint_region = _read_hint_region()
 	_goal_region = goal_region_for(GameState.player, GameState.data, GameState.world_flags, GameClock.total_days)
 	_rebuild()
+	details_scroll.scroll_vertical = 0
 	visible = true
 	_focus_selected.call_deferred()
 
@@ -1015,6 +1030,7 @@ static func _route_gated(data: GameData, a: String, b: String) -> bool:
 
 func _select(region_id: String) -> void:
 	_selected = region_id
+	details_scroll.scroll_vertical = 0
 	for b in _canvas.get_children():
 		if b is Button:
 			b.set_pressed_no_signal(b.name == region_id)

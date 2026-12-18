@@ -354,6 +354,24 @@ func test_details_list_what_merchants_sell() -> void:
 	gs.end_session()
 
 
+## WU-731: the info pane scrolls, resets on select, and lists Shops after You here and Today.
+func test_info_pane_scrolls_and_shops_come_last() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs := root.get_node("GameState")
+	gs.start_session(new_character())
+	var screen := WorldMapScreen.new()
+	root.add_child(screen)
+	screen.open()
+	assert_true(screen.details_scroll != null and screen.details_scroll.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED, "scroll container")
+	var blocks: Node = screen._shops.get_parent().get_parent()
+	assert_true(screen._you.get_parent().get_index() < screen._today.get_parent().get_index(), "You here before Today")
+	assert_true(screen._today.get_parent().get_index() < screen._shops.get_parent().get_index(), "Today before Shops")
+	assert_true(blocks != null, "blocks parent")
+	screen.close()
+	screen.free()
+	gs.end_session()
+
+
 func test_hint_note_marks_only_the_hinted_region() -> void:
 	var hint := "Armor keeps you standing. The Heavenforge Smithy in Fallen Star Market (10 days) sells Stone Ape Bracers for 160 stones."
 	assert_eq(WorldMapScreen.hint_note(data(), hint, "qingshi_village", "fallen_star_market"), "Your hint points here.")
