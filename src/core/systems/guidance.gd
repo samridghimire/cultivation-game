@@ -1495,6 +1495,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var art_lag := art_lag_hint(c, data)  # SIM-199: above friend, easy-fight and season lines
 	if art_lag != "":
 		out.append(art_lag)
+	var armour_line := armour_before_foundation_hint(c, data, region_id)  # SIM-201: below the art-lag line
+	if armour_line != "":
+		out.append(armour_line)
 	var home_call := ""
 	var hall_season := ""  # GUIDE-345
 	var sit := ""
@@ -6231,6 +6234,29 @@ static func art_lag_hint(c: CharacterData, data: GameData) -> String:
 	if rows.size() > 1:
 		line += " %s lags too." % data.techniques[String(rows[1]["id"])].name
 	return line
+
+
+## SIM-201: in the last two Qi Refining layers with no armour worn, "Before Foundation: save for an Iron Scale Armor
+## (80 stones here; you have 37)." (or "buy" once affordable), naming the cheapest armour sold in `region_id`. "" otherwise.
+static func armour_before_foundation_hint(c: CharacterData, data: GameData, region_id: String) -> String:
+	if c.realm_index != THIN_DEFENCE_REALM - 1 or region_id == "":
+		return ""
+	if c.stage < data.realms[c.realm_index].stage_names.size() - 2 or String(c.equipment.get("armor", "")) != "":
+		return ""
+	var best := ""
+	var best_price := 0
+	for item_id: String in data.items:
+		if Equipment.slot_of(data, item_id) != "armor" or merchant_selling(data, region_id, item_id) == "":
+			continue
+		var price := merchant_price(c, data, region_id, item_id)
+		if best == "" or price < best_price or (price == best_price and Equipment.defense_of(data, item_id) > Equipment.defense_of(data, best)):
+			best = item_id
+			best_price = price
+	if best == "":
+		return ""
+	var name := String(data.items[best].name)
+	var stones := c.item_count("spirit_stone")
+	return "Before Foundation: %s %s %s (%d stones here; you have %d)." % ["buy" if stones >= best_price else "save for", "an" if name.substr(0, 1).to_lower() in "aeiou" else "a", name, best_price, stones]
 
 
 ## SIM-190: the bounty win chance a hunt must reach for `bounty_lever` to count it "suits you" (Risky or better).

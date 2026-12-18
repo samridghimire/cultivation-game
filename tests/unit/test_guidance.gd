@@ -10240,3 +10240,30 @@ func test_sect_rank_goal_hint_names_the_trial() -> void:
 	short.realm_index = 1
 	assert_eq(Guidance.sect_rank_goal_hint(short, d), "Sect: reach Foundation Establishment for Rank 2 (Core Disciple)")
 	assert_eq(Guidance.sect_rank_goal_hint(new_character(), d, {}, "azure_peak"), "")
+
+
+func test_armour_before_foundation_hint() -> void:
+	var c := _fresh()
+	var d := data()
+	c.realm_index = 1
+	c.equipment = {}
+	c.stage = d.realms[1].stage_names.size() - 1
+	var region := ""
+	var line := ""
+	for r: String in d.regions:
+		line = Guidance.armour_before_foundation_hint(c, d, r)
+		if line != "":
+			region = r
+			break
+	assert_true(line.begins_with("Before Foundation: "), line)
+	var stones := c.item_count("spirit_stone")
+	assert_true(line.contains("save for") and line.ends_with("you have %d)." % stones), line)
+	c.add_item("spirit_stone", 2000)
+	var rich := Guidance.armour_before_foundation_hint(c, d, region)
+	assert_true(rich.begins_with("Before Foundation: buy "), rich)
+	c.stage = 0
+	assert_eq(Guidance.armour_before_foundation_hint(c, d, region), "", "early layers")
+	c.stage = d.realms[1].stage_names.size() - 2
+	assert_true(Guidance.armour_before_foundation_hint(c, d, region) != "", "second-to-last layer")
+	c.equipment["armor"] = "padded_jacket"
+	assert_eq(Guidance.armour_before_foundation_hint(c, d, region), "", "already worn")
