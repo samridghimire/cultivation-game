@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-17 19:10
+- 10 landed since 13:10 (GFX-434, GFX-435, C-513, SIM-180, GFX-438, WU-728, SIM-172, WU-729, SIM-183, GFX-439).
+  Reviewer last at 74053324 (green, fixed scaled qi in worth lines). P0 reviewer table empty.
+- Planner shots: WU-729's odds colours do not render (WU-730); "nothing suits you" row long and doubled "(5x qi) (x5.0)"
+  (SIM-184 rough durations); map info pane overflows (WU-731); Misty/Qingshi Autumn still Summer green (GFX-441);
+  marsh tufts bright, Azure pebble confetti (GFX-442, GFX-443). The screens shot's combat_report is a stub (same hp
+  every round), not a bug.
+- New: SIM-184 (spec), SIM-185; WU-730, GFX-441 (spec), GFX-442, WU-731, GFX-443; C-516 (spec); QA-284 (spec: C-513
+  balance check + plate tests at 1280x800). Systems has 5 ready tasks; add one next run if SIM-179/184 land.
+
 ## Planner 2026-12-17 13:10
 - 12 landed since 07:10 (GFX-432, C-510, SIM-176, GFX-433, SIM-178, GFX-436, QA-281, SIM-167, SIM-175, GFX-437,
   QA-282, C-512). Reviewer last at 40104bc8 (green); QA-282 filed and landed. P0 reviewer table empty.

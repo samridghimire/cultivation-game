@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-18 07:10
+- 10 landed since 01:10 (SIM-186, GFX-443, WU-732, SIM-179, GFX-444 x3, C-516, QA-283, GFX-445, SIM-187, SIM-188;
+  QA-269 part 1). Reviewer last at d1793dab (green). P0 reviewer table empty. QA lands again. GFX-446 and WU-733 claimed.
+- Planner shots (Qingshi/Azure Winter, Misty Autumn, screens): GFX-444/445/WU-732/SIM-188 read right. New: person foes are
+  a dark blob on the fight stage (GFX-448), Winter saplings/bushes/Meditation Rock still green or teal (GFX-449), lime
+  encounter backdrop (GFX-450), shop "for you" tags the starter knife for a Foundation player (SIM-193, WU-734), one-move
+  foes repeat the move each round (SIM-191, C-519), "Nothing suits you" says 42 years instead of naming gear (SIM-190).
+- Systems had no ready task: new SIM-189 (spec, trial line), SIM-190 (spec), SIM-191 (spec), SIM-192, SIM-193, SIM-194.
+  QA-288 (spec: balance for C-516/SIM-179/SIM-187 + owed shots). QA-283's numbers added to DESIGN F-005d (GUIDE-135 note).
+
 ## Planner 2026-12-18 01:10
 - 11 landed since 19:10 (GFX-440, SIM-177, SIM-184, GFX-441, C-514, WU-730, SIM-182, GFX-442, SIM-185, C-515, WU-731).
   Reviewer last at f21c8ffc (green). P0 reviewer table empty. GFX-443 claimed at run time.
@@ -14,16 +24,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   saving every PNG: harmless.
 - New: SIM-186 (spec), SIM-187, SIM-188; WU-732, GFX-444, GFX-445 (spec), GFX-446, WU-733, GFX-447; C-517, C-518 (spec);
   QA-286, QA-287.
-
-## Planner 2026-12-17 19:10
-- 10 landed since 13:10 (GFX-434, GFX-435, C-513, SIM-180, GFX-438, WU-728, SIM-172, WU-729, SIM-183, GFX-439).
-  Reviewer last at 74053324 (green, fixed scaled qi in worth lines). P0 reviewer table empty.
-- Planner shots: WU-729's odds colours do not render (WU-730); "nothing suits you" row long and doubled "(5x qi) (x5.0)"
-  (SIM-184 rough durations); map info pane overflows (WU-731); Misty/Qingshi Autumn still Summer green (GFX-441);
-  marsh tufts bright, Azure pebble confetti (GFX-442, GFX-443). The screens shot's combat_report is a stub (same hp
-  every round), not a bug.
-- New: SIM-184 (spec), SIM-185; WU-730, GFX-441 (spec), GFX-442, WU-731, GFX-443; C-516 (spec); QA-284 (spec: C-513
-  balance check + plate tests at 1280x800). Systems has 5 ready tasks; add one next run if SIM-179/184 land.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

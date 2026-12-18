@@ -6,6 +6,16 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-17 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| QA-281 | qa | Baseline refreshed (stale since SIM-173); diffs explained as F-005d pacing, C-511 outings and per-seed noise; no regression. |
+| GFX-436 | world-ui | The marsh boardwalk bends, has broken spans with water showing and a third plank tone; GroundCache 21. Faint Winter pilings -> GFX-440. |
+| SIM-178 | systems | The hints sim works a shown mission/rank line before the reach goal: Azure contribution a year 70 -> 610-1375. Plateau at month 6-7 -> SIM-179. |
+| GFX-433 | world-ui | Winter fight backdrop pines recoloured frosted dark green (no lime). Other regions' Winter stages -> GFX-440. |
+| SIM-176 | systems | Realm `fixed_qi_scale` (Foundation 0.025, Core 0.0267) scales every fixed qi gain/cost; hints use the scaled value. Owed life/sect numbers -> QA-283; "+%d qi" leftovers -> SIM-180. |
+| C-510 | content | Four Core-gated once-only seasonal encounters (ridge Spring, Azure Summer, market Autumn, ridge Winter). |
+| GFX-432 | world-ui | Qingshi grass in seeded clumps (`map.decor.grass_clump`), Spring/Summer tufts darker; GroundCache 20. Other regions still spray lime tufts -> GFX-438. |
+| GFX-430 | world-ui | Orchid Terraces: flat seasonal beds with dark risers; Cloud-Sword Cave a cliff-block mouth. Qingshi Herb Slope terraces -> GFX-434. |
+| QA-280 | systems | Heavenly Core 40 / Nascent 104, Pseudo Core 146 (20/100 old-age deaths); a stones-on-pills life is ~7% faster. The sect-contribution pill player was not modelled -> SIM-176. |
+| WU-727 | world-ui | "~1 year (57 years left)"; `Text.count_of` plurals on the sheet, shop, journal, mission board, techniques, map, commissions. |
 | C-511 | content | Sect outings now lie in Autumn (Azure/Pavilion days 185-235, Blood Sea 215-265); `Sects.validate_outings`. Baseline diff -> QA-281. |
 | SIM-173 | systems | The mission-board work line takes the card's second slot; members hold 255-820 contribution after a year. Seed 3 never works -> SIM-178; Blood Lotus gear prices -> C-513. |
 | SIM-174 | systems | The Foundation-year sim counts sect spars apart; every rated fight ends won, lost or fled. |

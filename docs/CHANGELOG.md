@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-18 [SIM-188] The screens screenshot shows a real fight, so the fight report can be checked by eye.
+- 2026-12-18 [SIM-187] The "Easy fight" hint points at the season's fat beast when you can win, and says what it doubles.
+- 2026-12-18 [GFX-445] Grass tufts turn straw in Autumn and frost-pale in Winter.
+- 2026-12-18 [QA-283] Life sim for sect members: spending contribution on qi pills brings Core a little sooner (median 96 -> 73 at 1400 a year).
+- 2026-12-18 [C-516] Blood Lotus and the Pavilion sell a first grade-3 piece of gear a new Foundation member can earn.
+- 2026-12-18 [GFX-444] Winter rocks and crags look like grey stone under snow; bare trees are grey-brown, not crimson.
+- 2026-12-18 [SIM-179] A sect member always sees the next thing to earn toward, including what else the next rank needs.
+- 2026-12-18 [WU-732] Bounty rows say "Deadly" once and read in one clear shape.
+- 2026-12-18 [GFX-443] Azure Peak's meadow loses its pebble confetti; ledges and boulders sit by the cliffs and stream.
+- 2026-12-18 [SIM-186] The season's beast line says what it means: "Den Wolves are fat this winter: double mist wolf pelts."
+- 2026-12-18 [QA-269] Test: the friend's gift offer can name a festival-stall-only item.
 - 2026-12-18 [WU-731] The world map's info pane scrolls, so long shop lists no longer cut off.
 - 2026-12-18 [C-515] Storm wildcats roam Misty Forest's wilds for Core cultivators.
 - 2026-12-17 [SIM-185] A Core cultivator's stage goal reads in rough years, like the Foundation one.
