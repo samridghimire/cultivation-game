@@ -21,7 +21,7 @@ func _pixels(key: String) -> Array[Color]:
 
 func test_winter_rocks_have_no_saturated_cyan() -> void:
 	for r in REGIONS:
-		for kind in ["decor_rock_", "decor_stone_"]:
+		for kind in ["decor_rock_", "decor_stone_", "mound_", "crag_"]:
 			var key: String = kind + r + "_winter"
 			var bad := 0
 			for c in _pixels(key):
