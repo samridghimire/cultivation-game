@@ -295,7 +295,16 @@ func close() -> void:
 func item_ids() -> Array:
 	if _selling:
 		return Items.buyback_ids(GameState.player, GameState.data, _stock_tags, _buy_tags)
-	return Items.shop_order(GameState.player, GameState.data, _stock_ids(), _hinted, Array(GameState.buy_hints.get(GameState.current_region, [])))
+	var stock := _stock_ids()
+	return Items.shop_order(GameState.player, GameState.data, stock, _hinted, Array(GameState.buy_hints.get(GameState.current_region, [])), _buy_prices(stock))
+
+
+## WU-734: what each stocked item costs you today (discounts and market moves included), so "for you" means affordable at that price.
+func _buy_prices(ids: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for id: Variant in ids:
+		out[String(id)] = unit_price(GameState.player, GameState.data, String(id), false, _faction, GameState.buy_multiplier(String(id)), GameState.price_season())
+	return out
 
 
 ## Today's Buy-tab stock in price order, before WU-532's "for you first" ordering.
@@ -588,7 +597,7 @@ func _rebuild() -> void:
 			empty = "You have nothing this merchant wants." if _selling else "Nothing for sale."
 		_list.add_child(UIStyle.label(empty, 16, Color(0.7, 0.7, 0.7)))
 	var wanted := GameState.market_wanted() if _selling else {}
-	var for_you := [] if _selling else Items.for_you_ids(p, data, ids, _hinted)
+	var for_you := [] if _selling else Items.for_you_ids(p, data, ids, _hinted, _buy_prices(ids))
 	for item_id in ids:
 		var price := unit_price(p, data, item_id, _selling, _faction, GameState.buy_multiplier(item_id), GameState.price_season(), float(wanted["mult"]) if not wanted.is_empty() and String(wanted["item"]) == item_id and int(wanted["left"]) > 0 else (GameState.market_flood_mult(item_id) if _selling else 1.0))
 		var label: String = data.items[item_id]["name"]

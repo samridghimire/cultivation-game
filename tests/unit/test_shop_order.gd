@@ -113,3 +113,14 @@ func test_best_for_you_poor_player_and_no_upgrade() -> void:
 	assert_eq(Equipment.best_for_you(c, data(), ids, 5), {})
 	c.equipment["weapon"] = "iron_sword"
 	assert_eq(Equipment.best_for_you(c, data(), ids, 1000), {})
+
+
+## WU-734: a discounted price makes a dearer upgrade "for you"; the base price would not.
+func test_for_you_uses_the_prices_you_pay() -> void:
+	var c := new_character()
+	var ids := ["wooden_practice_sword", "iron_sword"]
+	var base := int(data().items["iron_sword"]["price"])
+	c.inventory["spirit_stone"] = base - 1
+	assert_eq(Items.for_you_ids(c, data(), ids, ""), ["wooden_practice_sword"])
+	assert_eq(Items.for_you_ids(c, data(), ids, "", {"iron_sword": base - 1}), ["iron_sword"])
+	assert_eq(Items.shop_order(c, data(), ids, "", [], {"iron_sword": base - 1})[0], "iron_sword")
