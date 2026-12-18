@@ -4,6 +4,7 @@ extends SceneTree
 ## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 \
 ##     --resolution 1280x800 -s res://tests/sim/screenshot_screens.gd
 ## PNGs go to user://screenshots/screens/<name>.png (OUT_DIR). Never writes saves.
+## SIM-192: the default mid-game character wears an Iron Sword and Iron Scale Armor with half its stage's qi; `-- --bare` restores the empty slots and 0 qi.
 ## GFX-343: `-- --fight-look=cave` (or ruins, reeds, river...) also sets the explore place's look for the encounter card (encounter_<id>_<look>.png).
 ## WU-720: `-- --injury=<id>` (default damaged_meridians) sets the injury of the treasury_cure_<size> shot (cure tag + cure-first sort).
 ## GFX-440: add `-- --season=Winter` to start the fight-region shots on that season.
@@ -297,6 +298,12 @@ func _start() -> void:
 	for k in mini(4, techs.size()):
 		Techniques.learn(c, gs.data, techs[k])
 	gs.join_sect("azure_cloud_sect")
+	# SIM-192: a member at this stage owns a weapon and armour and holds some qi; `-- --bare` keeps the empty slots and 0 qi.
+	if not OS.get_cmdline_user_args().has("--bare"):
+		for gear_id: String in ["iron_sword", "iron_scale_armor"]:
+			c.add_item(gear_id, 1)
+			Equipment.equip(c, gs.data, gear_id)
+		c.qi = gs.data.realms[c.realm_index].qi_required(c.stage) * 0.5
 	for injury_id: String in gs.data.injuries:
 		Injuries.inflict(c, gs.data, injury_id)
 		break
