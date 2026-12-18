@@ -39,3 +39,17 @@ func test_winter_dead_trees_have_no_red() -> void:
 			if c.r > c.g * 1.35 and c.r > c.b * 1.35 and c.r > 0.3:
 				bad += 1
 		assert_eq(bad, 0, key + " has no red-dominant pixels")
+
+
+## GFX-449: Winter bushes (decor_grass) and the Meditation Rock have no cyan-dominant pixel (b > r+40 and g > r+40).
+func test_winter_bushes_and_meditation_rock_have_no_cyan() -> void:
+	var keys: Array[String] = ["place_meditation_rock_qingshi_village_winter"]
+	for r in ["qingshi_village", "misty_forest", "withered_bone_marsh", "azure_peak", "myriad_peaks_ridge", "fallen_star_market"]:
+		keys.append("decor_grass_" + r + "_winter")
+		keys.append("decor_flower_" + r + "_winter")
+	for key in keys:
+		var bad := 0
+		for c in _pixels(key):
+			if c.b > c.r + 40.0 / 255.0 and c.g > c.r + 40.0 / 255.0:
+				bad += 1
+		assert_eq(bad, 0, key + " has no cyan-dominant pixels")
