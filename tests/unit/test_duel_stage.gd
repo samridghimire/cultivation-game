@@ -724,3 +724,18 @@ func test_far_roofs_have_depth() -> void:
 func test_hedge_snow_line() -> void:
 	assert_true(DuelStage.snow_caps_hedge("Winter"))
 	assert_false(DuelStage.snow_caps_hedge("Autumn"))
+
+
+## GFX-455: pine pieces stand on their trunks (opaque rows only) and Summer crowns use the darker greens.
+func test_pines_stand_on_horizon_gfx455() -> void:
+	for key in ["backdrop_pines_tree_summer", "backdrop_pines_broad_summer", "backdrop_pines_tree_spring"]:
+		var tex := Sprites.texture(key)
+		var r := DuelStage.opaque_rows(tex)
+		assert_true(r.size.y >= 1.0 and r.size.y <= float(tex.get_height()), key)
+		var img := tex.get_image()
+		var bottom_opaque := false
+		for x in img.get_width():
+			if img.get_pixel(x, int(r.end.y) - 1).a > 0.1:
+				bottom_opaque = true
+		assert_true(bottom_opaque, key + " last row has pixels")
+	assert_true(Sprites.texture("backdrop_pines_tree_summer").get_image().get_data() == Sprites.texture("backdrop_pines_tree_spring").get_image().get_data(), "summer shares the darker greens")

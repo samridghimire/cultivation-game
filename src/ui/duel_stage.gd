@@ -789,6 +789,8 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 		draw_rect(Rect2(0.0, horizon - 5.0, size.x, 5.0), hedge)
 		if snow_caps_hedge(gseason):
 			draw_rect(Rect2(0.0, horizon - 6.0, size.x, 2.0), snow)
+	if kind == "pines":  # GFX-455: a dark grass line along the horizon, so no sky shows between trunks
+		draw_rect(Rect2(0.0, horizon - 4.0, size.x, 4.0), col.darkened(0.1))
 	if kind == "street":
 		_draw_street_far(layers["near"], horizon, haze, col)
 	var piece_i := -1
@@ -1611,13 +1613,42 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	if kind == "roofs" or kind == "ruins":  # these pieces' x is their left edge
 		x += w * 0.5
 	var back_y := horizon - 5.0 if piece.get("back", false) else horizon
+	var src := Rect2(Vector2.ZERO, tex.get_size())
+	if kind == "pines":  # GFX-455: trunks reach the horizon (no empty rows under them) and crowns fit inside the frame
+		src = opaque_rows(tex)
+		var avail := maxf(8.0, back_y - 2.0)
+		z = minf(z, avail / maxf(1.0, src.size.y))
+		tw = tex.get_width() * z
+		th = src.size.y * z
 	if kind == "roofs":  # GFX-421: a back line above the hedge, so the village sits behind the fighters' ground
 		back_y = far_roof_base(horizon)
-	draw_texture_rect(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), false, tint)
+	draw_texture_rect_region(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), src, tint) if kind == "pines" else \
+		draw_texture_rect(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), false, tint)
 	if kind == "pines" and snow_caps_hedge(gseason):  # GFX-428: a 1-2 px light top on the dark frosted crowns
 		var cap_w := maxf(2.0, tw * 0.22)
 		draw_rect(Rect2(x - cap_w * 0.5, back_y - th, cap_w, 2.0), Color("dfe8ee").lerp(haze, 0.25))
 	return true
+
+
+## GFX-455: the rect of `tex` spanning its first to last non-transparent row (the whole width), so a tree drawn from it
+## stands on its trunk. Cached per texture.
+static var _opaque_rows_cache: Dictionary = {}
+static func opaque_rows(tex: Texture2D) -> Rect2:
+	if _opaque_rows_cache.has(tex):
+		return _opaque_rows_cache[tex]
+	var img := tex.get_image()
+	var top := -1
+	var bottom := -1
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y).a > 0.1:
+				if top < 0:
+					top = y
+				bottom = y
+				break
+	var r := Rect2(0, 0, tex.get_width(), tex.get_height()) if top < 0 else Rect2(0, top, tex.get_width(), bottom - top + 1)
+	_opaque_rows_cache[tex] = r
+	return r
 
 
 ## GFX-339: pack prop sprite key for a foreground prop kind, "" when none.
