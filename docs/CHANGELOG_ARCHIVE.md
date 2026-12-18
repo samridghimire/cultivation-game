@@ -1,7 +1,65 @@
 # Changelog archive
 
-Entries before 2026-11-18, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-11-19, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-18 [C-393] Every teacher likes a gift you can afford or pick nearby.
+- 2026-11-18 [WU-568] Character creation, Elder Mo's talk and the Explore menu are lighter to read.
+- 2026-11-18 [GUIDE-263] Fight odds in plain words for newcomers.
+- 2026-11-18 [GUIDE-262] A fight on the way to whatever your goal is.
+- 2026-11-18 [GFX-203] No more yellow smudges on the mountain ground.
+- 2026-11-18 [GFX-202] Place and people labels no longer touch.
+- 2026-11-18 [SIM-011] The test player who reads the hints now follows more of them.
+- 2026-11-18 [C-392] A first easy fight in Azure Peak, the Bone Marsh and the Ridge.
+- 2026-11-18 [GUIDE-261] Headman Zhou's work shows only when he has work.
+- 2026-11-18 [WU-567] A gold marker shows who your goal is about, with an arrow when they are off screen.
+- 2026-11-18 [GFX-201] You stand out in a crowd: a soft gold ring under your feet.
+- 2026-11-18 [WU-566] The first five minutes checked shot by shot.
+- 2026-11-18 [GFX-200] The Fallen Star Market looks like a city: grey street earth, gutters, potted trees by the halls.
+- 2026-11-18 [SIM-010] A new test player who follows the Next steps hints.
+- 2026-11-18 [PERF-015] Travel between regions measured: every switch under a tenth of a second.
+- 2026-11-18 [C-391] Odd jobs in the Fallen Star Market: chase the stray dogs out of the warehouse yard.
+- 2026-11-18 [C-390] Sect missions that ask for items pay about 1.4 times their price.
+- 2026-11-18 [GFX-199] Bears, rhinos, tortoises and spiders get their own shapes in fights.
+- 2026-11-18 [PERF-014] Saves measured: a ten-year autosave stays under 50 ms.
+- 2026-11-18 [PERF-013] Regions you have visited before load their ground from a cache.
+- 2026-11-18 [GUIDE-260] Next steps suggests a first fight on the way to your goal.
+- 2026-11-18 [GFX-198] Fixed a dotted grid on the ridge and blocky snow in the market.
+- 2026-11-18 [C-389] Misty Forest, Bone Marsh and Myriad Peaks Ridge have their own seasonal forage.
+- 2026-11-18 [QA-234] Checked that the far-pill hint works as intended.
+- 2026-11-18 [PERF-012] Rainy days no longer slow the game down: ripples draw on their own layer.
+- 2026-11-18 [GFX-197] The world map's travel-day chips stay clear of the region banners.
+- 2026-11-18 [PERF-011] A whole in-game year runs without a single slow day.
+- 2026-11-18 [GUIDE-259] Next steps refresh faster for Foundation cultivators, with the same odds shown.
+- 2026-11-18 [GFX-196] Wolves, boars, tigers, deer and foxes each have their own shape in fights and in the wild.
+- 2026-11-18 [GFX-194] Rain rings on ponds, streams and bog pools; puddle ripples stay under props.
+- 2026-11-18 [QA-235] Every region checked in every season.
+- 2026-11-18 [C-387] The Fallen Star Market sells its own Star-Dew Qi Pill.
+- 2026-11-18 [PERF-010] Winter regions build faster (shade grid).
+- 2026-11-18 [GUIDE-258] After a lost fight, the "A fairer fight" advice reads as a plain sentence.
+- 2026-11-18 [GFX-195] Myriad Peaks Ridge's snow patches are solid snow with a shadow edge, no white stripes.
+- 2026-11-18 [WU-564] Hens stay by the coop, and the marsh gate is clear of bog pools.
+- 2026-11-18 [QA-217] The sect-mission income drop is explained (two mission pay changes).
+- 2026-11-18 [PERF-009] Regions build up to 2.8x faster: the ground is drawn on raw bytes.
+- 2026-11-18 [WU-562] The Hunters' Bounty Board's name no longer slides onto the board.
+- 2026-11-18 [C-388] Village happenings (the boar, the lost coin, the pickpocket) come round far less often.
+- 2026-11-18 [GUIDE-257] The journal lists every teacher's errand you can run, with where and how long.
+- 2026-11-18 [GFX-193] Qingshi's grass is crisp pixel art again: no soft dark smudges.
+- 2026-11-18 [GFX-192] The world map looks like a map: land washes, a river, paper banners and dashed roads.
+- 2026-11-18 [GUIDE-255] Next steps refresh almost instantly after the first time.
+- 2026-11-18 [GUIDE-256] Teachers' errands read naturally in the hint, and the festival journal line names the contest.
+- 2026-11-18 [QA-216] Running the tests never changes your saved settings.
+- 2026-11-18 [GFX-191] Myriad Peaks Ridge has snow drifts only in winter and a little hardy meadow in the green months.
+- 2026-11-18 [GFX-190] On rainy days water drips from the eaves and puddles never cover props or people.
+- 2026-11-18 [C-386] Five more first-hour teachers have a short favor errand that brings their lesson closer.
+- 2026-11-18 [QA-194] The combat sim rates roaming beasts at the realm a newcomer meets them, not as a mortal.
+- 2026-11-18 [QA-177] A repeat report: a few village happenings still come round too often (next: C-388).
+- 2026-11-18 [QA-232] Screenshot runs no longer change your settings, and the screens script runs without errors.
+- 2026-11-18 [WU-563] A beaten beast rolls onto its back in the fight scene, with a puff of dust.
+- 2026-11-18 [GFX-187] Azure Peak's slopes have moss, needles and spring flowers, and frost in winter.
+- 2026-11-18 [GUIDE-252] The first Next-steps refresh after loading is about 3x faster.
+- 2026-11-18 [GFX-189] Woods in winter look like a snowy grove instead of dark blobs.
+- 2026-11-18 [QA-231] The sim learns to run a teacher's errand first: a first fighting style in about three weeks.
+- 2026-11-18 [GFX-188] Qingshi's houses look lived in: drying racks, laundry, a sleeping cat, hens.
 - 2026-11-17 [WU-561] Fight stage: a beaten foe's shadow lies under it, and beasts are drawn at a sensible size.
 - 2026-11-17 [GUIDE-253] The qi-pill hint weighs every market within reach, minus the trip's lost meditation.
 - 2026-11-17 [GUIDE-254] The "no fighting style" hint tells you about the teacher's errand that earns his favor fast.

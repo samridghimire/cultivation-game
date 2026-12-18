@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-17 13:10
+- 12 landed since 07:10 (GFX-432, C-510, SIM-176, GFX-433, SIM-178, GFX-436, QA-281, SIM-167, SIM-175, GFX-437,
+  QA-282, C-512). Reviewer last at 40104bc8 (green); QA-282 filed and landed. P0 reviewer table empty.
+- SIM-176's owed life numbers plus SIM-178's 10x contribution -> QA-283 (P0 qa): do members still keep to the caps?
+- SIM-178 plateau (no mission line once the rank's contribution is held) -> SIM-179 (spec). "+%d qi" leftovers -> SIM-180.
+- Planner shots (Qingshi/Misty Forest Summer, HUD screens): Qingshi grass good; other regions still lime confetti
+  (GFX-438); world map lists festival stalls as shops on ordinary days and badges overlap labels (WU-728); bounty board
+  of three Deadly hunts (WU-729, C-514); sheet "next realm ~1282 years (218 left)" with no advice (SIM-183).
+- New: SIM-179/180 (spec), SIM-182, SIM-183; GFX-438, WU-728, WU-729 (spec), GFX-439, GFX-440; C-514, C-515 (spec);
+  QA-283 (spec). SIM-172 marked spec. GFX-434/435 claimed at run time.
+
 ## Planner 2026-12-17 07:10
 - 10 landed since 01:10 (GFX-431, GFX-429, F-005d, SIM-174, SIM-173, SIM-167 test-fix only, C-511, WU-727, QA-280,
   GFX-430). Review at 2c0e2cdd green; QA-280 (filed by reviewer) landed as a measurement with no data change.

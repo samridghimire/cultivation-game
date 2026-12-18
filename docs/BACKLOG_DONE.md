@@ -6,6 +6,21 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-17 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-511 | content | Sect outings now lie in Autumn (Azure/Pavilion days 185-235, Blood Sea 215-265); `Sects.validate_outings`. Baseline diff -> QA-281. |
+| SIM-173 | systems | The mission-board work line takes the card's second slot; members hold 255-820 contribution after a year. Seed 3 never works -> SIM-178; Blood Lotus gear prices -> C-513. |
+| SIM-174 | systems | The Foundation-year sim counts sect spars apart; every rated fight ends won, lost or fled. |
+| F-005d | systems | Foundation base qi 40 -> 1.0, Core 180 -> 4.8: Core at ~99, Nascent ~309 (owner's caps). Fixed-qi sources -> SIM-176; Soul Formation up -> SIM-177. |
+| GFX-429 | world-ui | Azure/Ridge Winter pines dark frosted green, rocks keep a thin cap, landmark pines capped; shot script hides stale sect notices. |
+| GFX-431 | world-ui | Hermit Zhi is a white-haired teal-robed old man; Hua Qingyi kept. Shen Wuya -> GFX-435. |
+| SIM-171 | systems | Time breakdown prints mean, p25/p75 and per-seed Foundation days; baseline and SIM-118-result say to watch the mean. |
+| C-509 | content | Core errands from Warden Qiu (a mire serpent; Blood Lotus contribution) and Broker Qian (2 star-silver; Pavilion contribution), once-only. |
+| QA-279 | qa | Generated mortals keep off named NPCs' plates (`Npcs.body_under_plate`), so a new named NPC cannot break test_plate_overlaps. |
+| SIM-170 | systems | Card line "Sect mission: <name> (+N contribution; <item> at <cost>, you have <balance>)" for a Foundation member short of a treasury row. Measurement, price call, contest test -> SIM-173. |
+| GFX-428 | world-ui | Fight-stage far roofs at 0.75x; snow caps on Winter far pines. GFX-420's owed named-face re-shots -> GFX-431. |
+| C-508 | content | Eight Foundation-gated seasonal encounters, two per season, in Azure Peak, the ridge, Misty Forest and the marsh. Uncounted fight in the Foundation-year sim -> SIM-174. |
+| GFX-427 | world-ui | Ridge Winter boulders keep a thin cap; the lime sapling turns gold; Misty Forest's Winter willow is bare. Small capped rocks, Misty landmark pine tops -> GFX-429. |
+| GFX-426 | world-ui | Azure Peak Autumn: amber pines, stacked trees thinned (`Scenery.thin_overlapping`), grey-brown bare tree, lighter terraces. Winter puffs -> GFX-429; terraces -> GFX-430. |
+| SIM-169 | systems | A favor-gated first teacher is named with the favor asked; with no teacher or seller the goal names the nearest region's. Sim handling of that form -> SIM-175. |
 | GFX-406 | world-ui | Azure Peak's rocks lean toward cliffs and the stream (`map.decor.rock_bias`); GroundCache 18. Owed arrival check -> GFX-430. |
 | SIM-165 | systems | Measured: the day-1 goal already names the free teacher in the market and marsh starts; exact-text test added. Azure Peak at favor 0 still bare (planner shot) -> SIM-169. |
 | GFX-425 | world-ui | Myriad Peaks Ridge Autumn pines gold/amber instead of lime (test: no green pixels); four seasons and fight stages shot. Lime sapling, Winter boulder puffs -> GFX-427. |
