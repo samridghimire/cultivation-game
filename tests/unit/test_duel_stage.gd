@@ -739,3 +739,31 @@ func test_pines_stand_on_horizon_gfx455() -> void:
 				bottom_opaque = true
 		assert_true(bottom_opaque, key + " last row has pixels")
 	assert_true(Sprites.texture("backdrop_pines_tree_summer").get_image().get_data() == Sprites.texture("backdrop_pines_tree_spring").get_image().get_data(), "summer shares the darker greens")
+
+
+## GFX-454: broadleaf trees stand between the far house clusters, taller than a house, clear of the fighters' columns.
+func test_far_trees_between_clusters() -> void:
+	for w in [596.0, 800.0, 1100.0]:
+		var trees := DuelStage.far_tree_slots(w)
+		assert_true(trees.size() >= 1, "a tree at width %d" % int(w))
+		for t in trees:
+			var span := 32.0 * float(t["zoom"])
+			assert_true(DuelStage.roof_piece_clear(float(t["x"]) - span * 0.5, span, w), "tree clear of fighters")
+	var tex := Sprites.texture("backdrop_pines_broad_summer")
+	var house := Sprites.texture("backdrop_roofs_house")
+	var tree_h := DuelStage.opaque_rows(tex).size.y * DuelStage.FAR_TREE_ZOOM
+	var house_h := float(house.get_height()) * DuelStage.far_roof_zoom(float(house.get_height()))
+	assert_true(tree_h > house_h, "tree taller than a house")
+	assert_eq(DuelStage.pack_piece_key("pines", {"broad": true}, "Winter"), "backdrop_pines_broad_winter")
+
+
+## GFX-454: the near layer's tufts and fence never stand in a fighter's column.
+func test_village_near_layer_clear() -> void:
+	for w in [596.0, 800.0]:
+		var near := DuelStage.village_near_layer("qingshi_village", w)
+		assert_true(near["tufts"].size() >= 2)
+		for t in near["tufts"]:
+			assert_true(DuelStage.roof_piece_clear(float(t["x"]) - 4.0, 12.0, w))
+		var f: Dictionary = near["fence"]
+		assert_false(f.is_empty())
+		assert_true(DuelStage.roof_piece_clear(float(f["x0"]), float(f["x1"]) - float(f["x0"]), w))

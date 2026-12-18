@@ -802,6 +802,18 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 		near_pieces = []
 		for slot in far_roof_slots(size.x):
 			near_pieces.append({"x": slot["x"], "w": slot["w"], "h": slot["h"], "alt": slot.get("alt", false), "scale": slot.get("scale", 1.0)})
+	if kind == "roofs":  # GFX-454: broadleaf trees stand between the clusters, behind the houses
+		for tr in far_tree_slots(size.x):
+			var tkey := pack_piece_key("pines", {"broad": true}, gseason)
+			if tkey == "":
+				continue
+			var ttex := Sprites.texture(tkey)
+			var src := opaque_rows(ttex)
+			var tz := minf(float(tr["zoom"]), (horizon - 8.0) / maxf(1.0, src.size.y))
+			var ttw := ttex.get_width() * tz
+			var tth := src.size.y * tz
+			var base_y := far_roof_base(horizon) + 2.0
+			draw_texture_rect_region(ttex, Rect2(float(tr["x"]) - ttw * 0.5, base_y - tth, ttw, tth), src, Color.WHITE.lerp(haze, ROOF_HAZE * 0.6))
 	for s in [] if kind == "street" else near_pieces:
 		piece_i += 1
 		var x: float = s["x"]
@@ -1028,6 +1040,7 @@ static func silhouette_shapes(rid: String, kind: String, width: float) -> Array:
 ## (clear of the fighter columns and the stage edges).
 const FAR_ROOF_W := 32.0
 const FAR_ROOF_GAP := 14.0
+const FAR_TREE_ZOOM := 2.0  # GFX-454: broadleaf trees between the far house clusters
 const FAR_ROOF_SMALL := 0.7  # GFX-451: the farther houses' scale
 
 
@@ -1065,6 +1078,43 @@ static func far_roof_slots(width: float) -> Array:
 				x += FAR_ROOF_GAP + 10.0 + unit_hash("far_cluster_gap", k) * 12.0
 			k += 1
 	return out
+
+
+## GFX-454: where the far village's broadleaf trees stand: [{x (centre), zoom}], one in each gap between two house
+## clusters (drawn behind the houses), taller than any house so the horizon reads as distance. Clear of the fighters' columns.
+static func far_tree_slots(width: float) -> Array:
+	var out: Array = []
+	var slots := far_roof_slots(width)
+	var tex := Sprites.texture("backdrop_pines_broad_summer")
+	var tw := float(tex.get_width()) * FAR_TREE_ZOOM if tex != null else 64.0
+	for i in slots.size() - 1:
+		var a: Dictionary = slots[i]
+		var b: Dictionary = slots[i + 1]
+		var a_end := float(a["x"]) + float(a["w"])
+		if float(b["x"]) - a_end < FAR_ROOF_GAP:
+			continue  # same cluster
+		var cx := (a_end + float(b["x"])) * 0.5
+		if roof_piece_clear(cx - tw * 0.5, tw, width) and cx + tw * 0.5 < width - 4.0:
+			out.append({"x": cx, "zoom": FAR_TREE_ZOOM})
+	return out
+
+
+## GFX-454: the village stage's near layer: dark grass tufts (x, y in the band) and a short fence run
+## {x0, x1, y} along the bottom edge. Everything stays out of both fighters' columns (and so clear of the "Defeated" tag).
+static func village_near_layer(rid: String, width: float) -> Dictionary:
+	var tufts: Array = []
+	for i in 12:
+		var x := 6.0 + unit_hash(rid + "vn", i) * (width - 16.0)
+		if not roof_piece_clear(x - 4.0, 12.0, width):
+			continue
+		tufts.append({"x": x, "y": GROUND_BAND - 14.0 + unit_hash(rid + "vn", i + 40) * 8.0})
+	var fence := {}
+	var span := 56.0
+	for fx in [width * 0.02, width * 0.9 - span * 0.0]:
+		if roof_piece_clear(float(fx), span, width) and float(fx) + span < width - 2.0:
+			fence = {"x0": float(fx), "x1": float(fx) + span, "y": GROUND_BAND - 6.0}
+			break
+	return {"tufts": tufts, "fence": fence}
 
 
 ## GFX-382: the zoom of a far village piece: 1 when it is already short enough, else halved until its
@@ -1353,6 +1403,7 @@ func _draw_ground() -> void:
 	if gseason == "Autumn" or gseason == "Spring":
 		base = season_grass(base, gseason)
 	var woods := look_kind == "pines"
+	var village := (look_kind if look_kind != "" else silhouette_for(rid)) == "roofs"
 	if woods:  # GFX-182: leaf litter, not meadow
 		base = base.lerp(Color(String(LITTER_COLORS.get(gseason, "5f7a34"))), 0.3)
 	base = ground_for_look(base, look_kind if look_kind != "" else silhouette_for(rid))
@@ -1369,6 +1420,8 @@ func _draw_ground() -> void:
 		_draw_litter(band, rid, base, gseason)
 	else:
 		for t in stage_scatter(rid, size.x):  # WU-561: tufts and pebbles on the flat band
+			if village and not t["pebble"]:
+				continue  # GFX-454: the village grass has fewer pale dots; its tufts are dark (drawn below)
 			var tc := base.lightened(0.22) if t["pebble"] == false else base.darkened(0.2).lerp(Color("9a9486"), 0.5)
 			if gseason == "Autumn" and t["pebble"] == false:
 				tc = base.lerp(Color("b08a3c"), 0.5).lightened(0.1)
@@ -1380,10 +1433,10 @@ func _draw_ground() -> void:
 			else:
 				draw_rect(Rect2(tp, Vector2(2.0, 4.0)), tc)
 				draw_rect(Rect2(tp + Vector2(3.0, 1.0), Vector2(2.0, 3.0)), tc)
-	for i in 0 if woods or street else 14:  # 2-3 pixel tufts, placed deterministically
+	for i in 0 if woods or street else (6 if village else 14):  # 2-3 pixel tufts, placed deterministically
 		var tx := float((i * 97 + 31) % int(maxf(size.x, 1.0)))
 		var ty := band.position.y + 6.0 + float((i * 53) % int(GROUND_BAND - 10.0))
-		var tuft := base.lightened(0.25)
+		var tuft := base.darkened(0.3) if village and gseason != "Winter" else base.lightened(0.25)
 		if gseason == "Winter":  # sparse dark stalks poking through the snow
 			if i % 2 == 1:
 				continue
@@ -1398,6 +1451,25 @@ func _draw_ground() -> void:
 	if not woods and not street:
 		for sp in season_specks(gseason, rid, size.x, GROUND_BAND):
 			draw_rect(Rect2(float(sp["x"]), band.position.y + float(sp["y"]), 3.0, 2.0), sp["color"])
+	if village:  # GFX-454: dark tufts and a short fence run along the bottom edge
+		var near := village_near_layer(rid, size.x)
+		var tuft_c := base.darkened(0.4) if gseason != "Winter" else base.darkened(0.5)
+		for tf: Dictionary in near["tufts"]:
+			var tfp := Vector2(float(tf["x"]), band.position.y + float(tf["y"]))
+			draw_rect(Rect2(tfp, Vector2(2.0, 5.0)), tuft_c)
+			draw_rect(Rect2(tfp + Vector2(3.0, 2.0), Vector2(2.0, 4.0)), tuft_c)
+			draw_rect(Rect2(tfp + Vector2(-3.0, 3.0), Vector2(2.0, 3.0)), tuft_c)
+		var fence: Dictionary = near["fence"]
+		if not fence.is_empty():
+			var wood := Color("6b4a2e").darkened(0.15)
+			var fy := band.position.y + float(fence["y"])
+			var fx := float(fence["x0"])
+			while fx < float(fence["x1"]) - 3.0:
+				draw_rect(Rect2(fx, fy - 12.0, 4.0, 14.0), wood)
+				if snow_caps_hedge(gseason):
+					draw_rect(Rect2(fx, fy - 13.0, 4.0, 2.0), Color("eef2f5"))
+				fx += 11.0
+			draw_rect(Rect2(float(fence["x0"]), fy - 8.0, float(fence["x1"]) - float(fence["x0"]), 3.0), wood.lightened(0.15))
 	if look_kind == "river":
 		_draw_river(band, rid, gseason)
 		return
