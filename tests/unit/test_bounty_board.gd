@@ -17,6 +17,13 @@ func _find(options: Array, prefix: String) -> Dictionary:
 	return {}
 
 
+func _find_hunt(options: Array) -> Dictionary:
+	for o: Dictionary in options:
+		if o.has("chance"):
+			return o
+	return {}
+
+
 func _start() -> Node:
 	var gs: Node = _root().get_node("GameState")
 	var c := new_character(41)
@@ -38,7 +45,7 @@ func test_take_disables_others_and_abandon_reenables() -> void:
 	var gs := _start()
 	var board := _board()
 	var options: Array = board.get_options()
-	var hunt := _find(options, "Hunt: ")
+	var hunt := _find_hunt(options)
 	assert_false(hunt.is_empty(), "a fresh Qi Refining 4 character is offered a hunt")
 	assert_false(hunt["disabled"])
 	assert_true(String(hunt["label"]).contains(" in 100"), "hunt label shows the odds: %s" % hunt["label"])
@@ -46,7 +53,7 @@ func test_take_disables_others_and_abandon_reenables() -> void:
 	assert_false(gs.player.bounty.is_empty())
 	options = board.get_options()
 	for o: Dictionary in options:
-		if String(o["label"]).begins_with("Hunt: "):
+		if o.has("chance"):
 			assert_true(o["disabled"])
 			assert_eq(o["reason"], "You are already on a hunt.")
 	var abandon := _find(options, "Abandon your hunt")

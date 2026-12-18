@@ -248,7 +248,8 @@ func test_board_lists_nearby_hunts_first() -> void:
 	var board: Node = load("res://src/world/interactables/bounty_board.gd").new()
 	var first: Dictionary = board.get_options()[1]  # WU-466: the season task entry comes first in Qingshi
 	var near := Bounties.offers(c, gs.data, GameClock.total_days, gs.current_region)
-	assert_eq(String(first["label"]).contains(Exploration.region_name(gs.data, String(near[0]["region"]))), true, first["label"])
+	var here: bool = String(near[0]["region"]) == gs.current_region
+	assert_eq(String(first["label"]).contains(" here " if here else Exploration.region_name(gs.data, String(near[0]["region"]))), true, first["label"])
 	gs.end_session()
 
 
@@ -268,7 +269,8 @@ func test_board_label_shows_the_renown_pay() -> void:
 	c.renown["misty_forest"] = 50
 	var board: Node = load("res://src/world/interactables/bounty_board.gd").new()
 	var labels: Array = board.get_options().map(func(o: Dictionary) -> String: return o["label"])
-	assert_true(labels.any(func(l: String) -> bool: return l.contains("48 stones (+20% for your name)")), str(labels))
+	assert_true(labels.any(func(l: String) -> bool: return l.contains("48 stones (+20%)")), str(labels))
+	assert_true(labels.all(func(l: String) -> bool: return not l.contains("for your name") and l.count("Deadly") <= 1), str(labels))
 	gs.end_session()
 
 
@@ -513,3 +515,9 @@ func test_min_stage_names_a_realm() -> void:
 		assert_true(int(b["min_stage"]) < data().realms[idx].stage_count(), id + " min_stage past the realm")
 	for id: String in ["azure_crane_bounty", "rogue_cultivator_bounty", "ridge_stone_ape_bounty", "sword_madman_bounty"]:
 		assert_true(int(data().bounties[id].get("min_stage", 0)) >= 3, id + " should open at a later stage")
+
+
+func test_hunt_label_one_shape() -> void:
+	var board: GDScript = load("res://src/world/interactables/bounty_board.gd")
+	assert_eq(board.hunt_label("Boar", 0.0, "Misty Forest", " (3 days away)", "143 stones (+30%)", true), "[Deadly] Boar · Misty Forest (3 days away) · 143 stones (+30%) · 0 in 100, to the death")
+	assert_eq(board.hunt_label("Wolf", 0.95, "Qingshi", " (here)", "20 stones", false), "[Easy] Wolf · here · 20 stones · 95 in 100")

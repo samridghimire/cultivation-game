@@ -13,6 +13,14 @@ static func distance_note(c: CharacterData, data: GameData, from_id: String, to_
 	return ""
 
 
+## WU-732: one row shape: "[Deadly] Foe · Region (3 days away) · 143 stones (+30%) · 0 in 100, to the death".
+static func hunt_label(foe: String, chance: float, region: String, note: String, pay: String, lethal: bool) -> String:
+	var where := region + note
+	if note == " (here)":
+		where = "here"
+	return "[%s] %s · %s · %s · %d in 100%s" % [Combat.odds_word(chance), foe, where, pay, roundi(chance * 100.0), ", to the death" if lethal else ""]
+
+
 ## WU-729: hunt rows best odds first (stable for ties); each row carries "chance" (0..1). Pure.
 static func sort_hunts(rows: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -75,13 +83,11 @@ func get_options() -> Array[Dictionary]:
 		var paid := Bounties.paid_stones(c, data, b)
 		var pay := "%d stones" % paid
 		if paid > int(b["reward_stones"]):
-			pay += " (+%d%% for your name)" % roundi((Renown.bounty_multiplier(c, data, String(b["region"])) - 1.0) * 100.0)
-		var label := "Hunt: %s in %s%s, %s (%s)" % [enemy.get("name", b["enemy"]), Exploration.region_name(data, String(b["region"])), distance_note(c, data, GameState.current_region, String(b["region"])), pay, UIStyle.odds_text(c, data, enemy, bool(enemy.get("lethal", false)))]
-		var reason := Bounties.check_take(c, data, String(b["id"]), today)
+			pay += " (+%d%%)" % roundi((Renown.bounty_multiplier(c, data, String(b["region"])) - 1.0) * 100.0)
 		var chance := Combat.win_chance(c, data, enemy)
-		if hunt_band(chance) == "Deadly":
-			label += "  [Deadly]"  # WU-730: the row's end says it too
-		hunts.append({"label": label, "description": Warnings.append_to(c, "%s (%s to finish)" % [b["text"], Calendar.format_duration(int(b["days"]))]), "action": GameState.take_bounty.bind(String(b["id"])), "disabled": reason != "", "reason": reason, "keep_open": true, "chance": chance, "color": hunt_color(chance)})
+		var label := hunt_label(String(enemy.get("name", b["enemy"])), chance, Exploration.region_name(data, String(b["region"])), distance_note(c, data, GameState.current_region, String(b["region"])), pay, bool(enemy.get("lethal", false)))
+		var reason := Bounties.check_take(c, data, String(b["id"]), today)
+		hunts.append({"label": label, "description": Warnings.append_to(c, "%s (%s to finish)%s" % [b["text"], Calendar.format_duration(int(b["days"])), " The extra pay is your renown in %s." % Exploration.region_name(data, String(b["region"])) if paid > int(b["reward_stones"]) else ""]), "action": GameState.take_bounty.bind(String(b["id"])), "disabled": reason != "", "reason": reason, "keep_open": true, "chance": chance, "color": hunt_color(chance)})
 	hunts = sort_hunts(hunts)
 	options.append_array(hunts)
 	if all_deadly(hunts):
