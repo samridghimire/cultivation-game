@@ -682,6 +682,13 @@ static func season_grass(base: Color, season: String) -> Color:
 	return base
 
 
+## GFX-451: the Qingshi fight ground pulled toward the map's grass (a darker, bluer green) in the green months.
+static func village_ground(base: Color, season: String) -> Color:
+	if season == "Winter":
+		return base
+	return base.lerp(Color("3f5a34"), 0.6 if season != "Autumn" else 0.3)
+
+
 ## GFX-169: seasonal specks on the fight ground as [{x, y, color}] (x in 0..width, y in 0..band): drifts of fallen
 ## leaves (red, orange, gold) in autumn, a few blossom specks in spring, nothing else. Seeded, so stable.
 static func season_specks(season: String, rid: String, width: float, band: float) -> Array:
@@ -792,7 +799,7 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 	if kind == "roofs":  # GFX-399: the village is laid out in the free gaps, not filtered from a random row
 		near_pieces = []
 		for slot in far_roof_slots(size.x):
-			near_pieces.append({"x": slot["x"], "w": slot["w"], "h": slot["h"], "alt": slot.get("alt", false)})
+			near_pieces.append({"x": slot["x"], "w": slot["w"], "h": slot["h"], "alt": slot.get("alt", false), "scale": slot.get("scale", 1.0)})
 	for s in [] if kind == "street" else near_pieces:
 		piece_i += 1
 		var x: float = s["x"]
@@ -1019,6 +1026,7 @@ static func silhouette_shapes(rid: String, kind: String, width: float) -> Array:
 ## (clear of the fighter columns and the stage edges).
 const FAR_ROOF_W := 32.0
 const FAR_ROOF_GAP := 14.0
+const FAR_ROOF_SMALL := 0.7  # GFX-451: the farther houses' scale
 
 
 static func snow_caps_hedge(season: String) -> bool:
@@ -1034,15 +1042,25 @@ static func far_roof_slots(width: float) -> Array:
 	for g in gaps:
 		var lo: float = g[0]
 		var hi: float = g[1]
-		var n := int(floor((hi - lo + FAR_ROOF_GAP) / (FAR_ROOF_W + FAR_ROOF_GAP)))
-		if n <= 0:
-			continue
-		var slack := (hi - lo) - n * FAR_ROOF_W - (n - 1) * FAR_ROOF_GAP
-		for i in n:
-			var x := lo + i * (FAR_ROOF_W + FAR_ROOF_GAP) + slack * unit_hash("far_roofs", k) * 0.5
-			var h := 60.0 * (0.6 + unit_hash("far_roofs_h", k) * 0.5)
-			if roof_piece_clear(x, FAR_ROOF_W, width):
-				out.append({"x": x, "w": FAR_ROOF_W, "h": h, "alt": k % 3 == 1})  # GFX-421: every third roof is the red-tiled hall
+		# GFX-451: clusters of 2-3 houses (a near-ish big one, a farther small one) with a wider gap between clusters
+		var x := lo + unit_hash("far_cluster_start", k) * 4.0
+		var in_cluster := 0
+		var cluster_size := 2 + int(unit_hash("far_cluster", k) * 2.0)
+		while true:
+			var far := k % 2 == 1
+			var scale := FAR_ROOF_SMALL if far else 1.0
+			var w := FAR_ROOF_W * scale
+			if x + w > hi:
+				break
+			var h := 60.0 * (0.6 + unit_hash("far_roofs_h", k) * 0.5) * scale
+			if roof_piece_clear(x, w, width):
+				out.append({"x": x, "w": w, "h": h, "alt": k % 3 == 1, "scale": scale})  # GFX-421: every third roof is the red-tiled hall
+			in_cluster += 1
+			x += w + 2.0 + unit_hash("far_roofs_gap", k) * 4.0
+			if in_cluster >= cluster_size:
+				in_cluster = 0
+				cluster_size = 2 + int(unit_hash("far_cluster", k + 50) * 2.0)
+				x += FAR_ROOF_GAP + 10.0 + unit_hash("far_cluster_gap", k) * 12.0
 			k += 1
 	return out
 
@@ -1336,6 +1354,8 @@ func _draw_ground() -> void:
 	if woods:  # GFX-182: leaf litter, not meadow
 		base = base.lerp(Color(String(LITTER_COLORS.get(gseason, "5f7a34"))), 0.3)
 	base = ground_for_look(base, look_kind if look_kind != "" else silhouette_for(rid))
+	if (look_kind if look_kind != "" else silhouette_for(rid)) == "roofs":  # GFX-451: the village's grass is the map's darker green
+		base = village_ground(base, gseason)
 	var tex := GroundTiles.ground_texture(base, rid, Vector2i(ceili(size.x / 3.0), int(GROUND_BAND / 3.0)), false, gseason)
 	draw_texture_rect(tex, Rect2(band.position, Vector2(tex.get_size()) * 3.0), false)
 	draw_line(band.position, Vector2(size.x, band.position.y), base.darkened(0.5), 2.0)
@@ -1580,12 +1600,14 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	if key == "":
 		return false
 	var tex := Sprites.texture(key)
-	var z := far_roof_zoom(float(tex.get_height())) if kind == "roofs" else float(BACKDROP_ZOOM)
+	var z := far_roof_zoom(float(tex.get_height())) * float(piece.get("scale", 1.0)) if kind == "roofs" else float(BACKDROP_ZOOM)
 	if kind == "reeds":  # GFX-388: tufts of two heights, staggered
 		z = 1.0 if h < 24.0 else 2.0  # a whole house would tower over the fighters
 	var tw := tex.get_width() * z
 	var th := tex.get_height() * z
 	var tint := Color.WHITE.lerp(haze, ROOF_HAZE if kind == "roofs" else BACKDROP_HAZE)
+	if kind == "roofs" and float(piece.get("scale", 1.0)) < 1.0:  # GFX-451: the farther houses are hazier
+		tint = Color.WHITE.lerp(haze, minf(ROOF_HAZE + 0.2, 0.9))
 	if kind == "roofs" or kind == "ruins":  # these pieces' x is their left edge
 		x += w * 0.5
 	var back_y := horizon - 5.0 if piece.get("back", false) else horizon

@@ -677,6 +677,31 @@ func test_far_roof_slots() -> void:
 	assert_eq(DuelStage.far_roof_slots(596.0), DuelStage.far_roof_slots(596.0))
 
 
+## GFX-451: the far village is clusters of houses at two scales and two pieces, with no two adjacent gaps equal.
+func test_far_village_clusters() -> void:
+	for w in [596.0, 656.0, 900.0]:
+		var slots := DuelStage.far_roof_slots(w)
+		var keys := {}
+		var scales := {}
+		for slot in slots:
+			keys[DuelStage.pack_piece_key("roofs", slot, "Summer")] = true
+			scales[float(slot["scale"])] = true
+		assert_true(keys.size() >= 2, "two distinct piece keys at %s" % w)
+		assert_true(scales.size() >= 2, "two scales at %s" % w)
+		var prev_gap := -1.0
+		for i in range(1, slots.size()):
+			var gap := float(slots[i]["x"]) - float(slots[i - 1]["x"]) - float(slots[i - 1]["w"])
+			assert_true(not is_equal_approx(gap, prev_gap), "adjacent gaps differ at %s" % w)
+			prev_gap = gap
+
+
+## GFX-451: Qingshi's fight grass is darker than the plain map ground in the green months and unchanged in Winter.
+func test_village_ground_darker() -> void:
+	var base := Color("4d6b3c")
+	assert_true(DuelStage.village_ground(base, "Spring").v < base.v)
+	assert_eq(DuelStage.village_ground(base, "Winter"), base)
+
+
 ## GFX-421: the far village sits on a back line above the fighters' feet, small, and mixes two roof pieces.
 func test_far_roofs_have_depth() -> void:
 	var horizon := DuelStage.STAGE_HEIGHT - DuelStage.GROUND_BAND
