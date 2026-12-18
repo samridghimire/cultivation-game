@@ -3517,3 +3517,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     in Qingshi Village (Nd)" hits first_hour.gd's "ask " handler, which looks for Elder Mo in the current region, and the
     old bare-goal walk-home branch no longer matches; a "buy X at the Y in <region>" form would try to buy here.
   - Fixed/filed: nothing.
+- 2026-12-17 (reviewer): reviewed 85e3c28e..2c0e2cdd (C-508, GFX-428, SIM-170, QA-279, C-509, SIM-171, GFX-431, GFX-429,
+  F-005d, SIM-174; [PLAN]/[REVIEW] skipped). Main green (5797 passed). No BACKLOG/CHANGELOG edits by workers; no new binary assets
+  (sprites.json recolours of Ninja Adventure frames); no SAVE_VERSION change.
+  - Checked: F-005d is data-only (realms.json Foundation 40 -> 1.0, Core 180 -> 4.8 qi/day), qi is a float so sub-1 rates
+    do not truncate, baseline refreshed in the same commit; result numbers hit the owner's Core 80-120 / Nascent 300-450.
+    test_data's lifespan rule relaxed to 0.5x from Foundation up, matching the owner's 'lifespan is the pressure'.
+    SIM-174 closes C-508's follow-up (sect spars counted apart; QA-045 test back on seed 2). SIM-170 shares
+    `_treasury_goal` with contest_training_hint and skips when that line speaks. QA-279's plate check is pure, in Npcs.
+    C-508/C-509 content is realm-gated, once-only, flag-blocked; C-509's contribution goes via `contribution_sect`.
+    GFX-429 `top_rows`/`top_to` validated in recolor_errors; GroundCache bumped.
+  - Filed: QA-280 (P0): F-005d left every fixed-qi source (pills, missions, deeds, encounters, Devouring) at its old size,
+    so in Foundation one Superior Qi pill is now ~400 meditation days and the Bog Lily (no min_realm) ~1/20 of the realm;
+    the result sim bought no pills. Also the spec's Heavenly/Pseudo root runs were not done. Measure, then ask the owner.
+  - Notes (not filed): SIM-170 skipped its spec's steps 4-5 (planner already filed SIM-173). GFX renders not re-viewed by me.

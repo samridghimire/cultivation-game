@@ -3,23 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: d1793dab
+Last reviewed commit: 4b354275
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-17 (reviewer): reviewed 85e3c28e..2c0e2cdd (C-508, GFX-428, SIM-170, QA-279, C-509, SIM-171, GFX-431, GFX-429,
-  F-005d, SIM-174; [PLAN]/[REVIEW] skipped). Main green (5797 passed). No BACKLOG/CHANGELOG edits by workers; no new binary assets
-  (sprites.json recolours of Ninja Adventure frames); no SAVE_VERSION change.
-  - Checked: F-005d is data-only (realms.json Foundation 40 -> 1.0, Core 180 -> 4.8 qi/day), qi is a float so sub-1 rates
-    do not truncate, baseline refreshed in the same commit; result numbers hit the owner's Core 80-120 / Nascent 300-450.
-    test_data's lifespan rule relaxed to 0.5x from Foundation up, matching the owner's 'lifespan is the pressure'.
-    SIM-174 closes C-508's follow-up (sect spars counted apart; QA-045 test back on seed 2). SIM-170 shares
-    `_treasury_goal` with contest_training_hint and skips when that line speaks. QA-279's plate check is pure, in Npcs.
-    C-508/C-509 content is realm-gated, once-only, flag-blocked; C-509's contribution goes via `contribution_sect`.
-    GFX-429 `top_rows`/`top_to` validated in recolor_errors; GroundCache bumped.
-  - Filed: QA-280 (P0): F-005d left every fixed-qi source (pills, missions, deeds, encounters, Devouring) at its old size,
-    so in Foundation one Superior Qi pill is now ~400 meditation days and the Bog Lily (no min_realm) ~1/20 of the realm;
-    the result sim bought no pills. Also the spec's Heavenly/Pseudo root runs were not done. Measure, then ask the owner.
-  - Notes (not filed): SIM-170 skipped its spec's steps 4-5 (planner already filed SIM-173). GFX renders not re-viewed by me.
 - 2026-12-17 (reviewer, 2nd run): reviewed 2c0e2cdd..40104bc8 (SIM-173, SIM-167, C-511, WU-727, QA-280, GFX-430,
   GFX-432, C-510, SIM-176, GFX-433, SIM-178, GFX-436; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
   workers; no new binary assets; no SAVE_VERSION change.
@@ -75,3 +61,16 @@ Last reviewed commit: d1793dab
   - Balance: SIM-179 and C-516 skipped `balance.sh --check` (hints member's sect/gear sections likely move); not re-run
     by me, planner to schedule. WU-731/WU-732/GFX-443 landed without some specced shots (WU-733 covers the map).
   - Filed: nothing new. GFX renders not re-viewed by me.
+- 2026-12-18 (reviewer, 2nd run): reviewed d1793dab..4b354275 (QA-283, GFX-445, SIM-187, SIM-188, WU-733, GFX-446,
+  SIM-189, GFX-448, C-517, SIM-190, GFX-449; [PLAN]/[REVIEW] skipped). Main green (5869 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (GFX-448/449 map existing pack sheets in sprites.json); no SAVE_VERSION change.
+  - Checked: SIM-187's season-only roamer may push the list past FAIR_FIGHTS_MAX, but _keep_trial trims it; "walkup" now
+    keys on days == 0 since the in-season short text no longer ends "roams here". SIM-189's hall names have no leading
+    "the". SIM-190's lever only runs when every hunt is Deadly and skips cursed gear. GFX-446's folk keep-clear points
+    and GFX-448's foe looks are world/UI only. WU-733's pane_overflows reads the scroll's content child.
+  - Fixed: C-517 moved the marsh wolf bounty to the new gaunt_blood_wolf, which no beast listed, so a Beast Tamer could
+    no longer tame the bounty wolf. Added it to blood_eyed_wolf's also_enemies (like young_mist_wolf) with a test.
+  - Notes (not filed): SIM-190's test_already_suitable_gives_nothing asserts only when no bounty is Deadly (may never
+    assert). SIM-187/189/190 skipped their first_hour/balance checks; C-517 refreshed the baseline. GFX renders not
+    re-viewed by me.
+  - Filed: nothing new.
