@@ -8590,7 +8590,7 @@ func test_sect_rank_goal_hint() -> void:
 	assert_true(line.begins_with("Goal: Rank 1 (Inner Disciple)") or line.begins_with("Goal: Rank 1 ("), line)
 	assert_true(line.contains("20/%d contribution" % need), line)
 	c.sect["contribution"] = need
-	assert_eq(Guidance.sect_rank_goal_hint(c, d), "", "contribution met: the promotion hint speaks")
+	assert_true(Guidance.sect_rank_goal_hint(c, d) == "" or Guidance.sect_rank_goal_hint(c, d).contains("trial"), "contribution met: only the SIM-189 trial line may speak")
 	c.sect["rank"] = (d.sects["azure_cloud_sect"] as SectDef).ranks.size() - 1
 	assert_eq(Guidance.sect_rank_goal_hint(c, d), "", "top rank")
 
@@ -10201,3 +10201,30 @@ func test_out_of_season_roamer_keeps_the_plain_line() -> void:
 	if deadly >= 0:
 		for f in Guidance.fair_fights(c, d, {}, deadly, "myriad_peaks_ridge"):
 			assert_false(bool(f.get("season", false)))
+
+
+## SIM-189: a member holding the contribution and realm for a trial rank sees the trial on the short goal line.
+func test_sect_rank_goal_hint_names_the_trial() -> void:
+	var d := GameData.load_from_dir()
+	var c := _treasury_member("azure_cloud_sect", 1, 2000)
+	c.stage = 0
+	var odds := Guidance.trial_odds(c, d)
+	assert_true(odds >= 0.0, "the rank 2 trial is open")
+	var pct := roundi(odds * 20.0) * 5
+	var line := Guidance.sect_rank_goal_hint(c, d, {}, "azure_peak")
+	if odds < 0.2:
+		assert_true(line.begins_with("Sect: Core Disciple trial at %d in 100: " % pct), line)
+	else:
+		assert_true(line.begins_with("Sect: win the Core Disciple trial"), line)
+		assert_true(line.ends_with("(%d in 100)" % pct), line)
+	assert_true(line.length() <= 100, line)
+	# fair odds: stack the character
+	var strong := _treasury_member("azure_cloud_sect", 1, 2000)
+	strong.stage = 3
+	var fair := Guidance.sect_rank_goal_hint(strong, d, {}, "azure_peak")
+	assert_true(fair.begins_with("Sect: "), fair)
+	# a short realm keeps the old line, a rogue gets nothing
+	var short := _treasury_member("azure_cloud_sect", 1, 2000)
+	short.realm_index = 1
+	assert_eq(Guidance.sect_rank_goal_hint(short, d), "Sect: reach Foundation Establishment for Rank 2 (Core Disciple)")
+	assert_eq(Guidance.sect_rank_goal_hint(new_character(), d, {}, "azure_peak"), "")

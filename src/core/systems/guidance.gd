@@ -1530,7 +1530,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	elif today >= 0:
 		var stage_goal := stage_goal_hint(c, data, region_id, flags)
 		if stage_goal == "":
-			stage_goal = sect_rank_goal_hint(c, data, flags)  # GUIDE-305: the second half-year's goal
+			stage_goal = sect_rank_goal_hint(c, data, flags, region_id)  # GUIDE-305: the second half-year's goal
 		if stage_goal != "" and not out.has(stage_goal):
 			out.append(stage_goal)
 			stage_goal_line = stage_goal
@@ -1785,7 +1785,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if today >= 0 and not c.is_rogue() and int(c.sect.get("rank", 0)) >= 1:
 		# SIM-101: a rank 1+ disciple short of the next rank's contribution sees that goal second (it used to trail the
 		# sell, pointer and lecture lines and the card's two-hint cut hid it for years); the friend slot (GUIDE-349) keeps its place.
-		var rank_goal := sect_rank_goal_hint(c, data, flags)
+		var rank_goal := sect_rank_goal_hint(c, data, flags, region_id)
 		if rank_goal != "":
 			var had := out.find(rank_goal)
 			if had >= 0:
@@ -2949,7 +2949,7 @@ static func _place_with_density(place: String, density: float) -> String:
 ## GUIDE-305: "Goal: Rank 2 (Inner Disciple) in the Azure Cloud Sect: 140/300 contribution, ~40 days of missions" for a
 ## sect member short of the next rank's contribution; the days assume the best contribution-per-day mission the
 ## sect offers at this rank. "" for rogues, the top rank, or when the contribution is already there. Pure.
-static func sect_rank_goal_hint(c: CharacterData, data: GameData, flags: Dictionary = {}) -> String:
+static func sect_rank_goal_hint(c: CharacterData, data: GameData, flags: Dictionary = {}, region_id: String = "") -> String:
 	if c.is_rogue() or c.realm_index < 1:
 		return ""
 	var sect: SectDef = data.sects[c.sect["id"]]
@@ -2961,8 +2961,10 @@ static func sect_rank_goal_hint(c: CharacterData, data: GameData, flags: Diction
 	if need <= have:
 		# SIM-179: the contribution is there but something else gates the rank: say what.
 		var needs := Sects.rank_needs(c, data)
-		if needs.is_empty() or Sects.next_by_contest(c, data):  # a contest rank has its own contest lines
+		if Sects.next_by_contest(c, data):  # a contest rank has its own contest lines
 			return ""
+		if needs.is_empty():
+			return _trial_goal_line(c, data, sect, rank, region_id)
 		return "Sect: %s for Rank %d (%s)" % [" and ".join(needs), rank + 1, sect.rank_name(rank + 1)]
 	var rate := 0.0
 	for id: String in Sects.available_missions(c, data, flags):
@@ -2972,6 +2974,35 @@ static func sect_rank_goal_hint(c: CharacterData, data: GameData, flags: Diction
 	if rate > 0.0:
 		line += ", ~%s of missions" % Calendar.format_duration(ceili(float(need - have) / rate))
 	return line
+
+
+## SIM-189: "Sect: win the <rank> trial at the <Hall> (55 in 100)" for a member who holds the next rank's contribution
+## and realm while a trial gates it; hopeless odds name the lever instead. "" when no trial is open.
+const TRIAL_GOAL_MAX_LEN := 96
+
+static func _trial_goal_line(c: CharacterData, data: GameData, sect: SectDef, rank: int, region_id: String) -> String:
+	if not Sects.needs_trial(c, data):
+		return ""
+	var odds := trial_odds(c, data)
+	if odds < 0.0:
+		return ""
+	var pct := roundi(odds * 20.0) * 5  # nearest 5, like Appraisal
+	var rank_name := sect.rank_name(rank + 1)
+	if _trial_hopeless(c, data):
+		var head := "Sect: %s trial at %d in 100: " % [rank_name, pct]
+		var lever := _trial_lever(c, data, region_id)
+		if lever == "":
+			return head.trim_suffix(": ")
+		var room := TRIAL_GOAL_MAX_LEN - head.length() - " first".length()
+		if lever.length() > room:
+			lever = lever.substr(0, maxi(room - 3, 1)).strip_edges() + "..."
+		return head + lever + " first"
+	var hall := ""
+	if region_id != "":
+		var far := nearest_selling(c, data, region_id, func(r: String) -> String: return Sects.hall_name(data, r, c))
+		if not far.is_empty():
+			hall = " at the %s" % far["result"]
+	return "Sect: win the %s trial%s (%d in 100)" % [rank_name, hall, pct]
 
 
 ## GUIDE-103: what the next qi goal is called: "the next layer" (or `plain`), or at a realm's last
