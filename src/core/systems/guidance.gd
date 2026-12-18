@@ -1206,6 +1206,13 @@ static func compact_goal(goal_line: String, data: GameData) -> String:
 	var line := goal_line
 	if line.length() <= SHORT_GOAL_CHARS:
 		return line
+	# WU-739: the report goal's "why" tail and its doubled day count ("(10d): ... there. (10 days)") live in the hints.
+	line = line.replace(": new disciples get their issue there.", "")
+	var dup := RegEx.new()
+	dup.compile(" \\(\\d+d\\) (\\(\\d+ days?\\))$")
+	var dm := dup.search(line)
+	if dm != null:
+		line = line.substr(0, dm.get_start()) + " " + dm.get_string(1)
 	var re := RegEx.new()
 	re.compile(" \\((\\d+) days?\\)$")
 	var m := re.search(line)

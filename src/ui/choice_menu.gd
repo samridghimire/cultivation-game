@@ -188,7 +188,6 @@ func _rebuild() -> void:
 	_set_header(_source.menu_header() if _source.has_method("menu_header") else {})
 	_set_teaches(_source.menu_teaches() if _source.has_method("menu_teaches") else [])
 	var options: Array[Dictionary] = _source.menu_options()
-	var any_line := false
 	if options.is_empty():
 		_buttons.add_child(UIStyle.label("There is nothing to do here.", 16))
 	for option in options:
@@ -205,7 +204,6 @@ func _rebuild() -> void:
 		var warn := refused or String(option.get("tone", "")) == "warning"
 		# A warning-toned option keeps its own description, only tinted.
 		var line: String = reason if refused else String(option.get("description", ""))
-		any_line = any_line or line != ""
 		if b.disabled:
 			b.focus_mode = Control.FOCUS_ALL
 		b.focus_entered.connect(_show_line.bind(line, warn))
@@ -215,7 +213,7 @@ func _rebuild() -> void:
 	leave.focus_entered.connect(_show_line.bind("", false))
 	_buttons.add_child(leave)
 	_description.text = ""
-	_description.visible = any_line  # WU-539: no empty band when no option has a description
+	_description.visible = false  # WU-739: the info row shows only while it has text (the first focus fills it)
 	_fit_scroll.call_deferred()
 	_focus_first.call_deferred()
 
@@ -240,6 +238,9 @@ func _on_setting_changed(key: String, _value: Variant) -> void:
 
 func _show_line(text: String, warn: bool) -> void:
 	_description.text = text
+	_description.visible = text != ""  # WU-739: no empty band under "Leave"
+	if is_inside_tree():
+		reset_size.call_deferred()
 	_description.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if warn else Color(0.7, 0.7, 0.75))
 
 

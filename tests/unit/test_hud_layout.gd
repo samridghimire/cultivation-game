@@ -402,3 +402,25 @@ func test_injuries_line_builds_lazily_in_place() -> void:
 	hud.call("_refresh")
 	assert_false(lbl.visible)
 	_done(hud)
+
+
+## WU-739: the sect report goal reads whole on the card's two lines.
+func test_goal_row_keeps_the_report_goal_whole() -> void:
+	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var font := ThemeDB.fallback_font
+	for line in ["Goal: Report at the Azure Cloud Hall in Azure Cloud Sect (2d)", "Goal: Report at the Azure Cloud Hall in Azure Cloud Sect (2 days)", "Goal: Report at the Azure Cloud Hall in Azure Peak (2 days)"]:
+		var row: String = HudScript.goal_row(line, gs.data, font)
+		assert_false(row.contains("…") or row.contains("..."), row)
+		assert_true(row.contains("Azure Cloud Hall"), row)
+	var three := "Goal: " + "wander through the endless misty forest and gather every rare herb you can find there ".repeat(3)
+	var cut: String = HudScript.fit_goal(three, font)
+	assert_true(cut.ends_with("…") or cut.ends_with("..."), cut)
+	assert_true(HudScript.wrapped_lines(cut, font, 14, HudScript.GOAL_W).size() <= 2, cut)
+
+
+func test_goal_row_report_goal_drops_tail_and_doubled_days() -> void:
+	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var line := "Goal: Report at the Azure Cloud Hall in Azure Peak (10d): new disciples get their issue there. (10 days)"
+	var compact := Guidance.compact_goal(line, gs.data)
+	assert_true(compact.contains("Azure Cloud Hall") and not compact.contains("new disciples") and not compact.contains("(10d)"), compact)
+	assert_true(compact.ends_with("10d"), compact)
