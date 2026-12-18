@@ -211,7 +211,7 @@ Seed 2 (610) is the same with balance 610: its mission line was there but the si
 
 Two causes: (1) game: `_treasury_goal` ignored rows above the member's rank; (2) sim: `tries` retired a mission line after 3 takes,
 but mission lines carry only the mission name and recur monthly, so every board mission was retired by month 6-7.
-Fixes: `sect_work_hint` now falls back to the cheapest unaffordable row of the lowest higher rank, "(Rank n)" tagged ("Core Forming Pill (Rank 3) at 3200");
+Fixes: `sect_work_hint` now falls back to the cheapest unaffordable row of the lowest higher rank, "(Rank n)" tagged ("Core Forming Pill (Rank 2) at 3200");
 `sect_rank_goal_hint` says "Sect: reach <realm> for Rank n (<name>)" when the contribution is met but the realm is short (contest ranks keep their contest lines);
 (c) already exists as SIM-156's `sect_treasury_hint`. The sim no longer retires a taken mission line.
 

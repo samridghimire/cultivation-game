@@ -3501,3 +3501,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): SIM-152's test returns early (vacuous pass) if Azure Peak ever rates a Core foe. GFX renders not
     re-viewed by me.
   - Fixed/filed: nothing.
+- 2026-12-14 (reviewer, 3rd run): reviewed c9030a07..85e3c28e (SIM-163, GFX-422, SIM-166, C-507, GFX-425, SIM-165,
+  GFX-406, SIM-169, GFX-426, GFX-427; [PLAN]/[REVIEW] skipped). Main green (5787 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (sprites.json regions/recolours of Ninja Adventure frames); no SAVE_VERSION change.
+  - Checked: SIM-169's new branches (favor-gated teacher, nearest-region teacher/manual) are unreachable with today's data
+    (every region has a free teacher or a seller), covered by data-copy tests; `local_first_teacher` now reads per-NPC favor.
+    GFX-406's `rock_bias` is validated, opt-in (Azure Peak only), draws extra rng only when set; GroundCache bumped.
+    GFX-426's `thin_overlapping` runs in every region, not only Azure Peak: unfiltered it drops ~40-50% of scattered trees,
+    but after world.gd's own filters the Qingshi and Misty Forest shots (Spring, day 1) are near-identical before/after
+    (I rendered both), so no regression. `terrace_earth` changed for every region's terraces (lighter beds), as specced.
+    SIM-163/SIM-166 are sim-only; SIM-166's 0.5-odds bounty branch never fires today (its line never reaches the card).
+    C-507/SIM-165 are tests only.
+  - Balance: not re-run. SIM-169's live text only changes when favor opens a teacher earlier; GFX commits do not touch sims.
+  - Notes (not filed): if SIM-169's nearest-region branch ever fires, the hints sim cannot act on it: "ask Elder Mo (free)
+    in Qingshi Village (Nd)" hits first_hour.gd's "ask " handler, which looks for Elder Mo in the current region, and the
+    old bare-goal walk-home branch no longer matches; a "buy X at the Y in <region>" form would try to buy here.
+  - Fixed/filed: nothing.

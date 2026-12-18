@@ -9990,7 +9990,7 @@ func test_sect_work_hint_names_a_higher_rank_row_when_all_claimable_are_paid() -
 	assert_eq(int(goal["rank"]), 2)
 	var best := Guidance.best_mission(c, d)
 	var m: Dictionary = d.sect_missions[best]
-	var want := "Sect mission: %s (+%d contribution; %s (Rank 3) at 3200, you have 1375)" % [m["name"], int(m["contribution"]), String(d.items["core_forming_pill"]["name"])]
+	var want := "Sect mission: %s (+%d contribution; %s (Rank 2) at 3200, you have 1375)" % [m["name"], int(m["contribution"]), String(d.items["core_forming_pill"]["name"])]
 	var hall := Sects.home_region(d, "azure_cloud_sect")
 	assert_eq(Guidance.sect_work_hint(c, d, {}, hall), want)
 

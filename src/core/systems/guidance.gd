@@ -1903,7 +1903,7 @@ static func sect_work_hint(c: CharacterData, data: GameData, flags: Dictionary =
 	if today >= 0 and contest_training_hint(c, data, today, flags, region_id, people, favor) != "":
 		return ""
 	var m: Dictionary = data.sect_missions[best]
-	var rank_tag := " (Rank %d)" % (int(goal["rank"]) + 1) if int(goal.get("rank", 0)) > 0 else ""  # SIM-179
+	var rank_tag := " (Rank %d)" % int(goal["rank"]) if int(goal.get("rank", 0)) > 0 else ""  # SIM-179; same numbering as sect_rank_goal_hint ("Rank 2 (Core Disciple)")
 	var line := "Sect mission: %s (+%d contribution; %s%s at %d, you have %d)" % [String(m.get("name", best)), int(m.get("contribution", 0)), String(data.items[String(goal["item_id"])].get("name", "")), rank_tag, int(goal["cost"]), int(goal["balance"])]
 	if region_id != "":
 		var pick := func(r: String) -> String: return Sects.hall_name(data, r, c)
