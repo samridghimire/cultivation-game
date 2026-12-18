@@ -212,3 +212,23 @@ func test_pace_line_plurals() -> void:
 	assert_eq(Text.count_of(1, "day"), "1 day")
 	assert_eq(Text.count_of(0, "day"), "0 days")
 	assert_eq(Text.count_of(2, "day"), "2 days")
+
+
+func test_recharge_button_states() -> void:
+	assert_eq(CharacterSheet.recharge_label(100, 10), "Recharge artifact (100 spirit stones, you have 10)")
+	assert_eq(CharacterSheet.recharge_label(100, 100), "Recharge artifact (100 spirit stones)")
+	var gs := _game_state()
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(79), "male")
+	gs.start_session(c)
+	var sheet := CharacterSheet.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
+	c.artifact_lives = int(gs.data.artifact.get("max_lives", 9))
+	sheet.open()
+	assert_false(sheet._recharge.visible, "full artifact hides recharge")
+	c.artifact_lives = 1
+	c.add_item("spirit_stone", -c.item_count("spirit_stone"))
+	sheet.open()
+	assert_true(sheet._recharge.visible)
+	assert_true(sheet._recharge.disabled)
+	assert_true(sheet._recharge.text.contains("you have 0"), sheet._recharge.text)
+	sheet.free()

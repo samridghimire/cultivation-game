@@ -286,6 +286,13 @@ func _fit_scroll() -> void:
 	_scroll.custom_minimum_size = Vector2(620, minf(_cards.size.y, MAX_TEXT_HEIGHT))
 
 
+## WU-737: the recharge button's text; short of stones it says how many you have.
+static func recharge_label(cost: int, stones: int) -> String:
+	if stones < cost:
+		return "Recharge artifact (%d spirit stones, you have %d)" % [cost, stones]
+	return "Recharge artifact (%d spirit stones)" % cost
+
+
 func open() -> void:
 	_release_confirm = ""
 	_rebuild()
@@ -424,8 +431,11 @@ func _rebuild() -> void:
 	t += "\n[color=#%s]Creation Artifact[/color]\n" % accent
 	for line in CreationArtifact.describe(p, data):
 		t += "  %s\n" % line
-	_recharge.text = "Recharge artifact (%d spirit stones)" % CreationArtifact.recharge_cost(p, data)
-	_recharge.disabled = p.item_count("spirit_stone") < CreationArtifact.recharge_cost(p, data) or p.artifact_lives >= int(data.artifact.get("max_lives", 9))
+	var recharge_cost := CreationArtifact.recharge_cost(p, data)
+	var stones := p.item_count("spirit_stone")
+	_recharge.visible = p.artifact_lives < int(data.artifact.get("max_lives", 9))
+	_recharge.text = recharge_label(recharge_cost, stones)
+	_recharge.disabled = stones < recharge_cost
 	t += "\n[color=#%s]Techniques[/color]\n" % accent
 	if p.techniques.is_empty():
 		t += "  None yet. Learn one from a manual.\n"

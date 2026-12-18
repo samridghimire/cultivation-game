@@ -38,7 +38,7 @@ var _buy_tags: Array = []
 var _faction := ""
 var _selling := false
 var _selected := ""
-const FOR_YOU_TAG := "  (for you)"
+const FOR_YOU_TAG := " (for you)"
 var _cat_row: HBoxContainer
 var _sell_all_button: Button
 var _sell_all_note: Label
