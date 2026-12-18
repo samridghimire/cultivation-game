@@ -1485,6 +1485,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.append(thin)
 	if method_offer != "" and not method_leads:
 		out.append(method_offer)
+	var art_lag := art_lag_hint(c, data)  # SIM-199: above friend, easy-fight and season lines
+	if art_lag != "":
+		out.append(art_lag)
 	var home_call := ""
 	var hall_season := ""  # GUIDE-345
 	var sit := ""
@@ -6205,6 +6208,24 @@ static func _trial_lever(c: CharacterData, data: GameData, region_id: String = "
 	return ""
 
 
+## SIM-199: "Your Stone Skin Tempering is Lv 1; a Foundation cultivator usually holds Lv 3 (about 40 days of practice)."
+## for the quickest-to-fix lagging art (see Techniques.lagging_arts); " Iron Fist lags too." when a second lags. "" for mortals.
+static func art_lag_hint(c: CharacterData, data: GameData) -> String:
+	if c.realm_index <= 0:
+		return ""
+	var rows := Techniques.lagging_arts(c, data)
+	if rows.is_empty():
+		return ""
+	var row: Dictionary = rows[0]
+	var realm_name: String = data.realms[c.realm_index].name
+	var line := "Your %s is Lv %d; a %s cultivator usually holds Lv %d (about %s of practice)." % [
+		data.techniques[String(row["id"])].name, int(row["level"]), realm_name, int(row["target"]),
+		Calendar.format_duration_rough(int(row["days"]))]
+	if rows.size() > 1:
+		line += " %s lags too." % data.techniques[String(rows[1]["id"])].name
+	return line
+
+
 ## SIM-190: the bounty win chance a hunt must reach for `bounty_lever` to count it "suits you" (Risky or better).
 const BOUNTY_LEVER_FLOOR := 0.45
 
@@ -6269,13 +6290,16 @@ static func bounty_lever(c: CharacterData, data: GameData, region_id: String, to
 		var line := _bounty_lever_line(c, data, foes, pair)
 		if line != "":
 			return line
-	return _bounty_art_lever(c, data, foes)
+	var art_line := _bounty_art_lever(c, data, foes)
+	if art_line != "":
+		return art_line
+	return _bounty_art_lever(c, data, foes, singles)  # SIM-199: one art plus the cheapest piece of gear
 
 
 ## SIM-196: when no gear lifts a posted bounty to the floor, the art to train: a known fighting or body art below the
 ## level a typical player holds at this realm, raised to it ("Training Stone Skin to Lv 3 puts the X at 55 in 100").
 ## One art first (cheapest gap first), then all of them together ("Training Iron Fist and Stone Skin to Lv 3 ..."). "" if none.
-static func _bounty_art_lever(c: CharacterData, data: GameData, foes: Array[Dictionary]) -> String:
+static func _bounty_art_lever(c: CharacterData, data: GameData, foes: Array[Dictionary], gear_rows: Array[Dictionary] = []) -> String:
 	var arts: Array[Dictionary] = []
 	for tech_id: String in c.techniques:
 		var def: TechniqueDef = data.techniques.get(tech_id)
@@ -6292,23 +6316,37 @@ static func _bounty_art_lever(c: CharacterData, data: GameData, foes: Array[Dict
 		tries.append([a])
 	if arts.size() > 1:
 		tries.append(arts)
+	var gear_options: Array = gear_rows if not gear_rows.is_empty() else [{}]
 	for group: Array in tries:
-		var copy := CharacterData.from_dict(c.to_dict())
-		var names := PackedStringArray()
-		var top := 0
-		for a: Dictionary in group:
-			copy.techniques[String(a["id"])]["level"] = int(a["target"])
-			names.append(data.techniques[String(a["id"])].name)
-			top = maxi(top, int(a["target"]))
-		var best := 0.0
-		var best_foe := ""
-		for enemy: Dictionary in foes:
-			var chance := Combat.win_chance(copy, data, enemy)
-			if chance > best:
-				best = chance
-				best_foe = String(enemy.get("name", enemy.get("id", "")))
-		if best >= BOUNTY_LEVER_FLOOR:
-			return "Training %s to Lv %d puts the %s at %d in 100" % [" and ".join(names), top, best_foe, roundi(best * 100.0 / 5.0) * 5]
+		for gear: Dictionary in gear_options:
+			if not gear_rows.is_empty() and group.size() > 1:
+				continue
+			var copy := CharacterData.from_dict(c.to_dict())
+			var names := PackedStringArray()
+			var top := 0
+			var days := 0
+			for a: Dictionary in group:
+				days += Techniques.days_to_level(copy, data, String(a["id"]), int(a["target"]))
+				copy.techniques[String(a["id"])]["level"] = int(a["target"])
+				names.append(data.techniques[String(a["id"])].name)
+				top = maxi(top, int(a["target"]))
+			var gear_text := ""
+			if not gear.is_empty():
+				copy.add_item(String(gear["id"]), 1)
+				Equipment.equip(copy, data, String(gear["id"]))
+				var gear_name := String(data.items[gear["id"]]["name"])
+				var article := "an" if gear_name.substr(0, 1).to_lower() in ["a", "e", "i", "o", "u"] else "a"
+				gear_text = " and buying %s %s (%d stones)" % [article, gear_name, int(gear["price"])]
+			var best := 0.0
+			var best_foe := ""
+			for enemy: Dictionary in foes:
+				var chance := Combat.win_chance(copy, data, enemy)
+				if chance > best:
+					best = chance
+					best_foe = String(enemy.get("name", enemy.get("id", "")))
+			if best >= BOUNTY_LEVER_FLOOR:
+				var when := "" if gear_text != "" else " (about %s)" % Calendar.format_duration_rough(days)
+				return "Training %s to Lv %d%s%s puts the %s at %d in 100" % [" and ".join(names), top, when, gear_text, best_foe, roundi(best * 100.0 / 5.0) * 5]
 	return ""
 
 

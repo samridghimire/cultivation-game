@@ -124,6 +124,43 @@ static func days_to_next(c: CharacterData, data: GameData, tech_id: String) -> i
 	return ceili(need / rate)
 
 
+## SIM-199: practice days from the art's current level and xp up to `target` (0 when already there, unknown, or no xp accrues).
+static func days_to_level(c: CharacterData, data: GameData, tech_id: String, target: int) -> int:
+	var def: TechniqueDef = data.techniques.get(tech_id)
+	var rate := xp_per_day(c)
+	if def == null or not knows(c, tech_id) or rate <= 0.0:
+		return 0
+	var lvl := level(c, tech_id)
+	var goal := mini(target, def.max_level)
+	if lvl >= goal:
+		return 0
+	var need := def.xp_to_next(lvl) - float(c.techniques[tech_id]["xp"])
+	for l in range(lvl + 1, goal):
+		need += def.xp_to_next(l)
+	return ceili(maxf(need, 0.0) / rate)
+
+
+## SIM-199: known fighting or body arts (no activation) at least 2 levels below what a typical player holds at this
+## realm. Rows {id, level, target, days}, quickest catch-up first, ties by id.
+static func lagging_arts(c: CharacterData, data: GameData) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for tech_id: String in c.techniques:
+		var def: TechniqueDef = data.techniques.get(tech_id)
+		if def == null or (def.kind != "combat" and def.kind != "body") or not def.activation.is_empty():
+			continue
+		var target := typical_level(data, c.realm_index, tech_id)
+		var lvl := level(c, tech_id)
+		if lvl >= def.max_level or target - lvl < 2:
+			continue
+		var days := days_to_level(c, data, tech_id, target)
+		if days <= 0:
+			continue
+		rows.append({"id": tech_id, "level": lvl, "target": target, "days": days})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["days"]) < int(b["days"]) or (int(a["days"]) == int(b["days"]) and String(a["id"]) < String(b["id"])))
+	return rows
+
+
 ## WU-617: "Gold-Piercing Finger: level 3, about 12 days of practice to level 4" ("" when mastered or unknown).
 static func progress_line(c: CharacterData, data: GameData, tech_id: String) -> String:
 	var def: TechniqueDef = data.techniques.get(tech_id)
