@@ -2752,6 +2752,18 @@ func test_drop_goal_echoes() -> void:
 	assert_eq(Array(Guidance.drop_goal_echoes("", hints)), Array(hints))
 
 
+## SIM-198: the goal's own step is not repeated as a bullet; a different step stays.
+func test_drop_goal_echoes_same_action() -> void:
+	var goal := "Goal: Report at the Azure Cloud Hall in Azure Cloud Sect (2d)"
+	var hints := PackedStringArray(["Report at the Azure Cloud Hall in Azure Cloud Sect (2d): new disciples get their issue there.", "Report at the Azure Cloud Hall: new disciples get their issue there.", "Visit the market"])
+	assert_eq(Array(Guidance.drop_goal_echoes(goal, hints)), ["Visit the market"])
+	assert_eq(Guidance.action_key("Goal: Report at the Azure Cloud Hall in Azure..."), "report at the azure cloud hall")
+	assert_true(Guidance.same_action("report at the hall", "report at the hall now"))
+	assert_false(Guidance.same_action("report at", "report at the hall"))
+	var diff := PackedStringArray(["Gather herbs at the pond", "Visit the market"])
+	assert_eq(Array(Guidance.drop_goal_echoes(goal, diff)), Array(diff))
+
+
 
 func _bitter_setup() -> Array:
 	var d := data()

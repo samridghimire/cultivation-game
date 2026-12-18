@@ -8055,6 +8055,40 @@ static func _newcomer_hints(c: CharacterData, data: GameData, flags: Dictionary,
 	return out
 
 
+## SIM-198: a step's action, lower-cased: no "Goal: ", no ": reason" tail, no "(3d)", no trailing punctuation and no
+## trailing " in <place>" / second " at <place>" clause ("Report at the Azure Cloud Hall in Azure Cloud Sect (2d): ..." -> "report at the azure cloud hall").
+static func action_key(text: String) -> String:
+	var t := text.trim_prefix("Goal: ").strip_edges().to_lower()
+	var colon := t.find(": ")
+	if colon > 0:
+		t = t.substr(0, colon)
+	var paren := t.find(" (")
+	if paren > 0:
+		t = t.substr(0, paren)
+	t = t.rstrip(".,;:!…")
+	if t.ends_with("..."):
+		t = t.trim_suffix("...")
+	var at_in := t.rfind(" in ")
+	if at_in > 0:
+		t = t.substr(0, at_in)
+	var first_at := t.find(" at ")
+	var last_at := t.rfind(" at ")
+	if last_at > first_at and last_at > 0:
+		t = t.substr(0, last_at)
+	return t.strip_edges()
+
+
+## SIM-198: two action keys are the same step when equal, or when one is the other cut short (at least 3 words).
+static func same_action(a: String, b: String) -> bool:
+	if a == "" or b == "":
+		return false
+	if a == b:
+		return true
+	var shorter := a if a.length() <= b.length() else b
+	var longer := b if shorter == a else a
+	return shorter.split(" ", false).size() >= 3 and longer.begins_with(shorter + " ")
+
+
 ## GUIDE-031: `hints` without the ones that only repeat the goal. The goal's capitalized words after
 ## its first word ("Talk to Elder Mo" -> Elder, Mo) name its subject; a hint containing all of them
 ## as whole words is dropped. A goal without such words drops nothing.
@@ -8065,6 +8099,13 @@ static func drop_goal_echoes(goal: String, hints: PackedStringArray) -> PackedSt
 			if h != TECHNIQUE_HINT and not h.begins_with("Learn a technique from a manual"):
 				rest.append(h)
 		hints = rest
+	var goal_key := action_key(goal)
+	if goal_key != "":  # SIM-198: a hint that is the goal's own step (same action, any trailing place) goes
+		var rest2: PackedStringArray = []
+		for h in hints:
+			if not same_action(goal_key, action_key(h)):
+				rest2.append(h)
+		hints = rest2
 	var text := goal.trim_prefix("Goal: ")
 	var key_words: PackedStringArray = []
 	var words := text.split(" ", false)
