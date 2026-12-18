@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-18 [WU-737] The character sheet greys out an artifact recharge you cannot afford and hides it when not needed.
+- 2026-12-18 [SIM-196] When no gear helps, the bounty board names the fighting art to train.
+- 2026-12-18 [WU-735] The interact prompt no longer covers the Meditation Rock or other landmarks.
+- 2026-12-18 [SIM-194] Measured: the season beast is safe but changes little; pill caps barely move the Core age.
+- 2026-12-18 [C-519] The first twenty foes you meet fight in their own words.
+- 2026-12-18 [SIM-198] Next steps no longer repeat the goal as their first bullet.
+- 2026-12-18 [WU-736] Place labels by the Qingshi pond no longer sit on villagers.
+- 2026-12-18 [SIM-197] Deadly bounties and missions say at which stage they become a fair fight.
+- 2026-12-18 [GFX-451] Qingshi's fight stage shows clusters of village houses instead of a row of sheds.
+- 2026-12-18 [SIM-195] Measured why Foundation bounties feel impossible: untrained arts; the screens character now trains its arts.
+- 2026-12-18 [GFX-450] Encounter backdrops use the map's darker greens.
+- 2026-12-18 [WU-734] The shop lists the upgrade meant for you first, at the price you actually pay.
 - 2026-12-18 [C-518] Every wild region has a fat beast in every season, with double spoils.
 - 2026-12-18 [SIM-193] The shop's "for you" tag marks the one best upgrade per slot you can afford, listed first.
 - 2026-12-18 [SIM-192] The screens screenshot's mid-game character wears iron gear and holds some qi.

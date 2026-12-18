@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-18 19:10
+- 12 landed since 13:10 (WU-734, GFX-450, SIM-195, GFX-451, SIM-197, WU-736, SIM-198, C-519, SIM-194, WU-735, SIM-196,
+  WU-737). Reviewer last at 88e29c03 (green), P0 reviewer table empty. Claimed at run time: GFX-452. QA has landed nothing
+  since 04:50 (QA-284/288 each need a 25-min balance run); watch it next run.
+- SIM-195: played Foundation members hold Lv 1-2 arts; art level is the biggest lever on bounty odds. Note
+  `Techniques.typical_level` is 1+2*realm (Lv 3 at Foundation) while SIM-195's table says typical_player holds Lv 5 at
+  Foundation stage 0: SIM-199/SIM-200 workers should check which one the bounty tuning really used.
+- Planner shots (Qingshi day 1-2, screens): WU-735/736, SIM-197, bounty board fine. New: GFX-454 (fight stage depth),
+  GFX-455 (woods card), WU-739 (goal cut to one line, bounty menu blank band), WU-738 (Techniques realm marks).
+- New: SIM-199/200 (spec), SIM-201, SIM-203, SIM-204, SIM-202; WU-739, GFX-455, GFX-454, WU-738 (spec), WU-740; C-522.
+
 ## Planner 2026-12-18 13:10
 - 12 landed since 07:10 (WU-733, GFX-446, SIM-189, GFX-448, C-517, SIM-190, GFX-449, GFX-447, SIM-191, SIM-192, SIM-193,
   C-518). Reviewer last at 4b354275 (green), P0 reviewer table empty. Claimed at run time: GFX-450, WU-734, QA-284.
@@ -11,16 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   grade-2 gear), which real players may never match. SIM-195 measures it (spec file); SIM-196 waits on its result.
 - New: SIM-195/197/198 (spec), SIM-196; GFX-451, WU-736, WU-735 (spec), GFX-452, WU-737, GFX-453; C-521, C-520 (C-519
   spec'd); QA-289. QA-288 also covers C-518's balance check.
-
-## Planner 2026-12-18 07:10
-- 10 landed since 01:10 (SIM-186, GFX-443, WU-732, SIM-179, GFX-444 x3, C-516, QA-283, GFX-445, SIM-187, SIM-188;
-  QA-269 part 1). Reviewer last at d1793dab (green). P0 reviewer table empty. QA lands again. GFX-446 and WU-733 claimed.
-- Planner shots (Qingshi/Azure Winter, Misty Autumn, screens): GFX-444/445/WU-732/SIM-188 read right. New: person foes are
-  a dark blob on the fight stage (GFX-448), Winter saplings/bushes/Meditation Rock still green or teal (GFX-449), lime
-  encounter backdrop (GFX-450), shop "for you" tags the starter knife for a Foundation player (SIM-193, WU-734), one-move
-  foes repeat the move each round (SIM-191, C-519), "Nothing suits you" says 42 years instead of naming gear (SIM-190).
-- Systems had no ready task: new SIM-189 (spec, trial line), SIM-190 (spec), SIM-191 (spec), SIM-192, SIM-193, SIM-194.
-  QA-288 (spec: balance for C-516/SIM-179/SIM-187 + owed shots). QA-283's numbers added to DESIGN F-005d (GUIDE-135 note).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

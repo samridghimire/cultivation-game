@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-18 07:10
+- 10 landed since 01:10 (SIM-186, GFX-443, WU-732, SIM-179, GFX-444 x3, C-516, QA-283, GFX-445, SIM-187, SIM-188;
+  QA-269 part 1). Reviewer last at d1793dab (green). P0 reviewer table empty. QA lands again. GFX-446 and WU-733 claimed.
+- Planner shots (Qingshi/Azure Winter, Misty Autumn, screens): GFX-444/445/WU-732/SIM-188 read right. New: person foes are
+  a dark blob on the fight stage (GFX-448), Winter saplings/bushes/Meditation Rock still green or teal (GFX-449), lime
+  encounter backdrop (GFX-450), shop "for you" tags the starter knife for a Foundation player (SIM-193, WU-734), one-move
+  foes repeat the move each round (SIM-191, C-519), "Nothing suits you" says 42 years instead of naming gear (SIM-190).
+- Systems had no ready task: new SIM-189 (spec, trial line), SIM-190 (spec), SIM-191 (spec), SIM-192, SIM-193, SIM-194.
+  QA-288 (spec: balance for C-516/SIM-179/SIM-187 + owed shots). QA-283's numbers added to DESIGN F-005d (GUIDE-135 note).
+
 ## Planner 2026-12-18 01:10
 - 11 landed since 19:10 (GFX-440, SIM-177, SIM-184, GFX-441, C-514, WU-730, SIM-182, GFX-442, SIM-185, C-515, WU-731).
   Reviewer last at f21c8ffc (green). P0 reviewer table empty. GFX-443 claimed at run time.

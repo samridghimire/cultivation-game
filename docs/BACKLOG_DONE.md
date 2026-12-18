@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-18 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-730 | world-ui | ChoiceMenu tints disabled rows by band; Deadly hunts get a [Deadly] tag; short info row. Double "Deadly" -> WU-732. |
+| C-514 | content | Every bounty gated by `min_stage` so a typical player at its first stage wins 35-64%. blood_eyed_wolf and drowned_yin_ghost have no stage in band -> C-517. |
+| GFX-441 | world-ui | Misty Forest Autumn trees amber/olive-gold; Qingshi Autumn round tree russet; test: no green in Autumn canopies. Autumn grass -> GFX-445. |
+| SIM-184 | systems | `Calendar.format_duration_rough` for the stage goal; no doubled "(x5.0)" after a "(5x qi)" place. |
+| SIM-177 | systems | Nascent Soul and up retuned so each realm takes 17-30% of its lifespan cap (F-005d-result.md). Balance confirm -> QA-284. |
+| GFX-440 | world-ui | Winter marsh boardwalk pilings get dark posts, an ice rim and a snow cap; fight-region shots take `--season`. Paler Winter marsh stage reeds -> GFX-447. |
+| QA-272 | qa | Dropped 2026-12-18: stale owed shots and measurements at old commits; current shots -> QA-286. |
+| QA-273 | qa | Dropped 2026-12-18: stale owed shots and measurements at old commits; current shots -> QA-286. |
+| QA-276 | qa | Dropped 2026-12-18: stale owed shots; current shots -> QA-286. |
+| GFX-439 | world-ui | The body pass counts every visible person; generated villagers step off place-label rects (`Npcs.figure_under_label`); new 1280x800 sweep test. Older plate tests at the 128 px viewport -> QA-284. |
+| SIM-183 | systems | `Guidance.pace_lines`: the sheet says "longer than your N years left" plus the biggest speed-up (or "No faster way known yet"). |
+| WU-729 | world-ui | Hunts sorted best odds first, rows coloured by odds band (Deadly dimmed), an info row when all are Deadly. Planner shot: colours not visible, info row long and doubled -> WU-730, SIM-184. |
 | SIM-172 | systems | Idle week gone after SIM-176: both seeds meditate toward Foundation Middle; exact-text test for the Core road line; no game change. |
 | WU-728 | world-ui | Map shop rows list only shops open today (festival stalls marked), day chips slide clear of region boxes (`chip_layout`). Planner shot: chips clear; info pane overflows -> WU-731. |
 | GFX-438 | world-ui | Grass clumps and per-region `grass_tint` in every region; Misty root flares brown; GroundCache 22. Marsh tufts and red-brown flares -> GFX-442. |
