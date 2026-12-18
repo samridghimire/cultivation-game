@@ -6269,6 +6269,46 @@ static func bounty_lever(c: CharacterData, data: GameData, region_id: String, to
 		var line := _bounty_lever_line(c, data, foes, pair)
 		if line != "":
 			return line
+	return _bounty_art_lever(c, data, foes)
+
+
+## SIM-196: when no gear lifts a posted bounty to the floor, the art to train: a known fighting or body art below the
+## level a typical player holds at this realm, raised to it ("Training Stone Skin to Lv 3 puts the X at 55 in 100").
+## One art first (cheapest gap first), then all of them together ("Training Iron Fist and Stone Skin to Lv 3 ..."). "" if none.
+static func _bounty_art_lever(c: CharacterData, data: GameData, foes: Array[Dictionary]) -> String:
+	var arts: Array[Dictionary] = []
+	for tech_id: String in c.techniques:
+		var def: TechniqueDef = data.techniques.get(tech_id)
+		if def == null or (def.kind != "combat" and def.kind != "body"):
+			continue
+		var target := Techniques.typical_level(data, c.realm_index, tech_id)
+		if Techniques.level(c, tech_id) < target:
+			arts.append({"id": tech_id, "target": target, "gap": target - Techniques.level(c, tech_id)})
+	if arts.is_empty():
+		return ""
+	arts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["gap"]) < int(b["gap"]) or (int(a["gap"]) == int(b["gap"]) and String(a["id"]) < String(b["id"])))
+	var tries: Array = []
+	for a: Dictionary in arts:
+		tries.append([a])
+	if arts.size() > 1:
+		tries.append(arts)
+	for group: Array in tries:
+		var copy := CharacterData.from_dict(c.to_dict())
+		var names := PackedStringArray()
+		var top := 0
+		for a: Dictionary in group:
+			copy.techniques[String(a["id"])]["level"] = int(a["target"])
+			names.append(data.techniques[String(a["id"])].name)
+			top = maxi(top, int(a["target"]))
+		var best := 0.0
+		var best_foe := ""
+		for enemy: Dictionary in foes:
+			var chance := Combat.win_chance(copy, data, enemy)
+			if chance > best:
+				best = chance
+				best_foe = String(enemy.get("name", enemy.get("id", "")))
+		if best >= BOUNTY_LEVER_FLOOR:
+			return "Training %s to Lv %d puts the %s at %d in 100" % [" and ".join(names), top, best_foe, roundi(best * 100.0 / 5.0) * 5]
 	return ""
 
 

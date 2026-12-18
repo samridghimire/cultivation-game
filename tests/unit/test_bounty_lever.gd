@@ -60,3 +60,23 @@ func test_info_label_uses_lever() -> void:
 	var B: GDScript = load("res://src/world/interactables/bounty_board.gd")
 	assert_eq(B.info_label("whatever", "An Iron Sword (Village Smithy, 41 stones) puts the Salt Road Captain at 55 in 100"), "Nothing here suits you yet. An Iron Sword (Village Smithy, 41 stones) puts the Salt Road Captain at 55 in 100")
 	assert_eq(B.info_label("", ""), "Nothing here suits you yet. Grow stronger first")
+
+
+## SIM-196: with no gear that helps (no stones), an under-trained body art is named as the lever.
+func test_names_art_to_train() -> void:
+	var d := data()
+	var found := ""
+	for stage in range(1, 10):
+		for realm in [1, 2]:
+			var c := _member(0)
+			c.realm_index = realm
+			c.stage = stage
+			c.techniques["stone_skin"] = {"level": 1, "xp": 0.0}
+			c.techniques["iron_fist"] = {"level": 1, "xp": 0.0}
+			var lever := Guidance.bounty_lever(c, d, "qingshi_village", 0)
+			if lever.begins_with("Training "):
+				found = lever
+	assert_false(found.is_empty(), "some stage gets an art lever")
+	assert_true(found.contains(" to Lv ") and found.ends_with(" in 100"), found)
+	var pct := int(found.get_slice(" at ", 1).get_slice(" ", 0))
+	assert_true(pct >= 45 and pct % 5 == 0, found)
