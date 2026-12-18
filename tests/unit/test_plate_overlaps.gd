@@ -151,6 +151,20 @@ func test_no_place_label_over_a_person() -> void:
 	assert_true(bad.is_empty(), "place labels over people: %s" % ["; ".join(bad)])
 
 
+## WU-736: Qingshi on days 0-3 of every season: no place label (the pond jetty's included) covers a person.
+func test_no_label_over_a_person_in_qingshi_first_days() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var old_size := tree.root.size
+	tree.root.size = Vector2i(1280, 800)
+	var bad: Array[String] = []
+	for season_start in [0, 90, 180, 270]:
+		for d in 4:
+			for seed_n in [1, 2, 3]:
+				bad.append_array(await _people_under_labels("qingshi_village", season_start + d, seed_n))
+	tree.root.size = old_size
+	assert_true(bad.is_empty(), "Qingshi labels over people: %s" % ["; ".join(bad)])
+
+
 ## GFX-446: the plate sweep also holds in every season of Qingshi and Azure Peak at 1280x800.
 func test_no_plate_overlaps_in_any_season() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
