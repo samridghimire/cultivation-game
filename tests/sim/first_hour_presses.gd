@@ -156,6 +156,10 @@ func _foundation_hook(gs: Node, clock: Node, s: int, snap: Dictionary) -> void:
 	var mm := Techniques.main_method(c, data)
 	var mm_line := "" if not (OS.get_cmdline_user_args().has("--practise") or OS.get_cmdline_user_args().has("--body-art")) else " method %s rate %.2f practise_days %d" % [mm, Techniques.method_rate_of(c, data, mm), FirstHour.practise_days]
 	print("SNAP seed %d day %d sect %s stage %d stones %d%s" % [s, clock.total_days, "rogue" if c.is_rogue() else String(c.sect.get("id", "")), c.stage, c.item_count("spirit_stone"), mm_line])
+	# SIM-203: the sect treasury's method offer (and the sect rank / contribution that gate it) at Foundation.
+	var offer := Guidance.sect_method_offer(c, data)
+	var offer_txt := "none" if offer.is_empty() else "%s rate %.2f cost %d held %s" % [offer["tech_id"], float(offer["rate"]), int(offer["cost"]), str(offer.get("held", false))]
+	print("SNAP_METHOD seed %d main %s rate %.2f rank %d contribution %d offer %s" % [s, mm, Techniques.method_rate_of(c, data, mm), -1 if c.is_rogue() else int(c.sect["rank"]), 0 if c.is_rogue() else Sects.contribution_balance(c), offer_txt])
 	_snap_line("played", c, data, foes)
 	var typ := CombatBalance.typical_player(data, fe, c.stage)
 	_snap_line("typical", typ, data, foes)

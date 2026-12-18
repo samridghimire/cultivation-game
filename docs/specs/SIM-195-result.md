@@ -44,3 +44,11 @@ Deaths/injuries are not in the SNAP block (not measured). Main method is Common 
 3. A body art lifts odds a little (0 -> 1.3) and costs ~110 days; both together reach only 2.9 mean odds at +56% days.
 4. Most seeds (7-8 of 10) reach Foundation with no armour in every row (SIM-201 should act).
 5. The starter method is never replaced before Foundation (SIM-203 should act); practice alone is not the lever, gear and a method are untested here.
+
+## SIM-203: does a Foundation member hold a better method?
+
+`first_hour_presses.gd -- 10 48 --foundation-snapshot` now prints a `SNAP_METHOD` line (main method, sect rank, contribution, the treasury offer).
+All 10 seeds hold Common Qi Gathering (x1.00) at Foundation. 8 of 10 are still rank 0, so the treasury offers no method (the Azure Cloud Heart Sutra needs rank 1);
+the 2 rank-1 seeds are offered it (x1.90, 700 contribution, with 6895-8845 contribution banked) and the hints player does not claim it.
+The offer is not missing from the Next-steps order (it already leads when affordable at 1.5x or more, above season tasks), so no reorder was made.
+The screens character now holds the Azure Cloud Heart Sutra as its main method.

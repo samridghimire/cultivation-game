@@ -302,6 +302,9 @@ func _start() -> void:
 			Techniques.learn(c, gs.data, tech_id)
 			(c.techniques[tech_id] as Dictionary)["level"] = tech_lv
 	gs.join_sect("azure_cloud_sect")
+	# SIM-203: a Foundation member of this sect holds its treasury method (Azure Cloud Heart Sutra) as the main method.
+	if gs.data.techniques.has("azure_cloud_heart_sutra") and Techniques.learn(c, gs.data, "azure_cloud_heart_sutra")["ok"]:
+		Techniques.set_main_method(c, gs.data, "azure_cloud_heart_sutra")
 	# SIM-192: a member at this stage owns a weapon and armour and holds some qi; `-- --bare` keeps the empty slots and 0 qi.
 	if not OS.get_cmdline_user_args().has("--bare"):
 		for gear_id: String in ["iron_sword", "iron_scale_armor"]:
