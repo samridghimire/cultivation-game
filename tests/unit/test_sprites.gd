@@ -529,3 +529,29 @@ func test_gfx422_market_brokers_recoloured() -> void:
 		var rc: Variant = Sprites.sheet_recolor_for("res://x/Actor/Character/%s/SpriteSheet.png" % sheet)
 		assert_true(rc is Dictionary, sheet + " has a sheet_recolor")
 		assert_true((rc as Dictionary)["from"].has("d14b34"), sheet + " recolours the red face tone")
+
+
+## GFX-448: generic person foes wear a pack sheet on the fight stage; beasts and undead keep their art.
+func test_gfx448_person_foes_resolve_a_sheet() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var ids := ["mountain_bandit", "road_deserter", "rogue_cultivator", "roadside_rogue_cultivator", "caravan_raider",
+		"blood_lotus_raider", "azure_cloud_raider", "azure_outer_novice", "blood_outer_reaver", "pavilion_outer_clerk",
+		"well_bandit", "garden_poacher", "salt_road_captain", "black_ferry_ringleader", "village_boxer", "wandering_boxer",
+		"drunk_bully_disciple", "market_debt_collector", "bandit_chieftain", "bandit_lord"]
+	for id: String in ids:
+		var tags: Array = (gs.data.enemies[id] as Dictionary).get("tags", []) as Array
+		assert_true(Sprites.foe_look_sheet(id, tags) != "", id)
+		var stage := DuelStage.new()
+		stage.setup(id, tags)
+		assert_true(stage._foe_tex() != null and stage._foe_sheet != "", id + " draws a pack figure")
+		stage.free()
+	assert_eq(Sprites.foe_look_sheet("wild_boar", ["beast"]), "")
+	assert_eq(Sprites.foe_look_sheet("drowned_venom_husk", ["undead"]), "")
+	assert_eq(Sprites.foe_look_sheet("marsh_corpse_puppet", []), "")
+	assert_eq(Sprites.foe_look_sheet("sword_mound_shade", ["cultivator"]), "")
+
+
+func test_gfx448_validation_catches_bad_looks() -> void:
+	var bad := {"npc_allowed_sheets": ["Villager"], "foe_sheets": {"bandit": "Caveman"},
+		"foe_look_by_enemy": {"mountain_bandit": "ghost_look"}}
+	assert_eq(Sprites.validate_sheets(bad).size(), 2)  # sheet not allowed + unknown look

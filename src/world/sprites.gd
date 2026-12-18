@@ -306,6 +306,25 @@ static func validate_sheets(data: Dictionary) -> Array[String]:
 	var by_enemy: Dictionary = data.get("beast_by_enemy", {}) as Dictionary
 	for enemy: String in by_enemy:
 		errors.append_array(_beast_entry_errors("beast_by_enemy." + enemy, by_enemy[enemy]))
+	var foe_sheets: Dictionary = data.get("foe_sheets", {}) as Dictionary  # GFX-448
+	for look: String in foe_sheets:
+		if not allowed.has(str(foe_sheets[look])):
+			errors.append("foe_sheets.%s: sheet %s is not in npc_allowed_sheets" % [look, foe_sheets[look]])
+	for key: String in ["foe_look_by_enemy", "foe_look_by_tag"]:
+		var m: Dictionary = data.get(key, {}) as Dictionary
+		for k: String in m:
+			if not foe_sheets.has(str(m[k])):
+				errors.append("%s.%s: unknown look %s" % [key, k, m[k]])
+	var enemy_path := "res://data/enemies.json"
+	if data.has("foe_look_by_enemy") and FileAccess.file_exists(enemy_path):
+		var known: Dictionary = {}
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(enemy_path))
+		if parsed is Dictionary:
+			for en: Variant in (parsed as Dictionary).get("enemies", []) as Array:
+				known[str((en as Dictionary).get("id", ""))] = true
+		for k: String in data["foe_look_by_enemy"] as Dictionary:
+			if not known.has(k):
+				errors.append("foe_look_by_enemy.%s: unknown enemy id" % k)
 	return errors
 
 
@@ -343,6 +362,32 @@ static func beast_sheet_for(enemy_id: String) -> Dictionary:
 	if kind != "" and sheets is Dictionary and (sheets as Dictionary).get(kind) is Dictionary:
 		return (sheets as Dictionary)[kind]
 	return {}
+
+
+## GFX-448: the Actor/Character sheet folder a person foe wears ("" = keep the generated art): its enemy id's look,
+## else its first tag's look; undead and puppet-like foes keep the generated art.
+static func foe_look_sheet(enemy_id: String, tags: Array) -> String:
+	_ensure()
+	for word: String in ["shade", "husk", "puppet", "ghost", "colossus", "construct", "guardian"]:
+		if enemy_id.contains(word):
+			return ""
+	if tags.has("beast") or tags.has("undead"):
+		return ""
+	var look := ""
+	var by_enemy: Variant = _data.get("foe_look_by_enemy", {})
+	if by_enemy is Dictionary:
+		look = str((by_enemy as Dictionary).get(enemy_id, ""))
+	if look == "":
+		var by_tag: Variant = _data.get("foe_look_by_tag", {})
+		if by_tag is Dictionary:
+			for t: Variant in tags:
+				if (by_tag as Dictionary).has(str(t)):
+					look = str((by_tag as Dictionary)[str(t)])
+					break
+	var sheets: Variant = _data.get("foe_sheets", {})
+	if look == "" or not (sheets is Dictionary) or not (sheets as Dictionary).has(look):
+		return ""
+	return str((sheets as Dictionary)[look])
 
 
 ## GFX-324: frame `index` (wraps) of a beast sheet entry as a texture facing right, or null when the file is missing.

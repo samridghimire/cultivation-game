@@ -7,6 +7,7 @@ extends SceneTree
 ## GFX-343: `-- --fight-look=cave` (or ruins, reeds, river...) also sets the explore place's look for the encounter card (encounter_<id>_<look>.png).
 ## WU-720: `-- --injury=<id>` (default damaged_meridians) sets the injury of the treasury_cure_<size> shot (cure tag + cure-first sort).
 ## GFX-440: add `-- --season=Winter` to start the fight-region shots on that season.
+## GFX-448: `-- --fight-enemy=<id>[,<id>]` shoots combat_report_foe_<id>.
 ## QA-209: `-- --fight-region=<id>[,<id>]` also shoots combat_report_<id> / encounter_<id> staged in those regions.
 ## WU-116: append `-- --first-hour` for a fresh character in Qingshi Village instead (creation,
 ## intro, Elder Mo, the merchant's shop, exploring, a lost fight, the day-1 journal). Check each PNG
@@ -4268,6 +4269,21 @@ func _build_fight_region_shots(gs: Node, report: Control, _lines: PackedStringAr
 			var sidx := ["Spring", "Summer", "Autumn", "Winter"].find(arg.substr(9).capitalize())
 			if sidx >= 0:
 				root.get_node("GameClock").total_days = sidx * 3 * Calendar.DAYS_PER_MONTH
+	for arg: String in OS.get_cmdline_user_args():  # GFX-448: `--fight-enemy=a,b` shoots combat_report_foe_<id> with that foe on the stage
+		if arg.begins_with("--fight-enemy="):
+			for eid: String in arg.trim_prefix("--fight-enemy=").split(",", false):
+				if not gs.data.enemies.has(eid):
+					push_error("--fight-enemy: unknown enemy " + eid)
+					continue
+				var foe_def: Dictionary = gs.data.enemies[eid]
+				var foe_name := String(foe_def.get("name", eid)).capitalize()
+				shots.append({"name": "combat_report_foe_" + eid, "open": func() -> void:
+					var ls := PackedStringArray()
+					var tr: Array = []
+					for i in 6:
+						ls.append("Round %d: you strike %s for 12." % [i + 1, foe_name])
+						tr.append([100 - i * 5, 88 - i * 12])
+					report.show_fight(foe_name, false, ls, "", PackedStringArray(), tr, 100, 100, false, "", eid, foe_def.get("tags", [])), "close": report.close})
 	var fight_look := ""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--fight-look="):

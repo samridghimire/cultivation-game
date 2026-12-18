@@ -222,6 +222,10 @@ func setup(enemy_id: String, tags: Array) -> void:
 			_foe_sheet = NPC_SCRIPT.pool_prefix_of(enemy_id)
 		if _foe_texture == null and not _foe_beast and _foe_sheet == "":
 			_foe_sheet = named_prefix(enemy_id)  # GFX-331: a named villager's own sheet
+		if _foe_texture == null and not _foe_beast and _foe_sheet == "":
+			var look := Sprites.foe_look_sheet(enemy_id, tags)  # GFX-448: a generic person foe wears its look's pack sheet
+			if look != "":
+				_foe_sheet = Sprites.ensure_sheet(look)
 	reset_pose()
 
 
