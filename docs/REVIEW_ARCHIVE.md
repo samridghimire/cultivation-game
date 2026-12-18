@@ -3531,3 +3531,20 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     so in Foundation one Superior Qi pill is now ~400 meditation days and the Bog Lily (no min_realm) ~1/20 of the realm;
     the result sim bought no pills. Also the spec's Heavenly/Pseudo root runs were not done. Measure, then ask the owner.
   - Notes (not filed): SIM-170 skipped its spec's steps 4-5 (planner already filed SIM-173). GFX renders not re-viewed by me.
+- 2026-12-17 (reviewer, 2nd run): reviewed 2c0e2cdd..40104bc8 (SIM-173, SIM-167, C-511, WU-727, QA-280, GFX-430,
+  GFX-432, C-510, SIM-176, GFX-433, SIM-178, GFX-436; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change.
+  - Fixed: SIM-176 scales fixed qi in Foundation/Core, but `describe_effects` and the Effects note printed "+%d qi", so every
+    food item (8-25 qi -> 0.2-0.6) read "+0 qi" in the shop/inventory and "+0 qi" when eaten. New `Text.qi_amount` shows a
+    sub-10 fraction with one decimal; test in test_fixed_qi.gd.
+  - Filed: QA-282 (P0): field nourish is a fixed qi *cost* (30) that SIM-176 did not scale: ~30 Foundation meditation days
+    to speed a crop 2 days.
+  - Checked: SIM-176 add_qi callers (only Effects/Devouring are fixed; cultivate/preview are rates); `fixed_qi_scale`
+    validated and doc'd; hint math (usable_qi, qi-pill shopping, GUIDE-131) uses the scaled value. C-511 outings validated
+    to lie in Autumn. C-510's four Core encounters are once-only, flag-blocked, season- and realm-gated. WU-727's
+    `Text.count_of` is a pure helper. GFX-430's `look: cave` is wired via regions.json. SIM-173/SIM-178/SIM-167/QA-280 are
+    hint ordering, sims and tests.
+  - Balance: C-511 and SIM-176 both saw a large `balance.sh --check` diff and did not refresh; QA-281 (P0) already covers
+    it. Not re-run by me.
+  - Notes (not filed): the "+%d qi" sites in time_skip.gd, sect_card.gd, delve_card.gd and guidance's pill gain_text still
+    truncate; they sum many days or show pill gains in hints, so fractions are rarer there. GFX renders not re-viewed by me.

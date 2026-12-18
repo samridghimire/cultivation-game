@@ -3,26 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 4b354275
+Last reviewed commit: 88e29c03
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-17 (reviewer, 2nd run): reviewed 2c0e2cdd..40104bc8 (SIM-173, SIM-167, C-511, WU-727, QA-280, GFX-430,
-  GFX-432, C-510, SIM-176, GFX-433, SIM-178, GFX-436; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets; no SAVE_VERSION change.
-  - Fixed: SIM-176 scales fixed qi in Foundation/Core, but `describe_effects` and the Effects note printed "+%d qi", so every
-    food item (8-25 qi -> 0.2-0.6) read "+0 qi" in the shop/inventory and "+0 qi" when eaten. New `Text.qi_amount` shows a
-    sub-10 fraction with one decimal; test in test_fixed_qi.gd.
-  - Filed: QA-282 (P0): field nourish is a fixed qi *cost* (30) that SIM-176 did not scale: ~30 Foundation meditation days
-    to speed a crop 2 days.
-  - Checked: SIM-176 add_qi callers (only Effects/Devouring are fixed; cultivate/preview are rates); `fixed_qi_scale`
-    validated and doc'd; hint math (usable_qi, qi-pill shopping, GUIDE-131) uses the scaled value. C-511 outings validated
-    to lie in Autumn. C-510's four Core encounters are once-only, flag-blocked, season- and realm-gated. WU-727's
-    `Text.count_of` is a pure helper. GFX-430's `look: cave` is wired via regions.json. SIM-173/SIM-178/SIM-167/QA-280 are
-    hint ordering, sims and tests.
-  - Balance: C-511 and SIM-176 both saw a large `balance.sh --check` diff and did not refresh; QA-281 (P0) already covers
-    it. Not re-run by me.
-  - Notes (not filed): the "+%d qi" sites in time_skip.gd, sect_card.gd, delve_card.gd and guidance's pill gain_text still
-    truncate; they sum many days or show pill gains in hints, so fractions are rarer there. GFX renders not re-viewed by me.
 - 2026-12-17 (reviewer, 3rd run): reviewed 40104bc8..74053324 (QA-281, SIM-167, SIM-175, GFX-437, QA-282, C-512, GFX-435,
   GFX-434, SIM-180, C-513; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets
   (GFX-435 re-points sprites.json at the existing Villager3 sheet); no SAVE_VERSION change.
@@ -73,4 +56,16 @@ Last reviewed commit: 4b354275
   - Notes (not filed): SIM-190's test_already_suitable_gives_nothing asserts only when no bounty is Deadly (may never
     assert). SIM-187/189/190 skipped their first_hour/balance checks; C-517 refreshed the baseline. GFX renders not
     re-viewed by me.
+  - Filed: nothing new.
+- 2026-12-18 (reviewer, 3rd run): reviewed 4b354275..88e29c03 (GFX-447, SIM-191, SIM-192, SIM-193, C-518, WU-734,
+  GFX-450, SIM-195, GFX-451, SIM-197, WU-736, SIM-198; [PLAN]/[REVIEW] skipped). Main green (5887 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-447/450 recolour pack sheets); no SAVE_VERSION change.
+  - Checked: SIM-191's strike verbs are text only (hash, no rng); the duel stage reads hits from the trace, and the
+    report's new tint rule matches only foe lines ("(You: " appears only there and in the opening line, which starts "You").
+    SIM-193/WU-734 judge "for you" at today's buy prices; unaffordable upgrades fall below other useful rows.
+    SIM-198's action_key trims place/days/reason; a 1-word key only matches exactly. GFX-451's cluster loop always advances x.
+  - Fixed: SIM-197's fair_from_suffix cache keyed on the rating but not on fight_floor, so after artifact lives dropped
+    to LOW_ARTIFACT_LIVES (floor 0.9) a board kept the 0.7-floor "fair at" stage. Key now includes the floor; test added.
+  - Notes (not filed): C-518 skipped `balance.sh --check` (more in-season beasts may move the economy sim); SIM-197's
+    bounty/mission shots not re-rendered. GFX renders not re-viewed by me.
   - Filed: nothing new.

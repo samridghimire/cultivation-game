@@ -6939,9 +6939,9 @@ static func short_stage_label(realm_index: int, stage: int, data: GameData) -> S
 
 
 ## SIM-197: " · fair at <Stage>" for a Deadly row's foe, "" when no step up to the next realm's peak makes it fair.
-## Cached per (foe, character rating) so a board open rates each foe once.
+## Cached per (foe, character rating, fight floor) so a board open rates each foe once.
 static func fair_from_suffix(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
-	var key := "%d|%s|%d|%d|%s" % [data.get_instance_id(), enemy.get("id", ""), c.realm_index, c.stage, Combat.rating_key(c, data)]
+	var key := "%d|%s|%d|%d|%s|%s" % [data.get_instance_id(), enemy.get("id", ""), c.realm_index, c.stage, fight_floor(c, enemy), Combat.rating_key(c, data)]  # floor: low artifact lives raise it
 	if not _fair_from_cache.has(key):
 		_fair_from_cache[key] = String(fair_from(c, data, enemy).get("label", ""))
 	var label: String = _fair_from_cache[key]

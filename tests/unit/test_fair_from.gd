@@ -66,3 +66,17 @@ func test_suffix_and_empty_enemy() -> void:
 	assert_eq(Guidance.fair_from_suffix(_player(2), d, _foe("core_formation", 3, 1.5)), "")
 	assert_eq(Guidance.fair_from_suffix(_player(5), d, _foe("qi_refining", 0, 0.5)), " · fair at Qi Refining 6th Layer")
 	assert_eq(Guidance.short_stage_label(2, 1, d), "Foundation Middle")
+
+
+## REVIEW: the suffix cache keys on the fight floor too, so low artifact lives (floor 0.9) never reuse a 0.7 answer.
+func test_suffix_cache_keys_on_fight_floor() -> void:
+	var d := data()
+	var c := _player(5)
+	var foe := _foe("qi_refining", 6, 1.0)
+	c.artifact_lives = -1
+	var plain := Guidance.fair_from_suffix(c, d, foe)  # fills the cache at the 0.7 floor
+	c.artifact_lives = Guidance.LOW_ARTIFACT_LIVES
+	var label := String(Guidance.fair_from(c, d, foe).get("label", ""))
+	var expected := "" if label == "" else " · fair at %s" % label
+	assert_true(expected != plain, "premise: the 0.9 floor names a later stage")
+	assert_eq(Guidance.fair_from_suffix(c, d, foe), expected)
