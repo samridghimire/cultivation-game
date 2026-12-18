@@ -45,7 +45,10 @@ static func hunt_color(chance: float) -> Color:
 
 
 ## WU-730: the short info row: the stage and place, without the long duration or the qi multiplier tail.
-static func info_label(goal: String) -> String:
+## SIM-190: a non-empty `lever` (Guidance.bounty_lever) replaces the long wait: "Nothing here suits you yet. An Iron Sword (...) puts ...".
+static func info_label(goal: String, lever: String = "") -> String:
+	if lever != "":
+		return "Nothing here suits you yet. %s" % lever
 	if goal == "":
 		return "Nothing here suits you yet. Grow stronger first"
 	var out := goal
@@ -92,7 +95,7 @@ func get_options() -> Array[Dictionary]:
 	options.append_array(hunts)
 	if all_deadly(hunts):
 		var goal := Guidance.stage_goal_hint(c, data, GameState.current_region).trim_prefix("Goal: ")
-		options.append({"label": info_label(goal), "disabled": true, "reason": "Take on easier work until you are stronger.", "action": func() -> void: pass})
+		options.append({"label": info_label(goal, Guidance.bounty_lever(c, data, GameState.current_region, today)), "disabled": true, "reason": "Take on easier work until you are stronger.", "action": func() -> void: pass})
 	var village_beast := GameState.village_hunt_quarry()  # WILD-016
 	if village_beast != "":
 		var vname: String = data.enemies.get(village_beast, {}).get("name", village_beast)

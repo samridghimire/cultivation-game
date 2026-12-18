@@ -6203,6 +6203,123 @@ static func _trial_lever(c: CharacterData, data: GameData, region_id: String = "
 	return ""
 
 
+## SIM-190: the bounty win chance a hunt must reach for `bounty_lever` to count it "suits you" (Risky or better).
+const BOUNTY_LEVER_FLOOR := 0.45
+
+
+## SIM-190: when no bounty posted in `region_id` suits `c` (none at >= 45 in 100), the cheapest affordable weapon or
+## armour from a shop in the region that lifts one to that line: "An Iron Sword (Village Smithy, 41 stones) puts the
+## Salt Road Captain at 55 in 100". Tries one item, then a weapon plus an armour ("An X and a Y (Shop, 88 stones) ...").
+## "" when a bounty already suits, nothing is posted, or no gear within the purse is enough. Pure.
+static func bounty_lever(c: CharacterData, data: GameData, region_id: String, today: int) -> String:
+	var foes: Array[Dictionary] = []
+	for b: Dictionary in Bounties.offers(c, data, today, region_id):
+		var enemy: Dictionary = data.enemies.get(String(b["enemy"]), {})
+		if enemy.is_empty():
+			continue
+		if Combat.win_chance(c, data, enemy) >= BOUNTY_LEVER_FLOOR:
+			return ""
+		foes.append(enemy)
+	if foes.is_empty():
+		return ""
+	var stones := c.item_count("spirit_stone")
+	var by_slot := {"weapon": [], "armor": []}
+	for p: Dictionary in data.regions.get(region_id, {}).get("places", []):
+		if String(p.get("type", "")) != "merchant" or p.has("open_days") or p.has("festival_only"):
+			continue
+		for item_id: String in data.items:
+			var slot := Equipment.slot_of(data, item_id)
+			if not by_slot.has(slot) or not Items.merchant_sells(data, data.items[item_id], p.get("stock_tags", []), int(p.get("max_price", 0)), today):
+				continue
+			var price := _place_price(c, data, region_id, item_id, p)
+			if price > stones or not _bounty_gear_upgrade(c, data, item_id):
+				continue
+			var known := false
+			for e: Dictionary in by_slot[slot]:
+				known = known or e["id"] == item_id
+			if not known:
+				by_slot[slot].append({"id": item_id, "price": price, "shop": String(p.get("display_name", "merchant")), "score": _bounty_gear_score(data, item_id)})
+	# Keep only the useful ladder per slot: cheaper first, each step must add stats.
+	var ladders := {}
+	for slot: String in by_slot:
+		var rows: Array = by_slot[slot]
+		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["price"]) < int(b["price"]) or (int(a["price"]) == int(b["price"]) and int(a["score"]) > int(b["score"])))
+		var kept: Array[Dictionary] = []
+		for r: Dictionary in rows:
+			if kept.is_empty() or int(r["score"]) > int(kept[-1]["score"]):
+				kept.append(r)
+		ladders[slot] = kept
+	var singles: Array[Dictionary] = []
+	for slot: String in ladders:
+		singles.append_array(ladders[slot])
+	singles.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["price"]) < int(b["price"]))
+	for r: Dictionary in singles:
+		var line := _bounty_lever_line(c, data, foes, [r])
+		if line != "":
+			return line
+	var combos: Array[Array] = []
+	for w: Dictionary in ladders["weapon"]:
+		for a: Dictionary in ladders["armor"]:
+			if int(w["price"]) + int(a["price"]) <= stones and w["shop"] == a["shop"]:
+				combos.append([w, a])
+	combos.sort_custom(func(x: Array, y: Array) -> bool: return int(x[0]["price"]) + int(x[1]["price"]) < int(y[0]["price"]) + int(y[1]["price"]))
+	for pair: Array in combos:
+		var line := _bounty_lever_line(c, data, foes, pair)
+		if line != "":
+			return line
+	return ""
+
+
+## SIM-190: "<gear> (<shop>, N stones) puts the <foe> at P in 100" when wearing `gear` lifts a foe to the floor, else "".
+static func _bounty_lever_line(c: CharacterData, data: GameData, foes: Array[Dictionary], gear: Array) -> String:
+	var copy := CharacterData.from_dict(c.to_dict())
+	var names := PackedStringArray()
+	var total := 0
+	for g: Dictionary in gear:
+		copy.add_item(String(g["id"]), 1)
+		Equipment.equip(copy, data, String(g["id"]))
+		names.append(String(data.items[g["id"]]["name"]))
+		total += int(g["price"])
+	var best := 0.0
+	var best_foe := ""
+	for enemy: Dictionary in foes:
+		var chance := Combat.win_chance(copy, data, enemy)
+		if chance > best:
+			best = chance
+			best_foe = String(enemy.get("name", enemy.get("id", "")))
+	if best < BOUNTY_LEVER_FLOOR:
+		return ""
+	var gear_text := names[0] if names.size() == 1 else "%s and %s" % [names[0], names[1]]
+	var article := "An" if gear_text.substr(0, 1).to_lower() in ["a", "e", "i", "o", "u"] else "A"
+	return "%s %s (%s, %d stones) puts the %s at %d in 100" % [article, gear_text, String(gear[0]["shop"]), total, best_foe, roundi(best * 100.0 / 5.0) * 5]
+
+
+## SIM-190: the sum of an item's stat bonuses, a crude "how much better" for ladder pruning.
+static func _bounty_gear_score(data: GameData, item_id: String) -> int:
+	var total := 0
+	var stats: Dictionary = data.items.get(item_id, {}).get("equip", {}).get("stats", {})
+	for stat: String in stats:
+		total += int(stats[stat]) / 10 if stat == "max_hp" else int(stats[stat])
+	return total
+
+
+## SIM-190: true when `item_id` beats what `c` wears in its slot on no stat lower and at least one higher (the shop's rule).
+static func _bounty_gear_upgrade(c: CharacterData, data: GameData, item_id: String) -> bool:
+	var worn := String(c.equipment.get(Equipment.slot_of(data, item_id), ""))
+	var worn_stats: Dictionary = {} if worn == "" else data.items[worn].get("equip", {}).get("stats", {})
+	var stats: Dictionary = data.items[item_id].get("equip", {}).get("stats", {})
+	var higher := false
+	var equip: Dictionary = data.items[item_id].get("equip", {})
+	if equip.has("lifespan_drain") or equip.has("alignment_on_first_equip"):
+		return false  # a cursed blade is not a shop-counter fix
+	for stat: String in ["attack", "defense", "max_hp", "speed"]:
+		if int(stats.get(stat, 0)) < int(worn_stats.get(stat, 0)):
+			return false
+		if int(stats.get(stat, 0)) > int(worn_stats.get(stat, 0)):
+			higher = true
+	return higher
+
+
 ## GUIDE-152: ": <where to learn the body art>" after the thin-defence lever, "" when it is known or has no source.
 static func _trial_lever_source(c: CharacterData, data: GameData, region_id: String = "") -> String:
 	if Techniques.knows_kind(c, data, "body"):
