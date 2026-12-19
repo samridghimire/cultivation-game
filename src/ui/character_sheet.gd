@@ -12,6 +12,9 @@ signal book_requested
 
 ## Tallest the text area may grow before it scrolls, so the sheet fits 1280x800.
 const MAX_TEXT_HEIGHT := 470.0
+## WU-745: gap between right-column cards and their top/bottom padding (was 8 and 12).
+const CARD_GAP := 4
+const CARD_PAD_V := 6
 const SCROLL_SPEED := 900.0
 const LEFT_WIDTH := 250.0
 const CRAFTS_TITLE := "Village crafts"
@@ -73,7 +76,7 @@ func _init() -> void:
 	_text.visible = false
 	add_child(_text)
 	_cards = VBoxContainer.new()
-	_cards.add_theme_constant_override("separation", 8)
+	_cards.add_theme_constant_override("separation", CARD_GAP)
 	_cards.custom_minimum_size = Vector2(596, 0)
 	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cards.resized.connect(_fit_scroll)
@@ -545,12 +548,16 @@ func _build_cards(t: String) -> void:
 		c.queue_free()
 	for sec in split_sections(t):
 		var card := UIStyle.panel()
+		var card_style := card.get_theme_stylebox("panel").duplicate()
+		card_style.content_margin_top = CARD_PAD_V  # WU-745: tighter padding shows one more block
+		card_style.content_margin_bottom = CARD_PAD_V
+		card.add_theme_stylebox_override("panel", card_style)
 		if String(sec["title"]) == "":
 			sec["title"] = PATH_TITLE
 		card.name = "card_" + String(sec["title"]).validate_node_name()
 		card.set_meta("title", sec["title"])
 		var inner := VBoxContainer.new()
-		inner.add_theme_constant_override("separation", 4)
+		inner.add_theme_constant_override("separation", 2)
 		card.add_child(inner)
 		if sec["title"] != "":
 			inner.add_child(UIStyle.label(sec["title"], 18, sec["color"]))

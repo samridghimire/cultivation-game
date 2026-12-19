@@ -255,3 +255,20 @@ func test_scroll_hint_only_when_overflowing() -> void:
 	assert_true(sheet.scroll_hint.visible, "hint shown when long")
 	sheet.free()
 	gs.end_session()
+
+
+## WU-745: cards sit closer and are padded less, so one more block shows.
+func test_cards_are_tightened() -> void:
+	var gs := _game_state()
+	gs.start_session(CharacterFactory.create("Han Wen", gs.data, seeded_rng(82), "male"))
+	var sheet := CharacterSheet.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
+	sheet.open()
+	assert_eq(sheet._cards.get_theme_constant("separation"), CharacterSheet.CARD_GAP)
+	assert_true(CharacterSheet.CARD_GAP <= 4)
+	for card in sheet._cards.get_children():
+		if card is PanelContainer:
+			var sb: StyleBox = card.get_theme_stylebox("panel")
+			assert_eq(sb.content_margin_top, float(CharacterSheet.CARD_PAD_V))
+	sheet.free()
+	gs.end_session()
