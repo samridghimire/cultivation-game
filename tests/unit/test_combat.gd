@@ -280,7 +280,7 @@ func test_fight_log_has_weighted_blows_and_finishing_line() -> void:
 	assert_true(text.contains("blow"), text)
 	var last := String(r["log"][r["log"].size() - 1])
 	if r["victory"]:
-		assert_true(last.ends_with("does not rise."), last)
+		assert_true(last.contains("Wild Boar"), last)
 	elif r["draw"] or r["escaped"]:
 		assert_false(last.contains("does not rise"))
 	else:

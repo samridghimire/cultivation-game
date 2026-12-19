@@ -144,8 +144,13 @@ static func blow_phrase(damage: int, max_hp: int) -> String:
 
 
 ## C-455: the line that ends a won fight; enemies.json `defeat_line` ({foe} = capitalised name) or the plain fallback.
-static func defeat_line(enemy: Dictionary, foe_cap: String) -> String:
+## C-524: `defeat_lines` (2-4 variants) wins when present; one is picked by a hash of the day and the foe id (no rng).
+static func defeat_line(enemy: Dictionary, foe_cap: String, day: int = 0) -> String:
 	var line: String = String(enemy.get("defeat_line", ""))
+	var variants: Variant = enemy.get("defeat_lines", [])
+	if variants is Array and not (variants as Array).is_empty():
+		var arr: Array = variants
+		line = String(arr[posmod(day * 7 + hash(String(enemy.get("id", ""))), arr.size())])
 	if line == "":
 		return "%s collapses." % foe_cap
 	return line.replace("{foe}", foe_cap)
@@ -270,7 +275,7 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 				lines.append("%s yields." % foe_cap)
 		else:
 			if not quiet:
-				lines.append(defeat_line(enemy, foe_cap))
+				lines.append(defeat_line(enemy, foe_cap, c.age_days))
 	elif draw:
 		if not quiet:
 			lines.append("Neither side can finish the fight. You disengage.")

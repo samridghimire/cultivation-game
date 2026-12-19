@@ -1185,6 +1185,15 @@ func _validate_combat() -> void:
 			load_errors.append("Enemy '%s' has unknown realm '%s'" % [enemy["id"], enemy.get("realm", "")])
 		if enemy.has("defeat_line") and (not (enemy["defeat_line"] is String) or String(enemy["defeat_line"]).length() > 90):
 			load_errors.append("enemies.json %s: defeat_line must be a string of at most 90 characters" % enemy["id"])
+		if enemy.has("defeat_lines"):
+			var dl: Variant = enemy["defeat_lines"]
+			var dl_ok: bool = dl is Array and (dl as Array).size() >= 2 and (dl as Array).size() <= 4
+			if dl_ok:
+				for dl_line: Variant in dl:
+					if not (dl_line is String) or String(dl_line) == "" or String(dl_line).length() > 120:
+						dl_ok = false
+			if not dl_ok:
+				load_errors.append("enemies.json %s: defeat_lines must be 2-4 non-empty strings of at most 120 characters" % enemy["id"])
 		if enemy.has("tags"):
 			var tag_list: Variant = enemy["tags"]
 			if not (tag_list is Array):
