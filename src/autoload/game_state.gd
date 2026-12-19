@@ -3536,7 +3536,13 @@ func _post_foldable(days: int, text: String) -> void:
 func _flush_practice_month() -> void:
 	if _practice_days.is_empty() or GameClock.total_days / Calendar.DAYS_PER_MONTH <= _practice_month:
 		return
-	EventBus.post(LogFold.practice_month_line(_practice_days))
+	var levels: Dictionary = {}  # SIM-218: the level clause rides on the monthly line
+	for tid: String in data.techniques:
+		var tdef: TechniqueDef = data.techniques[tid]
+		if _practice_days.has(tdef.name) and Techniques.knows(player, tid):
+			var mastered := Techniques.is_mastered(player, data, tid)
+			levels[tdef.name] = {"level": Techniques.level(player, tid), "days_to_next": 0 if mastered else Techniques.days_to_next(player, data, tid)}
+	EventBus.post(LogFold.practice_month_line(_practice_days, levels))
 	_practice_days = {}
 	_practice_month = -1
 
@@ -3628,24 +3634,11 @@ func practice_technique(tech_id: String, days: int) -> void:
 		EventBus.post("Your %s reaches level %d%s!" % [def.name, Techniques.level(player, tech_id), mastered], "progress")
 		var new_level := Techniques.level(player, tech_id)
 		EventBus.technique_leveled.emit(tech_id, new_level, Techniques.describe_bonuses_at(player, data, tech_id, old_level), Techniques.describe_bonuses_at(player, data, tech_id, new_level))
-	else:
-		_post_practice_progress(tech_id)  # WU-617
+	# SIM-218: the per-session level line is folded into the monthly practice line; a level-up keeps its own line above.
 	var insights := Dao.on_practice(player, data, tech_id, days, rng)
 	for insight_id in insights:
 		EventBus.post("Practicing the %s, you comprehend the %s more deeply (level %d)!" % [def.name, Dao.def_of(data, insight_id)["name"], Dao.level(player, insight_id)], "progress")
 	_pass_time(days, "Practicing the %s" % def.name)
-
-
-## WU-617: the session's progress line; a newer one for the same art replaces the last row instead of stacking.
-func _post_practice_progress(tech_id: String) -> void:
-	var line := Techniques.progress_line(player, data, tech_id)
-	var prefix := "%s: level " % (data.techniques[tech_id] as TechniqueDef).name
-	if line == "":
-		return
-	if not EventBus.history.is_empty() and String(EventBus.history[-1]["text"]).begins_with(prefix):
-		EventBus.replace_last(line, "progress")
-	else:
-		EventBus.post(line, "progress")
 
 
 ## Contemplate a Dao insight you have already glimpsed, in seclusion, for `days`.

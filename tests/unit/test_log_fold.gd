@@ -228,3 +228,13 @@ func test_worth_logging_needs_a_match() -> void:
 	assert_false(Almanac.worth_logging(drill, c, d, 10))
 	c.techniques = {"iron_fist": {"level": 1, "xp": 0.0}}
 	assert_true(Almanac.worth_logging(drill, c, d, 10))
+
+
+func test_practice_month_line_with_levels() -> void:
+	var one := LogFold.practice_month_line({"Iron Fist": 12}, {"Iron Fist": {"level": 3, "days_to_next": 40}})
+	assert_eq(one, "This month you practised Iron Fist for 12 days (Lv 3, about 40 days to Lv 4).")
+	var two := LogFold.practice_month_line({"Iron Fist": 12, "Stone Skin": 4}, {"Iron Fist": {"level": 3, "days_to_next": 40}, "Stone Skin": {"level": 2, "days_to_next": 9}})
+	assert_eq(two, "This month you practised Iron Fist for 12 days (Lv 3) and Stone Skin for 4 days (Lv 2).")
+	var done := LogFold.practice_month_line({"Iron Fist": 12}, {"Iron Fist": {"level": 5, "days_to_next": 0}})
+	assert_eq(done, "This month you practised Iron Fist for 12 days (Lv 5).")
+	assert_eq(LogFold.practice_month_line({"Iron Fist": 9}, {}), "This month you practised Iron Fist for 9 days.")

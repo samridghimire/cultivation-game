@@ -78,8 +78,19 @@ static func parse_duration(text: String) -> int:
 
 
 ## LOG-009: "This month you practised Iron Fist for 9 days." (several styles joined with "and") from {style name: days}.
-static func practice_month_line(days_by_style: Dictionary) -> String:
+## SIM-218: `levels` {style name: {level, days_to_next}} adds "(Lv 3, about 40 days to Lv 4)" for one art, "(Lv 3)" per art for
+## several, and drops the days clause at mastery (days_to_next <= 0). Without levels the line is unchanged.
+static func practice_month_line(days_by_style: Dictionary, levels: Dictionary = {}) -> String:
 	var parts: PackedStringArray = []
 	for n: String in days_by_style:
-		parts.append("%s for %s" % [n, Calendar.format_duration(int(days_by_style[n]))])
+		var part := "%s for %s" % [n, Calendar.format_duration(int(days_by_style[n]))]
+		if levels.has(n):
+			var info: Dictionary = levels[n]
+			var lvl := int(info.get("level", 0))
+			var nxt := int(info.get("days_to_next", 0))
+			if days_by_style.size() == 1 and nxt > 0:
+				part += " (Lv %d, about %d %s to Lv %d)" % [lvl, nxt, "day" if nxt == 1 else "days", lvl + 1]
+			elif lvl > 0:
+				part += " (Lv %d)" % lvl
+		parts.append(part)
 	return "This month you practised %s." % " and ".join(parts)

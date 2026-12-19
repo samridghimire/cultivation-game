@@ -28,24 +28,14 @@ func test_progress_line_names_level_and_days() -> void:
 	gs.end_session()
 
 
-func test_session_posts_progress_and_replaces_the_last() -> void:
+func test_session_without_level_posts_no_level_line() -> void:
 	var c := _start()
 	var gs := _gs()
 	Techniques.learn(c, gs.data, "iron_fist")
-	gs.practice_technique("iron_fist", 1)
-	var rows := EventBus.history.size()
-	var found := false
-	for h in EventBus.history:
-		if String(h["text"]).begins_with("Iron Fist: level 1, about "):
-			found = true
-	assert_true(found, "a practice session that does not level posts the progress line")
-	gs.practice_technique("iron_fist", 1)
-	var count := 0
-	for h in EventBus.history:
-		if String(h["text"]).begins_with("Iron Fist: level 1"):
-			count += 1
-	assert_true(count >= 1)
-	assert_true(EventBus.history.size() <= rows + 3, "the second session replaces rather than stacks")
+	gs.practice_technique("iron_fist", 7)
+	if Techniques.level(c, "iron_fist") == 1:
+		for h in EventBus.history:
+			assert_false(String(h["text"]).begins_with("Iron Fist: level "), "SIM-218: the level clause rides on the monthly line")
 	gs.end_session()
 
 
