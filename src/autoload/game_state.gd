@@ -5812,13 +5812,13 @@ func _post_reminders() -> void:
 	VillageCalendar.prune_marks(player, today)
 	var omen := today_omen()
 	var omen_line := ""
-	if not omen.is_empty() and not Almanac.is_plain(omen):
+	if Almanac.worth_logging(omen, player, data, today) and not Almanac.forecast_told(_forecast_seen, omen, today):  # SIM-211
 		omen_line = Almanac.line(omen, Almanac.salt_of(player), today)  # CAL-011
 	# LOG-003: tomorrow's omen only reaches the log when an open season task depends on it (Today and the journal show it anyway).
 	var tomorrow := today_omen(1)
 	if not Almanac.matters_for_tasks(tomorrow, player, data, today + 1) or Almanac.same_omen(omen, tomorrow):  # LOG-008
 		tomorrow = {}
-	if not tomorrow.is_empty():  # LOG-009: one forecast per boost kind within 2 days
+	if not tomorrow.is_empty():  # LOG-009: one forecast per boost kind per week (SIM-211)
 		var fkey := Almanac.boost_key(tomorrow)
 		if Almanac.forecast_recent(_forecast_seen, fkey, today):
 			tomorrow = {}

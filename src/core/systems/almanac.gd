@@ -116,9 +116,34 @@ static func same_omen(a: Dictionary, b: Dictionary) -> bool:
 	return ka != "" and ka == boost_key(b)
 
 
-## LOG-009: whether a forecast of boost kind `key` was already logged within the last 2 days.
+## SIM-211: one log forecast per boost kind within this many days (was 2, LOG-009).
+const FORECAST_WINDOW := 7
+
+
+## LOG-009: whether a forecast of boost kind `key` was already logged within the last FORECAST_WINDOW days.
 static func forecast_recent(seen: Dictionary, key: String, today: int) -> bool:
-	return key != "" and seen.has(key) and today - int(seen[key]) <= 2
+	return key != "" and seen.has(key) and today - int(seen[key]) <= FORECAST_WINDOW
+
+
+## SIM-211: whether yesterday's logged forecast already named today's boost kind (the player was told).
+static func forecast_told(seen: Dictionary, omen: Dictionary, today: int) -> bool:
+	var key := boost_key(omen)
+	return key != "" and seen.has(key) and today - int(seen[key]) == 1
+
+
+## SIM-211: whether today's omen is worth a dawn log line: an open season task wants it, or it speeds practice
+## and the player knows a combat/body art below mastery. The journal and Today card show every omen anyway.
+static func worth_logging(omen: Dictionary, c: CharacterData, data: GameData, day: int) -> bool:
+	if omen.is_empty() or is_plain(omen):
+		return false
+	if matters_for_tasks(omen, c, data, day):
+		return true
+	if boost_key(omen) == "practice_mult":
+		for tech_id: String in c.techniques:
+			var def: TechniqueDef = data.techniques.get(tech_id)
+			if def != null and (def.kind == "combat" or def.kind == "body") and not Techniques.is_mastered(c, data, tech_id):
+				return true
+	return false
 
 
 ## LOG-003: whether `omen` (on `day`) is worth a log forecast: a fishing omen while a catch task is open, a gathering

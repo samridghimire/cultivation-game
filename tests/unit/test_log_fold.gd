@@ -81,10 +81,11 @@ func test_practice_folds_into_month_line() -> void:
 	gs.end_session()
 
 
-func test_forecast_recent_within_two_days() -> void:
+func test_forecast_recent_within_a_week() -> void:
 	var seen := {"fishing_mult": 10}
 	assert_true(Almanac.forecast_recent(seen, "fishing_mult", 12))
-	assert_false(Almanac.forecast_recent(seen, "fishing_mult", 13))
+	assert_true(Almanac.forecast_recent(seen, "fishing_mult", 17))
+	assert_false(Almanac.forecast_recent(seen, "fishing_mult", 18))
 	assert_false(Almanac.forecast_recent(seen, "gather_bonus", 11))
 	assert_false(Almanac.forecast_recent(seen, "", 11))
 
@@ -192,3 +193,38 @@ func test_fold_addresses_row_by_id() -> void:
 	assert_eq(lines.size(), ids.size())
 	hud.free()
 	gs.end_session()
+
+
+## SIM-211: a fishing forecast every day for 30 days logs at most one per 7 days.
+func test_forecasts_per_kind_at_most_one_a_week() -> void:
+	var seen := {}
+	var posted: Array[int] = []
+	for day in range(1, 31):
+		if not Almanac.forecast_recent(seen, "fishing_mult", day):
+			seen["fishing_mult"] = day
+			posted.append(day)
+	assert_eq(posted, [1, 9, 17, 25] as Array[int])
+
+
+## SIM-211: a boost kind forecast yesterday is not announced again at dawn.
+func test_forecast_told_yesterday_only() -> void:
+	var omen := {"id": "f", "boost": {"fishing_mult": 1.2}}
+	assert_true(Almanac.forecast_told({"fishing_mult": 9}, omen, 10))
+	assert_false(Almanac.forecast_told({"fishing_mult": 8}, omen, 10))
+	assert_false(Almanac.forecast_told({"gather_bonus": 9}, omen, 10))
+	assert_false(Almanac.forecast_told({}, {}, 10))
+
+
+## SIM-211: dawn omen lines need a matching task or art; others stay on the Today card only.
+func test_worth_logging_needs_a_match() -> void:
+	var d := data()
+	var c := CharacterFactory.create("Quiet", d, seeded_rng(1))
+	var gift := {"id": "g", "name": "G", "text": "t", "weight": 1, "boost": {"gift_favor": 1}}
+	var plain := {"id": "p", "name": "P", "text": "t", "weight": 1, "boost": {}}
+	var drill := {"id": "d", "name": "D", "text": "t", "weight": 1, "boost": {"practice_mult": 1.1}}
+	assert_false(Almanac.worth_logging(gift, c, d, 10))
+	assert_false(Almanac.worth_logging(plain, c, d, 10))
+	c.techniques = {}
+	assert_false(Almanac.worth_logging(drill, c, d, 10))
+	c.techniques = {"iron_fist": {"level": 1, "xp": 0.0}}
+	assert_true(Almanac.worth_logging(drill, c, d, 10))
