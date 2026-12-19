@@ -791,6 +791,7 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 			draw_rect(Rect2(0.0, horizon - 6.0, size.x, 2.0), snow)
 	if kind == "pines":  # GFX-455: a dark grass line along the horizon, so no sky shows between trunks
 		draw_rect(Rect2(0.0, horizon - 4.0, size.x, 4.0), col.darkened(0.1))
+		draw_rect(Rect2(0.0, horizon - woods_shade_h(horizon), size.x, woods_shade_h(horizon)), col.lerp(Color("1b2a1a"), 0.75))  # GFX-458: shade between the trunks, no sky slits
 	if kind == "street":
 		_draw_street_far(layers["near"], horizon, haze, col)
 	var piece_i := -1
@@ -1703,14 +1704,36 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 		z = minf(z, avail / maxf(1.0, src.size.y))
 		tw = tex.get_width() * z
 		th = src.size.y * z
+	if kind == "pines":  # GFX-458: the soil rows under the crown are cut (a dark strip covers the foot); the back row is smaller and darker
+		src = Rect2(src.position, Vector2(src.size.x, maxf(8.0, src.size.y - pines_soil_rows(bool(piece.get("broad", false))))))
+		th = src.size.y * z
+		if piece.get("back", false):
+			z *= BACK_ROW_SCALE
+			tw = tex.get_width() * z
+			th = src.size.y * z
+			tint = tint.darkened(0.3)
+			back_y = horizon - 11.0
 	if kind == "roofs":  # GFX-421: a back line above the hedge, so the village sits behind the fighters' ground
 		back_y = far_roof_base(horizon)
 	draw_texture_rect_region(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), src, tint) if src.size != tex.get_size() or kind == "pines" else \
 		draw_texture_rect(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), false, tint)
+	if kind == "pines":  # GFX-458: trunks meet the grass in shadow
+		draw_rect(Rect2(x - tw * 0.5, horizon - 3.0, tw, 3.0), Color(0.1, 0.15, 0.1, 0.85))
 	if kind == "pines" and snow_caps_hedge(gseason):  # GFX-428: a 1-2 px light top on the dark frosted crowns
 		var cap_w := maxf(2.0, tw * 0.22)
 		draw_rect(Rect2(x - cap_w * 0.5, back_y - th, cap_w, 2.0), Color("dfe8ee").lerp(haze, 0.25))
 	return true
+
+
+const BACK_ROW_SCALE := 0.75
+## GFX-458: bottom rows of a woods tile that are soil/roots (cut off): the conifer tile's last 5, the broadleaf's last 10.
+static func pines_soil_rows(broad: bool) -> float:
+	return 10.0 if broad else 5.0
+
+
+## GFX-458: height of the dark forest mass behind the woods pieces.
+static func woods_shade_h(horizon: float) -> float:
+	return clampf(horizon * 0.5, 8.0, 40.0)
 
 
 ## GFX-455: the rect of `tex` spanning its first to last non-transparent row (the whole width), so a tree drawn from it

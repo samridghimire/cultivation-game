@@ -773,3 +773,13 @@ func test_prop_base_y_keeps_tall_props_inside_the_frame() -> void:  # GFX-453
 	assert_eq(DuelStage.prop_base_y(60.0, 20.0, 94.0), 64.0)  # fits: unchanged
 	assert_eq(DuelStage.prop_base_y(10.0, 30.0, 94.0), 32.0)  # dropped so the top sits at y 2
 	assert_eq(DuelStage.prop_base_y(10.0, 120.0, 94.0), 90.0)  # too tall: stays above the bottom edge
+
+
+## GFX-458: the woods pieces lose their soil rows, a dark mass sits behind them, the back row is smaller.
+func test_woods_soil_cut_and_shade() -> void:
+	assert_true(DuelStage.pines_soil_rows(true) > DuelStage.pines_soil_rows(false), "roots cut deeper than a conifer foot")
+	for key in ["backdrop_pines_tree_summer", "backdrop_pines_broad_summer", "backdrop_pines_tree_winter"]:
+		var tex := Sprites.texture(key)
+		assert_true(DuelStage.opaque_rows(tex).size.y - DuelStage.pines_soil_rows(key.contains("broad")) >= 8.0, key + " keeps a crown")
+	assert_true(DuelStage.woods_shade_h(100.0) >= 8.0 and DuelStage.woods_shade_h(400.0) <= 40.0, "shade band clamped")
+	assert_true(DuelStage.BACK_ROW_SCALE < 1.0, "back row smaller")
