@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-18 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-516 | content | Grade-3 first sect gear: Blood Lotus Crimson Lotus Saber (700), Pavilion profound iron lamellar (650). Balance -> QA-288. |
+| GFX-444 | world-ui | Winter rocks, stones, mounds and crags grey under snow caps; Winter dead/bare trees grey-brown; tests for no cyan rocks, no red trees. |
+| SIM-179 | systems | A member whose rank rows are all paid is pointed at the cheapest next-rank treasury row; "Sect: reach <realm> for Rank n". Contribution rises past month 7 in all 3 seeds. Trial line -> SIM-189; balance -> QA-288. |
+| WU-732 | world-ui | One bounty row shape: "[Tag] Foe · Region (N days) · stones (+N%) · N in 100"; Deadly said once. Planner shot fine. |
+| GFX-443 | world-ui | Azure Peak meadow: fewer ledges/boulders kept near cliffs and stream (`map.relief.near`), fewer decor rocks. Winter re-shot -> QA-288. |
+| SIM-186 | systems | Season clause: "Den Wolves are fat this winter in Myriad Peaks Ridge: double mist wolf pelts." |
+| QA-269 | qa | Part 1 landed as a test (friend line names a festival-stall-only gift); the rest was dropped earlier for QA-286. |
+| WU-731 | world-ui | World map info pane scrolls (right stick / PgUp/PgDn) and resets on select. Shots and empty band -> WU-733. |
+| C-515 | content | Storm wildcat roams Misty Forest from Core Formation (weight 3). |
+| SIM-185 | systems | Core audit: 0/288 idle weeks for rogue and Azure member; Core stage goal uses rough durations. |
+| GFX-442 | world-ui | Darker marsh and Qingshi tufts, `Scenery.drop_tufts_on_beds`, neutral Misty root flares. Market/ridge re-shots -> GFX-447. |
+| SIM-182 | systems | Exact-text tests for the Core goal abode and qi-pill branches; Core week trace in SIM-149-result.md. |
 | WU-730 | world-ui | ChoiceMenu tints disabled rows by band; Deadly hunts get a [Deadly] tag; short info row. Double "Deadly" -> WU-732. |
 | C-514 | content | Every bounty gated by `min_stage` so a typical player at its first stage wins 35-64%. blood_eyed_wolf and drowned_yin_ghost have no stage in band -> C-517. |
 | GFX-441 | world-ui | Misty Forest Autumn trees amber/olive-gold; Qingshi Autumn round tree russet; test: no green in Autumn canopies. Autumn grass -> GFX-445. |

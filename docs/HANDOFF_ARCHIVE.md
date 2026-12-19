@@ -2,6 +2,15 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-18 13:10
+- 12 landed since 07:10 (WU-733, GFX-446, SIM-189, GFX-448, C-517, SIM-190, GFX-449, GFX-447, SIM-191, SIM-192, SIM-193,
+  C-518). Reviewer last at 4b354275 (green), P0 reviewer table empty. Claimed at run time: GFX-450, WU-734, QA-284.
+- Planner shots (Qingshi Spring day 1-2, HUD screens): person foes and the fight log read right. Biggest find: a Foundation
+  member with iron gear is 0 in 100 on the Foundation-entry bounty; bounties are tuned for `typical_player` (Lv 5 arts, best
+  grade-2 gear), which real players may never match. SIM-195 measures it (spec file); SIM-196 waits on its result.
+- New: SIM-195/197/198 (spec), SIM-196; GFX-451, WU-736, WU-735 (spec), GFX-452, WU-737, GFX-453; C-521, C-520 (C-519
+  spec'd); QA-289. QA-288 also covers C-518's balance check.
+
 ## Planner 2026-12-18 07:10
 - 10 landed since 01:10 (SIM-186, GFX-443, WU-732, SIM-179, GFX-444 x3, C-516, QA-283, GFX-445, SIM-187, SIM-188;
   QA-269 part 1). Reviewer last at d1793dab (green). P0 reviewer table empty. QA lands again. GFX-446 and WU-733 claimed.

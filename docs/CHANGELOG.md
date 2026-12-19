@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-19 [SIM-202] Measured two numbers for the owner: a 4-a-month treasury pill cap, and hunting the season's beast.
+- 2026-12-19 [WU-738] The Techniques screen says how far each art is behind your realm.
+- 2026-12-18 [SIM-203] Measured sect methods at Foundation; the screens character now holds its sect's method.
+- 2026-12-18 [GFX-454] Qingshi's fight stage has a tree between the houses and grass and a fence in front.
+- 2026-12-18 [SIM-201] Next steps tell an unarmoured cultivator to buy armour before Foundation.
+- 2026-12-18 [QA-284] Balance baseline refreshed; plate overlap tests run at the real 1280x800 view.
+- 2026-12-18 [GFX-455] The woods encounter card's trees stand on the ground.
+- 2026-12-18 [WU-739] The HUD goal shows whole on two lines; menus lose the empty band under Leave.
+- 2026-12-18 [SIM-200] Measured how practising arts changes the road to Foundation.
+- 2026-12-18 [C-521] Every person foe wears a fitting figure on the fight stage.
+- 2026-12-18 [SIM-199] Next steps say when your fighting arts lag behind your realm, and by how many days.
+- 2026-12-18 [GFX-452] Winter herbs look frosted, and bandits look darker on the fight stage.
 - 2026-12-18 [WU-737] The character sheet greys out an artifact recharge you cannot afford and hides it when not needed.
 - 2026-12-18 [SIM-196] When no gear helps, the bounty board names the fighting art to train.
 - 2026-12-18 [WU-735] The interact prompt no longer covers the Meditation Rock or other landmarks.
@@ -916,49 +928,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-20 [GFX-216] A living title screen: drifting clouds, a meditating figure with rising qi, a glowing pavilion.
 - 2026-11-20 [C-399] Every early region has a simple home meal you can cook in your first week.
 - 2026-11-20 [GUIDE-273] Layer goals say what to do: meditate, about how many days.
-- 2026-11-19 [WU-565] Shot pass: winter and summer villages render clean; a shot of the stall selling the first fighting manual.
-- 2026-11-19 [WU-574] Every HUD screen and Qingshi menu works on a gamepad; B now closes menus.
-- 2026-11-19 [PERF-017] The ground of regions one road away is prepared in the background, so first visits load faster.
-- 2026-11-19 [SIM-015] The hints sim plays sect disciples too (every month's duty met).
-- 2026-11-19 [GFX-214] Grass parts as you walk (petals in spring) and leaves fall from trees in autumn.
-- 2026-11-19 [GFX-215] Spirit springs and abodes with rich qi shimmer with rising motes and a breathing glow.
-- 2026-11-19 [PERF-021] Label placement shares one cover list per frame (partial).
-- 2026-11-19 [C-398] Guarded: there is an easy fight in every early region every day of the week after its chore.
-- 2026-11-19 [SIM-016] The hints sim takes bounties, easy fights, cooking and armor (idle weeks 34 -> 20 of 520).
-- 2026-11-19 [WU-573] The world has sound: wind, water, rain, marsh and market beds, birds, frogs and bells, footsteps, a meditation hum, and an Ambience volume slider.
-- 2026-11-19 [GUIDE-272] The hints sim finds half as many empty weeks (sim gaps fixed; no hint change needed).
-- 2026-11-19 [PERF-020] Label separation and crowd checks allocate nothing per frame (partial).
-- 2026-11-19 [WU-572] Goal markers drop a lapsed bounty or mission the morning it ends.
-- 2026-11-19 [C-397] Seventeen villagers share a first secret, a small gift and a place tip once you are acquainted.
-- 2026-11-19 [GFX-213] Meditating shows you seated with qi motes drifting in, in your root's colour.
-- 2026-11-19 [SIM-014] The hints sim fishes and buys armor like a player would.
-- 2026-11-19 [GFX-212] Footprints in snow, ripples in rain puddles and dust on dry roads.
-- 2026-11-19 [GUIDE-271] The great-beast goal says your odds and waits until one is beatable.
-- 2026-11-19 [GFX-211] Every first foe checked in the fight report; Azure Peak's cascades freeze in winter.
-- 2026-11-19 [C-396] Every first fight drops something a neighbour wants or a recipe uses.
-- 2026-11-19 [PERF-019] Label work while walking costs about a sixth of what it did.
-- 2026-11-19 [WU-571] The easy-fight HUD line fits one row; label lift loose ends fixed.
-- 2026-11-19 [GUIDE-270] The Today card names who will say more once you are friends.
-- 2026-11-19 [GFX-209] A beaten foe lies on its shadow in the fight report.
-- 2026-11-19 [GFX-210] Azure Peak shows a rock ledge, stream cascades and boulders on arrival.
-- 2026-11-19 [GFX-208] Elder Mo's name (and every named villager's) stays on them as they walk.
-- 2026-11-19 [SIM-013] The hints sim visits Fallen Star Market and picks by the path.
-- 2026-11-19 [GUIDE-269] Every easy fight says where to start it: board, mission hall or explore site.
-- 2026-11-19 [C-395] A test guards an easy fight in every early region in every season.
-- 2026-11-19 [GUIDE-268] Goal and abode hints for a gated region say which realm opens the road.
-- 2026-11-19 [SIM-012] The hints sim takes --start and --join.
-- 2026-11-19 [WU-570] A silver marker points at the easy fight when the goal is elsewhere.
-- 2026-11-19 [GFX-207] Goats, leech swarms, crow flocks and monkey troops get their own fight shapes.
-- 2026-11-19 [QA-238] Tests guard that every teacher likes an affordable gift and chore fights pay fairly.
-- 2026-11-19 [GUIDE-265] The Today card names a by-the-path item once, with its buyer folded in.
-- 2026-11-19 [GUIDE-266] The HUD, the map and the goal-way fight read the same goal.
-- 2026-11-19 [C-394] Woodcutter Bai's monkey troop: a first easy fight in Misty Forest.
-- 2026-11-19 [WU-569] Labels near you step aside as you walk.
-- 2026-11-19 [GFX-205] Azure Peak gets cliffs, terraces, stairs, wind-bent pines and mist.
-- 2026-11-19 [GUIDE-267] The easy fight line says who to ask.
-- 2026-11-19 [QA-237] The test player who reads the hints travels, practises and uses the treasury.
-- 2026-11-19 [GFX-206] Names stay on their owners and clear of the arrival banner.
-- 2026-11-19 [GUIDE-264] Hints about a sect home behind a closed road say when the road opens.
-- 2026-11-19 [PERF-016] The first visit to a region no longer stalls writing the ground cache.
-- 2026-11-19 [GFX-204] Dogs and drakes get their own fight shapes; bears and rhinos look sharper.
-Entries before 2026-11-19 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-20 are in docs/CHANGELOG_ARCHIVE.md.
