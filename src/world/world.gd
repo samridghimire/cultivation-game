@@ -1642,6 +1642,7 @@ func _spread_on_screen() -> void:
 	var goal := GoalMarker.current_target()  # WU-715: the person the goal card names always keeps a plate
 	for node: Interactable in nodes:
 		node.goal_target = goal.has("npc") and node.get("npc_id") == String(goal["npc"])
+	_pick_full_title(nodes)
 	var occupied: Array[Rect2] = []
 	var chip_world := Rect2()
 	var hud := get_node_or_null("HUD")
@@ -1667,6 +1668,24 @@ func _spread_on_screen() -> void:
 		seats.append(Rect2(_follower.position + Vector2(-60, -20), Vector2(120, 56)))  # GFX-280
 	Interactable.spread_on_screen(nodes, view, occupied, player.position if player != null else Vector2.ZERO, seats)
 	_fade_labels(nodes, view, chip_world)
+
+
+## WU-748: of the near people, only the interact target (else the nearest) prints the realm suffix.
+func _pick_full_title(nodes: Array) -> void:
+	var folk: Array = nodes.filter(func(n: Node) -> bool: return n.has_method("set_full_title"))
+	var near: Array = folk.filter(func(n: Node) -> bool: return n.is_near())
+	var pick := -1
+	if player != null and not near.is_empty():
+		var positions: Array[Vector2] = []
+		var target := -1
+		var tgt: Variant = player.current_target() if player.has_method("current_target") else null
+		for i in near.size():
+			positions.append((near[i] as Node2D).position)
+			if near[i] == tgt:
+				target = i
+		pick = LabelFade.full_title_index(positions, player.position, target)
+	for n: Node in folk:
+		n.set_full_title(not n.is_near() or (pick >= 0 and near[pick] == n))
 
 
 ## WU-508: labels over the player fade to 35%; a place label under the [E] chip hides while the chip shows.

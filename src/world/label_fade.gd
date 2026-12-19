@@ -75,3 +75,15 @@ const NEAR_NPC := 48.0
 
 static func near_owner(owner_pos: Vector2, player_pos: Vector2) -> bool:
 	return owner_pos.distance_to(player_pos) <= NEAR_NPC
+
+
+## WU-748: of the near people only one plate shows the realm suffix: the interact target (an index into
+## `positions`, or -1 for none), else the nearest to the player. -1 when nobody is near.
+static func full_title_index(positions: Array[Vector2], player_pos: Vector2, target_index: int) -> int:
+	if target_index >= 0 and target_index < positions.size():
+		return target_index
+	var best := -1
+	for i in positions.size():
+		if best < 0 or positions[i].distance_to(player_pos) < positions[best].distance_to(player_pos):
+			best = i
+	return best

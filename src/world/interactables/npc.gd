@@ -767,6 +767,8 @@ func _draw_pack(key: String) -> bool:
 ## Within this distance of the player the label shows the full "(realm)" suffix (WU-087).
 const FULL_LABEL_RANGE := 96.0
 var _near := false
+## WU-748: only one near person at a time shows the realm suffix (world.gd picks it); the rest keep the short name.
+var full_title := true
 ## WU-520: what a far label shows (Npcs.world_title_short); "" = just the name.
 var short_name := ""
 ## SPOT-001: the place world.gd stood this villager at today (null = unknown, use the usual haunt; {} = npc spots).
@@ -833,7 +835,7 @@ const BIRTHDAY_NOTE := " - birthday today"
 ## Just the name until the player is close, then "Name (Qi Refining, 1st Layer)".
 func label_text() -> String:
 	var text := display_name
-	if not _near:
+	if not (_near and full_title):
 		var i := display_name.find(" (")
 		text = display_name.substr(0, i) if i > 0 else display_name
 		if short_name != "":  # WU-520: names, not résumés, until the player stands close
@@ -909,6 +911,17 @@ func refresh_request() -> void:
 		_asking = asking
 		if asking:
 			label_fade = 1.0
+		_redraw_label()
+
+
+## WU-748: true when this person is close enough (or targeted) to earn the full title.
+func is_near() -> bool:
+	return _near
+
+
+func set_full_title(on: bool) -> void:
+	if on != full_title:
+		full_title = on
 		_redraw_label()
 
 

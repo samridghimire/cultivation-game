@@ -76,3 +76,10 @@ func test_covered_alpha() -> void:
 func test_name_yields_unless_player_is_near_its_owner() -> void:
 	assert_true(LabelFade.near_owner(Vector2(100, 100), Vector2(130, 120)))
 	assert_false(LabelFade.near_owner(Vector2(100, 100), Vector2(200, 100)))
+
+
+func test_full_title_index() -> void:
+	var pos: Array[Vector2] = [Vector2(50, 0), Vector2(20, 0), Vector2(80, 0)]
+	assert_eq(LabelFade.full_title_index(pos, Vector2.ZERO, 2), 2)  # the target wins
+	assert_eq(LabelFade.full_title_index(pos, Vector2.ZERO, -1), 1)  # else the nearest
+	assert_eq(LabelFade.full_title_index([] as Array[Vector2], Vector2.ZERO, -1), -1)
