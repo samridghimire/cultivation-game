@@ -76,3 +76,21 @@ player now claims, reads and sets a treasury method when the offer line is claim
    day 1342, contribution 12270, 1109 stones) still did not claim the Azure Cloud Heart Sutra: it reached Foundation at day 1342, twice as late as the others; why the claim did not
    fire is not measured here. Seeds 7 (contribution 910) and 10 (85) are rank 1 with no offer.
 3. Deaths: 0 in all seeds; injuries 1-7 per seed (seed 2 took 7), so the road is hurt but never fatal.
+
+## SIM-210: why rank 0 at Foundation?
+
+`first_hour_presses.gd -- 10 48 --foundation-snapshot` now prints a `SNAP_RANK` line per seed (rank, lifetime contribution, missions done, contest wins and rounds won,
+the next rank's contribution and whether it is won by contest, and the contest need line). Azure Cloud Sect rank 1 (Inner Disciple) needs **300 contribution AND a win at the March outer contest**
+(`by_contest`); there is no trial and no realm gate at rank 1 (rank 2 needs 2000, Foundation and the Azure pavilion warden trial).
+
+| Seeds | Rank at Foundation | Lifetime contribution | Missions done | Contest wins / rounds won |
+|---|---|---|---|---|
+| 1, 4, 9 | 0 | 370, 335, 250 | 3, 3, 2 | 0 / 4, 0 / 3, 0 / 4 |
+| 2, 3, 5, 8 | 0 | 180, 250, 240, 150 | 1, 2, 2, 1 | 0 / 4, 0 / 4, 0 / 2, 0 / 2 |
+| 7, 10 | 1 | 1205, 335 | 11, 2 | 1 / 3, 1 / 4 |
+| 6 (day 1342) | 1 | 13065 | 120 | 3 / 9 |
+
+1. Two blockers, split about evenly. Seeds 2, 3, 5, 8 (4 of 7 rank-0 seeds) sit under 300 contribution (150-250) with only 1-2 missions done: missions are the skipped source (the hints player does 1-3 in 260-790 days; the contribution per mission was not measured here).
+2. Seeds 1, 4 (370, 335; seed 9 at 250 is also short) meet the 300 contribution but never won the contest (rounds won 3-4, wins 0): the final round is lost, or the contest was not open when they qualified (which one is not measured; seeds 1 and 4 are 8 days and 0 days from the next March contest at Foundation).
+3. Seed 10 reached rank 1 at 335 contribution after one contest win, so the contest is winnable at that strength; why seeds 1 and 4 lose it is not measured (contest odds read 100 at Foundation, not at contest time).
+4. Whether the Next steps named missions: not measured here (no hint capture in the snapshot). No hint change made; numbers only. A follow-up could log the top "rank" hint per seed at the day contribution passes 300.
