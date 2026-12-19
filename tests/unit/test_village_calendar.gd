@@ -565,3 +565,17 @@ func test_wake_day_includes_year_end_anywhere() -> void:
 	var w := VillageCalendar.wake_day(data(), {}, {}, [], "qingshi_village", start, 30, c, {})
 	assert_eq(String(w.get("kind", "")), "year_end")
 	assert_eq(int(w.get("day", -1)), first)
+
+
+## SIM-208: the autumn outing reminder posts only on the eve of the window opening and the eve of its last day.
+func test_outing_reminder_only_on_window_eves() -> void:
+	var c := _member()
+	var def := Sects.outing_def(c, data())
+	var year0 := 3 * Calendar.DAYS_PER_YEAR
+	var first := year0 + int(def["day_min"])
+	var last := year0 + int(def["day_max"])
+	var line := "Tomorrow: Autumn outing (join at the hall)."
+	for today in [first - 1, last - 1]:
+		assert_true(Array(VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", today, c)).has(line), "eve %d" % today)
+	for today in [first, first + 10, last - 2]:
+		assert_false(Array(VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", today, c)).has(line), "mid-window %d" % today)

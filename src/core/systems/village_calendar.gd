@@ -252,7 +252,7 @@ static func _yearly_windows(out: Array[Dictionary], data: GameData, c: Character
 			var last := year * Calendar.DAYS_PER_YEAR + int(def["day_max"])
 			if last < start or first >= end:
 				continue
-			out.append({"day": maxi(first, start), "kind": row[0], "region": region, "last_day": last, "text": row[3]})
+			out.append({"day": maxi(first, start), "kind": row[0], "region": region, "last_day": last, "first_day": first, "text": row[3]})
 
 
 ## CAL-002: the player's own dated things inside [start, end).
@@ -346,6 +346,8 @@ static func reminders(data: GameData, npcs: Dictionary, favor: Dictionary, activ
 			continue
 		if String(e["kind"]) == "festival_active" and _festival_running_today(active_events, String(e.get("festival_id", "")), today):
 			continue  # GUIDE-230: today's list already says the festival is on
+		if String(e["kind"]) == "outing" and int(e["day"]) != int(e.get("last_day", -1)) and int(e["day"]) != int(e.get("first_day", -1)):
+			continue  # SIM-208: only the eve of the window opening and the eve of its last day, not every day between
 		if bool(e.get("ongoing", false)):
 			continue  # WILD-020: "in season now" is for the calendar, not a "Tomorrow" reminder
 		var line := reminder_line(data, npcs, flags, e)
