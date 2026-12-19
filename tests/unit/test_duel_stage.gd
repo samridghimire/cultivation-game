@@ -783,3 +783,16 @@ func test_woods_soil_cut_and_shade() -> void:
 		assert_true(DuelStage.opaque_rows(tex).size.y - DuelStage.pines_soil_rows(key.contains("broad")) >= 8.0, key + " keeps a crown")
 	assert_true(DuelStage.woods_shade_h(100.0) >= 8.0 and DuelStage.woods_shade_h(400.0) <= 40.0, "shade band clamped")
 	assert_true(DuelStage.BACK_ROW_SCALE < 1.0, "back row smaller")
+
+
+## GFX-459: no flat stump on the strips, no white blossom flecks, the trail curves inside the band, props keep a 6 px top margin.
+func test_strip_cards_no_stump_no_white_flecks() -> void:
+	for kind: String in DuelStage.PROP_KINDS:
+		assert_false("stump" in DuelStage.PROP_KINDS[kind], "no flat stump in " + kind)
+	for r in ["qingshi_village", "misty_forest", "withered_bone_marsh"]:
+		for sp: Dictionary in DuelStage.season_specks("Spring", r, 600.0, 56.0):
+			assert_true(sp["color"] != Color("f4efe0") and sp["color"] != Color.WHITE, "blossom fleck is not white")
+	for x in [0.0, 150.0, 300.0, 450.0, 600.0]:
+		var ty := DuelStage.trail_y(x, 600.0, 56.0)
+		assert_true(ty > 10.0 and ty < 46.0, "trail stays inside the band")
+	assert_eq(DuelStage.prop_base_y(10.0, 30.0, 94.0, 6.0), 36.0)  # top sits 6 px under the frame

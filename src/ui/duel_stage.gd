@@ -696,7 +696,7 @@ static func season_specks(season: String, rid: String, width: float, band: float
 	if season != "Autumn" and season != "Spring":
 		return out
 	var leaf_cols := [Color("b83c2a"), Color("d9702a"), Color("e0a83a"), Color("a8481f")]
-	var blossom_cols := [Color("f4efe0"), Color("f0a0b8"), Color("f2d24b")]
+	var blossom_cols := [Color("f0a0b8"), Color("f2d24b")]  # GFX-459: pale pink / yellow flecks, no pure white
 	var n := int(width / 24.0) if season == "Autumn" else int(width / 60.0)
 	for i in n:
 		var cx := unit_hash(rid + season + "x", i) * width
@@ -926,13 +926,15 @@ const ROOF_HAZE := 0.55
 const ROOF_MAX_SHARE := 0.45
 const PEAK_REGIONS := ["azure_peak", "myriad_peaks_ridge"]
 ## Foreground prop kinds on the ground strip by backdrop kind (GFX-107).
-const PROP_KINDS := {"roofs": ["fence", "lantern"], "pines": ["stump", "ferns"], "reeds": ["deadtree"], "hills": ["rocks", "stump"],
+const PROP_KINDS := {"roofs": ["fence", "lantern"], "pines": ["ferns", "ferns"], "reeds": ["deadtree"], "hills": ["rocks", "rocks"],
 	"street": ["awning", "lantern", "crate", "barrel"], "peaks": ["rocks", "rocks"], "cave": ["rocks", "pool"], "ruins": ["rocks", "fence"], "crags": ["rocks", "rocks"], "river": ["pool", "rocks"]}
 ## GFX-182: leaf-litter colour of a woods floor by ground season ("" = no snow, read as summer).
 const LITTER_COLORS := {"Spring": "7a9a48", "Summer": "5f7a34", "Autumn": "b8662a", "Winter": "8a7a5a", "": "5f7a34"}
 ## Fractions of the stage width where a prop centre may sit: clear of the fighters' feet (15-30% and 70-85%, plus margin).
 const PROP_ZONES := [[0.04, 0.12], [0.33, 0.67], [0.88, 0.96]]
 const PIXEL := 4.0
+## GFX-459: a prop on a short strip keeps this many px under the frame's top edge.
+const STRIP_TOP_MARGIN := 6.0
 ## GFX-390: the market street: tallest far roof/pagoda tip (under ROOF_MAX_SHARE of a fighter), flagstone seams and the lantern string.
 const STREET_ROOF_H := ROOF_MAX_SHARE * PERSON_DRAW_H - 2.0
 const STREET_SEAM_ROW := 24.0
@@ -1161,10 +1163,10 @@ static func prop_zoom(kind: String, tex_h: float, capped: bool = false) -> float
 
 ## GFX-453: the y a prop of height `h` stands on (nominally `y + 4`): dropped lower so its top stays inside the frame
 ## (never lower than 4 px above the frame's bottom). Pure.
-static func prop_base_y(y: float, h: float, frame_h: float) -> float:
+static func prop_base_y(y: float, h: float, frame_h: float, margin: float = 2.0) -> float:
 	var base := y + 4.0
-	if base - h < 2.0:
-		base = minf(2.0 + h, frame_h - 4.0)
+	if base - h < margin:
+		base = minf(margin + h, frame_h - 4.0)
 	return base
 
 
@@ -1462,8 +1464,8 @@ func _draw_ground() -> void:
 		var sp_i := -1
 		for sp in season_specks(gseason, rid, size.x, GROUND_BAND):
 			sp_i += 1
-			if village and gseason == "Spring" and (sp_i % 3 != 0 or sp["color"] == Color("f4efe0")):
-				continue  # GFX-456: a third of the blossom flecks, no pure white, on the village grass
+			if gseason == "Spring" and sp_i % 3 != 0:
+				continue  # GFX-456/459: a third of the blossom flecks, pale pink or yellow, never white
 			draw_rect(Rect2(float(sp["x"]), band.position.y + float(sp["y"]), 3.0, 2.0), sp["color"])
 	if village:  # GFX-454: dark tufts and a short fence run along the bottom edge
 		var near := village_near_layer(rid, size.x)
@@ -1499,10 +1501,40 @@ func _draw_ground() -> void:
 		draw_circle(Vector2.ZERO, float(pl["w"]) * 0.5, pc.darkened(0.25))
 		draw_circle(Vector2(0.0, -2.0), float(pl["w"]) * 0.42, pc)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if look_kind == "hills":  # GFX-459: the Outskirts card's dirt trail and signpost
+		_draw_trail(band, Color(String(map.get("path_color", "8a7350"))), base, gseason)
 	for p in backdrop_layers(rid, size.x, look_kind)["props"]:
 		_draw_prop(String(p["kind"]), Vector2(p["x"], band.position.y + float(p["y"])), base, peaks, gseason)
 	if woods and size.y >= TRUNK_MIN_STAGE_H:  # GFX-382: the short encounter strip has no room for them: they read as posts
 		_draw_trunks(band, rid, Color(map.get("ground", "4d6b3c")))
+
+
+## GFX-459: y of the trail's centre line at x (a slow S curve across the band), px below the band top. Pure.
+static func trail_y(x: float, width: float, band_h: float) -> float:
+	return band_h * 0.5 + sin(x / maxf(width, 1.0) * TAU * 0.8) * band_h * 0.14
+
+
+## GFX-459: a dirt band crossing the ground under the figure (the map's path colour), and a small wooden signpost beside it.
+func _draw_trail(band: Rect2, path_col: Color, base: Color, season: String) -> void:
+	var col := path_col.lerp(base, 0.25)
+	if season == "Winter":
+		col = col.lerp(Color("dfe6ea"), 0.5)
+	var x := 0.0
+	while x < size.x:
+		var cy := band.position.y + trail_y(x + 2.0, size.x, band.size.y)
+		draw_rect(Rect2(x, cy - 9.0, 4.0, 18.0), col.darkened(0.22))
+		draw_rect(Rect2(x, cy - 7.0, 4.0, 14.0), col)
+		if int(x / 4.0) % 5 == 0:
+			draw_rect(Rect2(x, cy - 2.0, 4.0, 2.0), col.lightened(0.12))
+		x += 4.0
+	var sx := size.x * 0.72
+	var sy := band.position.y + trail_y(sx, size.x, band.size.y) - 8.0
+	var wood := Color("6b4a2e")
+	draw_rect(Rect2(sx - 1.0, sy - 24.0, 3.0, 26.0), wood.darkened(0.2))
+	draw_rect(Rect2(sx - 9.0, sy - 24.0, 18.0, 8.0), wood.lightened(0.15))
+	draw_rect(Rect2(sx - 9.0, sy - 17.0, 18.0, 1.0), wood.darkened(0.3))
+	if season == "Winter":
+		draw_rect(Rect2(sx - 9.0, sy - 26.0, 18.0, 2.0), Color("eef2f5"))
 
 
 ## GFX-390: thin dark flagstone seams under the fighters: a row line every STREET_SEAM_ROW px and upright joints in a running bond.
@@ -1785,7 +1817,9 @@ func _draw_prop(kind: String, at: Vector2, ground: Color, capped: bool = false, 
 	if pack != "":
 		var ptex := Sprites.texture(pack)
 		var pz := prop_zoom(kind, float(ptex.get_height()), capped)
-		var base_y := prop_base_y(at.y, float(ptex.get_height()) * pz, size.y)
+		if size.y < 150.0:  # GFX-459: on the short strips a prop is at most ~45% of the frame (stays 6 px under the top edge)
+			pz = minf(pz, maxf(1.0, floorf(size.y * 0.45 / float(ptex.get_height()))))
+		var base_y := prop_base_y(at.y, float(ptex.get_height()) * pz, size.y, STRIP_TOP_MARGIN if size.y < 150.0 else 2.0)
 		var cx := clampf(at.x, ptex.get_width() * pz * 0.5 + 2.0, maxf(size.x - ptex.get_width() * pz * 0.5 - 2.0, 0.0)) if size.x > 0.0 else at.x  # GFX-453: whole inside the frame
 		draw_texture_rect(ptex, Rect2(cx - ptex.get_width() * pz * 0.5, base_y - ptex.get_height() * pz, ptex.get_width() * pz, ptex.get_height() * pz), false, prop_tint(kind, ground))
 		return
