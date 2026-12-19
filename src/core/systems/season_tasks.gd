@@ -481,13 +481,13 @@ static func hunt_note(c: CharacterData, data: GameData, task: Dictionary, day: i
 	return "(%s for you: come back stronger)" % label
 
 
-## SEASON-022: a task sentence followed by its place: "Catch a fish at the Jetty." for a plain phrase, "Hunt a boar. (explore
-## the Outskirts)" for a parenthesised one. `where` "" leaves the text alone.
+## SEASON-022: a task sentence followed by its place: "Catch a fish at the Jetty." for a plain phrase, "Hunt a boar (explore
+## the Outskirts)." for a parenthesised one. `where` "" leaves the text alone.
 static func with_where(text: String, where: String) -> String:
 	if where == "":
 		return text
 	if where.begins_with("("):
-		return "%s %s" % [text, where]
+		return "%s %s." % [text.trim_suffix("."), where]  # WU-743: the clause goes before the final period
 	# WU-559: a label that already names the event ("Race in the Dragon Boat Festival") needs only the place.
 	if where.begins_with("at the "):
 		var rest := where.substr(7)

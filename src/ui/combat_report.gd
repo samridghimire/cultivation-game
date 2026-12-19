@@ -155,7 +155,6 @@ func _make_bar(parent: Control, caption: String, color: Color) -> ProgressBar:
 	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	num.add_theme_color_override("font_outline_color", Color.BLACK)
 	num.add_theme_constant_override("outline_size", 4)
 	bar.add_child(num)
 	parent.add_child(bar)
@@ -169,9 +168,22 @@ func _set_bar(bar: ProgressBar, hp: int, max_hp: int) -> void:
 	var num := bar.get_node_or_null("Numbers") as Label
 	if num != null:
 		num.text = bar_text(hp, max_hp)
+		var ratio := clampf(float(maxi(hp, 0)) / float(maxi(max_hp, 1)), 0.0, 1.0)
+		var dark := bar_text_is_dark(ratio)
+		num.add_theme_color_override("font_color", bar_text_color(ratio))
+		num.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.85) if dark else Color.BLACK)
 
 
 ## WU-741: the numbers drawn in an hp bar, "176 / 200" (never below 0).
+## WU-743: dark ink over the fill (the centre is under it at 50% or more), white over the empty track.
+static func bar_text_is_dark(fill_ratio: float) -> bool:
+	return fill_ratio >= 0.5
+
+
+static func bar_text_color(fill_ratio: float) -> Color:
+	return Color("#2a1d10") if bar_text_is_dark(fill_ratio) else Color.WHITE
+
+
 static func bar_text(hp: int, max_hp: int) -> String:
 	return "%d / %d" % [maxi(hp, 0), maxi(max_hp, 1)]
 

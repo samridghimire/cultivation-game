@@ -52,3 +52,10 @@ func test_log_shrinks_to_content() -> void:
 func test_bar_text() -> void:  # WU-741
 	assert_eq(CombatReport.bar_text(176, 200), "176 / 200")
 	assert_eq(CombatReport.bar_text(-4, 90), "0 / 90")
+
+
+func test_bar_text_color() -> void:  # WU-743
+	assert_eq(CombatReport.bar_text_color(1.0), Color("#2a1d10"), "dark over the fill")
+	assert_eq(CombatReport.bar_text_color(0.0), Color.WHITE, "white over the empty track")
+	assert_true(CombatReport.bar_text_is_dark(0.5))
+	assert_false(CombatReport.bar_text_is_dark(0.49))

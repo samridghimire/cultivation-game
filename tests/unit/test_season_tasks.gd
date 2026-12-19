@@ -611,11 +611,12 @@ func test_where_names_the_outskirts_for_the_year1_boar() -> void:
 
 
 func test_with_where_wraps_phrases() -> void:
-	assert_eq(SeasonTasks.with_where("Hunt a boar.", "(explore the Outskirts)"), "Hunt a boar. (explore the Outskirts)")
+	assert_eq(SeasonTasks.with_where("Hunt a boar.", "(explore the Outskirts)"), "Hunt a boar (explore the Outskirts).")
+	assert_eq(SeasonTasks.with_where("Hunt a boar", "(explore the Outskirts)"), "Hunt a boar (explore the Outskirts).")
 	assert_eq(SeasonTasks.with_where("Catch a fish.", "at the Jetty"), "Catch a fish at the Jetty.")
 	assert_eq(SeasonTasks.with_where("Catch a fish.", ""), "Catch a fish.")
 	var row := JournalScreen.season_task_text({"text": "Drive off a Wild Boar.", "where": "(explore the Village Outskirts)", "note": "", "n": 0, "count": 1, "done": false})
-	assert_eq(row, "Drive off a Wild Boar. (explore the Village Outskirts)")
+	assert_eq(row, "Drive off a Wild Boar (explore the Village Outskirts).")
 
 
 func test_sites_with_foe_scans_every_foe() -> void:
