@@ -60,3 +60,19 @@ and 1 seed rank 1 at Foundation; seeds holding a sect method at Foundation: 0/9 
 ("At Rank 1 (Inner Disciple) the treasury hands out ...") now shows to rank-0 members, but rank 0 is the blocker (700
 contribution plus rank-1 requirements, see SIM-210); the one rank-1 seed had no offer (contribution short). The hints
 player now claims, reads and sets a treasury method when the offer line is claimable.
+
+## SIM-209: did the armour and method lines work?
+
+`first_hour_presses.gd -- 10 48 --foundation-snapshot` (the SIM-200 default row) now also prints a `SNAP_ROAD` line per seed
+(armour worn, deaths = artifact respawns, injuries taken, fights lost, all before Foundation). All 10 seeds reach Foundation.
+
+| Row | Median Foundation day | Seeds with armour at Foundation | Seeds with a sect method | Deaths (total) | Injuries (total / median per seed) | Fights lost (total) |
+|---|---|---|---|---|---|---|
+| SIM-209 | 650 (261-1342) | 3/10 (seeds 6, 7, 10) | 0/10 (offer visible in 1: seed 6, 700 cost, 1109 stones, unclaimed) | 0 | 26 / 2.5 | 4 |
+
+1. Armour: 3/10 (SIM-200: 2-3/10), no real change. The seeds without it hold a median of 35 spirit stones at Foundation (2-64, seed 6 aside); only seed 7 held 123.
+   The hints player runs short of stones, not hints: the armour line cannot be followed with 2-40 stones.
+2. Sect method: 0/10 hold one. 7 seeds are rank 0 (contribution 30-335, rank 1 needs more; see SIM-210). The one rank-1 seed with an offer (seed 6,
+   day 1342, contribution 12270, 1109 stones) still did not claim the Azure Cloud Heart Sutra: it reached Foundation at day 1342, twice as late as the others; why the claim did not
+   fire is not measured here. Seeds 7 (contribution 910) and 10 (85) are rank 1 with no offer.
+3. Deaths: 0 in all seeds; injuries 1-7 per seed (seed 2 took 7), so the road is hurt but never fatal.

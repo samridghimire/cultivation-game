@@ -28,6 +28,7 @@ func _run() -> void:
 	var starts: Array = [""]
 	FirstHour.empty_stretches = args.has("--empty-stretches")  # SIM-106
 	FirstHour.record_weeks = args.has("--week-trace")  # SIM-162: print every week (day, region, act, card line, top hint)
+	FirstHour.injury_report = args.has("--foundation-snapshot")  # SIM-209: SNAP_ROAD counts the injuries per seed
 	FirstHour.practise_hint = args.has("--practise")  # SIM-200
 	FirstHour.body_art = args.has("--body-art")  # SIM-200
 	FirstHour.season_hunt = args.has("--season-hunt")  # SIM-202
@@ -160,6 +161,12 @@ func _foundation_hook(gs: Node, clock: Node, s: int, snap: Dictionary) -> void:
 	# SIM-203: the sect treasury's method offer (and the sect rank / contribution that gate it) at Foundation.
 	var offer := Guidance.sect_method_offer(c, data)
 	var offer_txt := "none" if offer.is_empty() else "%s rate %.2f cost %d held %s" % [offer["tech_id"], float(offer["rate"]), int(offer["cost"]), str(offer.get("held", false))]
+	# SIM-209: deaths (artifact respawns), injuries taken and the armour worn on the way to Foundation.
+	var inj_n := 0
+	for e: Dictionary in FirstHour.injury_log:
+		if int(e["seed"]) == s:
+			inj_n += 1
+	print("SNAP_ROAD seed %d armor %s deaths %d injuries %d fights_lost %d" % [s, String(c.equipment.get("armor", "-")), LifeStats.get_stat(c, "respawns"), inj_n, LifeStats.get_stat(c, "fights_lost")])
 	print("SNAP_METHOD seed %d main %s rate %.2f rank %d contribution %d offer %s" % [s, mm, Techniques.method_rate_of(c, data, mm), -1 if c.is_rogue() else int(c.sect["rank"]), 0 if c.is_rogue() else Sects.contribution_balance(c), offer_txt])
 	_snap_line("played", c, data, foes)
 	var typ := CombatBalance.typical_player(data, fe, c.stage)
