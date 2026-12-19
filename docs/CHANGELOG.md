@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-19 [SIM-209] The Foundation snapshot measures armour, sect methods, deaths and injuries for the hints player.
+- 2026-12-19 [GFX-461] World-map marks are small readable icons instead of rows of coloured dots.
+- 2026-12-19 [SIM-217] A test pins the HUD's "at your pace" stage estimate.
+- 2026-12-19 [SIM-218] Practice posts one line a month, with the art's level and days to the next.
+- 2026-12-19 [C-525] Ten more early foes go down in their own words.
+- 2026-12-19 [WU-746] Long technique names fit on the Techniques list.
+- 2026-12-19 [SIM-215] Balance baseline refreshed after faster practice and the quieter almanac.
+- 2026-12-19 [GFX-462] In sect robes, a male player keeps his own face, and no foe on the fight stage wears his look.
+- 2026-12-19 [SIM-216] The outer-sect contest goal says how many days are left and what to train until then.
+- 2026-12-19 [WU-742] The sect treasury shows what the next rank unlocks.
+- 2026-12-19 [SIM-214] The rival-story sim measures a player who feeds the grudge.
+- 2026-12-19 [C-524] The eight most-met foes go down in more than one way.
 - 2026-12-19 [WU-744] The character sheet says when it scrolls.
 - 2026-12-19 [SIM-205] A new sect member hears which faster cultivation method the next rank opens.
 - 2026-12-19 [SIM-213] A test pins the bounty hint that pairs training an art with buying gear.

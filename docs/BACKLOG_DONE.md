@@ -3,9 +3,21 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-18 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-19 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-200 | systems | `--practise`/`--body-art` snapshot flags: practising reaches Lv 3 in ~170 days but delays Foundation 38%; 7-8/10 seeds unarmoured at Foundation. |
+| C-521 | content | 17 late person foes mapped in `foe_look_by_enemy`; data test that person foes resolve a sheet. Word-filter bypass -> GFX-457. |
+| SIM-199 | systems | `Techniques.lagging_arts`/`days_to_level`, `Guidance.art_lag_hint` in Next steps; bounty art lever shows days and art+gear. Rotation and test -> SIM-207. |
+| GFX-452 | world-ui | Winter forage pickups frosted dark green with snow (no-cyan test); NinjaDark bandit look darker. Shots -> QA-290; NinjaBlue -> GFX-457. |
+| WU-737 | world-ui | Sheet's artifact recharge disabled with "(you have N)" when short and hidden when not needed; shop nit. |
+| SIM-196 | systems | `bounty_lever` names the art to train to the realm's typical level when no gear helps. Art+gear and days -> SIM-199. |
+| WU-735 | world-ui | The [E] chip finds a spot clear of landmarks (Meditation Rock no longer hidden). Planner shot 19:10 fine. |
+| SIM-194 | systems | Measured: SIM-187's season beast changes nothing in 10 seeds; QA-283 3-seed Core median 99/93/85, a 2-a-month pill cap gives 98. Cap row/season-hunt policy -> SIM-202. |
+| C-519 | content | `strike_verbs` for the 20 foes met first. Next twenty -> C-520. |
+| SIM-198 | systems | Next steps never repeat the goal as a bullet. Goal still one truncated line -> WU-739. |
+| WU-736 | world-ui | No place label on a person by the Qingshi pond. Planner shots 19:10 (day 1-2) fine. |
+| SIM-197 | systems | Deadly bounty and mission rows say when they turn fair ("fair at <stage>"). |
 | GFX-451 | world-ui | Qingshi fight stage draws house clusters, not a row of sheds. Tree, scale and near layer -> GFX-454. |
 | SIM-195 | systems | `--foundation-snapshot`: played members hold Lv 1-2 arts; art levels are the biggest lever (rogue 2 -> 63 in 100). Screens character fixed (Lv 5 arts). -> SIM-199, SIM-200, WU-738. |
 | GFX-450 | world-ui | Encounter backdrops in the map's darker greens. Summer pines -> GFX-455. |

@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-19 19:10
+- 12 landed since 13:10 (C-524, SIM-214, WU-742, SIM-216, GFX-462, SIM-215, WU-746, C-525, SIM-218, SIM-217, GFX-461,
+  SIM-209). Reviewer last at 5f6dcdfd (green, no fixes). Claimed at run time: SIM-210, GFX-463, WU-745.
+- Biggest finding is SIM-215's: with --practise, seed 9 sits at Qi Refining stage 8 on day 1417 (never Foundation). SIM-220
+  (spec) is top systems; suspect the art-lag hint keeping the practise policy busy. SIM-221 then runs the balance check the
+  reviewer asked for (SIM-216 + log-text commits) and bisects SIM-215's unexplained combat drift.
+- SIM-209: armour at Foundation 3/10 because the hints player holds ~35 stones (SIM-223 armour saving line). The Foundation
+  income question (SIM-164) stays the owner's.
+- Planner shots (first_hour default, screens): GFX-462 (blue robe, own face), GFX-461 map icons, WU-746 names read right.
+  New: GFX-464 Outskirts rocks (spec), WU-748 one realm plate at a time (spec). Woods card hedge is GFX-463 (claimed).
+- New: SIM-220/221/223 (spec), SIM-219, SIM-222, SIM-224; GFX-464/WU-748 (spec), WU-747, GFX-465; C-527.
+
 ## Planner 2026-12-19 13:10
 - 11 landed since 07:10 (SIM-204, C-520, WU-740, SIM-212, WU-743, GFX-459, SIM-211, GFX-460, SIM-213, SIM-205, WU-744).
   Reviewer last at aa5f1d21 (green, no fixes). Claimed at run time: SIM-214, WU-742, C-524.
@@ -14,18 +26,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   lime trees (GFX-463 with WU-740's leftovers).
 - New: SIM-215 (spec), SIM-216 (spec file, contest goal), SIM-218 (spec, one practice log line), SIM-217; GFX-462 (spec
   file), WU-746 (spec), GFX-463, WU-745; C-526.
-
-## Planner 2026-12-19 07:10
-- 9 landed since 01:10 (GFX-453, GFX-458, GFX-456, SIM-206, C-523, SIM-208, WU-741, SIM-207, GFX-457). Reviewer last at
-  3b31c6d2 (green), P0 reviewer table empty. Claimed at run time: SIM-204, SIM-205, WU-740, C-520.
-- Rival story: the curious policy already turns the rival friendly 77% of checkpoints and meets rival_shares_insight 12
-  times, so the "proud 100%" was the default policy only; the bitter path is what no sim reaches (SIM-214).
-- SIM-208's baseline refresh also absorbed C-523's skipped balance run; QA-290 step (3) confirms C-523 explains the
-  hints-player first-hour moves.
-- Planner shots (Qingshi day 1-3, HUD screens): GFX-456/458, WU-741, SIM-206 read right. New: GFX-459 (stray brown blocks,
-  confetti, empty Outskirts card), WU-743 (bar text contrast, "Boar. (explore ...)" join), GFX-461 (map mark dots), WU-744
-  (sheet scroll hint), SIM-212 (HUD stage line at the real pace), SIM-211 (almanac 13 posts a month).
-- New: SIM-211/212 (spec), SIM-213, SIM-214; GFX-459, WU-743, GFX-460 (spec), GFX-461, WU-744; C-525.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
