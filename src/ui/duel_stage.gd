@@ -1418,10 +1418,7 @@ func _draw_ground() -> void:
 	if woods:  # GFX-182: leaf litter, not meadow
 		base = base.lerp(Color(String(LITTER_COLORS.get(gseason, "5f7a34"))), 0.3)
 	base = ground_for_look(base, look_kind if look_kind != "" else silhouette_for(rid))
-	if look_kind == "hills":  # GFX-453: the trail card's grass is the map's darker green too
-		base = village_ground(base, gseason)
-	if (look_kind if look_kind != "" else silhouette_for(rid)) == "roofs":  # GFX-451: the village's grass is the map's darker green
-		base = village_ground(base, gseason)
+	base = village_ground(base, gseason)  # GFX-451/453, WU-740: every card's grass is the map's darker green, not the lime of the raw tile
 	var tex := GroundTiles.ground_texture(base, rid, Vector2i(ceili(size.x / 3.0), int(GROUND_BAND / 3.0)), false, gseason)
 	draw_texture_rect(tex, Rect2(band.position, Vector2(tex.get_size()) * 3.0), false)
 	draw_line(band.position, Vector2(size.x, band.position.y), base.darkened(0.5), 2.0)
@@ -1703,7 +1700,7 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 		x += w * 0.5
 	var back_y := horizon - 5.0 if piece.get("back", false) else horizon
 	var src := Rect2(Vector2.ZERO, tex.get_size())
-	if kind == "pines" or kind == "hills" or kind == "crags":  # GFX-455/453: pieces stand on the horizon and fit inside the frame
+	if kind == "pines" or kind == "hills" or kind == "crags" or kind == "ruins":  # WU-740/GFX-455/453: pieces stand on the horizon and fit inside the frame
 		src = opaque_rows(tex)
 		var avail := maxf(8.0, back_y - 2.0)
 		z = minf(z, avail / maxf(1.0, src.size.y))
