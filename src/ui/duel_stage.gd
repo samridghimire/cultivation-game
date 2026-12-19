@@ -226,7 +226,23 @@ func setup(enemy_id: String, tags: Array) -> void:
 			var look := Sprites.foe_look_sheet(enemy_id, tags)  # GFX-448: a generic person foe wears its look's pack sheet
 			if look != "":
 				_foe_sheet = Sprites.ensure_sheet(look)
+	_foe_sheet = _avoid_player_look(_foe_sheet)
 	reset_pose()
+
+
+## GFX-462: a person foe drawn in the player's own sheet and robe (same path and recolor) switches to the rogue cultivator sheet.
+func _avoid_player_look(foe_prefix: String) -> String:
+	if foe_prefix == "" or _foe_texture != null or not GameState.has_session():
+		return foe_prefix
+	var mine := Sprites.look_signature(PlayerLook.sheet_prefix(GameState.player) + "right")
+	var theirs := Sprites.look_signature(foe_prefix + "left")
+	if mine == "" or mine.split("|")[0] != theirs.split("|")[0] or mine != theirs:
+		return foe_prefix
+	var path := Sprites.foe_sheet_avoiding(mine.split("|")[0], theirs.split("|")[0])
+	if path == theirs.split("|")[0]:
+		return foe_prefix
+	var folder := path.get_base_dir().get_file()
+	return Sprites.ensure_sheet(folder)
 
 
 func reset_pose() -> void:

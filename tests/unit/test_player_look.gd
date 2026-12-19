@@ -160,3 +160,24 @@ func test_gfx356b_recolor_validation() -> void:
 	assert_eq(Sprites.recolor_errors("x", {"from": ["548789"], "to": ["8b1e2d"]}).size(), 0)
 	assert_true(Sprites.recolor_errors("x", {"from": ["548789"], "to": []}).size() > 0, "unequal")
 	assert_true(Sprites.recolor_errors("x", {"from": ["zzzzzz"], "to": ["8b1e2d"]}).size() > 0, "bad hex")
+
+
+func test_gfx462_male_sect_member_keeps_the_villager_face_in_a_sect_robe() -> void:
+	var c := _character()
+	c.gender = "male"
+	var villager := Sprites.look_signature("player_down").split("|")[0]
+	for s in data().sects.values():
+		c.sect = {"id": s.id, "rank": 0}
+		var key := PlayerLook.sheet_prefix(c) + "down"
+		var sig := Sprites.look_signature(key)
+		assert_eq(sig.split("|")[0], villager, "%s man wears the player's own sheet" % s.id)
+		assert_true(not sig.ends_with("|"), "%s robe is recoloured" % s.id)
+	c.sect = {}
+	assert_eq(PlayerLook.sheet_prefix(c), "player_")
+
+
+func test_gfx462_foe_never_wears_the_players_sheet() -> void:
+	var mine := "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png"
+	assert_true(Sprites.foe_sheet_avoiding(mine, mine) != mine, "same path -> another sheet")
+	var other := "res://assets/third_party/ninja_adventure/Actor/Character/NinjaBlue/SpriteSheet.png"
+	assert_eq(Sprites.foe_sheet_avoiding(mine, other), other)

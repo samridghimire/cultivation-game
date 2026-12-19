@@ -475,6 +475,27 @@ static func mortal_sheets(sheets: Array) -> Array:
 	return out
 
 
+## GFX-462: the texture path behind sprite `key` ("" when unmapped), with its recolor folded in so two looks compare apart.
+static func look_signature(key: String) -> String:
+	var e := _entry(key)
+	if e.is_empty():
+		return ""
+	return "%s|%s" % [str(e.get("path", "")), str(e.get("recolor", ""))]
+
+
+## GFX-462: `foe_path` unless it is the player's own sheet, else the rogue cultivator's folder path (a person foe never
+## wears the player's look on the stage). Paths are the Actor/Character sheet paths.
+static func foe_sheet_avoiding(player_path: String, foe_path: String) -> String:
+	if foe_path != player_path:
+		return foe_path
+	_ensure()
+	var sheets: Variant = _data.get("foe_sheets", {})
+	var alt := ""
+	if sheets is Dictionary:
+		alt = "res://assets/third_party/ninja_adventure/Actor/Character/%s/SpriteSheet.png" % str((sheets as Dictionary).get("rogue_cultivator", ""))
+	return alt if alt != foe_path and alt != "" else foe_path
+
+
 ## GFX-320: the sheet a member of `sect_id` draws (pool "sect_<id>", same id, same sheet), "" when the sect has none.
 static func sect_pick(sect_id: String, npc_id: String) -> String:
 	return pool_pick("sect_" + sect_id, npc_id)
