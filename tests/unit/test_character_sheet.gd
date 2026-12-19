@@ -238,3 +238,20 @@ func test_recent_pace_line_text() -> void:
 	# SIM-206
 	assert_eq(CharacterSheet.recent_pace_line(4, 57), "Next realm at your recent pace: ~4 years (57 years left)")
 	assert_eq(CharacterSheet.recent_pace_line(1, 1), "Next realm at your recent pace: ~1 year (1 year left)")
+
+
+func test_scroll_hint_only_when_overflowing() -> void:
+	var gs := _game_state()
+	gs.start_session(CharacterFactory.create("Han Wen", gs.data, seeded_rng(81), "male"))
+	var sheet := CharacterSheet.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
+	sheet.open()
+	assert_eq(sheet.scroll_hint.visible, sheet.overflows(), "hint follows overflow")
+	var filler := Control.new()
+	filler.custom_minimum_size = Vector2(0, 2000)
+	sheet._cards.add_child(filler)
+	assert_true(sheet.overflows(), "tall sheet overflows")
+	sheet.open()
+	assert_true(sheet.scroll_hint.visible, "hint shown when long")
+	sheet.free()
+	gs.end_session()

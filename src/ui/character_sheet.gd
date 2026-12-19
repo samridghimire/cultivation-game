@@ -22,6 +22,8 @@ const ELEMENT_COLORS := {
 }
 
 var _scroll: ScrollContainer
+## WU-744: shown only while the right column is taller than its scroll area.
+var scroll_hint: Label
 var _portrait: TextureRect
 var _portrait_frame: PanelContainer
 var _name_label: Label
@@ -62,6 +64,10 @@ func _init() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	columns.add_child(_scroll)
+	scroll_hint = UIStyle.label("[PgUp/PgDn] or right stick: scroll", 14, Color(0.6, 0.6, 0.6))
+	scroll_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	scroll_hint.visible = false
+	box.add_child(scroll_hint)
 	_text = RichTextLabel.new()
 	_text.bbcode_enabled = true
 	_text.visible = false
@@ -285,9 +291,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	scroll_hint.visible = overflows()
 	var dir := Input.get_axis("scroll_up", "scroll_down")
 	if dir != 0.0:
 		_scroll.scroll_vertical += int(dir * SCROLL_SPEED * delta)
+
+
+## WU-744: true when the cards are taller than the scroll area may grow.
+func overflows() -> bool:
+	return _cards.get_combined_minimum_size().y > MAX_TEXT_HEIGHT + 1.0
 
 
 ## The scroll area is as tall as the text, up to MAX_TEXT_HEIGHT.
@@ -306,6 +318,7 @@ func open() -> void:
 	_release_confirm = ""
 	_rebuild()
 	_scroll.scroll_vertical = 0
+	scroll_hint.visible = overflows()
 	visible = true
 	_default_focus().grab_focus.call_deferred()
 
