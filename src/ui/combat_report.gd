@@ -148,6 +148,16 @@ func _make_bar(parent: Control, caption: String, color: Color) -> ProgressBar:
 	track.border_color = Color(0.45, 0.45, 0.55)
 	bar.add_theme_stylebox_override("background", track)
 	bar.set_meta("caption", caption)
+	# WU-741: "176 / 200" centred in the bar, outlined for contrast.
+	var num := UIStyle.label("", 13, Color.WHITE)
+	num.name = "Numbers"
+	num.set_anchors_preset(Control.PRESET_FULL_RECT)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	num.add_theme_color_override("font_outline_color", Color.BLACK)
+	num.add_theme_constant_override("outline_size", 4)
+	bar.add_child(num)
 	parent.add_child(bar)
 	return bar
 
@@ -156,6 +166,14 @@ func _set_bar(bar: ProgressBar, hp: int, max_hp: int) -> void:
 	bar.max_value = maxi(max_hp, 1)
 	bar.value = hp
 	bar.tooltip_text = "%s: %d / %d hp" % [bar.get_meta("caption"), hp, max_hp]
+	var num := bar.get_node_or_null("Numbers") as Label
+	if num != null:
+		num.text = bar_text(hp, max_hp)
+
+
+## WU-741: the numbers drawn in an hp bar, "176 / 200" (never below 0).
+static func bar_text(hp: int, max_hp: int) -> String:
+	return "%d / %d" % [maxi(hp, 0), maxi(max_hp, 1)]
 
 
 func _unhandled_input(event: InputEvent) -> void:

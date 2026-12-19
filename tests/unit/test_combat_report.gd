@@ -47,3 +47,8 @@ func test_log_shrinks_to_content() -> void:
 		assert_true(r._log.custom_minimum_size.y < CombatReport.log_height(n + 5), "tighter than the row estimate")
 		r.queue_free()
 	settings.set_value("animate_fights", old)
+
+
+func test_bar_text() -> void:  # WU-741
+	assert_eq(CombatReport.bar_text(176, 200), "176 / 200")
+	assert_eq(CombatReport.bar_text(-4, 90), "0 / 90")

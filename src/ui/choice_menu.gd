@@ -15,6 +15,7 @@ var _strip: EncounterScene  ## WU-582: the place picture above an explore site's
 var _buttons: VBoxContainer
 var _scroll: ScrollContainer
 var _description: Label
+var _desc_rule: HSeparator  ## WU-741: the rule above the info row
 var _portrait: PortraitBox
 var _friend_row: HBoxContainer
 var _friend_label: Label
@@ -70,7 +71,8 @@ func _init() -> void:
 	_buttons = VBoxContainer.new()
 	_buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_buttons)
-	box.add_child(HSeparator.new())
+	_desc_rule = HSeparator.new()
+	box.add_child(_desc_rule)
 	_description = UIStyle.label("", 14, Color(0.7, 0.7, 0.75))
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_description.custom_minimum_size = Vector2(0, 22)
@@ -213,6 +215,7 @@ func _rebuild() -> void:
 	leave.focus_entered.connect(_show_line.bind("", false))
 	_buttons.add_child(leave)
 	_description.text = ""
+	_desc_rule.visible = false
 	_description.visible = false  # WU-739: the info row shows only while it has text (the first focus fills it)
 	_fit_scroll.call_deferred()
 	_focus_first.call_deferred()
@@ -238,6 +241,7 @@ func _on_setting_changed(key: String, _value: Variant) -> void:
 
 func _show_line(text: String, warn: bool) -> void:
 	_description.text = text
+	_desc_rule.visible = text != ""
 	_description.visible = text != ""  # WU-739: no empty band under "Leave"
 	if is_inside_tree():
 		reset_size.call_deferred()
