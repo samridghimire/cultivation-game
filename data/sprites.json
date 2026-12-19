@@ -756,7 +756,7 @@
 		"backdrop_ruins_wall_winter": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [128, 8, 48, 40], "pack": "ninja_adventure", "recolor": {"from": ["adbc3a", "a8a129", "cec66a", "7a7a3e", "546626", "74a334"], "to": ["d6dcd8", "aeb8b4", "c9c4b0", "8a928c", "7a847e", "9aa49e"]}},
 		"backdrop_prop_stump": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [112, 111, 16, 17], "pack": "ninja_adventure"},
 		"backdrop_prop_fence": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetVillageAbandoned.png", "region": [145, 144, 30, 22], "pack": "ninja_adventure"},
-		"backdrop_prop_pool": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetWater.png", "region": [0, 144, 48, 16], "pack": "ninja_adventure"},
+		"backdrop_prop_pool": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetWater.png", "region": [3, 148, 42, 10], "pack": "ninja_adventure", "recolor": {"from": ["adbc3a", "a8a129"], "to": ["4f6a2c", "465f27"]}},
 		"backdrop_water_a": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetWater.png", "region": [176, 32, 16, 16], "pack": "ninja_adventure"},
 		"backdrop_water_b": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetWater.png", "region": [176, 16, 16, 16], "pack": "ninja_adventure"},
 		"backdrop_water_winter_a": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetWater.png", "region": [384, 32, 16, 16], "pack": "ninja_adventure"},

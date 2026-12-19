@@ -803,3 +803,16 @@ func test_strip_cards_no_stump_no_white_flecks() -> void:
 		var ty := DuelStage.trail_y(x, 600.0, 56.0)
 		assert_true(ty > 10.0 and ty < 46.0, "trail stays inside the band")
 	assert_eq(DuelStage.prop_base_y(10.0, 30.0, 94.0, 6.0), 36.0)  # top sits 6 px under the frame
+
+
+func test_pines_height_factor_varies_woods_pieces() -> void:  # GFX-463
+	assert_eq(DuelStage.pines_height_factor(25.0), 0.6)
+	assert_eq(DuelStage.pines_height_factor(75.0), 1.0)
+	assert_true(DuelStage.pines_height_factor(50.0) > 0.6 and DuelStage.pines_height_factor(50.0) < 1.0)
+	assert_eq(DuelStage.pines_height_factor(500.0), 1.0)
+
+
+func test_piece_cut_by_frame() -> void:  # GFX-463
+	assert_true(DuelStage.piece_cut_by_frame(10.0, 64.0, 600.0))
+	assert_true(DuelStage.piece_cut_by_frame(590.0, 64.0, 600.0))
+	assert_false(DuelStage.piece_cut_by_frame(300.0, 64.0, 600.0))

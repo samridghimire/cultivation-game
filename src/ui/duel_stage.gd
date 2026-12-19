@@ -1760,6 +1760,14 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 		z = minf(z, avail / maxf(1.0, src.size.y))
 		tw = tex.get_width() * z
 		th = src.size.y * z
+	if kind == "pines":  # GFX-463: trees of two or three heights, not a hedge of one
+		z *= pines_height_factor(h)
+		tw = tex.get_width() * z
+		th = src.size.y * z
+		if int(x) % 3 == 0:
+			tint = tint.darkened(0.18)
+	if (kind == "ruins" or kind == "cave") and size.x > 0.0 and piece_cut_by_frame(x, tw, size.x):  # GFX-463: a wall or mound stands whole inside the frame, or not at all
+		return true
 	if kind == "pines":  # GFX-458: the soil rows under the crown are cut (a dark strip covers the foot); the back row is smaller and darker
 		src = Rect2(src.position, Vector2(src.size.x, maxf(8.0, src.size.y - pines_soil_rows(bool(piece.get("broad", false))))))
 		th = src.size.y * z
@@ -1782,6 +1790,15 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 
 
 const BACK_ROW_SCALE := 0.75
+## GFX-463: true when a piece centred on `cx` with width `w` would cross the frame's left or right edge.
+static func piece_cut_by_frame(cx: float, w: float, frame_w: float) -> bool:
+	return cx - w * 0.5 < 0.0 or cx + w * 0.5 > frame_w
+
+## GFX-463: a woods piece's size factor from its silhouette height (25..75): 0.6 for the lowest, 1.0 for the tallest.
+static func pines_height_factor(h: float) -> float:
+	return 0.6 + 0.4 * clampf((h - 25.0) / 50.0, 0.0, 1.0)
+
+
 ## GFX-458: bottom rows of a woods tile that are soil/roots (cut off): the conifer tile's last 5, the broadleaf's last 10.
 static func pines_soil_rows(broad: bool) -> float:
 	return 10.0 if broad else 5.0
