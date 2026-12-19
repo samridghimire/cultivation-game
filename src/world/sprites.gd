@@ -368,15 +368,16 @@ static func beast_sheet_for(enemy_id: String) -> Dictionary:
 ## else its first tag's look; undead and puppet-like foes keep the generated art.
 static func foe_look_sheet(enemy_id: String, tags: Array) -> String:
 	_ensure()
-	for word: String in ["shade", "husk", "puppet", "ghost", "colossus", "construct", "guardian"]:
-		if enemy_id.contains(word):
-			return ""
-	if tags.has("beast") or tags.has("undead"):
-		return ""
 	var look := ""
 	var by_enemy: Variant = _data.get("foe_look_by_enemy", {})
 	if by_enemy is Dictionary:
-		look = str((by_enemy as Dictionary).get(enemy_id, ""))
+		look = str((by_enemy as Dictionary).get(enemy_id, ""))  # GFX-457: an explicit entry beats the word filter
+	if look == "":
+		for word: String in ["shade", "husk", "puppet", "ghost", "colossus", "construct", "guardian"]:
+			if enemy_id.contains(word):
+				return ""
+	if tags.has("beast") or tags.has("undead"):
+		return ""
 	if look == "":
 		var by_tag: Variant = _data.get("foe_look_by_tag", {})
 		if by_tag is Dictionary:

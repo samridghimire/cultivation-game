@@ -551,6 +551,13 @@ func test_gfx448_person_foes_resolve_a_sheet() -> void:
 	assert_eq(Sprites.foe_look_sheet("sword_mound_shade", ["cultivator"]), "")
 
 
+## GFX-457: an explicit foe_look_by_enemy entry wins over the id word filter.
+func test_gfx457_explicit_look_beats_word_filter() -> void:
+	assert_true(Sprites.foe_look_sheet("golden_abacus_guardian", []) != "")
+	assert_true(Sprites.foe_look_sheet("ghost_banner_lord", ["cultivator"]) != "")
+	assert_eq(Sprites.foe_look_sheet("some_unmapped_ghost", []), "")
+
+
 func test_gfx448_validation_catches_bad_looks() -> void:
 	var bad := {"npc_allowed_sheets": ["Villager"], "foe_sheets": {"bandit": "Caveman"},
 		"foe_look_by_enemy": {"mountain_bandit": "ghost_look"}}
@@ -561,7 +568,7 @@ func test_gfx448_validation_catches_bad_looks() -> void:
 func test_c521_every_person_foe_has_a_look() -> void:
 	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
 	## Person-like foes the id filter in foe_look_sheet skips on purpose (spirit, puppet-like or ghost-named).
-	var exempt := ["azure_grand_elder_shadow", "golden_abacus_guardian", "ghost_banner_lord"]
+	var exempt := ["azure_grand_elder_shadow"]
 	for id: String in gs.data.enemies:
 		var tags: Array = (gs.data.enemies[id] as Dictionary).get("tags", []) as Array
 		if tags.has("beast") or tags.has("undead"):
