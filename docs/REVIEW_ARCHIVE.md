@@ -3563,3 +3563,14 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Balance: C-513 skipped `balance.sh --check` (the hints member may buy gear sooner); not re-run by me, planner to schedule.
   - Notes (not filed): SIM-167's `test_long_core_goal_names_better_qi_spot` final assert (`ends_with(clause) or
     contains("about")`) is always true. Meditation-qi `%d` posts (cultivate, log_fold, respawn) remain, whole by design.
+- 2026-12-17 (reviewer, 4th run): reviewed 74053324..f21c8ffc (GFX-438, WU-728, SIM-172, WU-729, SIM-183, GFX-439,
+  GFX-440, SIM-177, SIM-184, GFX-441, C-514, WU-730; [PLAN]/[REVIEW] skipped). Main green (5841 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-729/730's sorted, band-coloured hunt rows (ChoiceMenu tints disabled rows too); WU-730's info_label
+    still trims SIM-184's rougher goal text correctly. SIM-184 keeps format_rough as an alias. GFX-439's body pass
+    now sees persons whose own plate is hidden. C-514's min_stage gates pass the data test; SIM-177's lifespan test
+    margin is relaxed only from Nascent Soul up, as its spec says. C-514 refreshed the balance baseline after SIM-177.
+  - Fixed: WU-728's chip_layout draws each road's day chip from the lower region id's direction, so a road out of
+    the current region (when its id sorts higher) lost the snow-delayed days. The current region's outgoing labels
+    now fill both directions.
+  - Filed: nothing new.

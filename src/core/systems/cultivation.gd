@@ -261,6 +261,7 @@ static func attempt_breakthrough(c: CharacterData, data: GameData, rng: RandomNu
 		c.stage = 0
 		c.qi = 0.0
 		c.breakthrough_failures = 0
+		c.qi_pace_marks.clear()  # SIM-206 review: a new realm's qi is in other units (Foundation ~1/day vs 10), so old marks mislead
 	else:
 		c.breakthrough_failures += 1
 		c.qi *= 1.0 - next.failure_qi_loss

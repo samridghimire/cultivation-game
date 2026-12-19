@@ -67,6 +67,24 @@ func test_successful_breakthrough_enters_next_realm() -> void:
 	assert_eq(c.breakthrough_bonus, 0.0)
 
 
+func test_breakthrough_clears_pace_marks() -> void:
+	# SIM-206 review: the old realm's qi marks would inflate the new realm's recent pace (10 qi/day vs ~1 at Foundation).
+	var c := new_character()
+	c.qi_pace_marks = [[0, 0.0], [30, 300.0]]
+	var rng := seeded_rng()
+	var result := {}
+	for i in 20:  # 0.99 per try, as in test_successful_breakthrough_enters_next_realm
+		c.breakthrough_bonus = 1.0
+		Cultivation.add_qi(c, data(), 1e9)
+		result = Cultivation.attempt_breakthrough(c, data(), rng)
+		if result["success"]:
+			break
+		assert_eq(c.qi_pace_marks.size(), 2)  # a failed attempt keeps the realm and its marks
+	assert_true(result["success"])
+	assert_true(c.qi_pace_marks.is_empty(), str(c.qi_pace_marks))
+	assert_almost_eq(Cultivation.recent_qi_per_day(c, 200), -1.0)
+
+
 func test_failed_breakthrough_loses_qi() -> void:
 	var c := new_character()
 	c.realm_index = 1

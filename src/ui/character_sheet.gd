@@ -168,7 +168,8 @@ func _rebuild_left() -> void:
 			if recent >= 0.0 and recent < pace:
 				_age_label.text += "\n" + recent_pace_line(ceili(recent), left)
 				if recent > float(left):
-					_age_label.text += "\nBiggest speed-up: " + "; ".join(Array(Guidance.pace_lines(p, data, ceili(pace), left, pace_density, GameState.current_region, GameState.world_flags)).slice(1)).trim_prefix("Biggest speed-up: ")
+					# pace > recent > left, so pace_lines has its second line: "Biggest speed-up: ..." or "No faster way known yet"
+					_age_label.text += "\n" + Guidance.pace_lines(p, data, ceili(pace), left, pace_density, GameState.current_region, GameState.world_flags)[1]
 				pace = recent
 			else:
 				_age_label.text += "\n" + "\n".join(Guidance.pace_lines(p, data, ceili(pace), Cultivation.years_left(p, data), pace_density, GameState.current_region, GameState.world_flags))

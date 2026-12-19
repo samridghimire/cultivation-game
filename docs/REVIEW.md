@@ -3,20 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: e337c960
+Last reviewed commit: 3b31c6d2
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-17 (reviewer, 4th run): reviewed 74053324..f21c8ffc (GFX-438, WU-728, SIM-172, WU-729, SIM-183, GFX-439,
-  GFX-440, SIM-177, SIM-184, GFX-441, C-514, WU-730; [PLAN]/[REVIEW] skipped). Main green (5841 passed). No
-  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change.
-  - Checked: WU-729/730's sorted, band-coloured hunt rows (ChoiceMenu tints disabled rows too); WU-730's info_label
-    still trims SIM-184's rougher goal text correctly. SIM-184 keeps format_rough as an alias. GFX-439's body pass
-    now sees persons whose own plate is hidden. C-514's min_stage gates pass the data test; SIM-177's lifespan test
-    margin is relaxed only from Nascent Soul up, as its spec says. C-514 refreshed the balance baseline after SIM-177.
-  - Fixed: WU-728's chip_layout draws each road's day chip from the lower region id's direction, so a road out of
-    the current region (when its id sorts higher) lost the snow-delayed days. The current region's outgoing labels
-    now fill both directions.
-  - Filed: nothing new.
 - 2026-12-18 (reviewer): reviewed f21c8ffc..d1793dab (SIM-182, GFX-442, SIM-185, C-515, WU-731, SIM-186, GFX-443, QA-269,
   WU-732, SIM-179, GFX-444 x3, C-516; [PLAN]/[REVIEW] skipped). Main green (5856 passed). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (GFX-444 recolours in sprites.json); no SAVE_VERSION change.
@@ -65,4 +54,20 @@ Last reviewed commit: e337c960
     now keeps its full rect instead of crashing the fight stage.
   - Notes (not filed): GFX-452 sets ForagePickup._no_snow (a private var) from world.gd; WU-735/GFX-452/C-521 took no
     shots. SIM-199's typical_level vs combat_balance Lv 5 mismatch is in its own Follow-ups. GFX renders not re-viewed by me.
+  - Filed: nothing new.
+- 2026-12-19 (reviewer): reviewed e337c960..3b31c6d2 (QA-284, SIM-201, GFX-454, SIM-203, WU-738, SIM-202, GFX-453,
+  GFX-458, GFX-456, SIM-206, C-523; [PLAN]/[REVIEW] skipped). Main green (5913 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-456 re-points a sprites.json region); no SAVE_VERSION change (SIM-206's two new
+  CharacterData fields default for old saves and are in the round-trip test).
+  - Fixed: SIM-206's recent-pace marks survived a major breakthrough, but a new realm's qi is in other units (Qi Refining
+    10/day, Foundation 1/day), so for ~2-4 months after reaching Foundation the sheet showed a bogus fast "Next realm at
+    your recent pace" forecast. A successful breakthrough now clears qi_pace_marks; test added.
+  - Fixed: SIM-206's sheet joined pace_lines' second line under a "Biggest speed-up: " prefix, so with no speed-up known
+    it read "Biggest speed-up: No faster way known yet". It now appends that line as is.
+  - Checked: SIM-201's armour hint only in the last two Qi Refining layers, unarmoured, cheapest local armour. WU-738's
+    realm_mark only for known combat/body arts. C-523's {rival} in choice labels has precedent (rival_sneers); fights
+    and flags gated like rival_public_challenge. QA-284 restores the root size after its plate tests. GFX-453/454/456/458
+    are duel_stage draw-only. SIM-202/203 are sim/doc only.
+  - Balance: C-523 skipped `balance.sh --check` (new rival encounters shift the curious-policy RNG); planner to schedule.
+  - Notes (not filed): WU-738, SIM-206 took no shots. GFX renders not re-viewed by me.
   - Filed: nothing new.
