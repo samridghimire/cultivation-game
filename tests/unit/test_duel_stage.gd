@@ -752,7 +752,7 @@ func test_far_trees_between_clusters() -> void:
 	var tex := Sprites.texture("backdrop_pines_broad_summer")
 	var house := Sprites.texture("backdrop_roofs_house")
 	var tree_h := DuelStage.opaque_rows(tex).size.y * DuelStage.FAR_TREE_ZOOM
-	var house_h := float(house.get_height()) * DuelStage.far_roof_zoom(float(house.get_height()))
+	var house_h := float(house.get_height()) * DuelStage.far_roof_zoom(float(house.get_height())) * DuelStage.FAR_ROOF_BOOST
 	assert_true(tree_h > house_h, "tree taller than a house")
 	assert_eq(DuelStage.pack_piece_key("pines", {"broad": true}, "Winter"), "backdrop_pines_broad_winter")
 

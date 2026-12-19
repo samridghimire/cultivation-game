@@ -813,7 +813,7 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 			var tz := minf(float(tr["zoom"]), (horizon - 8.0) / maxf(1.0, src.size.y))
 			var ttw := ttex.get_width() * tz
 			var tth := src.size.y * tz
-			var base_y := far_roof_base(horizon) + 2.0
+			var base_y := horizon - 1.0  # GFX-456: the trunk meets the horizon line, no roots in the sky
 			draw_texture_rect_region(ttex, Rect2(float(tr["x"]) - ttw * 0.5, base_y - tth, ttw, tth), src, Color.WHITE.lerp(haze, ROOF_HAZE * 0.6))
 	for s in [] if kind == "street" else near_pieces:
 		piece_i += 1
@@ -1039,10 +1039,11 @@ static func silhouette_shapes(rid: String, kind: String, width: float) -> Array:
 
 ## GFX-399: a drawn far roof's width (the pack house at its capped zoom) and the free x gaps of a stage of `width`
 ## (clear of the fighter columns and the stage edges).
-const FAR_ROOF_W := 32.0
+const FAR_ROOF_W := 52.0  # GFX-456: houses drawn at twice the old zoom, so a house reads as a house
+const FAR_ROOF_BOOST := 2.0
 const FAR_ROOF_GAP := 14.0
 const FAR_TREE_ZOOM := 2.0  # GFX-454: broadleaf trees between the far house clusters
-const FAR_ROOF_SMALL := 0.7  # GFX-451: the farther houses' scale
+const FAR_ROOF_SMALL := 0.75  # GFX-451: the farther houses' scale
 
 
 static func snow_caps_hedge(season: String) -> bool:
@@ -1432,8 +1433,8 @@ func _draw_ground() -> void:
 		_draw_litter(band, rid, base, gseason)
 	else:
 		for t in stage_scatter(rid, size.x):  # WU-561: tufts and pebbles on the flat band
-			if village and not t["pebble"]:
-				continue  # GFX-454: the village grass has fewer pale dots; its tufts are dark (drawn below)
+			if village and (not t["pebble"] or int(t["x"]) % 3 != 0):
+				continue  # GFX-454/456: the village grass has few pale dots; its tufts are dark (drawn below)
 			var tc := base.lightened(0.22) if t["pebble"] == false else base.darkened(0.2).lerp(Color("9a9486"), 0.5)
 			if gseason == "Autumn" and t["pebble"] == false:
 				tc = base.lerp(Color("b08a3c"), 0.5).lightened(0.1)
@@ -1461,7 +1462,11 @@ func _draw_ground() -> void:
 		draw_rect(Rect2(tx, ty, 2.0, 4.0), tuft)
 		draw_rect(Rect2(tx + 4.0, ty + 2.0, 2.0, 3.0), tuft)
 	if not woods and not street:
+		var sp_i := -1
 		for sp in season_specks(gseason, rid, size.x, GROUND_BAND):
+			sp_i += 1
+			if village and gseason == "Spring" and (sp_i % 3 != 0 or sp["color"] == Color("f4efe0")):
+				continue  # GFX-456: a third of the blossom flecks, no pure white, on the village grass
 			draw_rect(Rect2(float(sp["x"]), band.position.y + float(sp["y"]), 3.0, 2.0), sp["color"])
 	if village:  # GFX-454: dark tufts and a short fence run along the bottom edge
 		var near := village_near_layer(rid, size.x)
@@ -1686,7 +1691,7 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	if key == "":
 		return false
 	var tex := Sprites.texture(key)
-	var z := far_roof_zoom(float(tex.get_height())) * float(piece.get("scale", 1.0)) if kind == "roofs" else float(BACKDROP_ZOOM)
+	var z := far_roof_zoom(float(tex.get_height())) * FAR_ROOF_BOOST * float(piece.get("scale", 1.0)) if kind == "roofs" else float(BACKDROP_ZOOM)
 	if kind == "reeds":  # GFX-388: tufts of two heights, staggered
 		z = 1.0 if h < 24.0 else 2.0  # a whole house would tower over the fighters
 	var tw := tex.get_width() * z
