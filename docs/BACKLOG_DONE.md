@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-18 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-517 | content | Gaunt blood-eyed wolf (45% at entry) and fading yin ghost (50%) bounty variants; rewards at 80%. Baseline refreshed. |
+| GFX-448 | world-ui | Person foes wear pack figures on the fight stage (`foe_sheets`, `foe_look_by_enemy/_by_tag`). Pale bandit look -> GFX-452; coverage -> C-521. |
+| SIM-189 | systems | The sect card names the rank trial and its odds ("win the <rank> trial at the <Hall> (N in 100)"). Week-trace -> QA-289. |
+| GFX-446 | world-ui | Plate sweep in all four seasons; roaming beasts keep clear of named people's posts. Pond labels on people -> WU-736. |
+| WU-733 | world-ui | World map scroll hint only when the info pane overflows; map_sect shot checked. Plain map.png -> QA-289. |
+| SIM-188 | systems | The screens shot's combat_report is a real seeded fight (rounds alternate, hp falls). |
+| SIM-187 | systems | An in-season roamer you beat 70+ in 100 leads the "Easy fight" line with "double <spoils> this <season>". Pelt/balance check -> SIM-194, QA-288. |
+| GFX-445 | world-ui | Autumn tufts straw/olive, Winter pale frost; optional per-region `grass_tint_autumn/_winter`; GroundCache 24. Planner shots fine; re-shots -> QA-288. |
+| QA-283 | systems | `simulate_life.gd` member rows: 1400 contribution a year puts the median Core age at 73 (rogue-like 96); pills 2-4% of qi before Nascent. 3 seeds + pill cap -> SIM-194; owner note on GUIDE-135. |
 | C-516 | content | Grade-3 first sect gear: Blood Lotus Crimson Lotus Saber (700), Pavilion profound iron lamellar (650). Balance -> QA-288. |
 | GFX-444 | world-ui | Winter rocks, stones, mounds and crags grey under snow caps; Winter dead/bare trees grey-brown; tests for no cyan rocks, no red trees. |
 | SIM-179 | systems | A member whose rank rows are all paid is pointed at the cheapest next-rank treasury row; "Sect: reach <realm> for Rank n". Contribution rises past month 7 in all 3 seeds. Trial line -> SIM-189; balance -> QA-288. |

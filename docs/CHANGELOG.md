@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-19 [GFX-457] Two more person foes (a Pavilion elder, a demonic old monster) wear pack figures on the fight stage.
+- 2026-12-19 [SIM-207] The "your arts lag" hint takes turns at the top of Next steps with the season and friend lines.
+- 2026-12-19 [WU-741] The fight report's hp bars show their numbers; menus lose the last empty band.
+- 2026-12-19 [SIM-208] The autumn outing reminder posts twice instead of every day of the window.
+- 2026-12-19 [C-523] A proud rival now shows off an art, sends a servant's challenge and buys the pill you need.
+- 2026-12-19 [SIM-206] The character sheet forecasts the next realm at your real recent pace, not meditation alone.
+- 2026-12-19 [GFX-456] Qingshi's fight stage: the far houses read as houses and the tree stands on the ground.
+- 2026-12-19 [GFX-458] The woods encounter card reads as a forest with depth, not a hedge.
+- 2026-12-19 [GFX-453] The Village Outskirts card keeps its boulders whole inside the frame.
 - 2026-12-19 [SIM-202] Measured two numbers for the owner: a 4-a-month treasury pill cap, and hunting the season's beast.
 - 2026-12-19 [WU-738] The Techniques screen says how far each art is behind your realm.
 - 2026-12-18 [SIM-203] Measured sect methods at Foundation; the screens character now holds its sect's method.

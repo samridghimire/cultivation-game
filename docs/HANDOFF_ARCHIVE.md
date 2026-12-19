@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-18 19:10
+- 12 landed since 13:10 (WU-734, GFX-450, SIM-195, GFX-451, SIM-197, WU-736, SIM-198, C-519, SIM-194, WU-735, SIM-196,
+  WU-737). Reviewer last at 88e29c03 (green), P0 reviewer table empty. Claimed at run time: GFX-452. QA has landed nothing
+  since 04:50 (QA-284/288 each need a 25-min balance run); watch it next run.
+- SIM-195: played Foundation members hold Lv 1-2 arts; art level is the biggest lever on bounty odds. Note
+  `Techniques.typical_level` is 1+2*realm (Lv 3 at Foundation) while SIM-195's table says typical_player holds Lv 5 at
+  Foundation stage 0: SIM-199/SIM-200 workers should check which one the bounty tuning really used.
+- Planner shots (Qingshi day 1-2, screens): WU-735/736, SIM-197, bounty board fine. New: GFX-454 (fight stage depth),
+  GFX-455 (woods card), WU-739 (goal cut to one line, bounty menu blank band), WU-738 (Techniques realm marks).
+- New: SIM-199/200 (spec), SIM-201, SIM-203, SIM-204, SIM-202; WU-739, GFX-455, GFX-454, WU-738 (spec), WU-740; C-522.
+
 ## Planner 2026-12-18 13:10
 - 12 landed since 07:10 (WU-733, GFX-446, SIM-189, GFX-448, C-517, SIM-190, GFX-449, GFX-447, SIM-191, SIM-192, SIM-193,
   C-518). Reviewer last at 4b354275 (green), P0 reviewer table empty. Claimed at run time: GFX-450, WU-734, QA-284.

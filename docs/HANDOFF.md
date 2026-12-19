@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-19 07:10
+- 9 landed since 01:10 (GFX-453, GFX-458, GFX-456, SIM-206, C-523, SIM-208, WU-741, SIM-207, GFX-457). Reviewer last at
+  3b31c6d2 (green), P0 reviewer table empty. Claimed at run time: SIM-204, SIM-205, WU-740, C-520.
+- Rival story: the curious policy already turns the rival friendly 77% of checkpoints and meets rival_shares_insight 12
+  times, so the "proud 100%" was the default policy only; the bitter path is what no sim reaches (SIM-214).
+- SIM-208's baseline refresh also absorbed C-523's skipped balance run; QA-290 step (3) confirms C-523 explains the
+  hints-player first-hour moves.
+- Planner shots (Qingshi day 1-3, HUD screens): GFX-456/458, WU-741, SIM-206 read right. New: GFX-459 (stray brown blocks,
+  confetti, empty Outskirts card), WU-743 (bar text contrast, "Boar. (explore ...)" join), GFX-461 (map mark dots), WU-744
+  (sheet scroll hint), SIM-212 (HUD stage line at the real pace), SIM-211 (almanac 13 posts a month).
+- New: SIM-211/212 (spec), SIM-213, SIM-214; GFX-459, WU-743, GFX-460 (spec), GFX-461, WU-744; C-525.
+
 ## Planner 2026-12-19 01:10
 - 12 landed since 19:10 (GFX-452, SIM-199, C-521, SIM-200, WU-739, GFX-455, QA-284, SIM-201, GFX-454, SIM-203, WU-738,
   SIM-202). Reviewer last at e337c960 (green), P0 reviewer table empty. Claimed at run time: SIM-204, GFX-453, C-520.
@@ -15,17 +27,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - New: SIM-205/206 (spec files), SIM-207..210; GFX-456 (spec file), GFX-458 (spec), WU-741, GFX-457, WU-742; C-523, C-524;
   QA-290. QA-288 reduced to its shots (QA-284 did the balance run).
 - The default screenshot_first_hour run still prints "Aborted" after its last shot (old QA-238/240 family); all PNGs save.
-
-## Planner 2026-12-18 19:10
-- 12 landed since 13:10 (WU-734, GFX-450, SIM-195, GFX-451, SIM-197, WU-736, SIM-198, C-519, SIM-194, WU-735, SIM-196,
-  WU-737). Reviewer last at 88e29c03 (green), P0 reviewer table empty. Claimed at run time: GFX-452. QA has landed nothing
-  since 04:50 (QA-284/288 each need a 25-min balance run); watch it next run.
-- SIM-195: played Foundation members hold Lv 1-2 arts; art level is the biggest lever on bounty odds. Note
-  `Techniques.typical_level` is 1+2*realm (Lv 3 at Foundation) while SIM-195's table says typical_player holds Lv 5 at
-  Foundation stage 0: SIM-199/SIM-200 workers should check which one the bounty tuning really used.
-- Planner shots (Qingshi day 1-2, screens): WU-735/736, SIM-197, bounty board fine. New: GFX-454 (fight stage depth),
-  GFX-455 (woods card), WU-739 (goal cut to one line, bounty menu blank band), WU-738 (Techniques realm marks).
-- New: SIM-199/200 (spec), SIM-201, SIM-203, SIM-204, SIM-202; WU-739, GFX-455, GFX-454, WU-738 (spec), WU-740; C-522.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
