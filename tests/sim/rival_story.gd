@@ -10,7 +10,7 @@ extends SceneTree
 ## (its tags) while the rival is bitter, and how many were before it was first met.
 ## QA-087: also the bouts won/lost against the rival (world flags rival_bouts_won/lost; the curious policy
 ## challenges the rival when GUIDE-033 lists the bout) and the month of the first win.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/rival_story.gd -- [seeds] [months]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/rival_story.gd -- [seeds] [months] [--spiteful]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const NEWS_PREFIX := "Word reaches you: your rival"
@@ -24,10 +24,18 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var seeds := int(args[0]) if args.size() > 0 else 10
-	var months := int(args[1]) if args.size() > 1 else 36
-	for curious in [false, true]:
-		_policy(seeds, months, curious)
+	var nums: Array[String] = []
+	for a: String in args:
+		if not a.begins_with("--"):
+			nums.append(a)
+	var seeds := int(nums[0]) if nums.size() > 0 else 10
+	var months := int(nums[1]) if nums.size() > 1 else 36
+	FirstHour.spiteful = args.has("--spiteful")
+	if FirstHour.spiteful:
+		_policy(seeds, months, true)  # SIM-214: the curious player, but spiteful toward the rival
+	else:
+		for curious in [false, true]:
+			_policy(seeds, months, curious)
 	quit(0)
 
 
@@ -39,7 +47,7 @@ func _policy(seeds: int, months: int, curious: bool) -> void:
 	var gs: Node = root.get_node("GameState")
 	var clock: Node = root.get_node("GameClock")
 	var bus: Node = gs.get_node("/root/EventBus")
-	print("Rival story, %s policy, %d seeds, %d months (cells: player/rival realm+stage; \"-\" = no rival or dead)" % ["curious" if curious else "default", seeds, months])
+	print("Rival story, %s policy, %d seeds, %d months (cells: player/rival realm+stage; \"-\" = no rival or dead)" % [("spiteful" if FirstHour.spiteful else "curious") if curious else "default", seeds, months])
 	var meet_days: Array = []
 	var surpass_days: Array = []
 	var under_year := 0

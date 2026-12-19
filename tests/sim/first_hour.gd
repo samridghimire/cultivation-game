@@ -274,7 +274,7 @@ static var _memo := {}
 
 
 static func play_cached(gs: Node, clock: Node, seed_value: int, months: int, curious: bool = false, no_help: bool = false, wait_for_pill: int = 0) -> Dictionary:
-	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, start_realm, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, sect_method, stay_rogue, body_art, season_hunt, trial_report, sect_report, core_report, activity_report, qi_probe]
+	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, start_realm, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, spiteful, sect_method, stay_rogue, body_art, season_hunt, trial_report, sect_report, core_report, activity_report, qi_probe]
 	if not _memo.has(key):
 		_memo[key] = play(gs, clock, seed_value, months, curious, Callable(), no_help, wait_for_pill)
 		gs.end_session()
@@ -2347,6 +2347,9 @@ static func _everything_month(gs: Node, c: CharacterData, kinds: Dictionary, tod
 				gs.spar_with(c.rival)
 				kinds["spar"] = true
 				break
+		if spiteful and not kinds.has("spar") and gs.check_spar(c.rival) == "":
+			gs.spar_with(c.rival)
+			kinds["spar"] = true
 	if c.alive and not no_help:
 		for npc_id: String in gs.npcs:
 			if gs.check_pointers(npc_id) == "":
@@ -2387,9 +2390,25 @@ static func _everything_month(gs: Node, c: CharacterData, kinds: Dictionary, tod
 					gs.travel(home)
 
 
+## SIM-214: rival_story.gd's `--spiteful` arm: takes every choice with `rival_grudge` and accepts every rival bout.
+static var spiteful: bool = false
+
+
 ## QA-126: the first open choice that is not a fight rated below 50% (a player reads the
 ## odds on the choice before accepting a duel); 0 when every choice is a bad fight.
 static func encounter_choice(c: CharacterData, data: GameData, encounter: Dictionary, flags: Dictionary, people: Dictionary) -> int:
+	if spiteful:  # SIM-214: every choice with a rival_grudge (else a rival fight) is taken, whatever the odds
+		var fight := -1
+		for choice: Dictionary in Exploration.choices(c, data, encounter, flags, people):
+			if choice["disabled"]:
+				continue
+			var def: Dictionary = encounter["choices"][int(choice["index"])]
+			if int(def.get("rival_grudge", 0)) > 0:
+				return int(choice["index"])
+			if fight < 0 and def.get("fight_rival", false):
+				fight = int(choice["index"])
+		if fight >= 0:
+			return fight
 	if demonic_path:  # SIM-123: the most demonic choice that can be taken (alignment effect < 0), else the usual pick
 		var worst := 0
 		var pick := -1
