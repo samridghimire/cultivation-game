@@ -80,3 +80,37 @@ func test_names_art_to_train() -> void:
 	assert_true(found.contains(" to Lv ") and found.ends_with(" in 100"), found)
 	var pct := int(found.get_slice(" at ", 1).get_slice(" ", 0))
 	assert_true(pct >= 45 and pct % 5 == 0, found)
+
+
+## SIM-213: the art + gear line, pinned. Real data never reaches it (SIM-207's probe), so the fixture is a GameData copy
+## with one bounty whose foe is out of reach for the bare player (win chance 0.0), for the art at its typical level
+## (~25 in 100), and for the Iron Sword alone (~7 in 100), but ~60 in 100 with both.
+func _art_gear_fixture() -> GameData:
+	var d := GameData.load_from_dir()
+	d.bounties = {"iron_back_boar_bounty": d.bounties["iron_back_boar_bounty"]}
+	var foe: Dictionary = d.enemies["iron_back_boar"].duplicate(true)
+	foe["hp"] = -34.0
+	foe["attack"] = -12.0
+	d.enemies["iron_back_boar"] = foe
+	return d
+
+
+func _art_gear_player(d: GameData, extra_stones: int) -> CharacterData:
+	var c := CharacterFactory.create("Tester", d, seeded_rng(41))
+	c.realm_index = 1
+	c.stage = 3
+	c.add_item("spirit_stone", extra_stones)
+	c.techniques["stone_skin"] = {"level": 1, "xp": 0.0}
+	return c
+
+
+func test_art_plus_gear_line_exact() -> void:
+	var d := _art_gear_fixture()
+	var c := _art_gear_player(d, 60)
+	assert_eq(Guidance.bounty_lever(c, d, "qingshi_village", 0), "Training Stone Skin Tempering to Lv 3 and buying an Iron Sword (60 stones) puts the Iron-Back Boar at 60 in 100")
+
+
+func test_art_plus_gear_needs_the_stones() -> void:
+	var d := _art_gear_fixture()
+	var c := _art_gear_player(d, 35)
+	assert_eq(Guidance.bounty_lever(c, d, "qingshi_village", 0), "", "the sword is out of reach, and the art alone is not enough")
