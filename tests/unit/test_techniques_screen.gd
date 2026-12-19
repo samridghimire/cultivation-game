@@ -187,3 +187,18 @@ func test_rows_one_line_with_badge_and_section_counts() -> void:
 			assert_true((child as Button).clip_text, "rows clip")
 	assert_true(font.get_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > 0.0 and row_w > 200.0)
 	screen.free()
+
+
+func test_realm_mark_lagging_at_target_and_mortal() -> void:
+	var c := new_character()
+	c.techniques = {"stone_skin": {"level": 2, "xp": 0.0}, "basic_breathing": {"level": 1, "xp": 0.0}}
+	c.realm_index = 1
+	var name: String = data().realms[1].name
+	assert_eq(TechniquesScreen.realm_mark(c, data(), "stone_skin"), "Lv 2 of 3 for %s" % name)
+	c.techniques["stone_skin"]["level"] = 3
+	assert_eq(TechniquesScreen.realm_mark(c, data(), "stone_skin"), "", "at the target: no mark")
+	c.realm_index = 0
+	c.techniques["stone_skin"]["level"] = 1
+	assert_eq(TechniquesScreen.realm_mark(c, data(), "stone_skin"), "", "mortal: target is Lv 1")
+	assert_eq(TechniquesScreen.realm_mark(c, data(), "basic_breathing"), "", "methods carry no mark")
+	assert_eq(TechniquesScreen.realm_mark(c, data(), "iron_fist"), "", "unknown art: no mark")

@@ -218,7 +218,7 @@ func _add_entry(tech_id: String) -> void:
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:  # room for the badge on the right
 		var box := b.get_theme_stylebox(state).duplicate() as StyleBox
 		box.content_margin_right = BADGE_WIDTH
-		if not Mentorship.taught_by_lines(p, tech_id, data, GameState.world_flags, GameClock.total_days).is_empty():
+		if not Mentorship.taught_by_lines(p, tech_id, data, GameState.world_flags, GameClock.total_days).is_empty() or realm_mark(p, data, tech_id) != "":
 			box.content_margin_bottom = 22.0  # GFX-378: room for the second line
 		b.add_theme_stylebox_override(state, box)
 	var badge := UIStyle.label(suffix, 14, UIStyle.WOOD_TEXT)
@@ -234,9 +234,12 @@ func _add_entry(tech_id: String) -> void:
 	b.focus_entered.connect(_select.bind(tech_id))
 	# GFX-378: the "Taught by" line lives inside its row (second line, smaller), so it is clearly that row's.
 	var lines := Mentorship.taught_by_lines(p, tech_id, data, GameState.world_flags, GameClock.total_days)
+	var mark := realm_mark(p, data, tech_id)  # WU-738: the realm mark leads, "Taught by" is trimmed first
+	if mark != "":
+		lines.insert(0, mark)
 	if not lines.is_empty():
 		b.custom_minimum_size = Vector2(0, 58)
-		var l := UIStyle.label(" · ".join(lines), 13, UIStyle.WOOD_HIGHLIGHT if lines[0].ends_with("ready") else UIStyle.WOOD_DIM)
+		var l := UIStyle.label(" · ".join(lines), 13, UIStyle.CATEGORY_COLORS["warning"] if mark != "" else (UIStyle.WOOD_HIGHLIGHT if lines[0].ends_with("ready") else UIStyle.WOOD_DIM))
 		l.name = "Taught_" + tech_id
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.clip_text = true
@@ -247,6 +250,18 @@ func _add_entry(tech_id: String) -> void:
 		l.offset_bottom = -8.0
 		b.add_child(l)
 	_list.add_child(b)
+
+
+## WU-738: "Lv 2 of 3 for Foundation" when a known combat/body art is below the level typical for the realm, else "".
+static func realm_mark(c: CharacterData, data: GameData, tech_id: String) -> String:
+	var def: TechniqueDef = data.techniques.get(tech_id)
+	if def == null or (def.kind != "combat" and def.kind != "body") or not Techniques.knows(c, tech_id):
+		return ""
+	var target := Techniques.typical_level(data, c.realm_index, tech_id)
+	var lvl := Techniques.level(c, tech_id)
+	if lvl >= target:
+		return ""
+	return "Lv %d of %d for %s" % [lvl, target, data.realms[c.realm_index].name]
 
 
 ## WU-551: share of the practice to the next level done (0..1); -1 when there is no bar (unknown, mastered or capped).
@@ -364,6 +379,10 @@ func _show_details() -> void:
 				_mastery.text += ", %s to level %d" % [Text.count_of(to_next, "day"), lvl + 1]
 			_xp_bar.max_value = needed
 			_xp_bar.value = have
+			var lag := realm_mark(p, data, def.id)
+			if lag != "":
+				var typical := Techniques.typical_level(data, p.realm_index, def.id)
+				_mastery.text += "\nA %s cultivator usually holds Lv %d: about %s of practice." % [data.realms[p.realm_index].name, typical, Text.count_of(Techniques.days_to_level(p, data, def.id, typical), "day")]
 			_payoff.text = payoff_text(p, data, def.id, GameState.current_region, GameClock.total_days, GameState.world_flags)
 			_payoff.visible = _payoff.text != ""
 			if to_next > 0 and not PRACTICE_DAYS.has(to_next):
