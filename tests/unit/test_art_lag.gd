@@ -81,3 +81,16 @@ func test_art_lag_rotates_by_week() -> void:
 	assert_true(even_lines.has(lag), str(even_lines))
 	assert_true(odd_lines.has(lag), str(odd_lines))
 	assert_true(odd_lines.find(lag) >= even_lines.find(lag), "%s vs %s" % [even_lines, odd_lines])
+
+
+## SIM-204: a starter combat/body art reaches a Qi Refining player's typical Lv 3 in under a quarter of the ~511 days
+## to Foundation (SIM-200 measured ~170 days with the old rate), about 11% of it at comprehension 10.
+func test_lv3_days_fit_within_realm() -> void:
+	var c := _fighter(1)
+	c.attributes["comprehension"] = 10
+	var d := data()
+	for id in ["stone_skin", "iron_fist", "wind_step"]:
+		c.techniques[id] = {"level": 1, "xp": 0.0}
+		var days := Techniques.days_to_level(c, d, id, 3)
+		assert_true(days > 0 and days <= 128, "%s Lv1->3 in %d days" % [id, days])
+	assert_true(Techniques.days_to_level(c, d, "stone_skin", 3) <= 60)

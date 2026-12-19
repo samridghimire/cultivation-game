@@ -67,7 +67,7 @@ func test_level_up_emits_signal_and_plain_session_does_not() -> void:
 	EventBus.technique_leveled.connect(cb)
 	gs.practice_technique("iron_fist", 1)
 	assert_eq(got.size(), 0, "no level, no moment")
-	gs.practice_technique("iron_fist", 60)
+	gs.practice_technique("iron_fist", 20)
 	EventBus.technique_leveled.disconnect(cb)
 	assert_true(got.size() >= 1)
 	assert_eq(got[0][0], "iron_fist")

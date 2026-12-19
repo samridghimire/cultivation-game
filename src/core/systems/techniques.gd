@@ -103,8 +103,10 @@ static func learn(c: CharacterData, data: GameData, tech_id: String) -> Dictiona
 	return {"ok": true, "reason": ""}
 
 
+## SIM-204: 3x the old 0.5 + comprehension / 20, so a starter art reaches Lv 3 (a Qi Refining player's typical level)
+## in ~57 days at comprehension 10, about 11% of the ~511 days to Foundation (it was ~170 days, delaying Foundation 38%).
 static func xp_per_day(c: CharacterData) -> float:
-	return 0.5 + c.attribute("comprehension") / 20.0
+	return 3.0 * (0.5 + c.attribute("comprehension") / 20.0)
 
 
 ## Practice xp still needed for the next level (0 at max level or unknown).

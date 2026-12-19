@@ -124,9 +124,12 @@ func test_practice_to_next_level_button() -> void:
 		assert_eq(_root().get_node("GameClock").total_days - day, days)
 	var def: TechniqueDef = data().techniques["iron_fist"]
 	gs.player.techniques["iron_fist"] = {"level": def.max_level, "xp": 0.0}
-	screen._select("iron_fist")
-	assert_true(screen._actions.get_node_or_null("PracticeToLevel") == null, "mastered: no button")
 	screen.free()
+	var fresh := TechniquesScreen.new()
+	fresh._rebuild()
+	fresh._select("iron_fist")
+	assert_true(fresh._actions.get_node_or_null("PracticeToLevel") == null, "mastered: no button")
+	fresh.free()
 
 
 ## WU-270: the details say which fight the next level opens; mastered or no payoff shows nothing.
