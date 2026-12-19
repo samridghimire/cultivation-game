@@ -816,3 +816,13 @@ func test_piece_cut_by_frame() -> void:  # GFX-463
 	assert_true(DuelStage.piece_cut_by_frame(10.0, 64.0, 600.0))
 	assert_true(DuelStage.piece_cut_by_frame(590.0, 64.0, 600.0))
 	assert_false(DuelStage.piece_cut_by_frame(300.0, 64.0, 600.0))
+
+
+func test_hills_rock_scales() -> void:  # GFX-464
+	for rid in ["qingshi_outskirts", "a", "b", "village_outskirts"]:
+		for n in [1, 4, 6, 9]:
+			var sc := DuelStage.hills_rock_scales(rid, n)
+			assert_eq(sc.size(), n)
+			assert_true(sc.count(1.0) <= 2, "at most two big rocks")
+			for i in range(1, n):
+				assert_true(sc[i] != sc[i - 1], "no two neighbours the same size")

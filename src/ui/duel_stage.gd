@@ -1048,6 +1048,10 @@ static func silhouette_shapes(rid: String, kind: String, width: float) -> Array:
 		out.append(piece)
 		x += step
 		k += 1
+	if kind == "hills":  # GFX-464: rocks of two or three sizes
+		var scales := hills_rock_scales(rid, out.size())
+		for i in out.size():
+			(out[i] as Dictionary)["scale"] = scales[i]
 	if kind == "pines":  # GFX-161: a hazy back row behind the front row
 		var bx := 14.0 + unit_hash(rid, 998) * 20.0
 		var bk := 0
@@ -1384,6 +1388,22 @@ func _draw_trunks(band: Rect2, rid: String, col: Color) -> void:
 			var cap := dark.darkened(0.2)
 			cap.a = 0.85 - 0.2 * float(i)
 			draw_rect(Rect2(x - w * 0.5 - 14.0 + 3.0 * i, -4.0 + 8.0 * i, w + 28.0 - 6.0 * i, 8.0), cap)
+
+
+## GFX-464: size factors for `n` hills rocks: at most two big (1.0), the rest 0.65 / 0.5 alternating by index, so no two
+## neighbours share a size. Deterministic per region id.
+static func hills_rock_scales(rid: String, n: int) -> Array[float]:
+	var out: Array[float] = []
+	for i in n:
+		out.append(0.65 if i % 2 == 0 else 0.5)
+	var bigs := 0
+	var start := int(unit_hash(rid, 950) * 2.99)
+	var i := start
+	while i < n and bigs < 2:
+		out[i] = 1.0
+		bigs += 1
+		i += 2 + int(unit_hash(rid, 951 + bigs) * 2.0)
+	return out
 
 
 static func size_hills_step(r: float) -> float:
@@ -1748,6 +1768,8 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 	var tw := tex.get_width() * z
 	var th := tex.get_height() * z
 	var tint := Color.WHITE.lerp(haze, ROOF_HAZE if kind == "roofs" else BACKDROP_HAZE)
+	if kind == "hills":  # GFX-464: stones keep their grey-brown, little haze
+		tint = Color.WHITE.lerp(haze, 0.15).darkened(0.1)
 	if kind == "roofs" and float(piece.get("scale", 1.0)) < 1.0:  # GFX-451: the farther houses are hazier
 		tint = Color.WHITE.lerp(haze, minf(ROOF_HAZE + 0.2, 0.9))
 	if kind == "roofs" or kind == "ruins":  # these pieces' x is their left edge
@@ -1758,6 +1780,9 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 		src = opaque_rows(tex)
 		var avail := maxf(8.0, back_y - 2.0)
 		z = minf(z, avail / maxf(1.0, src.size.y))
+		if kind == "hills":
+			z *= float(piece.get("scale", 1.0))
+			back_y = horizon + 2.0  # GFX-464: the foot sits on or below the horizon line
 		tw = tex.get_width() * z
 		th = src.size.y * z
 	if kind == "pines":  # GFX-463: trees of two or three heights, not a hedge of one
@@ -1766,7 +1791,7 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 		th = src.size.y * z
 		if int(x) % 3 == 0:
 			tint = tint.darkened(0.18)
-	if (kind == "ruins" or kind == "cave") and size.x > 0.0 and piece_cut_by_frame(x, tw, size.x):  # GFX-463: a wall or mound stands whole inside the frame, or not at all
+	if (kind == "ruins" or kind == "cave" or kind == "hills") and size.x > 0.0 and piece_cut_by_frame(x, tw, size.x):  # GFX-463: a wall or mound stands whole inside the frame, or not at all
 		return true
 	if kind == "pines":  # GFX-458: the soil rows under the crown are cut (a dark strip covers the foot); the back row is smaller and darker
 		src = Rect2(src.position, Vector2(src.size.x, maxf(8.0, src.size.y - pines_soil_rows(bool(piece.get("broad", false))))))
@@ -1783,6 +1808,8 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 		draw_texture_rect(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), false, tint)
 	if kind == "pines":  # GFX-458: trunks meet the grass in shadow
 		draw_rect(Rect2(x - tw * 0.5, horizon - 3.0, tw, 3.0), Color(0.1, 0.15, 0.1, 0.85))
+	if kind == "hills":  # GFX-464: a 2 px shadow strip under the foot
+		draw_rect(Rect2(x - tw * 0.4, back_y - 1.0, tw * 0.8, 2.0), Color(0.08, 0.08, 0.06, 0.55))
 	if kind == "pines" and snow_caps_hedge(gseason):  # GFX-428: a 1-2 px light top on the dark frosted crowns
 		var cap_w := maxf(2.0, tw * 0.22)
 		draw_rect(Rect2(x - cap_w * 0.5, back_y - th, cap_w, 2.0), Color("dfe8ee").lerp(haze, 0.25))
