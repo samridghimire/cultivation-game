@@ -700,6 +700,17 @@ func test_by_contest_need_line_names_the_month() -> void:
 	assert_true("Win the outer-sect contest (March)" in needs, str(needs))
 
 
+func test_contest_need_names_the_days_left() -> void:
+	var c := _contest_member()
+	c.sect["reported"] = true  # an unreported newcomer has no entry date yet
+	var d := data()
+	var month := int(d.sects["azure_cloud_sect"].contest.get("month", 3))
+	var start := Calendar.DAYS_PER_YEAR + (month - 1) * Calendar.DAYS_PER_MONTH
+	assert_eq(Sects.contest_need(c, d), "Win the outer-sect contest (March)")  # SIM-216: no today, unchanged
+	assert_eq(Sects.contest_need(c, d, start - 74), "Win the outer-sect contest in March (in 74 days)")
+	assert_eq(Sects.contest_need(c, d, start + 3), "Win the outer-sect contest in March (this month)")
+
+
 func test_by_contest_validation() -> void:
 	var d := GameData.load_from_dir()
 	var ranks: Array = d.sects["azure_cloud_sect"].ranks

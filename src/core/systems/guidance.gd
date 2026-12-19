@@ -8696,7 +8696,7 @@ static func road_goal_region(c: CharacterData, data: GameData, flags: Dictionary
 
 
 ## SECT-035: the new disciple's first goals (report, lecture, mission, first promotion). [] for rogues.
-static func sect_goals(c: CharacterData, data: GameData, _flags: Dictionary, _today: int = 0) -> Array[Dictionary]:
+static func sect_goals(c: CharacterData, data: GameData, flags: Dictionary, today: int = -1, region_id: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if c.is_rogue() or not data.sects.has(c.sect["id"]):
 		return out
@@ -8721,9 +8721,29 @@ static func sect_goals(c: CharacterData, data: GameData, _flags: Dictionary, _to
 		var summary := Sects.promotion_summary(c, data)
 		var text := "Rise to %s" % sect.rank_name(1)
 		if String(summary["next_needs"]) != "" and int(c.sect["rank"]) == 0:
-			text += ": " + String(summary["next_needs"])
+			var needs := String(summary["next_needs"])
+			if today >= 0 and Sects.next_by_contest(c, data):  # SIM-216: the days left, and one step until then
+				needs = needs.replace(Sects.contest_need(c, data), Sects.contest_need(c, data, today))
+				text += ": " + needs
+				text = _contest_goal_with_step(c, data, text, today, flags, region_id)
+			else:
+				text += ": " + needs
 		out.append({"text": text, "done": int(c.sect["rank"]) >= 1})
 	return out
+
+
+## SIM-216: ends the contest goal with "; until then: <training step>" when the contest is over 30 days off and the
+## whole line stays within the HUD hint budget (84 characters); otherwise the goal unchanged.
+static func _contest_goal_with_step(c: CharacterData, data: GameData, text: String, today: int, flags: Dictionary, region_id: String) -> String:
+	var step := contest_training_hint(c, data, today, flags, region_id)
+	if step == "":
+		return text
+	var clause := step.substr(0, 1).to_lower() + step.substr(1)
+	var cut := clause.find(" (")
+	if cut > 0:
+		clause = clause.substr(0, cut)
+	var line := "%s; until then: %s" % [text, clause]
+	return line if line.length() <= 84 else text
 
 
 ## GUIDE-346: the treasury goal with the balance ("Claim X from the treasury (64/200)"); under half the cost it names where
@@ -9046,7 +9066,7 @@ static func goal_ladder(id: String, c: CharacterData, data: GameData, flags: Dic
 	if id == "road":
 		return road_goals(c, data, flags, today)
 	if id == "sect":
-		return sect_goals(c, data, flags, today)
+		return sect_goals(c, data, flags, today, region_id)
 	if id == "foundation":
 		return foundation_goals(c, data, flags, clan, density, region_id)
 	if id == "core":
@@ -9068,7 +9088,7 @@ static func active_goal_ladder(c: CharacterData, data: GameData, flags: Dictiona
 	if c.realm_index <= 1 and not first_goals_done(c, data, flags):
 		return first_goals(c, data, flags, region_id)
 	if sect_goals_active(c, data, flags) and first_goals_done(c, data, flags):
-		return sect_goals(c, data, flags, today)
+		return sect_goals(c, data, flags, today, region_id)
 	if foundation_goals_active(c, data, flags, clan):
 		return foundation_goals(c, data, flags, clan, density, region_id)
 	if road_goals_active(c, data, flags):
@@ -9409,7 +9429,7 @@ static func journal(c: CharacterData, data: GameData, flags: Dictionary, today: 
 	var sect_block := sect_goals_active(c, data, flags) and first_goals_done(c, data, flags)
 	if sect_block:
 		var sect_flagged := false
-		for goal in sect_goals(c, data, flags, today):
+		for goal in sect_goals(c, data, flags, today, region_id):
 			var sect_tone := "dim"
 			if not goal["done"]:
 				sect_tone = "normal" if sect_flagged else "warning"

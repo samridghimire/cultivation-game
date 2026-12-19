@@ -279,9 +279,17 @@ static func contest_month_name(c: CharacterData, data: GameData) -> String:
 
 
 ## SECT-050: the need line of a by_contest rank.
-static func contest_need(c: CharacterData, data: GameData) -> String:
+## SIM-216: with `today >= 0` it names the days left: "Win the outer-sect contest in March (in 74 days)" / "(this month)".
+static func contest_need(c: CharacterData, data: GameData, today: int = -1) -> String:
 	var month := contest_month_name(c, data)
-	return "Win the outer-sect contest (%s)" % month if month != "" else "Win the outer-sect contest"
+	if month == "":
+		return "Win the outer-sect contest"
+	var days := days_until_contest(c, data, today) if today >= 0 else -1
+	if days == 0:
+		return "Win the outer-sect contest in %s (this month)" % month
+	if days > 0:
+		return "Win the outer-sect contest in %s (in %d days)" % [month, days]
+	return "Win the outer-sect contest (%s)" % month
 
 
 ## SECT-050: a champion of the outer contest holding the rank below a by_contest rank takes it. Returns true on promotion.

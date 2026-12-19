@@ -9434,6 +9434,37 @@ func test_contest_training_mission_toward_treasury_item() -> void:
 	assert_true(hints[1].length() <= Guidance.SHORT_HINT_CHARS, hints[1])
 
 
+func test_contest_goal_names_days_and_one_step_until_then() -> void:
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 600)  # every rank-0 item affordable: the qi-spot step
+	var day := _training_day(d)
+	var rows := Guidance.sect_goals(c, d, {}, day, "qingshi_village")
+	var goal := String(rows[rows.size() - 1]["text"])
+	var base := "Rise to Inner Disciple: Win the outer-sect contest in March (in 200 days)"
+	assert_true(goal.begins_with(base), goal)
+	assert_true(goal.length() <= 84, goal)
+	if goal != base:
+		assert_true(goal.contains("; until then: "), goal)
+	# 20 days out: no "until then" clause
+	var near := Guidance.sect_goals(c, d, {}, day + 180, "qingshi_village")
+	var near_text := String(near[near.size() - 1]["text"])
+	assert_eq(near_text, "Rise to Inner Disciple: Win the outer-sect contest in March (in 20 days)")
+	# no today (the journal): the month only
+	var plain := Guidance.sect_goals(c, d, {})
+	assert_eq(String(plain[plain.size() - 1]["text"]), "Rise to Inner Disciple: Win the outer-sect contest (March)")
+
+
+func test_contest_goal_step_clause_fits_or_drops() -> void:
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 600)
+	var day := _training_day(d)
+	var short := Guidance._contest_goal_with_step(c, d, "Rise: Win it", day, {}, "qingshi_village")
+	assert_eq(short, "Rise: Win it; until then: train for the contest: meditate at Cloud-Sea Cliff (5x qi) in Azure Peak".substr(0, short.length()))
+	assert_true(short.length() <= 84, short)
+	var long_text := "x".repeat(80)
+	assert_eq(Guidance._contest_goal_with_step(c, d, long_text, day, {}, "qingshi_village"), long_text)
+
+
 func test_contest_training_falls_back_to_qi_spot_and_goes_quiet_near_the_contest() -> void:
 	var d := GameData.load_from_dir()
 	var c := _training_member(d, 600)  # every rank-0 item is affordable: no mission goal

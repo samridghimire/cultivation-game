@@ -3205,7 +3205,9 @@ static func goal_week_plan(card: Array) -> Dictionary:
 ## <clause>" line, capitalised; any other line comes back unchanged.
 static func after_clause(line: String) -> String:
 	var clause := ""
-	if line.begins_with("Lost the ") and line.contains("): "):
+	if line.contains("; until then: "):  # SIM-216: the contest goal's own training step
+		clause = line.substr(line.find("; until then: ") + 14)
+	elif line.begins_with("Lost the ") and line.contains("): "):
 		clause = line.substr(line.find("): ") + 3).trim_suffix(".")
 	elif line.begins_with("Next contest in ") and line.contains(": "):
 		clause = line.substr(line.find(": ") + 2)
@@ -3217,6 +3219,7 @@ static func after_clause(line: String) -> String:
 ## SIM-135: the three contest-training lines (SIM-133) as the card shows them, long or short (cut at SHORT_HINT_CHARS).
 ## The mission's name sits between "Sect mission: " / "Mission: " and " (+"; "" when the line is not a mission line.
 static func training_mission_name(line: String) -> String:
+	var from_goal := line.contains("; until then: ")  # SIM-216: the goal's step carries no "(+N ...)" tail
 	line = after_clause(line)
 	var rest := ""
 	if line.begins_with("Sect mission: "):
@@ -3226,6 +3229,8 @@ static func training_mission_name(line: String) -> String:
 	else:
 		return ""
 	var at := rest.find(" (+")
+	if at < 0 and from_goal:
+		return rest
 	return rest.substr(0, at) if at > 0 else ""
 
 
