@@ -392,3 +392,33 @@ func test_stage_estimate_text() -> void:
 	assert_eq(HUD.stage_estimate_text(5000, 4000, c, d), "")
 	assert_eq(HUD.stage_estimate_text(-1, -1, c, d), "")
 	gs.end_session()
+
+
+## SIM-217: the HUD's stage line says "at your pace" only when recent marks beat meditation by 10%+.
+func test_hud_stage_line_uses_recent_pace() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var gs: Node = tree.root.get_node("GameState")
+	var c := new_character()
+	gs.start_session(c)
+	gs.pending_event = ""
+	var hud: CanvasLayer = load("res://src/ui/hud.tscn").instantiate()
+	tree.root.add_child(hud)
+	await tree.process_frame
+	var label: Label = hud.get("_region_extra")
+	var meditate: int = gs.days_to_next_stage(gs.region_qi_density())
+	assert_true(meditate > 0)
+	assert_false(label.text.contains("at your pace"), "no marks: " + label.text)
+	assert_true(label.text.contains("~%d " % meditate), label.text)
+	var day: int = GameClock.total_days
+	var remaining: float = gs.data.realms[c.realm_index].qi_required(c.stage) - c.qi
+	var rate: float = remaining / float(meditate) * 4.0
+	c.qi_earned_total = 1000.0 + rate * 60.0
+	c.qi_pace_marks = [[day - 120, 1000.0 - rate * 60.0], [day - 60, 1000.0]]
+	hud.call("_refresh")
+	assert_true(label.text.contains("at your pace"), "fast pace: " + label.text)
+	c.qi_pace_marks = [[day - 60, 1000.0]]
+	c.qi_earned_total = 1000.0 + rate * 0.125 * 60.0  # half the meditation rate
+	hud.call("_refresh")
+	assert_false(label.text.contains("at your pace"), "slow pace: " + label.text)
+	hud.queue_free()
+	gs.end_session()
