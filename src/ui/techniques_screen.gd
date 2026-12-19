@@ -8,6 +8,11 @@ signal closed
 
 const PRACTICE_DAYS: Array[int] = [7, 30]
 const BADGE_WIDTH := 96.0
+const LIST_MIN_WIDTH := 420.0
+const ROW_EXTRA := 150.0  # icon, margins and the Lv badge beside the name
+const ROW_FONT := 18
+const ROW_FONT_SMALL := 15
+const PANEL_WIDTH := 1100.0
 const KIND_NAMES := {"cultivation": "Cultivation Art", "combat": "Combat Art", "body": "Body Tempering", "method": "Cultivation Method"}
 
 var _list: VBoxContainer
@@ -21,11 +26,13 @@ var _xp_bar: ProgressBar
 var _actions: HFlowContainer
 var _close_button: Button
 var _selected := ""
+var _scroll: ScrollContainer
+var _small_rows := false
 
 
 func _init() -> void:
 	add_theme_stylebox_override("panel", UIStyle.panel_style())
-	custom_minimum_size = Vector2(920, 0)
+	custom_minimum_size = Vector2(PANEL_WIDTH, 0)
 	visible = false
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -36,7 +43,8 @@ func _init() -> void:
 	columns.add_theme_constant_override("separation", 16)
 	box.add_child(columns)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(420, 360)  # GFX-370: about 45% of the panel
+	_scroll = scroll
+	scroll.custom_minimum_size = Vector2(LIST_MIN_WIDTH, 360)  # GFX-370, WU-746: widens to fit names
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	columns.add_child(scroll)
 	_list = VBoxContainer.new()
@@ -152,9 +160,31 @@ func _rebuild() -> void:
 	var fighting := combat_hint(p, data, GameState.current_region)
 	if fighting != "":
 		_add_hint(fighting)
+	var names: Array[String] = []
+	for tech_id in ids:
+		names.append(data.techniques[tech_id].name)
+	var font := ThemeDB.fallback_font
+	_scroll.custom_minimum_size.x = list_width(names, font, ROW_FONT, PANEL_WIDTH)
+	_small_rows = _need_small(names, font, ROW_FONT, PANEL_WIDTH)
 	for tech_id in ids:
 		_add_entry(tech_id)
 	_show_details()
+
+
+## WU-746: the list column width: wide enough for the longest name plus the badge, between today's width and 46% of the panel.
+static func list_width(names: Array[String], font: Font, font_size: int, panel_w: float) -> float:
+	var longest := 0.0
+	for n in names:
+		longest = maxf(longest, font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return clampf(longest + ROW_EXTRA, LIST_MIN_WIDTH, maxf(LIST_MIN_WIDTH, panel_w * 0.46))
+
+
+## WU-746: true when the longest name still does not fit at the full row font, so rows use the small font before any ellipsis.
+static func _need_small(names: Array[String], font: Font, font_size: int, panel_w: float) -> bool:
+	var longest := 0.0
+	for n in names:
+		longest = maxf(longest, font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return longest + ROW_EXTRA > maxf(LIST_MIN_WIDTH, panel_w * 0.46)
 
 
 ## WU-270: what the next level opens, e.g. "At level 3 you would beat a Mist Wolf about 62 times in 100 (now 45)."; "" when nothing.
@@ -195,6 +225,8 @@ func _add_entry(tech_id: String) -> void:
 	var b := UIStyle.button(def.name, _select.bind(tech_id))
 	b.name = tech_id
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if _small_rows:
+		b.add_theme_font_size_override("font_size", ROW_FONT_SMALL)
 	b.icon = kind_icon(def)
 	b.clip_text = true  # GFX-370: one line per row, the full name is in the detail header
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

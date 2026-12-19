@@ -205,3 +205,16 @@ func test_realm_mark_lagging_at_target_and_mortal() -> void:
 	assert_eq(TechniquesScreen.realm_mark(c, data(), "stone_skin"), "", "mortal: target is Lv 1")
 	assert_eq(TechniquesScreen.realm_mark(c, data(), "basic_breathing"), "", "methods carry no mark")
 	assert_eq(TechniquesScreen.realm_mark(c, data(), "iron_fist"), "", "unknown art: no mark")
+
+
+## WU-746: the list column widens for long names, never past 46% of the panel, and never below today's width.
+func test_list_width_fits_long_names() -> void:
+	var font := ThemeDB.fallback_font
+	var short: Array[String] = ["Iron Fist"]
+	assert_eq(TechniquesScreen.list_width(short, font, 18, 1100.0), TechniquesScreen.LIST_MIN_WIDTH)
+	var long_names: Array[String] = ["Nine Heavens Thunder Scripture of the Storm"]
+	var w := TechniquesScreen.list_width(long_names, font, 18, 1100.0)
+	assert_true(w >= TechniquesScreen.LIST_MIN_WIDTH)
+	assert_true(w <= 1100.0 * 0.46 + 0.01)
+	var mid: Array[String] = ["Nine Heavens Thunder Scripture"]
+	assert_true(TechniquesScreen.list_width(mid, font, 18, 1100.0) > TechniquesScreen.LIST_MIN_WIDTH)
