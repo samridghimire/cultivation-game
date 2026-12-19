@@ -10326,3 +10326,28 @@ func test_armour_before_foundation_hint() -> void:
 	assert_true(Guidance.armour_before_foundation_hint(c, d, region) != "", "second-to-last layer")
 	c.equipment["armor"] = "padded_jacket"
 	assert_eq(Guidance.armour_before_foundation_hint(c, d, region), "", "already worn")
+
+
+## SIM-223: the armour line says how far off the piece is and the best earning step; affordable text unchanged.
+func test_armour_saving_line() -> void:
+	var c := _fresh()
+	var d := data()
+	c.realm_index = 1
+	c.equipment = {}
+	c.stage = d.realms[1].stage_names.size() - 1
+	var region := "qingshi_village"
+	var today := 10
+	var base := Guidance.armour_before_foundation_hint(c, d, region)
+	assert_true(base.contains("save for"), base)
+	var line := Guidance.armour_saving_line(c, d, region, today)
+	var rows := Earnings.earning_options(c, d, {}, region, today)
+	if rows.is_empty():
+		assert_eq(line, base, "no earning row: old text")
+	else:
+		assert_true(line.contains(", short ") and line.contains(" a day)"), line)
+		assert_true(line.length() <= 110, line)
+	assert_eq(Guidance.armour_saving_line(c, d, region, -1), base, "no date: old text")
+	assert_eq(Guidance.armour_saving_line(c, d, "", today), "", "no region")
+	c.add_item("spirit_stone", 2000)
+	assert_eq(Guidance.armour_saving_line(c, d, region, today), Guidance.armour_before_foundation_hint(c, d, region), "affordable: unchanged")
+	assert_true(Guidance.armour_saving_line(c, d, region, today).contains("buy "))

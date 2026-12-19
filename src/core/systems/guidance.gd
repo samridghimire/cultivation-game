@@ -1500,7 +1500,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var art_lag_later := art_lag != "" and today >= 0 and art_lag_odd_week(today)
 	if art_lag != "" and not art_lag_later:
 		out.append(art_lag)
-	var armour_line := armour_before_foundation_hint(c, data, region_id)  # SIM-201: below the art-lag line
+	var armour_line := armour_saving_line(c, data, region_id, today, flags)  # SIM-201/SIM-223: below the art-lag line
 	if armour_line != "":
 		out.append(armour_line)
 	var home_call := ""
@@ -6301,6 +6301,45 @@ static func armour_before_foundation_hint(c: CharacterData, data: GameData, regi
 	var name := String(data.items[best].name)
 	var stones := c.item_count("spirit_stone")
 	return "Before Foundation: %s %s %s (%d stones here; you have %d)." % ["buy" if stones >= best_price else "save for", "an" if name.substr(0, 1).to_lower() in "aeiou" else "a", name, best_price, stones]
+
+
+## SIM-223: `armour_before_foundation_hint`, and when the piece is out of reach how far off it is and the best earning
+## step here (Earnings' top row): "Before Foundation: save for a Padded Jacket (60 stones, short 25; errands
+## for Headman Zhou pay ~5 a day)." No earning row known -> no clause. Longer than 110 chars -> no clause. Affordable ->
+## the SIM-201 text unchanged.
+static func armour_saving_line(c: CharacterData, data: GameData, region_id: String, today: int, flags: Dictionary = {}) -> String:
+	var base := armour_before_foundation_hint(c, data, region_id)
+	if not base.contains("save for") or today < 0:
+		return base
+	var rows := Earnings.earning_options(c, data, flags, region_id, today)
+	var step := ""
+	for r: Dictionary in rows:
+		if float(r["per_day"]) <= 0.0 or bool(r.get("once", false)):
+			continue
+		var n := maxi(1, roundi(float(r["per_day"])))
+		match String(r["kind"]):
+			"chore":
+				step = "errands for %s pay ~%d a day" % [String(r["place"]), n]
+			"gather":
+				step = "gathering pays ~%d a day" % n
+			"fishing":
+				step = "fishing pays ~%d a day" % n
+			"mission":
+				step = "a sect mission pays ~%d a day" % n
+			_:
+				continue
+		break
+	if step == "":
+		return base
+	# "(80 stones here; you have 37)." -> "(80 stones, short 43; <step>)."
+	var open := base.rfind(" stones here; you have ")
+	var paren := base.rfind("(")
+	if open < 0 or paren < 0:
+		return base
+	var price := int(base.substr(paren + 1, open - paren - 1))
+	var have := c.item_count("spirit_stone")
+	var line := base.substr(0, paren) + "(%d stones, short %d; %s)." % [price, price - have, step]
+	return line if line.length() <= 110 else base
 
 
 ## SIM-190: the bounty win chance a hunt must reach for `bounty_lever` to count it "suits you" (Risky or better).
