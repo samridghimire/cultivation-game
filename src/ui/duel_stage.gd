@@ -1157,6 +1157,15 @@ static func prop_zoom(kind: String, tex_h: float, capped: bool = false) -> float
 	return float(BACKDROP_ZOOM)
 
 
+## GFX-453: the y a prop of height `h` stands on (nominally `y + 4`): dropped lower so its top stays inside the frame
+## (never lower than 4 px above the frame's bottom). Pure.
+static func prop_base_y(y: float, h: float, frame_h: float) -> float:
+	var base := y + 4.0
+	if base - h < 2.0:
+		base = minf(2.0 + h, frame_h - 4.0)
+	return base
+
+
 ## GFX-389: moves a piece centred at cx (span w) to the nearest spot that clears both fighter columns.
 static func fence_clear_x(cx: float, w: float, width: float) -> float:
 	if roof_piece_clear(cx - w * 0.5, w, width):
@@ -1407,6 +1416,8 @@ func _draw_ground() -> void:
 	if woods:  # GFX-182: leaf litter, not meadow
 		base = base.lerp(Color(String(LITTER_COLORS.get(gseason, "5f7a34"))), 0.3)
 	base = ground_for_look(base, look_kind if look_kind != "" else silhouette_for(rid))
+	if look_kind == "hills":  # GFX-453: the trail card's grass is the map's darker green too
+		base = village_ground(base, gseason)
 	if (look_kind if look_kind != "" else silhouette_for(rid)) == "roofs":  # GFX-451: the village's grass is the map's darker green
 		base = village_ground(base, gseason)
 	var tex := GroundTiles.ground_texture(base, rid, Vector2i(ceili(size.x / 3.0), int(GROUND_BAND / 3.0)), false, gseason)
@@ -1686,7 +1697,7 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 		x += w * 0.5
 	var back_y := horizon - 5.0 if piece.get("back", false) else horizon
 	var src := Rect2(Vector2.ZERO, tex.get_size())
-	if kind == "pines":  # GFX-455: trunks reach the horizon (no empty rows under them) and crowns fit inside the frame
+	if kind == "pines" or kind == "hills" or kind == "crags":  # GFX-455/453: pieces stand on the horizon and fit inside the frame
 		src = opaque_rows(tex)
 		var avail := maxf(8.0, back_y - 2.0)
 		z = minf(z, avail / maxf(1.0, src.size.y))
@@ -1694,7 +1705,7 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 		th = src.size.y * z
 	if kind == "roofs":  # GFX-421: a back line above the hedge, so the village sits behind the fighters' ground
 		back_y = far_roof_base(horizon)
-	draw_texture_rect_region(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), src, tint) if kind == "pines" else \
+	draw_texture_rect_region(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), src, tint) if src.size != tex.get_size() or kind == "pines" else \
 		draw_texture_rect(tex, Rect2(x - tw * 0.5, back_y - th, tw, th), false, tint)
 	if kind == "pines" and snow_caps_hedge(gseason):  # GFX-428: a 1-2 px light top on the dark frosted crowns
 		var cap_w := maxf(2.0, tw * 0.22)
@@ -1749,7 +1760,9 @@ func _draw_prop(kind: String, at: Vector2, ground: Color, capped: bool = false, 
 	if pack != "":
 		var ptex := Sprites.texture(pack)
 		var pz := prop_zoom(kind, float(ptex.get_height()), capped)
-		draw_texture_rect(ptex, Rect2(at.x - ptex.get_width() * pz * 0.5, at.y + 4.0 - ptex.get_height() * pz, ptex.get_width() * pz, ptex.get_height() * pz), false, prop_tint(kind, ground))
+		var base_y := prop_base_y(at.y, float(ptex.get_height()) * pz, size.y)
+		var cx := clampf(at.x, ptex.get_width() * pz * 0.5 + 2.0, maxf(size.x - ptex.get_width() * pz * 0.5 - 2.0, 0.0)) if size.x > 0.0 else at.x  # GFX-453: whole inside the frame
+		draw_texture_rect(ptex, Rect2(cx - ptex.get_width() * pz * 0.5, base_y - ptex.get_height() * pz, ptex.get_width() * pz, ptex.get_height() * pz), false, prop_tint(kind, ground))
 		return
 	var dark := ground.darkened(0.6)
 	var wood := Color("6b4a2e")

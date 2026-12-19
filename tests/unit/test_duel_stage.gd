@@ -767,3 +767,9 @@ func test_village_near_layer_clear() -> void:
 		var f: Dictionary = near["fence"]
 		assert_false(f.is_empty())
 		assert_true(DuelStage.roof_piece_clear(float(f["x0"]), float(f["x1"]) - float(f["x0"]), w))
+
+
+func test_prop_base_y_keeps_tall_props_inside_the_frame() -> void:  # GFX-453
+	assert_eq(DuelStage.prop_base_y(60.0, 20.0, 94.0), 64.0)  # fits: unchanged
+	assert_eq(DuelStage.prop_base_y(10.0, 30.0, 94.0), 32.0)  # dropped so the top sits at y 2
+	assert_eq(DuelStage.prop_base_y(10.0, 120.0, 94.0), 90.0)  # too tall: stays above the bottom edge
