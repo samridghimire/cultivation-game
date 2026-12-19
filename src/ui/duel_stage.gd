@@ -814,7 +814,12 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 			var ttw := ttex.get_width() * tz
 			var tth := src.size.y * tz
 			var base_y := horizon - 1.0  # GFX-456: the trunk meets the horizon line, no roots in the sky
-			draw_texture_rect_region(ttex, Rect2(float(tr["x"]) - ttw * 0.5, base_y - tth, ttw, tth), src, Color.WHITE.lerp(haze, ROOF_HAZE * 0.6))
+			var tmod := Color.WHITE.lerp(haze, ROOF_HAZE * 0.6)
+			var crown_h := maxf(1.0, src.size.y - FAR_TREE_FLARE_ROWS)  # GFX-460: the tile's wide root/soil rows are cut; a thin trunk stands in
+			draw_texture_rect_region(ttex, Rect2(float(tr["x"]) - ttw * 0.5, base_y - tth, ttw, crown_h * tz), Rect2(src.position.x, src.position.y, src.size.x, crown_h), tmod)
+			var trunk_src := Rect2(12.0, src.end.y - 2.0, 6.0, 2.0)
+			var trunk_w := 6.0 * tz * 0.8
+			draw_texture_rect_region(ttex, Rect2(float(tr["x"]) - trunk_w * 0.5, base_y - FAR_TREE_FLARE_ROWS * tz, trunk_w, FAR_TREE_FLARE_ROWS * tz), trunk_src, tmod)
 	for s in [] if kind == "street" else near_pieces:
 		piece_i += 1
 		var x: float = s["x"]
@@ -1044,6 +1049,7 @@ static func silhouette_shapes(rid: String, kind: String, width: float) -> Array:
 const FAR_ROOF_W := 52.0  # GFX-456: houses drawn at twice the old zoom, so a house reads as a house
 const FAR_ROOF_BOOST := 2.0
 const FAR_ROOF_GAP := 14.0
+const FAR_TREE_FLARE_ROWS := 6.0  # GFX-460: bottom rows of the broadleaf tile replaced by a trunk (flare no wider than ~1.3x trunk)
 const FAR_TREE_ZOOM := 2.0  # GFX-454: broadleaf trees between the far house clusters
 const FAR_ROOF_SMALL := 0.75  # GFX-451: the farther houses' scale
 

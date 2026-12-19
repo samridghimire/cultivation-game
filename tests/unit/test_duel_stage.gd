@@ -757,6 +757,13 @@ func test_far_trees_between_clusters() -> void:
 	assert_eq(DuelStage.pack_piece_key("pines", {"broad": true}, "Winter"), "backdrop_pines_broad_winter")
 
 
+## GFX-460: the far tree's trunk is a thin stand-in for the tile's wide root rows.
+func test_far_tree_flare_rows_cut() -> void:
+	var tex := Sprites.texture("backdrop_pines_broad_summer")
+	var rows := DuelStage.opaque_rows(tex)
+	assert_true(DuelStage.FAR_TREE_FLARE_ROWS >= 4.0 and DuelStage.FAR_TREE_FLARE_ROWS < rows.size.y * 0.5, "flare cut is a bottom strip")
+
+
 ## GFX-454: the near layer's tufts and fence never stand in a fighter's column.
 func test_village_near_layer_clear() -> void:
 	for w in [596.0, 800.0]:
