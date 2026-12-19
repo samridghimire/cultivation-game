@@ -162,3 +162,17 @@ func test_shipped_map_chips_clear_labels_and_each_other() -> void:
 			assert_false(WorldMapScreen.node_footprint(rects[id]).intersects(r), "%s>%s chip hits %s" % [chips[i]["a"], chips[i]["b"], id])
 		for j in range(i + 1, chips.size()):
 			assert_false(r.intersects(chips[j]["rect"]), "chips %d and %d overlap" % [i, j])
+
+
+## GFX-461: every map mark kind has its own 12x12 icon, and they differ from each other.
+func test_every_mark_kind_has_an_icon() -> void:
+	var seen: Array = []
+	for kind in WorldMapScreen.MARK_COLORS:
+		var icon := HudIcons.mark_kind(String(kind))
+		assert_true(icon != null, String(kind))
+		if icon != null:
+			assert_eq(icon.get_size(), Vector2(12, 12))
+			var bytes := icon.get_image().get_data()
+			assert_false(seen.has(bytes), "duplicate icon " + String(kind))
+			seen.append(bytes)
+	assert_true(HudIcons.mark_kind("nope") == null)

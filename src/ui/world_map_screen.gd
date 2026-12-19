@@ -23,6 +23,8 @@ const LOCKED_COLOR := Color(0.7, 0.14, 0.1, 0.9)
 const PAPER_COLOR := Color(0.87, 0.8, 0.64)
 const INK_COLOR := Color(0.2, 0.13, 0.08)
 const SEAL_COLOR := Color(0.74, 0.12, 0.1)
+const MAX_MARK_ICONS := 5  ## GFX-461
+const MARK_ICON_SIZE := 14.0
 ## Mark kind -> dot color (see region_marks).
 const MARK_COLORS := {
 	"sect": Color("6fa8e8"),
@@ -997,11 +999,20 @@ func _draw_map() -> void:
 		for mark in region_marks(GameState.player, data, GameState.npcs, GameState.world_events, GameClock.total_days, region_id, GameState.current_region, GameState.world_flags):
 			if not kinds.has(mark["kind"]):
 				kinds.append(mark["kind"])
-		var row := pip_row(x, rect.end.x, kinds.size())
+		var shown := mini(kinds.size(), MAX_MARK_ICONS)  # GFX-461: small pack icons, at most 5, then "+N"
+		var extra := kinds.size() - shown
+		var row := pip_row(x, rect.end.x, shown + (1 if extra > 0 else 0))
 		var pip_x := row.x
-		for kind in kinds:
-			_canvas.draw_circle(Vector2(pip_x + row.y / 2.0, y + GLYPH_SIZE / 2.0), minf(5.0, row.y / 2.0 - 0.5), MARK_COLORS[kind])
+		for k in shown:
+			var kind: String = kinds[k]
+			var icon := HudIcons.mark_kind(kind)
+			if icon != null:
+				_canvas.draw_texture_rect(icon, Rect2(pip_x + row.y / 2.0 - MARK_ICON_SIZE / 2.0, y + GLYPH_SIZE / 2.0 - MARK_ICON_SIZE / 2.0, MARK_ICON_SIZE, MARK_ICON_SIZE), false)
+			else:
+				_canvas.draw_circle(Vector2(pip_x + row.y / 2.0, y + GLYPH_SIZE / 2.0), minf(5.0, row.y / 2.0 - 0.5), MARK_COLORS[kind])
 			pip_x += row.y
+		if extra > 0:
+			_canvas.draw_string(font, Vector2(pip_x, y + GLYPH_SIZE - 6.0), "+%d" % extra, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK_COLOR)
 	var home_id := Sects.home_region(data, String(GameState.player.sect["id"])) if not GameState.player.is_rogue() else ""
 	if home_id != "" and _rects.has(home_id) and not sect_home(GameState.player, data, home_id).is_empty():
 		var hb: Rect2 = _rects[home_id]
@@ -1103,10 +1114,19 @@ func _show_details() -> void:
 	_foes.visible = foes_text != ""
 	var marks := region_marks(GameState.player, data, GameState.npcs, GameState.world_events, GameClock.total_days, _selected, GameState.current_region, GameState.world_flags)
 	_marks.visible = not marks.is_empty()
-	_marks.text = "\n".join(marks.map(func(m: Dictionary) -> String: return mark_bbcode(m)))
+	_marks.clear()
+	for i in marks.size():  # GFX-461: each row starts with its kind's icon (the coloured bullet when none)
+		var icon := HudIcons.mark_kind(String(marks[i]["kind"]))
+		if icon == null:
+			_marks.append_text(mark_bbcode(marks[i]))
+		else:
+			_marks.add_image(icon, 14, 14)
+			_marks.append_text(" " + String(marks[i]["text"]).replace("[", "[lb]"))
+		if i < marks.size() - 1:
+			_marks.newline()
 	if _selected == SeasonTasks.REGION and Guidance.home_badge(GameState.player, data, GameState.npcs, GameClock.total_days, GameState.current_region) != "":
 		_marks.visible = true  # WU-645: one line each of what waits at home
-		_marks.text += ("\n" if _marks.text != "" else "") + "\n".join(Guidance.home_waiting(GameState.player, data, GameState.npcs, GameClock.total_days))
+		_marks.append_text(("\n" if not marks.is_empty() else "") + "\n".join(Guidance.home_waiting(GameState.player, data, GameState.npcs, GameClock.total_days)))
 	_routes.text = "\n".join(route_lines(GameState.player, data, GameState.current_region, _selected))
 
 

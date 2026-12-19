@@ -68,6 +68,16 @@ const MARKS := {
 	"paw_gold": {"colors": {"a": Color("f2c94c"), "b": Color("fff1a8"), "c": Color("b8943a")}, "rows": ["............", "..oo....oo..", ".oabo..obao.", ".oaao..oaao.", "..oo.oo.oo..", "oo.oabbao.oo", "oa.oaaaao.ao", ".oo.oaaao.oo", "....oacao...", ".....ooo....", "............", "............"]},
 	"paw": {"colors": {"a": Color("c9873a"), "b": Color("e8b070"), "c": Color("8a4a22")}, "rows": ["............", "..oo....oo..", ".oabo..obao.", ".oaao..oaao.", "..oo.oo.oo..", "oo.oabbao.oo", "oa.oaaaao.ao", ".oo.oaaao.oo", "....oacao...", ".....ooo....", "............", "............"]},
 	"leaf": {"colors": {"a": Color("5fbf5a"), "b": Color("a8e08a"), "c": Color("3a7a3a")}, "rows": ["............", "......ooo...", "....ooabbo..", "...oabaabao.", "..oabaaaaao.", "..oaaaaacao.", "..oaaaacao..", "...oaacco...", "..occoo.....", ".oc.........", "............", "............"]},
+	"kind_sect": {"colors": {"a": Color("6fa8e8"), "b": Color("b8d6f8"), "c": Color("3a68a8")}, "rows": ["..o.........", "..ooooooooo.", "..oabbaaaaao", "..oabaaaaao.", "..oaaaccaao.", "..oaaaaaao..", "..oaaoooo...", "..oaao......", "..oo........", "..o.........", "..o.........", "..o........."]},
+	"kind_abode": {"colors": {"a": Color("e8c76a"), "b": Color("fff1a8"), "c": Color("a8742a")}, "rows": ["............", ".....oo.....", "....oabo....", "...oabaao...", "..oabaaaaao.", ".oabaaaaaaao", "oooaaaaaaooo", "..oaaooaao..", "..oaaocaao..", "..oaaocaao..", "..oooooooo..", "............"]},
+	"kind_family": {"colors": {"a": Color("e6a3c4"), "b": Color("fcd6e6"), "c": Color("b0587f")}, "rows": ["............", "............", ".ooo....ooo.", "oabao..oabao", "oabaaooaaaco", "oaaaaaaaaaco", ".oaaaaaaaco.", "..oaaaaaco..", "...oaaaco...", "....oaco....", ".....oo.....", "............"]},
+	"kind_anchor": {"colors": {"a": Color("7fe0d0"), "b": Color("d0fff6"), "c": Color("3a9a8a")}, "rows": ["............", ".....oo.....", "....oabo....", "...oabaao...", "..oabaaaco..", "..oaaaaaco..", "...oaaaco...", "....oaco....", ".....oo.....", "............", "............", "............"]},
+	"kind_secret_realm": {"colors": {"a": Color("b58ae8"), "b": Color("e0ccfa"), "c": Color("6a3aa8")}, "rows": ["............", "....oooo....", "...oaabbo...", "..oaaaaaao..", "..oaaoooaao.", "..oaoccoaao.", "..oaoccoaao.", "..oaoccoaao.", "..oaoccoaao.", "..oooooooooo", "............", "............"]},
+	"kind_event": {"colors": {"a": Color("e85a4a"), "b": Color("f8c46a"), "c": Color("a02a22")}, "rows": ["............", "......o.....", ".....oao....", "....oabao...", "...oabbao...", "..oabbaaao..", "..oabbaaao..", "..oaabaaco..", "..oaaaaaco..", "...oaaaco...", "....oooo....", "............"]},
+	"kind_discovery": {"colors": {"a": Color("f2f0a0"), "b": Color("ffffe0"), "c": Color("c0a83a")}, "rows": ["............", ".....oo.....", ".....oao....", "....oabao...", "ooooobbaoooo", "oaabbbaaaaao", ".ooabaaaaoo.", "...oaaaaco..", "..oaacocaco.", "..oaco.oaco.", "...oo...oo..", "............"]},
+	"kind_letter": {"colors": {"a": Color("f0b27a"), "b": Color("fcdcb8"), "c": Color("a8683a")}, "rows": ["............", "............", "..oooooooo..", ".obbbbbbbbo.", ".oabbaabbao.", ".oaaaaaaaao.", ".oaoaaaaoao.", ".oaaoaaoaao.", ".oaaaooaaco.", ".oooooooooo.", "............", "............"]},
+	"kind_rival": {"colors": {"a": Color("d9694f"), "b": Color("f8b8a8"), "c": Color("8a2a1a")}, "rows": ["............", "oo........oo", "oao......oao", ".oao....oao.", "..oao..oao..", "...oaooao...", "....oaao....", "....oaao....", "...oaooao...", "..oao..oao..", ".oao....oao.", "oo........oo"]},
+	"kind_bounty": {"colors": {"a": Color("e8e0d0"), "b": Color("ffffff"), "c": Color("8a8a88")}, "rows": ["............", "...oooooo...", "..oabbbbao..", "..oabaabao..", "..oaoaaoao..", "..oaaaaaao..", "...oaooao...", "....oaao....", "..oooaaooo..", ".oc.oooo.co.", "..oo....oo..", "............"]},
 }
 
 ## Friendship heart, 5x5: 'a' fill, 'o' outline, 'b' highlight (WU-418).
@@ -189,6 +199,11 @@ static func omen_glyph(omen: Dictionary) -> Texture2D:
 ## A 12x12 world-map mark glyph ("coin", "paw", "leaf"); null for anything else.
 static func map_mark(name: String) -> Texture2D:
 	return _glyph("mark_" + name, MARKS, name)
+
+
+## GFX-461: the 12x12 icon of a WorldMapScreen mark kind (sect, abode, family, ...); null for an unknown kind.
+static func mark_kind(kind: String) -> Texture2D:
+	return _glyph("mark_kind_" + kind, MARKS, "kind_" + kind)
 
 
 ## A 12x12 farming tool glyph ("watering_can", "hoe"); null for anything else.
