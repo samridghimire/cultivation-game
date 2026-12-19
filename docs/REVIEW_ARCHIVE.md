@@ -3574,3 +3574,15 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     the current region (when its id sorts higher) lost the snow-delayed days. The current region's outgoing labels
     now fill both directions.
   - Filed: nothing new.
+- 2026-12-18 (reviewer): reviewed f21c8ffc..d1793dab (SIM-182, GFX-442, SIM-185, C-515, WU-731, SIM-186, GFX-443, QA-269,
+  WU-732, SIM-179, GFX-444 x3, C-516; [PLAN]/[REVIEW] skipped). Main green (5856 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-444 recolours in sprites.json); no SAVE_VERSION change.
+  - Checked: SIM-186's "double" claim matches GameState's in-season second spoils roll; journal/arrival reuse season_clause.
+    C-516's new rows sit at min_rank 2 like Azure's 650 robe (all three need Foundation); profound_iron_lamellar is grade-3
+    armour. WU-731's scroll actions exist for keyboard and right stick. WU-732's row shape is a pure static `hunt_label`.
+    GFX-442's tuft drop and GFX-443's opt-in `relief.near` are validated layout filters. SIM-185 is a one-line rough format.
+  - Fixed: SIM-179 tagged the next-rank treasury row "(Rank min_rank+1)", so the card read "Core Forming Pill (Rank 3)"
+    next to "Sect: ... for Rank 2 (Core Disciple)" for the same rank. Now uses the rank index like sect_rank_goal_hint.
+  - Balance: SIM-179 and C-516 skipped `balance.sh --check` (hints member's sect/gear sections likely move); not re-run
+    by me, planner to schedule. WU-731/WU-732/GFX-443 landed without some specced shots (WU-733 covers the map).
+  - Filed: nothing new. GFX renders not re-viewed by me.
