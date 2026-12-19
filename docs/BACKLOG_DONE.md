@@ -6,6 +6,17 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-18 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-451 | world-ui | Qingshi fight stage draws house clusters, not a row of sheds. Tree, scale and near layer -> GFX-454. |
+| SIM-195 | systems | `--foundation-snapshot`: played members hold Lv 1-2 arts; art levels are the biggest lever (rogue 2 -> 63 in 100). Screens character fixed (Lv 5 arts). -> SIM-199, SIM-200, WU-738. |
+| GFX-450 | world-ui | Encounter backdrops in the map's darker greens. Summer pines -> GFX-455. |
+| WU-734 | world-ui | The shop list leads with the "for you" row at today's prices. |
+| C-518 | content | Every wild region has an in-season fat beast each season (Azure, marsh, ridge filled); wild entry cap 9 -> 12. Balance -> QA-288. |
+| SIM-193 | systems | `Equipment.best_for_you`: one best affordable upgrade per slot is "for you"; shop order puts it first. Discounted prices -> WU-737. |
+| SIM-192 | systems | The screens character wears Iron Sword + Iron Scale Armor with half its qi (`--bare` keeps the old one). Still all Deadly -> SIM-195. |
+| SIM-191 | systems | One-move foes name their art on round 1, crits and every third round; other rounds use strike verbs. Per-foe verbs -> C-519. |
+| GFX-447 | world-ui | Winter marsh fight-stage reeds pale to straw-grey; market/ridge Summer tufts checked fine. |
+| GFX-449 | world-ui | Winter bushes frosted dark green; Meditation Rock grey with a snow top in Winter. Winter forage pickups -> GFX-452. |
+| SIM-190 | systems | `Guidance.bounty_lever`: when every bounty is Deadly, name the cheapest shop gear that lifts one to 45+. Did not show in the 13:10 shot -> SIM-195, QA-289. |
 | C-517 | content | Gaunt blood-eyed wolf (45% at entry) and fading yin ghost (50%) bounty variants; rewards at 80%. Baseline refreshed. |
 | GFX-448 | world-ui | Person foes wear pack figures on the fight stage (`foe_sheets`, `foe_look_by_enemy/_by_tag`). Pale bandit look -> GFX-452; coverage -> C-521. |
 | SIM-189 | systems | The sect card names the rank trial and its odds ("win the <rank> trial at the <Hall> (N in 100)"). Week-trace -> QA-289. |

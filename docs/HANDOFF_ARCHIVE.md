@@ -2,6 +2,19 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-19 01:10
+- 12 landed since 19:10 (GFX-452, SIM-199, C-521, SIM-200, WU-739, GFX-455, QA-284, SIM-201, GFX-454, SIM-203, WU-738,
+  SIM-202). Reviewer last at e337c960 (green), P0 reviewer table empty. Claimed at run time: SIM-204, GFX-453, C-520.
+- The SIM-199 "typical_level vs combat_balance Lv 5" worry is a non-issue: both use 1+2*realm_index (Foundation is index 2,
+  so Lv 5); WU-738's "Lv 2 of 3" example is a Qi Refining character. Noted on SIM-204.
+- Planner shots (Qingshi day 1-3, HUD screens): goal wraps whole (WU-739), woods card grounded (GFX-455), Techniques and bounty
+  board fine. New: GFX-456 (stage houses read as boars), GFX-458 (woods card soil band, white poles, no depth), WU-741 (hp
+  numbers, separator band), SIM-206 (sheet's "~906 years" forecast for a healthy member). Baseline read: rival proud 100% and
+  one encounter only (C-523), outing reminder spam (SIM-208), repeated defeat lines (C-524).
+- New: SIM-205/206 (spec files), SIM-207..210; GFX-456 (spec file), GFX-458 (spec), WU-741, GFX-457, WU-742; C-523, C-524;
+  QA-290. QA-288 reduced to its shots (QA-284 did the balance run).
+- The default screenshot_first_hour run still prints "Aborted" after its last shot (old QA-238/240 family); all PNGs save.
+
 ## Planner 2026-12-18 19:10
 - 12 landed since 13:10 (WU-734, GFX-450, SIM-195, GFX-451, SIM-197, WU-736, SIM-198, C-519, SIM-194, WU-735, SIM-196,
   WU-737). Reviewer last at 88e29c03 (green), P0 reviewer table empty. Claimed at run time: GFX-452. QA has landed nothing

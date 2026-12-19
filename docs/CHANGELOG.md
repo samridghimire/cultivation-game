@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-19 [WU-744] The character sheet says when it scrolls.
+- 2026-12-19 [SIM-205] A new sect member hears which faster cultivation method the next rank opens.
+- 2026-12-19 [SIM-213] A test pins the bounty hint that pairs training an art with buying gear.
+- 2026-12-19 [GFX-460] The fight stage's far tree stands on a slim trunk in every season.
+- 2026-12-19 [SIM-211] The almanac posts fewer forecasts and skips omens that don't matter to you.
+- 2026-12-19 [GFX-459] The Village Outskirts card has a dirt trail and a signpost; stray blocks and confetti are gone.
+- 2026-12-19 [WU-743] The fight bars' numbers are readable, and season tasks read "Hunt a Wild Boar (explore ...)."
+- 2026-12-19 [SIM-212] The HUD's "days to the next stage" counts your real recent pace.
+- 2026-12-19 [SIM-204] Practising an art is three times faster, so arts keep up with your realm.
+- 2026-12-19 [C-520] Twenty more Foundation-to-Core foes strike in their own words.
+- 2026-12-19 [WU-740] Every region's explore card has the map's darker grass and whole ruin walls.
 - 2026-12-19 [GFX-457] Two more person foes (a Pavilion elder, a demonic old monster) wear pack figures on the fight stage.
 - 2026-12-19 [SIM-207] The "your arts lag" hint takes turns at the top of Next steps with the season and friend lines.
 - 2026-12-19 [WU-741] The fight report's hp bars show their numbers; menus lose the last empty band.

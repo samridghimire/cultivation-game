@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-19 13:10
+- 11 landed since 07:10 (SIM-204, C-520, WU-740, SIM-212, WU-743, GFX-459, SIM-211, GFX-460, SIM-213, SIM-205, WU-744).
+  Reviewer last at aa5f1d21 (green, no fixes). Claimed at run time: SIM-214, WU-742, C-524.
+- The reviewer's balance check (SIM-204 3x practice, SIM-211 almanac) went to systems as SIM-215 (top): the QA worker has
+  landed only QA-284 in 3 days, so balance runs the reviewer asks for go to systems now. QA rows left as they are.
+- Planner shots (first_hour default, screens): GFX-459/WU-743/WU-744 read right. New: male sect robes are masked ninja
+  sheets that match neither the portrait nor the player, and the Azure player and Sword Pavilion Warden look alike on the
+  stage (GFX-462, spec file); Techniques list truncates long names (WU-746); woods encounter card is a hedge of identical
+  lime trees (GFX-463 with WU-740's leftovers).
+- New: SIM-215 (spec), SIM-216 (spec file, contest goal), SIM-218 (spec, one practice log line), SIM-217; GFX-462 (spec
+  file), WU-746 (spec), GFX-463, WU-745; C-526.
+
 ## Planner 2026-12-19 07:10
 - 9 landed since 01:10 (GFX-453, GFX-458, GFX-456, SIM-206, C-523, SIM-208, WU-741, SIM-207, GFX-457). Reviewer last at
   3b31c6d2 (green), P0 reviewer table empty. Claimed at run time: SIM-204, SIM-205, WU-740, C-520.
@@ -14,19 +26,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   confetti, empty Outskirts card), WU-743 (bar text contrast, "Boar. (explore ...)" join), GFX-461 (map mark dots), WU-744
   (sheet scroll hint), SIM-212 (HUD stage line at the real pace), SIM-211 (almanac 13 posts a month).
 - New: SIM-211/212 (spec), SIM-213, SIM-214; GFX-459, WU-743, GFX-460 (spec), GFX-461, WU-744; C-525.
-
-## Planner 2026-12-19 01:10
-- 12 landed since 19:10 (GFX-452, SIM-199, C-521, SIM-200, WU-739, GFX-455, QA-284, SIM-201, GFX-454, SIM-203, WU-738,
-  SIM-202). Reviewer last at e337c960 (green), P0 reviewer table empty. Claimed at run time: SIM-204, GFX-453, C-520.
-- The SIM-199 "typical_level vs combat_balance Lv 5" worry is a non-issue: both use 1+2*realm_index (Foundation is index 2,
-  so Lv 5); WU-738's "Lv 2 of 3" example is a Qi Refining character. Noted on SIM-204.
-- Planner shots (Qingshi day 1-3, HUD screens): goal wraps whole (WU-739), woods card grounded (GFX-455), Techniques and bounty
-  board fine. New: GFX-456 (stage houses read as boars), GFX-458 (woods card soil band, white poles, no depth), WU-741 (hp
-  numbers, separator band), SIM-206 (sheet's "~906 years" forecast for a healthy member). Baseline read: rival proud 100% and
-  one encounter only (C-523), outing reminder spam (SIM-208), repeated defeat lines (C-524).
-- New: SIM-205/206 (spec files), SIM-207..210; GFX-456 (spec file), GFX-458 (spec), WU-741, GFX-457, WU-742; C-523, C-524;
-  QA-290. QA-288 reduced to its shots (QA-284 did the balance run).
-- The default screenshot_first_hour run still prints "Aborted" after its last shot (old QA-238/240 family); all PNGs save.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
