@@ -1493,7 +1493,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if method_offer != "" and not method_leads:
 		out.append(method_offer)
 	var art_lag := art_lag_hint(c, data)  # SIM-199: above friend, easy-fight and season lines
-	if art_lag != "":
+	# SIM-207: only in even weeks; in odd weeks it waits below the season and friend lines (never dropped).
+	var art_lag_later := art_lag != "" and today >= 0 and art_lag_odd_week(today)
+	if art_lag != "" and not art_lag_later:
 		out.append(art_lag)
 	var armour_line := armour_before_foundation_hint(c, data, region_id)  # SIM-201: below the art-lag line
 	if armour_line != "":
@@ -1535,6 +1537,8 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var quiet_first := quiet_first_hint(c, data, region_id, today, flags, people, favor)  # GUIDE-309
 		if quiet_first != "" and not out.has(quiet_first):
 			out.append(quiet_first)
+		if art_lag_later and not out.has(art_lag):
+			out.append(art_lag)
 	var stage_goal_line := ""
 	var mortal_nudge := mortal_crafter_hint(c, data, region_id, today, flags)
 	if mortal_nudge != "":
@@ -6216,6 +6220,11 @@ static func _trial_lever(c: CharacterData, data: GameData, region_id: String = "
 	if can_practise:
 		return practise_name
 	return ""
+
+
+## SIM-207: true in odd weeks of the year (day index / 7), when the art-lag line sits below the season and friend lines.
+static func art_lag_odd_week(today: int) -> bool:
+	return (today / Calendar.DAYS_PER_WEEK) % 2 == 1
 
 
 ## SIM-199: "Your Stone Skin Tempering is Lv 1; a Foundation cultivator usually holds Lv 3 (about 40 days of practice)."

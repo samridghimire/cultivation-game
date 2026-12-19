@@ -64,3 +64,20 @@ func test_hints_lead_with_art_lag() -> void:
 	var d := data()
 	var lines := Guidance.hints(c, d, 1.0, 12, {}, {}, "qingshi_village", 0)
 	assert_true(lines.has(Guidance.art_lag_hint(c, d)), str(lines))
+
+
+## SIM-207: even weeks lead with the art-lag line; odd weeks move it below the lines that were beneath it, never dropping it.
+func test_art_lag_rotates_by_week() -> void:
+	var c := _fighter(1)
+	var d := data()
+	var even_day := 14  # week 2
+	var odd_day := 21   # week 3
+	assert_false(Guidance.art_lag_odd_week(even_day))
+	assert_true(Guidance.art_lag_odd_week(odd_day))
+	assert_false(Guidance.art_lag_odd_week(20))
+	var lag := Guidance.art_lag_hint(c, d)
+	var even_lines := Guidance.hints(c, d, 1.0, 50, {}, {}, "qingshi_village", even_day)
+	var odd_lines := Guidance.hints(c, d, 1.0, 50, {}, {}, "qingshi_village", odd_day)
+	assert_true(even_lines.has(lag), str(even_lines))
+	assert_true(odd_lines.has(lag), str(odd_lines))
+	assert_true(odd_lines.find(lag) >= even_lines.find(lag), "%s vs %s" % [even_lines, odd_lines])
