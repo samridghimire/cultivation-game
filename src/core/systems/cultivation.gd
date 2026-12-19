@@ -318,6 +318,18 @@ static func recent_qi_per_day(c: CharacterData, day: int) -> float:
 	return -1.0
 
 
+## SIM-212: days to the next stage at the recent qi pace (the same qi amount days_to_next_stage uses);
+## -1 without a positive recent rate, at the bottleneck or at the top.
+static func days_to_next_stage_recent(c: CharacterData, data: GameData, day: int) -> int:
+	if is_at_bottleneck(c, data) or is_final_realm(c, data):
+		return -1
+	var rate := recent_qi_per_day(c, day)
+	if rate <= 0.0:
+		return -1
+	var remaining := data.realms[c.realm_index].qi_required(c.stage) - c.qi
+	return maxi(1, ceili(remaining / rate - 0.000001))
+
+
 ## SIM-206: years to the next realm at the recent qi pace; -1.0 at the top realm or without a positive recent rate.
 static func years_to_next_realm_recent(c: CharacterData, data: GameData, day: int) -> float:
 	if is_final_realm(c, data):

@@ -1295,7 +1295,7 @@ func _refresh() -> void:
 			_region_chip.text = with_why
 		else:
 			_region_chip.tooltip_text = qi_why
-	var estimate := next_stage_short(GameState.days_to_next_stage(density), p, data)
+	var estimate := stage_estimate_text(GameState.days_to_next_stage(density), Cultivation.days_to_next_stage_recent(p, data, GameClock.total_days), p, data)
 	# GFX-289: the estimate and the region's extra text sit on separate lines, so no parenthesis wraps mid-phrase.
 	var lines: Array[String] = []
 	for t: String in [estimate.strip_edges(), extra.strip_edges()]:
@@ -3593,6 +3593,16 @@ static func status_line_fitted(c: CharacterData, data: GameData, font: Font, fon
 		if font.get_string_size(short_line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_width:
 			return short_line
 	return alignment_line(tier, "%s, %s" % [def.short_name if def.short_name != "" else def.name, rank])
+
+
+## SIM-212: the status card's estimate: the recent-pace one when it is at least 10% shorter than the meditation one.
+static func stage_estimate_text(meditate_days: int, recent_days: int, c: CharacterData, data: GameData) -> String:
+	if Cultivation.is_at_bottleneck(c, data):
+		return ""
+	if recent_days > 0 and recent_days <= 3650 and (meditate_days < 0 or meditate_days > 3650 or float(recent_days) <= float(meditate_days) * 0.9):
+		var target := "layer" if data.realms[c.realm_index].id == "qi_refining" else "stage"
+		return "~%d %s to the next %s at your pace" % [recent_days, "day" if recent_days == 1 else "days", target]
+	return next_stage_short(meditate_days, c, data)
 
 
 ## "~70 days to the next stage" for the status card ("" like next_layer_text).

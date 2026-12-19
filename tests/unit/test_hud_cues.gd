@@ -377,3 +377,18 @@ func test_easy_fight_line_stays_on_one_row() -> void:  # WU-571
 	var out: String = HUD.one_row_fight_text(long_line, font, 14, 316.0)
 	assert_eq(HUD.wrapped_lines(out, font, 14, 316.0).size(), 1, out)
 	assert_eq(HUD.one_row_fight_text("Easy fight: Wild Boar (ask Zhou) · 99%", font, 14, 2000.0), "Easy fight: Wild Boar (ask Zhou) · 99%")
+
+
+## SIM-212: the status card takes the recent pace when it is 10% shorter.
+func test_stage_estimate_text() -> void:
+	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var c := new_character()
+	gs.start_session(c)
+	var d: GameData = gs.data
+	assert_eq(HUD.stage_estimate_text(40, -1, c, d), "~40 days to the next stage")
+	assert_eq(HUD.stage_estimate_text(40, 30, c, d), "~30 days to the next stage at your pace")
+	assert_eq(HUD.stage_estimate_text(40, 37, c, d), "~40 days to the next stage", "within 10%")
+	assert_eq(HUD.stage_estimate_text(5000, 400, c, d), "~400 days to the next stage at your pace")
+	assert_eq(HUD.stage_estimate_text(5000, 4000, c, d), "")
+	assert_eq(HUD.stage_estimate_text(-1, -1, c, d), "")
+	gs.end_session()

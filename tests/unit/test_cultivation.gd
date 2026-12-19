@@ -671,3 +671,16 @@ func test_pace_fields_round_trip_and_old_saves() -> void:
 	var old := CharacterData.from_dict(d)
 	assert_almost_eq(old.qi_earned_total, 0.0)
 	assert_true(old.qi_pace_marks.is_empty())
+
+
+func test_days_to_next_stage_recent() -> void:
+	# SIM-212
+	var c := new_character()
+	assert_eq(Cultivation.days_to_next_stage_recent(c, data(), 100), -1, "no marks")
+	c.qi_pace_marks = [[100, 0.0]]
+	c.qi_earned_total = 600.0
+	var need: float = data().realms[c.realm_index].qi_required(c.stage) - c.qi
+	assert_eq(Cultivation.days_to_next_stage_recent(c, data(), 160), maxi(1, ceili(need / 10.0 - 0.000001)))  # 600 qi / 60 days
+	c.stage = data().realms[c.realm_index].stage_count() - 1
+	c.qi = Cultivation.qi_required(c, data())
+	assert_eq(Cultivation.days_to_next_stage_recent(c, data(), 160), -1, "bottleneck")
