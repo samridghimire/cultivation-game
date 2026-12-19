@@ -163,8 +163,16 @@ func _rebuild_left() -> void:
 		if pace_at != "":
 			_age_label.text += "\nNext realm: ~%s (%s left, cultivating at %s)" % [Text.count_of(ceili(pace), "yr"), Text.count_of(Cultivation.years_left(p, data), "yr"), Exploration.region_name(data, pace_at)]
 		else:
-			_age_label.text += "\n" + "\n".join(Guidance.pace_lines(p, data, ceili(pace), Cultivation.years_left(p, data), pace_density, GameState.current_region, GameState.world_flags))
-		_age_label.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if Cultivation.outlives_lifespan(p, data, pace_density) else Color("bbbbbb"))
+			var recent := Cultivation.years_to_next_realm_recent(p, data, GameClock.total_days)
+			var left := Cultivation.years_left(p, data)
+			if recent >= 0.0 and recent < pace:
+				_age_label.text += "\n" + recent_pace_line(ceili(recent), left)
+				if recent > float(left):
+					_age_label.text += "\nBiggest speed-up: " + "; ".join(Array(Guidance.pace_lines(p, data, ceili(pace), left, pace_density, GameState.current_region, GameState.world_flags)).slice(1)).trim_prefix("Biggest speed-up: ")
+				pace = recent
+			else:
+				_age_label.text += "\n" + "\n".join(Guidance.pace_lines(p, data, ceili(pace), Cultivation.years_left(p, data), pace_density, GameState.current_region, GameState.world_flags))
+		_age_label.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if pace > float(Cultivation.years_left(p, data)) else Color("bbbbbb"))
 	else:
 		_age_label.add_theme_color_override("font_color", Color("bbbbbb"))
 	_realm_label.text = Cultivation.realm_label(p, data)
@@ -798,3 +806,8 @@ func _on_player_changed_rebuild() -> void:
 ## The "next realm" pace line (WU-727): "~1 year (57 years left)".
 static func pace_line(pace_years: int, years_left: int) -> String:
 	return "Next realm at this pace: ~%s (%s left)" % [Text.count_of(pace_years, "year"), Text.count_of(years_left, "year")]
+
+
+## SIM-206: the sheet's forecast at the recent qi pace: "Next realm at your recent pace: ~4 years (57 years left)".
+static func recent_pace_line(pace_years: int, years_left: int) -> String:
+	return "Next realm at your recent pace: ~%s (%s left)" % [Text.count_of(pace_years, "year"), Text.count_of(years_left, "year")]

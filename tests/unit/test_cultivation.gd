@@ -596,3 +596,60 @@ func test_failure_injury_chance_validation() -> void:
 		if e.contains("failure_injury_chance"):
 			found = true
 	assert_true(found)
+
+
+func test_qi_earned_total_counts_gains_not_losses() -> void:
+	# SIM-206
+	var c := new_character()
+	Cultivation.add_qi(c, data(), 10.0)
+	assert_almost_eq(c.qi_earned_total, 10.0)
+	Cultivation.add_qi(c, data(), 100000.0)  # across stage-ups
+	assert_almost_eq(c.qi_earned_total, 100010.0)
+	Cultivation.add_qi(c, data(), -50.0)
+	assert_almost_eq(c.qi_earned_total, 100010.0)
+
+
+func test_pace_marks_and_recent_rate() -> void:
+	# SIM-206
+	var c := new_character()
+	assert_almost_eq(Cultivation.recent_qi_per_day(c, 100), -1.0)
+	c.qi_earned_total = 0.0
+	Cultivation.note_pace_mark(c, 100)
+	Cultivation.note_pace_mark(c, 120)  # under 30 days: no new mark
+	assert_eq(c.qi_pace_marks.size(), 1)
+	c.qi_earned_total = 400.0
+	assert_almost_eq(Cultivation.recent_qi_per_day(c, 150), -1.0)  # only 50 days of history
+	assert_almost_eq(Cultivation.recent_qi_per_day(c, 160), 400.0 / 60.0)
+	for day in [135, 170, 205, 240]:
+		Cultivation.note_pace_mark(c, day)
+	assert_eq(c.qi_pace_marks.size(), 4)
+	assert_eq(int((c.qi_pace_marks[0] as Array)[0]), 135)
+
+
+func test_years_to_next_realm_recent() -> void:
+	# SIM-206
+	var d := data()
+	var c := new_character()
+	c.realm_index = 1
+	c.stage = d.realms[1].stage_count() - 2
+	assert_almost_eq(Cultivation.years_to_next_realm_recent(c, d, 100), -1.0)
+	c.qi_pace_marks = [[0, 0.0]]
+	c.qi_earned_total = 6000.0
+	var expected := Cultivation.qi_to_next_realm(c, d) / 100.0 / Calendar.DAYS_PER_YEAR
+	assert_almost_eq(Cultivation.years_to_next_realm_recent(c, d, 60), expected, 0.01)
+
+
+func test_pace_fields_round_trip_and_old_saves() -> void:
+	# SIM-206
+	var c := new_character()
+	c.qi_earned_total = 123.5
+	c.qi_pace_marks = [[10, 5.0], [40, 60.0]]
+	var back := CharacterData.from_dict(c.to_dict())
+	assert_almost_eq(back.qi_earned_total, 123.5)
+	assert_eq(back.qi_pace_marks.size(), 2)
+	var d := c.to_dict()
+	d.erase("qi_earned_total")
+	d.erase("qi_pace_marks")
+	var old := CharacterData.from_dict(d)
+	assert_almost_eq(old.qi_earned_total, 0.0)
+	assert_true(old.qi_pace_marks.is_empty())

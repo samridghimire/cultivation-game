@@ -48,6 +48,9 @@ var spiritual_roots: Dictionary = {}  # element id -> purity (int)
 var realm_index := 0
 var stage := 0
 var qi := 0.0
+## SIM-206: all qi ever gained, and up to 4 `[day, total]` marks ~30 days apart for the sheet's recent-pace forecast.
+var qi_earned_total := 0.0
+var qi_pace_marks: Array = []
 ## Bonus added to the next breakthrough attempt, then reset (e.g. from pills).
 var breakthrough_bonus := 0.0
 ## Realm id of the breakthrough pill taken for the next attempt, "" if none (herbs don't set it).
@@ -303,6 +306,8 @@ func to_dict() -> Dictionary:
 		"realm_index": realm_index,
 		"stage": stage,
 		"qi": qi,
+		"qi_earned_total": qi_earned_total,
+		"qi_pace_marks": qi_pace_marks.duplicate(true),
 		"breakthrough_bonus": breakthrough_bonus,
 		"breakthrough_pill": breakthrough_pill,
 		"heart_bonus": heart_bonus,
@@ -455,6 +460,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.realm_index = int(d.get("realm_index", 0))
 	c.stage = int(d.get("stage", 0))
 	c.qi = float(d.get("qi", 0))
+	c.qi_earned_total = float(d.get("qi_earned_total", 0.0))
+	for mark: Variant in d.get("qi_pace_marks", []):
+		if mark is Array and (mark as Array).size() == 2:
+			c.qi_pace_marks.append([int(mark[0]), float(mark[1])])
 	c.breakthrough_bonus = float(d.get("breakthrough_bonus", 0))
 	c.breakthrough_pill = String(d.get("breakthrough_pill", ""))
 	c.heart_bonus = float(d.get("heart_bonus", 0.0))

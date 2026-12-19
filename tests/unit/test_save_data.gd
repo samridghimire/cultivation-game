@@ -65,6 +65,7 @@ func test_every_character_field_survives_a_save() -> void:
 					(c.get(field) as Array).append({"x": field})
 				else:
 					(c.get(field) as Array).append("x_" + field)
+	c.qi_pace_marks = [[40, 5.5]]  # SIM-206: [day, total] pairs, not strings
 	c.spouse_ranks = {"x_spouses": "wife"}
 	c.pregnancy = {"partner": "x_spouses", "days_left": 30}
 	c.attributes["charisma"] = 13

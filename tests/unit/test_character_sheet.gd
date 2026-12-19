@@ -232,3 +232,9 @@ func test_recharge_button_states() -> void:
 	assert_true(sheet._recharge.disabled)
 	assert_true(sheet._recharge.text.contains("you have 0"), sheet._recharge.text)
 	sheet.free()
+
+
+func test_recent_pace_line_text() -> void:
+	# SIM-206
+	assert_eq(CharacterSheet.recent_pace_line(4, 57), "Next realm at your recent pace: ~4 years (57 years left)")
+	assert_eq(CharacterSheet.recent_pace_line(1, 1), "Next realm at your recent pace: ~1 year (1 year left)")

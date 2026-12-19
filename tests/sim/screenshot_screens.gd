@@ -311,6 +311,9 @@ func _start() -> void:
 			c.add_item(gear_id, 1)
 			Equipment.equip(c, gs.data, gear_id)
 		c.qi = gs.data.realms[c.realm_index].qi_required(c.stage) * 0.5
+	# SIM-206: two pace marks 60 days apart at ~40 qi a day, so the sheet shows the recent-pace forecast.
+	c.qi_earned_total = 2400.0
+	c.qi_pace_marks = [[int(root.get_node("GameClock").total_days) - 60, 0.0]]
 	for injury_id: String in gs.data.injuries:
 		Injuries.inflict(c, gs.data, injury_id)
 		break

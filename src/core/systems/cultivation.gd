@@ -57,6 +57,7 @@ static func add_qi(c: CharacterData, data: GameData, amount: float) -> Dictionar
 	var stages_gained := 0
 	var absorbed := 0.0
 	c.qi += amount
+	c.qi_earned_total = snappedf(c.qi_earned_total + maxf(amount, 0.0), 0.001)  # SIM-206 (snapped so a JSON save round-trips exactly)
 	while true:
 		var realm: RealmDef = data.realms[c.realm_index]
 		var needed := realm.qi_required(c.stage)
@@ -286,12 +287,44 @@ static func years_to_next_realm(c: CharacterData, data: GameData, density: float
 	var per_day := qi_per_day(c, data, density)
 	if per_day <= 0.0:
 		return -1.0
+	return qi_to_next_realm(c, data) / per_day / Calendar.DAYS_PER_YEAR
+
+
+## SIM-206: the qi still needed to the next major realm (the layers left plus the expected failed attempts at the gate).
+static func qi_to_next_realm(c: CharacterData, data: GameData) -> float:
 	var next: RealmDef = data.realms[c.realm_index + 1]
 	var chance := maxf(breakthrough_chance(c, data), 0.01)
 	var gate_qi := data.realms[c.realm_index].qi_required(data.realms[c.realm_index].stage_count() - 1)
 	var failures := 1.0 / chance - 1.0
-	var qi := qi_to_bottleneck(c, data) + failures * gate_qi * next.failure_qi_loss
-	return qi / per_day / Calendar.DAYS_PER_YEAR
+	return qi_to_bottleneck(c, data) + failures * gate_qi * next.failure_qi_loss
+
+
+## SIM-206: records `[day, qi_earned_total]` when the newest mark is 30+ days old (or none); keeps the newest 4.
+static func note_pace_mark(c: CharacterData, day: int) -> void:
+	if not c.qi_pace_marks.is_empty() and day - int((c.qi_pace_marks[-1] as Array)[0]) < 30:
+		return
+	c.qi_pace_marks.append([day, c.qi_earned_total])
+	while c.qi_pace_marks.size() > 4:
+		c.qi_pace_marks.remove_at(0)
+
+
+## SIM-206: qi gained per day since the oldest mark that is at least 60 days old; -1.0 without that history.
+static func recent_qi_per_day(c: CharacterData, day: int) -> float:
+	for mark: Array in c.qi_pace_marks:
+		var span := day - int(mark[0])
+		if span >= 60:
+			return (c.qi_earned_total - float(mark[1])) / float(span)
+	return -1.0
+
+
+## SIM-206: years to the next realm at the recent qi pace; -1.0 at the top realm or without a positive recent rate.
+static func years_to_next_realm_recent(c: CharacterData, data: GameData, day: int) -> float:
+	if is_final_realm(c, data):
+		return -1.0
+	var rate := recent_qi_per_day(c, day)
+	if rate <= 0.0:
+		return -1.0
+	return qi_to_next_realm(c, data) / rate / Calendar.DAYS_PER_YEAR
 
 
 ## LIFE-004: the qi density the pace estimate assumes: the higher of the region the player stands in and

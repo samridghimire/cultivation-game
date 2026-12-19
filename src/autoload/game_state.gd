@@ -6136,6 +6136,7 @@ func _on_days_advanced(days: int) -> void:
 			EventBus.post(String(legacy.get("rival_news", "Word spreads that someone has claimed the %s." % legacy["name"])), "info")
 	@warning_ignore("integer_division")
 	var months := player.age_days / Calendar.DAYS_PER_MONTH - age_before / Calendar.DAYS_PER_MONTH
+	Cultivation.note_pace_mark(player, GameClock.total_days)  # SIM-206
 	if months > 0:
 		Folk.expire_celebrations(world_flags, GameClock.total_days)
 		Mentorship.prune_pride_keys(world_flags, GameClock.total_days)
