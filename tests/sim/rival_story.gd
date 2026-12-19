@@ -14,7 +14,7 @@ extends SceneTree
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const NEWS_PREFIX := "Word reaches you: your rival"
-const C093 := ["rival_shares_insight", "rival_spoils_gathering", "rival_public_challenge"]
+const C093 := ["rival_shares_insight", "rival_spoils_gathering", "rival_public_challenge", "rival_proud_shows_art", "rival_proud_servant_letter", "rival_proud_buys_pill"]
 
 
 func _initialize() -> void:
