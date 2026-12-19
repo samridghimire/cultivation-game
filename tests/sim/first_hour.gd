@@ -2764,6 +2764,17 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					break
 		# SIM-142: a practise line acted on in the last 14 days stays on top of the card (levels take weeks): the sim works the
 		# lines below it first and practises again only when they give nothing, instead of repeating it every week.
+		# SIM-224: a recurring board-mission goal tops the card every week and breaks the loop, so the treasury's method offer
+		# below it was never reached (seed 6: 8,480 contribution against a 700 price, 300+ days). The offer is a one-time claim a
+		# player takes as soon as the card shows it: take it before the weekly goals.
+		if acted == "":
+			for line: String in steps:
+				if _is_method_offer_line(line) and int(tries.get(line, 0)) < HINT_MAX_TRIES:
+					acted = _act_on_hint(gs, c, done, line, day)
+					if acted != "":
+						acted_line = line
+						tries[line] = int(tries.get(line, 0)) + 1
+					break
 		var practise_deferred := ""
 		var goal_deferred := ""
 		var practised_recently := day - int(done.get("last_practise_day", -999)) < 14
@@ -3576,6 +3587,11 @@ static func parse_far_first_technique(data: GameData, line: String) -> Dictionar
 	return {}
 
 
+## SIM-224: the SIM-205 treasury method offer ("Your sect treasury hands out the ... Claim it at the sect treasury") or its read line.
+static func _is_method_offer_line(line: String) -> bool:
+	return (line.begins_with("Your sect treasury hands out the ") and line.contains("Claim it at the sect treasury")) or (line.begins_with("You hold the ") and line.contains(" manual: learn it")) or line.begins_with("Claim: ") or line.begins_with("Learn method: ")
+
+
 ## SIM-010: acts on one Next-steps line when a known action fits it; returns the action's name, "" when none did anything.
 static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: String, day: int) -> String:
 	var kinds := {}
@@ -4176,7 +4192,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		return _buy_needed_items(gs, c, done, line, day)
 	if line.begins_with("Good for fishing") and not Guidance.first_goals(c, gs.data, gs.world_flags)[3]["done"]:
 		return _act_on_hint(gs, c, done, "Goal: Catch a fish", day)
-	if (line.begins_with("Your sect treasury hands out the ") and line.contains("Claim it at the sect treasury")) or line.begins_with("You hold the ") and line.contains(" manual: learn it"):
+	if _is_method_offer_line(line):
 		# SIM-205: claim the treasury's faster method, read it and make it the main method.
 		var offer := Guidance.sect_method_offer(c, gs.data)
 		if offer.is_empty():

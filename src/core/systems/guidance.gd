@@ -684,6 +684,17 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 				return full
 			var tail := " (+%s)" % mm.get_string(2)
 			return cut_at_word("Mission: " + mm.get_string(1), SHORT_HINT_CHARS - tail.length()) + tail
+	if line.begins_with("Your sect treasury hands out the "):  # SIM-224: the plain cut dropped the manual and the claim ("...hands out the Azure")
+		var om := RegEx.create_from_string("^Your sect treasury hands out the (.+?) \\(qi x[\\d.]+, yours x[\\d.]+\\) for (\\d+) contribution \\(you have (\\d+)\\)\\.( Claim it at the sect treasury.*)?$").search(line)
+		if om != null:
+			var cost := om.get_string(2)
+			var lead := "Claim: " if om.get_string(4) != "" else "Save for "
+			var tail := " (%s)" % cost
+			return cut_at_word(lead + om.get_string(1), SHORT_HINT_CHARS - tail.length()) + tail
+	if line.begins_with("You hold the ") and line.contains(" manual: learn it from the Inventory"):  # SIM-224
+		var hm := RegEx.create_from_string("^You hold the (.+?) manual: learn it").search(line)
+		if hm != null:
+			return cut_at_word("Learn method: " + hm.get_string(1), SHORT_HINT_CHARS)
 	var fight := _short_fight(line, data)
 	if fight != "":
 		return fight

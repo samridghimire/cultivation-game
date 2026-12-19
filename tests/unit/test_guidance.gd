@@ -2115,6 +2115,20 @@ func test_claimable_method_leads_thin_defence() -> void:
 	assert_true(p_method < 0 or p_thin < p_method, str(poor))
 
 
+func test_method_offer_card_short_forms() -> void:
+	# SIM-224: the card's cut of the method line was "Your sect treasury hands out the Azure": no manual cost, no claim.
+	var d := data()
+	var rich := Guidance.sect_method_hint(_foundation_method_member(1000), d)
+	assert_true(rich.contains("Claim it at the sect treasury"), rich)
+	var short_rich := Guidance.short_hint(rich, d)
+	assert_eq(short_rich, "Claim: Azure Cloud Heart Sutra (700)")
+	assert_true(short_rich.length() <= Guidance.SHORT_HINT_CHARS, short_rich)
+	var poor := Guidance.sect_method_hint(_foundation_method_member(100), d)
+	assert_eq(Guidance.short_hint(poor, d), "Save for Azure Cloud Heart Sutra (700)")
+	var held := "You hold the Azure Cloud Heart Sutra manual: learn it from the Inventory and set it as your main method on the Techniques screen (it gathers qi x1.9, your method x1.0)."
+	assert_eq(Guidance.short_hint(held, d), "Learn method: Azure Cloud Heart Sutra")
+
+
 func test_method_within_one_and_a_half_keeps_thin_first() -> void:
 	var d := data()
 	var c := _foundation_method_member(1000)
