@@ -410,17 +410,48 @@ static func shop_label(p: CharacterData, data: GameData, item_id: String) -> Str
 	var label := "%s (%d)" % [data.items.get(item_id, {}).get("name", item_id), int(entry["contribution"])]
 	if item_id == breakthrough_pill_id(p, data):
 		label += " (your breakthrough)"
-	if Techniques.is_faster_method(p, data, Items.manual_technique(data, item_id)):
-		label += " (faster qi)"
+	var tech_id := Items.manual_technique(data, item_id)
+	var min_rank := int(entry.get("min_rank", 0))
+	var locked := not p.is_rogue() and min_rank > int(p.sect["rank"])
+	if Techniques.is_faster_method(p, data, tech_id):
+		if locked:  # WU-742: the next rank's method says how much faster
+			label += " (qi x%s, yours x%s)" % [String.num(Techniques.method_rate_of(p, data, tech_id), 1), String.num(Techniques.method_rate(p, data), 1)]
+		else:
+			label += " (faster qi)"
+	if locked:
+		label += " - Rank %d (%s)" % [min_rank, (data.sects[p.sect["id"]] as SectDef).rank_name(min_rank)]
 	return label
+
+
+## WU-742: the treasury rows shown: rows up to one rank above `p`'s, claimable ones first, then the next rank's
+## (faster method first among them). Rows two or more ranks up stay hidden. Pure.
+static func shop_ids(p: CharacterData, data: GameData) -> Array[String]:
+	var now: Array[String] = []
+	var ahead: Array[String] = []
+	var ahead_fast: Array[String] = []
+	if p.is_rogue():
+		return now
+	var rank := int(p.sect["rank"])
+	for entry in Sects.shop_items(p, data):
+		var item_id := String(entry["item_id"])
+		var min_rank := int(entry.get("min_rank", 0))
+		if min_rank <= rank:
+			now.append(item_id)
+		elif min_rank == rank + 1:
+			if Techniques.is_faster_method(p, data, Items.manual_technique(data, item_id)):
+				ahead_fast.append(item_id)
+			else:
+				ahead.append(item_id)
+	now = cure_first(p, data, now)
+	now.append_array(ahead_fast)
+	now.append_array(ahead)
+	return now
 
 
 func _rebuild_shop() -> void:
 	var p := GameState.player
 	var data := GameState.data
-	var ids: Array[String] = []
-	for entry in Sects.shop_items(p, data):
-		ids.append(String(entry["item_id"]))
+	var ids := shop_ids(p, data)
 	if not ids.has(_selected):
 		_selected = ""
 		for item_id in ids:
@@ -429,7 +460,6 @@ func _rebuild_shop() -> void:
 				break
 		if _selected == "" and not ids.is_empty():
 			_selected = ids[0]
-	ids = cure_first(p, data, ids)
 	if ids.is_empty():
 		_add_hint("The sect treasury has nothing to offer you.")
 	for item_id in ids:

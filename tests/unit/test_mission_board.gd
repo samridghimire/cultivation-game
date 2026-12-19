@@ -129,6 +129,8 @@ func test_method_note_compares_a_manual_with_the_main_method() -> void:
 	var note := MissionBoard.method_note(c, data(), "manual_azure_cloud_heart")
 	assert_true(note.contains("x1.6") and note.contains("x1.0"), note)
 	assert_true(note.contains("good through"), note)
+	assert_true(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart").contains("(qi x1.6, yours x1.0)"))
+	c.sect["rank"] = 1
 	assert_true(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart").contains("(faster qi)"))
 	assert_true(ShopScreen.row_fits(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart")))
 	assert_eq(ShopScreen.upgrade_tag(c, data(), "manual_azure_cloud_heart"), "upgrade")
@@ -150,7 +152,7 @@ func test_treasury_tab_lists_shop_and_buys() -> void:
 	var board := MissionBoard.new()
 	board._rebuild()
 	board._set_tab("shop")
-	var ids: Array = Sects.shop_items(gs.player, data()).map(func(e: Dictionary) -> String: return String(e["item_id"]))
+	var ids: Array = MissionBoard.shop_ids(gs.player, data())  # WU-742: rows up to one rank ahead
 	var buttons := board.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return ids.has(String(b.name)))
 	assert_eq(buttons.size(), ids.size())
 	assert_eq(board._selected, "qi_gathering_pill", "first affordable item is preselected")
@@ -623,3 +625,29 @@ func test_treasury_faster_method_sets_main() -> void:
 	assert_eq(Techniques.main_method(c, data()), "azure_cloud_heart_sutra")
 	board.free()
 	_root().get_node("GameState").end_session()
+
+
+## WU-742: the treasury lists rows up to one rank above yours; the next rank's rows come last, greyed and labelled.
+func test_shop_ids_show_next_rank_rows_only() -> void:
+	var c := _disciple()
+	c.spiritual_roots = {}
+	var ids := MissionBoard.shop_ids(c, data())
+	assert_true(ids.has("qi_gathering_pill"))
+	assert_true(ids.has("manual_azure_cloud_heart"), "rank 1 row shown to a rank-0 member")
+	assert_false(ids.has("azure_guard_robe"), "rank 2 rows stay hidden")
+	var last_now := -1
+	var first_ahead := ids.size()
+	for i in ids.size():
+		var min_rank := int(Sects.shop_entry(c, data(), ids[i]).get("min_rank", 0))
+		if min_rank == 0:
+			last_now = i
+		else:
+			first_ahead = mini(first_ahead, i)
+	assert_true(last_now < first_ahead, "claimable rows come first")
+	assert_eq(ids[first_ahead], "manual_azure_cloud_heart", "the faster method leads the next rank's rows")
+	assert_eq(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart"), "Manual: Azure Cloud Heart Sutra (700) (qi x1.6, yours x1.0) - Rank 1 (Inner Disciple)")
+	assert_true(Sects.check_purchase(c, data(), "manual_azure_cloud_heart") != "")
+	c.sect["rank"] = 1
+	assert_true(MissionBoard.shop_ids(c, data()).has("azure_guard_robe"))
+	assert_false(MissionBoard.shop_ids(c, data()).has("recipe_heaven_earth_spirit_array"))
+	assert_false(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart").contains("Rank 1 ("))
