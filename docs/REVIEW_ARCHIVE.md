@@ -3599,3 +3599,15 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     assert). SIM-187/189/190 skipped their first_hour/balance checks; C-517 refreshed the baseline. GFX renders not
     re-viewed by me.
   - Filed: nothing new.
+- 2026-12-18 (reviewer, 3rd run): reviewed 4b354275..88e29c03 (GFX-447, SIM-191, SIM-192, SIM-193, C-518, WU-734,
+  GFX-450, SIM-195, GFX-451, SIM-197, WU-736, SIM-198; [PLAN]/[REVIEW] skipped). Main green (5887 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-447/450 recolour pack sheets); no SAVE_VERSION change.
+  - Checked: SIM-191's strike verbs are text only (hash, no rng); the duel stage reads hits from the trace, and the
+    report's new tint rule matches only foe lines ("(You: " appears only there and in the opening line, which starts "You").
+    SIM-193/WU-734 judge "for you" at today's buy prices; unaffordable upgrades fall below other useful rows.
+    SIM-198's action_key trims place/days/reason; a 1-word key only matches exactly. GFX-451's cluster loop always advances x.
+  - Fixed: SIM-197's fair_from_suffix cache keyed on the rating but not on fight_floor, so after artifact lives dropped
+    to LOW_ARTIFACT_LIVES (floor 0.9) a board kept the 0.7-floor "fair at" stage. Key now includes the floor; test added.
+  - Notes (not filed): C-518 skipped `balance.sh --check` (more in-season beasts may move the economy sim); SIM-197's
+    bounty/mission shots not re-rendered. GFX renders not re-viewed by me.
+  - Filed: nothing new.
