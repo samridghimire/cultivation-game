@@ -252,6 +252,8 @@ static var artifact_log: Array[Dictionary] = []
 ## month. trial_report (implied by body_art) records per seed the day the art was learned and the Core Disciple trial
 ## odds the first month a trial is open: body_art_log[seed] = {"learned": day or -1, "odds": float, "month": int}.
 static var body_art := false
+## SIM-202: --season-hunt makes the hints player take the in-season roamer here (double spoils) every week its win chance is 0.7+.
+static var season_hunt := false
 static var trial_report := false
 static var body_art_log := {}
 static var far_qi_day := -1  # QA-151: day the current seed arrived at the far spot, -1 before
@@ -272,7 +274,7 @@ static var _memo := {}
 
 
 static func play_cached(gs: Node, clock: Node, seed_value: int, months: int, curious: bool = false, no_help: bool = false, wait_for_pill: int = 0) -> Dictionary:
-	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, start_realm, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, sect_method, stay_rogue, body_art, trial_report, sect_report, core_report, activity_report, qi_probe]
+	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, start_realm, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, sect_method, stay_rogue, body_art, season_hunt, trial_report, sect_report, core_report, activity_report, qi_probe]
 	if not _memo.has(key):
 		_memo[key] = play(gs, clock, seed_value, months, curious, Callable(), no_help, wait_for_pill)
 		gs.end_session()
@@ -2595,6 +2597,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			if body_art:
 				_body_art_month(gs, c, day)
 			day = gs.get_node("/root/GameClock").total_days
+		if season_hunt and c.alive:
+			_season_roamer_week(gs, c)
 		# SIM-079: the delve comes before the season/friend passes, which can take 90+ days and eat the realm's 60-day window.
 		if hints_policy and c.alive and not c.techniques.is_empty():
 			_delve_month(gs, c)
@@ -4562,3 +4566,16 @@ static func _trace_friend_week(gs: Node, c: CharacterData, day: int, acted: Stri
 	for line: String in _next_steps(gs, c, day).slice(0, 5):
 		top.append(line.substr(0, 60))
 	print("  day %4d | %s favor %d | birthday in %d | liked in bag %s | acted %s (%s)\n           top5: %s" % [day, best, int(gs.npc_favor[best]), Folk.days_to_birthday(npc, gs.data, day) if npc != null else -1, liked, acted if acted != "" else "(idle)", acted_line.substr(0, 50), " | ".join(top)])
+
+
+## SIM-202: fights every in-season roamer standing here whose win chance is 0.7 or better (once each: engage_roamer downs the slot).
+static func _season_roamer_week(gs: Node, c: CharacterData) -> void:
+	var day: int = gs.get_node("/root/GameClock").total_days
+	for r: Dictionary in gs.roamers_here():
+		if not c.alive:
+			return
+		var id := String(r["enemy"])
+		if int(r["slot"]) >= Wildlife.BOUNTY_SLOT or not gs.data.enemies.has(id) or not Wildlife.in_season_now(gs.data, gs.current_region, id, day):
+			continue
+		if Combat.win_chance(c, gs.data, gs.data.enemies[id]) >= 0.7:
+			gs.engage_roamer(int(r["slot"]))

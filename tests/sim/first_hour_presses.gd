@@ -2,7 +2,7 @@ extends SceneTree
 ## SIM-017: the first hour measured in menu presses. The hints player (tests/sim/first_hour.gd) counts the presses of every
 ## action it takes (PRESS_COST: open + choose + confirm, plus travel); this prints, per milestone, the median and worst of N
 ## seeds for presses and in-game days. A milestone held at day 0 counts as 0. "never" = not reached in the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones] [--week-trace] [--foundation-snapshot] [--practise] [--body-art] [--pelts]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/first_hour_presses.gd -- [seeds] [months] [--trace=<seed>] [--empty-stretches] [--rogue] [--stones] [--week-trace] [--foundation-snapshot] [--practise] [--body-art] [--pelts] [--season-hunt]
 ## SIM-200: --practise makes the hints player follow the practise hint (FirstHour.practise_hint); --body-art makes it learn a body art
 ## (FirstHour.body_art). With either flag the SNAP line also shows the main method, its qi rate and the days spent practising.
 ## SIM-023: --start=<region_id> plays from that region; --starts=a,b,c prints one table per start (the baseline's "first hour in every start").
@@ -30,6 +30,7 @@ func _run() -> void:
 	FirstHour.record_weeks = args.has("--week-trace")  # SIM-162: print every week (day, region, act, card line, top hint)
 	FirstHour.practise_hint = args.has("--practise")  # SIM-200
 	FirstHour.body_art = args.has("--body-art")  # SIM-200
+	FirstHour.season_hunt = args.has("--season-hunt")  # SIM-202
 	FirstHour.stay_rogue = args.has("--rogue")  # SIM-118: the hints player never joins a sect
 	for a in args:
 		if a.begins_with("--days="):

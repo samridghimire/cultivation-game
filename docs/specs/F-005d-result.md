@@ -90,3 +90,16 @@ Follow-ups: (1) If the owner wants Core "before ~80" to stay for the lucky quart
 - For the owner's GUIDE-135 question: an uncapped hint costs the "Core before ~80" rule only for a lucky quarter (median 85), while a 2-a-month cap keeps the median at ~98. A cap of 4 a month would sit between; not run.
 
 Follow-ups: a cap of 4 a month, if the owner wants a middle row.
+
+## QA-283 (3 seeds), with a 4-a-month pill cap (SIM-202)
+
+Same command with a 9th argument of 4 (`simulate_life.gd -- 100 1.0 <seed> real 0 x <contribution> 4 4`, seeds 1-3, 100 lives). Core/Nascent are the mean of the three seeds' median ages.
+
+| Contribution a year | Pill cap | Core median age | Nascent median age | Qi from pills (to Nascent) | Old-age deaths per 100 |
+|---|---|---|---|---|---|
+| 600 | 4 a month | 94 (99/92/90) | 313 (326/290/323) | 2.0% | 8 |
+| 1400 | 4 a month | 88 (85/87/91) | 306 (324/292/302) | 2.4% | 9 |
+
+- At 600 a year the cap of 4 does not bind (48 pills a year cost more than 600 contribution buys), so the row equals the uncapped one (93 / 313). At 1400 it barely binds: Core 88 vs 85 uncapped vs 98 at 2 a month; Nascent 306 vs 286 vs 309.
+- Core medians for a 1400-a-year member: no cap 85, 4 a month 88, 2 a month 98 (0 contribution: 99). A 4-a-month hint keeps about 3 of the 14 years the uncapped treasury would save; 2 a month keeps none.
+

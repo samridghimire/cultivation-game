@@ -231,3 +231,15 @@ Fixes: `sect_work_hint` now falls back to the cheapest unaffordable row of the l
 | df9a0be4 | 10/10 | 52 / 5 / 0 | 0 | 352 | 39 |
 
 The two outputs are line-for-line identical: the hints player's first-year choices do not change with the "Easy fight: ... double pelts this <season>" wording, so the hint costs no deaths or injuries (0 of 10 either way) and also earns nothing measurable in the sim. A human who reads the line may still take the fight; the sim player already fought whichever beast its chances listed. Follow-up: none for safety; if the owner wants the season beast to be a real income lever, the sim needs a policy that prefers it (not built).
+
+## SIM-202: a policy that takes the season beast
+
+`first_hour_presses.gd -- 10 12 --pelts --season-hunt` (new flag: every week the hints player fights each in-season roamer standing in its region when its win chance is 0.7+), seeds 1-10, 12 months, against the same command without the flag:
+
+| Policy | Alive | Fights won / lost | Injuries | Stones, sum of 10 seeds | Pelts held, sum |
+|---|---|---|---|---|---|
+| default | 10/10 | 60 / 4 | 0 | 442 | 40 |
+| --season-hunt | 10/10 | 144 / 6 | 0 | 704 | 109 |
+
+Taking the season roamer every week lifts month-12 stones by 59% (442 -> 704) and pelts held 2.7x, with no deaths or injuries (6 lost fights vs 4). Seeds that were broke stay broke (seeds 4, 5, 8: 6/4/4 stones), so it helps most where fights are already reachable. Doubling is part of the spoils, so stones come mostly from the extra fights, not only the 2x.
+
