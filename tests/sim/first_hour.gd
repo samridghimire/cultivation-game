@@ -4152,6 +4152,22 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		return _buy_needed_items(gs, c, done, line, day)
 	if line.begins_with("Good for fishing") and not Guidance.first_goals(c, gs.data, gs.world_flags)[3]["done"]:
 		return _act_on_hint(gs, c, done, "Goal: Catch a fish", day)
+	if (line.begins_with("Your sect treasury hands out the ") and line.contains("Claim it at the sect treasury")) or line.begins_with("You hold the ") and line.contains(" manual: learn it"):
+		# SIM-205: claim the treasury's faster method, read it and make it the main method.
+		var offer := Guidance.sect_method_offer(c, gs.data)
+		if offer.is_empty():
+			return ""
+		var m_id := String(offer["item_id"])
+		if c.item_count(m_id) == 0:
+			gs.buy_with_contribution(m_id)
+			if c.item_count(m_id) > 0:
+				treasury_claims.append({"day": gs.get_node("/root/GameClock").total_days, "item": m_id})
+		if c.item_count(m_id) > 0:
+			gs.use_item(m_id)
+		if Techniques.knows(c, String(offer["tech_id"])):
+			gs.set_main_method(String(offer["tech_id"]))
+			return "treasury"
+		return ""
 	if line.begins_with("Claim the ") and line.contains(" from the sect treasury") and not c.is_rogue():
 		# SIM-163: the SIM-156 claim line names the item; claim it through the call the treasury screen uses.
 		for entry: Dictionary in Sects.shop_items(c, gs.data):

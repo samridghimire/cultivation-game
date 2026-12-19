@@ -1484,6 +1484,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.append(year_end_line)
 	var thin := thin_defence_hint(c, data, region_id, flags)
 	var method_offer := sect_method_hint(c, data)
+	var method_ahead := sect_method_ahead_hint(c, data) if method_offer == "" else ""  # SIM-205
 	# GUIDE-196: a claimable method that nearly doubles qi leads the thin-defence line.
 	var method_leads := method_offer != "" and _method_offer_leads(c, data)
 	if method_leads:
@@ -1492,6 +1493,8 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.append(thin)
 	if method_offer != "" and not method_leads:
 		out.append(method_offer)
+	if method_ahead != "":
+		out.append(method_ahead)
 	var art_lag := art_lag_hint(c, data)  # SIM-199: above friend, easy-fight and season lines
 	# SIM-207: only in even weeks; in odd weeks it waits below the season and friend lines (never dropped).
 	var art_lag_later := art_lag != "" and today >= 0 and art_lag_odd_week(today)
@@ -1567,6 +1570,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if treasury_claim != "" and not out.has(treasury_claim):
 		out.append(treasury_claim)
 	var sect_work := sect_work_hint(c, data, flags, region_id, today, people, favor)  # SIM-170
+	# SIM-205: the method line already names the manual a next-rank mission line would; one line only.
+	if method_ahead != "" and sect_work != "" and sect_work.contains(String(data.items[String(sect_method_ahead(c, data)["item_id"])].get("name", ""))):
+		sect_work = ""
 	if sect_work != "" and not out.has(sect_work):
 		out.append(sect_work)
 	var omen_hint := almanac_hint(c, data, flags, region_id, today, people, favor)
@@ -2543,6 +2549,35 @@ static func sect_method_offer(c: CharacterData, data: GameData) -> Dictionary:
 		if best.is_empty() or rate > float(best["rate"]) or (is_equal_approx(rate, float(best["rate"])) and (cost < int(best["cost"]) or (cost == int(best["cost"]) and item_id < String(best["item_id"])))):
 			best = {"item_id": item_id, "tech_id": tech_id, "cost": cost, "rate": rate, "current": Techniques.method_rate(c, data), "held": held}
 	return best
+
+
+## SIM-205: {item_id, tech_id, cost, rate, current, rank, rank_name} of the best faster method manual the treasury sells
+## exactly one rank above `c`'s, not held and not known; {} for rogues, when sect_method_offer already speaks, or without one.
+static func sect_method_ahead(c: CharacterData, data: GameData) -> Dictionary:
+	if c.is_rogue() or not data.sects.has(String(c.sect.get("id", ""))) or not sect_method_offer(c, data).is_empty():
+		return {}
+	var sect: SectDef = data.sects[String(c.sect["id"])]
+	var best := {}
+	for entry: Dictionary in Sects.shop_items(c, data):
+		var item_id := String(entry["item_id"])
+		var tech_id := Items.manual_technique(data, item_id)
+		if tech_id == "" or int(entry.get("min_rank", 0)) != int(c.sect["rank"]) + 1 or c.item_count(item_id) > 0:
+			continue
+		if Techniques.knows(c, tech_id) or not Techniques.is_faster_method(c, data, tech_id):
+			continue
+		var cost := int(entry["contribution"])
+		var rate := Techniques.method_rate_of(c, data, tech_id)
+		if best.is_empty() or rate > float(best["rate"]) or (is_equal_approx(rate, float(best["rate"])) and (cost < int(best["cost"]) or (cost == int(best["cost"]) and item_id < String(best["item_id"])))):
+			best = {"item_id": item_id, "tech_id": tech_id, "cost": cost, "rate": rate, "current": Techniques.method_rate(c, data), "rank": int(entry["min_rank"]), "rank_name": sect.rank_name(int(entry["min_rank"]))}
+	return best
+
+
+## SIM-205: "At Rank 1 (Inner Disciple) the treasury hands out the Azure Cloud Heart Sutra (qi x1.3, yours x1.0) for 700 contribution."
+static func sect_method_ahead_hint(c: CharacterData, data: GameData) -> String:
+	var a := sect_method_ahead(c, data)
+	if a.is_empty():
+		return ""
+	return "At Rank %d (%s) the treasury hands out the %s (qi x%s, yours x%s) for %d contribution." % [int(a["rank"]), a["rank_name"], String(data.techniques[a["tech_id"]].name), String.num(float(a["rate"]), 1), String.num(float(a["current"]), 1), int(a["cost"])]
 
 
 ## GUIDE-196: true when the treasury method can be claimed (or is held) and gathers qi at 1.5x or more of `c`'s own.

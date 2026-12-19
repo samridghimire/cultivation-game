@@ -52,3 +52,11 @@ All 10 seeds hold Common Qi Gathering (x1.00) at Foundation. 8 of 10 are still r
 the 2 rank-1 seeds are offered it (x1.90, 700 contribution, with 6895-8845 contribution banked) and the hints player does not claim it.
 The offer is not missing from the Next-steps order (it already leads when affordable at 1.5x or more, above season tasks), so no reorder was made.
 The screens character now holds the Azure Cloud Heart Sutra as its main method.
+
+## SIM-205 (sect method waits at the next rank)
+
+`first_hour_presses.gd -- 10 48 --foundation-snapshot` after the change (9 of 10 seeds reach Foundation): 8 seeds rank 0
+and 1 seed rank 1 at Foundation; seeds holding a sect method at Foundation: 0/9 (before: 0/9, SIM-203). The hint
+("At Rank 1 (Inner Disciple) the treasury hands out ...") now shows to rank-0 members, but rank 0 is the blocker (700
+contribution plus rank-1 requirements, see SIM-210); the one rank-1 seed had no offer (contribution short). The hints
+player now claims, reads and sets a treasury method when the offer line is claimable.

@@ -2053,6 +2053,34 @@ func test_sect_method_hint() -> void:
 	assert_true(short.contains("you have 600") and not short.contains("Learn it"), short)
 
 
+func test_sect_method_ahead_hint() -> void:
+	var d := data()
+	var c := _method_member(0, 100, "")
+	var rate := String.num(Techniques.method_rate_of(c, d, "azure_cloud_heart_sutra"), 1)
+	var rank_name: String = d.sects["azure_cloud_sect"].rank_name(1)
+	var want := "At Rank 1 (%s) the treasury hands out the Azure Cloud Heart Sutra (qi x%s, yours x1.0) for 700 contribution." % [rank_name, rate]
+	assert_eq(Guidance.sect_method_ahead_hint(c, d), want)
+	assert_true(Guidance.hints(c, d, 1.0, 20).has(want))
+	# rank 1 with the balance: the offer speaks instead
+	var r1 := _method_member(1, 2000, "foundation_establishment_pill")
+	assert_true(Guidance.sect_method_ahead(r1, d).is_empty())
+	assert_eq(Guidance.sect_method_ahead_hint(r1, d), "")
+	# held manual or known art: nothing
+	var held := _method_member(0, 100, "")
+	held.add_item(String(Guidance.sect_method_ahead(held, d)["item_id"]), 1)
+	assert_eq(Guidance.sect_method_ahead_hint(held, d), "")
+	var known := _method_member(0, 100, "")
+	known.techniques["azure_cloud_heart_sutra"] = {"level": 1, "xp": 0}
+	assert_eq(Guidance.sect_method_ahead_hint(known, d), "")
+	assert_eq(Guidance.sect_method_ahead_hint(CharacterData.new(), d), "")
+	# one line names the manual
+	var n := 0
+	for line in Guidance.hints(c, d, 1.0, 20):
+		if line.contains("Azure Cloud Heart Sutra"):
+			n += 1
+	assert_true(n <= 1)
+
+
 func _foundation_method_member(contribution: int) -> CharacterData:
 	var c := _method_member(1, contribution, "foundation_establishment_pill")
 	c.realm_index = Guidance.THIN_DEFENCE_REALM
@@ -4965,7 +4993,7 @@ func test_hint_actions_fit_headline() -> void:
 	lines.append_array(Guidance.hints(c, d, 1.0, 20, {}, {}, "qingshi_village"))
 	var checked := 0
 	for line: String in lines:
-		if line == "" or line.begins_with("As a rogue cultivator") or line.begins_with("Join "):  # the sect list is the action; not one of the canonical states
+		if line == "" or line.begins_with("As a rogue cultivator") or line.begins_with("Join ") or line.begins_with("At Rank "):  # SIM-205: a rank-ahead lead-in names the rank first; the sect list is the action; not one of the canonical states
 			continue
 		checked += 1
 		assert_true(_clause_end(line) < Guidance.HEADLINE_CHARS, "first clause ends at %d: %s" % [_clause_end(line), line])
