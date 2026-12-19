@@ -3,22 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: aa5f1d21
+Last reviewed commit: 5f6dcdfd
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-18 (reviewer, 2nd run): reviewed d1793dab..4b354275 (QA-283, GFX-445, SIM-187, SIM-188, WU-733, GFX-446,
-  SIM-189, GFX-448, C-517, SIM-190, GFX-449; [PLAN]/[REVIEW] skipped). Main green (5869 passed). No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets (GFX-448/449 map existing pack sheets in sprites.json); no SAVE_VERSION change.
-  - Checked: SIM-187's season-only roamer may push the list past FAIR_FIGHTS_MAX, but _keep_trial trims it; "walkup" now
-    keys on days == 0 since the in-season short text no longer ends "roams here". SIM-189's hall names have no leading
-    "the". SIM-190's lever only runs when every hunt is Deadly and skips cursed gear. GFX-446's folk keep-clear points
-    and GFX-448's foe looks are world/UI only. WU-733's pane_overflows reads the scroll's content child.
-  - Fixed: C-517 moved the marsh wolf bounty to the new gaunt_blood_wolf, which no beast listed, so a Beast Tamer could
-    no longer tame the bounty wolf. Added it to blood_eyed_wolf's also_enemies (like young_mist_wolf) with a test.
-  - Notes (not filed): SIM-190's test_already_suitable_gives_nothing asserts only when no bounty is Deadly (may never
-    assert). SIM-187/189/190 skipped their first_hour/balance checks; C-517 refreshed the baseline. GFX renders not
-    re-viewed by me.
-  - Filed: nothing new.
 - 2026-12-18 (reviewer, 3rd run): reviewed 4b354275..88e29c03 (GFX-447, SIM-191, SIM-192, SIM-193, C-518, WU-734,
   GFX-450, SIM-195, GFX-451, SIM-197, WU-736, SIM-198; [PLAN]/[REVIEW] skipped). Main green (5887 passed). No
   BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-447/450 recolour pack sheets); no SAVE_VERSION change.
@@ -72,4 +59,20 @@ Last reviewed commit: aa5f1d21
     refresh noted unexplained drift. Planner should schedule a baseline check/refresh.
   - Notes (not filed): SIM-207 puts the SIM-201 armour line above the art-lag line in odd weeks (harmless order
     change). SIM-212 skipped its GameState test and HUD shot; GFX-457/WU-743 skipped shots. GFX renders not re-viewed.
+  - Fixed/Filed: nothing.
+- 2026-12-19 (reviewer, 3rd run): reviewed aa5f1d21..5f6dcdfd (SIM-211, GFX-460, SIM-213, SIM-205, WU-744, C-524,
+  SIM-214, WU-742, SIM-216, GFX-462, SIM-215, WU-746, C-525; [PLAN]/[REVIEW] skipped). Main green (5940 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-462 recolours the existing Villager3 sheet); no
+  SAVE_VERSION change.
+  - Checked: C-524's pick (day*7 + hash(id)) mod 2/3/4 cycles through every variant; defeat_lines validated (2-4,
+    <=120). SIM-211's forecast_told only skips today's omen when yesterday's log forecast named the same kind.
+    SIM-205's ahead line only when sect_method_offer is silent, and it dedups the next-rank mission line by manual name.
+    SIM-216's sect_goals default today is now -1 (month only); the journal screen's caller is rank>=1 only, so it never
+    shows the contest row. WU-742's locked next-rank rows are still gated by Sects.check_purchase. GFX-462 only swaps a
+    foe whose sheet path and recolor both equal the player's. WU-746's 1100 px panel fits 1280x800.
+  - Balance: SIM-215 refreshed the baseline, but SIM-216 (new goal clause the hints player acts on) landed just before
+    it and skipped `balance.sh --check`; whether SIM-215's run included it is unclear. Planner to confirm.
+  - Notes (not filed): GFX-460's trunk source rect uses an absolute x=12 (assumes the 32 px broadleaf tile). SIM-205's
+    hints() calls sect_method_ahead twice per call. SIM-214 found the spiteful rival path loses 164/167 bouts (in its
+    Follow-ups). WU-742 took no treasury shots. GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
