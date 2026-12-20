@@ -3,23 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 42018461
+Last reviewed commit: 5b8d32a2
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-19 (reviewer, 2nd run): reviewed 3b31c6d2..aa5f1d21 (SIM-208, WU-741, SIM-207, GFX-457, WU-740, C-520,
-  SIM-204, SIM-212, WU-743, GFX-459; [PLAN]/[REVIEW] skipped). Main green (5923 passed). No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets; no SAVE_VERSION change.
-  - Checked: SIM-207's late art-lag append sits in the `today >= 0` block, but art_lag_later needs today >= 0, so the
-    line is never dropped. SIM-208's outing entries carry first_day; only the two eves post. GFX-457's explicit look
-    now beats the word filter; beast/undead tags still win. SIM-212's estimate is UI-side (reads Cultivation +
-    GameClock) and falls back to meditation when the recent pace is <10% shorter. WU-743's with_where keeps
-    Guidance.with_road_days' behaviour (a parenthesised clause never ended in the region name before either).
-    WU-743's dark bar ink over ACCENT/danger fills reads fine (~4:1 on the red).
-  - Balance: SIM-204 triples practice xp per day (a formula change) and skipped `balance.sh --check`; SIM-208's
-    refresh noted unexplained drift. Planner should schedule a baseline check/refresh.
-  - Notes (not filed): SIM-207 puts the SIM-201 armour line above the art-lag line in odd weeks (harmless order
-    change). SIM-212 skipped its GameState test and HUD shot; GFX-457/WU-743 skipped shots. GFX renders not re-viewed.
-  - Fixed/Filed: nothing.
 - 2026-12-19 (reviewer, 3rd run): reviewed aa5f1d21..5f6dcdfd (SIM-211, GFX-460, SIM-213, SIM-205, WU-744, C-524,
   SIM-214, WU-742, SIM-216, GFX-462, SIM-215, WU-746, C-525; [PLAN]/[REVIEW] skipped). Main green (5940 passed). No
   BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-462 recolours the existing Villager3 sheet); no
@@ -84,4 +70,22 @@ Last reviewed commit: 42018461
     test_one_mission_line_per_card passes vacuously if neither line shows. SIM-219 says its log-noise target
     (<= 0.4) is not met; SIM-226 reports an unexplained Foundation regression (SIM-229 is filed for it). WU-751/WU-752
     owe a mission_board shot (WU-750 added the shot case). GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.
+- 2026-12-20 (reviewer, 3rd run): reviewed 42018461..5b8d32a2 (SIM-222, SIM-228, C-531, WU-749, GFX-470, GFX-469,
+  SIM-229, SIM-232, WU-754, WU-755, SIM-237, C-532; [PLAN]/[REVIEW] skipped). Main green (5967 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-470 uses the already-tracked Ninja Adventure
+  Monster/Spirit sheet, CC0); no SAVE_VERSION change.
+  - Checked: SIM-237's pace_text uses Calendar.format_rough like the HUD; the in-function `pace_text` local that would
+    shadow the new static is gone; the "cultivating at" branch's yr-abbreviation leaves months/days alone.
+    SIM-232's _market_seen is reset on new session and load (not saved, like _forecast_seen); the calendar still
+    lists every market. WU-755's re-spread trigger compares occupied_rects each frame; the banner fades via modulate
+    (rect fixed), so it does not re-spread every frame; _spread_on_screen always refreshes _hud_sig.
+    WU-749 adds label_bands to relief forbid and gate keep-outs to forage. GFX-470 falls back to the generated figure
+    when the sheet is missing. SIM-222/228/229 are sim/test-only. C-531/C-532 are text, validated by GameData.
+  - Notes (not filed): GFX-469 loosened test_scenery's jetty-to-land-end distance 24 -> 40 px to fit the moved jetty.
+    SIM-232's market key is the entry text, which carries a regular's wanted phrase, so a regular can see the same
+    stall twice in 14 days when the wanted item changes. A 1-year pace now reads "~12 months" (format_rough, same as
+    the HUD). WU-755's _hud_world_rects go stale between spreads while the camera walks (5 spreads/s). WU-749 and
+    WU-755 left shots unopened (in their Follow-ups). SIM-232's log-noise target (<= 0.4) is still not met.
+    GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.

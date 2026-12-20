@@ -3639,3 +3639,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Balance: C-523 skipped `balance.sh --check` (new rival encounters shift the curious-policy RNG); planner to schedule.
   - Notes (not filed): WU-738, SIM-206 took no shots. GFX renders not re-viewed by me.
   - Filed: nothing new.
+- 2026-12-19 (reviewer, 2nd run): reviewed 3b31c6d2..aa5f1d21 (SIM-208, WU-741, SIM-207, GFX-457, WU-740, C-520,
+  SIM-204, SIM-212, WU-743, GFX-459; [PLAN]/[REVIEW] skipped). Main green (5923 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: SIM-207's late art-lag append sits in the `today >= 0` block, but art_lag_later needs today >= 0, so the
+    line is never dropped. SIM-208's outing entries carry first_day; only the two eves post. GFX-457's explicit look
+    now beats the word filter; beast/undead tags still win. SIM-212's estimate is UI-side (reads Cultivation +
+    GameClock) and falls back to meditation when the recent pace is <10% shorter. WU-743's with_where keeps
+    Guidance.with_road_days' behaviour (a parenthesised clause never ended in the region name before either).
+    WU-743's dark bar ink over ACCENT/danger fills reads fine (~4:1 on the red).
+  - Balance: SIM-204 triples practice xp per day (a formula change) and skipped `balance.sh --check`; SIM-208's
+    refresh noted unexplained drift. Planner should schedule a baseline check/refresh.
+  - Notes (not filed): SIM-207 puts the SIM-201 armour line above the art-lag line in odd weeks (harmless order
+    change). SIM-212 skipped its GameState test and HUD shot; GFX-457/WU-743 skipped shots. GFX renders not re-viewed.
+  - Fixed/Filed: nothing.
