@@ -1278,3 +1278,15 @@ func test_loss_cost_respects_realm_and_spar() -> void:
 	assert_eq(Combat.loss_cost(c, d, {})["injury"], "broken_bones")
 	assert_eq(Combat.loss_cost(c, d, {"spar": true})["stones"], 0)
 	assert_eq(Combat.loss_cost_text(c, d, {"spar": true, "friendly": true}), "")
+
+
+## SIM-241: the loss line states the real injury chance (fortune lowers it), and drops "in 100" at a sure injury.
+func test_loss_text_gives_injury_chance() -> void:
+	var d := data()
+	var c := new_character()
+	c.add_item("spirit_stone", 15 - c.item_count("spirit_stone"))
+	assert_eq(Combat.loss_cost_text(c, d, {}), "a loss: -3 stones, injured ~60 days")
+	c.attributes["fortune"] = int(c.attributes.get("fortune", 10)) + 10
+	var pct := roundi(Injuries.chance(c, d, "combat_defeat") * 100)
+	assert_true(pct < 100 and pct > 0)
+	assert_eq(Combat.loss_cost_text(c, d, {}), "a loss: -3 stones, %d in 100 injured ~60 days" % pct)

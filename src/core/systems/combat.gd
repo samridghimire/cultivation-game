@@ -451,7 +451,8 @@ static func loss_cost_text(c: CharacterData, data: GameData, enemy: Dictionary) 
 	if int(cost["stones"]) > 0:
 		parts.append("-%d %s" % [cost["stones"], "stone" if int(cost["stones"]) == 1 else "stones"])
 	if int(cost["days"]) > 0:
-		parts.append("injured ~%d days" % cost["days"])
+		var pct := roundi(Injuries.chance(c, data, "combat_defeat") * 100)  # SIM-241: the real chance, not the worst case
+		parts.append("%sinjured ~%d days" % ["" if pct >= 100 else "%d in 100 " % maxi(pct, 1), cost["days"]])
 	return "a loss: " + ", ".join(parts) if not parts.is_empty() else ""
 
 
