@@ -192,6 +192,14 @@ func label_color() -> Color:
 	return Color.WHITE
 
 
+## GFX-475: the label baseline in local space before offsets. Places put the plate above their top edge; a stall's
+## art stands taller than its place rect, so a stall's plate hangs under the counter (its bottom edge) instead.
+func label_base_y() -> float:
+	if is_stall():
+		return size.y / 2.0 + 8.0 + label_text_size(label_text()).y * 0.8
+	return -size.y / 2.0 - 8.0
+
+
 ## The rect the name label covers, in the parent's coordinates (for overlap checks).
 func label_rect(text: String = "") -> Rect2:
 	if text == "":
@@ -199,7 +207,7 @@ func label_rect(text: String = "") -> Rect2:
 	var sz := label_text_size(text)
 	var w := sz.x
 	var h := sz.y
-	return Rect2(position + Vector2(-w / 2.0, -size.y / 2.0 - 8.0 - h * 0.8) + label_offset, Vector2(w, h))
+	return Rect2(position + Vector2(-w / 2.0, label_base_y() - h * 0.8) + label_offset, Vector2(w, h))
 
 
 ## PERF-019: measured label text sizes by string; shaping a string is the slow part of every label pass.
@@ -487,7 +495,7 @@ func drawn_label_rect(view: Rect2) -> Rect2:
 	rect.position.y += screen_lift
 	if shows_badge():
 		# The "!" badge sits above the label: a 20px circle centered on it, 14px over the baseline.
-		var base := position.y - size.y / 2.0 - 8.0 + label_offset.y + screen_lift
+		var base := position.y + label_base_y() + label_offset.y + screen_lift
 		var badge := Rect2(rect.position.x + rect.size.x / 2.0 - 10.0, base - 34.0, 20.0, 20.0)
 		rect = rect.merge(badge)
 	return rect
@@ -1211,7 +1219,7 @@ func _draw_label() -> void:
 		return
 	if shows_badge() and not badge_in_strip():
 		# A gold badge with a dark "!" above the label.
-		var center := Vector2(left + text_width / 2.0, -size.y / 2.0 - 8.0 + label_offset.y + screen_lift - LABEL_FONT_SIZE - 10.0)
+		var center := Vector2(left + text_width / 2.0, label_base_y() + label_offset.y + screen_lift - LABEL_FONT_SIZE - 10.0)
 		_label_node.draw_circle(center, 10.0, UIStyle.ACCENT)
 		_label_node.draw_arc(center, 10.0, 0.0, TAU, 24, Color(0.1, 0.08, 0.04), 1.5)
 		var mw := font.get_string_size("!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
@@ -1221,7 +1229,7 @@ func _draw_label() -> void:
 	var fade := minf(label_fade, PLACE_FAR_ALPHA) if label_covered else label_fade
 	if fade <= 0.0:
 		return
-	var at := Vector2(left, -size.y / 2.0 - 8.0 + label_offset.y + screen_lift)
+	var at := Vector2(left, label_base_y() + label_offset.y + screen_lift)
 	var paint := label_paint(fade, label_color())
 	# WU-549: one rule everywhere: every name gets the soft dark plate, whatever the ground.
 	var h := font.get_height(LABEL_FONT_SIZE)
