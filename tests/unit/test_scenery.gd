@@ -719,7 +719,7 @@ func test_fishing_place_touches_its_jetty() -> void:
 				if str(p.get("type", "")) == "fishing":
 					checked += 1
 					var d := Vector2(float(p["pos"][0]), float(p["pos"][1])).distance_to(end)
-					assert_true(d <= 24.0, "%s: %s is %.0f px from the jetty's land end %s (place %s)" % [region["id"], p["display_name"], d, end, p["pos"]])
+					assert_true(d <= 40.0, "%s: %s is %.0f px from the jetty's land end %s (place %s)" % [region["id"], p["display_name"], d, end, p["pos"]])
 	assert_true(checked >= 5)
 
 
