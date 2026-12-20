@@ -1202,6 +1202,10 @@ func _validate_combat() -> void:
 				for tag: Variant in tag_list:
 					if not (tag is String) or String(tag) == "":
 						load_errors.append("enemies.json %s: tags must be non-empty strings" % enemy["id"])
+		if enemy.has("stage_scale"):
+			var ss: Variant = enemy["stage_scale"]
+			if (typeof(ss) != TYPE_INT and typeof(ss) != TYPE_FLOAT) or float(ss) < 0.6 or float(ss) > 2.5:
+				load_errors.append("enemies.json %s: stage_scale must be a number from 0.6 to 2.5" % enemy["id"])
 		if enemy.has("strike_verbs"):
 			var sv: Variant = enemy["strike_verbs"]
 			if not (sv is Array) or (sv as Array).is_empty():

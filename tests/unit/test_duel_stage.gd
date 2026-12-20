@@ -400,6 +400,17 @@ func test_beast_size_classes() -> void:
 	assert_true(DuelStage.beast_zoom("wild_boar", "mortal") > 3.0)
 
 
+## GFX-472: size rule from tags and ids, stage_scale overrides, persons untouched.
+func test_stage_size_rule() -> void:
+	assert_eq(DuelStage.stage_size_rule("wild_boar", ["beast"]), 1.4)
+	assert_eq(DuelStage.stage_size_rule("mist_wolf", ["beast"]), 1.4)
+	assert_eq(DuelStage.stage_size_rule("ridge_crow_flock", ["beast"]), 1.0)
+	assert_eq(DuelStage.stage_size_rule("bog_leech_swarm", ["beast"]), 1.0)
+	assert_eq(DuelStage.stage_size_rule("x", ["beast", "great_beast"]), 1.9)
+	assert_eq(DuelStage.stage_size_rule("wild_boar", ["beast"], 2.0), 2.0)
+	assert_eq(DuelStage.stage_size_rule("rogue", ["cultivator"]), 1.0)
+
+
 ## WU-561: a defeated fighter's shadow sits under the lying body, person or beast.
 func test_shadow_follows_fallen_body() -> void:
 	var st := DuelStage.new()
@@ -462,7 +473,7 @@ func test_person_and_beast_share_a_scale() -> void:
 	var p := _drawn_h(st, 0)
 	var b := _drawn_h(st, 1)
 	assert_true(p >= 56.0 and p <= 72.0, "player %s" % p)
-	assert_true(b < p, "boar %s < player %s" % [b, p])
+	assert_true(b <= p and b >= p * 0.75, "boar %s about the player %s (GFX-472)" % [b, p])
 	var ptex := st._player_tex()
 	if ptex != null:
 		var z := st._zoom_of(0, ptex, false)

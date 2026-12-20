@@ -212,7 +212,11 @@ func setup(enemy_id: String, tags: Array) -> void:
 	var realm := ""
 	if GameState.data != null and GameState.data.enemies.has(enemy_id):
 		realm = String((GameState.data.enemies[enemy_id] as Dictionary).get("realm", ""))
-	_foe_zoom = beast_zoom(enemy_id, realm)
+	var stage_scale := 0.0
+	var tag_list: Array = tags
+	if GameState.data != null and GameState.data.enemies.has(enemy_id):
+		stage_scale = float((GameState.data.enemies[enemy_id] as Dictionary).get("stage_scale", 0.0))
+	_foe_zoom = beast_zoom(enemy_id, realm) * stage_size_rule(enemy_id, tag_list, stage_scale)
 	_foe_texture = null
 	_foe_sheet = ""
 	clear_floaters()
@@ -402,6 +406,22 @@ static func beast_size_mult(enemy_id: String, realm: String) -> float:
 	if realm in ["", "mortal", "qi_refining"]:
 		return 1.0
 	return BEAST_SIZE_LARGE
+
+
+## GFX-472: the fight-stage size class of a beast foe: small x1.0 (crow, dog, leech, rat, snake), medium x1.4 (boar, wolf,
+## fox, toad, ape), great beasts (tag `great_beast` or id word) x1.9. An enemy's `stage_scale` (0.6..2.5) overrides the rule.
+## Person foes are never scaled.
+static func stage_size_rule(enemy_id: String, tags: Array, stage_scale: float = 0.0) -> float:
+	if not tags.has("beast"):
+		return 1.0
+	if stage_scale > 0.0:
+		return stage_scale
+	if tags.has("great_beast") or enemy_id.contains("great") or enemy_id.contains("king"):
+		return 1.9
+	for kw in ["crow", "dog", "leech", "rat", "snake"]:
+		if enemy_id.contains(kw):
+			return 1.0
+	return 1.4
 
 
 ## Pixels per texture pixel for a generated beast: a medium one (a boar) is as tall as the standing person.
