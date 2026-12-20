@@ -898,6 +898,23 @@ static func jetty_stage_look(stage: int) -> Dictionary:
 	return {"frac": 1.0, "gaps": false, "lantern": true, "rail": true}
 
 
+## GFX-467: the broken deck of an unmended jetty (stage 0): a few old boards still lie at the shore end of `full` (the rect from
+## jetty_layout), spaced 8 px apart, with the second one rotted away. `toward` is toward_water (-1 = the shore is the high end).
+static func jetty_broken_boards(full: Rect2, vertical: bool, toward: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in 4:
+		if i == 1:
+			continue  # the missing plank
+		var off := float(i) * 8.0
+		if vertical:
+			var y := full.end.y - 6.0 - off if toward < 0 else full.position.y + off
+			out.append(Rect2(full.position.x, y, full.size.x, 6.0))
+		else:
+			var x := full.end.x - 6.0 - off if toward < 0 else full.position.x + off
+			out.append(Rect2(x, full.position.y, 6.0, full.size.y))
+	return out
+
+
 ## WU-502: how the Village Herb Slope looks at terrace project `stage` (0..3; -1 = no project): stone `edging` round the bed, stepped
 ## `rows` of terrace (0, 0, 2, 3), tidy `herbs` lines on the rows and a small water `channel` down one side (finished only).
 static func terrace_look(stage: int) -> Dictionary:

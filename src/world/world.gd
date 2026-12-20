@@ -3753,11 +3753,15 @@ func _draw_jetty(lm: Dictionary) -> void:
 			while x < r.end.x:
 				draw_rect(Rect2(x, r.position.y + 3.0, 3.0, r.size.y - 6.0), gap)
 				x += 14.0
+	if frac <= 0.0 and _jetty_stage() == 0:  # GFX-467: the unmended deck: a few weathered boards left at the shore end
+		for board: Rect2 in Scenery.jetty_broken_boards(full, vertical, toward):
+			draw_rect(board, Color("5a4028"))
+			draw_rect(Rect2(board.position + Vector2(1, 1), board.size - Vector2(2, 2)), Color("8a6a44"))
+			draw_rect(Rect2(board.position + Vector2(1, 1), Vector2(board.size.x - 2.0, 1.0)), Color("b89a6a"))
 	var post := Color("2e2218")
 	for post_rect: Rect2 in Scenery.jetty_posts(_region, lm, _jetty_stage()):  # WU-500: only posts in or at the water
 		if frac <= 0.0:  # GFX-314: an unbuilt jetty shows weathered stumps with a lit top and a water ring, not black squares
-			var ring := Rect2(post_rect.position - Vector2(3, 0), post_rect.size + Vector2(6, 4))
-			draw_rect(ring, Color(0.75, 0.85, 0.9, 0.25), false, 1.0)
+			draw_rect(Rect2(post_rect.position + Vector2(-2, post_rect.size.y), Vector2(post_rect.size.x + 4.0, 1.0)), Color(0.8, 0.9, 0.95, 0.35))  # GFX-467: a ripple under the stump, no pale square
 			draw_rect(post_rect, Color("6b4e30"))
 			draw_rect(Rect2(post_rect.position, Vector2(post_rect.size.x, minf(3.0, post_rect.size.y))), Color("b89a6a"))
 		else:

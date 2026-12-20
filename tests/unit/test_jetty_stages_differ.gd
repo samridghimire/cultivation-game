@@ -19,3 +19,16 @@ func test_world_draws_jetties_after_other_landmarks() -> void:
 	var src := FileAccess.get_file_as_string("res://src/world/world.gd")
 	assert_true(src.contains('if str(lm.get("kind", "")) != "jetty":'), "non-jetty landmarks first")
 	assert_true(src.contains("jetties last"))
+
+
+## GFX-467: the unmended deck keeps a few boards at the shore end with one missing, all inside the jetty rect.
+func test_broken_boards_leave_a_gap_inside_the_rect() -> void:
+	var full := Rect2(100, 50, 90, 40)
+	var boards := Scenery.jetty_broken_boards(full, false, -1)
+	assert_eq(boards.size(), 3)
+	for b: Rect2 in boards:
+		assert_true(full.encloses(b), "board inside the jetty rect")
+	assert_true(boards[0].end.x == full.end.x, "first board at the shore end")
+	assert_true(boards[0].position.x - boards[1].end.x > 1.0, "a plank is missing between the first two")
+	var v := Scenery.jetty_broken_boards(Rect2(0, 0, 40, 90), true, 1)
+	assert_true(Rect2(0, 0, 40, 90).encloses(v[0]) and v[0].position.y == 0.0)
