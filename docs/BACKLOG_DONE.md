@@ -6,6 +6,22 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-20 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| QA-288 | qa | Dropped by the planner 2026-12-20 19:10: an owed-shot list from 2026-12-18/19, superseded by later planner and worker shots (fresh list: QA-292). |
+| QA-289 | qa | Dropped by the planner 2026-12-20 19:10: an owed-shot list from 2026-12-18/19, superseded by later planner and worker shots (fresh list: QA-292). |
+| QA-290 | qa | Dropped by the planner 2026-12-20 19:10: an owed-shot list from 2026-12-18/19, superseded by later planner and worker shots (fresh list: QA-292). |
+| QA-278 | qa | Dropped by the planner 2026-12-20 19:10: an owed-shot list from 2026-12-18/19, superseded by later planner and worker shots (fresh list: QA-292). |
+| QA-277 | qa | Dropped by the planner 2026-12-20 19:10: an owed-shot list from 2026-12-18/19, superseded by later planner and worker shots (fresh list: QA-292). |
+| SIM-210 | systems | SNAP_RANK: rank 1 needs 300 contribution and an outer-contest win; 4/7 rank-0 seeds short of contribution, 3 lose the final -> SIM-227, SIM-228. |
+| WU-745 | world-ui | Sheet's right-column gaps tightened; Renown header shows at 1280x800 (planner shot). |
+| GFX-463 | world-ui | Cave pool without the green frame, whole mounds, woods trees of varied height. Winter woods shot -> WU-750. |
+| SIM-209 | systems | Foundation snapshot: armour 3/10, sect method 0/10, deaths 0. Armour unaffordable (median 35 stones) -> SIM-223; seed 6 skips the sutra -> SIM-224. |
+| GFX-461 | world-ui | World-map marks are 12 px icons (max 5 per region, then +N), also in the info pane. Pack icons -> GFX-465. |
+| SIM-217 | systems | GameState test pins the HUD's 'at your pace' stage line. Owed shot -> WU-747. |
+| SIM-218 | systems | One monthly practice line with the level clause; no per-session level line. Balance check -> SIM-221. |
+| C-525 | content | `defeat_lines` for ten more Qi Refining foes. Balance -> SIM-221. |
+| WU-746 | world-ui | Techniques list widens to fit names (clamped 46%), small font before the ellipsis. |
+| SIM-215 | systems | Baseline refreshed after SIM-204/211/205; practise delay ~15% and seed 9 stuck -> SIM-220; 'Tomorrow:' lines -> SIM-219; combat drift -> SIM-221. |
+| GFX-462 | world-ui | Male sect members wear the player's own sheet with a sect robe; no foe in the player's look on the stage. |
 | SIM-216 | systems | Rank-0 goal names the contest days left and a training step. Balance -> SIM-221. |
 | WU-742 | world-ui | Treasury lists next-rank rows greyed with 'Rank N (Name)'. Shots -> WU-747. |
 | SIM-214 | systems | rival_story.gd --spiteful: bitter 46%, spoils encounter met 8; bouts lost 164/167 -> SIM-222. |

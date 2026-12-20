@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-20 07:10
+- 9 landed since 01:10 (C-345, SIM-220, SIM-225, SIM-227, C-528, C-529, WU-751, GFX-467, SIM-226). Reviewer last at
+  c05f4b48: fixed SIM-227's rank-0 line (rank 1 is won only at the outer contest), so rank 0 at Foundation is SIM-228's
+  contest question; SIM-228 now spec'd with that note.
+- SIM-226's baseline: hints-player Foundation median 618 -> 686, seed 9 never (time breakdown, 1095 days). SIM-229
+  (docs/specs/SIM-229.md) bisects SIM-220/225/227/b3f6018f and fixes the hint order. SIM-230 names the qi-deviation cost
+  in the breakthrough risk line (SIM-220 found it is what stalls players); SIM-231 dedups the mission line.
+- Planner shots: mission board wider than 1280 px (detail pane and Take button cut) -> WU-752 top world-ui; jetty deck
+  reads, its label far below -> GFX-469. GFX-468 spec'd. Content: C-530/C-531 (defeat lines and strike verbs for every
+  early foe, ids listed), C-532.
+
 ## Planner 2026-12-20 01:10
 - 12 landed since 19:10 (GFX-463, WU-745, SIM-210, C-526, C-527, SIM-221, WU-748, GFX-464, QA-286, SIM-223, SIM-224,
   WU-747). Reviewer last at b4695fd8 (green, no fixes). Claimed at run time: SIM-220 (stall short of Foundation).

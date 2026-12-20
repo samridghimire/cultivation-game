@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-20 [GFX-472] Beasts stand at their true size on the fight stage: a boar is as tall as you, great beasts tower.
+- 2026-12-20 [SIM-230] The breakthrough risk line names the likeliest injury and what it costs your qi.
+- 2026-12-20 [SIM-235] A rival duel choice says what losing costs: stones and days of injury.
+- 2026-12-20 [C-532] Foundation foes go down in their own words.
+- 2026-12-20 [SIM-237] The character sheet's pace line agrees with the HUD ('~3 months', not '~1 year').
+- 2026-12-20 [WU-755] World labels move out from under the HUD panels, and fade if they can't.
+- 2026-12-20 [WU-754] The screens shot script runs to the end again.
+- 2026-12-20 [SIM-232] Omen and market-day 'Tomorrow:' lines come at most once a fortnight.
+- 2026-12-20 [SIM-229] The time-breakdown sim traces every Foundation attempt (--trace-breakthrough).
+- 2026-12-20 [GFX-469] Qingshi's pond jetty and its sign sit together on the deck.
+- 2026-12-20 [GFX-470] Spirits on encounter cards look like glowing wisps, not villagers.
 - 2026-12-20 [WU-749] Sect hall, gate-board and stall labels no longer sit on the HUD, a signboard or a tree.
 - 2026-12-20 [C-531] Every early foe strikes with its own verbs in the fight log.
 - 2026-12-20 [SIM-228] The contest sim traces every round; the rank snapshot's contest odds now count your rival.
