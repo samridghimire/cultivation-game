@@ -2799,7 +2799,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				acted_line = line
 				if _is_practise_line(line):
 					done["last_practise_day"] = day
-				if acted != "lend" and acted != "friend_meditate" and acted != "lecture" and acted != "mission":  # SIM-179: a board mission line recurs by name every month, so taking it must not retire it;  # SIM-136: an attended lecture drops its line, and the same "(N days left)" text recurs monthly, so it must not retire; SIM-128: a sit repeats every cooldown; SIM-102: a lend that raised favor is progress, not a futile try (the card line reads the same each week, so 3 lends used to retire it at favor ~21 of 40)
+				if counts_as_try(line, acted) and acted != "lend" and acted != "friend_meditate" and acted != "lecture" and acted != "mission":  # SIM-179: a board mission line recurs by name every month, so taking it must not retire it;  # SIM-136: an attended lecture drops its line, and the same "(N days left)" text recurs monthly, so it must not retire; SIM-128: a sit repeats every cooldown; SIM-102: a lend that raised favor is progress, not a futile try (the card line reads the same each week, so 3 lends used to retire it at favor ~21 of 40)
 					tries[line] = int(tries.get(line, 0)) + 1
 				break
 			skipped.append(line)
@@ -3132,6 +3132,13 @@ static func _sect_steps(c: CharacterData) -> int:
 
 
 ## SIM-106: stretches of 7+ days with nothing new, as {from, to, days, acts: {action: weeks}, lines: {line: weeks}}.
+## SIM-220: a treatment ("heal", "heal_far") is not a failed attempt at a line the policy cannot finish. Each failed Foundation
+## breakthrough brings a fresh injury under the same "Treat your injuries: claim ..." text; counting its cures retired the line after
+## HINT_MAX_TRIES, so seed 9 (practise arm) stayed at x0.5 qi for ~600 days and never reached Foundation.
+static func counts_as_try(line: String, acted: String) -> bool:
+	return not (line.begins_with("Treat your injuries") and (acted == "heal" or acted == "heal_far"))
+
+
 ## SIM-132: the card's short form is "Practise <style> on" (cut at SHORT_HINT_CHARS), the long one "... on the Techniques screen: ...";
 ## the sim only matched the long form, so it sat idle for weeks with the practise line on the card.
 static func _is_practise_line(line: String) -> bool:

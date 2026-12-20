@@ -397,3 +397,13 @@ func test_hints_player_follows_the_clinic_earn_line() -> void:
 	c.inventory = {"spirit_stone": 5000}
 	FirstHour._act_on_hint(gs, c, {}, line, days)
 	assert_false(c.injuries.has("meridian_rupture"), "the cure is bought once affordable")
+
+
+## SIM-220: curing an injury never uses up the "Treat your injuries" line (a new injury shows the same text).
+func test_sim_cures_do_not_retire_the_injury_line() -> void:
+	var FH := preload("res://tests/sim/first_hour.gd")
+	var line := "Treat your injuries: claim a Meridian Mending Pill from your sect treasury (100 contribution, you have 215)."
+	assert_false(FH.counts_as_try(line, "heal_far"), "a treasury or clinic cure is not a failed try")
+	assert_false(FH.counts_as_try(line, "heal"), "a cure here is not a failed try")
+	assert_true(FH.counts_as_try(line, "rest"), "resting still counts, so the line can retire")
+	assert_true(FH.counts_as_try("Lecture at the Azure Cloud Hall", "lecture"), "other lines are unchanged")
