@@ -4383,13 +4383,33 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		if hall2 != "":
 			_walk_to(gs, c, hall2)
 		if Sects.check_contest(c, gs.data, gs.get_node("/root/GameClock").total_days) == "":
+			if contest_trace:
+				_print_contest_trace(gs, c, "before")
+			var won_before := LifeStats.get_stat(c, "contest_rounds_won")
 			gs.enter_sect_contest()
+			if contest_trace:
+				print("CONTEST_TRACE result seed_day %d rounds_won %d champion_total %d" % [gs.get_node("/root/GameClock").total_days, LifeStats.get_stat(c, "contest_rounds_won") - won_before, LifeStats.get_stat(c, "contest_wins")])
 			return "contest"
 		return ""
 	if line.begins_with("Gather ") and line.contains(" more qi to reach the next stage") and c.alive:
 		gs.cultivate(7, gs.hint_density())
 		return "meditate"
 	return "" if gs.get_node("/root/GameClock").total_days == day_before else "other"
+
+
+## SIM-228: when true, every contest entry prints each round's foe, its realm/stage and the player's win odds (CONTEST_TRACE lines).
+static var contest_trace := false
+
+
+static func _print_contest_trace(gs: Node, c: CharacterData, tag: String) -> void:
+	var day: int = gs.get_node("/root/GameClock").total_days
+	var parts: Array[String] = []
+	var i := 0
+	while not Sects.contest_round(c, gs.data, i).is_empty():
+		var foe: Dictionary = gs._contest_foe(i, Sects.contest_round(c, gs.data, i))  # the foe the contest really fields (the rival in the last round)
+		parts.append("r%d %s%s %s/%d odds %.0f" % [i + 1, "RIVAL " if foe.has("person") else "", String(foe.get("style", foe.get("name", "?"))), String(foe.get("realm", "?")), int(foe.get("stage", 0)), Combat.win_chance(c, gs.data, foe) * 100.0])
+		i += 1
+	print("CONTEST_TRACE %s day %d player %d/%d shown_odds %.0f: %s" % [tag, day, c.realm_index, c.stage, Guidance.contest_odds(c, gs.data, day, gs.npcs) * 100.0, " | ".join(parts)])
 
 
 const HINT_TEACHER_REACH_DAYS := 30

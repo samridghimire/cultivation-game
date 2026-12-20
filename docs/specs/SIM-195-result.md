@@ -94,3 +94,12 @@ the next rank's contribution and whether it is won by contest, and the contest n
 2. Seeds 1, 4 (370, 335; seed 9 at 250 is also short) meet the 300 contribution but never won the contest (rounds won 3-4, wins 0): the final round is lost, or the contest was not open when they qualified (which one is not measured; seeds 1 and 4 are 8 days and 0 days from the next March contest at Foundation).
 3. Seed 10 reached rank 1 at 335 contribution after one contest win, so the contest is winnable at that strength; why seeds 1 and 4 lose it is not measured (contest odds read 100 at Foundation, not at contest time).
 4. Whether the Next steps named missions: not measured here (no hint capture in the snapshot). No hint change made; numbers only. A follow-up could log the top "rank" hint per seed at the day contribution passes 300.
+
+## SIM-228: why the contest final is lost
+
+`first_hour_presses.gd -- 10 48 --foundation-snapshot --contest-trace` (new flag; CONTEST_TRACE lines hold the player's realm/stage, the shown odds and each round's real foe via `GameState._contest_foe`).
+
+1. **The final is the player's sect rival, and the odds were honest.** In every lost March contest (seeds 1-5, 8; rounds 1-2 won at odds 90-100) round 3 is `RIVAL <name>` (`Rivals.contest_rival`), a Qi Refining 7-8 or even Foundation rival against a Qi Refining 6-8 player: win chance 0-8 in 100. Seed 6 (and seed 7 from its second year) has no same-sect rival, so the final is the Senior Outer Disciple (odds 81-100) and they won it (champion 3 and 1 times).
+2. **The "contest odds 100" in SNAP_RANK was a tool bug**, not a hint bug: it called `Guidance.contest_odds` without `people`, so the rival was left out. The in-game hints (`hints()`, `contest_preview`) already pass `people` and show 0-8. SNAP_RANK now passes `gs.npcs`.
+3. `_worst_contest_round` scales every non-rival round exactly like the contest (`Sects.contest_opponent`); a new unit test pins the final round against `_contest_foe` and that the rival gets a prep line.
+4. The cause is therefore the rival's growth (a same-sect rival keeps pace a realm ahead), not the odds display. Whether a rival should be allowed to be a bout the player cannot win is a design call: see Follow-ups.

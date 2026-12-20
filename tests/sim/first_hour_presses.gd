@@ -29,6 +29,7 @@ func _run() -> void:
 	FirstHour.empty_stretches = args.has("--empty-stretches")  # SIM-106
 	FirstHour.record_weeks = args.has("--week-trace")  # SIM-162: print every week (day, region, act, card line, top hint)
 	FirstHour.injury_report = args.has("--foundation-snapshot")  # SIM-209: SNAP_ROAD counts the injuries per seed
+	FirstHour.contest_trace = args.has("--contest-trace")  # SIM-228: per-contest round odds and result
 	FirstHour.practise_hint = args.has("--practise")  # SIM-200
 	FirstHour.body_art = args.has("--body-art")  # SIM-200
 	FirstHour.season_hunt = args.has("--season-hunt")  # SIM-202
@@ -171,7 +172,7 @@ func _foundation_hook(gs: Node, clock: Node, s: int, snap: Dictionary) -> void:
 	if not c.is_rogue():
 		var nr := Sects.next_rank(c, data)
 		var rk: Dictionary = (data.sects[c.sect["id"]] as SectDef).ranks[nr] if nr >= 0 and nr < (data.sects[c.sect["id"]] as SectDef).ranks.size() else {}
-		print("SNAP_RANK seed %d rank %d lifetime_contribution %d missions %d contest_wins %d contest_rounds %d contest_odds %.0f next_needs contribution %d by_contest %s need \"%s\"" % [s, int(c.sect["rank"]), int(c.sect.get("contribution", 0)), LifeStats.get_stat(c, "missions_done"), LifeStats.get_stat(c, "contest_wins"), LifeStats.get_stat(c, "contest_rounds_won"), Guidance.contest_odds(c, data, clock.total_days) * 100.0, int(rk.get("contribution", 0)), str(bool(rk.get("by_contest", false))), Sects.contest_need(c, data, clock.total_days)])
+		print("SNAP_RANK seed %d rank %d lifetime_contribution %d missions %d contest_wins %d contest_rounds %d contest_odds %.0f next_needs contribution %d by_contest %s need \"%s\"" % [s, int(c.sect["rank"]), int(c.sect.get("contribution", 0)), LifeStats.get_stat(c, "missions_done"), LifeStats.get_stat(c, "contest_wins"), LifeStats.get_stat(c, "contest_rounds_won"), Guidance.contest_odds(c, data, clock.total_days, gs.npcs) * 100.0, int(rk.get("contribution", 0)), str(bool(rk.get("by_contest", false))), Sects.contest_need(c, data, clock.total_days)])
 	print("SNAP_METHOD seed %d main %s rate %.2f rank %d contribution %d offer %s" % [s, mm, Techniques.method_rate_of(c, data, mm), -1 if c.is_rogue() else int(c.sect["rank"]), 0 if c.is_rogue() else Sects.contribution_balance(c), offer_txt])
 	_snap_line("played", c, data, foes)
 	var typ := CombatBalance.typical_player(data, fe, c.stage)

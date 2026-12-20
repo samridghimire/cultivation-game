@@ -35,6 +35,27 @@ func test_rival_in_sect_is_last_foe() -> void:
 	gs.end_session()
 
 
+## SIM-228: the odds the card shows (`_worst_contest_round` with `people`) rate the same rival foe the contest fields in the
+## final round, and a rival the player cannot beat gives a prep line; without `people` the rival is left out (the SNAP_RANK bug).
+func test_contest_odds_rate_the_rival_the_final_fields() -> void:
+	var gs := _gs()
+	var saved: Dictionary = (gs.data.sects["azure_cloud_sect"] as SectDef).contest.duplicate(true)
+	var pair := _setup("azure_cloud_sect", 1)
+	var c: CharacterData = pair[0]
+	var rival: CharacterData = pair[1]
+	rival.stage = 9
+	var today := GameClock.total_days
+	var final_foe: Dictionary = gs.call("_contest_foe", 1, Sects.contest_round(c, gs.data, 1))
+	var worst := Guidance._worst_contest_round(c, gs.data, today, gs.npcs)
+	assert_eq(int(worst["round"]), 2, "the rival's final is the worst round")
+	assert_eq(float(worst["odds"]), Combat.win_chance(c, gs.data, final_foe), "same foe as the contest fields")
+	assert_true(float(worst["odds"]) < 0.5, "a stronger rival is out of reach")
+	assert_true(not Guidance.contest_preview(c, gs.data, "", today, {}, gs.npcs).is_empty(), "the final gets a prep line")
+	assert_true(Guidance.contest_odds(c, gs.data, today, {}) > Guidance.contest_odds(c, gs.data, today, gs.npcs), "no people: the rival is left out")
+	(gs.data.sects["azure_cloud_sect"] as SectDef).contest = saved
+	gs.end_session()
+
+
 func test_rival_elsewhere_or_far_uses_listed_foe() -> void:
 	var gs := _gs()
 	var saved: Dictionary = (gs.data.sects["azure_cloud_sect"] as SectDef).contest.duplicate(true)
