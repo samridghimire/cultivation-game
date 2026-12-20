@@ -160,7 +160,7 @@ static func matters_for_tasks(omen: Dictionary, c: CharacterData, data: GameData
 			kind = "gather"
 	if kind == "":
 		return false
-	return SeasonTasks.has_open(c, data, day, kind) if region_id == "" else SeasonTasks.has_open_near(c, data, day, kind, region_id)
+	return SeasonTasks.has_open(c, data, day, kind) if region_id == "" else SeasonTasks.has_open_near(c, data, day, kind, region_id, true)  # SIM-239: reachable by tomorrow
 	return false
 
 

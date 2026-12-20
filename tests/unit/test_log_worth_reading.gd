@@ -152,3 +152,16 @@ func test_omen_needs_open_task_in_reach() -> void:
 	assert_true(Almanac.matters_for_tasks(_omen("fishing_mult"), c, data(), day, SeasonTasks.REGION))
 	assert_eq(Almanac.matters_for_tasks(_omen("fishing_mult"), c, data(), day, "no_such_region"),
 			SeasonTasks.has_open_near(c, data(), day, "catch", "no_such_region"))
+
+
+## SIM-239: a forecast needs an open task in the player's own region (reachable by tomorrow), not one route away.
+func test_forecast_needs_task_in_this_region() -> void:
+	var c := new_character()
+	var day := -1
+	for d in range(0, 360, 30):
+		if SeasonTasks.has_open(c, data(), d, "catch"):
+			day = d
+			break
+	assert_true(day >= 0)
+	assert_eq(Almanac.matters_for_tasks(_omen("fishing_mult"), c, data(), day, "no_such_region"), false)
+	assert_false(Almanac.matters_for_tasks(_plain(), c, data(), day, SeasonTasks.REGION))
