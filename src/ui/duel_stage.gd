@@ -802,6 +802,7 @@ func _draw_backdrop(map: Dictionary, rid: String) -> void:
 		var hedge := col.darkened(0.1).lerp(Color("3d5a34"), 0.5)
 		if gseason == "Autumn":  # GFX-399: an ochre hedge in autumn, a snow line in winter
 			hedge = hedge.lerp(Color("a88a52"), 0.5)
+		draw_rect(Rect2(0.0, horizon - FAR_ROOF_RAISE, size.x, FAR_ROOF_RAISE - 5.0), haze.lerp(col, 0.35))  # GFX-468: a soft haze strip under the raised house row
 		draw_rect(Rect2(0.0, horizon - 5.0, size.x, 5.0), hedge)
 		if snow_caps_hedge(gseason):
 			draw_rect(Rect2(0.0, horizon - 6.0, size.x, 2.0), snow)
@@ -1161,9 +1162,12 @@ static func far_roof_zoom(tex_h: float) -> float:
 	return roof_zoom(tex_h) * 0.75
 
 
+## GFX-468: the far houses stand this many px above the horizon line (a raised band behind the hedge), so they read as far.
+const FAR_ROOF_RAISE := 11.0
+
 ## GFX-421: the y of the far village's base line: on the hill line, a few px above the hedge.
 static func far_roof_base(horizon: float) -> float:
-	return horizon - 6.0
+	return horizon - FAR_ROOF_RAISE
 
 
 ## GFX-382: true when a roof piece (left edge x, width w) stands clear of both fighters' columns (15-30% and 70-85%
@@ -1772,6 +1776,8 @@ func _draw_pack_piece(kind: String, piece: Dictionary, x: float, w: float, h: fl
 		tint = Color.WHITE.lerp(haze, 0.15).darkened(0.1)
 	if kind == "roofs" and float(piece.get("scale", 1.0)) < 1.0:  # GFX-451: the farther houses are hazier
 		tint = Color.WHITE.lerp(haze, minf(ROOF_HAZE + 0.2, 0.9))
+	if kind == "roofs":  # GFX-468: bluer and a little desaturated, as distant houses are
+		tint = tint.lerp(Color("a9b8d0"), 0.25)
 	if kind == "roofs" or kind == "ruins":  # these pieces' x is their left edge
 		x += w * 0.5
 	var back_y := horizon - 5.0 if piece.get("back", false) else horizon
