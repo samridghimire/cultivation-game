@@ -1126,6 +1126,14 @@ func test_label_filter_clears_place_labels() -> void:  # GFX-271
 	assert_eq(kept[0]["pos"], Vector2(900, 700))
 
 
+func test_label_filter_catches_a_wide_bush_beside_the_label() -> void:  # WU-749
+	var region := {"places": [{"display_name": "Meditation Rock", "pos": [500, 300], "size": [60, 40]}]}
+	var band := Scenery.label_bands(region)[0]
+	var beside := {"kind": "rock", "pos": Vector2(band.position.x - 26.0, band.end.y + 4.0)}  # centre outside the band, 64 px body reaches in
+	var kept := Scenery.filter_label_decor(region, [beside] as Array[Dictionary])
+	assert_eq(kept.size(), 0)
+
+
 func test_label_band_width_is_measured() -> void:  # GFX-273
 	var short := {"places": [{"display_name": "Inn", "pos": [500, 300], "size": [60, 40]}]}
 	var long := {"places": [{"display_name": "Grand Meditation Rock Pavilion", "pos": [500, 300], "size": [60, 40]}]}

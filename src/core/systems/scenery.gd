@@ -736,12 +736,12 @@ static func label_bands(region: Dictionary) -> Array[Rect2]:
 	return out
 
 
-## GFX-271: decor whose canopy/body would cover a place label is dropped.
+## GFX-271: decor whose canopy/body would cover a place label is dropped (WU-749: foot 64 px wide, for wide snow bushes).
 static func filter_label_decor(region: Dictionary, decor: Array[Dictionary]) -> Array[Dictionary]:
 	var bands := label_bands(region)
 	var out: Array[Dictionary] = []
 	for d in decor:
-		var foot := Rect2(d["pos"] - Vector2(22, 90), Vector2(44, 106))
+		var foot := Rect2(d["pos"] - Vector2(32, 90), Vector2(64, 106))
 		var hit := false
 		for b in bands:
 			if b.intersects(foot):
@@ -2382,6 +2382,7 @@ static func relief_layout(region: Dictionary) -> Array[Dictionary]:
 		var psize := Vector2(float(sz[0]), float(sz[1]))
 		forbid.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - psize / 2.0, psize).grow(RELIEF_PLACE_GAP))
 	forbid.append_array(landmark_rects(region))
+	forbid.append_array(label_bands(region))  # WU-749: no boulder or drift under a place's name label
 	var points: Array[Vector3] = []  # x, y, radius
 	if region.has("spawn"):
 		points.append(Vector3(float(region["spawn"][0]), float(region["spawn"][1]), RELIEF_POINT_RADIUS))

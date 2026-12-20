@@ -1048,6 +1048,9 @@ func _build_forage() -> void:
 		paths.append(Rect2(float(p[0]), float(p[1]), float(p[2]), float(p[3])))
 		blocked.erase(paths[-1])
 	blocked.append_array(Scenery.label_bands(_region))  # GFX-271: no herb on a place label
+	for gk: Rect2 in _gate_keepouts():  # WU-749: no herb on the gate's roof, posts or name board
+		blocked.append(gk.grow(8.0))
+		blocked.append(gk.grow_individual(48.0, 8.0, 8.0, 8.0))  # and the signpost beside the board
 	var trees: Array[Vector2] = []
 	for d in _decor:
 		if d["kind"] == "tree":
