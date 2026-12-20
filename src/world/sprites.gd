@@ -303,6 +303,8 @@ static func validate_sheets(data: Dictionary) -> Array[String]:
 		if not kinds.has(kind):
 			errors.append("beast_sheets.%s: not a beast kind" % kind)
 		errors.append_array(_beast_entry_errors("beast_sheets." + kind, sheets[kind]))
+	if data.has("spirit_sheet"):  # GFX-470
+		errors.append_array(_beast_entry_errors("spirit_sheet", data["spirit_sheet"]))
 	var by_enemy: Dictionary = data.get("beast_by_enemy", {}) as Dictionary
 	for enemy: String in by_enemy:
 		errors.append_array(_beast_entry_errors("beast_by_enemy." + enemy, by_enemy[enemy]))
@@ -362,6 +364,13 @@ static func beast_sheet_for(enemy_id: String) -> Dictionary:
 	if kind != "" and sheets is Dictionary and (sheets as Dictionary).get(kind) is Dictionary:
 		return (sheets as Dictionary)[kind]
 	return {}
+
+
+## GFX-470: the pack sheet entry the encounter strip draws for a spirit figure ({} = keep the generated figure).
+static func spirit_sheet() -> Dictionary:
+	_ensure()
+	var e: Variant = _data.get("spirit_sheet", {})
+	return e as Dictionary if e is Dictionary else {}
 
 
 ## GFX-448: the Actor/Character sheet folder a person foe wears ("" = keep the generated art): its enemy id's look,

@@ -161,6 +161,8 @@ func _draw_treasure(feet: Vector2) -> void:
 
 ## ENC-014: the plain-person kinds, drawn from PixelFigure looks.
 func _draw_plain_figure(feet: Vector2) -> void:
+	if _figure == "spirit" and _draw_spirit_pack(feet):
+		return
 	var look: Dictionary = VILLAGER_LOOK
 	match _figure:
 		"child":
@@ -188,3 +190,21 @@ func _draw_plain_figure(feet: Vector2) -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	draw_texture_rect(tex, Rect2(feet + Vector2(-w / 2.0, -h), Vector2(w, h)), false, tint)
+
+
+## GFX-470: a spirit is the pack's wisp monster with a soft glow and motes; false = pack art missing (generated figure).
+func _draw_spirit_pack(feet: Vector2) -> bool:
+	var tex := Sprites.beast_frame(Sprites.spirit_sheet(), 0)
+	if tex == null:
+		return false
+	var z := 3.0 if size.y > SHORT_STRIP_HEIGHT + 1.0 else 2.0  # the short strip (4+ choices) takes the smaller wisp
+	var w := tex.get_width() * z
+	var h := tex.get_height() * z
+	var lift := 6.0
+	draw_circle(feet + Vector2(0, -lift - h * 0.5), h * 0.75, Color(0.7, 0.95, 1.0, 0.12))
+	draw_circle(feet + Vector2(0, -lift - h * 0.5), h * 0.5, Color(0.8, 1.0, 1.0, 0.18))
+	draw_texture_rect(tex, Rect2(feet + Vector2(-w / 2.0, -h - lift), Vector2(w, h)), false, Color(1, 1, 1, 0.9))
+	for i in 3:
+		var g := feet + Vector2(-34.0 + 34.0 * i, -h * (0.9 - 0.3 * (i % 2)))
+		draw_rect(Rect2(g, Vector2(3, 3)), Color(1, 1, 1, 0.9))
+	return true

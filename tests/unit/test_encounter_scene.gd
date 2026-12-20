@@ -113,3 +113,11 @@ func test_ground_for_look() -> void:
 		var c := DuelStage.ground_for_look(grass, kind)
 		assert_true(c != grass, "%s changes the ground" % kind)
 		assert_true(c.g < grass.g + 0.01 or c.g < 0.5, "%s is not greener than grass" % kind)
+
+
+## GFX-470: a spirit figure draws the pack's wisp sheet, not the pale person.
+func test_spirit_sheet_resolves() -> void:
+	var sheet := Sprites.spirit_sheet()
+	assert_true(sheet.size() > 0, "spirit_sheet is mapped")
+	assert_true(Sprites.beast_frame(sheet, 0) != null, "the spirit sheet loads")
+	assert_eq(EncounterScene.figure_of({"figure": "spirit"}), "spirit")
