@@ -1500,7 +1500,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.append(year_end_line)
 	var thin := thin_defence_hint(c, data, region_id, flags)
 	var method_offer := sect_method_hint(c, data)
-	var method_ahead := sect_method_ahead_hint(c, data) if method_offer == "" else ""  # SIM-205
+	var method_ahead := sect_method_ahead_hint(c, data) if method_offer == "" and _next_rank_near(c, data, flags, today) else ""  # SIM-205; SIM-240: far-off teasers stay in the journal
 	# GUIDE-196: a claimable method that nearly doubles qi leads the thin-defence line.
 	var method_leads := method_offer != "" and _method_offer_leads(c, data)
 	if method_leads:
@@ -1571,7 +1571,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	elif today >= 0:
 		var stage_goal := stage_goal_hint(c, data, region_id, flags)
 		if stage_goal == "":
-			stage_goal = sect_rank_goal_hint(c, data, flags, region_id)  # GUIDE-305: the second half-year's goal
+			stage_goal = sect_rank_goal_hint(c, data, flags, region_id) if _next_rank_near(c, data, flags, today) else ""  # GUIDE-305; SIM-240: the second half-year's goal
 		if stage_goal != "" and not out.has(stage_goal):
 			out.append(stage_goal)
 			stage_goal_line = stage_goal
@@ -1829,7 +1829,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if today >= 0 and not c.is_rogue() and int(c.sect.get("rank", 0)) >= 1:
 		# SIM-101: a rank 1+ disciple short of the next rank's contribution sees that goal second (it used to trail the
 		# sell, pointer and lecture lines and the card's two-hint cut hid it for years); the friend slot (GUIDE-349) keeps its place.
-		var rank_goal := sect_rank_goal_hint(c, data, flags, region_id)
+		var rank_goal := sect_rank_goal_hint(c, data, flags, region_id) if _next_rank_near(c, data, flags, today) else ""  # SIM-240
 		if rank_goal != "":
 			var had := out.find(rank_goal)
 			if had >= 0:
@@ -2600,6 +2600,33 @@ static func sect_method_ahead(c: CharacterData, data: GameData) -> Dictionary:
 		if best.is_empty() or rate > float(best["rate"]) or (is_equal_approx(rate, float(best["rate"])) and (cost < int(best["cost"]) or (cost == int(best["cost"]) and item_id < String(best["item_id"])))):
 			best = {"item_id": item_id, "tech_id": tech_id, "cost": cost, "rate": rate, "current": Techniques.method_rate(c, data), "rank": int(entry["min_rank"]), "rank_name": sect.rank_name(int(entry["min_rank"]))}
 	return best
+
+
+## SIM-240: days of missions the next rank's contribution still needs that the HUD teasers may show (further off, the
+## teaser lives in the journal's Sect page only).
+const RANK_TEASER_DAYS := 60
+
+
+## SIM-240: true when the next rank is within ~RANK_TEASER_DAYS of mission work (or the contribution is already there and
+## something else gates it, or the rank is not contribution-bound). Rogues and the top rank: true (nothing to hide).
+static func _next_rank_near(c: CharacterData, data: GameData, flags: Dictionary, today: int = -1) -> bool:
+	if c.is_rogue() or not data.sects.has(c.sect["id"]):
+		return true
+	var sect: SectDef = data.sects[c.sect["id"]]
+	var rank := int(c.sect["rank"])
+	if rank + 1 >= sect.ranks.size():
+		return true
+	if today >= 0 and Sects.next_by_contest(c, data):  # a contest rank comes when the contest is held
+		var until := Sects.days_until_contest(c, data, today)
+		return until >= 0 and until <= RANK_TEASER_DAYS
+	var need := int(sect.ranks[rank + 1].get("contribution", 0)) - int(c.sect["contribution"])
+	if need <= 0:
+		return true
+	var rate := 0.0
+	for id: String in Sects.available_missions(c, data, flags):
+		var m: Dictionary = data.sect_missions[id]
+		rate = maxf(rate, float(m.get("contribution", 0)) / float(maxi(int(m.get("days", 1)), 1)))
+	return rate > 0.0 and ceili(float(need) / (rate * 0.5)) <= RANK_TEASER_DAYS  # half the best mission pay: travel and duty days
 
 
 ## SIM-205: "At Rank 1 (Inner Disciple) the treasury hands out the Azure Cloud Heart Sutra (qi x1.3, yours x1.0) for 700 contribution."
@@ -8878,6 +8905,10 @@ static func road_goal_region(c: CharacterData, data: GameData, flags: Dictionary
 	return ""
 
 
+## SIM-240: the contest steps back from the HUD Goal line until it is this many days away.
+const CONTEST_GOAL_DAYS := 30
+
+
 ## SECT-035: the new disciple's first goals (report, lecture, mission, first promotion). [] for rogues.
 static func sect_goals(c: CharacterData, data: GameData, flags: Dictionary, today: int = -1, region_id: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -8903,15 +8934,21 @@ static func sect_goals(c: CharacterData, data: GameData, flags: Dictionary, toda
 	if sect.ranks.size() > 1:
 		var summary := Sects.promotion_summary(c, data)
 		var text := "Rise to %s" % sect.rank_name(1)
+		var far_contest := false
 		if String(summary["next_needs"]) != "" and int(c.sect["rank"]) == 0:
 			var needs := String(summary["next_needs"])
 			if today >= 0 and Sects.next_by_contest(c, data):  # SIM-216: the days left, and one step until then
 				needs = needs.replace(Sects.contest_need(c, data), Sects.contest_need(c, data, today))
 				text += ": " + needs
 				text = _contest_goal_with_step(c, data, text, today, flags, region_id)
+				far_contest = Sects.days_until_contest(c, data, today) > CONTEST_GOAL_DAYS
 			else:
 				text += ": " + needs
-		out.append({"text": text, "done": int(c.sect["rank"]) >= 1})
+		var row := {"text": text, "done": int(c.sect["rank"]) >= 1}
+		if far_contest:
+			row["skip"] = true  # SIM-240: the HUD passes a contest more than 30 days off; the journal (no `today`) still lists it
+			row["far_contest"] = true
+		out.append(row)
 	return out
 
 
@@ -10184,6 +10221,10 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 				var body := _mission_goal_text(c, data, region_id, _body_art_goal_text(c, data, region_id, flags, String(row["text"])))
 				return _foe_goal_text(c, data, flags, region_id, today, people, favor, body) if name_foe else body
 		var lines := goals(c, data, flags, clan, density, region_id, today)
+		if lines.is_empty():  # SIM-240: nothing else to do: keep the far-off contest goal rather than an empty line
+			for row2 in active_goal_ladder(c, data, flags, clan, maxi(today, 0), region_id, density):
+				if not row2["done"] and row2.get("far_contest", false):
+					return String(row2["text"])
 		return lines[0] if not lines.is_empty() else ""
 	var goal_rows := first_goals(c, data, flags, region_id)
 	for i in goal_rows.size():

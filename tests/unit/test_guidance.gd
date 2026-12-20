@@ -10470,3 +10470,30 @@ func test_far_ahead_rival_gives_no_duel_nudge() -> void:
 	var flags := {Rivals.FIRST_MEETING_FLAG: true}
 	for f: Dictionary in Guidance.fair_fights(c, d, flags, 20, "qingshi_village", people, {}):
 		assert_true(f["kind"] != "rival", "no duel nudge against a rival a realm ahead")
+
+
+func test_far_contest_steps_back_from_the_hud_goal() -> void:  # SIM-240
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 600)
+	var day := _training_day(d)  # 200 days to the contest
+	var far := Guidance.sect_goals(c, d, {}, day, "qingshi_village")
+	var row: Dictionary = far[far.size() - 1]
+	assert_true(bool(row.get("skip", false)), "31+ days away: the HUD passes the contest goal")
+	assert_true(String(row["text"]).contains("Win the outer-sect contest"), "the row keeps its text")
+	var near := Guidance.sect_goals(c, d, {}, day + 170, "qingshi_village")  # 30 days out
+	assert_false(bool(near[near.size() - 1].get("skip", false)), "30 days away: the contest is the goal")
+	var journal := Guidance.sect_goals(c, d, {})
+	assert_false(bool(journal[journal.size() - 1].get("skip", false)), "the journal (no today) lists it as ever")
+	# the HUD Goal line does not read the far contest
+	var hud := Guidance.hud_goal_text(c, d, {}, "qingshi_village", day)
+	assert_false(hud.contains("Win the outer-sect contest"), hud)
+
+
+func test_rank_teasers_wait_until_the_rank_is_near() -> void:  # SIM-240
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 0)
+	var day := _training_day(d)
+	var want := Guidance.sect_method_ahead_hint(c, d)
+	assert_true(want != "", "the treasury teaser exists")
+	assert_false(Guidance.hints(c, d, 1.0, 30, {}, {}, "azure_peak", day).has(want), "200 days to the contest: not on the card")
+	assert_true(Guidance.hints(c, d, 1.0, 30, {}, {}, "azure_peak", day + 150).has(want), "50 days to the contest: shown")
