@@ -60,6 +60,6 @@
 		{"id": "great_trail_misty_forest", "name": "The Old Boar's Trail", "description": "Walk the hunters' trail to its end: fell the old tusker, his sow, and the scarred one.", "check": {"type": "flag", "flag": "great_trail_done_misty_forest"}},
 		{"id": "great_trail_azure_peak", "name": "Where the Cranes Fell Silent", "description": "Follow the crane trail above the cloud line to its last broken crown.", "check": {"type": "flag", "flag": "great_trail_done_azure_peak"}},
 		{"id": "great_trail_withered_bone_marsh", "name": "The Bog-King's Last Croak", "description": "Wade the marsh trail through father, son and cracked-pearl elder.", "check": {"type": "flag", "flag": "great_trail_done_withered_bone_marsh"}},
-		{"id": "great_trail_myriad_peaks_ridge", "name": "Hush on the High Ridge", "description": "Outlast the thunder-horned ram and the cracked-horn that came back.", "check": {"type": "flag", "flag": "great_trail_done_myriad_peaks_ridge"}}
+		{"id": "great_trail_myriad_peaks_ridge", "name": "Hush on the High Ridge", "description": "Outlast the thunder-horned ram, the cracked-horn that came back, and the storm-crowned elder.", "check": {"type": "flag", "flag": "great_trail_done_myriad_peaks_ridge"}}
 	]
 }

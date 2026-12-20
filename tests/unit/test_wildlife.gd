@@ -641,7 +641,8 @@ func test_great_beasts_for_every_realm() -> void:
 			assert_true(Wildlife.next_great_day(d, rid, 100, qr.realm_index, qr) >= 0, "%s: a great beast walks for Qi Refining" % rid)
 			assert_eq(String(g.get("max_realm", "")), "qi_refining", "%s: the first beast is Qi Refining only" % rid)
 		var ret: Dictionary = Wildlife.great_chain(g).back()
-		assert_eq(String(d.enemies[String(ret["enemy"])]["realm"]), "foundation_establishment", "%s: the return beast is a Foundation foe" % rid)
+		var want := "core_formation" if foundation_only.has(rid) else "foundation_establishment"  # C-345: the ridge's trail ends at Core
+		assert_eq(String(d.enemies[String(ret["enemy"])]["realm"]), want, "%s: the last return beast fits its realm" % rid)
 
 
 ## C-312: every region with roamers keeps a Foundation roster; the weakest beasts step aside for it.
