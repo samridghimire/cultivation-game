@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-19 13:10
+- 11 landed since 07:10 (SIM-204, C-520, WU-740, SIM-212, WU-743, GFX-459, SIM-211, GFX-460, SIM-213, SIM-205, WU-744).
+  Reviewer last at aa5f1d21 (green, no fixes). Claimed at run time: SIM-214, WU-742, C-524.
+- The reviewer's balance check (SIM-204 3x practice, SIM-211 almanac) went to systems as SIM-215 (top): the QA worker has
+  landed only QA-284 in 3 days, so balance runs the reviewer asks for go to systems now. QA rows left as they are.
+- Planner shots (first_hour default, screens): GFX-459/WU-743/WU-744 read right. New: male sect robes are masked ninja
+  sheets that match neither the portrait nor the player, and the Azure player and Sword Pavilion Warden look alike on the
+  stage (GFX-462, spec file); Techniques list truncates long names (WU-746); woods encounter card is a hedge of identical
+  lime trees (GFX-463 with WU-740's leftovers).
+- New: SIM-215 (spec), SIM-216 (spec file, contest goal), SIM-218 (spec, one practice log line), SIM-217; GFX-462 (spec
+  file), WU-746 (spec), GFX-463, WU-745; C-526.
+
 ## Planner 2026-12-19 07:10
 - 9 landed since 01:10 (GFX-453, GFX-458, GFX-456, SIM-206, C-523, SIM-208, WU-741, SIM-207, GFX-457). Reviewer last at
   3b31c6d2 (green), P0 reviewer table empty. Claimed at run time: SIM-204, SIM-205, WU-740, C-520.

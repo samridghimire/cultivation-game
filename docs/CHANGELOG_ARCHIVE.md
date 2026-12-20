@@ -1,7 +1,40 @@
 # Changelog archive
 
-Entries before 2026-11-20, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-11-21, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-20 [WU-582] Explore menus open with a picture of the place you're about to search.
+- 2026-11-20 [C-403] More villagers are busy at their work in every start region.
+- 2026-11-20 [SIM-021] The test player follows the "Make a friend" hint (first acquaintance in about 6 weeks instead of 11 months).
+- 2026-11-20 [GFX-220] Myriad Peaks Ridge looks like a highland: alpine turf, warmer road, crags with shadow and light.
+- 2026-11-20 [GUIDE-276] Even fights tell you one thing to do first to tip the odds.
+- 2026-11-20 [GUIDE-275] Starting on the ridge, the hints always have something useful for you to do.
+- 2026-11-20 [WU-581] Heart pips beside a villager's name show how close a friend they are.
+- 2026-11-20 [WU-580] Goals in the Next steps card fit on two lines and end cleanly.
+- 2026-11-20 [FOLK-035] Lend villagers a hand with their work once a week to become friends.
+- 2026-11-20 [QA-238] Night screenshots work for a single region.
+- 2026-11-20 [SIM-019] The test player can now reach Foundation and fight its great beast.
+- 2026-11-20 [GFX-219] Villagers sweep, hoe, read and mind their stalls while they wait for you.
+- 2026-11-20 [C-402] Every chore a newcomer is offered is a fight they can win.
+- 2026-11-20 [PERF-026] The title music is prepared in the background, so the game starts faster.
+- 2026-11-20 [SIM-020] A marsh start has no empty weeks for a player who follows the hints.
+- 2026-11-20 [WU-578] Character creation and the title screen lose their last rough edges; the right stick steps attributes.
+- 2026-11-20 [WU-579] Next-steps hints are shortened at a word with an ellipsis instead of cut mid-sentence.
+- 2026-11-20 [GUIDE-274] Hard great-beast fights tell you the best way to raise your odds first.
+- 2026-11-20 [C-400] Forges, streams and ponds in every region have their own sound.
+- 2026-11-20 [GFX-218] Nights read as night: blue moonlight with lit windows, doors and lanterns.
+- 2026-11-20 [SIM-017] The first hour is measured in button presses.
+- 2026-11-20 [WU-576] Small sound and gamepad fixes: no coin on a failed trade, a Calendar button in the journal.
+- 2026-11-20 [WU-577] Waterfalls, forges and crowds sound louder as you walk up to them.
+- 2026-11-20 [C-385] Season tasks a newcomer can finish: spring petals are foraged in Qingshi, summer grass grows thicker, the autumn task asks for mugwort.
+- 2026-11-20 [PERF-023] Faster launch: sound effects are made the first time they play.
+- 2026-11-20 [PERF-024] Name labels near pinned villagers are placed with less work per frame (partial).
+- 2026-11-20 [GFX-217] Long rests and meditation show days pass: dusk, a night with lit windows, dawn.
+- 2026-11-20 [WU-575] Character creation reads at a glance: aligned attribute rows and a glow in your root's colour.
+- 2026-11-20 [PERF-022] The next season's ground is prepared before the season turns.
+- 2026-11-20 [SIM-018] The hints sim finds no empty weeks in a default or sect start.
+- 2026-11-20 [GFX-216] A living title screen: drifting clouds, a meditating figure with rising qi, a glowing pavilion.
+- 2026-11-20 [C-399] Every early region has a simple home meal you can cook in your first week.
+- 2026-11-20 [GUIDE-273] Layer goals say what to do: meditate, about how many days.
 - 2026-11-19 [WU-565] Shot pass: winter and summer villages render clean; a shot of the stall selling the first fighting manual.
 - 2026-11-19 [WU-574] Every HUD screen and Qingshi menu works on a gamepad; B now closes menus.
 - 2026-11-19 [PERF-017] The ground of regions one road away is prepared in the background, so first visits load faster.

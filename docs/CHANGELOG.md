@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-20 [WU-747] The treasury's locked next-rank rows fit the list; rank name and rates show in the detail pane.
+- 2026-12-19 [SIM-224] Next steps name the sect method you can claim and its price in short ("Claim: <manual> (700)").
+- 2026-12-19 [SIM-223] When armour is out of reach, Next steps say how many stones you are short and the best way to earn them here.
+- 2026-12-19 [QA-286] Every sect's arrival checked in every season (five label overlaps found).
+- 2026-12-19 [GFX-464] The Village Outskirts card's rocks sit on the ground in two sizes.
+- 2026-12-19 [WU-748] Only the person you face shows their realm on their name plate; others keep a short name.
+- 2026-12-19 [SIM-221] Balance baseline checked after the contest goal and the quieter log.
+- 2026-12-19 [C-527] Ten Core Formation foes go down in their own words.
+- 2026-12-19 [C-526] Ten Foundation foes go down in their own words.
+- 2026-12-19 [SIM-210] The Foundation snapshot measures why sect members are still rank 0.
+- 2026-12-19 [WU-745] The character sheet's right column fits one more block (Renown shows).
+- 2026-12-19 [GFX-463] Cave and woods explore cards: no stray frame, whole mounds, trees of varied height.
 - 2026-12-19 [SIM-209] The Foundation snapshot measures armour, sect methods, deaths and injuries for the hints player.
 - 2026-12-19 [GFX-461] World-map marks are small readable icons instead of rows of coloured dots.
 - 2026-12-19 [SIM-217] A test pins the HUD's "at your pace" stage estimate.
@@ -927,37 +939,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-21 [C-401] Character creation tells you what your strongest element is good at.
 - 2026-11-21 [FOLK-036] The "Make a friend" hint shows up early and carries on until you have a real Friend.
 - 2026-11-21 [GFX-221] Lending a hand shows you working beside the villager under a "Helping ..." card.
-- 2026-11-20 [WU-582] Explore menus open with a picture of the place you're about to search.
-- 2026-11-20 [C-403] More villagers are busy at their work in every start region.
-- 2026-11-20 [SIM-021] The test player follows the "Make a friend" hint (first acquaintance in about 6 weeks instead of 11 months).
-- 2026-11-20 [GFX-220] Myriad Peaks Ridge looks like a highland: alpine turf, warmer road, crags with shadow and light.
-- 2026-11-20 [GUIDE-276] Even fights tell you one thing to do first to tip the odds.
-- 2026-11-20 [GUIDE-275] Starting on the ridge, the hints always have something useful for you to do.
-- 2026-11-20 [WU-581] Heart pips beside a villager's name show how close a friend they are.
-- 2026-11-20 [WU-580] Goals in the Next steps card fit on two lines and end cleanly.
-- 2026-11-20 [FOLK-035] Lend villagers a hand with their work once a week to become friends.
-- 2026-11-20 [QA-238] Night screenshots work for a single region.
-- 2026-11-20 [SIM-019] The test player can now reach Foundation and fight its great beast.
-- 2026-11-20 [GFX-219] Villagers sweep, hoe, read and mind their stalls while they wait for you.
-- 2026-11-20 [C-402] Every chore a newcomer is offered is a fight they can win.
-- 2026-11-20 [PERF-026] The title music is prepared in the background, so the game starts faster.
-- 2026-11-20 [SIM-020] A marsh start has no empty weeks for a player who follows the hints.
-- 2026-11-20 [WU-578] Character creation and the title screen lose their last rough edges; the right stick steps attributes.
-- 2026-11-20 [WU-579] Next-steps hints are shortened at a word with an ellipsis instead of cut mid-sentence.
-- 2026-11-20 [GUIDE-274] Hard great-beast fights tell you the best way to raise your odds first.
-- 2026-11-20 [C-400] Forges, streams and ponds in every region have their own sound.
-- 2026-11-20 [GFX-218] Nights read as night: blue moonlight with lit windows, doors and lanterns.
-- 2026-11-20 [SIM-017] The first hour is measured in button presses.
-- 2026-11-20 [WU-576] Small sound and gamepad fixes: no coin on a failed trade, a Calendar button in the journal.
-- 2026-11-20 [WU-577] Waterfalls, forges and crowds sound louder as you walk up to them.
-- 2026-11-20 [C-385] Season tasks a newcomer can finish: spring petals are foraged in Qingshi, summer grass grows thicker, the autumn task asks for mugwort.
-- 2026-11-20 [PERF-023] Faster launch: sound effects are made the first time they play.
-- 2026-11-20 [PERF-024] Name labels near pinned villagers are placed with less work per frame (partial).
-- 2026-11-20 [GFX-217] Long rests and meditation show days pass: dusk, a night with lit windows, dawn.
-- 2026-11-20 [WU-575] Character creation reads at a glance: aligned attribute rows and a glow in your root's colour.
-- 2026-11-20 [PERF-022] The next season's ground is prepared before the season turns.
-- 2026-11-20 [SIM-018] The hints sim finds no empty weeks in a default or sect start.
-- 2026-11-20 [GFX-216] A living title screen: drifting clouds, a meditating figure with rising qi, a glowing pavilion.
-- 2026-11-20 [C-399] Every early region has a simple home meal you can cook in your first week.
-- 2026-11-20 [GUIDE-273] Layer goals say what to do: meditate, about how many days.
-Entries before 2026-11-20 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-21 are in docs/CHANGELOG_ARCHIVE.md.

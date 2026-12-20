@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-20 01:10
+- 12 landed since 19:10 (GFX-463, WU-745, SIM-210, C-526, C-527, SIM-221, WU-748, GFX-464, QA-286, SIM-223, SIM-224,
+  WU-747). Reviewer last at b4695fd8 (green, no fixes). Claimed at run time: SIM-220 (stall short of Foundation).
+- SIM-210: rank 1 needs 300 contribution AND an outer-contest win; the hints player does 1-2 missions before Foundation
+  (SIM-227 names a doable mission toward the rank) and seeds 1/4 lose the contest final (SIM-228 measures).
+- SIM-223/224 skipped the balance check; SIM-225 makes the sim act on the armour saving line and fixes the could-not-act
+  classifier, SIM-226 runs the check after them (plus the reviewer's dead-code/weak-test notes).
+- Planner shots: WU-745 Renown shows, WU-748 fine. New: GFX-467 pond jetty (six stumps in pale squares), WU-751 mission
+  rows show pay, GFX-468 far houses on the fight stage, WU-749 QA-286's label overlaps, WU-750 owed shots; C-528/C-529.
+
 ## Planner 2026-12-19 19:10
 - 12 landed since 13:10 (C-524, SIM-214, WU-742, SIM-216, GFX-462, SIM-215, WU-746, C-525, SIM-218, SIM-217, GFX-461,
   SIM-209). Reviewer last at 5f6dcdfd (green, no fixes). Claimed at run time: SIM-210, GFX-463, WU-745.
@@ -14,18 +24,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - Planner shots (first_hour default, screens): GFX-462 (blue robe, own face), GFX-461 map icons, WU-746 names read right.
   New: GFX-464 Outskirts rocks (spec), WU-748 one realm plate at a time (spec). Woods card hedge is GFX-463 (claimed).
 - New: SIM-220/221/223 (spec), SIM-219, SIM-222, SIM-224; GFX-464/WU-748 (spec), WU-747, GFX-465; C-527.
-
-## Planner 2026-12-19 13:10
-- 11 landed since 07:10 (SIM-204, C-520, WU-740, SIM-212, WU-743, GFX-459, SIM-211, GFX-460, SIM-213, SIM-205, WU-744).
-  Reviewer last at aa5f1d21 (green, no fixes). Claimed at run time: SIM-214, WU-742, C-524.
-- The reviewer's balance check (SIM-204 3x practice, SIM-211 almanac) went to systems as SIM-215 (top): the QA worker has
-  landed only QA-284 in 3 days, so balance runs the reviewer asks for go to systems now. QA rows left as they are.
-- Planner shots (first_hour default, screens): GFX-459/WU-743/WU-744 read right. New: male sect robes are masked ninja
-  sheets that match neither the portrait nor the player, and the Azure player and Sword Pavilion Warden look alike on the
-  stage (GFX-462, spec file); Techniques list truncates long names (WU-746); woods encounter card is a hedge of identical
-  lime trees (GFX-463 with WU-740's leftovers).
-- New: SIM-215 (spec), SIM-216 (spec file, contest goal), SIM-218 (spec, one practice log line), SIM-217; GFX-462 (spec
-  file), WU-746 (spec), GFX-463, WU-745; C-526.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

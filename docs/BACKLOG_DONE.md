@@ -3,9 +3,21 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-19 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-20 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-206 | systems | `qi_earned_total` + monthly `qi_pace_marks`; the sheet shows "Next realm at your recent pace: ~11 years (224 years left)". Reviewer: marks cleared on breakthrough. HUD line -> SIM-212. |
+| GFX-456 | world-ui | Qingshi fight stage: far houses at twice the zoom read as houses, tree grounded, fewer flecks, Winter tree green with snow. Summer/Autumn + root flare -> GFX-460. |
+| GFX-458 | world-ui | Woods card: soil rows cut with a shadow strip, dark forest mass behind (no white slits), smaller darker back row. Stray brown blocks -> GFX-459. |
+| GFX-453 | world-ui | Explore-strip props stay whole inside the frame; the trail card takes the map's darker grass. Other regions -> WU-740; empty card, top-edge boulders -> GFX-459. |
+| SIM-202 | systems | Owner numbers: a 4-a-month treasury pill cap row (F-005d-result.md, GUIDE-135 sentence); `--season-hunt` policy: stones 442 -> 704 by month 12. |
+| WU-738 | world-ui | Techniques rows say "Lv 2 of 3 for <realm>" (amber) when an art lags; detail pane adds days to the typical level. Lagging-art shot -> QA-290. |
+| SIM-203 | systems | Measured: 8/10 Azure seeds rank 0 at Foundation (method needs rank 1); screens character holds the Azure Cloud Heart Sutra. -> SIM-205, SIM-210. |
+| GFX-454 | world-ui | Qingshi fight stage: a broadleaf tree between house clusters, near tufts and a fence, fewer dots. Houses still tiny, Winter tree teal -> GFX-456. |
+| SIM-201 | systems | Next steps in the last two Qi Refining layers with no armour: "Before Foundation: save for an Iron Scale Armor (80 stones here; you have 37)." Effect -> SIM-209. |
+| QA-284 | qa | Balance baseline refreshed at current main (C-518 and later); the two older plate tests run at 1280x800. Curious seed 1/10 QR3 shift -> QA-290. |
+| GFX-455 | world-ui | Woods card pines stand on the horizon, scaled into the strip, dark grass line; Summer canopies darker. Soil band and depth -> GFX-458. |
+| WU-739 | world-ui | The HUD goal wraps to two lines whole; ChoiceMenu hides an empty info row. Separator band left -> WU-741. |
 | SIM-200 | systems | `--practise`/`--body-art` snapshot flags: practising reaches Lv 3 in ~170 days but delays Foundation 38%; 7-8/10 seeds unarmoured at Foundation. |
 | C-521 | content | 17 late person foes mapped in `foe_look_by_enemy`; data test that person foes resolve a sheet. Word-filter bypass -> GFX-457. |
 | SIM-199 | systems | `Techniques.lagging_arts`/`days_to_level`, `Guidance.art_lag_hint` in Next steps; bounty art lever shows days and art+gear. Rotation and test -> SIM-207. |
