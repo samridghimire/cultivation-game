@@ -34,27 +34,27 @@ Lines by category: { "warning": 61, "danger": 13, "info": 446, "world": 160, "pr
 
 First-hour sim (curious player): 10 seeds, 12 months
   seed  QR1  QR3  QR9  sect  injuries  won  lost  fled  lines/month
-     1   35  279    -    35         0   38     1     0  58.2
+     1   35  279    -    35         0   38     1     0  57.9
         first win day 14 (wild_boar), style bought day 28
-     2   14  139    -    14         0   38     1     0  54.1
+     2   14  139    -    14         0   38     1     0  53.8
         first win day 14 (wild_boar), style bought day 50
-     3   14  266    -    14         0   42     2     0  60.5
+     3   14  266    -    14         0   42     2     0  60.2
         first win day 14 (wild_boar), style bought day 50
-     4   14  232    -    14         0   41     1     0  58.7
+     4   14  232    -    14         0   41     1     0  58.4
         first win day 14 (wild_boar), style bought day 56
-     5   14   83  624    14         0   38     2     0  55.9
+     5   14   83  624    14         0   38     2     0  55.8
         first win day 14 (wild_boar), style bought day 52
      6   14  276    -    14         0   42     0     0  59.9
         first win day 14 (wild_boar), style bought day 49
-     7   14  189    -    14         0   34     2     0  48.9
+     7   14  189    -    14         0   34     2     0  48.7
         first win day 14 (wild_boar), style bought day 49
-     8   14  143    -    14         0   39     1     0  56.6
+     8   14  143    -    14         0   39     1     0  56.1
         first win day 14 (wild_boar), style bought day 54
-     9   14  231    -    14         0   40     1     0  54.8
+     9   14  231    -    14         0   40     1     0  54.6
         first win day 14 (wild_boar), style bought day 54
-    10   14  185    -    14         0   40     1     0  55.7
+    10   14  185    -    14         0   40     1     0  55.6
         first win day 14 (wild_boar), style bought day 48
-Medians (day): QR1 14, QR3 231, QR9 624 (1/10 seeds reached it), sect 14; injuries 0; fights won 40, lost 1, fled 0; 56.6 log lines/month
+Medians (day): QR1 14, QR3 231, QR9 624 (1/10 seeds reached it), sect 14; injuries 0; fights won 40, lost 1, fled 0; 56.1 log lines/month
 First win: median day 14, seeds with no win in 12 months: 0; first-win foes: { "wild_boar": 10 }; median style day 50 (10 seeds)
 Sect trials: Inner Disciple median day -1 (0/10 seeds); trials won 0, lost 0; stones at the last month: median 243
 Distinct action kinds per month: 6.3; months after the first with no log lines: 0
@@ -66,7 +66,7 @@ Road encounters (QA-118): 5/10 seeds met one; { "road_talisman_peddler": 3, "roa
 Sect contribution (QA-146): m06 median 1059, m12 median 2841; stage at m12: { "QR7": 3, "QR8": 3, "QR6": 2, "QR9": 1, "QR5": 1 }
 Stones at the QR9 bottleneck (QA-146): median -1 (0/10 seeds reached it)
 Bounties (QA-146), offered by region (ids once per seed): { "qingshi_village": 23, "misty_forest": 13 }; taken (times): { "qingshi_village": 22 }
-Lines by category: { "warning": 224, "danger": 657, "info": 1813, "world": 975, "karma": 246, "almanac": 621, "progress": 2049, "artifact": 125, "travel": 35, "social": 9, "normal": 5 }
+Lines by category: { "warning": 224, "danger": 657, "info": 1813, "world": 914, "karma": 246, "almanac": 655, "progress": 2049, "artifact": 125, "travel": 35, "social": 9, "normal": 5 }
 
 ## log noise (seeds 1-5, 12 months)
 
@@ -876,6 +876,18 @@ Rival story, curious policy, 10 seeds, 36 months (cells: player/rival realm+stag
   rival_proud_shows_art: met 7 (friendly 2, proud 5)
   rival_proud_servant_letter: met 12 (proud 11, friendly 1)
   rival_proud_buys_pill: met 6 (proud 6)
+  SIM-235 price of a lost duel with a person (mean per seed): stones, injury days (= days lost to recovery)
+    seed  1: 16 lost, stones 0.0, injury days 0.0, injuries none
+    seed  2: 22 lost, stones 0.0, injury days 0.0, injuries none
+    seed  3: 24 lost, stones 0.0, injury days 0.0, injuries none
+    seed  4: 9 lost, stones 0.0, injury days 0.0, injuries none
+    seed  5: 17 lost, stones 0.0, injury days 0.0, injuries none
+    seed  6: 11 lost, stones 0.0, injury days 0.0, injuries none
+    seed  7: 18 lost, stones 0.0, injury days 0.0, injuries none
+    seed  8: 12 lost, stones 0.0, injury days 0.0, injuries none
+    seed  9: 18 lost, stones 3.7, injury days 3.3, injuries broken_bones
+    seed 10: 14 lost, stones 0.0, injury days 0.0, injuries none
+    all: 161 lost duels, mean stones 0.4, mean injury days 0.4
   bouts with the rival: won 3, lost 0; first win in 1/10 seeds (median month 25)
   bitter explore days in spoils regions per seed: median 0, max 0; before the encounter was met: median 0 (under 5: the sim policy rarely meets the condition)
 
@@ -2099,7 +2111,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_villag
   first_lesson            6/10            183            189            557            741
   first_friend_scene      9/10             24             27             45             53
   first_technique        10/10              3              3             10             10
-  first_gear              9/10            147            174            453            517
+  first_gear              9/10            141            174            453            517
   first_breakthrough     10/10             17             30             30             61
   sect_joined            10/10             17             30             30             61
 seed 1 first_win day 10
@@ -2275,7 +2287,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start fallen_star_ma
   first_lesson            5/10            195            198            596            709
   first_friend_scene      7/10             27             30             55             62
   first_technique        10/10              3              3             10             10
-  first_gear              9/10            102            150            308            517
+  first_gear             10/10            111            150            312            517
   first_breakthrough     10/10             20             33             40             71
   sect_joined            10/10             20             45             40             91
 seed 1 first_win day 10
@@ -2319,7 +2331,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
   first_lesson            4/10            186            192            613            688
   first_friend_scene      8/10             27             72             48            155
   first_technique        10/10              3              3             10             10
-  first_gear              8/10            108            150            308            545
+  first_gear              8/10            108            150            308            539
   first_breakthrough     10/10             20             33             33             64
   sect_joined            10/10             20             45             33             84
 
