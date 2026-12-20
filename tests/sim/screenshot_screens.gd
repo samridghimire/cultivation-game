@@ -1436,6 +1436,13 @@ func seeded_shot_rng() -> RandomNumberGenerator:
 	return rng
 
 
+## WU-750: closes the sect 'Promoted' card if a rank change in this shot opened it.
+func _close_sect_card() -> void:
+	var card: Variant = hud.get("_sect_card_n")
+	if card != null and (card as Control).visible:
+		card.close()
+
+
 func _start_missions_shot(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -1544,6 +1551,8 @@ func _start_missions_shot(gs: Node) -> void:
 			board.open()
 			board._set_tab("shop")
 			await root.get_tree().process_frame
+			_close_sect_card()  # WU-750: the rank change opens the 'Promoted' card; it must not cover the shot
+			await root.get_tree().process_frame
 			var rows: Array[String] = []
 			for b in board.find_children("*", "Button", true, false):
 				var t: String = (b as Button).text
@@ -1568,6 +1577,8 @@ func _start_missions_shot(gs: Node) -> void:
 		root.get_node("EventBus").player_changed.emit()
 		board.open()
 		board._set_tab("shop")
+		await root.get_tree().process_frame
+		_close_sect_card()
 		await root.get_tree().process_frame
 		var tags := board.find_children("CureTag_*", "Label", true, false)
 		print("missions-shot treasury cure tags: ", tags.size())
