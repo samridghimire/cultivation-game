@@ -416,10 +416,11 @@ static func stage_size_rule(enemy_id: String, tags: Array, stage_scale: float = 
 		return 1.0
 	if stage_scale > 0.0:
 		return stage_scale
-	if tags.has("great_beast") or enemy_id.contains("great") or enemy_id.contains("king"):
+	var words := enemy_id.split("_", false)  # C-535: whole words, so 'crown' is not 'crow'
+	if tags.has("great_beast") or words.has("great") or words.has("king"):
 		return 1.9
 	for kw in ["crow", "dog", "leech", "rat", "snake"]:
-		if enemy_id.contains(kw):
+		if words.has(kw):
 			return 1.0
 	return 1.4
 

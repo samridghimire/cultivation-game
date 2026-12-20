@@ -407,6 +407,9 @@ func test_stage_size_rule() -> void:
 	assert_eq(DuelStage.stage_size_rule("ridge_crow_flock", ["beast"]), 1.0)
 	assert_eq(DuelStage.stage_size_rule("bog_leech_swarm", ["beast"]), 1.0)
 	assert_eq(DuelStage.stage_size_rule("x", ["beast", "great_beast"]), 1.9)
+	assert_eq(DuelStage.stage_size_rule("broken_crown_crane", ["beast", "great_beast"]), 1.9)
+	assert_true(DuelStage.stage_size_rule("broken_crown_crane", ["beast"]) > 1.0)
+	assert_eq(DuelStage.stage_size_rule("cairn_crow_flock", ["beast"]), 1.0)
 	assert_eq(DuelStage.stage_size_rule("wild_boar", ["beast"], 2.0), 2.0)
 	assert_eq(DuelStage.stage_size_rule("rogue", ["cultivator"]), 1.0)
 
