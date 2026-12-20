@@ -209,7 +209,7 @@ func test_board_shows_colored_danger_for_fight_missions() -> void:
 		assert_eq(b.get_theme_color("font_color"), UIStyle.row_danger_color(danger))
 		board._select(mission_id)
 		assert_true(board._danger.visible)
-		assert_eq(board._danger.text, MissionBoard.danger_text(danger))
+		assert_true(board._danger.text.begins_with(MissionBoard.danger_text(danger)), board._danger.text)  # WU-752 adds fair-at lines after it
 	assert_gt(fights, 0, "the sect posts at least one fight")
 	board._select("gather_spirit_herbs")
 	assert_false(board._danger.visible, "a gathering mission has no foe")
@@ -673,3 +673,24 @@ func test_mission_row_shows_pay_and_rewards_lead_with_it() -> void:  # WU-751
 func _without_pay(row: String) -> String:
 	var rx := RegEx.create_from_string("  \\+\\d+")
 	return rx.sub(row, "", false)
+
+
+## WU-752: a Deadly row that is over the list width drops the fair-at suffix and "to the death", keeping pay and odds.
+func test_long_deadly_row_drops_fair_suffix() -> void:
+	var c := _disciple()
+	c.realm_index = 0
+	c.stage = 0
+	var seen := false
+	for id: String in data().sect_missions:
+		if Sects.mission_danger(c, data(), id) != "Deadly":
+			continue
+		var label := MissionBoard.label_for(c, data(), id, "", -1, "")
+		var full := String(data().sect_missions[id]["name"]) + "  [" + UIStyle.odds_text(c, data(), data().enemies[String(data().sect_missions[id]["enemy"])], true) + "]" + Guidance.fair_from_suffix(c, data(), data().enemies[String(data().sect_missions[id]["enemy"])])
+		if ShopScreen.row_fits(full + "  +999", ShopScreen.LIST_WIDTH - MissionBoard.LIST_WIDTH):
+			continue
+		seen = true
+		assert_false(label.contains("fair at"), label)
+		assert_false(label.contains("to the death"), label)
+		assert_true(label.contains("+%d" % int(data().sect_missions[id]["contribution"])), label)
+		assert_true(label.contains(" in 100"), label)
+	assert_true(seen, "some Deadly mission row is too long for the list")

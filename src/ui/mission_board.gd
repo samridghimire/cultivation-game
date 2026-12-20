@@ -41,6 +41,8 @@ var _offer_faster := false
 var _offer_button: Button
 ## "missions", "shop" (the contribution treasury) or "rank".
 var _tab := "missions"
+## WU-752: the list column's fixed width; list + details (440) + margins fit 1280 with a gutter.
+const LIST_WIDTH := 480
 
 
 func _init() -> void:
@@ -66,7 +68,7 @@ func _init() -> void:
 	columns.add_theme_constant_override("separation", 16)
 	box.add_child(columns)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(320, 380)
+	scroll.custom_minimum_size = Vector2(LIST_WIDTH, 380)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	columns.add_child(scroll)
 	_list = VBoxContainer.new()
@@ -356,6 +358,8 @@ func _add_entry(id: String, label: String, available: bool, cure: String = "") -
 	b.name = id
 	UIStyle.style_list_row(b)  # GFX-372
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.clip_text = true  # WU-752: a long row never widens the board
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.toggle_mode = true
 	b.button_pressed = id == _selected
 	b.focus_entered.connect(_select.bind(id))
@@ -486,21 +490,29 @@ static func label_for(p: CharacterData, data: GameData, mission_id: String, call
 				label += " (%d/%d)" % [p.item_count(item_id), int(needed[item_id])]
 				break
 	var danger := Sects.mission_danger(p, data, mission_id)
-	if danger != "":
-		var foe: Dictionary = data.enemies[String(mission["enemy"])]
-		label += "  [%s]" % UIStyle.odds_text(p, data, foe, bool(foe.get("lethal", false)))
-		if danger == "Deadly":
-			label += Guidance.fair_from_suffix(p, data, foe)  # SIM-197
-		if low_artifact_warning(p, data, mission_id) != "":
-			label += " !"
 	var pay := int(mission.get("contribution", 0))
-	if pay > 0:  # WU-751: the row says what it pays, up front when the tail would not fit the list
-		var tail := "  +%d" % pay
-		if ShopScreen.row_fits(label + tail):
-			label += tail
-		else:
-			label = String(mission["name"]) + tail + label.substr(String(mission["name"]).length())
-	return label
+	var tail := "  +%d" % pay if pay > 0 else ""
+	var head := label
+	var best_row := ""
+	for compact: bool in [false, true]:  # WU-752: too long -> drop "to the death" and the "fair at" suffix (the details keep both)
+		label = head
+		if danger != "":
+			var foe: Dictionary = data.enemies[String(mission["enemy"])]
+			var lethal := bool(foe.get("lethal", false)) and not compact
+			label += "  [%s]" % UIStyle.odds_text(p, data, foe, lethal)
+			if danger == "Deadly" and not compact:
+				label += Guidance.fair_from_suffix(p, data, foe)  # SIM-197
+			if low_artifact_warning(p, data, mission_id) != "":
+				label += " !"
+		if tail != "":  # WU-751: the row says what it pays, up front when the tail would not fit the list
+			if ShopScreen.row_fits(label + tail, ShopScreen.LIST_WIDTH - LIST_WIDTH):
+				label += tail
+			else:
+				label = String(mission["name"]) + tail + label.substr(String(mission["name"]).length())
+		best_row = label
+		if ShopScreen.row_fits(label, ShopScreen.LIST_WIDTH - LIST_WIDTH):
+			break
+	return best_row
 
 
 ## WU-751: the detail's reward lines, the contribution pay first, then the item/stone/alignment rewards.
@@ -650,6 +662,14 @@ func _show_details() -> void:
 	var danger := Sects.mission_danger(p, data, _selected) if not mission.is_empty() else ""
 	_danger.visible = danger != ""
 	_danger.text = Warnings.append_to(p, danger_text(danger)) if danger != "" else ""
+	if danger != "":  # WU-752: what the trimmed list row leaves out
+		var foe: Dictionary = data.enemies.get(String(mission.get("enemy", "")), {})
+		if not foe.is_empty():
+			if bool(foe.get("lethal", false)):
+				_danger.text += "\nThe fight is to the death."
+			var fair := Guidance.fair_from_suffix(p, data, foe)
+			if danger == "Deadly" and fair != "":
+				_danger.text += "\nFair at %s." % fair.trim_prefix(" · fair at ")
 	var lost := loss_text(p, _selected) if danger != "" else ""
 	if lost != "" and Sects.check_mission(p, data, _selected, GameState.world_flags) == "":
 		_danger.text += "\n" + lost

@@ -108,8 +108,9 @@ func _check_all_screens(scale: float) -> void:
 	settings.close()
 	var board: MissionBoard = hud.get("_mission_board")
 	board.open()
-	board._set_tab("rank")
-	await _assert_fits(board, "mission board (rank)")
+	for tab: String in ["missions", "shop", "rank"]:  # WU-752
+		board._set_tab(tab)
+		await _assert_fits(board, "mission board (%s)" % tab)
 	board.close()
 	for name: String in ["_mission_board", "_child_training", "_pause_menu", "_settings", "_help", "_load_screen"]:
 		var screen: Control = hud.call("_settings_screen") if name == "_settings" else hud.call("_help_screen") if name == "_help" else hud.call("_load_screen_node") if name == "_load_screen" else hud.get(name)
