@@ -35,6 +35,9 @@ func get_options() -> Array[Dictionary]:
 		var risk := Guidance.breakthrough_risk_text(GameState.player, GameState.data)
 		if risk != "":
 			odds += "\n" + risk
+		var patience := Guidance.breakthrough_patience_line(GameState.player, GameState.data)
+		if patience != "":
+			odds += "\n" + patience
 		var tone := ""
 		if GameState.tribulation_preview()["has_tribulation"]:
 			var trib := Guidance.tribulation_note(GameState.player, GameState.data)

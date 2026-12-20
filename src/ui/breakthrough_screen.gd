@@ -214,6 +214,9 @@ func _refresh() -> void:
 		lines.append(term_line(term))
 	_terms.text = "\n".join(lines)
 	_risk.text = Guidance.breakthrough_risk_text(p, data)
+	var patience := Guidance.breakthrough_patience_line(p, data)
+	if patience != "" and _risk.text != "":
+		_risk.text += "\n" + patience
 	_risk.visible = _risk.text != ""
 	for child in _pills.get_children():
 		_pills.remove_child(child)

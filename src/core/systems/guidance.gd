@@ -5852,6 +5852,49 @@ static func breakthrough_risk_text(c: CharacterData, data: GameData) -> String:
 	return text + "."
 
 
+## SIM-238: odds below this (in 100) at a realm gate are "a long shot" and get a patience line.
+const LONG_SHOT_PERCENT := 40
+
+
+## SIM-238: "A long shot at 24 in 100. A Foundation Establishment Pill (300 stones, you have 79) would make it 49."
+## "" unless the next realm is a plain breakthrough with odds under LONG_SHOT_PERCENT and no pill held. With no
+## merchant selling a pill: "A long shot at 24 in 100: each failure costs about 180 days."
+static func breakthrough_patience_line(c: CharacterData, data: GameData) -> String:
+	if not Cultivation.can_attempt_breakthrough(c, data) or Tribulation.has_tribulation(data, c.realm_index + 1):
+		return ""
+	if c.breakthrough_pill != "" or not breakthrough_items(c, data).is_empty():
+		return ""
+	var odds := roundi(Cultivation.breakthrough_chance(c, data) * 100)
+	if odds >= LONG_SHOT_PERCENT:
+		return ""
+	var text := "A long shot at %d in 100." % odds
+	var pill := next_realm_pill(c, data)
+	if not pill.is_empty() and _foundation_pill_region(c, data) != "":
+		var bonus := float(pill["effects"]["breakthrough_bonus"])
+		c.breakthrough_bonus += bonus
+		var better := roundi(Cultivation.breakthrough_chance(c, data) * 100)
+		c.breakthrough_bonus -= bonus
+		var article := Text.a(String(pill["name"]))
+		return "%s %s (%d stones, you have %d) would make it %d." % [text, article.left(1).to_upper() + article.substr(1), int(pill.get("price", 0)), c.item_count("spirit_stone"), better]
+	var days := _likeliest_injury_days(c, data)
+	if days > 0:
+		return "%s: each failure costs about %d days." % [text.trim_suffix("."), days]
+	return text
+
+
+## SIM-238: heal days of the heaviest breakthrough_failure injury `c` can roll (0 when none).
+static func _likeliest_injury_days(c: CharacterData, data: GameData) -> int:
+	var best_id := ""
+	var best_weight := -1.0
+	for entry: Dictionary in data.injury_sources.get("breakthrough_failure", {}).get("table", []):
+		if entry.has("min_realm") and c.realm_index < data.realm_index_of(String(entry["min_realm"])):
+			continue
+		if float(entry.get("weight", 1)) > best_weight:
+			best_weight = float(entry.get("weight", 1))
+			best_id = String(entry["id"])
+	return int(data.injuries.get(best_id, {}).get("heal_days", 0))
+
+
 ## SIM-230: "Qi Deviation (half qi for 180 days)" for the heaviest breakthrough_failure injury `c`'s
 ## realm can roll (the same min_realm filter as Injuries.roll). "" when it has no qi factor.
 static func _likeliest_breakthrough_injury(c: CharacterData, data: GameData) -> String:

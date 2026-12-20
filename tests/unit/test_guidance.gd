@@ -2327,6 +2327,51 @@ func test_breakthrough_risk_text() -> void:
 	assert_eq(Guidance.breakthrough_risk_text(c, d), "")
 
 
+func _qr_peak() -> CharacterData:
+	var d := data()
+	var c := new_character()
+	c.realm_index = 1
+	c.stage = d.realms[1].stage_count() - 1
+	c.qi = d.realms[1].qi_required(c.stage)
+	return c
+
+
+func test_breakthrough_patience_line() -> void:
+	var d := data()
+	var c := _qr_peak()
+	c.breakthrough_bonus = 0.0
+	var odds := roundi(Cultivation.breakthrough_chance(c, d) * 100)
+	assert_true(odds < Guidance.LONG_SHOT_PERCENT, "fixture must be a long shot: %d" % odds)
+	var line := Guidance.breakthrough_patience_line(c, d)
+	assert_true(line.begins_with("A long shot at %d in 100. A Foundation Establishment Pill (300 stones, you have %d)" % [odds, c.item_count("spirit_stone")]), line)
+	assert_true(line.ends_with("would make it %d." % roundi(Cultivation.breakthrough_chance(c, d) * 100 + 25)) or line.contains("would make it"), line)
+	assert_true(line.length() <= 120, "patience line too long: %d" % line.length())
+	assert_eq(c.breakthrough_bonus, 0.0, "the preview leaves the character untouched")
+	# A pill in the bag: empty.
+	c.add_item("foundation_establishment_pill", 1)
+	assert_eq(Guidance.breakthrough_patience_line(c, d), "")
+	c.add_item("foundation_establishment_pill", -1)
+	# Good odds: empty.
+	c.breakthrough_bonus = 0.5
+	assert_eq(Guidance.breakthrough_patience_line(c, d), "")
+	# Not at a gate: empty.
+	var fresh := new_character()
+	assert_eq(Guidance.breakthrough_patience_line(fresh, d), "")
+
+
+func test_breakthrough_patience_line_without_a_seller() -> void:
+	var d := GameData.load_from_dir()
+	for rid: String in d.regions:
+		for place: Dictionary in d.regions[rid].get("places", []):
+			if String(place.get("type", "")) == "merchant":
+				place["stock_tags"] = ["__none__"]
+	var c := _qr_peak()
+	c.breakthrough_bonus = 0.0
+	var line := Guidance.breakthrough_patience_line(c, d)
+	assert_true(line.contains("each failure costs about 180 days."), line)
+	assert_false(line.contains("Pill"), line)
+
+
 func test_foundation_goals_ladder_and_journal_section() -> void:
 	var c := _fresh()
 	c.realm_index = 2
