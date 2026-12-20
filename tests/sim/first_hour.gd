@@ -2824,6 +2824,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		for line in skipped:
 			if is_informational(c, gs.data, gs.world_flags, line):
 				continue
+			if acted == "contest" and is_contest_goal_clause(line):  # SIM-225: the sim acted on the contest this week
+				continue
 			var key := RegEx.create_from_string("\\d+").sub(line, "N", true)
 			key = key.substr(0, 70)
 			hints_log["unmatched"][key] = int(hints_log["unmatched"].get(key, 0)) + 1
@@ -3483,6 +3485,11 @@ static func _log_seed_card(ranked: Array, day: int) -> void:
 
 
 ## SIM-026: lines that only inform (the almanac's fishing omen with no fishing goal open): a player reads them and moves on.
+## SIM-225: a goal clause about the outer-sect contest ("Goal: ... contest ..." / "Win the outer-sect contest in March (in N days)").
+static func is_contest_goal_clause(line: String) -> bool:
+	return line.begins_with("Win the outer-sect contest") or (line.begins_with("Goal:") and line.to_lower().contains("contest"))
+
+
 static func is_informational(c: CharacterData, data: GameData, flags: Dictionary, line: String) -> bool:
 	return line.begins_with("Good for fishing") and bool(Guidance.first_goals(c, data, flags)[3]["done"])
 
@@ -4124,6 +4131,35 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				if Techniques.knows_kind(c, gs.data, "body"):
 					return "treasury"
 		return "armor" if String(c.equipment.get("armor", "")) != armor_before else ""
+	if line.begins_with("Before Foundation: "):
+		# SIM-225: the armour line (SIM-201/SIM-223). "buy" -> sell loot and shop; "save for ... short N; <step>" -> take the earning
+		# step the line names (errands / gathering / fishing / a sect mission), then buy when the purse now reaches.
+		var armour_was: String = String(c.equipment.get("armor", ""))
+		var got_step := ""
+		if line.contains("; errands for"):
+			for chore in CHORES:
+				if not done.has(chore):
+					done[chore] = true
+					gs.perform_deed(chore)
+					got_step = "chore"
+		elif line.contains("; gathering pays"):
+			for n: Dictionary in gs.forage_here():
+				if gs.pick_forage(int(n["slot"])):
+					got_step = "forage"
+		elif line.contains("; fishing pays"):
+			got_step = _act_on_hint(gs, c, done, "Goal: Catch a fish", day)
+		elif line.contains("; a sect mission pays") and not c.is_rogue():
+			var mpick := Guidance.best_mission(c, gs.data, gs.world_flags)
+			if mpick != "" and _mission_is_sane(gs, c, mpick, done, day):
+				_take_one_mission(gs, c, done, kinds, [] as Array[Dictionary], mpick, day)
+				got_step = "mission"
+		_sell_loot_here(gs, c, gs.current_region)
+		_follow_defence_hint(gs, c)
+		if String(c.equipment.get("armor", "")) == armour_was:
+			_buy_armor_trip(gs, c)
+		if String(c.equipment.get("armor", "")) != armour_was:
+			return "armor"
+		return got_step
 	if line.begins_with("Goal: Finish a bounty"):
 		# SIM-016: the board here; the offer with the best rated odds when they are >= 0.7.
 		_take_best_bounty(gs, c, done, kinds)

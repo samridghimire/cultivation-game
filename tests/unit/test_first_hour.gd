@@ -407,3 +407,12 @@ func test_sim_cures_do_not_retire_the_injury_line() -> void:
 	assert_false(FH.counts_as_try(line, "heal"), "a cure here is not a failed try")
 	assert_true(FH.counts_as_try(line, "rest"), "resting still counts, so the line can retire")
 	assert_true(FH.counts_as_try("Lecture at the Azure Cloud Hall", "lecture"), "other lines are unchanged")
+
+
+## SIM-225: a contest goal clause is told apart from other lines (the could-not-act tally skips it on a contest week).
+func test_contest_goal_clause_classifier() -> void:
+	var FirstHour := preload("res://tests/sim/first_hour.gd")
+	assert_true(FirstHour.is_contest_goal_clause("Win the outer-sect contest in March (in 40 days)."), "contest clause")
+	assert_true(FirstHour.is_contest_goal_clause("Goal: Win the sect contest"), "goal clause")
+	assert_false(FirstHour.is_contest_goal_clause("Goal: Catch a fish"), "other goal")
+	assert_false(FirstHour.is_contest_goal_clause("Before Foundation: buy a Padded Jacket (60 stones here; you have 70)."), "armour line")
