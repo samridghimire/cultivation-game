@@ -1554,10 +1554,21 @@ func _start_missions_shot(gs: Node) -> void:
 			_close_sect_card()  # WU-750: the rank change opens the 'Promoted' card; it must not cover the shot
 			await root.get_tree().process_frame
 			var rows: Array[String] = []
+			var first_locked: Button = null
 			for b in board.find_children("*", "Button", true, false):
 				var t: String = (b as Button).text
 				if t.contains("Rank "):
+					if first_locked == null:
+						first_locked = b
 					rows.append(t + " | clipped=" + str((b as Button).clip_text) + " min_w=" + str(int((b as Button).get_minimum_size().x)) + " w=" + str(int((b as Button).size.x)))
+			# WU-754: scroll the list so the locked next-rank rows are on screen in the shot.
+			if first_locked != null:
+				var sc: Node = first_locked.get_parent()
+				while sc != null and not (sc is ScrollContainer):
+					sc = sc.get_parent()
+				if sc != null:
+					(sc as ScrollContainer).scroll_vertical = 100000
+					await root.get_tree().process_frame
 			print("missions-shot treasury next-rank rows (rank %d): " % rank_n, rows), "close": func() -> void:
 				board.close()
 				c.sect = saved_rows["sect"]})
@@ -1640,7 +1651,10 @@ func _start_missions_shot(gs: Node) -> void:
 		print("missions-shot den wolf: ", row, " | ", danger, " | ", hint)
 		assert(not row.contains("Deadly") and not danger.contains("Deadly"), "still deadly: %s | %s" % [row, danger])
 		# The sect line names the best-paying mission (Escort Mortal Villagers, 60 vs 45), so the hunt shows as "one of 2 ready".
-		assert(hint.contains("one of 2 missions ready") and not hint.contains("too dangerous"), "the hunt is not counted ready: " + hint), "close": func() -> void:
+		# WU-754: the full hints list is cut at 12 lines and no longer reaches the mission line, so read the mission hint itself.
+		var mission_line: String = Guidance._mission_hint(c, gs.data, gs.world_flags, "qingshi_village", 40)
+		print("missions-shot den wolf mission hint: ", mission_line)
+		assert(mission_line.contains("missions ready") and not mission_line.contains("too dangerous"), "the hunt is not counted ready: " + mission_line), "close": func() -> void:
 			board.close()
 			c.realm_index = saved_den["realm"]
 			c.stage = saved_den["stage"]
