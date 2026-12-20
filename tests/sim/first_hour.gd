@@ -194,6 +194,8 @@ static var friend_tally := {"first_congrat": -1, "meds": 0}
 static var prepare_policy := true
 ## GUIDE-279: print each week's top 4 hint lines and the action taken, until the first win (first_hour_presses.gd --trace=<seed>).
 static var trace_first_win := false
+## SIM-229: --trace-breakthrough prints each hints-player breakthrough attempt (day, odds, stones, pill, failures, armour).
+static var trace_breakthrough := false
 ## SIM-102: --trace-tier2=<seed> (first_hour_presses.gd): each week's top 4 lines and action until the first tier-2 friend.
 static var trace_tier2 := false
 ## FOLK-042: --trace-friend=<seed>: one line per week from Close friend until Sworn friend (see _trace_friend_week).
@@ -2651,6 +2653,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			if Cultivation.can_attempt_breakthrough(c, gs.data):
 				for pill_id in Guidance.breakthrough_item_ids(c, gs.data):
 					gs.use_item(pill_id)
+				if trace_breakthrough:  # SIM-229
+					print("BT day %d stage %d chance %.2f stones %d pill %s fails %d armour %s" % [day, c.stage, Cultivation.breakthrough_chance(c, gs.data), c.item_count("spirit_stone"), c.breakthrough_pill, c.breakthrough_failures, str(c.equipment.get("armor", ""))])
 				gs.attempt_breakthrough()
 				kinds["breakthrough"] = true
 				hints_log["weeks"] += 1

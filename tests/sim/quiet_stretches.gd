@@ -12,7 +12,7 @@ extends SceneTree
 ## three longest stretches with the actions of the months they sit in.
 ## SIM-022: --breakdown also prints, per seed and as medians, the days and qi per activity (from the GameState action on
 ## the call stack) from day 0 to Foundation (or the end of the run) and the days stuck at the Qi Refining peak.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stones_earned"]
@@ -36,6 +36,7 @@ func _run() -> void:
 		FirstHour.parse_start_arg(a)  # SIM-015: --start=<region_id> / --join=<sect_id>
 	var hints_only := args.has("--hints-only")
 	_breakdown = args.has("--breakdown")
+	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
 	FirstHour.record_weeks = args.has("--weeks")  # GUIDE-280: print the hint lines and action of each week of the longest stretch
 	FirstHour.sect_report = true
 	FirstHour.trial_log = args.has("--trial-log")  # SIM-030: print each sect trial attempt
