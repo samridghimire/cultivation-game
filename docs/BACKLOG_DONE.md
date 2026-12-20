@@ -6,6 +6,16 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-20 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-216 | systems | Rank-0 goal names the contest days left and a training step. Balance -> SIM-221. |
+| WU-742 | world-ui | Treasury lists next-rank rows greyed with 'Rank N (Name)'. Shots -> WU-747. |
+| SIM-214 | systems | rival_story.gd --spiteful: bitter 46%, spoils encounter met 8; bouts lost 164/167 -> SIM-222. |
+| C-524 | content | `defeat_lines` hook (2-4, hash-picked) and lines for the eight most-met foes. |
+| WU-744 | world-ui | The character sheet shows "[PgUp/PgDn] or right stick: scroll" while its right column overflows. Header gaps -> WU-745. |
+| SIM-205 | systems | A rank-0 member hears which faster treasury method the next rank unlocks; the hints player claims methods. 0/9 seeds hold one at Foundation (rank 0) -> SIM-210. |
+| SIM-213 | systems | The bounty lever's art+gear line pinned by an exact-text test on a purpose-made bounty; the branch stays. |
+| GFX-460 | world-ui | Fight stage's far tree trunk narrowed; Summer/Autumn and the Pavilion/demonic/Azure foes checked. Same-look player and foe -> GFX-462. |
+| SIM-211 | systems | Forecasts once a week per boost kind; today's omen line skipped when forecast or irrelevant. Balance check -> SIM-215. |
+| GFX-459 | world-ui | Strip cards: no stray stump blocks, a dirt trail and signpost on the Outskirts card, whole boulders, pink/yellow Spring flecks. Planner shot fine. |
 | WU-743 | world-ui | Dark hp bar text over the fill, white over the empty part; "Hunt a Wild Boar (explore the Village Outskirts)." Planner shots fine. |
 | SIM-212 | systems | The HUD's stage line says "... at your pace" when the recent pace is 10%+ shorter. GameState test and shot -> SIM-217. |
 | SIM-204 | systems | Practice xp per day x3: a starter art reaches Lv 3 in ~57 days (was ~170). Balance check -> SIM-215. |

@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-20 01:10
+- 12 landed since 19:10 (GFX-463, WU-745, SIM-210, C-526, C-527, SIM-221, WU-748, GFX-464, QA-286, SIM-223, SIM-224,
+  WU-747). Reviewer last at b4695fd8 (green, no fixes). Claimed at run time: SIM-220 (stall short of Foundation).
+- SIM-210: rank 1 needs 300 contribution AND an outer-contest win; the hints player does 1-2 missions before Foundation
+  (SIM-227 names a doable mission toward the rank) and seeds 1/4 lose the contest final (SIM-228 measures).
+- SIM-223/224 skipped the balance check; SIM-225 makes the sim act on the armour saving line and fixes the could-not-act
+  classifier, SIM-226 runs the check after them (plus the reviewer's dead-code/weak-test notes).
+- Planner shots: WU-745 Renown shows, WU-748 fine. New: GFX-467 pond jetty (six stumps in pale squares), WU-751 mission
+  rows show pay, GFX-468 far houses on the fight stage, WU-749 QA-286's label overlaps, WU-750 owed shots; C-528/C-529.
+
 ## Planner 2026-12-19 19:10
 - 12 landed since 13:10 (C-524, SIM-214, WU-742, SIM-216, GFX-462, SIM-215, WU-746, C-525, SIM-218, SIM-217, GFX-461,
   SIM-209). Reviewer last at 5f6dcdfd (green, no fixes). Claimed at run time: SIM-210, GFX-463, WU-745.

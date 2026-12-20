@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-20 [WU-749] Sect hall, gate-board and stall labels no longer sit on the HUD, a signboard or a tree.
+- 2026-12-20 [C-531] Every early foe strikes with its own verbs in the fight log.
+- 2026-12-20 [SIM-228] The contest sim traces every round; the rank snapshot's contest odds now count your rival.
+- 2026-12-20 [SIM-222] The rival sim logs every bout's odds and realms.
+- 2026-12-20 [WU-752] The mission board fits a 1280x800 screen.
+- 2026-12-20 [WU-750] Screen shots close the promotion card before the treasury shot.
+- 2026-12-20 [SIM-231] Next steps name a sect mission once, not twice.
+- 2026-12-20 [C-530] Every Qi Refining foe goes down in its own words.
+- 2026-12-20 [SIM-219] Omen and market-day forecasts only post when they matter to an open task or your purse.
+- 2026-12-20 [GFX-468] Houses on the fight stage's horizon look far away, behind a haze.
 - 2026-12-20 [GFX-465] Letter, family and anchor marks on the world map use pack icons.
 - 2026-12-20 [SIM-226] Balance baseline checked after the armour saving line, the method claim and the mission line.
 - 2026-12-20 [GFX-467] The unmended Village Pond Jetty is a broken plank deck instead of bare stumps.

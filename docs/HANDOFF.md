@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-20 13:10
+- 10 landed since 07:10 (GFX-468, SIM-219, C-530, SIM-231, WU-750, WU-752, SIM-222, SIM-228, C-531, WU-749). Reviewer
+  last at 42018461, nothing to fix. Claimed at run time: SIM-229 (second claim 12:05), GFX-469, GFX-470.
+- SIM-228: the outer contest final is the same-sect rival, 0-8 in 100, so rank 1 stalls; new DESIGN question
+  "(SIM-228) The sect rival as the contest final", SIM-233 blocked on it. SIM-222's numbers added to RIVAL-019.
+- SIM-219 did not cut log noise (fish 0.73/month): SIM-232 widens the forecast window to 14 days. SIM-236 checks balance
+  after SIM-229/232.
+- Planner shots (Summer, first_hour): sheet pace "~1 year" vs HUD "~90 days" (SIM-237, docs/specs/SIM-237.md); label
+  under the Next-steps card after joining (WU-755); boar half the player's size on the fight stage (GFX-472). Content:
+  C-532/C-533/C-522/C-534 list every Foundation-to-Nascent foe still lacking defeat_lines/strike_verbs by id.
+- QA's six tasks are old owed-shot lists; no QA worker has taken one lately. Consider pruning them next run.
+
 ## Planner 2026-12-20 07:10
 - 9 landed since 01:10 (C-345, SIM-220, SIM-225, SIM-227, C-528, C-529, WU-751, GFX-467, SIM-226). Reviewer last at
   c05f4b48: fixed SIM-227's rank-0 line (rank 1 is won only at the outer contest), so rank 0 at Foundation is SIM-228's
@@ -13,16 +25,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - Planner shots: mission board wider than 1280 px (detail pane and Take button cut) -> WU-752 top world-ui; jetty deck
   reads, its label far below -> GFX-469. GFX-468 spec'd. Content: C-530/C-531 (defeat lines and strike verbs for every
   early foe, ids listed), C-532.
-
-## Planner 2026-12-20 01:10
-- 12 landed since 19:10 (GFX-463, WU-745, SIM-210, C-526, C-527, SIM-221, WU-748, GFX-464, QA-286, SIM-223, SIM-224,
-  WU-747). Reviewer last at b4695fd8 (green, no fixes). Claimed at run time: SIM-220 (stall short of Foundation).
-- SIM-210: rank 1 needs 300 contribution AND an outer-contest win; the hints player does 1-2 missions before Foundation
-  (SIM-227 names a doable mission toward the rank) and seeds 1/4 lose the contest final (SIM-228 measures).
-- SIM-223/224 skipped the balance check; SIM-225 makes the sim act on the armour saving line and fixes the could-not-act
-  classifier, SIM-226 runs the check after them (plus the reviewer's dead-code/weak-test notes).
-- Planner shots: WU-745 Renown shows, WU-748 fine. New: GFX-467 pond jetty (six stumps in pale squares), WU-751 mission
-  rows show pay, GFX-468 far houses on the fight stage, WU-749 QA-286's label overlaps, WU-750 owed shots; C-528/C-529.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
