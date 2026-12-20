@@ -163,20 +163,6 @@ static func lagging_arts(c: CharacterData, data: GameData) -> Array[Dictionary]:
 	return rows
 
 
-## WU-617: "Gold-Piercing Finger: level 3, about 12 days of practice to level 4" ("" when mastered or unknown).
-static func progress_line(c: CharacterData, data: GameData, tech_id: String) -> String:
-	var def: TechniqueDef = data.techniques.get(tech_id)
-	if def == null or not knows(c, tech_id):
-		return ""
-	var lvl := level(c, tech_id)
-	if lvl >= def.max_level:
-		return "%s: level %d (mastered)" % [def.name, lvl]
-	var days := days_to_next(c, data, tech_id)
-	if days <= 0:
-		return "%s: level %d" % [def.name, lvl]
-	return "%s: level %d, about %d %s of practice to level %d" % [def.name, lvl, days, "day" if days == 1 else "days", lvl + 1]
-
-
 ## GUIDE-162: the level a typical player has practised an art to on reaching `realm_index` (1 + 2 per realm, capped
 ## at the art's max level); combat_balance's typical player uses the same curve.
 static func typical_level(data: GameData, realm_index: int, tech_id: String) -> int:

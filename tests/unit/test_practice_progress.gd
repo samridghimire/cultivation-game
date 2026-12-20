@@ -18,24 +18,14 @@ func _frames(n: int = 4) -> void:
 		await (Engine.get_main_loop() as SceneTree).process_frame
 
 
-func test_progress_line_names_level_and_days() -> void:
-	var c := _start()
-	var gs := _gs()
-	Techniques.learn(c, gs.data, "iron_fist")
-	var line := Techniques.progress_line(c, gs.data, "iron_fist")
-	var days := Techniques.days_to_next(c, gs.data, "iron_fist")
-	assert_eq(line, "Iron Fist: level 1, about %d days of practice to level 2" % days)
-	gs.end_session()
-
-
 func test_session_without_level_posts_no_level_line() -> void:
 	var c := _start()
 	var gs := _gs()
 	Techniques.learn(c, gs.data, "iron_fist")
-	gs.practice_technique("iron_fist", 7)
-	if Techniques.level(c, "iron_fist") == 1:
-		for h in EventBus.history:
-			assert_false(String(h["text"]).begins_with("Iron Fist: level "), "SIM-218: the level clause rides on the monthly line")
+	gs.practice_technique("iron_fist", 1)
+	assert_eq(Techniques.level(c, "iron_fist"), 1, "one day cannot level a fresh art")
+	for h in EventBus.history:
+		assert_false(String(h["text"]).begins_with("Iron Fist: level "), "SIM-218: the level clause rides on the monthly line")
 	gs.end_session()
 
 
