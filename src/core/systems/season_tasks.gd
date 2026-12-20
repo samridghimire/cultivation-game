@@ -448,6 +448,18 @@ static func has_open(c: CharacterData, data: GameData, day: int, kind: String) -
 	return false
 
 
+## SIM-219: like `has_open`, but only a task whose place is in `region_id` or one route away (or has no fixed place) counts.
+static func has_open_near(c: CharacterData, data: GameData, day: int, kind: String, region_id: String) -> bool:
+	if c == null or def(data, day).is_empty():
+		return false
+	var progress: Dictionary = c.season_tasks.get("progress", {}) if String(c.season_tasks.get("season_key", "")) == season_key(day) else {}
+	for t: Dictionary in tasks_for(data, day):
+		if String(t["kind"]) == kind and int(progress.get(String(t["id"]), 0)) < int(t["count"]):
+			if Exploration.is_nearby(data, region_id, where_region(t, c, data, day)):
+				return true
+	return false
+
+
 ## [{text, n, count, done}] for today's season.
 static func list(c: CharacterData, data: GameData, day: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

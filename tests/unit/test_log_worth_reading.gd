@@ -139,3 +139,16 @@ func test_two_omens_of_one_boost_kind_fold_but_never_different_kinds() -> void:
 	assert_true(Almanac.same_omen(a, b))
 	assert_false(Almanac.same_omen(a, c))
 	assert_false(Almanac.same_omen({"id": "p1"}, {"id": "p2"}))
+
+
+## SIM-219: a forecast only matters when the open task's place is in reach.
+func test_omen_needs_open_task_in_reach() -> void:
+	var c := new_character()
+	var day := -1
+	for d in range(0, 360, 30):
+		if SeasonTasks.has_open(c, data(), d, "catch"):
+			day = d
+			break
+	assert_true(Almanac.matters_for_tasks(_omen("fishing_mult"), c, data(), day, SeasonTasks.REGION))
+	assert_eq(Almanac.matters_for_tasks(_omen("fishing_mult"), c, data(), day, "no_such_region"),
+			SeasonTasks.has_open_near(c, data(), day, "catch", "no_such_region"))

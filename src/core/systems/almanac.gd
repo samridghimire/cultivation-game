@@ -148,14 +148,19 @@ static func worth_logging(omen: Dictionary, c: CharacterData, data: GameData, da
 
 ## LOG-003: whether `omen` (on `day`) is worth a log forecast: a fishing omen while a catch task is open, a gathering
 ## omen while a gather task is open. Plain flavour omens stay on the Today card and the journal.
-static func matters_for_tasks(omen: Dictionary, c: CharacterData, data: GameData, day: int) -> bool:
+static func matters_for_tasks(omen: Dictionary, c: CharacterData, data: GameData, day: int, region_id: String = "") -> bool:
 	if omen.is_empty() or is_plain(omen):
 		return false
+	# SIM-219: with a region given, the open task must be there or one route away.
+	var kind := ""
 	match boost_key(omen):
 		"fishing_mult":
-			return SeasonTasks.has_open(c, data, day, "catch")
+			kind = "catch"
 		"gather_bonus":
-			return SeasonTasks.has_open(c, data, day, "gather")
+			kind = "gather"
+	if kind == "":
+		return false
+	return SeasonTasks.has_open(c, data, day, kind) if region_id == "" else SeasonTasks.has_open_near(c, data, day, kind, region_id)
 	return false
 
 

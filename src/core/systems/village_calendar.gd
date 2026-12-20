@@ -348,6 +348,8 @@ static func reminders(data: GameData, npcs: Dictionary, favor: Dictionary, activ
 			continue  # GUIDE-230: today's list already says the festival is on
 		if String(e["kind"]) == "outing" and int(e["day"]) != int(e.get("last_day", -1)) and int(e["day"]) != int(e.get("first_day", -1)):
 			continue  # SIM-208: only the eve of the window opening and the eve of its last day, not every day between
+		if String(e["kind"]) == "market" and c != null and not _carries_for_market(data, region_id, today + 1, c):
+			continue  # SIM-219: nothing in the pack that a stall here buys
 		if bool(e.get("ongoing", false)):
 			continue  # WILD-020: "in season now" is for the calendar, not a "Tomorrow" reminder
 		var line := reminder_line(data, npcs, flags, e)
@@ -382,6 +384,23 @@ static func reminders(data: GameData, npcs: Dictionary, favor: Dictionary, activ
 	if out.size() < MAX_REMINDERS and not tomorrow_omen.is_empty() and not Almanac.is_plain(tomorrow_omen):
 		out.append("Tomorrow: %s." % Almanac.eve_of(tomorrow_omen))
 	return out
+
+
+## SIM-219: whether the player carries something a stall open on `day` in `region_id` buys, or has the stones
+## for its cheapest ware.
+static func _carries_for_market(data: GameData, region_id: String, day: int, c: CharacterData) -> bool:
+	for place: Dictionary in data.regions.get(region_id, {}).get("places", []):
+		if not place.has("open_days") or not Places.is_open(place, day):
+			continue
+		var tags := Places.stock_tags_today(place, day)
+		if not Items.buyback_ids(c, data, tags, place.get("buy_tags", [])).is_empty():
+			return true
+		var stones := c.item_count("spirit_stone")
+		for id: String in data.items:
+			var item: Dictionary = data.items[id]
+			if Items.merchant_sells(data, item, tags, stones, day) and int(item.get("price", 0)) <= stones:
+				return true
+	return false
 
 
 ## GUIDE-230: whether an instance of festival `festival_id` has already started and has not ended on `today`.

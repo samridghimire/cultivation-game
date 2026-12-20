@@ -579,3 +579,17 @@ func test_outing_reminder_only_on_window_eves() -> void:
 		assert_true(Array(VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", today, c)).has(line), "eve %d" % today)
 	for today in [first, first + 10, last - 2]:
 		assert_false(Array(VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", today, c)).has(line), "mid-window %d" % today)
+
+
+## SIM-219: with an empty purse and nothing a stall buys there is no market-day reminder; stones bring it back.
+func test_market_reminder_needs_stones_or_goods() -> void:
+	var c := _calendar_player()
+	c.inventory.clear()
+	for l in VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", 8, c):
+		assert_false(l.begins_with("Tomorrow: market day"), l)
+	c.inventory["spirit_stone"] = 500
+	var found := false
+	for l in VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", 8, c):
+		if l.begins_with("Tomorrow: market day"):
+			found = true
+	assert_true(found, "stones bring the market reminder back")

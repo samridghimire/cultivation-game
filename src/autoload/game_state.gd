@@ -5809,7 +5809,7 @@ func _post_reminders() -> void:
 		omen_line = Almanac.line(omen, Almanac.salt_of(player), today)  # CAL-011
 	# LOG-003: tomorrow's omen only reaches the log when an open season task depends on it (Today and the journal show it anyway).
 	var tomorrow := today_omen(1)
-	if not Almanac.matters_for_tasks(tomorrow, player, data, today + 1) or Almanac.same_omen(omen, tomorrow):  # LOG-008
+	if not Almanac.matters_for_tasks(tomorrow, player, data, today + 1, current_region) or Almanac.same_omen(omen, tomorrow):  # LOG-008
 		tomorrow = {}
 	if not tomorrow.is_empty():  # LOG-009: one forecast per boost kind per week (SIM-211)
 		var fkey := Almanac.boost_key(tomorrow)

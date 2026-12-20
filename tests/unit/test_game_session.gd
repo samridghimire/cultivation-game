@@ -3331,6 +3331,7 @@ func test_tomorrow_reminder_posted_once() -> void:
 	gs.current_region = "qingshi_village"
 	GameClock.total_days = 4
 	var before := EventBus.history.size()
+	gs.player.add_item("spirit_stone", 500)  # SIM-219: the market reminder needs something to buy with
 	gs._pass_time(4)  # now total day 8: market tomorrow
 	var n := 0
 	for i in range(before, EventBus.history.size()):
