@@ -2,6 +2,7 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-20 [GFX-465] Letter, family and anchor marks on the world map use pack icons.
 - 2026-12-20 [SIM-226] Balance baseline checked after the armour saving line, the method claim and the mission line.
 - 2026-12-20 [GFX-467] The unmended Village Pond Jetty is a broken plank deck instead of bare stumps.
 - 2026-12-20 [WU-751] Each mission on the board shows its contribution pay.

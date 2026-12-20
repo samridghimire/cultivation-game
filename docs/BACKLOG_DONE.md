@@ -6,6 +6,7 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-20 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-743 | world-ui | Dark hp bar text over the fill, white over the empty part; "Hunt a Wild Boar (explore the Village Outskirts)." Planner shots fine. |
 | SIM-212 | systems | The HUD's stage line says "... at your pace" when the recent pace is 10%+ shorter. GameState test and shot -> SIM-217. |
 | SIM-204 | systems | Practice xp per day x3: a starter art reaches Lv 3 in ~57 days (was ~170). Balance check -> SIM-215. |
 | C-520 | content | `strike_verbs` for the next twenty foes (Foundation to Core). |
