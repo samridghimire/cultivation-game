@@ -10365,3 +10365,26 @@ func test_armour_saving_line() -> void:
 	c.add_item("spirit_stone", 2000)
 	assert_eq(Guidance.armour_saving_line(c, d, region, today), Guidance.armour_before_foundation_hint(c, d, region), "affordable: unchanged")
 	assert_true(Guidance.armour_saving_line(c, d, region, today).contains("buy "))
+
+
+## SIM-227: the rank-mission line names the best doable board mission.
+func test_rank_mission_line() -> void:
+	var d := data()
+	var c := new_character()
+	assert_eq(Guidance.rank_mission_line(c, d), "", "a rogue has none")
+	c.realm_index = 1
+	c.stage = 3
+	c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 20}
+	var need := int((d.sects["azure_cloud_sect"] as SectDef).ranks[1]["contribution"])
+	var line := Guidance.rank_mission_line(c, d)
+	if line != "":
+		assert_true(line.begins_with("Rank 1 needs %d contribution" % need), line)
+		assert_true(line.contains(" pays "), line)
+		assert_true(line.length() <= 110, line)
+		var short := Guidance.short_hint(line, d)
+		assert_true(short.begins_with("Mission: ") and short.contains("(+"), short)
+	c.sect["contribution"] = need
+	assert_eq(Guidance.rank_mission_line(c, d), "", "contribution met")
+	c.sect["contribution"] = 20
+	c.sect["rank"] = 2
+	assert_eq(Guidance.rank_mission_line(c, d), "", "rank 2 and up are not covered")

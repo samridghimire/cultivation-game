@@ -676,6 +676,11 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 			clause = clause.substr(0, 1).to_upper() + clause.substr(1)
 			var tight := head + short_hint(clause, data)
 			return tight if tight.length() <= SHORT_HINT_CHARS else cut_at_word(tight, SHORT_HINT_CHARS)
+	if line.begins_with("Rank ") and line.contains(" contribution") and line.contains(" pays "):  # SIM-227
+		var rm := RegEx.create_from_string("^Rank \\d+ needs \\d+ contribution.*?: (.+?) pays (\\d+)").search(line)
+		if rm != null:
+			var rtail := " (+%s)" % rm.get_string(2)
+			return cut_at_word("Mission: " + rm.get_string(1), SHORT_HINT_CHARS - rtail.length()) + rtail
 	if line.begins_with("Sect mission: ") and line.contains(" contribution toward "):  # SIM-133
 		var mm := RegEx.create_from_string("^Sect mission: (.+?) \\(\\+(\\d+) contribution toward (.+)\\)$").search(line)
 		if mm != null:
@@ -1554,6 +1559,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		if art_lag_later and not out.has(art_lag):
 			out.append(art_lag)
 	var stage_goal_line := ""
+	var rank_mission := rank_mission_line(c, data, flags)  # SIM-227: above the weekly goal lines
+	if rank_mission != "" and today >= 0:
+		out.append(rank_mission)
 	var mortal_nudge := mortal_crafter_hint(c, data, region_id, today, flags)
 	if mortal_nudge != "":
 		out.append(mortal_nudge)
@@ -3009,6 +3017,47 @@ static func _place_with_density(place: String, density: float) -> String:
 	if place.contains("x qi)"):
 		return place
 	return "%s (x%s)" % [place, String.num(density, 1)]
+
+
+## SIM-227: "Rank 1 needs 300 contribution (you have 180): Drive Off the Fog-Antler Stag pays 100 (Easy)." for a member of
+## rank 0/1 still short of the next rank's contribution: the doable board mission with the most contribution (odds >= 60 in
+## 100 or no fight; ties by fewer days). <= 110 chars: drops "(Easy)", then the "you have" clause. "" otherwise. Pure.
+const RANK_MISSION_MIN_ODDS := 0.6
+const RANK_MISSION_MAX_LEN := 110
+
+static func rank_mission_line(c: CharacterData, data: GameData, flags: Dictionary = {}) -> String:
+	if c.is_rogue() or c.realm_index < 1 or not data.sects.has(String(c.sect["id"])):
+		return ""
+	var sect: SectDef = data.sects[c.sect["id"]]
+	var rank := int(c.sect["rank"])
+	if rank > 1 or rank + 1 >= sect.ranks.size():
+		return ""
+	var need := int(sect.ranks[rank + 1].get("contribution", 0))
+	var have := int(c.sect.get("contribution", 0))
+	if need <= have:
+		return ""
+	var best := ""
+	for id: String in Sects.available_missions(c, data, flags):
+		if Sects.check_mission(c, data, id, flags) != "":
+			continue
+		var enemy_id := String(data.sect_missions[id].get("enemy", ""))
+		if enemy_id != "" and data.enemies.has(enemy_id) and Combat.win_chance(c, data, data.enemies[enemy_id]) < RANK_MISSION_MIN_ODDS:
+			continue
+		if best == "" or _mission_beats(data.sect_missions[id], data.sect_missions[best]):
+			best = id
+	if best == "":
+		return ""
+	var m: Dictionary = data.sect_missions[best]
+	var danger := Sects.mission_danger(c, data, best)
+	var tag := " (%s)" % danger if danger != "" else ""
+	var head := "Rank %d needs %d contribution" % [rank + 1, need]
+	var tail := "%s pays %d" % [String(m.get("name", best)), int(m.get("contribution", 0))]
+	var line := "%s (you have %d): %s%s." % [head, have, tail, tag]
+	if line.length() > RANK_MISSION_MAX_LEN:
+		line = "%s (you have %d): %s." % [head, have, tail]
+	if line.length() > RANK_MISSION_MAX_LEN:
+		line = "%s: %s." % [head, tail]
+	return line
 
 
 ## GUIDE-305: "Goal: Rank 2 (Inner Disciple) in the Azure Cloud Sect: 140/300 contribution, ~40 days of missions" for a

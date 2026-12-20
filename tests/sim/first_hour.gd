@@ -4080,7 +4080,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					_go_to(gs, c, home_region)
 				return "delve" if SecretRealms.floors_cleared(c, floor_def, _day(gs)) != floors_before or gs.get_node("/root/GameClock").total_days != day_before else ""
 		return ""
-	if (line.contains("mission") or line.begins_with("Goal: Rank ")) and not c.is_rogue():  # SIM-178: the rank goal is a mission line (it ends "of missions", cut short on the card)
+	if (line.contains("mission") or line.begins_with("Goal: Rank ") or (line.begins_with("Rank ") and line.contains(" pays "))) and not c.is_rogue():  # SIM-227  # SIM-178: the rank goal is a mission line (it ends "of missions", cut short on the card)
 		var best := Guidance.best_mission(c, gs.data, gs.world_flags)
 		if best != "" and _mission_is_sane(gs, c, best, done, day):
 			var fair2: Array[Dictionary] = []
