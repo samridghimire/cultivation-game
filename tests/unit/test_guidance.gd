@@ -10391,3 +10391,21 @@ func test_rank_mission_line() -> void:
 	c.sect["contribution"] = 20
 	c.sect["rank"] = 2
 	assert_eq(Guidance.rank_mission_line(c, d), "", "rank 2 and up are not covered")
+
+
+## SIM-231: one card names the best mission once, not as a rank line and again as a work/training line.
+func test_one_mission_line_per_card() -> void:
+	var d := data()
+	var c := new_character()
+	c.realm_index = 2
+	c.stage = 1
+	c.sect = {"id": "azure_cloud_sect", "rank": 1, "contribution": 20}
+	var id := Guidance.rank_mission_id(c, d)
+	assert_true(id != "", "a rank-1 member short of rank 2 has a mission")
+	var name := String(d.sect_missions[id].get("name", id))
+	for today: int in [10, 120, 200, 300]:
+		var n := 0
+		for h: String in Guidance.hints(c, d, 1.0, 20, {}, {}, "qingshi_village", today):
+			if h.contains(name) and (h.begins_with("Rank ") or h.begins_with("Sect mission:")):
+				n += 1
+		assert_true(n <= 1, "mission %s named %d times on day %d" % [name, n, today])

@@ -1865,6 +1865,17 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		if not work_crowded:
 			out.remove_at(out.find(sect_work))
 			out.insert(mini(1, out.size()), sect_work)
+	# SIM-231: one line per mission id. The rank line names the mission first; a later "Sect mission:" work/training line
+	# for the same mission is dropped (a work line that comes first stays, and the rank line then goes).
+	if rank_mission != "" and rank_mission_id(c, data, flags) == best_mission(c, data, flags):
+		var rank_at := out.find(rank_mission)
+		var work_at := -1
+		for k in out.size():
+			if out[k].begins_with("Sect mission:"):
+				work_at = k
+				break
+		if rank_at >= 0 and work_at >= 0:
+			out.remove_at(maxi(rank_at, work_at))
 	if out.size() > limit:
 		out.resize(limit)
 	return out
@@ -3025,6 +3036,20 @@ static func _place_with_density(place: String, density: float) -> String:
 const RANK_MISSION_MIN_ODDS := 0.6
 const RANK_MISSION_MAX_LEN := 110
 
+## SIM-231: the mission id rank_mission_line names ("" when none).
+static func rank_mission_id(c: CharacterData, data: GameData, flags: Dictionary = {}) -> String:
+	var best := ""
+	for id: String in Sects.available_missions(c, data, flags):
+		if Sects.check_mission(c, data, id, flags) != "":
+			continue
+		var enemy_id := String(data.sect_missions[id].get("enemy", ""))
+		if enemy_id != "" and data.enemies.has(enemy_id) and Combat.win_chance(c, data, data.enemies[enemy_id]) < RANK_MISSION_MIN_ODDS:
+			continue
+		if best == "" or _mission_beats(data.sect_missions[id], data.sect_missions[best]):
+			best = id
+	return best
+
+
 static func rank_mission_line(c: CharacterData, data: GameData, flags: Dictionary = {}) -> String:
 	if c.is_rogue() or c.realm_index < 1 or not data.sects.has(String(c.sect["id"])):
 		return ""
@@ -3038,15 +3063,7 @@ static func rank_mission_line(c: CharacterData, data: GameData, flags: Dictionar
 	var have := int(c.sect.get("contribution", 0))
 	if need <= have:
 		return ""
-	var best := ""
-	for id: String in Sects.available_missions(c, data, flags):
-		if Sects.check_mission(c, data, id, flags) != "":
-			continue
-		var enemy_id := String(data.sect_missions[id].get("enemy", ""))
-		if enemy_id != "" and data.enemies.has(enemy_id) and Combat.win_chance(c, data, data.enemies[enemy_id]) < RANK_MISSION_MIN_ODDS:
-			continue
-		if best == "" or _mission_beats(data.sect_missions[id], data.sect_missions[best]):
-			best = id
+	var best := rank_mission_id(c, data, flags)
 	if best == "":
 		return ""
 	var m: Dictionary = data.sect_missions[best]
