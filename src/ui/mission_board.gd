@@ -413,13 +413,12 @@ static func shop_label(p: CharacterData, data: GameData, item_id: String) -> Str
 	var tech_id := Items.manual_technique(data, item_id)
 	var min_rank := int(entry.get("min_rank", 0))
 	var locked := not p.is_rogue() and min_rank > int(p.sect["rank"])
-	if Techniques.is_faster_method(p, data, tech_id):
-		if locked:  # WU-742: the next rank's method says how much faster
-			label += " (qi x%s, yours x%s)" % [String.num(Techniques.method_rate_of(p, data, tech_id), 1), String.num(Techniques.method_rate(p, data), 1)]
-		else:
-			label += " (faster qi)"
 	if locked:
-		label += " - Rank %d (%s)" % [min_rank, (data.sects[p.sect["id"]] as SectDef).rank_name(min_rank)]
+		# WU-747: "Rank N" only; the detail pane names the rank and the qi rates.
+		var rank_tag := " - Rank %d" % min_rank
+		label += rank_tag
+	elif Techniques.is_faster_method(p, data, tech_id):
+		label += " (faster qi)"
 	return label
 
 

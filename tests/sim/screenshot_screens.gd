@@ -1532,6 +1532,26 @@ func _start_missions_shot(gs: Node) -> void:
 			c.techniques = saved_method["techniques"]
 			c.main_method = saved_method["main"]
 			c.spiritual_roots = saved_method["roots"]})
+	# WU-747: the treasury's greyed next-rank rows for a rank-0 and a rank-1 member (labels must not be cut at 1280x800).
+	for rank_n: int in [0, 1]:
+		var saved_rows: Dictionary = {}
+		shots.append({"name": "treasury_next_rank%d_%s" % [rank_n, size_tag], "open": func() -> void:
+			saved_rows["sect"] = c.sect.duplicate(true)
+			c.sect["rank"] = rank_n
+			c.sect["contribution"] = 1000
+			hud.get("_banner").visible = false
+			root.get_node("EventBus").player_changed.emit()
+			board.open()
+			board._set_tab("shop")
+			await root.get_tree().process_frame
+			var rows: Array[String] = []
+			for b in board.find_children("*", "Button", true, false):
+				var t: String = (b as Button).text
+				if t.contains("Rank "):
+					rows.append(t + " | clipped=" + str((b as Button).clip_text) + " min_w=" + str(int((b as Button).get_minimum_size().x)) + " w=" + str(int((b as Button).size.x)))
+			print("missions-shot treasury next-rank rows (rank %d): " % rank_n, rows), "close": func() -> void:
+				board.close()
+				c.sect = saved_rows["sect"]})
 	# WU-720: an injured member sees "Cures your ..." under the matching treasury row, sorted first.
 	var saved_cure: Dictionary = {}
 	shots.append({"name": "treasury_cure_" + size_tag, "open": func() -> void:

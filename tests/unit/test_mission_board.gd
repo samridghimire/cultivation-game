@@ -129,7 +129,7 @@ func test_method_note_compares_a_manual_with_the_main_method() -> void:
 	var note := MissionBoard.method_note(c, data(), "manual_azure_cloud_heart")
 	assert_true(note.contains("x1.6") and note.contains("x1.0"), note)
 	assert_true(note.contains("good through"), note)
-	assert_true(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart").contains("(qi x1.6, yours x1.0)"))
+	assert_true(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart").ends_with(" - Rank 1"))
 	c.sect["rank"] = 1
 	assert_true(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart").contains("(faster qi)"))
 	assert_true(ShopScreen.row_fits(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart")))
@@ -645,7 +645,8 @@ func test_shop_ids_show_next_rank_rows_only() -> void:
 			first_ahead = mini(first_ahead, i)
 	assert_true(last_now < first_ahead, "claimable rows come first")
 	assert_eq(ids[first_ahead], "manual_azure_cloud_heart", "the faster method leads the next rank's rows")
-	assert_eq(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart"), "Manual: Azure Cloud Heart Sutra (700) (qi x1.6, yours x1.0) - Rank 1 (Inner Disciple)")
+	assert_eq(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart"), "Manual: Azure Cloud Heart Sutra (700) - Rank 1")
+	assert_true(ShopScreen.row_fits(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart")), "WU-747: the next-rank row fits the list")
 	assert_true(Sects.check_purchase(c, data(), "manual_azure_cloud_heart") != "")
 	c.sect["rank"] = 1
 	assert_true(MissionBoard.shop_ids(c, data()).has("azure_guard_robe"))
