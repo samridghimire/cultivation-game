@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-20 [SIM-226] Balance baseline checked after the armour saving line, the method claim and the mission line.
+- 2026-12-20 [GFX-467] The unmended Village Pond Jetty is a broken plank deck instead of bare stumps.
+- 2026-12-20 [WU-751] Each mission on the board shows its contribution pay.
+- 2026-12-20 [C-529] Twelve more early beasts and people go down in their own words.
+- 2026-12-20 [C-528] Twelve people you fight go down in their own words.
+- 2026-12-20 [SIM-227] Next steps name a doable sect mission toward your next rank.
+- 2026-12-20 [SIM-225] The hints sim now saves for and buys armour before Foundation.
+- 2026-12-20 [SIM-220] The hints sim no longer gets stuck at the Qi Refining peak after a failed breakthrough.
+- 2026-12-20 [C-345] A Core Formation great beast, the Storm-Crowned Ram Elder, ends Myriad Peaks Ridge's trail.
 - 2026-12-20 [WU-747] The treasury's locked next-rank rows fit the list; rank name and rates show in the detail pane.
 - 2026-12-19 [SIM-224] Next steps name the sect method you can claim and its price in short ("Claim: <manual> (700)").
 - 2026-12-19 [SIM-223] When armour is out of reach, Next steps say how many stones you are short and the best way to earn them here.

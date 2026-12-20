@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-20 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-212 | systems | The HUD's stage line says "... at your pace" when the recent pace is 10%+ shorter. GameState test and shot -> SIM-217. |
+| SIM-204 | systems | Practice xp per day x3: a starter art reaches Lv 3 in ~57 days (was ~170). Balance check -> SIM-215. |
+| C-520 | content | `strike_verbs` for the next twenty foes (Foundation to Core). |
+| WU-740 | world-ui | Every explore card in Spring and Winter: map-dark grass on forest and marsh cards, ruin walls stand on the horizon. Cave pool frame, Azure wall -> GFX-463. |
+| GFX-457 | world-ui | An explicit `foe_look_by_enemy` beats the id word filter: golden_abacus_guardian (Pavilion look), ghost_banner_lord (rogue_cultivator). Shots + Azure pallor -> GFX-460. |
+| SIM-207 | systems | Art-lag hint leads Next steps only in even weeks, below season/friend lines in odd weeks. Art+gear lever exact-text test -> SIM-213. |
+| WU-741 | world-ui | Fight report hp bars read "176 / 200" (`CombatReport.bar_text`); ChoiceMenu hides the rule above the hidden info row. Planner shots fine; bar text contrast -> WU-743. |
+| SIM-208 | systems | Autumn outing reminder posts only on the eve of the window and of its last day. Almanac already gated; still 13.2 almanac posts a month -> SIM-211. Baseline refreshed (also absorbs C-523). |
+| C-523 | content | Three proud-rival encounters (shows an art, servant's letter, buys your pill), met 6-14 times in 10 seeds. Bitter path never met by the sims -> SIM-214. |
 | SIM-206 | systems | `qi_earned_total` + monthly `qi_pace_marks`; the sheet shows "Next realm at your recent pace: ~11 years (224 years left)". Reviewer: marks cleared on breakthrough. HUD line -> SIM-212. |
 | GFX-456 | world-ui | Qingshi fight stage: far houses at twice the zoom read as houses, tree grounded, fewer flecks, Winter tree green with snow. Summer/Autumn + root flare -> GFX-460. |
 | GFX-458 | world-ui | Woods card: soil rows cut with a shadow strip, dark forest mass behind (no white slits), smaller darker back row. Stray brown blocks -> GFX-459. |
