@@ -56,7 +56,7 @@ const EDGE_STEP := 34.0
 ## Decor keeps this far from a path rect (GFX-053).
 const PATH_CLEARANCE := 12.0
 ## map.landmarks kinds (GFX-008, GFX-012); the solid ones block the player, the rest can be walked over.
-const LANDMARK_KINDS: PackedStringArray = ["house", "field", "pond", "fence", "well", "wall", "cliff", "stream", "lantern", "pine", "stall", "jetty", "steps", "clouds"]
+const LANDMARK_KINDS: PackedStringArray = ["house", "field", "pond", "fence", "well", "wall", "cliff", "stream", "lantern", "pine", "stall", "jetty", "steps", "clouds", "terrace"]
 const SOLID_LANDMARKS: PackedStringArray = ["house", "well", "wall", "cliff", "lantern", "pine", "stall"]
 ## Crop-row colour of the field landmark by season (GFX-037); transparent while the furrows lie bare.
 const CROP_COLORS := {"Spring": "7fc04a", "Summer": "4f9a3a", "Autumn": "d9aa3a", "Winter": "00000000"}
@@ -2581,6 +2581,24 @@ static func validate(data: GameData) -> PackedStringArray:
 				errors.append("Region '%s' landmark '%s' tree_kind must be one of (%s) and only goes on a pine" % [region["id"], lm["kind"], ", ".join(TREE_KINDS)])
 			elif lm.has("color") and not (lm["color"] is String and Color.html_is_valid(lm["color"])):
 				errors.append("Region '%s' landmark '%s' color is not a color" % [region["id"], lm["kind"]])
+			elif lm["kind"] == "terrace":
+				errors.append_array(_validate_terrace(region["id"], lm))
+	return errors
+
+
+## GFX-473: a `terrace` landmark's face_h (16..96, default 32) and stairs_x (offsets from the left edge, inside the width).
+static func _validate_terrace(region_id: String, lm: Dictionary) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var face_h := float(lm.get("face_h", 32))
+	if face_h < 16.0 or face_h > 96.0 or face_h >= float(lm["size"][1]):
+		errors.append("Region '%s' terrace face_h must be 16-96 and less than its height" % region_id)
+	if lm.has("stairs_x"):
+		if not lm["stairs_x"] is Array:
+			errors.append("Region '%s' terrace stairs_x must be a list" % region_id)
+		else:
+			for x: Variant in lm["stairs_x"]:
+				if not (x is float or x is int) or float(x) < 0.0 or float(x) > float(lm["size"][0]):
+					errors.append("Region '%s' terrace stairs_x offsets must lie inside its width" % region_id)
 	return errors
 
 

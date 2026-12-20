@@ -113,3 +113,24 @@ func test_validate_rejects_bad_crags() -> void:
 	var data := GameData.load_from_dir()
 	data.regions["azure_peak"]["map"]["high"] = {"crags": 9, "drifts": 13}
 	assert_eq(Scenery.validate(data).size(), 2)
+
+
+## GFX-473: Azure Peak carries terrace landmarks; a bad terrace (face_h 5, stairs outside the width, size 0) is rejected.
+func test_azure_peak_has_terraces() -> void:
+	var data := GameData.load_from_dir()
+	var n := 0
+	for lm: Dictionary in data.regions["azure_peak"]["map"]["landmarks"]:
+		if lm["kind"] == "terrace":
+			n += 1
+	assert_true(n >= 2, "two terraces on Azure Peak")
+
+
+func test_validate_rejects_bad_terrace() -> void:
+	var data := GameData.load_from_dir()
+	var lms: Array = data.regions["azure_peak"]["map"]["landmarks"]
+	lms.append({"kind": "terrace", "pos": [100, 100], "size": [200, 100], "face_h": 5})
+	assert_eq(Scenery.validate(data).size(), 1, "face_h 5")
+	lms[lms.size() - 1] = {"kind": "terrace", "pos": [100, 100], "size": [200, 100], "stairs_x": [999]}
+	assert_eq(Scenery.validate(data).size(), 1, "stairs outside width")
+	lms[lms.size() - 1] = {"kind": "terrace", "pos": [100, 100], "size": [0, 100]}
+	assert_eq(Scenery.validate(data).size(), 1, "size 0")

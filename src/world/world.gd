@@ -3208,6 +3208,46 @@ func _draw_steps(r: Rect2) -> void:
 			ly += 56.0
 
 
+## GFX-473: a raised plateau. `r` is the whole landmark: the top is lightened ground, the bottom `face_h` px a cliff face tiled from
+## the pack's TilesetRelief wall (lip, repeated body, foot; never stretched), a soft shadow below it and a stair gap at each `stairs_x`.
+func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
+	var face_h := float(lm.get("face_h", 32))
+	var top := Rect2(r.position, Vector2(r.size.x, r.size.y - face_h))
+	var snowy := Scenery.is_snowy(_season) and not bool(_region.get("map", {}).get("no_snow", false))
+	draw_rect(top, Color(0.96, 0.98, 0.9, 0.16 if snowy else 0.09))
+	draw_rect(Rect2(top.position, Vector2(top.size.x, 2.0)), Color(1, 1, 1, 0.22))
+	draw_rect(Rect2(top.position, Vector2(2.0, top.size.y)), Color(1, 1, 1, 0.12))
+	draw_rect(Rect2(top.end.x - 2.0, top.position.y, 2.0, top.size.y), Color(0, 0, 0, 0.08))
+	var face := Rect2(r.position.x, top.end.y, r.size.x, face_h)
+	var tex := Sprites.for_place("cliff_block", str(_region.get("id", "")), _season)
+	if tex == null:
+		draw_rect(face, Color("6e7078"))
+	else:
+		var tw := tex.get_size().x
+		var lip := 8.0
+		var foot := 8.0
+		var body := maxf(face_h - lip - foot, 0.0)
+		var x := face.position.x
+		while x < face.end.x - 0.5:
+			var w := minf(tw, face.end.x - x)
+			draw_texture_rect_region(tex, Rect2(x, face.position.y, w, lip), Rect2(0, 0, w, lip), Color(0.74, 0.78, 0.86))
+			var y := face.position.y + lip
+			while y < face.position.y + lip + body - 0.5:
+				var h := minf(tex.get_size().y - lip - foot, face.position.y + lip + body - y)
+				draw_texture_rect_region(tex, Rect2(x, y, w, h), Rect2(0, lip, w, h), Color(0.74, 0.78, 0.86))
+				y += h
+			draw_texture_rect_region(tex, Rect2(x, face.end.y - foot, w, foot), Rect2(0, tex.get_size().y - foot, w, foot), Color(0.74, 0.78, 0.86))
+			x += w
+		if snowy:
+			draw_rect(Rect2(face.position.x, face.position.y, face.size.x, 3.0), Color(0.95, 0.98, 1.0, 0.85))
+	draw_rect(Rect2(face.position.x, face.end.y - 2.0, face.size.x, 2.0), Color(0.05, 0.07, 0.1, 0.55))
+	for k in 4:  # the soft shadow strip on the ground below the face
+		draw_rect(Rect2(face.position.x, face.end.y + 3.0 * k, face.size.x, 3.0), Color(0.05, 0.08, 0.12, 0.2 - 0.05 * k))
+	for sx: Variant in lm.get("stairs_x", []):
+		var gap := Rect2(r.position.x + float(sx) - 24.0, face.position.y - 4.0, 48.0, face_h + 14.0)
+		_draw_steps(gap)
+
+
 ## GFX-330: a pack rock sprite bottom-centred in `r` at the largest integer scale that fits (nearest), cropped to the rect.
 ## False when the sprite is missing, so the caller keeps its placeholder.
 func _draw_rock_sprite(tex: Texture2D, r: Rect2, shift: float = 0.0) -> bool:
@@ -3443,6 +3483,9 @@ func _draw_landmark(lm: Dictionary) -> void:
 		return
 	if lm["kind"] == "steps":
 		_draw_steps(r)
+		return
+	if lm["kind"] == "terrace":
+		_draw_terrace(lm, r)
 		return
 	if lm["kind"] == "clouds":
 		_draw_clouds(r)
