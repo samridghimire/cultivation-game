@@ -26,6 +26,14 @@ static func chip_alpha(label_rect: Rect2, chip_rect: Rect2) -> float:
 	return OVER_PLAYER_ALPHA if hidden_by_chip(label_rect, chip_rect) else 1.0
 
 
+## WU-755: a label that still overlaps a HUD panel (no free spot found) fades to 35% instead of drawing under it.
+static func panel_alpha(label_rect: Rect2, panels: Array[Rect2]) -> float:
+	for r: Rect2 in panels:
+		if r.size != Vector2.ZERO and label_rect.intersects(r):
+			return OVER_PLAYER_ALPHA
+	return 1.0
+
+
 ## WU-529: alphas for a set of labels. A label clear of the player's body stays 1; of those over the body only the
 ## one whose owner is nearest the player shows (faded), the rest hide until they clear.
 static func keep_nearest(rects: Array[Rect2], owner_pos: Array[Vector2], player_pos: Vector2) -> Array[float]:

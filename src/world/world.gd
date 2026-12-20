@@ -1538,6 +1538,9 @@ func _process(_delta: float) -> void:
 			(node as Interactable).tick_walk_lift(_delta)
 	var banner_now := false
 	var hud_node := get_node_or_null("HUD")
+	if hud_node != null and hud_node.has_method("occupied_rects") and hud_node.occupied_rects() != _hud_sig:
+		_spread_clock = 0.0  # WU-755: a HUD panel grew or shrank (a new Next-steps line): spread again once
+		_spread_on_screen()
 	if hud_node != null and hud_node.has_method("banner_showing"):
 		banner_now = hud_node.banner_showing()
 	if banner_now != _banner_was_showing:  # GFX-206: labels step off the banner, and back when it hides
@@ -1632,6 +1635,10 @@ func _decor_figure_rects() -> Array[Rect2]:
 	return out
 
 
+## WU-755: the HUD panel rects (world space) of the last spread, and the screen rects they came from.
+var _hud_world_rects: Array[Rect2] = []
+var _hud_sig: Array[Rect2] = []
+
 ## GFX-283: world px between a HUD panel's edge and the nearest world label.
 const HUD_LABEL_GAP := 4.0
 
@@ -1647,12 +1654,15 @@ func _spread_on_screen() -> void:
 		node.goal_target = goal.has("npc") and node.get("npc_id") == String(goal["npc"])
 	_pick_full_title(nodes)
 	var occupied: Array[Rect2] = []
+	_hud_world_rects.clear()
 	var chip_world := Rect2()
 	var hud := get_node_or_null("HUD")
 	if hud != null and hud.has_method("occupied_rects"):
 		var to_world := get_canvas_transform().affine_inverse()
 		for r: Rect2 in hud.occupied_rects():
 			occupied.append((to_world * r).grow(HUD_LABEL_GAP))  # GFX-283: a label keeps a gap off every HUD panel edge
+			_hud_world_rects.append(to_world * r)
+		_hud_sig = hud.occupied_rects()
 		if hud.has_method("current_prompt_rect"):  # GFX-069: the [E] chip covers no label
 			var chip: Rect2 = hud.current_prompt_rect()
 			if chip.size != Vector2.ZERO:
@@ -1733,6 +1743,8 @@ func _fade_labels(nodes: Array, view: Rect2, chip: Rect2) -> void:
 			var r2 := node.drawn_label_rect(view)
 			if not r2.intersects(body) and not LabelFade.near_owner(node.position, player.position):
 				a = minf(a, LabelFade.npc_alpha(r2, places))
+		if a > 0.35 and node.label_drawn() and not node.highlighted:  # WU-755: never drawn under a HUD panel
+			a = minf(a, LabelFade.panel_alpha(node.drawn_label_rect(view), _hud_world_rects))
 		node.set_label_player_alpha(a)
 
 

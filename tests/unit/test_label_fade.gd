@@ -83,3 +83,10 @@ func test_full_title_index() -> void:
 	assert_eq(LabelFade.full_title_index(pos, Vector2.ZERO, 2), 2)  # the target wins
 	assert_eq(LabelFade.full_title_index(pos, Vector2.ZERO, -1), 1)  # else the nearest
 	assert_eq(LabelFade.full_title_index([] as Array[Vector2], Vector2.ZERO, -1), -1)
+
+
+func test_panel_alpha_fades_label_under_panel() -> void:
+	var panels: Array[Rect2] = [Rect2(100, 0, 200, 80)]
+	assert_eq(LabelFade.panel_alpha(Rect2(250, 60, 80, 16), panels), 0.35)
+	assert_eq(LabelFade.panel_alpha(Rect2(250, 100, 80, 16), panels), 1.0)
+	assert_eq(LabelFade.panel_alpha(Rect2(250, 60, 80, 16), [] as Array[Rect2]), 1.0)
