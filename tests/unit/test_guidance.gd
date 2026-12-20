@@ -10409,3 +10409,17 @@ func test_one_mission_line_per_card() -> void:
 			if h.contains(name) and (h.begins_with("Rank ") or h.begins_with("Sect mission:")):
 				n += 1
 		assert_true(n <= 1, "mission %s named %d times on day %d" % [name, n, today])
+
+
+## SIM-222: a rival far ahead is never a Next-steps duel (fair fights start at 70 in 100).
+func test_far_ahead_rival_gives_no_duel_nudge() -> void:
+	var s := _bitter_setup()
+	var d: GameData = s[0]
+	var c: CharacterData = s[1]
+	var people: Dictionary = s[2]
+	var rival: CharacterData = s[3]
+	rival.realm_index = c.realm_index + 1
+	rival.stage = 0
+	var flags := {Rivals.FIRST_MEETING_FLAG: true}
+	for f: Dictionary in Guidance.fair_fights(c, d, flags, 20, "qingshi_village", people, {}):
+		assert_true(f["kind"] != "rival", "no duel nudge against a rival a realm ahead")

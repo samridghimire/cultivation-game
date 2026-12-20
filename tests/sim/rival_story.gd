@@ -118,6 +118,9 @@ func _policy(seeds: int, months: int, curious: bool) -> void:
 		bouts_lost_total += lost_n
 		if first_win[0] >= 0:
 			first_wins.append(first_win[0])
+		if FirstHour.spiteful:
+			print("           SIM-222 bouts (kind odds player/rival): %s" % ", ".join(FirstHour.bout_log))
+		FirstHour.bout_log = []
 		print("           bouts won %d, lost %d, first win month %s" % [won_n, lost_n, str(first_win[0]) if first_win[0] >= 0 else "-"])
 		bitter_days.append(bit[0])
 		bitter_before.append(bit[1])

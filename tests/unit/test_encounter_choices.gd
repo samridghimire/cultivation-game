@@ -1232,3 +1232,19 @@ func test_failed_check_on_fail_injury() -> void:
 	var r := Exploration.resolve_choice(c, data(), enc, 0, {}, "", seeded_rng(3))
 	assert_true(r["failed"])
 	assert_true(c.injuries.has("broken_bones"))
+
+
+## SIM-222: on the real rival_sneers card, a rival a realm ahead shows the odds on "Answer with your fists" (low, never hidden).
+func test_rival_sneers_fight_choice_shows_odds_against_stronger_rival() -> void:
+	var d := data()
+	var c := new_character()
+	var people: Dictionary = {}
+	var rival := Rivals.spawn(c, people, d, seeded_rng(), "qingshi_village")
+	rival.realm_index = c.realm_index + 1
+	rival.stage = 0
+	var list := Exploration.choices(c, d, d.encounters["rival_sneers"], {}, people)
+	var fists: Dictionary = list[1]
+	assert_true(fists["fight"])
+	assert_true(float(fists["chance"]) >= 0.0 and float(fists["chance"]) < 0.3, "a rival a realm ahead is a long shot: %s" % fists["chance"])
+	assert_true(EncounterWindow.fight_suffix(fists).begins_with(" ("), "the label carries the odds")
+	assert_eq(EncounterWindow.fight_suffix(list[0]), "", "swallowing the insult has no odds")

@@ -2348,6 +2348,9 @@ static func _everything_month(gs: Node, c: CharacterData, kinds: Dictionary, tod
 				kinds["spar"] = true
 				break
 		if spiteful and not kinds.has("spar") and gs.check_spar(c.rival) == "":
+			var sparring: CharacterData = gs.npcs.get(c.rival)
+			if sparring != null:
+				_log_bout(c, gs.data, Mentorship.spar_enemy(sparring, gs.data, c), sparring, "spar")
 			gs.spar_with(c.rival)
 			kinds["spar"] = true
 	if c.alive and not no_help:
@@ -2392,6 +2395,14 @@ static func _everything_month(gs: Node, c: CharacterData, kinds: Dictionary, tod
 
 ## SIM-214: rival_story.gd's `--spiteful` arm: takes every choice with `rival_grudge` and accepts every rival bout.
 static var spiteful: bool = false
+## SIM-222: one line per rival bout the spiteful arm takes: "kind odds player/rival" (odds in 100). rival_story.gd prints and clears it per seed.
+static var bout_log: PackedStringArray = []
+
+
+static func _log_bout(c: CharacterData, data: GameData, foe: Dictionary, rival: CharacterData, kind: String) -> void:
+	var odds := roundi(Combat.win_chance(c, data, foe) * 100.0) if not foe.is_empty() else -1
+	var rr := data.realms[rival.realm_index].id.substr(0, 2) + str(rival.stage)
+	bout_log.append("%s %d%% %s%d/%s" % [kind, odds, data.realms[c.realm_index].id.substr(0, 2), c.stage, rr])
 
 
 ## QA-126: the first open choice that is not a fight rated below 50% (a player reads the
@@ -2404,10 +2415,16 @@ static func encounter_choice(c: CharacterData, data: GameData, encounter: Dictio
 				continue
 			var def: Dictionary = encounter["choices"][int(choice["index"])]
 			if int(def.get("rival_grudge", 0)) > 0:
+				var rv0: CharacterData = people.get(c.rival)
+				if def.get("fight_rival", false) and rv0 != null:
+					_log_bout(c, data, Exploration.choice_foe(c, data, def, people), rv0, "duel")
 				return int(choice["index"])
 			if fight < 0 and def.get("fight_rival", false):
 				fight = int(choice["index"])
 		if fight >= 0:
+			var rv: CharacterData = people.get(c.rival)
+			if rv != null:
+				_log_bout(c, data, Exploration.choice_foe(c, data, encounter["choices"][fight], people), rv, "duel")
 			return fight
 	if demonic_path:  # SIM-123: the most demonic choice that can be taken (alignment effect < 0), else the usual pick
 		var worst := 0
