@@ -3611,3 +3611,15 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): C-518 skipped `balance.sh --check` (more in-season beasts may move the economy sim); SIM-197's
     bounty/mission shots not re-rendered. GFX renders not re-viewed by me.
   - Filed: nothing new.
+- 2026-12-18 (reviewer, 4th run): reviewed 88e29c03..e337c960 (C-519, SIM-194, WU-735, SIM-196, WU-737, GFX-452,
+  SIM-199, C-521, SIM-200, WU-739, GFX-455; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
+  no new binary assets (GFX-452/455, C-521 recolour or map existing pack sheets); no SAVE_VERSION change.
+  - Checked: SIM-199's art+gear lever skips multi-art groups with gear, and an unequippable piece can't pass where the bare
+    art already failed. lagging_arts drops activated arts while the bounty art lever (SIM-196) keeps them, which is fine.
+    SIM-194's pill cap is per yearly spend call (cap*12). WU-739's compact_goal strip matches guidance.gd's report text
+    exactly; WU-735's extra tries keep the clamp. WU-737 hides Recharge at full lives.
+  - Fixed: GFX-455's DuelStage.opaque_rows called get_image() with no null check; a texture with no readable image
+    now keeps its full rect instead of crashing the fight stage.
+  - Notes (not filed): GFX-452 sets ForagePickup._no_snow (a private var) from world.gd; WU-735/GFX-452/C-521 took no
+    shots. SIM-199's typical_level vs combat_balance Lv 5 mismatch is in its own Follow-ups. GFX renders not re-viewed by me.
+  - Filed: nothing new.

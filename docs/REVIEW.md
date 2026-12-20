@@ -3,21 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: b4695fd8
+Last reviewed commit: c05f4b48
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-18 (reviewer, 4th run): reviewed 88e29c03..e337c960 (C-519, SIM-194, WU-735, SIM-196, WU-737, GFX-452,
-  SIM-199, C-521, SIM-200, WU-739, GFX-455; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers;
-  no new binary assets (GFX-452/455, C-521 recolour or map existing pack sheets); no SAVE_VERSION change.
-  - Checked: SIM-199's art+gear lever skips multi-art groups with gear, and an unequippable piece can't pass where the bare
-    art already failed. lagging_arts drops activated arts while the bounty art lever (SIM-196) keeps them, which is fine.
-    SIM-194's pill cap is per yearly spend call (cap*12). WU-739's compact_goal strip matches guidance.gd's report text
-    exactly; WU-735's extra tries keep the clamp. WU-737 hides Recharge at full lives.
-  - Fixed: GFX-455's DuelStage.opaque_rows called get_image() with no null check; a texture with no readable image
-    now keeps its full rect instead of crashing the fight stage.
-  - Notes (not filed): GFX-452 sets ForagePickup._no_snow (a private var) from world.gd; WU-735/GFX-452/C-521 took no
-    shots. SIM-199's typical_level vs combat_balance Lv 5 mismatch is in its own Follow-ups. GFX renders not re-viewed by me.
-  - Filed: nothing new.
 - 2026-12-19 (reviewer): reviewed e337c960..3b31c6d2 (QA-284, SIM-201, GFX-454, SIM-203, WU-738, SIM-202, GFX-453,
   GFX-458, GFX-456, SIM-206, C-523; [PLAN]/[REVIEW] skipped). Main green (5913 passed). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (GFX-456 re-points a sprites.json region); no SAVE_VERSION change (SIM-206's two new
@@ -79,3 +67,21 @@ Last reviewed commit: b4695fd8
     person stepping into range shows the full title (full_title defaults true) until the next label spread, a
     brief flicker at most. WU-745/WU-748 took no shots. GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-20 (reviewer): reviewed b4695fd8..c05f4b48 (QA-286, SIM-223, SIM-224, WU-747, C-345, SIM-220, SIM-225,
+  SIM-227, C-528; [PLAN]/[REVIEW] skipped). Main green (5953 passed). No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets; no SAVE_VERSION change.
+  - Fixed: SIM-227's rank_mission_line told every rank-0 member "Rank 1 needs 300 contribution (you have N): <mission>",
+    but rank 1 is by_contest in all three sects and is won at the outer contest only; its contribution number does not
+    gate it (SECT-050 owner answer, DESIGN.md; Sects.promote_by_contest/_rank_requirement_reason ignore it). The line now
+    returns "" when Sects.next_by_contest, so it speaks only to rank-1 members short of rank 2's contribution. The test
+    now pins rank 0 -> "" on real data (test_guidance's data() erases rank 1's by_contest, which hid this) and asserts a rank-1 line exists (it was `if line != ""`, possibly asserting nothing).
+    Planner: SIM-210's SNAP_RANK reading ("rank 1 needs 300 contribution and an outer-contest win", 4/7 seeds "short of
+    contribution") is wrong for the same reason; the rank-0 seeds at Foundation are a contest problem (SIM-228), not
+    a missions one. SIM-225's sim measurement was taken before this fix (rank-1 lines only now).
+  - Checked: SIM-223's saving clause only on the "save for" text and <= 110 chars, else the SIM-201 text. SIM-224's
+    short forms match sect_method_offer's text (exact-text test). WU-747's locked rows keep the qi rates in the detail
+    pane; check_purchase still gates. C-345's third ridge step has min_realm core_formation; trail milestone text
+    updated, flag unchanged so finished old saves keep it. SIM-220/SIM-225 are sim-only. C-528 defeat_lines validated.
+  - Notes (not filed): rank_mission_line and contest_training_hint/sect_work_hint can name the same best mission on
+    one card (different short forms, "Mission: X (+N)" twice at worst). SIM-223/224/225/227 skipped balance.sh --check
+    (SIM-226 is filed for it). WU-747's re-shot not opened by the worker. GFX renders not re-viewed by me.

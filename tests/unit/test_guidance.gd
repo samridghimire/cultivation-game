@@ -10375,10 +10375,13 @@ func test_rank_mission_line() -> void:
 	c.realm_index = 1
 	c.stage = 3
 	c.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 20}
-	var need := int((d.sects["azure_cloud_sect"] as SectDef).ranks[1]["contribution"])
+	assert_eq(Guidance.rank_mission_line(c, GameData.load_from_dir()), "", "REVIEW: rank 1 is won at the contest (real data), contribution does not gate it")
+	c.sect["rank"] = 1
+	var need := int((d.sects["azure_cloud_sect"] as SectDef).ranks[2]["contribution"])
 	var line := Guidance.rank_mission_line(c, d)
+	assert_true(line != "", "REVIEW: a rank-1 member short of rank 2 hears of a mission")
 	if line != "":
-		assert_true(line.begins_with("Rank 1 needs %d contribution" % need), line)
+		assert_true(line.begins_with("Rank 2 needs %d contribution" % need), line)
 		assert_true(line.contains(" pays "), line)
 		assert_true(line.length() <= 110, line)
 		var short := Guidance.short_hint(line, d)

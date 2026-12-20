@@ -3019,8 +3019,8 @@ static func _place_with_density(place: String, density: float) -> String:
 	return "%s (x%s)" % [place, String.num(density, 1)]
 
 
-## SIM-227: "Rank 1 needs 300 contribution (you have 180): Drive Off the Fog-Antler Stag pays 100 (Easy)." for a member of
-## rank 0/1 still short of the next rank's contribution: the doable board mission with the most contribution (odds >= 60 in
+## SIM-227: "Rank 2 needs 2000 contribution (you have 180): Drive Off the Fog-Antler Stag pays 100 (Easy)." for a member of
+## rank 0/1 still short of the next rank's contribution (not when the next rank is won at the contest, SECT-050): the doable board mission with the most contribution (odds >= 60 in
 ## 100 or no fight; ties by fewer days). <= 110 chars: drops "(Easy)", then the "you have" clause. "" otherwise. Pure.
 const RANK_MISSION_MIN_ODDS := 0.6
 const RANK_MISSION_MAX_LEN := 110
@@ -3031,6 +3031,8 @@ static func rank_mission_line(c: CharacterData, data: GameData, flags: Dictionar
 	var sect: SectDef = data.sects[c.sect["id"]]
 	var rank := int(c.sect["rank"])
 	if rank > 1 or rank + 1 >= sect.ranks.size():
+		return ""
+	if Sects.next_by_contest(c, data):  # REVIEW: a by_contest rank is won at the contest only; its contribution does not gate it (SECT-050)
 		return ""
 	var need := int(sect.ranks[rank + 1].get("contribution", 0))
 	var have := int(c.sect.get("contribution", 0))
