@@ -116,3 +116,11 @@ func test_great_beast_has_its_own_calendar_glyph() -> void:
 	assert_true(great != null)
 	assert_true(great != HudIcons.calendar_kind("event"))
 	assert_true(HudIcons.map_mark("paw_gold") != null)
+
+
+## GFX-465: letter, family and anchor use Ninja Adventure tiles centred on a 14 px canvas.
+func test_pack_mark_kinds() -> void:
+	for k in ["letter", "family", "anchor"]:
+		var icon := HudIcons.mark_kind(k)
+		assert_true(icon != null, k)
+		assert_eq(icon.get_size(), Vector2(14, 14), k)

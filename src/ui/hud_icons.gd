@@ -203,7 +203,32 @@ static func map_mark(name: String) -> Texture2D:
 
 ## GFX-461: the 12x12 icon of a WorldMapScreen mark kind (sect, abode, family, ...); null for an unknown kind.
 static func mark_kind(kind: String) -> Texture2D:
+	var packed := _pack_mark("mark_kind_" + kind)
+	if packed != null:
+		return packed
 	return _glyph("mark_kind_" + kind, MARKS, "kind_" + kind)
+
+
+## GFX-465: the Ninja Adventure tile for a data/sprites.json key, centred at 1x on a MARK_CANVAS square; null when unmapped.
+const MARK_CANVAS := 14
+
+
+static func _pack_mark(key: String) -> Texture2D:
+	var ck := "pack_" + key
+	if _cache.has(ck):
+		return _cache[ck]
+	var tex: Texture2D = Sprites.texture(key)
+	var out: Texture2D = null
+	if tex != null:
+		var src := tex.get_image()
+		if src != null and src.get_width() <= MARK_CANVAS and src.get_height() <= MARK_CANVAS:
+			src.convert(Image.FORMAT_RGBA8)
+			var img := Image.create(MARK_CANVAS, MARK_CANVAS, false, Image.FORMAT_RGBA8)
+			img.blit_rect(src, Rect2i(0, 0, src.get_width(), src.get_height()), Vector2i((MARK_CANVAS - src.get_width()) / 2, (MARK_CANVAS - src.get_height()) / 2))
+			out = ImageTexture.create_from_image(img)
+	if out != null:  # a miss is not cached, so a later sprite-map change still finds the tile
+		_cache[ck] = out
+	return out
 
 
 ## A 12x12 farming tool glyph ("watering_can", "hoe"); null for anything else.
