@@ -722,9 +722,12 @@ static func choices(c: CharacterData, data: GameData, encounter: Dictionary, fla
 		var reason := check_choice(c, data, list[i], flags, today)
 		var foe := choice_foe(c, data, list[i], people)
 		var chance := -1.0
+		var loss := ""
 		if reason == "" and not foe.is_empty():
 			chance = Combat.win_chance(c, data, foe)
-		out.append({"index": i, "label": String(list[i].get("label", "")), "disabled": reason != "", "reason": reason, "fight": list[i].has("enemy") or bool(list[i].get("fight_rival", false)), "check": check_tag(data, list[i]), "chance": chance, "lethal": bool(foe.get("lethal", false))})
+			if bool(list[i].get("fight_rival", false)) and not bool(list[i].get("spar", false)):
+				loss = Combat.loss_cost_text(c, data, foe)  # SIM-235
+		out.append({"index": i, "label": String(list[i].get("label", "")), "disabled": reason != "", "reason": reason, "fight": list[i].has("enemy") or bool(list[i].get("fight_rival", false)), "check": check_tag(data, list[i]), "chance": chance, "lethal": bool(foe.get("lethal", false)), "loss": loss})
 		if list[i].has("check"):
 			out[i]["chance"] = check_chance(c, list[i])
 			out[i]["roll"] = true

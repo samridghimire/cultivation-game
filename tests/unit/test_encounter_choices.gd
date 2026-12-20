@@ -1248,3 +1248,33 @@ func test_rival_sneers_fight_choice_shows_odds_against_stronger_rival() -> void:
 	assert_true(float(fists["chance"]) >= 0.0 and float(fists["chance"]) < 0.3, "a rival a realm ahead is a long shot: %s" % fists["chance"])
 	assert_true(EncounterWindow.fight_suffix(fists).begins_with(" ("), "the label carries the odds")
 	assert_eq(EncounterWindow.fight_suffix(list[0]), "", "swallowing the insult has no odds")
+
+
+## SIM-235: a duel choice names what a loss costs, and the applied loss agrees with the card.
+func test_rival_duel_choice_names_loss_cost() -> void:
+	var d := data()
+	var c := new_character()
+	c.add_item("spirit_stone", 15 - c.item_count("spirit_stone"))
+	var people: Dictionary = {}
+	var rival := Rivals.spawn(c, people, d, seeded_rng(), "qingshi_village")
+	rival.realm_index = c.realm_index
+	var list := Exploration.choices(c, d, d.encounters["rival_contest"], {}, people)
+	assert_eq(String(list[0]["loss"]), "a loss: -3 stones, injured ~60 days")
+	assert_true(EncounterWindow.fight_suffix(list[0]).ends_with("; a loss: -3 stones, injured ~60 days)"), EncounterWindow.fight_suffix(list[0]))
+	assert_eq(String(list[1].get("loss", "")), "", "a non-fight choice names no loss")
+	var foe := Karma.npc_enemy(rival, d, c)
+	var result := {"victory": false, "draw": false}
+	var outcome := Combat.apply_outcome(c, d, foe, result, {}, seeded_rng())
+	assert_eq(c.item_count("spirit_stone"), 12, "the stones the card named are the stones lost")
+	if outcome["injury"] != "":
+		assert_eq(int(c.injuries[outcome["injury"]]), int(d.injuries[outcome["injury"]]["heal_days"]))
+
+
+## SIM-235: only the injuries the player's realm can roll are named; a spar names no loss.
+func test_loss_cost_respects_realm_and_spar() -> void:
+	var d := data()
+	var c := new_character()
+	c.add_item("spirit_stone", 10 - c.item_count("spirit_stone"))
+	assert_eq(Combat.loss_cost(c, d, {})["injury"], "broken_bones")
+	assert_eq(Combat.loss_cost(c, d, {"spar": true})["stones"], 0)
+	assert_eq(Combat.loss_cost_text(c, d, {"spar": true, "friendly": true}), "")

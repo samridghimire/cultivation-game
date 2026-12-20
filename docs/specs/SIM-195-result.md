@@ -103,3 +103,22 @@ the next rank's contribution and whether it is won by contest, and the contest n
 2. **The "contest odds 100" in SNAP_RANK was a tool bug**, not a hint bug: it called `Guidance.contest_odds` without `people`, so the rival was left out. The in-game hints (`hints()`, `contest_preview`) already pass `people` and show 0-8. SNAP_RANK now passes `gs.npcs`.
 3. `_worst_contest_round` scales every non-rival round exactly like the contest (`Sects.contest_opponent`); a new unit test pins the final round against `_contest_foe` and that the rival gets a prep line.
 4. The cause is therefore the rival's growth (a same-sect rival keeps pace a realm ahead), not the odds display. Whether a rival should be allowed to be a bout the player cannot win is a design call: see Follow-ups.
+
+## SIM-235: what a lost duel costs
+
+`tests/sim/rival_story.gd 6 24 --spiteful` now tallies every lost fight against a person (the rival's duels plus any other
+named-person fight the sim policy takes: 151 losses, against 65 rival bouts lost). Injury days are the days *added* by the
+loss (an injury already running that is not lengthened adds 0), which is the real recovery cost.
+
+| seed | losses | mean stones lost | mean injury days added | injuries rolled |
+|---|---|---|---|---|
+| 1 | 33 | 3.5 | 14.5 | internal_injury, broken_bones |
+| 2 | 34 | 2.9 | 8.8 | internal_injury, broken_bones |
+| 3 | 26 | 5.0 | 6.9 | broken_bones |
+| 4 | 16 | 7.3 | 15.0 | broken_bones, internal_injury |
+| 5 | 22 | 8.6 | 21.8 | broken_bones, internal_injury |
+| 6 | 20 | 6.7 | 12.0 | broken_bones |
+| all | 151 | 5.2 | 12.7 | |
+
+The loss is cheap per bout (about 5 stones, ~13 injury days added) because the spiteful player is nearly always already
+injured. The card clause names the worst case: "a loss: -N stones, injured ~60 days".

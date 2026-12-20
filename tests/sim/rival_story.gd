@@ -63,7 +63,24 @@ func _policy(seeds: int, months: int, curious: bool) -> void:
 	var first_wins: Array = []
 	var bitter_days: Array = []
 	var bitter_before: Array = []
+	var loss_rows: Array = []  # SIM-235: one {seed, stones, injury, days, recover} per lost duel with a person
 	for s in range(1, seeds + 1):
+		var snap := {}
+		var on_start := func(enemy: Dictionary) -> void:
+			snap["person"] = bool(enemy.get("person", false))  # mutate in place: lambdas capture by value
+			snap["stones"] = gs.player.item_count("spirit_stone")
+			snap["injuries"] = gs.player.injuries.duplicate()
+		var on_end := func(_n: String, victory: bool, _l: PackedStringArray) -> void:
+			if victory or snap.is_empty() or not bool(snap["person"]):
+				return
+			var injury := ""
+			for id: String in gs.player.injuries:
+				if not snap["injuries"].has(id) or int(gs.player.injuries[id]) > int(snap["injuries"][id]):
+					injury = id
+			var days := int(gs.player.injuries.get(injury, 0)) if injury != "" else 0
+			loss_rows.append({"seed": s, "stones": int(snap["stones"]) - gs.player.item_count("spirit_stone"), "injury": injury, "days": days, "recover": days})
+		bus.combat_started.connect(on_start)
+		bus.combat_finished.connect(on_end)
 		var spoils_tags: Array = gs.data.encounters["rival_spoils_gathering"]["tags"]
 		var bit := [0, 0]
 		FirstHour.explore_observer = func(region: String, days: int) -> void:
@@ -111,6 +128,8 @@ func _policy(seeds: int, months: int, curious: bool) -> void:
 				cells.append("%s/%s" % [_short(gs.player, gs.data), _short(rv, gs.data) if rv != null else "-"])
 		var r: Dictionary = FirstHour.play(gs, clock, s, months, curious, hook)
 		bus.message_posted.disconnect(on_msg)
+		bus.combat_started.disconnect(on_start)
+		bus.combat_finished.disconnect(on_end)
 		FirstHour.explore_observer = Callable()
 		var won_n := int(gs.world_flags.get(Rivals.BOUTS_WON_FLAG, 0))
 		var lost_n := int(gs.world_flags.get(Rivals.BOUTS_LOST_FLAG, 0))
@@ -158,6 +177,28 @@ func _policy(seeds: int, months: int, curious: bool) -> void:
 		for a: String in c093_met[id]:
 			tally[a] = int(tally.get(a, 0)) + 1
 		print("  %s: met %d (%s)" % [id, c093_met[id].size(), ", ".join(tally.keys().map(func(k: String) -> String: return "%s %d" % [k, tally[k]])) if not tally.is_empty() else "never"])
+	if not loss_rows.is_empty():  # SIM-235
+		print("  SIM-235 price of a lost duel with a person (mean per seed): stones, injury days (= days lost to recovery)")
+		for s2 in range(1, seeds + 1):
+			var n := 0
+			var st := 0
+			var dy := 0
+			var ids: Array = []
+			for row: Dictionary in loss_rows:
+				if int(row["seed"]) == s2:
+					n += 1
+					st += int(row["stones"])
+					dy += int(row["days"])
+					if row["injury"] != "" and row["injury"] not in ids:
+						ids.append(row["injury"])
+			if n > 0:
+				print("    seed %2d: %d lost, stones %.1f, injury days %.1f, injuries %s" % [s2, n, float(st) / n, float(dy) / n, ",".join(ids) if not ids.is_empty() else "none"])
+		var all_st := 0
+		var all_dy := 0
+		for row: Dictionary in loss_rows:
+			all_st += int(row["stones"])
+			all_dy += int(row["days"])
+		print("    all: %d lost duels, mean stones %.1f, mean injury days %.1f" % [loss_rows.size(), float(all_st) / loss_rows.size(), float(all_dy) / loss_rows.size()])
 	first_wins.sort()
 	print("  bouts with the rival: won %d, lost %d; first win in %d/%d seeds (median month %s)" % [bouts_won_total, bouts_lost_total, first_wins.size(), sampled, _med(first_wins)])
 	bitter_days.sort()

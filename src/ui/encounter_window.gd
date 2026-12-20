@@ -58,7 +58,8 @@ static func fight_suffix(choice: Dictionary) -> String:
 		return ""
 	if bool(choice.get("roll", false)):
 		return " (about %d in 100)" % roundi(chance * 100.0)
-	return " (%s)" % UIStyle.odds_wording(chance, bool(choice.get("lethal", false)))
+	var loss := String(choice.get("loss", ""))  # SIM-235
+	return " (%s%s)" % [UIStyle.odds_wording(chance, bool(choice.get("lethal", false))), "; " + loss if loss != "" else ""]
 
 
 ## True when at least one choice label carries a [bracketed] tag (see choice_label).

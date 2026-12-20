@@ -409,7 +409,7 @@ static func _outcome(c: CharacterData, data: GameData, enemy: Dictionary, enemy_
 	if enemy.get("lethal", false):
 		return {"notes": PackedStringArray(), "died": true, "cause": "You were slain by %s at age %d." % [enemy_name if bool(enemy.get("proper_name", false)) else Text.a(enemy_name), c.age_years()], "days": 0, "injury": ""}
 	# A sparring match (enemy "spar", e.g. a sect promotion trial) takes no stones.
-	var lost := 0 if enemy.get("spar", false) else int(c.item_count("spirit_stone") * data.defeat_stone_loss)
+	var lost := defeat_stones_lost(c, data, enemy)
 	var notes: PackedStringArray = []
 	if lost > 0:
 		c.add_item("spirit_stone", -lost)
@@ -419,6 +419,40 @@ static func _outcome(c: CharacterData, data: GameData, enemy: Dictionary, enemy_
 	if injury != "":
 		notes.append("Injured: %s" % Injuries.injury_name(data, injury))
 	return {"notes": notes, "died": false, "cause": "", "days": 1, "injury": injury}
+
+
+## Spirit stones a defeat by `enemy` takes from `c` (0 for a spar). The one place the rule lives (apply and preview).
+static func defeat_stones_lost(c: CharacterData, data: GameData, enemy: Dictionary) -> int:
+	if enemy.get("spar", false):
+		return 0
+	return int(c.item_count("spirit_stone") * data.defeat_stone_loss)
+
+
+## SIM-235: what losing to `enemy` would cost, read from the same rules `_outcome` applies:
+## {stones, injury (the heaviest-weight combat_defeat entry `c`'s realm can roll, or ""), days}.
+static func loss_cost(c: CharacterData, data: GameData, enemy: Dictionary) -> Dictionary:
+	var injury := ""
+	if not enemy.get("friendly", false) and Injuries.chance(c, data, "combat_defeat") > 0.0:
+		var best := -1.0
+		for entry: Dictionary in data.injury_sources.get("combat_defeat", {}).get("table", []):
+			if entry.has("min_realm") and c.realm_index < data.realm_index_of(String(entry["min_realm"])):
+				continue
+			if float(entry.get("weight", 1)) > best:
+				best = float(entry.get("weight", 1))
+				injury = String(entry["id"])
+	var days := int(data.injuries.get(injury, {}).get("heal_days", 0)) if injury != "" else 0
+	return {"stones": defeat_stones_lost(c, data, enemy), "injury": injury, "days": days}
+
+
+## SIM-235: "a loss: -3 stones, injured ~60 days" for a lost duel against `enemy`; "" when a loss costs nothing.
+static func loss_cost_text(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+	var cost := loss_cost(c, data, enemy)
+	var parts: PackedStringArray = []
+	if int(cost["stones"]) > 0:
+		parts.append("-%d %s" % [cost["stones"], "stone" if int(cost["stones"]) == 1 else "stones"])
+	if int(cost["days"]) > 0:
+		parts.append("injured ~%d days" % cost["days"])
+	return "a loss: " + ", ".join(parts) if not parts.is_empty() else ""
 
 
 ## FIGHT-002: "far", "hits", "scratch" or "" - the biggest gap between the player and `enemy`.
