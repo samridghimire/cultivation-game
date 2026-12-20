@@ -593,3 +593,17 @@ func test_market_reminder_needs_stones_or_goods() -> void:
 		if l.begins_with("Tomorrow: market day"):
 			found = true
 	assert_true(found, "stones bring the market reminder back")
+
+
+## SIM-232: one market's "Tomorrow" line is logged at most once per Almanac.FORECAST_WINDOW days.
+func test_market_reminder_once_per_window() -> void:
+	var seen := {}
+	var first := VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", 8, null, {}, {}, seen)
+	assert_true(first[0].begins_with("Tomorrow: market day at "), first[0])
+	for l in VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", 8 + Almanac.FORECAST_WINDOW, null, {}, {}, seen):
+		assert_false(l.begins_with("Tomorrow: market day"), "inside the window: " + l)
+	assert_eq(seen.size(), 1)
+	for k: String in seen:
+		seen[k] = 8 - Almanac.FORECAST_WINDOW - 1
+	var again := VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", 8, null, {}, {}, seen)
+	assert_true(again[0].begins_with("Tomorrow: market day at "), "after the window it is logged again")

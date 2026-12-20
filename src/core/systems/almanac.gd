@@ -117,7 +117,7 @@ static func same_omen(a: Dictionary, b: Dictionary) -> bool:
 
 
 ## SIM-211: one log forecast per boost kind within this many days (was 2, LOG-009).
-const FORECAST_WINDOW := 7
+const FORECAST_WINDOW := 14  # SIM-232
 
 
 ## LOG-009: whether a forecast of boost kind `key` was already logged within the last FORECAST_WINDOW days.

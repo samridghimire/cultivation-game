@@ -325,7 +325,7 @@ static func _own_dates(out: Array[Dictionary], data: GameData, npcs: Dictionary,
 ## `tomorrow_omen` (CAL-011) adds a last "Tomorrow: good for fishing." line on a non-plain day.
 ## `flags` (world flags) lets a birthday line name a like the player has learned.
 static func reminders(data: GameData, npcs: Dictionary, favor: Dictionary, active_events: Array,
-		region_id: String, today: int, c: CharacterData, flags: Dictionary = {}, tomorrow_omen: Dictionary = {}) -> PackedStringArray:
+		region_id: String, today: int, c: CharacterData, flags: Dictionary = {}, tomorrow_omen: Dictionary = {}, market_seen: Dictionary = {}) -> PackedStringArray:
 	var out := PackedStringArray()
 	var inv := FestivalContest.invitation(data, npcs, favor, today + 1)
 	var invite := ""
@@ -350,6 +350,11 @@ static func reminders(data: GameData, npcs: Dictionary, favor: Dictionary, activ
 			continue  # SIM-208: only the eve of the window opening and the eve of its last day, not every day between
 		if String(e["kind"]) == "market" and c != null and not _carries_for_market(data, region_id, today + 1, c):
 			continue  # SIM-219: nothing in the pack that a stall here buys
+		if String(e["kind"]) == "market":  # SIM-232: each market is announced at most once in Almanac.FORECAST_WINDOW days (the calendar still lists it)
+			var mkey := String(e.get("text", ""))
+			if Almanac.forecast_recent(market_seen, mkey, today):
+				continue
+			market_seen[mkey] = today
 		if bool(e.get("ongoing", false)):
 			continue  # WILD-020: "in season now" is for the calendar, not a "Tomorrow" reminder
 		var line := reminder_line(data, npcs, flags, e)

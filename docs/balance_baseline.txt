@@ -74,8 +74,8 @@ Log noise: 5 seeds, 12 months, curious player
 Posts per month by topic:
   progress       16.9/month (busiest month in any seed: 102)
   info           15.3/month (busiest month in any seed: 53)
-  world           7.7/month (busiest month in any seed: 39)
-  almanac         5.2/month (busiest month in any seed: 19)
+  world           7.4/month (busiest month in any seed: 38)
+  almanac         5.3/month (busiest month in any seed: 20)
   danger          3.3/month (busiest month in any seed: 17)
   karma           2.5/month (busiest month in any seed: 23)
   warning         2.0/month (busiest month in any seed: 13)
@@ -84,15 +84,15 @@ Posts per month by topic:
   social          0.1/month (busiest month in any seed: 1)
   normal          0.0/month (busiest month in any seed: 1)
 Most repeated line templates (per month, averaged):
-   0.73  Tomorrow: the fish will rise to the bait.
    0.72  This month you practised Iron Fist for N days (Lv N, about N days to Lv N).
    0.62  The artifact grows warmer (N energy).
-   0.58  Tomorrow: market day at Travelling Market Stall (new wares each time).
-   0.57  Tomorrow: the hillsides will be thick with herbs.
+   0.60  Tomorrow: market day at Travelling Market Stall (new wares each time).
+   0.60  Tomorrow: the fish will rise to the bait.
    0.55  Mission complete: Drive Off the Den Wolves. (+N contribution, +N qi, Azure Cloud Sect reputation +N)
-   0.52  Tomorrow: heavy dew will wake the herbs.
-   0.50  Tomorrow: the carp will crowd the bank.
+   0.50  Tomorrow: the hillsides will be thick with herbs.
    0.50  You work as an Alchemist for N days: +N xp, +N spirit stones.
+   0.48  Tomorrow: heavy dew will wake the herbs.
+   0.45  Tomorrow: the carp will crowd the bank.
    0.45  You face <name>. (You: N hp, N atk. Foe: N hp, N atk.)
 
 ## three curious years (seeds 1-10, 36 months)

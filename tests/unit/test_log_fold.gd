@@ -81,11 +81,12 @@ func test_practice_folds_into_month_line() -> void:
 	gs.end_session()
 
 
-func test_forecast_recent_within_a_week() -> void:
+func test_forecast_recent_within_a_fortnight() -> void:  # SIM-232
 	var seen := {"fishing_mult": 10}
 	assert_true(Almanac.forecast_recent(seen, "fishing_mult", 12))
-	assert_true(Almanac.forecast_recent(seen, "fishing_mult", 17))
-	assert_false(Almanac.forecast_recent(seen, "fishing_mult", 18))
+	assert_true(Almanac.forecast_recent(seen, "fishing_mult", 18))  # 8 days later: skipped
+	assert_true(Almanac.forecast_recent(seen, "fishing_mult", 24))
+	assert_false(Almanac.forecast_recent(seen, "fishing_mult", 25))  # 15 days later: logged
 	assert_false(Almanac.forecast_recent(seen, "gather_bonus", 11))
 	assert_false(Almanac.forecast_recent(seen, "", 11))
 
@@ -195,7 +196,7 @@ func test_fold_addresses_row_by_id() -> void:
 	gs.end_session()
 
 
-## SIM-211: a fishing forecast every day for 30 days logs at most one per 7 days.
+## SIM-211: a fishing forecast every day for 30 days logs at most one per 14 days.
 func test_forecasts_per_kind_at_most_one_a_week() -> void:
 	var seen := {}
 	var posted: Array[int] = []
@@ -203,7 +204,7 @@ func test_forecasts_per_kind_at_most_one_a_week() -> void:
 		if not Almanac.forecast_recent(seen, "fishing_mult", day):
 			seen["fishing_mult"] = day
 			posted.append(day)
-	assert_eq(posted, [1, 9, 17, 25] as Array[int])
+	assert_eq(posted, [1, 16] as Array[int])
 
 
 ## SIM-211: a boost kind forecast yesterday is not announced again at dawn.
