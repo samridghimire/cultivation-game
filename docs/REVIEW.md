@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: c05f4b48
+Last reviewed commit: 42018461
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-19 (reviewer): reviewed e337c960..3b31c6d2 (QA-284, SIM-201, GFX-454, SIM-203, WU-738, SIM-202, GFX-453,
-  GFX-458, GFX-456, SIM-206, C-523; [PLAN]/[REVIEW] skipped). Main green (5913 passed). No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (GFX-456 re-points a sprites.json region); no SAVE_VERSION change (SIM-206's two new
-  CharacterData fields default for old saves and are in the round-trip test).
-  - Fixed: SIM-206's recent-pace marks survived a major breakthrough, but a new realm's qi is in other units (Qi Refining
-    10/day, Foundation 1/day), so for ~2-4 months after reaching Foundation the sheet showed a bogus fast "Next realm at
-    your recent pace" forecast. A successful breakthrough now clears qi_pace_marks; test added.
-  - Fixed: SIM-206's sheet joined pace_lines' second line under a "Biggest speed-up: " prefix, so with no speed-up known
-    it read "Biggest speed-up: No faster way known yet". It now appends that line as is.
-  - Checked: SIM-201's armour hint only in the last two Qi Refining layers, unarmoured, cheapest local armour. WU-738's
-    realm_mark only for known combat/body arts. C-523's {rival} in choice labels has precedent (rival_sneers); fights
-    and flags gated like rival_public_challenge. QA-284 restores the root size after its plate tests. GFX-453/454/456/458
-    are duel_stage draw-only. SIM-202/203 are sim/doc only.
-  - Balance: C-523 skipped `balance.sh --check` (new rival encounters shift the curious-policy RNG); planner to schedule.
-  - Notes (not filed): WU-738, SIM-206 took no shots. GFX renders not re-viewed by me.
-  - Filed: nothing new.
 - 2026-12-19 (reviewer, 2nd run): reviewed 3b31c6d2..aa5f1d21 (SIM-208, WU-741, SIM-207, GFX-457, WU-740, C-520,
   SIM-204, SIM-212, WU-743, GFX-459; [PLAN]/[REVIEW] skipped). Main green (5923 passed). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets; no SAVE_VERSION change.
@@ -85,3 +69,19 @@ Last reviewed commit: c05f4b48
   - Notes (not filed): rank_mission_line and contest_training_hint/sect_work_hint can name the same best mission on
     one card (different short forms, "Mission: X (+N)" twice at worst). SIM-223/224/225/227 skipped balance.sh --check
     (SIM-226 is filed for it). WU-747's re-shot not opened by the worker. GFX renders not re-viewed by me.
+- 2026-12-20 (reviewer, 2nd run): reviewed c05f4b48..42018461 (C-529, WU-751, GFX-467, SIM-226, GFX-465, GFX-468,
+  SIM-219, C-530, SIM-231, WU-750, WU-752; [PLAN]/[REVIEW] skipped). Main green (5959 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (GFX-465 maps existing Ninja Adventure tiles, all <= 14 px so they load); no
+  SAVE_VERSION change.
+  - Checked: SIM-231's rank_mission_id is the old rank_mission_line loop factored out; the dedupe only fires when it
+    equals best_mission and drops the later line. SIM-219's has_open_near mirrors has_open plus Exploration.is_nearby
+    ("" place counts as near); the market check uses buyback_ids/merchant_sells with the right signatures. WU-752's
+    row_fits padding (540-480) matches the new 480 px list; the detail pane restores "to the death"/"fair at".
+    WU-751 reward_lines lists contribution first. GFX-467 only draws the boards at stage 0. SIM-226 deleted the dead
+    Techniques.progress_line I noted last time and made the level-line test assert something.
+  - Notes (not filed): Almanac.matters_for_tasks keeps an unreachable `return false` after SIM-219's ternary return.
+    test_omen_needs_open_task_in_reach's second assert compares has_open_near with itself (tautological);
+    test_one_mission_line_per_card passes vacuously if neither line shows. SIM-219 says its log-noise target
+    (<= 0.4) is not met; SIM-226 reports an unexplained Foundation regression (SIM-229 is filed for it). WU-751/WU-752
+    owe a mission_board shot (WU-750 added the shot case). GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.
