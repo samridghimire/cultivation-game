@@ -204,7 +204,7 @@ func test_board_shows_colored_danger_for_fight_missions() -> void:
 			assert_false(b.text.contains("["), b.text)
 			continue
 		fights += 1
-		var text := b.text.get_slice(" · fair at ", 0)  # SIM-197: Deadly rows may end with " · fair at <Stage>"
+		var text := _without_pay(b.text).get_slice(" · fair at ", 0)  # SIM-197: Deadly rows may end with " · fair at <Stage>"; WU-751: and the pay
 		assert_true(b.text.contains("[%s, " % ("Easy" if danger == "Weak" else danger)) and text.ends_with(" in 100]") or text.ends_with(" in 100, to the death]"), b.text)
 		assert_eq(b.get_theme_color("font_color"), UIStyle.row_danger_color(danger))
 		board._select(mission_id)
@@ -433,7 +433,7 @@ func test_low_artifact_warns_on_risky_lethal_missions() -> void:
 	board._rebuild()
 	var row := board._list.get_node_or_null(NodePath(lethal_id)) as Button
 	if row != null:
-		assert_true(row.text.ends_with(" !"), row.text)
+		assert_true(_without_pay(row.text).ends_with(" !"), row.text)
 		board._select(lethal_id)
 		assert_true(board._danger.text.contains("Creation Artifact"), board._danger.text)
 	p.artifact_lives = 3
@@ -652,3 +652,24 @@ func test_shop_ids_show_next_rank_rows_only() -> void:
 	assert_true(MissionBoard.shop_ids(c, data()).has("azure_guard_robe"))
 	assert_false(MissionBoard.shop_ids(c, data()).has("recipe_heaven_earth_spirit_array"))
 	assert_false(MissionBoard.shop_label(c, data(), "manual_azure_cloud_heart").contains("Rank 1 ("))
+
+
+func test_mission_row_shows_pay_and_rewards_lead_with_it() -> void:  # WU-751
+	var c := _disciple()
+	for id in data().sect_missions:
+		var m: Dictionary = data().sect_missions[id]
+		var pay := int(m.get("contribution", 0))
+		var row := MissionBoard.label_for(c, data(), id, "", 0, "")
+		if pay > 0:
+			assert_true(row.contains("  +%d" % pay), row)
+			assert_eq(MissionBoard.reward_lines(c, data(), m)[0], "+%d contribution" % pay)
+		else:
+			assert_false(row.contains("  +"), row)
+		var name_pay: String = String(m["name"]) + ("  +%d" % pay)
+		assert_true(ShopScreen.row_fits(name_pay), "pay stays visible: " + row)
+		assert_true(row.contains("+%d" % pay) if pay > 0 else true, row)
+
+
+func _without_pay(row: String) -> String:
+	var rx := RegEx.create_from_string("  \\+\\d+")
+	return rx.sub(row, "", false)

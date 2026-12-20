@@ -493,7 +493,24 @@ static func label_for(p: CharacterData, data: GameData, mission_id: String, call
 			label += Guidance.fair_from_suffix(p, data, foe)  # SIM-197
 		if low_artifact_warning(p, data, mission_id) != "":
 			label += " !"
+	var pay := int(mission.get("contribution", 0))
+	if pay > 0:  # WU-751: the row says what it pays, up front when the tail would not fit the list
+		var tail := "  +%d" % pay
+		if ShopScreen.row_fits(label + tail):
+			label += tail
+		else:
+			label = String(mission["name"]) + tail + label.substr(String(mission["name"]).length())
 	return label
+
+
+## WU-751: the detail's reward lines, the contribution pay first, then the item/stone/alignment rewards.
+static func reward_lines(p: CharacterData, data: GameData, mission: Dictionary) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	var pay := int(mission.get("contribution", 0))
+	if pay > 0:
+		lines.append("+%d contribution" % pay)
+	lines.append_array(Items.describe_effects(mission.get("rewards", {}), data, p))
+	return lines
 
 
 func _rebuild_missions() -> void:
@@ -648,7 +665,7 @@ func _show_details() -> void:
 	var reqs := requirement_lines(p, data, mission, GameState.current_region, GameClock.total_days)
 	_requirements.visible = not reqs.is_empty()
 	_requirements.text = "Requires:\n  " + "\n  ".join(coloured_requirement_lines(p, data, mission, reqs))
-	var rewards := Items.describe_effects(mission.get("rewards", {}), data, p)
+	var rewards := reward_lines(p, data, mission)
 	_rewards.visible = not rewards.is_empty()
 	_rewards.text = "Rewards:\n  " + "\n  ".join(rewards)
 	var reason := Sects.check_mission(p, data, _selected, GameState.world_flags)
