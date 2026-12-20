@@ -2313,7 +2313,9 @@ func test_breakthrough_risk_text() -> void:
 	c.realm_index = 1
 	c.stage = d.realms[1].stage_count() - 1
 	c.qi = d.realms[1].qi_required(c.stage)
-	assert_true(Guidance.breakthrough_risk_text(c, d).contains("in 100 chance of an injury"))
+	var risk := Guidance.breakthrough_risk_text(c, d)
+	assert_true(risk.contains("in 100 chance of an injury, likeliest Qi Deviation (half qi, 180 days)."), risk)
+	assert_true(risk.length() <= 145, "risk line too long: %d" % risk.length())
 	c.realm_index = 0
 	# A realm with a tribulation is covered by the tribulation screen.
 	for i in d.realms.size() - 1:

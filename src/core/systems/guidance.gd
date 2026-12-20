@@ -5846,7 +5846,29 @@ static func breakthrough_risk_text(c: CharacterData, data: GameData) -> String:
 	var injury := roundi(Injuries.chance(c, data, "breakthrough_failure", 1.0, Cultivation.failure_injury_chance(c, data)) * 100)
 	if injury > 0:
 		text += " and have a %d in 100 chance of an injury" % injury
+		var likely := _likeliest_breakthrough_injury(c, data)
+		if likely != "":
+			text += ", likeliest " + likely
 	return text + "."
+
+
+## SIM-230: "Qi Deviation (half qi for 180 days)" for the heaviest breakthrough_failure injury `c`'s
+## realm can roll (the same min_realm filter as Injuries.roll). "" when it has no qi factor.
+static func _likeliest_breakthrough_injury(c: CharacterData, data: GameData) -> String:
+	var best_id := ""
+	var best_weight := -1.0
+	for entry: Dictionary in data.injury_sources.get("breakthrough_failure", {}).get("table", []):
+		if entry.has("min_realm") and c.realm_index < data.realm_index_of(String(entry["min_realm"])):
+			continue
+		if float(entry.get("weight", 1)) > best_weight:
+			best_weight = float(entry.get("weight", 1))
+			best_id = String(entry["id"])
+	var def: Dictionary = data.injuries.get(best_id, {})
+	var mult := float(def.get("cultivation_mult", 1.0))
+	if def.is_empty() or mult >= 1.0:
+		return ""
+	var factor := "half" if is_equal_approx(mult, 0.5) else ("a quarter of" if is_equal_approx(mult, 0.25) else "%d%% of" % roundi(mult * 100))
+	return "%s (%s qi, %d days)" % [def["name"], factor, int(def["heal_days"])]
 
 
 ## Where to get a pill for the NEXT realm that the player is not holding, e.g.
