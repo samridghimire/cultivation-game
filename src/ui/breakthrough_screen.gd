@@ -76,7 +76,7 @@ func _init() -> void:
 	_vision_outcome.custom_minimum_size = Vector2(520, 0)
 	_vision_outcome.visible = false
 	_vision_box.add_child(_vision_outcome)
-	_chance = UIStyle.label("", 22)
+	_chance = UIStyle.label("", 24, UIStyle.ACCENT)  # WU-757: the odds stand out
 	box.add_child(_chance)
 	_terms = UIStyle.label("", 16)
 	box.add_child(_terms)
@@ -122,7 +122,17 @@ func _fit() -> void:
 	if not visible or not is_inside_tree():
 		return
 	var chrome := _title.get_combined_minimum_size().y + _button_row.get_combined_minimum_size().y + 20.0 + 24.0
-	_scroll.custom_minimum_size.y = fit_height(_content.get_combined_minimum_size().y, get_viewport_rect().size.y, chrome)
+	# WU-757: a short viewport drops the scene art, then the realm blurb, before the odds and risk lines would scroll away.
+	var viewport_h := get_viewport_rect().size.y
+	var room := viewport_h - VIEWPORT_MARGIN - chrome
+	_stage.visible = true
+	_blurb.visible = _blurb.text != ""
+	_scroll.custom_minimum_size.y = 0.0
+	if _content.get_combined_minimum_size().y > room and not _attempting:
+		_stage.visible = false
+		if _content.get_combined_minimum_size().y > room:
+			_blurb.visible = false
+	_scroll.custom_minimum_size.y = fit_height(_content.get_combined_minimum_size().y, viewport_h, chrome)
 
 
 ## True from the moment Attempt is confirmed until the window closes (the HUD waits to show its card).

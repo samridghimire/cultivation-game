@@ -572,6 +572,23 @@ func _start_breakthrough_shots(gs: Node) -> void:
 		c.sect = saved["sect"]
 		c.inventory = saved["inventory"]
 		c.breakthrough_failures = saved["failures"]})
+	# WU-757: a ~30-in-100 attempt with no pill shows the risk line plus SIM-238's patience line.
+	var patience_saved := []
+	shots.append({"name": "bs_e_patience", "open": func() -> void:
+		patience_saved.append_array([c.breakthrough_bonus, c.inventory.duplicate(), c.breakthrough_pill])
+		c.inventory = {}
+		c.breakthrough_pill = ""
+		c.breakthrough_bonus = -0.13
+		hide_banner.call()
+		win.open(), "close": func() -> void:
+		var patience: String = Guidance.breakthrough_patience_line(c, gs.data)
+		if not patience.begins_with("A long shot"):
+			push_error("WU-757: no patience line in the shot: " + patience)
+			quit(1)
+		win.close()
+		c.breakthrough_bonus = patience_saved[0]
+		c.inventory = patience_saved[1]
+		c.breakthrough_pill = patience_saved[2]})
 	# WU-367: GUIDE-170's rank clause. (a) Azure Cloud Inner Disciple at Foundation Peak with 6998 contribution: the Core Forming
 	# Pill is named but no text offers "As Elder" (the rank is out of reach before the breakthrough). (b) Outer Disciple at
 	# Qi Refining 9th Layer: the Foundation pill line still says "As Inner Disciple you could claim it".
