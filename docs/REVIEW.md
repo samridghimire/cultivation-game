@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 5b8d32a2
+Last reviewed commit: de84f596
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-19 (reviewer, 3rd run): reviewed aa5f1d21..5f6dcdfd (SIM-211, GFX-460, SIM-213, SIM-205, WU-744, C-524,
-  SIM-214, WU-742, SIM-216, GFX-462, SIM-215, WU-746, C-525; [PLAN]/[REVIEW] skipped). Main green (5940 passed). No
-  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-462 recolours the existing Villager3 sheet); no
-  SAVE_VERSION change.
-  - Checked: C-524's pick (day*7 + hash(id)) mod 2/3/4 cycles through every variant; defeat_lines validated (2-4,
-    <=120). SIM-211's forecast_told only skips today's omen when yesterday's log forecast named the same kind.
-    SIM-205's ahead line only when sect_method_offer is silent, and it dedups the next-rank mission line by manual name.
-    SIM-216's sect_goals default today is now -1 (month only); the journal screen's caller is rank>=1 only, so it never
-    shows the contest row. WU-742's locked next-rank rows are still gated by Sects.check_purchase. GFX-462 only swaps a
-    foe whose sheet path and recolor both equal the player's. WU-746's 1100 px panel fits 1280x800.
-  - Balance: SIM-215 refreshed the baseline, but SIM-216 (new goal clause the hints player acts on) landed just before
-    it and skipped `balance.sh --check`; whether SIM-215's run included it is unclear. Planner to confirm.
-  - Notes (not filed): GFX-460's trunk source rect uses an absolute x=12 (assumes the 32 px broadleaf tile). SIM-205's
-    hints() calls sect_method_ahead twice per call. SIM-214 found the spiteful rival path loses 164/167 bouts (in its
-    Follow-ups). WU-742 took no treasury shots. GFX renders not re-viewed by me.
-  - Fixed/Filed: nothing.
 - 2026-12-19 (reviewer, 4th run): reviewed 5f6dcdfd..b4695fd8 (SIM-218, SIM-217, GFX-461, SIM-209, GFX-463, WU-745,
   SIM-210, C-526, C-527, SIM-221, WU-748, GFX-464; [PLAN]/[REVIEW] skipped). Main green (5948 passed). No
   BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-461 glyphs are pixel rows in hud_icons.gd); no
@@ -88,4 +72,24 @@ Last reviewed commit: 5b8d32a2
     the HUD). WU-755's _hud_world_rects go stale between spreads while the camera walks (5 spreads/s). WU-749 and
     WU-755 left shots unopened (in their Follow-ups). SIM-232's log-noise target (<= 0.4) is still not met.
     GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.
+- 2026-12-20 (reviewer, 4th run): reviewed 5b8d32a2..de84f596 (SIM-235, SIM-230, GFX-472, SIM-236, C-535, SIM-238,
+  SIM-240, GFX-475, GFX-473; [PLAN]/[REVIEW] skipped). Main green (5976 passed). No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (GFX-473 reuses the tracked TilesetRelief cliff tile); no SAVE_VERSION change.
+  - Checked: SIM-235 factors the stone loss into Combat.defeat_stones_lost, so the card and _outcome share one rule (test
+    asserts the named stones are the ones lost); spars and non-fight choices name no loss. SIM-230/SIM-238 use the same
+    min_realm filter as Injuries.roll; the patience preview restores breakthrough_bonus (asserted). SIM-240's `skip` row
+    is honoured by hud_goal_text/goal pickers and ignored by the journal (no `today`), and an otherwise empty HUD falls
+    back to the far contest. C-535's whole-word match fixes crown/crow. GFX-475 moves label_rect, the badge and the drawn
+    plate through one label_base_y(). GFX-473's terrace is decoration (not solid) and validated.
+  - Shots: rendered --fight=black_iron_bear_king (2.2) and jade_python_great (2.3): both fit the 182 px stage, the
+    bear's head near the top edge. Not verified for the 2.5 giants (condor shot hidden by the death overlay). By the
+    numbers a generated 24x16 figure at a high-realm 2.5 (4.5 x 1.3 x 2.5 x 16 rows ~ 234 px) is taller than the
+    stage's feet line (148 px) and is clipped; C-535 already lists this in Follow-ups.
+  - Notes (not filed): three copies of the "heaviest-weight injury entry the realm can roll" loop
+    (Guidance._likeliest_breakthrough_injury, Guidance._likeliest_injury_days, Combat.loss_cost) could share an
+    Injuries helper. SIM-238 parts 1-2 (sim measurement) and SIM-240 items 3-4 are undone (in their Follow-ups);
+    SIM-240 changed hints-player behaviour without a balance check. _draw_terrace's inner loop would not advance if the
+    cliff tile were shorter than lip + foot (16 px); the current tile is fine. GFX-475 reports two plates now sitting
+    over other art (Village Outskirts, Night Market Stall).
   - Fixed/Filed: nothing.

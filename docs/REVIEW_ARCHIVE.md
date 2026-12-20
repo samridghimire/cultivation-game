@@ -3653,3 +3653,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): SIM-207 puts the SIM-201 armour line above the art-lag line in odd weeks (harmless order
     change). SIM-212 skipped its GameState test and HUD shot; GFX-457/WU-743 skipped shots. GFX renders not re-viewed.
   - Fixed/Filed: nothing.
+- 2026-12-19 (reviewer, 3rd run): reviewed aa5f1d21..5f6dcdfd (SIM-211, GFX-460, SIM-213, SIM-205, WU-744, C-524,
+  SIM-214, WU-742, SIM-216, GFX-462, SIM-215, WU-746, C-525; [PLAN]/[REVIEW] skipped). Main green (5940 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-462 recolours the existing Villager3 sheet); no
+  SAVE_VERSION change.
+  - Checked: C-524's pick (day*7 + hash(id)) mod 2/3/4 cycles through every variant; defeat_lines validated (2-4,
+    <=120). SIM-211's forecast_told only skips today's omen when yesterday's log forecast named the same kind.
+    SIM-205's ahead line only when sect_method_offer is silent, and it dedups the next-rank mission line by manual name.
+    SIM-216's sect_goals default today is now -1 (month only); the journal screen's caller is rank>=1 only, so it never
+    shows the contest row. WU-742's locked next-rank rows are still gated by Sects.check_purchase. GFX-462 only swaps a
+    foe whose sheet path and recolor both equal the player's. WU-746's 1100 px panel fits 1280x800.
+  - Balance: SIM-215 refreshed the baseline, but SIM-216 (new goal clause the hints player acts on) landed just before
+    it and skipped `balance.sh --check`; whether SIM-215's run included it is unclear. Planner to confirm.
+  - Notes (not filed): GFX-460's trunk source rect uses an absolute x=12 (assumes the 32 px broadleaf tile). SIM-205's
+    hints() calls sect_method_ahead twice per call. SIM-214 found the spiteful rival path loses 164/167 bouts (in its
+    Follow-ups). WU-742 took no treasury shots. GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.
