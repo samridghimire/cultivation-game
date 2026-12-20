@@ -9289,14 +9289,22 @@ static func _long_goal_speedup(c: CharacterData, data: GameData, density: float,
 	return ""
 
 
+## SIM-237: "Qi Refining at this pace: ~3 months", the next realm named and the wait in the same rough units as the HUD.
+## `verb` is the phrase after the realm name ("at this pace", "at your recent pace").
+static func pace_text(c: CharacterData, data: GameData, pace_years: float, verb: String = "at this pace") -> String:
+	var realm_name := "Next realm"
+	if c.realm_index + 1 < data.realms.size():
+		realm_name = data.realms[c.realm_index + 1].name
+	return "%s%s: ~%s" % [realm_name, "" if verb == "" else " " + verb, Calendar.format_rough(roundi(pace_years * Calendar.DAYS_PER_YEAR))]
+
+
 ## SIM-183: the sheet's "next realm at this pace" text as lines. Within the lifespan: the plain line. Beyond it: the line says
 ## so, and a second line names the single biggest speed-up (SIM-167's helper, so the card and the sheet agree).
-static func pace_lines(c: CharacterData, data: GameData, pace_years: int, years_left: int, density: float, region_id: String, flags: Dictionary) -> PackedStringArray:
-	var pace_text := Text.count_of(pace_years, "year")
+static func pace_lines(c: CharacterData, data: GameData, pace_years: float, years_left: int, density: float, region_id: String, flags: Dictionary) -> PackedStringArray:
 	var left_text := Text.count_of(years_left, "year")
-	if pace_years <= years_left:
-		return PackedStringArray(["Next realm at this pace: ~%s (%s left)" % [pace_text, left_text]])
-	var out := PackedStringArray(["Next realm at this pace: ~%s: longer than your %s left" % [pace_text, left_text]])
+	if pace_years <= float(years_left):
+		return PackedStringArray(["%s (%s left)" % [pace_text(c, data, pace_years), left_text]])
+	var out := PackedStringArray(["%s: longer than your %s left" % [pace_text(c, data, pace_years), left_text]])
 	var days := Cultivation.days_to_bottleneck(c, data, density)
 	var clause := ""
 	if days > 0:

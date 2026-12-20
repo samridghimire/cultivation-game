@@ -10208,15 +10208,15 @@ func test_short_core_goal_gets_no_speedup_clause() -> void:
 ## SIM-183: the sheet's pace lines. Within the lifespan: unchanged; beyond it: the verdict plus the biggest speed-up.
 func test_pace_lines_within_lifespan_unchanged() -> void:
 	var c := _core_long()
-	var lines := Guidance.pace_lines(c, data(), 3, 57, 1.0, "qingshi_village", {})
+	var lines := Guidance.pace_lines(c, data(), 3.0, 57, 1.0, "qingshi_village", {})
 	assert_eq(lines.size(), 1)
-	assert_eq(lines[0], "Next realm at this pace: ~3 years (57 years left)")
+	assert_eq(lines[0], "%s at this pace: ~3 years (57 years left)" % data().realms[c.realm_index + 1].name)
 
 
 func test_pace_lines_beyond_lifespan_names_better_spot() -> void:
 	var c := _core_long()
-	var lines := Guidance.pace_lines(c, data(), 1282, 218, 1.0, "qingshi_village", {})
-	assert_eq(lines[0], "Next realm at this pace: ~1282 years: longer than your 218 years left")
+	var lines := Guidance.pace_lines(c, data(), 1282.0, 218, 1.0, "qingshi_village", {})
+	assert_eq(lines[0], "%s at this pace: ~1282 years: longer than your 218 years left" % data().realms[c.realm_index + 1].name)
 	var best := Guidance.best_qi_reachable(c, data(), "qingshi_village", {})
 	assert_true(float(best["density"]) > 1.001, "precondition: a better spot is reachable")
 	assert_true(lines[1].begins_with("Biggest speed-up: ") and lines[1].contains("meditates x"), lines[1])
@@ -10230,8 +10230,8 @@ func test_pace_lines_beyond_lifespan_with_nothing_known() -> void:
 		if Techniques.is_faster_method(c, d, tech_id):
 			d.techniques.erase(tech_id)
 	c.abode = String(d.abodes.keys()[0])  # already housed: no abode to suggest
-	var lines := Guidance.pace_lines(c, d, 1282, 218, 99.0, "", {})
-	assert_eq(lines[0], "Next realm at this pace: ~1282 years: longer than your 218 years left")
+	var lines := Guidance.pace_lines(c, d, 1282.0, 218, 99.0, "", {})
+	assert_eq(lines[0], "%s at this pace: ~1282 years: longer than your 218 years left" % data().realms[c.realm_index + 1].name)
 	assert_eq(lines[1], "No faster way known yet")
 
 

@@ -206,9 +206,13 @@ func test_sheet_age_line_names_the_arts_share() -> void:
 
 
 func test_pace_line_plurals() -> void:
-	# WU-727: "~1 year", never "~1 years".
-	assert_eq(CharacterSheet.pace_line(1, 57), "Next realm at this pace: ~1 year (57 years left)")
-	assert_eq(CharacterSheet.pace_line(3, 1), "Next realm at this pace: ~3 years (1 year left)")
+	# WU-727 / SIM-237: the next realm is named and the wait is rough ("~3 months"), never "~1 year" for 90 days.
+	var gs := _game_state()
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(79), "male")
+	var nxt: String = gs.data.realms[c.realm_index + 1].name
+	assert_eq(CharacterSheet.pace_line(c, gs.data, 0.26, 57), nxt + " at this pace: ~3 months (57 years left)")
+	assert_eq(CharacterSheet.pace_line(c, gs.data, 4.0, 1), nxt + " at this pace: ~4 years (1 year left)")
+	assert_eq(CharacterSheet.pace_line(c, gs.data, 0.1, 1), nxt + " at this pace: ~36 days (1 year left)")
 	assert_eq(Text.count_of(1, "day"), "1 day")
 	assert_eq(Text.count_of(0, "day"), "0 days")
 	assert_eq(Text.count_of(2, "day"), "2 days")
@@ -235,9 +239,13 @@ func test_recharge_button_states() -> void:
 
 
 func test_recent_pace_line_text() -> void:
-	# SIM-206
-	assert_eq(CharacterSheet.recent_pace_line(4, 57), "Next realm at your recent pace: ~4 years (57 years left)")
-	assert_eq(CharacterSheet.recent_pace_line(1, 1), "Next realm at your recent pace: ~1 year (1 year left)")
+	# SIM-206 / SIM-237
+	var gs := _game_state()
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(79), "male")
+	var nxt: String = gs.data.realms[c.realm_index + 1].name
+	assert_eq(CharacterSheet.recent_pace_line(c, gs.data, 4.0, 57), nxt + " at your recent pace: ~4 years (57 years left)")
+	assert_eq(CharacterSheet.recent_pace_line(c, gs.data, 1.0, 1), nxt + " at your recent pace: ~12 months (1 year left)")
+
 
 
 func test_scroll_hint_only_when_overflowing() -> void:
@@ -272,3 +280,14 @@ func test_cards_are_tightened() -> void:
 			assert_eq(sb.content_margin_top, float(CharacterSheet.CARD_PAD_V))
 	sheet.free()
 	gs.end_session()
+
+
+func test_sheet_pace_agrees_with_hud_for_a_mortal() -> void:
+	# SIM-237: a day-1 mortal (one stage, no failed attempts) must read the same wait on the HUD and the sheet.
+	var gs := _game_state()
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(79), "male")
+	var days := Cultivation.days_to_next_stage(c, gs.data, 1.0)
+	var years := Cultivation.years_to_next_realm(c, gs.data, 1.0)
+	assert_true(years >= 0.0)
+	assert_true(absi(roundi(years * Calendar.DAYS_PER_YEAR) - days) <= Calendar.DAYS_PER_MONTH, "sheet %s vs HUD %d days" % [years, days])
+	assert_false(CharacterSheet.pace_line(c, gs.data, years, 57).contains("~1 year"))

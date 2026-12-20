@@ -170,18 +170,18 @@ func _rebuild_left() -> void:
 	if pace >= 0.0:
 		var pace_at := Cultivation.pace_region(p, data, GameState.current_region)
 		if pace_at != "":
-			_age_label.text += "\nNext realm: ~%s (%s left, cultivating at %s)" % [Text.count_of(ceili(pace), "yr"), Text.count_of(Cultivation.years_left(p, data), "yr"), Exploration.region_name(data, pace_at)]
+			_age_label.text += "\n%s (%s left, cultivating at %s)" % [Guidance.pace_text(p, data, pace, "").replace(" years", " yr").replace(" year", " yr"), Text.count_of(Cultivation.years_left(p, data), "yr"), Exploration.region_name(data, pace_at)]
 		else:
 			var recent := Cultivation.years_to_next_realm_recent(p, data, GameClock.total_days)
 			var left := Cultivation.years_left(p, data)
 			if recent >= 0.0 and recent < pace:
-				_age_label.text += "\n" + recent_pace_line(ceili(recent), left)
+				_age_label.text += "\n" + recent_pace_line(p, data, recent, left)
 				if recent > float(left):
 					# pace > recent > left, so pace_lines has its second line: "Biggest speed-up: ..." or "No faster way known yet"
-					_age_label.text += "\n" + Guidance.pace_lines(p, data, ceili(pace), left, pace_density, GameState.current_region, GameState.world_flags)[1]
+					_age_label.text += "\n" + Guidance.pace_lines(p, data, pace, left, pace_density, GameState.current_region, GameState.world_flags)[1]
 				pace = recent
 			else:
-				_age_label.text += "\n" + "\n".join(Guidance.pace_lines(p, data, ceili(pace), Cultivation.years_left(p, data), pace_density, GameState.current_region, GameState.world_flags))
+				_age_label.text += "\n" + "\n".join(Guidance.pace_lines(p, data, pace, Cultivation.years_left(p, data), pace_density, GameState.current_region, GameState.world_flags))
 		_age_label.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if pace > float(Cultivation.years_left(p, data)) else Color("bbbbbb"))
 	else:
 		_age_label.add_theme_color_override("font_color", Color("bbbbbb"))
@@ -824,11 +824,11 @@ func _on_player_changed_rebuild() -> void:
 		_rebuild()
 
 
-## The "next realm" pace line (WU-727): "~1 year (57 years left)".
-static func pace_line(pace_years: int, years_left: int) -> String:
-	return "Next realm at this pace: ~%s (%s left)" % [Text.count_of(pace_years, "year"), Text.count_of(years_left, "year")]
+## The "next realm" pace line (WU-727, SIM-237): "Qi Refining at this pace: ~3 months (57 years left)".
+static func pace_line(p: CharacterData, data: GameData, pace_years: float, years_left: int) -> String:
+	return "%s (%s left)" % [Guidance.pace_text(p, data, pace_years), Text.count_of(years_left, "year")]
 
 
-## SIM-206: the sheet's forecast at the recent qi pace: "Next realm at your recent pace: ~4 years (57 years left)".
-static func recent_pace_line(pace_years: int, years_left: int) -> String:
-	return "Next realm at your recent pace: ~%s (%s left)" % [Text.count_of(pace_years, "year"), Text.count_of(years_left, "year")]
+## SIM-206: the sheet's forecast at the recent qi pace: "Qi Refining at your recent pace: ~4 years (57 years left)".
+static func recent_pace_line(p: CharacterData, data: GameData, pace_years: float, years_left: int) -> String:
+	return "%s (%s left)" % [Guidance.pace_text(p, data, pace_years, "at your recent pace"), Text.count_of(years_left, "year")]
