@@ -623,6 +623,9 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 		var rb: int = rank_of[b]
 		if ra != rb:
 			return ra < rb
+		var a_stall := a.is_stall()  # WU-758: a stall's plate hangs under its counter first; the buildings around it yield
+		if a_stall != b.is_stall():
+			return a_stall
 		var an: bool = npc_of[a]
 		var bn: bool = npc_of[b]
 		if an != bn:
