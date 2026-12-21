@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 45fc4084
+Last reviewed commit: 71a1413b
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-20 (reviewer, 2nd run): reviewed c05f4b48..42018461 (C-529, WU-751, GFX-467, SIM-226, GFX-465, GFX-468,
-  SIM-219, C-530, SIM-231, WU-750, WU-752; [PLAN]/[REVIEW] skipped). Main green (5959 passed). No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets (GFX-465 maps existing Ninja Adventure tiles, all <= 14 px so they load); no
-  SAVE_VERSION change.
-  - Checked: SIM-231's rank_mission_id is the old rank_mission_line loop factored out; the dedupe only fires when it
-    equals best_mission and drops the later line. SIM-219's has_open_near mirrors has_open plus Exploration.is_nearby
-    ("" place counts as near); the market check uses buyback_ids/merchant_sells with the right signatures. WU-752's
-    row_fits padding (540-480) matches the new 480 px list; the detail pane restores "to the death"/"fair at".
-    WU-751 reward_lines lists contribution first. GFX-467 only draws the boards at stage 0. SIM-226 deleted the dead
-    Techniques.progress_line I noted last time and made the level-line test assert something.
-  - Notes (not filed): Almanac.matters_for_tasks keeps an unreachable `return false` after SIM-219's ternary return.
-    test_omen_needs_open_task_in_reach's second assert compares has_open_near with itself (tautological);
-    test_one_mission_line_per_card passes vacuously if neither line shows. SIM-219 says its log-noise target
-    (<= 0.4) is not met; SIM-226 reports an unexplained Foundation regression (SIM-229 is filed for it). WU-751/WU-752
-    owe a mission_board shot (WU-750 added the shot case). GFX renders not re-viewed by me.
-  - Fixed/Filed: nothing.
 - 2026-12-20 (reviewer, 3rd run): reviewed 42018461..5b8d32a2 (SIM-222, SIM-228, C-531, WU-749, GFX-470, GFX-469,
   SIM-229, SIM-232, WU-754, WU-755, SIM-237, C-532; [PLAN]/[REVIEW] skipped). Main green (5967 passed). No
   BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-470 uses the already-tracked Ninja Adventure
@@ -92,3 +76,18 @@ Last reviewed commit: 45fc4084
     balance checks are owed to SIM-254. WU-762's requirement_rows is a static in the UI script (reads like core
     logic; it mirrors Clans.found_needs and could move there).
   - Filed: nothing.
+- 2026-12-21 (reviewer, 3rd run): reviewed 45fc4084..71a1413b (QA-296, WU-759, SIM-251, WU-763, C-357, WU-761, SIM-252,
+  SIM-257, QA-298, SIM-255, WU-764; [PLAN]/[REVIEW] skipped). Main green (6005 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (WU-761 tiles the tracked cliff_block sprite); no SAVE_VERSION change.
+  - Checked: SIM-257's rewrite keeps outlives_lifespan's rule (need >= 0 and > years left) and only swaps in the recent
+    pace when it is faster; a -1 nominal still returns "". SIM-252 skips market eve lines only for the log (the card call
+    has for_log false); market_today_log_line looks at the current region only. SIM-251's gate exempts Qingshi itself and
+    has_in_region_step does not call season_task_away_hint (no recursion). C-357's 98 scene values all pass GameData's
+    scene check. WU-764's fallen_rect is the rotated rect for beasts too; tests cover giant beasts' tags. SIM-255 calls
+    buy_item/forage_today/pick_forage with the right signatures (sim only, not run by test.sh).
+  - Notes (not filed): after SIM-252 GameState._market_seen is dead state (the only call that passes it now skips
+    markets); the "Market day today" line has no dedupe but fires once per market day. After WU-764 DuelStage.lying_pad()
+    is used only by a test. QA-298's resolve test only asserts `r is Dictionary` (a crash smoke test). QA-296 sets
+    c.fishing_xp = 0 twice (harmless). SIM-252/SIM-257 log-noise and hints-only checks are deferred to SIM-254; SIM-255
+    was not run in a sim either. GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.

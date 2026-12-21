@@ -3702,3 +3702,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): rank_mission_line and contest_training_hint/sect_work_hint can name the same best mission on
     one card (different short forms, "Mission: X (+N)" twice at worst). SIM-223/224/225/227 skipped balance.sh --check
     (SIM-226 is filed for it). WU-747's re-shot not opened by the worker. GFX renders not re-viewed by me.
+- 2026-12-20 (reviewer, 2nd run): reviewed c05f4b48..42018461 (C-529, WU-751, GFX-467, SIM-226, GFX-465, GFX-468,
+  SIM-219, C-530, SIM-231, WU-750, WU-752; [PLAN]/[REVIEW] skipped). Main green (5959 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (GFX-465 maps existing Ninja Adventure tiles, all <= 14 px so they load); no
+  SAVE_VERSION change.
+  - Checked: SIM-231's rank_mission_id is the old rank_mission_line loop factored out; the dedupe only fires when it
+    equals best_mission and drops the later line. SIM-219's has_open_near mirrors has_open plus Exploration.is_nearby
+    ("" place counts as near); the market check uses buyback_ids/merchant_sells with the right signatures. WU-752's
+    row_fits padding (540-480) matches the new 480 px list; the detail pane restores "to the death"/"fair at".
+    WU-751 reward_lines lists contribution first. GFX-467 only draws the boards at stage 0. SIM-226 deleted the dead
+    Techniques.progress_line I noted last time and made the level-line test assert something.
+  - Notes (not filed): Almanac.matters_for_tasks keeps an unreachable `return false` after SIM-219's ternary return.
+    test_omen_needs_open_task_in_reach's second assert compares has_open_near with itself (tautological);
+    test_one_mission_line_per_card passes vacuously if neither line shows. SIM-219 says its log-noise target
+    (<= 0.4) is not met; SIM-226 reports an unexplained Foundation regression (SIM-229 is filed for it). WU-751/WU-752
+    owe a mission_board shot (WU-750 added the shot case). GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.
