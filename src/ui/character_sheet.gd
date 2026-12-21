@@ -390,7 +390,9 @@ func _rebuild() -> void:
 				t += "  %s\n" % row["note"]
 		t += "\n"
 	var density := GameState.hint_density()
-	var hints := Guidance.hints(p, data, density, 4, GameState.npcs, GameState.world_flags, GameState.current_region, GameClock.total_days, GameState.npc_favor, false, GameState.world_events)
+	var all_hints := Guidance.hints(p, data, density, 6, GameState.npcs, GameState.world_flags, GameState.current_region, GameClock.total_days, GameState.npc_favor, false, GameState.world_events)
+	var goal := Guidance.goal_line(p, data, GameState.world_flags, GameState.clan, density, GameState.current_region, GameClock.total_days, GameState.npcs, GameState.npc_favor)
+	var hints := next_step_rows(p, all_hints, goal, 4)
 	if not hints.is_empty():
 		t += "[color=#%s]Next steps[/color]\n" % accent
 		t += next_steps_text(hints, InputConfig.current_label("toggle_journal")) + "\n"
@@ -648,6 +650,25 @@ static func strongest_foe_line(data: GameData, flags: Dictionary) -> String:
 
 ## "Chen Ming, Qi Refining (far ahead of you), a slight" for the player's named rival,
 ## "<name> has died" if they are dead, "" when there is no rival or you have not met yet.
+## WU-763: the Next steps rows: the HUD's goal first (without "Goal: "), then the hints; the "Today in <region>"
+## line goes once the player is past Qi Refining 1 or has foraged. At most `limit` rows, no duplicates.
+static func next_step_rows(c: CharacterData, hints: PackedStringArray, goal: String, limit: int = 4) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var goal_text := goal.trim_prefix("Goal: ")
+	if goal_text != "":
+		out.append(goal_text)
+	var past_start := c.realm_index > 0 or c.stage > 0 or LifeStats.get_stat(c, "foraged") >= 1
+	for h in hints:
+		if past_start and h.begins_with("Today in "):
+			continue
+		if out.has(h) or h == goal_text:
+			continue
+		out.append(h)
+	if out.size() > limit:
+		out.resize(limit)
+	return out
+
+
 ## WU-167: at most 3 hint lines; when more were found, a dim pointer to the journal.
 static func next_steps_text(hints: PackedStringArray, journal_key: String) -> String:
 	var t := ""

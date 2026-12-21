@@ -304,3 +304,19 @@ func test_reputation_rows_fold_unknown_sects() -> void:
 	assert_eq(rows2.size(), 2)
 	assert_true(rows2[0].begins_with("Azure Cloud Sect: "))
 	assert_false(rows2[1].contains("Azure Cloud Sect"))
+
+
+func test_next_step_rows_goal_first_and_today_dropped() -> void:
+	var gs := _game_state()
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(5), "male")
+	var hints := PackedStringArray(["Today in Qingshi Village: Peach Blossom Petal by the path.", "Join the lecture.", "Goal text"])
+	var rows := CharacterSheet.next_step_rows(c, hints, "Goal: Goal text", 4)
+	assert_eq(rows[0], "Goal text")
+	assert_true(rows.has("Today in Qingshi Village: Peach Blossom Petal by the path."), "newcomer keeps forage")
+	assert_eq(rows.size(), 3)
+	c.realm_index = 1
+	var adv := CharacterSheet.next_step_rows(c, hints, "Goal: Goal text", 4)
+	assert_eq(adv[0], "Goal text")
+	assert_eq(adv.size(), 2)
+	for r in adv:
+		assert_false(r.begins_with("Today in "))
