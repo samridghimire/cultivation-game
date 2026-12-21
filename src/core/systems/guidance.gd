@@ -663,6 +663,11 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 			return line.substr(0, colon + 2) + short_today_item(line.substr(colon + 2))
 	if line.length() <= SHORT_HINT_CHARS:
 		return line
+	if line.begins_with("Your ") and line.contains(" usually holds Lv "):  # SIM-259: the art-lag line keeps its action: "Practise Stone Skin Tempering (Lv 1/3)"
+		var am := RegEx.create_from_string("^Your (.+?) is Lv (\\d+); a .+? cultivator usually holds Lv (\\d+)").search(line)
+		if am != null:
+			var atail := " (Lv %s/%s)" % [am.get_string(2), am.get_string(3)]
+			return cut_at_word("Practise " + am.get_string(1), SHORT_HINT_CHARS - atail.length()) + atail
 	if line.begins_with("Equip the ") and line.contains(" from your bag"):  # SIM-145
 		var eq_name := line.trim_prefix("Equip the ").split(" from your bag")[0]
 		return cut_at_word("Equip %s" % eq_name, SHORT_HINT_CHARS - " (bag)".length()) + " (bag)"
@@ -6519,8 +6524,11 @@ static func art_lag_hint(c: CharacterData, data: GameData) -> String:
 	var line := "Your %s is Lv %d; a %s cultivator usually holds Lv %d (about %s of practice)." % [
 		data.techniques[String(row["id"])].name, int(row["level"]), realm_name, int(row["target"]),
 		Calendar.format_duration_rough(int(row["days"]))]
+	line += " Practise it on the Techniques screen."  # SIM-259: the line names its action
 	if rows.size() > 1:
-		line += " %s lags too." % data.techniques[String(rows[1]["id"])].name
+		var tail := " %s lags too." % data.techniques[String(rows[1]["id"])].name
+		if line.length() + tail.length() <= 140:
+			line += tail
 	return line
 
 

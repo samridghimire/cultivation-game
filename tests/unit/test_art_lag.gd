@@ -18,7 +18,7 @@ func test_exact_line() -> void:
 	var d := data()
 	var days := Techniques.days_to_level(c, d, "stone_skin", 3)
 	assert_true(days > 0)
-	var expected := "Your Stone Skin Tempering is Lv 1; a %s cultivator usually holds Lv 3 (about %s of practice)." % [
+	var expected := "Your Stone Skin Tempering is Lv 1; a %s cultivator usually holds Lv 3 (about %s of practice). Practise it on the Techniques screen." % [
 		d.realms[1].name, Calendar.format_duration_rough(days)]
 	assert_eq(Guidance.art_lag_hint(c, d), expected)
 
@@ -30,7 +30,9 @@ func test_two_arts_lag() -> void:
 	assert_eq(rows.size(), 2)
 	assert_true(int(rows[0]["days"]) <= int(rows[1]["days"]))
 	var other: String = d.techniques[String(rows[1]["id"])].name
-	assert_true(Guidance.art_lag_hint(c, d).ends_with(" %s lags too." % other), Guidance.art_lag_hint(c, d))
+	var line := Guidance.art_lag_hint(c, d)
+	assert_true(line.length() <= 140, line)
+	assert_true(line.ends_with(" %s lags too." % other) or not line.contains("lags too"), line)
 
 
 func test_one_below_target_is_not_lag() -> void:
@@ -94,3 +96,16 @@ func test_lv3_days_fit_within_realm() -> void:
 		var days := Techniques.days_to_level(c, d, id, 3)
 		assert_true(days > 0 and days <= 128, "%s Lv1->3 in %d days" % [id, days])
 	assert_true(Techniques.days_to_level(c, d, "stone_skin", 3) <= 60)
+
+
+## SIM-259: the card's short form keeps the action, and the sim reads both forms.
+func test_short_form_names_the_practise() -> void:
+	var c := _fighter(1)
+	var d := data()
+	var short := Guidance.short_hint(Guidance.art_lag_hint(c, d), d)
+	assert_eq(short, "Practise Stone Skin Tempering (Lv 1/3)")
+	assert_true(short.length() <= Guidance.SHORT_HINT_CHARS + 2, short)
+	var FH := load("res://tests/sim/first_hour.gd")
+	assert_eq(FH.art_lag_art_name(short), "Stone Skin Tempering")
+	assert_eq(FH.art_lag_art_name(Guidance.art_lag_hint(c, d)), "Stone Skin Tempering")
+	assert_true(FH._is_practise_line(short))

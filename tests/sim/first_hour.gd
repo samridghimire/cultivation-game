@@ -2939,6 +2939,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				continue
 			if acted == "contest" and is_contest_goal_clause(line):  # SIM-225: the sim acted on the contest this week
 				continue
+			if is_contest_goal_clause(line) and not line.contains("; until then: "):
+				continue  # SIM-259: a contest goal with no training step has nothing to press (inside 30 days the odds/prep lines carry the advice); the sim moved on to the next card line
 			var key := RegEx.create_from_string("\\d+").sub(line, "N", true)
 			key = key.substr(0, 70)
 			hints_log["unmatched"][key] = int(hints_log["unmatched"].get(key, 0)) + 1
@@ -3257,7 +3259,18 @@ static func counts_as_try(line: String, acted: String) -> bool:
 ## SIM-132: the card's short form is "Practise <style> on" (cut at SHORT_HINT_CHARS), the long one "... on the Techniques screen: ...";
 ## the sim only matched the long form, so it sat idle for weeks with the practise line on the card.
 static func _is_practise_line(line: String) -> bool:
-	return line.begins_with("Practise ") and (line.contains(" on the Techniques") or line.ends_with(" on"))
+	return (line.begins_with("Practise ") and (line.contains(" on the Techniques") or line.ends_with(" on"))) or art_lag_art_name(line) != ""
+
+
+## SIM-259: the art named by the art-lag line "Your Stone Skin Tempering is Lv 1; a Foundation cultivator usually holds Lv 3 ...", else "".
+static func art_lag_art_name(line: String) -> String:
+	var sm := RegEx.create_from_string("^Practise (.+) \\(Lv \\d+/\\d+\\)$").search(line)  # the card's short form
+	if sm != null:
+		return sm.get_string(1)
+	if not line.begins_with("Your ") or not line.contains(" usually holds Lv "):
+		return ""
+	var end := line.find(" is Lv ")
+	return line.substr(5, end - 5) if end > 5 else ""
 
 
 ## SIM-138: the far season task's short card form "Land a Lotus Bass: Misty Forest (3d)" (SIM-138: the sim only matched the
@@ -4333,6 +4346,11 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		return "meditate_goal" if gs.get_node("/root/GameClock").total_days != day_before else ""
 	if _is_practise_line(line):
 		var practise_id := Techniques.practice_pick(c, gs.data)
+		var lag_name := art_lag_art_name(line)
+		if lag_name != "":
+			for tid: String in c.techniques:
+				if gs.data.techniques.has(tid) and String(gs.data.techniques[tid].name) == lag_name:
+					practise_id = tid
 		if practise_id == "":
 			return ""
 		gs.practice_technique(practise_id, 7)
