@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-21 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-473 | world-ui | `terrace` landmark kind (plateau, TilesetRelief cliff face, stair gaps); Azure Cloud Hall on a terrace. Loose stairs, faint edge -> GFX-476. |
+| GFX-475 | world-ui | `Interactable.label_base_y()`: stall plates hang under the counter. Outskirts and Night Market plates -> WU-758. |
+| SIM-240 | systems | Far contest (> 30 days) and far rank teasers leave the HUD card (journal keeps them). Items 3-4 -> SIM-244; balance -> SIM-242. |
+| SIM-238 | systems | `Guidance.breakthrough_patience_line` ('A long shot at 24 in 100. A ... Pill (300 stones, you have 79) would make it 49.') on the breakthrough screen and meditation detail. Measurement -> SIM-243. |
+| C-535 | content | `great_beast` tag on 13 beasts, whole-word size match (crown != crow), `stage_scale` calls for pythons, toads, rocs. Giants clip -> GFX-477. |
+| SIM-236 | systems | Baseline refreshed after SIM-229..237: hints-player Foundation median 686, 8/10 (seed 9 never). |
+| GFX-472 | world-ui | Fight-stage beasts sized by kind (small x1.0, medium x1.4, great x1.9) plus optional `stage_scale`. 'crow' matches 'crown' -> C-535. |
+| SIM-230 | systems | Breakthrough risk line names the likeliest injury and its qi cost ('likeliest Qi Deviation (half qi, 180 days)'). |
+| SIM-235 | systems | Rival duel choices end with the price of a loss (stones, injury days); table in SIM-195-result. Worst-case clause -> SIM-241. |
 | C-532 | content | `defeat_lines` for 28 Foundation foes. |
 | SIM-237 | systems | Sheet's pace line uses the HUD's rough format ('Qi Refining at this pace: ~3 months'). Planner shot fine. |
 | WU-755 | world-ui | Labels re-spread when a HUD panel grows; a label still under a panel fades to 35%. Planner shots fine. |

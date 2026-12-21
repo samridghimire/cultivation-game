@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-21 [SIM-253] The sim player rests through an injury it can't pay a clinic for, as the card's 'Or rest' tail says.
+- 2026-12-21 [WU-765] The crafting screen shows framed recipe icons, one icon row per ingredient (have/short), and why Refine is greyed.
+- 2026-12-21 [C-539] Ten new happenings for the middle of Qi Refining in Qingshi, Misty Forest and on the road.
+- 2026-12-21 [SIM-258] The sim player works the winter fishing season task from outside Qingshi.
+- 2026-12-21 [WU-766] A villager's name plate no longer lies across another person's body.
+- 2026-12-21 [WU-764] A beaten beast tips onto its side and dims on the fight stage.
+- 2026-12-21 [SIM-255] The sim player gathers or buys what a rank-goal delivery mission needs.
+- 2026-12-21 [QA-298] Test: the eight Azure cliff encounters roll in Azure Peak and every choice resolves.
+- 2026-12-21 [SIM-257] 'At this pace you die before Core' uses your recent real pace, like the character sheet.
 - 2026-12-21 [SIM-252] The 'market day' log line only appears on the day itself, where you are, when you can trade.
 - 2026-12-21 [WU-761] Cliff encounters on Azure Peak show a rock face, ledge and cloud band.
 - 2026-12-21 [C-357] Every encounter now shows a fitting scene picture.

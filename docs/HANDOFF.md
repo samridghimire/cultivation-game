@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-21 19:10
+- 9 landed since 13:10 (SIM-257, QA-298 item 4 only, SIM-255, WU-764, WU-766, SIM-258, C-539, WU-765, SIM-253). Reviewer
+  last at 71a1413b, nothing to fix. Claimed at run time: SIM-254 (18:05), WU-767 (18:35), WU-768 (17:50).
+- Theme: the hints player's top unactionable rows (after SIM-253): Stone Skin x53 + contest goal x23 -> SIM-259 (spec);
+  die-before-Core x19 survives SIM-257 + Foundation-years goal x31 -> SIM-260 (after SIM-254); treasury teaser -> SIM-261.
+  Professions: hints player crafts 1 day per seed -> SIM-262 (does a craft pay?) and C-542 (craft choices on the road).
+- SIM-255: patient breakthrough now ~equal to default (591 vs 594 median); default left unchanged, not an owner question.
+- Planner shots (first_hour default, screens): HUD, crafting (WU-765) and the tipped boar (WU-764) look right. Mission
+  rows mix orders and cut odds (WU-770 spec); techniques list cuts a long name (WU-771); map is mostly empty parchment
+  with 'Unexplored' boxes (GFX-479). Region shots not rendered this run.
+
 ## Planner 2026-12-21 13:10
 - 14 landed since 07:10 (GFX-474, SIM-247, C-538, C-522, SIM-250, SIM-249, WU-762, QA-296, WU-759, SIM-251, WU-763,
   C-357, WU-761, SIM-252). Reviewer last at 45fc4084, nothing to fix. Nothing claimed at run time.
@@ -14,21 +25,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   first looks fine. Region shots still show the Qingshi day-0 log line (QA-297). The regions script aborts after the
   sixth region (ridge saved, then 'Aborted'): seasons not rendered this run; not filed, check if QA-297 sees it.
 - QA-296: test_plate_overlaps fails under salts a/b/c (plate over Hunter Ma) -> WU-766 at the top of world-ui.
-
-## Planner 2026-12-21 07:10
-- 12 landed since 01:10 (QA-292, WU-756, SIM-242, SIM-243, SIM-244, WU-758, GFX-476, C-536, SIM-245, SIM-248, GFX-477,
-  QA-293). Reviewer last at a0917275, nothing to fix. Claimed at run time: SIM-247, GFX-474. QA-296's claim (12-20 21:18)
-  is past 4h, so it is open again.
-- Theme of this round: the sect rank-1 goal. SIM-248: 'Finish a mission for an Inner Disciple' counts only min_rank-1
-  missions, which are hard fights or rare deliveries -> SIM-249 (card names mission + gap) and C-538 (one doable tier
-  mission per sect). SIM-243: patient wait never affords the 300-stone pill, but treasuries sell it for 250 contribution
-  at rank 1 -> SIM-250. SIM-254 is the balance round after them.
-- Planner shots (first_hour, regions, screens): first hour reads fine; Outskirts plate on Merchant Sun + season diamond
-  (WU-759); far starts still show GUIDE-308's 'Season:' bullet (SIM-251, low: real games start in Qingshi); clan screen is
-  a raw relations grid (WU-762); mid-game sheet leads with a forage line (WU-763). Map shows 'Unexplored' regions while the
-  sheet lists renown there: likely shot staging, not filed.
-- World-ui has only 4 ready rows (+ GFX-474 claimed): add two next run (ideas: Hermit Forge off the Azure road, GFX-476
-  follow-up; the combat report's fallen boar reads upright).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
