@@ -73,7 +73,7 @@ static func tokens_for(enc: Dictionary) -> Array:
 
 ## WU-501: the backdrop kind for an explore place's PlaceLooks look ("" = keep the region's own backdrop,
 ## e.g. in a settlement or for an unknown look). Pure.
-const LOOK_BACKDROPS := {"cave": "cave", "woods": "pines", "glade": "pines", "ruins": "ruins", "reeds": "reeds", "ridge": "crags", "trail": "hills", "village": "roofs", "river": "river"}
+const LOOK_BACKDROPS := {"cave": "cave", "woods": "pines", "glade": "pines", "ruins": "ruins", "reeds": "reeds", "ridge": "crags", "trail": "hills", "village": "roofs", "river": "river", "cliff": "crags"}
 
 
 static func backdrop_for_look(look: String) -> String:
@@ -98,6 +98,7 @@ static func peaks_kind(kind: String, region_kind: String) -> String:
 ## Points the strip at an encounter. `look` is the explore place's look, "" when it did not come from one.
 func show_encounter(enc: Dictionary, look: String = "") -> void:
 	look_kind = peaks_kind(street_kind(marsh_kind(backdrop_for_look(look), silhouette_for(GameState.current_region)), silhouette_for(GameState.current_region)), silhouette_for(GameState.current_region))
+	cliff_face = look == "cliff"
 	_figure = figure_of(enc)
 	_foe_id = String(enc.get("id", ""))
 	_foe_beast = _figure == "beast"

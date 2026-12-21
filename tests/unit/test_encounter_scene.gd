@@ -104,6 +104,23 @@ func test_river_scene() -> void:
 	assert_true(DuelStage.river_water_color("Spring") != DuelStage.river_water_color("Summer"))
 
 
+func test_cliff_scene() -> void:
+	assert_eq(EncounterScene.backdrop_for_look("cliff"), "crags")
+	assert_eq(PlaceLooks.scene_look("cliff", "cave", "ridge"), "cliff")
+	var data := data()
+	assert_eq(data.load_errors.size(), 0, str(data.load_errors))
+	for id: String in ["azure_cloud_sea_dawn", "azure_crane_nest_ledge", "azure_sheer_face_herb"]:
+		assert_eq(String(data.encounters[id].get("scene", "")), "cliff")
+	var stage := EncounterScene.new()
+	stage.size = Vector2(900, 150)
+	stage.show_encounter(data.encounters["azure_cloud_sea_dawn"], "cliff")
+	assert_true(stage.cliff_face)
+	assert_eq(stage.look_kind, "crags")
+	stage.show_encounter(data.encounters["azure_cloud_sea_dawn"], "ridge")
+	assert_false(stage.cliff_face)
+	stage.free()
+
+
 ## GFX-222: a cave, reed bed or ruin strip does not stand on meadow grass.
 func test_ground_for_look() -> void:
 	var grass := Color("4d6b3c")

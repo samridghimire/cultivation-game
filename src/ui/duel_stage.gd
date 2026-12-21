@@ -68,6 +68,9 @@ var _foe_beast: bool = false
 var _foe_zoom: float = 3.0  # WU-561: drawn pixels per texture pixel of a generated beast
 ## WU-501: a backdrop kind that replaces the region's own near layer (pines, reeds, cave, ruins, crags, hills); "" = the region's.
 var look_kind: String = ""
+## WU-761: a cliff encounter scene: the crags backdrop plus a sheer rock face over the top of the ground strip, a ledge
+## and a cloud band below it.
+var cliff_face: bool = false
 ## WU-501: {ground: hex, sky: [top hex, horizon hex]} that replaces the region's ground and the clock's sky (the season card); {} = none.
 var season_look: Dictionary = {}
 var _foe_id: String = ""
@@ -1567,6 +1570,8 @@ func _draw_ground() -> void:
 	if look_kind == "river":
 		_draw_river(band, rid, gseason)
 		return
+	if cliff_face:
+		_draw_cliff(band, rid, gseason)
 	if peaks:  # GFX-393: mist wisps low on the floor
 		for wp: Dictionary in peak_wisps(rid, size.x):
 			draw_set_transform(Vector2(wp["x"], band.position.y + float(wp["y"]) * band.size.y), 0.0, Vector2(1.0, 0.18))
@@ -1660,6 +1665,40 @@ func _draw_litter(band: Rect2, rid: String, base: Color, season: String) -> void
 			var px := unit_hash(rid + "sn", i * 2) * size.x
 			var py := band.position.y + 8.0 + unit_hash(rid + "sn", i * 2 + 1) * (GROUND_BAND - 22.0)
 			draw_rect(Rect2(px, py, 30.0 + 14.0 * float(i % 2), 7.0), Color("eef2f5"))
+
+
+## WU-761: the cliff scene's face rows: the pack's relief block tiled across the top of the strip (Winter: a snow cap on
+## the lip), a narrow lit ledge under it, and a pale cloud band drifting along below the ledge. Deterministic per region.
+static func cliff_face_height() -> float:
+	return 24.0
+
+
+func _draw_cliff(band: Rect2, rid: String, season: String) -> void:
+	var top := band.position.y
+	var fh := cliff_face_height()
+	var rock := Color("6b6660")
+	draw_rect(Rect2(0.0, top, size.x, fh), rock)
+	var tex := Sprites.texture("cliff_block")
+	if tex != null:
+		var tw := float(tex.get_width())
+		var x := 0.0
+		while x < size.x:
+			draw_texture_rect(tex, Rect2(x, top, tw, fh), false, Color(0.82, 0.8, 0.8))
+			x += tw
+	for i in 9:  # cracks in the face
+		var cx := unit_hash(rid + "cf", i) * size.x
+		draw_rect(Rect2(cx, top + 3.0 + unit_hash(rid + "cg", i) * (fh - 12.0), 2.0, 8.0), rock.darkened(0.35))
+	draw_rect(Rect2(0.0, top + fh, size.x, 6.0), Color("a89a7c"))  # the narrow ledge the figures stand on
+	draw_rect(Rect2(0.0, top + fh + 6.0, size.x, 2.0), Color("5a5248"))
+	if season == "Winter":
+		draw_rect(Rect2(0.0, top, size.x, 3.0), Color("eef2f5"))
+		draw_rect(Rect2(0.0, top + fh, size.x, 2.0), Color("eef2f5"))
+	var cloud := Color(0.95, 0.96, 0.98, 0.55)
+	for i in 7:  # cloud band below the ledge
+		var cx2 := unit_hash(rid + "cl", i) * size.x
+		var cy := top + fh + 12.0 + unit_hash(rid + "cm", i) * 14.0
+		draw_rect(Rect2(cx2 - 30.0, cy, 70.0 + 20.0 * float(i % 3), 8.0), cloud)
+		draw_rect(Rect2(cx2 - 10.0, cy - 4.0, 40.0, 6.0), cloud)
 
 
 ## WU-552: the water of a river encounter: a band across the top of the ground strip (season-tinted), a muddy near bank

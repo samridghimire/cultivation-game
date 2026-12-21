@@ -10,7 +10,7 @@ const STYLES := ["bun", "long", "hood"]
 const KINDS := ["figure", "camp"]
 ## Explore-place looks (regions.json `look` on explore places); PixelPlace draws one picture for each.
 ## WU-552: backdrops only an encounter can ask for (not an explore place's look).
-const ENCOUNTER_SCENES := ["river"]
+const ENCOUNTER_SCENES := ["river", "cliff"]
 ## GFX-219: villager work activities (drawn by WorkProps in src/world).
 const ACTIVITIES: Array = ["sweep", "hoe", "fish", "read", "hawk", "chop", "sit"]
 const EXPLORE_LOOKS := ["cave", "woods", "ruins", "reeds", "ridge", "trail", "glade"]
