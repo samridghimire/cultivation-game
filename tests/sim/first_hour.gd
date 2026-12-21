@@ -4149,6 +4149,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				if int(gs.data.sect_missions[id].get("min_rank", 0)) >= 1 and Sects.check_mission(c, gs.data, id, gs.world_flags) == "":
 					best = id
 					break
+			# SIM-249: a note naming a delivery's items is acted on by buying/gathering them (not yet: stays unactionable).
 		if best != "" and _mission_is_sane(gs, c, best, done, day):
 			var fair2: Array[Dictionary] = []
 			_take_one_mission(gs, c, done, kinds, fair2, best, day)

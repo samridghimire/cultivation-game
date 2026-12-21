@@ -10524,3 +10524,55 @@ func test_breakthrough_patience_line_names_the_treasury() -> void:
 		assert_eq(c.breakthrough_bonus, 0.0)
 		c.add_item("foundation_establishment_pill", 1)
 		assert_eq(Guidance.breakthrough_patience_line(c, d), "")
+## SIM-249: the rank goal names the tier mission and what it lacks.
+func _tier_member(sect_id: String) -> CharacterData:
+	var c := new_character()
+	c.realm_index = 1
+	c.stage = 1
+	c.sect = {"id": sect_id, "rank": 1, "contribution": 0}
+	for k: String in c.attributes:
+		c.attributes[k] = 1
+	return c
+
+
+func test_rank_tier_note_delivery_lacks_items() -> void:
+	var d := data()
+	var c := _tier_member("azure_cloud_sect")
+	var note := Guidance.rank_tier_mission_note(c, d)
+	assert_true(note.contains("Replenish the Mountain Array needs"), note)
+	assert_true(note.contains("Azure Crystal") and note.contains("Earth-Vein Jade"), note)
+	assert_true(note.length() <= 70, note)
+
+
+func test_rank_tier_note_delivery_ready() -> void:
+	var d := data()
+	var c := _tier_member("azure_cloud_sect")
+	c.add_item("azure_crystal", 2)
+	c.add_item("earth_vein_jade", 1)
+	var note := Guidance.rank_tier_mission_note(c, d)
+	assert_true(note.contains("Replenish the Mountain Array is ready at the hall"), note)
+
+
+func test_rank_tier_note_empty_cases() -> void:
+	var d := data()
+	var c := _tier_member("azure_cloud_sect")
+	LifeStats.add(c, "rank_missions_done")
+	assert_eq(Guidance.rank_tier_mission_note(c, d), "")
+	c.sect["rank"] = 0
+	assert_eq(Guidance.rank_tier_mission_note(c, d), "")
+	c.sect = {}
+	assert_eq(Guidance.rank_tier_mission_note(c, d), "")
+
+
+func test_rank_tier_note_length_all_sects() -> void:
+	var d := data()
+	for sect_id: String in ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]:
+		for realm in [0, 1, 2]:
+			var c := _tier_member(sect_id)
+			c.realm_index = realm
+			var note := Guidance.rank_tier_mission_note(c, d)
+			assert_true(note.length() <= 70, "%s %d: %s" % [sect_id, realm, note])
+			var goals := Guidance.sect_goals(c, d, {})
+			for g: Dictionary in goals:
+				if g.get("key", "") == "rank_mission" and note != "":
+					assert_true(String(g["text"]).ends_with(note), String(g["text"]))

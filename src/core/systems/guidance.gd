@@ -9026,6 +9026,69 @@ static func perk_goal_text(c: CharacterData, data: GameData, sect: SectDef, item
 	return base
 
 
+## SIM-249: what follows "Finish a mission for an Inner Disciple" on the rank goal: the best tier mission and what it
+## lacks (": Replenish the Mountain Array needs 2 Azure Crystal, 1 Earth Vein Jade"). "" at other ranks or once done. <= 70 chars. Pure.
+const RANK_NOTE_MAX_LEN := 70
+
+static func rank_tier_mission_note(c: CharacterData, data: GameData, flags: Dictionary = {}) -> String:
+	if c.is_rogue() or int(c.sect["rank"]) != 1 or LifeStats.get_stat(c, "rank_missions_done") >= 1:
+		return ""
+	var doable := ""
+	var delivery := ""
+	var fight := ""
+	var fight_odds := -1.0
+	for id: String in Sects.available_missions(c, data, flags):
+		var m: Dictionary = data.sect_missions[id]
+		if int(m.get("min_rank", 0)) != 1 or data.realm_index_of(String(m.get("min_realm", "mortal"))) > c.realm_index:
+			continue
+		var enemy_id := String(m.get("enemy", ""))
+		var is_fight := enemy_id != "" and data.enemies.has(enemy_id)
+		var odds := Combat.win_chance(c, data, data.enemies[enemy_id]) if is_fight else 1.0
+		if Sects.check_mission(c, data, id, flags) == "" and odds >= RANK_MISSION_MIN_ODDS:
+			if doable == "" or id < doable:
+				doable = id
+		elif not is_fight and not m.get("requires", {}).get("items", {}).is_empty() and Sects.only_items_missing(c, data, id):
+			if delivery == "" or id < delivery:
+				delivery = id
+		elif is_fight and odds > fight_odds:
+			fight = id
+			fight_odds = odds
+	if doable != "":
+		var m: Dictionary = data.sect_missions[doable]
+		var d := Sects.mission_danger(c, data, doable)
+		if String(m.get("enemy", "")) != "":
+			return _fit_note(": %s%s" % [String(m["name"]), " (%s)" % d if d != "" else ""])
+		return _fit_note(": %s is ready at the hall" % String(m["name"]))
+	if delivery != "":
+		var m: Dictionary = data.sect_missions[delivery]
+		var needed: Dictionary = m["requires"]["items"]
+		var parts: Array[String] = []
+		var counted: Array[String] = []
+		for item_id: String in needed:
+			var n := int(needed[item_id])
+			var nm := String(data.items.get(item_id, {}).get("name", item_id))
+			var own := c.item_count(item_id)
+			parts.append("%d %s" % [n, nm] + (" (%d)" % own if own > 0 else ""))
+			counted.append("%d %s" % [n, nm])
+		var plain: Array[String] = []
+		for item_id: String in needed:
+			plain.append(String(data.items.get(item_id, {}).get("name", item_id)))
+		var head := ": %s needs " % String(m["name"])
+		for forms: Array in [parts, counted, plain, plain.slice(0, 1)]:
+			var t := head + ", ".join(PackedStringArray(forms))
+			if t.length() <= RANK_NOTE_MAX_LEN:
+				return t
+		return _fit_note(head + plain[0])
+	if fight != "":
+		var m: Dictionary = data.sect_missions[fight]
+		return _fit_note(": %s, %d in 100 now" % [String(m["name"]), int(round(fight_odds * 100.0))])
+	return ""
+
+
+static func _fit_note(t: String) -> String:
+	return t if t.length() <= RANK_NOTE_MAX_LEN else t.substr(0, RANK_NOTE_MAX_LEN - 3) + "..."
+
+
 ## SECT-042: the goals after the first rank, read from sects.json: the rank's treasury item, a mission of the
 ## rank's tier, the realm and the contribution the next rank asks. Rows the sect's data does not have are skipped.
 static func _rank_goals(c: CharacterData, data: GameData, sect: SectDef) -> Array[Dictionary]:
@@ -9046,7 +9109,9 @@ static func _rank_goals(c: CharacterData, data: GameData, sect: SectDef) -> Arra
 			tier_mission = true
 			break
 	if tier_mission:
-		out.append({"key": "rank_mission", "text": "Finish a mission for %s" % SeasonTasks.a_or_an(sect.rank_name(rank)), "done": LifeStats.get_stat(c, "rank_missions_done") >= 1})
+		var head := "Finish a mission for %s" % SeasonTasks.a_or_an(sect.rank_name(rank))
+		var done_m := LifeStats.get_stat(c, "rank_missions_done") >= 1
+		out.append({"key": "rank_mission", "text": head if done_m else head + rank_tier_mission_note(c, data), "done": LifeStats.get_stat(c, "rank_missions_done") >= 1})
 	if rank + 1 < sect.ranks.size():
 		var def: Dictionary = sect.ranks[rank + 1]
 		var min_realm := data.realm_index_of(String(def.get("min_realm", "mortal")))
@@ -10469,10 +10534,15 @@ static func _mission_goal_text(c: CharacterData, data: GameData, region_id: Stri
 	var where := _hall_where(c, data, region_id)
 	if where == "at a sect hall":
 		return text
+	var note := ""  # SIM-249: the tier-mission note stays at the end
+	var split := text.find(": ")
+	if split > 0:
+		note = text.substr(split)
+		text = text.substr(0, split)
 	if where.ends_with(" here"):
-		return "%s %s mission board" % [text, where.trim_suffix(" here")]
+		return "%s %s mission board%s" % [text, where.trim_suffix(" here"), note]
 	var i := where.find(" in ")
-	return "%s %s mission board%s" % [text, where.substr(0, i), where.substr(i)] if i > 0 else text
+	return "%s %s mission board%s%s" % [text, where.substr(0, i), where.substr(i), note] if i > 0 else text + note
 
 
 static func _body_art_goal_text(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, text: String) -> String:
