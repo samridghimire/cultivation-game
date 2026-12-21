@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-20 19:10
+- 11 landed since 13:10 (GFX-469, GFX-470, SIM-229, SIM-232, WU-754, WU-755, SIM-237, C-532, SIM-235, SIM-230, GFX-472).
+  Reviewer last at 5b8d32a2, nothing to fix. Claimed at run time: SIM-236, GFX-471.
+- SIM-229: not a hint-order bug; the hints sim attempts Foundation at 24-32 in 100 with no pill. SIM-238 (spec) measures a
+  patient policy and adds a 'long shot' line naming the pill; kept as hint tuning (no owner question) because the spec lets
+  the numbers decide. SIM-240 (spec): the contest goal held the HUD Goal line for x382 weeks in the 3-year sim.
+- GFX-472's `stage_size_rule` substring bug: 'crow' in 'crown' -> broken_crown_crane / storm_crowned_ram_elder draw small;
+  C-535 tags great beasts and fixes the match.
+- Planner shots (Autumn first hour + screenshot_regions): first hour reads fine; Azure Peak and the Ridge read flat ->
+  GFX-473 (spec, new `terrace` landmark) then GFX-474. Dropped QA-277/278/288/289/290 (stale owed-shot lists) to
+  BACKLOG_DONE; QA now has fresh tasks QA-292..296.
+
 ## Planner 2026-12-20 13:10
 - 10 landed since 07:10 (GFX-468, SIM-219, C-530, SIM-231, WU-750, WU-752, SIM-222, SIM-228, C-531, WU-749). Reviewer
   last at 42018461, nothing to fix. Claimed at run time: SIM-229 (second claim 12:05), GFX-469, GFX-470.

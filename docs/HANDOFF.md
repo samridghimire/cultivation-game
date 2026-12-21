@@ -3,6 +3,21 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-21 07:10
+- 12 landed since 01:10 (QA-292, WU-756, SIM-242, SIM-243, SIM-244, WU-758, GFX-476, C-536, SIM-245, SIM-248, GFX-477,
+  QA-293). Reviewer last at a0917275, nothing to fix. Claimed at run time: SIM-247, GFX-474. QA-296's claim (12-20 21:18)
+  is past 4h, so it is open again.
+- Theme of this round: the sect rank-1 goal. SIM-248: 'Finish a mission for an Inner Disciple' counts only min_rank-1
+  missions, which are hard fights or rare deliveries -> SIM-249 (card names mission + gap) and C-538 (one doable tier
+  mission per sect). SIM-243: patient wait never affords the 300-stone pill, but treasuries sell it for 250 contribution
+  at rank 1 -> SIM-250. SIM-254 is the balance round after them.
+- Planner shots (first_hour, regions, screens): first hour reads fine; Outskirts plate on Merchant Sun + season diamond
+  (WU-759); far starts still show GUIDE-308's 'Season:' bullet (SIM-251, low: real games start in Qingshi); clan screen is
+  a raw relations grid (WU-762); mid-game sheet leads with a forage line (WU-763). Map shows 'Unexplored' regions while the
+  sheet lists renown there: likely shot staging, not filed.
+- World-ui has only 4 ready rows (+ GFX-474 claimed): add two next run (ideas: Hermit Forge off the Azure road, GFX-476
+  follow-up; the combat report's fallen boar reads upright).
+
 ## Planner 2026-12-21 01:10
 - 11 landed since 19:10 (SIM-236, C-535, SIM-238, SIM-240, GFX-475, GFX-473, SIM-239, SIM-241, C-533, GFX-471, WU-757).
   Reviewer last at de84f596, nothing to fix. Claimed at run time: SIM-242, WU-756, QA-296.
@@ -14,18 +29,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   'Peach Blossom Petal by the path' line is the shot script's day-0 message, not a forage bug (Foraging filters seasons):
   QA-297 cleans the shots up.
 - Fewer world-ui rows than 6 ready (4 + WU-756 claimed): add one next run if GFX-476/WU-758 land.
-
-## Planner 2026-12-20 19:10
-- 11 landed since 13:10 (GFX-469, GFX-470, SIM-229, SIM-232, WU-754, WU-755, SIM-237, C-532, SIM-235, SIM-230, GFX-472).
-  Reviewer last at 5b8d32a2, nothing to fix. Claimed at run time: SIM-236, GFX-471.
-- SIM-229: not a hint-order bug; the hints sim attempts Foundation at 24-32 in 100 with no pill. SIM-238 (spec) measures a
-  patient policy and adds a 'long shot' line naming the pill; kept as hint tuning (no owner question) because the spec lets
-  the numbers decide. SIM-240 (spec): the contest goal held the HUD Goal line for x382 weeks in the 3-year sim.
-- GFX-472's `stage_size_rule` substring bug: 'crow' in 'crown' -> broken_crown_crane / storm_crowned_ram_elder draw small;
-  C-535 tags great beasts and fixes the match.
-- Planner shots (Autumn first hour + screenshot_regions): first hour reads fine; Azure Peak and the Ridge read flat ->
-  GFX-473 (spec, new `terrace` landmark) then GFX-474. Dropped QA-277/278/288/289/290 (stale owed-shot lists) to
-  BACKLOG_DONE; QA now has fresh tasks QA-292..296.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

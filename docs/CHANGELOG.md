@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-21 [QA-293] A long game saved and loaded comes back the same: the first-lecture gift and trial losses now survive a load.
+- 2026-12-21 [GFX-477] Giant beasts fit inside the fight stage.
+- 2026-12-21 [SIM-248] Balance sim: the rank goal's tier mission is no longer answered with missions that never count.
+- 2026-12-21 [SIM-245] One shared rule picks the likeliest injury for every odds line.
+- 2026-12-21 [C-536] Eight new encounters on Azure Peak's cliffs.
+- 2026-12-21 [GFX-476] Azure Peak's terrace has no loose stairs and a clear edge.
+- 2026-12-21 [WU-758] Stall name plates stay under their own counters in the market and the marsh.
+- 2026-12-21 [SIM-244] A far-off season task only calls you home near the season's end or when there is nothing to do here.
+- 2026-12-21 [SIM-243] Balance sim: waiting for the Foundation pill measured (slower on stones alone).
+- 2026-12-21 [SIM-242] Balance baseline refreshed after the patience, forecast and HUD-line round.
+- 2026-12-21 [WU-756] The character sheet folds every unknown sect into one line.
+- 2026-12-21 [QA-292] Owed screenshots checked: jetties, rival duel card and the screens run.
 - 2026-12-20 [WU-757] The breakthrough screen keeps its odds, risk and patience lines and the Attempt button on screen.
 - 2026-12-20 [GFX-471] Owed world shots checked: plates, fight stage and explore cards fit.
 - 2026-12-20 [C-533] Foundation foes strike in their own words.

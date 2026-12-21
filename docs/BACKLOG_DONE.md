@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-21 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-231 | systems | One mission line per Next-steps card. |
+| C-530 | content | `defeat_lines` for 22 Qi Refining foes (every early foe now has them). |
+| SIM-219 | systems | Omen forecasts only for an open task in reach; market-day reminder only when you can trade. Log noise unchanged (fish 0.73) -> SIM-232. |
+| GFX-468 | world-ui | Fight stage's far houses: raised horizon band, haze strip, bluer tint. Summer planner shot fine; Autumn and strip cards -> GFX-471. |
+| GFX-465 | world-ui | Map marks for letter, family and anchor use pack tiles (others stay glyphs: no clear <=16 px pack icon). --map-sect shot -> WU-750. |
+| SIM-226 | systems | Baseline refreshed after SIM-220/224/225/227, C-345, C-526-529; dead progress_line removed. Hints-player Foundation median 618 -> 686, seed 9 never -> SIM-229. |
+| GFX-467 | world-ui | Unmended pond jetty: weathered boards with a gap, ripples instead of pale squares. Rod stand, label, plank tiles -> GFX-469. |
+| WU-751 | world-ui | Mission rows end with their pay ('+210'); Rewards list contribution first. Planner shot: pay reads, but the board overflows 1280 px -> WU-752. |
+| C-529 | content | `defeat_lines` for twelve more early beasts and people. |
+| C-528 | content | `defeat_lines` for twelve people foes (testers, contenders, raiders, bandit lord). |
+| SIM-227 | systems | `Guidance.rank_mission_line` names the best doable mission toward the next rank (reviewer: silent at rank 0, rank 1 is won at the contest). Measurement -> SIM-228. |
+| SIM-225 | systems | The hints player follows the armour saving line (armour at Foundation 3/10 -> 7/10); contest goal not tallied as skipped. |
 | SIM-220 | systems | Sim: curing a qi deviation is not a failed try; seed 9 (practise) reaches Foundation day 880 (was never). Pill nudge -> SIM-229. |
 | C-345 | content | Storm-Crowned Ram Elder: a Core Formation great beast ends Myriad Peaks Ridge's trail (54% for a typical Core Early player). |
 | WU-747 | world-ui | Treasury's locked next-rank rows read "Name (cost) - Rank N"; rank name and rates in the detail pane. Promoted card left open in shots -> WU-750. |
