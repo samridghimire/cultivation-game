@@ -772,11 +772,13 @@ func test_fishing_rain_entries_extra_draws_and_storm() -> void:
 	_set_weather(gs, "rain")
 	gs.data.fishing_rules = {"rain_extra_draws": 0}
 	var base_before := c.item_count("silver_carp")
+	c.fishing_xp = 0  # QA-296: rank-perk bonus draws are random once xp grows, which broke the exact doubling
 	gs.fish(table, 1)
 	var plain := c.item_count("silver_carp") - base_before
 	assert_gt(plain, 0, "rain-only entry is caught in rain")
 	gs.data.fishing_rules = {"rain_extra_draws": 1}
 	var before := c.item_count("silver_carp")
+	c.fishing_xp = 0
 	gs.fish(table, 1)
 	assert_eq(c.item_count("silver_carp") - before, plain * 2, "one extra draw doubles an all-fish table")
 	_set_weather(gs, "storm")

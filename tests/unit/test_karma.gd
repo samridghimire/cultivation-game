@@ -264,8 +264,12 @@ func test_game_state_treat_and_gift_earn_gratitude_that_is_repaid() -> void:
 	assert_eq(Karma.gratitude(c, patient.id), int(rules["sources"]["treat_npc"]) + int(rules["sources"]["gift"]))
 	Karma.add_gratitude(c, gs.data, patient.id, 100)
 	var owed := Karma.gratitude(c, patient.id)
-	gs.work_profession("doctor", 2 * Calendar.DAYS_PER_YEAR)
-	assert_true(Karma.gratitude(c, patient.id) < owed, "a grateful NPC repays within two years")
+	# QA-296: 15% a month leaves a 2% miss over two years, so a few more years are allowed before failing.
+	for i in 5:
+		gs.work_profession("doctor", 2 * Calendar.DAYS_PER_YEAR)
+		if Karma.gratitude(c, patient.id) < owed:
+			break
+	assert_true(Karma.gratitude(c, patient.id) < owed, "a grateful NPC repays within a few years")
 
 
 func test_attitude_words_follow_ledger_tiers() -> void:
