@@ -3989,6 +3989,15 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				_season_gather(gs, c, t)
 				return "season_task"
 		return ""
+	if line.begins_with("Season (Qingshi): ") or line.begins_with("Season: "):
+		# SIM-258: the compact away form ("Season (Qingshi): Land an Ice Perch 0/1", GUIDE-308) was matched by no branch, so
+		# the policy ignored a catch/gather task whenever it stood outside Qingshi. Work the matching open task as the long form does.
+		var compact_rest := line.substr(line.find(": ") + 2)
+		for t: Dictionary in SeasonTasks.tasks_for(gs.data, day):
+			if String(t["kind"]) != "hunt" and compact_rest.begins_with(String(t["text"]).trim_suffix(".")) and _season_task_left(gs, c, t) > 0:
+				_season_tries = 0
+				_season_gather(gs, c, t)
+				return "season_task"
 	var far_head := far_season_task_head(line)
 	if far_head != "":
 		# SIM-138: the short far-task form; work the matching open task as the long form does.
