@@ -1904,10 +1904,10 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
       met 47 foes in all, evaded 8; stage by month 3/6/12: 0/0/0; 39 fights rated <50%: 15, 50-75%: 10, 75-95%: 0, >95%: 14
   fallen_star_market sect           9     4     1      0      0      92      0
       met 145 foes in all, evaded 14; stage by month 3/6/12: 0/0/0; 131 fights rated <50%: 30, 50-75%: 13, 75-95%: 19, >95%: 69
-  azure_peak rogue                  4     4     3      1      0     121      0
-      met 114 foes in all, evaded 33; stage by month 3/6/12: 0/0/0; 81 fights rated <50%: 23, 50-75%: 15, 75-95%: 20, >95%: 23
-  azure_peak sect                  13     2     2      0      0     286      0
-      met 195 foes in all, evaded 27; stage by month 3/6/12: 0/0/0; 168 fights rated <50%: 21, 50-75%: 14, 75-95%: 39, >95%: 94
+  azure_peak rogue                  7     2     2      0      0     239      0
+      met 88 foes in all, evaded 21; stage by month 3/6/12: 0/0/0; 67 fights rated <50%: 14, 50-75%: 9, 75-95%: 18, >95%: 26
+  azure_peak sect                  14     5     2      1      0     242      0
+      met 186 foes in all, evaded 22; stage by month 3/6/12: 0/0/0; 164 fights rated <50%: 29, 50-75%: 11, 75-95%: 27, >95%: 97
   withered_bone_marsh rogue         8     1     1      1      0     390      0
       met 119 foes in all, evaded 27; stage by month 3/6/12: 0/0/0; 92 fights rated <50%: 7, 50-75%: 8, 75-95%: 33, >95%: 44
   withered_bone_marsh sect         13     5     5      2      0     227      0
@@ -1916,11 +1916,11 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
       met 66 foes in all, evaded 5; stage by month 3/6/12: 0/0/0; 61 fights rated <50%: 4, 50-75%: 3, 75-95%: 13, >95%: 41
   myriad_peaks_ridge sect          14     1     0      0      0     387      0
       met 174 foes in all, evaded 14; stage by month 3/6/12: 0/0/0; 160 fights rated <50%: 13, 50-75%: 7, 75-95%: 20, >95%: 120
-  median of all runs: won 9 lost 2 fled 1 injuries 0 lives 0 stones 188 stage 0
+  median of all runs: won 8 lost 2 fled 0 injuries 0 lives 0 stones 202 stage 0
   runs with no artifact life spent: 118 of 120
-  rated odds of every fight fought (all runs): 1338 fights rated <50%: 214, 50-75%: 121, 75-95%: 255, >95%: 748
-  foe report (fights rated >95%): fog_antler_stag 375, rogue_cultivator 91, mist_shrouded_leopard 82, moon_ridge_elk 67, blood_lotus_raider 38, corpse_refiner_puppets 20, caravan_raider 15, grey_fang_alpha 12
-  median win share of fought fights: 82%
+  rated odds of every fight fought (all runs): 1320 fights rated <50%: 213, 50-75%: 112, 75-95%: 241, >95%: 754
+  foe report (fights rated >95%): fog_antler_stag 389, rogue_cultivator 98, mist_shrouded_leopard 78, moon_ridge_elk 58, blood_lotus_raider 33, corpse_refiner_puppets 20, caravan_raider 15, grey_fang_alpha 12
+  median win share of fought fights: 80%
 
 ## first Foundation Establishment year, fighting sensed threats (seeds 1-10)
 
@@ -1938,10 +1938,10 @@ First Foundation Establishment year: 10 seeds, sensed threats: fight
       met 55 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 55 fights rated <50%: 30, 50-75%: 10, 75-95%: 0, >95%: 15
   fallen_star_market sect           9     5     0      2      0      67      0
       met 145 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 144 fights rated <50%: 48, 50-75%: 11, 75-95%: 17, >95%: 68
-  azure_peak rogue                  2     6     0      2      0      41      0
-      met 97 foes in all, evaded 5; stage by month 3/6/12: 0/0/0; 92 fights rated <50%: 42, 50-75%: 11, 75-95%: 19, >95%: 20
-  azure_peak sect                  11     6     0      1      0     136      0
-      met 190 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 186 fights rated <50%: 54, 50-75%: 11, 75-95%: 30, >95%: 91
+  azure_peak rogue                  7     5     0      2      0     222      0
+      met 91 foes in all, evaded 6; stage by month 3/6/12: 0/0/0; 85 fights rated <50%: 35, 50-75%: 9, 75-95%: 17, >95%: 24
+  azure_peak sect                  10     8     0      2      0     104      0
+      met 189 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 186 fights rated <50%: 57, 50-75%: 8, 75-95%: 35, >95%: 86
   withered_bone_marsh rogue         4     6     0      2      0     154      0
       met 122 foes in all, evaded 17; stage by month 3/6/12: 0/0/0; 105 fights rated <50%: 43, 50-75%: 7, 75-95%: 27, >95%: 28
   withered_bone_marsh sect         13     8     0      2      0     159      0
@@ -1950,11 +1950,11 @@ First Foundation Establishment year: 10 seeds, sensed threats: fight
       met 66 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 64 fights rated <50%: 6, 50-75%: 2, 75-95%: 15, >95%: 41
   myriad_peaks_ridge sect          15     2     0      0      0     386      0
       met 173 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 172 fights rated <50%: 24, 50-75%: 5, 75-95%: 23, >95%: 120
-  median of all runs: won 8 lost 4 fled 0 injuries 0 lives 0 stones 131 stage 0
-  runs with no artifact life spent: 111 of 120
-  rated odds of every fight fought (all runs): 1491 fights rated <50%: 421, 50-75%: 110, 75-95%: 258, >95%: 702
-  foe report (fights rated >95%): fog_antler_stag 361, rogue_cultivator 75, mist_shrouded_leopard 74, moon_ridge_elk 66, blood_lotus_raider 43, corpse_refiner_puppets 17, caravan_raider 15, grey_fang_alpha 12
-  median win share of fought fights: 67%
+  median of all runs: won 8 lost 3 fled 0 injuries 0 lives 0 stones 144 stage 0
+  runs with no artifact life spent: 113 of 120
+  rated odds of every fight fought (all runs): 1484 fights rated <50%: 417, 50-75%: 105, 75-95%: 261, >95%: 701
+  foe report (fights rated >95%): fog_antler_stag 369, rogue_cultivator 78, mist_shrouded_leopard 73, moon_ridge_elk 60, blood_lotus_raider 35, corpse_refiner_puppets 17, caravan_raider 15, grey_fang_alpha 12
+  median win share of fought fights: 73%
 
 ## first Core Formation year (seeds 1-10)
 
