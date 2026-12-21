@@ -1531,7 +1531,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		home_pre = out.duplicate()
 		if home_call != "":
 			out.append(home_call)
-		var away_task := season_task_away_hint(c, data, region_id, today)  # GUIDE-308
+		var away_task := season_task_away_hint(c, data, region_id, today) if far_season_call_ok(c, data, people, flags, region_id, today) else ""  # GUIDE-308, SIM-251
 		if away_task != "" and (home_call == "" or not home_call.contains("task")) and not (home_call != "" and away_task.contains(" days' travel")):  # SEASON-028: one reason to go home
 			out.append(away_task)
 			hall_season = away_task if _hall_season_lead(c, data, region_id, today) else ""
@@ -3731,6 +3731,15 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 	if reasons.is_empty():
 		return ""
 	return "Home to Qingshi (%dd): %s" % [days, "; ".join(reasons.slice(0, 2))]
+
+
+## SIM-251: the far 'Season task for Qingshi' bullet obeys SIM-244's gate: in a first year with no season task done it shows
+## only in the season's last SEASON_CALL_DAYS days, when Qingshi is within SEASON_CALL_NEAR_DAYS, or with nothing else to do here.
+static func far_season_call_ok(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int) -> bool:
+	if region_id == "" or region_id == SeasonTasks.REGION or not no_season_task_this_year(c, data, today):
+		return true
+	var days := route_days(c, data, region_id, SeasonTasks.REGION)
+	return Calendar.days_left_in_season(today) <= SEASON_CALL_DAYS or (days >= 1 and days <= SEASON_CALL_NEAR_DAYS) or not has_in_region_step(c, data, people, flags, region_id, today)
 
 
 ## SIM-244: true when the player has something to do in `region_id` besides the far season call: an Easy/Fair fight, a

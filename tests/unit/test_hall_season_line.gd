@@ -48,7 +48,10 @@ func _index(lines: PackedStringArray, prefix: String) -> int:
 func test_season_line_lifted_at_the_hall() -> void:
 	var c := _member()
 	_quiet_home(_gs())
-	var hints := Guidance.hints(c, _gs().data, 1.0, 12, _gs().npcs, _gs().world_flags, "azure_peak", WINTER_DAY, _gs().npc_favor, true)
+	var day := WINTER_DAY  # SIM-251: the far season bullet shows from the last 20 days; the hall lift needs 20+ left
+	while Calendar.days_left_in_season(day) > Guidance.SEASON_CALL_DAYS:
+		day += 1
+	var hints := Guidance.hints(c, _gs().data, 1.0, 12, _gs().npcs, _gs().world_flags, "azure_peak", day, _gs().npc_favor, true)
 	var at := _index(hints, "Season (Qingshi)")
 	assert_true(at >= 0, str(hints))
 	var friend := _index(hints, "Make a friend")

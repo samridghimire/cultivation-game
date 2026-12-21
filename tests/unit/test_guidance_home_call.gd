@@ -481,3 +481,25 @@ func test_far_season_call_waits_until_it_matters() -> void:
 	assert_eq(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", early), "", "60 days left: no call")
 	assert_true(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", late).begins_with("Home to Qingshi"), "20 days left: the call")
 	assert_false(SeasonTasks.tasks_for(gs.data, early).is_empty(), "the journal still lists the season task")
+
+
+## SIM-251: the far 'Season task for Qingshi' bullet obeys the same gate: far start day 1 -> none; last 20 days -> shown;
+## Qingshi within 3 travel days -> shown.
+func test_far_season_bullet_obeys_gate() -> void:
+	var c := _start()
+	var gs := _gs()
+	c.seasons_completed.clear()
+	c.season_tasks = {}
+	var early := 0
+	for d in range(0, 400):
+		if SeasonTasks.season_name(d).to_lower() == "winter" and Calendar.days_left_in_season(d) == 60:
+			early = d
+			break
+	var late := early + 60 - Guidance.SEASON_CALL_DAYS
+	assert_true(Guidance.has_in_region_step(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", early), "something to do here")
+	assert_false(Guidance.far_season_call_ok(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", early), "60 days left: gated")
+	assert_true(Guidance.far_season_call_ok(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", late), "last 20 days: shown")
+	assert_true(Guidance.far_season_call_ok(c, gs.data, gs.npcs, gs.world_flags, "qingshi_village", early), "Qingshi itself is never gated")
+	var hints := Guidance.hints(c, gs.data, 1.0, 12, gs.npcs, gs.world_flags, "azure_peak", early, gs.npc_favor)
+	for h: String in hints:
+		assert_false(h.begins_with("Season task for Qingshi"), "no far bullet early: %s" % h)
