@@ -223,8 +223,8 @@ func _fill_checklist(rows: Array[Dictionary]) -> void:
 		var ok := bool(row["ok"])
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 10)
-		var mark := UIStyle.label("DONE" if ok else "NEED", 14, UIStyle.CATEGORY_COLORS["progress"] if ok else UIStyle.CATEGORY_COLORS["warning"])
-		mark.custom_minimum_size = Vector2(52, 0)
+		var mark := UIStyle.check_mark(ok)
+		mark.name = "Mark"
 		line.add_child(mark)
 		line.add_child(UIStyle.label(String(row["text"]), 16))
 		_check_box.add_child(line)

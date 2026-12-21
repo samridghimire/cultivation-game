@@ -471,6 +471,41 @@ func _rebuild_shop() -> void:
 	_show_details()
 
 
+## WU-770: a mission row's name part: name, the sect's call, cooldown, (have/need). Odds and pay are their own columns.
+static func name_part(p: CharacterData, data: GameData, mission_id: String, call_id: String, call_left: int, flags: Dictionary = {}) -> String:
+	var mission: Dictionary = data.sect_missions[mission_id]
+	var label := String(mission["name"])
+	if mission_id == call_id:
+		label += " (the sect's call: %s left)" % Text.count_of(call_left, "day")
+	var wait := Sects.mission_cooldown_left(p, mission_id)
+	if wait > 0:
+		label += " (in %s)" % Calendar.format_duration(wait)
+	if String(mission.get("kind", "")) == "deliver" and Sects.check_mission(p, data, mission_id, flags).begins_with("You need "):
+		var needed: Dictionary = mission.get("requires", {}).get("items", {})
+		for item_id in needed:
+			if p.item_count(item_id) < int(needed[item_id]):
+				label += " (%d/%d)" % [p.item_count(item_id), int(needed[item_id])]
+				break
+	return label
+
+
+## WU-770: the row as columns: name part, short odds tag ("Easy 100", " !" when the Artifact is low), pay ("+210"), best-pay flag.
+static func row_parts(p: CharacterData, data: GameData, mission_id: String, call_id: String, call_left: int, best_id: String, flags: Dictionary = {}) -> Dictionary:
+	var mission: Dictionary = data.sect_missions[mission_id]
+	var danger := Sects.mission_danger(p, data, mission_id)
+	var odds := ""
+	var color := Color.WHITE
+	if danger != "":
+		var chance := Combat.win_chance(p, data, data.enemies[String(mission["enemy"])])
+		odds = "%s %d" % [Combat.odds_word(chance), roundi(chance * 100.0)]
+		if low_artifact_warning(p, data, mission_id) != "":
+			odds += " !"
+		color = UIStyle.row_danger_color(danger)
+	var pay := int(mission.get("contribution", 0))
+	return {"name": name_part(p, data, mission_id, call_id, call_left, flags), "odds": odds, "odds_color": color,
+		"pay": "+%d" % pay if pay > 0 else "", "best": mission_id == best_id}
+
+
 ## The list label of a mission: name, the sect's call, the pay mark the hint names, cooldown and odds.
 ## `best_id` is Guidance.best_mission, computed once per rebuild (it rates every mission's fight).
 static func label_for(p: CharacterData, data: GameData, mission_id: String, call_id: String, call_left: int, best_id: String, flags: Dictionary = {}) -> String:
@@ -550,10 +585,51 @@ func _rebuild_missions() -> void:
 	for mission_id in ids:
 		var label := label_for(p, data, mission_id, call_id, call_left, best, GameState.world_flags)
 		var danger := Sects.mission_danger(p, data, mission_id)
-		_add_entry(mission_id, label, Sects.check_mission(p, data, mission_id, GameState.world_flags) == "")
+		var ok := Sects.check_mission(p, data, mission_id, GameState.world_flags) == ""
+		_add_entry(mission_id, label, ok)
+		var row := _list.get_child(-1) as Button
 		if danger != "":
-			UIStyle.tint_button_text(_list.get_child(-1) as Button, UIStyle.row_danger_color(danger))
+			UIStyle.tint_button_text(row, UIStyle.row_danger_color(danger))
+		_columnise(row, row_parts(p, data, mission_id, call_id, call_left, best, GameState.world_flags), ok)
 	_show_details()
+
+
+## WU-770: swaps a mission row's one-string text for columns (name, odds tag, pay). The full label stays in meta "label".
+func _columnise(row: Button, parts: Dictionary, available: bool) -> void:
+	row.set_meta("label", row.text)
+	row.tooltip_text = row.text
+	row.text = ""
+	row.custom_minimum_size.y = 34
+	var box := HBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 6)
+	var name_color: Color = row.get_theme_color("font_color") if row.has_theme_color_override("font_color") else Color.WHITE
+	var name_label := UIStyle.label(String(parts["name"]), 18, name_color if not available else Color.WHITE)
+	name_label.name = "NameCol"
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box.add_child(name_label)
+	var odds := UIStyle.label(String(parts["odds"]), 16, parts["odds_color"] if available else UIStyle.ROW_DIM)
+	odds.name = "OddsCol"
+	odds.custom_minimum_size.x = 112
+	odds.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	odds.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box.add_child(odds)
+	var pay := UIStyle.label(String(parts["pay"]), 18, UIStyle.ACCENT if available else UIStyle.ROW_DIM)
+	pay.name = "PayCol"
+	pay.custom_minimum_size.x = 52
+	pay.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pay.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if bool(parts["best"]):
+		pay.text += " *"
+		pay.tooltip_text = "Best pay"
+	box.add_child(pay)
+	row.add_child(box)
 
 
 func _rebuild_ranks() -> void:

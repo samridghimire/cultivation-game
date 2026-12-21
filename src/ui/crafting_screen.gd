@@ -386,8 +386,10 @@ func _build_ingredient_rows(p: CharacterData, data: GameData) -> void:
 		if dash >= 0:
 			hint = line.substr(dash + 3)
 			line = line.substr(0, dash)
-		var mark := ""  # no tick: the font is unverified, colour carries have/short
-		var count := UIStyle.label(mark + line, 16, UIStyle.WOOD_GOOD if ok else UIStyle.CATEGORY_COLORS["warning"])
+		var mark := UIStyle.check_mark(ok)  # WU-770: drawn, not a font glyph
+		mark.name = "Mark"
+		row.add_child(mark)
+		var count := UIStyle.label(line, 16, UIStyle.WOOD_GOOD if ok else UIStyle.CATEGORY_COLORS["warning"])
 		count.name = "Count"
 		row.add_child(count)
 		if hint != "":

@@ -99,6 +99,29 @@ static func tint_button_text(b: Button, color: Color) -> void:
 		b.add_theme_color_override(state, color)
 
 
+## WU-770: a small drawn tick (ok) or cross (short), 18x18, never a missing glyph.
+static func check_mark(ok: bool) -> Control:
+	var c := CheckMark.new()
+	c.ok = ok
+	c.custom_minimum_size = Vector2(18, 18)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return c
+
+
+## The Control behind UIStyle.check_mark.
+class CheckMark extends Control:
+	var ok: bool = true
+
+	func _draw() -> void:
+		var col: Color = Color("8fd18a") if ok else Color("e8a04a")
+		if ok:
+			draw_polyline(PackedVector2Array([Vector2(3, 10), Vector2(7, 14), Vector2(15, 4)]), col, 2.5)
+		else:
+			draw_line(Vector2(4, 4), Vector2(14, 14), col, 2.5)
+			draw_line(Vector2(14, 4), Vector2(4, 14), col, 2.5)
+
+
 static var _theme: Theme
 
 

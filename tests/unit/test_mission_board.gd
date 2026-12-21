@@ -201,11 +201,11 @@ func test_board_shows_colored_danger_for_fight_missions() -> void:
 		var b := board._list.get_node(NodePath(mission_id)) as Button
 		var danger := Sects.mission_danger(gs.player, data(), mission_id)
 		if danger == "":
-			assert_false(b.text.contains("["), b.text)
+			assert_false(String(b.get_meta("label")).contains("["), String(b.get_meta("label")))
 			continue
 		fights += 1
-		var text := _without_pay(b.text).get_slice(" · fair at ", 0)  # SIM-197: Deadly rows may end with " · fair at <Stage>"; WU-751: and the pay
-		assert_true(b.text.contains("[%s, " % ("Easy" if danger == "Weak" else danger)) and text.ends_with(" in 100]") or text.ends_with(" in 100, to the death]"), b.text)
+		var text := _without_pay(String(b.get_meta("label"))).get_slice(" · fair at ", 0)  # SIM-197: Deadly rows may end with " · fair at <Stage>"; WU-751: and the pay
+		assert_true(String(b.get_meta("label")).contains("[%s, " % ("Easy" if danger == "Weak" else danger)) and text.ends_with(" in 100]") or text.ends_with(" in 100, to the death]"), String(b.get_meta("label")))
 		assert_eq(b.get_theme_color("font_color"), UIStyle.row_danger_color(danger))
 		board._select(mission_id)
 		assert_true(board._danger.visible)
@@ -331,7 +331,7 @@ func test_sect_call_mission_is_listed_first_with_days_left() -> void:
 	board._rebuild()
 	var first := board._list.get_child(0) as Button
 	assert_eq(String(first.name), "answer_azure_call")
-	assert_true(first.text.contains("%d days left" % SectFactions.CALL_DAYS), first.text)
+	assert_true(String(first.get_meta("label")).contains("%d days left" % SectFactions.CALL_DAYS), String(first.get_meta("label")))
 	board.free()
 
 
@@ -433,7 +433,7 @@ func test_low_artifact_warns_on_risky_lethal_missions() -> void:
 	board._rebuild()
 	var row := board._list.get_node_or_null(NodePath(lethal_id)) as Button
 	if row != null:
-		assert_true(_without_pay(row.text).ends_with(" !"), row.text)
+		assert_true(_without_pay(String(row.get_meta("label"))).ends_with(" !"), String(row.get_meta("label")))
 		board._select(lethal_id)
 		assert_true(board._danger.text.contains("Creation Artifact"), board._danger.text)
 	p.artifact_lives = 3
@@ -694,3 +694,39 @@ func test_long_deadly_row_drops_fair_suffix() -> void:
 		assert_true(label.contains("+%d" % int(data().sect_missions[id]["contribution"])), label)
 		assert_true(label.contains(" in 100"), label)
 	assert_true(seen, "some Deadly mission row is too long for the list")
+
+
+## WU-770: rows read as columns: name part, short odds tag, pay.
+func test_row_parts_split_name_odds_pay() -> void:
+	var gs := _root().get_node("GameState")
+	var c := _disciple()
+	gs.start_session(c)
+	var fights := 0
+	var no_fight := 0
+	for mission_id in Sects.available_missions(gs.player, data()):
+		var parts := MissionBoard.row_parts(gs.player, data(), mission_id, "", -1, mission_id)
+		assert_true(bool(parts["best"]))
+		assert_false(String(parts["name"]).contains("["), String(parts["name"]))
+		assert_false(String(parts["name"]).contains("best pay"))
+		var pay := int(data().sect_missions[mission_id].get("contribution", 0))
+		assert_eq(String(parts["pay"]), "+%d" % pay if pay > 0 else "")
+		if Sects.mission_danger(gs.player, data(), mission_id) == "":
+			assert_eq(String(parts["odds"]), "")
+			no_fight += 1
+		else:
+			var odds := String(parts["odds"]).trim_suffix(" !")
+			assert_true(odds.split(" ").size() == 2 and odds.split(" ")[1].is_valid_int(), odds)
+			assert_false(odds.contains("in 100"))
+			fights += 1
+	assert_gt(fights, 0)
+	assert_gt(no_fight, 0)
+	gs.end_session()
+
+
+func test_check_mark_is_a_control() -> void:
+	var tick := UIStyle.check_mark(true)
+	var cross := UIStyle.check_mark(false)
+	assert_true(tick is Control and cross is Control)
+	assert_gt(tick.custom_minimum_size.x, 0.0)
+	tick.free()
+	cross.free()
