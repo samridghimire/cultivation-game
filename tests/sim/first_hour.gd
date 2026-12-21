@@ -4090,10 +4090,12 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			return "heal_far"
 		if c.item_count("spirit_stone") < stones_far:
 			return "heal_far"
-		if not c.injuries.is_empty() and not line.contains("rest or meditate"):
+		# SIM-253: the hint reaches the policy cut short, so the 'Or rest' tail (SIM-098) is read from the heal source: a clinic the purse cannot pay leaves the free cure.
+		var can_rest := line.contains("rest or meditate") or Guidance.heal_source(c, gs.data, gs.current_region, gs.world_flags).contains(" (you have ")
+		if not c.injuries.is_empty() and not can_rest:
 			return ""  # SIM-094: the cure is out of reach (stones short): do the next line instead of idling a week on it
 		# GUIDE-275: no healer in reach and the line says to rest: meditate through it (the days heal it as they pass).
-		if line.contains("rest or meditate") and c.alive:
+		if can_rest and c.alive:
 			gs.cultivate(mini(7, Injuries.days_to_heal(c)), gs.hint_density())
 			return "rest"
 		return ""

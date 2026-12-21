@@ -73,6 +73,13 @@ func _print_hints_log() -> void:
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1] or (a[1] == b[1] and a[0] < b[0]))
 	for i in mini(5, rows.size()):
 		print("  unactionable x%d: %s" % [rows[i][1], rows[i][0]])
+	# SIM-253: the injury line is tracked on its own, whatever its rank, so a regression shows even below the top 5.
+	var injury_rows := 0
+	for r: Array in rows:
+		if String(r[0]).begins_with("Treat your injuries"):
+			injury_rows += int(r[1])
+			print("    ", r)
+	print("  unactionable injury rows (all 'Treat your injuries' lines): %d" % injury_rows)
 	var acted_rows: Array = []
 	for k: String in log.get("acted_lines", {}):
 		acted_rows.append([k, int(log["acted_lines"][k])])
