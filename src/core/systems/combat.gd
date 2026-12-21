@@ -433,13 +433,7 @@ static func defeat_stones_lost(c: CharacterData, data: GameData, enemy: Dictiona
 static func loss_cost(c: CharacterData, data: GameData, enemy: Dictionary) -> Dictionary:
 	var injury := ""
 	if not enemy.get("friendly", false) and Injuries.chance(c, data, "combat_defeat") > 0.0:
-		var best := -1.0
-		for entry: Dictionary in data.injury_sources.get("combat_defeat", {}).get("table", []):
-			if entry.has("min_realm") and c.realm_index < data.realm_index_of(String(entry["min_realm"])):
-				continue
-			if float(entry.get("weight", 1)) > best:
-				best = float(entry.get("weight", 1))
-				injury = String(entry["id"])
+		injury = String(Injuries.likeliest(data, c, "combat_defeat").get("id", ""))
 	var days := int(data.injuries.get(injury, {}).get("heal_days", 0)) if injury != "" else 0
 	return {"stones": defeat_stones_lost(c, data, enemy), "injury": injury, "days": days}
 

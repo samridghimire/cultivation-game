@@ -5934,28 +5934,14 @@ static func breakthrough_patience_line(c: CharacterData, data: GameData) -> Stri
 
 ## SIM-238: heal days of the heaviest breakthrough_failure injury `c` can roll (0 when none).
 static func _likeliest_injury_days(c: CharacterData, data: GameData) -> int:
-	var best_id := ""
-	var best_weight := -1.0
-	for entry: Dictionary in data.injury_sources.get("breakthrough_failure", {}).get("table", []):
-		if entry.has("min_realm") and c.realm_index < data.realm_index_of(String(entry["min_realm"])):
-			continue
-		if float(entry.get("weight", 1)) > best_weight:
-			best_weight = float(entry.get("weight", 1))
-			best_id = String(entry["id"])
+	var best_id := String(Injuries.likeliest(data, c, "breakthrough_failure").get("id", ""))
 	return int(data.injuries.get(best_id, {}).get("heal_days", 0))
 
 
 ## SIM-230: "Qi Deviation (half qi for 180 days)" for the heaviest breakthrough_failure injury `c`'s
 ## realm can roll (the same min_realm filter as Injuries.roll). "" when it has no qi factor.
 static func _likeliest_breakthrough_injury(c: CharacterData, data: GameData) -> String:
-	var best_id := ""
-	var best_weight := -1.0
-	for entry: Dictionary in data.injury_sources.get("breakthrough_failure", {}).get("table", []):
-		if entry.has("min_realm") and c.realm_index < data.realm_index_of(String(entry["min_realm"])):
-			continue
-		if float(entry.get("weight", 1)) > best_weight:
-			best_weight = float(entry.get("weight", 1))
-			best_id = String(entry["id"])
+	var best_id := String(Injuries.likeliest(data, c, "breakthrough_failure").get("id", ""))
 	var def: Dictionary = data.injuries.get(best_id, {})
 	var mult := float(def.get("cultivation_mult", 1.0))
 	if def.is_empty() or mult >= 1.0:

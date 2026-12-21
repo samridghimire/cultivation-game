@@ -54,6 +54,20 @@ static func roll(c: CharacterData, data: GameData, source: String, rng: RandomNu
 	return injury_id
 
 
+## SIM-245: the heaviest-weight table entry of `source` that `c`'s realm can roll (the same min_realm
+## filter as `roll`; the first wins a tie), as the table's own dictionary ("id", "weight"...). {} when none.
+static func likeliest(data: GameData, c: CharacterData, source: String) -> Dictionary:
+	var best: Dictionary = {}
+	var best_weight := -1.0
+	for entry: Dictionary in data.injury_sources.get(source, {}).get("table", []):
+		if entry.has("min_realm") and c.realm_index < data.realm_index_of(String(entry["min_realm"])):
+			continue
+		if float(entry.get("weight", 1)) > best_weight:
+			best_weight = float(entry.get("weight", 1))
+			best = entry
+	return best
+
+
 ## Removes one injury, or every injury with "all". Returns the ids healed.
 static func heal(c: CharacterData, injury_id: String) -> PackedStringArray:
 	var healed: PackedStringArray = []

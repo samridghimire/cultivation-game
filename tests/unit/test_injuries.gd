@@ -176,3 +176,19 @@ func test_qi_days_lost_for() -> void:
 	var m := float(data().injuries["internal_injury"]["cultivation_mult"])
 	c.injuries = {"internal_injury": 40, "qi_deviation": 10}
 	assert_eq(Injuries.qi_days_lost_for(c, data(), "internal_injury"), roundi(40 * (1.0 - m)))
+
+
+func test_likeliest_breakthrough_failure() -> void:
+	var c := new_character()
+	var best: Dictionary = Injuries.likeliest(data(), c, "breakthrough_failure")
+	assert_false(best.is_empty())
+	for entry: Dictionary in data().injury_sources["breakthrough_failure"]["table"]:
+		if not entry.has("min_realm") or c.realm_index >= data().realm_index_of(String(entry["min_realm"])):
+			assert_true(float(entry.get("weight", 1)) <= float(best.get("weight", 1)))
+
+
+func test_likeliest_combat_defeat_and_unknown_source() -> void:
+	var c := new_character()
+	var best: Dictionary = Injuries.likeliest(data(), c, "combat_defeat")
+	assert_true(data().injuries.has(String(best.get("id", ""))))
+	assert_true(Injuries.likeliest(data(), c, "no_such_source").is_empty())
