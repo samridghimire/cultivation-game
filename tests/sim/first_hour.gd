@@ -196,6 +196,11 @@ static var prepare_policy := true
 static var trace_first_win := false
 ## SIM-229: --trace-breakthrough prints each hints-player breakthrough attempt (day, odds, stones, pill, failures, armour).
 static var trace_breakthrough := false
+## SIM-243: --patient-breakthrough: at the Foundation gate with odds under 40 in 100 and no pill, the hints player keeps
+## earning (and buys the pill via the pill line) instead of attempting; it attempts at 40+, with a pill, or after 240 days.
+static var patient_breakthrough := false
+const PATIENT_ODDS := 0.40
+const PATIENT_CAP_DAYS := 240
 ## SIM-102: --trace-tier2=<seed> (first_hour_presses.gd): each week's top 4 lines and action until the first tier-2 friend.
 static var trace_tier2 := false
 ## FOLK-042: --trace-friend=<seed>: one line per week from Close friend until Sworn friend (see _trace_friend_week).
@@ -1022,6 +1027,24 @@ static func _move_for_qi(gs: Node, c: CharacterData, clock: Node, month: int, de
 	out["far_qi_region"] = target
 	far_qi_day = clock.total_days
 	return float(Guidance.best_qi_in_region(c, gs.data, target, gs.world_flags)["density"])
+
+
+## SIM-243: true while the patient hints player holds off a long-shot major breakthrough (odds < 40 in 100, no pill held).
+static func _patient_wait(gs: Node, c: CharacterData, done: Dictionary, day: int) -> bool:
+	if not patient_breakthrough:
+		return false
+	if c.breakthrough_pill != "" or not Guidance.breakthrough_items(c, gs.data).is_empty():
+		return false
+	if Cultivation.breakthrough_chance(c, gs.data) >= PATIENT_ODDS:
+		return false
+	var since: int = done.get_or_add("patient_since", day)
+	if day - since >= PATIENT_CAP_DAYS:
+		if trace_breakthrough:
+			print("BT patient cap reached day %d" % day)
+		return false
+	if trace_breakthrough and day == since:
+		print("BT patient wait starts day %d odds %.2f stones %d" % [day, Cultivation.breakthrough_chance(c, gs.data), c.item_count("spirit_stone")])
+	return true
 
 
 static func _buy_breakthrough_pill(gs: Node, c: CharacterData, done: Dictionary) -> void:
@@ -2650,7 +2673,9 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# within 30 days a player sits and finishes it (traces: seed 4 waited 82 days at full qi, seed 6 worked or walked 30-60 days a layer
 		# with under 100 qi to go, as the sect-duty and practice lines are always on the card).
 		if c.alive and c.realm_index == 1 and c.stage >= 6 and c.injuries.is_empty():
-			if Cultivation.can_attempt_breakthrough(c, gs.data):
+			if Cultivation.can_attempt_breakthrough(c, gs.data) and _patient_wait(gs, c, done, day):
+				pass  # SIM-243: a long shot without the pill; the week goes to the earning lines below
+			elif Cultivation.can_attempt_breakthrough(c, gs.data):
 				for pill_id in Guidance.breakthrough_item_ids(c, gs.data):
 					gs.use_item(pill_id)
 				if trace_breakthrough:  # SIM-229
