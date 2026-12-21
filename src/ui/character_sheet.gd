@@ -421,7 +421,7 @@ func _rebuild() -> void:
 			t += "  %s\n" % line
 		t += "\n"
 	t += "[color=#%s]Sect Reputation[/color]\n" % accent
-	for line in Reputation.describe(p, data):
+	for line in reputation_rows(p, data):
 		t += "  %s\n" % line
 	t += "\n[color=#%s]Attributes[/color]\n" % accent
 	for attr in data.attributes:
@@ -511,6 +511,21 @@ func _rebuild() -> void:
 	t += "\n[color=#888888]Press [I] for your inventory and [K] for techniques.[/color]"
 	_text.text = t
 	_build_cards(t)
+
+
+## Sect Reputation rows: known sects as "Name: Tier (value)", then one folded line
+## "Unknown to: A, B" for every sect still at its Unknown tier with value 0.
+static func reputation_rows(c: CharacterData, data: GameData) -> PackedStringArray:
+	var rows: PackedStringArray = []
+	var unknown: PackedStringArray = []
+	for sect: SectDef in data.sects.values():
+		if Reputation.value(c, data, sect.id) == 0 and Reputation.tier_name(c, data, sect.id) == "Unknown":
+			unknown.append(sect.name)
+		else:
+			rows.append("%s: %s (%d)" % [sect.name, Reputation.tier_name(c, data, sect.id), Reputation.value(c, data, sect.id)])
+	if not unknown.is_empty():
+		rows.append("Unknown to: %s" % ", ".join(unknown))
+	return rows
 
 
 ## Cuts the sheet's BBCode into headed sections: a header is a line that starts with an

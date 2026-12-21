@@ -291,3 +291,16 @@ func test_sheet_pace_agrees_with_hud_for_a_mortal() -> void:
 	assert_true(years >= 0.0)
 	assert_true(absi(roundi(years * Calendar.DAYS_PER_YEAR) - days) <= Calendar.DAYS_PER_MONTH, "sheet %s vs HUD %d days" % [years, days])
 	assert_false(CharacterSheet.pace_line(c, gs.data, years, 57).contains("~1 year"))
+
+
+func test_reputation_rows_fold_unknown_sects() -> void:
+	var c := CharacterData.new()
+	var rows := CharacterSheet.reputation_rows(c, data())
+	assert_eq(rows.size(), 1)
+	assert_true(rows[0].begins_with("Unknown to: "))
+	assert_false(rows[0].contains("(0)"))
+	Reputation.change(c, data(), "azure_cloud_sect", 30)
+	var rows2 := CharacterSheet.reputation_rows(c, data())
+	assert_eq(rows2.size(), 2)
+	assert_true(rows2[0].begins_with("Azure Cloud Sect: "))
+	assert_false(rows2[1].contains("Azure Cloud Sect"))

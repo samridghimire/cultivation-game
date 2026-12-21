@@ -36,7 +36,7 @@ func test_character_sheet_lists_sect_reputation() -> void:
 	sheet._rebuild()
 	var text := String(sheet._text.text)
 	assert_true(text.contains("Sect Reputation"), text)
-	for line in Reputation.describe(gs.player, gs.data):
+	for line in CharacterSheet.reputation_rows(gs.player, gs.data):
 		assert_true(text.contains(line), line)
 	sheet.free()
 	gs.end_session()
