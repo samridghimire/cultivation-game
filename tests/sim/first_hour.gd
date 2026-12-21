@@ -196,6 +196,9 @@ static var prepare_policy := true
 static var trace_first_win := false
 ## SIM-229: --trace-breakthrough prints each hints-player breakthrough attempt (day, odds, stones, pill, failures, armour).
 static var trace_breakthrough := false
+static var trace_work := false  # SIM-248: print each sect mission taken (day, id, days it took, contribution) so a long grind can be traced
+static var trace_work_counts: Dictionary = {}
+static var trace_line := ""  # the hint line _act_on_hint is acting on (SIM-248 trace)
 ## SIM-243: --patient-breakthrough: at the Foundation gate with odds under 40 in 100 and no pill, the hints player keeps
 ## earning (and buys the pill via the pill line) instead of attempting; it attempts at 40+, with a pill, or after 240 days.
 static var patient_breakthrough := false
@@ -2531,8 +2534,18 @@ static func _take_one_mission(gs: Node, c: CharacterData, done: Dictionary, kind
 		if String(f["text"]).begins_with(label):
 			listed_chance = float(f["chance"])
 	fight_origin = "mission"
+	var age_before := c.age_days
+	var contrib_before := int(c.sect.get("contribution", 0))
 	gs.take_mission(mission_id)
 	fight_origin = "other"
+	if trace_work:
+		var why := trace_line.substr(0, 40) if trace_line != "" else "policy"
+		trace_work_counts["why: " + why] = int(trace_work_counts.get("why: " + why, 0)) + 1
+		var row: Dictionary = trace_work_counts.get(mission_id, {"n": 0, "days": 0, "contribution": 0})
+		row["n"] = int(row["n"]) + 1
+		row["days"] = int(row["days"]) + (c.age_days - age_before)
+		row["contribution"] = int(row.get("contribution", 0)) + int(c.sect.get("contribution", 0)) - contrib_before
+		trace_work_counts[mission_id] = row
 	if mission_report_on and contribution_met_day < 0:
 		_bump_mission(mission_id, "taken")
 	if listed_chance >= 0.0:
@@ -3654,6 +3667,7 @@ static func _is_method_offer_line(line: String) -> bool:
 
 ## SIM-010: acts on one Next-steps line when a known action fits it; returns the action's name, "" when none did anything.
 static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: String, day: int) -> String:
+	trace_line = line
 	var kinds := {}
 	var stones_before := c.item_count("spirit_stone")
 	var day_before: int = gs.get_node("/root/GameClock").total_days
@@ -4128,6 +4142,13 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		return ""
 	if (line.contains("mission") or line.begins_with("Goal: Rank ") or (line.begins_with("Rank ") and line.contains(" pays "))) and not c.is_rogue():  # SIM-227  # SIM-178: the rank goal is a mission line (it ends "of missions", cut short on the card)
 		var best := Guidance.best_mission(c, gs.data, gs.world_flags)
+		if line.begins_with("Goal: Finish a mission for"):
+			# SIM-248: only a tier mission (min_rank >= 1) finishes this goal; rank-0 missions kept seed 4 grinding 500 days without ever counting.
+			best = ""
+			for id: String in Sects.available_missions(c, gs.data, gs.world_flags):
+				if int(gs.data.sect_missions[id].get("min_rank", 0)) >= 1 and Sects.check_mission(c, gs.data, id, gs.world_flags) == "":
+					best = id
+					break
 		if best != "" and _mission_is_sane(gs, c, best, done, day):
 			var fair2: Array[Dictionary] = []
 			_take_one_mission(gs, c, done, kinds, fair2, best, day)

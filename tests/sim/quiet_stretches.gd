@@ -12,7 +12,7 @@ extends SceneTree
 ## three longest stretches with the actions of the months they sit in.
 ## SIM-022: --breakdown also prints, per seed and as medians, the days and qi per activity (from the GameState action on
 ## the call stack) from day 0 to Foundation (or the end of the run) and the days stuck at the Qi Refining peak.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stones_earned"]
@@ -37,6 +37,7 @@ func _run() -> void:
 	var hints_only := args.has("--hints-only")
 	_breakdown = args.has("--breakdown")
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
+	FirstHour.trace_work = args.has("--trace-work")  # SIM-248: per seed, the sect missions taken (count, days, contribution)
 	FirstHour.patient_breakthrough = args.has("--patient-breakthrough")  # SIM-243
 	FirstHour.record_weeks = args.has("--weeks")  # GUIDE-280: print the hint lines and action of each week of the longest stretch
 	FirstHour.sect_report = true
@@ -261,6 +262,12 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 		clock.days_advanced.disconnect(on_days)
 		clock.days_advanced.disconnect(on_breakdown)
 		_breakdown_rows.append(row)
+		if FirstHour.trace_work:
+			print("  work trace seed %d: %s" % [s, JSON.stringify(FirstHour.trace_work_counts)])
+			FirstHour.trace_work_counts.clear()
+			var pc: CharacterData = gs.player
+			if pc != null:
+				print("  work trace seed %d end: realm %d stage %d, qi %.0f, sect %s rank %d contribution %d spent %d, stones %d, region %s" % [s, pc.realm_index, pc.stage, pc.qi, String(pc.sect.get("id", "rogue")), int(pc.sect.get("rank", 0)), int(pc.sect.get("contribution", 0)), int(pc.sect.get("spent", 0)), pc.item_count("spirit_stone"), gs.current_region])
 		if FirstHour.record_weeks and FirstHour.hints_policy:
 			_print_longest_weeks(log, s)
 		FirstHour.week_trace.clear()
