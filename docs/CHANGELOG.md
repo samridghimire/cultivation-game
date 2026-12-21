@@ -2,6 +2,20 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-21 [SIM-252] The 'market day' log line only appears on the day itself, where you are, when you can trade.
+- 2026-12-21 [WU-761] Cliff encounters on Azure Peak show a rock face, ledge and cloud band.
+- 2026-12-21 [C-357] Every encounter now shows a fitting scene picture.
+- 2026-12-21 [WU-763] The character sheet's Next steps lead with your goal.
+- 2026-12-21 [SIM-251] A far-off season task no longer crowds a newcomer's card outside Qingshi.
+- 2026-12-21 [WU-759] Qingshi and market name plates no longer lie across stalls.
+- 2026-12-21 [QA-296] Two tests that failed under some random seeds are fixed.
+- 2026-12-21 [WU-762] The clan screen shows a founding checklist and a card per clan.
+- 2026-12-21 [SIM-249] The Inner Disciple goal names the mission that counts and what you still need.
+- 2026-12-21 [SIM-250] The breakthrough patience line names the sect treasury's Foundation pill price.
+- 2026-12-21 [C-522] Core and Nascent foes strike in their own words.
+- 2026-12-21 [C-538] Each sect has an Inner Disciple mission a Qi Refining member can finish.
+- 2026-12-21 [SIM-247] Balance baseline refreshed after the season-call, patience and grind round.
+- 2026-12-21 [GFX-474] Myriad Peaks Ridge rises in stepped terraces.
 - 2026-12-21 [QA-293] A long game saved and loaded comes back the same: the first-lecture gift and trial losses now survive a load.
 - 2026-12-21 [GFX-477] Giant beasts fit inside the fight stage.
 - 2026-12-21 [SIM-248] Balance sim: the rank goal's tier mission is no longer answered with missions that never count.

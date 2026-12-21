@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-21 13:10
+- 14 landed since 07:10 (GFX-474, SIM-247, C-538, C-522, SIM-250, SIM-249, WU-762, QA-296, WU-759, SIM-251, WU-763,
+  C-357, WU-761, SIM-252). Reviewer last at 45fc4084, nothing to fix. Nothing claimed at run time.
+- Theme: the quiet middle of Qi Refining. Baseline 'New days per month' for the hints player is 1-3 in months 5-12;
+  only 21 encounters have min_stage 3-7 (2 for `mountain`) -> C-539/C-540 (spec docs/specs/C-539.md), C-541 rumors,
+  SIM-256 measures after. SIM-247's 'die before Core' x29 unactionable -> SIM-257 (spec).
+- Planner shots (first_hour, screens, regions): boar 'Defeated' but upright (WU-764); crafting icons/ingredients/reason
+  (WU-765); market: 'Night Market Stall' plate on the Envoy Hall's roof, Envoy plate up-left (WU-768). Sheet with Goal
+  first looks fine. Region shots still show the Qingshi day-0 log line (QA-297). The regions script aborts after the
+  sixth region (ridge saved, then 'Aborted'): seasons not rendered this run; not filed, check if QA-297 sees it.
+- QA-296: test_plate_overlaps fails under salts a/b/c (plate over Hunter Ma) -> WU-766 at the top of world-ui.
+
 ## Planner 2026-12-21 07:10
 - 12 landed since 01:10 (QA-292, WU-756, SIM-242, SIM-243, SIM-244, WU-758, GFX-476, C-536, SIM-245, SIM-248, GFX-477,
   QA-293). Reviewer last at a0917275, nothing to fix. Claimed at run time: SIM-247, GFX-474. QA-296's claim (12-20 21:18)
@@ -17,18 +29,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   sheet lists renown there: likely shot staging, not filed.
 - World-ui has only 4 ready rows (+ GFX-474 claimed): add two next run (ideas: Hermit Forge off the Azure road, GFX-476
   follow-up; the combat report's fallen boar reads upright).
-
-## Planner 2026-12-21 01:10
-- 11 landed since 19:10 (SIM-236, C-535, SIM-238, SIM-240, GFX-475, GFX-473, SIM-239, SIM-241, C-533, GFX-471, WU-757).
-  Reviewer last at de84f596, nothing to fix. Claimed at run time: SIM-242, WU-756, QA-296.
-- Undone halves: SIM-238 skipped its sim measurement -> SIM-243 (points at SIM-238.md parts 1-2); SIM-240 skipped items 3-4
-  -> SIM-244 (docs/specs/SIM-244.md). SIM-239's fish forecast at 0.45/month accepted as close enough (no task).
-- Planner shots (screenshot_regions, Winter first_hour): every non-Qingshi start shows 'Qingshi (10d): task, Peach-Blossom
-  Bream' on day 1 (SIM-244); Azure terrace has two loose stair pieces and a faint edge (GFX-476); ridge flat (GFX-474);
-  plates: Outskirts/diamond, Night Market roof, Ji far below his stall, Pill Pavilion over an NPC (WU-758). The winter
-  'Peach Blossom Petal by the path' line is the shot script's day-0 message, not a forage bug (Foraging filters seasons):
-  QA-297 cleans the shots up.
-- Fewer world-ui rows than 6 ready (4 + WU-756 claimed): add one next run if GFX-476/WU-758 land.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

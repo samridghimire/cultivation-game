@@ -6,6 +6,20 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-21 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-532 | content | `defeat_lines` for 28 Foundation foes. |
+| SIM-237 | systems | Sheet's pace line uses the HUD's rough format ('Qi Refining at this pace: ~3 months'). Planner shot fine. |
+| WU-755 | world-ui | Labels re-spread when a HUD panel grows; a label still under a panel fades to 35%. Planner shots fine. |
+| WU-754 | world-ui | Screens shot script runs to the end (den-wolf assert, treasury scroll). |
+| SIM-232 | systems | Forecast window 14 days, market reminder per stall: fish 0.73 -> 0.60/month, target 0.4 not met -> SIM-239. |
+| SIM-229 | systems | Foundation bisect: SIM-225 moved seeds 1/9; the sim attempts at 24-32 in 100 without the pill and fails 7x -> SIM-238. |
+| GFX-469 | world-ui | Village Pond Jetty place on the deck's water end, plate just under it. Misty jetty, mended planks -> QA-292. |
+| GFX-470 | world-ui | Encounter spirits drawn from the pack's spirit sheet with a glow. Planner shot fine. |
+| WU-749 | world-ui | Blood Lotus hall label off the HUD plate, no forage on the gate board, Scroll Seller Ji label off the dead pine. Azure summer goat plate, Ji plate by the Drowned Battlefield -> GFX-471. |
+| C-531 | content | `strike_verbs` for 39 mortal and Qi Refining foes (every early foe now has them). |
+| SIM-228 | systems | The outer contest final is the same-sect rival (odds 0-8 in 100); SNAP_RANK odds bug fixed; `--contest-trace`. Owner question (SIM-228) -> SIM-233 blocked. |
+| SIM-222 | systems | Rival bout log: 110/112 lost at shown odds 0-6 (rival 1-2 realms ahead); the card already shows odds. Loss cost -> SIM-235; owner question RIVAL-019. |
+| WU-752 | world-ui | Mission board fits 1280x800 (480 px list, ellipsis rows, full text in the detail pane). Owed shot -> WU-754. |
+| WU-750 | world-ui | Missions shot closes the Promoted card; treasury, Winter woods and map_sect shots checked. Shot-script abort and treasury fold -> WU-754. |
 | SIM-231 | systems | One mission line per Next-steps card. |
 | C-530 | content | `defeat_lines` for 22 Qi Refining foes (every early foe now has them). |
 | SIM-219 | systems | Omen forecasts only for an open task in reach; market-day reminder only when you can trade. Log noise unchanged (fish 0.73) -> SIM-232. |
