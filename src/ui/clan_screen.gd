@@ -28,7 +28,10 @@ var _info: Label
 var _status: Label
 var _actions: VBoxContainer
 var _close_button: Button
-var _found_grid: GridContainer
+var _check_box: VBoxContainer
+var _cards: VBoxContainer
+var _card_detail: Label
+var _found_card := ""
 var _clan_grid: GridContainer
 ## "m:<id>" for a member, "r:<id>" for a recruit candidate, "b:<id>" for an
 ## estate building, or "".
@@ -54,11 +57,25 @@ func _init() -> void:
 	_found_box.add_child(_found_info)
 	_found_status = _wrapped(UIStyle.label("", 15, UIStyle.CATEGORY_COLORS["warning"]))
 	_found_box.add_child(_found_status)
-	_found_grid = _make_grid()
-	_found_box.add_child(_found_grid)
+	_check_box = VBoxContainer.new()
+	_check_box.name = "Checklist"
+	_found_box.add_child(_check_box)
 	_found_button = UIStyle.button("", _found)
 	_found_button.name = "Found"
 	_found_box.add_child(_found_button)
+	_found_box.add_child(UIStyle.label("Clans of the realm", 16, Color(0.75, 0.75, 0.75)))
+	var cards_row := HBoxContainer.new()
+	cards_row.add_theme_constant_override("separation", 16)
+	_found_box.add_child(cards_row)
+	_cards = VBoxContainer.new()
+	_cards.name = "Cards"
+	_cards.add_theme_constant_override("separation", 4)
+	_cards.custom_minimum_size = Vector2(540, 0)
+	cards_row.add_child(_cards)
+	_card_detail = _wrapped(UIStyle.label("", 15, Color(0.8, 0.8, 0.8)))
+	_card_detail.custom_minimum_size = Vector2(200, 0)
+	_card_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_row.add_child(_card_detail)
 
 	_deposit_box = HBoxContainer.new()
 	_deposit_box.add_theme_constant_override("separation", 8)
@@ -183,6 +200,93 @@ static func founding_text(data: GameData) -> String:
 		realm.name, int(r.get("found_cost", 0)), Calendar.format_duration(int(r.get("found_days", 0)))]
 
 
+## WU-762: one row per founding requirement: {ok, text}, e.g. "500 spirit stones (you have 120)".
+static func requirement_rows(c: CharacterData, data: GameData) -> Array[Dictionary]:
+	var r := Clans.rules(data)
+	var rows: Array[Dictionary] = []
+	var min_index := data.realm_index_of(String(r.get("min_realm", "mortal")))
+	var realm_ok := c.realm_index >= min_index
+	rows.append({"ok": realm_ok, "text": data.realms[min_index].name if realm_ok else "%s (you are %s)" % [data.realms[min_index].name, data.realms[c.realm_index].name]})
+	var cost := int(r.get("found_cost", 0))
+	var have := c.item_count("spirit_stone")
+	rows.append({"ok": have >= cost, "text": "%d spirit stones" % cost if have >= cost else "%d spirit stones (you have %d)" % [cost, have]})
+	if bool(r.get("requires_abode", false)):
+		rows.append({"ok": c.abode != "", "text": "A seat for the clan" if c.abode != "" else "A seat: claim an abode first"})
+	return rows
+
+
+func _fill_checklist(rows: Array[Dictionary]) -> void:
+	for child in _check_box.get_children():
+		_check_box.remove_child(child)
+		child.queue_free()
+	for row in rows:
+		var ok := bool(row["ok"])
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 10)
+		var mark := UIStyle.label("DONE" if ok else "NEED", 14, UIStyle.CATEGORY_COLORS["progress"] if ok else UIStyle.CATEGORY_COLORS["warning"])
+		mark.custom_minimum_size = Vector2(52, 0)
+		line.add_child(mark)
+		line.add_child(UIStyle.label(String(row["text"]), 16))
+		_check_box.add_child(line)
+
+
+## One focusable card per NPC clan: name, region, leader, members, attitude badge.
+func _fill_cards() -> void:
+	for child in _cards.get_children():
+		_cards.remove_child(child)
+		child.queue_free()
+	var data := GameState.data
+	var ids: Array = GameState.npc_clans.keys()
+	ids.sort()
+	var first := ""
+	for id: String in ids:
+		var clan: ClanData = GameState.npc_clans[id]
+		var region := Exploration.region_name(data, String(data.npc_clans.get(id, {}).get("region", "")))
+		var head: CharacterData = GameState.npcs.get(clan.head)
+		var extinct := NpcClans.is_extinct(clan)
+		var value := NpcClans.relation(GameState.npc_clans, data, id, NpcClans.PLAYER)
+		var standing := "Allied" if clan.allies.has(NpcClans.PLAYER) else NpcClans.standing_name(data, value)
+		var text := "%s  (%s)  -  line ended" % [clan.name, region]
+		if not extinct:
+			text = "%s (%s) - %s, %d" % [clan.name, region, head.name if head != null else "?", clan.members.size()]
+		var b := UIStyle.button(text, _pick_card.bind(id))
+		b.name = "card_" + id
+		UIStyle.style_list_row(b)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_entered.connect(_pick_card.bind(id))
+		if not extinct:
+			var badge := UIStyle.label(standing, 14, standing_color(value, standing == "Allied"))
+			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+			badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+			badge.offset_right = -8
+			b.add_child(badge)
+		_cards.add_child(b)
+		if first == "":
+			first = id
+	if not ids.has(_found_card):
+		_found_card = first
+	_show_card()
+
+
+func _pick_card(id: String) -> void:
+	_found_card = id
+	_show_card()
+
+
+func _show_card() -> void:
+	var clan: ClanData = GameState.npc_clans.get(_found_card)
+	if clan == null:
+		_card_detail.text = ""
+		return
+	var data := GameState.data
+	var text := NpcClans.standing_text(GameState.npc_clans, data, _found_card) + "."
+	var rel := NpcClans.relations_text(GameState.npc_clans, data, _found_card)
+	if rel != "":
+		text += "\n\n%s: %s." % [NpcClans.short_name(clan.name), rel]
+	_card_detail.text = text
+
+
 ## Member ids of `clan`, the head first, then by rank (highest first) and name.
 static func sorted_members(clan: ClanData, people: Dictionary, data: GameData) -> Array[String]:
 	var order := Clans.ranks(data)
@@ -266,12 +370,12 @@ func _rebuild() -> void:
 		_title.text = "Found a Clan"
 		_summary.text = ""
 		_summary.visible = false
-		var realm_lines := NpcClans.summary_lines(GameState.npc_clans, GameState.npcs, data)
-		_fill_grid(_found_grid, null)
-		_found_info.text = founding_text(data) + "\n\nClans of the realm:\n  " + "\n  ".join(realm_lines)
+		_found_info.text = founding_text(data)
+		_fill_checklist(requirement_rows(p, data))
+		_fill_cards()
 		var reason := Clans.check_found(p, clan, data)
 		_found_status.text = reason
-		_found_status.visible = reason != ""
+		_found_status.visible = false  # the checklist carries it
 		_found_button.text = "Found the %s" % Clans.clan_name(p, data)
 		_found_button.disabled = reason != ""
 		return
@@ -471,7 +575,11 @@ func _focus_default() -> void:
 		if not _found_button.disabled:
 			_found_button.grab_focus()
 		else:
-			_close_button.grab_focus()
+			var card := _cards.get_node_or_null(NodePath("card_" + _found_card)) as Button
+			if card != null:
+				card.grab_focus()
+			else:
+				_close_button.grab_focus()
 		return
 	var b := _list.get_node_or_null(NodePath(_key_name(_selected))) as Button
 	if b != null:

@@ -355,6 +355,31 @@ static func relation_grid(clans: Dictionary, data: GameData, player_clan: ClanDa
 	return {"ids": ids, "labels": labels, "cells": cells}
 
 
+## WU-762: how clan `clan_id` regards the other living clans, by standing:
+## "Friendly with Zhao; Neutral toward Mo; Hostile to Yin, Wen". Allied ones read "Allied with".
+static func relations_text(clans: Dictionary, data: GameData, clan_id: String) -> String:
+	var clan: ClanData = clans.get(clan_id)
+	if clan == null:
+		return ""
+	var groups: Dictionary = {}
+	var order: Array[String] = []
+	var keys: Array = clans.keys()
+	keys.sort()
+	for other: String in keys:
+		if other == clan_id or is_extinct(clans[other]):
+			continue
+		var word := "Allied" if clan.allies.has(other) else standing_name(data, relation(clans, data, clan_id, other))
+		if not groups.has(word):
+			groups[word] = []
+			order.append(word)
+		(groups[word] as Array).append(short_name((clans[other] as ClanData).name))
+	var parts: PackedStringArray = []
+	for word in order:
+		var joiner := "with" if word in ["Friendly", "Allied", "Honored"] else ("toward" if word == "Neutral" else "to")
+		parts.append("%s %s %s" % [word, joiner, ", ".join(groups[word])])
+	return "; ".join(parts)
+
+
 ## "Zhao Clan" -> "Zhao".
 static func short_name(clan_name: String) -> String:
 	return clan_name.trim_suffix(" Clan")

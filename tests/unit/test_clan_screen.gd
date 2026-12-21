@@ -271,11 +271,39 @@ func test_clan_screen_grid_replaces_pair_sentences() -> void:
 	var screen := ClanScreen.new()
 	screen._rebuild()
 	var n: int = gs.npc_clans.size()
-	assert_eq(screen._found_grid.get_child_count(), (n + 1) * (n + 1))
+	assert_eq(screen._cards.get_child_count(), n, "one card per clan, no grid")
 	for l: Label in screen.find_children("*", "Label", true, false):
 		assert_false(l.text.contains(" are Hostile."), l.text)
 		assert_false(l.text.contains(" and the "), l.text)
 	gs.found_clan()
 	screen._rebuild()
 	assert_eq(screen._clan_grid.get_child_count(), (n + 2) * (n + 2))
+	screen.free()
+
+
+func test_requirement_checklist_rows() -> void:
+	var weak := new_character()
+	weak.inventory = {"spirit_stone": 10}
+	var rows := ClanScreen.requirement_rows(weak, data())
+	assert_eq(rows.size(), 3)
+	for r in rows:
+		assert_false(bool(r["ok"]), str(r))
+	assert_true(String(rows[1]["text"]).contains("you have 10"), str(rows[1]))
+	for r in ClanScreen.requirement_rows(_founder(), data()):
+		assert_true(bool(r["ok"]), str(r))
+
+
+func test_found_view_checklist_cards_and_detail_pane() -> void:
+	var gs := _root().get_node("GameState")
+	gs.start_session(_founder())
+	gs.npc_clans["mo_clan"].relations["yin_clan"] = -80
+	var screen := ClanScreen.new()
+	screen._rebuild()
+	assert_eq(screen._check_box.get_child_count(), 3)
+	assert_false(screen._found_button.disabled)
+	var card := screen._cards.get_node("card_mo_clan") as Button
+	assert_true(card != null)
+	card.focus_entered.emit()
+	assert_true(screen._card_detail.text.contains("Hostile to"), screen._card_detail.text)
+	assert_true(screen._card_detail.text.contains("Yin"), screen._card_detail.text)
 	screen.free()
