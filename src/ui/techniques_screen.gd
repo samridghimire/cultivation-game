@@ -228,10 +228,11 @@ func _add_entry(tech_id: String) -> void:
 	if _small_rows:
 		b.add_theme_font_size_override("font_size", ROW_FONT_SMALL)
 	b.icon = kind_icon(def)
-	b.clip_text = true  # GFX-370: one line per row, the full name is in the detail header
-	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# WU-771: a name that does not fit wraps (taller row), it is never cut with '...'
+	var row_font := ROW_FONT_SMALL if _small_rows else ROW_FONT
+	var lines_n := UIStyle.fit_row_name(b, def.name, _scroll.custom_minimum_size.x - ROW_EXTRA, row_font, 40.0)
 	b.tooltip_text = def.name
-	b.custom_minimum_size = Vector2(0, 40)
+	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, 40.0)
 	var frac := practice_fraction(p, data, tech_id)
 	if frac >= 0.0:
 		var bar := ProgressBar.new()
@@ -270,7 +271,7 @@ func _add_entry(tech_id: String) -> void:
 	if mark != "":
 		lines.insert(0, mark)
 	if not lines.is_empty():
-		b.custom_minimum_size = Vector2(0, 58)
+		b.custom_minimum_size.y = b.custom_minimum_size.y + 18.0 if lines_n > 1 else 58.0
 		var l := UIStyle.label(" · ".join(lines), 13, UIStyle.CATEGORY_COLORS["warning"] if mark != "" else (UIStyle.WOOD_HIGHLIGHT if lines[0].ends_with("ready") else UIStyle.WOOD_DIM))
 		l.name = "Taught_" + tech_id
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -641,8 +641,7 @@ func _rebuild() -> void:
 			b.add_theme_color_override("font_color", UIStyle.WOOD_HIGHLIGHT)
 		UIStyle.style_list_row(b)  # GFX-367
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		UIStyle.fit_row_name(b, label, LIST_WIDTH - ROW_BADGE_PADDING, 18, 44.0)  # WU-771: wrap, never cut
 		b.tooltip_text = "%s  %d" % [label, price]
 		if trend != 0:
 			b.tooltip_text += "\n" + trend_text(trend, GameState.price_season())

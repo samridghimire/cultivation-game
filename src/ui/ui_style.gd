@@ -242,6 +242,20 @@ static func style_tab(b: Button, selected: bool) -> void:
 
 ## GFX-367: a quiet list row (shop, techniques, inventory): flat fill a step lighter than the panel with a darker bottom
 ## line; hover, focus-selected and pressed (the selected toggle) show the hover plank, so the chosen row is the bright one.
+## WU-771: a list row never cuts its name. When `text` is wider than `avail` at the row's font, the row wraps to more lines
+## (taller row) instead of trimming with '...'. Returns the line count.
+static func fit_row_name(b: Button, text: String, avail: float, font_size: int, min_h: float = 40.0) -> int:
+	var font: Font = b.get_theme_font("font")
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var lines := maxi(1, ceili(w / maxf(avail, 40.0)))
+	b.clip_text = false
+	b.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	if lines > 1:
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size.y = maxf(min_h, lines * (font_size + 6.0) + 12.0)
+	return lines
+
+
 static func style_list_row(b: Button) -> void:
 	var flat := StyleBoxFlat.new()
 	flat.bg_color = LIST_ROW

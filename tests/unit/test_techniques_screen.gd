@@ -187,7 +187,7 @@ func test_rows_one_line_with_badge_and_section_counts() -> void:
 	var row_w: float = screen._list.get_parent().custom_minimum_size.x - TechniquesScreen.BADGE_WIDTH - 30.0
 	for child in screen._list.get_children():
 		if child is Button:
-			assert_true((child as Button).clip_text, "rows clip")
+			assert_eq((child as Button).text_overrun_behavior, TextServer.OVERRUN_NO_TRIMMING, "WU-771: rows never trim a name")
 	assert_true(font.get_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > 0.0 and row_w > 200.0)
 	screen.free()
 
@@ -218,3 +218,34 @@ func test_list_width_fits_long_names() -> void:
 	assert_true(w <= 1100.0 * 0.46 + 0.01)
 	var mid: Array[String] = ["Nine Heavens Thunder Scripture"]
 	assert_true(TechniquesScreen.list_width(mid, font, 18, 1100.0) > TechniquesScreen.LIST_MIN_WIDTH)
+
+
+## WU-771: a name too wide for its row wraps (taller row), it is never trimmed with '...'.
+func test_fit_row_name_wraps_instead_of_cutting() -> void:
+	var b := Button.new()
+	var long_name := "Nine Heavens Thunder-Swallowing Celestial Dragon Method"
+	var lines := UIStyle.fit_row_name(b, long_name, 200.0, 18, 40.0)
+	assert_true(lines > 1, "a long name needs more than one line")
+	assert_false(b.clip_text)
+	assert_eq(b.text_overrun_behavior, TextServer.OVERRUN_NO_TRIMMING)
+	assert_eq(b.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART)
+	assert_true(b.custom_minimum_size.y > 40.0, "the row grows")
+	var short := Button.new()
+	assert_eq(UIStyle.fit_row_name(short, "Iron Fist", 300.0, 18, 40.0), 1)
+	assert_eq(short.autowrap_mode, TextServer.AUTOWRAP_OFF)
+	b.free()
+	short.free()
+
+
+func test_longest_technique_name_row_gets_enough_height() -> void:
+	var longest := ""
+	for id in data().techniques:
+		var n: String = data().techniques[id].name
+		if n.length() > longest.length():
+			longest = n
+	var b := Button.new()
+	var avail := TechniquesScreen.LIST_MIN_WIDTH - TechniquesScreen.ROW_EXTRA
+	var lines := UIStyle.fit_row_name(b, longest, avail, TechniquesScreen.ROW_FONT_SMALL, 40.0)
+	var w := ThemeDB.fallback_font.get_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, -1, TechniquesScreen.ROW_FONT_SMALL).x
+	assert_true(lines * avail >= w, "%s: %d lines of %d px hold %d px" % [longest, lines, avail, w])
+	b.free()
