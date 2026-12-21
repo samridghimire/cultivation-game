@@ -102,6 +102,7 @@ extends SceneTree
 ## QA-215: `--focus=<id>` centres the camera on the villager whose npc_id is <id>, or the place whose display name slug is <id>
 ##   ("Reed Mat Scroll Seller" -> reed_mat_scroll_seller) for the arrival shot (hud_arrival / the region shot).
 ## WU-582: `--explore=<place slug>[,<slug>...]|all` (GFX-222: all = every explore place of the --region) opens that explore place's menu (explore_<slug>.png; use --region= for its region).
+## QA-292: `--encounter=rival_sneers` (or any `rival` encounter) gives the player a rival first, so the duel choice shows SIM-235's loss clause.
 ## WU-558: `--dialogue=<id>[,<id>...]` opens a story-event dialogue (dialogue_<id>.png), e.g. rival_first_meeting.
 ## WU-550: `--threat=<enemy_id>[,<id>...]` stages the sensed-foe prompt (threat_<id>.png; `--realm=<index>` sets the realm first);
 ##   `--encounter=<id>[,<id>...]` opens that encounter card (encounter_<id>.png) on the first day of its season (its `seasons`),
@@ -378,6 +379,8 @@ func _start() -> void:
 			if not seasons.is_empty():
 				var sidx := ["spring", "summer", "autumn", "winter"].find(String(seasons[0]))
 				root.get_node("GameClock").total_days = maxi(sidx, 0) * 3 * Calendar.DAYS_PER_MONTH
+			if gs.data.encounters[id].has("rival") and gs.player.rival == "" and not gs.npcs.is_empty():  # QA-292: a rival encounter (rival_contest...) needs a rival to name
+				gs.player.rival = String(gs.npcs.keys()[0])
 			gs.pending_encounter = id
 			gs.pending_cast = Folk.pick(gs.data.encounters[id], gs.npcs, gs.data, gs.player, gs.current_region, gs.npc_favor, gs.rng)  # fills {villager}
 			hud.call("_on_encounter_choice_requested", id), "close": hud.get("_encounter").close})
