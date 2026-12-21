@@ -749,6 +749,7 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 	_clear_of_bodies(ranked, view, player_pos, nodes)
 	_pin_person_labels(ranked, view, occupied, player_pos, nodes)
 	_clear_own_faces(ranked, view, occupied, player_pos, figure_blockers, nodes)
+	_fade_overlapping_plates(ranked, view)
 
 
 ## WU-703: where a person's or beast's plate goes so it never sits on its owner's body or on another plate/body.
@@ -981,6 +982,40 @@ static func _pin_person_labels(ranked: Array, view: Rect2, occupied: Array[Rect2
 		node.screen_shift_x += best.x
 		node._redraw_label()
 		label_rects[ni] = node.drawn_label_rect(view).grow(gap / 2.0)
+
+
+## WU-769: the very last pass: pinning and face-clearing may land a person's plate on another person's plate;
+## of two overlapping shown plates the lower-priority one (not the goal's, a generated mortal before a named
+## villager, else the later one) fades, so no plate lies on another plate.
+static func _fade_overlapping_plates(ranked: Array, view: Rect2) -> void:
+	var shown: Array = []
+	for node: Interactable in ranked:
+		if node.label_drawn() and not node.label_covered:
+			shown.append(node)
+	for i in shown.size():
+		var a: Interactable = shown[i]
+		if not a.is_person():
+			continue
+		if a.label_covered:
+			continue
+		var ar := a.drawn_label_rect(view).grow(PLATE_PAD)
+		for j in shown.size():
+			var b: Interactable = shown[j]
+			if j == i or (j < i and b.is_person()):  # person pairs are visited once
+				continue
+			if b.label_covered or not ar.intersects(b.drawn_label_rect(view).grow(PLATE_PAD)):
+				continue
+			var loser: Interactable = b
+			if not b.is_person():  # a person's plate yields to a place name (the goal's person excepted)
+				loser = b if a.goal_target else a
+			elif b.goal_target and not a.goal_target:
+				loser = a
+			elif a.goal_target == b.goal_target and a.get("npc_id") == null and b.get("npc_id") != null:
+				loser = a
+			loser.label_covered = true
+			loser._redraw_label()
+			if loser == a:
+				break
 
 
 ## WU-545: after every other rule, no two shown labels overlap: a place name stays, a villager's or roamer's moves
