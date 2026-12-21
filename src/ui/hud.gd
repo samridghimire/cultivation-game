@@ -3749,6 +3749,9 @@ static func goal_row(goal: String, data: GameData, font: Font) -> String:
 	var compact := Guidance.compact_goal(goal, data)
 	if wrapped_lines(compact, font, 14, GOAL_W).size() <= 2:
 		return compact
+	var no_board := Guidance.drop_mission_board(compact)  # WU-767: the tier mission note outranks the board's name
+	if no_board != compact and wrapped_lines(no_board, font, 14, GOAL_W).size() <= 2:
+		return no_board
 	return fit_goal(Guidance.short_goal(goal, data), font)
 
 

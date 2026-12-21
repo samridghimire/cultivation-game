@@ -424,3 +424,33 @@ func test_goal_row_report_goal_drops_tail_and_doubled_days() -> void:
 	var compact := Guidance.compact_goal(line, gs.data)
 	assert_true(compact.contains("Azure Cloud Hall") and not compact.contains("new disciples") and not compact.contains("(10d)"), compact)
 	assert_true(compact.ends_with("10d"), compact)
+
+
+## WU-767: a rank-1 member's goal line (with SIM-249's tier mission note and the SIM-168 board name) fits the card's
+## 2 rows, Azure and Blood Lotus, in the hall's region and away from it, with every tier mission's note.
+func test_rank1_goal_line_fits_two_rows() -> void:
+	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var font := ThemeDB.fallback_font
+	var checked := 0
+	var bad: Array[String] = []
+	for sect_id: String in ["azure_cloud_sect", "blood_lotus_sect"]:
+		for region in [Sects.home_region(gs.data, sect_id), "qingshi_village"]:
+			var c := CharacterFactory.create("Newcomer", gs.data, seeded_rng(7))
+			gs.start_session(c)
+			c.realm_index = 1
+			c.stage = 6
+			Sects.join(c, gs.data, sect_id)
+			c.sect["reported"] = true
+			c.sect["rank"] = 1
+			var head := "Finish a mission for %s" % SeasonTasks.a_or_an((gs.data.sects[sect_id] as SectDef).rank_name(1))
+			var goal := "Goal: " + Guidance._mission_goal_text(c, gs.data, String(region), head + Guidance.rank_tier_mission_note(c, gs.data))
+			var row: String = HudScript.goal_row(goal, gs.data, font)
+			print("WU767 ", sect_id, " ", region, " | ", goal, " => ", row)
+			if not row.contains(": ") or HudScript.wrapped_lines(row, font, 14, HudScript.GOAL_W).size() > 2:
+				bad.append(row)
+			checked += 1
+			gs.end_session()
+	assert_eq(checked, 4)
+	assert_eq(bad.size(), 0, "cut or note lost: " + " | ".join(bad))
+	assert_eq(Guidance.drop_mission_board("Goal: Finish a mission for an Inner Disciple at the Azure Hall mission board in Azure Peak (2d): Clear the Path"), "Goal: Finish a mission for an Inner Disciple: Clear the Path")
+	assert_eq(Guidance.drop_mission_board("Goal: Report at the Azure Cloud Hall"), "Goal: Report at the Azure Cloud Hall")

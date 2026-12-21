@@ -1211,6 +1211,23 @@ static func short_goal(goal_line: String, data: GameData) -> String:
 	return drop_trailing_stop_words(cut.rstrip(" .:;,-(")) + "\u2026"
 
 
+## WU-767: "Goal: Finish a mission for an Inner Disciple at the Azure Hall mission board: <note>" without " at the ...
+## mission board" (also the "... in Azure Peak (2d)" form), so the tier mission note fits the HUD's two rows. Pure.
+static func drop_mission_board(line: String) -> String:
+	if not line.contains("Finish a mission for ") or not line.contains(" mission board"):
+		return line
+	var a := line.find(" at the ")
+	var b := line.find(" mission board")
+	if a < 0 or b < a:
+		return line
+	var end := b + " mission board".length()
+	var rest := line.substr(end)
+	var paren := rest.find(": ")
+	if paren > 0:  # " in Azure Peak (2d)" between the board and the note
+		rest = rest.substr(paren)
+	return line.substr(0, a) + rest
+
+
 ## WU-626: a closed road's "(opens at ...)" line up to 14 chars over the limit is kept whole (GUIDE-284).
 static func _goal_keeps_whole(line: String) -> bool:
 	return line.length() <= SHORT_GOAL_CHARS + 14 and line.ends_with(")") and line.contains(" (opens at ")
