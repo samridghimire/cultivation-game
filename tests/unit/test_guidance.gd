@@ -10497,3 +10497,30 @@ func test_rank_teasers_wait_until_the_rank_is_near() -> void:  # SIM-240
 	assert_true(want != "", "the treasury teaser exists")
 	assert_false(Guidance.hints(c, d, 1.0, 30, {}, {}, "azure_peak", day).has(want), "200 days to the contest: not on the card")
 	assert_true(Guidance.hints(c, d, 1.0, 30, {}, {}, "azure_peak", day + 150).has(want), "50 days to the contest: shown")
+
+
+func test_breakthrough_patience_line_names_the_treasury() -> void:
+	var d := data()
+	for sect_id: String in ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]:
+		if not d.sects.has(sect_id):
+			continue
+		var c := _qr_peak()
+		c.breakthrough_bonus = 0.0
+		assert_true(Sects.join(c, d, sect_id)["ok"], sect_id)
+		var sect: SectDef = d.sects[sect_id]
+		var cost := int(Sects.shop_entry(c, d, "foundation_establishment_pill")["contribution"])
+		# Rank 0: gated variant naming the rank and cost.
+		c.sect["rank"] = 0
+		var gated := Guidance.breakthrough_patience_line(c, d)
+		assert_true(gated.contains("buy the pill for %d contribution" % cost), gated)
+		assert_true(gated.contains(sect.rank_name(1)), gated)
+		assert_true(gated.length() <= 120, "%s: %d" % [gated, gated.length()])
+		# Rank 1: names the treasury and the balance.
+		c.sect["rank"] = 1
+		var line := Guidance.breakthrough_patience_line(c, d)
+		assert_true(line.contains("(%d contribution, you have %d)" % [cost, Sects.contribution_balance(c)]), line)
+		assert_true(line.contains("would make it"), line)
+		assert_true(line.length() <= 120, "%s: %d" % [line, line.length()])
+		assert_eq(c.breakthrough_bonus, 0.0)
+		c.add_item("foundation_establishment_pill", 1)
+		assert_eq(Guidance.breakthrough_patience_line(c, d), "")

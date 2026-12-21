@@ -5919,6 +5919,10 @@ static func breakthrough_patience_line(c: CharacterData, data: GameData) -> Stri
 		return ""
 	var text := "A long shot at %d in 100." % odds
 	var pill := next_realm_pill(c, data)
+	# SIM-250: a sect member's treasury sells the pill for contribution, which a disciple can actually save.
+	var treasury := _treasury_patience_line(c, data, text)
+	if treasury != "":
+		return treasury
 	if not pill.is_empty() and _foundation_pill_region(c, data) != "":
 		var bonus := float(pill["effects"]["breakthrough_bonus"])
 		c.breakthrough_bonus += bonus
@@ -5930,6 +5934,33 @@ static func breakthrough_patience_line(c: CharacterData, data: GameData) -> Stri
 	if days > 0:
 		return "%s: each failure costs about %d days." % [text.trim_suffix("."), days]
 	return text
+
+
+## SIM-250: the treasury variant of the patience line ("" for rogues or when the sect does not sell the pill).
+## Rank-gated: "Inner Disciples buy the pill for 250 contribution; it would make it 49." Falls back to the stones line
+## (returns "") when that would not be the more useful text.
+static func _treasury_patience_line(c: CharacterData, data: GameData, head: String) -> String:
+	if c.is_rogue() or Cultivation.is_final_realm(c, data):
+		return ""
+	var sect: SectDef = data.sects[c.sect["id"]]
+	var entry := Sects.best_breakthrough_entry(data, sect.shop, data.realms[c.realm_index + 1].id)
+	if entry.is_empty():
+		return ""
+	var bonus := float(entry["bonus"])
+	c.breakthrough_bonus += bonus
+	var better := roundi(Cultivation.breakthrough_chance(c, data) * 100)
+	c.breakthrough_bonus -= bonus
+	var cost := int(entry["cost"])
+	var min_rank := int(entry["min_rank"])
+	if int(c.sect["rank"]) >= min_rank:
+		var line := "%s The treasury's %s (%d contribution, you have %d) would make it %d." % [head, entry["name"], cost, Sects.contribution_balance(c), better]
+		if line.length() > 120:
+			line = "%s A treasury %s (%d contribution, you have %d) would make it %d." % [head, entry["name"], cost, Sects.contribution_balance(c), better]
+		return line
+	var rank_name := sect.rank_name(min_rank)
+	if not rank_name.ends_with("s"):
+		rank_name += "s"
+	return "%s %s buy the pill for %d contribution; it would make it %d." % [head, rank_name, cost, better]
 
 
 ## SIM-238: heal days of the heaviest breakthrough_failure injury `c` can roll (0 when none).
