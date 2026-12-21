@@ -747,8 +747,8 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 			node._redraw_label()
 	_final_separate(ranked, view)
 	_clear_of_bodies(ranked, view, player_pos, nodes)
-	_pin_person_labels(ranked, view, occupied, player_pos)
-	_clear_own_faces(ranked, view, occupied, player_pos, figure_blockers)
+	_pin_person_labels(ranked, view, occupied, player_pos, nodes)
+	_clear_own_faces(ranked, view, occupied, player_pos, figure_blockers, nodes)
 
 
 ## WU-703: where a person's or beast's plate goes so it never sits on its owner's body or on another plate/body.
@@ -797,7 +797,7 @@ static func place_art_rect(node: Interactable) -> Rect2:
 ## WU-703: the last pass over people's and beasts' plates (in rank order, so earlier plates are already placed).
 ## REVIEW: the player's body, seated figures (GFX-275) and great beasts (body and plate, GFX-071) stay blockers here too,
 ## as in the earlier passes, so this pass never moves a plate back onto them.
-static func _clear_own_faces(ranked: Array, view: Rect2, occupied: Array[Rect2], player_pos: Vector2 = Vector2.ZERO, figure_blockers: Array[Rect2] = []) -> void:
+static func _clear_own_faces(ranked: Array, view: Rect2, occupied: Array[Rect2], player_pos: Vector2 = Vector2.ZERO, figure_blockers: Array[Rect2] = [], everyone: Array = []) -> void:
 	var placed: Array[Rect2] = occupied.duplicate()
 	placed.append_array(figure_blockers)
 	var player_body := player_body_rect(player_pos)
@@ -806,6 +806,12 @@ static func _clear_own_faces(ranked: Array, view: Rect2, occupied: Array[Rect2],
 	var bodies: Array[Rect2] = []
 	for node: Interactable in ranked:
 		if node.is_person() and node.visible and node.get("great") != true:
+			bodies.append(person_figure_rect(node))
+	var ranked_has := {}
+	for node: Interactable in ranked:
+		ranked_has[node] = true
+	for node: Interactable in everyone:  # WU-766: a person whose plate the crowd rule hid still has a body
+		if not ranked_has.has(node) and node.is_person() and node.visible and node.get("great") != true:
 			bodies.append(person_figure_rect(node))
 	for node: Interactable in ranked:  # places and great beasts first: they stay where they are
 		if node.get("great") == true and node.visible:
@@ -878,7 +884,7 @@ static func player_body_rect(player_pos: Vector2) -> Rect2:
 ## GFX-208: the last pass: a named villager's label that the lifts, slides and separations carried away from them
 ## is pulled back into `pin_shift`'s band, and a place label it now touches yields (up if the person is below it,
 ## else down), like GFX-206's rule.
-static func _pin_person_labels(ranked: Array, view: Rect2, occupied: Array[Rect2] = [], player_pos: Vector2 = Vector2.ZERO) -> void:
+static func _pin_person_labels(ranked: Array, view: Rect2, occupied: Array[Rect2] = [], player_pos: Vector2 = Vector2.ZERO, everyone: Array = []) -> void:
 	var gap := PLATE_PAD * 2.0 + 1.0
 	# PERF-024: every other label's grown rect and every body rect is built once; a pinned label only refreshes its own entry.
 	var label_rects: Array = []  # Rect2 per ranked index, or null when not drawn
@@ -886,6 +892,13 @@ static func _pin_person_labels(ranked: Array, view: Rect2, occupied: Array[Rect2
 	for other: Interactable in ranked:
 		label_rects.append(other.drawn_label_rect(view).grow(gap / 2.0) if other.label_drawn() else null)
 		figure_rects.append(person_figure_rect(other) if other.is_person() and other.visible else null)
+	var hidden_bodies: Array[Rect2] = []  # WU-766: a person whose plate the crowd rule hid still has a body
+	var in_ranked := {}
+	for other: Interactable in ranked:
+		in_ranked[other] = true
+	for other: Interactable in everyone:
+		if not in_ranked.has(other) and other.is_person() and other.visible and other.get("great") != true:
+			hidden_bodies.append(person_figure_rect(other))
 	for ni in ranked.size():
 		var node: Interactable = ranked[ni]
 		if node.get("npc_id") == null or not node.label_drawn():
@@ -895,11 +908,25 @@ static func _pin_person_labels(ranked: Array, view: Rect2, occupied: Array[Rect2
 		var want := pin_shift(r, node.position.x, feet)
 		var body := player_body_rect(player_pos)  # WU-595: a person's name never sits across the player's figure
 		var on_player := body.size != Vector2.ZERO and r.grow(gap / 2.0).intersects(body)
-		if want == Vector2.ZERO and not on_player:
+		var on_body := on_player
+		if not on_body:  # WU-766: nor across another person's body (the face may be grazed, like the test's core rule)
+			for oi in ranked.size():
+				if oi != ni and figure_rects[oi] != null:
+					var fr: Rect2 = figure_rects[oi]
+					if r.grow(gap / 2.0).intersects(Rect2(fr.position + Vector2(0, 11.0), fr.size - Vector2(0, 11.0))):
+						on_body = true
+						break
+			for hb: Rect2 in hidden_bodies:
+				if r.grow(gap / 2.0).intersects(Rect2(hb.position + Vector2(0, 11.0), hb.size - Vector2(0, 11.0))):
+					on_body = true
+		if want == Vector2.ZERO and not on_body:
 			continue
 		var obstacles: Array[Rect2] = occupied.duplicate()
+		var bodies: Array[Rect2] = []  # WU-766: bodies alone, for the soft fallback
+		var other_bodies: Array[Rect2] = []
 		if body.size != Vector2.ZERO:
 			obstacles.append(body)
+			bodies.append(body)
 		for oi in ranked.size():
 			if oi == ni:
 				continue
@@ -907,10 +934,19 @@ static func _pin_person_labels(ranked: Array, view: Rect2, occupied: Array[Rect2
 				obstacles.append(label_rects[oi])
 			if figure_rects[oi] != null:
 				obstacles.append(figure_rects[oi])
-		obstacles.append(person_figure_rect(node).grow_individual(0.0, 0.0, 0.0, -6.0))  # nor on his own body (the feet may touch)
+				bodies.append(figure_rects[oi])
+				other_bodies.append(figure_rects[oi])
+		obstacles.append_array(hidden_bodies)
+		bodies.append_array(hidden_bodies)
+		other_bodies.append_array(hidden_bodies)
+		var own_body := person_figure_rect(node).grow_individual(0.0, 0.0, 0.0, -6.0)  # nor on his own body (the feet may touch)
+		obstacles.append(own_body)
+		bodies.append(own_body)
 		# Candidate spots inside the band, nearest to the current rect first: any that touches nothing wins.
 		var best := Vector2.INF
 		var best_cost := INF
+		var best_soft := Vector2.INF  # WU-766: touches no body, may touch plates or occupied rects
+		var best_soft_cost := INF
 		var dy0 := feet - FIGURE_HEIGHT - PIN_ABOVE_HEAD - r.end.y
 		for dy: float in range(int(dy0), int(feet + PIN_BELOW_FEET - r.end.y) + 1, 4):
 			for dx: float in [0.0, -4.0, 4.0, -8.0, 8.0, -12.0, 12.0]:
@@ -919,17 +955,28 @@ static func _pin_person_labels(ranked: Array, view: Rect2, occupied: Array[Rect2
 					continue
 				var moved := Rect2(r.position + Vector2(want.x + dx, dy), r.size).grow(gap / 2.0)
 				var hit := not view.grow(8.0).encloses(moved)  # WU-699: a candidate off the screen edge is no spot
+				if hit:
+					continue
+				var cost := absf(dy - want.y) * 2.0 + absf(dx)
+				if cost < best_soft_cost and not _hits_any(moved, bodies):
+					best_soft_cost = cost
+					best_soft = Vector2(want.x + dx, dy)
 				for o in obstacles:
 					if o.intersects(moved):
 						hit = true
 						break
 				if not hit:
-					var cost := absf(dy - want.y) * 2.0 + absf(dx)
 					if cost < best_cost:
 						best_cost = cost
 						best = Vector2(want.x + dx, dy)
 		if best == Vector2.INF:
-			continue  # nothing clear in the band: keep the separated spot
+			best = best_soft  # WU-766: no clear spot: the cheapest one off every body (_final_separate then moves plates apart)
+		if best == Vector2.INF:
+			# WU-766: no spot off the bodies at all: a plate lying across a body fades rather than shows in full
+			if _hits_any(r.grow(gap / 2.0), other_bodies):  # only other people's bodies fade a plate (WU-595 keeps one on the player)
+				node.label_covered = true
+				node._redraw_label()
+			continue
 		node.screen_lift += best.y
 		node.screen_shift_x += best.x
 		node._redraw_label()

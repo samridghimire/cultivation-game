@@ -183,3 +183,32 @@ func test_no_plate_overlaps_in_any_season() -> void:
 			all.append_array(await _overlaps(region, day))
 	tree.root.size = old_size
 	assert_true(all.is_empty(), "seasonal plate overlaps: %s" % ["; ".join(all)])
+
+
+func _crowd_npc(label: String, pos: Vector2) -> Interactable:
+	var n: Interactable = load("res://src/world/interactables/npc.gd").new()
+	n.size = Vector2(28, 28)
+	n.position = pos
+	n.display_name = label
+	return n
+
+
+## WU-766: people standing shoulder to shoulder leave no clear spot for a plate; no plate shown in full lies on another person's body.
+func test_crowded_people_have_no_full_plate_across_a_body() -> void:
+	var view := Rect2(0, 0, 1280, 800)
+	var nodes: Array = []
+	for i in 5:
+		nodes.append(_crowd_npc("Villager Number %d" % i, Vector2(600.0 + 26.0 * i, 400.0 + 6.0 * (i % 2))))
+	Interactable.spread_on_screen(nodes, view)
+	for a: Interactable in nodes:
+		if not a.label_drawn() or a.label_covered:
+			continue
+		var ar := a.drawn_label_rect(view).grow(Interactable.PLATE_PAD)
+		for b: Interactable in nodes:
+			if b == a:
+				continue
+			var body := Interactable.person_figure_rect(b)
+			var core := Rect2(body.position + Vector2(0, 11.0), body.size - Vector2(0, 11.0))
+			assert_false(ar.intersects(core), "plate '%s' lies across the body of '%s'" % [a.display_name, b.display_name])
+	for n: Interactable in nodes:
+		n.free()
