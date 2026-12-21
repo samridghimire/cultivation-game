@@ -134,3 +134,35 @@ func test_validate_rejects_bad_terrace() -> void:
 	assert_eq(Scenery.validate(data).size(), 1, "stairs outside width")
 	lms[lms.size() - 1] = {"kind": "terrace", "pos": [100, 100], "size": [0, 100]}
 	assert_eq(Scenery.validate(data).size(), 1, "size 0")
+
+
+## GFX-474: Myriad Peaks Ridge climbs in two steps; the top step carries Thunder-Struck Terraces, the middle one Patriarch's Last
+## Seat, no place or stair-less road sits on a cliff face, and each stair gap lies inside its face.
+func test_myriad_ridge_terraces() -> void:
+	var data := GameData.load_from_dir()
+	var reg: Dictionary = data.regions["myriad_peaks_ridge"]
+	var terraces: Array[Rect2] = []
+	var faces: Array[Rect2] = []
+	for lm: Dictionary in reg["map"]["landmarks"]:
+		if lm["kind"] != "terrace":
+			continue
+		var size := Vector2(float(lm["size"][0]), float(lm["size"][1]))
+		var r := Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - size / 2.0, size)
+		terraces.append(r)
+		var fh := float(lm.get("face_h", 32))
+		faces.append(Rect2(r.position.x, r.end.y - fh, r.size.x, fh))
+		for sx: Variant in lm.get("stairs_x", []):
+			assert_true(float(sx) - 24.0 >= 0.0 and float(sx) + 24.0 <= size.x, "stair gap inside the face")
+	assert_true(terraces.size() >= 2, "two terraces")
+	var on_top := {}
+	for p: Dictionary in reg["places"]:
+		var psz := Vector2(float(p["size"][0]), float(p["size"][1]))
+		var pr := Rect2(Vector2(float(p["pos"][0]), float(p["pos"][1])) - psz / 2.0, psz)
+		for i in terraces.size():
+			assert_false(pr.intersects(faces[i]), "%s not on a cliff face" % p["display_name"])
+			if terraces[i].encloses(pr):
+				on_top[p["display_name"]] = true
+	assert_true(on_top.has("Thunder-Struck Terraces"))
+	assert_true(on_top.has("Patriarch's Last Seat"))
+	for r in terraces:  # the road stays clear
+		assert_false(r.intersects(Rect2(0, 470, 1600, 60)), "terrace off the road")
