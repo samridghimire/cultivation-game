@@ -311,3 +311,25 @@ func test_crafting_layout_fits_720() -> void:
 	assert_true(screen.get_global_rect().size.y <= 720.0 - 16.0, str(screen.get_global_rect()))
 	layer.queue_free()
 	root.size = old_size
+
+
+func test_rows_have_framed_icons_and_coloured_ingredients_and_reason() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs := root.get_node("GameState")
+	var c := new_character()
+	c.inventory = {}
+	gs.start_session(c)
+	var screen := CraftingScreen.new()
+	root.add_child(screen)
+	screen.open("alchemist")
+	var pill := screen.find_child("qi_gathering_pill", true, false) as Button
+	assert_true(pill.icon != null and pill.icon.get_width() >= 32, "framed slot icon")
+	var first_id: String = data().recipes["qi_gathering_pill"]["ingredients"].keys()[0]
+	var row := screen.find_child("Ing_" + first_id, true, false)
+	assert_true(row != null, "one row per ingredient")
+	var count := row.get_node("Count") as Label
+	assert_eq(count.get_theme_color("font_color"), UIStyle.CATEGORY_COLORS["warning"], "short ingredient is warning coloured")
+	assert_true((row.get_node("Icon") as TextureRect).texture.get_width() >= 32)
+	var reason := screen.find_child("Reason", true, false) as Label
+	assert_true(reason.visible and reason.text != "", "reason shown when it cannot be made")
+	screen.free()

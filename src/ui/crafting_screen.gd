@@ -14,7 +14,7 @@ var _title: Label
 var _list: VBoxContainer
 var _name: Label
 var _info: Label
-var _ingredients: Label
+var _ingredients: VBoxContainer
 var _where: Label
 var _all_toggle: Button
 var _all_sources: Label
@@ -64,7 +64,8 @@ func _init() -> void:
 	details.add_child(_name)
 	_info = UIStyle.label("", 14, Color(0.7, 0.7, 0.7))
 	details.add_child(_info)
-	_ingredients = _wrapped(UIStyle.label("", 16))
+	_ingredients = VBoxContainer.new()
+	_ingredients.add_theme_constant_override("separation", 4)
 	details.add_child(_ingredients)
 	_where = _wrapped(UIStyle.label("", 14, Color(0.7, 0.7, 0.7)))
 	details.add_child(_where)
@@ -79,7 +80,8 @@ func _init() -> void:
 	_odds = _wrapped(UIStyle.label("", 16))
 	details.add_child(_odds)
 	_status = _wrapped(UIStyle.label("", 15, UIStyle.CATEGORY_COLORS["warning"]))
-	details.add_child(_status)
+	_status.name = "Reason"
+	right.add_child(_status)
 	_actions = HBoxContainer.new()
 	right.add_child(_actions)
 
@@ -275,9 +277,11 @@ func _rebuild() -> void:
 		var ready := not scrolls.has(recipe_id) and Alchemy.check(GameState.player, data, recipe_id) == ""
 		if ready:
 			label += READY_SUFFIX
-		var b := UIStyle.button(label, _select.bind(recipe_id))
+		var out_item := str((data.recipes[recipe_id].get("output", {}) as Dictionary).get("item", ""))
+		var b := ItemRow.make(data, out_item, 0)  # WU-765: the bag's framed slot
+		b.text = label
 		b.name = recipe_id
-		ItemIcon.apply(b, ItemIcon.for_id(data, str((data.recipes[recipe_id].get("output", {}) as Dictionary).get("item", ""))))
+		b.pressed.connect(_select.bind(recipe_id))
 		if ready:
 			b.add_theme_color_override("font_color", UIStyle.WOOD_GOOD)
 		UIStyle.style_list_row(b)  # GFX-372
@@ -315,7 +319,7 @@ func _show_details() -> void:
 	var min_rank := int(recipe.get("min_rank", 0))
 	var prof: ProfessionDef = data.professions[recipe["profession"]]
 	_info.text = "Requires %s %s  |  takes %s" % [data.profession_rank_names[min_rank], prof.name, Calendar.format_duration(int(recipe["days"]))]
-	_ingredients.text = "Ingredients:\n  " + "\n  ".join(ingredient_lines(p, data, _selected, GameState.current_region, GameClock.total_days)) + "\n" + Alchemy.margin_line(data, _selected)
+	_build_ingredient_rows(p, data)
 	_where.text = missing_sources_text(p, data, _selected, GameState.current_region, GameClock.total_days)
 	_where.visible = _where.text != ""
 	_all_sources.text = all_sources_text(p, data, _selected)
@@ -323,6 +327,7 @@ func _show_details() -> void:
 	_all_sources.visible = _all_sources.visible and _where.visible
 	_ingredients.tooltip_text = _all_sources.text
 	_ingredients.mouse_filter = Control.MOUSE_FILTER_STOP if _all_sources.text != "" else Control.MOUSE_FILTER_IGNORE
+	_status.text = ""
 	var out := "Yields: %s" % output_text(data, recipe["output"])
 	if recipe.has("great_output"):
 		out += "\nGreat success: %s" % output_text(data, recipe["great_output"])
@@ -349,6 +354,49 @@ func _show_details() -> void:
 	batch.disabled = reason != ""
 	batch.modulate = Color(0.65, 0.65, 0.65) if batch.disabled else Color.WHITE
 	_actions.add_child(batch)
+
+
+## One row per ingredient: framed icon, "have / need Name" (good colour when enough, warning when
+## short) and the place hint dimmed; the margin line closes the block (WU-765).
+func _build_ingredient_rows(p: CharacterData, data: GameData) -> void:
+	for child in _ingredients.get_children():
+		_ingredients.remove_child(child)
+		child.queue_free()
+	_ingredients.add_child(UIStyle.label("Ingredients:", 16))
+	var lines := ingredient_lines(p, data, _selected, GameState.current_region, GameClock.total_days)
+	var ingredients: Dictionary = data.recipes[_selected]["ingredients"]
+	var i := 0
+	for item_id: String in ingredients:
+		var need := int(ingredients[item_id])
+		var ok := p.item_count(item_id) >= need
+		var row := HBoxContainer.new()
+		row.name = "Ing_" + item_id
+		row.add_theme_constant_override("separation", 8)
+		var icon := TextureRect.new()
+		icon.name = "Icon"
+		icon.texture = ItemRow.framed(ItemIcon.for_id(data, item_id))
+		icon.custom_minimum_size = Vector2(ItemRow.SLOT, ItemRow.SLOT)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var line := lines[i]
+		i += 1
+		var hint := ""
+		var dash := line.find(" - ")
+		if dash >= 0:
+			hint = line.substr(dash + 3)
+			line = line.substr(0, dash)
+		var mark := ""  # no tick: the font is unverified, colour carries have/short
+		var count := UIStyle.label(mark + line, 16, UIStyle.WOOD_GOOD if ok else UIStyle.CATEGORY_COLORS["warning"])
+		count.name = "Count"
+		row.add_child(count)
+		if hint != "":
+			var h := _wrapped(UIStyle.label(hint, 13, Color(0.7, 0.7, 0.7)))
+			h.name = "Hint"
+			h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(h)
+		_ingredients.add_child(row)
+	_ingredients.add_child(_wrapped(UIStyle.label(Alchemy.margin_line(data, _selected), 14)))
 
 
 func _craft(times: int = 1) -> void:
