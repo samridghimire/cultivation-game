@@ -1256,14 +1256,21 @@ static func compact_goal(goal_line: String, data: GameData) -> String:
 
 
 ## LIFE-003: urgent line when the next realm is out of reach before old age (past Qi Refining 1).
-static func lifespan_pace_hint(c: CharacterData, data: GameData, density: float = 1.0, region_id: String = "") -> String:
+## SIM-257: with `today` >= 0 the years needed use the recent real qi pace when it is faster than the nominal
+## meditation rate, the same rule as the character sheet's "at your recent pace" line (pills, spirit stones and
+## seclusion are not in the nominal rate, so it called a ~11-year climb 570 years).
+static func lifespan_pace_hint(c: CharacterData, data: GameData, density: float = 1.0, region_id: String = "", today: int = -1) -> String:
 	if c.realm_index == 0 and c.stage == 0:
 		return ""
 	if region_id != "":
 		density = maxf(density, Cultivation.pace_density(c, data, region_id))  # LIFE-004
-	if not Cultivation.outlives_lifespan(c, data, density):
-		return ""
 	var need := Cultivation.years_to_next_realm(c, data, density)
+	if today >= 0:
+		var recent := Cultivation.years_to_next_realm_recent(c, data, today)
+		if recent >= 0.0 and recent < need:
+			need = recent
+	if need < 0.0 or need <= float(Cultivation.years_left(c, data)):
+		return ""
 	var next_name: String = data.realms[c.realm_index + 1].name
 	return "At this pace you die before %s: ~%d yrs needed, %d left" % [next_name, ceili(need), Cultivation.years_left(c, data)]
 
@@ -1273,8 +1280,8 @@ static func lifespan_pace_hint(c: CharacterData, data: GameData, density: float 
 ## realm within the years left; a lifespan art still to level; a lifespan manual a merchant within BEST_BUY_DAYS
 ## sells at a price the player can pay; a longevity pill in the bag. <= 84 chars.
 const LIFE_REMEDY_REGION_DAYS := 3
-static func lifespan_remedy(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}) -> String:
-	if region_id == "" or not data.regions.has(region_id) or lifespan_pace_hint(c, data, 1.0, region_id) == "":
+static func lifespan_remedy(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1) -> String:
+	if region_id == "" or not data.regions.has(region_id) or lifespan_pace_hint(c, data, 1.0, region_id, today) == "":
 		return ""
 	var line := _remedy_region(c, data, region_id)
 	if line == "":
@@ -1431,10 +1438,10 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var years := Cultivation.years_left(c, data)
 	if years <= LIFESPAN_WARNING_YEARS:
 		out.append("Only %d %s of life remain. Break through to a higher realm or find a longevity treasure." % [years, "year" if years == 1 else "years"])
-	var pace := lifespan_pace_hint(c, data, density, region_id)
+	var pace := lifespan_pace_hint(c, data, density, region_id, today)
 	if pace != "":
 		out.append(pace)
-		var remedy := lifespan_remedy(c, data, region_id, flags)  # LIFE-005
+		var remedy := lifespan_remedy(c, data, region_id, flags, today)  # LIFE-005
 		if remedy != "":
 			out.append(remedy)
 	if Injuries.has_any(c):

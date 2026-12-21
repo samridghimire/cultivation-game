@@ -684,3 +684,27 @@ func test_days_to_next_stage_recent() -> void:
 	c.stage = data().realms[c.realm_index].stage_count() - 1
 	c.qi = Cultivation.qi_required(c, data())
 	assert_eq(Cultivation.days_to_next_stage_recent(c, data(), 160), -1, "bottleneck")
+
+
+## SIM-257: the warning uses the recent real pace (like the sheet's line), so a slow nominal rate no longer cries wolf.
+func test_lifespan_warning_uses_recent_pace_like_the_sheet() -> void:
+	var d := data()
+	var c := new_character()
+	c.realm_index = 2
+	c.stage = 0
+	c.spiritual_roots = {"fire": 20, "water": 20, "wood": 20, "metal": 20, "earth": 20}
+	c.age_days = 18 * Calendar.DAYS_PER_YEAR
+	var nominal := Cultivation.years_to_next_realm(c, d)
+	assert_true(nominal > float(Cultivation.years_left(c, d)), "nominal pace is too slow")
+	assert_true(Guidance.lifespan_pace_hint(c, d).begins_with("At this pace"))
+	# 60 days ago the player had 0 qi earned; since then a fast real pace.
+	c.qi_pace_marks = [[0, 0.0]]
+	c.qi_earned_total = Cultivation.qi_to_next_realm(c, d) / 10.0 * 60.0 / Calendar.DAYS_PER_YEAR * 1.0
+	var recent := Cultivation.years_to_next_realm_recent(c, d, 60)
+	assert_true(recent >= 0.0 and recent < float(Cultivation.years_left(c, d)), "recent %f" % recent)
+	assert_eq(Guidance.lifespan_pace_hint(c, d, 1.0, "", 60), "")
+	assert_eq(Guidance.lifespan_remedy(c, d, "qingshi_village", {}, 60), "")
+	# Truly too few years left: still warns at the recent pace.
+	c.age_days = (Cultivation.lifespan_years(c, d) - 1) * Calendar.DAYS_PER_YEAR
+	var line := Guidance.lifespan_pace_hint(c, d, 1.0, "", 60)
+	assert_true(line.begins_with("At this pace you die before"), line)
