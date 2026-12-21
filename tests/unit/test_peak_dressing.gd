@@ -65,3 +65,8 @@ func test_ledge_in_arrival_view_clear_of_places() -> void:
 	assert_true(inside >= 1, "a ledge segment is in the arrival view")
 	assert_true((a["cascades"] as Array).size() >= 1, "the stream has cascades")
 	assert_true((a["boulders"] as Array).size() >= 1, "boulders at the ledge foot")
+
+
+## GFX-476: with terrace landmarks the free-standing stairs are gone (the terrace draws its own stair gaps).
+func test_no_loose_stairs_in_a_terraced_region() -> void:
+	assert_true((PeakDressing.layout(_azure())["stairs"] as Array).is_empty(), "no stair piece stands alone on Azure Peak")

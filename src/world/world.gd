@@ -3214,10 +3214,11 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 	var face_h := float(lm.get("face_h", 32))
 	var top := Rect2(r.position, Vector2(r.size.x, r.size.y - face_h))
 	var snowy := Scenery.is_snowy(_season) and not bool(_region.get("map", {}).get("no_snow", false))
-	draw_rect(top, Color(0.96, 0.98, 0.9, 0.16 if snowy else 0.09))
-	draw_rect(Rect2(top.position, Vector2(top.size.x, 2.0)), Color(1, 1, 1, 0.22))
-	draw_rect(Rect2(top.position, Vector2(2.0, top.size.y)), Color(1, 1, 1, 0.12))
-	draw_rect(Rect2(top.end.x - 2.0, top.position.y, 2.0, top.size.y), Color(0, 0, 0, 0.08))
+	draw_rect(top, Color(0.96, 0.98, 0.9, 0.24 if snowy else 0.16))  # GFX-476: a clearer plateau top
+	draw_rect(Rect2(top.position, Vector2(top.size.x, 2.0)), Color(1, 1, 1, 0.3))
+	draw_rect(Rect2(top.position, Vector2(2.0, top.size.y)), Color(1, 1, 1, 0.2))
+	draw_rect(Rect2(top.end.x - 2.0, top.position.y, 2.0, top.size.y), Color(0, 0, 0, 0.12))
+	draw_rect(Rect2(top.position.x, top.end.y - 2.0, top.size.x, 2.0), Color(1, 1, 1, 0.55))  # the bright front lip, over the face's top edge
 	var face := Rect2(r.position.x, top.end.y, r.size.x, face_h)
 	var tex := Sprites.for_place("cliff_block", str(_region.get("id", "")), _season)
 	if tex == null:
@@ -3230,13 +3231,14 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 		var x := face.position.x
 		while x < face.end.x - 0.5:
 			var w := minf(tw, face.end.x - x)
-			draw_texture_rect_region(tex, Rect2(x, face.position.y, w, lip), Rect2(0, 0, w, lip), Color(0.74, 0.78, 0.86))
+			draw_texture_rect_region(tex, Rect2(x, face.position.y, w, lip), Rect2(0, 0, w, lip), Color(0.95, 0.97, 1.0))
 			var y := face.position.y + lip
-			while y < face.position.y + lip + body - 0.5:
-				var h := minf(tex.get_size().y - lip - foot, face.position.y + lip + body - y)
-				draw_texture_rect_region(tex, Rect2(x, y, w, h), Rect2(0, lip, w, h), Color(0.74, 0.78, 0.86))
+			var tile_h := tex.get_size().y - lip - foot
+			while tile_h > 0.5 and y < face.position.y + lip + body - 0.5:  # GFX-476: a tile shorter than lip + foot would never advance
+				var h := minf(tile_h, face.position.y + lip + body - y)
+				draw_texture_rect_region(tex, Rect2(x, y, w, h), Rect2(0, lip, w, h), Color(0.58, 0.62, 0.72))
 				y += h
-			draw_texture_rect_region(tex, Rect2(x, face.end.y - foot, w, foot), Rect2(0, tex.get_size().y - foot, w, foot), Color(0.74, 0.78, 0.86))
+			draw_texture_rect_region(tex, Rect2(x, face.end.y - foot, w, foot), Rect2(0, tex.get_size().y - foot, w, foot), Color(0.58, 0.62, 0.72))
 			x += w
 		if snowy:
 			draw_rect(Rect2(face.position.x, face.position.y, face.size.x, 3.0), Color(0.95, 0.98, 1.0, 0.85))

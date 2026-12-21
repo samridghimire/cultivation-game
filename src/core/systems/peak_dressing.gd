@@ -91,6 +91,11 @@ static func layout(region: Dictionary) -> Dictionary:
 		if _fits(r, bounds, forbid, taken):
 			out["terraces"].append(r)
 			taken.append(r.grow(16.0))
+	# GFX-476: a free-standing stair touches no cliff; a region with `terrace` landmarks gets its stair gaps from them instead.
+	for lm: Dictionary in region.get("map", {}).get("landmarks", []):
+		if String(lm.get("kind", "")) == "terrace":
+			(out["stairs"] as Array).clear()
+			break
 	# Wind-bent pines in small clusters, all leaning the same way per cluster.
 	for ci in PINE_CLUSTERS:
 		for attempt in 60:
