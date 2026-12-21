@@ -510,3 +510,19 @@ func test_outskirts_footprint_clear_of_stalls() -> void:
 	assert_true(out.size != Vector2.ZERO, "Outskirts found")
 	for s: Rect2 in stalls:
 		assert_false(out.intersects(s), "Outskirts overlaps a stall")
+
+
+## WU-768: the Night Market Stall's counter ends well above the Envoy Hall's roof, so each plate keeps to its own building.
+func test_night_market_stall_clear_of_envoy_hall() -> void:
+	var gd: GameData = (Engine.get_main_loop() as SceneTree).root.get_node("GameState").data
+	var stall := Rect2()
+	var hall := Rect2()
+	for p: Dictionary in gd.regions["fallen_star_market"]["places"]:
+		var r := Rect2(Vector2(p["pos"][0], p["pos"][1]) - Vector2(p["size"][0], p["size"][1]) / 2.0, Vector2(p["size"][0], p["size"][1]))
+		if p.get("display_name", "") == "Night Market Stall":
+			stall = r
+		elif p.get("display_name", "") == "Sect Envoy Hall":
+			hall = r
+	assert_true(stall.size != Vector2.ZERO and hall.size != Vector2.ZERO, "both found")
+	assert_true(hall.position.y - stall.end.y >= 40.0, "40 px for the stall plate between counter and hall roof")
+	assert_true(absf(stall.get_center().x - hall.get_center().x) <= 40.0, "stall stands over its hall's centre")
