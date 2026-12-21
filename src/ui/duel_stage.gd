@@ -655,10 +655,21 @@ func _zoom_of(who: int, tex: Texture2D, generated: bool) -> float:
 			var mult := _foe_zoom / BEAST_BASE_ZOOM
 			var target := PERSON_DRAW_H * mult * float(sheet.get("height", BEAST_DEFAULT_HEIGHT))
 			return _fit_zoom(target, used_height(tex), float(tex.get_height()))
-		return _foe_zoom if generated else float(Sprites.scale()) * 2.0
+		if generated:
+			return clamp_to_headroom(_foe_zoom, float(tex.get_height()), size.y if size.y > 0.0 else STAGE_HEIGHT)
+		return float(Sprites.scale()) * 2.0
 	if generated:
 		return person_zoom(3.0, float(tex.get_height()), size.y if size.y > 0.0 else STAGE_HEIGHT)
 	return _fit_zoom(PERSON_DRAW_H, used_height(tex), float(tex.get_height()))
+
+
+## GFX-477: `zoom` limited so a figure `tex_h` texture rows tall stays under the stage top (feet line minus a 6 px margin);
+## width scales with it. A figure that already fits is unchanged.
+static func clamp_to_headroom(zoom: float, tex_h: float, stage_h: float = STAGE_HEIGHT) -> float:
+	var room := stage_h - FEET_INSET - 6.0
+	if tex_h * zoom <= room:
+		return zoom
+	return maxf(room / maxf(tex_h, 1.0), 0.1)
 
 
 ## GFX-324: a pack beast frame is drawn as tall as the generated beast (BEAST_SIZE rows) it replaces would be.

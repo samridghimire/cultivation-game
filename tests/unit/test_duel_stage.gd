@@ -840,3 +840,12 @@ func test_hills_rock_scales() -> void:  # GFX-464
 			assert_true(sc.count(1.0) <= 2, "at most two big rocks")
 			for i in range(1, n):
 				assert_true(sc[i] != sc[i - 1], "no two neighbours the same size")
+
+
+func test_giant_beast_clamped_to_headroom() -> void:
+	var tex_h := float(PixelFigure.BEAST_SIZE.y)
+	var big := DuelStage.beast_zoom("cloud_devouring_condor", "nascent_soul") * DuelStage.stage_size_rule("cloud_devouring_condor", ["beast"], 2.5)
+	var z := DuelStage.clamp_to_headroom(big, tex_h)
+	assert_true(tex_h * z <= DuelStage.STAGE_HEIGHT - DuelStage.FEET_INSET - 6.0 + 0.001, "giant fits the headroom")
+	var boar := DuelStage.beast_zoom("wild_boar", "qi_refining") * DuelStage.stage_size_rule("wild_boar", ["beast"])
+	assert_eq(DuelStage.clamp_to_headroom(boar, tex_h), boar)
