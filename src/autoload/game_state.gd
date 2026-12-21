@@ -5821,9 +5821,12 @@ func _post_reminders() -> void:
 			tomorrow = {}
 		else:
 			_forecast_seen[fkey] = today
-	var reminders := VillageCalendar.reminders(data, npcs, npc_favor, world_events, current_region, today, player, world_flags, tomorrow, _market_seen)
+	var reminders := VillageCalendar.reminders(data, npcs, npc_favor, world_events, current_region, today, player, world_flags, tomorrow, _market_seen, true)
 	for e in VillageCalendar.dawn_lines(VillageCalendar.mark_lines(player, today), omen_line, reminders):  # LOG-001
 		EventBus.post(String(e["text"]), String(e["category"]), "", true)
+	var market_today := VillageCalendar.market_today_log_line(data, current_region, today, player)  # SIM-252
+	if market_today != "":
+		EventBus.post(market_today, "world", "", true)
 
 
 ## Folds the posts made during a 5+ day action into last_digest (DAY-001).

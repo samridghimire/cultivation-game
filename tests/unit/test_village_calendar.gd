@@ -607,3 +607,17 @@ func test_market_reminder_once_per_window() -> void:
 		seen[k] = 8 - Almanac.FORECAST_WINDOW - 1
 	var again := VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", 8, null, {}, {}, seen)
 	assert_true(again[0].begins_with("Tomorrow: market day at "), "after the window it is logged again")
+
+
+## SIM-252: the log hears of a market only on the day itself, in its region, with something to trade; the card keeps the eve.
+func test_market_log_line_only_on_the_day_with_goods() -> void:
+	var c := _calendar_player()
+	c.inventory.clear()
+	c.inventory["spirit_stone"] = 500
+	var card := VillageCalendar.reminders(data(), {}, {}, [], "qingshi_village", 8, c)
+	assert_true(card[0].begins_with("Tomorrow: market day at "), "the card keeps the eve line")
+	assert_eq(VillageCalendar.market_today_log_line(data(), "qingshi_village", 8, c), "", "not on the eve")
+	assert_true(VillageCalendar.market_today_log_line(data(), "qingshi_village", 9, c).begins_with("Market day today at "))
+	assert_eq(VillageCalendar.market_today_log_line(data(), "misty_forest", 9, c), "", "not in another region")
+	c.inventory.clear()
+	assert_eq(VillageCalendar.market_today_log_line(data(), "qingshi_village", 9, c), "", "nothing to trade")

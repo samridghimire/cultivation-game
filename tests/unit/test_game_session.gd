@@ -3335,11 +3335,18 @@ func test_tomorrow_reminder_posted_once() -> void:
 	var before := EventBus.history.size()
 	gs.player.add_item("spirit_stone", 500)  # SIM-219: the market reminder needs something to buy with
 	gs._pass_time(4)  # now total day 8: market tomorrow
-	var n := 0
+	var eve := 0
 	for i in range(before, EventBus.history.size()):
 		if String(EventBus.history[i]["text"]).begins_with("Tomorrow: market day"):
+			eve += 1
+	assert_eq(eve, 0, "SIM-252: the log has no eve-of market line")
+	before = EventBus.history.size()
+	gs._pass_time(1)  # day 9: the market itself
+	var n := 0
+	for i in range(before, EventBus.history.size()):
+		if String(EventBus.history[i]["text"]).begins_with("Market day today at"):
 			n += 1
-	assert_eq(n, 1)
+	assert_eq(n, 1, "SIM-252: one 'Market day today' line on the day")
 
 
 ## GOAL-007: one forage in Qingshi advances the newcomer ladder.
