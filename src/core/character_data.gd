@@ -509,6 +509,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 			c.sect["reported"] = bool(s["reported"])
 		if s.has("duty_grace"):
 			c.sect["duty_grace"] = bool(s["duty_grace"])
+		if s.has("lecture_gift_taken"):  # QA-293: was dropped on load, so the first-lecture gift could be taken again
+			c.sect["lecture_gift_taken"] = bool(s["lecture_gift_taken"])
+		if s.has("trial_losses"):  # QA-293: the lessons from lost promotion trials
+			c.sect["trial_losses"] = int(s["trial_losses"])
 	c.inventory = _int_values(d.get("inventory", {}))
 	c.injuries = _int_values(d.get("injuries", {}))
 	var equipped: Dictionary = d.get("equipment", {})
