@@ -2060,7 +2060,10 @@ func test_sect_method_ahead_hint() -> void:
 	var rank_name: String = d.sects["azure_cloud_sect"].rank_name(1)
 	var want := "At Rank 1 (%s) the treasury hands out the Azure Cloud Heart Sutra (qi x%s, yours x1.0) for 700 contribution." % [rank_name, rate]
 	assert_eq(Guidance.sect_method_ahead_hint(c, d), want)
-	assert_true(Guidance.hints(c, d, 1.0, 20).has(want))
+	assert_false(Guidance.hints(c, d, 1.0, 20).has(want), "SIM-261: 100 of 700 contribution: journal only")
+	assert_eq(Guidance.sect_method_ahead_hint(c, d), want, "the journal text stays")
+	var half := _method_member(0, 350, "")
+	assert_true(Guidance.hints(half, d, 1.0, 20).has(want), "SIM-261: half the cost held: on the card")
 	# rank 1 with the balance: the offer speaks instead
 	var r1 := _method_member(1, 2000, "foundation_establishment_pill")
 	assert_true(Guidance.sect_method_ahead(r1, d).is_empty())
@@ -2075,7 +2078,7 @@ func test_sect_method_ahead_hint() -> void:
 	assert_eq(Guidance.sect_method_ahead_hint(CharacterData.new(), d), "")
 	# one line names the manual
 	var n := 0
-	for line in Guidance.hints(c, d, 1.0, 20):
+	for line in Guidance.hints(half, d, 1.0, 20):
 		if line.contains("Azure Cloud Heart Sutra"):
 			n += 1
 	assert_true(n <= 1)
@@ -10493,6 +10496,7 @@ func test_rank_teasers_wait_until_the_rank_is_near() -> void:  # SIM-240
 	var d := GameData.load_from_dir()
 	var c := _training_member(d, 0)
 	var day := _training_day(d)
+	c.sect["contribution"] = 400  # SIM-261: the card teaser needs half the cost
 	var want := Guidance.sect_method_ahead_hint(c, d)
 	assert_true(want != "", "the treasury teaser exists")
 	assert_false(Guidance.hints(c, d, 1.0, 30, {}, {}, "azure_peak", day).has(want), "200 days to the contest: not on the card")

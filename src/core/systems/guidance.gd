@@ -1529,7 +1529,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.append(year_end_line)
 	var thin := thin_defence_hint(c, data, region_id, flags)
 	var method_offer := sect_method_hint(c, data)
-	var method_ahead := sect_method_ahead_hint(c, data) if method_offer == "" and _next_rank_near(c, data, flags, today) else ""  # SIM-205; SIM-240: far-off teasers stay in the journal
+	var method_ahead := sect_method_ahead_hint(c, data) if method_offer == "" and _next_rank_near(c, data, flags, today) and _method_ahead_in_reach(c, data) else ""  # SIM-205; SIM-240/SIM-261: far-off teasers stay in the journal
 	# GUIDE-196: a claimable method that nearly doubles qi leads the thin-defence line.
 	var method_leads := method_offer != "" and _method_offer_leads(c, data)
 	if method_leads:
@@ -2656,6 +2656,12 @@ static func _next_rank_near(c: CharacterData, data: GameData, flags: Dictionary,
 		var m: Dictionary = data.sect_missions[id]
 		rate = maxf(rate, float(m.get("contribution", 0)) / float(maxi(int(m.get("days", 1)), 1)))
 	return rate > 0.0 and ceili(float(need) / (rate * 0.5)) <= RANK_TEASER_DAYS  # half the best mission pay: travel and duty days
+
+
+## SIM-261: the treasury teaser shows on the card only once the member holds at least half the manual's contribution cost.
+static func _method_ahead_in_reach(c: CharacterData, data: GameData) -> bool:
+	var a := sect_method_ahead(c, data)
+	return not a.is_empty() and int(c.sect.get("contribution", 0)) * 2 >= int(a["cost"])
 
 
 ## SIM-205: "At Rank 1 (Inner Disciple) the treasury hands out the Azure Cloud Heart Sutra (qi x1.3, yours x1.0) for 700 contribution."
