@@ -1,7 +1,50 @@
 # Changelog archive
 
-Entries before 2026-11-21, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-11-22, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-21 [GFX-230] The marsh, ridge and Azure Peak starts look fuller: more trees, flowers and grass where the ground was bare.
+- 2026-11-21 [C-410] Seven villagers of the forest, marsh and market have their own friend scenes at the Friend and Close friend tiers.
+- 2026-11-21 [C-409] A pedlar on Azure Peak sells a cheap Iron Fist manual, so an Azure Peak start learns a first style in its first week.
+- 2026-11-21 [WU-588] The People page says what to do next with each person: tea, a hand to lend, what they like, the next tier.
+- 2026-11-21 [WU-590] Place labels keep clear of villagers' and your own figure, not only their names.
+- 2026-11-21 [GUIDE-283] Short hints never cut an item or a villager's name in half.
+- 2026-11-21 [WU-589] Elder Mo and Hunter Ma now show hearts and a banner when your friendship grows a tier.
+- 2026-11-21 [FOLK-039] The test player measures how often a Sworn friend is reached (never yet: gifts and tea stop short).
+- 2026-11-21 [GFX-229] Villagers' work props are drawn larger, readable from across the square.
+- 2026-11-21 [PERF-029] Fight odds are remembered by your actual combat strength, so hints re-rate fights less often.
+- 2026-11-21 [WU-587] A villager's name is never hidden under a place label: the place label moves or fades.
+- 2026-11-21 [GUIDE-282] The test player traces how long a first friend takes (the weekly lend is the limit).
+- 2026-11-21 [GUIDE-281] The Myriad Peaks Ridge pedlar sells a cheap Iron Fist manual, so a ridge start learns a first style in its first week.
+- 2026-11-21 [GFX-228] Tea is taken seated: both of you on cushions at a low table with two cups.
+- 2026-11-21 [GFX-227] A friendship tier-up shows big pixel hearts rising over the villager and a "<name>: <tier>" banner.
+- 2026-11-21 [C-408] Every named villager in the six start regions has something to teach at the second and third friendship tiers.
+- 2026-11-21 [FOLK-038] Favor messages with elders, children and married villagers name the next friendship tier, not courtship.
+- 2026-11-21 [WU-586] A test makes sure the Next steps card never shows a half-cut line.
+- 2026-11-21 [PERF-018] Settings, Help and Load screens are built when first opened, so travel is a little quicker.
+- 2026-11-21 [PERF-025] Labels spread out a little faster in crowded villages.
+- 2026-11-21 [GFX-226] Sharing tea shows a "Tea with ..." card, the two of you beside a low table with a steaming cup.
+- 2026-11-21 [PERF-028] Fight odds are re-rated less often while a buff or injury ticks down (a first step to cheaper hints).
+- 2026-11-21 [SIM-023] The test player measures the first hour in every start region.
+- 2026-11-21 [WU-585] Lending a hand in any start region puts you on open ground beside the villager, with the card out of the way.
+- 2026-11-21 [GFX-225] When a villager becomes a closer friend, hearts rise over them and their new heart pip flashes.
+- 2026-11-21 [FOLK-037] Once a villager is your Friend you can share tea at their home once a week to grow closer.
+- 2026-11-21 [GUIDE-279] Until you win your first fight, the easy fight comes first in Next steps.
+- 2026-11-21 [QA-241] Villagers' daily lives no longer depend on how many other villagers exist; tests no longer leak into each other.
+- 2026-11-21 [GFX-224] Villagers' work reads at a glance: a chopping stump and logs, furrows, a broom's dust, a reading table.
+- 2026-11-21 [C-355] The Creation Artifact has three dry remarks for each moment it whispers.
+- 2026-11-21 [GFX-223] Boulders have a firmer shadow and a lit top edge.
+- 2026-11-21 [QA-239] Adding a new villager no longer changes other villagers' spiritual roots in an existing world seed.
+- 2026-11-21 [WU-584] Fight odds use one word everywhere: "Easy for you, 99%" in menus, the threat rank labelled as "threat".
+- 2026-11-21 [GUIDE-278] Once you have a Friend, the hints show which gift brings you closer and where to buy it.
+- 2026-11-21 [SIM-022] The test player measures where the first three years go (cultivating, chores, travel, fights).
+- 2026-11-21 [PERF-027] The long test sim shows where its time goes (the Next-steps hints are most of it).
+- 2026-11-21 [C-404] Villagers thank you in their own words when you lend them a hand.
+- 2026-11-21 [GFX-222] Caves, reed beds and ruins have stone, mud and dusty floors in their explore pictures.
+- 2026-11-21 [WU-583] A villager's name, heart pips and quest marker sit in one tidy row and never overlap.
+- 2026-11-21 [GUIDE-277] Goals you can't act on yet (a great beast before Foundation, a far-off easy fight) step aside for ones you can.
+- 2026-11-21 [C-401] Character creation tells you what your strongest element is good at.
+- 2026-11-21 [FOLK-036] The "Make a friend" hint shows up early and carries on until you have a real Friend.
+- 2026-11-21 [GFX-221] Lending a hand shows you working beside the villager under a "Helping ..." card.
 - 2026-11-20 [WU-582] Explore menus open with a picture of the place you're about to search.
 - 2026-11-20 [C-403] More villagers are busy at their work in every start region.
 - 2026-11-20 [SIM-021] The test player follows the "Make a friend" hint (first acquaintance in about 6 weeks instead of 11 months).

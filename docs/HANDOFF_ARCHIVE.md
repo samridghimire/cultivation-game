@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-20 13:10
+- 10 landed since 07:10 (GFX-468, SIM-219, C-530, SIM-231, WU-750, WU-752, SIM-222, SIM-228, C-531, WU-749). Reviewer
+  last at 42018461, nothing to fix. Claimed at run time: SIM-229 (second claim 12:05), GFX-469, GFX-470.
+- SIM-228: the outer contest final is the same-sect rival, 0-8 in 100, so rank 1 stalls; new DESIGN question
+  "(SIM-228) The sect rival as the contest final", SIM-233 blocked on it. SIM-222's numbers added to RIVAL-019.
+- SIM-219 did not cut log noise (fish 0.73/month): SIM-232 widens the forecast window to 14 days. SIM-236 checks balance
+  after SIM-229/232.
+- Planner shots (Summer, first_hour): sheet pace "~1 year" vs HUD "~90 days" (SIM-237, docs/specs/SIM-237.md); label
+  under the Next-steps card after joining (WU-755); boar half the player's size on the fight stage (GFX-472). Content:
+  C-532/C-533/C-522/C-534 list every Foundation-to-Nascent foe still lacking defeat_lines/strike_verbs by id.
+- QA's six tasks are old owed-shot lists; no QA worker has taken one lately. Consider pruning them next run.
+
 ## Planner 2026-12-20 07:10
 - 9 landed since 01:10 (C-345, SIM-220, SIM-225, SIM-227, C-528, C-529, WU-751, GFX-467, SIM-226). Reviewer last at
   c05f4b48: fixed SIM-227's rank-0 line (rank 1 is won only at the outer contest), so rank 0 at Foundation is SIM-228's

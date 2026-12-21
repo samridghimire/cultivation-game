@@ -3,9 +3,20 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-20 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-21 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-220 | systems | Sim: curing a qi deviation is not a failed try; seed 9 (practise) reaches Foundation day 880 (was never). Pill nudge -> SIM-229. |
+| C-345 | content | Storm-Crowned Ram Elder: a Core Formation great beast ends Myriad Peaks Ridge's trail (54% for a typical Core Early player). |
+| WU-747 | world-ui | Treasury's locked next-rank rows read "Name (cost) - Rank N"; rank name and rates in the detail pane. Promoted card left open in shots -> WU-750. |
+| SIM-224 | systems | Short forms 'Claim: <Manual> (700)' etc.; the hints player claims the method offer (seed 6 rate 1.00 -> 1.90). Balance -> SIM-226. |
+| SIM-223 | systems | `Guidance.armour_saving_line`: short by N, with the best local earning step. Sim policy + armour re-run -> SIM-225. |
+| QA-286 | world-ui | Every sect arrival in every season shot (docs/QA-286_shots.md). Five label overlaps -> WU-749. |
+| GFX-464 | world-ui | Outskirts card rocks grounded, two sizes, foot shadow (`hills_rock_scales`). |
+| WU-748 | world-ui | Only the interact target (else the nearest person) shows the realm suffix on its plate. Planner shot fine. |
+| SIM-221 | systems | Balance check: moved sections explained (SIM-218, SIM-216 text); SIM-215's combat drift was a mistaken diff. Classifier -> SIM-225. |
+| C-527 | content | `defeat_lines` for ten Core Formation foes. Balance -> SIM-226. |
+| C-526 | content | `defeat_lines` for ten Foundation foes. Balance -> SIM-226. |
 | QA-288 | qa | Dropped by the planner 2026-12-20 19:10: an owed-shot list from 2026-12-18/19, superseded by later planner and worker shots (fresh list: QA-292). |
 | QA-289 | qa | Dropped by the planner 2026-12-20 19:10: an owed-shot list from 2026-12-18/19, superseded by later planner and worker shots (fresh list: QA-292). |
 | QA-290 | qa | Dropped by the planner 2026-12-20 19:10: an owed-shot list from 2026-12-18/19, superseded by later planner and worker shots (fresh list: QA-292). |
