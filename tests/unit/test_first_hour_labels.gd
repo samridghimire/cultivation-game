@@ -493,3 +493,20 @@ func test_goal_foe_marks_the_road_toward_the_foe_region() -> void:
 	var arrival := Guidance.hinted_region(d, there, foe_region)
 	assert_true(arrival != foe_region, "no road marker toward the region the player stands in")
 	road.free()
+
+
+## WU-759: Qingshi's Village Outskirts footprint never sits on a merchant's stall, so its plate and season diamond stay clear.
+func test_outskirts_footprint_clear_of_stalls() -> void:
+	var gd: GameData = (Engine.get_main_loop() as SceneTree).root.get_node("GameState").data
+	var places: Array = gd.regions["qingshi_village"]["places"]
+	var out := Rect2()
+	var stalls: Array[Rect2] = []
+	for p: Dictionary in places:
+		var r := Rect2(Vector2(p["pos"][0], p["pos"][1]) - Vector2(p["size"][0], p["size"][1]) / 2.0, Vector2(p["size"][0], p["size"][1]))
+		if p.get("display_name", "") == "Village Outskirts":
+			out = r
+		elif p.get("type", "") == "merchant":
+			stalls.append(r)
+	assert_true(out.size != Vector2.ZERO, "Outskirts found")
+	for s: Rect2 in stalls:
+		assert_false(out.intersects(s), "Outskirts overlaps a stall")
