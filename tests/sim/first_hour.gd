@@ -2524,6 +2524,60 @@ static func _note_missions(gs: Node, c: CharacterData) -> void:
 
 
 ## Takes one mission and logs its outcome. Missions need no travel (Sects.check_mission has no place rule).
+## SIM-255: the rank goal's note names a rank-1 delivery mission whose items the player lacks. Gather each missing item (forage
+## it where it grows in reach, else buy it from a merchant in reach if the purse allows), walk to the sect's home hall, and
+## return the mission id once it is doable ("" if the items can't be had: a hunt waiting on its season stays a no-action).
+const TIER_DELIVERY_REACH_DAYS := 12
+
+static func _gather_for_tier_delivery(gs: Node, c: CharacterData, done: Dictionary) -> String:
+	var data: GameData = gs.data
+	var pick := ""
+	for id: String in Sects.available_missions(c, data, gs.world_flags):
+		var m: Dictionary = data.sect_missions[id]
+		if int(m.get("min_rank", 0)) != 1 or data.realm_index_of(String(m.get("min_realm", "mortal"))) > c.realm_index:
+			continue
+		if String(m.get("enemy", "")) == "" and not m.get("requires", {}).get("items", {}).is_empty() and Sects.only_items_missing(c, data, id) and (pick == "" or id < pick):
+			pick = id
+	if pick == "":
+		return ""
+	var needed: Dictionary = data.sect_missions[pick]["requires"]["items"]
+	var home: String = gs.current_region
+	var regions: Array[String] = [home]
+	for rid: String in data.regions:
+		if rid != home:
+			regions.append(rid)
+	for item_id: String in needed:
+		for rid: String in regions:
+			if c.item_count(item_id) >= int(needed[item_id]) or not c.alive:
+				break
+			if rid != gs.current_region and Guidance.route_days(c, data, gs.current_region, rid) > TIER_DELIVERY_REACH_DAYS:
+				continue
+			var grows := false
+			for n: Dictionary in gs.forage_today(rid):
+				if String(n["item"]) == item_id:
+					grows = true
+			var price := Guidance.merchant_price(c, data, rid, item_id) if Guidance.merchant_selling(data, rid, item_id) != "" else 0
+			var short := int(needed[item_id]) - c.item_count(item_id)
+			if not grows and (price <= 0 or price * short > c.item_count("spirit_stone")):
+				continue
+			if rid != gs.current_region:
+				_walk_to(gs, c, rid)
+				if gs.current_region != rid:
+					break
+			if grows:
+				for n: Dictionary in gs.forage_here():
+					if String(n["item"]) == item_id and c.item_count(item_id) < int(needed[item_id]):
+						gs.pick_forage(int(n["slot"]))
+			if c.item_count(item_id) < int(needed[item_id]) and price > 0 and price * (int(needed[item_id]) - c.item_count(item_id)) <= c.item_count("spirit_stone"):
+				gs.buy_item(item_id, "", int(needed[item_id]) - c.item_count(item_id))
+	if not c.alive:
+		return ""
+	var hall := Sects.home_region(data, String(c.sect["id"]))
+	if hall != "" and gs.current_region != hall:
+		_walk_to(gs, c, hall)
+	return pick if c.alive and Sects.check_mission(c, data, pick, gs.world_flags) == "" else ""
+
+
 static func _take_one_mission(gs: Node, c: CharacterData, done: Dictionary, kinds: Dictionary, fair: Array[Dictionary], mission_id: String, today: int) -> void:
 	var lost_before := LifeStats.get_stat(c, "fights_lost")
 	var odds_before := _mission_odds(gs, c, mission_id)
@@ -4149,7 +4203,9 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				if int(gs.data.sect_missions[id].get("min_rank", 0)) >= 1 and Sects.check_mission(c, gs.data, id, gs.world_flags) == "":
 					best = id
 					break
-			# SIM-249: a note naming a delivery's items is acted on by buying/gathering them (not yet: stays unactionable).
+			# SIM-255: a note naming a delivery's items ('...needs 6 Marsh Cress') is acted on: gather or buy them, then take it.
+			if best == "":
+				best = _gather_for_tier_delivery(gs, c, done)
 		if best != "" and _mission_is_sane(gs, c, best, done, day):
 			var fair2: Array[Dictionary] = []
 			_take_one_mission(gs, c, done, kinds, fair2, best, day)
