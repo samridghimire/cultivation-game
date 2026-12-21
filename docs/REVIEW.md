@@ -3,27 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 71a1413b
+Last reviewed commit: 29180264
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-20 (reviewer, 3rd run): reviewed 42018461..5b8d32a2 (SIM-222, SIM-228, C-531, WU-749, GFX-470, GFX-469,
-  SIM-229, SIM-232, WU-754, WU-755, SIM-237, C-532; [PLAN]/[REVIEW] skipped). Main green (5967 passed). No
-  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-470 uses the already-tracked Ninja Adventure
-  Monster/Spirit sheet, CC0); no SAVE_VERSION change.
-  - Checked: SIM-237's pace_text uses Calendar.format_rough like the HUD; the in-function `pace_text` local that would
-    shadow the new static is gone; the "cultivating at" branch's yr-abbreviation leaves months/days alone.
-    SIM-232's _market_seen is reset on new session and load (not saved, like _forecast_seen); the calendar still
-    lists every market. WU-755's re-spread trigger compares occupied_rects each frame; the banner fades via modulate
-    (rect fixed), so it does not re-spread every frame; _spread_on_screen always refreshes _hud_sig.
-    WU-749 adds label_bands to relief forbid and gate keep-outs to forage. GFX-470 falls back to the generated figure
-    when the sheet is missing. SIM-222/228/229 are sim/test-only. C-531/C-532 are text, validated by GameData.
-  - Notes (not filed): GFX-469 loosened test_scenery's jetty-to-land-end distance 24 -> 40 px to fit the moved jetty.
-    SIM-232's market key is the entry text, which carries a regular's wanted phrase, so a regular can see the same
-    stall twice in 14 days when the wanted item changes. A 1-year pace now reads "~12 months" (format_rough, same as
-    the HUD). WU-755's _hud_world_rects go stale between spreads while the camera walks (5 spreads/s). WU-749 and
-    WU-755 left shots unopened (in their Follow-ups). SIM-232's log-noise target (<= 0.4) is still not met.
-    GFX renders not re-viewed by me.
-  - Fixed/Filed: nothing.
 - 2026-12-20 (reviewer, 4th run): reviewed 5b8d32a2..de84f596 (SIM-235, SIM-230, GFX-472, SIM-236, C-535, SIM-238,
   SIM-240, GFX-475, GFX-473; [PLAN]/[REVIEW] skipped). Main green (5976 passed). No BACKLOG/CHANGELOG edits by workers; no new binary
   assets (GFX-473 reuses the tracked TilesetRelief cliff tile); no SAVE_VERSION change.
@@ -90,4 +72,20 @@ Last reviewed commit: 71a1413b
     is used only by a test. QA-298's resolve test only asserts `r is Dictionary` (a crash smoke test). QA-296 sets
     c.fishing_xp = 0 twice (harmless). SIM-252/SIM-257 log-noise and hints-only checks are deferred to SIM-254; SIM-255
     was not run in a sim either. GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.
+- 2026-12-21 (reviewer, 4th run): reviewed 71a1413b..29180264 (WU-766, SIM-258, C-539, WU-765, SIM-253, WU-767, WU-768,
+  C-540, SIM-259, WU-770, WU-769, SIM-261; [PLAN]/[REVIEW] skipped). Main green (6012 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-767's drop_mission_board only fires when the compact line overflows two rows and keeps the ": <note>"
+    (test covers both sects, home and away). SIM-259's art-lag line stays <= 140 chars and its short form keeps the
+    action; the "Techniques screen" it names exists. SIM-261 gates only the card (journal text unchanged, tested).
+    WU-766/WU-769: label_covered is reset each spread, so the new fade passes don't stick; the goal's person never
+    loses the plate-vs-plate fade. WU-765's ingredient rows index ingredient_lines in the recipe's dict order (same
+    loop). WU-770 keeps the full label in meta/tooltip; rows stay Buttons (gamepad focus unchanged). C-539/C-540 are
+    validated encounter data.
+  - Notes (not filed): away from the hall, WU-767's fallback also drops the travel "(in Azure Peak (2d))" part.
+    WU-769's _fade_overlapping_plates has no direct unit test (covered by the re-pinned golden hash and the seasonal
+    overlap scan). WU-766's crowd test leaks its 5 NPC nodes if an assertion fails. _pin_person_labels' fallback can
+    fade the goal person's plate (only with no spot off every body). Sim-only changes (SIM-253/258/259) not run.
+    GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.

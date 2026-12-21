@@ -3718,3 +3718,21 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     (<= 0.4) is not met; SIM-226 reports an unexplained Foundation regression (SIM-229 is filed for it). WU-751/WU-752
     owe a mission_board shot (WU-750 added the shot case). GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-20 (reviewer, 3rd run): reviewed 42018461..5b8d32a2 (SIM-222, SIM-228, C-531, WU-749, GFX-470, GFX-469,
+  SIM-229, SIM-232, WU-754, WU-755, SIM-237, C-532; [PLAN]/[REVIEW] skipped). Main green (5967 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-470 uses the already-tracked Ninja Adventure
+  Monster/Spirit sheet, CC0); no SAVE_VERSION change.
+  - Checked: SIM-237's pace_text uses Calendar.format_rough like the HUD; the in-function `pace_text` local that would
+    shadow the new static is gone; the "cultivating at" branch's yr-abbreviation leaves months/days alone.
+    SIM-232's _market_seen is reset on new session and load (not saved, like _forecast_seen); the calendar still
+    lists every market. WU-755's re-spread trigger compares occupied_rects each frame; the banner fades via modulate
+    (rect fixed), so it does not re-spread every frame; _spread_on_screen always refreshes _hud_sig.
+    WU-749 adds label_bands to relief forbid and gate keep-outs to forage. GFX-470 falls back to the generated figure
+    when the sheet is missing. SIM-222/228/229 are sim/test-only. C-531/C-532 are text, validated by GameData.
+  - Notes (not filed): GFX-469 loosened test_scenery's jetty-to-land-end distance 24 -> 40 px to fit the moved jetty.
+    SIM-232's market key is the entry text, which carries a regular's wanted phrase, so a regular can see the same
+    stall twice in 14 days when the wanted item changes. A 1-year pace now reads "~12 months" (format_rough, same as
+    the HUD). WU-755's _hud_world_rects go stale between spreads while the camera walks (5 spreads/s). WU-749 and
+    WU-755 left shots unopened (in their Follow-ups). SIM-232's log-noise target (<= 0.4) is still not met.
+    GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.
