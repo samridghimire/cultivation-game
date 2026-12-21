@@ -428,7 +428,7 @@ func test_azure_peak_winter_home_line_names_the_item() -> void:
 	c.season_tasks = {}
 	var day := 0
 	for d in range(0, 400):
-		if SeasonTasks.season_name(d).to_lower() == "winter" and Calendar.days_left_in_season(d) > 50:
+		if SeasonTasks.season_name(d).to_lower() == "winter" and Calendar.days_left_in_season(d) == Guidance.SEASON_CALL_DAYS:  # SIM-244: the far call shows in the last 20 days
 			day = d
 			break
 	var line := Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", day)
@@ -461,3 +461,23 @@ func test_short_friend_lines_fit_with_the_figure() -> void:
 		var s := Guidance.short_hint(line, gs.data)
 		assert_true(s.length() <= Guidance.SHORT_HINT_CHARS, "%d: %s" % [s.length(), s])
 		assert_true(s.ends_with("/160") or s.ends_with("/140"), s)
+
+
+## SIM-244: the far first-year season call waits: 60 days left, Azure Peak, something to do here -> no call;
+## the last 20 days -> the call; and the journal still lists the task.
+func test_far_season_call_waits_until_it_matters() -> void:
+	var c := _start()
+	var gs := _gs()
+	c.seasons_completed.clear()
+	c.season_tasks = {}
+	var early := 0
+	var late := 0
+	for d in range(0, 400):
+		if SeasonTasks.season_name(d).to_lower() == "winter" and Calendar.days_left_in_season(d) == 60:
+			early = d
+			late = d + 60 - Guidance.SEASON_CALL_DAYS
+			break
+	assert_true(Guidance.has_in_region_step(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", early), "something to do in Azure Peak")
+	assert_eq(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", early), "", "60 days left: no call")
+	assert_true(Guidance.home_call_hint(c, gs.data, gs.npcs, gs.world_flags, "azure_peak", late).begins_with("Home to Qingshi"), "20 days left: the call")
+	assert_false(SeasonTasks.tasks_for(gs.data, early).is_empty(), "the journal still lists the season task")

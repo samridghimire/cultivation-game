@@ -70,7 +70,10 @@ func test_season_line_hidden_late_in_season() -> void:
 
 func test_one_reason_when_home_call_shown() -> void:
 	var c := _member()
-	var hints := Guidance.hints(c, _gs().data, 1.0, 12, _gs().npcs, _gs().world_flags, "azure_peak", WINTER_DAY, _gs().npc_favor, true)
+	var late := WINTER_DAY  # SIM-244: the far call shows in the last 20 days of the season
+	while Calendar.days_left_in_season(late) > Guidance.SEASON_CALL_DAYS:
+		late += 1
+	var hints := Guidance.hints(c, _gs().data, 1.0, 16, _gs().npcs, _gs().world_flags, "azure_peak", late, _gs().npc_favor, true)
 	assert_true(_index(hints, "Home to Qingshi") >= 0, str(hints))
 	assert_eq(_count(hints, "Season"), 0, str(hints))
 

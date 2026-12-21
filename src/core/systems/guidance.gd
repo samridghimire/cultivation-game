@@ -3689,7 +3689,9 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 	var in_window: bool = left <= int(cfg.get("season_days_left", 21)) and left >= days + 2  # GUIDE-344: the season must outlast the road
 	var visited := home_visited_this_season(flags, today)
 	var first_year_call := no_season_task_this_year(c, data, today) and left >= days + 2 and not visited
-	if (in_window and not visited) or first_year_call:
+	# SIM-244: the far first-year season call waits until the season is nearly over, Qingshi is close, or nothing else is to do here.
+	var season_call_ok := left <= SEASON_CALL_DAYS or days <= SEASON_CALL_NEAR_DAYS or not has_in_region_step(c, data, people, flags, region_id, today)
+	if (in_window and not visited) or (first_year_call and season_call_ok):
 		var open := 0
 		var first_text := ""
 		var progress: Dictionary = c.season_tasks.get("progress", {}) if String(c.season_tasks.get("season_key", "")) == SeasonTasks.season_key(today) else {}
@@ -3702,7 +3704,7 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 				open += 1
 				if first_text == "":
 					first_text = String(t.get("text", "")).trim_suffix(".")
-		if open > 0 and first_year_call and first_text != "":
+		if open > 0 and first_year_call and season_call_ok and first_text != "":
 			# GUIDE-344: the item must survive the card's 84-char cut (HINT_MAX_CHARS), which cuts at ": ".
 			var label := "%s task: " % SeasonTasks.season_name(today).capitalize()
 			var budget := HOME_LINE_MAX - ("Home to Qingshi (%dd): " % days).length() - label.length()
@@ -3731,6 +3733,25 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 	return "Home to Qingshi (%dd): %s" % [days, "; ".join(reasons.slice(0, 2))]
 
 
+## SIM-244: true when the player has something to do in `region_id` besides the far season call: an Easy/Fair fight, a
+## teacher or fighting-style line, a sect work line, a friend invite, an earning (odd jobs) line or a herb to gather.
+## Stops at the first hit.
+static func has_in_region_step(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int) -> bool:
+	if not fair_fights(c, data, flags, today, region_id, people, {}).is_empty():
+		return true
+	if fighting_hint(c, data, region_id, people, {}, flags, today) != "":
+		return true
+	if next_teacher_hint(c, people, data, region_id, {}, today, flags) != "":
+		return true
+	if sect_work_hint(c, data, flags, region_id, today, people, {}) != "":
+		return true
+	if friend_invite_hint(c, data, people, {}, flags, region_id, today) != "":
+		return true
+	if herb_here_hint(c, data, region_id, today) != "":
+		return true
+	return _odd_jobs_hint(c, data, region_id) != ""
+
+
 ## GUIDE-347: a season task sentence cut down to its item for the home line: "Land a Peach-Blossom Bream at Village
 ## Pond Jetty" -> "Peach-Blossom Bream" (leading verb + article and a trailing " at/from/in <place>" go; counts stay:
 ## "Gather 3 Spirit Herbs" is unchanged). Never empty.
@@ -3748,6 +3769,8 @@ static func home_task_item(text: String) -> String:
 
 
 const HUNT_TASK_MIN_CHANCE := 0.4
+const SEASON_CALL_DAYS := 20  ## SIM-244: the far first-year season call shows only in the last 20 days of the season
+const SEASON_CALL_NEAR_DAYS := 3  ## SIM-244: ... or when Qingshi is at most this many travel days away
 const HOME_LINE_MAX := 84  ## GUIDE-344: the card cuts a hint past this (HUD.HINT_MAX_CHARS).
 const HOME_STAY_DAYS := 21
 
