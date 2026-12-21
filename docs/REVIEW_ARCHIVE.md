@@ -3669,3 +3669,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     hints() calls sect_method_ahead twice per call. SIM-214 found the spiteful rival path loses 164/167 bouts (in its
     Follow-ups). WU-742 took no treasury shots. GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-19 (reviewer, 4th run): reviewed 5f6dcdfd..b4695fd8 (SIM-218, SIM-217, GFX-461, SIM-209, GFX-463, WU-745,
+  SIM-210, C-526, C-527, SIM-221, WU-748, GFX-464; [PLAN]/[REVIEW] skipped). Main green (5948 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-461 glyphs are pixel rows in hud_icons.gd); no
+  SAVE_VERSION change.
+  - Checked: SIM-218's monthly line keys levels by technique name like _practice_days; level-ups keep their own line.
+    GFX-461's icon rows escape "[" like mark_bbcode, and fall back to the coloured bullet. GFX-464's
+    hills_rock_scales never puts two equal sizes side by side (bigs are 2-3 apart over a 0.65/0.5 alternation).
+    WU-748 uses player.current_target() (exists) and only touches near Npcs. C-526/C-527 defeat_lines are 3 each,
+    within the validated limits. SIM-221's refresh explains every moved section (SIM-218 log lines, SIM-216 goal
+    text, one rng-order flip) and settles SIM-215's "unexplained" drift as a mistaken diff.
+  - Notes (not filed): Techniques.progress_line is now only used by its test (dead after SIM-218).
+    test_session_without_level_posts_no_level_line asserts nothing if 7 days levels Iron Fist. WU-748: a second
+    person stepping into range shows the full title (full_title defaults true) until the next label spread, a
+    brief flicker at most. WU-745/WU-748 took no shots. GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.

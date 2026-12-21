@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: de84f596
+Last reviewed commit: a0917275
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-19 (reviewer, 4th run): reviewed 5f6dcdfd..b4695fd8 (SIM-218, SIM-217, GFX-461, SIM-209, GFX-463, WU-745,
-  SIM-210, C-526, C-527, SIM-221, WU-748, GFX-464; [PLAN]/[REVIEW] skipped). Main green (5948 passed). No
-  BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-461 glyphs are pixel rows in hud_icons.gd); no
-  SAVE_VERSION change.
-  - Checked: SIM-218's monthly line keys levels by technique name like _practice_days; level-ups keep their own line.
-    GFX-461's icon rows escape "[" like mark_bbcode, and fall back to the coloured bullet. GFX-464's
-    hills_rock_scales never puts two equal sizes side by side (bigs are 2-3 apart over a 0.65/0.5 alternation).
-    WU-748 uses player.current_target() (exists) and only touches near Npcs. C-526/C-527 defeat_lines are 3 each,
-    within the validated limits. SIM-221's refresh explains every moved section (SIM-218 log lines, SIM-216 goal
-    text, one rng-order flip) and settles SIM-215's "unexplained" drift as a mistaken diff.
-  - Notes (not filed): Techniques.progress_line is now only used by its test (dead after SIM-218).
-    test_session_without_level_posts_no_level_line asserts nothing if 7 days levels Iron Fist. WU-748: a second
-    person stepping into range shows the full title (full_title defaults true) until the next label spread, a
-    brief flicker at most. WU-745/WU-748 took no shots. GFX renders not re-viewed by me.
-  - Fixed/Filed: nothing.
 - 2026-12-20 (reviewer): reviewed b4695fd8..c05f4b48 (QA-286, SIM-223, SIM-224, WU-747, C-345, SIM-220, SIM-225,
   SIM-227, C-528; [PLAN]/[REVIEW] skipped). Main green (5953 passed). No BACKLOG/CHANGELOG edits by workers; no new
   binary assets; no SAVE_VERSION change.
@@ -92,4 +77,20 @@ Last reviewed commit: de84f596
     SIM-240 changed hints-player behaviour without a balance check. _draw_terrace's inner loop would not advance if the
     cliff tile were shorter than lip + foot (16 px); the current tile is fine. GFX-475 reports two plates now sitting
     over other art (Village Outskirts, Night Market Stall).
+  - Fixed/Filed: nothing.
+- 2026-12-21 (reviewer): reviewed de84f596..a0917275 (SIM-239, SIM-241, C-533, GFX-471, WU-757, QA-292, WU-756,
+  SIM-242, SIM-243, SIM-244, WU-758, GFX-476, C-536; [PLAN]/[REVIEW] skipped). Main green (5982 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: SIM-239's here_only still counts a task with no fixed place; the Today card/journal keep every forecast.
+    SIM-241 uses Injuries.chance (same rule as the roll) and drops "in 100" at a sure injury. SIM-244's gate only
+    applies to the first-year call (in-window congratulate/letter/invite reasons unchanged) and short-circuits before
+    has_in_region_step when the season is nearly over or Qingshi is near; no recursion (home_call_hint has one caller).
+    WU-757's _fit restores stage/blurb before measuring, keeps the stage during an attempt. WU-756's fold only
+    changes the sheet (Reputation.describe untouched). WU-758's stall tie-break sits after the rank compare, so the
+    sort stays consistent. GFX-476 clears loose stairs only in regions with terrace landmarks (tested). C-536's 8
+    encounters are one-time (every choice sets the blocking flag), realm-bounded, validated by GameData.
+  - Notes (not filed): has_in_region_step re-runs six hint builders that hints() already computes; fine for now, a
+    candidate if the HUD refresh gets slow. SIM-244 part 3 and its balance check are undone (SIM-247 owns it);
+    WU-756 left its sheet shot unopened; WU-758 left Village Outskirts / Pill Pavilion plates. GFX-471 put its shot
+    notes in docs/GFX-471_shots.md (a loose doc). GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
