@@ -25,8 +25,7 @@ const BEAST_SIZE_LARGE := 1.3
 ## Fighters stand this far above the stage bottom, mid-grass (GFX-036).
 const FEET_INSET := 34.0
 ## A fallen beast lies on its side: its body squashed to this fraction of its standing height (WU-547).
-const BEAST_LIE_SCALE := 0.8  # WU-563: a beaten beast lies on its back, flipped, at 0.8 of its standing height
-const BEAST_FALLEN_DARKEN := 0.18
+const BEAST_FALLEN_DARKEN := 0.45  # WU-764: a beaten beast is dimmed to 55 % brightness
 const DUST_SECONDS := 0.5
 const DUST_SPECKS := 6
 const TAG_GAP := 5.0
@@ -567,7 +566,7 @@ func lying_pad() -> float:
 	var img := tex.get_image()
 	if img == null:
 		return 0.0
-	return float(img.get_used_rect().position.y) * z * BEAST_LIE_SCALE
+	return float(img.get_used_rect().position.y) * z
 
 
 ## WU-702: the "Defeated" tag's text colour: the loss colour when it is you who lies there, parchment for a beast or foe.
@@ -606,12 +605,9 @@ func _ground_base() -> Color:
 
 
 ## The axis-aligned bounds of a fallen fighter (GFX-036). `tex_size` is the standing body in
-## drawn pixels, `feet` the ground point. A beast is flipped onto its back (same size, feet on
-## the ground); a person is rotated 90 degrees about the body centre and dropped to the ground.
-static func fallen_rect(tex_size: Vector2, feet: Vector2, beast: bool) -> Rect2:
-	if beast:
-		var h := tex_size.y * BEAST_LIE_SCALE
-		return Rect2(feet.x - tex_size.x / 2.0, feet.y - h, tex_size.x, h)
+## drawn pixels, `feet` the ground point. WU-764: beast and person are both rotated 90 degrees
+## about the body centre and dropped to the ground (`_beast` is kept for callers).
+static func fallen_rect(tex_size: Vector2, feet: Vector2, _beast: bool) -> Rect2:
 	return Rect2(feet.x - tex_size.y / 2.0, feet.y - tex_size.x, tex_size.y, tex_size.x)
 
 
@@ -2030,15 +2026,11 @@ func _draw_fighter(who: int, feet: Vector2) -> void:
 	var tint := Color(base, base, base, _alpha[who]).lerp(Color(3, 3, 3, _alpha[who]), _flash[who])
 	var fallen := absf(_tilt[who]) > 0.01
 	var beast := who == 1 and _foe_beast
-	var on_back := fallen and beast  # a beast lies flipped on its back: it stays flat, feet on the ground
 	var body := _body_size(who)
-	if fallen and not beast:  # rotate about the body centre, then rest the side on the ground
-		var rot := _tilt[who] * (-1.0 if who == 1 else 1.0)
+	if fallen:  # WU-764: rotate about the body centre, then rest the side on the ground; a beast tips its top to the right
+		var rot := _tilt[who] * (-1.0 if (who == 1 and not beast) else 1.0)
 		var pivot := pos + Vector2(0.0, -body.x / 2.0)
 		draw_set_transform_matrix(Transform2D(rot, pivot) * Transform2D(0.0, Vector2(0.0, body.y / 2.0)))
-	elif on_back:  # on its side: squashed flat, feet on the ground, legs stuck out stiff
-		# GFX-209: the flipped sprite's old top padding is now its bottom edge: sink it so the body rests on its shadow
-		draw_set_transform(pos + Vector2(0.0, -body.y * BEAST_LIE_SCALE + lying_pad()), 0.0, Vector2(1.0, -BEAST_LIE_SCALE))
 	elif _kneel[who]:  # a kneeling bow: shorter, a little forward
 		draw_set_transform(pos + Vector2(8.0 if who == 0 else -8.0, 0.0), 0.12 * (1.0 if who == 0 else -1.0), Vector2(1.0, 0.8))
 	else:

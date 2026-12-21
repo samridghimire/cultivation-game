@@ -3,9 +3,9 @@ extends TestCase
 
 
 func test_fallen_beast_lies_flat_on_the_ground() -> void:
-	var r := DuelStage.fallen_rect(Vector2(96, 60), Vector2(100, 150), true)
+	var r := DuelStage.fallen_rect(Vector2(60, 96), Vector2(100, 150), true)
 	assert_true(absf(r.end.y - 150.0) <= 2.0)
-	assert_true(r.size.y <= 62.0)
+	assert_true(r.size.y <= 62.0 and r.size.x > r.size.y)
 
 
 func test_fallen_person_rests_on_the_ground() -> void:
@@ -94,11 +94,12 @@ func test_fallen_beast_on_its_back_wu563() -> void:
 	var stand := stage._body_size(1)
 	assert_true(Rect2(Vector2.ZERO, stage.size).encloses(body), "body inside the stage")
 	assert_true(absf(body.end.y - stage._feet_of(1).y) <= 2.0, "bottom on the feet line")
-	assert_true(body.size.y >= stand.y * 0.7 and body.size.y <= stand.y * 0.85, "height 0.7-0.85x standing")
+	assert_true(is_equal_approx(body.size.x, stand.y) and is_equal_approx(body.size.y, stand.x), "rotated onto its side")
 	var sh := stage.shadow_rect(1)
 	assert_true(body.position.x <= sh.get_center().x and sh.get_center().x <= body.end.x, "shadow under body")
 	assert_false(stage.defeated_tag_rect(1).intersects(body), "plate clear of the body")
-	assert_true(stage._dark[1] < DuelStage.FALLEN_DARKEN, "beast darkens less than a person")
+	assert_true(stage._dark[1] >= 0.45, "WU-764: dimmed to at most 55 % brightness")
+	assert_true(stage.is_fallen(1) and absf(stage.tilt_of(1)) >= 1.3, "tipped onto its side")
 	assert_true(stage._dust_start < 0.0, "no dust when not animated")
 	stage.queue_free()
 

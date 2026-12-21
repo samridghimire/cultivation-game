@@ -849,3 +849,16 @@ func test_giant_beast_clamped_to_headroom() -> void:
 	assert_true(tex_h * z <= DuelStage.STAGE_HEIGHT - DuelStage.FEET_INSET - 6.0 + 0.001, "giant fits the headroom")
 	var boar := DuelStage.beast_zoom("wild_boar", "qi_refining") * DuelStage.stage_size_rule("wild_boar", ["beast"])
 	assert_eq(DuelStage.clamp_to_headroom(boar, tex_h), boar)
+
+
+## WU-764: a beaten beast, giant or not, lies on its side, dimmed, with its tag inside the stage.
+func test_beaten_beast_lies_on_its_side_wu764() -> void:
+	for id in ["wild_boar", "magma_scale_basilisk", "cloud_devouring_condor"]:
+		var st := DuelStage.new()
+		st.size = Vector2(596, 182)
+		st.setup(id, ["beast"])
+		st.show_end_pose(true, false)
+		assert_true(st.is_fallen(1) and absf(st.tilt_of(1)) >= 1.3, id)
+		assert_true(st._dark[1] >= 0.45, id)
+		assert_true(Rect2(Vector2.ZERO, st.size).encloses(st.defeated_tag_rect(1)), "%s tag %s" % [id, st.defeated_tag_rect(1)])
+		st.free()
