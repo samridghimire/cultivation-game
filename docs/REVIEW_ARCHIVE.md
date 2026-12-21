@@ -3684,3 +3684,21 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     person stepping into range shows the full title (full_title defaults true) until the next label spread, a
     brief flicker at most. WU-745/WU-748 took no shots. GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-20 (reviewer): reviewed b4695fd8..c05f4b48 (QA-286, SIM-223, SIM-224, WU-747, C-345, SIM-220, SIM-225,
+  SIM-227, C-528; [PLAN]/[REVIEW] skipped). Main green (5953 passed). No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets; no SAVE_VERSION change.
+  - Fixed: SIM-227's rank_mission_line told every rank-0 member "Rank 1 needs 300 contribution (you have N): <mission>",
+    but rank 1 is by_contest in all three sects and is won at the outer contest only; its contribution number does not
+    gate it (SECT-050 owner answer, DESIGN.md; Sects.promote_by_contest/_rank_requirement_reason ignore it). The line now
+    returns "" when Sects.next_by_contest, so it speaks only to rank-1 members short of rank 2's contribution. The test
+    now pins rank 0 -> "" on real data (test_guidance's data() erases rank 1's by_contest, which hid this) and asserts a rank-1 line exists (it was `if line != ""`, possibly asserting nothing).
+    Planner: SIM-210's SNAP_RANK reading ("rank 1 needs 300 contribution and an outer-contest win", 4/7 seeds "short of
+    contribution") is wrong for the same reason; the rank-0 seeds at Foundation are a contest problem (SIM-228), not
+    a missions one. SIM-225's sim measurement was taken before this fix (rank-1 lines only now).
+  - Checked: SIM-223's saving clause only on the "save for" text and <= 110 chars, else the SIM-201 text. SIM-224's
+    short forms match sect_method_offer's text (exact-text test). WU-747's locked rows keep the qi rates in the detail
+    pane; check_purchase still gates. C-345's third ridge step has min_realm core_formation; trail milestone text
+    updated, flag unchanged so finished old saves keep it. SIM-220/SIM-225 are sim-only. C-528 defeat_lines validated.
+  - Notes (not filed): rank_mission_line and contest_training_hint/sect_work_hint can name the same best mission on
+    one card (different short forms, "Mission: X (+N)" twice at worst). SIM-223/224/225/227 skipped balance.sh --check
+    (SIM-226 is filed for it). WU-747's re-shot not opened by the worker. GFX renders not re-viewed by me.

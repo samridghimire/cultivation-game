@@ -3,27 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: a0917275
+Last reviewed commit: 45fc4084
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-20 (reviewer): reviewed b4695fd8..c05f4b48 (QA-286, SIM-223, SIM-224, WU-747, C-345, SIM-220, SIM-225,
-  SIM-227, C-528; [PLAN]/[REVIEW] skipped). Main green (5953 passed). No BACKLOG/CHANGELOG edits by workers; no new
-  binary assets; no SAVE_VERSION change.
-  - Fixed: SIM-227's rank_mission_line told every rank-0 member "Rank 1 needs 300 contribution (you have N): <mission>",
-    but rank 1 is by_contest in all three sects and is won at the outer contest only; its contribution number does not
-    gate it (SECT-050 owner answer, DESIGN.md; Sects.promote_by_contest/_rank_requirement_reason ignore it). The line now
-    returns "" when Sects.next_by_contest, so it speaks only to rank-1 members short of rank 2's contribution. The test
-    now pins rank 0 -> "" on real data (test_guidance's data() erases rank 1's by_contest, which hid this) and asserts a rank-1 line exists (it was `if line != ""`, possibly asserting nothing).
-    Planner: SIM-210's SNAP_RANK reading ("rank 1 needs 300 contribution and an outer-contest win", 4/7 seeds "short of
-    contribution") is wrong for the same reason; the rank-0 seeds at Foundation are a contest problem (SIM-228), not
-    a missions one. SIM-225's sim measurement was taken before this fix (rank-1 lines only now).
-  - Checked: SIM-223's saving clause only on the "save for" text and <= 110 chars, else the SIM-201 text. SIM-224's
-    short forms match sect_method_offer's text (exact-text test). WU-747's locked rows keep the qi rates in the detail
-    pane; check_purchase still gates. C-345's third ridge step has min_realm core_formation; trail milestone text
-    updated, flag unchanged so finished old saves keep it. SIM-220/SIM-225 are sim-only. C-528 defeat_lines validated.
-  - Notes (not filed): rank_mission_line and contest_training_hint/sect_work_hint can name the same best mission on
-    one card (different short forms, "Mission: X (+N)" twice at worst). SIM-223/224/225/227 skipped balance.sh --check
-    (SIM-226 is filed for it). WU-747's re-shot not opened by the worker. GFX renders not re-viewed by me.
 - 2026-12-20 (reviewer, 2nd run): reviewed c05f4b48..42018461 (C-529, WU-751, GFX-467, SIM-226, GFX-465, GFX-468,
   SIM-219, C-530, SIM-231, WU-750, WU-752; [PLAN]/[REVIEW] skipped). Main green (5959 passed). No BACKLOG/CHANGELOG
   edits by workers; no new binary assets (GFX-465 maps existing Ninja Adventure tiles, all <= 14 px so they load); no
@@ -94,3 +76,19 @@ Last reviewed commit: a0917275
     WU-756 left its sheet shot unopened; WU-758 left Village Outskirts / Pill Pavilion plates. GFX-471 put its shot
     notes in docs/GFX-471_shots.md (a loose doc). GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-21 (reviewer, 2nd run): reviewed a0917275..45fc4084 (SIM-245, SIM-248, GFX-477, QA-293, GFX-474, C-538,
+  SIM-247, C-522, SIM-250, SIM-249, WU-762; [PLAN]/[REVIEW] skipped). Main green (5996 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: SIM-245's Injuries.likeliest keeps the min_realm filter and first-wins tie of the three loops it replaces.
+    QA-293's from_dict now keeps lecture_gift_taken/trial_losses; every other sect key written in src is loaded
+    (contest_year is legacy, also in contest_years/last_contest_year). GFX-477 clamps only generated non-sheet foes.
+    SIM-250 restores breakthrough_bonus after probing (tested) and still returns "" once the pill is owned. SIM-249's
+    note uses the same ": " split that _mission_goal_text keeps at the end; the sim's "Goal: Finish a mission for"
+    prefix still matches. WU-762 hides _found_status because the checklist covers check_found's realm/abode/cost
+    reasons; cards focus by default when founding is blocked (gamepad OK). C-538's 3 missions are validated data.
+  - Fixed: C-538 committed a stray tests/unit/test_probe_tmp.gd.uid (no .gd); removed.
+  - Notes (not filed): rank_tier_mission_note is called from _rank_goals without world flags (no mission it names
+    today depends on one). GFX-477's condor shot and SIM-249's rank-1 HUD shot are still unrendered; SIM-249/C-538
+    balance checks are owed to SIM-254. WU-762's requirement_rows is a static in the UI script (reads like core
+    logic; it mirrors Clans.found_needs and could move there).
+  - Filed: nothing.
