@@ -1674,7 +1674,9 @@ func _draw_cliff(band: Rect2, rid: String, season: String) -> void:
 	var fh := cliff_face_height()
 	var rock := Color("6b6660")
 	draw_rect(Rect2(0.0, top, size.x, fh), rock)
-	var tex := Sprites.texture("cliff_block")
+	var tex := Sprites.texture("cliff_wall")  # GFX-478: a flat strata slice of the relief block, tiled unsquashed
+	if tex == null:
+		tex = Sprites.texture("cliff_block")
 	if tex != null:
 		var tw := float(tex.get_width())
 		var x := 0.0
