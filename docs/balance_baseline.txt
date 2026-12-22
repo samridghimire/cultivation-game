@@ -2016,6 +2016,13 @@ first hour in presses (hints player, seeds 1-10, 12 months)
   first_breakthrough     10/10             14             27             27             58
   sect_joined            10/10             14             27             27             58
 
+## rush the mountain (hints player, seeds 1-10, 365 days)
+Rush the mountain (hints player, seeds 1-10, 365 days)
+region | day QR1 | day Foundation (never = -1) | Foundation by end | deaths | injuries | first technique day | stones at end (medians; counts over seeds)
+qingshi_village | QR1 20 (10/10) | Foundation 349 (3/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 96
+azure_peak | QR1 30 (10/10) | Foundation 341 (3/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 60
+myriad_peaks_ridge | QR1 14 (10/10) | Foundation 251 (8/10) | deaths 0 | injuries 1.0 | first technique -1 (0/10) | stones 115
+
 ## first hour in every start (hints player, seeds 1-10, 24 months)
 
 seed 1 first_win day 10
