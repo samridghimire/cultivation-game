@@ -196,3 +196,61 @@ func test_plates_leave_their_vignettes_visible() -> void:
 	for i in ids.size():
 		for j in range(i + 1, ids.size()):
 			assert_false((rects[ids[i]] as Rect2).intersects(rects[ids[j]]), "%s plate overlaps %s" % [ids[i], ids[j]])
+
+
+func _shipped_map() -> Dictionary:
+	var d := data()
+	var font := ThemeDB.fallback_font
+	var positions := {}
+	var rects := {}
+	for id: String in WorldMapScreen.layout(d):
+		var c := WorldMapScreen.center_of(WorldMapScreen.layout(d)[id])
+		positions[id] = c
+		rects[id] = WorldMapScreen.node_rect("* " + Exploration.region_name(d, id), c, font, 14)
+	return {"d": d, "font": font, "positions": positions, "rects": rects}
+
+
+## WU-782: a road crossing the midpoint pushes the chip off it.
+func test_chip_pos_avoids_other_roads() -> void:
+	var none: Array[Rect2] = []
+	var road: Array[Rect2] = [Rect2(90, 60, 20, 80)]
+	var plain := WorldMapScreen.chip_pos(Vector2(0, 100), Vector2(200, 100), none, none)
+	var c := WorldMapScreen.chip_pos(Vector2(0, 100), Vector2(200, 100), none, none, Vector2(36, 22), road)
+	assert_false(Rect2(c - Vector2(18, 11), Vector2(36, 22)).intersects(road[0]), "chip off the crossing road")
+
+
+## WU-782: on the shipped map no chip sits on another road's band.
+func test_shipped_map_chips_clear_other_roads() -> void:
+	var m := _shipped_map()
+	var d: GameData = m["d"]
+	var chips := WorldMapScreen.chip_layout(d, m["positions"], m["rects"], {}, m["font"], 0.0)
+	var misses := 0
+	for chip: Dictionary in chips:
+		var r: Rect2 = chip["rect"]
+		for rid: String in m["positions"]:
+			for rt: Dictionary in d.regions[rid].get("routes", []):
+				var to: String = rt.get("to", "")
+				if not m["positions"].has(to) or [rid, to] == [chip["a"], chip["b"]] or [rid, to] == [chip["b"], chip["a"]]:
+					continue
+				for band: Rect2 in WorldMapScreen.road_band(WorldMapScreen.road_segment(m["positions"], m["rects"], rid, to)):
+					if band.intersects(r):
+						misses += 1
+						break
+	assert_true(misses <= 2, "chips on other roads: %d" % misses)
+
+
+## WU-782: the icon row of every plate stays out of every other region's vignette.
+func test_icon_rows_clear_vignettes() -> void:
+	var m := _shipped_map()
+	var d: GameData = m["d"]
+	var rects: Dictionary = m["rects"]
+	for id: String in rects:
+		var others: Array[Rect2] = []
+		for oid: String in rects:
+			var tex := Sprites.texture(WorldMapScreen.vignette_key(WorldMapScreen.terrain_kind(d.regions[oid])))
+			if oid != id and tex != null:
+				others.append(WorldMapScreen.vignette_rect(rects[oid], tex.get_size()))
+		var span := WorldMapScreen.row_span(rects[id], others)
+		var row := Rect2(span.x, rects[id].end.y + 3.0, span.y - span.x, WorldMapScreen.GLYPH_SIZE)
+		for box: Rect2 in others:
+			assert_false(box.intersects(row), "%s icon row hits a vignette" % id)

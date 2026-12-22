@@ -133,7 +133,7 @@ func _init() -> void:
 	details.add_child(_marks)
 	_routes = _wrapped(UIStyle.label("", 15, UIStyle.CATEGORY_COLORS["progress"]))
 	details.add_child(_routes)
-	details.add_child(_wrapped(UIStyle.label("Red roads need a higher realm. Travel at a region's gate. Dots under a banner (same colours as the bullets above): blue sect hall, gold abode, pink family, teal anchor, purple secret realm, red event, pale discovery, orange letter, rust rival, amber bounty. Row under a name: weather, coin market open today, paw beasts roam (gold: a great beast), leaf forage by the path.", 14, Color(0.6, 0.6, 0.6))))
+	details.add_child(_wrapped(UIStyle.label("Faint red roads with a lock need a higher realm. Travel at a region's gate. Dots under a banner (same colours as the bullets above): blue sect hall, gold abode, pink family, teal anchor, purple secret realm, red event, pale discovery, orange letter, rust rival, amber bounty. Row under a name: weather, coin market open today, paw beasts roam (gold: a great beast), leaf forage by the path.", 14, Color(0.6, 0.6, 0.6))))
 
 	_close_button = UIStyle.button("Close", close)
 	box.add_child(_close_button)
@@ -392,7 +392,7 @@ static func day_label_pos(a: Vector2, b: Vector2, boxes: Array[Rect2], taken: Ar
 
 ## GFX-197: centre of a route's day chip: of 9 points along the road (0.1 .. 0.9) the one whose chip rect
 ## has the biggest clearance from every banner rect; a point whose chip would overlap a placed chip is skipped.
-static func chip_pos(a: Vector2, b: Vector2, boxes: Array[Rect2], taken: Array[Rect2], size: Vector2 = Vector2(36, 22)) -> Vector2:
+static func chip_pos(a: Vector2, b: Vector2, boxes: Array[Rect2], taken: Array[Rect2], size: Vector2 = Vector2(36, 22), roads: Array[Rect2] = []) -> Vector2:
 	var best := a.lerp(b, 0.5)
 	var best_gap := -INF
 	var dir := (b - a).normalized()
@@ -404,6 +404,8 @@ static func chip_pos(a: Vector2, b: Vector2, boxes: Array[Rect2], taken: Array[R
 			var rect := Rect2(c - size / 2.0, size)
 			if taken.any(func(n: Rect2) -> bool: return n.grow(2.0).intersects(rect)):
 				continue
+			if roads.any(func(n: Rect2) -> bool: return n.intersects(rect)):  # WU-782: off other roads
+				continue
 			var gap := INF
 			for box: Rect2 in boxes:
 				gap = minf(gap, rect_gap(rect, box))
@@ -412,6 +414,8 @@ static func chip_pos(a: Vector2, b: Vector2, boxes: Array[Rect2], taken: Array[R
 				best = c
 		if best_gap >= 3.0:
 			return best
+	if best_gap < 3.0 and not roads.is_empty():  # no spot clear of every road AND the banners: banners win (today's choice)
+		return chip_pos(a, b, boxes, taken, size)
 	return best
 
 
@@ -431,6 +435,12 @@ static func chip_layout(data: GameData, positions: Dictionary, rects: Dictionary
 		var art := Sprites.texture(vignette_key(terrain_kind(_region_of_rect(data, rects, r))))
 		if art != null:  # WU-778: day chips stay off the vignettes too
 			boxes.append(vignette_rect(r, art.get_size()))
+	var bands := {}  # WU-782: road key -> its band squares
+	for rid: String in positions:
+		for rt: Dictionary in data.regions[rid].get("routes", []):
+			var rto: String = rt.get("to", "")
+			if positions.has(rto) and rects.has(rid) and rects.has(rto):
+				bands[[rid, rto] if rid < rto else [rto, rid]] = road_band(road_segment(positions, rects, rid, rto))
 	var out: Array[Dictionary] = []
 	var taken: Array[Rect2] = []
 	var done := {}
@@ -445,7 +455,11 @@ static func chip_layout(data: GameData, positions: Dictionary, rects: Dictionary
 			done[key] = true
 			var text := String(texts.get(region_id + ">" + to, "%dd" % int(route.get("days", 1))))
 			var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14) + Vector2(10, 4)
-			var centre := chip_pos(positions[region_id], positions[to], boxes, taken, size)
+			var others: Array[Rect2] = []
+			for bk: Array in bands:
+				if bk != key:
+					others.append_array(bands[bk])
+			var centre := chip_pos(positions[region_id], positions[to], boxes, taken, size, others)
 			var rect := Rect2(centre - size / 2.0, size)
 			taken.append(rect)
 			out.append({"a": region_id, "b": to, "text": text, "rect": rect})
@@ -810,6 +824,7 @@ func _draw_land(data: GameData) -> void:
 	if river.size() >= 2:
 		_canvas.draw_polyline(river, Color(0.35, 0.55, 0.7, 0.7), 3.0)
 		_canvas.draw_polyline(river, Color(0.6, 0.78, 0.88, 0.7), 1.0)
+	_draw_roads(data)  # WU-782: roads under the vignettes
 	for region_id: String in ids:
 		var region: Dictionary = data.regions[region_id]
 		var r: Rect2 = _rects[region_id]
@@ -945,6 +960,75 @@ func _draw_dashed(a: Vector2, b: Vector2, col: Color) -> void:
 		t += 7.0
 
 
+## WU-782: every road, drawn before the vignettes and plates so a picture always sits on top of a road.
+## Open roads are brown dots; realm-gated ones are faint thin red dashes with a small padlock at the midpoint.
+func _draw_roads(data: GameData) -> void:
+	var drawn := {}
+	for region_id in _positions:
+		for route: Dictionary in data.regions[region_id].get("routes", []):
+			var to: String = route.get("to", "")
+			var key := [region_id, to] if region_id < to else [to, region_id]
+			if drawn.has(key) or not _positions.has(to):
+				continue
+			drawn[key] = true
+			var seg := road_segment(_positions, _rects, region_id, to)
+			if seg.size() == 2:
+				if _route_gated(data, region_id, to):
+					_draw_gated_road(seg[0], seg[1])
+				else:
+					_draw_dashed(seg[0], seg[1], ROUTE_COLOR)
+
+
+## WU-782: the drawn part of a road (between the two node footprints), or [] when they touch.
+static func road_segment(positions: Dictionary, rects: Dictionary, a: String, b: String) -> Array:
+	return clip_to_rects(positions[a], positions[b], node_footprint(rects[a]), node_footprint(rects[b]))
+
+
+## WU-782: soft obstacles for day chips: small squares along a road segment (every 8 px, 6 px wide).
+static func road_band(seg: Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if seg.size() != 2:
+		return out
+	var a: Vector2 = seg[0]
+	var b: Vector2 = seg[1]
+	var n := maxi(1, int(a.distance_to(b) / 8.0))
+	for i in n + 1:
+		out.append(Rect2(a.lerp(b, float(i) / n) - Vector2(3, 3), Vector2(6, 6)))
+	return out
+
+
+func _draw_gated_road(a: Vector2, b: Vector2) -> void:
+	var col := Color(LOCKED_COLOR.r, LOCKED_COLOR.g, LOCKED_COLOR.b, 0.55)
+	var len := a.distance_to(b)
+	var dir := (b - a).normalized()
+	var t := 0.0
+	while t < len:
+		_canvas.draw_line(a + dir * t, a + dir * minf(t + 3.0, len), col, 1.0)
+		t += 7.0
+	var m := a.lerp(b, 0.5)  # 7x7 padlock: shackle over a body
+	_canvas.draw_rect(Rect2(m + Vector2(-4, -4), Vector2(8, 8)), Color(0.96, 0.92, 0.8))
+	_canvas.draw_arc(m + Vector2(0, -1), 2.0, PI, TAU, 8, LOCKED_COLOR, 1.0)
+	_canvas.draw_rect(Rect2(m + Vector2(-3, -1), Vector2(6, 4)), LOCKED_COLOR)
+
+
+## WU-782: [x_left, x_right] of the icon row under a plate, narrowed so the row never overlaps another region's
+## vignette (`others`): it keeps the larger free side of the plate.
+static func row_span(plate: Rect2, others: Array[Rect2]) -> Vector2:
+	var row := Rect2(plate.position.x, plate.end.y + 3.0, plate.size.x, GLYPH_SIZE)
+	var left := row.position.x
+	var right := row.end.x
+	for box: Rect2 in others:
+		if not box.intersects(Rect2(left, row.position.y, right - left, row.size.y)):
+			continue
+		if box.get_center().x - left > right - box.get_center().x:
+			right = minf(right, box.position.x - 2.0)
+		else:
+			left = maxf(left, box.end.x + 2.0)
+	if right - left < 28.0:  # too little room: keep the plate's own span
+		return Vector2(plate.position.x, plate.end.x)
+	return Vector2(left, right)
+
+
 ## GFX-108: a dotted ink road from a to b (dots every 9 px).
 func _draw_dotted(a: Vector2, b: Vector2, col: Color) -> void:
 	var n := maxi(1, int(a.distance_to(b) / 9.0))
@@ -979,19 +1063,6 @@ func _draw_map() -> void:
 		return
 	_draw_land(data)
 	var font := ThemeDB.fallback_font
-	var drawn := {}
-	for region_id in _positions:
-		for route: Dictionary in data.regions[region_id].get("routes", []):
-			var to: String = route.get("to", "")
-			var key := [region_id, to] if region_id < to else [to, region_id]
-			if drawn.has(key) or not _positions.has(to):
-				continue
-			drawn[key] = true
-			var a: Vector2 = _positions[region_id]
-			var b: Vector2 = _positions[to]
-			var seg := clip_to_rects(a, b, node_footprint(_rects[region_id]), node_footprint(_rects[to]))
-			if seg.size() == 2:
-				_draw_dashed(seg[0], seg[1], LOCKED_COLOR if _route_gated(data, region_id, to) else ROUTE_COLOR)
 	var texts := {}
 	for region_id in _positions:
 		for route: Dictionary in data.regions[region_id].get("routes", []):
@@ -1019,7 +1090,13 @@ func _draw_map() -> void:
 		var scroll := Color(0.62, 0.5, 0.3) if not is_unexplored(GameState.player, region_id, GameState.current_region) else Color(0.7, 0.62, 0.48)
 		_canvas.draw_rect(Rect2(rect.position.x - 3.0, rect.get_center().y - 2.5, 3, 5), scroll)  # GFX-192 scroll ends
 		_canvas.draw_rect(Rect2(rect.end.x, rect.get_center().y - 2.5, 3, 5), scroll)
-		var x := rect.position.x
+		var other_art: Array[Rect2] = []
+		for oid: String in _rects:
+			var tex := Sprites.texture(vignette_key(terrain_kind(data.regions.get(oid, {}))))
+			if oid != region_id and tex != null:
+				other_art.append(vignette_rect(_rects[oid], tex.get_size()))
+		var span := row_span(rect, other_art)
+		var x := span.x
 		var y := rect.end.y + 3.0
 		if not is_unexplored(GameState.player, region_id, GameState.current_region):
 			var icon := HudIcons.weather(Weather.of(data, region_id, GameClock.total_days))
@@ -1045,7 +1122,7 @@ func _draw_map() -> void:
 				kinds.append(mark["kind"])
 		var shown := mini(kinds.size(), MAX_MARK_ICONS)  # GFX-461: small pack icons, at most 5, then "+N"
 		var extra := kinds.size() - shown
-		var row := pip_row(x, rect.end.x, shown + (1 if extra > 0 else 0))
+		var row := pip_row(x, span.y, shown + (1 if extra > 0 else 0))
 		var pip_x := row.x
 		for k in shown:
 			var kind: String = kinds[k]
