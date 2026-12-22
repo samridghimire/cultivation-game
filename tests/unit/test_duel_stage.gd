@@ -916,3 +916,18 @@ func test_person_foes_share_the_player_scale() -> void:
 		st.setup(elder_id, [])
 		assert_true(st._foe_sheet != "", "a rogue elder wears a pack sheet")
 	st.free()
+
+
+## REVIEW (WU-776): the kneel crop's used rows and robe colour are computed once per texture, not on every redraw.
+func test_kneel_info_cached_per_texture() -> void:
+	var img := Image.create(8, 10, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	img.fill_rect(Rect2i(0, 2, 8, 8), Color(0.2, 0.4, 0.6, 1.0))
+	var tex := ImageTexture.create_from_image(img)
+	var st := DuelStage.new()
+	var info: Array = st._kneel_info(tex)
+	assert_eq(info[0], Rect2i(0, 2, 8, 8))
+	assert_true((info[1] as Color).is_equal_approx(Color(0.2, 0.4, 0.6, 1.0)), "robe = the crop's common colour")
+	assert_true(st._kneel_cache.has(tex.get_instance_id()))
+	assert_true(st._kneel_info(tex) == info, "second call returns the cached entry")
+	st.free()

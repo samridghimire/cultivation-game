@@ -3756,3 +3756,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     cliff tile were shorter than lip + foot (16 px); the current tile is fine. GFX-475 reports two plates now sitting
     over other art (Village Outskirts, Night Market Stall).
   - Fixed/Filed: nothing.
+- 2026-12-21 (reviewer): reviewed de84f596..a0917275 (SIM-239, SIM-241, C-533, GFX-471, WU-757, QA-292, WU-756,
+  SIM-242, SIM-243, SIM-244, WU-758, GFX-476, C-536; [PLAN]/[REVIEW] skipped). Main green (5982 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: SIM-239's here_only still counts a task with no fixed place; the Today card/journal keep every forecast.
+    SIM-241 uses Injuries.chance (same rule as the roll) and drops "in 100" at a sure injury. SIM-244's gate only
+    applies to the first-year call (in-window congratulate/letter/invite reasons unchanged) and short-circuits before
+    has_in_region_step when the season is nearly over or Qingshi is near; no recursion (home_call_hint has one caller).
+    WU-757's _fit restores stage/blurb before measuring, keeps the stage during an attempt. WU-756's fold only
+    changes the sheet (Reputation.describe untouched). WU-758's stall tie-break sits after the rank compare, so the
+    sort stays consistent. GFX-476 clears loose stairs only in regions with terrace landmarks (tested). C-536's 8
+    encounters are one-time (every choice sets the blocking flag), realm-bounded, validated by GameData.
+  - Notes (not filed): has_in_region_step re-runs six hint builders that hints() already computes; fine for now, a
+    candidate if the HUD refresh gets slow. SIM-244 part 3 and its balance check are undone (SIM-247 owns it);
+    WU-756 left its sheet shot unopened; WU-758 left Village Outskirts / Pill Pavilion plates. GFX-471 put its shot
+    notes in docs/GFX-471_shots.md (a loose doc). GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.

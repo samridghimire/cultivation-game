@@ -2093,16 +2093,36 @@ func _draw_fighter(who: int, feet: Vector2) -> void:
 ## WU-776: a kneel drawn by cropping: the top 72 % of the art rows at the normal zoom, bottom on the feet line,
 ## then a short dark knee bar under the front half (robe colour darkened 40 %). Origin is the feet point.
 func _draw_kneel(tex: Texture2D, z: float, tint: Color, who: int) -> void:
-	var img := tex.get_image()
-	var used := Rect2i(0, 0, tex.get_width(), tex.get_height())
-	if img != null and not img.is_empty() and img.get_used_rect().size.y > 0:
-		used = img.get_used_rect()
+	var info: Array = _kneel_info(tex)
+	var used: Rect2i = info[0]
+	var robe: Color = info[1]
 	var rows := maxf(1.0, floorf(float(used.size.y) * KNEEL_HEIGHT))
 	var src := Rect2(0.0, float(used.position.y), float(tex.get_width()), rows)
 	var w := tex.get_width() * z
 	var h := rows * z
 	draw_texture_rect_region(tex, Rect2(Vector2(-w / 2.0, -h), Vector2(w, h)), src, tint)
-	# the robe colour: the most common opaque colour of the cropped rows' lower half
+	var bar := robe.darkened(0.4)
+	bar.a = tint.a
+	bar = _tinted(bar, tint)
+	var bw := w * 0.5  # the front half faces the winner: the player (left) faces right, the foe faces left
+	var bx := 0.0 if who == 0 else -w / 2.0
+	draw_rect(Rect2(bx, -5.0, bw, 5.0), bar)
+
+
+## WU-776 (REVIEW: cached per texture, so a redraw does not read the texture back from the GPU): [used rect of the art
+## rows, robe colour = the most common opaque colour in the lower half of the kneel crop].
+var _kneel_cache: Dictionary = {}
+
+
+func _kneel_info(tex: Texture2D) -> Array:
+	var id := tex.get_instance_id()
+	if _kneel_cache.has(id):
+		return _kneel_cache[id]
+	var img := tex.get_image()
+	var used := Rect2i(0, 0, tex.get_width(), tex.get_height())
+	if img != null and not img.is_empty() and img.get_used_rect().size.y > 0:
+		used = img.get_used_rect()
+	var rows := maxf(1.0, floorf(float(used.size.y) * KNEEL_HEIGHT))
 	var robe := Color(0.35, 0.3, 0.3)
 	if img != null and not img.is_empty():
 		var counts: Dictionary = {}
@@ -2118,12 +2138,8 @@ func _draw_kneel(tex: Texture2D, z: float, tint: Color, who: int) -> void:
 			if int(counts[c]) > best:
 				best = int(counts[c])
 				robe = c
-	var bar := robe.darkened(0.4)
-	bar.a = tint.a
-	bar = _tinted(bar, tint)
-	var bw := w * 0.5  # the front half faces the winner: the player (left) faces right, the foe faces left
-	var bx := 0.0 if who == 0 else -w / 2.0
-	draw_rect(Rect2(bx, -5.0, bw, 5.0), bar)
+	_kneel_cache[id] = [used, robe]
+	return _kneel_cache[id]
 
 
 func _tinted(c: Color, tint: Color) -> Color:

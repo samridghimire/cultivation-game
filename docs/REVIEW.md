@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: f6f91a83
+Last reviewed commit: 9e7a3f65
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-21 (reviewer): reviewed de84f596..a0917275 (SIM-239, SIM-241, C-533, GFX-471, WU-757, QA-292, WU-756,
-  SIM-242, SIM-243, SIM-244, WU-758, GFX-476, C-536; [PLAN]/[REVIEW] skipped). Main green (5982 passed). No
-  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change.
-  - Checked: SIM-239's here_only still counts a task with no fixed place; the Today card/journal keep every forecast.
-    SIM-241 uses Injuries.chance (same rule as the roll) and drops "in 100" at a sure injury. SIM-244's gate only
-    applies to the first-year call (in-window congratulate/letter/invite reasons unchanged) and short-circuits before
-    has_in_region_step when the season is nearly over or Qingshi is near; no recursion (home_call_hint has one caller).
-    WU-757's _fit restores stage/blurb before measuring, keeps the stage during an attempt. WU-756's fold only
-    changes the sheet (Reputation.describe untouched). WU-758's stall tie-break sits after the rank compare, so the
-    sort stays consistent. GFX-476 clears loose stairs only in regions with terrace landmarks (tested). C-536's 8
-    encounters are one-time (every choice sets the blocking flag), realm-bounded, validated by GameData.
-  - Notes (not filed): has_in_region_step re-runs six hint builders that hints() already computes; fine for now, a
-    candidate if the HUD refresh gets slow. SIM-244 part 3 and its balance check are undone (SIM-247 owns it);
-    WU-756 left its sheet shot unopened; WU-758 left Village Outskirts / Pill Pavilion plates. GFX-471 put its shot
-    notes in docs/GFX-471_shots.md (a loose doc). GFX renders not re-viewed by me.
-  - Fixed/Filed: nothing.
 - 2026-12-21 (reviewer, 2nd run): reviewed a0917275..45fc4084 (SIM-245, SIM-248, GFX-477, QA-293, GFX-474, C-538,
   SIM-247, C-522, SIM-250, SIM-249, WU-762; [PLAN]/[REVIEW] skipped). Main green (5996 passed). No BACKLOG/CHANGELOG
   edits by workers; no new binary assets; no SAVE_VERSION change.
@@ -81,3 +65,17 @@ Last reviewed commit: f6f91a83
     theme). GFX-479's vignettes and GFX-480's marsh shots were not re-viewed by me; GFX-480's Winter shot is owed.
     SIM-267 item (4) (has_in_region_step re-running hint builders) is still open per its own follow-up.
   - Fixed/Filed: nothing.
+- 2026-12-22 (reviewer, 2nd run): reviewed f6f91a83..9e7a3f65 (WU-772, GFX-481, SIM-254, QA-301, WU-773, SIM-263,
+  C-543, SIM-268, SIM-260, WU-776, GFX-482; [PLAN]/[REVIEW] skipped). Main green (6039 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-773 wires hud's _fight_enemy "lethal" into the end pose (beasts/deaths still lie); WU-776's kneel_rect
+    matches the drawn crop (used rows x 0.72 x zoom). SIM-260 only silences the lifespan line (no pace history < 120 d,
+    or a standstill); SIM-263's hint sits 4th and its short form handles "<Region>'s <Place> (Nd)". SIM-268's first-open
+    check scans only the current month. C-543's 8 encounters are validated, reachable by tag, Foundation-gated, tested.
+    GFX-481's terraces are not solid; roamers skip only terraces. WU-772 replaces ellipsis cuts with fit_row_name wraps.
+  - Fixed: WU-776's _draw_kneel read the texture back (get_image + used rect + pixel count) on every redraw; now cached
+    per texture in _kneel_info like used_height/_mirrored, with a unit test.
+  - Notes (not filed): SIM-263 names only a region's first explore place while counting unmet happenings over all its
+    explore places; the quiet_stretches mid-QR counter staying 0 is its own follow-up. SIM-268 did not refresh the
+    log-noise section. WU-776/GFX-482 renders not re-viewed by me.
+  - Filed: nothing.
