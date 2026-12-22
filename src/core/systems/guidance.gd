@@ -1665,6 +1665,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			out.append(purse)
 	if due != "" and not due_urgent:
 		out.append(due)
+	var paying_craft := paying_craft_hint(c, data, region_id, flags, today)  # SIM-264
+	if paying_craft != "":
+		out.append(paying_craft)
 	var bitter := _bitter_rival_hint(c, data, people, flags, favor)
 	if bitter != "":
 		out.append(bitter)
@@ -3311,6 +3314,58 @@ static func buy_ingredient_hint(c: CharacterData, data: GameData, region_id: Str
 				line += " It barely pays: sell what you craft before buying more."
 			return line
 	return ""
+
+
+## SIM-264: how many batches the Next steps craft line asks for.
+const PAYING_CRAFT_BATCHES := 3
+## SIM-264: the output must sell for at least this many times the ingredients' shop price.
+const PAYING_CRAFT_MIN_RATIO := 1.3
+
+
+## SIM-264: "Refine 3 Qi Gathering Pills at Alchemy Furnace in Qingshi Village (sells ~30, ingredients ~9)" for a
+## character holding a profession with a known, in-rank recipe whose ingredients they hold (one batch) or a merchant in
+## `region_id` sells, and whose output sells for >= PAYING_CRAFT_MIN_RATIO x the ingredients (Alchemy.recipe_margin, the
+## same prices the crafting screen shows). The best net recipe wins. <= 90 chars: the short form "Refine <item>: +N net".
+## "" for no profession, nothing paying, or no region. Pure.
+static func paying_craft_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1) -> String:
+	if c.professions.is_empty() or region_id == "":
+		return ""
+	var best_id := ""
+	var best_net := 0
+	for recipe_id: String in data.recipes:
+		var recipe: Dictionary = data.recipes[recipe_id]
+		var prof_id := String(recipe["profession"])
+		if not c.professions.has(prof_id) or not Alchemy.knows(c, data, recipe_id) or int(recipe.get("min_rank", 0)) > Professions.rank_of(c, prof_id):
+			continue
+		var reachable := true
+		for ing: String in recipe["ingredients"]:
+			if ing == "spirit_stone" or c.item_count(ing) >= int(recipe["ingredients"][ing]):
+				continue
+			if merchant_selling(data, region_id, ing, today) == "":
+				reachable = false
+				break
+		if not reachable:
+			continue
+		var margin := Alchemy.recipe_margin(data, recipe_id)
+		var cost := int(margin["cost"])
+		var value := int(margin["value"])
+		if float(value) < PAYING_CRAFT_MIN_RATIO * float(cost) or value <= cost:
+			continue
+		if value - cost > best_net:
+			best_net = value - cost
+			best_id = recipe_id
+	if best_id == "":
+		return ""
+	var recipe: Dictionary = data.recipes[best_id]
+	var margin := Alchemy.recipe_margin(data, best_id)
+	var out_item := String(recipe["output"]["item"])
+	var count := int(recipe["output"].get("count", 1)) * PAYING_CRAFT_BATCHES
+	var place := workshop_place(data, region_id)
+	var name := Items.item_plural(data, out_item, count)
+	var line := "Refine %d %s at %s (sells ~%d, ingredients ~%d)" % [count, name, place if place != "" else "a workshop", int(margin["value"]) * PAYING_CRAFT_BATCHES, int(margin["cost"]) * PAYING_CRAFT_BATCHES]
+	if line.length() > 90:
+		line = "Refine %s: +%d net" % [name, best_net * PAYING_CRAFT_BATCHES]
+	return line
 
 
 ## GUIDE-066: display name of the first merchant place in `region_id` that stocks `item_id`; "" if none.

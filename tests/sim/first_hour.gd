@@ -3706,6 +3706,43 @@ static func _buy_needed_items(gs: Node, c: CharacterData, done: Dictionary, line
 	return ""
 
 
+## SIM-264: acts on "Refine 3 <items> at <workshop> (...)" / "Refine <items>: +N net": finds the paying recipe by output
+## name, buys missing ingredients where the current region sells them, crafts up to 3 batches at the workshop region.
+static func _refine_paying(gs: Node, c: CharacterData, line: String) -> String:
+	var recipe_id := ""
+	for rid: String in gs.data.recipes:
+		var out_item := String(gs.data.recipes[rid]["output"]["item"])
+		if Alchemy.knows(c, gs.data, rid) and (line.contains(Items.item_plural(gs.data, out_item, 3)) or line.contains(Items.item_plural(gs.data, out_item, 2))):
+			recipe_id = rid
+			break
+	if recipe_id == "":
+		return ""
+	var recipe: Dictionary = gs.data.recipes[recipe_id]
+	for ing: String in recipe["ingredients"]:
+		if ing == "spirit_stone":
+			continue
+		var want := int(recipe["ingredients"][ing]) * 3 - c.item_count(ing)
+		for _i in maxi(0, want):
+			if Guidance.merchant_selling(gs.data, gs.current_region, ing, -1) == "":
+				break
+			gs.buy_item(ing)
+	var shop := ""
+	var order: Array = [gs.current_region]
+	order.append_array(gs.data.regions.keys())
+	for rid: String in order:
+		for place: Dictionary in gs.data.regions.get(rid, {}).get("places", []):
+			if shop == "" and String(place.get("type", "")) == "workshop":
+				shop = rid
+	if shop != "":
+		_walk_to(gs, c, shop)
+	var made := LifeStats.get_stat(c, "items_crafted")
+	for _i in 3:
+		if Alchemy.check(c, gs.data, recipe_id) != "":
+			break
+		gs.refine(recipe_id)
+	return "craft" if LifeStats.get_stat(c, "items_crafted") > made else ""
+
+
 ## GUIDE-303: the region a "Goal: <stage> in about <time> at <place> (xN)" line names (a region or one of its places), else "".
 static func _goal_region(data: GameData, line: String) -> String:
 	var at := line.rfind(" at ")
@@ -4426,6 +4463,9 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		var made := LifeStats.get_stat(c, "items_crafted")
 		gs.refine(recipe_id)
 		return "craft" if LifeStats.get_stat(c, "items_crafted") > made else ""
+	if line.begins_with("Refine "):
+		# SIM-264: the paying-craft line: buy what the recipe lacks here, walk to the workshop, craft up to 3 batches.
+		return _refine_paying(gs, c, line)
 	if line.begins_with("Your ") and line.contains(" needs ") and line.contains(" sells them for "):
 		# SIM-026: the craft line names the missing item and its seller; walk there when it is near and buy what is missing.
 		return _buy_needed_items(gs, c, done, line, day)
