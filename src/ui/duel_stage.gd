@@ -235,6 +235,10 @@ func setup(enemy_id: String, tags: Array) -> void:
 			var look := Sprites.foe_look_sheet(enemy_id, tags)  # GFX-448: a generic person foe wears its look's pack sheet
 			if look != "":
 				_foe_sheet = Sprites.ensure_sheet(look)
+		if _foe_texture == null and not _foe_beast and _foe_sheet == "" and GameState.npcs != null and GameState.npcs.has(enemy_id):
+			var generic := Sprites.foe_look_sheet("", ["cultivator"])  # GFX-482: a person with no sheet of their own (a rogue elder) wears the robed-cultivator sheet
+			if generic != "":
+				_foe_sheet = Sprites.ensure_sheet(generic)
 	_foe_sheet = _avoid_player_look(_foe_sheet)
 	reset_pose()
 
@@ -683,7 +687,8 @@ func _zoom_of(who: int, tex: Texture2D, generated: bool) -> float:
 			return clamp_to_headroom(_foe_zoom, float(tex.get_height()), size.y if size.y > 0.0 else STAGE_HEIGHT)
 		return float(Sprites.scale()) * 2.0
 	if generated:
-		return person_zoom(3.0, float(tex.get_height()), size.y if size.y > 0.0 else STAGE_HEIGHT)
+		var z := person_zoom(3.0, float(tex.get_height()), size.y if size.y > 0.0 else STAGE_HEIGHT)
+		return minf(z, _fit_zoom(PERSON_DRAW_H * 1.15, used_height(tex), float(tex.get_height())))  # GFX-482: never taller than a pack person x1.15
 	return _fit_zoom(PERSON_DRAW_H, used_height(tex), float(tex.get_height()))
 
 

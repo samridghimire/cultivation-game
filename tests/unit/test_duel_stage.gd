@@ -889,3 +889,30 @@ func test_beaten_person_kneels() -> void:
 	st.show_end_pose(false, false, false, false)  # a lost spar: the player kneels
 	assert_true(st.is_beaten_kneeling(0))
 	st.free()
+
+
+## GFX-482: every person on the stage is drawn at one scale; a rogue elder with no sheet of their own gets a pack sheet.
+func test_person_foes_share_the_player_scale() -> void:
+	var st := DuelStage.new()
+	st.size = Vector2(596, 182)
+	var ids: Array = ["", "cultivator"]
+	var elder_id := ""
+	for nid: String in GameState.npcs:
+		var c: CharacterData = GameState.npcs[nid]
+		if c.age_years() >= 30 and c.is_rogue():
+			elder_id = nid
+			break
+	if elder_id != "":
+		ids.append(elder_id)
+	for nid: String in GameState.npcs:
+		ids.append(nid)
+		break
+	for id: String in ids:
+		st.setup(id, [])
+		var foe := st._body_size(1).y
+		var me := st._body_size(0).y
+		assert_true(foe <= me * 1.15 + 0.01 and foe >= me * 0.85 - 0.01, "%s foe %s vs player %s" % [id, foe, me])
+	if elder_id != "":
+		st.setup(elder_id, [])
+		assert_true(st._foe_sheet != "", "a rogue elder wears a pack sheet")
+	st.free()
