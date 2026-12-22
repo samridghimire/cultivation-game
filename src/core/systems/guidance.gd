@@ -116,13 +116,13 @@ static func season_ending(c: CharacterData, data: GameData, day: int, flags: Dic
 		for e: Dictionary in region.get("forage", {}).get("items", []):
 			var seasons: Array = e.get("seasons", [])
 			if seasons.has(key) and not seasons.has(next_key):
-				var nm := Text.plural(String(data.items.get(String(e["item"]), {}).get("name", e["item"])), 2)
+				var nm := Items.item_plural(data, String(e["item"]), 2)
 				if not names.has(nm):
 					names.append(nm)
 		for e: Dictionary in region.get("roamers", {}).get("enemies", []):
 			var seasons: Array = e.get("seasons", [])
 			var fat: Array = e.get("in_season", [])
-			var bn := Text.plural(String(data.enemies.get(String(e["enemy"]), {}).get("name", e["enemy"])), 2)
+			var bn := Combat.enemy_plural(data, String(e["enemy"]), 2)
 			if seasons.has(key) and not seasons.has(next_key):
 				if not names.has(bn):
 					names.append(bn)

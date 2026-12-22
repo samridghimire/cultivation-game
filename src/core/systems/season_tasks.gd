@@ -69,10 +69,10 @@ static func preview_line(c: CharacterData, data: GameData, day: int) -> String:
 		match String(t["kind"]):
 			"catch", "gather":
 				var nm := String(data.items.get(target, {}).get("name", target))
-				parts.append(("a " + nm) if count == 1 else "%d %s" % [count, Text.plural(nm, count)])
+				parts.append(("a " + nm) if count == 1 else "%d %s" % [count, Items.item_plural(data, target, count)])
 			"hunt":
 				var beast := String(data.enemies.get(target, {}).get("name", target))
-				parts.append(("a " + beast) if count == 1 else "%d %s" % [count, Text.plural(beast, count)])
+				parts.append(("a " + beast) if count == 1 else "%d %s" % [count, Combat.enemy_plural(data, target, count)])
 			"contest":
 				parts.append("the " + String(data.world_events.get(target, {}).get("name", target)))
 			"sell_wanted":

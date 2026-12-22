@@ -279,7 +279,7 @@ static func season_clause(data: GameData, region_id: String, day: int) -> String
 		return ""
 	var names: Array[String] = []
 	for id in ids.slice(0, 2):
-		names.append(Text.plural(String(data.enemies.get(id, {}).get("name", id)), 2))
+		names.append(Combat.enemy_plural(data, id, 2))
 	var who := " and ".join(names)
 	if ids.size() > 2:
 		who = " and ".join(names) + " and more"
@@ -293,8 +293,7 @@ static func spoils_noun(data: GameData, enemy_id: String) -> String:
 	for item_id: Variant in data.enemies.get(enemy_id, {}).get("rewards", {}).get("items", {}):
 		if String(item_id) == "spirit_stone":
 			continue
-		var item_name := String(data.items.get(String(item_id), {}).get("name", String(item_id)))
-		return Text.plural(item_name, 2).to_lower()
+		return Items.item_plural(data, String(item_id), 2).to_lower()
 	return "spoils"
 
 

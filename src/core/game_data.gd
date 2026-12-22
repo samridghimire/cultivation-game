@@ -1159,6 +1159,9 @@ func _validate_combat() -> void:
 			load_errors.append("starter_method '%s' must be usable from mortal with no max_realm" % starter_method)
 	if method_switch_days < 0 or method_over_cap_rate <= 0.0:
 		load_errors.append("techniques.json method_switch_days must be >= 0 and method_over_cap_rate > 0")
+	for enemy: Dictionary in enemies.values():
+		if enemy.has("plural") and (not enemy["plural"] is String or String(enemy["plural"]) == ""):
+			load_errors.append("Enemy '%s' plural must be a non-empty string" % enemy.get("id", "?"))
 	for item: Dictionary in items.values():
 		if item.has("plural") and (not item["plural"] is String or String(item["plural"]) == ""):
 			load_errors.append("Item '%s' plural must be a non-empty string" % item["id"])

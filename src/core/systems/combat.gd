@@ -20,6 +20,14 @@ const CRIT_MULTIPLIER := 1.5
 const MAX_DODGE := 0.3
 
 
+## The enemy's name for `count` of them ("2 Den Wolves"); enemies.json `plural` overrides the rule (QA-303).
+static func enemy_plural(data: GameData, enemy_id: String, count: int) -> String:
+	var enemy: Dictionary = data.enemies.get(enemy_id, {})
+	if count != 1 and enemy.has("plural"):
+		return String(enemy["plural"])
+	return Text.plural(String(enemy.get("name", enemy_id)), count)
+
+
 static func realm_power(realm_index: int, stage: int) -> float:
 	return pow(REALM_POWER_GROWTH, realm_index) * (1.0 + stage * STAGE_POWER_STEP)
 
