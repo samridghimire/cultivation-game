@@ -109,3 +109,42 @@ func test_foundation_craft_eligible_and_gated() -> void:
 			var c := _fe_char(prof, 2)
 			var r := Exploration.resolve_choice(c, data(), e, i, {}, region, seeded_rng(5 + i), 10)
 			assert_true(bool(r.get("ok", false)), "%s choice %d resolves" % [id, i])
+
+
+## C-544: ten Core Formation happenings, one or more per region.
+const CORE_HAPPENINGS: Dictionary = {
+	"village_core_homecoming": "qingshi_village",
+	"forest_core_beast_tide_edge": "misty_forest",
+	"market_core_inheritance_claimant": "fallen_star_market",
+	"market_core_old_rival_disciple": "fallen_star_market",
+	"azure_core_elder_dispute": "azure_peak",
+	"azure_core_cliff_sword_trial": "azure_peak",
+	"marsh_core_drowned_hall_claim": "withered_bone_marsh",
+	"marsh_core_mist_rival_ambush": "withered_bone_marsh",
+	"ridge_core_sunfall_vein": "myriad_peaks_ridge",
+	"ridge_core_stone_pillar_claimant": "myriad_peaks_ridge",
+}
+
+
+func _core_char() -> CharacterData:
+	var c := CharacterData.new()
+	c.realm_index = data().realm_index_of("core_formation")
+	c.stage = 1
+	c.add_item("spirit_stone", 500)
+	c.add_item("soul_calming_pill", 3)
+	return c
+
+
+func test_core_happenings_eligible_and_resolve() -> void:
+	for id: String in CORE_HAPPENINGS:
+		var region: String = CORE_HAPPENINGS[id]
+		var tags: Array = data().regions[region].get("encounter_tags", [])
+		var found := false
+		for entry: Dictionary in Exploration.eligible_encounters(_core_char(), data(), tags, {}, null, 1.0, "", region):
+			if String(entry["encounter"]["id"]) == id:
+				found = true
+		assert_true(found, "%s rolls for Core in %s" % [id, region])
+		var e: Dictionary = data().encounters[id]
+		for i in range(e["choices"].size()):
+			var r := Exploration.resolve_choice(_core_char(), data(), e, i, {}, region, seeded_rng(5 + i), 10)
+			assert_true(bool(r.get("ok", false)), "%s choice %d resolves" % [id, i])
