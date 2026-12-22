@@ -10,6 +10,12 @@ var _surname_edit: LineEdit
 var _name_edit: LineEdit
 var _gender: OptionButton
 var _portrait: TextureRect
+var _frame: PanelContainer  # WU-779: the portrait's border panel
+var _body: TextureRect  # WU-779: full-body walk sprite preview
+var _body_holder: Control
+var _body_time := 0.0
+const BODY_ZOOM := 3
+const FRAME_PAD := 6  # WU-779: portrait-to-border gap; the frame's min size is portrait + 2x(pad + border)
 var _root_title: Label
 var _root_box: VBoxContainer
 var _talent_box: HBoxContainer
@@ -46,7 +52,12 @@ func _ready() -> void:
 	left.add_theme_constant_override("separation", 6)
 	columns.add_child(left)
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", UIStyle.panel_style())
+	var fsb := StyleBoxFlat.new()  # WU-779: an even 2 px border by construction (the pack panel showed edges on two sides only)
+	fsb.bg_color = Color(0.08, 0.1, 0.1)
+	fsb.set_border_width_all(2)
+	fsb.border_color = UIStyle.ACCENT.darkened(0.3)
+	fsb.set_content_margin_all(FRAME_PAD)
+	frame.add_theme_stylebox_override("panel", fsb)
 	_portrait = TextureRect.new()
 	_portrait.custom_minimum_size = Vector2(PixelFigure.SIZE * 6)
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -59,6 +70,21 @@ func _ready() -> void:
 	var framed := CenterContainer.new()
 	framed.add_child(frame)
 	left.add_child(framed)
+	_frame = frame
+	_portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # WU-779: even border on all four sides
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_body_holder = Control.new()  # WU-779: the world sprite the player will walk in, bobbing 1 source px
+	_body_holder.name = "body_holder"
+	_body_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_body = TextureRect.new()
+	_body.name = "body_preview"
+	_body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_body.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_body.stretch_mode = TextureRect.STRETCH_SCALE
+	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body_holder.add_child(_body)
+	left.add_child(_body_holder)
 	_surname_edit = _field(left, "Surname", "Han", 12)
 	_name_edit = _field(left, "Given name", "Li", 16)
 	left.add_child(UIStyle.label("Sex", 14, Color(0.75, 0.75, 0.75)))
@@ -87,10 +113,11 @@ func _ready() -> void:
 	right.add_child(_element_line)
 	right.add_child(UIStyle.label("Attributes", 20, UIStyle.ACCENT))
 	_attr_box = GridContainer.new()
-	_attr_box.columns = 4
+	_attr_box.columns = 3
 	_attr_box.add_theme_constant_override("h_separation", 8)
 	_attr_box.add_theme_constant_override("v_separation", 4)
 	_attr_box.draw.connect(_draw_attr_highlight)
+	_attr_box.sort_children.connect(_attr_box.queue_redraw)  # the highlight follows the laid-out widths
 	right.add_child(_attr_box)
 	_attr_about = UIStyle.label("", 13, Color(0.7, 0.7, 0.7))
 	_attr_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -214,14 +241,9 @@ func _roll(animate: bool = true) -> void:
 		var num := UIStyle.label(str(value), 15)
 		num.custom_minimum_size = Vector2(32, 0)
 		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		var bar := _bar_for(UIStyle.ACCENT, value, maxi(int(attr.get("roll_max", 20)), 20), Vector2(110, 14))
-		var hint := UIStyle.label(desc.get_slice(".", 1).strip_edges().trim_suffix("."), 13, Color(0.55, 0.55, 0.55))
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # WU-697: two fixed lines, no "..."
-		hint.custom_minimum_size = Vector2(160, 34)
-		hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var bar := _bar_for(UIStyle.ACCENT, value, maxi(int(attr.get("roll_max", 20)), 20), Vector2(300, 14))
 		var idx := _attr_rows.size()
-		var cells: Array = [name_label, num, bar, hint]
+		var cells: Array = [name_label, num, bar]
 		for c: Control in cells:
 			c.tooltip_text = desc
 			c.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -380,6 +402,25 @@ func _refresh_portrait() -> void:
 	_aura_colors = dominant_colors(_candidate.spiritual_roots, GameState.data)
 	_aura.queue_redraw()
 	PlayerLook.show_in(_portrait, PlayerLook.portrait(_candidate, GameState.data), 3, 6)  # GFX-342
+	_frame.custom_minimum_size = _portrait.custom_minimum_size + Vector2.ONE * float(2 * (FRAME_PAD + 2))  # WU-779: size from the portrait
+	_refresh_body()
+
+
+## WU-779: the sheet the world player uses, idle facing down, at an integer zoom.
+func _refresh_body() -> void:
+	var key := Player.sprite_key(Vector2.ZERO, "down", _candidate.gender, PlayerLook.sheet_prefix(_candidate))
+	var tex := Sprites.frame(key, 0)
+	_body.texture = tex
+	if tex != null:
+		_body.size = tex.get_size() * BODY_ZOOM
+		_body_holder.custom_minimum_size = tex.get_size() * BODY_ZOOM + Vector2(0, BODY_ZOOM)
+		_body.position = Vector2(0, BODY_ZOOM)
+
+
+func _process(delta: float) -> void:
+	_body_time += delta  # 2-frame idle step: a 1 source-pixel lift, frozen under reduced motion
+	if _body != null and _body.texture != null:
+		_body.position.y = BODY_ZOOM + Player.idle_bob(_body_time, MotionFx.reduced()) * BODY_ZOOM
 
 
 func _on_gender_changed() -> void:

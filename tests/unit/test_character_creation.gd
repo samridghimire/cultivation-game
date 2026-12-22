@@ -78,7 +78,7 @@ func test_sex_change_rebuilds_portrait_and_keeps_name() -> void:
 
 func test_attribute_rows_have_tooltips() -> void:
 	var scene: Control = await _scene()
-	assert_eq(scene._attr_box.get_child_count(), 20)
+	assert_eq(scene._attr_box.get_child_count(), 15)
 	for row in scene._attr_box.get_children():
 		assert_true((row as Control).tooltip_text != "")
 	scene.queue_free()
@@ -194,3 +194,35 @@ func test_breakthrough_text_shows_grade_modifier() -> void:
 	assert_eq(cc.breakthrough_text({"breakthrough_mod": 0.10}), ", breakthroughs +10%")
 	assert_eq(cc.breakthrough_text({"breakthrough_mod": -0.10}), ", breakthroughs -10%")
 	assert_eq(cc.breakthrough_text({"breakthrough_mod": 0.0}), "")
+
+
+## WU-779: no hint column, a body preview that follows the sex option, an even portrait border.
+func test_creation_clean_layout() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene: Control = (load("res://src/ui/character_creation.tscn") as PackedScene).instantiate()
+	tree.root.add_child(scene)
+	await tree.process_frame
+	await tree.process_frame
+	assert_eq(scene._attr_box.columns, 3, "name, number, bar only")
+	for cells: Array in scene._attr_rows:
+		assert_eq(cells.size(), 3)
+	var body: TextureRect = scene._body
+	assert_true(body != null and body.texture != null, "body preview exists")
+	scene._gender.select(0)
+	scene._on_gender_changed()
+	var tex_a: Texture2D = body.texture
+	var key_a: String = Player.sprite_key(Vector2.ZERO, "down", scene._candidate.gender, PlayerLook.sheet_prefix(scene._candidate))
+	for i in scene._gender.item_count:
+		scene._gender.select(i)
+		scene._on_gender_changed()
+		var g := String(scene._gender.get_item_metadata(i))
+		var want := Sprites.frame(Player.sprite_key(Vector2.ZERO, "down", g, PlayerLook.sheet_prefix(scene._candidate)), 0)
+		assert_true(body.texture == want, "preview follows sex " + g)
+	assert_true(tex_a != null and key_a != "")
+	var sizes := {}
+	for i in scene._gender.item_count:
+		scene._gender.select(i)
+		scene._on_gender_changed()
+		sizes[body.texture.resource_path + str(body.texture.get_rid())] = true
+	assert_true(scene._frame.custom_minimum_size.x >= scene._portrait.custom_minimum_size.x + 2.0 * (scene.FRAME_PAD + 2))
+	scene.queue_free()
