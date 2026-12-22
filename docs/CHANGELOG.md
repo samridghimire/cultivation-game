@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-22 [WU-777] The marsh's name plates sit on the places they name.
+- 2026-12-22 [C-544] Ten new happenings for Core Formation cultivators, one in every region and a homecoming in Qingshi.
+- 2026-12-22 [SIM-269] Sim tool: the hints player attends the sect's year-end gathering.
+- 2026-12-22 [SIM-262] Sim tool: measured that a crafter who gathers earns far more than odd jobs in year one.
+- 2026-12-22 [GFX-482] Everyone on the fight stage is drawn at one scale; a wandering elder wears a robed cultivator's look.
+- 2026-12-22 [WU-776] A beaten person kneels on the fight stage instead of looking squashed.
+- 2026-12-22 [SIM-260] The 'at this pace you die before Core' warning waits until your pace is really known.
+- 2026-12-22 [SIM-268] The 'Market day today' log line no longer repeats when you have nothing to sell there.
+- 2026-12-22 [C-543] Eight new Foundation happenings where your craft gives you a better way through.
+- 2026-12-22 [SIM-263] When a nearby place holds stories you haven't met, the hints suggest exploring it.
 - 2026-12-22 [WU-773] A person beaten in a non-lethal fight drops to a kneel instead of standing under 'Defeated'.
 - 2026-12-22 [QA-301] Tests check the breakthrough pill's odds and each cliff choice's outcome directly.
 - 2026-12-22 [SIM-254] Balance baseline refreshed after the rank-goal, treasury-pill and log changes.
@@ -893,59 +903,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-25 [GFX-254] The contest card shows the bout itself: a platform, sect banners, the crowd, you and your opponent.
 - 2026-11-25 [WU-620] The contest card names your rival when they wait in the final round.
 - 2026-11-25 [SIM-032] Balance tooling: weeks spent training for a trial no longer count as quiet.
-- 2026-11-24 [WU-621] The journal's Sect page tells you when the sect contest is and whether you may enter.
-- 2026-11-24 [SECT-044] Your rival may face you in the final round of the sect contest.
-- 2026-11-24 [SECT-041] Balance tooling: the hints player takes sect missions first; the first promotion is now limited by the rank trial.
-- 2026-11-24 [GFX-253] During the contest month a stage with banners and sparring disciples stands at the sect hall.
-- 2026-11-24 [GFX-252] Your sect rank shows as a silver, gold or jade trim on your robe.
-- 2026-11-24 [SIM-031] Balance tooling: a rogue's first season in Qingshi, measured.
-- 2026-11-24 [FOLK-049] Village friends cheer when you win the sect contest.
-- 2026-11-24 [SECT-043] The sect contest is fairer: later rounds are tuned to real odds, and you cannot enter twice a year by rejoining.
-- 2026-11-24 [WU-619] Sect lectures, duty and the contest month appear on the calendar.
-- 2026-11-24 [SECT-042] After your first promotion the Sect page lists the next rank's goals.
-- 2026-11-24 [WU-611] Entering the sect contest opens a card with the round ladder, prizes and your odds; each bout gets its result card.
-- 2026-11-24 [C-411] Friends on Azure Peak and the ridge share scenes when your friendship grows; a few give small gifts.
-- 2026-11-24 [WU-617] Practising an art shows its level and about how many days to the next; a level-up gets a small card.
-- 2026-11-24 [SIM-030] Balance tooling: the hints player trains for and attempts the sect promotion trial.
-- 2026-11-24 [WU-616] A lost promotion trial names the rank you tried for and shows you kneeling in the arena.
-- 2026-11-24 [GFX-251] The Misty Forest charcoal stall now stands on the road's verge, its name clear.
-- 2026-11-24 [QA-246] Audit: nothing else was lost when an earlier sect change was built on stale files.
-- 2026-11-23 [GUIDE-291] Balance tooling: the hints player follows the free first-technique hint.
-- 2026-11-23 [FOLK-048] Village friends disapprove when you join a demonic sect.
-- 2026-11-23 [WU-615] Friends' news now really reaches you: they open their talk with it.
-- 2026-11-23 [SECT-038] Sects hold a yearly outer-sect contest: win bouts in a row for contribution and spirit stones.
-- 2026-11-23 [WU-614] A lost promotion trial gets its own card: what you lacked, your injury and your odds now.
-- 2026-11-23 [C-417] Misty Forest gets a Charcoal Burner's Stall that sells the Iron Fist manual and food.
-- 2026-11-23 [SIM-029] Balance tooling: the day each sect goal is first reached, per seed and sect.
-- 2026-11-23 [FOLK-047] Village friends react when you reach a new great realm or marry.
-- 2026-11-23 [WU-613] The journal's Sect page is tidier: the tab highlight follows the page and the treasury is one list.
-- 2026-11-23 [SECT-040] Losing a promotion trial tells you what you lacked: realm, a combat technique, rest, or just luck.
-- 2026-11-23 [SECT-039] The first sect promotion comes within the first year: lectures are pointed out, ranks need less contribution, missions pay more, examiners are fairer.
-- 2026-11-23 [GFX-250] Joining, reporting, promotion and the trial arena now show real figures and sect props.
-- 2026-11-23 [WU-612] The trial card takes you back to the board or hall; a friend's news opens their talk.
-- 2026-11-23 [GUIDE-290] Balance tooling: quiet-week measuring counts friendships, friend scenes and lectures.
-- 2026-11-23 [GFX-249] A villager with news for you shows a small banner over their head until you talk.
-- 2026-11-23 [WU-610] The journal Sect page shows how close the next rank is, its trial foe, and what the treasury sells and at what price.
-- 2026-11-23 [SECT-037] Joining a sect reveals its home on the map at once; the lecture only mentions a bottleneck when you hit one.
-- 2026-11-23 [GFX-247] Sect homes: name plates no longer overlap, and the Pavilion court has disciples drilling.
-- 2026-11-23 [GFX-248] The lecture hall is drawn large: the elder on the dais, rows of disciples, you in front.
-- 2026-11-23 [SECT-036] A new disciple is told to report at the hall first, ahead of every other goal.
-- 2026-11-23 [C-418] Elder Mo, Xiao Ling and Hunter Ma each have their own words when you join a sect or rise in it.
-- 2026-11-23 [WU-609] The promotion trial is a card: the examiner, your odds, what the rank brings, and a choice to step in or wait.
-- 2026-11-23 [GFX-246] Joining, reporting at and rising in a sect now open with a small picture in the sect colour.
-- 2026-11-23 [WU-608] A reported disciple's hall menu opens with a Sect overview, and the month-end digest shows the stipend in one row.
-- 2026-11-23 [SIM-028] Balance tooling: a sect year in numbers for each start-region sect.
-- 2026-11-23 [FOLK-046] Village friends react the next time you talk after you join a sect or rise in rank.
-- 2026-11-23 [SECT-035] New disciples get a short list of sect goals: report, attend the lecture, finish a mission, rise a rank.
-- 2026-11-23 [WU-607] The world map marks your sect's home, and arriving there tells you where the hall stands.
-- 2026-11-23 [GFX-244] In Qingshi, the Blossom Crack label and Hunter Ma's name no longer sit on a roof or the bounty board.
-- 2026-11-23 [SECT-034] The promotion card names the new rank's perks and the next trial; the lecture says how many days are left this month.
-- 2026-11-23 [GFX-243] Disciples drill beside the hall where the court is shallow, at Azure Peak and the Blood Lotus reeds.
-- 2026-11-23 [WU-606] The monthly sect lecture is a scene: the elder on the dais, what you learned, any insight glimpsed.
-- 2026-11-23 [GUIDE-289] Hints no longer leave a new disciple meditating for months before reporting at the hall.
-- 2026-11-23 [WU-605] Sect members get a Sect page in the journal: rank, contribution, this month's duties and the rank ladder.
-- 2026-11-23 [C-416] Hua, Xue and Patriarch Lin now have a cheap favourite thing, so they too can leave you a gift.
-- 2026-11-23 [FOLK-045] A friend's drop-by gift comes from their own work (a fisher's fish, a hunter's meat), and the note can name it.
-- 2026-11-23 [GFX-234] Shot check of the market and Qingshi close up; shot tooling can stage any villager's friend scene.
-- 2026-11-23 [SECT-033] The sect's ranks and this month's duties, stipend, lecture and treasury are gathered for the coming Sect page.
-Entries before 2026-11-22 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-25 are in docs/CHANGELOG_ARCHIVE.md.

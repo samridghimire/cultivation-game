@@ -3,9 +3,19 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-21 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-22 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-252 | systems | Dawn log posts 'Market day today at X.' only on the day, in the stall's region, when you can trade; Today card keeps every reminder. Log-noise paste -> SIM-254. |
+| WU-761 | world-ui | `cliff` encounter scene (crags, rock face, lit ledge, cloud band) on three Azure cliff encounters. Sheer-face tile -> GFX-478. |
+| C-357 | content | `scene` set on the last 97 encounters (none left unset). Owed encounter renders -> QA-299. |
+| WU-763 | world-ui | Sheet's Next steps: Goal line first, 'Today in <region>' dropped past QR1, 4 rows. Planner shot 13:10 fine. |
+| SIM-251 | systems | `Guidance.far_season_call_ok` gates the far 'Season task for Qingshi' bullet like SIM-244's home call. |
+| WU-759 | world-ui | Village Outskirts moved off Merchant Sun's stall; Pill Pavilion and Envoy Hall plates moved. Envoy/Night Market plates on the wrong building -> WU-768. |
+| QA-296 | qa | Two salt-dependent tests fixed (fishing doubling, karma repay). test_plate_overlaps fails under salts a/b/c -> WU-766. |
+| WU-762 | world-ui | Clan screen: DONE/NEED founding checklist with the gap, focusable clan cards with attitude badge, relations in a detail pane. Tick glyphs -> WU-765. |
+| SIM-249 | systems | `Guidance.rank_tier_mission_note`: the rank goal names the best tier mission and its gap. Sim gathering -> SIM-255; rank-1 HUD shot -> WU-767. |
+| SIM-250 | systems | Patience line quotes the treasury pill in contribution for sect members (rank-gated variant below min_rank). Re-measure -> SIM-255. |
 | C-522 | content | `strike_verbs` for 22 Core-to-Nascent foes. |
 | C-538 | content | A doable Inner Disciple mission per sect: patrol_cloud_sea_foxes, marsh_cress_tithe, appraisal_paper_stock (test_inner_missions.gd). |
 | SIM-247 | systems | Baseline refreshed; only combat sections moved (attributed to SIM-248/244 by inference). Hints Foundation median 690, 10/10. 'die before Core' x29 -> SIM-257. |

@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-22 01:10
+- 10 landed since 19:10 (WU-767, WU-768, C-540, SIM-259, WU-770, WU-769, SIM-261, WU-771, SIM-256, C-542). Reviewer last
+  at 29180264, nothing to fix. Claimed at run time: SIM-254 (re-claimed 22:21), SIM-262 (22:06), GFX-478 (23:50), GFX-479.
+- Theme: SIM-256 says the 20 mid-QR happenings go unmet (policy never explores) -> SIM-263 (spec docs/specs/SIM-263.md),
+  WU-774, SIM-266, C-541 (now 12 rumors incl. 4 craft), SIM-265 years 2-3. Crafting card line SIM-264 after SIM-262.
+- C-542 loosened test_first_hour's Foundation-pill assertion to a seed scan -> QA-301 asserts it on the odds directly.
+- Planner shots (screens, first_hour default, regions): mission board columns fine (WU-770); marsh places don't read as
+  their names (GFX-480 spec); Azure Peak flat meadow (GFX-481); beaten Sword Pavilion Warden stands upright (WU-773);
+  market plates (WU-775). Regions script still aborts after the ridge (6 of 7+ regions); QA-297 owns region-shot truth.
+
 ## Planner 2026-12-21 19:10
 - 9 landed since 13:10 (SIM-257, QA-298 item 4 only, SIM-255, WU-764, WU-766, SIM-258, C-539, WU-765, SIM-253). Reviewer
   last at 71a1413b, nothing to fix. Claimed at run time: SIM-254 (18:05), WU-767 (18:35), WU-768 (17:50).
