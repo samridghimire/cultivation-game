@@ -3214,10 +3214,7 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 	var face_h := float(lm.get("face_h", 32))
 	var top := Rect2(r.position, Vector2(r.size.x, r.size.y - face_h))
 	var snowy := Scenery.is_snowy(_season) and not bool(_region.get("map", {}).get("no_snow", false))
-	draw_rect(top, Color(0.96, 0.98, 0.9, 0.24 if snowy else 0.16))  # GFX-476: a clearer plateau top
-	draw_rect(Rect2(top.position, Vector2(top.size.x, 2.0)), Color(1, 1, 1, 0.3))
-	draw_rect(Rect2(top.position, Vector2(2.0, top.size.y)), Color(1, 1, 1, 0.2))
-	draw_rect(Rect2(top.end.x - 2.0, top.position.y, 2.0, top.size.y), Color(0, 0, 0, 0.12))
+	_draw_terrace_top(top, snowy)
 	draw_rect(Rect2(top.position.x, top.end.y - 2.0, top.size.x, 2.0), Color(1, 1, 1, 0.55))  # the bright front lip, over the face's top edge
 	var face := Rect2(r.position.x, top.end.y, r.size.x, face_h)
 	var tex := Sprites.for_place("cliff_block", str(_region.get("id", "")), _season)
@@ -3248,6 +3245,66 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 	for sx: Variant in lm.get("stairs_x", []):
 		var gap := Rect2(r.position.x + float(sx) - 24.0, face.position.y - 4.0, 48.0, face_h + 14.0)
 		_draw_steps(gap)
+
+
+## WU-781: the plateau top is the region's own ground, lightened ~8% (winter ground in snow), with a darker slope band on each
+## end, and a few grass/flower tufts along its top edge that keep off stair gaps, places and people.
+func _draw_terrace_top(top: Rect2, snowy: bool) -> void:
+	var map: Dictionary = _region.get("map", {})
+	var rid := str(_region.get("id", ""))
+	var light := Color(1.08, 1.08, 1.08)
+	var tile := Sprites.first(["ground_" + rid, "ground"])
+	if tile != null:
+		var step := tile.get_size() * float(Sprites.scale())
+		var y := top.position.y
+		while y < top.end.y:
+			var h := minf(step.y, top.end.y - y)
+			var x := top.position.x
+			while x < top.end.x:
+				var w := minf(step.x, top.end.x - x)
+				draw_texture_rect_region(tile, Rect2(x, y, w, h), Rect2(0, 0, w / step.x * tile.get_width(), h / step.y * tile.get_height()), light)
+				x += step.x
+			y += step.y
+	else:
+		var sc := float(Sprites.scale())
+		var ground_color := Color(map.get("ground", "4d6b3c"))
+		var flowers := ["Spring", "Summer"].has(_season)
+		var gtex := GroundTiles.ground_texture(ground_color, rid, Vector2i(ceili(map_size.x / sc), ceili(map_size.y / sc)), flowers, GroundTiles.ground_season(_season, map), str(map.get("ground_style", "grass")), Scenery.paved_zones(map, sc), float(map.get("scree_density", 1.0)), _ground_life(map, sc))
+		draw_texture_rect_region(gtex, top, Rect2(top.position / sc, top.size / sc), light)
+	var slope := Color(0.04, 0.06, 0.05, 0.28)
+	draw_rect(Rect2(top.position.x, top.position.y, 7.0, top.size.y), slope)
+	draw_rect(Rect2(top.end.x - 7.0, top.position.y, 7.0, top.size.y), slope)
+	for d in Scenery.terrace_decor(top, _terrace_gaps(), _terrace_avoid_rects()):
+		var kind := "decor_flower" if bool(d["flower"]) and not snowy else "decor_grass"
+		var tex := Sprites.for_place(kind, rid, _season)
+		if tex == null:
+			continue
+		var px := tex.get_size() * (1.0 if kind == "decor_flower" else float(Sprites.scale()))
+		var rr := d["rect"] as Rect2
+		draw_texture_rect(tex, Rect2(Vector2(rr.get_center().x - px.x / 2.0, rr.end.y - px.y), px), false)
+
+
+## WU-781: every terrace's stair gaps in world px.
+func _terrace_gaps() -> Array:
+	var out: Array = []
+	for lm: Dictionary in _region.get("map", {}).get("landmarks", []):
+		if String(lm.get("kind", "")) != "terrace":
+			continue
+		var r := Rect2(_vec(lm["pos"]) - _vec(lm["size"]) / 2.0, _vec(lm["size"]))
+		for sx: Variant in lm.get("stairs_x", []):
+			out.append(Rect2(r.position.x + float(sx) - 24.0, r.position.y, 48.0, r.size.y + 14.0))
+	return out
+
+
+## WU-781: place footprints and person spots (decor must not sit on them).
+func _terrace_avoid_rects() -> Array:
+	var out: Array = []
+	for place: Dictionary in _region.get("places", []):
+		var sz := _vec(place.get("size", [60, 60]))
+		out.append(Rect2(_vec(place["pos"]) - sz / 2.0, sz))
+	for spot: Variant in _region.get("npc_spots", []):
+		out.append(Rect2(_vec(spot) - Vector2(16, 16), Vector2(32, 32)))
+	return out
 
 
 ## GFX-330: a pack rock sprite bottom-centred in `r` at the largest integer scale that fits (nearest), cropped to the rect.

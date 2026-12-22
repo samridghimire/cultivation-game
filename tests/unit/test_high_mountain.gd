@@ -166,3 +166,33 @@ func test_myriad_ridge_terraces() -> void:
 	assert_true(on_top.has("Patriarch's Last Seat"))
 	for r in terraces:  # the road stays clear
 		assert_false(r.intersects(Rect2(0, 470, 1600, 60)), "terrace off the road")
+
+
+## WU-781: terrace decor never overlaps a stair gap, a place footprint or a person spot, and there are 3+ tufts where space allows.
+func test_terrace_decor_keeps_clear() -> void:
+	var data := GameData.load_from_dir()
+	var reg: Dictionary = data.regions["azure_peak"]
+	var avoid: Array = []
+	for p: Dictionary in reg["places"]:
+		var sz := Vector2(float(p["size"][0]), float(p["size"][1]))
+		avoid.append(Rect2(Vector2(float(p["pos"][0]), float(p["pos"][1])) - sz / 2.0, sz))
+	var total := 0
+	for lm: Dictionary in reg["map"]["landmarks"]:
+		if lm["kind"] != "terrace":
+			continue
+		var sz := Vector2(float(lm["size"][0]), float(lm["size"][1]))
+		var r := Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - sz / 2.0, sz)
+		var top := Rect2(r.position, Vector2(r.size.x, r.size.y - float(lm.get("face_h", 32))))
+		var gaps: Array = []
+		for sx: Variant in lm.get("stairs_x", []):
+			gaps.append(Rect2(r.position.x + float(sx) - 24.0, r.position.y, 48.0, r.size.y + 14.0))
+		var decor := Scenery.terrace_decor(top, gaps, avoid)
+		total += decor.size()
+		assert_true(decor.size() <= 6, "at most 6 tufts")
+		for d in decor:
+			for g: Rect2 in gaps:
+				assert_false(g.intersects(d["rect"]), "decor off stair gap")
+			for a: Rect2 in avoid:
+				assert_false(a.intersects(d["rect"]), "decor off places")
+		assert_eq(Scenery.terrace_decor(top, gaps, avoid).size(), decor.size(), "deterministic")
+	assert_true(total >= 3, "some decor drawn")

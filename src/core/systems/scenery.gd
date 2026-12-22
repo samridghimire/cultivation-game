@@ -4498,3 +4498,30 @@ static func _marsh_add_reeds(out: Array[Dictionary], clump_rects: Array[Rect2], 
 		stalks.append({"dx": rng.randf_range(-10.0, 10.0), "h": rng.randf_range(12.0, 22.0)})
 	clump_rects.append(rect)
 	out.append({"pos": at, "stalks": stalks})
+
+
+## WU-781: grass/flower decor rects along the top edge of a terrace top (`top`), 3-6 of them, deterministic from the top's
+## position. A spot is dropped when it touches a stair gap (`gaps`), a place footprint or a person spot (`avoid`, Rect2 list).
+## Returns [{rect: Rect2, flower: bool}] (rects 12 px square, sitting just inside the top edge).
+static func terrace_decor(top: Rect2, gaps: Array, avoid: Array, seed_value: int = 0) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(top.position.x) * 73 + int(top.position.y) * 131 + seed_value
+	var count := 3 + rng.randi() % 4
+	var usable := top.size.x - 40.0
+	if usable <= 0.0 or top.size.y < 20.0:
+		return out
+	for i in count:
+		var x := top.position.x + 20.0 + usable * (float(i) + rng.randf_range(0.1, 0.9)) / float(count)
+		var y := top.position.y + 6.0 + rng.randf_range(0.0, 8.0)
+		var rect := Rect2(x - 6.0, y, 12.0, 12.0)
+		var blocked := false
+		for g: Variant in gaps:
+			if (g as Rect2).grow(6.0).intersects(rect):
+				blocked = true
+		for a: Variant in avoid:
+			if (a as Rect2).grow(4.0).intersects(rect):
+				blocked = true
+		if not blocked:
+			out.append({"rect": rect, "flower": i % 3 == 2})
+	return out
