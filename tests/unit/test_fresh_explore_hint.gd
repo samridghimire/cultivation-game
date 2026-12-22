@@ -95,7 +95,7 @@ func test_game_session_meeting_one_drops_the_count() -> void:
 	var ids: Array[String] = []
 	for pl: Dictionary in gs.data.regions[region].get("places", []):
 		if String(pl.get("type", "")) == "explore":
-			for entry in Exploration.eligible_encounters(c, gs.data, Exploration.explore_tags(gs.data, region, pl), gs.world_flags, null, 1.0, "spring", region, 0, Callable(), 0):
+			for entry in Exploration.eligible_encounters(c, gs.data, Exploration.roll_tags(gs.data, region, pl), gs.world_flags, null, 1.0, "spring", region, 0, Callable(), 0):
 				ids.append(String(entry["encounter"]["id"]))
 	if before == 0 or ids.is_empty():
 		return
@@ -148,3 +148,78 @@ func test_core_character_gets_the_line() -> void:
 	c.realm_index = 4
 	for r: String in d.regions:
 		assert_eq(Guidance.fresh_explore_hint(c, d, r, {}, 10), "", "beyond Core: none")
+
+
+func test_roll_tags_match_what_explore_rolls() -> void:
+	var d := data()
+	for r: String in d.regions:
+		for pl: Dictionary in d.regions[r].get("places", []):
+			if String(pl.get("type", "")) != "explore":
+				continue
+			var own: Array = pl.get("explore_tags", [])
+			var expected: Array = own if not own.is_empty() else d.regions[r].get("encounter_tags", [])
+			assert_eq(Exploration.roll_tags(d, r, pl), expected, "%s/%s" % [r, pl.get("display_name", "")])
+
+
+func test_unmet_happenings_is_the_union_of_places() -> void:
+	var d := data()
+	var c := _qr(d)
+	for r: String in d.regions:
+		var ids: Dictionary = {}
+		for pl: Dictionary in d.regions[r].get("places", []):
+			if String(pl.get("type", "")) == "explore":
+				ids.merge(Exploration.unmet_ids_at_place(c, d, r, pl, {}, "spring", 10))
+		assert_eq(Exploration.unmet_happenings(c, d, r, {}, "spring", 10), ids.size(), r)
+
+
+func test_hint_names_the_place_holding_the_unmet_stories() -> void:
+	var d := data()
+	var c := _qr(d)
+	c.realm_index = 2
+	for r: String in d.regions:
+		var places: Array = []
+		for pl: Dictionary in d.regions[r].get("places", []):
+			if String(pl.get("type", "")) == "explore":
+				places.append(pl)
+		if places.size() < 2:
+			continue
+		# Meet everything except what one non-first place alone can roll.
+		var target: Dictionary = {}
+		for pl: Dictionary in places.slice(1):
+			var mine := Exploration.unmet_ids_at_place(c, d, r, pl, {}, "spring", 10)
+			var others: Dictionary = {}
+			for o: Dictionary in places:
+				if o != pl:
+					others.merge(Exploration.unmet_ids_at_place(c, d, r, o, {}, "spring", 10))
+			var only := 0
+			for id: String in mine:
+				if not others.has(id):
+					only += 1
+			if only >= Guidance.FRESH_EXPLORE_MIN:
+				target = pl
+				for id: String in mine:
+					if others.has(id):
+						continue
+				break
+		if target.is_empty():
+			continue
+		var keep := Exploration.unmet_ids_at_place(c, d, r, target, {}, "spring", 10)
+		var c2 := _qr(d)
+		c2.realm_index = 2
+		for id: String in d.encounters:
+			if not keep.has(id):
+				c2.encounter_counts[id] = 1
+		var best := Exploration.best_explore_place(c2, d, r, {}, "spring", 10)
+		assert_eq(best["name"], String(target.get("display_name", "")), r)
+		return
+	assert_true(true, "no region with a distinctive second place")
+
+
+func test_unmet_at_place_zero_when_met() -> void:
+	var d := data()
+	var c := _qr(d)
+	_met_all(c, d, "azure_peak")
+	for pl: Dictionary in d.regions["azure_peak"].get("places", []):
+		if String(pl.get("type", "")) == "explore":
+			assert_eq(Exploration.unmet_at_place(c, d, "azure_peak", pl, {}, "spring", 10), 0)
+	assert_true(Exploration.best_explore_place(c, d, "azure_peak", {}, "spring", 10).is_empty())

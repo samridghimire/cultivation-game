@@ -1140,7 +1140,7 @@ func _clear_explore_look() -> void:
 
 ## What exploring here (or a place with `tags`) might bring, as one line.
 func explore_outlook(tags: Array = []) -> String:
-	if tags.is_empty():
+	if tags.is_empty():  # keep in step with Exploration.roll_tags
 		tags = data.regions.get(current_region, {}).get("encounter_tags", [])
 	tags = tags + WorldEvents.encounter_tags(data, world_events, current_region)
 	var outlook := Exploration.outlook(player, data, tags, world_flags, Calendar.season_of(GameClock.total_days), current_region, GameClock.total_days)

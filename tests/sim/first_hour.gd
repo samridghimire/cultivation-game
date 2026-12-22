@@ -3909,7 +3909,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 						_walk_to(gs, c, rid)
 					if gs.current_region != rid:
 						return ""
-					gs.explore([] as Array, "")
+					gs.explore(place.get("explore_tags", []) as Array, String(place.get("look", "")))
 					if gs.pending_encounter != "":  # SIM-271: resolve the choice card (it was left pending, so no met_ flag was ever set)
 						gs.choose_encounter(encounter_choice(c, gs.data, gs.data.encounters[gs.pending_encounter], gs.world_flags, gs.npcs))
 					return "explore_fresh" if gs.get_node("/root/GameClock").total_days > day_before else ""
@@ -3923,7 +3923,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					if gs.current_region != rid:
 						return ""
 					var enc_before := LifeStats.get_stat(c, "encounters")
-					gs.explore()
+					gs.explore(place.get("explore_tags", []) as Array, String(place.get("look", "")))
 					return "explore_goal" if LifeStats.get_stat(c, "encounters") > enc_before else ""
 		return ""
 	if line.begins_with("You are ready to break through") and Cultivation.can_attempt_breakthrough(c, gs.data):

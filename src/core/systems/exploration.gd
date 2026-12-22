@@ -568,37 +568,61 @@ static func sites_with_foe(c: CharacterData, data: GameData, region_id: String, 
 	for pl: Dictionary in region.get("places", []):
 		if String(pl.get("type", "")) != "explore":
 			continue
-		for entry in eligible_encounters(c, data, explore_tags(data, region_id, pl), {}, null, 1.0, season, region_id, 0, Callable(), day):
+		for entry in eligible_encounters(c, data, roll_tags(data, region_id, pl), {}, null, 1.0, season, region_id, 0, Callable(), day):
 			if String(entry["encounter"].get("enemy", "")) == enemy_id:
 				out.append(pl)
 				break
 	return out
 
 
-## SIM-263: the tags exploring `place` in `region_id` rolls with (the region's encounter_tags plus the place's explore_tags).
-static func explore_tags(data: GameData, region_id: String, place: Dictionary = {}) -> Array:
-	var tags: Array = (data.regions.get(region_id, {}).get("encounter_tags", []) as Array).duplicate()
-	tags.append_array(place.get("explore_tags", []))
-	return tags
+## SIM-273: the base tags exploring `place` in `region_id` rolls: the place's own `explore_tags`, else the region's
+## `encounter_tags`. Keep in step with `GameState._explore_day` (world-event tags are added there, not counted here).
+static func roll_tags(data: GameData, region_id: String, place: Dictionary = {}) -> Array:
+	var own: Array = place.get("explore_tags", [])
+	if not own.is_empty():
+		return own.duplicate()
+	return (data.regions.get(region_id, {}).get("encounter_tags", []) as Array).duplicate()
 
 
-## SIM-263: how many encounters the explore places of `region_id` can roll for `c` now that `c` has never met and that
-## are not fight-only (a fight with a plain choice counts). Each id once. Pure.
+## SIM-273: ids of the encounters at `place` that `c` has never met and that are not fight-only (a fight with a plain
+## choice counts). Each id once. Pure.
+static func unmet_ids_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1) -> Dictionary:
+	var seen: Dictionary = {}
+	for entry in eligible_encounters(c, data, roll_tags(data, region_id, place), flags, null, 1.0, season, region_id, 0, Callable(), day):
+		var e: Dictionary = entry["encounter"]
+		var id := String(e.get("id", ""))
+		if id == "" or seen.has(id) or int(c.encounter_counts.get(id, 0)) > 0:
+			continue
+		if _may_fight(e) and (e.get("choices", []) as Array).is_empty():
+			continue
+		seen[id] = true
+	return seen
+
+
+## SIM-273: how many such unmet encounters `place` can roll.
+static func unmet_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1) -> int:
+	return unmet_ids_at_place(c, data, region_id, place, flags, season, day).size()
+
+
+## SIM-263: how many distinct unmet encounters the explore places of `region_id` can roll for `c`. Pure.
 static func unmet_happenings(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, season: String = "", day: int = -1) -> int:
 	var seen: Dictionary = {}
-	var region: Dictionary = data.regions.get(region_id, {})
-	for pl: Dictionary in region.get("places", []):
+	for pl: Dictionary in data.regions.get(region_id, {}).get("places", []):
+		if String(pl.get("type", "")) == "explore":
+			seen.merge(unmet_ids_at_place(c, data, region_id, pl, flags, season, day))
+	return seen.size()
+
+
+## SIM-273: the region's explore place with the most unmet encounters: {"name", "unmet"}, {} when none has any.
+static func best_explore_place(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, season: String = "", day: int = -1) -> Dictionary:
+	var best: Dictionary = {}
+	for pl: Dictionary in data.regions.get(region_id, {}).get("places", []):
 		if String(pl.get("type", "")) != "explore":
 			continue
-		for entry in eligible_encounters(c, data, explore_tags(data, region_id, pl), flags, null, 1.0, season, region_id, 0, Callable(), day):
-			var e: Dictionary = entry["encounter"]
-			var id := String(e.get("id", ""))
-			if id == "" or seen.has(id) or int(c.encounter_counts.get(id, 0)) > 0:
-				continue
-			if _may_fight(e) and (e.get("choices", []) as Array).is_empty():
-				continue
-			seen[id] = true
-	return seen.size()
+		var n := unmet_at_place(c, data, region_id, pl, flags, season, day)
+		if n > 0 and (best.is_empty() or n > int(best["unmet"])):
+			best = {"name": String(pl.get("display_name", pl.get("name", ""))), "unmet": n}
+	return best
 
 
 ## WU-774: the explore card's "anything new here?" line, from `unmet_happenings`. Words only, never ids or exact counts.

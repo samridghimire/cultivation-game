@@ -1989,9 +1989,10 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 			continue
 		if r != region_id and not c.visited_regions.has(r):
 			continue
-		var place := _first_place_of_type(data, r, "explore")
-		if place == "" or Exploration.unmet_happenings(c, data, r, flags, season, today) < FRESH_EXPLORE_MIN:
+		var best := Exploration.best_explore_place(c, data, r, flags, season, today)
+		if best.is_empty() or int(best["unmet"]) < FRESH_EXPLORE_MIN:
 			continue
+		var place := String(best["name"])
 		if r == region_id:
 			return "Explore %s%s" % [place, FRESH_EXPLORE_TAIL]
 		return "Explore %s's %s (%s)%s" % [Exploration.region_name(data, r), place, Calendar.format_duration(days), FRESH_EXPLORE_TAIL]

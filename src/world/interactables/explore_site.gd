@@ -49,13 +49,19 @@ func _draw_art_overlay() -> void:
 		PlaceArt.draw_battlefield(self, size, 0.0 if MotionFx.reduced() else _pulse_time, winter)
 
 
+## SIM-273: unmet stories at this very site (its own roll tags), not the whole region's.
+func _unmet_here(today: int) -> int:
+	var place: Dictionary = {"explore_tags": explore_tags}
+	return Exploration.unmet_at_place(GameState.player, GameState.data, GameState.current_region, place, GameState.world_flags, Calendar.season_of(today), today)
+
+
 func get_options() -> Array[Dictionary]:
 	var outlook := GameState.explore_outlook(explore_tags)
 	var known := familiarity_line(GameState.player, GameState.data, GameState.current_region)
 	if known != "":
 		outlook += "\n" + known
 	var today := GameClock.total_days
-	outlook += "\n" + Exploration.new_stories_line(Exploration.unmet_happenings(GameState.player, GameState.data, GameState.current_region, GameState.world_flags, Calendar.season_of(today), today))
+	outlook += "\n" + Exploration.new_stories_line(_unmet_here(today))
 	outlook += quarry_note(GameState.player, GameState.data, GameState.current_region, GameClock.total_days)
 	var options: Array[Dictionary] = [{"label": "Explore", "description": outlook, "action": GameState.explore.bind(explore_tags, look), "keep_open": true}]
 	options.append({"label": "Explore for a week (stops when something happens)", "description": outlook, "action": GameState.explore_many.bind(7, explore_tags, look), "keep_open": true})
