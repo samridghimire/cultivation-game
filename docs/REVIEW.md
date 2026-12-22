@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 9e7a3f65
+Last reviewed commit: ba30a6eb
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-21 (reviewer, 2nd run): reviewed a0917275..45fc4084 (SIM-245, SIM-248, GFX-477, QA-293, GFX-474, C-538,
-  SIM-247, C-522, SIM-250, SIM-249, WU-762; [PLAN]/[REVIEW] skipped). Main green (5996 passed). No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets; no SAVE_VERSION change.
-  - Checked: SIM-245's Injuries.likeliest keeps the min_realm filter and first-wins tie of the three loops it replaces.
-    QA-293's from_dict now keeps lecture_gift_taken/trial_losses; every other sect key written in src is loaded
-    (contest_year is legacy, also in contest_years/last_contest_year). GFX-477 clamps only generated non-sheet foes.
-    SIM-250 restores breakthrough_bonus after probing (tested) and still returns "" once the pill is owned. SIM-249's
-    note uses the same ": " split that _mission_goal_text keeps at the end; the sim's "Goal: Finish a mission for"
-    prefix still matches. WU-762 hides _found_status because the checklist covers check_found's realm/abode/cost
-    reasons; cards focus by default when founding is blocked (gamepad OK). C-538's 3 missions are validated data.
-  - Fixed: C-538 committed a stray tests/unit/test_probe_tmp.gd.uid (no .gd); removed.
-  - Notes (not filed): rank_tier_mission_note is called from _rank_goals without world flags (no mission it names
-    today depends on one). GFX-477's condor shot and SIM-249's rank-1 HUD shot are still unrendered; SIM-249/C-538
-    balance checks are owed to SIM-254. WU-762's requirement_rows is a static in the UI script (reads like core
-    logic; it mirrors Clans.found_needs and could move there).
-  - Filed: nothing.
 - 2026-12-21 (reviewer, 3rd run): reviewed 45fc4084..71a1413b (QA-296, WU-759, SIM-251, WU-763, C-357, WU-761, SIM-252,
   SIM-257, QA-298, SIM-255, WU-764; [PLAN]/[REVIEW] skipped). Main green (6005 passed). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (WU-761 tiles the tracked cliff_block sprite); no SAVE_VERSION change.
@@ -78,4 +62,20 @@ Last reviewed commit: 9e7a3f65
   - Notes (not filed): SIM-263 names only a region's first explore place while counting unmet happenings over all its
     explore places; the quiet_stretches mid-QR counter staying 0 is its own follow-up. SIM-268 did not refresh the
     log-noise section. WU-776/GFX-482 renders not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-22 (reviewer, 3rd run): reviewed 9e7a3f65..ba30a6eb (SIM-262, SIM-269, C-544, WU-777, WU-778, WU-774,
+  SIM-264, SIM-272, SIM-271, WU-775, WU-779; [PLAN]/[REVIEW] skipped). Main green (6056 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-774's "New stories here" line is a pure Exploration helper over unmet_happenings (words only, no
+    counts). SIM-272's _fresh_insert_at never moves the line above an urgent prefix and keeps index 3 otherwise; the
+    fresh hint now runs through Core (realm_index <= 3) to meet C-544's 11 Core happenings (validated, met_-blocked).
+    WU-777 draws the sunken gate in top-left space via draw_set_transform and resets it. WU-778's chip boxes add the
+    vignette rects. WU-779 drops the attribute hint column (desc stays in the tooltip and the about label); the
+    highlight reads first/last cell, so 3 columns are fine; the body preview bob is frozen under reduced motion.
+  - Fixed: SIM-264's paying_craft_hint said "Refine" for every profession ("Refine 3 Iron Swords"); it now takes the
+    verb from Guidance.CRAFT_VERBS (the crafting screen's VERBS now points at it), with a blacksmith test; the
+    first-hour sim also acts on the Forge/Inscribe/Mix forms so its behaviour is unchanged.
+  - Notes (not filed): paying_craft_hint asks for 3 batches but only checks one batch of held ingredients when no
+    seller has them. world_map_screen._region_of_rect finds a region by comparing Rect2s (fine while no two nodes
+    share a rect). WU-775/WU-777/WU-778/WU-779 renders not re-viewed by me.
   - Filed: nothing.

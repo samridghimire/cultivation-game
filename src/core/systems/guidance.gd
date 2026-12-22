@@ -3349,10 +3349,12 @@ static func buy_ingredient_hint(c: CharacterData, data: GameData, region_id: Str
 const PAYING_CRAFT_BATCHES := 3
 ## SIM-264: the output must sell for at least this many times the ingredients' shop price.
 const PAYING_CRAFT_MIN_RATIO := 1.3
+## The craft verb per profession (the crafting screen's buttons use the same words).
+const CRAFT_VERBS := {"alchemist": "Refine", "blacksmith": "Forge", "talisman_master": "Inscribe", "array_master": "Refine", "beast_tamer": "Mix"}
 
 
 ## SIM-264: "Refine 3 Qi Gathering Pills at Alchemy Furnace in Qingshi Village (sells ~30, ingredients ~9)" for a
-## character holding a profession with a known, in-rank recipe whose ingredients they hold (one batch) or a merchant in
+## character holding a profession (verb from CRAFT_VERBS: "Forge 3 ..." for a Blacksmith) with a known, in-rank recipe whose ingredients they hold (one batch) or a merchant in
 ## `region_id` sells, and whose output sells for >= PAYING_CRAFT_MIN_RATIO x the ingredients (Alchemy.recipe_margin, the
 ## same prices the crafting screen shows). The best net recipe wins. <= 90 chars: the short form "Refine <item>: +N net".
 ## "" for no profession, nothing paying, or no region. Pure.
@@ -3391,9 +3393,10 @@ static func paying_craft_hint(c: CharacterData, data: GameData, region_id: Strin
 	var count := int(recipe["output"].get("count", 1)) * PAYING_CRAFT_BATCHES
 	var place := workshop_place(data, region_id)
 	var name := Items.item_plural(data, out_item, count)
-	var line := "Refine %d %s at %s (sells ~%d, ingredients ~%d)" % [count, name, place if place != "" else "a workshop", int(margin["value"]) * PAYING_CRAFT_BATCHES, int(margin["cost"]) * PAYING_CRAFT_BATCHES]
+	var verb := String(CRAFT_VERBS.get(String(recipe["profession"]), "Craft"))
+	var line := "%s %d %s at %s (sells ~%d, ingredients ~%d)" % [verb, count, name, place if place != "" else "a workshop", int(margin["value"]) * PAYING_CRAFT_BATCHES, int(margin["cost"]) * PAYING_CRAFT_BATCHES]
 	if line.length() > 90:
-		line = "Refine %s: +%d net" % [name, best_net * PAYING_CRAFT_BATCHES]
+		line = "%s %s: +%d net" % [verb, name, best_net * PAYING_CRAFT_BATCHES]
 	return line
 
 

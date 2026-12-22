@@ -3772,3 +3772,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     WU-756 left its sheet shot unopened; WU-758 left Village Outskirts / Pill Pavilion plates. GFX-471 put its shot
     notes in docs/GFX-471_shots.md (a loose doc). GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-21 (reviewer, 2nd run): reviewed a0917275..45fc4084 (SIM-245, SIM-248, GFX-477, QA-293, GFX-474, C-538,
+  SIM-247, C-522, SIM-250, SIM-249, WU-762; [PLAN]/[REVIEW] skipped). Main green (5996 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: SIM-245's Injuries.likeliest keeps the min_realm filter and first-wins tie of the three loops it replaces.
+    QA-293's from_dict now keeps lecture_gift_taken/trial_losses; every other sect key written in src is loaded
+    (contest_year is legacy, also in contest_years/last_contest_year). GFX-477 clamps only generated non-sheet foes.
+    SIM-250 restores breakthrough_bonus after probing (tested) and still returns "" once the pill is owned. SIM-249's
+    note uses the same ": " split that _mission_goal_text keeps at the end; the sim's "Goal: Finish a mission for"
+    prefix still matches. WU-762 hides _found_status because the checklist covers check_found's realm/abode/cost
+    reasons; cards focus by default when founding is blocked (gamepad OK). C-538's 3 missions are validated data.
+  - Fixed: C-538 committed a stray tests/unit/test_probe_tmp.gd.uid (no .gd); removed.
+  - Notes (not filed): rank_tier_mission_note is called from _rank_goals without world flags (no mission it names
+    today depends on one). GFX-477's condor shot and SIM-249's rank-1 HUD shot are still unrendered; SIM-249/C-538
+    balance checks are owed to SIM-254. WU-762's requirement_rows is a static in the UI script (reads like core
+    logic; it mirrors Clans.found_needs and could move there).
+  - Filed: nothing.

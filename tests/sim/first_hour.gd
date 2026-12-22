@@ -3706,6 +3706,14 @@ static func _buy_needed_items(gs: Node, c: CharacterData, done: Dictionary, line
 	return ""
 
 
+## REVIEW: the paying-craft line in another profession's verb ("Forge 3 ... (sells ~N, ...)", "Inscribe ...: +N net").
+static func _is_paying_craft_line(line: String) -> bool:
+	for verb: String in Guidance.CRAFT_VERBS.values():
+		if line.begins_with(verb + " ") and (line.contains("(sells ~") or line.ends_with(" net")):
+			return true
+	return false
+
+
 ## SIM-264: acts on "Refine 3 <items> at <workshop> (...)" / "Refine <items>: +N net": finds the paying recipe by output
 ## name, buys missing ingredients where the current region sells them, crafts up to 3 batches at the workshop region.
 static func _refine_paying(gs: Node, c: CharacterData, line: String) -> String:
@@ -4465,7 +4473,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		var made := LifeStats.get_stat(c, "items_crafted")
 		gs.refine(recipe_id)
 		return "craft" if LifeStats.get_stat(c, "items_crafted") > made else ""
-	if line.begins_with("Refine "):
+	if line.begins_with("Refine ") or _is_paying_craft_line(line):
 		# SIM-264: the paying-craft line: buy what the recipe lacks here, walk to the workshop, craft up to 3 batches.
 		return _refine_paying(gs, c, line)
 	if line.begins_with("Your ") and line.contains(" needs ") and line.contains(" sells them for "):

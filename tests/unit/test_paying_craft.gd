@@ -73,3 +73,18 @@ func test_hidden_when_net_below_ratio() -> void:
 	for recipe_id: String in saved:
 		data().recipes[recipe_id]["output"]["count"] = saved[recipe_id]
 	assert_eq(line, "")
+
+
+func test_blacksmith_line_uses_the_forge_verb() -> void:
+	# REVIEW: the verb follows the recipe's profession, not always "Refine".
+	var c := new_character()
+	c.inventory = {}
+	c.professions["blacksmith"] = {"rank": 0, "xp": 0.0}
+	for recipe_id: String in data().recipes:
+		if String(data().recipes[recipe_id]["profession"]) == "blacksmith":
+			Alchemy.learn(c, data(), recipe_id)
+			_stock_all(c, recipe_id)
+	var line := Guidance.paying_craft_hint(c, data(), "qingshi_village", {}, 10)
+	if line != "":
+		assert_true(line.begins_with("Forge "), line)
+	assert_false(line.begins_with("Refine "), line)
