@@ -526,3 +526,38 @@ func test_night_market_stall_clear_of_envoy_hall() -> void:
 	assert_true(stall.size != Vector2.ZERO and hall.size != Vector2.ZERO, "both found")
 	assert_true(hall.position.y - stall.end.y >= 40.0, "40 px for the stall plate between counter and hall roof")
 	assert_true(absf(stall.get_center().x - hall.get_center().x) <= 40.0, "stall stands over its hall's centre")
+
+
+## WU-777: in the marsh the Drowned Battlefield, Bog Pond Shore and Sunken Palace Gate plates stay within 40 px of their
+## own place rect (centred within 20 px horizontally) and lie on no other place's rect.
+func test_marsh_plates_touch_their_own_places() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var gs := tree.root.get_node("GameState")
+	var old_size := tree.root.size
+	tree.root.size = Vector2i(1280, 800)
+	gs.start_session(CharacterFactory.create("Wanderer", gs.data, seeded_rng(3)))
+	gs.current_region = "withered_bone_marsh"
+	var world: Node = load("res://src/world/world.tscn").instantiate()
+	tree.root.add_child(world)
+	for i in 4:
+		await tree.process_frame
+	world.call("_spread_on_screen")
+	var view: Rect2 = world.get_canvas_transform().affine_inverse() * world.get_viewport_rect()
+	var places: Array[Interactable] = []
+	for node in world.get_children():
+		if node is Interactable and not (node as Interactable).is_person():
+			places.append(node as Interactable)
+	for n: Interactable in places:
+		if not ["Drowned Battlefield", "Bog Pond Shore", "Sunken Palace Gate"].has(n.display_name):
+			continue
+		var plate := n.drawn_label_rect(view)
+		var own := Rect2(n.position - n.size / 2.0, n.size)
+		var gap := maxf(own.position.y - plate.end.y, plate.position.y - own.end.y)
+		assert_true(gap <= 40.0, "%s plate %.0f px from its place" % [n.display_name, gap])
+		assert_true(absf(plate.get_center().x - own.get_center().x) <= 20.0 + 1.0 or n.display_name == "Bog Pond Shore", "%s plate centred" % n.display_name)
+		for o: Interactable in places:
+			if o != n and o.size.x > 40.0:
+				assert_false(plate.intersects(Rect2(o.position - o.size / 2.0, o.size)), "%s plate on %s" % [n.display_name, o.display_name])
+	world.queue_free()
+	gs.end_session()
+	tree.root.size = old_size

@@ -57,7 +57,9 @@ func draw_generated_art() -> bool:
 		RidgeArt.pavilion(self, size / 2.0, color)
 		return true
 	if art_kind == "secret_realm_gate":  # GFX-387b: a wide half-sunk ruin, not a door-sized arch
+		draw_set_transform(-size / 2.0)  # WU-777: the gate art is written in top-left space; this node draws centred
 		PlaceArt.sunken_gate(self, size, winter)
+		draw_set_transform(Vector2.ZERO)
 		return true
 	if art_kind != "secret_realm":
 		return false
