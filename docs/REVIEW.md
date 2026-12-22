@@ -3,29 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 29180264
+Last reviewed commit: f6f91a83
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-20 (reviewer, 4th run): reviewed 5b8d32a2..de84f596 (SIM-235, SIM-230, GFX-472, SIM-236, C-535, SIM-238,
-  SIM-240, GFX-475, GFX-473; [PLAN]/[REVIEW] skipped). Main green (5976 passed). No BACKLOG/CHANGELOG edits by workers; no new binary
-  assets (GFX-473 reuses the tracked TilesetRelief cliff tile); no SAVE_VERSION change.
-  - Checked: SIM-235 factors the stone loss into Combat.defeat_stones_lost, so the card and _outcome share one rule (test
-    asserts the named stones are the ones lost); spars and non-fight choices name no loss. SIM-230/SIM-238 use the same
-    min_realm filter as Injuries.roll; the patience preview restores breakthrough_bonus (asserted). SIM-240's `skip` row
-    is honoured by hud_goal_text/goal pickers and ignored by the journal (no `today`), and an otherwise empty HUD falls
-    back to the far contest. C-535's whole-word match fixes crown/crow. GFX-475 moves label_rect, the badge and the drawn
-    plate through one label_base_y(). GFX-473's terrace is decoration (not solid) and validated.
-  - Shots: rendered --fight=black_iron_bear_king (2.2) and jade_python_great (2.3): both fit the 182 px stage, the
-    bear's head near the top edge. Not verified for the 2.5 giants (condor shot hidden by the death overlay). By the
-    numbers a generated 24x16 figure at a high-realm 2.5 (4.5 x 1.3 x 2.5 x 16 rows ~ 234 px) is taller than the
-    stage's feet line (148 px) and is clipped; C-535 already lists this in Follow-ups.
-  - Notes (not filed): three copies of the "heaviest-weight injury entry the realm can roll" loop
-    (Guidance._likeliest_breakthrough_injury, Guidance._likeliest_injury_days, Combat.loss_cost) could share an
-    Injuries helper. SIM-238 parts 1-2 (sim measurement) and SIM-240 items 3-4 are undone (in their Follow-ups);
-    SIM-240 changed hints-player behaviour without a balance check. _draw_terrace's inner loop would not advance if the
-    cliff tile were shorter than lip + foot (16 px); the current tile is fine. GFX-475 reports two plates now sitting
-    over other art (Village Outskirts, Night Market Stall).
-  - Fixed/Filed: nothing.
 - 2026-12-21 (reviewer): reviewed de84f596..a0917275 (SIM-239, SIM-241, C-533, GFX-471, WU-757, QA-292, WU-756,
   SIM-242, SIM-243, SIM-244, WU-758, GFX-476, C-536; [PLAN]/[REVIEW] skipped). Main green (5982 passed). No
   BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change.
@@ -88,4 +68,16 @@ Last reviewed commit: 29180264
     overlap scan). WU-766's crowd test leaks its 5 NPC nodes if an assertion fails. _pin_person_labels' fallback can
     fade the goal person's plate (only with no spot off every body). Sim-only changes (SIM-253/258/259) not run.
     GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.
+- 2026-12-22 (reviewer): reviewed 29180264..f6f91a83 (WU-771, SIM-256, C-542, GFX-478, GFX-479, QA-300, SIM-267,
+  GFX-480, C-541; [PLAN]/[REVIEW] skipped). Main green (6022 passed). No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (GFX-478/479 add sprites.json regions of tracked Ninja Adventure tilesets); no SAVE_VERSION change.
+  - Checked: SIM-267 moves the founding checklist into Clans.found_requirement_rows unchanged (UI only calls it) and
+    passes {} where _market_seen went (VillageCalendar skips market eve lines for the log since SIM-252). WU-771's
+    fit_row_name clamps avail at 40 px; the techniques row keeps its 58 px tall-row rule for one-line names. GFX-480's
+    battlefield/lily overlays draw in centred space via the base _draw_art_overlay hook; the banner flutter is frozen
+    under reduced motion. C-541's 12 rumors each block on the met_ flag of an existing encounter. C-542 is validated data.
+  - Notes (not filed): WU-771 sizes wrap lines from the theme font before the row is in the tree (fine for the default
+    theme). GFX-479's vignettes and GFX-480's marsh shots were not re-viewed by me; GFX-480's Winter shot is owed.
+    SIM-267 item (4) (has_in_region_step re-running hint builders) is still open per its own follow-up.
   - Fixed/Filed: nothing.
