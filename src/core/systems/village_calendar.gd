@@ -399,9 +399,21 @@ static func market_today_log_line(data: GameData, region_id: String, today: int,
 	if c == null:
 		return ""
 	for place: Dictionary in data.regions.get(region_id, {}).get("places", []):
-		if place.has("open_days") and Places.is_open(place, today) and _carries_for_market(data, region_id, today, c):
+		if not place.has("open_days") or not Places.is_open(place, today) or not _carries_for_market(data, region_id, today, c):
+			continue
+		# SIM-268: only when something in the pack sells here, or on the stall's first open day of the month.
+		var sells := not Items.buyback_ids(c, data, Places.stock_tags_today(place, today), place.get("buy_tags", [])).is_empty()
+		if sells or _first_open_day_of_month(place, today):
 			return "Market day today at %s." % String(place.get("display_name", "the market"))
 	return ""
+
+
+## SIM-268: true when no earlier day of `today`'s month had `place` open.
+static func _first_open_day_of_month(place: Dictionary, today: int) -> bool:
+	for d in range(today - (Calendar.day_of(today) - 1), today):
+		if Places.is_open(place, d):
+			return false
+	return true
 
 
 ## SIM-219: whether the player carries something a stall open on `day` in `region_id` buys, or has the stones

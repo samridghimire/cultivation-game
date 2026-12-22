@@ -621,3 +621,23 @@ func test_market_log_line_only_on_the_day_with_goods() -> void:
 	assert_eq(VillageCalendar.market_today_log_line(data(), "misty_forest", 9, c), "", "not in another region")
 	c.inventory.clear()
 	assert_eq(VillageCalendar.market_today_log_line(data(), "qingshi_village", 9, c), "", "nothing to trade")
+
+
+## SIM-268: with stones only, the log names the market on the first open day of the month, not the second;
+## carrying something the stall buys brings the line back.
+func test_market_log_line_first_open_day_or_sellable() -> void:
+	var c := _calendar_player()
+	c.inventory.clear()
+	c.inventory["spirit_stone"] = 500
+	assert_true(VillageCalendar.market_today_log_line(data(), "qingshi_village", 9, c).begins_with("Market day today at "), "first open day")
+	assert_eq(VillageCalendar.market_today_log_line(data(), "qingshi_village", 24, c), "", "second open day, stones only")
+	assert_true(VillageCalendar.market_today_log_line(data(), "qingshi_village", 39, c).begins_with("Market day today at "), "first open day of the next month")
+	c.inventory["village_mugwort"] = 2
+	var place: Dictionary = {}
+	for p: Dictionary in data().regions["qingshi_village"]["places"]:
+		if p.has("open_days"):
+			place = p
+	var sells := not Items.buyback_ids(c, data(), Places.stock_tags_today(place, 24), place.get("buy_tags", [])).is_empty()
+	if sells:
+		assert_true(VillageCalendar.market_today_log_line(data(), "qingshi_village", 24, c).begins_with("Market day today at "), "sellable herb")
+	assert_eq(VillageCalendar.market_today_log_line(data(), "misty_forest", 9, c), "", "wrong region")
