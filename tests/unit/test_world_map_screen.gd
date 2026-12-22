@@ -226,7 +226,8 @@ func test_unexplored_regions_are_dimmed() -> void:
 	root.add_child(screen)
 	screen.open()
 	var forest := screen._canvas.get_node("misty_forest") as Button
-	assert_true(forest.text.contains("Unexplored"))
+	assert_true(forest.text.ends_with("?"), "GFX-479: an unexplored plate shows ? not the word")
+	assert_false(forest.text.contains("Unexplored"))
 	assert_eq(forest.modulate.a, 1.0, "GFX-061: unexplored nodes are opaque, dimmed by colour")
 	assert_eq(forest.get_theme_color("font_color"), WorldMapScreen.node_colors(true)["text"])
 	var here := screen._canvas.get_node(NodePath(gs.current_region)) as Button
@@ -612,3 +613,22 @@ func test_shop_rows_hide_festival_stalls_on_ordinary_days() -> void:
 			assert_true(fest[i].ends_with("(festival)"))
 			assert_true(i >= ordinary.size() or not fest[0].contains("(festival)"), "regular first")
 	assert_true(found, str(fest))
+
+
+## GFX-479: every region's vignette sprite exists, sits above its own plate, and covers no other plate.
+func test_vignettes_exist_and_clear_other_plates() -> void:
+	var d := data()
+	var fractions := WorldMapScreen.layout(d)
+	var font := ThemeDB.fallback_font
+	var rects := {}
+	for id: String in fractions:
+		rects[id] = WorldMapScreen.node_rect(Exploration.region_name(d, id) + "  *", WorldMapScreen.center_of(fractions[id]), font, 14)
+	for id: String in fractions:
+		var kind := WorldMapScreen.terrain_kind(d.regions[id])
+		var tex := Sprites.texture(WorldMapScreen.vignette_key(kind))
+		assert_true(tex != null, "%s: no sprite for %s" % [id, kind])
+		var box := WorldMapScreen.vignette_rect(rects[id], tex.get_size())
+		assert_true(box.position.y >= 0.0)
+		for other: String in rects:
+			if other != id:
+				assert_false(box.intersects(WorldMapScreen.node_footprint(rects[other])), "%s vignette covers %s plate" % [id, other])

@@ -720,8 +720,7 @@ func _rebuild() -> void:
 		b.text = label
 		b.add_theme_font_size_override("font_size", 14)
 		if unexplored:
-			b.text += "\nUnexplored"
-			b.add_theme_font_size_override("font_size", 14)
+			b.text += "\n?"  # GFX-479: the detail pane still says "Unexplored"
 		b.clip_text = true
 		if not sect_home(GameState.player, data, region_id).is_empty():
 			b.tooltip_text = "Your sect"
@@ -813,6 +812,22 @@ func _draw_land(data: GameData) -> void:
 			if k >= 5:
 				p = r.get_center() + Vector2(rng.randf_range(-r.size.x / 2.0, r.size.x / 2.0), -r.size.y / 2.0 - rng.randf_range(10, 20))
 			_draw_vignette(kind, p, rng.randf_range(0.8, 1.2), faded)
+		var art := Sprites.texture(vignette_key(kind))  # GFX-479: one pack sprite above the plate
+		if art != null:
+			var box := vignette_rect(r, art.get_size())
+			_canvas.draw_texture_rect(art, box, false)
+			if faded:  # fog wash
+				_canvas.draw_rect(box, Color(PAPER_COLOR.r, PAPER_COLOR.g, PAPER_COLOR.b, 0.62))
+
+
+## GFX-479: sprites.json key of a terrain kind's map vignette.
+static func vignette_key(kind: String) -> String:
+	return "map_vignette_" + kind
+
+
+## GFX-479: where a region's vignette sits: centred over its plate, bottom edge just above it.
+static func vignette_rect(plate: Rect2, tex_size: Vector2) -> Rect2:
+	return Rect2(Vector2(plate.get_center().x - tex_size.x / 2.0, maxf(2.0, plate.position.y - tex_size.y - 2.0)), tex_size)
 
 
 ## GFX-192: a seeded, pixel-stepped land blob around a node rect (12 points, all on even coordinates).
