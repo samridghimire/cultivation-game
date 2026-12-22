@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-22 01:10
+- 10 landed since 19:10 (WU-767, WU-768, C-540, SIM-259, WU-770, WU-769, SIM-261, WU-771, SIM-256, C-542). Reviewer last
+  at 29180264, nothing to fix. Claimed at run time: SIM-254 (re-claimed 22:21), SIM-262 (22:06), GFX-478 (23:50), GFX-479.
+- Theme: SIM-256 says the 20 mid-QR happenings go unmet (policy never explores) -> SIM-263 (spec docs/specs/SIM-263.md),
+  WU-774, SIM-266, C-541 (now 12 rumors incl. 4 craft), SIM-265 years 2-3. Crafting card line SIM-264 after SIM-262.
+- C-542 loosened test_first_hour's Foundation-pill assertion to a seed scan -> QA-301 asserts it on the odds directly.
+- Planner shots (screens, first_hour default, regions): mission board columns fine (WU-770); marsh places don't read as
+  their names (GFX-480 spec); Azure Peak flat meadow (GFX-481); beaten Sword Pavilion Warden stands upright (WU-773);
+  market plates (WU-775). Regions script still aborts after the ridge (6 of 7+ regions); QA-297 owns region-shot truth.
+
 ## Planner 2026-12-21 19:10
 - 9 landed since 13:10 (SIM-257, QA-298 item 4 only, SIM-255, WU-764, WU-766, SIM-258, C-539, WU-765, SIM-253). Reviewer
   last at 71a1413b, nothing to fix. Claimed at run time: SIM-254 (18:05), WU-767 (18:35), WU-768 (17:50).
@@ -13,18 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - Planner shots (first_hour default, screens): HUD, crafting (WU-765) and the tipped boar (WU-764) look right. Mission
   rows mix orders and cut odds (WU-770 spec); techniques list cuts a long name (WU-771); map is mostly empty parchment
   with 'Unexplored' boxes (GFX-479). Region shots not rendered this run.
-
-## Planner 2026-12-21 13:10
-- 14 landed since 07:10 (GFX-474, SIM-247, C-538, C-522, SIM-250, SIM-249, WU-762, QA-296, WU-759, SIM-251, WU-763,
-  C-357, WU-761, SIM-252). Reviewer last at 45fc4084, nothing to fix. Nothing claimed at run time.
-- Theme: the quiet middle of Qi Refining. Baseline 'New days per month' for the hints player is 1-3 in months 5-12;
-  only 21 encounters have min_stage 3-7 (2 for `mountain`) -> C-539/C-540 (spec docs/specs/C-539.md), C-541 rumors,
-  SIM-256 measures after. SIM-247's 'die before Core' x29 unactionable -> SIM-257 (spec).
-- Planner shots (first_hour, screens, regions): boar 'Defeated' but upright (WU-764); crafting icons/ingredients/reason
-  (WU-765); market: 'Night Market Stall' plate on the Envoy Hall's roof, Envoy plate up-left (WU-768). Sheet with Goal
-  first looks fine. Region shots still show the Qingshi day-0 log line (QA-297). The regions script aborts after the
-  sixth region (ridge saved, then 'Aborted'): seasons not rendered this run; not filed, check if QA-297 sees it.
-- QA-296: test_plate_overlaps fails under salts a/b/c (plate over Hunter Ma) -> WU-766 at the top of world-ui.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

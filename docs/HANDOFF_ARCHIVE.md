@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-21 13:10
+- 14 landed since 07:10 (GFX-474, SIM-247, C-538, C-522, SIM-250, SIM-249, WU-762, QA-296, WU-759, SIM-251, WU-763,
+  C-357, WU-761, SIM-252). Reviewer last at 45fc4084, nothing to fix. Nothing claimed at run time.
+- Theme: the quiet middle of Qi Refining. Baseline 'New days per month' for the hints player is 1-3 in months 5-12;
+  only 21 encounters have min_stage 3-7 (2 for `mountain`) -> C-539/C-540 (spec docs/specs/C-539.md), C-541 rumors,
+  SIM-256 measures after. SIM-247's 'die before Core' x29 unactionable -> SIM-257 (spec).
+- Planner shots (first_hour, screens, regions): boar 'Defeated' but upright (WU-764); crafting icons/ingredients/reason
+  (WU-765); market: 'Night Market Stall' plate on the Envoy Hall's roof, Envoy plate up-left (WU-768). Sheet with Goal
+  first looks fine. Region shots still show the Qingshi day-0 log line (QA-297). The regions script aborts after the
+  sixth region (ridge saved, then 'Aborted'): seasons not rendered this run; not filed, check if QA-297 sees it.
+- QA-296: test_plate_overlaps fails under salts a/b/c (plate over Hunter Ma) -> WU-766 at the top of world-ui.
+
 ## Planner 2026-12-21 07:10
 - 12 landed since 01:10 (QA-292, WU-756, SIM-242, SIM-243, SIM-244, WU-758, GFX-476, C-536, SIM-245, SIM-248, GFX-477,
   QA-293). Reviewer last at a0917275, nothing to fix. Claimed at run time: SIM-247, GFX-474. QA-296's claim (12-20 21:18)

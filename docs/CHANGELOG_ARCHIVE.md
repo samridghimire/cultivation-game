@@ -2,6 +2,52 @@
 
 Entries before 2026-11-22, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-22 [WU-604] Reporting at your sect's hall opens a welcome card: the steward's words, your starter items and what the hall offers.
+- 2026-11-22 [GFX-242] At Azure Peak the elders' name plates no longer sit on the hall stairs or the court gate.
+- 2026-11-22 [GUIDE-286] Outside Qingshi the first goal names the villager who will teach you a technique for free.
+- 2026-11-22 [SECT-032] A new disciple reports at the sect hall for a welcome and a few starter items.
+- 2026-11-22 [GFX-241] Disciples drill in formation on the court before Azure Cloud Hall.
+- 2026-11-22 [RV-SECT031] Promotions earned from deeds, letters or missions announce themselves like any other.
+- 2026-11-22 [WU-603] A promotion opens a card with your new rank, its perks and what the next rank needs.
+- 2026-11-22 [WU-602] Joining a sect opens a card: the sect's banner, your rank, its home, duty, perks and your first step.
+- 2026-11-22 [GUIDE-288] The sect treasury hint stops once you own the manual and tells you to study it instead.
+- 2026-11-22 [SIM-026] Balance tooling: the test player buys the ingredients a craft needs.
+- 2026-11-22 [C-414] Every start region has a villager who will teach you your first breathing method, and two more stalls sell the Iron Fist manual.
+- 2026-11-22 [GFX-240] Qingshi's pond jetty label sits beside the water, and the [E] prompt no longer covers a stall.
+- 2026-11-22 [SECT-031] Joining a sect and promotions now announce themselves to the UI (groundwork for sect cards).
+- 2026-11-22 [GUIDE-287] Once you join a sect or start cultivating, the "Talk to Elder Mo" goal moves on.
+- 2026-11-22 [WU-601] Friendship moments (the oath, a friend tending you, a gift left for you) wait until open screens close.
+- 2026-11-22 [GFX-238] Sworn friends are marked with a red cord on their People card and a red knot by their name.
+- 2026-11-22 [C-415] Sworn friends tend your wounds in their own words.
+- 2026-11-22 [WU-600] A gift a friend leaves you shows as a small card with the item and their note.
+- 2026-11-22 [WU-599] When a Sworn friend tends your wounds you see it: both of you seated, their words, the days of healing.
+- 2026-11-22 [SIM-025] Balance tooling: the test player now crafts and takes open sect trials.
+- 2026-11-22 [PERF-032] Measured the hint cost per day; it is low enough that no cache is needed.
+- 2026-11-22 [WU-596] People cards say how to learn a villager's likes and what a Sworn friend can do for you.
+- 2026-11-22 [WU-597] A name under the [E] prompt fades so the prompt stays readable.
+- 2026-11-22 [FOLK-044] A hint reminds you that a Sworn friend nearby can tend your wounds.
+- 2026-11-22 [C-413] Friends who leave you gifts now do it in their own words.
+- 2026-11-22 [RV-FOLK041] Gifts from friends no longer change the rest of the game's random rolls.
+- 2026-11-22 [GFX-236] The Sworn-friend oath plays where you and your friend stand, before an incense burner.
+- 2026-11-22 [WU-594] A Close friend's People card says what still brings them closer: tea until a point, then a liked gift on their birthday.
+- 2026-11-22 [FOLK-043] A Sworn friend tends your wounds when you arrive in their region injured, once a season.
+- 2026-11-22 [GFX-235] Becoming Sworn friends plays a short oath: both bow before an incense burner and a card names the bond.
+- 2026-11-22 [WU-595] The goal marker sits above a person's name instead of across it, and names keep off your own figure.
+- 2026-11-22 [GUIDE-285] The first goal always points somewhere you can walk to; Elder Mo is only suggested when Qingshi is near.
+- 2026-11-22 [FOLK-042] Sworn friend can now actually be reached: a liked birthday gift counts for a lot, and tea keeps helping a Close friend.
+- 2026-11-22 [GFX-233] When a friend you can't see grows closer, the banner's hearts pulse once.
+- 2026-11-22 [C-407] Saint Lan on the ridge now likes a flower you can pick there, so every start-region villager has a gift you can get.
+- 2026-11-22 [GUIDE-280] A new hint points to nearby places you have never been.
+- 2026-11-22 [WU-593] People cards count down to a friend's birthday, when a liked gift counts double.
+- 2026-11-22 [GFX-232] Withered Bone Marsh's empty lower-left corner now has bog pools and dead trees.
+- 2026-11-22 [FOLK-041] Close friends in the region you arrive in sometimes leave you a gift from their work, with a note.
+- 2026-11-22 [WU-592] Every line on the People cards fits inside its card.
+- 2026-11-22 [GFX-231] Friendship hearts are bigger and pop in; tea is taken seated across a table.
+- 2026-11-22 [GUIDE-284] The first hints of every start read as whole sentences, never cut mid-phrase.
+- 2026-11-22 [FOLK-040] The first liked gift on a friend's birthday counts past the usual gift limit, and a hint reminds you two weeks ahead.
+- 2026-11-22 [WU-591] Villagers' names float above their heads in every region, not across their bodies.
+- 2026-11-22 [SIM-024] The test player measures friendship milestones in all six starts.
+- 2026-11-22 [PERF-031] Travelling no longer rebuilds every HUD screen; each is built the first time you open it.
 - 2026-11-21 [GFX-230] The marsh, ridge and Azure Peak starts look fuller: more trees, flowers and grass where the ground was bare.
 - 2026-11-21 [C-410] Seven villagers of the forest, marsh and market have their own friend scenes at the Friend and Close friend tiers.
 - 2026-11-21 [C-409] A pedlar on Azure Peak sells a cheap Iron Fist manual, so an Azure Peak start learns a first style in its first week.

@@ -6,6 +6,16 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-21 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-244 | systems | First-year far season-task home call only in the season's last 20 days, near Qingshi, or with nothing to do here. Part 3 -> SIM-253; 'Season:' bullet still on far starts -> SIM-251. |
+| SIM-243 | systems | `--patient-breakthrough` measured: slower (median 465 -> 574), no more seeds; pill never in reach on stones. Treasury pill -> SIM-250. |
+| SIM-242 | systems | Baseline refreshed; contest/treasury teasers gone from unactionable top 5. Market-day reminder noise -> SIM-252. |
+| WU-756 | world-ui | Sheet folds every Unknown (0) sect into one 'Unknown to: ...' line. Planner shot fine. |
+| QA-292 | qa | Owed shots (Misty jetty, rival duel card, screens run, Qingshi jetty) fine; `--encounter=rival_contest` saved nothing -> QA-298. |
+| WU-757 | world-ui | Breakthrough screen: odds in accent colour; a short viewport hides the art, then the blurb, so risk/patience lines and Attempt stay on screen; `--breakthrough-shot` adds bs_e_patience. |
+| GFX-471 | world-ui | Owed world shots (goat, ape, Ji vs Drowned Battlefield, combat report Autumn/Winter, Outskirts card) fine (docs/GFX-471_shots.md). Ji's plate far below his stall -> WU-758; woods strip card -> QA-292. |
+| C-533 | content | `strike_verbs` for 26 Foundation foes. |
+| SIM-241 | systems | Rival duel loss clause gives the injury chance ('70 in 100 injured ~60 days') via `Injuries.chance`; clause dropped at 0. |
+| SIM-239 | systems | Omen forecasts reach the log only for an open season task in your own region; Today card unchanged. Fish 0.45/month (accepted). Baseline -> SIM-242. |
 | GFX-473 | world-ui | `terrace` landmark kind (plateau, TilesetRelief cliff face, stair gaps); Azure Cloud Hall on a terrace. Loose stairs, faint edge -> GFX-476. |
 | GFX-475 | world-ui | `Interactable.label_base_y()`: stall plates hang under the counter. Outskirts and Night Market plates -> WU-758. |
 | SIM-240 | systems | Far contest (> 30 days) and far rank teasers leave the HUD card (journal keeps them). Items 3-4 -> SIM-244; balance -> SIM-242. |
