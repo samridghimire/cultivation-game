@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-22 [SIM-265] Sim tool: measured how quiet years two and three are.
+- 2026-12-22 [SIM-266] Sim tool: measured how often a crafter meets the craft happenings.
+- 2026-12-22 [C-548] Stags, pythons, apes and goats in season give their own meat instead of herbs and boar hides.
+- 2026-12-22 [WU-780] Name plates on the ridge and in the forest sit under the places they name.
+- 2026-12-22 [SIM-270] Hints are built faster (no change in play).
+- 2026-12-22 [WU-779] Character creation looks clean: an even portrait frame, no wrapping hints, and a preview of your walking figure.
+- 2026-12-22 [WU-775] The market's last stray name plates sit on their own buildings.
+- 2026-12-22 [SIM-271] Sim tool: the hints player now resolves the happenings it explores into.
+- 2026-12-22 [SIM-272] The 'explore for new stories' hint shows on the HUD card, through Core Formation.
+- 2026-12-22 [SIM-264] When a craft you know pays, the hints suggest making a few to sell, in your craft's own words.
+- 2026-12-22 [WU-774] The explore menu tells you whether any new stories are left there.
+- 2026-12-22 [WU-778] The world map's region pictures are no longer hidden behind their name plates.
 - 2026-12-22 [WU-777] The marsh's name plates sit on the places they name.
 - 2026-12-22 [C-544] Ten new happenings for Core Formation cultivators, one in every region and a homecoming in Qingshi.
 - 2026-12-22 [SIM-269] Sim tool: the hints player attends the sect's year-end gathering.

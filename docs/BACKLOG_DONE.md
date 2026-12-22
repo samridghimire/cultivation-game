@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-22 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-540 | content | Ten mid-QR happenings for Azure Peak (4), the marsh, the market and the ridge. |
+| WU-768 | world-ui | Night Market Stall plate under its own stall, Envoy Hall plate over its hall (footprint test). |
+| WU-767 | world-ui | Rank-1 tier-mission goal drops ' at the <Hall> mission board' before cutting, fits 2 rows (test). |
+| SIM-253 | systems | Hints player rests through an injury whose clinic it can't pay (reads `Guidance.heal_source`); injury rows 17 -> 5. Stone Skin row 28 -> 53 -> SIM-259. |
+| WU-765 | world-ui | Crafting: 36 px ItemRow slots, one icon row per ingredient (have/short), reason above Refine. Planner shot 19:10 fine. Tick glyphs -> WU-770. |
+| C-539 | content | Ten mid-QR (min_stage 3-7) encounters for Qingshi, Misty Forest and the road; 9 choice events. Rumors -> C-541. |
+| SIM-258 | systems | Hints policy works the compact 'Season (Qingshi): ...' line (data was fine); Ice Perch row gone. |
+| WU-766 | world-ui | No villager plate across another person's body (cheapest off-body spot, else fade). Salt a plate-over-plate (Fisher Pei x Zhao Tianyu) -> WU-769. |
+| WU-764 | world-ui | Beaten beasts tip onto their side, dimmed to 55%; tag/rect follow the rotated bounds. Planner shot 19:10 fine. |
+| SIM-255 | systems | Hints policy gathers/buys for a tier delivery (`_gather_for_tier_delivery`); no measurable change. Patient vs default ~equal (591 vs 594). |
+| QA-298 | qa | Item 4 only: the eight azure_cliffs encounters roll and resolve (test). Items 1-3 (giant shots, sheet, rival_contest) -> QA-300. |
+| SIM-257 | systems | Lifespan warning and remedy use the faster of nominal and recent pace (one rule with the sheet). Row still x19 in SIM-253's run -> SIM-260. |
 | SIM-252 | systems | Dawn log posts 'Market day today at X.' only on the day, in the stall's region, when you can trade; Today card keeps every reminder. Log-noise paste -> SIM-254. |
 | WU-761 | world-ui | `cliff` encounter scene (crags, rock face, lit ledge, cloud band) on three Azure cliff encounters. Sheer-face tile -> GFX-478. |
 | C-357 | content | `scene` set on the last 97 encounters (none left unset). Owed encounter renders -> QA-299. |

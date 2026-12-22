@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-22 19:10
+- 12 landed since 13:10 (WU-778, WU-774, SIM-264, SIM-272, SIM-271, WU-775, WU-779, SIM-270, WU-780, C-548, SIM-266,
+  SIM-265). Reviewer last at ba30a6eb (fixed SIM-264's verb). Claimed at run time: GFX-483, QA-303.
+- Found while speccing: explore sites roll only their own `explore_tags` (else region tags), while
+  `Exploration.unmet_happenings` unions region+place tags and the hint names the first place; the sim explores with region
+  tags. SIM-273 (spec file) fixes the count/hint/sim, not what the game rolls. If the owner wants places to add to the
+  region's tags instead, that is a design change.
+- SIM-265's 'unactionable attempt the breakthrough x11' is the QR->Foundation goal line: the policy only acts on the
+  'You are ready to break through' line (SIM-274 item 3), not a game bug.
+- Planner shots (azure, market, screens): terraces = pale panes (WU-781), map roads (WU-782), shared item icons (WU-783),
+  crafting All sources cut (WU-784), journal square bullets (WU-786). 'double venisons' is QA-303's plural fix (claimed).
+
 ## Planner 2026-12-22 13:10
 - 10 landed since 07:10 (SIM-263, C-543, SIM-268, SIM-260, WU-776, GFX-482, SIM-262, SIM-269, C-544, WU-777). Reviewer
   last at 9e7a3f65 (cached WU-776's kneel scan). Claimed at run time: SIM-264, WU-774, WU-775, WU-778, QA-302.
@@ -13,16 +25,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   creation portrait frame off-centre + wrapping hint column (WU-779 spec), ridge/forest plates (WU-780).
 - Noticed, not filed: the ridge shows 'Qi x4' and '~7 days to the next stage' for a day-1 mortal (Qingshi 90 days). If a
   sim shows players rushing the ridge as mortals, that is a balance task.
-
-## Planner 2026-12-22 07:10
-- 11 landed since 01:10 (GFX-478, GFX-479, QA-300, SIM-267 items 1-3, GFX-480, C-541, WU-772, GFX-481, SIM-254, QA-301,
-  WU-773). Reviewer last at f6f91a83, nothing to fix. Claimed at run time: SIM-262 (04:20), SIM-263 (06:06), WU-775 (06:35).
-- Theme: SIM-254's baseline -> SIM-268 (market-day log line, stateless first-open-day-of-month rule, spec) and SIM-269
-  (gathering/outing: notices count as info in the sim, policy attends the open ones, spec). SIM-270 = SIM-267 item 4.
-- Planner shots (screens, marsh + azure first_hour): spar elder is a huge generated PixelFigure (GFX-482 spec); kneeling
-  warden a squashed blob (WU-776 spec, crop instead of squash); marsh plates off their art (WU-777); map plates hide
-  vignettes (WU-778); pink lilies (GFX-483). screens/map.png shows renowned regions as '?' (staging, QA-302 item 3).
-- C-545 = Foundation rumors (C-541's shape). Screens script exits 134 after saving all PNGs (harmless so far).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
