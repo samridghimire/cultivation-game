@@ -661,6 +661,13 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		var colon := line.find(": ")
 		if colon > 0:
 			return line.substr(0, colon + 2) + short_today_item(line.substr(colon + 2))
+	if line.begins_with(FAR_EXPLORE_PREFIX) and line.ends_with(FAR_EXPLORE_TAIL):  # SIM-274: "Far stories: <Place> (Nd)"
+		var far_head := line.trim_prefix(FAR_EXPLORE_PREFIX).trim_suffix(FAR_EXPLORE_TAIL)
+		var far_days := far_head.rfind(" (")
+		var far_tail := far_head.substr(far_days) if far_days > 0 else ""
+		var far_name := far_head.substr(0, far_days) if far_days > 0 else far_head
+		far_name = far_name.get_slice("'s ", 1) if far_name.contains("'s ") else far_name
+		return FAR_EXPLORE_PREFIX + cut_at_word(far_name, SHORT_HINT_CHARS - FAR_EXPLORE_PREFIX.length() - far_tail.length()) + far_tail
 	if line.ends_with(FRESH_EXPLORE_TAIL) and line.begins_with("Explore "):  # SIM-263: "Explore <Place>: new stories"
 		var head := line.trim_suffix(FRESH_EXPLORE_TAIL)
 		var days_at := head.rfind(" (")
@@ -1947,6 +1954,11 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 const FRESH_EXPLORE_MIN := 2
 const FRESH_EXPLORE_DAYS := 3
 const FRESH_EXPLORE_TAIL := ": stories you haven't met yet."
+## SIM-274: when nothing near is left, visited regions up to FAR_EXPLORE_DAYS route days away: "Far stories: <Region>'s <Place> (Nd) holds tales you haven't met."
+const FAR_EXPLORE_DAYS := 8
+const FAR_EXPLORE_HOPS := 4
+const FAR_EXPLORE_PREFIX := "Far stories: "
+const FAR_EXPLORE_TAIL := " holds tales you haven't met."
 ## SIM-272: the HUD card shows the Goal plus up to FRESH_CARD_SLOTS hints (Settings hud_hints max 3). A fresh-explore line
 ## goes just before the first pastime line in those slots; urgent lines (FRESH_URGENT_PREFIXES) never move down.
 const FRESH_CARD_SLOTS := 3
@@ -1981,21 +1993,37 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 	if region_id == "" or c.realm_index < 1 or c.realm_index > 3 or Injuries.has_any(c):
 		return ""
 	var season := Calendar.season_of(today)
-	var map := _route_day_map(c, data, region_id, NEAREST_HOPS)
+	var map := _route_day_map(c, data, region_id, FAR_EXPLORE_HOPS)
 	var best_days: Dictionary = map["days"]
+	# SIM-274: near pass (<= FRESH_EXPLORE_DAYS): a place with an unmet craft happening for the character's trade first,
+	# then the most unmet (ties: nearer, then data order). Far pass: visited regions up to FAR_EXPLORE_DAYS, same ranking.
+	var near_pick := {}
+	var far_pick := {}
 	for r: String in map["order"]:
 		var days := 0 if r == region_id else Exploration.travel_days(c, data, int(best_days[r]))
-		if days > FRESH_EXPLORE_DAYS:
+		if days > FAR_EXPLORE_DAYS or (r != region_id and not c.visited_regions.has(r)):
 			continue
-		if r != region_id and not c.visited_regions.has(r):
-			continue
-		var best := Exploration.best_explore_place(c, data, r, flags, season, today)
-		if best.is_empty() or int(best["unmet"]) < FRESH_EXPLORE_MIN:
-			continue
-		var place := String(best["name"])
-		if r == region_id:
-			return "Explore %s%s" % [place, FRESH_EXPLORE_TAIL]
-		return "Explore %s's %s (%s)%s" % [Exploration.region_name(data, r), place, Calendar.format_duration(days), FRESH_EXPLORE_TAIL]
+		var near := days <= FRESH_EXPLORE_DAYS
+		for pl: Dictionary in data.regions.get(r, {}).get("places", []):
+			if String(pl.get("type", "")) != "explore":
+				continue
+			var unmet := Exploration.unmet_at_place(c, data, r, pl, flags, season, today)
+			var craft := unmet > 0 and Exploration.has_unmet_craft_at_place(c, data, r, pl, flags, season, today)
+			if unmet < (1 if craft else FRESH_EXPLORE_MIN):
+				continue
+			var cand := {"region": r, "place": String(pl.get("display_name", pl.get("name", ""))), "days": days, "craft": craft, "unmet": unmet}
+			var cur: Dictionary = near_pick if near else far_pick
+			if cur.is_empty() or (craft and not bool(cur["craft"])) or (craft == bool(cur["craft"]) and unmet > int(cur["unmet"])):
+				if near:
+					near_pick = cand
+				else:
+					far_pick = cand
+	if not near_pick.is_empty():
+		if String(near_pick["region"]) == region_id:
+			return "Explore %s%s" % [near_pick["place"], FRESH_EXPLORE_TAIL]
+		return "Explore %s's %s (%s)%s" % [Exploration.region_name(data, String(near_pick["region"])), near_pick["place"], Calendar.format_duration(int(near_pick["days"])), FRESH_EXPLORE_TAIL]
+	if not far_pick.is_empty():
+		return "%s%s's %s (%s)%s" % [FAR_EXPLORE_PREFIX, Exploration.region_name(data, String(far_pick["region"])), far_pick["place"], Calendar.format_duration(int(far_pick["days"])), FAR_EXPLORE_TAIL]
 	return ""
 
 

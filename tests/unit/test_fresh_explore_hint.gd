@@ -223,3 +223,68 @@ func test_unmet_at_place_zero_when_met() -> void:
 		if String(pl.get("type", "")) == "explore":
 			assert_eq(Exploration.unmet_at_place(c, d, "azure_peak", pl, {}, "spring", 10), 0)
 	assert_true(Exploration.best_explore_place(c, d, "azure_peak", {}, "spring", 10).is_empty())
+
+
+## SIM-274: with the near pool spent, a visited region up to 8 route days away is named as "Far stories".
+func test_far_stories_when_near_pool_spent() -> void:
+	var d := data()
+	var found := 0
+	for start: String in d.regions:
+		for far: String in d.regions:
+			if far == start:
+				continue
+			var c := _qr(d)
+			c.visited_regions.assign(d.regions.keys())
+			var keep: Dictionary = {}
+			for pl: Dictionary in d.regions[far].get("places", []):
+				if String(pl.get("type", "")) == "explore":
+					keep.merge(Exploration.unmet_ids_at_place(c, d, far, pl, {}, "spring", 10))
+			for id: String in d.encounters:
+				if not keep.has(id):
+					c.encounter_counts[id] = 1
+			var line := Guidance.fresh_explore_hint(c, d, start, {}, 10)
+			if not line.begins_with(Guidance.FAR_EXPLORE_PREFIX):
+				continue
+			found += 1
+			assert_true(line.ends_with(Guidance.FAR_EXPLORE_TAIL), line)
+			var short := Guidance.short_hint(line, d)
+			assert_true(short.begins_with("Far stories: ") and short.length() <= 42, "short=" + short)
+	assert_true(found > 0, "some pair of regions is within 4-8 route days")
+
+
+## SIM-274: a crafter is sent to the place holding an unmet happening that needs their trade, even for one story.
+func test_crafter_prefers_the_craft_place() -> void:
+	var d := data()
+	var checked := 0
+	for id: String in d.encounters:
+		var profs: Array = []
+		for ch: Dictionary in d.encounters[id].get("choices", []):
+			for p: String in (ch.get("requires", {}) as Dictionary).get("min_profession", {}):
+				profs.append(p)
+		if profs.is_empty():
+			continue
+		for r: String in d.regions:
+			for pl: Dictionary in d.regions[r].get("places", []):
+				if String(pl.get("type", "")) != "explore":
+					continue
+				var c := _qr(d)
+				c.professions[profs[0]] = {"rank": 0, "xp": 0.0}
+				var mine := Exploration.unmet_ids_at_place(c, d, r, pl, {}, "spring", 10)
+				if not mine.has(id):
+					continue
+				for other: String in d.encounters:
+					if other != id:
+						c.encounter_counts[other] = 1
+				assert_true(Exploration.has_unmet_craft_at_place(c, d, r, pl, {}, "spring", 10), id)
+				var line := Guidance.fresh_explore_hint(c, d, r, {}, 10)
+				assert_true(line.contains(String(pl.get("display_name", ""))), "%s -> %s" % [id, line])
+				var plain := _qr(d)
+				plain.encounter_counts = c.encounter_counts.duplicate()
+				assert_false(Exploration.has_unmet_craft_at_place(plain, d, r, pl, {}, "spring", 10), "no trade, no craft place")
+				checked += 1
+				break
+			if checked > 0:
+				break
+		if checked > 0:
+			break
+	assert_true(checked > 0, "a craft happening exists at an explore place")

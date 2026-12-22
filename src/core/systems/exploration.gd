@@ -613,6 +613,21 @@ static func unmet_happenings(c: CharacterData, data: GameData, region_id: String
 	return seen.size()
 
 
+## SIM-274: true when `place` holds an unmet encounter with a choice that needs a profession `c` holds
+## (`requires.min_profession`), i.e. a craft happening this character can answer with their trade. Pure.
+static func has_unmet_craft_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1) -> bool:
+	if c.professions.is_empty():
+		return false
+	var ids := unmet_ids_at_place(c, data, region_id, place, flags, season, day)
+	for id: String in ids:
+		for ch: Dictionary in data.encounters.get(id, {}).get("choices", []):
+			var req: Dictionary = (ch.get("requires", {}) as Dictionary).get("min_profession", {})
+			for prof: String in req:
+				if c.professions.has(prof):
+					return true
+	return false
+
+
 ## SIM-273: the region's explore place with the most unmet encounters: {"name", "unmet"}, {} when none has any.
 static func best_explore_place(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, season: String = "", day: int = -1) -> Dictionary:
 	var best: Dictionary = {}

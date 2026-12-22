@@ -3825,6 +3825,8 @@ static func _is_method_offer_line(line: String) -> bool:
 ## SIM-010: acts on one Next-steps line when a known action fits it; returns the action's name, "" when none did anything.
 ## SIM-263: the fresh-stories line, in its long form or the card's short form.
 static func is_fresh_explore_line(line: String) -> bool:
+	if line.begins_with(Guidance.FAR_EXPLORE_PREFIX) and line.ends_with(Guidance.FAR_EXPLORE_TAIL):  # SIM-274
+		return true
 	return line.begins_with("Explore ") and (line.ends_with(Guidance.FRESH_EXPLORE_TAIL) or line.ends_with(": new stories"))
 
 
@@ -3927,7 +3929,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					gs.explore(place.get("explore_tags", []) as Array, String(place.get("look", "")))
 					return "explore_goal" if LifeStats.get_stat(c, "encounters") > enc_before else ""
 		return ""
-	if line.begins_with("You are ready to break through") and Cultivation.can_attempt_breakthrough(c, gs.data):
+	if (line.begins_with("You are ready to break through") or (line.begins_with("Goal: Reach ") and line.contains(": attempt the breakthrough"))) and Cultivation.can_attempt_breakthrough(c, gs.data):  # SIM-274: the goal line says the same
 		# GUIDE-275: the line says to attempt it; a player does (pills first, as the breakthrough window's Take button does).
 		for pill_id in Guidance.breakthrough_item_ids(c, gs.data):
 			gs.use_item(pill_id)
