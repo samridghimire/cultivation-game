@@ -1565,6 +1565,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var armour_line := armour_saving_line(c, data, region_id, today, flags)  # SIM-201/SIM-223: below the art-lag line
 	if armour_line != "":
 		out.append(armour_line)
+	var step_memo: Dictionary = {}  # SIM-270: lines has_in_region_step computed; later builders reuse them
 	var home_call := ""
 	var hall_season := ""  # GUIDE-345
 	var sit := ""
@@ -1573,11 +1574,11 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var home_pre: PackedStringArray = []
 	if today >= 0:
 		# GUIDE-294: friends in the Next steps, below the sect/breakthrough lines and above the gathering/work lines.
-		home_call = home_call_hint(c, data, people, flags, region_id, today)  # GUIDE-299
+		home_call = home_call_hint(c, data, people, flags, region_id, today, step_memo)  # GUIDE-299
 		home_pre = out.duplicate()
 		if home_call != "":
 			out.append(home_call)
-		var away_task := season_task_away_hint(c, data, region_id, today) if far_season_call_ok(c, data, people, flags, region_id, today) else ""  # GUIDE-308, SIM-251
+		var away_task := season_task_away_hint(c, data, region_id, today) if far_season_call_ok(c, data, people, flags, region_id, today, step_memo) else ""  # GUIDE-308, SIM-251
 		if away_task != "" and (home_call == "" or not home_call.contains("task")) and not (home_call != "" and away_task.contains(" days' travel")):  # SEASON-028: one reason to go home
 			out.append(away_task)
 			hall_season = away_task if _hall_season_lead(c, data, region_id, today) else ""
@@ -1634,7 +1635,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var treasury_claim := sect_treasury_hint(c, data)  # SIM-156
 	if treasury_claim != "" and not out.has(treasury_claim):
 		out.append(treasury_claim)
-	var sect_work := sect_work_hint(c, data, flags, region_id, today, people, favor)  # SIM-170
+	var sect_work: String = String(step_memo["sect_work"]) if favor.is_empty() and step_memo.has("sect_work") else sect_work_hint(c, data, flags, region_id, today, people, favor)  # SIM-170
 	# SIM-205: the method line already names the manual a next-rank mission line would; one line only.
 	if method_ahead != "" and sect_work != "" and sect_work.contains(String(data.items[String(sect_method_ahead(c, data)["item_id"])].get("name", ""))):
 		sect_work = ""
@@ -1652,11 +1653,11 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var untried := _untried_hint(c, data, today, people, favor, region_id, flags)
 	if untried != "" and not out.has(untried):
 		out.append(untried)
-	var herb := herb_here_hint(c, data, region_id, today)
+	var herb: String = String(step_memo["herb"]) if step_memo.has("herb") else herb_here_hint(c, data, region_id, today)
 	if herb != "" and not out.has(herb):
 		out.append(herb)
 	elif herb == "":
-		var odd_jobs := _odd_jobs_hint(c, data, region_id)
+		var odd_jobs: String = String(step_memo["odd_jobs"]) if step_memo.has("odd_jobs") else _odd_jobs_hint(c, data, region_id)
 		if odd_jobs != "":
 			out.append(odd_jobs)
 	if today >= 0 and not _has_work_hint(out):
@@ -3846,7 +3847,7 @@ static func congratulate_letter_hint(c: CharacterData, data: GameData, people: D
 ## GUIDE-299: "Home to Qingshi (5 days): congratulate Xiao Ling on Qi Refining; 1 spring task left (14 days)" when the
 ## player is away from Qingshi (within family.json home_call.max_route_days) and home has news: a friend's fresh news
 ## with time to spare, an open catch/gather season task late in the season, or an open visit invite. "" otherwise. Pure.
-static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int) -> String:
+static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int, precomputed: Dictionary = {}) -> String:
 	if c == null or region_id == "" or region_id == SeasonTasks.REGION or today < 0:
 		return ""
 	var cfg: Dictionary = data.family.get("home_call", {})
@@ -3867,7 +3868,7 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 	var visited := home_visited_this_season(flags, today)
 	var first_year_call := no_season_task_this_year(c, data, today) and left >= days + 2 and not visited
 	# SIM-244: the far first-year season call waits until the season is nearly over, Qingshi is close, or nothing else is to do here.
-	var season_call_ok := left <= SEASON_CALL_DAYS or days <= SEASON_CALL_NEAR_DAYS or not has_in_region_step(c, data, people, flags, region_id, today)
+	var season_call_ok := left <= SEASON_CALL_DAYS or days <= SEASON_CALL_NEAR_DAYS or not has_in_region_step(c, data, people, flags, region_id, today, precomputed)
 	if (in_window and not visited) or (first_year_call and season_call_ok):
 		var open := 0
 		var first_text := ""
@@ -3912,30 +3913,40 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 
 ## SIM-251: the far 'Season task for Qingshi' bullet obeys SIM-244's gate: in a first year with no season task done it shows
 ## only in the season's last SEASON_CALL_DAYS days, when Qingshi is within SEASON_CALL_NEAR_DAYS, or with nothing else to do here.
-static func far_season_call_ok(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int) -> bool:
+static func far_season_call_ok(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int, precomputed: Dictionary = {}) -> bool:
 	if region_id == "" or region_id == SeasonTasks.REGION or not no_season_task_this_year(c, data, today):
 		return true
 	var days := route_days(c, data, region_id, SeasonTasks.REGION)
-	return Calendar.days_left_in_season(today) <= SEASON_CALL_DAYS or (days >= 1 and days <= SEASON_CALL_NEAR_DAYS) or not has_in_region_step(c, data, people, flags, region_id, today)
+	return Calendar.days_left_in_season(today) <= SEASON_CALL_DAYS or (days >= 1 and days <= SEASON_CALL_NEAR_DAYS) or not has_in_region_step(c, data, people, flags, region_id, today, precomputed)
 
 
 ## SIM-244: true when the player has something to do in `region_id` besides the far season call: an Easy/Fair fight, a
 ## teacher or fighting-style line, a sect work line, a friend invite, an earning (odd jobs) line or a herb to gather.
 ## Stops at the first hit.
-static func has_in_region_step(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int) -> bool:
+static func has_in_region_step(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, region_id: String, today: int, precomputed: Dictionary = {}) -> bool:
 	if not fair_fights(c, data, flags, today, region_id, people, {}).is_empty():
 		return true
-	if fighting_hint(c, data, region_id, people, {}, flags, today) != "":
+	if _step_line(precomputed, "fighting", func() -> String: return fighting_hint(c, data, region_id, people, {}, flags, today)) != "":
 		return true
-	if next_teacher_hint(c, people, data, region_id, {}, today, flags) != "":
+	if _step_line(precomputed, "teacher", func() -> String: return next_teacher_hint(c, people, data, region_id, {}, today, flags)) != "":
 		return true
-	if sect_work_hint(c, data, flags, region_id, today, people, {}) != "":
+	if _step_line(precomputed, "sect_work", func() -> String: return sect_work_hint(c, data, flags, region_id, today, people, {})) != "":
 		return true
-	if friend_invite_hint(c, data, people, {}, flags, region_id, today) != "":
+	if _step_line(precomputed, "invite", func() -> String: return friend_invite_hint(c, data, people, {}, flags, region_id, today)) != "":
 		return true
-	if herb_here_hint(c, data, region_id, today) != "":
+	if _step_line(precomputed, "herb", func() -> String: return herb_here_hint(c, data, region_id, today)) != "":
 		return true
-	return _odd_jobs_hint(c, data, region_id) != ""
+	return _step_line(precomputed, "odd_jobs", func() -> String: return _odd_jobs_hint(c, data, region_id)) != ""
+
+
+## SIM-270: one hint line of the in-region check, read from `memo` when `hints()` already computed it (keys: fighting,
+## teacher, sect_work, invite = built with an empty favor; herb, odd_jobs = favor-free), else computed and stored.
+static func _step_line(memo: Dictionary, key: String, build: Callable) -> String:
+	if memo.has(key):
+		return String(memo[key])
+	var line := String(build.call())
+	memo[key] = line
+	return line
 
 
 ## GUIDE-347: a season task sentence cut down to its item for the home line: "Land a Peach-Blossom Bream at Village
