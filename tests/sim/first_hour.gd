@@ -2888,6 +2888,18 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						acted_line = line
 						tries[line] = int(tries.get(line, 0)) + 1
 					break
+		# SIM-263: a reader who sees "stories you haven't met yet" goes exploring, at most once a fortnight (it costs a day).
+		if acted == "" and day - int(done.get("last_fresh_day", -999)) >= 14:
+			var fresh_lines: Array[String] = steps.duplicate()
+			for ranked_line: String in Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
+				fresh_lines.append(ranked_line)  # the 4th hint is below the card; a player opens the Journal's Today tab
+			for line: String in fresh_lines:
+				if is_fresh_explore_line(line):
+					acted = _act_on_hint(gs, c, done, line, day)
+					if acted != "":
+						acted_line = line
+						done["last_fresh_day"] = day
+					break
 		var practise_deferred := ""
 		var goal_deferred := ""
 		var practised_recently := day - int(done.get("last_practise_day", -999)) < 14
@@ -3733,6 +3745,11 @@ static func _is_method_offer_line(line: String) -> bool:
 
 
 ## SIM-010: acts on one Next-steps line when a known action fits it; returns the action's name, "" when none did anything.
+## SIM-263: the fresh-stories line, in its long form or the card's short form.
+static func is_fresh_explore_line(line: String) -> bool:
+	return line.begins_with("Explore ") and (line.ends_with(Guidance.FRESH_EXPLORE_TAIL) or line.ends_with(": new stories"))
+
+
 static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: String, day: int) -> String:
 	trace_line = line
 	var kinds := {}
@@ -3805,6 +3822,18 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				var before_day := _day(gs)
 				gs.perform_deed(String(deed["id"]))
 				return "headman" if _day(gs) > before_day else ""
+		return ""
+	if is_fresh_explore_line(line):
+		# SIM-263: "Explore <Place>: ..." or "Explore <Region>'s <Place> (Nd): ..."; travel first, then one explore day.
+		for rid: String in gs.data.regions:
+			for place: Dictionary in gs.data.regions[rid].get("places", []):
+				if String(place.get("type", "")) == "explore" and line.contains(String(place.get("display_name", "\u0001"))):
+					if rid != gs.current_region:
+						_walk_to(gs, c, rid)
+					if gs.current_region != rid:
+						return ""
+					gs.explore([] as Array, "")
+					return "explore_fresh" if gs.get_node("/root/GameClock").total_days > day_before else ""
 		return ""
 	if line.begins_with("Goal: Explore the wilds as a rogue:"):
 		# SIM-125: travel to the first named explore place's region and explore once.

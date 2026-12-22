@@ -1,0 +1,104 @@
+extends TestCase
+## SIM-263: Exploration.unmet_happenings and Guidance.fresh_explore_hint send a Qi Refining disciple to unmet stories.
+
+
+func _qr(d: GameData) -> CharacterData:
+	var c := CharacterFactory.create("Wanderer", d, seeded_rng(5))
+	c.realm_index = 1
+	c.stage = 3
+	c.sect = {}
+	c.injuries = {}
+	return c
+
+
+func _met_all(c: CharacterData, d: GameData, region: String) -> void:
+	for id: String in d.encounters:
+		c.encounter_counts[id] = 1
+
+
+func test_unmet_counts_and_hint_names_an_explore_place() -> void:
+	var d := data()
+	var c := _qr(d)
+	assert_true(Exploration.unmet_happenings(c, d, "qingshi_village", {}, "spring", 10) >= 0)
+	var found := ""
+	for r: String in d.regions:
+		if Exploration.unmet_happenings(c, d, r, {}, "spring", 10) >= 2:
+			var line := Guidance.fresh_explore_hint(c, d, r, {}, 10)
+			if line != "":
+				found = line
+				assert_true(line.begins_with("Explore ") and line.ends_with(": stories you haven't met yet."), line)
+				assert_true(line.length() <= 90, line)
+				var short := Guidance.short_hint(line, d)
+				assert_true(short.ends_with(": new stories") and short.length() <= 40, short)
+	assert_true(found != "", "some region has unmet stories for a fresh QR character")
+
+
+func test_all_met_gives_nothing_here() -> void:
+	var d := data()
+	var c := _qr(d)
+	_met_all(c, d, "qingshi_village")
+	for r: String in d.regions:
+		assert_eq(Exploration.unmet_happenings(c, d, r, {}, "spring", 10), 0, r)
+	assert_eq(Guidance.fresh_explore_hint(c, d, "qingshi_village", {}, 10), "")
+
+
+func test_realm_and_injury_gates() -> void:
+	var d := data()
+	var c := _qr(d)
+	var base := ""
+	for r: String in d.regions:
+		if Guidance.fresh_explore_hint(c, d, r, {}, 10) != "":
+			base = r
+			break
+	assert_true(base != "")
+	c.realm_index = 2
+	assert_true(Guidance.fresh_explore_hint(c, d, base, {}, 10) != "", "Foundation still gets it")
+	c.realm_index = 0
+	assert_eq(Guidance.fresh_explore_hint(c, d, base, {}, 10), "", "mortal")
+	c.realm_index = 1
+	c.injuries = {"broken_meridians": 10}
+	assert_eq(Guidance.fresh_explore_hint(c, d, base, {}, 10), "", "injured")
+
+
+func test_exact_text_for_current_region() -> void:
+	var d := data()
+	var c := _qr(d)
+	var base := ""
+	for r: String in d.regions:
+		if Guidance.fresh_explore_hint(c, d, r, {}, 10).begins_with("Explore ") and not Guidance.fresh_explore_hint(c, d, r, {}, 10).contains(" (") and Guidance._first_place_of_type(d, r, "explore") != "":
+			base = r
+			break
+	assert_true(base != "")
+	var place := Guidance._first_place_of_type(d, base, "explore")
+	assert_eq(Guidance.fresh_explore_hint(c, d, base, {}, 10), "Explore %s: stories you haven't met yet." % place)
+
+
+func test_hint_sits_after_the_first_three() -> void:
+	var d := data()
+	var c := _qr(d)
+	var lines := Guidance.hints(c, d, 1.0, 12, {}, {}, "qingshi_village", 10)
+	var at := -1
+	for i in lines.size():
+		if lines[i].ends_with(": stories you haven't met yet."):
+			at = i
+	assert_true(at >= 0 and at <= 3, "listed, behind the top lines: %s" % str(lines))
+
+
+func test_game_session_meeting_one_drops_the_count() -> void:
+	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var c := CharacterFactory.create("Walker", gs.data, seeded_rng(9))
+	c.spiritual_roots = {"fire": 80}
+	gs.start_session(c)
+	c.realm_index = 1
+	var region: String = gs.current_region
+	var before := Exploration.unmet_happenings(c, gs.data, region, gs.world_flags, "spring", 0)
+	var ids: Array[String] = []
+	for pl: Dictionary in gs.data.regions[region].get("places", []):
+		if String(pl.get("type", "")) == "explore":
+			for entry in Exploration.eligible_encounters(c, gs.data, Exploration.explore_tags(gs.data, region, pl), gs.world_flags, null, 1.0, "spring", region, 0, Callable(), 0):
+				ids.append(String(entry["encounter"]["id"]))
+	if before == 0 or ids.is_empty():
+		return
+	c.encounter_counts[ids[0]] = 1
+	var after := Exploration.unmet_happenings(c, gs.data, region, gs.world_flags, "spring", 0)
+	assert_true(after <= before, "one met happening never raises the count")

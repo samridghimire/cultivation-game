@@ -661,6 +661,13 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		var colon := line.find(": ")
 		if colon > 0:
 			return line.substr(0, colon + 2) + short_today_item(line.substr(colon + 2))
+	if line.ends_with(FRESH_EXPLORE_TAIL) and line.begins_with("Explore "):  # SIM-263: "Explore <Place>: new stories"
+		var head := line.trim_suffix(FRESH_EXPLORE_TAIL)
+		var days_at := head.rfind(" (")
+		if days_at > 0:
+			head = head.substr(0, days_at)
+		head = head.get_slice("'s ", 1) if head.contains("'s ") else head
+		return "Explore %s: new stories" % cut_at_word(head.trim_prefix("Explore "), SHORT_HINT_CHARS - 2 - 8 - 13)
 	if line.length() <= SHORT_HINT_CHARS:
 		return line
 	if line.begins_with("Your ") and line.contains(" usually holds Lv "):  # SIM-259: the art-lag line keeps its action: "Practise Stone Skin Tempering (Lv 1/3)"
@@ -1905,9 +1912,47 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 				break
 		if rank_at >= 0 and work_at >= 0:
 			out.remove_at(maxi(rank_at, work_at))
+	var fresh := fresh_explore_hint(c, data, region_id, flags, today) if today >= 0 else ""  # SIM-263: a free slot only
+	if fresh != "" and not out.has(fresh):
+		var has_rogue_line := false
+		for line in out:
+			if line.begins_with("Goal: Explore the wilds as a rogue"):
+				has_rogue_line = true
+		if not has_rogue_line:
+			# After the lines card-order tests and players rely on (first 3 hints); the Journal's Today tab lists it.
+			out.insert(mini(3, out.size()), fresh)
 	if out.size() > limit:
 		out.resize(limit)
 	return out
+
+
+## SIM-263: a Qi Refining or Foundation disciple who has never met 2+ of an explore place's happenings is told where to
+## look: "Explore <Place>: stories you haven't met yet." (with "<Region>'s " and "(Nd)" for a visited region nearby).
+## "" when injured, outside those realms, or when no region within
+## FRESH_EXPLORE_DAYS route days has FRESH_EXPLORE_MIN unmet happenings. Pure.
+const FRESH_EXPLORE_MIN := 2
+const FRESH_EXPLORE_DAYS := 3
+const FRESH_EXPLORE_TAIL := ": stories you haven't met yet."
+
+static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int) -> String:
+	if region_id == "" or c.realm_index < 1 or c.realm_index > 2 or Injuries.has_any(c):
+		return ""
+	var season := Calendar.season_of(today)
+	var map := _route_day_map(c, data, region_id, NEAREST_HOPS)
+	var best_days: Dictionary = map["days"]
+	for r: String in map["order"]:
+		var days := 0 if r == region_id else Exploration.travel_days(c, data, int(best_days[r]))
+		if days > FRESH_EXPLORE_DAYS:
+			continue
+		if r != region_id and not c.visited_regions.has(r):
+			continue
+		var place := _first_place_of_type(data, r, "explore")
+		if place == "" or Exploration.unmet_happenings(c, data, r, flags, season, today) < FRESH_EXPLORE_MIN:
+			continue
+		if r == region_id:
+			return "Explore %s%s" % [place, FRESH_EXPLORE_TAIL]
+		return "Explore %s's %s (%s)%s" % [Exploration.region_name(data, r), place, Calendar.format_duration(days), FRESH_EXPLORE_TAIL]
+	return ""
 
 
 ## SIM-133: months before an outer-sect contest the card still offers one concrete way to raise the odds: a sect mission

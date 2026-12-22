@@ -568,13 +568,37 @@ static func sites_with_foe(c: CharacterData, data: GameData, region_id: String, 
 	for pl: Dictionary in region.get("places", []):
 		if String(pl.get("type", "")) != "explore":
 			continue
-		var tags: Array = (region.get("encounter_tags", []) as Array).duplicate()
-		tags.append_array(pl.get("explore_tags", []))
-		for entry in eligible_encounters(c, data, tags, {}, null, 1.0, season, region_id, 0, Callable(), day):
+		for entry in eligible_encounters(c, data, explore_tags(data, region_id, pl), {}, null, 1.0, season, region_id, 0, Callable(), day):
 			if String(entry["encounter"].get("enemy", "")) == enemy_id:
 				out.append(pl)
 				break
 	return out
+
+
+## SIM-263: the tags exploring `place` in `region_id` rolls with (the region's encounter_tags plus the place's explore_tags).
+static func explore_tags(data: GameData, region_id: String, place: Dictionary = {}) -> Array:
+	var tags: Array = (data.regions.get(region_id, {}).get("encounter_tags", []) as Array).duplicate()
+	tags.append_array(place.get("explore_tags", []))
+	return tags
+
+
+## SIM-263: how many encounters the explore places of `region_id` can roll for `c` now that `c` has never met and that
+## are not fight-only (a fight with a plain choice counts). Each id once. Pure.
+static func unmet_happenings(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, season: String = "", day: int = -1) -> int:
+	var seen: Dictionary = {}
+	var region: Dictionary = data.regions.get(region_id, {})
+	for pl: Dictionary in region.get("places", []):
+		if String(pl.get("type", "")) != "explore":
+			continue
+		for entry in eligible_encounters(c, data, explore_tags(data, region_id, pl), flags, null, 1.0, season, region_id, 0, Callable(), day):
+			var e: Dictionary = entry["encounter"]
+			var id := String(e.get("id", ""))
+			if id == "" or seen.has(id) or int(c.encounter_counts.get(id, 0)) > 0:
+				continue
+			if _may_fight(e) and (e.get("choices", []) as Array).is_empty():
+				continue
+			seen[id] = true
+	return seen.size()
 
 
 ## Picks a weighted random encounter, or {} if none are eligible.
