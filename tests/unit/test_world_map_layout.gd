@@ -177,3 +177,22 @@ func test_every_mark_kind_has_an_icon() -> void:
 			assert_false(seen.has(bytes), "duplicate icon " + String(kind))
 			seen.append(bytes)
 	assert_true(HudIcons.mark_kind("nope") == null)
+
+
+## WU-778: one-line plates show their vignette: <= 15% of it covered, and no two plates overlap.
+func test_plates_leave_their_vignettes_visible() -> void:
+	var rects := _rects()
+	var ids := rects.keys()
+	for id: String in ids:
+		var plate: Rect2 = rects[id]
+		assert_true(plate.size.y <= 24.0, "%s plate is one line" % id)
+		var art := Sprites.texture(WorldMapScreen.vignette_key(WorldMapScreen.terrain_kind(data().regions[id])))
+		if art == null:
+			continue
+		var box := WorldMapScreen.vignette_rect(plate, art.get_size())
+		var hit := box.intersection(plate)
+		var area := maxf(0.0, hit.size.x) * maxf(0.0, hit.size.y)
+		assert_true(area <= 0.15 * box.size.x * box.size.y, "%s plate covers its vignette" % id)
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			assert_false((rects[ids[i]] as Rect2).intersects(rects[ids[j]]), "%s plate overlaps %s" % [ids[i], ids[j]])

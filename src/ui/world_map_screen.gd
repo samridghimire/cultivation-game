@@ -12,7 +12,7 @@ signal closed
 
 const HudScript := preload("res://src/ui/hud.gd")
 const CANVAS_SIZE := Vector2(640, 460)
-const NODE_HEIGHT := 40.0
+const NODE_HEIGHT := 22.0  # WU-778: one line, so the vignette above shows
 ## Room kept round the node centres: left/right, top, bottom (the bottom holds the glyph row).
 const MARGIN := Vector4(84, 26, 30, 56)
 const GLYPH_SIZE := 24.0
@@ -415,12 +415,22 @@ static func chip_pos(a: Vector2, b: Vector2, boxes: Array[Rect2], taken: Array[R
 	return best
 
 
+static func _region_of_rect(data: GameData, rects: Dictionary, r: Rect2) -> Dictionary:
+	for id: String in rects:
+		if rects[id] == r:
+			return data.regions.get(id, {})
+	return {}
+
+
 ## WU-728: every route's day chip as {a, b, text, rect}, each route once, placed by chip_pos against
 ## the region footprints (grown by `pad`) and the chips placed before it. Shared by the drawing and its test.
 static func chip_layout(data: GameData, positions: Dictionary, rects: Dictionary, texts: Dictionary, font: Font, pad: float = 4.0) -> Array[Dictionary]:
 	var boxes: Array[Rect2] = []
 	for r: Rect2 in rects.values():
 		boxes.append(node_footprint(r).grow(pad))
+		var art := Sprites.texture(vignette_key(terrain_kind(_region_of_rect(data, rects, r))))
+		if art != null:  # WU-778: day chips stay off the vignettes too
+			boxes.append(vignette_rect(r, art.get_size()))
 	var out: Array[Dictionary] = []
 	var taken: Array[Rect2] = []
 	var done := {}
@@ -720,7 +730,8 @@ func _rebuild() -> void:
 		b.text = label
 		b.add_theme_font_size_override("font_size", 14)
 		if unexplored:
-			b.text += "\n?"  # GFX-479: the detail pane still says "Unexplored"
+			b.text = "? " + label  # WU-778: one line, dimmed; the detail pane still says "Unexplored"
+			b.modulate = Color(1, 1, 1, 0.6)
 		b.clip_text = false  # WU-772: node_rect already fits the whole name
 		if not sect_home(GameState.player, data, region_id).is_empty():
 			b.tooltip_text = "Your sect"

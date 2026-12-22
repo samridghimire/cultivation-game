@@ -226,9 +226,9 @@ func test_unexplored_regions_are_dimmed() -> void:
 	root.add_child(screen)
 	screen.open()
 	var forest := screen._canvas.get_node("misty_forest") as Button
-	assert_true(forest.text.ends_with("?"), "GFX-479: an unexplored plate shows ? not the word")
+	assert_true(forest.text.begins_with("? ") and not forest.text.contains("\n"), "WU-778: an unexplored plate is one line, '? Name'")
 	assert_false(forest.text.contains("Unexplored"))
-	assert_eq(forest.modulate.a, 1.0, "GFX-061: unexplored nodes are opaque, dimmed by colour")
+	assert_true(is_equal_approx(forest.modulate.a, 0.6), "WU-778: an unexplored plate is drawn at 60% alpha")
 	assert_eq(forest.get_theme_color("font_color"), WorldMapScreen.node_colors(true)["text"])
 	var here := screen._canvas.get_node(NodePath(gs.current_region)) as Button
 	assert_false(here.text.contains("Unexplored"))
