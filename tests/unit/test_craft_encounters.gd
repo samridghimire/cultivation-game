@@ -1,0 +1,66 @@
+extends TestCase
+## C-542: eight mid-Qi-Refining encounters where one choice needs a profession. Each rolls for a QR3
+## character in its region, the craft choice is locked without the profession and open with it, and
+## every choice resolves.
+
+const CRAFT: Dictionary = {
+	"village_cracked_pill_cauldron": {"region": "qingshi_village", "prof": "alchemist", "rank": 0},
+	"village_broken_plough_share": {"region": "qingshi_village", "prof": "blacksmith", "rank": 0},
+	"road_limping_peddler": {"region": "", "prof": "doctor", "rank": 0},
+	"forest_woodcutter_haunt_post": {"region": "misty_forest", "prof": "talisman_master", "rank": 0},
+	"forest_ailing_charcoal_burner": {"region": "misty_forest", "prof": "doctor", "rank": 0},
+	"azure_chipped_sword_disciple": {"region": "azure_peak", "prof": "blacksmith", "rank": 1},
+	"marsh_stake_ring_boundary": {"region": "withered_bone_marsh", "prof": "array_master", "rank": 0},
+	"market_unfired_pill_furnace": {"region": "fallen_star_market", "prof": "alchemist", "rank": 1},
+}
+
+
+func _char(with_prof: String = "", rank: int = 0) -> CharacterData:
+	var c := CharacterData.new()
+	c.realm_index = data().realm_index_of("qi_refining")
+	c.stage = 3
+	c.add_item("talisman_paper", 2)
+	if with_prof != "":
+		c.professions[with_prof] = {"rank": rank, "xp": 0.0}
+	return c
+
+
+func test_each_rolls_in_its_region() -> void:
+	for id: String in CRAFT:
+		var region: String = CRAFT[id]["region"]
+		var tags: Array = ["road"] if region == "" else data().regions[region].get("encounter_tags", [])
+		var found := false
+		for entry: Dictionary in Exploration.eligible_encounters(_char(), data(), tags, {}, null, 1.0, "", region):
+			if String(entry["encounter"]["id"]) == id:
+				found = true
+		if region == "":
+			# road encounters need a known journey (road_regions); the tag match is enough here
+			assert_true(data().encounters[id].get("tags", []).has("road"), "%s is a road encounter" % id)
+		else:
+			assert_true(found, "%s rolls for QR3 in %s" % [id, region])
+
+
+func test_craft_choice_needs_the_profession() -> void:
+	for id: String in CRAFT:
+		var e: Dictionary = data().encounters[id]
+		var prof: String = CRAFT[id]["prof"]
+		var plain := Exploration.choices(_char(), data(), e, {})
+		var skilled := Exploration.choices(_char(prof, int(CRAFT[id]["rank"])), data(), e, {})
+		var craft_idx := -1
+		for i in range(e["choices"].size()):
+			if e["choices"][i].get("requires", {}).has("min_profession"):
+				craft_idx = i
+		assert_true(craft_idx >= 0, "%s has a craft choice" % id)
+		assert_true(bool(plain[craft_idx]["disabled"]), "%s craft choice locked without %s" % [id, prof])
+		assert_false(bool(skilled[craft_idx]["disabled"]), "%s craft choice open with %s" % [id, prof])
+
+
+func test_every_choice_resolves() -> void:
+	for id: String in CRAFT:
+		var e: Dictionary = data().encounters[id]
+		for i in range(e["choices"].size()):
+			var c := _char(CRAFT[id]["prof"], int(CRAFT[id]["rank"]))
+			c.add_item("spirit_stone", 5)
+			c.add_item("talisman_paper", 2)
+			var r := Exploration.resolve_choice(c, data(), e, i, {}, String(CRAFT[id]["region"]), seeded_rng(3 + i), 10)
+			assert_true(bool(r.get("ok", false)), "%s choice %d resolves" % [id, i])
