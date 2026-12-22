@@ -1011,13 +1011,14 @@ static func bog_lily_spots(size: Vector2, seed_value: int) -> Array[Vector2]:
 
 
 ## GFX-480: pale ghostly lilies (the pack flower tile tinted pale) on a dark pad each.
-static func draw_bog_lilies(ci: CanvasItem, size: Vector2, region_id: String, season: String) -> void:
-	var tex := Sprites.for_place("decor_flower", region_id, season)
+static func draw_bog_lilies(ci: CanvasItem, size: Vector2, region_id: String, season: String, t: float = 0.0, reduced_motion: bool = true) -> void:
+	var tex := Sprites.texture("bog_lily_pale")  # GFX-483: pale recolour, not the pink pack flower
 	var k := float(Sprites.scale())
+	var glow := 0.0 if reduced_motion else 0.5 + 0.5 * sin(t * 2.4)  # 2-step pulse while highlighted
 	for p in bog_lily_spots(size, hash("corpse_lily_bog")):
 		ellipse(ci, p + Vector2(0, 3), Vector2(9, 4), Color(0.16, 0.26, 0.18, 0.9))
 		if tex != null:
-			ci.draw_texture_rect(tex, Rect2(p - tex.get_size() * k * 0.375 - Vector2(0, 4), tex.get_size() * k * 0.75), false, Color(0.92, 1.0, 0.96, 0.95))
+			ci.draw_texture_rect(tex, Rect2(p - tex.get_size() * k * 0.375 - Vector2(0, 4), tex.get_size() * k * 0.75), false, Color(0.92 + 0.08 * glow, 1.0, 0.96 + 0.04 * glow, 0.9 + 0.1 * glow))
 		else:
 			ellipse(ci, p + Vector2(0, -2), Vector2(4, 3), Color(0.92, 0.96, 0.94))
 

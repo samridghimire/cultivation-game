@@ -632,3 +632,42 @@ func test_vignettes_exist_and_clear_other_plates() -> void:
 		for other: String in rects:
 			if other != id:
 				assert_false(box.intersects(WorldMapScreen.node_footprint(rects[other])), "%s vignette covers %s plate" % [id, other])
+
+
+## GFX-483: the bog lily sprite is pale (bone white with a faint green), not the pack's pink-red flower.
+func test_bog_lily_sprite_is_pale() -> void:
+	var tex := Sprites.texture("bog_lily_pale")
+	assert_true(tex != null)
+	var img := tex.get_image()
+	var n := 0
+	var r := 0.0
+	var g := 0.0
+	var b := 0.0
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.5:
+				n += 1
+				r += c.r
+				g += c.g
+				b += c.b
+	assert_true(n > 0)
+	assert_true(g >= r * 0.9, "lily should not lean red")
+	assert_true(b > 0.0)
+	var light := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.5 and c.r > 0.8 and c.g > 0.8:
+				light += 1
+	assert_true(light > 0, "lily should have pale petals")
+
+
+## GFX-483: the marsh vignette's reeds sit inside its box and the reed sprite exists.
+func test_marsh_reeds_inside_vignette() -> void:
+	assert_true(Sprites.texture("marsh_reed_withered_bone_marsh") != null)
+	var box := Rect2(Vector2(100, 50), Vector2(64, 48))
+	var reeds := WorldMapScreen.marsh_reed_rects(box)
+	assert_eq(reeds.size(), 4)
+	for rr in reeds:
+		assert_true(box.encloses(rr))

@@ -40,7 +40,7 @@ static func gather_weather_note(note: String) -> String:
 ## GFX-480: the Corpse-Lily Bog floats pale lilies on its pond.
 func _draw_art_overlay() -> void:
 	if art_kind == "gather_bog":
-		PlaceArt.draw_bog_lilies(self, size, region_id, season)
+		PlaceArt.draw_bog_lilies(self, size, region_id, season, _pulse_time, not highlighted or MotionFx.reduced())  # GFX-483: pulse only while highlighted
 
 
 ## GFX-333: the rubble look (Old Quarry Tailings) is a seeded cluster of the region's pack grey stones, never the dark slab.

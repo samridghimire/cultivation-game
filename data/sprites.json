@@ -126,6 +126,7 @@
 		"decor_flower_myriad_peaks_ridge_spring": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [96, 176, 16, 16], "pack": "ninja_adventure"},
 		"decor_flower_myriad_peaks_ridge_summer": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [48, 176, 16, 16], "pack": "ninja_adventure"},
 		"decor_flower_misty_forest": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [0, 176, 16, 16], "pack": "ninja_adventure"},
+		"bog_lily_pale": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [0, 176, 16, 16], "pack": "ninja_adventure", "recolor": {"from": ["ffe166", "f1ae41"], "to": ["e3efd9", "a9c9a4"]}},
 		"decor_flower_withered_bone_marsh": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [0, 176, 16, 16], "pack": "ninja_adventure", "recolor": {"from": ["ffe166", "f1ae41"], "to": ["9a3b5a", "6e2a48"]}},
 		"decor_flower_fallen_star_market": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [0, 176, 16, 16], "pack": "ninja_adventure"},
 		"place_meditation_moss": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [288, 144, 16, 16], "pack": "ninja_adventure"},
