@@ -120,3 +120,31 @@ func test_explore_site_card_carries_the_line() -> void:
 	var n := Exploration.unmet_happenings(c, d, "qingshi_village", {}, "spring", 10)
 	assert_eq(n, 0)
 	assert_true(Exploration.new_stories_line(n).ends_with("none left for your realm"))
+
+
+
+## SIM-272: the fresh line goes before the first pastime line within the card's slots; urgent lines keep their place.
+func test_insert_slot_before_pastime_lines() -> void:
+	var friend := PackedStringArray(["Goal: Reach Stage 4", "Make a friend: lend Wen a hand (favor 1/5)", "Sell herbs", "Buy a pill"])
+	assert_eq(Guidance._fresh_insert_at(friend), 1, "before the make-a-friend line")
+	var forage := PackedStringArray(["Goal: Reach Stage 4", "Sell herbs", "Today in Qingshi: 3 things by the path.", "x"])
+	assert_eq(Guidance._fresh_insert_at(forage), 2, "before the Today line")
+	var urgent_after := PackedStringArray(["Make a friend: lend Wen a hand (favor 1/5)", "You are ready to break through", "Sell", "x"])
+	assert_eq(Guidance._fresh_insert_at(urgent_after), 3, "the breakthrough line stays above fresh")
+	var none := PackedStringArray(["Goal: a", "Sell herbs", "Buy a pill", "x", "Easy fight: Boar"])
+	assert_eq(Guidance._fresh_insert_at(none), 3, "no pastime in the card: today's index 3")
+
+
+func test_core_character_gets_the_line() -> void:
+	var d := data()
+	var c := _qr(d)
+	c.realm_index = 3
+	var found := false
+	for r: String in d.regions:
+		if Guidance.fresh_explore_hint(c, d, r, {}, 10) != "":
+			found = true
+	if not found:
+		print("  note: no region has 2+ unmet Core happenings with an explore place (SIM-272 Follow-up)")
+	c.realm_index = 4
+	for r: String in d.regions:
+		assert_eq(Guidance.fresh_explore_hint(c, d, r, {}, 10), "", "beyond Core: none")

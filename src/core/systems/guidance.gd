@@ -1933,7 +1933,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 				has_rogue_line = true
 		if not has_rogue_line:
 			# After the lines card-order tests and players rely on (first 3 hints); the Journal's Today tab lists it.
-			out.insert(mini(3, out.size()), fresh)
+			out.insert(_fresh_insert_at(out), fresh)
 	if out.size() > limit:
 		out.resize(limit)
 	return out
@@ -1946,9 +1946,38 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 const FRESH_EXPLORE_MIN := 2
 const FRESH_EXPLORE_DAYS := 3
 const FRESH_EXPLORE_TAIL := ": stories you haven't met yet."
+## SIM-272: the HUD card shows the Goal plus up to FRESH_CARD_SLOTS hints (Settings hud_hints max 3). A fresh-explore line
+## goes just before the first pastime line in those slots; urgent lines (FRESH_URGENT_PREFIXES) never move down.
+const FRESH_CARD_SLOTS := 3
+const PASTIME_PREFIXES: PackedStringArray = ["Make a friend", "Today", "Season task", "Easy fight:"]
+const FRESH_URGENT_PREFIXES: PackedStringArray = ["Treat your", "You are ready to break through", "Goal:", "Sect duty", "Report at", "Take the mission", "Take a mission", "Sect mission", "Contest", "Only "]
+
+
+static func _starts_with_any(line: String, prefixes: PackedStringArray) -> bool:
+	for pre in prefixes:
+		if line.begins_with(pre):
+			return true
+	return false
+
+
+## Index where the fresh-explore line goes: before the first pastime line in the card's slots that has no urgent line
+## below it in those slots; else 3 (after the lines card-order tests rely on).
+static func _fresh_insert_at(out: PackedStringArray) -> int:
+	var n := mini(FRESH_CARD_SLOTS, out.size())
+	for i in n:
+		if not _starts_with_any(out[i], PASTIME_PREFIXES):
+			continue
+		var urgent_below := false
+		for j in range(i + 1, n):
+			if _starts_with_any(out[j], FRESH_URGENT_PREFIXES) or out[j].contains(" can teach you "):  # GUIDE-328 style line
+				urgent_below = true
+		if not urgent_below:
+			return i
+		break
+	return mini(3, out.size())
 
 static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int) -> String:
-	if region_id == "" or c.realm_index < 1 or c.realm_index > 2 or Injuries.has_any(c):
+	if region_id == "" or c.realm_index < 1 or c.realm_index > 3 or Injuries.has_any(c):
 		return ""
 	var season := Calendar.season_of(today)
 	var map := _route_day_map(c, data, region_id, NEAREST_HOPS)

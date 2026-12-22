@@ -6577,7 +6577,8 @@ func test_arrival_line_lists_great_beast_and_is_quiet_otherwise() -> void:
 	assert_eq(Guidance.arrival_line(c, d, "no_such_region", wd, {}, ""), "")
 	# The line leads the hints on its day only.
 	var flags := {"arrival_day": wd, "arrival_line": "Today in X: y.", "arrival_region": "misty_forest"}
-	assert_eq(Guidance.hints(c, d, 1.0, 5, {}, flags, "misty_forest", wd)[0], "Today in X: y.")
+	# SIM-272: a fresh-explore line may now sit just above the arrival line (a pastime), so check the first two slots.
+	assert_true(Guidance.hints(c, d, 1.0, 5, {}, flags, "misty_forest", wd).slice(0, 2).has("Today in X: y."))
 	assert_false(Guidance.hints(c, d, 1.0, 5, {}, flags, "misty_forest", wd + 1).has("Today in X: y."))
 
 
