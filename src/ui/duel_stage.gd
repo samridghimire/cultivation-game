@@ -553,22 +553,6 @@ func fallen_body_rect(who: int) -> Rect2:
 	return fallen_rect(_body_size(who), _feet_of(who), who == 1 and _foe_beast)
 
 
-## GFX-209: drawn pixels of empty rows above the foe beast's art (they end up under the body once it lies flipped).
-func lying_pad() -> float:
-	if not _foe_beast:
-		return 0.0
-	var tex: Texture2D = _foe_texture
-	if tex == null:
-		tex = _pixel_texture(1)
-	if tex == null:
-		return 0.0
-	var z := _zoom_of(1, tex, _foe_texture == null)
-	var img := tex.get_image()
-	if img == null:
-		return 0.0
-	return float(img.get_used_rect().position.y) * z
-
-
 ## WU-702: the "Defeated" tag's text colour: the loss colour when it is you who lies there, parchment for a beast or foe.
 static func defeated_tag_color(who: int) -> Color:
 	return UIStyle.CATEGORY_COLORS["danger"] if who == 0 else Color("e8d9b0")

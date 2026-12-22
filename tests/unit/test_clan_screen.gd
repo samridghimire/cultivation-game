@@ -284,12 +284,12 @@ func test_clan_screen_grid_replaces_pair_sentences() -> void:
 func test_requirement_checklist_rows() -> void:
 	var weak := new_character()
 	weak.inventory = {"spirit_stone": 10}
-	var rows := ClanScreen.requirement_rows(weak, data())
+	var rows := Clans.found_requirement_rows(weak, data())
 	assert_eq(rows.size(), 3)
 	for r in rows:
 		assert_false(bool(r["ok"]), str(r))
 	assert_true(String(rows[1]["text"]).contains("you have 10"), str(rows[1]))
-	for r in ClanScreen.requirement_rows(_founder(), data()):
+	for r in Clans.found_requirement_rows(_founder(), data()):
 		assert_true(bool(r["ok"]), str(r))
 
 

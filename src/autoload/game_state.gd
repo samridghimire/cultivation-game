@@ -141,7 +141,6 @@ func start_session(character: CharacterData) -> void:
 	_practice_days = {}  # LOG-009
 	_practice_month = -1
 	_forecast_seen = {}
-	_market_seen = {}
 	player = character
 	_announced_tier = Alignment.tier_name(player.alignment, data)
 	_sync_announced_rank()
@@ -5536,7 +5535,6 @@ func load_save_dict(d: Dictionary) -> void:
 	_practice_days = {}  # LOG-009
 	_practice_month = -1
 	_forecast_seen = {}
-	_market_seen = {}
 	player = CharacterData.from_dict(d.get("player", {}))
 	_announced_tier = Alignment.tier_name(player.alignment, data)
 	_sync_announced_rank()
@@ -5792,8 +5790,6 @@ func _post_season_ending() -> void:
 var _last_reminder_day := -1
 ## LOG-009: boost kind -> day it was last forecast in the log (not saved).
 var _forecast_seen: Dictionary = {}
-## SIM-232: market stall -> day its 'market day tomorrow' line was last logged (not saved).
-var _market_seen: Dictionary = {}
 ## LOG-009: practice days per style name this calendar month, folded into one line at month end (not saved).
 var _practice_days: Dictionary = {}
 var _practice_month := -1
@@ -5821,7 +5817,7 @@ func _post_reminders() -> void:
 			tomorrow = {}
 		else:
 			_forecast_seen[fkey] = today
-	var reminders := VillageCalendar.reminders(data, npcs, npc_favor, world_events, current_region, today, player, world_flags, tomorrow, _market_seen, true)
+	var reminders := VillageCalendar.reminders(data, npcs, npc_favor, world_events, current_region, today, player, world_flags, tomorrow, {}, true)
 	for e in VillageCalendar.dawn_lines(VillageCalendar.mark_lines(player, today), omen_line, reminders):  # LOG-001
 		EventBus.post(String(e["text"]), String(e["category"]), "", true)
 	var market_today := VillageCalendar.market_today_log_line(data, current_region, today, player)  # SIM-252

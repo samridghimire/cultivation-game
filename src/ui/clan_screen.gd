@@ -200,21 +200,6 @@ static func founding_text(data: GameData) -> String:
 		realm.name, int(r.get("found_cost", 0)), Calendar.format_duration(int(r.get("found_days", 0)))]
 
 
-## WU-762: one row per founding requirement: {ok, text}, e.g. "500 spirit stones (you have 120)".
-static func requirement_rows(c: CharacterData, data: GameData) -> Array[Dictionary]:
-	var r := Clans.rules(data)
-	var rows: Array[Dictionary] = []
-	var min_index := data.realm_index_of(String(r.get("min_realm", "mortal")))
-	var realm_ok := c.realm_index >= min_index
-	rows.append({"ok": realm_ok, "text": data.realms[min_index].name if realm_ok else "%s (you are %s)" % [data.realms[min_index].name, data.realms[c.realm_index].name]})
-	var cost := int(r.get("found_cost", 0))
-	var have := c.item_count("spirit_stone")
-	rows.append({"ok": have >= cost, "text": "%d spirit stones" % cost if have >= cost else "%d spirit stones (you have %d)" % [cost, have]})
-	if bool(r.get("requires_abode", false)):
-		rows.append({"ok": c.abode != "", "text": "A seat for the clan" if c.abode != "" else "A seat: claim an abode first"})
-	return rows
-
-
 func _fill_checklist(rows: Array[Dictionary]) -> void:
 	for child in _check_box.get_children():
 		_check_box.remove_child(child)
@@ -371,7 +356,7 @@ func _rebuild() -> void:
 		_summary.text = ""
 		_summary.visible = false
 		_found_info.text = founding_text(data)
-		_fill_checklist(requirement_rows(p, data))
+		_fill_checklist(Clans.found_requirement_rows(p, data))
 		_fill_cards()
 		var reason := Clans.check_found(p, clan, data)
 		_found_status.text = reason

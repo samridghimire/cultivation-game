@@ -448,9 +448,7 @@ func test_fallen_beast_rests_on_shadow() -> void:
 	st._dark[1] = 0.5
 	var sh := st.shadow_rect(1)
 	var body := st.fallen_body_rect(1)
-	var base := body.end.y + st.lying_pad()
-	assert_true(absf(sh.get_center().y - (base - st.lying_pad())) <= 4.0)
-	assert_true(st.lying_pad() >= 0.0)
+	assert_true(absf(sh.get_center().y - body.end.y) <= 4.0)
 	st.free()
 
 
