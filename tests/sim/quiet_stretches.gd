@@ -19,6 +19,8 @@ const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stone
 const BREAKDOWN_KINDS: Array[String] = ["cultivate", "travel", "fights", "chores/work", "lend/social", "crafting", "injured/resting", "practise", "breakthrough", "events/waiting"]
 var _breakdown := false
 var args_mid_qr := false
+## SIM-271: --trace-encounters prints each encounter met (day, region, id, times met, met_ flag state).
+var args_trace_encounters := false
 ## SIM-256: the C-539 and C-540 happenings (--mid-qr prints which each seed met).
 const MID_QR_IDS: Array[String] = ["village_feud_judgement", "forest_moulting_serpent", "road_forged_manual_page", "waterfall_bottleneck_insight", "village_junior_pointers", "road_nesting_bird_herb", "qingshi_appraiser_test", "road_fallen_senior", "misty_forest_lost_pilgrim", "road_toll_collector_boar", "azure_cliff_rope_mender", "azure_junior_stance_drill", "azure_ledge_hawk_egg", "azure_pilgrim_tea_hut", "market_apprentice_bellows", "market_sealed_pill_bottle", "marsh_fever_doctor_call", "marsh_sunk_cache", "ridge_ruin_hidden_cellar", "ridge_ruin_inscribed_lintel"]
 var _breakdown_rows: Array[Dictionary] = []
@@ -40,6 +42,7 @@ func _run() -> void:
 	var hints_only := args.has("--hints-only")
 	_breakdown = args.has("--breakdown")
 	args_mid_qr = args.has("--mid-qr")
+	args_trace_encounters = args.has("--trace-encounters")
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
 	FirstHour.trace_work = args.has("--trace-work")  # SIM-248: per seed, the sect missions taken (count, days, contribution)
 	FirstHour.patient_breakthrough = args.has("--patient-breakthrough")  # SIM-243
@@ -267,11 +270,27 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 					row["foundation_day"] = int(row["days"].values().reduce(func(a: int, b: int) -> int: return a + b, 0))  # SIM-099: days to Foundation = the breakdown's total
 				if gs.player.realm_index >= 2 or (int(log["day0"]) >= 0 and int(clock.total_days) - int(log["day0"]) >= days):
 					row["done"] = true
+		var seen_counts := {}
+		var trace_lines: Array[String] = []
+		var on_trace := func(_n: int) -> void:
+			if not args_trace_encounters or gs.player == null:
+				return
+			for id: String in gs.player.encounter_counts:
+				if int(gs.player.encounter_counts[id]) != int(seen_counts.get(id, 0)):
+					seen_counts[id] = int(gs.player.encounter_counts[id])
+					trace_lines.append("    day %d  %s  %s  (met %d, flag met_%s %s)" % [clock.total_days, gs.current_region, id, seen_counts[id], id, "set" if gs.world_flags.has("met_" + id) else "not set"])
 		clock.days_advanced.connect(on_days)
 		clock.days_advanced.connect(on_breakdown)
+		clock.days_advanced.connect(on_trace)
 		var out: Dictionary = FirstHour.play(gs, clock, s, months, curious)
 		clock.days_advanced.disconnect(on_days)
 		clock.days_advanced.disconnect(on_breakdown)
+		clock.days_advanced.disconnect(on_trace)
+		on_trace.call(0)
+		if args_trace_encounters:
+			print("  encounter trace seed %d (%d met):" % [s, trace_lines.size()])
+			for l: String in trace_lines:
+				print(l)
 		_breakdown_rows.append(row)
 		if args_mid_qr:  # SIM-256: which of the C-539/C-540 mid-Qi-Refining encounters this seed met
 			var met: Array[String] = []

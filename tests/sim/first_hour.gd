@@ -3884,6 +3884,8 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					if gs.current_region != rid:
 						return ""
 					gs.explore([] as Array, "")
+					if gs.pending_encounter != "":  # SIM-271: resolve the choice card (it was left pending, so no met_ flag was ever set)
+						gs.choose_encounter(encounter_choice(c, gs.data, gs.data.encounters[gs.pending_encounter], gs.world_flags, gs.npcs))
 					return "explore_fresh" if gs.get_node("/root/GameClock").total_days > day_before else ""
 		return ""
 	if line.begins_with("Goal: Explore the wilds as a rogue:"):
