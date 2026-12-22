@@ -64,3 +64,48 @@ func test_every_choice_resolves() -> void:
 			c.add_item("talisman_paper", 2)
 			var r := Exploration.resolve_choice(c, data(), e, i, {}, String(CRAFT[id]["region"]), seeded_rng(3 + i), 10)
 			assert_true(bool(r.get("ok", false)), "%s choice %d resolves" % [id, i])
+
+
+## C-543: eight Foundation encounters where one choice needs profession rank 2.
+const CRAFT_FE: Dictionary = {
+	"azure_warped_formation_blade": {"region": "azure_peak", "prof": "blacksmith"},
+	"azure_scorched_pill_furnace": {"region": "azure_peak", "prof": "alchemist"},
+	"ridge_cracked_ward_pillar": {"region": "myriad_peaks_ridge", "prof": "array_master"},
+	"ridge_beast_gored_hunter": {"region": "myriad_peaks_ridge", "prof": "doctor"},
+	"marsh_drowned_smith_stove": {"region": "withered_bone_marsh", "prof": "blacksmith"},
+	"marsh_poisoned_well_wardens": {"region": "withered_bone_marsh", "prof": "doctor"},
+	"market_ruined_talisman_stock": {"region": "fallen_star_market", "prof": "talisman_master"},
+	"forest_hollow_tree_array": {"region": "misty_forest", "prof": "array_master"},
+}
+
+
+func _fe_char(prof: String = "", rank: int = 0) -> CharacterData:
+	var c := CharacterData.new()
+	c.realm_index = data().realm_index_of("foundation_establishment")
+	c.stage = 2
+	if prof != "":
+		c.professions[prof] = {"rank": rank, "xp": 0.0}
+	return c
+
+
+func test_foundation_craft_eligible_and_gated() -> void:
+	for id: String in CRAFT_FE:
+		var region: String = CRAFT_FE[id]["region"]
+		var prof: String = CRAFT_FE[id]["prof"]
+		var tags: Array = data().regions[region].get("encounter_tags", [])
+		var found := false
+		for entry: Dictionary in Exploration.eligible_encounters(_fe_char(), data(), tags, {}, null, 1.0, "", region):
+			if String(entry["encounter"]["id"]) == id:
+				found = true
+		assert_true(found, "%s rolls for Foundation in %s" % [id, region])
+		var e: Dictionary = data().encounters[id]
+		var plain := Exploration.choices(_fe_char(), data(), e, {})
+		var low := Exploration.choices(_fe_char(prof, 1), data(), e, {})
+		var skilled := Exploration.choices(_fe_char(prof, 2), data(), e, {})
+		assert_true(bool(plain[0]["disabled"]), "%s craft locked without %s" % [id, prof])
+		assert_true(bool(low[0]["disabled"]), "%s craft locked at rank 1" % id)
+		assert_false(bool(skilled[0]["disabled"]), "%s craft open at rank 2" % id)
+		for i in range(e["choices"].size()):
+			var c := _fe_char(prof, 2)
+			var r := Exploration.resolve_choice(c, data(), e, i, {}, region, seeded_rng(5 + i), 10)
+			assert_true(bool(r.get("ok", false)), "%s choice %d resolves" % [id, i])
