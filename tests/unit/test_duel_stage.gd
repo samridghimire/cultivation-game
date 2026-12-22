@@ -878,7 +878,7 @@ func test_beaten_person_kneels() -> void:
 	assert_eq(st.tilt_of(1), 0.0)
 	var body := st.fallen_body_rect(1)
 	var stand := st._body_size(1)
-	assert_true(absf(body.size.y - stand.y * 0.7) < 0.01, "70 % height")
+	assert_true(absf(body.size.y - stand.y * st._used_ratio(1) * 0.72) < 0.01, "72 % of the art rows")
 	assert_true(absf(body.end.y - st._feet_of(1).y) < 0.01, "anchored at the feet")
 	var tag := st.defeated_tag_rect(1)
 	assert_true(tag.end.y <= body.position.y, "tag above the kneeling figure")

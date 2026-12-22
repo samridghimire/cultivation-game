@@ -26,7 +26,7 @@ const BEAST_SIZE_LARGE := 1.3
 const FEET_INSET := 34.0
 ## A fallen beast lies on its side: its body squashed to this fraction of its standing height (WU-547).
 const BEAST_FALLEN_DARKEN := 0.45  # WU-764: a beaten beast is dimmed to 55 % brightness
-const KNEEL_HEIGHT := 0.7  # WU-773
+const KNEEL_HEIGHT := 0.72  # WU-776: the share of the art rows still showing when a beaten person kneels
 const KNEEL_LEAN := 0.22  # about 12.5 degrees
 const DUST_SECONDS := 0.5
 const DUST_SPECKS := 6
@@ -388,10 +388,21 @@ func is_beaten_kneeling(who: int) -> bool:
 	return _beaten_kneel[who]
 
 
-## WU-773: the bounds of a beaten kneeling figure: 70 % of its height, feet on the ground line.
-static func kneel_rect(tex_size: Vector2, feet: Vector2) -> Rect2:
-	var h := tex_size.y * KNEEL_HEIGHT
+## WU-776: the bounds of a beaten kneeling figure: the top 72 % of its art rows (`used_ratio` = art rows / texture rows),
+## the legs hidden as if folded under, the bottom edge on the ground line.
+static func kneel_rect(tex_size: Vector2, feet: Vector2, used_ratio: float = 1.0) -> Rect2:
+	var h := tex_size.y * used_ratio * KNEEL_HEIGHT
 	return Rect2(feet.x - tex_size.x / 2.0, feet.y - h, tex_size.x, h)
+
+
+## WU-776: art rows / texture rows of fighter `who`'s standing figure (1.0 for a shape fallback).
+func _used_ratio(who: int) -> float:
+	var tex: Texture2D = _foe_tex() if who == 1 else _player_tex()
+	if tex == null:
+		tex = _pixel_texture(who)
+	if tex == null or tex.get_height() <= 0:
+		return 1.0
+	return clampf(used_height(tex) / float(tex.get_height()), 0.1, 1.0)
 
 
 ## The loser's tilt (GFX-033): everyone lies on their side (90 degrees), beast or person, so the
@@ -563,7 +574,7 @@ func shadow_rect(who: int) -> Rect2:
 	var cx := size.x * (0.25 if who == 0 else 0.75) + _stage_offset().x + _offset[who]
 	var by := size.y - FEET_INSET + _stage_offset().y
 	if _beaten_kneel[who]:
-		var k := kneel_rect(_body_size(who), Vector2(cx, by))
+		var k := kneel_rect(_body_size(who), Vector2(cx, by), _used_ratio(who))
 		return Rect2(k.position.x, by - 2.0, k.size.x, 4.0)
 	if is_fallen(who):
 		var r := fallen_rect(_body_size(who), Vector2(cx, by), who == 1 and _foe_beast)
@@ -579,7 +590,7 @@ func _feet_of(who: int) -> Vector2:
 ## The bounds of the lying body of fighter `who`.
 func fallen_body_rect(who: int) -> Rect2:
 	if _beaten_kneel[who]:
-		return kneel_rect(_body_size(who), _feet_of(who))
+		return kneel_rect(_body_size(who), _feet_of(who), _used_ratio(who))
 	return fallen_rect(_body_size(who), _feet_of(who), who == 1 and _foe_beast)
 
 
@@ -2047,10 +2058,10 @@ func _draw_fighter(who: int, feet: Vector2) -> void:
 		var rot := _tilt[who] * (-1.0 if (who == 1 and not beast) else 1.0)
 		var pivot := pos + Vector2(0.0, -body.x / 2.0)
 		draw_set_transform_matrix(Transform2D(rot, pivot) * Transform2D(0.0, Vector2(0.0, body.y / 2.0)))
-	elif _beaten_kneel[who]:  # WU-773: 70 % height at the feet line, leaned back from the winner
-		draw_set_transform(pos, -KNEEL_LEAN if who == 0 else KNEEL_LEAN, Vector2(1.0, KNEEL_HEIGHT))
+	elif _beaten_kneel[who]:  # WU-776: cropped (not squashed) at the feet line, leaned back from the winner
+		draw_set_transform(pos, -KNEEL_LEAN if who == 0 else KNEEL_LEAN, Vector2.ONE)
 	elif _kneel[who]:  # a kneeling bow: shorter, a little forward
-		draw_set_transform(pos + Vector2(8.0 if who == 0 else -8.0, 0.0), 0.12 * (1.0 if who == 0 else -1.0), Vector2(1.0, 0.8))
+		draw_set_transform(pos + Vector2(8.0 if who == 0 else -8.0, 0.0), 0.12 * (1.0 if who == 0 else -1.0), Vector2.ONE)
 	else:
 		draw_set_transform(pos, 0.0, Vector2.ONE)
 	var generated := tex == null
@@ -2063,12 +2074,51 @@ func _draw_fighter(who: int, feet: Vector2) -> void:
 		var pack_left := who == 1 and _foe_beast and Sprites.beast_faces(Sprites.beast_sheet_for(_foe_id)) < 0.0
 		if generated and who == 1 and not pack_left:  # the foe faces left: a mirrored copy (WU-561: a negative-width rect drew a lying body off its spot)
 			tex = _mirrored(tex)
-		draw_texture_rect(tex, Rect2(Vector2(-w / 2.0, -h), Vector2(w, h)), false, tint)
+		if (_beaten_kneel[who] or _kneel[who]) and not fallen:  # WU-776: both kneels share the crop
+			_draw_kneel(tex, z, tint, who)
+		else:
+			draw_texture_rect(tex, Rect2(Vector2(-w / 2.0, -h), Vector2(w, h)), false, tint)
 	elif who == 1 and _foe_beast:
 		_draw_beast(tint)
 	else:
 		_draw_person(who, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## WU-776: a kneel drawn by cropping: the top 72 % of the art rows at the normal zoom, bottom on the feet line,
+## then a short dark knee bar under the front half (robe colour darkened 40 %). Origin is the feet point.
+func _draw_kneel(tex: Texture2D, z: float, tint: Color, who: int) -> void:
+	var img := tex.get_image()
+	var used := Rect2i(0, 0, tex.get_width(), tex.get_height())
+	if img != null and not img.is_empty() and img.get_used_rect().size.y > 0:
+		used = img.get_used_rect()
+	var rows := maxf(1.0, floorf(float(used.size.y) * KNEEL_HEIGHT))
+	var src := Rect2(0.0, float(used.position.y), float(tex.get_width()), rows)
+	var w := tex.get_width() * z
+	var h := rows * z
+	draw_texture_rect_region(tex, Rect2(Vector2(-w / 2.0, -h), Vector2(w, h)), src, tint)
+	# the robe colour: the most common opaque colour of the cropped rows' lower half
+	var robe := Color(0.35, 0.3, 0.3)
+	if img != null and not img.is_empty():
+		var counts: Dictionary = {}
+		var y0 := used.position.y + int(rows * 0.5)
+		var y1 := used.position.y + int(rows)
+		for y in range(y0, y1):
+			for x in range(0, img.get_width(), 2):
+				var c := img.get_pixel(x, y)
+				if c.a > 0.5:
+					counts[c] = int(counts.get(c, 0)) + 1
+		var best := 0
+		for c in counts:
+			if int(counts[c]) > best:
+				best = int(counts[c])
+				robe = c
+	var bar := robe.darkened(0.4)
+	bar.a = tint.a
+	bar = _tinted(bar, tint)
+	var bw := w * 0.5  # the front half faces the winner: the player (left) faces right, the foe faces left
+	var bx := 0.0 if who == 0 else -w / 2.0
+	draw_rect(Rect2(bx, -5.0, bw, 5.0), bar)
 
 
 func _tinted(c: Color, tint: Color) -> Color:
