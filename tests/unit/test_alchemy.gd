@@ -377,3 +377,19 @@ func test_margin_line_has_no_suffix_when_output_pays() -> void:
 			assert_false(Alchemy.margin_line(d, recipe_id).contains("make it pay"), recipe_id)
 			checked = true
 	assert_true(checked)
+
+
+## SIM-262: a month of the first starter recipes (herbs gathered, so only non-herb ingredients cost stones)
+## must net at least 1.3x a month of odd jobs, so crafting is worth the workshop days (Alchemy.recipe_margin
+## uses sell prices; the sim tests/sim/profession_income.gd measures the gathering days too).
+func test_first_starter_recipes_beat_odd_jobs() -> void:
+	var c := _alchemist(0, 10, false)
+	var odd_jobs: int = Professions.work_preview(c, data(), "alchemist", Calendar.DAYS_PER_MONTH)["income"]
+	assert_true(odd_jobs > 0)
+	for recipe_id: String in ["qi_gathering_pill", "bone_setting_salve"]:
+		var recipe: Dictionary = data().recipes[recipe_id]
+		var margin := Alchemy.recipe_margin(data(), recipe_id)
+		var stones_spent := int(recipe["ingredients"].get("spirit_stone", 0))
+		var batches := int(Calendar.DAYS_PER_MONTH / int(recipe["days"]))
+		var net := (int(margin["value"]) - stones_spent) * batches
+		assert_true(float(net) >= 1.3 * float(odd_jobs), "%s nets %d a month against odd jobs %d" % [recipe_id, net, odd_jobs])
