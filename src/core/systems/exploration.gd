@@ -601,6 +601,17 @@ static func unmet_happenings(c: CharacterData, data: GameData, region_id: String
 	return seen.size()
 
 
+## WU-774: the explore card's "anything new here?" line, from `unmet_happenings`. Words only, never ids or exact counts.
+static func new_stories_line(unmet: int) -> String:
+	if unmet >= 5:
+		return "New stories here: many"
+	if unmet >= 2:
+		return "New stories here: a few"
+	if unmet == 1:
+		return "New stories here: one"
+	return "New stories here: none left for your realm"
+
+
 ## Picks a weighted random encounter, or {} if none are eligible.
 static func roll_encounter(c: CharacterData, data: GameData, tags: Array, flags: Dictionary, rng: RandomNumberGenerator, rival: CharacterData = null, misfortune_scale: float = 1.0, season: String = "", region_id: String = "", rival_favor: int = 0, folk_ok: Callable = Callable(), day: int = -1) -> Dictionary:
 	var pool := eligible_encounters(c, data, tags, flags, rival, misfortune_scale, season, region_id, rival_favor, folk_ok, day)

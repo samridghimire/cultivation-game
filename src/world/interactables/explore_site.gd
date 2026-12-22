@@ -54,6 +54,8 @@ func get_options() -> Array[Dictionary]:
 	var known := familiarity_line(GameState.player, GameState.data, GameState.current_region)
 	if known != "":
 		outlook += "\n" + known
+	var today := GameClock.total_days
+	outlook += "\n" + Exploration.new_stories_line(Exploration.unmet_happenings(GameState.player, GameState.data, GameState.current_region, GameState.world_flags, Calendar.season_of(today), today))
 	outlook += quarry_note(GameState.player, GameState.data, GameState.current_region, GameClock.total_days)
 	var options: Array[Dictionary] = [{"label": "Explore", "description": outlook, "action": GameState.explore.bind(explore_tags, look), "keep_open": true}]
 	options.append({"label": "Explore for a week (stops when something happens)", "description": outlook, "action": GameState.explore_many.bind(7, explore_tags, look), "keep_open": true})

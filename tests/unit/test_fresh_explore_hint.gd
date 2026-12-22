@@ -102,3 +102,21 @@ func test_game_session_meeting_one_drops_the_count() -> void:
 	c.encounter_counts[ids[0]] = 1
 	var after := Exploration.unmet_happenings(c, gs.data, region, gs.world_flags, "spring", 0)
 	assert_true(after <= before, "one met happening never raises the count")
+
+
+func test_new_stories_line_bands() -> void:
+	assert_eq(Exploration.new_stories_line(7), "New stories here: many")
+	assert_eq(Exploration.new_stories_line(5), "New stories here: many")
+	assert_eq(Exploration.new_stories_line(4), "New stories here: a few")
+	assert_eq(Exploration.new_stories_line(2), "New stories here: a few")
+	assert_eq(Exploration.new_stories_line(1), "New stories here: one")
+	assert_eq(Exploration.new_stories_line(0), "New stories here: none left for your realm")
+
+
+func test_explore_site_card_carries_the_line() -> void:
+	var d := data()
+	var c := _qr(d)
+	_met_all(c, d, "qingshi_village")
+	var n := Exploration.unmet_happenings(c, d, "qingshi_village", {}, "spring", 10)
+	assert_eq(n, 0)
+	assert_true(Exploration.new_stories_line(n).ends_with("none left for your realm"))
