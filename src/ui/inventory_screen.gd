@@ -14,6 +14,8 @@ var _scroll: ScrollContainer
 const LIST_MIN_HEIGHT := 220.0
 const LIST_MAX_HEIGHT := 360.0
 const LIST_ROW_HEIGHT := 44.0
+## WU-772: text width of an item row (the 300 px list minus the 36 px slot, the badge and the margins).
+const ROW_NAME_AVAIL := 180.0
 var _name: Label
 var _picture: TextureRect
 var _picture_frame: PanelContainer
@@ -212,6 +214,7 @@ func _rebuild() -> void:
 	for item_id in ids:
 		var b := ItemRow.make(data, item_id, p.item_count(item_id), "(readied)" if p.readied_talismans.has(item_id) else "")
 		UIStyle.style_list_row(b)  # GFX-367
+		UIStyle.fit_row_name(b, b.text, ROW_NAME_AVAIL, 18, 44.0)  # WU-772: wrap, never cut
 		b.pressed.connect(_select.bind(item_id))
 		b.toggle_mode = true
 		b.button_pressed = item_id == _selected

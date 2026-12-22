@@ -11,6 +11,8 @@ extends PanelContainer
 signal closed
 
 const NPC_SCRIPT := preload("res://src/world/interactables/npc.gd")
+## WU-772: text width of a person row (the 300 px list minus the face, the right tag and the margins).
+const ROW_NAME_AVAIL := 140.0
 const EMPTY_TEXT := "No family yet. Court a villager you are close to, or adopt at the Temple of Mercy."
 const RANK_WORDS := {"wife": "Wife", "concubine": "Concubine", "dao_companion": "Dao companion"}
 
@@ -224,6 +226,7 @@ func _rebuild() -> void:
 			b.expand_icon = false
 			b.add_theme_constant_override("icon_max_width", face.get_width() if face != null else PixelFigure.SIZE.x * 2)
 			b.custom_minimum_size.y = (face.get_height() if face != null else PixelFigure.SIZE.y * 2) + 4
+			UIStyle.fit_row_name(b, person.name, ROW_NAME_AVAIL, 18, b.custom_minimum_size.y)  # WU-772
 			var tag := UIStyle.label(row_tag(person, data), 13, Color(0.65, 0.65, 0.65))
 			tag.name = "Tag"
 			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE

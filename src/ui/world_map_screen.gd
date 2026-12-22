@@ -721,7 +721,7 @@ func _rebuild() -> void:
 		b.add_theme_font_size_override("font_size", 14)
 		if unexplored:
 			b.text += "\n?"  # GFX-479: the detail pane still says "Unexplored"
-		b.clip_text = true
+		b.clip_text = false  # WU-772: node_rect already fits the whole name
 		if not sect_home(GameState.player, data, region_id).is_empty():
 			b.tooltip_text = "Your sect"
 		b.position = rect.position

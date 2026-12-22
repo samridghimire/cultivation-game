@@ -17,6 +17,8 @@ const CARD_GAP := 4
 const CARD_PAD_V := 6
 const SCROLL_SPEED := 900.0
 const LEFT_WIDTH := 250.0
+## WU-772: text width of a gear row (the column minus the button margins and the 32 px icon).
+const GEAR_ROW_AVAIL := 170.0
 const CRAFTS_TITLE := "Village crafts"
 const PATH_TITLE := "Path"
 const ELEMENT_COLORS := {
@@ -228,8 +230,6 @@ func _rebuild_gear() -> void:
 		b.name = "gear_" + slot
 		b.flat = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.add_theme_font_size_override("font_size", 14)
 		b.custom_minimum_size = Vector2(0, 44)
 		if item_id == "" or not data.items.has(item_id):
@@ -248,6 +248,7 @@ func _rebuild_gear() -> void:
 			b.pressed.connect(func() -> void:
 				Audio.play("press")
 				_unequip(slot))
+		UIStyle.fit_row_name(b, b.text, GEAR_ROW_AVAIL, 14, 44.0)  # WU-772: wrap, never cut
 		_gear_box.add_child(b)
 	var stats := Combat.stats(p, data)
 	_gear_stats.text = "Attack %d  Defense %d" % [int(stats["attack"]), int(stats["defense"])]

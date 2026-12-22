@@ -594,6 +594,15 @@ func _rebuild_missions() -> void:
 	_show_details()
 
 
+## WU-772: width of the name column of a mission row (the list minus margins, the odds and pay columns and gaps).
+const NAME_COL_WIDTH := float(LIST_WIDTH) - 16.0 - 112.0 - 52.0 - 12.0 - 8.0
+
+
+## WU-772: how many lines `name` needs in the mission row's name column (18 px).
+static func name_lines_needed(name: String, font: Font) -> int:
+	return maxi(1, ceili(font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x / NAME_COL_WIDTH))
+
+
 ## WU-770: swaps a mission row's one-string text for columns (name, odds tag, pay). The full label stays in meta "label".
 func _columnise(row: Button, parts: Dictionary, available: bool) -> void:
 	row.set_meta("label", row.text)
@@ -608,8 +617,11 @@ func _columnise(row: Button, parts: Dictionary, available: bool) -> void:
 	var name_label := UIStyle.label(String(parts["name"]), 18, name_color if not available else Color.WHITE)
 	name_label.name = "NameCol"
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.clip_text = true
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # WU-772: wrap, never cut
+	name_label.custom_minimum_size.x = 60.0
+	var name_lines := name_lines_needed(String(parts["name"]), name_label.get_theme_font("font"))
+	if name_lines > 1:
+		row.custom_minimum_size.y = maxf(34.0, name_lines * 24.0 + 10.0)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	box.add_child(name_label)

@@ -246,8 +246,11 @@ static func style_tab(b: Button, selected: bool) -> void:
 ## (taller row) instead of trimming with '...'. Returns the line count.
 static func fit_row_name(b: Button, text: String, avail: float, font_size: int, min_h: float = 40.0) -> int:
 	var font: Font = b.get_theme_font("font")
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var lines := maxi(1, ceili(w / maxf(avail, 40.0)))
+	var lines := 0
+	for part in text.split("\n"):  # WU-772: each source line wraps on its own
+		var w := font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		lines += maxi(1, ceili(w / maxf(avail, 40.0)))
+	lines = maxi(1, lines)
 	b.clip_text = false
 	b.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	if lines > 1:
