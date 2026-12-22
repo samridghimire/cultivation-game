@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-22 [WU-773] A person beaten in a non-lethal fight drops to a kneel instead of standing under 'Defeated'.
+- 2026-12-22 [QA-301] Tests check the breakthrough pill's odds and each cliff choice's outcome directly.
+- 2026-12-22 [SIM-254] Balance baseline refreshed after the rank-goal, treasury-pill and log changes.
+- 2026-12-22 [GFX-481] Azure Peak looks like a mountain: raised terraces with stairs and pines along their edges.
+- 2026-12-22 [WU-772] Long names in the bag, family, mission board and gear rows wrap instead of being cut with '...'.
+- 2026-12-22 [C-541] Twelve new rumors point you toward happenings you haven't met yet.
+- 2026-12-22 [GFX-480] The marsh's Sunken Palace Gate, Drowned Battlefield and Corpse-Lily Bog look like their names.
+- 2026-12-22 [SIM-267] Code cleanup: dead state removed, the clan founding checklist moved into the rules.
+- 2026-12-22 [QA-300] Checked: giant beasts stay inside the fight stage, win or lose.
+- 2026-12-22 [GFX-479] The world map shows each region as a small pixel-art scene; unexplored ones sit under fog.
+- 2026-12-22 [GFX-478] The cliff encounter scene has a sheer rock face.
 - 2026-12-22 [C-542] Eight new happenings where an alchemist, smith, doctor, talisman or array master can do better than anyone else.
 - 2026-12-22 [SIM-256] Sim tool: lists which of the new mid-Qi-Refining happenings the player met.
 - 2026-12-21 [WU-771] Long technique and shop names wrap to a second line instead of being cut off.

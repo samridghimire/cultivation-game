@@ -6,6 +6,17 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-21 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-522 | content | `strike_verbs` for 22 Core-to-Nascent foes. |
+| C-538 | content | A doable Inner Disciple mission per sect: patrol_cloud_sea_foxes, marsh_cress_tithe, appraisal_paper_stock (test_inner_missions.gd). |
+| SIM-247 | systems | Baseline refreshed; only combat sections moved (attributed to SIM-248/244 by inference). Hints Foundation median 690, 10/10. 'die before Core' x29 -> SIM-257. |
+| GFX-474 | world-ui | Myriad Peaks Ridge: two terraces (Thunder-Struck Terraces on top, Patriarch's Last Seat on the middle ledge), stair gaps, winter snow lip. |
+| QA-293 | qa | `simulate_long_save.gd`: 36 months, seeds 1-3, save/load every 6 months: `sect.lecture_gift_taken` and `sect.trial_losses` were dropped by from_dict (fixed, tested). HUD Today-row compare not done. |
+| GFX-477 | world-ui | Generated beasts clamped to the stage headroom (`DuelStage.clamp_to_headroom`). Owed shots -> QA-298. |
+| SIM-248 | systems | Seed 4's 500 chores days: the rank goal's tier mission never counted rank-0 missions; the sim now answers it only with a doable tier mission. Hints player reaches Foundation 10/10. Card naming the mission's needs -> SIM-249. |
+| SIM-245 | systems | `Injuries.likeliest(data, c, source)` replaces three copies of the heaviest-injury loop. |
+| C-536 | content | 8 `azure_cliffs` encounters (5 Qi Refining, 3 Foundation). 'cliff' scene missing -> WU-761. |
+| GFX-476 | world-ui | No loose stair pieces in terrace regions; brighter plateau top and lip. Shots opened. |
+| WU-758 | world-ui | Stall plates rank first in the spread: Night Market and Ji plates under their counters. Outskirts, Pill Pavilion, Envoy Hall -> WU-759. |
 | SIM-244 | systems | First-year far season-task home call only in the season's last 20 days, near Qingshi, or with nothing to do here. Part 3 -> SIM-253; 'Season:' bullet still on far starts -> SIM-251. |
 | SIM-243 | systems | `--patient-breakthrough` measured: slower (median 465 -> 574), no more seeds; pill never in reach on stones. Treasury pill -> SIM-250. |
 | SIM-242 | systems | Baseline refreshed; contest/treasury teasers gone from unactionable top 5. Market-day reminder noise -> SIM-252. |
