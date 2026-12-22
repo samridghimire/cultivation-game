@@ -309,6 +309,13 @@ static func note_pace_mark(c: CharacterData, day: int) -> void:
 		c.qi_pace_marks.remove_at(0)
 
 
+## SIM-260: days since the oldest qi pace mark; 0 without marks.
+static func pace_history_days(c: CharacterData, day: int) -> int:
+	if c.qi_pace_marks.is_empty():
+		return 0
+	return maxi(0, day - int((c.qi_pace_marks[0] as Array)[0]))
+
+
 ## SIM-206: qi gained per day since the oldest mark that is at least 60 days old; -1.0 without that history.
 static func recent_qi_per_day(c: CharacterData, day: int) -> float:
 	for mark: Array in c.qi_pace_marks:

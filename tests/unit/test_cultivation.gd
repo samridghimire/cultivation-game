@@ -697,14 +697,32 @@ func test_lifespan_warning_uses_recent_pace_like_the_sheet() -> void:
 	var nominal := Cultivation.years_to_next_realm(c, d)
 	assert_true(nominal > float(Cultivation.years_left(c, d)), "nominal pace is too slow")
 	assert_true(Guidance.lifespan_pace_hint(c, d).begins_with("At this pace"))
-	# 60 days ago the player had 0 qi earned; since then a fast real pace.
+	# 150 days ago the player had 0 qi earned; since then a fast real pace.
 	c.qi_pace_marks = [[0, 0.0]]
-	c.qi_earned_total = Cultivation.qi_to_next_realm(c, d) / 10.0 * 60.0 / Calendar.DAYS_PER_YEAR * 1.0
-	var recent := Cultivation.years_to_next_realm_recent(c, d, 60)
+	c.qi_earned_total = Cultivation.qi_to_next_realm(c, d) / 10.0 * 150.0 / Calendar.DAYS_PER_YEAR * 1.0
+	var recent := Cultivation.years_to_next_realm_recent(c, d, 150)
 	assert_true(recent >= 0.0 and recent < float(Cultivation.years_left(c, d)), "recent %f" % recent)
-	assert_eq(Guidance.lifespan_pace_hint(c, d, 1.0, "", 60), "")
-	assert_eq(Guidance.lifespan_remedy(c, d, "qingshi_village", {}, 60), "")
+	assert_eq(Guidance.lifespan_pace_hint(c, d, 1.0, "", 150), "")
+	assert_eq(Guidance.lifespan_remedy(c, d, "qingshi_village", {}, 150), "")
 	# Truly too few years left: still warns at the recent pace.
 	c.age_days = (Cultivation.lifespan_years(c, d) - 1) * Calendar.DAYS_PER_YEAR
-	var line := Guidance.lifespan_pace_hint(c, d, 1.0, "", 60)
+	var line := Guidance.lifespan_pace_hint(c, d, 1.0, "", 150)
 	assert_true(line.begins_with("At this pace you die before"), line)
+
+
+## SIM-260: no warning in the first months of a realm (under 120 days of pace history) or at a standstill (no recent qi); with history and a slow pace it shows.
+func test_lifespan_warning_gated_by_history_and_standstill() -> void:
+	var d := data()
+	var c := new_character()
+	c.realm_index = 2
+	c.stage = 0
+	c.spiritual_roots = {"fire": 20, "water": 20, "wood": 20, "metal": 20, "earth": 20}
+	c.age_days = 18 * Calendar.DAYS_PER_YEAR
+	assert_true(Guidance.lifespan_pace_hint(c, d).begins_with("At this pace"), "without `today` the nominal rule stands")
+	assert_eq(Guidance.lifespan_pace_hint(c, d, 1.0, "", 500), "", "no marks: no history yet")
+	c.qi_pace_marks = [[400, 0.0]]
+	assert_eq(Guidance.lifespan_pace_hint(c, d, 1.0, "", 500), "", "only 100 days of history")
+	c.qi_pace_marks = [[300, 0.0]]
+	assert_eq(Guidance.lifespan_pace_hint(c, d, 1.0, "", 500), "", "200 days of history but no qi gained: a standstill")
+	c.qi_earned_total = 1.0  # a trickle: genuinely too slow
+	assert_true(Guidance.lifespan_pace_hint(c, d, 1.0, "", 500).begins_with("At this pace you die before"))

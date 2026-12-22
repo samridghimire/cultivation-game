@@ -350,6 +350,8 @@ func _print_longest_weeks(log: Dictionary, seed_n: int) -> void:
 		if rel < int(best["start"]) - 6 or rel > int(best["end"]):
 			continue
 		print("    day %4d | %-9s | %s" % [rel, w["acted"], w["line"]])
+		if String(w.get("life", "")) != "":
+			print("        lifespan line: %s" % w["life"])  # SIM-260
 		if first_week:
 			for l: String in w["top"]:
 				print("        shown: %s" % l)

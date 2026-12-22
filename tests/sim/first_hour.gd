@@ -2924,7 +2924,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				acted_line = line
 				if _is_practise_line(line):
 					done["last_practise_day"] = day
-				if counts_as_try(line, acted) and acted != "lend" and acted != "friend_meditate" and acted != "lecture" and acted != "mission":  # SIM-179: a board mission line recurs by name every month, so taking it must not retire it;  # SIM-136: an attended lecture drops its line, and the same "(N days left)" text recurs monthly, so it must not retire; SIM-128: a sit repeats every cooldown; SIM-102: a lend that raised favor is progress, not a futile try (the card line reads the same each week, so 3 lends used to retire it at favor ~21 of 40)
+				if counts_as_try(line, acted) and acted != "lend" and acted != "friend_meditate" and acted != "lecture" and acted != "mission" and acted != "meditate_goal":  # SIM-260: the "about N years of meditation" goal keeps its text for months; a week of meditation is progress, not a futile try (it used to retire after HINT_MAX_TRIES and sit unactionable);  # SIM-179: a board mission line recurs by name every month, so taking it must not retire it;  # SIM-136: an attended lecture drops its line, and the same "(N days left)" text recurs monthly, so it must not retire; SIM-128: a sit repeats every cooldown; SIM-102: a lend that raised favor is progress, not a futile try (the card line reads the same each week, so 3 lends used to retire it at favor ~21 of 40)
 					tries[line] = int(tries.get(line, 0)) + 1
 				break
 			skipped.append(line)
@@ -2967,7 +2967,10 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				if all_steps[i].begins_with("Goal: ") and (all_steps[i].contains("Learn a body art and wear armor") or all_steps[i].contains("from your sect treasury") or all_steps[i].contains(" here (")):
 					goal_rank = i
 					break
-			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day, "defence": defence, "goal_rank": goal_rank, "body": Techniques.knows_kind(c, gs.data, "body"), "armor": String(c.equipment.get("armor", "")) != "", "realm": c.realm_index, "buy": String(Guidance.best_buy_offer(c, gs.data, String(gs.current_region), {"_today": day}).get("name", ""))})  # SIM-085
+			var life_trace := _lifespan_trace(gs, c, day)
+			if life_trace != "":
+				print("  [SIM-260] %s" % life_trace)
+			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day, "defence": defence, "goal_rank": goal_rank, "body": Techniques.knows_kind(c, gs.data, "body"), "armor": String(c.equipment.get("armor", "")) != "", "realm": c.realm_index, "buy": String(Guidance.best_buy_offer(c, gs.data, String(gs.current_region), {"_today": day}).get("name", "")), "life": life_trace})  # SIM-085  # SIM-260
 		if empty_stretches:
 			note_novelty(gs, c, day, acted, acted_line)
 		if trace_first_win and (LifeStats.get_stat(c, "fights_won") < 1 or c.techniques.is_empty() or not press_log["first"].has("first_friend") or not press_log["first"].has("first_stage")):  # GUIDE-281/282: traced on to the first technique and the first friend
@@ -3328,6 +3331,15 @@ static func invite_line_name(line: String) -> String:
 		return m.get_string(1)
 	var w := RegEx.create_from_string("^(.+?) would join ").search(line)
 	return w.get_string(1) if w != null and not line.begins_with("Grow closer") else ""
+
+
+## SIM-260: when the "At this pace you die before" line shows, the numbers behind it (day, realm/stage, age, years left, nominal and recent pace in years to the next realm); "" otherwise.
+static func _lifespan_trace(gs: Node, c: CharacterData, day: int) -> String:
+	var line := Guidance.lifespan_pace_hint(c, gs.data, gs.hint_density(), String(gs.current_region), day)
+	if line == "":
+		return ""
+	var nominal := Cultivation.years_to_next_realm(c, gs.data, maxf(gs.hint_density(), Cultivation.pace_density(c, gs.data, String(gs.current_region))))
+	return "day %d, realm %d stage %d, age %d, %d yrs left, nominal %.1f yrs, recent %.1f yrs (%s)" % [day, c.realm_index, c.stage, c.age_years(), Cultivation.years_left(c, gs.data), nominal, Cultivation.years_to_next_realm_recent(c, gs.data, day), line]
 
 
 ## SIM-134: the realm goal "Goal: Reach <realm>[: about N of meditation, then a breakthrough (N percent).]" (short or long form).

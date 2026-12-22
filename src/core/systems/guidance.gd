@@ -1284,6 +1284,10 @@ static func compact_goal(goal_line: String, data: GameData) -> String:
 	return line
 
 
+## SIM-260: days of qi pace history needed before the pace warning may use the recent pace.
+const LIFESPAN_PACE_MIN_HISTORY_DAYS := 120
+
+
 ## LIFE-003: urgent line when the next realm is out of reach before old age (past Qi Refining 1).
 ## SIM-257: with `today` >= 0 the years needed use the recent real qi pace when it is faster than the nominal
 ## meditation rate, the same rule as the character sheet's "at your recent pace" line (pills, spirit stones and
@@ -1295,7 +1299,13 @@ static func lifespan_pace_hint(c: CharacterData, data: GameData, density: float 
 		density = maxf(density, Cultivation.pace_density(c, data, region_id))  # LIFE-004
 	var need := Cultivation.years_to_next_realm(c, data, density)
 	if today >= 0:
+		# SIM-260: the first months have no pace yet, and a standstill (waiting for a pill, no qi gained recently) is the pill
+		# line's business, not a verdict on the pace: the warning stays quiet there.
+		if Cultivation.pace_history_days(c, today) < LIFESPAN_PACE_MIN_HISTORY_DAYS:
+			return ""
 		var recent := Cultivation.years_to_next_realm_recent(c, data, today)
+		if recent < 0.0:
+			return ""
 		if recent >= 0.0 and recent < need:
 			need = recent
 	if need < 0.0 or need <= float(Cultivation.years_left(c, data)):
