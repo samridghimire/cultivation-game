@@ -3738,16 +3738,17 @@ static func _refine_paying(gs: Node, c: CharacterData, line: String) -> String:
 	var recipe_id := ""
 	for rid: String in gs.data.recipes:
 		var out_item := String(gs.data.recipes[rid]["output"]["item"])
-		if Alchemy.knows(c, gs.data, rid) and (line.contains(Items.item_plural(gs.data, out_item, 3)) or line.contains(Items.item_plural(gs.data, out_item, 2))):
+		if Alchemy.knows(c, gs.data, rid) and (line.contains(Items.item_plural(gs.data, out_item, 3)) or line.contains(Items.item_plural(gs.data, out_item, 2)) or line.contains(Items.item_plural(gs.data, out_item, 1))):
 			recipe_id = rid
 			break
 	if recipe_id == "":
 		return ""
 	var recipe: Dictionary = gs.data.recipes[recipe_id]
+	var batches := maxi(1, Guidance.craft_batches(c, gs.data, gs.current_region, recipe_id, -1))  # SIM-276
 	for ing: String in recipe["ingredients"]:
 		if ing == "spirit_stone":
 			continue
-		var want := int(recipe["ingredients"][ing]) * 3 - c.item_count(ing)
+		var want := int(recipe["ingredients"][ing]) * batches - c.item_count(ing)
 		for _i in maxi(0, want):
 			if Guidance.merchant_selling(gs.data, gs.current_region, ing, -1) == "":
 				break
@@ -3762,7 +3763,7 @@ static func _refine_paying(gs: Node, c: CharacterData, line: String) -> String:
 	if shop != "":
 		_walk_to(gs, c, shop)
 	var made := LifeStats.get_stat(c, "items_crafted")
-	for _i in 3:
+	for _i in batches:
 		if Alchemy.check(c, gs.data, recipe_id) != "":
 			break
 		gs.refine(recipe_id)

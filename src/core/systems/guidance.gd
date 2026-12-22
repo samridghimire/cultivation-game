@@ -1597,7 +1597,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var bout := first_spar_hint(c, data, people, favor, region_id, today, flags)  # GUIDE-306
 		if bout != "":
 			out.append(bout)
-		var invite := friend_invite_hint(c, data, people, favor, flags, region_id, today)  # GUIDE-311
+		var invite: String = String(step_memo["invite"]) if favor.is_empty() and step_memo.has("invite") else friend_invite_hint(c, data, people, favor, flags, region_id, today)  # GUIDE-311, SIM-276
 		if invite != "":
 			out.append(invite)
 		var quiet_first := quiet_first_hint(c, data, region_id, today, flags, people, favor)  # GUIDE-309
@@ -1738,13 +1738,13 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		if practice_day != "":
 			out.append(practice_day)
 	if c.realm_index > NEWCOMER_MAX_REALM:
-		var fighting := fighting_hint(c, data, region_id, people, favor, flags, today)
+		var fighting: String = String(step_memo["fighting"]) if favor.is_empty() and step_memo.has("fighting") else fighting_hint(c, data, region_id, people, favor, flags, today)  # SIM-276
 		if fighting != "":
 			out.append(fighting)
 		elif c.techniques.is_empty():
 			out.append(TECHNIQUE_HINT)
 		elif today >= 0:
-			var next_teacher := next_teacher_hint(c, people, data, region_id, favor, today, flags)
+			var next_teacher: String = String(step_memo["teacher"]) if favor.is_empty() and step_memo.has("teacher") else next_teacher_hint(c, people, data, region_id, favor, today, flags)  # SIM-276
 			if next_teacher != "":
 				out.append(next_teacher)
 	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people)]:
@@ -3347,12 +3347,25 @@ static func buy_ingredient_hint(c: CharacterData, data: GameData, region_id: Str
 	return ""
 
 
-## SIM-264: how many batches the Next steps craft line asks for.
+## SIM-264: the most batches the Next steps craft line asks for (SIM-276: fewer when the pack and shops supply fewer).
 const PAYING_CRAFT_BATCHES := 3
 ## SIM-264: the output must sell for at least this many times the ingredients' shop price.
 const PAYING_CRAFT_MIN_RATIO := 1.3
 ## The craft verb per profession (the crafting screen's buttons use the same words).
 const CRAFT_VERBS := {"alchemist": "Refine", "blacksmith": "Forge", "talisman_master": "Inscribe", "array_master": "Refine", "beast_tamer": "Mix"}
+
+
+## SIM-276: how many batches (0..PAYING_CRAFT_BATCHES) of `recipe_id` the pack plus the shops of `region_id` can supply.
+## An ingredient a merchant sells here is unlimited; one that is not limits the count to held / needed. Spirit stones are ignored.
+static func craft_batches(c: CharacterData, data: GameData, region_id: String, recipe_id: String, today: int = -1) -> int:
+	var n := PAYING_CRAFT_BATCHES
+	var ingredients: Dictionary = data.recipes[recipe_id]["ingredients"]
+	for ing: String in ingredients:
+		var need := int(ingredients[ing])
+		if ing == "spirit_stone" or need <= 0 or merchant_selling(data, region_id, ing, today) != "":
+			continue
+		n = mini(n, c.item_count(ing) / need)
+	return n
 
 
 ## SIM-264: "Refine 3 Qi Gathering Pills at Alchemy Furnace in Qingshi Village (sells ~30, ingredients ~9)" for a
@@ -3370,14 +3383,7 @@ static func paying_craft_hint(c: CharacterData, data: GameData, region_id: Strin
 		var prof_id := String(recipe["profession"])
 		if not c.professions.has(prof_id) or not Alchemy.knows(c, data, recipe_id) or int(recipe.get("min_rank", 0)) > Professions.rank_of(c, prof_id):
 			continue
-		var reachable := true
-		for ing: String in recipe["ingredients"]:
-			if ing == "spirit_stone" or c.item_count(ing) >= int(recipe["ingredients"][ing]):
-				continue
-			if merchant_selling(data, region_id, ing, today) == "":
-				reachable = false
-				break
-		if not reachable:
+		if craft_batches(c, data, region_id, recipe_id, today) <= 0:
 			continue
 		var margin := Alchemy.recipe_margin(data, recipe_id)
 		var cost := int(margin["cost"])
@@ -3389,16 +3395,17 @@ static func paying_craft_hint(c: CharacterData, data: GameData, region_id: Strin
 			best_id = recipe_id
 	if best_id == "":
 		return ""
+	var batches := craft_batches(c, data, region_id, best_id, today)
 	var recipe: Dictionary = data.recipes[best_id]
 	var margin := Alchemy.recipe_margin(data, best_id)
 	var out_item := String(recipe["output"]["item"])
-	var count := int(recipe["output"].get("count", 1)) * PAYING_CRAFT_BATCHES
+	var count := int(recipe["output"].get("count", 1)) * batches
 	var place := workshop_place(data, region_id)
 	var name := Items.item_plural(data, out_item, count)
 	var verb := String(CRAFT_VERBS.get(String(recipe["profession"]), "Craft"))
-	var line := "%s %d %s at %s (sells ~%d, ingredients ~%d)" % [verb, count, name, place if place != "" else "a workshop", int(margin["value"]) * PAYING_CRAFT_BATCHES, int(margin["cost"]) * PAYING_CRAFT_BATCHES]
+	var line := "%s %d %s at %s (sells ~%d, ingredients ~%d)" % [verb, count, name, place if place != "" else "a workshop", int(margin["value"]) * batches, int(margin["cost"]) * batches]
 	if line.length() > 90:
-		line = "%s %s: +%d net" % [verb, name, best_net * PAYING_CRAFT_BATCHES]
+		line = "%s %s: +%d net" % [verb, name, best_net * batches]
 	return line
 
 

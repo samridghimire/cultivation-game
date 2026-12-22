@@ -88,3 +88,18 @@ func test_blacksmith_line_uses_the_forge_verb() -> void:
 	if line != "":
 		assert_true(line.begins_with("Forge "), line)
 	assert_false(line.begins_with("Refine "), line)
+
+
+func test_batches_follow_what_can_be_supplied() -> void:
+	# SIM-276: a single held batch with no seller reads 'Refine 1'; unsellable and empty-handed reads nothing.
+	var c := _alchemist()
+	var recipe_id := "qi_gathering_pill"
+	_stock_all(c, recipe_id)
+	assert_eq(Guidance.craft_batches(c, data(), "withered_bone_marsh", recipe_id, 10), 1)
+	assert_true(Guidance.craft_batches(c, data(), "qingshi_village", recipe_id, 10) >= 1)
+	var ingredients: Dictionary = data().recipes[recipe_id]["ingredients"]
+	for item_id: String in ingredients:
+		c.add_item(item_id, int(ingredients[item_id]))
+	assert_eq(Guidance.craft_batches(c, data(), "withered_bone_marsh", recipe_id, 10), 2)
+	c.inventory = {}
+	assert_eq(Guidance.craft_batches(c, data(), "withered_bone_marsh", recipe_id, 10), 0)
