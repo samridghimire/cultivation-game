@@ -18,6 +18,9 @@ const FirstHour := preload("res://tests/sim/first_hour.gd")
 const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stones_earned"]
 const BREAKDOWN_KINDS: Array[String] = ["cultivate", "travel", "fights", "chores/work", "lend/social", "crafting", "injured/resting", "practise", "breakthrough", "events/waiting"]
 var _breakdown := false
+var args_mid_qr := false
+## SIM-256: the C-539 and C-540 happenings (--mid-qr prints which each seed met).
+const MID_QR_IDS: Array[String] = ["village_feud_judgement", "forest_moulting_serpent", "road_forged_manual_page", "waterfall_bottleneck_insight", "village_junior_pointers", "road_nesting_bird_herb", "qingshi_appraiser_test", "road_fallen_senior", "misty_forest_lost_pilgrim", "road_toll_collector_boar", "azure_cliff_rope_mender", "azure_junior_stance_drill", "azure_ledge_hawk_egg", "azure_pilgrim_tea_hut", "market_apprentice_bellows", "market_sealed_pill_bottle", "marsh_fever_doctor_call", "marsh_sunk_cache", "ridge_ruin_hidden_cellar", "ridge_ruin_inscribed_lintel"]
 var _breakdown_rows: Array[Dictionary] = []
 
 
@@ -36,6 +39,7 @@ func _run() -> void:
 		FirstHour.parse_start_arg(a)  # SIM-015: --start=<region_id> / --join=<sect_id>
 	var hints_only := args.has("--hints-only")
 	_breakdown = args.has("--breakdown")
+	args_mid_qr = args.has("--mid-qr")
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
 	FirstHour.trace_work = args.has("--trace-work")  # SIM-248: per seed, the sect missions taken (count, days, contribution)
 	FirstHour.patient_breakthrough = args.has("--patient-breakthrough")  # SIM-243
@@ -269,6 +273,12 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 		clock.days_advanced.disconnect(on_days)
 		clock.days_advanced.disconnect(on_breakdown)
 		_breakdown_rows.append(row)
+		if args_mid_qr:  # SIM-256: which of the C-539/C-540 mid-Qi-Refining encounters this seed met
+			var met: Array[String] = []
+			for f: String in gs.world_flags:
+				if f.begins_with("met_") and MID_QR_IDS.has(f.substr(4)):
+					met.append(f.substr(4))
+			print("  mid-QR encounters met, seed %d (%d of %d): %s  [sect %s]" % [s, met.size(), MID_QR_IDS.size(), ", ".join(met), String(gs.player.sect.get("id", "rogue")) if gs.player != null else "-"])
 		if FirstHour.trace_work:
 			print("  work trace seed %d: %s" % [s, JSON.stringify(FirstHour.trace_work_counts)])
 			FirstHour.trace_work_counts.clear()
