@@ -43,6 +43,12 @@ func draw_generated_art() -> bool:
 	return true
 
 
+## GFX-480: the marsh's Drowned Battlefield gets spear poles, a torn banner, buried shields (two-frame flutter).
+func _draw_art_overlay() -> void:
+	if look == "ruins" and explore_tags.has("marsh"):
+		PlaceArt.draw_battlefield(self, size, 0.0 if MotionFx.reduced() else _pulse_time, winter)
+
+
 func get_options() -> Array[Dictionary]:
 	var outlook := GameState.explore_outlook(explore_tags)
 	var known := familiarity_line(GameState.player, GameState.data, GameState.current_region)

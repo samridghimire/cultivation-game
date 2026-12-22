@@ -919,10 +919,16 @@ static func sunken_gate_pillars(size: Vector2) -> Array[Rect2]:
 ## GFX-387b/GFX-397: the Sunken Palace Gate: two mossy pack pillars (one broken short) standing in murky water, wholly
 ## inside the place rect `size`. Drawn in the place's local top-left space.
 static func sunken_gate(ci: CanvasItem, size: Vector2, snowy: bool = false) -> void:
-	var water := Color(0.2, 0.3, 0.22, 0.75)
-	ellipse(ci, Vector2(size.x * 0.5, size.y * 0.88), Vector2(size.x * 0.48, size.y * 0.13), water)
+	# GFX-480: its own black pond (rim, depth, a fallen lintel lying in the water between the pillars) so the gate reads as sunken
+	var sd := hash("sunken_gate")
+	ragged_ellipse(ci, Vector2(size.x * 0.5, size.y * 0.8), Vector2(size.x * 0.52, size.y * 0.2), Color(0.28, 0.33, 0.24, 0.85), sd)
+	ragged_ellipse(ci, Vector2(size.x * 0.5, size.y * 0.8), Vector2(size.x * 0.47, size.y * 0.16), Color(0.1, 0.17, 0.16, 0.95), sd)
 	var keys := ["ruin_pillar_tall", "ruin_pillar_broken"]
 	var rects := sunken_gate_pillars(size)
+	var lintel := gate_lintel(size)
+	ci.draw_colored_polygon(lintel, Color("7d8184") if not snowy else Color("c9cfd8"))
+	ci.draw_polyline(lintel + PackedVector2Array([lintel[0]]), Color(0.18, 0.2, 0.2), 1.5)
+	ci.draw_line(lintel[0] + Vector2(3, 2), lintel[1] + Vector2(-3, 2), Color("5c6a3a"), 2.0)  # moss along the top
 	for i in 2:
 		var tex := Sprites.texture(keys[i])
 		if tex != null:
@@ -931,10 +937,89 @@ static func sunken_gate(ci: CanvasItem, size: Vector2, snowy: bool = false) -> v
 			ci.draw_rect(rects[i], Color("8b8f94"))
 		if snowy:
 			ci.draw_rect(Rect2(rects[i].position, Vector2(rects[i].size.x, 4)), Color(0.93, 0.95, 1.0, 0.9))
-	ellipse(ci, Vector2(size.x * 0.5, size.y * 0.93), Vector2(size.x * 0.4, size.y * 0.07), water)  # waterline over the pillar feet
+	var water := Color(0.1, 0.17, 0.16, 0.8)
+	for r in rects:  # waterline over the pillar feet and the lintel's lower edge
+		ellipse(ci, Vector2(r.get_center().x, r.end.y - 1.0), Vector2(r.size.x * 0.62, 5.0), water)
+	ellipse(ci, Vector2(size.x * 0.5, lintel[2].y + 1.0), Vector2((lintel[1].x - lintel[0].x) * 0.5, 3.0), water)
 	for i in 5:
-		var rx: float = size.x * (0.2 + i * 0.15)
+		var rx: float = size.x * (0.16 + i * 0.17)
 		ci.draw_line(Vector2(rx, size.y - 2.0), Vector2(rx + 2.0, size.y - 14.0), Color("5c6a3a"), 2.0)
+
+
+## GFX-480: the fallen lintel stone, a slanted slab half-sunk between the gate's pillars (polygon in place-local top-left
+## space: top-left, top-right, bottom-right, bottom-left), inside the place rect.
+static func gate_lintel(size: Vector2) -> PackedVector2Array:
+	var x0 := size.x * 0.36
+	var x1 := size.x * 0.66
+	var y := size.y * 0.8
+	return PackedVector2Array([Vector2(x0, y - 8.0), Vector2(x1, y - 3.0), Vector2(x1 - 2.0, y + 5.0), Vector2(x0 + 2.0, y + 2.0)])
+
+
+## GFX-480: the Drowned Battlefield's props in place-local centred space: leaning spear poles in the reeds (a, b = foot,
+## tip), one banner pole with its flag, half-buried shields and stones. Seeded, all inside the place rect, and clear of
+## the middle-top where the plate and the pack ruin art stand.
+static func battlefield_props(size: Vector2, seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var h := size / 2.0
+	var spears: Array[Vector2] = []
+	for i in 7:
+		var foot := Vector2(lerpf(-h.x * 0.9, h.x * 0.9, (i + rng.randf_range(0.1, 0.9)) / 7.0), rng.randf_range(0.1, 0.8) * h.y)
+		var lean := rng.randf_range(-0.35, 0.35)
+		spears.append(foot)
+		spears.append(foot + Vector2(lean * 30.0, -rng.randf_range(34.0, 52.0)))
+	var shields: Array[Rect2] = []
+	for i in 3:
+		shields.append(Rect2(Vector2(-h.x * 0.7 + i * h.x * 0.65 + rng.randf_range(-8, 8), h.y * 0.62 + rng.randf_range(-4, 6)), Vector2(14, 9)))
+	var stones: Array[Rect2] = []
+	for i in 4:
+		stones.append(Rect2(Vector2(rng.randf_range(-h.x * 0.9, h.x * 0.8), rng.randf_range(h.y * 0.4, h.y * 0.85)), Vector2(10, 6)))
+	return {"spears": spears, "banner_foot": Vector2(-h.x * 0.55, h.y * 0.7), "shields": shields, "stones": stones}
+
+
+## GFX-480: draws battlefield_props; `t` flips the torn banner between two frames (0.0 when motion is reduced).
+static func draw_battlefield(ci: CanvasItem, size: Vector2, t: float, snowy: bool = false) -> void:
+	var props := battlefield_props(size, hash("drowned_battlefield"))
+	for r: Rect2 in props["stones"]:
+		ellipse(ci, r.get_center(), r.size * 0.5, Color(0.43, 0.44, 0.42) if not snowy else Color(0.82, 0.85, 0.9))
+	for r: Rect2 in props["shields"]:  # buried to the rim: a rusted boss and a dark arc
+		ellipse(ci, r.get_center(), r.size * 0.5, Color(0.36, 0.25, 0.18))
+		ellipse(ci, r.get_center(), r.size * 0.5, Color(0.17, 0.13, 0.1), 1.5)
+		ellipse(ci, r.get_center() + Vector2(0, -1), Vector2(2.5, 1.5), Color(0.55, 0.42, 0.3))
+	var sp: Array[Vector2] = props["spears"]
+	for i in range(0, sp.size(), 2):
+		ci.draw_line(sp[i], sp[i + 1], Color(0.3, 0.22, 0.14), 2.0)
+		ci.draw_line(sp[i + 1], sp[i + 1] + (sp[i + 1] - sp[i]).normalized() * 6.0, Color(0.62, 0.64, 0.66), 2.5)
+	var foot: Vector2 = props["banner_foot"]
+	var top := foot + Vector2(0, -62)
+	ci.draw_line(foot, top, Color(0.28, 0.2, 0.13), 2.5)
+	var flip := int(t * 2.0) % 2 == 0
+	var flag := PackedVector2Array([top + Vector2(2, 1), top + Vector2(24, 4 if flip else 1), top + Vector2(18, 10), top + Vector2(25, 17 if flip else 14), top + Vector2(2, 15)])
+	ci.draw_colored_polygon(flag, Color(0.5, 0.12, 0.12))
+	ci.draw_polyline(flag, Color(0.2, 0.06, 0.06), 1.0)
+
+
+## GFX-480: where the Corpse-Lily Bog's 5 pale lilies float, centres in place-local centred space (seeded, inside the rect).
+static func bog_lily_spots(size: Vector2, seed_value: int) -> Array[Vector2]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var out: Array[Vector2] = []
+	for i in 5:
+		var a := TAU * (i + rng.randf_range(0.0, 0.7)) / 5.0
+		out.append(Vector2(cos(a) * size.x * rng.randf_range(0.12, 0.34), sin(a) * size.y * rng.randf_range(0.1, 0.3)))
+	return out
+
+
+## GFX-480: pale ghostly lilies (the pack flower tile tinted pale) on a dark pad each.
+static func draw_bog_lilies(ci: CanvasItem, size: Vector2, region_id: String, season: String) -> void:
+	var tex := Sprites.for_place("decor_flower", region_id, season)
+	var k := float(Sprites.scale())
+	for p in bog_lily_spots(size, hash("corpse_lily_bog")):
+		ellipse(ci, p + Vector2(0, 3), Vector2(9, 4), Color(0.16, 0.26, 0.18, 0.9))
+		if tex != null:
+			ci.draw_texture_rect(tex, Rect2(p - tex.get_size() * k * 0.375 - Vector2(0, 4), tex.get_size() * k * 0.75), false, Color(0.92, 1.0, 0.96, 0.95))
+		else:
+			ellipse(ci, p + Vector2(0, -2), Vector2(4, 3), Color(0.92, 0.96, 0.94))
 
 
 ## A grand hall with three hanging banners.

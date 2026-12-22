@@ -37,6 +37,12 @@ static func gather_weather_note(note: String) -> String:
 	return (" " if note != "" else "") + weather
 
 
+## GFX-480: the Corpse-Lily Bog floats pale lilies on its pond.
+func _draw_art_overlay() -> void:
+	if art_kind == "gather_bog":
+		PlaceArt.draw_bog_lilies(self, size, region_id, season)
+
+
 ## GFX-333: the rubble look (Old Quarry Tailings) is a seeded cluster of the region's pack grey stones, never the dark slab.
 func draw_generated_art() -> bool:
 	if art_kind == "gather":
