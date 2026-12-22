@@ -838,3 +838,19 @@ func test_misty_forest_storm_wildcat_core_only() -> void:
 			fe_seen = fe_seen or String(r["enemy"]) == "storm_wildcat"
 	assert_true(core_seen, "a Core explorer can meet the storm wildcat in Misty Forest")
 	assert_false(fe_seen, "a Foundation explorer cannot")
+
+
+## C-548: an in-season roamer's spoils noun names something that comes off the beast, not an herb or ore.
+func test_in_season_spoils_are_beast_items() -> void:
+	var d := _gdata()
+	var banned := ["spirit herbs", "azure pine needles", "iron essence"]
+	var checked := 0
+	for region_id: Variant in d.regions:
+		var roamers: Dictionary = d.regions[region_id].get("roamers", {})
+		for entry: Variant in roamers.get("enemies", []):
+			if not (entry as Dictionary).has("in_season"):
+				continue
+			var noun := Wildlife.spoils_noun(d, String((entry as Dictionary)["enemy"]))
+			assert_true(not banned.has(noun), "%s spoils: %s" % [(entry as Dictionary)["enemy"], noun])
+			checked += 1
+	assert_true(checked > 0)
