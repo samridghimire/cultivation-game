@@ -3788,3 +3788,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     balance checks are owed to SIM-254. WU-762's requirement_rows is a static in the UI script (reads like core
     logic; it mirrors Clans.found_needs and could move there).
   - Filed: nothing.
+- 2026-12-21 (reviewer, 3rd run): reviewed 45fc4084..71a1413b (QA-296, WU-759, SIM-251, WU-763, C-357, WU-761, SIM-252,
+  SIM-257, QA-298, SIM-255, WU-764; [PLAN]/[REVIEW] skipped). Main green (6005 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (WU-761 tiles the tracked cliff_block sprite); no SAVE_VERSION change.
+  - Checked: SIM-257's rewrite keeps outlives_lifespan's rule (need >= 0 and > years left) and only swaps in the recent
+    pace when it is faster; a -1 nominal still returns "". SIM-252 skips market eve lines only for the log (the card call
+    has for_log false); market_today_log_line looks at the current region only. SIM-251's gate exempts Qingshi itself and
+    has_in_region_step does not call season_task_away_hint (no recursion). C-357's 98 scene values all pass GameData's
+    scene check. WU-764's fallen_rect is the rotated rect for beasts too; tests cover giant beasts' tags. SIM-255 calls
+    buy_item/forage_today/pick_forage with the right signatures (sim only, not run by test.sh).
+  - Notes (not filed): after SIM-252 GameState._market_seen is dead state (the only call that passes it now skips
+    markets); the "Market day today" line has no dedupe but fires once per market day. After WU-764 DuelStage.lying_pad()
+    is used only by a test. QA-298's resolve test only asserts `r is Dictionary` (a crash smoke test). QA-296 sets
+    c.fishing_xp = 0 twice (harmless). SIM-252/SIM-257 log-noise and hints-only checks are deferred to SIM-254; SIM-255
+    was not run in a sim either. GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.

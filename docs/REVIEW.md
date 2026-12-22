@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: ba30a6eb
+Last reviewed commit: 787876fb
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-21 (reviewer, 3rd run): reviewed 45fc4084..71a1413b (QA-296, WU-759, SIM-251, WU-763, C-357, WU-761, SIM-252,
-  SIM-257, QA-298, SIM-255, WU-764; [PLAN]/[REVIEW] skipped). Main green (6005 passed). No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (WU-761 tiles the tracked cliff_block sprite); no SAVE_VERSION change.
-  - Checked: SIM-257's rewrite keeps outlives_lifespan's rule (need >= 0 and > years left) and only swaps in the recent
-    pace when it is faster; a -1 nominal still returns "". SIM-252 skips market eve lines only for the log (the card call
-    has for_log false); market_today_log_line looks at the current region only. SIM-251's gate exempts Qingshi itself and
-    has_in_region_step does not call season_task_away_hint (no recursion). C-357's 98 scene values all pass GameData's
-    scene check. WU-764's fallen_rect is the rotated rect for beasts too; tests cover giant beasts' tags. SIM-255 calls
-    buy_item/forage_today/pick_forage with the right signatures (sim only, not run by test.sh).
-  - Notes (not filed): after SIM-252 GameState._market_seen is dead state (the only call that passes it now skips
-    markets); the "Market day today" line has no dedupe but fires once per market day. After WU-764 DuelStage.lying_pad()
-    is used only by a test. QA-298's resolve test only asserts `r is Dictionary` (a crash smoke test). QA-296 sets
-    c.fishing_xp = 0 twice (harmless). SIM-252/SIM-257 log-noise and hints-only checks are deferred to SIM-254; SIM-255
-    was not run in a sim either. GFX renders not re-viewed by me.
-  - Fixed/Filed: nothing.
 - 2026-12-21 (reviewer, 4th run): reviewed 71a1413b..29180264 (WU-766, SIM-258, C-539, WU-765, SIM-253, WU-767, WU-768,
   C-540, SIM-259, WU-770, WU-769, SIM-261; [PLAN]/[REVIEW] skipped). Main green (6012 passed). No BACKLOG/CHANGELOG
   edits by workers; no new binary assets; no SAVE_VERSION change.
@@ -79,3 +64,19 @@ Last reviewed commit: ba30a6eb
     seller has them. world_map_screen._region_of_rect finds a region by comparing Rect2s (fine while no two nodes
     share a rect). WU-775/WU-777/WU-778/WU-779 renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-22 (reviewer, 4th run): reviewed ba30a6eb..787876fb (SIM-270, WU-780, C-548, SIM-266, SIM-265, QA-303,
+  GFX-483, SIM-273, C-550, SIM-275, WU-781, WU-782; [PLAN]/[REVIEW] skipped). Main green (6073 passed). No
+  BACKLOG/CHANGELOG edits by workers (SIM-275 added an open design question to DESIGN.md, allowed); no new binary assets
+  (GFX-483 adds a recoloured sprites.json region of the tracked Ninja Adventure tileset); no SAVE_VERSION change.
+  - Checked: SIM-270's memo only reuses sect_work when favor is empty (has_in_region_step builds it with {}); herb and
+    odd_jobs are favor-free; default-arg dicts are fresh per call. SIM-273's roll_tags (place explore_tags, else region
+    encounter_tags) now matches GameState._explore_day; no caller of the removed explore_tags is left; the explore card
+    counts the site's own tags. QA-303's enemy plural is validated and documented. WU-782's chip road-avoid keys match
+    chip_layout's sorted [a, b] keys and falls back to the banner-only rule. C-548/C-550 are validated data (new meats
+    tagged like venison; chipped-sword now rank 0, test updated). WU-781's fallback ground texture is the cached one the
+    main ground uses (no per-draw rebuild); Scenery.terrace_decor is in core with a test.
+  - Notes (not filed): PlaceArt.draw_bog_lilies keeps unused region_id/season params. WU-781's terrace tile path (only if a
+    ground sprite is ever added) ignores the season; the Winter azure_peak shot is still owed (its own follow-up), as are
+    WU-782's map_sect shot and SIM-273's quiet_stretches/balance refresh. Sim-only changes (SIM-265/266/275) not re-run.
+    GFX/WU renders not re-viewed by me.
+  - Fixed/Filed: nothing.
