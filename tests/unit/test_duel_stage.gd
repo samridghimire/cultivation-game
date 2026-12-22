@@ -860,3 +860,32 @@ func test_beaten_beast_lies_on_its_side_wu764() -> void:
 		assert_true(st._dark[1] >= 0.45, id)
 		assert_true(Rect2(Vector2.ZERO, st.size).encloses(st.defeated_tag_rect(1)), "%s tag %s" % [id, st.defeated_tag_rect(1)])
 		st.free()
+
+
+## WU-773: a person beaten in a non-lethal fight kneels (70 % height, leaned back, tag on the new bounds); beasts and deaths lie down.
+func test_beaten_person_kneels() -> void:
+	assert_eq(DuelStage.pose_for(false, false), "kneel")
+	assert_eq(DuelStage.pose_for(true, false), "lying")
+	assert_eq(DuelStage.pose_for(false, true), "lying")
+	assert_eq(DuelStage.pose_for(true, true), "lying")
+	var st := DuelStage.new()
+	st.size = Vector2(596, 182)
+	st.setup("cultivator", [])
+	st.show_end_pose(true, false, false, false)
+	assert_true(st.is_beaten_kneeling(1))
+	assert_false(st.is_beaten_kneeling(0))
+	assert_true(st.is_fallen(1), "the Defeated tag still shows")
+	assert_eq(st.tilt_of(1), 0.0)
+	var body := st.fallen_body_rect(1)
+	var stand := st._body_size(1)
+	assert_true(absf(body.size.y - stand.y * 0.7) < 0.01, "70 % height")
+	assert_true(absf(body.end.y - st._feet_of(1).y) < 0.01, "anchored at the feet")
+	var tag := st.defeated_tag_rect(1)
+	assert_true(tag.end.y <= body.position.y, "tag above the kneeling figure")
+	assert_true(Rect2(Vector2.ZERO, st.size).encloses(tag))
+	st.show_end_pose(false, false, false, true)  # lethal: the player lies
+	assert_false(st.is_beaten_kneeling(0))
+	assert_true(absf(st.tilt_of(0)) > 1.0)
+	st.show_end_pose(false, false, false, false)  # a lost spar: the player kneels
+	assert_true(st.is_beaten_kneeling(0))
+	st.free()

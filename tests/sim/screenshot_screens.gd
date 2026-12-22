@@ -4292,6 +4292,7 @@ func _build_shots(gs: Node) -> void:
 		else:
 			var res: Dictionary = fight["result"]
 			var foe: Dictionary = fight["enemy"]
+			report.lethal = bool(foe.get("lethal", false))  # WU-773
 			report.show_fight(Combat.foe_name(foe).trim_prefix("the ").capitalize(), bool(res["victory"]), res["log"], "", PackedStringArray(), res["trace"],
 					int(res["player_max_hp"]), int(res["enemy_max_hp"]), false, (report.get_script() as GDScript).call("rating_line", gs.player, gs.data, foe), str(foe.get("id", "")), foe.get("tags", []))
 			report.skip(), "close": report.close})

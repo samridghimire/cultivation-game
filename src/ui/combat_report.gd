@@ -19,6 +19,8 @@ var _names: HBoxContainer
 var _you_name: Label
 var _foe_name: Label
 var _friendly: bool = false
+## WU-773: false when the foe was beaten in a non-lethal fight, so a beaten person kneels instead of lying down.
+var lethal: bool = true
 ## WU-548: the friendly spar's result block (verdict, practice, favor), shown under the log.
 var _spar_lines: PackedStringArray = PackedStringArray()
 var _timer: Timer
@@ -395,7 +397,7 @@ func _finish() -> void:
 	_skip_button.visible = false
 	_close_button.disabled = false
 	if _stage.visible:
-		_stage.show_end_pose(_victory, _friendly, was_playing)
+		_stage.show_end_pose(_victory, _friendly, was_playing, lethal)
 	_append_endnotes()
 	fit_log()
 	_show_devour(_victory)

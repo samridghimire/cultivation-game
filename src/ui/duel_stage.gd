@@ -26,6 +26,8 @@ const BEAST_SIZE_LARGE := 1.3
 const FEET_INSET := 34.0
 ## A fallen beast lies on its side: its body squashed to this fraction of its standing height (WU-547).
 const BEAST_FALLEN_DARKEN := 0.45  # WU-764: a beaten beast is dimmed to 55 % brightness
+const KNEEL_HEIGHT := 0.7  # WU-773
+const KNEEL_LEAN := 0.22  # about 12.5 degrees
 const DUST_SECONDS := 0.5
 const DUST_SPECKS := 6
 const TAG_GAP := 5.0
@@ -82,6 +84,7 @@ var _flash: Array[float] = [0.0, 0.0]
 var _alpha: Array[float] = [1.0, 1.0]
 var _tilt: Array[float] = [0.0, 0.0]
 var _kneel: Array[bool] = [false, false]  # WU-548: the loser of a friendly bout kneels
+var _beaten_kneel: Array[bool] = [false, false]  # WU-773: a person beaten in a non-lethal fight kneels, leaning back
 var _dust_start := -1.0  # WU-563: when the fall dust puffed (seconds), -1 for none
 var _dark: Array[float] = [0.0, 0.0]  # 0..1 darkening of a fallen fighter
 var _tween: Tween
@@ -262,6 +265,7 @@ func reset_pose() -> void:
 	_dark = [0.0, 0.0]
 	_dust_start = -1.0
 	_kneel = [false, false]
+	_beaten_kneel = [false, false]
 	_striking = [false, false]
 	_stage_shake_start = -1.0
 	queue_redraw()
@@ -353,11 +357,16 @@ func _set_shake(v: float, who: int) -> void:
 
 
 ## The end pose: the loser lies on its side at full alpha, darkened 30%; on a friendly spar both stand.
-func show_end_pose(victory: bool, friendly: bool, animate: bool = false) -> void:
+func show_end_pose(victory: bool, friendly: bool, animate: bool = false, lethal: bool = true) -> void:
 	reset_pose()
 	if not friendly:
 		var loser := 1 if victory else 0
-		_dark[loser] = BEAST_FALLEN_DARKEN if (loser == 1 and _foe_beast) else FALLEN_DARKEN
+		var beast := loser == 1 and _foe_beast
+		_dark[loser] = BEAST_FALLEN_DARKEN if beast else FALLEN_DARKEN
+		if pose_for(beast, lethal) == "kneel":  # WU-773: a beaten person kneels; a death still lies down
+			_beaten_kneel[loser] = true
+			queue_redraw()
+			return
 		if animate and is_inside_tree() and not MotionFx.reduced():
 			_dust_start = Time.get_ticks_msec() / 1000.0
 			var t := create_tween()
@@ -367,6 +376,22 @@ func show_end_pose(victory: bool, friendly: bool, animate: bool = false) -> void
 	else:  # WU-548: both stand, the one who lost the bout kneels; no "Defeated" tag
 		_kneel[1 if victory else 0] = true
 	queue_redraw()
+
+
+## WU-773: how a beaten fighter ends: a beast or a lethal defeat lies down, a person beaten in a spar kneels.
+static func pose_for(beast: bool, lethal: bool) -> String:
+	return "lying" if (beast or lethal) else "kneel"
+
+
+## WU-773: true when fighter `who` kneels beaten (leaning back from the winner), for tests.
+func is_beaten_kneeling(who: int) -> bool:
+	return _beaten_kneel[who]
+
+
+## WU-773: the bounds of a beaten kneeling figure: 70 % of its height, feet on the ground line.
+static func kneel_rect(tex_size: Vector2, feet: Vector2) -> Rect2:
+	var h := tex_size.y * KNEEL_HEIGHT
+	return Rect2(feet.x - tex_size.x / 2.0, feet.y - h, tex_size.x, h)
 
 
 ## The loser's tilt (GFX-033): everyone lies on their side (90 degrees), beast or person, so the
@@ -537,6 +562,9 @@ func _draw() -> void:
 func shadow_rect(who: int) -> Rect2:
 	var cx := size.x * (0.25 if who == 0 else 0.75) + _stage_offset().x + _offset[who]
 	var by := size.y - FEET_INSET + _stage_offset().y
+	if _beaten_kneel[who]:
+		var k := kneel_rect(_body_size(who), Vector2(cx, by))
+		return Rect2(k.position.x, by - 2.0, k.size.x, 4.0)
 	if is_fallen(who):
 		var r := fallen_rect(_body_size(who), Vector2(cx, by), who == 1 and _foe_beast)
 		return Rect2(r.position.x, by - 2.0, r.size.x, 4.0)  # GFX-209: ~70 % alpha, flatter, see _draw
@@ -550,6 +578,8 @@ func _feet_of(who: int) -> Vector2:
 
 ## The bounds of the lying body of fighter `who`.
 func fallen_body_rect(who: int) -> Rect2:
+	if _beaten_kneel[who]:
+		return kneel_rect(_body_size(who), _feet_of(who))
 	return fallen_rect(_body_size(who), _feet_of(who), who == 1 and _foe_beast)
 
 
@@ -2017,6 +2047,8 @@ func _draw_fighter(who: int, feet: Vector2) -> void:
 		var rot := _tilt[who] * (-1.0 if (who == 1 and not beast) else 1.0)
 		var pivot := pos + Vector2(0.0, -body.x / 2.0)
 		draw_set_transform_matrix(Transform2D(rot, pivot) * Transform2D(0.0, Vector2(0.0, body.y / 2.0)))
+	elif _beaten_kneel[who]:  # WU-773: 70 % height at the feet line, leaned back from the winner
+		draw_set_transform(pos, -KNEEL_LEAN if who == 0 else KNEEL_LEAN, Vector2(1.0, KNEEL_HEIGHT))
 	elif _kneel[who]:  # a kneeling bow: shorter, a little forward
 		draw_set_transform(pos + Vector2(8.0 if who == 0 else -8.0, 0.0), 0.12 * (1.0 if who == 0 else -1.0), Vector2(1.0, 0.8))
 	else:
