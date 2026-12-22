@@ -37,7 +37,7 @@ static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list 
 static var hints_at_log: Array = []
 static var hints_at_done := {}
 static var hints_at_seed := 0
-const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Sit with ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Explore ", "Invite ", "Bring ", " needs a", "Buy a"]  # SIM-061: friend-request and first-gear lines; SIM-048: friend and practice lines added
+const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Sit with ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Year-end gathering: attend", "Explore ", "Invite ", "Bring ", " needs a", "Buy a"]  # SIM-061: friend-request and first-gear lines; SIM-048: friend and practice lines added
 static var fight_origin := "other"
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
 static var follow_defence := false
@@ -3076,7 +3076,7 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 			if aided != "":
 				return aided
 			continue
-		if line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Sit with ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
+		if line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Year-end gathering: attend") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Sit with ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
 			var did := _act_on_hint(gs, c, done, line, day)
 			if friend_debug:
 				print("  [SIM-058] day %d: %s -> %s" % [day, line.substr(0, 90), did if did != "" else "no action"])
@@ -3641,6 +3641,8 @@ static func is_contest_goal_clause(line: String) -> bool:
 
 
 static func is_informational(c: CharacterData, data: GameData, flags: Dictionary, line: String) -> bool:
+	if line.begins_with("The hall posts a year-end gathering") or line.begins_with("The hall posts an autumn outing"):
+		return true  # SIM-269: "posts ... in N days" is an announcement, not a step; the open lines carry the action
 	return line.begins_with("Good for fishing") and bool(Guidance.first_goals(c, data, flags)[3]["done"])
 
 
@@ -4471,6 +4473,16 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				var known := c.techniques.size()
 				gs.use_item(item_id)
 				return "study" if c.techniques.size() > known else ""
+		return ""
+	if line.begins_with("Year-end gathering: attend") and not c.is_rogue():
+		# SIM-269: walk to the home hall and attend, as the outing line does.
+		var ye_hall := Sects.home_region(gs.data, String(c.sect["id"]))
+		if ye_hall != "" and gs.current_region != ye_hall:
+			_walk_to(gs, c, ye_hall)
+		var ye_today: int = gs.get_node("/root/GameClock").total_days
+		if gs.current_region == ye_hall and Sects.check_year_end(c, gs.data, ye_today, gs.current_region) == "":
+			gs.attend_year_end()
+			return "year_end"
 		return ""
 	if line.begins_with("Autumn outing to ") and not c.is_rogue():
 		# SECT-056/SIM-050: the hall line; join when the game says it is allowed here, else walk to the hall first.
