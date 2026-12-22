@@ -45,7 +45,9 @@ func test_each_cliff_encounter_resolves() -> void:
 				var c := _char(realm)
 				var flags := {}
 				var r := Exploration.resolve_choice(c, data(), e, i, flags, "azure_peak", seeded_rng(7 + i), 10)
-				assert_true(r is Dictionary, "%s choice %d resolves" % [id, i])
+				assert_true(bool(r["ok"]), "%s choice %d resolves" % [id, i])
+				assert_true(String(r["text"]) != "", "%s choice %d tells its outcome" % [id, i])
+				assert_false(flags.is_empty(), "%s choice %d applied its effects (sets its flag)" % [id, i])
 		else:
 			var r2 := Exploration.resolve(_char(realm), data(), e, {}, "azure_peak")
-			assert_true(r2 is Dictionary, "%s resolves" % id)
+			assert_true(bool(r2["ok"]), "%s resolves" % id)

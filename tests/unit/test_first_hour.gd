@@ -142,25 +142,34 @@ func test_wait_for_pill_delays_the_attempt() -> void:
 	assert_true(int(waited["waited_days"]) <= 60 and int(waited["waited_days"]) % 30 == 0, "waits whole months up to the limit")
 
 
+## QA-072 / QA-301: the Foundation pill lifts the breakthrough odds by its full bonus (checked on the odds function, not a sim roll).
+func test_foundation_pill_lifts_the_breakthrough_odds() -> void:
+	var gs := _root().get_node("GameState")
+	var c := CharacterData.new()
+	c.realm_index = gs.data.realm_index_of("qi_refining")
+	var base: float = Cultivation.breakthrough_chance(c, gs.data)
+	var fx: Dictionary = gs.data.items["foundation_establishment_pill"]["effects"]
+	var bonus: float = float(fx["breakthrough_bonus"])
+	assert_gt(bonus, 0.0, "the pill carries a bonus")
+	Effects.apply(c, gs.data, fx, {}, "")
+	assert_almost_eq(Cultivation.breakthrough_chance(c, gs.data) - base, bonus, 0.0001, "the pill adds exactly its bonus to the Foundation odds")
+	assert_true(base + bonus < 0.99, "the fixed character is below the clamp, so the delta is exact")
+
+
 ## QA-072: the curious sim saves for the Foundation pill, buys it and takes it right before the attempt.
 func test_curious_sim_takes_the_foundation_pill() -> void:
 	var gs := _root().get_node("GameState")
 	var clock := _root().get_node("GameClock")
 	var qr: int = gs.data.realm_index_of("qi_refining")
 	var with_pill := 0
-	var lifted := false
-	# Any of a few seeds will do: new encounters shift the roll order, and one seed may never save up in time
-	# or may reach the attempt a little under-trained (the pill's lift is relative to the odds without it).
+	# Any of a few seeds will do: new encounters shift the roll order, and one seed may never save up in time.
 	for seed_value: int in [3, 1, 2, 4, 5, 6, 7, 8]:
 		var r: Dictionary = preload("res://tests/sim/first_hour.gd").play_cached(gs, clock, seed_value, 36, true)
 		for a: Dictionary in r["breaks"]:
 			if int(a["from_realm"]) == qr and a["pill"]:
 				with_pill += 1
-				if float(a["chance"]) > 0.6:
-					lifted = true
-		if lifted:
+		if with_pill > 0:
 			break
-	assert_true(lifted or with_pill == 0, "a pill (+25%) lifts the Foundation odds above 0.6 on some seed")
 	assert_gt(with_pill, 0, "a curious seed buys and takes the Foundation Establishment Pill")
 
 

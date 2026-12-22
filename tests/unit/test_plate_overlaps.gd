@@ -199,6 +199,7 @@ func test_crowded_people_have_no_full_plate_across_a_body() -> void:
 	var nodes: Array = []
 	for i in 5:
 		nodes.append(_crowd_npc("Villager Number %d" % i, Vector2(600.0 + 26.0 * i, 400.0 + 6.0 * (i % 2))))
+	var misses: Array[String] = []
 	Interactable.spread_on_screen(nodes, view)
 	for a: Interactable in nodes:
 		if not a.label_drawn() or a.label_covered:
@@ -209,6 +210,9 @@ func test_crowded_people_have_no_full_plate_across_a_body() -> void:
 				continue
 			var body := Interactable.person_figure_rect(b)
 			var core := Rect2(body.position + Vector2(0, 11.0), body.size - Vector2(0, 11.0))
-			assert_false(ar.intersects(core), "plate '%s' lies across the body of '%s'" % [a.display_name, b.display_name])
+			if ar.intersects(core):
+				misses.append("plate '%s' lies across the body of '%s'" % [a.display_name, b.display_name])
 	for n: Interactable in nodes:
-		n.free()
+		n.free()  # freed before asserting, so a failure leaks nothing (QA-301)
+	for m: String in misses:
+		assert_true(false, m)
