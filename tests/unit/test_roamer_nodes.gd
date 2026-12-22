@@ -215,7 +215,7 @@ func test_roamer_spots_clear_of_arrival() -> void:
 		var zones := Roamer.keep_clear_zones(region)
 		var arrival: Array[Vector2] = zones["arrival"]
 		assert_true(arrival.size() >= 2, "%s has no arrival points" % region["id"])
-		var blocked: Array[Rect2] = Scenery.landmark_rects(region)
+		var blocked: Array[Rect2] = Scenery.landmark_rects(region, false, true)
 		for place: Dictionary in region.get("places", []):
 			var sz := Vector2(float(place.get("size", [64, 64])[0]), float(place.get("size", [64, 64])[1]))
 			blocked.append(Rect2(Vector2(float(place["pos"][0]), float(place["pos"][1])) - sz / 2.0, sz))

@@ -964,7 +964,7 @@ func _build_roamers() -> void:
 		if work.size() == 2:
 			folk_points.append(_vec(work))
 	_clear_zones = Roamer.keep_clear_zones(_region, folk_points)
-	var blocked: Array[Rect2] = Scenery.landmark_rects(_region)
+	var blocked: Array[Rect2] = Scenery.landmark_rects(_region, false, true)  # GFX-481: roamers may stand on terraces
 	for place: Dictionary in _region.get("places", []):
 		var sz := _vec(place.get("size", [64, 64]))
 		blocked.append(Rect2(_vec(place.get("pos", [0, 0])) - sz / 2.0, sz))
@@ -1139,7 +1139,7 @@ func _on_roamers_changed() -> void:
 			else:
 				node.fade_out()
 	# WU-426: a beast that appears mid-day (the bounty quarry) gets a node at once.
-	var blocked: Array[Rect2] = Scenery.landmark_rects(_region)
+	var blocked: Array[Rect2] = Scenery.landmark_rects(_region, false, true)  # GFX-481: roamers may stand on terraces
 	for place: Dictionary in _region.get("places", []):
 		var sz := _vec(place.get("size", [64, 64]))
 		blocked.append(Rect2(_vec(place.get("pos", [0, 0])) - sz / 2.0, sz))

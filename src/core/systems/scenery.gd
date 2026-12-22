@@ -843,9 +843,11 @@ static func tree_clear(pos: Vector2, size: Vector2, blockers: Array[Rect2]) -> b
 
 
 ## Landmark rects of a region: map.landmarks `pos` is the centre, like a place's.
-static func landmark_rects(region: Dictionary, solid_only: bool = false) -> Array[Rect2]:
+static func landmark_rects(region: Dictionary, solid_only: bool = false, skip_terraces: bool = false) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for lm: Dictionary in region.get("map", {}).get("landmarks", []):
+		if skip_terraces and lm.get("kind", "") == "terrace":  # GFX-481: a terrace is decoration; roamers may stand on it
+			continue
 		if solid_only and not SOLID_LANDMARKS.has(String(lm.get("kind", ""))):
 			continue
 		var pos: Array = lm["pos"]
