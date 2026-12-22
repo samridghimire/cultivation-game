@@ -79,6 +79,7 @@ extends SceneTree
 ## WU-404: shots open through the HUD's _update_modal, so the dim backdrop and hidden prompt show.
 ## WU-702: `--combat-lose` also renders combat_report_lose.png (a lost roamer fight).
 ## append `-- --fight=cultivator` for combat_report_cultivator.png (GFX-020); GFX-211: `--fight=<enemy_id>[,<id>...]` renders combat_report_<id>.png per foe.
+## QA-300: for a won giant shot use ONE foe per run with a realm that wins (`--realm=7 --fight=cloud_devouring_condor`); at a losing realm the death overlay of one foe covers the next foe's shot.
 ## GFX-221: `--lend=<npc_id>[,<id>...]` renders lend_<id>.png, the "Helping ..." card with the player beside the villager.
 ## GFX-213: `--meditate` renders meditate.png, mid time-skip overlay (seated player, qi motes, glow).
 ## GFX-217: `--skip-dusk` (with --region=a,b) also renders skip_night_<id>.png: the world frozen at night (phase 0.5) behind a time-skip card.
