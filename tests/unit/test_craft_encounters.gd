@@ -10,7 +10,10 @@ const CRAFT: Dictionary = {
 	"road_limping_peddler": {"region": "", "prof": "doctor", "rank": 0},
 	"forest_woodcutter_haunt_post": {"region": "misty_forest", "prof": "talisman_master", "rank": 0},
 	"forest_ailing_charcoal_burner": {"region": "misty_forest", "prof": "doctor", "rank": 0},
-	"azure_chipped_sword_disciple": {"region": "azure_peak", "prof": "blacksmith", "rank": 1},
+	"azure_chipped_sword_disciple": {"region": "azure_peak", "prof": "blacksmith", "rank": 0},
+	"azure_frostbitten_porter": {"region": "azure_peak", "prof": "doctor", "rank": 0},
+	"azure_scorched_pill_stove": {"region": "azure_peak", "prof": "alchemist", "rank": 0},
+	"azure_torn_ward_slip": {"region": "azure_peak", "prof": "talisman_master", "rank": 0},
 	"marsh_stake_ring_boundary": {"region": "withered_bone_marsh", "prof": "array_master", "rank": 0},
 	"market_unfired_pill_furnace": {"region": "fallen_star_market", "prof": "alchemist", "rank": 1},
 }
