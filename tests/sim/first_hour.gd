@@ -252,6 +252,8 @@ static var demonic_path := false
 static var start_region := ""
 ## SIM-149: --realm=N lifts the newcomer to layer 0 of realm N with that realm's typical techniques and gear (0 = a normal start).
 static var start_realm := 0
+## SIM-266: --profession=<id> gives the newcomer that profession at rank 0 (and its starter recipes) at day 0.
+static var start_profession := ""
 static var join_sect_id := ""
 ## QA-212: with artifact_report on, play() unseals each Creation Artifact function the day it is ready (cheapest first, never feeds stones)
 ## and artifact_log (per seed: {open: {id: day}, foundation: day, energy: {source: total}}) records when.
@@ -284,7 +286,7 @@ static var _memo := {}
 
 
 static func play_cached(gs: Node, clock: Node, seed_value: int, months: int, curious: bool = false, no_help: bool = false, wait_for_pill: int = 0) -> Dictionary:
-	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, start_realm, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, spiteful, sect_method, stay_rogue, body_art, season_hunt, trial_report, sect_report, core_report, activity_report, qi_probe]
+	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, start_realm, start_profession, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, spiteful, sect_method, stay_rogue, body_art, season_hunt, trial_report, sect_report, core_report, activity_report, qi_probe]
 	if not _memo.has(key):
 		_memo[key] = play(gs, clock, seed_value, months, curious, Callable(), no_help, wait_for_pill)
 		gs.end_session()
@@ -306,6 +308,9 @@ static func play(gs: Node, clock: Node, seed_value: int, months: int, curious: b
 		_lift_to_realm(c, gs.data, start_realm)
 	gs.start_session(c)
 	gs.pending_event = ""
+	if start_profession != "" and gs.data.professions.has(start_profession):
+		c.professions[start_profession] = {"rank": 0, "xp": 0.0}
+		Alchemy.grant_rank_recipes(c, gs.data)
 	if start_region != "" and gs.data.regions.has(start_region):
 		gs.current_region = start_region
 	if join_sect_id != "" and c.is_rogue() and Sects.accepting_sects(c, gs.data).has(join_sect_id):
@@ -2436,6 +2441,16 @@ static func _log_bout(c: CharacterData, data: GameData, foe: Dictionary, rival: 
 ## QA-126: the first open choice that is not a fight rated below 50% (a player reads the
 ## odds on the choice before accepting a duel); 0 when every choice is a bad fight.
 static func encounter_choice(c: CharacterData, data: GameData, encounter: Dictionary, flags: Dictionary, people: Dictionary) -> int:
+	var idx := _pick_choice(c, data, encounter, flags, people)
+	choice_log[String(encounter.get("id", ""))] = idx  # SIM-266: which choice index the policy took, per encounter id
+	return idx
+
+
+## SIM-266: encounter id -> the choice index the sim last took (quiet_stretches --craft reads it).
+static var choice_log := {}
+
+
+static func _pick_choice(c: CharacterData, data: GameData, encounter: Dictionary, flags: Dictionary, people: Dictionary) -> int:
 	if spiteful:  # SIM-214: every choice with a rival_grudge (else a rival fight) is taken, whatever the odds
 		var fight := -1
 		for choice: Dictionary in Exploration.choices(c, data, encounter, flags, people):
@@ -2671,6 +2686,9 @@ static func parse_start_arg(arg: String) -> bool:
 	if arg == "--path=demonic":
 		demonic_path = true
 		join_sect_id = "blood_lotus_sect"
+		return true
+	if arg.begins_with("--profession="):
+		start_profession = arg.substr(13)
 		return true
 	if arg.begins_with("--realm="):
 		start_realm = int(arg.substr(8))

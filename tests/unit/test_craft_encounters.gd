@@ -3,6 +3,7 @@ extends TestCase
 ## character in its region, the craft choice is locked without the profession and open with it, and
 ## every choice resolves.
 
+const Sim := preload("res://tests/sim/first_hour.gd")
 const CRAFT: Dictionary = {
 	"village_cracked_pill_cauldron": {"region": "qingshi_village", "prof": "alchemist", "rank": 0},
 	"village_broken_plough_share": {"region": "qingshi_village", "prof": "blacksmith", "rank": 0},
@@ -148,3 +149,20 @@ func test_core_happenings_eligible_and_resolve() -> void:
 		for i in range(e["choices"].size()):
 			var r := Exploration.resolve_choice(_core_char(), data(), e, i, {}, region, seeded_rng(5 + i), 10)
 			assert_true(bool(r.get("ok", false)), "%s choice %d resolves" % [id, i])
+
+
+## SIM-266: the sim's encounter policy (a real player's pick) takes the craft choice when the character holds the
+## profession, and a plain choice when it does not.
+func test_policy_takes_the_craft_choice_with_the_profession() -> void:
+	for id: String in CRAFT:
+		var enc: Dictionary = data().encounters[id]
+		var prof: String = CRAFT[id]["prof"]
+		var rank: int = CRAFT[id]["rank"]
+		var with_prof := _char(prof, rank)
+		var craft_index := -1
+		for i in (enc["choices"] as Array).size():
+			if ((enc["choices"][i] as Dictionary).get("requires", {}) as Dictionary).has("min_profession"):
+				craft_index = i
+		assert_true(craft_index >= 0, "%s has a craft choice" % id)
+		assert_eq(Sim.encounter_choice(with_prof, data(), enc, {}, {}), craft_index, "%s: the craft choice with %s" % [id, prof])
+		assert_true(Sim.encounter_choice(_char(), data(), enc, {}, {}) != craft_index, "%s: a plain choice without it" % id)

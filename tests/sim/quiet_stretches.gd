@@ -19,10 +19,13 @@ const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stone
 const BREAKDOWN_KINDS: Array[String] = ["cultivate", "travel", "fights", "chores/work", "lend/social", "crafting", "injured/resting", "practise", "breakthrough", "events/waiting"]
 var _breakdown := false
 var args_mid_qr := false
+var args_craft := false
 ## SIM-271: --trace-encounters prints each encounter met (day, region, id, times met, met_ flag state).
 var args_trace_encounters := false
 ## SIM-256: the C-539 and C-540 happenings (--mid-qr prints which each seed met).
 const MID_QR_IDS: Array[String] = ["village_feud_judgement", "forest_moulting_serpent", "road_forged_manual_page", "waterfall_bottleneck_insight", "village_junior_pointers", "road_nesting_bird_herb", "qingshi_appraiser_test", "road_fallen_senior", "misty_forest_lost_pilgrim", "road_toll_collector_boar", "azure_cliff_rope_mender", "azure_junior_stance_drill", "azure_ledge_hawk_egg", "azure_pilgrim_tea_hut", "market_apprentice_bellows", "market_sealed_pill_bottle", "marsh_fever_doctor_call", "marsh_sunk_cache", "ridge_ruin_hidden_cellar", "ridge_ruin_inscribed_lintel"]
+## SIM-266: the eight C-542 craft happenings (--craft prints which each seed met and how many it resolved with the craft choice).
+const CRAFT_IDS: Array[String] = ["village_cracked_pill_cauldron", "village_broken_plough_share", "road_limping_peddler", "forest_woodcutter_haunt_post", "forest_ailing_charcoal_burner", "azure_chipped_sword_disciple", "marsh_stake_ring_boundary", "market_unfired_pill_furnace"]
 var _breakdown_rows: Array[Dictionary] = []
 
 
@@ -42,6 +45,7 @@ func _run() -> void:
 	var hints_only := args.has("--hints-only")
 	_breakdown = args.has("--breakdown")
 	args_mid_qr = args.has("--mid-qr")
+	args_craft = args.has("--craft")
 	args_trace_encounters = args.has("--trace-encounters")
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
 	FirstHour.trace_work = args.has("--trace-work")  # SIM-248: per seed, the sect missions taken (count, days, contribution)
@@ -53,6 +57,7 @@ func _run() -> void:
 		if hints_only and policy != "hints":
 			continue
 		FirstHour.hints_policy = policy == "hints"
+		FirstHour.choice_log.clear()
 		FirstHour.hints_log = {"acted": {}, "idle_weeks": 0, "weeks": 0, "unmatched": {}, "idle_lists": {}}
 		FirstHour.step_usec = {}
 		var started := Time.get_ticks_usec()
@@ -298,6 +303,18 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 				if f.begins_with("met_") and MID_QR_IDS.has(f.substr(4)):
 					met.append(f.substr(4))
 			print("  mid-QR encounters met, seed %d (%d of %d): %s  [sect %s]" % [s, met.size(), MID_QR_IDS.size(), ", ".join(met), String(gs.player.sect.get("id", "rogue")) if gs.player != null else "-"])
+		if args_craft:  # SIM-266: craft happenings met, and how many of those took the craft choice (profession_xp effect = the craft choice)
+			var met_c: Array[String] = []
+			var crafted_c := 0
+			for f: String in gs.world_flags:
+				if f.begins_with("met_") and CRAFT_IDS.has(f.substr(4)):
+					met_c.append(f.substr(4))
+			for id: String in met_c:
+				var def: Dictionary = gs.data.encounters[id]
+				var picked: int = int(FirstHour.choice_log.get(id, -1))
+				if picked >= 0 and (def["choices"][picked].get("requires", {}) as Dictionary).has("min_profession"):
+					crafted_c += 1
+			print("  craft happenings met, seed %d (%d of %d, %d via the craft choice): %s" % [s, met_c.size(), CRAFT_IDS.size(), crafted_c, ", ".join(met_c)])
 		if FirstHour.trace_work:
 			print("  work trace seed %d: %s" % [s, JSON.stringify(FirstHour.trace_work_counts)])
 			FirstHour.trace_work_counts.clear()
