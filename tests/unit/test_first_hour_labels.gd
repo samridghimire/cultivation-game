@@ -561,3 +561,46 @@ func test_marsh_plates_touch_their_own_places() -> void:
 	world.queue_free()
 	gs.end_session()
 	tree.root.size = old_size
+
+
+## WU-775: in the Fallen Star Market the Pill Pavilion, Hall of Gentle Hands Clinic and Family Home plates touch their own
+## building (centred within 20 px, no more than 24 px from its rect) and lie on no other place's rect.
+func test_market_plates_touch_their_own_buildings() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var gs := tree.root.get_node("GameState")
+	var old_size := tree.root.size
+	tree.root.size = Vector2i(1280, 800)
+	gs.start_session(CharacterFactory.create("Wanderer", gs.data, seeded_rng(3)))
+	gs.current_region = "fallen_star_market"
+	var rng := seeded_rng(5)  # a wife and a child living here, so the Family Home is drawn (FAM-011)
+	var wife := Npcs.spawn(gs.npcs, gs.data, rng, {"gender": "female", "region": "fallen_star_market", "age_years": 28})
+	Family.marry(gs.player, wife, "wife")
+	var kid := Npcs.spawn(gs.npcs, gs.data, rng, {"age_years": 5, "region": "fallen_star_market"})
+	gs.player.children.append(kid.id)
+	var world: Node = load("res://src/world/world.tscn").instantiate()
+	tree.root.add_child(world)
+	for i in 4:
+		await tree.process_frame
+	world.call("_spread_on_screen")
+	var view: Rect2 = world.get_canvas_transform().affine_inverse() * world.get_viewport_rect()
+	var places: Array[Interactable] = []
+	for node in world.get_children():
+		if node is Interactable and not (node as Interactable).is_person():
+			places.append(node as Interactable)
+	var seen := 0
+	for n: Interactable in places:
+		if not ["Pill Pavilion", "Hall of Gentle Hands Clinic", "Family Home"].has(n.display_name):
+			continue
+		seen += 1
+		var plate := n.drawn_label_rect(view)
+		var own := Rect2(n.position - n.size / 2.0, n.size)
+		var gap := maxf(own.position.y - plate.end.y, plate.position.y - own.end.y)
+		assert_true(gap <= 24.0, "%s plate %.0f px from its building" % [n.display_name, gap])
+		assert_true(absf(plate.get_center().x - own.get_center().x) <= 20.0 + 1.0, "%s plate centred" % n.display_name)
+		for o: Interactable in places:
+			if o != n and o.size.x > 40.0:
+				assert_false(plate.intersects(Rect2(o.position - o.size / 2.0, o.size)), "%s plate on %s" % [n.display_name, o.display_name])
+	assert_eq(seen, 3, "all three plates found")
+	world.queue_free()
+	gs.end_session()
+	tree.root.size = old_size
