@@ -5381,9 +5381,14 @@ static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String
 ## FIRST_GEAR_MAX_DAYS sells for at most STARTER_GEAR_MAX_PRICE stones, once they hold that many: the rated first-gear line when it
 ## exists, else "Buy a Wooden Practice Sword at Village Smithy (25 stones): it adds 3 attack." "" otherwise. Pure.
 const STARTER_GEAR_MAX_PRICE := 30
+## SIM-288: a sect member (no rogue shopping trips) hears only of a weapon sold in the current region (0 route days) that costs
+## at most SECT_GEAR_STONE_SHARE of their stones and at most SECT_GEAR_MAX_PRICE stones.
+const SECT_GEAR_STONE_SHARE := 0.75
+const SECT_GEAR_MAX_PRICE := 80
 static func starter_gear_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> String:
-	if not c.is_rogue() or region_id == "" or today < 0 or String(c.equipment.get("weapon", "")) != "" or _equip_pick(c, data, "weapon") != "":  # SIM-141
+	if region_id == "" or today < 0 or String(c.equipment.get("weapon", "")) != "" or _equip_pick(c, data, "weapon") != "":  # SIM-141
 		return ""
+	var rogue := c.is_rogue()
 	var rated := first_gear_hint(c, data, region_id, flags, today, people, favor)
 	if rated != "":
 		return rated
@@ -5397,13 +5402,15 @@ static func starter_gear_hint(c: CharacterData, data: GameData, region_id: Strin
 		if Equipment.slot_of(data, item_id) != "weapon" or int(data.items[item_id].get("equip", {}).get("grade", 1)) != 1:
 			continue
 		for rid: String in days_map:
-			if int(days_map[rid]) > FIRST_GEAR_MAX_DAYS:
+			if int(days_map[rid]) > (FIRST_GEAR_MAX_DAYS if rogue else 0):
 				continue
 			var place := merchant_place(data, rid, item_id)
 			if place.is_empty() or not seller_open(place, flags):
 				continue
 			var price := _place_price(c, data, rid, item_id, place, season)
-			if price > stones or price > STARTER_GEAR_MAX_PRICE:
+			if rogue and (price > stones or price > STARTER_GEAR_MAX_PRICE):
+				continue
+			if not rogue and (float(price) > float(stones) * SECT_GEAR_STONE_SHARE or price > SECT_GEAR_MAX_PRICE):
 				continue
 			if best.is_empty() or [price, int(days_map[rid])] < [int(best["price"]), int(best["days"])]:
 				best = {"item": item_id, "region": rid, "days": int(days_map[rid]), "price": price, "seller": String(place.get("display_name", "a merchant"))}

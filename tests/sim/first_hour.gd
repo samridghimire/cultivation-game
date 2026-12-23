@@ -2877,14 +2877,15 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			print("GEARPROBE day %d region %s rogue %s stones %d cheapest_qingshi %d first_gear [%s] starter [%s]" % [day, gs.current_region, str(c.is_rogue()), c.item_count("spirit_stone"), price, Guidance.first_gear_hint(c, gs.data, gs.current_region, gs.world_flags, day, gs.npcs, gs.npc_favor), Guidance.starter_gear_hint(c, gs.data, gs.current_region, gs.world_flags, day, gs.npcs, gs.npc_favor)])
 		# SIM-130: a rogue with no gear who is saving for the smithy's cheapest piece runs the headman's errands for stones (the line
 		# sits below the visible card; a player standing in Qingshi sees it on the headman's menu).
-		if acted == "" and stay_rogue and c.alive and c.equipment.is_empty():
+		# SIM-288: a sect member with no weapon takes the same "Buy a <weapon> at <seller>" line (the sect mountain's pedlar).
+		if acted == "" and (stay_rogue or not c.is_rogue()) and c.alive and c.equipment.is_empty():
 			for line: String in Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
 				var gear_id := _gear_id_in_line(gs, line)
 				if gear_id != "" and _buy_gear(gs, c, gear_id):
 					acted = "first_gear"
 					acted_line = line
 					break
-				if line.begins_with("Headman Zhou has work today: ") and c.item_count("spirit_stone") < GEAR_SAVING_STONES:
+				if stay_rogue and line.begins_with("Headman Zhou has work today: ") and c.item_count("spirit_stone") < GEAR_SAVING_STONES:
 					acted = _act_on_hint(gs, c, done, line, day)
 					if acted != "":
 						acted_line = line

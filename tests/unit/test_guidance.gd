@@ -9696,6 +9696,28 @@ func test_starter_gear_hint_for_a_gearless_rogue() -> void:
 	assert_eq(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20), "", "a sect member has the armoury")
 
 
+## SIM-288: a sect member at Azure Peak hears of Pedlar Feng's sword when it is within 0.75 of their stones.
+func test_starter_gear_hint_for_a_sect_member_at_azure_peak() -> void:
+	var d := data()
+	Guidance.clear_memos()
+	var c := _fresh()
+	c.sect = {"id": d.sects.keys()[0], "rank": 0, "contribution": 0, "spent": 0}
+	c.equipment = {}
+	c.inventory = {"spirit_stone": 99}
+	var line := Guidance.starter_gear_hint(c, d, "azure_peak", {}, 20)
+	assert_true(line.begins_with("Buy an Iron Sword at Pedlar Feng (60 stones)") and line.ends_with("it adds 6 attack."), line)
+	Guidance.clear_memos()
+	c.inventory = {"spirit_stone": 50}
+	assert_eq(Guidance.starter_gear_hint(c, d, "azure_peak", {}, 20), "", "0.75 rule")
+	c.inventory = {"spirit_stone": 99}
+	c.equipment = {"weapon": "wooden_practice_sword"}
+	assert_eq(Guidance.starter_gear_hint(c, d, "azure_peak", {}, 20), "", "armed")
+	c.equipment = {}
+	c.sect = {}
+	Guidance.clear_memos()
+	assert_eq(Guidance.starter_gear_hint(c, d, "azure_peak", {}, 20), "", "a rogue keeps the price cap of 30")
+
+
 ## SIM-130: the Qingshi smithy sells a weapon and an armor for 30 stones or less.
 func test_village_smithy_sells_cheap_starter_gear() -> void:
 	var d := data()
