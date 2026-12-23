@@ -5377,7 +5377,7 @@ static func _first_gear_scan(c: CharacterData, data: GameData, region_id: String
 	return "Buy %s at %s%s (%d stones): %s %d -> %d in 100." % [Text.a(String(data.items[o["item"]].get("name", o["item"]))), o["seller"], where, int(o["price"]), winner["fight"], winner["before"], winner["after"]]
 
 
-## SIM-130: a rogue (no sect armoury, no stipend) with an empty weapon slot hears of the cheapest grade-1 weapon a merchant within
+## SIM-130: a rogue (no sect armoury, no stipend; SIM-288: sect members too, see below) with an empty weapon slot hears of the cheapest grade-1 weapon a merchant within
 ## FIRST_GEAR_MAX_DAYS sells for at most STARTER_GEAR_MAX_PRICE stones, once they hold that many: the rated first-gear line when it
 ## exists, else "Buy a Wooden Practice Sword at Village Smithy (25 stones): it adds 3 attack." "" otherwise. Pure.
 const STARTER_GEAR_MAX_PRICE := 30

@@ -11,6 +11,7 @@ Many leftover `claude/*` branches from the old PR flow point at tasks already do
 Filed by the reviewer (see docs/REVIEW.md). Take these before other work for your role.
 | id | role | status | task |
 |---|---|---|---|
+| QA-308 | qa | todo | (Reviewer 2026-12-23 3rd run.) **The balance baseline is stale after SIM-288 and SIM-292.** SIM-288 (Pedlar Feng sword + sect-member starter gear hint) says its baseline refresh timed out; SIM-292 (stag mission max_realm -> qi_refining) skipped `tools/balance.sh --check` (Foundation-year median stones 208 -> 125). Run `tools/balance.sh --check`, confirm the diffs sit in the hints-player sections (first_hour_presses, quiet stretches, time breakdown, rush the mountain) and the two Foundation-year sections, refresh with `tools/balance.sh`, and explain each moved section in the commit; anything else unexplained goes under Follow-ups. If QA-307 lands first and already refreshes after both, mark this done by reference. |
 
 ## P0: Playable and fun (the first hours)
 Next (planner 2026-12-23 13:10): 10 landed since 07:10 (GFX-484, C-551, C-552, WU-790, SIM-285, SIM-286, SIM-284, C-546,

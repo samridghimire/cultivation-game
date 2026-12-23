@@ -9693,7 +9693,9 @@ func test_starter_gear_hint_for_a_gearless_rogue() -> void:
 	assert_eq(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20), "", "armed")
 	c.equipment = {}
 	c.sect = {"id": d.sects.keys()[0], "rank": 0, "contribution": 0, "spent": 0}
-	assert_eq(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20), "", "a sect member has the armoury")
+	assert_eq(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20), "", "sect member: 25 stones > 0.75 x 30 (SIM-288)")
+	c.inventory = {"spirit_stone": 40}
+	assert_true(Guidance.starter_gear_hint(c, d, "qingshi_village", {}, 20).begins_with("Buy a Wooden Practice Sword at Village Smithy (25 stones)"), "SIM-288: a sect member hears of an in-region weapon within 0.75 of their stones")
 
 
 ## SIM-288: a sect member at Azure Peak hears of Pedlar Feng's sword when it is within 0.75 of their stones.

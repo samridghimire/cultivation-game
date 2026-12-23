@@ -3831,3 +3831,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     theme). GFX-479's vignettes and GFX-480's marsh shots were not re-viewed by me; GFX-480's Winter shot is owed.
     SIM-267 item (4) (has_in_region_step re-running hint builders) is still open per its own follow-up.
   - Fixed/Filed: nothing.
+- 2026-12-22 (reviewer, 2nd run): reviewed f6f91a83..9e7a3f65 (WU-772, GFX-481, SIM-254, QA-301, WU-773, SIM-263,
+  C-543, SIM-268, SIM-260, WU-776, GFX-482; [PLAN]/[REVIEW] skipped). Main green (6039 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-773 wires hud's _fight_enemy "lethal" into the end pose (beasts/deaths still lie); WU-776's kneel_rect
+    matches the drawn crop (used rows x 0.72 x zoom). SIM-260 only silences the lifespan line (no pace history < 120 d,
+    or a standstill); SIM-263's hint sits 4th and its short form handles "<Region>'s <Place> (Nd)". SIM-268's first-open
+    check scans only the current month. C-543's 8 encounters are validated, reachable by tag, Foundation-gated, tested.
+    GFX-481's terraces are not solid; roamers skip only terraces. WU-772 replaces ellipsis cuts with fit_row_name wraps.
+  - Fixed: WU-776's _draw_kneel read the texture back (get_image + used rect + pixel count) on every redraw; now cached
+    per texture in _kneel_info like used_height/_mirrored, with a unit test.
+  - Notes (not filed): SIM-263 names only a region's first explore place while counting unmet happenings over all its
+    explore places; the quiet_stretches mid-QR counter staying 0 is its own follow-up. SIM-268 did not refresh the
+    log-noise section. WU-776/GFX-482 renders not re-viewed by me.
+  - Filed: nothing.
