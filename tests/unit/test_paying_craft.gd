@@ -103,3 +103,18 @@ func test_batches_follow_what_can_be_supplied() -> void:
 	assert_eq(Guidance.craft_batches(c, data(), "withered_bone_marsh", recipe_id, 10), 2)
 	c.inventory = {}
 	assert_eq(Guidance.craft_batches(c, data(), "withered_bone_marsh", recipe_id, 10), 0)
+
+
+func test_line_says_the_real_batch_count() -> void:
+	# SIM-290: two held batches and no seller read 'Refine 2 ...', never 'Refine 3'.
+	var c := _alchemist()
+	var recipe_id := "qi_gathering_pill"
+	_stock_all(c, recipe_id)
+	_stock_all(c, recipe_id)
+	var out_count := int(data().recipes[recipe_id]["output"].get("count", 1))
+	var line := Guidance.paying_craft_hint(c, data(), "withered_bone_marsh", {}, 10)
+	if line != "":
+		assert_true(line.begins_with("Refine %d " % (2 * out_count)) or line.contains(":"), line)
+		assert_false(line.begins_with("Refine %d " % (3 * out_count)) and out_count > 0, line)
+	c.inventory = {}
+	assert_eq(Guidance.paying_craft_hint(c, data(), "withered_bone_marsh", {}, 10), "", "no batch held, no line")

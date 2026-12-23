@@ -308,3 +308,37 @@ func test_short_forms_keep_possessive_place_names() -> void:
 	assert_eq(Guidance.short_hint("Explore Corpse Lord's Altar" + Guidance.FRESH_EXPLORE_TAIL, d), "Explore Corpse Lord's Altar: new stories")
 	assert_eq(Guidance.short_hint("Explore Withered Bone Marsh's Corpse Lord's Altar (3d)" + Guidance.FRESH_EXPLORE_TAIL, d), "Explore Corpse Lord's Altar: new stories")
 	assert_eq(Guidance.short_hint(Guidance.FAR_EXPLORE_PREFIX + "Withered Bone Marsh's Corpse Lord's Altar (5d)" + Guidance.FAR_EXPLORE_TAIL, d), "Far stories: Corpse Lord's Altar (5d)")
+
+
+## SIM-290: the far-stories line names the place with the most unmet happenings in its region, not the first one.
+func test_far_stories_names_the_richest_place() -> void:
+	var d := data()
+	var checked := 0
+	for start: String in d.regions:
+		for far: String in d.regions:
+			if far == start:
+				continue
+			var c := _qr(d)
+			c.visited_regions.assign(d.regions.keys())
+			var keep: Dictionary = {}
+			for pl: Dictionary in d.regions[far].get("places", []):
+				if String(pl.get("type", "")) == "explore":
+					keep.merge(Exploration.unmet_ids_at_place(c, d, far, pl, {}, "spring", 10))
+			for id: String in d.encounters:
+				if not keep.has(id):
+					c.encounter_counts[id] = 1
+			var line := Guidance.fresh_explore_hint(c, d, start, {}, 10)
+			if not line.begins_with(Guidance.FAR_EXPLORE_PREFIX):
+				continue
+			var best := 0
+			for pl: Dictionary in d.regions[far].get("places", []):
+				if String(pl.get("type", "")) == "explore":
+					best = maxi(best, Exploration.unmet_at_place(c, d, far, pl, {}, "spring", 10))
+			var named := ""
+			for pl: Dictionary in d.regions[far].get("places", []):
+				if String(pl.get("type", "")) == "explore" and line.contains(String(pl.get("display_name", pl.get("name", "")))):
+					named = String(pl.get("display_name", pl.get("name", "")))
+					assert_eq(Exploration.unmet_at_place(c, d, far, pl, {}, "spring", 10), best, line)
+			if named != "":
+				checked += 1
+	assert_true(checked > 0, "some far line named a place")
