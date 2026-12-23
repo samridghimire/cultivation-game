@@ -220,6 +220,8 @@ const PATIENT_CAP_DAYS := 240
 static var trace_tier2 := false
 ## FOLK-042: --trace-friend=<seed>: one line per week from Close friend until Sworn friend (see _trace_friend_week).
 static var trace_friend := false
+## SIM-297: --friend-trace=<seed>: every week from day 0, the best friend's favor, where they live vs where the player is, the sect state and the action taken.
+static var trace_friend_all := false
 ## GUIDE-280: when set, every hints week appends {day, acted, line, top} here (quiet_stretches.gd --weeks prints the longest stretch's weeks).
 static var week_trace: Array = []
 ## SIM-106: --empty-stretches. One row per weekly step {day, novel: [what is new since last week], acted, line}.
@@ -238,6 +240,9 @@ static var home_trips := {"first": -1, "count": 0}
 static var home_call_cooldown := -1
 ## SIM-033: the hints player acts on the lecture / style-teacher line in the same week as a 1-day friend kindness (rogue_season.gd).
 static var weekly_extras := false
+## SIM-297: only the SIM-080 part of weekly_extras: after another action, a player still where the friend is adds the 1-day lend (the
+## lend line sits below the card's mission/goal lines, which each take the week, so a sim that acts once a week never lent: close_friend 6/10).
+static var friend_extras := false
 ## SIM-057: a player who reads the card also attends the year-end gathering, delves a fair secret realm floor and crafts once.
 static var follow_card := false
 ## SIM-130: stones a gearless rogue saves before the sim stops taking headman errands for them.
@@ -3036,6 +3041,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			print("  day %3d | %s | acted %-9s on %s | favors %s\n           top4: %s" % [day, String(gs.current_region), acted if acted != "" else "(idle)", acted_line.substr(0, 70), fav, "\n                 ".join(shown2)])
 		if trace_friend:
 			_trace_friend_week(gs, c, day, acted, acted_line)
+		if trace_friend_all:
+			_trace_friend_all_week(gs, c, day, acted, acted_line)
 		if acted == "prepare":
 			# GUIDE-277: a week spent cultivating for a beast is a week with nothing else to do: idle, and counted apart.
 			hints_log["idle_weeks"] += 1
@@ -3075,7 +3082,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						break
 			# SIM-080: the make-a-friend line (rank 3-6, so the card hides it; the sim reads it from the ranked hints) is a 1-day errand: a player who just did
 			# something else this week and is still where the villager is adds the lend before the week ends.
-			if weekly_extras and c.alive and acted != "lend" and acted != "tea" and gs.get_node("/root/GameClock").total_days - day <= 5:
+			if (weekly_extras or friend_extras) and c.alive and acted != "lend" and acted != "tea" and gs.get_node("/root/GameClock").total_days - day <= 5:
 				var friend_lines: Array[String] = []
 				friend_lines.append_array(steps)
 				friend_lines.append_array(hidden_errands)
@@ -5091,6 +5098,25 @@ static func _trace_friend_week(gs: Node, c: CharacterData, day: int, acted: Stri
 	for line: String in _next_steps(gs, c, day).slice(0, 5):
 		top.append(line.substr(0, 60))
 	print("  day %4d | %s favor %d | birthday in %d | liked in bag %s | acted %s (%s)\n           top5: %s" % [day, best, int(gs.npc_favor[best]), Folk.days_to_birthday(npc, gs.data, day) if npc != null else -1, liked, acted if acted != "" else "(idle)", acted_line.substr(0, 50), " | ".join(top)])
+
+
+## SIM-297: one line per week of the best friend so far (favor, tier, their region vs the player's, sect state, action).
+static func _trace_friend_all_week(gs: Node, c: CharacterData, day: int, acted: String, acted_line: String) -> void:
+	var best := ""
+	for id: String in gs.npc_favor:
+		if best == "" or int(gs.npc_favor[best]) < int(gs.npc_favor[id]):
+			best = id
+	if best == "":
+		return
+	var npc: CharacterData = gs.npcs.get(best)
+	var why := Folk.lend_check(c, npc, gs.data, gs.world_flags, day, int(gs.npc_favor[best]), gs.current_region) if npc != null else "?"
+	var lend_line := ""
+	for line: String in _next_steps(gs, c, day):
+		if line.contains("lend ") or line.begins_with("Become friends") or line.begins_with("Make a friend"):
+			lend_line = line.substr(0, 60)
+			break
+	print("  lend_check [%s] line [%s]" % [why, lend_line])
+	print("  day %4d | %s favor %d tier %d | npc at %s, player at %s | rogue %s | acted %s (%s)" % [day, best, int(gs.npc_favor[best]), Folk.tier_index(gs.data, int(gs.npc_favor[best])), (npc.home_region if npc != null else "?"), String(gs.current_region), str(c.is_rogue()), acted if acted != "" else "(idle)", acted_line.substr(0, 50)])
 
 
 ## SIM-202: fights every in-season roamer standing here whose win chance is 0.7 or better (once each: engage_roamer downs the slot).

@@ -24,6 +24,7 @@ func _run() -> void:
 	var gs: Node = root.get_node("GameState")
 	var clock: Node = root.get_node("GameClock")
 	FirstHour.hints_policy = true
+	FirstHour.friend_extras = not args.has("--no-friend-extras")  # SIM-297
 	FirstHour.gear_probe = args.has("--gear-probe")  # SIM-286
 	var trace_seed := -1
 	var starts: Array = [""]
@@ -45,6 +46,9 @@ func _run() -> void:
 		if a.begins_with("--trace-friend="):
 			trace_seed = int(a.substr(15))
 			FirstHour.trace_friend = true
+		if a.begins_with("--friend-trace="):  # SIM-297
+			trace_seed = int(a.substr(15))
+			FirstHour.trace_friend_all = true
 		if a.begins_with("--trace-tier2="):
 			trace_seed = int(a.substr(14))
 			FirstHour.trace_tier2 = true
@@ -69,7 +73,7 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 		var start_day: int = clock.total_days
 		if trace_seed >= 0 and s != trace_seed:
 			continue
-		FirstHour.trace_first_win = trace_seed >= 0 and not FirstHour.trace_friend and not FirstHour.trace_tier2
+		FirstHour.trace_first_win = trace_seed >= 0 and not FirstHour.trace_friend and not FirstHour.trace_friend_all and not FirstHour.trace_tier2
 		var snap := {"done": false}
 		FirstHour.practise_days = 0
 		var hook := Callable()
