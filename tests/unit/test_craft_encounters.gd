@@ -169,3 +169,43 @@ func test_policy_takes_the_craft_choice_with_the_profession() -> void:
 		assert_true(craft_index >= 0, "%s has a craft choice" % id)
 		assert_eq(Sim.encounter_choice(with_prof, data(), enc, {}, {}), craft_index, "%s: the craft choice with %s" % [id, prof])
 		assert_true(Sim.encounter_choice(_char(), data(), enc, {}, {}) != craft_index, "%s: a plain choice without it" % id)
+
+
+## C-549: ten Foundation stories for the sect mountains, each rolling at its own explore place.
+const MOUNTAIN_FE: Dictionary = {
+	"azure_roc_nest_ledge": {"region": "azure_peak", "place": "Beast Ridge"},
+	"azure_mist_crane_pupil": {"region": "azure_peak", "place": "Beast Ridge"},
+	"azure_cliffside_hermit_garden": {"region": "azure_peak", "place": "Beast Ridge"},
+	"azure_stairwell_toll_keeper": {"region": "azure_peak", "place": "Beast Ridge"},
+	"azure_cave_wall_sword_marks": {"region": "azure_peak", "place": "Ancient Cave"},
+	"azure_cave_sealed_urn": {"region": "azure_peak", "place": "Ancient Cave"},
+	"ridge_sundered_peak_ferryman": {"region": "myriad_peaks_ridge", "place": "Sundered Peak Trail"},
+	"ridge_sundered_peak_boundary_stone": {"region": "myriad_peaks_ridge", "place": "Sundered Peak Trail"},
+	"marsh_reed_cutter_debt": {"region": "withered_bone_marsh", "place": "Black Reed Shallows"},
+	"marsh_drowned_hall_bell": {"region": "withered_bone_marsh", "place": "Drowned Battlefield"},
+}
+
+
+func test_mountain_foundation_stories_roll_and_resolve() -> void:
+	for id: String in MOUNTAIN_FE:
+		var region: String = MOUNTAIN_FE[id]["region"]
+		var place: Dictionary = {}
+		for p: Dictionary in data().regions[region].get("places", []):
+			if String(p.get("display_name", "")) == String(MOUNTAIN_FE[id]["place"]):
+				place = p
+		assert_false(place.is_empty(), "%s place exists" % id)
+		var e: Dictionary = data().encounters[id]
+		var c := _fe_char()
+		c.stage = 3
+		var found := false
+		for entry: Dictionary in Exploration.eligible_encounters(c, data(), Exploration.roll_tags(data(), region, place), {}, null, 1.0, "", region):
+			if String(entry["encounter"]["id"]) == id:
+				found = true
+		assert_true(found, "%s rolls at %s" % [id, MOUNTAIN_FE[id]["place"]])
+		for i in range(e["choices"].size()):
+			var cc := _fe_char()
+			cc.add_item("spirit_stone", 200)
+			cc.add_item("spirit_herb", 3)
+			cc.add_item("qi_gathering_pill", 2)
+			var r := Exploration.resolve_choice(cc, data(), e, i, {}, region, seeded_rng(7 + i), 10)
+			assert_true(bool(r.get("ok", false)), "%s choice %d resolves" % [id, i])
