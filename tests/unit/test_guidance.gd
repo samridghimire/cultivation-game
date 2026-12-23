@@ -10662,3 +10662,21 @@ func test_main_method_hint_rogue_shop() -> void:
 	var poor := _qr(3, 5)
 	poor.visited_regions.append("fallen_star_market")
 	assert_eq(Guidance.main_method_hint(poor, d, "fallen_star_market", {}), "")
+
+
+# SIM-285: the Foundation goal names a teacher
+func test_realm_unlock_goal_names_a_teacher() -> void:
+	var c := CharacterData.new()
+	c.realm_index = 2
+	c.visited_regions = ["qingshi_village"]
+	var npcs := _style_world()
+	var line := Guidance.realm_unlock_goal(c, data(), {}, "qingshi_village", npcs, {}, 100)
+	assert_true(line.begins_with("Learn ") and line.contains(" from ") and line.contains("(favor 0/"), line)
+	assert_false(line.contains(" stones)"), line)
+	# No people: the old manual line.
+	assert_true(Guidance.realm_unlock_goal(c, data(), {}, "qingshi_village").contains(" stones)."))
+	# A technique already known is skipped: the line changes.
+	for tech_id: String in data().techniques:
+		if line.begins_with("Learn %s from " % data().techniques[tech_id].name):
+			c.techniques[tech_id] = {"level": 1, "xp": 0.0}
+	assert_true(Guidance.realm_unlock_goal(c, data(), {}, "qingshi_village", npcs, {}, 100) != line)

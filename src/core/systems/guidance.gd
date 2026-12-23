@@ -7981,11 +7981,23 @@ const TEACH_HINT_DAYS := 21
 ## "<Name> could teach you <Thing> (favor N/M)". SKIP-003: a teacher is skipped for TEACH_HINT_DAYS after the player
 ## chats with them (timed world flag `teach_hint_seen_<id>` in `flags`). "" when none or `today` < 0.
 static func next_teacher_hint(c: CharacterData, npcs: Dictionary, data: GameData, region_id: String, favor: Dictionary, today: int, flags: Dictionary = {}) -> String:
-	if region_id == "" or today < 0:
+	var pick := _next_teacher_pick(c, npcs, data, region_id, favor, today, flags)
+	if pick.is_empty():
 		return ""
+	var line := "%s could teach you %s (favor %d/%d)" % [pick["name"], pick["thing"], pick["have"], pick["favor_needed"]]
+	if int(pick["days"]) > 0:
+		line += " in %s" % Exploration.region_name(data, String(pick["region_id"]))
+	return line + "."
+
+
+## SIM-285: the teaching behind `next_teacher_hint`: {npc_id, name, thing, technique_id ("" for a lesson), region_id, days,
+## have, favor_needed}, {} when none. `techniques_only` skips lessons and techniques `c` may not learn yet.
+static func _next_teacher_pick(c: CharacterData, npcs: Dictionary, data: GameData, region_id: String, favor: Dictionary, today: int, flags: Dictionary = {}, techniques_only: bool = false) -> Dictionary:
+	if region_id == "" or today < 0:
+		return {}
 	var map := _route_day_map(c, data, region_id, 1)
 	var best_key: Array = []
-	var line := ""
+	var pick: Dictionary = {}
 	for npc_id: String in data.npcs:
 		var npc: CharacterData = npcs.get(npc_id)
 		if npc == null or not npc.alive:
@@ -8000,16 +8012,16 @@ static func next_teacher_hint(c: CharacterData, npcs: Dictionary, data: GameData
 			var need := int(t["need_favor"])
 			if bool(t["known"]) or bool(t.get("practice_only", false)) or need > have + STYLE_FAVOR_SLACK:
 				continue
+			if techniques_only and (String(t.get("kind", "")) != "technique" or Techniques.can_learn(c, data, String(t.get("tech_id", ""))) != ""):
+				continue
 			var key := [int(map["days"][at]), need, npc_id]
 			if not best_key.is_empty() and key >= best_key:
 				continue
 			best_key = key
-			line = "%s could teach you %s (favor %d/%d)" % [npc.name, t["name"], have, need]
-			if int(map["days"][at]) > 0:
-				line += " in %s" % Exploration.region_name(data, at)
-			line += "."
+			pick = {"npc_id": npc_id, "name": npc.name, "thing": t["name"], "technique_id": String(t.get("tech_id", "")),
+				"region_id": at, "days": int(map["days"][at]), "have": have, "favor_needed": need}
 			break
-	return line
+	return pick
 
 
 ## SIM-154: a copy of `c` that holds the items `deed` takes, so a missing item does not hide the errand (the line names the source).
@@ -9854,7 +9866,7 @@ static func _goal_speedup_clause(c: CharacterData, data: GameData, density: floa
 ## Mid-game goals (GOAL-003): the next realm, the next sect
 ## rank (or founding a clan for a rogue), each craft's next rank and next recipe (GUIDE-053),
 ## and the nearest unearned milestone.
-static func goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "", today: int = -1) -> PackedStringArray:
+static func goals(c: CharacterData, data: GameData, flags: Dictionary, clan: ClanData = null, density: float = 1.0, region_id: String = "", today: int = -1, people: Dictionary = {}, favor: Dictionary = {}) -> PackedStringArray:
 	var out: PackedStringArray = []
 	if not Cultivation.is_final_realm(c, data):
 		var next_name: String = data.realms[c.realm_index + 1].name
@@ -9877,7 +9889,7 @@ static func goals(c: CharacterData, data: GameData, flags: Dictionary, clan: Cla
 		else:
 			out.append("Reach %s: gather qi, then attempt a breakthrough (%s)." % [next_name, odds])
 		if days > REALM_UNLOCK_MIN_DAYS:
-			var unlock := realm_unlock_goal(c, data, flags, region_id)
+			var unlock := realm_unlock_goal(c, data, flags, region_id, people, favor, today)
 			if unlock != "":
 				out.append(unlock)
 		var saving := sect_pill_claim(c, data)
@@ -9943,9 +9955,16 @@ const REALM_UNLOCK_MIN_DAYS := 365
 ## visited region sells that `c` may learn and lacks ("Learn <Technique> at <Place> (<price> stones)"; nearest by route
 ## days, then cheapest), else an unvisited region whose danger now fits the realm ("Travel to <Region>: safe at your
 ## realm now"). "" when nothing is left or `region_id` is unknown. Pure; teachers are left to `next_teacher_hint`.
-static func realm_unlock_goal(c: CharacterData, data: GameData, flags: Dictionary, region_id: String) -> String:
+static func realm_unlock_goal(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, people: Dictionary = {}, favor: Dictionary = {}, today: int = -1) -> String:
 	if region_id == "" or not data.regions.has(region_id):
 		return ""
+	# SIM-285: a teacher whose technique `c` may learn comes before a manual for sale.
+	var teacher := _next_teacher_pick(c, people, data, region_id, favor, today, flags, true)
+	if not teacher.is_empty():
+		var line := "Learn %s from %s" % [data.techniques[String(teacher["technique_id"])].name, teacher["name"]]
+		if int(teacher["days"]) > 0:
+			line += " in %s (%s)" % [Exploration.region_name(data, String(teacher["region_id"])), Calendar.format_duration(int(teacher["days"]))]
+		return line + " (favor %d/%d)." % [teacher["have"], teacher["favor_needed"]]
 	var picked: Dictionary = {}
 	var far := nearest_selling(c, data, region_id, func(r: String) -> String:
 		if not c.visited_regions.has(r) and r != region_id:
@@ -10177,7 +10196,7 @@ static func journal(c: CharacterData, data: GameData, flags: Dictionary, today: 
 	var fights := fair_fights(c, data, flags, today, region_id, people, favor)
 	var goal_lines: PackedStringArray = []
 	if c.realm_index >= 2 or first_goals_done(c, data, flags):
-		for line in goals(c, data, flags, clan, density, region_id, today):
+		for line in goals(c, data, flags, clan, density, region_id, today, people, favor):
 			_add(out, "Goals", line, "normal")
 			goal_lines.append(line)
 		var gap := pill_gap_note(c, data, fights)
@@ -10689,7 +10708,7 @@ static func hud_goal_text(c: CharacterData, data: GameData, flags: Dictionary, r
 			if not row["done"] and not row.get("skip", false) and not _walk_goal_blocked(c, data, region_id, String(row["text"])):
 				var body := _mission_goal_text(c, data, region_id, _body_art_goal_text(c, data, region_id, flags, String(row["text"])))
 				return _foe_goal_text(c, data, flags, region_id, today, people, favor, body) if name_foe else body
-		var lines := goals(c, data, flags, clan, density, region_id, today)
+		var lines := goals(c, data, flags, clan, density, region_id, today, people, favor)
 		if lines.is_empty():  # SIM-240: nothing else to do: keep the far-off contest goal rather than an empty line
 			for row2 in active_goal_ladder(c, data, flags, clan, maxi(today, 0), region_id, density):
 				if not row2["done"] and row2.get("far_contest", false):
