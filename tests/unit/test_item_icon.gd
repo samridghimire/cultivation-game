@@ -233,3 +233,19 @@ func test_beast_materials_python_scale_quill_and_tail_have_distinct_frames() -> 
 		seen[ItemIcon.frame_key(id, data().items[id])] = true
 		assert_false(ItemIcon.frame_key(id, data().items[id]).ends_with("feather.png||"), id)
 	assert_eq(seen.size(), 3)
+
+
+## WU-783: every `icon` an item names resolves to a sprite or a generated glyph.
+func test_every_icon_value_has_a_sprite_or_glyph() -> void:
+	for id: String in data().items:
+		var icon := str(data().items[id].get("icon", ""))
+		if icon != "":
+			assert_true(Sprites.texture("icon_" + icon) != null or ItemIcon.GLYPHS.has(icon), "%s icon %s" % [id, icon])
+
+
+## WU-783: keepsakes, festival foods and trophies no longer look like each other or like a generic flower.
+func test_keepsakes_and_trophies_have_their_own_icons() -> void:
+	for id: String in ["hearth_keepers_ladle", "ancestor_incense", "dogwood_sprig", "reed_sachet", "bai_moon_pin", "ye_tempering_spoon", "goat_meat", "old_tuskers_broken_tusk", "fire_strike_talisman", "iron_essence"]:
+		assert_true(Sprites.texture("icon_" + id) != null, id)
+	assert_true(ItemIcon.frame_key("hearth_keepers_ladle", data().items["hearth_keepers_ladle"]) != ItemIcon.frame_key("dogwood_sprig", data().items["dogwood_sprig"]))
+	assert_true(ItemIcon.frame_key("ancestor_incense", data().items["ancestor_incense"]) != ItemIcon.frame_key("hearth_keepers_ladle", data().items["hearth_keepers_ladle"]))
