@@ -52,6 +52,7 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 	var density := Exploration.qi_density(gs.data, region_id)
 	var odds: Array[float] = []
 	var foes: Array = []
+	var sources: Array = []
 	var evaded := [0]
 	var bus: Node = gs.get_node("/root/EventBus")
 	var spars := [0]
@@ -62,6 +63,11 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 		var chance := Combat.win_chance(c, gs.data, enemy)
 		odds.append(chance)
 		foes.append([String(enemy.get("id", enemy.get("name", "?"))), chance])
+		var path: Array = []  # SIM-292: the game functions that raised this fight (a --foe-source tally)
+		for fr: Dictionary in get_stack():
+			if String(fr.get("source", "")).contains("src/"):
+				path.append(String(fr.get("function", "")))
+		sources.append([String(enemy.get("id", "?")), " < ".join(path.slice(0, 4))])
 	var on_message := func(text: String, _category: String) -> void:
 		if text.contains("slip away before the"):
 			evaded[0] += 1
@@ -105,6 +111,7 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 		"spars": spars[0],
 		"odds": odds,
 		"foes": foes,
+		"sources": sources,
 		"stage_m3": stage_m3 if months > 3 else c.stage,
 		"stage_m6": stage_m6 if months > 6 else c.stage,
 		"won": LifeStats.get_stat(c, "fights_won"),

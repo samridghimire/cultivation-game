@@ -138,7 +138,10 @@ func test_game_state_take_missions() -> void:
 	assert_eq(days, int(gs.data.sect_missions["gather_spirit_herbs"]["days"]))
 	var contribution := int(c.sect["contribution"])
 	var alignment := c.alignment
-	c.realm_index = 2  # C-343: the stag mission is capped at Foundation Establishment
+	c.realm_index = 1  # SIM-292: the stag mission is a Qi Refining errand (it was capped at Foundation, C-343)
+	c.stage = 9  # a late Qi Refining disciple beats the stag
+	for attr: String in ["strength", "constitution", "agility", "spirit"]:
+		c.attributes[attr] = 60  # strong enough to beat the stag every time
 	gs.take_mission("drive_off_fog_antler_stag")
 	assert_gt(int(c.sect["contribution"]), contribution, "won the fight, mission done")
 	assert_gt(c.alignment, alignment, "righteous mission")
@@ -392,3 +395,15 @@ func test_rank_one_duty_is_within_one_months_cheapest_missions() -> void:
 		var runs := (Calendar.DAYS_PER_MONTH - int(cheapest.get("days", 1))) / spacing + 1
 		var month := runs * int(cheapest["contribution"])
 		assert_true(duty <= month, "%s rank-1 duty %d exceeds a month of %s (%d)" % [sect_id, duty, cheapest["id"], month])
+
+
+## SIM-292: the stag mission is a Qi Refining errand; a Foundation disciple is no longer sent after it.
+func test_foundation_disciple_is_not_offered_the_stag_mission() -> void:
+	var c := CharacterData.new()
+	c.realm_index = data().realm_index_of("qi_refining")
+	c.stage = 4
+	assert_true(Sects.join(c, data(), "azure_cloud_sect")["ok"])
+	assert_true(Sects.available_missions(c, data(), {}).has("drive_off_fog_antler_stag"), "Qi Refining still sees it")
+	c.realm_index = data().realm_index_of("foundation_establishment")
+	for _i in 200:
+		assert_false(Sects.available_missions(c, data(), {}).has("drive_off_fog_antler_stag"), "Foundation does not")

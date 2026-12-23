@@ -39,6 +39,8 @@ func _run() -> void:
 	var all_odds: Array = []
 	var runs := 0
 	var foe_counts := {}
+	var source_counts := {}
+	var want_source := args.has("--foe-source")
 	for region_id in FoundationYear.friendly_regions(gs.data, realm):
 		for sect in [false, true]:
 			var met := 0
@@ -58,6 +60,9 @@ func _run() -> void:
 				m3.append(r["stage_m3"])
 				m6.append(r["stage_m6"])
 				region_odds.append_array(r["odds"])
+				for sf: Array in r["sources"]:
+					var key := "%s via %s" % [sf[0], sf[1]]
+					source_counts[key] = int(source_counts.get(key, 0)) + 1
 				for f: Array in r["foes"]:
 					if float(f[1]) > 0.95:
 						foe_counts[f[0]] = int(foe_counts.get(f[0], 0)) + 1
@@ -76,5 +81,11 @@ func _run() -> void:
 	for fid: String in ranked.slice(0, 8):
 		report.append("%s %d" % [fid, foe_counts[fid]])
 	print("  foe report (fights rated >95%%): %s" % ", ".join(report))
+	if want_source:
+		var keys: Array = source_counts.keys()
+		keys.sort_custom(func(a: Variant, b: Variant) -> bool: return source_counts[a] > source_counts[b])
+		print("  foe source (every fight, SIM-292):")
+		for k: String in keys.slice(0, 14):
+			print("    %4d  %s" % [source_counts[k], k])
 	print("  median win share of fought fights: %.0f%%" % (100.0 * _median(all["won"]) / maxf(1.0, fought)))
 	quit()
