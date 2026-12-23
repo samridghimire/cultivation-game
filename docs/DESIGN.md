@@ -216,6 +216,11 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   contribution and realm gates are first met, the examiner is rated about 25-60 in 100, and 45+ after three lost tries.
   Tuned per rank with an optional examiner `trial_power_mult`, not by lowering contribution or speeding up cultivation.
 
+### Planner default 2026-12-23 (say if it is wrong)
+- A first sword at the sect mountain (SIM-286 -> SIM-288): most new disciples live at Azure Peak, ten days from Qingshi's
+  smithy, so Pedlar Feng at Azure Peak also sells the Iron Sword (60 stones) and the hints name it, instead of sending a new
+  disciple on a 20-day round trip. Qingshi stays the starter-gear village (C-447).
+
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*
 1. **(F-005d) Pacing**: a sensible player reaches Core Formation at ~20 and Nascent Soul at ~36; content currently stops at Core. How long should each realm take? *QA-066 (2026-10-15): the curious sim waits ~45 days at the Qi Refining bottleneck and makes ~2 Foundation attempts at 38-55% with no pill (it costs 300 stones; players hold ~170). Agents added a small "lessons from failure" bonus (FOUND-003, +3% per failure, cap 9%) and taught the sim to save: 6 of 10 sim players now afford the pill (QA-072). QA-076: a player who keeps earning for up to 120 days at the bottleneck affords the pill in every seed that was short, so today the pill costs about 2-4 extra months. The pill price stays as is until you set the pacing.*

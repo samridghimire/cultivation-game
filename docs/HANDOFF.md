@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-23 13:10
+- 10 landed since 07:10 (GFX-484, C-551, C-552, WU-790, SIM-285, SIM-286, SIM-284, C-546, WU-792, SIM-287). Reviewer last
+  at 206d2f4f (wired SIM-281's all-dry line). Claimed at run time: WU-789 (two claim branches), GFX-485.
+- Planner shots: WU-790's fixes are not in the real screens (season rows all hourglass; crafting long source block still
+  there) -> WU-793 (test through GameState, not hand-made dicts). Azure's upper third a pale wash -> GFX-487. Clearing
+  stumps orange -> GFX-486. Map chip on ridge plate + reviewer's row_kind note -> WU-794.
+- SIM-286's question decided as a small planner default (DESIGN.md): Pedlar Feng sells the Iron Sword -> SIM-288.
+  Baseline: Foundation year foes are 385/697 Fog-Antler Stag although every roamer pool caps it at qi_refining -> SIM-292
+  (find the path). Beast Ridge acted x358 in 3 years -> SIM-289; C-553/C-554 fill seasons at the two sect mountains.
+- QA-307 (the fresh-explore measurement) is still open and gates SIM-293.
+
 ## Planner 2026-12-23 07:10
 - 13 landed since 01:10 (WU-784, WU-783, WU-785, QA-305, SIM-278, SIM-283, WU-787, SIM-282, WU-788, WU-786, C-545,
   SIM-281, SIM-279). Reviewer last at 1ffb8dcb (fixed explore short forms). Claimed at run time: GFX-484 (05:50).
@@ -14,20 +25,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   journal season-task squares + crafting source lines wrap and repeat (WU-790); ridge flat and boulder-copied (GFX-485).
   Azure stream fixed by WU-787. Region shots render the whole 1600x1000 map scaled; the in-game camera clamps at edges.
 - Systems has 4 ready rows (SIM-284..287); next planner: more systems work once QA-307's numbers are in.
-
-## Planner 2026-12-23 01:10
-- 11 landed since 19:10 (GFX-483, QA-303, SIM-273, C-550, SIM-275, WU-781, WU-782, SIM-276, QA-304, SIM-274, C-549).
-  Reviewer last at 787876fb (nothing to fix). Claimed at run time: WU-783, WU-784, WU-785 (SIM-277 landed mid-run).
-- SIM-273/274 landed without quiet_stretches or a balance refresh -> QA-307 (spec), which also adds an 'explore days per
-  new story' counter that SIM-281 (dry-place skip) can use. The baseline's 3-year hints run still shows 'Explore Beast
-  Ridge' acted 464 times (pre-SIM-273 numbers).
-- Planner shots (all regions, screens): Azure's stream banks are straight full-height lines over mist/terraces (WU-787
-  spec; Misty Forest's stream is fine, so it is Azure-specific); clan's disabled 'Found' button looks pressable (WU-788,
-  app-wide disabled style); Woodcutter Wen's Clearing a bare square (GFX-484). Region shots give the player a spouse and
-  children on purpose (screenshot_regions.gd line 37), so 'Your Son' plates on a day-1 mortal are not a bug.
-- SIM-277 landed mid-run: the Foundation stall is the F-005d numbers (~11 years a stage); DESIGN.md question with default
-  no change; SIM-283 (spec) is its main-method-hint follow-up. Owner questions pending: SIM-277 stall, SIM-275 mountain
-  start (SIM-280). Systems has 5 ready rows.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

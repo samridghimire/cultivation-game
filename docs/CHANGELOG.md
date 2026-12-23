@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-23 [SIM-287] A villager's letter inviting you home can now be answered by talking to them; the sim tool acts on more hint lines.
+- 2026-12-23 [C-546] Village and market gossip now points at the ten Core Formation happenings.
+- 2026-12-23 [WU-792] An explore place that is resting says on its card when to come back.
+- 2026-12-23 [SIM-284] Hint and goal day counts now match how fast you really travel once you can fly.
+- 2026-12-23 [SIM-286] Sim tool: measured why most players own no gear after their first year.
+- 2026-12-23 [SIM-285] The Foundation goal can name a teacher who will teach you a technique.
+- 2026-12-23 [WU-790] Journal season tasks and crafting sources: first pass at tidier rows.
+- 2026-12-23 [C-552] Eight new autumn and winter stories at four quiet explore places.
+- 2026-12-23 [C-551] Gossip now points at the twelve craft happenings.
+- 2026-12-23 [GFX-484] Woodcutter Wen's Clearing looks like a clearing, and the marsh reeds show on the world map.
 - 2026-12-23 [SIM-279] Sim tool: the hints player now takes the ridge sage's first lesson.
 - 2026-12-23 [SIM-281] The explore hint stops sending you back to a place that keeps coming up empty, and lets it rest a month.
 - 2026-12-23 [C-545] Village and market gossip now points at ten Foundation happenings.

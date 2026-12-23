@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-23 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-775 | world-ui | Pill Pavilion, Clinic, Family Home plates on their own buildings (Hua, Qian moved). Winter shot -> QA-306. |
+| WU-779 | world-ui | Creation: even 2 px portrait frame, attribute hint column gone, walk-sprite preview under the portrait. |
+| SIM-270 | systems | `has_in_region_step` takes the `hints()` memo; no behaviour change. Unused memo entries -> SIM-276. |
+| WU-780 | world-ui | Pedlar Kong's stall and Lan Zhiyuan moved off plates; Sundered Peak Trail / Shimmering Rift plates under their art. |
+| C-548 | content | In-season stag/python/ape/goat give venison, python meat, ape meat, goat meat first; goat_pine_stew meal. |
+| SIM-266 | systems | 0 craft choices taken in 10 seeds x alchemist/blacksmith/doctor: the player explores where craft happenings aren't. `--profession`, `--craft`. -> SIM-274, C-550. |
+| SIM-265 | systems | Years 2-3: median ~4 new days/month, longest stretch 161 d; 65 of 84 stage>=1 encounters never met. -> SIM-273 (place-tag bug), SIM-274, SIM-277, SIM-278, C-549. |
+| WU-777 | world-ui | Marsh: Sunken Palace Gate art drawn centred under its plate; Scroll Seller Ji's stall moved east off the Drowned Battlefield plate. Planner shot 13:10 fine. |
 | C-544 | content | Ten Core Formation happenings, one per region (+ Qingshi homecoming). Rumors -> C-546; card pointer -> SIM-272. |
 | SIM-269 | systems | Hints sim counts gathering/outing notices as info and attends the open year-end gathering; those rows gone. Baseline not refreshed -> QA-304. |
 | SIM-262 | systems | Crafting pays when gathered (alchemist 1.46/day vs odd jobs 0.71), loses when bought; crafter start ~585 stones by d365. Array Master below odd jobs -> C-547. |
