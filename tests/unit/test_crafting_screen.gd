@@ -333,3 +333,26 @@ func test_rows_have_framed_icons_and_coloured_ingredients_and_reason() -> void:
 	var reason := screen.find_child("Reason", true, false) as Label
 	assert_true(reason.visible and reason.text != "", "reason shown when it cannot be made")
 	screen.free()
+
+
+## WU-784: the All sources button sits fully inside the panel, clear of the Reason line.
+func test_all_sources_button_inside_panel() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var root := tree.root
+	root.get_node("GameState").start_session(new_character())
+	var layer := CanvasLayer.new()
+	var screen := CraftingScreen.new()
+	layer.add_child(UIStyle.centered(screen))
+	root.add_child(layer)
+	screen.open("alchemist")
+	for i in 4:
+		await tree.process_frame
+	var toggle := screen.find_child("AllSources", true, false) as Button
+	var reason := screen.find_child("Reason", true, false) as Label
+	assert_true(toggle != null and reason != null)
+	if toggle != null and toggle.visible:
+		var panel := screen.get_global_rect()
+		var r := toggle.get_global_rect()
+		assert_true(panel.encloses(r), "button %s inside panel %s" % [r, panel])
+		assert_true(not reason.visible or reason.text == "" or not r.intersects(reason.get_global_rect()), "no overlap with Reason")
+	layer.queue_free()

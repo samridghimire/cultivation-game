@@ -71,7 +71,6 @@ func _init() -> void:
 	details.add_child(_where)
 	_all_toggle = UIStyle.button("All sources", _toggle_all_sources)
 	_all_toggle.name = "AllSources"
-	details.add_child(_all_toggle)
 	_all_sources = _wrapped(UIStyle.label("", 13, Color(0.7, 0.7, 0.7)))
 	_all_sources.visible = false
 	details.add_child(_all_sources)
@@ -81,6 +80,7 @@ func _init() -> void:
 	details.add_child(_odds)
 	_status = _wrapped(UIStyle.label("", 15, UIStyle.CATEGORY_COLORS["warning"]))
 	_status.name = "Reason"
+	right.add_child(_all_toggle)  # WU-784: pinned below the scrolling details, never cut
 	right.add_child(_status)
 	_actions = HBoxContainer.new()
 	right.add_child(_actions)
@@ -393,7 +393,12 @@ func _build_ingredient_rows(p: CharacterData, data: GameData) -> void:
 		count.name = "Count"
 		row.add_child(count)
 		if hint != "":
-			var h := _wrapped(UIStyle.label(hint, 13, Color(0.7, 0.7, 0.7)))
+			var h := UIStyle.label(hint, 13, Color(0.7, 0.7, 0.7))
+			h.clip_text = true  # WU-784: one line per source, full text in the tooltip
+			h.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			h.tooltip_text = hint
+			h.mouse_filter = Control.MOUSE_FILTER_STOP
+			h.custom_minimum_size.x = 60
 			h.name = "Hint"
 			h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(h)
