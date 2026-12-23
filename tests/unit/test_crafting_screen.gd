@@ -385,3 +385,28 @@ func test_source_lines_fit_one_line_and_full_list_is_closed() -> void:
 	assert_true(toggle != null and toggle.text == "All sources", "full list closed by default")
 	layer.queue_free()
 	root.size = old_size
+
+
+## WU-793: the long "Sold at" block is not in the details while All sources is closed, and a place named below is not repeated in the row.
+func test_details_hold_no_sold_at_text_while_all_sources_closed() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var root := tree.root
+	var c := new_character()
+	c.inventory = {}
+	root.get_node("GameState").start_session(c)
+	var layer := CanvasLayer.new()
+	var screen := CraftingScreen.new()
+	layer.add_child(UIStyle.centered(screen))
+	root.add_child(layer)
+	screen.open("alchemist")
+	for i in 4:
+		await tree.process_frame
+	var all_src := screen.find_child("AllSources", true, false) as Button
+	assert_true(all_src != null and all_src.visible, "toggle shown")
+	var bad := 0
+	for n in screen.find_children("*", "Label", true, false):
+		var l := n as Label
+		if l.is_visible_in_tree() and l.text.contains("Sold at"):
+			bad += 1
+	assert_eq(bad, 0, "no visible 'Sold at' label while All sources is closed")
+	layer.queue_free()

@@ -471,7 +471,7 @@ static func list(c: CharacterData, data: GameData, day: int) -> Array[Dictionary
 	var progress: Dictionary = _state(c, day)["progress"]
 	for t: Dictionary in tasks_for(data, day):
 		var n := int(progress.get(String(t["id"]), 0))
-		out.append({"text": String(t["text"]), "where": where(t, c, data, day), "region": where_region(t, c, data, day), "days": road_days(data, where_region(t, c, data, day)), "note": hunt_note(c, data, t, day), "n": n, "count": int(t["count"]), "done": n >= int(t["count"])})
+		out.append({"text": String(t["text"]), "kind": String(t.get("kind", "")), "where": where(t, c, data, day), "region": where_region(t, c, data, day), "days": road_days(data, where_region(t, c, data, day)), "note": hunt_note(c, data, t, day), "n": n, "count": int(t["count"]), "done": n >= int(t["count"])})
 	return out
 
 

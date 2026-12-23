@@ -359,3 +359,19 @@ func test_pages_build_lazily_and_focus_lands() -> void:  # PERF-037
 	j.open()
 	assert_false(j._built.get("journal", false), "reopen resets")
 	j.queue_free()
+
+
+## WU-793: season rows built through GameState carry their kind, so catch/gather/hunt get three different icons.
+func test_season_rows_from_game_state_have_distinct_icons() -> void:
+	var c := new_character()
+	var root := (Engine.get_main_loop() as SceneTree).root
+	root.get_node("GameState").start_session(c)
+	var tasks: Array[Dictionary] = GameState.season_tasks()
+	var by_kind := {}
+	for t in tasks:
+		assert_true(String(t.get("kind", "")) != "", "task has a kind: %s" % t.get("text", ""))
+		by_kind[String(t["kind"])] = JournalScreen.season_row_icon(t)
+	var seen := []
+	for k in by_kind:
+		assert_false(seen.has(by_kind[k]), "icon for %s is its own texture" % k)
+		seen.append(by_kind[k])

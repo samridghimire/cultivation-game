@@ -336,8 +336,10 @@ func _show_details() -> void:
 		_actions.remove_child(child)
 		child.queue_free()
 	var recipe: Dictionary = data.recipes.get(_selected, {})
-	for c in [_name, _info, _ingredients, _where, _all_toggle, _all_sources, _output, _odds, _status]:
+	for c in [_name, _info, _ingredients, _where, _all_toggle, _output, _odds, _status]:
 		c.visible = not recipe.is_empty()
+	if recipe.is_empty():
+		_all_sources.visible = false  # WU-793: it was shown by this loop on every selection
 	if recipe.is_empty():
 		return
 	_name.text = recipe["name"]
@@ -392,6 +394,7 @@ func _build_ingredient_rows(p: CharacterData, data: GameData) -> void:
 	var lines := ingredient_lines(p, data, _selected, GameState.current_region, GameClock.total_days)
 	var ingredients: Dictionary = data.recipes[_selected]["ingredients"]
 	var i := 0
+	var where_text := missing_sources_text(p, data, _selected, GameState.current_region, GameClock.total_days)
 	for item_id: String in ingredients:
 		var need := int(ingredients[item_id])
 		var ok := p.item_count(item_id) >= need
@@ -412,6 +415,8 @@ func _build_ingredient_rows(p: CharacterData, data: GameData) -> void:
 		if dash >= 0:
 			hint = line.substr(dash + 3)
 			line = line.substr(0, dash)
+			if _where_names_place(where_text, String(data.items[item_id].get("name", item_id))):
+				hint = ""  # WU-793: the source line below names the place
 		var mark := UIStyle.check_mark(ok)  # WU-770: drawn, not a font glyph
 		mark.name = "Mark"
 		row.add_child(mark)
@@ -430,6 +435,14 @@ func _build_ingredient_rows(p: CharacterData, data: GameData) -> void:
 			row.add_child(h)
 		_ingredients.add_child(row)
 	_ingredients.add_child(_wrapped(UIStyle.label(Alchemy.margin_line(data, _selected), 14)))
+
+
+## WU-793: whether a source line below the ingredients already names a real place for `item_name`.
+static func _where_names_place(where_text: String, item_name: String) -> bool:
+	for line in where_text.split("\n"):
+		if line.begins_with(item_name + ": ") and not line.contains(GENERIC_SOURCE_NOTE):
+			return true
+	return false
 
 
 func _craft(times: int = 1) -> void:
