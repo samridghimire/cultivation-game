@@ -1121,8 +1121,9 @@ static func clearing_spots(rect: Rect2, avoid: Array) -> Array[Dictionary]:
 	var h := rect.size / 2.0
 	var c := rect.get_center()
 	var k := float(Sprites.scale())
-	var layout := [["clearing_stump_big", Vector2(-h.x - 22.0, h.y + 2.0)], ["clearing_log_pile_b", Vector2(-h.x - 18.0, -h.y - 6.0)],
-		["clearing_chop_block", Vector2(-6.0, -h.y - 8.0)], ["clearing_stump_small", Vector2(h.x + 20.0, -h.y * 0.2)],
+	var sw := 15.0 * k  # GFX-486: the brown stump is 30 px wide: stand it clear of the bed by its own half width
+	var layout := [["clearing_stump_big", Vector2(-h.x - sw - 6.0, h.y + 2.0)], ["clearing_log_pile_b", Vector2(-h.x - 18.0, -h.y - 6.0)],
+		["clearing_chop_block", Vector2(-6.0, -h.y - 8.0)], ["clearing_stump_small", Vector2(h.x + sw + 6.0, -h.y * 0.2)],
 		["clearing_log_pile", Vector2(h.x + 24.0, h.y + 16.0)], ["clearing_stump_small", Vector2(14.0, h.y + 38.0)]]
 	for item: Array in layout:
 		var tex := Sprites.texture(String(item[0]))
@@ -1136,8 +1137,17 @@ static func clearing_spots(rect: Rect2, avoid: Array) -> Array[Dictionary]:
 			if r.intersects(a):
 				clear = false
 		if clear:
-			out.append({"tex": tex, "px": px, "pos": pos, "rect": r})
+			out.append({"tex": tex, "px": px, "pos": pos, "rect": r, "key": String(item[0])})
 	return out
+
+
+## GFX-486: the pack's logs and chopping block are bright orange rounds; a brown modulate makes them read as weathered wood.
+const WOOD_TINT := Color(0.66, 0.52, 0.42)
+
+
+## GFX-486: a snow cap on a stump top in winter: a white ellipse over the cut face (rect = the stump sprite rect).
+static func stump_snow_cap(r: Rect2) -> Rect2:
+	return Rect2(r.position + Vector2(r.size.x * 0.1, r.size.y * 0.02), Vector2(r.size.x * 0.8, r.size.y * 0.5))
 
 
 ## GFX-484: the clearing's trodden earth: three soft ragged layers round the rect, fading outward (no hard rectangle).

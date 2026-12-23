@@ -61,10 +61,18 @@ func _draw_art_underlay() -> void:
 	var avoid: Array = []
 	for p: Array in GameState.data.regions.get(GameState.current_region, {}).get("map", {}).get("paths", []):
 		avoid.append(Rect2(float(p[0]) - position.x, float(p[1]) - position.y, float(p[2]), float(p[3])))
+	var no_snow := bool(GameState.data.regions.get(GameState.current_region, {}).get("map", {}).get("no_snow", false))
+	var snowy := not no_snow and Calendar.season_of(GameClock.total_days) == "Winter"
 	for s: Dictionary in PlaceArt.clearing_spots(rect, avoid):
 		var pos: Vector2 = s["pos"]
 		PlaceArt.contact_shadow(self, pos, (s["px"] as Vector2).x * 0.6)
-		draw_texture_rect(s["tex"], s["rect"], false)
+		draw_texture_rect(s["tex"], s["rect"], false, Color.WHITE if String(s["key"]).begins_with("clearing_stump") else PlaceArt.WOOD_TINT)
+		if snowy and String(s["key"]).begins_with("clearing_stump"):  # GFX-486: a snow cap on the cut top
+			var cap := PlaceArt.stump_snow_cap(s["rect"])
+			var pts := PackedVector2Array()
+			for i in 16:
+				pts.append(cap.get_center() + Vector2.from_angle(TAU * i / 16.0) * cap.size / 2.0)
+			draw_colored_polygon(pts, Color("e8eef2"))
 
 
 ## Soil by state (bare tilled / rented with a rope marker), a plant per crop by growth stage, frost in a frozen season.

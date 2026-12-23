@@ -692,6 +692,19 @@ func test_clearing_decor_keeps_clear() -> void:
 		var r: Rect2 = s["rect"]
 		assert_false(r.intersects(rect), "off the plate")
 		assert_false(r.intersects(path), "off the path")
+	for s2: Dictionary in spots:  # GFX-486: stumps are the brown pack stump (not the orange one), each with a winter cap inside its sprite
+		if String(s2["key"]).begins_with("clearing_stump"):
+			assert_true((s2["rect"] as Rect2).encloses(PlaceArt.stump_snow_cap(s2["rect"])), "cap sits on the stump")
+			var img := (s2["tex"] as Texture2D).get_image()
+			var sum := Color(0, 0, 0, 0)
+			var n := 0
+			for y in img.get_height():
+				for x in img.get_width():
+					var px := img.get_pixel(x, y)
+					if px.a > 0.9:
+						sum += px
+						n += 1
+			assert_true(n > 0 and sum.r / n < 0.62 and sum.g / n < 0.42, "brown, not bright orange")
 	var region := data()
 	var found := false
 	for p: Dictionary in region.regions["misty_forest"]["places"]:
