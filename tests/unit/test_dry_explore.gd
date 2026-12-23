@@ -91,3 +91,23 @@ func test_all_dry_says_the_stories_wait() -> void:
 	var line := Guidance.fresh_explore_hint(c, d, r, flags, 30)  # day 1 of month 2, still resting
 	assert_true(line.ends_with(Guidance.DRY_WAIT_LINE.trim_prefix("%s")), line)
 	assert_eq(Guidance.fresh_explore_hint(c, d, r, flags, 35), "", "only the first days of a month")
+
+
+## WU-792: days left while resting, 0 otherwise; the card note says so.
+func test_dry_days_left_and_card_note() -> void:
+	var pl := {"display_name": "Old Well", "type": "explore"}
+	var flags := {}
+	assert_eq(Exploration.dry_days_left(flags, pl, 7), 0)
+	for d in [5, 6, 7]:
+		Exploration.note_explore(flags, pl, false, d)
+	assert_eq(Exploration.dry_days_left(flags, pl, 7), 30)
+	assert_eq(Exploration.dry_days_left(flags, pl, 36), 1)
+	assert_eq(Exploration.dry_days_left(flags, pl, 37), 0)
+	var Site := preload("res://src/world/interactables/explore_site.gd")
+	var rest: Dictionary = Site.story_note(3, 12)
+	assert_eq(String(rest["note"]), "Quiet here for now: come back in about 12 days")
+	assert_true(bool(rest["note_dim"]))
+	assert_true(String(rest["note_tip"]).contains("without meeting anything new"))
+	assert_eq(String(Site.story_note(3, 1)["note"]), "Quiet here for now: come back in about 1 day")
+	assert_eq(String(Site.story_note(3, 0)["note"]), "New stories here: a few")
+	assert_eq(String(Site.story_note(0, 12)["note"]), "New stories here: none left for your realm")

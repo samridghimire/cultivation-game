@@ -665,6 +665,21 @@ static func is_dry(flags: Dictionary, place: Dictionary, day: int) -> bool:
 	return int(flags.get("explore_dry_" + key, 0)) >= DRY_AFTER and day - int(flags.get("explore_dry_day_" + key, -999)) < DRY_SKIP_DAYS
 
 
+## WU-792: days until a resting place opens again (0 when it is not resting).
+static func dry_days_left(flags: Dictionary, place: Dictionary, day: int) -> int:
+	if not is_dry(flags, place, day):
+		return 0
+	return DRY_SKIP_DAYS - (day - int(flags.get("explore_dry_day_" + dry_key(place), -999)))
+
+
+## WU-792: the story note's words while a place rests (stories remain).
+const RESTING_TIP := "You have explored here several times without meeting anything new. Stories that need a season, a stage or luck will come back."
+
+
+static func resting_line(days_left: int) -> String:
+	return "Quiet here for now: come back in about %d day%s" % [days_left, "" if days_left == 1 else "s"]
+
+
 ## SIM-273: the region's explore place with the most unmet encounters: {"name", "unmet"}, {} when none has any.
 static func best_explore_place(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, season: String = "", day: int = -1) -> Dictionary:
 	var best: Dictionary = {}

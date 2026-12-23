@@ -8,6 +8,7 @@ extends SceneTree
 ## WU-487: add `-- --realm-open` (with --region=) to jump to a day the region's secret realm is open; shots are named region_<id>_open.png.
 ## WU-710: `-- --near-folk` puts the player beside a generated mortal adult (the "Name (Role)" plate); shot is near_folk.png.
 ## WU-496: `-- --trophies` hangs three trophies at the Family Home.
+## WU-792: `--explore-resting` marks the explore place dry 10 days ago (card says 'Quiet here for now'): explore_menu.png.
 ## WU-672: `--day=<n>` sets GameClock.total_days directly (overrides --realm-open's day).
 ## WU-605: `-- --journal-sect` renders journal_sect.png (the journal's Sect page).
 ## WU-607: `-- --map-sect=<sect_id>` renders map_sect.png (the world map as a member of that sect, report still owed).
@@ -1186,6 +1187,12 @@ func _start() -> void:
 	var explore_site := _find_explore()
 	if explore_site != null:
 		var menu: Control = hud.get("_choice_menu")
+		if OS.get_cmdline_user_args().has("--explore-resting"):  # WU-792
+			var rest_pl: Dictionary = Exploration.place_for_explore(gs.data, gs.current_region, explore_site.get("explore_tags"), String(explore_site.get("look")))
+			var rest_key := Exploration.dry_key(rest_pl)
+			var today_r: int = root.get_node("GameClock").total_days
+			gs.world_flags["explore_dry_" + rest_key] = Exploration.DRY_AFTER
+			gs.world_flags["explore_dry_day_" + rest_key] = today_r - 10
 		shots.append({"name": "explore_menu", "open": func() -> void: menu.open_for(explore_site), "close": menu.close})
 	for enc_id: String in gs.data.encounters:
 		if gs.data.encounters[enc_id].has("choices"):

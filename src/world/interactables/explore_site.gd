@@ -55,6 +55,14 @@ func _unmet_here(today: int) -> int:
 	return Exploration.unmet_at_place(GameState.player, GameState.data, GameState.current_region, place, GameState.world_flags, Calendar.season_of(today), today)
 
 
+## WU-792: days this place still rests after several dry explores (0 when open).
+func _resting_days_left(today: int) -> int:
+	var pl := Exploration.place_for_explore(GameState.data, GameState.current_region, explore_tags, look)
+	if pl.is_empty():
+		return 0
+	return Exploration.dry_days_left(GameState.world_flags, pl, today)
+
+
 func get_options() -> Array[Dictionary]:
 	var outlook := GameState.explore_outlook(explore_tags)
 	var known := familiarity_line(GameState.player, GameState.data, GameState.current_region)
@@ -62,18 +70,21 @@ func get_options() -> Array[Dictionary]:
 		outlook += "\n" + known
 	var today := GameClock.total_days
 	var unmet := _unmet_here(today)
+	var rest_left := _resting_days_left(today)
 	outlook += quarry_note(GameState.player, GameState.data, GameState.current_region, GameClock.total_days)
 	var options: Array[Dictionary] = [{"label": "Explore", "description": outlook, "action": GameState.explore.bind(explore_tags, look), "keep_open": true}]
-	options[0].merge(story_note(unmet))
+	options[0].merge(story_note(unmet, rest_left))
 	options.append({"label": "Explore for a week (stops when something happens)", "description": outlook, "action": GameState.explore_many.bind(7, explore_tags, look), "keep_open": true})
-	options[1].merge(story_note(unmet))
+	options[1].merge(story_note(unmet, rest_left))
 	options.append_array(bait_options())
 	options.append_array(event_options())
 	return options
 
 
 ## WU-785: the story line as its own note: dim when none is left, with a tooltip saying what counts.
-static func story_note(unmet: int) -> Dictionary:
+static func story_note(unmet: int, rest_left: int = 0) -> Dictionary:
+	if rest_left > 0 and unmet > 0:  # WU-792: a resting place says so
+		return {"note": Exploration.resting_line(rest_left), "note_dim": true, "note_tip": Exploration.RESTING_TIP}
 	return {"note": Exploration.new_stories_line(unmet), "note_dim": unmet <= 0, "note_tip": Exploration.NEW_STORIES_TIP}
 
 
