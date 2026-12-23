@@ -230,3 +230,55 @@ func test_azure_upper_slope_has_pines_and_a_thin_cloud_sea() -> void:  # GFX-487
 	assert_true(Sprites.for_place("place_ridge", "azure_peak", "") != Sprites.for_place("place_ridge", "", ""), "Beast Ridge has its own rock")
 	region["map"]["high"]["cloud_sea"] = 9
 	assert_true(Scenery.validate(data).size() > 0, "cloud_sea above the cap is rejected")
+
+
+func test_ridge_cliff_bands_avoid_places_roads_and_spots() -> void:  # GFX-489
+	var data := GameData.load_from_dir()
+	var region: Dictionary = data.regions["myriad_peaks_ridge"]
+	var bands := Scenery.cliff_band_rects(region)
+	assert_eq(bands.size(), 2, "two bands")
+	var forbid: Array[Rect2] = []
+	for r: Array in region["map"]["paths"]:
+		forbid.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])).grow(Scenery.RELIEF_PATH_GAP))
+	for p: Dictionary in region["places"] + region.get("abodes", []):
+		var sz := Vector2(float(p["size"][0]), float(p["size"][1]))
+		forbid.append(Rect2(Vector2(float(p["pos"][0]), float(p["pos"][1])) - sz / 2.0, sz).grow(8.0))
+	for s: Array in region["npc_spots"]:
+		forbid.append(Rect2(Vector2(float(s[0]), float(s[1])) - Vector2(20, 20), Vector2(40, 40)))
+	forbid.append_array(Scenery.landmark_rects(region))
+	for b in bands:
+		var face := b.grow_individual(0, 0, 0, 12.0)  # with its shadow strip
+		for f in forbid:
+			assert_false(f.intersects(face), "band %s clear of %s" % [b, f])
+		assert_true(b.size.x >= 150.0 and b.size.x <= 300.0)
+	assert_true(Scenery.validate(data).is_empty(), "shipped data validates")
+
+
+func test_cliff_bands_validation_rejects_bad_values() -> void:  # GFX-489
+	var bounds := Rect2(24, 24, 1552, 952)
+	assert_eq(Scenery.cliff_bands_error([{"x": 100, "y": 700, "w": 200}], bounds), "")
+	assert_true(Scenery.cliff_bands_error([{"x": 100, "y": 700, "w": 100}], bounds) != "", "too short")
+	assert_true(Scenery.cliff_bands_error([{"x": 100, "y": 700, "w": 400}], bounds) != "", "too long")
+	assert_true(Scenery.cliff_bands_error([{"x": "a", "y": 700, "w": 200}], bounds) != "", "bad type")
+	assert_true(Scenery.cliff_bands_error([{"x": 1500, "y": 700, "w": 200}], bounds) != "", "off the map")
+	assert_true(Scenery.cliff_bands_error("no", bounds) != "", "not a list")
+	var many: Array = []
+	for i in 5:
+		many.append({"x": 100, "y": 700, "w": 200})
+	assert_true(Scenery.cliff_bands_error(many, bounds) != "", "too many")
+
+
+func test_court_marks_are_seeded_gappy_and_inside_the_top() -> void:  # GFX-489
+	var top := Rect2(630, 100, 620, 180)
+	var gaps: Array = [Rect2(985, 100, 48, 194)]
+	var a := Scenery.court_marks(top, gaps, 7)
+	assert_eq(a["flags"].size(), Scenery.court_marks(top, gaps, 7)["flags"].size(), "deterministic")
+	assert_true(a["flags"].size() >= 10, "paved")
+	assert_true(a["scorches"].size() >= 2 and a["scorches"].size() <= 4, "lightning scars")
+	for f: Dictionary in a["flags"]:
+		assert_true(top.encloses(f["rect"]), "flag inside")
+		assert_false((gaps[0] as Rect2).intersects(f["rect"]), "no flag across the stair gap")
+	var full := int(top.size.x / 36.0) * int(top.size.y / 26.0)
+	assert_true(a["flags"].size() < full, "gappy, not a full fill")
+	var region := {"id": "x", "map": {"size": [1600, 1000], "landmarks": [{"kind": "terrace", "pos": [100, 100], "size": [200, 100], "court": "yes"}]}}
+	assert_true(Scenery._validate_terrace("x", region["map"]["landmarks"][0]).size() > 0, "court must be a bool")

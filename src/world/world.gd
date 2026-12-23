@@ -1853,6 +1853,7 @@ func _draw() -> void:
 	_draw_scree_detail(map)
 	_draw_outcrop_scree(map)
 	_draw_relief(map)
+	_draw_cliff_bands(Scenery.is_snowy(_season) and not bool(map.get("no_snow", false)))
 	_draw_crags(map)
 	_draw_peak_ground(map)
 	_draw_sect_courts()
@@ -3214,9 +3215,51 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 	var face_h := float(lm.get("face_h", 32))
 	var top := Rect2(r.position, Vector2(r.size.x, r.size.y - face_h))
 	var snowy := Scenery.is_snowy(_season) and not bool(_region.get("map", {}).get("no_snow", false))
-	_draw_terrace_top(top, snowy)
+	_draw_terrace_top(top, snowy, bool(lm.get("court", false)))
 	draw_rect(Rect2(top.position.x, top.end.y - 2.0, top.size.x, 2.0), Color(1, 1, 1, 0.55))  # the bright front lip, over the face's top edge
-	var face := Rect2(r.position.x, top.end.y, r.size.x, face_h)
+	_draw_cliff_face(Rect2(r.position.x, top.end.y, r.size.x, face_h), snowy)
+	for sx: Variant in lm.get("stairs_x", []):
+		var gap := Rect2(r.position.x + float(sx) - 24.0, top.end.y - 4.0, 48.0, face_h + 14.0)
+		_draw_steps(gap)
+
+
+## GFX-489: a `court: true` terrace top: worn gappy stone flags, lightning scorch streaks and one split, blackened stone;
+## a winter dusting of snow lies over the flags.
+func _draw_court_marks(top: Rect2, snowy: bool) -> void:
+	var marks := Scenery.court_marks(top, _terrace_gaps(), hash(str(_region.get("id", "")) + "|court"))
+	var flag := Color("a8aeb4") if not snowy else Color("c9d3dc")
+	for f: Dictionary in marks["flags"]:
+		var fr: Rect2 = f["rect"]
+		draw_rect(fr, Scenery.terrace_flag_shade(flag, int(f["seed"])))
+		draw_rect(Rect2(fr.position.x, fr.end.y - 2.0, fr.size.x, 2.0), Color(0.1, 0.12, 0.16, 0.35))  # joint shadow
+		draw_rect(Rect2(fr.position.x, fr.position.y, fr.size.x, 1.0), Color(1, 1, 1, 0.3))
+	for sc: Dictionary in marks["scorches"]:
+		var c: Vector2 = sc["pos"]
+		PlaceArt.ellipse(self, c, Vector2(11, 6), Color(0.07, 0.07, 0.09, 0.55))
+		for tip: Vector2 in sc["rays"]:
+			draw_line(c, tip, Color(0.05, 0.05, 0.07, 0.7), 2.0)
+			draw_line(c + (tip - c) * 0.5, tip + (tip - c) * 0.4, Color(0.05, 0.05, 0.07, 0.45), 1.0)
+		PlaceArt.ellipse(self, c, Vector2(5, 3), Color(0.02, 0.02, 0.03, 0.8))
+	var sp: Rect2 = marks["split"]
+	draw_rect(sp, Color("2b2d33"))
+	draw_rect(Rect2(sp.position.x, sp.position.y, sp.size.x, 2.0), Color("4a4d55"))
+	draw_polyline(PackedVector2Array([Vector2(sp.position.x + 14.0, sp.position.y), Vector2(sp.position.x + 11.0, sp.position.y + 9.0), Vector2(sp.position.x + 17.0, sp.position.y + 14.0), Vector2(sp.position.x + 13.0, sp.end.y)]), Color("0b0b0e"), 2.0)
+	if snowy:
+		for f: Dictionary in marks["flags"]:
+			var fr2: Rect2 = f["rect"]
+			draw_rect(Rect2(fr2.position.x + 3.0, fr2.position.y + 2.0, fr2.size.x * 0.5, 3.0), Color(0.95, 0.97, 1.0, 0.55))
+
+
+## GFX-489: `map.high.cliff_bands`: short cliff faces that give open ground a level change.
+func _draw_cliff_bands(snowy: bool) -> void:
+	for r: Rect2 in Scenery.cliff_band_rects(_region):
+		_draw_cliff_face(r, snowy)
+
+
+## GFX-489: a pack cliff face (lit lip, banded body, dark foot, snow edge in winter) with the soft shadow strip under it;
+## shared by terraces and `map.high.cliff_bands`.
+func _draw_cliff_face(face: Rect2, snowy: bool) -> void:
+	var face_h := face.size.y
 	var tex := Sprites.for_place("cliff_block", str(_region.get("id", "")), _season)
 	if tex == null:
 		draw_rect(face, Color("6e7078"))
@@ -3242,14 +3285,11 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 	draw_rect(Rect2(face.position.x, face.end.y - 2.0, face.size.x, 2.0), Color(0.05, 0.07, 0.1, 0.55))
 	for k in 4:  # the soft shadow strip on the ground below the face
 		draw_rect(Rect2(face.position.x, face.end.y + 3.0 * k, face.size.x, 3.0), Color(0.05, 0.08, 0.12, 0.2 - 0.05 * k))
-	for sx: Variant in lm.get("stairs_x", []):
-		var gap := Rect2(r.position.x + float(sx) - 24.0, face.position.y - 4.0, 48.0, face_h + 14.0)
-		_draw_steps(gap)
 
 
 ## WU-781: the plateau top is the region's own ground, lightened ~8% (winter ground in snow), with a darker slope band on each
 ## end, and a few grass/flower tufts along its top edge that keep off stair gaps, places and people.
-func _draw_terrace_top(top: Rect2, snowy: bool) -> void:
+func _draw_terrace_top(top: Rect2, snowy: bool, court: bool = false) -> void:
 	var map: Dictionary = _region.get("map", {})
 	var rid := str(_region.get("id", ""))
 	var light := Color(1.08, 1.08, 1.08)
@@ -3274,6 +3314,8 @@ func _draw_terrace_top(top: Rect2, snowy: bool) -> void:
 	var slope := Color(0.04, 0.06, 0.05, 0.28)
 	draw_rect(Rect2(top.position.x, top.position.y, 7.0, top.size.y), slope)
 	draw_rect(Rect2(top.end.x - 7.0, top.position.y, 7.0, top.size.y), slope)
+	if court:
+		_draw_court_marks(top, snowy)
 	var scree_tops: bool = not (_region.get("map", {}).get("decor", {}).get("rock_kinds", []) as Array).is_empty()  # GFX-488: a region with rock kinds also scatters scree on terrace tops
 	for d in Scenery.terrace_decor(top, _terrace_gaps(), _terrace_avoid_rects(), 0, scree_tops):
 		if bool(d["scree"]):

@@ -2191,8 +2191,85 @@ static func _road_rect(path_rect: Rect2, along_x: bool, along: float, across: fl
 
 
 ## GFX-113: map.high (a sect on a mountain): rail (bool: a carved rail round the sect hall court), wisps (int 0-8 drifting cloud wisps)
-## lean_pines (int 0-8 pines leaning out over the top cliffs), crags (GFX-123, int 0-8 rock outcrops) drifts (int 0-12 snow drift patches) and peak (GFX-205, bool: PeakDressing cliff faces, terraces, stairs, pine clusters and mist), cliff_blocks (GFX-379, int 0-8: the first N crags draw as pack cliff blocks), court_crags (GFX-485, int 0-8: that many extra crags stand along the back edge of the map.landmarks terraces, clear of places, paths and solid landmarks), cloud_sea (GFX-487, int 0-8 like the others but read as a strength: 0 = no pale cloud-sea fade below the clouds landmark, 8 = full, default 8; `_draw_clouds`).
-const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks", "court_crags", "cloud_sea"]
+## lean_pines (int 0-8 pines leaning out over the top cliffs), crags (GFX-123, int 0-8 rock outcrops) drifts (int 0-12 snow drift patches) and peak (GFX-205, bool: PeakDressing cliff faces, terraces, stairs, pine clusters and mist), cliff_blocks (GFX-379, int 0-8: the first N crags draw as pack cliff blocks), court_crags (GFX-485, int 0-8: that many extra crags stand along the back edge of the map.landmarks terraces, clear of places, paths and solid landmarks), cloud_sea (GFX-487, int 0-8 like the others but read as a strength: 0 = no pale cloud-sea fade below the clouds landmark, 8 = full, default 8; `_draw_clouds`),
+## cliff_bands (GFX-489, list of up to 4 {x, y, w}: a short cliff face w px long (150-300), top-left at x, y, drawn like a terrace face; see `cliff_band_rects`).
+const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks", "court_crags", "cloud_sea", "cliff_bands"]
+const CLIFF_BAND_MAX := 4
+const CLIFF_BAND_FACE := 30.0
+const CLIFF_BAND_MIN_W := 150.0
+const CLIFF_BAND_MAX_W := 300.0
+
+
+## GFX-489: the cliff-face bands of a `map.high` region as world rects (w x CLIFF_BAND_FACE), in list order.
+static func cliff_band_rects(region: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var high: Variant = region.get("map", {}).get("high", null)
+	if not high is Dictionary or not high.get("cliff_bands", []) is Array:
+		return out
+	for b: Variant in high.get("cliff_bands", []):
+		if b is Dictionary and b.has("x") and b.has("y") and b.has("w"):
+			out.append(Rect2(float(b["x"]), float(b["y"]), float(b["w"]), CLIFF_BAND_FACE))
+	return out
+
+
+## GFX-489: why a `cliff_bands` value is bad, "" when fine: a list of <= CLIFF_BAND_MAX {x, y, w} with numeric fields, w within
+## CLIFF_BAND_MIN_W..CLIFF_BAND_MAX_W, the whole face (plus its shadow strip) inside `bounds`.
+static func cliff_bands_error(value: Variant, bounds: Rect2) -> String:
+	if not value is Array or (value as Array).size() > CLIFF_BAND_MAX:
+		return "must be a list of at most %d bands" % CLIFF_BAND_MAX
+	for b: Variant in value:
+		if not b is Dictionary:
+			return "bands must be {x, y, w} objects"
+		for k in ["x", "y", "w"]:
+			if not (b.get(k, null) is float or b.get(k, null) is int):
+				return "band needs numeric x, y and w"
+		if float(b["w"]) < CLIFF_BAND_MIN_W or float(b["w"]) > CLIFF_BAND_MAX_W:
+			return "band w must be %d-%d" % [int(CLIFF_BAND_MIN_W), int(CLIFF_BAND_MAX_W)]
+		if not bounds.encloses(Rect2(float(b["x"]), float(b["y"]), float(b["w"]), CLIFF_BAND_FACE + 12.0)):
+			return "band must lie inside the map"
+	return ""
+
+
+## GFX-489: the worn paving and lightning scars of a `court: true` terrace top. {flags: [{rect, seed}] gappy stone flags (about
+## 60% of a 40x26 grid with 2 px joints, none across a stair gap), scorches: [{pos, rays: PackedVector2Array of 5-7 tips}] x 3-4,
+## split: Rect2 (one blackened, cracked stone)}. Deterministic from `seed`; everything lies inside `top`.
+static func court_marks(top: Rect2, gaps: Array, seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var flags: Array[Dictionary] = []
+	var y := top.position.y + 6.0
+	var row := 0
+	while y + 24.0 <= top.end.y - 4.0:
+		var x := top.position.x + 10.0 + (14.0 if row % 2 == 1 else 0.0)
+		while x + 36.0 <= top.end.x - 10.0:
+			var w := float(rng.randi_range(30, 40))
+			var fr := Rect2(x, y, w - 2.0, 24.0)
+			var keep := rng.randf() < 0.6
+			var blocked := false
+			for g: Rect2 in gaps:
+				if g.grow(4.0).intersects(fr):
+					blocked = true
+			if keep and not blocked and x + w <= top.end.x - 10.0:
+				flags.append({"rect": fr, "seed": rng.randi()})
+			x += w
+		y += 26.0
+		row += 1
+	var scorches: Array[Dictionary] = []
+	for i in rng.randi_range(3, 4):
+		var c := Vector2(rng.randf_range(top.position.x + 60.0, top.end.x - 60.0), rng.randf_range(top.position.y + 40.0, top.end.y - 24.0))
+		var blocked2 := false
+		for g: Rect2 in gaps:
+			if g.grow(18.0).has_point(c):
+				blocked2 = true
+		if blocked2:
+			continue
+		var rays := PackedVector2Array()
+		for k in rng.randi_range(5, 7):
+			var ang := TAU * float(k) / 6.0 + rng.randf_range(-0.3, 0.3)
+			rays.append(c + Vector2(cos(ang) * rng.randf_range(10.0, 20.0), sin(ang) * rng.randf_range(6.0, 11.0)))
+		scorches.append({"pos": c, "rays": rays})
+	var split := Rect2(top.position.x + top.size.x * rng.randf_range(0.3, 0.7), top.position.y + top.size.y * 0.45, 30.0, 22.0)
+	return {"flags": flags, "scorches": scorches, "split": split}
 const HIGH_CRAG_MAX := 8
 const HIGH_DRIFT_MAX := 12
 const HIGH_PINE_MAX := 8
@@ -2494,6 +2571,11 @@ static func validate(data: GameData) -> PackedStringArray:
 				for key in high:
 					if not key in HIGH_KEYS:
 						errors.append("Region '%s' map.high has unknown key '%s'" % [region["id"], key])
+					elif key == "cliff_bands":
+						var bw: Variant = region["map"].get("size", [1600, 1000])
+						var why := cliff_bands_error(high[key], Rect2(Vector2.ZERO, Vector2(float(bw[0]), float(bw[1]))).grow(-RELIEF_BORDER))
+						if why != "":
+							errors.append("Region '%s' map.high.cliff_bands %s" % [region["id"], why])
 					elif key == "rail" or key == "peak":
 						if not high[key] is bool:
 							errors.append("Region '%s' map.high.%s must be a bool" % [region["id"], key])
@@ -2618,6 +2700,8 @@ static func _validate_terrace(region_id: String, lm: Dictionary) -> PackedString
 	var face_h := float(lm.get("face_h", 32))
 	if face_h < 16.0 or face_h > 96.0 or face_h >= float(lm["size"][1]):
 		errors.append("Region '%s' terrace face_h must be 16-96 and less than its height" % region_id)
+	if lm.has("court") and not lm["court"] is bool:
+		errors.append("Region '%s' terrace court must be a bool" % region_id)  # GFX-489
 	if lm.has("stairs_x"):
 		if not lm["stairs_x"] is Array:
 			errors.append("Region '%s' terrace stairs_x must be a list" % region_id)
