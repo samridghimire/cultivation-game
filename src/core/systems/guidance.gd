@@ -1436,6 +1436,75 @@ static func _remedy_manual(c: CharacterData, data: GameData, region_id: String, 
 	return line
 
 
+## SIM-283: the one line about the biggest qi lever, the main method. (1) a known method that beats the main one and is not
+## set: "Set <Method> as your main method on the Techniques screen (xA.B qi)"; (2) a sect member's treasury method: "Learn
+## <Method> at <sect> treasury (N contribution): xA.B qi"; (3) a rogue's: a faster method manual a merchant in a visited region
+## sells within MAIN_METHOD_BUY_DAYS and the stones cover: "Learn <Method> from <Place>, <Region> (Nd, P stones): xA.B qi".
+## "" before Qi Refining or when nothing beats the main method.
+const MAIN_METHOD_BUY_DAYS := 4
+
+
+static func main_method_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int = -1) -> String:
+	if c.realm_index < 1:
+		return ""
+	var main_id := Techniques.main_method(c, data)
+	var cur := Techniques.method_rate_of(c, data, main_id)
+	var best_id := ""
+	var best_rate := cur
+	for tech_id: String in c.techniques:
+		var def: TechniqueDef = data.techniques.get(tech_id)
+		if def == null or not def.is_method() or tech_id == main_id or Techniques.is_outgrown(c, data, tech_id):
+			continue
+		var rate := Techniques.method_rate_of(c, data, tech_id)
+		if rate > best_rate or (is_equal_approx(rate, best_rate) and best_id != "" and tech_id < best_id):
+			if rate > cur + 0.001:
+				best_id = tech_id
+				best_rate = rate
+	if best_id != "":
+		return "Set %s as your main method on the Techniques screen (x%s qi)" % [data.techniques[best_id].name, String.num(best_rate, 1)]
+	if not c.is_rogue():
+		var offer := sect_method_offer(c, data)
+		if offer.is_empty() or bool(offer.get("held", false)):
+			return ""
+		var sect_name := String(data.sects[c.sect["id"]].name) if data.sects.has(c.sect.get("id", "")) else "sect"
+		return "Learn %s at the %s treasury (%d contribution): x%s qi" % [data.techniques[offer["tech_id"]].name, sect_name, int(offer["cost"]), String.num(float(offer["rate"]), 1)]
+	if region_id == "" or not data.regions.has(region_id):
+		return ""
+	var stones := c.item_count("spirit_stone")
+	var map := _route_day_map(c, data, region_id, MAIN_METHOD_BUY_DAYS)
+	var days_map: Dictionary = map["days"]
+	var best_key: Array = []
+	var best := {}
+	for item_id: String in data.items:
+		var tech_id := Items.manual_technique(data, item_id)
+		if tech_id == "" or c.item_count(item_id) > 0 or not Techniques.is_faster_method(c, data, tech_id) or Items.realm_block(c, data, item_id) != "":
+			continue
+		var rate := Techniques.method_rate_of(c, data, tech_id)
+		for r: String in map["order"]:
+			if not c.visited_regions.has(r) or int(days_map[r]) > MAIN_METHOD_BUY_DAYS:
+				continue
+			for place: Dictionary in data.regions.get(r, {}).get("places", []):
+				if String(place.get("type", "")) != "merchant":
+					continue
+				if c.alignment < int(place.get("min_alignment", -1000000)) or c.alignment > int(place.get("max_alignment", 1000000)):
+					continue
+				if not Items.merchant_sells(data, data.items[item_id], place.get("stock_tags", []), int(place.get("max_price", 0)), today):
+					continue
+				var price := _place_price(c, data, r, item_id, place, _season_in(flags))
+				if price > stones:
+					continue
+				var key: Array = [int(days_map[r]), -rate, price, item_id]
+				if best_key.is_empty() or key < best_key:
+					best_key = key
+					best = {"tech": String(data.techniques[tech_id].name), "place": String(place.get("display_name", "a merchant")), "region": r, "days": int(days_map[r]), "price": price, "rate": rate}
+	if best.is_empty():
+		return ""
+	var where := String(best["place"])
+	if int(best["days"]) > 0:
+		where += ", %s (%dd)" % [Exploration.region_name(data, String(best["region"])), int(best["days"])]
+	return "Learn %s from %s (%d stones): x%s qi" % [best["tech"], where, int(best["price"]), String.num(float(best["rate"]), 1)]
+
+
 static func _yrs_text(years: float) -> String:
 	return "%d" % int(years) if years == floorf(years) else String.num(years, 1)
 
@@ -1564,6 +1633,10 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		out.append(method_offer)
 	if method_ahead != "":
 		out.append(method_ahead)
+	if method_offer == "" and c.realm_index >= 1:  # SIM-283: a known faster method to set, or a rogue's manual to buy
+		var main_line := main_method_hint(c, data, region_id, flags, today)
+		if main_line != "" and not out.has(main_line):
+			out.append(main_line)
 	var art_lag := art_lag_hint(c, data)  # SIM-199: above friend, easy-fight and season lines
 	# SIM-207: only in even weeks; in odd weeks it waits below the season and friend lines (never dropped).
 	var art_lag_later := art_lag != "" and today >= 0 and art_lag_odd_week(today)

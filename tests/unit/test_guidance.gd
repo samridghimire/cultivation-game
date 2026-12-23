@@ -10624,3 +10624,41 @@ func test_goals_second_line_only_when_realm_is_far() -> void:
 	var far := Cultivation.days_to_bottleneck(c, data(), 1.0) > Guidance.REALM_UNLOCK_MIN_DAYS
 	var lines := Guidance.goals(c, data(), {}, null, 1.0, "qingshi_village", 0)
 	assert_eq(lines.size() > 1 and lines[1].begins_with("Learn "), far, str(lines))
+
+## SIM-283: the main-method line.
+func test_main_method_hint_set_known_method() -> void:
+	var d := data()
+	var c := _qr(3, 0)
+	assert_eq(Guidance.main_method_hint(c, d, "qingshi_village", {}), "")  # only the starter method
+	c.techniques["verdant_spring_method"] = {"level": 1, "xp": 0.0}
+	c.main_method = ""
+	var line := Guidance.main_method_hint(c, d, "qingshi_village", {})
+	assert_true(line.begins_with("Set Verdant Spring Method as your main method on the Techniques screen (x"), line)
+	assert_true(Guidance.hints(c, d, 1.0, 30, {}, {}, "qingshi_village", 10).has(line))
+	c.main_method = "verdant_spring_method"
+	assert_eq(Guidance.main_method_hint(c, d, "qingshi_village", {}), "")
+	var mortal := _qr(3, 0)
+	mortal.realm_index = 0
+	mortal.techniques["verdant_spring_method"] = {"level": 1, "xp": 0.0}
+	assert_eq(Guidance.main_method_hint(mortal, d, "qingshi_village", {}), "")
+
+
+func test_main_method_hint_sect_treasury() -> void:
+	var d := data()
+	var c := _method_member(1, 2000, "foundation_establishment_pill")
+	var line := Guidance.main_method_hint(c, d, "qingshi_village", {})
+	assert_true(line.begins_with("Learn Azure Cloud Heart Sutra at the ") and line.contains("treasury (700 contribution): x"), line)
+	assert_eq(Guidance.main_method_hint(_method_member(1, 100, "foundation_establishment_pill"), d, "qingshi_village", {}).contains("Learn"), true)
+
+
+func test_main_method_hint_rogue_shop() -> void:
+	var d := data()
+	var c := _qr(3, 5000)
+	c.main_method = d.starter_method
+	assert_eq(Guidance.main_method_hint(c, d, "fallen_star_market", {}), "")  # region not visited
+	c.visited_regions.append("fallen_star_market")
+	var line := Guidance.main_method_hint(c, d, "fallen_star_market", {})
+	assert_true(line.begins_with("Learn ") and line.contains("Ten Thousand Scrolls Pavilion") and line.contains("stones): x"), line)
+	var poor := _qr(3, 5)
+	poor.visited_regions.append("fallen_star_market")
+	assert_eq(Guidance.main_method_hint(poor, d, "fallen_star_market", {}), "")

@@ -2742,6 +2742,15 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				_follow_practice_hint(gs, c)
 			if body_art:
 				_body_art_month(gs, c, day)
+			# SIM-283: the card says "Set <Method> as your main method": the hints player does it (the switch takes days).
+			if hints_policy and Guidance.main_method_hint(c, gs.data, gs.current_region, gs.world_flags, day).begins_with("Set "):
+				var best_id := ""
+				for tech_id: String in c.techniques:
+					var tdef: TechniqueDef = gs.data.techniques.get(tech_id)
+					if tdef != null and tdef.is_method() and tech_id != Techniques.main_method(c, gs.data) and Techniques.method_rate_of(c, gs.data, tech_id) > maxf(Techniques.method_rate_of(c, gs.data, best_id) if best_id != "" else 0.0, Techniques.method_rate(c, gs.data) + 0.001):
+						best_id = tech_id
+				if best_id != "":
+					gs.set_main_method(best_id)
 			day = gs.get_node("/root/GameClock").total_days
 		if season_hunt and c.alive:
 			_season_roamer_week(gs, c)
