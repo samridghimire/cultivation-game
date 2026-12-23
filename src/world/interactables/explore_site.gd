@@ -8,6 +8,33 @@ extends Interactable
 @export var look := "cave"
 
 
+## WU-796: plate colours: gold while unmet stories remain, dim while resting or when none are left.
+const PLATE_DIM := Color(0.68, 0.68, 0.64)
+var _plate := "quiet"  ## cached plate_state (label_text runs many times per frame in the layout)
+
+
+## WU-796: "new" (unmet stories, open), "resting" (SIM-281 dry counters) or "quiet" (nothing left).
+static func plate_state(unmet: int, rest_left: int) -> String:
+	if rest_left > 0:
+		return "resting"
+	return "new" if unmet > 0 else "quiet"
+
+
+func _refresh() -> void:
+	if GameState.has_session() and GameState.current_region != "":
+		var today := GameClock.total_days
+		_plate = plate_state(_unmet_here(today), _resting_days_left(today))
+	super()
+
+
+func label_text() -> String:
+	return "%s (resting)" % display_name if _plate == "resting" else display_name
+
+
+func label_color() -> Color:
+	return UIStyle.ACCENT if _plate == "new" else PLATE_DIM
+
+
 ## WU-582: the look the menu's picture strip draws (the place's own look).
 func menu_scene_look() -> String:
 	return look if EncounterScene.backdrop_for_look(look) != "" else ""
