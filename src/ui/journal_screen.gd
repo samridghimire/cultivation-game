@@ -581,33 +581,35 @@ const ROW_ICON_PX := 14
 static var _row_icons: Dictionary = {}
 
 
-## WU-786: which kind a Today line is (a key of ROW_ICON_KEYS), by keyword; "" when none fits (the square stays).
+## WU-794: whole-word keyword patterns per row kind, in match order (built once; "beggar" is not "egg").
+const ROW_KIND_WORDS: Array = [
+	["festival", "festival|contest"],
+	["shrine", "shrine"],
+	["incense", "incense"],
+	["coop", "coop|hens?|eggs?"],
+	["duty", "duty|sect task|mission"],
+	["lecture", "lecture|teaches|lesson"],
+	["letter", "letter|has something to show"],
+	["gift", "birthday|gift"],
+	["hunt", "tracks|great beast|hunt|bait"],
+	["shop", "market|wanted|is open|stall"],
+	["fish", "fish"],
+	["forage", "herb|forage|by the path"],
+]
+static var _row_kind_rx: Array = []
+
+
+## WU-786: which kind a Today line is (a key of ROW_ICON_KEYS), by whole-word keyword; "" when none fits (the square stays).
 static func row_kind(line: String) -> String:
+	if _row_kind_rx.is_empty():
+		for pair: Array in ROW_KIND_WORDS:
+			var rx := RegEx.new()
+			rx.compile("\\b(?:%s)\\b" % String(pair[1]))
+			_row_kind_rx.append([pair[0], rx])
 	var t := line.to_lower()
-	if t.contains("festival") or t.contains("contest"):
-		return "festival"
-	if t.contains("shrine"):
-		return "shrine"
-	if t.contains("incense"):
-		return "incense"
-	if t.contains("coop") or t.contains("hens") or t.contains("egg"):
-		return "coop"
-	if t.contains("duty") or t.contains("sect task") or t.contains("mission"):
-		return "duty"
-	if t.contains("lecture") or t.contains("teaches") or t.contains("lesson"):
-		return "lecture"
-	if t.contains("letter") or t.contains("has something to show"):
-		return "letter"
-	if t.contains("birthday") or t.contains("gift"):
-		return "gift"
-	if t.contains("tracks") or t.contains("great beast") or t.contains("walks") or t.contains("hunt") or t.contains("bait"):
-		return "hunt"
-	if t.contains("market") or t.contains("wants") or t.contains("wanted") or t.contains("is open") or t.contains("stall"):
-		return "shop"
-	if t.contains("fish"):
-		return "fish"
-	if t.contains("herb") or t.contains("forage") or t.contains("by the path"):
-		return "forage"
+	for pair: Array in _row_kind_rx:
+		if (pair[1] as RegEx).search(t) != null:
+			return String(pair[0])
 	return ""
 
 

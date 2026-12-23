@@ -398,7 +398,7 @@ static func chip_pos(a: Vector2, b: Vector2, boxes: Array[Rect2], taken: Array[R
 	var dir := (b - a).normalized()
 	var normal := Vector2(-dir.y, dir.x)
 	# WU-728: stay on the road if a clear spot exists there; otherwise slide the chip sideways, nearest offset first.
-	for offset: float in [0.0, 14.0, -14.0, 28.0, -28.0, 42.0, -42.0]:
+	for offset: float in [0.0, 14.0, -14.0, 28.0, -28.0, 42.0, -42.0, 56.0, -56.0, 70.0, -70.0, 84.0, -84.0]:  # WU-794: reach past a crowded short road
 		for i in 17:  # every 0.05 along the road
 			var c := a.lerp(b, 0.1 + 0.05 * i) + normal * offset
 			var rect := Rect2(c - size / 2.0, size)

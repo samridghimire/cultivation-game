@@ -145,7 +145,7 @@ func test_mark_bbcode_colours_the_bullet() -> void:  # GFX-197
 
 
 ## WU-728: on the shipped map no day chip touches a region box (name + glyph row) or another chip.
-func test_shipped_map_chips_clear_labels_and_each_other() -> void:
+func test_shipped_map_chips_clear_labels_and_each_other() -> void:  # WU-794: plates grown by 4 px too
 	var d := data()
 	var font := ThemeDB.fallback_font
 	var positions := {}
@@ -156,6 +156,9 @@ func test_shipped_map_chips_clear_labels_and_each_other() -> void:
 		rects[id] = WorldMapScreen.node_rect("* " + Exploration.region_name(d, id), c, font, 14)
 	var chips := WorldMapScreen.chip_layout(d, positions, rects, {}, font, 0.0)
 	assert_true(chips.size() >= 5)
+	for c in chips:
+		for id: String in rects:
+			assert_false((rects[id] as Rect2).grow(2.0).intersects(c["rect"]), "%s>%s chip on the plate of %s" % [c["a"], c["b"], id])
 	for i in chips.size():
 		var r: Rect2 = chips[i]["rect"]
 		for id: String in rects:

@@ -27,6 +27,11 @@ func test_row_icons_resolve() -> void:
 	assert_eq(JournalScreen.row_kind("Mei Lan has something to show you (find them at X)."), "letter")
 	assert_eq(JournalScreen.row_kind("The hens are fed"), "coop")
 	assert_eq(JournalScreen.row_kind("Nothing special"), "")
+	# WU-794: whole words only
+	assert_eq(JournalScreen.row_kind("A beggar sits by the gate"), "")
+	assert_eq(JournalScreen.row_kind("Hen's Egg by the coop"), "coop")
+	assert_eq(JournalScreen.row_kind("Old Wu walks to the well"), "")
+	assert_eq(JournalScreen.row_kind("Someone wants a word"), "")
 
 
 func _screen() -> JournalScreen:
