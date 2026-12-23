@@ -1315,8 +1315,15 @@ func test_peak_rocks_clear_of_places() -> void:
 	for rid in ["azure_peak", "myriad_peaks_ridge"]:
 		var region: Dictionary = gs.data.regions[rid]
 		var blockers := Scenery.tree_blockers(region)
+		var terraces: Array[Rect2] = []
+		for lm: Dictionary in region["map"]["landmarks"]:
+			if lm["kind"] == "terrace":
+				var tsz := Vector2(lm["size"][0], lm["size"][1])
+				terraces.append(Rect2(Vector2(lm["pos"][0], lm["pos"][1]) - tsz / 2.0, tsz))
 		for m in Scenery.rock_rects(region, Vector2(63, 47), Vector2(29, 27), 2):
 			for b in blockers:
+				if b in terraces:  # GFX-485: court crags stand on a terrace
+					continue
 				assert_false(m.intersects(b), "%s rock %s over %s" % [rid, m, b])
 	assert_true(Sprites.texture("place_ridge") != null and Sprites.texture("place_ridge_alt") != null, "ridge keys")
 

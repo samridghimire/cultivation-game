@@ -2189,8 +2189,8 @@ static func _road_rect(path_rect: Rect2, along_x: bool, along: float, across: fl
 
 
 ## GFX-113: map.high (a sect on a mountain): rail (bool: a carved rail round the sect hall court), wisps (int 0-8 drifting cloud wisps)
-## lean_pines (int 0-8 pines leaning out over the top cliffs), crags (GFX-123, int 0-8 rock outcrops) drifts (int 0-12 snow drift patches) and peak (GFX-205, bool: PeakDressing cliff faces, terraces, stairs, pine clusters and mist), cliff_blocks (GFX-379, int 0-8: the first N crags draw as pack cliff blocks).
-const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks"]
+## lean_pines (int 0-8 pines leaning out over the top cliffs), crags (GFX-123, int 0-8 rock outcrops) drifts (int 0-12 snow drift patches) and peak (GFX-205, bool: PeakDressing cliff faces, terraces, stairs, pine clusters and mist), cliff_blocks (GFX-379, int 0-8: the first N crags draw as pack cliff blocks), court_crags (GFX-485, int 0-8: that many extra crags stand along the back edge of the map.landmarks terraces, clear of places, paths and solid landmarks).
+const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks", "court_crags"]
 const HIGH_CRAG_MAX := 8
 const HIGH_DRIFT_MAX := 12
 const HIGH_PINE_MAX := 8
@@ -2248,7 +2248,8 @@ static func high_crags(region: Dictionary) -> Array[Dictionary]:
 		return out
 	var crags := clampi(int(high.get("crags", 0)), 0, HIGH_CRAG_MAX)
 	var drifts := clampi(int(high.get("drifts", 0)), 0, HIGH_DRIFT_MAX)
-	if crags + drifts == 0:
+	var court := clampi(int(high.get("court_crags", 0)), 0, HIGH_CRAG_MAX)
+	if crags + drifts + court == 0:
 		return out
 	var size_arr: Array = map.get("size", [1600, 1000])
 	var bounds := Rect2(Vector2.ZERO, Vector2(float(size_arr[0]), float(size_arr[1]))).grow(-RELIEF_BORDER)
@@ -2262,6 +2263,8 @@ static func high_crags(region: Dictionary) -> Array[Dictionary]:
 		var sz: Array = p.get("size", [64, 64])
 		var psize := Vector2(float(sz[0]), float(sz[1]))
 		forbid.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - psize / 2.0, psize).grow(RELIEF_PLACE_GAP))
+	var forbid_court: Array[Rect2] = forbid.duplicate()  # GFX-485: court crags may stand on a terrace
+	forbid_court.append_array(landmark_rects(region, false, true))
 	forbid.append_array(landmark_rects(region))
 	var points: Array[Vector3] = []
 	if region.has("spawn"):
@@ -2286,6 +2289,22 @@ static func high_crags(region: Dictionary) -> Array[Dictionary]:
 		var it := _relief_try(r, "drift", rng, bounds, forbid, points, taken)
 		if not it.is_empty():
 			out.append(it)
+	if court > 0:  # GFX-485: crags along the back edge of each terrace, own rng so other layouts keep their seeds
+		var crng := RandomNumberGenerator.new()
+		crng.seed = hash(String(region.get("id", "")) + "|court_crags")
+		var strips: Array[Rect2] = []
+		for lm: Dictionary in map.get("landmarks", []):
+			if String(lm.get("kind", "")) == "terrace":
+				var lsz: Array = lm["size"]
+				var top := Rect2(Vector2(float(lm["pos"][0]) - float(lsz[0]) / 2.0, float(lm["pos"][1]) - float(lsz[1]) / 2.0), Vector2(float(lsz[0]), float(lsz[1])))
+				strips.append(Rect2(top.position, Vector2(top.size.x, minf(top.size.y, 60.0))).intersection(bounds))
+		for i in court:
+			if strips.is_empty():
+				break
+			var r := Rect2(0, 0, crng.randf_range(60.0, 110.0), crng.randf_range(38.0, 52.0))
+			var it := _relief_try(r, "crag", crng, strips[i % strips.size()], forbid_court, points, taken)
+			if not it.is_empty():
+				out.append(it)
 	return out
 
 
@@ -2481,7 +2500,7 @@ static func validate(data: GameData) -> PackedStringArray:
 						match key:
 							"wisps":
 								cap = HIGH_WISP_MAX
-							"crags", "cliff_blocks":
+							"crags", "cliff_blocks", "court_crags":
 								cap = HIGH_CRAG_MAX
 							"drifts":
 								cap = HIGH_DRIFT_MAX

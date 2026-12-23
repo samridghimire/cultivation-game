@@ -81,11 +81,11 @@ func test_high_crags_clear_deterministic_and_capped() -> void:
 			for pl: Dictionary in region["places"]:
 				var sz := Vector2(pl["size"][0], pl["size"][1])
 				assert_false(Rect2(Vector2(pl["pos"][0], pl["pos"][1]) - sz / 2.0, sz).intersects(r), "place")
-			for lm in Scenery.landmark_rects(region):
+			for lm in Scenery.landmark_rects(region, false, true):  # GFX-485: court crags stand on terraces
 				assert_false(lm.intersects(r), "landmark")
 			for rl in relief:
 				assert_false((rl["rect"] as Rect2).intersects(r), "relief")
-		assert_true(crags <= int(cfg.get("crags", 0)))
+		assert_true(crags <= int(cfg.get("crags", 0)) + int(cfg.get("court_crags", 0)))
 		assert_true(drifts <= int(cfg.get("drifts", 0)))
 		assert_true(crags >= 1, id + " has crags")
 	var r2 := _region()
@@ -196,3 +196,23 @@ func test_terrace_decor_keeps_clear() -> void:
 				assert_false(a.intersects(d["rect"]), "decor off places")
 		assert_eq(Scenery.terrace_decor(top, gaps, avoid).size(), decor.size(), "deterministic")
 	assert_true(total >= 3, "some decor drawn")
+
+
+func test_court_crags_stand_on_the_terrace_back_edge() -> void:  # GFX-485
+	var data := GameData.load_from_dir()
+	var region: Dictionary = data.regions["myriad_peaks_ridge"]
+	assert_eq(int(region["map"]["high"]["court_crags"]), 3)
+	var terraces: Array[Rect2] = []
+	for lm: Dictionary in region["map"]["landmarks"]:
+		if lm["kind"] == "terrace":
+			var sz := Vector2(lm["size"][0], lm["size"][1])
+			terraces.append(Rect2(Vector2(lm["pos"][0], lm["pos"][1]) - sz / 2.0, sz))
+	var on_court := 0
+	for it: Dictionary in Scenery.high_crags(region):
+		for t in terraces:
+			if t.encloses(it["rect"]):
+				on_court += 1
+				assert_true((it["rect"] as Rect2).position.y <= t.position.y + 60.0, "back edge")
+	assert_true(on_court >= 1, "at least one crag on the court")
+	region["map"]["high"]["court_crags"] = 9
+	assert_true(Scenery.validate(data).size() > 0, "court_crags above the cap is rejected")
