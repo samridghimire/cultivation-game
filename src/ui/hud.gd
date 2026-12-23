@@ -3456,6 +3456,45 @@ static func fade_targets(panel_rects: Dictionary, player_rect: Rect2) -> Array[S
 	return out
 
 
+const COVER_BOTTOM_MARGIN := 60.0  ## World.CAMERA_MARGIN_BOTTOM
+const COVER_PLATE_H := 30.0  ## the name plate drawn above a place
+
+
+## WU-789: approximate HUD panel rects at a given view size (screen px): status card, Next steps card, log card, key bar.
+static func panel_rects_for(view: Vector2) -> Dictionary:
+	return {
+		"status": Rect2(16, 16, 340, 200),
+		"guide": Rect2(view.x - 356.0, 16, 340, 190),
+		"log": Rect2(16, view.y - 120.0, 400, 104),
+		"key_bar": Rect2(view.x - 640.0, view.y - 34.0, 624, 26),
+	}
+
+
+## WU-789: display names of places that a HUD panel covers by more than 20% of the place's rect (plus the plate band above it)
+## when a player stands at the place: the camera follows the player, clamped to the map (`view` = visible world size,
+## panel_rects in screen px = world px at zoom 1).
+static func covered_places(region: Dictionary, view: Vector2, panel_rects: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var map: Dictionary = region.get("map", {})
+	var msz := Vector2(1600, 1000)
+	if map.has("size"):
+		msz = Vector2(float(map["size"][0]), float(map["size"][1]))
+	var max_cam := Vector2(maxf(msz.x - view.x, 0.0), maxf(msz.y + COVER_BOTTOM_MARGIN - view.y, 0.0))
+	for p: Dictionary in region.get("places", []):
+		var sz := Vector2(64, 64)
+		if p.has("size"):
+			sz = Vector2(float(p["size"][0]), float(p["size"][1]))
+		var pos := Vector2(float(p["pos"][0]), float(p["pos"][1]))
+		var cam := (pos - view / 2.0).clamp(Vector2.ZERO, max_cam)
+		var rect := Rect2(pos - sz / 2.0 - cam - Vector2(0, COVER_PLATE_H), sz + Vector2(0, COVER_PLATE_H))
+		for key: String in panel_rects:
+			var ov := rect.intersection(panel_rects[key] as Rect2)
+			if ov.size.x * ov.size.y > 0.2 * rect.size.x * rect.size.y:
+				out.append(str(p.get("display_name", p.get("type", "?"))))
+				break
+	return out
+
+
 ## Target alphas (status, log, guide). Always 1 while a modal is open or no player is in the world.
 func _compute_fade_targets() -> Vector3:
 	if _status_panel == null or _log_panel == null or not is_inside_tree() or not _status_panel.visible:
