@@ -208,6 +208,8 @@ static var trace_first_win := false
 static var trace_breakthrough := false
 static var trace_work := false  # SIM-248: print each sect mission taken (day, id, days it took, contribution) so a long grind can be traced
 static var trace_work_counts: Dictionary = {}
+static var trace_spar := false  # SIM-296: log each training spar (day, partner, contest odds before/after, favor gained)
+static var trace_spar_rows: Array[Dictionary] = []
 static var trace_line := ""  # the hint line _act_on_hint is acting on (SIM-248 trace)
 ## SIM-243: --patient-breakthrough: at the Foundation gate with odds under 40 in 100 and no pill, the hints player keeps
 ## earning (and buys the pill via the pill line) instead of attempting; it attempts at 40+, with a pill, or after 240 days.
@@ -3449,6 +3451,12 @@ static func training_mission_name(line: String) -> String:
 	return rest.substr(0, at) if at > 0 else ""
 
 
+## SIM-296: the worst contest round's win chance for the player now (0 when the sect has no contest foes).
+static func _contest_odds(gs: Node, c: CharacterData, day: int) -> float:
+	var worst := Guidance._worst_contest_round(c, gs.data, maxi(day, 0), gs.npcs)
+	return float(worst.get("odds", 0.0))
+
+
 ## "Spar with <Name> here to train for the contest" (or its cut form) -> "<Name>", else "".
 static func training_spar_name(line: String) -> String:
 	line = after_clause(line)
@@ -4392,8 +4400,12 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		for npc_id: String in gs.npcs:
 			var partner: CharacterData = gs.npcs[npc_id]
 			if partner.name == spar_name and gs.check_spar(npc_id) == "":
+				var odds_before := _contest_odds(gs, c, day) if trace_spar else 0.0
+				var favor_before := int(gs.npc_favor.get(npc_id, 0))
 				gs.spar_with(npc_id)
 				spar_log["bouts"] += 1
+				if trace_spar:
+					trace_spar_rows.append({"day": day, "partner": spar_name, "before": odds_before, "after": _contest_odds(gs, c, day), "favor": int(gs.npc_favor.get(npc_id, 0)) - favor_before})
 				return "spar"
 		return ""
 	var train_at := training_meditate_target(line)

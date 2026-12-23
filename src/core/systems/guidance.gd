@@ -2114,6 +2114,9 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 ## toward a treasury item the contribution cannot yet buy, else a spar here, else a better qi spot. "" for rogues, members
 ## whose next rank is not by contest, a contest 30 days away or less (the odds lines take over), or when nothing applies.
 const CONTEST_TRAINING_MIN_DAYS := 30
+## SIM-296: a training spar moves no contest odds (it only practises techniques, --trace-spar: 0 gained in 86 of 86 spars),
+## so the card offers one with the same partner at most once a month instead of every week the cooldown allows.
+const CONTEST_SPAR_GAP_DAYS := 28
 
 static func contest_training_hint(c: CharacterData, data: GameData, today: int, flags: Dictionary = {}, region_id: String = "", people: Dictionary = {}, favor: Dictionary = {}) -> String:
 	if c.is_rogue() or not data.sects.has(String(c.sect["id"])) or not Sects.next_by_contest(c, data):
@@ -2128,9 +2131,9 @@ static func contest_training_hint(c: CharacterData, data: GameData, today: int, 
 		var m: Dictionary = data.sect_missions[best]
 		return "Sect mission: %s (+%d contribution toward %s)" % [String(m.get("name", best)), int(m.get("contribution", 0)), String(data.items[goal_item].get("name", goal_item))]
 	# 2. A spar with someone here.
-	var partner := _region_people(c, data, people, favor, region_id, today, "spar", flags)
-	if not partner.is_empty():
-		return "Spar with %s here to train for the contest" % partner[0].name
+	for npc in _region_people(c, data, people, favor, region_id, today, "spar", flags):
+		if today - int(c.npc_action_days.get("spar:" + npc.id, -CONTEST_SPAR_GAP_DAYS)) >= CONTEST_SPAR_GAP_DAYS:
+			return "Spar with %s here to train for the contest" % npc.name
 	# 3. A better place to cultivate.
 	if region_id != "":
 		var here := best_qi_in_region(c, data, region_id, flags)

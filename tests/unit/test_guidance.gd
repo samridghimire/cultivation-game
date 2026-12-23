@@ -9560,6 +9560,23 @@ func test_contest_training_spar_partner_here() -> void:
 	var favor := {rival.id: 20}
 	assert_eq(Guidance.contest_training_hint(c, d, day, {}, "qingshi_village", people, favor), "Spar with %s here to train for the contest" % rival.name)
 
+## SIM-296: a training spar is offered at most once a month per partner; the cooldown alone allowed it every week.
+func test_contest_training_spar_is_monthly_not_weekly() -> void:
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 600)
+	var day := _training_day(d)
+	var people := {}
+	var rival := Rivals.spawn(c, people, d, seeded_rng(), "qingshi_village")
+	rival.realm_index = 1
+	rival.stage = 0
+	var favor := {rival.id: 20}
+	var line := "Spar with %s here to train for the contest" % rival.name
+	c.npc_action_days["spar:" + rival.id] = day - 10  # past the 7-day cooldown, inside the monthly gap
+	assert_eq(Mentorship.check_spar(c, rival, 20, d, day, {}), "", "the spar itself is allowed")
+	assert_true(Guidance.contest_training_hint(c, d, day, {}, "qingshi_village", people, favor) != line, "not again this month")
+	c.npc_action_days["spar:" + rival.id] = day - Guidance.CONTEST_SPAR_GAP_DAYS
+	assert_eq(Guidance.contest_training_hint(c, d, day, {}, "qingshi_village", people, favor), line, "offered again after the gap")
+
 ## SIM-131: a contest the player cannot win (odds < 10 in 100, below the foes' stage) says what the foes are and the fastest qi source.
 func test_contest_reach_clause_when_out_of_reach() -> void:
 	var d := GameData.load_from_dir()

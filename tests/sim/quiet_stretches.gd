@@ -54,6 +54,7 @@ func _run() -> void:
 	args_trace_encounters = args.has("--trace-encounters")
 	args_trace_explore = args.has("--trace-explore")
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
+	FirstHour.trace_spar = args.has("--trace-spar")  # SIM-296: per seed, the training spars taken (odds before/after, favor)
 	FirstHour.trace_work = args.has("--trace-work")  # SIM-248: per seed, the sect missions taken (count, days, contribution)
 	FirstHour.patient_breakthrough = args.has("--patient-breakthrough")  # SIM-243
 	FirstHour.record_weeks = args.has("--weeks")  # GUIDE-280: print the hint lines and action of each week of the longest stretch
@@ -353,6 +354,8 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 				if picked >= 0 and (def["choices"][picked].get("requires", {}) as Dictionary).has("min_profession"):
 					crafted_c += 1
 			print("  craft happenings met, seed %d (%d of %d, %d via the craft choice): %s" % [s, met_c.size(), CRAFT_IDS.size(), crafted_c, ", ".join(met_c)])
+		if FirstHour.trace_spar:
+			_print_spar_trace(s)
 		if FirstHour.trace_work:
 			print("  work trace seed %d: %s" % [s, JSON.stringify(FirstHour.trace_work_counts)])
 			FirstHour.trace_work_counts.clear()
@@ -481,3 +484,24 @@ static func _kinds_between(out: Dictionary, start_day: int, end_day: int) -> Str
 			for k: String in out["kind_sets"][m]:
 				seen[k] = true
 	return ",".join(seen.keys())
+
+
+## SIM-296: one line per seed: training spars, odds gained in total and by the 1st/5th/10th spar of a month, favor gained.
+func _print_spar_trace(seed_value: int) -> void:
+	var rows := FirstHour.trace_spar_rows
+	var gained := 0.0
+	var favor := 0
+	var by_nth := {1: 0.0, 5: 0.0, 10: 0.0}
+	var month_key := -1
+	var nth := 0
+	for r: Dictionary in rows:
+		var m := int(r["day"]) / 30
+		nth = nth + 1 if m == month_key else 1
+		month_key = m
+		var g := float(r["after"]) - float(r["before"])
+		gained += g
+		favor += int(r["favor"])
+		if by_nth.has(nth):
+			by_nth[nth] = float(by_nth[nth]) + g
+	print("  spar trace seed %d: %d spars, odds gained %.4f (1st-of-month %.4f, 5th %.4f, 10th %.4f), favor +%d, days %s" % [seed_value, rows.size(), gained, by_nth[1], by_nth[5], by_nth[10], favor, ",".join(rows.map(func(r: Dictionary) -> String: return str(r["day"])))])
+	FirstHour.trace_spar_rows.clear()
