@@ -1661,7 +1661,7 @@ func _validate_own_lines(lines: Variant, label: String, required: bool) -> void:
 				load_errors.append("%s.%s entries must be strings of 1-140 chars" % [label, k])
 
 
-## SECT-032: a sect's optional `welcome` {line, items}: non-empty line <= 160 chars, 1-2 known items of 1-5 each, worth <= 60 stones.
+## SECT-032: a sect's optional `welcome` {line, items}: non-empty line <= 160 chars, 1-3 known items of 1-5 each, worth <= 60 stones.
 func _validate_welcome(def: SectDef) -> void:
 	if def.welcome.is_empty():
 		return
@@ -1669,8 +1669,8 @@ func _validate_welcome(def: SectDef) -> void:
 	if line == "" or line.length() > 160:
 		load_errors.append("Sect '%s' welcome line must be 1-160 characters" % def.id)
 	var items: Dictionary = def.welcome.get("items", {})
-	if items.size() > 2:
-		load_errors.append("Sect '%s' welcome has more than 2 item kinds" % def.id)
+	if items.size() > 3:
+		load_errors.append("Sect '%s' welcome has more than 3 item kinds" % def.id)
 	var value := 0
 	for item_id: String in items:
 		if not self.items.has(item_id):

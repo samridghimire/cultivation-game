@@ -119,3 +119,41 @@ func test_lecture_row_and_report_first() -> void:
 	assert_true(found)
 	var hints := Guidance.hints(c, d, 1.0, 10, {}, {}, "qingshi_village", 3)
 	assert_true(hints.size() > 0 and String(hints[0]).begins_with("Report at the"), str(hints))
+
+
+## C-555: each sect's welcome includes a grade-1 weapon; the validator allows 3 kinds, not 4 or 61 stones.
+func test_welcome_weapons_and_validator_limits() -> void:
+	var d := data()
+	var want := {"azure_cloud_sect": "wooden_practice_sword", "blood_lotus_sect": "fang_hunting_knife", "myriad_treasure_pavilion": "ma_skinning_knife"}
+	for sid: String in want:
+		assert_true(d.sects.has(sid), sid)
+		var items: Dictionary = d.sects[sid].welcome.get("items", {})
+		assert_true(items.has(want[sid]), "%s welcome holds %s" % [sid, want[sid]])
+		assert_true(items.size() <= 3)
+	var def := SectDef.new()
+	def.id = "t"
+	var v := GameData.new()
+	v.items = d.items
+	def.welcome = {"line": "Hi", "items": {"qi_gathering_pill": 1, "burn_salve": 1, "talisman_paper": 1}}
+	v._validate_welcome(def)
+	assert_eq(v.load_errors.size(), 0, str(v.load_errors))
+	def.welcome = {"line": "Hi", "items": {"qi_gathering_pill": 1, "burn_salve": 1, "talisman_paper": 1, "wooden_practice_sword": 1}}
+	v._validate_welcome(def)
+	assert_true(str(v.load_errors).contains("more than 3"), str(v.load_errors))
+	v.load_errors.clear()
+	def.welcome = {"line": "Hi", "items": {"wooden_practice_sword": 3}}
+	v._validate_welcome(def)
+	assert_true(str(v.load_errors).contains("max 60"), str(v.load_errors))
+
+
+## C-555: a freshly reported Azure disciple is told to equip the practice sword.
+func test_reported_azure_disciple_gets_equip_hint() -> void:
+	var c := _start()
+	var gs := _gs()
+	c.realm_index = 1
+	c.equipment = {}
+	gs.join_sect("azure_cloud_sect")
+	gs.current_region = "azure_peak"
+	gs.report_to_sect()
+	assert_eq(c.item_count("wooden_practice_sword"), 1)
+	assert_true(Guidance.equip_hint(c, gs.data).begins_with("Equip the Wooden Practice Sword"), Guidance.equip_hint(c, gs.data))
