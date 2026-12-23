@@ -3556,6 +3556,32 @@ static func stream_width(along: float, seed: int, spans: Array[Vector2]) -> floa
 	return lerpf(30.0, 31.0 + sin(TAU * along / wave + phase) * 7.0, ease_in)
 
 
+## WU-787: the stretches (coordinate along the stream) where the bed is hidden under a terrace or the cloud band, so
+## banks and flow dashes are not drawn over it. Terraces/clouds whose rect crosses the stream's own rect.
+static func stream_hidden(region: Dictionary, lm: Dictionary) -> Array[Vector2]:
+	var size := Vector2(float(lm["size"][0]), float(lm["size"][1]))
+	var r := Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - size / 2.0, size)
+	var horizontal := size.x >= size.y
+	var out: Array[Vector2] = []
+	for o: Dictionary in region.get("map", {}).get("landmarks", []):
+		var kind := String(o.get("kind", ""))
+		if kind != "terrace" and kind != "clouds":
+			continue
+		var osz := Vector2(float(o["size"][0]), float(o["size"][1]))
+		var orect := Rect2(Vector2(float(o["pos"][0]), float(o["pos"][1])) - osz / 2.0, osz)
+		if orect.intersects(r.grow(STREAM_AMP)):
+			out.append(Vector2(orect.position.x, orect.end.x) if horizontal else Vector2(orect.position.y, orect.end.y))
+	return out
+
+
+## True when `along` lies inside one of the `hidden` stretches.
+static func stream_is_hidden(along: float, hidden: Array[Vector2]) -> bool:
+	for h in hidden:
+		if along >= h.x and along <= h.y:
+			return true
+	return false
+
+
 ## GFX-135/178: the stretches along a stream landmark's axis where a path crosses it, or where a place, abode, jetty,
 ## other landmark, NPC spot, spawn or the arrival point lies within STREAM_AMP + 16 px of the axis (for stream_offset).
 static func stream_spans(region: Dictionary, lm: Dictionary) -> Array[Vector2]:

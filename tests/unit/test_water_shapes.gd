@@ -166,3 +166,22 @@ func test_places_use_blob_bases_and_platform_not_rect() -> void:
 		if is_zero_approx(q.x - court.position.x) or is_zero_approx(q.x - court.end.x) or is_zero_approx(q.y - court.position.y) or is_zero_approx(q.y - court.end.y):
 			on_rect += 1
 	assert_true(on_rect < o.size() / 2, "platform outline is no rectangle")
+
+
+## WU-787: Azure Peak's banks and flow are not drawn over the terrace / cloud band the stream runs under.
+func test_stream_hidden_under_terrace_and_clouds() -> void:
+	var region: Dictionary = data().regions["azure_peak"]
+	var lm: Dictionary = {}
+	for l: Dictionary in region["map"]["landmarks"]:
+		if l["kind"] == "stream":
+			lm = l
+	var hidden := Scenery.stream_hidden(region, lm)
+	assert_true(not hidden.is_empty(), "Azure Peak's stream passes under a terrace")
+	assert_true(Scenery.stream_is_hidden(200.0, hidden), "mid terrace is hidden")
+	assert_true(not Scenery.stream_is_hidden(500.0, hidden), "the bridge stretch is visible")
+	assert_true(not Scenery.stream_is_hidden(800.0, hidden), "the meander below the bridge is visible")
+	# Misty Forest has no terrace: nothing hidden, its banks are unchanged.
+	var forest: Dictionary = data().regions["misty_forest"]
+	for l: Dictionary in forest["map"]["landmarks"]:
+		if l["kind"] == "stream":
+			assert_eq(Scenery.stream_hidden(forest, l).size(), 0, "misty forest stream unclipped")

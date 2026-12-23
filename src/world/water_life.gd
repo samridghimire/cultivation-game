@@ -73,7 +73,7 @@ func setup(region: Dictionary, rain: bool, frozen: bool, reduce_motion: bool, se
 			"stream":
 				if not frozen:
 					_streams.append(rect)
-					_stream_shapes.append({"seed": hash(str(lm["pos"])), "spans": Scenery.stream_spans(region, lm)})
+					_stream_shapes.append({"seed": hash(str(lm["pos"])), "spans": Scenery.stream_spans(region, lm), "hidden": Scenery.stream_hidden(region, lm)})
 			"pond":
 				if not frozen:
 					_ponds.append(rect)
@@ -204,16 +204,29 @@ func _draw_stream_banks(s: Rect2, shape: Dictionary) -> void:
 	var spans: Array[Vector2] = []
 	for sp in shape["spans"]:
 		spans.append(sp)
+	var hidden: Array[Vector2] = []
+	for h in shape.get("hidden", []):
+		hidden.append(h)
 	var lo := PackedVector2Array()
 	var hi := PackedVector2Array()
 	var a := 0.0
 	while a <= length + 0.01:
 		var world_a := (s.position.x if horizontal else s.position.y) + a
+		if Scenery.stream_is_hidden(world_a, hidden):  # WU-787: hidden under a terrace or the cloud band
+			_flush_banks(lo, hi, bank)
+			lo = PackedVector2Array()
+			hi = PackedVector2Array()
+			a += 4.0
+			continue
 		var c := mid + Scenery.stream_offset(world_a, int(shape["seed"]), spans)
 		var half := Scenery.stream_width(world_a, int(shape["seed"]), spans) / 2.0
 		lo.append(Vector2(world_a, c - half + 1.0) if horizontal else Vector2(c - half + 1.0, world_a))
 		hi.append(Vector2(world_a, c + half - 1.0) if horizontal else Vector2(c + half - 1.0, world_a))
 		a += 4.0
+	_flush_banks(lo, hi, bank)
+
+
+func _flush_banks(lo: PackedVector2Array, hi: PackedVector2Array, bank: Color) -> void:
 	if lo.size() >= 2:
 		draw_polyline(lo, bank, 2.0)
 		draw_polyline(hi, bank, 2.0)
@@ -226,6 +239,9 @@ func _draw_flow(s: Rect2, col: Color, shape: Dictionary) -> void:
 	var spans: Array[Vector2] = []
 	for sp in shape["spans"]:
 		spans.append(sp)
+	var hidden: Array[Vector2] = []
+	for h in shape.get("hidden", []):
+		hidden.append(h)
 	var base := s.position.x if horizontal else s.position.y
 	var n := 0
 	for lane in 4:
@@ -237,6 +253,9 @@ func _draw_flow(s: Rect2, col: Color, shape: Dictionary) -> void:
 			var b := minf(pos + DASH_LEN, length)
 			if b > a:
 				var wa := base + (a + b) / 2.0
+				if Scenery.stream_is_hidden(wa, hidden):
+					pos += DASH_LEN + DASH_GAP
+					continue
 				var c := mid + Scenery.stream_offset(wa, int(shape["seed"]), spans) + frac * (Scenery.stream_width(wa, int(shape["seed"]), spans) - 6.0)
 				var seg := Rect2(base + a, c, b - a, 1.0) if horizontal else Rect2(c, base + a, 1.0, b - a)
 				if not _on_path(seg):
