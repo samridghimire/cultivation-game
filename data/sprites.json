@@ -215,6 +215,7 @@
 		"place_secret_realm_gate": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [192, 127, 82, 50], "pack": "ninja_adventure"},
 		"place_secret_realm_pavilion": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [128, 163, 47, 43], "pack": "ninja_adventure"},
 		"place_ridge": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [273, 226, 63, 47], "pack": "ninja_adventure"},
+		"place_ridge_azure_peak": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [257, 83, 61, 44], "pack": "ninja_adventure"},
 		"place_ridge_alt": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [258, 132, 29, 27], "pack": "ninja_adventure"},
 		"cliff_wall": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetRelief.png", "region": [72, 12, 32, 24], "pack": "ninja_adventure"},
 		"cliff_block": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetRelief.png", "region": [66, 0, 44, 48], "pack": "ninja_adventure"},

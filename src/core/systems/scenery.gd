@@ -753,7 +753,7 @@ static func filter_label_decor(region: Dictionary, decor: Array[Dictionary]) -> 
 
 
 ## GFX-322: the rects a pack tree must keep its trunk and lower crown off (places, landmarks, paths; exits are places).
-static func tree_blockers(region: Dictionary, skip_groves: bool = false) -> Array[Rect2]:
+static func tree_blockers(region: Dictionary, skip_groves: bool = false, skip_terraces: bool = false) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for r in region.get("map", {}).get("paths", []):
 		out.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])))
@@ -767,6 +767,8 @@ static func tree_blockers(region: Dictionary, skip_groves: bool = false) -> Arra
 	for i in rects.size():
 		if skip_groves and String(lms[i].get("kind", "")) == "pine":
 			continue
+		if skip_terraces and String(lms[i].get("kind", "")) == "terrace":
+			continue  # GFX-487: a grove may stand on a plateau (a terrace is decoration)
 		out.append(rects[i])
 	return out
 
@@ -829,7 +831,7 @@ static func grove_clear(region: Dictionary, lm: Dictionary, sprite_size: Vector2
 	var pos: Array = lm["pos"]
 	var sz: Array = lm["size"]
 	var bottom := Vector2(float(pos[0]), float(pos[1]) + float(sz[1]) / 2.0)
-	return tree_clear(bottom, sprite_size, tree_blockers(region, true))
+	return tree_clear(bottom, sprite_size, tree_blockers(region, true, true))
 
 
 ## GFX-322: a tree sprite drawn at `size` with its bottom centre on `pos` stands clear when its lower half
@@ -2189,8 +2191,8 @@ static func _road_rect(path_rect: Rect2, along_x: bool, along: float, across: fl
 
 
 ## GFX-113: map.high (a sect on a mountain): rail (bool: a carved rail round the sect hall court), wisps (int 0-8 drifting cloud wisps)
-## lean_pines (int 0-8 pines leaning out over the top cliffs), crags (GFX-123, int 0-8 rock outcrops) drifts (int 0-12 snow drift patches) and peak (GFX-205, bool: PeakDressing cliff faces, terraces, stairs, pine clusters and mist), cliff_blocks (GFX-379, int 0-8: the first N crags draw as pack cliff blocks), court_crags (GFX-485, int 0-8: that many extra crags stand along the back edge of the map.landmarks terraces, clear of places, paths and solid landmarks).
-const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks", "court_crags"]
+## lean_pines (int 0-8 pines leaning out over the top cliffs), crags (GFX-123, int 0-8 rock outcrops) drifts (int 0-12 snow drift patches) and peak (GFX-205, bool: PeakDressing cliff faces, terraces, stairs, pine clusters and mist), cliff_blocks (GFX-379, int 0-8: the first N crags draw as pack cliff blocks), court_crags (GFX-485, int 0-8: that many extra crags stand along the back edge of the map.landmarks terraces, clear of places, paths and solid landmarks), cloud_sea (GFX-487, int 0-8 like the others but read as a strength: 0 = no pale cloud-sea fade below the clouds landmark, 8 = full, default 8; `_draw_clouds`).
+const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks", "court_crags", "cloud_sea"]
 const HIGH_CRAG_MAX := 8
 const HIGH_DRIFT_MAX := 12
 const HIGH_PINE_MAX := 8
@@ -2498,7 +2500,7 @@ static func validate(data: GameData) -> PackedStringArray:
 					else:
 						var cap := HIGH_PINE_MAX
 						match key:
-							"wisps":
+							"wisps", "cloud_sea":
 								cap = HIGH_WISP_MAX
 							"crags", "cliff_blocks", "court_crags":
 								cap = HIGH_CRAG_MAX

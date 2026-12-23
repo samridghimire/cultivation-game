@@ -21,7 +21,9 @@ func draw_generated_art() -> bool:
 		return PlaceArt.draw_deep_woods(self, size, region_id, season, hash(display_name))
 	if look != "ridge":
 		return false
-	var big := Sprites.texture("place_ridge")
+	var big: Texture2D = Sprites.for_place("place_ridge", region_id, "")  # GFX-487: a region may swap the rock (Azure: a cleft den mouth)
+	if big == null:
+		big = Sprites.texture("place_ridge")
 	var small := Sprites.texture("place_ridge_alt")
 	if big == null or small == null:
 		return false

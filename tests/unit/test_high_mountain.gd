@@ -216,3 +216,17 @@ func test_court_crags_stand_on_the_terrace_back_edge() -> void:  # GFX-485
 	assert_true(on_court >= 1, "at least one crag on the court")
 	region["map"]["high"]["court_crags"] = 9
 	assert_true(Scenery.validate(data).size() > 0, "court_crags above the cap is rejected")
+
+
+func test_azure_upper_slope_has_pines_and_a_thin_cloud_sea() -> void:  # GFX-487
+	var data := GameData.load_from_dir()
+	var region: Dictionary = data.regions["azure_peak"]
+	assert_true(int(region["map"]["high"]["cloud_sea"]) < 8, "a thinner cloud-sea fade")
+	var pines_up := 0
+	for lm: Dictionary in region["map"]["landmarks"]:
+		if lm["kind"] == "pine" and float(lm["pos"][1]) < 230.0:
+			pines_up += 1
+	assert_true(pines_up >= 4, "pine clusters on the upper slope")
+	assert_true(Sprites.for_place("place_ridge", "azure_peak", "") != Sprites.for_place("place_ridge", "", ""), "Beast Ridge has its own rock")
+	region["map"]["high"]["cloud_sea"] = 9
+	assert_true(Scenery.validate(data).size() > 0, "cloud_sea above the cap is rejected")

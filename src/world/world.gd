@@ -3495,8 +3495,9 @@ func _draw_high_pines(map: Dictionary) -> void:
 func _draw_clouds(r: Rect2) -> void:
 	if _region.get("map", {}).get("high", null) is Dictionary:
 		# GFX-113: a pale cloud sea behind the landmark, fading downward.
+		var sea := float(int(_region["map"]["high"].get("cloud_sea", 8))) / 8.0  # GFX-487: a region can thin the fade
 		for k in 6:
-			draw_rect(Rect2(r.position.x, r.end.y + float(k) * 10.0, r.size.x, 10.0), Color(0.93, 0.97, 1.0, 0.30 - 0.05 * k))
+			draw_rect(Rect2(r.position.x, r.end.y + float(k) * 10.0, r.size.x, 10.0), Color(0.93, 0.97, 1.0, (0.30 - 0.05 * k) * sea))
 	for layer in 3:
 		var band := Rect2(r.position.x, r.position.y + r.size.y * layer / 3.0, r.size.x, r.size.y / 3.0 + 4.0)
 		draw_rect(band, Color(0.92, 0.96, 1.0, 0.16 + 0.07 * layer))
