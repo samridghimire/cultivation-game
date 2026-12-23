@@ -2,6 +2,19 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-23 [SIM-279] Sim tool: the hints player now takes the ridge sage's first lesson.
+- 2026-12-23 [SIM-281] The explore hint stops sending you back to a place that keeps coming up empty, and lets it rest a month.
+- 2026-12-23 [C-545] Village and market gossip now points at ten Foundation happenings.
+- 2026-12-23 [WU-786] The journal's Today rows have their own little icons.
+- 2026-12-23 [WU-788] A button you can't press now looks greyed out, and its tooltip says why.
+- 2026-12-23 [SIM-282] Sim tool: checked that every hint line the player sees can be acted on.
+- 2026-12-23 [WU-787] Azure Peak's stream banks follow the stream instead of running across the terraces and clouds.
+- 2026-12-23 [SIM-283] A Foundation cultivator is told to practise a faster main method, or where to learn one.
+- 2026-12-23 [SIM-278] After Foundation the goals add something to work on this year: a manual to buy or a region now safe to visit.
+- 2026-12-23 [QA-305] Screenshot tool: the spar report shows the real elder.
+- 2026-12-23 [WU-785] The explore menu's 'new stories' line is dimmed when none are left and explains itself in a tooltip.
+- 2026-12-23 [WU-783] 71 more items have their own icon (ladles, incense, talismans by element, ores, keepsakes).
+- 2026-12-23 [WU-784] The crafting screen's details scroll and its 'All sources' button is never cut off.
 - 2026-12-23 [SIM-277] Sim tool: measured why Foundation's first stage takes years.
 - 2026-12-22 [C-549] Ten new Foundation happenings at Beast Ridge, the Ancient Cave, the Sundered Peak Trail and the marsh.
 - 2026-12-22 [SIM-274] When nothing new is near, the explore hint names farther places with stories left, and a crafter is sent to their own craft's happenings first.

@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-22 19:10
+- 12 landed since 13:10 (WU-778, WU-774, SIM-264, SIM-272, SIM-271, WU-775, WU-779, SIM-270, WU-780, C-548, SIM-266,
+  SIM-265). Reviewer last at ba30a6eb (fixed SIM-264's verb). Claimed at run time: GFX-483, QA-303.
+- Found while speccing: explore sites roll only their own `explore_tags` (else region tags), while
+  `Exploration.unmet_happenings` unions region+place tags and the hint names the first place; the sim explores with region
+  tags. SIM-273 (spec file) fixes the count/hint/sim, not what the game rolls. If the owner wants places to add to the
+  region's tags instead, that is a design change.
+- SIM-265's 'unactionable attempt the breakthrough x11' is the QR->Foundation goal line: the policy only acts on the
+  'You are ready to break through' line (SIM-274 item 3), not a game bug.
+- Planner shots (azure, market, screens): terraces = pale panes (WU-781), map roads (WU-782), shared item icons (WU-783),
+  crafting All sources cut (WU-784), journal square bullets (WU-786). 'double venisons' is QA-303's plural fix (claimed).
+
 ## Planner 2026-12-22 13:10
 - 10 landed since 07:10 (SIM-263, C-543, SIM-268, SIM-260, WU-776, GFX-482, SIM-262, SIM-269, C-544, WU-777). Reviewer
   last at 9e7a3f65 (cached WU-776's kneel scan). Claimed at run time: SIM-264, WU-774, WU-775, WU-778, QA-302.

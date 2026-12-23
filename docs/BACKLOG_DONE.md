@@ -3,9 +3,25 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-22 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-23 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-544 | content | Ten Core Formation happenings, one per region (+ Qingshi homecoming). Rumors -> C-546; card pointer -> SIM-272. |
+| SIM-269 | systems | Hints sim counts gathering/outing notices as info and attends the open year-end gathering; those rows gone. Baseline not refreshed -> QA-304. |
+| SIM-262 | systems | Crafting pays when gathered (alchemist 1.46/day vs odd jobs 0.71), loses when bought; crafter start ~585 stones by d365. Array Master below odd jobs -> C-547. |
+| GFX-482 | world-ui | An NPC foe with no sheet wears the robed-cultivator sheet; generated person figures capped at PERSON_DRAW_H x1.15. Shot with the real elder -> QA-305. |
+| WU-776 | world-ui | Kneel = top 72% of the art rows on the feet line with a knee bar; reviewer cached the texture scan. Planner shot 13:10 fine. |
+| SIM-260 | systems | 'Die before Core' quiet under 120 days of pace history or a standstill; the meditation-years goal no longer retired by the policy. Baseline refreshed. |
+| SIM-268 | systems | Market-day log line only when the pack holds something the stall buys, or on its first open day of the month. Log-noise paste -> QA-304. |
+| C-543 | content | Eight Foundation happenings with a rank-2 profession choice (azure x2, ridge x2, marsh x2, market, forest). Rumors -> C-545. |
+| SIM-263 | systems | `Exploration.unmet_happenings` + `Guidance.fresh_explore_hint` (4th hint); hints policy explores on it; months 5-12 new days 2 -> 3. Card slot -> SIM-272; counter 0 -> SIM-271. |
+| WU-773 | world-ui | A person beaten in a non-lethal fight kneels (70% height, leaned back, 70% dim); beasts and deaths lie. Reads as a blob in the planner shot -> WU-776. |
+| QA-301 | qa | Pill test asserts the odds delta directly; azure cliff resolve test checks text and flag per choice; crowd test frees its nodes. Salts a/b/c green. |
+| SIM-254 | systems | Baseline refreshed after the rank-goal/treasury/log round. Hints Foundation median 462, 10/10. Market-day log line now top repeated -> SIM-268; gathering/outing unactionable -> SIM-269. |
+| GFX-481 | world-ui | Azure Peak: high northern terrace with stairs, mid terrace under the Hermit Forge, lip pines. Planner shot 07:10 fine. |
+| WU-772 | world-ui | Inventory, family, mission name column, sheet gear wrap via `fit_row_name`; map buttons unclipped; `test_no_cut_names.gd`. |
+| C-541 | content | 12 rumors, each pointing at a mid-QR or craft happening and quiet once it is met. |
+| GFX-480 | world-ui | Marsh: Sunken Palace Gate pond and lintel, Drowned Battlefield spears and banner, Corpse-Lily Bog lilies. Plates -> WU-777, lily colour -> GFX-483. |
 | SIM-267 | systems | `_market_seen` and `lying_pad()` removed; founding checklist in `Clans.found_requirement_rows`. Item 4 -> SIM-270. |
 | QA-300 | qa | Giants win/lie inside the stage at --realm=7; rival_contest shot saved; sheet sect row right. 'Unknown to:' unchecked -> QA-302. |
 | GFX-479 | world-ui | World map regions are pack-sprite vignettes; unexplored ones fogged with '?'. Plates cover them -> WU-778. |

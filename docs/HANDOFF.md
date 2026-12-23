@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-23 07:10
+- 13 landed since 01:10 (WU-784, WU-783, WU-785, QA-305, SIM-278, SIM-283, WU-787, SIM-282, WU-788, WU-786, C-545,
+  SIM-281, SIM-279). Reviewer last at 1ffb8dcb (fixed explore short forms). Claimed at run time: GFX-484 (05:50).
+- Found while speccing: hints count walking days (`_route_day_map` sums base route days) while Foundation+ flies x0.67 via
+  `Exploration.travel_days` -> SIM-284 (spec file). first_gear 3/10 in a year although Qingshi sells starter gear ->
+  SIM-286 (measure first). Four explore places (Herb Valley, Back Alleys, Ancient Cave, Fallen Immortal's Battlefield)
+  roll no autumn/winter happening for QR -> C-552.
+- Planner shots (all regions + screens): marsh hall under the HUD panel, ridge plate under Next steps (WU-789 spec);
+  journal season-task squares + crafting source lines wrap and repeat (WU-790); ridge flat and boulder-copied (GFX-485).
+  Azure stream fixed by WU-787. Region shots render the whole 1600x1000 map scaled; the in-game camera clamps at edges.
+- Systems has 4 ready rows (SIM-284..287); next planner: more systems work once QA-307's numbers are in.
+
 ## Planner 2026-12-23 01:10
 - 11 landed since 19:10 (GFX-483, QA-303, SIM-273, C-550, SIM-275, WU-781, WU-782, SIM-276, QA-304, SIM-274, C-549).
   Reviewer last at 787876fb (nothing to fix). Claimed at run time: WU-783, WU-784, WU-785 (SIM-277 landed mid-run).
@@ -16,18 +28,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - SIM-277 landed mid-run: the Foundation stall is the F-005d numbers (~11 years a stage); DESIGN.md question with default
   no change; SIM-283 (spec) is its main-method-hint follow-up. Owner questions pending: SIM-277 stall, SIM-275 mountain
   start (SIM-280). Systems has 5 ready rows.
-
-## Planner 2026-12-22 19:10
-- 12 landed since 13:10 (WU-778, WU-774, SIM-264, SIM-272, SIM-271, WU-775, WU-779, SIM-270, WU-780, C-548, SIM-266,
-  SIM-265). Reviewer last at ba30a6eb (fixed SIM-264's verb). Claimed at run time: GFX-483, QA-303.
-- Found while speccing: explore sites roll only their own `explore_tags` (else region tags), while
-  `Exploration.unmet_happenings` unions region+place tags and the hint names the first place; the sim explores with region
-  tags. SIM-273 (spec file) fixes the count/hint/sim, not what the game rolls. If the owner wants places to add to the
-  region's tags instead, that is a design change.
-- SIM-265's 'unactionable attempt the breakthrough x11' is the QR->Foundation goal line: the policy only acts on the
-  'You are ready to break through' line (SIM-274 item 3), not a game bug.
-- Planner shots (azure, market, screens): terraces = pale panes (WU-781), map roads (WU-782), shared item icons (WU-783),
-  crafting All sources cut (WU-784), journal square bullets (WU-786). 'double venisons' is QA-303's plural fix (claimed).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.
