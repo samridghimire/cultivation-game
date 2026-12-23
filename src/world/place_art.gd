@@ -275,6 +275,37 @@ static func draw_signpost(ci: CanvasItem, base: Vector2) -> void:
 	ci.draw_rect(Rect2(base + Vector2(-6, -22), Vector2(10, 2)), Color("4f3d26"))
 
 
+## GFX-488: trampled earth in front of a beast's den (drawn before the rocks, so the front stones sit on it).
+static func draw_den_ground(ci: CanvasItem, size: Vector2, season: String, seed_value: int) -> void:
+	var earth := Color("7a6a58") if season != "Winter" else Color("a9aeb2")
+	var at := Vector2(0.0, size.y * 0.2)
+	ci.draw_colored_polygon(Scenery.shadow_blob(at, Vector2(size.x * 0.34, 12.0), seed_value), Color(earth, 0.75))
+	ci.draw_colored_polygon(Scenery.shadow_blob(at + Vector2(6, 3), Vector2(size.x * 0.2, 7.0), seed_value + 1), Color(earth.darkened(0.2), 0.7))
+
+
+## GFX-488: the den mouth between the rocks (a dark arch), then bone and antler bits on the earth.
+static func draw_den_mouth(ci: CanvasItem, size: Vector2, season: String, seed_value: int) -> void:
+	var px := float(Sprites.scale())
+	var base := Vector2(0.0, size.y * 0.08)
+	var arch := PackedVector2Array()
+	var w := px * 7.0
+	var h := px * 6.0
+	for i in 9:
+		var a := PI + PI * float(i) / 8.0
+		arch.append(base + Vector2(cos(a) * w / 2.0, sin(a) * h))
+	ci.draw_colored_polygon(arch, Color("141b1b"))
+	ci.draw_polyline(arch, Color("0a0f10"), 1.0)
+	var bone := Color("e8e2d0")
+	var shade := Color("b9b19c")
+	for b: Dictionary in Scenery.den_bones(Rect2(Vector2(-size.x * 0.3, size.y * 0.16), Vector2(size.x * 0.6, size.y * 0.12)), seed_value):
+		var p: Vector2 = b["pos"]
+		var n: int = b["len"]
+		var d := Vector2(0, 1) if bool(b["vertical"]) else Vector2(1, 0)
+		ci.draw_line(p + Vector2(0, 1), p + Vector2(0, 1) + d * float(n), shade, 2.0)
+		ci.draw_line(p, p + d * float(n), bone, 2.0)
+		ci.draw_rect(Rect2(p + d * float(n) - Vector2(1, 1), Vector2(3, 3)), bone)
+
+
 ## GFX-363: Herb Valley's glade: a light grass oval with herb tufts and flowers, no trees.
 static func draw_glade(ci: CanvasItem, size: Vector2, region_id: String, season: String, seed: int) -> bool:
 	if region_id == "" or season == "" or Sprites.for_place("decor_grass", region_id, season) == null:

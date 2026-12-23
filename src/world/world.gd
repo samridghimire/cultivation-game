@@ -3274,7 +3274,14 @@ func _draw_terrace_top(top: Rect2, snowy: bool) -> void:
 	var slope := Color(0.04, 0.06, 0.05, 0.28)
 	draw_rect(Rect2(top.position.x, top.position.y, 7.0, top.size.y), slope)
 	draw_rect(Rect2(top.end.x - 7.0, top.position.y, 7.0, top.size.y), slope)
-	for d in Scenery.terrace_decor(top, _terrace_gaps(), _terrace_avoid_rects()):
+	var scree_tops: bool = not (_region.get("map", {}).get("decor", {}).get("rock_kinds", []) as Array).is_empty()  # GFX-488: a region with rock kinds also scatters scree on terrace tops
+	for d in Scenery.terrace_decor(top, _terrace_gaps(), _terrace_avoid_rects(), 0, scree_tops):
+		if bool(d["scree"]):
+			var stone := Sprites.for_place("decor_stone_alt", rid, _season)
+			if stone != null:
+				var sr := d["rect"] as Rect2
+				draw_texture_rect(stone, Rect2(Vector2(sr.get_center().x - stone.get_width() / 2.0, sr.end.y - stone.get_height()), stone.get_size()), false)
+			continue
 		var kind := "decor_flower" if bool(d["flower"]) and not snowy else "decor_grass"
 		var tex := Sprites.for_place(kind, rid, _season)
 		if tex == null:
@@ -4486,6 +4493,12 @@ func _decor_sprite(d: Dictionary) -> Texture2D:
 				return bare_tex
 	elif _season == "Winter" and (kind == "flower" or kind == "grass"):
 		return null  # the placeholder shows a frost glint / nothing on snow
+	elif kind == "rock" and float(d.get("scale", 1.0)) >= 1.2:  # GFX-488: a region's big stones pick among its rock kinds (small stones stay the alt stone)
+		var v := Scenery.rock_variant(_region.get("map", {}).get("decor", {}).get("rock_kinds", []), d["pos"])
+		if v != "":
+			var vt := Sprites.for_place("decor_rock_" + v, str(_region.get("id", "")), _season)
+			if vt != null:
+				return vt
 	return Sprites.for_place("decor_" + kind, str(_region.get("id", "")), _season)
 
 

@@ -20,7 +20,7 @@ const TREE_KINDS: PackedStringArray = ["round", "pine", "willow", "dead", "bambo
 const MAX_CLUSTERS := 12
 const CLUSTER_RADIUS := 60.0
 ## Decor keys beyond DEFAULTS' counts and colours.
-const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring", "rock_bias", "grass_clump", "grass_tint", "grass_tint_autumn", "grass_tint_winter"]
+const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring", "rock_bias", "rock_kinds", "grass_clump", "grass_tint", "grass_tint_autumn", "grass_tint_winter"]
 ## map.decor.undergrowth_kinds (GFX-144): weights for what grows under groves (filler kinds; logs always come on top).
 const UNDERGROWTH_KINDS: PackedStringArray = ["fern", "bush", "mushroom", "reed", "stone"]
 const DEFAULT_UNDERGROWTH := {"fern": 6.0, "bush": 4.0}
@@ -2543,6 +2543,9 @@ static func validate(data: GameData) -> PackedStringArray:
 		for key in decor:
 			if key == "tree_kinds":
 				errors.append_array(_validate_tree_kinds(region["id"], decor[key]))
+			elif key == "rock_kinds":
+				if not (decor[key] is Array and not (decor[key] as Array).is_empty() and (decor[key] as Array).all(func(k: Variant) -> bool: return k is String and String(k).is_valid_identifier() and String(k) == String(k).to_lower())):
+					errors.append("Region '%s' map.decor.rock_kinds must be a non-empty list of lower-case sprite suffixes" % region["id"])
 			elif key == "blossoms":
 				if not decor[key] is bool:
 					errors.append("Region '%s' map.decor.blossoms must be true or false" % region["id"])
@@ -4547,10 +4550,31 @@ static func _marsh_add_reeds(out: Array[Dictionary], clump_rects: Array[Rect2], 
 	out.append({"pos": at, "stalks": stalks})
 
 
+## GFX-488: the rock sprite suffix for the stone at `pos`: "" (the region's own rock) or one of map.decor.rock_kinds, picked by a
+## hash of the position (no rng draw, so layouts stay stable). Pure.
+static func rock_variant(kinds: Variant, pos: Vector2) -> String:
+	if not (kinds is Array) or (kinds as Array).is_empty():
+		return ""
+	var n := (kinds as Array).size() + 1
+	var i := absi(hash(Vector2i(roundi(pos.x), roundi(pos.y)))) % n
+	return "" if i == 0 else String((kinds as Array)[i - 1])
+
+
+## GFX-488: bone and antler bits in front of a den, as [{pos: Vector2, len: int, vertical: bool}] (px offsets inside `area`, 3-5 of
+## them, deterministic from `seed_value`). Pure.
+static func den_bones(area: Rect2, seed_value: int) -> Array[Dictionary]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var out: Array[Dictionary] = []
+	for i in 3 + rng.randi() % 3:
+		out.append({"pos": area.position + Vector2(rng.randf() * area.size.x, rng.randf() * area.size.y).floor(), "len": 3 + rng.randi() % 4, "vertical": rng.randi() % 3 == 0})
+	return out
+
+
 ## WU-781: grass/flower decor rects along the top edge of a terrace top (`top`), 3-6 of them, deterministic from the top's
 ## position. A spot is dropped when it touches a stair gap (`gaps`), a place footprint or a person spot (`avoid`, Rect2 list).
 ## Returns [{rect: Rect2, flower: bool}] (rects 12 px square, sitting just inside the top edge).
-static func terrace_decor(top: Rect2, gaps: Array, avoid: Array, seed_value: int = 0) -> Array[Dictionary]:
+static func terrace_decor(top: Rect2, gaps: Array, avoid: Array, seed_value: int = 0, scree: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(top.position.x) * 73 + int(top.position.y) * 131 + seed_value
@@ -4570,5 +4594,5 @@ static func terrace_decor(top: Rect2, gaps: Array, avoid: Array, seed_value: int
 			if (a as Rect2).grow(4.0).intersects(rect):
 				blocked = true
 		if not blocked:
-			out.append({"rect": rect, "flower": i % 3 == 2})
+			out.append({"rect": rect, "flower": i % 3 == 2 and not (scree and i % 2 == 1), "scree": scree and i % 2 == 1})
 	return out

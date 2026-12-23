@@ -57,9 +57,14 @@ func draw_generated_art() -> bool:
 	var sd := hash(display_name)
 	var back := Rect2(-big.get_size().x / 2.0, -size.y / 2.0, big.get_size().x, size.y * 0.55)
 	var front := Rect2(-size.x / 2.0, 0.0, size.x, size.y / 2.0)
+	var den := region_id == "azure_peak"  # GFX-488: Beast Ridge is a den
+	if den:
+		PlaceArt.draw_den_ground(self, size, season, sd)
 	for m in Scenery.rock_cluster(back, big.get_size(), Sprites.scale(), sd):
 		PlaceArt.contact_shadow(self, Vector2(m.get_center().x, m.end.y), m.size.x)
 		draw_texture_rect(big, m, false)
+	if den:
+		PlaceArt.draw_den_mouth(self, size, season, sd)
 	var alt := Sprites.for_place("decor_stone_alt", region_id, season)
 	for st: Dictionary in Scenery.ridge_front_stones(front, small.get_size(), Sprites.scale(), sd):  # GFX-377: staggered, two stones
 		var m: Rect2 = st["rect"]

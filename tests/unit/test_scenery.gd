@@ -1607,3 +1607,33 @@ func test_azure_peak_relief_hugs_features() -> void:
 		count += 1
 		assert_true(Scenery.rock_feature_distance((it["rect"] as Rect2).get_center(), feats) <= 160.0)
 	assert_true(count <= 6, "%d relief rocks" % count)
+
+
+## GFX-488: rock kinds pick deterministically by position and spread over every kind; Beast Ridge's bones are seeded.
+func test_rock_variant_and_den_bones() -> void:
+	var kinds := ["b", "c", "d"]
+	var seen: Dictionary = {}
+	for i in 60:
+		var pos := Vector2(i * 37, i * 11 + 5)
+		var v := Scenery.rock_variant(kinds, pos)
+		assert_eq(v, Scenery.rock_variant(kinds, pos), "same spot, same kind")
+		seen[v] = true
+	assert_eq(seen.size(), 4, "the default rock and all three kinds appear")
+	assert_eq(Scenery.rock_variant([], Vector2(3, 4)), "")
+	var area := Rect2(0, 0, 100, 12)
+	var a := Scenery.den_bones(area, 77)
+	assert_eq(a, Scenery.den_bones(area, 77), "same seed, same bones")
+	assert_true(a.size() >= 3 and a.size() <= 5)
+	for b: Dictionary in a:
+		assert_true(area.grow(1).has_point(b["pos"]))
+
+
+## GFX-488: Azure Peak carries >= 3 rock kinds, validated, and fewer stones than before.
+func test_azure_peak_rock_kinds() -> void:
+	var region: Dictionary = data().regions["azure_peak"]
+	var decor: Dictionary = region["map"]["decor"]
+	assert_true((decor["rock_kinds"] as Array).size() >= 3)
+	assert_true(int(decor["rocks"]) + int(decor["rock_clusters"]) <= 5)
+	var fresh := GameData.load_from_dir()
+	fresh.regions["azure_peak"]["map"]["decor"]["rock_kinds"] = ["Bad Kind"]
+	assert_true(Scenery.validate(fresh).size() > 0, "an invalid kind is an error")
