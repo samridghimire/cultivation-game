@@ -2299,3 +2299,20 @@ Rogue's first season (hints player, seeds 1-10, 180 days, start qingshi_village)
        2 x Goal: Claim Manual: Flowing Water Sutra from the treasury (N/N)
        2 x Your sect duty is N / N contribution
 
+
+## Foundation stall (SIM-277: hints player, seeds 1-10, 1095 days, --trace-qi)
+Foundation trace, medians over the seeds that reached Foundation; month = 30 days since Foundation
+  month  seeds  qi/day  med_days  other_days  density  qi_to_bottleneck  stage
+      0     10     4.1        24           5     2.50            141960      0
+      3     10     5.7        21          11     2.50            141468      0
+      6     10     6.3        21           7     2.50            140925      0
+      9     10     5.3        24           9     2.62            140468      0
+     12      9     4.8        16           8     2.50            140025      0
+     15      6     8.4        19          14     2.62            139184      0
+     18      4     8.5        12          12     2.50            137749      0
+     21      3     9.2        16          11     2.50            135834      0
+     24      2    10.8        14          16     2.50            136537      0
+  Top cause: the number, not the player. Foundation's stage 1 needs 20000 qi (qi_base) at base_qi_per_day 1.0 (F-005d owner caps; Qi Refining
+  was 10), so ~5 qi/day at density 2.5 means ~11 years per stage and ~140k qi to the Peak. The player meditates 16-24 of 30 days (spar, contest,
+  missions and exploring take the rest); full-time meditation would add only ~30%. The method column is empty in 9/10 seeds (no main method).
+  Best spot is Azure Peak 2.5; Myriad Peaks Ridge is 4.0 (x1.6).

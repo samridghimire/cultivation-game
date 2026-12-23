@@ -20,6 +20,8 @@ const BREAKDOWN_KINDS: Array[String] = ["cultivate", "travel", "fights", "chores
 var _breakdown := false
 var args_mid_qr := false
 var args_craft := false
+var args_trace_qi := false  # SIM-277
+var _qi_rows: Array = []  # SIM-277: per seed, per month since Foundation
 ## SIM-271: --trace-encounters prints each encounter met (day, region, id, times met, met_ flag state).
 var args_trace_encounters := false
 ## SIM-256: the C-539 and C-540 happenings (--mid-qr prints which each seed met).
@@ -46,6 +48,7 @@ func _run() -> void:
 	_breakdown = args.has("--breakdown")
 	args_mid_qr = args.has("--mid-qr")
 	args_craft = args.has("--craft")
+	args_trace_qi = args.has("--trace-qi")
 	args_trace_encounters = args.has("--trace-encounters")
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
 	FirstHour.trace_work = args.has("--trace-work")  # SIM-248: per seed, the sect missions taken (count, days, contribution)
@@ -286,12 +289,41 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 					trace_lines.append("    day %d  %s  %s  (met %d, flag met_%s %s)" % [clock.total_days, gs.current_region, id, seen_counts[id], id, "set" if gs.world_flags.has("met_" + id) else "not set"])
 		clock.days_advanced.connect(on_days)
 		clock.days_advanced.connect(on_breakdown)
+		# SIM-277: after Foundation, per 30-day month: days meditating vs other, qi gained, spot density, method, qi still needed.
+		var qi_mark := [-1, 0.0, 0.0]  # [foundation start day, last qi, last required]
+		var qi_months := {}
+		var on_trace_qi := func(n: int) -> void:
+			if not args_trace_qi or gs.player == null or gs.player.realm_index < 2:
+				return
+			var pc: CharacterData = gs.player
+			if int(qi_mark[0]) < 0:
+				qi_mark[0] = int(clock.total_days)
+				qi_mark[1] = pc.qi
+				return
+			var m: int = (int(clock.total_days) - int(qi_mark[0])) / 30
+			var rec: Dictionary = qi_months.get(m, {"med": 0, "other": 0, "qi": 0.0, "dens": 0.0, "method": "", "need": 0.0, "stage": 0})
+			var raw := String(FirstHour._activity_of(get_stack()))
+			if raw == "meditation":
+				rec["med"] = int(rec["med"]) + n
+				rec["dens"] = gs.region_qi_density(1)
+			else:
+				rec["other"] = int(rec["other"]) + n
+			rec["qi"] = float(rec["qi"]) + maxf(0.0, pc.qi - float(qi_mark[1]))
+			rec["method"] = pc.main_method
+			rec["need"] = Cultivation.qi_to_bottleneck(pc, gs.data)
+			rec["stage"] = pc.stage
+			qi_mark[1] = pc.qi
+			qi_months[m] = rec
 		clock.days_advanced.connect(on_trace)
+		clock.days_advanced.connect(on_trace_qi)
 		var out: Dictionary = FirstHour.play(gs, clock, s, months, curious)
 		clock.days_advanced.disconnect(on_days)
 		clock.days_advanced.disconnect(on_breakdown)
 		clock.days_advanced.disconnect(on_trace)
+		clock.days_advanced.disconnect(on_trace_qi)
 		on_trace.call(0)
+		if args_trace_qi:
+			_qi_rows.append(qi_months)
 		if args_trace_encounters:
 			print("  encounter trace seed %d (%d met):" % [s, trace_lines.size()])
 			for l: String in trace_lines:
@@ -361,6 +393,8 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 		print("SIM-015 sect: %d sect months over %d seeds, %d stipends skipped for missed duty (duty met %d months); realms at end: %s" % [ms, seeds, sk, ms - sk, str(realms)])
 	elif FirstHour.hints_policy:
 		print("SIM-015 realms at end: %s" % str(realms))
+	if args_trace_qi and FirstHour.hints_policy:
+		_print_qi_table()
 	print("Stretch (days between new things): median %.0f, max %d; median of per-seed medians %.0f, of per-seed maxes %.0f" % [_median(all_stretches), all_stretches.max() if not all_stretches.is_empty() else 0, _median(medians), _median(maxes)])
 	var line := PackedStringArray()
 	for m in months:
@@ -371,6 +405,39 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 		var w: Dictionary = worst[i]
 		print("  longest %d: seed %d, days %d-%d (%d days), months %s, actions: %s" % [i + 1, w["seed"], w["start"], w["end"], w["length"], str(w["months"] if w.has("months") else _month_range(w)), w["kinds"]])
 	print("")
+
+
+## SIM-277: median over seeds, per month since Foundation (6-month rows): qi/day over all days, meditation days of 30, spot density, qi still needed to the bottleneck.
+func _print_qi_table() -> void:
+	print("Foundation trace (SIM-277), medians over %d seeds that reached Foundation; month = 30 days since Foundation" % _qi_rows.size())
+	print("  month  seeds  qi/day  med_days  other_days  density  qi_to_bottleneck  stage  methods")
+	var top := 0
+	for r: Dictionary in _qi_rows:
+		for m: int in r:
+			top = maxi(top, m)
+	for m in range(0, top + 1, 3):
+		var qd: Array = []
+		var md: Array = []
+		var od: Array = []
+		var dn: Array = []
+		var nd: Array = []
+		var sg: Array = []
+		var me := {}
+		for r: Dictionary in _qi_rows:
+			if not r.has(m):
+				continue
+			var rec: Dictionary = r[m]
+			qd.append(float(rec["qi"]) / 30.0)
+			md.append(int(rec["med"]))
+			od.append(int(rec["other"]))
+			if int(rec["med"]) > 0:
+				dn.append(float(rec["dens"]))
+			nd.append(float(rec["need"]))
+			sg.append(int(rec["stage"]))
+			me[String(rec["method"])] = int(me.get(String(rec["method"]), 0)) + 1
+		if qd.is_empty():
+			continue
+		print("  %5d  %5d  %6.1f  %8.0f  %10.0f  %7.2f  %16.0f  %5.0f  %s" % [m, qd.size(), _median(qd), _median(md), _median(od), _median(dn) if not dn.is_empty() else 0.0, _median(nd), _median(sg), str(me)])
 
 
 ## GUIDE-280: the weeks of the seed's longest quiet stretch: the day, the action the hints player took and the top hint lines.
