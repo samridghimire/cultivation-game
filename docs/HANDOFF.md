@@ -3,6 +3,20 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-23 01:10
+- 11 landed since 19:10 (GFX-483, QA-303, SIM-273, C-550, SIM-275, WU-781, WU-782, SIM-276, QA-304, SIM-274, C-549).
+  Reviewer last at 787876fb (nothing to fix). Claimed at run time: WU-783, WU-784, WU-785 (SIM-277 landed mid-run).
+- SIM-273/274 landed without quiet_stretches or a balance refresh -> QA-307 (spec), which also adds an 'explore days per
+  new story' counter that SIM-281 (dry-place skip) can use. The baseline's 3-year hints run still shows 'Explore Beast
+  Ridge' acted 464 times (pre-SIM-273 numbers).
+- Planner shots (all regions, screens): Azure's stream banks are straight full-height lines over mist/terraces (WU-787
+  spec; Misty Forest's stream is fine, so it is Azure-specific); clan's disabled 'Found' button looks pressable (WU-788,
+  app-wide disabled style); Woodcutter Wen's Clearing a bare square (GFX-484). Region shots give the player a spouse and
+  children on purpose (screenshot_regions.gd line 37), so 'Your Son' plates on a day-1 mortal are not a bug.
+- SIM-277 landed mid-run: the Foundation stall is the F-005d numbers (~11 years a stage); DESIGN.md question with default
+  no change; SIM-283 (spec) is its main-method-hint follow-up. Owner questions pending: SIM-277 stall, SIM-275 mountain
+  start (SIM-280). Systems has 5 ready rows.
+
 ## Planner 2026-12-22 19:10
 - 12 landed since 13:10 (WU-778, WU-774, SIM-264, SIM-272, SIM-271, WU-775, WU-779, SIM-270, WU-780, C-548, SIM-266,
   SIM-265). Reviewer last at ba30a6eb (fixed SIM-264's verb). Claimed at run time: GFX-483, QA-303.
@@ -14,17 +28,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   'You are ready to break through' line (SIM-274 item 3), not a game bug.
 - Planner shots (azure, market, screens): terraces = pale panes (WU-781), map roads (WU-782), shared item icons (WU-783),
   crafting All sources cut (WU-784), journal square bullets (WU-786). 'double venisons' is QA-303's plural fix (claimed).
-
-## Planner 2026-12-22 13:10
-- 10 landed since 07:10 (SIM-263, C-543, SIM-268, SIM-260, WU-776, GFX-482, SIM-262, SIM-269, C-544, WU-777). Reviewer
-  last at 9e7a3f65 (cached WU-776's kneel scan). Claimed at run time: SIM-264, WU-774, WU-775, WU-778, QA-302.
-- Theme: SIM-263's explore line is 4th (off the card) -> SIM-272 (spec, pastime-slot rule, Core too); mid-QR counter 0 ->
-  SIM-271 (spec). SIM-269/SIM-268 left baseline + log noise stale -> QA-304. Array Master year one -> C-547; Core rumors C-546.
-- Planner shots (all regions but azure, title, creation, screens): everything reads right except 'double azure pine
-  needlesses' (QA-303 spec: plurals bypass items.json `plural`), apes/stags 'double boar hides/spirit herbs' (C-548 spec),
-  creation portrait frame off-centre + wrapping hint column (WU-779 spec), ridge/forest plates (WU-780).
-- Noticed, not filed: the ridge shows 'Qi x4' and '~7 days to the next stage' for a day-1 mortal (Qingshi 90 days). If a
-  sim shows players rushing the ridge as mortals, that is a balance task.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

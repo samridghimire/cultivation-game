@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-23 [SIM-277] Sim tool: measured why Foundation's first stage takes years.
+- 2026-12-22 [C-549] Ten new Foundation happenings at Beast Ridge, the Ancient Cave, the Sundered Peak Trail and the marsh.
+- 2026-12-22 [SIM-274] When nothing new is near, the explore hint names farther places with stories left, and a crafter is sent to their own craft's happenings first.
+- 2026-12-22 [QA-304] Balance baseline refreshed; the market-day line now shows less than once a month.
+- 2026-12-22 [SIM-276] The 'make a few to sell' hint only asks for as many batches as you can really buy ingredients for.
+- 2026-12-22 [WU-782] The world map's roads run under the region pictures; locked roads are faint dashes with a padlock.
+- 2026-12-22 [WU-781] Azure Peak's terraces look like grassy ground instead of pale glass.
+- 2026-12-22 [SIM-275] Sim tool: measured how much faster a mortal cultivates at the mountains than in the village.
+- 2026-12-22 [C-550] A new blacksmith can take Azure Peak's chipped-sword happening, and three more craft happenings wait there.
+- 2026-12-22 [SIM-273] The explore hint and the explore menu name the place that really holds the stories you haven't met.
+- 2026-12-22 [QA-303] Item and beast names use their proper plurals everywhere ('azure pine needles', not 'needlesses').
+- 2026-12-22 [GFX-483] Corpse-Lily Bog's lilies are ghost-pale and glow when highlighted; the marsh on the world map has reeds.
 - 2026-12-22 [SIM-265] Sim tool: measured how quiet years two and three are.
 - 2026-12-22 [SIM-266] Sim tool: measured how often a crafter meets the craft happenings.
 - 2026-12-22 [C-548] Stags, pythons, apes and goats in season give their own meat instead of herbs and boar hides.

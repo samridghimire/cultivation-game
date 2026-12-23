@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-22 13:10
+- 10 landed since 07:10 (SIM-263, C-543, SIM-268, SIM-260, WU-776, GFX-482, SIM-262, SIM-269, C-544, WU-777). Reviewer
+  last at 9e7a3f65 (cached WU-776's kneel scan). Claimed at run time: SIM-264, WU-774, WU-775, WU-778, QA-302.
+- Theme: SIM-263's explore line is 4th (off the card) -> SIM-272 (spec, pastime-slot rule, Core too); mid-QR counter 0 ->
+  SIM-271 (spec). SIM-269/SIM-268 left baseline + log noise stale -> QA-304. Array Master year one -> C-547; Core rumors C-546.
+- Planner shots (all regions but azure, title, creation, screens): everything reads right except 'double azure pine
+  needlesses' (QA-303 spec: plurals bypass items.json `plural`), apes/stags 'double boar hides/spirit herbs' (C-548 spec),
+  creation portrait frame off-centre + wrapping hint column (WU-779 spec), ridge/forest plates (WU-780).
+- Noticed, not filed: the ridge shows 'Qi x4' and '~7 days to the next stage' for a day-1 mortal (Qingshi 90 days). If a
+  sim shows players rushing the ridge as mortals, that is a balance task.
+
 ## Planner 2026-12-22 07:10
 - 11 landed since 01:10 (GFX-478, GFX-479, QA-300, SIM-267 items 1-3, GFX-480, C-541, WU-772, GFX-481, SIM-254, QA-301,
   WU-773). Reviewer last at f6f91a83, nothing to fix. Claimed at run time: SIM-262 (04:20), SIM-263 (06:06), WU-775 (06:35).

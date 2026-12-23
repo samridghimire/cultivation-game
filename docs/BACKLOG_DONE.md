@@ -6,6 +6,17 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-22 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-267 | systems | `_market_seen` and `lying_pad()` removed; founding checklist in `Clans.found_requirement_rows`. Item 4 -> SIM-270. |
+| QA-300 | qa | Giants win/lie inside the stage at --realm=7; rival_contest shot saved; sheet sect row right. 'Unknown to:' unchecked -> QA-302. |
+| GFX-479 | world-ui | World map regions are pack-sprite vignettes; unexplored ones fogged with '?'. Plates cover them -> WU-778. |
+| GFX-478 | world-ui | Cliff scene tiles a flat strata slice (`cliff_wall`) for a sheer face. |
+| C-542 | content | Eight craft happenings (alchemist x2, blacksmith x2, doctor x2, talisman, array) with a plain choice each; min_stage 2-3. Rumors -> C-541. |
+| SIM-256 | systems | `quiet_stretches --mid-qr`: 9/10 hints seeds met none of the 20 new mid-QR happenings; months 5-12 still ~2 new days. Cause: nothing sends the player exploring -> SIM-263. |
+| WU-771 | world-ui | `UIStyle.fit_row_name` wraps long names (Techniques, shop). Other lists, sheet gear, map buttons -> WU-772. |
+| SIM-261 | systems | Treasury teaser on the card only once the member holds >= half its cost; journal keeps it. |
+| WU-769 | world-ui | `_fade_overlapping_plates`: no plate over a plate or place name under salts a-e and default. |
+| WU-770 | world-ui | Mission rows: name / odds / pay columns; `UIStyle.check_mark` ticks in crafting and the clan checklist. Planner shot 01:10 fine. |
+| SIM-259 | systems | Art-lag line ends 'Practise it on the Techniques screen'; the hints policy practises it; Stone Skin and contest rows gone. Baseline -> SIM-254. |
 | C-540 | content | Ten mid-QR happenings for Azure Peak (4), the marsh, the market and the ridge. |
 | WU-768 | world-ui | Night Market Stall plate under its own stall, Envoy Hall plate over its hall (footprint test). |
 | WU-767 | world-ui | Rank-1 tier-mission goal drops ' at the <Hall> mission board' before cutting, fits 2 rows (test). |
