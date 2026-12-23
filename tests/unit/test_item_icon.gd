@@ -151,6 +151,8 @@ func test_no_two_items_share_icon_and_tint() -> void:
 		if not sprites.has(key):
 			continue
 		var e: Dictionary = sprites[key]
+		if bool(e.get("tint_family", false)):
+			continue  # WU-791: a school/profession/effect/species tint on the kind icon, shared on purpose
 		if e.has("icon_tint"):
 			assert_true(Color.html_is_valid(str(e["icon_tint"])), key + " icon_tint must be a colour")
 		var sig := "%s|%s|%s" % [e.get("path"), e.get("region"), str(e.get("icon_tint", "")).to_lower()]
