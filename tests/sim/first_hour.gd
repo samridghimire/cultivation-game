@@ -3850,6 +3850,23 @@ static func _is_method_offer_line(line: String) -> bool:
 
 
 ## SIM-010: acts on one Next-steps line when a known action fits it; returns the action's name, "" when none did anything.
+## SIM-289: per explore place, how many "stories you haven't met yet" days met a never-met happening and how many were dry (quiet_stretches --trace-explore).
+static var fresh_explore_log: Dictionary = {}
+
+
+static func _met_total(c: CharacterData) -> int:
+	var n := 0
+	for id: String in c.encounter_counts:
+		n += 1 if int(c.encounter_counts[id]) > 0 else 0
+	return n
+
+
+static func _note_fresh_explore(place_name: String, met_new: bool) -> void:
+	var row: Array = fresh_explore_log.get(place_name, [0, 0])
+	row[0 if met_new else 1] = int(row[0 if met_new else 1]) + 1
+	fresh_explore_log[place_name] = row
+
+
 ## SIM-263: the fresh-stories line, in its long form or the card's short form.
 static func is_fresh_explore_line(line: String) -> bool:
 	if line.begins_with(Guidance.FAR_EXPLORE_PREFIX) and line.ends_with(Guidance.FAR_EXPLORE_TAIL):  # SIM-274
@@ -3984,9 +4001,11 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 						_walk_to(gs, c, rid)
 					if gs.current_region != rid:
 						return ""
+					var met_before := _met_total(c)
 					gs.explore(place.get("explore_tags", []) as Array, String(place.get("look", "")))
 					if gs.pending_encounter != "":  # SIM-271: resolve the choice card (it was left pending, so no met_ flag was ever set)
 						gs.choose_encounter(encounter_choice(c, gs.data, gs.data.encounters[gs.pending_encounter], gs.world_flags, gs.npcs))
+					_note_fresh_explore("%s (%s)" % [String(place.get("display_name", "")), Calendar.season_of(gs.get_node("/root/GameClock").total_days)], _met_total(c) > met_before)  # SIM-289
 					return "explore_fresh" if gs.get_node("/root/GameClock").total_days > day_before else ""
 		return ""
 	if line.begins_with("Goal: Explore the wilds as a rogue:"):

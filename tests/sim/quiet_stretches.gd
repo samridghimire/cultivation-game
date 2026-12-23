@@ -24,6 +24,8 @@ var args_trace_qi := false  # SIM-277
 var _qi_rows: Array = []  # SIM-277: per seed, per month since Foundation
 ## SIM-271: --trace-encounters prints each encounter met (day, region, id, times met, met_ flag state).
 var args_trace_encounters := false
+## SIM-289: --trace-explore prints, per explore place, the fresh-stories days that met a new happening vs dry ones.
+var args_trace_explore := false
 ## SIM-256: the C-539 and C-540 happenings (--mid-qr prints which each seed met).
 const MID_QR_IDS: Array[String] = ["village_feud_judgement", "forest_moulting_serpent", "road_forged_manual_page", "waterfall_bottleneck_insight", "village_junior_pointers", "road_nesting_bird_herb", "qingshi_appraiser_test", "road_fallen_senior", "misty_forest_lost_pilgrim", "road_toll_collector_boar", "azure_cliff_rope_mender", "azure_junior_stance_drill", "azure_ledge_hawk_egg", "azure_pilgrim_tea_hut", "market_apprentice_bellows", "market_sealed_pill_bottle", "marsh_fever_doctor_call", "marsh_sunk_cache", "ridge_ruin_hidden_cellar", "ridge_ruin_inscribed_lintel"]
 ## SIM-266: the eight C-542 craft happenings (--craft prints which each seed met and how many it resolved with the craft choice).
@@ -50,6 +52,7 @@ func _run() -> void:
 	args_craft = args.has("--craft")
 	args_trace_qi = args.has("--trace-qi")
 	args_trace_encounters = args.has("--trace-encounters")
+	args_trace_explore = args.has("--trace-explore")
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
 	FirstHour.trace_work = args.has("--trace-work")  # SIM-248: per seed, the sect missions taken (count, days, contribution)
 	FirstHour.patient_breakthrough = args.has("--patient-breakthrough")  # SIM-243
@@ -316,7 +319,10 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 			qi_months[m] = rec
 		clock.days_advanced.connect(on_trace)
 		clock.days_advanced.connect(on_trace_qi)
+		FirstHour.fresh_explore_log = {}
 		var out: Dictionary = FirstHour.play(gs, clock, s, months, curious)
+		if args_trace_explore:
+			print("  fresh-explore days seed %d (place: new/dry): %s" % [s, str(FirstHour.fresh_explore_log)])
 		clock.days_advanced.disconnect(on_days)
 		clock.days_advanced.disconnect(on_breakdown)
 		clock.days_advanced.disconnect(on_trace)
