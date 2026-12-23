@@ -3819,3 +3819,15 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     fade the goal person's plate (only with no spot off every body). Sim-only changes (SIM-253/258/259) not run.
     GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-22 (reviewer): reviewed 29180264..f6f91a83 (WU-771, SIM-256, C-542, GFX-478, GFX-479, QA-300, SIM-267,
+  GFX-480, C-541; [PLAN]/[REVIEW] skipped). Main green (6022 passed). No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (GFX-478/479 add sprites.json regions of tracked Ninja Adventure tilesets); no SAVE_VERSION change.
+  - Checked: SIM-267 moves the founding checklist into Clans.found_requirement_rows unchanged (UI only calls it) and
+    passes {} where _market_seen went (VillageCalendar skips market eve lines for the log since SIM-252). WU-771's
+    fit_row_name clamps avail at 40 px; the techniques row keeps its 58 px tall-row rule for one-line names. GFX-480's
+    battlefield/lily overlays draw in centred space via the base _draw_art_overlay hook; the banner flutter is frozen
+    under reduced motion. C-541's 12 rumors each block on the met_ flag of an existing encounter. C-542 is validated data.
+  - Notes (not filed): WU-771 sizes wrap lines from the theme font before the row is in the tree (fine for the default
+    theme). GFX-479's vignettes and GFX-480's marsh shots were not re-viewed by me; GFX-480's Winter shot is owed.
+    SIM-267 item (4) (has_in_region_step re-running hint builders) is still open per its own follow-up.
+  - Fixed/Filed: nothing.

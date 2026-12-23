@@ -2032,6 +2032,9 @@ const FAR_EXPLORE_DAYS := 8
 const FAR_EXPLORE_HOPS := 4
 const FAR_EXPLORE_PREFIX := "Far stories: "
 const FAR_EXPLORE_TAIL := " holds tales you haven't met."
+## SIM-281: when every place with stories left is resting after dry explores, the first DRY_WAIT_DAYS of each month say so.
+const DRY_WAIT_DAYS := 3
+const DRY_WAIT_LINE := "%s is quiet for now: the rest of its stories wait for another season or stage."
 ## SIM-272: the HUD card shows the Goal plus up to FRESH_CARD_SLOTS hints (Settings hud_hints max 3). A fresh-explore line
 ## goes just before the first pastime line in those slots; urgent lines (FRESH_URGENT_PREFIXES) never move down.
 const FRESH_CARD_SLOTS := 3
@@ -2102,6 +2105,8 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 		return "Explore %s's %s (%s)%s" % [Exploration.region_name(data, String(near_pick["region"])), near_pick["place"], Calendar.format_duration(int(near_pick["days"])), FRESH_EXPLORE_TAIL]
 	if not far_pick.is_empty():
 		return "%s%s's %s (%s)%s" % [FAR_EXPLORE_PREFIX, Exploration.region_name(data, String(far_pick["region"])), far_pick["place"], Calendar.format_duration(int(far_pick["days"])), FAR_EXPLORE_TAIL]
+	if dry_here != "" and Calendar.day_of(today) <= DRY_WAIT_DAYS:  # SIM-281: only resting places are left here
+		return DRY_WAIT_LINE % dry_here
 	return ""
 
 

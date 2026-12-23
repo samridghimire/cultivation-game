@@ -73,3 +73,21 @@ func test_gamestate_counts_dry_explores() -> void:
 		gs.explore(place.get("explore_tags", []) as Array, String(place.get("look", "")))
 	var key := Exploration.dry_key(place)
 	assert_true(int(gs.world_flags.get("explore_dry_" + key, 0)) >= 1)
+
+
+## SIM-281 (review): when every place with stories left here is resting, the first days of a month say they wait.
+func test_all_dry_says_the_stories_wait() -> void:
+	var d := data()
+	var c := _qr(d)
+	var pick := _pick(d, c)
+	assert_true(not pick.is_empty())
+	var r: String = pick[0]
+	c.visited_regions = [r]
+	var flags := {}
+	for pl: Dictionary in d.regions[r].get("places", []):
+		if String(pl.get("type", "")) == "explore":
+			for i in 3:
+				Exploration.note_explore(flags, pl, false, 10)
+	var line := Guidance.fresh_explore_hint(c, d, r, flags, 30)  # day 1 of month 2, still resting
+	assert_true(line.ends_with(Guidance.DRY_WAIT_LINE.trim_prefix("%s")), line)
+	assert_eq(Guidance.fresh_explore_hint(c, d, r, flags, 35), "", "only the first days of a month")

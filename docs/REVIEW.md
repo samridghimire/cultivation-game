@@ -3,21 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 1ffb8dcb
+Last reviewed commit: 206d2f4f
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-22 (reviewer): reviewed 29180264..f6f91a83 (WU-771, SIM-256, C-542, GFX-478, GFX-479, QA-300, SIM-267,
-  GFX-480, C-541; [PLAN]/[REVIEW] skipped). Main green (6022 passed). No BACKLOG/CHANGELOG edits by workers; no new
-  binary assets (GFX-478/479 add sprites.json regions of tracked Ninja Adventure tilesets); no SAVE_VERSION change.
-  - Checked: SIM-267 moves the founding checklist into Clans.found_requirement_rows unchanged (UI only calls it) and
-    passes {} where _market_seen went (VillageCalendar skips market eve lines for the log since SIM-252). WU-771's
-    fit_row_name clamps avail at 40 px; the techniques row keeps its 58 px tall-row rule for one-line names. GFX-480's
-    battlefield/lily overlays draw in centred space via the base _draw_art_overlay hook; the banner flutter is frozen
-    under reduced motion. C-541's 12 rumors each block on the met_ flag of an existing encounter. C-542 is validated data.
-  - Notes (not filed): WU-771 sizes wrap lines from the theme font before the row is in the tree (fine for the default
-    theme). GFX-479's vignettes and GFX-480's marsh shots were not re-viewed by me; GFX-480's Winter shot is owed.
-    SIM-267 item (4) (has_in_region_step re-running hint builders) is still open per its own follow-up.
-  - Fixed/Filed: nothing.
 - 2026-12-22 (reviewer, 2nd run): reviewed f6f91a83..9e7a3f65 (WU-772, GFX-481, SIM-254, QA-301, WU-773, SIM-263,
   C-543, SIM-268, SIM-260, WU-776, GFX-482; [PLAN]/[REVIEW] skipped). Main green (6039 passed). No BACKLOG/CHANGELOG
   edits by workers; no new binary assets; no SAVE_VERSION change.
@@ -80,4 +68,19 @@ Last reviewed commit: 1ffb8dcb
   - Notes (not filed): SIM-274 now lets a neighbouring region with more unmet stories beat the current region (spec'd
     ranking; QA-307 measures). SIM-278/SIM-283 show raw route days, not Exploration.travel_days (same as the rest of
     Guidance). SIM-274/SIM-283 sims and balance checks were not run (QA-307 owns it); WU-784/WU-788 shots not rendered.
+  - Filed: nothing.
+- 2026-12-23 (reviewer, 2nd run): reviewed 1ffb8dcb..206d2f4f (WU-786, C-545, SIM-281, SIM-279, GFX-484, C-551, C-552,
+  WU-790, SIM-285; [PLAN]/[REVIEW] skipped). Main green apart from my own mid-run edit (6098 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (WU-786/GFX-484 add sprites.json regions of tracked Ninja Adventure files); no
+  SAVE_VERSION change (SIM-281's dry counters live in world_flags, which already save).
+  - Checked: every new C-545/C-551 rumor's blocked_by_flag names a real encounter (met_<id>); C-552 encounters are
+    validated data. SIM-285's techniques_only pick skips lessons and techniques Techniques.can_learn refuses, and every
+    goals() caller that has people/favor now passes them. WU-790's tooltip lines line up (missing_sources_text and
+    all_sources_text both list only missing ingredients, in recipe order). SIM-281's place_for_explore matches the
+    place by look + explore_tags, as the explore menu passes them; met_new is read before _meet_encounter counts it.
+  - Fixed: SIM-281 computed `dry_here` but never used it, so the "all dry: the rest wait for a season or stage" line its
+    commit (and the planner's Done row) describe did not exist; its test's third assertion was a tautology. The line
+    now shows on days 1-3 of a month when only resting places are left here (Guidance.DRY_WAIT_LINE), with a test.
+  - Notes (not filed): JournalScreen.row_kind matches bare substrings ("egg" hits "beggar", "wants"/"walks" are broad);
+    a wrong icon at worst. SIM-279 is a sim-picker change only. GFX-484/WU-786/WU-790 renders not re-viewed by me.
   - Filed: nothing.
