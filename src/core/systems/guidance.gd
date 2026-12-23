@@ -9798,6 +9798,10 @@ static func goals(c: CharacterData, data: GameData, flags: Dictionary, clan: Cla
 			out.append("Reach %s: about %s of meditation%s, then a breakthrough (%s)." % [next_name, Calendar.format_rough(days), _goal_speedup_clause(c, data, density, region_id, flags, days), odds])
 		else:
 			out.append("Reach %s: gather qi, then attempt a breakthrough (%s)." % [next_name, odds])
+		if days > REALM_UNLOCK_MIN_DAYS:
+			var unlock := realm_unlock_goal(c, data, flags, region_id)
+			if unlock != "":
+				out.append(unlock)
 		var saving := sect_pill_claim(c, data)
 		if saving == "":
 			saving = pill_saving_goal(c, data, region_id, flags, today)
@@ -9851,6 +9855,52 @@ static func goals(c: CharacterData, data: GameData, flags: Dictionary, clan: Cla
 	if best != "":
 		out.append(best)
 	return out
+
+
+## SIM-278: the realm line is further off than this many days of meditation: a nearer goal is worth a second line.
+const REALM_UNLOCK_MIN_DAYS := 365
+
+
+## SIM-278: one concrete goal for a stretch when the realm line is years away: a technique manual a merchant in a
+## visited region sells that `c` may learn and lacks ("Learn <Technique> at <Place> (<price> stones)"; nearest by route
+## days, then cheapest), else an unvisited region whose danger now fits the realm ("Travel to <Region>: safe at your
+## realm now"). "" when nothing is left or `region_id` is unknown. Pure; teachers are left to `next_teacher_hint`.
+static func realm_unlock_goal(c: CharacterData, data: GameData, flags: Dictionary, region_id: String) -> String:
+	if region_id == "" or not data.regions.has(region_id):
+		return ""
+	var picked: Dictionary = {}
+	var far := nearest_selling(c, data, region_id, func(r: String) -> String:
+		if not c.visited_regions.has(r) and r != region_id:
+			return ""
+		var best_item := ""
+		var best_price := 0
+		var ids: Array = data.items.keys()
+		ids.sort()
+		for item_id: String in ids:
+			var tech_id := Items.manual_technique(data, item_id)
+			if tech_id == "" or Techniques.can_learn(c, data, tech_id) != "" or c.item_count(item_id) > 0:
+				continue
+			if merchant_selling(data, r, item_id) == "":
+				continue
+			var price := merchant_price(c, data, r, item_id)
+			if best_item == "" or price < best_price:
+				best_item = item_id
+				best_price = price
+		if best_item == "":
+			return ""
+		picked["price"] = best_price  # mutate: a lambda captures `picked` by value
+		return best_item)
+	if not far.is_empty():
+		var tech: TechniqueDef = data.techniques[Items.manual_technique(data, String(far["result"]))]
+		var where := Exploration.region_name(data, String(far["region_id"])) if int(far["days"]) == 0 else _far_where(c, data, region_id, far).substr(3)
+		return "Learn %s at %s (%d stones)." % [tech.name, where, int(picked["price"])]
+	var map := _route_day_map(c, data, region_id, NEAREST_HOPS)
+	for r: String in map["order"]:
+		if r == region_id or c.visited_regions.has(r):
+			continue
+		if int(data.regions[r].get("danger", 0)) <= c.realm_index:
+			return "Travel to %s (%s): safe at your realm now." % [Exploration.region_name(data, r), Calendar.format_duration(int(map["days"][r]))]
+	return ""
 
 
 ## "Next recipe: <name> (rank N). Its scroll: <source>." for the craft's next

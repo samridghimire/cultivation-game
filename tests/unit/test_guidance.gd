@@ -10581,3 +10581,46 @@ func test_rank_tier_note_length_all_sects() -> void:
 			for g: Dictionary in goals:
 				if g.get("key", "") == "rank_mission" and note != "":
 					assert_true(String(g["text"]).ends_with(note), String(g["text"]))
+
+
+# SIM-278: realm_unlock_goal
+func test_realm_unlock_goal_names_a_shop_technique() -> void:
+	var c := CharacterData.new()
+	c.realm_index = 2
+	c.visited_regions = ["qingshi_village"]
+	var line := Guidance.realm_unlock_goal(c, data(), {}, "qingshi_village")
+	assert_true(line.begins_with("Learn ") and line.contains(" stones)."), line)
+	# A manual already held is not offered again.
+	for item_id: String in data().items:
+		var t := Items.manual_technique(data(), item_id)
+		if t != "" and line.begins_with("Learn %s " % data().techniques[t].name):
+			c.add_item(item_id, 1)
+	assert_true(Guidance.realm_unlock_goal(c, data(), {}, "qingshi_village") != line)
+
+
+func test_realm_unlock_goal_travel_and_empty() -> void:
+	var c := CharacterData.new()
+	c.realm_index = 2
+	c.visited_regions = ["qingshi_village"]
+	# Know every learnable technique: only the travel branch (an unvisited, safe-enough region) remains.
+	for tech_id: String in data().techniques:
+		if Techniques.can_learn(c, data(), tech_id) == "":
+			c.techniques[tech_id] = {"level": 1, "xp": 0.0}
+	var line := Guidance.realm_unlock_goal(c, data(), {}, "qingshi_village")
+	assert_true(line.begins_with("Travel to ") and line.ends_with("safe at your realm now."), line)
+	assert_false(line.contains("Azure Peak"), "danger 3 is not safe at Foundation")
+	# Every region visited: nothing.
+	for rid: String in data().regions:
+		c.visited_regions.append(rid)
+	assert_eq(Guidance.realm_unlock_goal(c, data(), {}, "qingshi_village"), "")
+	assert_eq(Guidance.realm_unlock_goal(c, data(), {}, ""), "")
+
+
+func test_goals_second_line_only_when_realm_is_far() -> void:
+	var c := CharacterData.new()
+	c.realm_index = 2
+	c.qi = 0.0
+	c.visited_regions = ["qingshi_village"]
+	var far := Cultivation.days_to_bottleneck(c, data(), 1.0) > Guidance.REALM_UNLOCK_MIN_DAYS
+	var lines := Guidance.goals(c, data(), {}, null, 1.0, "qingshi_village", 0)
+	assert_eq(lines.size() > 1 and lines[1].begins_with("Learn "), far, str(lines))
