@@ -2057,6 +2057,10 @@ func start_dialogue(npc_id: String) -> void:
 	_note_teacher_seen(npc_id)
 	_teacher_remarks(npc_id)
 	_teach_lessons(npc_id)
+	var visit := Letters.take_visit_bonus(npc_id, data, world_flags)  # SIM-287: a named person's invitation is honoured by talking to them too (chat() refuses them)
+	if visit > 0:
+		npc_favor[npc_id] = mini(100, int(npc_favor.get(npc_id, 0)) + visit)
+		EventBus.post("%s is glad you came when invited. (%s)" % [npc.name, _favor_text(npc_id)], "progress")
 	EventBus.dialogue_requested.emit(npc_id)
 
 

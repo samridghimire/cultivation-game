@@ -3856,6 +3856,28 @@ static func is_fresh_explore_line(line: String) -> bool:
 	return line.begins_with("Explore ") and (line.ends_with(Guidance.FRESH_EXPLORE_TAIL) or line.ends_with(": new stories"))
 
 
+## SIM-287: SIM-278's second goal line as {verb: "learn"|"travel", region_id, technique_id}, else {}.
+## "Learn <Technique> at <Where> (N stones)." names a technique and a region (Where may be 'Place, Region (Nd)'); "Travel to <Region> (Nd): safe at your realm now."
+static func parse_unlock_goal(data: GameData, line: String) -> Dictionary:
+	if line.contains("Travel to ") and line.contains(": safe at your realm now"):
+		var tail := line.get_slice("Travel to ", 1)
+		for rid: String in data.regions:
+			if tail.begins_with(Exploration.region_name(data, rid) + " ("):
+				return {"verb": "travel", "region_id": rid, "technique_id": ""}
+		return {}
+	if line.contains("Learn ") and line.contains(" at ") and line.contains(" stones)."):
+		var body := line.get_slice("Learn ", 1)
+		var tech_name := body.get_slice(" at ", 0)
+		var where := body.substr(tech_name.length() + 4)
+		for tid: String in data.techniques:
+			if data.techniques[tid].name != tech_name:
+				continue
+			for rid: String in data.regions:
+				if where.contains(Exploration.region_name(data, rid)):
+					return {"verb": "learn", "region_id": rid, "technique_id": tid}
+	return {}
+
+
 static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: String, day: int) -> String:
 	trace_line = line
 	var kinds := {}
@@ -3929,6 +3951,29 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				gs.perform_deed(String(deed["id"]))
 				return "headman" if _day(gs) > before_day else ""
 		return ""
+	var unlock := parse_unlock_goal(gs.data, line)
+	if not unlock.is_empty():
+		# SIM-287: SIM-278's second goal line. "Travel to <Region>": go and explore one day. "Learn <Tech> at <Where> (N stones)": go, buy the manual if the purse covers it, learn it.
+		var rid := String(unlock["region_id"])
+		if gs.current_region != rid:
+			_walk_to(gs, c, rid)
+		if gs.current_region != rid:
+			return ""
+		if String(unlock["verb"]) == "learn":
+			var tech_id := String(unlock["technique_id"])
+			var manual: String = gs.data.techniques[tech_id].manual_item
+			if c.item_count(manual) == 0 and c.item_count("spirit_stone") >= Guidance.merchant_price(c, gs.data, rid, manual):
+				gs.buy_item(manual)
+			if c.item_count(manual) > 0:
+				gs.learn_technique(tech_id)
+			return "learn_goal" if c.techniques.has(tech_id) else ("travel" if gs.get_node("/root/GameClock").total_days > day_before else "")
+		for place: Dictionary in gs.data.regions[rid].get("places", []):
+			if String(place.get("type", "")) == "explore":
+				gs.explore(place.get("explore_tags", []) as Array, String(place.get("look", "")))
+				if gs.pending_encounter != "":
+					gs.choose_encounter(encounter_choice(c, gs.data, gs.data.encounters[gs.pending_encounter], gs.world_flags, gs.npcs))
+				break
+		return "travel_goal" if gs.get_node("/root/GameClock").total_days > day_before else ""
 	if is_fresh_explore_line(line):
 		# SIM-263: "Explore <Place>: ..." or "Explore <Region>'s <Place> (Nd): ..."; travel first, then one explore day.
 		for rid: String in gs.data.regions:
@@ -4085,6 +4130,8 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			var errand_res := "" if errand_line == "" else _act_on_hint(gs, c, done, errand_line, here_day)
 			if errand_res == "" and not hunt_reason.is_empty() and stayed == 0:
 				errand_res = _home_hunt(gs, c, hunt_reason)
+			if errand_res == "" and stayed == 0:
+				errand_res = _home_invite(gs, home_parts)  # SIM-287: "<Name> invited you to visit": chat with them at Qingshi
 			if record_weeks:  # SIM-065: what the home trip did at Qingshi
 				print("  home_call day %d in %s: errand '%s' -> '%s'" % [here_day, gs.current_region, errand_line.substr(0, 70), errand_res])
 			if errand_res == "":
@@ -4808,6 +4855,23 @@ static func _buy_armor_trip(gs: Node, c: CharacterData) -> void:
 		break
 	if c.alive and gs.current_region != home:
 		_walk_to(gs, c, home)
+
+
+## SIM-287: a home line's "<Name> invited you to visit" reason: chat with that person here (clears `letter_visit_<id>`).
+static func _home_invite(gs: Node, parts: Dictionary) -> String:
+	for reason: String in parts.get("reasons", []):
+		if not reason.ends_with(" invited you to visit"):
+			continue
+		var who := reason.trim_suffix(" invited you to visit")
+		for id: String in gs.npcs:
+			if gs.npcs[id].name == who and gs.npcs[id].alive and Npcs.region_of(gs.npcs[id], gs.data) == gs.current_region:
+				var before: bool = gs.world_flags.has(Letters.visit_flag(id))
+				if String(gs.data.npcs.get(id, {}).get("dialogue", "")) != "":
+					_talk_to_elder_mo(gs, "", id)  # a named person speaks through their dialogue (chat() refuses them)
+				else:
+					gs.chat(id)
+				return "invite" if before and not gs.world_flags.has(Letters.visit_flag(id)) else ("talk_invite" if before else "")
+	return ""
 
 
 static func _talk_to_elder_mo(gs: Node, prefer: String = "", npc_id: String = "elder_mo") -> void:

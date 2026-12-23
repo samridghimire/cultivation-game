@@ -3937,6 +3937,24 @@ func test_gift_memory_line_posts_once_then_expires() -> void:
 	assert_false("\n".join(_zero_round_posts).contains(npc.name + ": \""), "once only")
 
 
+## SIM-287: a named villager's invitation (letter_visit_<id>) is honoured by talking to them, once, for the visit favor.
+func test_named_npc_invite_cleared_by_dialogue() -> void:
+	var gs := _game_state()
+	_start()
+	gs.current_region = "qingshi_village"
+	gs.npc_favor["hunter_ma"] = 10
+	gs.world_flags["letter_visit_hunter_ma"] = true
+	gs.start_dialogue("hunter_ma")
+	assert_false(gs.world_flags.has("letter_visit_hunter_ma"), "the invitation is used up")
+	assert_gt(int(gs.npc_favor["hunter_ma"]), 10, "visit favor paid")
+	gs.end_dialogue()
+	var after: int = gs.npc_favor["hunter_ma"]
+	gs.start_dialogue("hunter_ma")
+	assert_eq(int(gs.npc_favor["hunter_ma"]), after, "no second bonus")
+	gs.end_dialogue()
+	gs.end_session()
+
+
 ## FOLK-019: named villagers with a dialogue file remember gifts and news too, one line per talk.
 func test_named_npc_remembers_gift_then_news() -> void:
 	var c := _start()
