@@ -33,6 +33,16 @@ static var seed_card_log := {}
 ## SIM-058: set while the card is re-read only to act on it, so the rank tally counts each week once.
 static var rank_muted := false
 static var friend_debug := false
+static var _probe_last := -999
+static func _gear_probe_due(day: int) -> bool:
+	for t: int in [30, 90, 180]:
+		if day >= t and _probe_last < t:
+			_probe_last = t if day < t + 40 else _probe_last
+			return day < t + 40
+	if day < 30:
+		_probe_last = -999
+	return false
+static var gear_probe := false  # SIM-286: print the first-gear state on days 30/90/180 while no gear is owned
 static var hints_at: Array[int] = []  # SIM-046: print the full Next steps list on the first weekly sample at or after these days
 static var hints_at_log: Array = []
 static var hints_at_done := {}
@@ -2858,6 +2868,13 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						if Folk.lend_check(c, lend_npc, gs.data, gs.world_flags, day, int(gs.npc_favor.get(lend_id, 0)), gs.current_region) != "":
 							lend_log["refused"] = int(lend_log["refused"]) + 1
 						break
+		if gear_probe and c.equipment.is_empty() and _gear_probe_due(day):
+			var price := 0
+			for iid: String in ["wooden_practice_sword", "padded_jacket"]:
+				var pl := Guidance.merchant_place(gs.data, "qingshi_village", iid)
+				if not pl.is_empty():
+					price = int(Guidance._place_price(c, gs.data, "qingshi_village", iid, pl, "Spring")) if price == 0 else mini(price, int(Guidance._place_price(c, gs.data, "qingshi_village", iid, pl, "Spring")))
+			print("GEARPROBE day %d region %s rogue %s stones %d cheapest_qingshi %d first_gear [%s] starter [%s]" % [day, gs.current_region, str(c.is_rogue()), c.item_count("spirit_stone"), price, Guidance.first_gear_hint(c, gs.data, gs.current_region, gs.world_flags, day, gs.npcs, gs.npc_favor), Guidance.starter_gear_hint(c, gs.data, gs.current_region, gs.world_flags, day, gs.npcs, gs.npc_favor)])
 		# SIM-130: a rogue with no gear who is saving for the smithy's cheapest piece runs the headman's errands for stones (the line
 		# sits below the visible card; a player standing in Qingshi sees it on the headman's menu).
 		if acted == "" and stay_rogue and c.alive and c.equipment.is_empty():

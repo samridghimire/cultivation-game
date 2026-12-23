@@ -24,6 +24,7 @@ func _run() -> void:
 	var gs: Node = root.get_node("GameState")
 	var clock: Node = root.get_node("GameClock")
 	FirstHour.hints_policy = true
+	FirstHour.gear_probe = args.has("--gear-probe")  # SIM-286
 	var trace_seed := -1
 	var starts: Array = [""]
 	FirstHour.empty_stretches = args.has("--empty-stretches")  # SIM-106
