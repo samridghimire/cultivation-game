@@ -671,3 +671,30 @@ func test_marsh_reeds_inside_vignette() -> void:
 	assert_eq(reeds.size(), 4)
 	for rr in reeds:
 		assert_true(box.encloses(rr))
+
+
+## GFX-484: the reeds are drawn x2 (32 px) so they show.
+func test_marsh_reeds_drawn_double_size() -> void:
+	var reeds := WorldMapScreen.marsh_reed_rects(Rect2(Vector2(100, 50), Vector2(64, 48)))
+	for rr in reeds:
+		assert_eq(rr.size, Vector2(32, 32))
+
+
+## GFX-484: the clearing's stumps, logs and block never overlap the bed or a path, and every sprite exists.
+func test_clearing_decor_keeps_clear() -> void:
+	for key in ["clearing_stump_big", "clearing_stump_small", "clearing_log_pile", "clearing_log_pile_b", "clearing_chop_block"]:
+		assert_true(Sprites.texture(key) != null, key)
+	var rect := Rect2(Vector2(1380, 595), Vector2(80, 50))
+	var path := Rect2(0, 470, 1600, 60)
+	var spots := PlaceArt.clearing_spots(rect, [path])
+	assert_true(spots.size() >= 3, "3-5+ props")
+	for s: Dictionary in spots:
+		var r: Rect2 = s["rect"]
+		assert_false(r.intersects(rect), "off the plate")
+		assert_false(r.intersects(path), "off the path")
+	var region := data()
+	var found := false
+	for p: Dictionary in region.regions["misty_forest"]["places"]:
+		if p["type"] == "field_plot":
+			found = bool(p.get("clearing", false))
+	assert_true(found, "Wen's clearing is flagged")

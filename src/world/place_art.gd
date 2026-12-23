@@ -1112,3 +1112,38 @@ static func _cave_dwelling(ci: CanvasItem, h: Vector2, c: Color) -> void:
 	ci.draw_colored_polygon(door, Color("1a1410"))
 	ci.draw_rect(Rect2(Vector2(-h.x * 0.25, h.y * 0.3), Vector2(h.x * 0.5, h.y * 0.7)), Color("7a3a2a"))
 	ci.draw_line(Vector2(-h.x * 0.3, h.y * 0.3), Vector2(h.x * 0.3, h.y * 0.3), WOOD, 3.0)
+
+
+## GFX-484: pack stumps, log piles and a chopping block set round a woodcutter's clearing (a field_plot with `clearing: true`),
+## in the rect's local coordinates; each {tex, px (drawn size), pos (bottom centre), rect}. Never overlaps `rect` or an `avoid` rect.
+static func clearing_spots(rect: Rect2, avoid: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var h := rect.size / 2.0
+	var c := rect.get_center()
+	var k := float(Sprites.scale())
+	var layout := [["clearing_stump_big", Vector2(-h.x - 22.0, h.y + 2.0)], ["clearing_log_pile_b", Vector2(-h.x - 18.0, -h.y - 6.0)],
+		["clearing_chop_block", Vector2(-6.0, -h.y - 8.0)], ["clearing_stump_small", Vector2(h.x + 20.0, -h.y * 0.2)],
+		["clearing_log_pile", Vector2(h.x + 24.0, h.y + 16.0)], ["clearing_stump_small", Vector2(14.0, h.y + 38.0)]]
+	for item: Array in layout:
+		var tex := Sprites.texture(String(item[0]))
+		if tex == null:
+			continue
+		var px := Vector2(tex.get_size()) * k
+		var pos: Vector2 = c + (item[1] as Vector2)
+		var r := Rect2(pos - Vector2(px.x / 2.0, px.y), px)
+		var clear := not r.intersects(rect)
+		for a: Rect2 in avoid:
+			if r.intersects(a):
+				clear = false
+		if clear:
+			out.append({"tex": tex, "px": px, "pos": pos, "rect": r})
+	return out
+
+
+## GFX-484: the clearing's trodden earth: three soft ragged layers round the rect, fading outward (no hard rectangle).
+static func draw_clearing_patch(ci: CanvasItem, rect: Rect2, seed: int) -> void:
+	for i in 3:
+		var g := Vector2(26.0 + float(i) * -7.0, 18.0 - float(i) * 5.0)
+		var worn := rect.grow_individual(g.x, g.y, g.x, g.y)
+		var poly := Scenery.ragged_outline(worn, seed + i, minf(worn.size.x, worn.size.y) * 0.45, 4.0)
+		ci.draw_colored_polygon(poly, Color(0.40, 0.31, 0.19, 0.2 + 0.1 * float(i)))

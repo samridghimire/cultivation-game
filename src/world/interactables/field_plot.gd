@@ -51,6 +51,22 @@ func _ready() -> void:
 	GameClock.days_advanced.connect(_on_days_advanced)
 
 
+## GFX-484: a woodcutter's clearing (`clearing: true` on the place) gets trodden earth, stumps, log piles and a chopping block round the bed.
+func _draw_art_underlay() -> void:
+	var place := FieldPlots.place_def(GameState.data, GameState.current_region)
+	if place.is_empty() or not bool(place.get("clearing", false)):
+		return
+	var rect := Rect2(-size / 2.0, size)
+	PlaceArt.draw_clearing_patch(self, rect, hash(display_name))
+	var avoid: Array = []
+	for p: Array in GameState.data.regions.get(GameState.current_region, {}).get("map", {}).get("paths", []):
+		avoid.append(Rect2(float(p[0]) - position.x, float(p[1]) - position.y, float(p[2]), float(p[3])))
+	for s: Dictionary in PlaceArt.clearing_spots(rect, avoid):
+		var pos: Vector2 = s["pos"]
+		PlaceArt.contact_shadow(self, pos, (s["px"] as Vector2).x * 0.6)
+		draw_texture_rect(s["tex"], s["rect"], false)
+
+
 ## Soil by state (bare tilled / rented with a rope marker), a plant per crop by growth stage, frost in a frozen season.
 func draw_generated_art() -> bool:
 	var rect := Rect2(-size / 2.0, size)

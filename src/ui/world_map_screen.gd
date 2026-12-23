@@ -842,17 +842,17 @@ func _draw_land(data: GameData) -> void:
 		if art != null:
 			var box := vignette_rect(r, art.get_size())
 			_canvas.draw_texture_rect(art, box, false)
-			if kind == "marsh":  # GFX-483: reeds along the water's edge, so it reads as wetland
-				_draw_marsh_reeds(box)
 			if faded:  # fog wash
 				_canvas.draw_rect(box, Color(PAPER_COLOR.r, PAPER_COLOR.g, PAPER_COLOR.b, 0.62))
+			if kind == "marsh":  # GFX-483/484: reeds along the water's edge, above the fog wash so they read as wetland
+				_draw_marsh_reeds(box)
 
 
 ## GFX-483: pack reed tiles (marsh_reed_withered_bone_marsh) set along the bottom of the marsh vignette box.
 static func marsh_reed_rects(box: Rect2) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for fx in [0.2, 0.4, 0.6, 0.78]:
-		out.append(Rect2(Vector2(box.position.x + box.size.x * fx - 8.0, box.end.y - 24.0), Vector2(16, 16)))
+	for fx in [0.3, 0.46, 0.62, 0.74]:
+		out.append(Rect2(Vector2(box.position.x + box.size.x * fx - 16.0, box.end.y - 32.0), Vector2(32, 32)))  # GFX-484: x2
 	return out
 
 
@@ -861,7 +861,7 @@ func _draw_marsh_reeds(box: Rect2) -> void:
 	if tex == null:
 		return
 	for rr in marsh_reed_rects(box):
-		_canvas.draw_texture_rect(tex, rr, false)
+		_canvas.draw_texture_rect(tex, rr, false, Color(1, 1, 1, 0.7))
 
 
 ## GFX-479: sprites.json key of a terrain kind's map vignette.
