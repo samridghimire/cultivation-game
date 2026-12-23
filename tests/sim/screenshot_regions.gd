@@ -8,6 +8,9 @@ extends SceneTree
 ## `-- --weather=rain` (clear|cloudy|rain|snow|fog) jumps each region to a day with that weather
 ## `-- --region=a,b` limits the shots to those region ids.
 ## (WU-399; files become <region>_<weather>.png; regions that never have it are skipped).
+## QA-297: the family is staged on purpose (it shows the Family Home, FAM-011), so the shot character is
+## 40 years old (a wife, sons and daughters fit that age); and each shot clears the log and posts the
+## region's own arrival line after the teleport, so the log never shows another region's "Today in".
 
 const OUT_DIR := "user://screenshots"
 var regions: Array = []
@@ -25,6 +28,7 @@ func _start() -> void:
 	var gs: Node = root.get_node("GameState")
 	gs.start_session(CharacterFactory.create("Shot", gs.data, RandomNumberGenerator.new()))
 	gs.pending_event = ""
+	gs.player.age_days = 40 * Calendar.DAYS_PER_YEAR
 	regions = gs.data.regions.keys()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--season="):
@@ -68,6 +72,10 @@ func _load() -> void:
 		root.get_node("GameClock").total_days = found
 	if world != null:
 		world.queue_free()
+	# QA-297: forget the start-up log (it holds Qingshi Village's line) and post this region's own.
+	root.get_node("EventBus").clear_history()
+	gs.world_flags.erase("arrival_day")
+	gs._post_arrival_line()
 	world = load("res://src/world/world.tscn").instantiate()
 	root.add_child(world)
 	frames = 0
