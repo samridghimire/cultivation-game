@@ -581,13 +581,14 @@ const ROW_ICON_PX := 14
 static var _row_icons: Dictionary = {}
 
 
-## WU-794: whole-word keyword patterns per row kind, in match order (built once; "beggar" is not "egg").
+## WU-794: whole-word keyword patterns per row kind, in match order (built once; "beggar" is not "egg"). Each word may take a
+## plain ending (ROW_KIND_ENDINGS), so "fishing", "herbs", "Hunting:", "missions" and "gifts" still find their kind.
 const ROW_KIND_WORDS: Array = [
 	["festival", "festival|contest"],
 	["shrine", "shrine"],
 	["incense", "incense"],
-	["coop", "coop|hens?|eggs?"],
-	["duty", "duty|sect task|mission"],
+	["coop", "coop|hen|egg"],
+	["duty", "duty|duties|sect task|mission"],
 	["lecture", "lecture|teaches|lesson"],
 	["letter", "letter|has something to show"],
 	["gift", "birthday|gift"],
@@ -596,6 +597,7 @@ const ROW_KIND_WORDS: Array = [
 	["fish", "fish"],
 	["forage", "herb|forage|by the path"],
 ]
+const ROW_KIND_ENDINGS := "(?:s|es|ing|ed|er|ers)?"
 static var _row_kind_rx: Array = []
 
 
@@ -604,7 +606,7 @@ static func row_kind(line: String) -> String:
 	if _row_kind_rx.is_empty():
 		for pair: Array in ROW_KIND_WORDS:
 			var rx := RegEx.new()
-			rx.compile("\\b(?:%s)\\b" % String(pair[1]))
+			rx.compile("\\b(?:%s)%s\\b" % [String(pair[1]), ROW_KIND_ENDINGS])
 			_row_kind_rx.append([pair[0], rx])
 	var t := line.to_lower()
 	for pair: Array in _row_kind_rx:

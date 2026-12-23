@@ -3845,3 +3845,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     explore places; the quiet_stretches mid-QR counter staying 0 is its own follow-up. SIM-268 did not refresh the
     log-noise section. WU-776/GFX-482 renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-22 (reviewer, 3rd run): reviewed 9e7a3f65..ba30a6eb (SIM-262, SIM-269, C-544, WU-777, WU-778, WU-774,
+  SIM-264, SIM-272, SIM-271, WU-775, WU-779; [PLAN]/[REVIEW] skipped). Main green (6056 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-774's "New stories here" line is a pure Exploration helper over unmet_happenings (words only, no
+    counts). SIM-272's _fresh_insert_at never moves the line above an urgent prefix and keeps index 3 otherwise; the
+    fresh hint now runs through Core (realm_index <= 3) to meet C-544's 11 Core happenings (validated, met_-blocked).
+    WU-777 draws the sunken gate in top-left space via draw_set_transform and resets it. WU-778's chip boxes add the
+    vignette rects. WU-779 drops the attribute hint column (desc stays in the tooltip and the about label); the
+    highlight reads first/last cell, so 3 columns are fine; the body preview bob is frozen under reduced motion.
+  - Fixed: SIM-264's paying_craft_hint said "Refine" for every profession ("Refine 3 Iron Swords"); it now takes the
+    verb from Guidance.CRAFT_VERBS (the crafting screen's VERBS now points at it), with a blacksmith test; the
+    first-hour sim also acts on the Forge/Inscribe/Mix forms so its behaviour is unchanged.
+  - Notes (not filed): paying_craft_hint asks for 3 batches but only checks one batch of held ingredients when no
+    seller has them. world_map_screen._region_of_rect finds a region by comparing Rect2s (fine while no two nodes
+    share a rect). WU-775/WU-777/WU-778/WU-779 renders not re-viewed by me.
+  - Filed: nothing.

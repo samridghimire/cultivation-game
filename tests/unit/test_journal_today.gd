@@ -32,6 +32,11 @@ func test_row_icons_resolve() -> void:
 	assert_eq(JournalScreen.row_kind("Hen's Egg by the coop"), "coop")
 	assert_eq(JournalScreen.row_kind("Old Wu walks to the well"), "")
 	assert_eq(JournalScreen.row_kind("Someone wants a word"), "")
+	# REVIEW: whole words still take plain endings (the WU-786 substring match found these)
+	assert_eq(JournalScreen.row_kind("Tomorrow: good for fishing."), "fish")
+	assert_eq(JournalScreen.row_kind("Hunting: Blood-Eyed Wolf, Bone Marsh"), "hunt")
+	assert_eq(JournalScreen.row_kind("Rain: herbs thrive"), "forage")
+	assert_eq(JournalScreen.row_kind("Good for gifts: give Mei Lan something today."), "gift")
 
 
 func _screen() -> JournalScreen:

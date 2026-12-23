@@ -124,7 +124,7 @@ func test_lecture_row_and_report_first() -> void:
 ## C-555: each sect's welcome includes a grade-1 weapon; the validator allows 3 kinds, not 4 or 61 stones.
 func test_welcome_weapons_and_validator_limits() -> void:
 	var d := data()
-	var want := {"azure_cloud_sect": "wooden_practice_sword", "blood_lotus_sect": "fang_hunting_knife", "myriad_treasure_pavilion": "ma_skinning_knife"}
+	var want := {"azure_cloud_sect": "wooden_practice_sword", "blood_lotus_sect": "fang_hunting_knife", "myriad_treasure_pavilion": "ledger_skinning_knife"}
 	for sid: String in want:
 		assert_true(d.sects.has(sid), sid)
 		var items: Dictionary = d.sects[sid].welcome.get("items", {})

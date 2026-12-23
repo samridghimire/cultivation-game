@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 20e0fdaa
+Last reviewed commit: 5bb01c04
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-22 (reviewer, 3rd run): reviewed 9e7a3f65..ba30a6eb (SIM-262, SIM-269, C-544, WU-777, WU-778, WU-774,
-  SIM-264, SIM-272, SIM-271, WU-775, WU-779; [PLAN]/[REVIEW] skipped). Main green (6056 passed). No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets; no SAVE_VERSION change.
-  - Checked: WU-774's "New stories here" line is a pure Exploration helper over unmet_happenings (words only, no
-    counts). SIM-272's _fresh_insert_at never moves the line above an urgent prefix and keeps index 3 otherwise; the
-    fresh hint now runs through Core (realm_index <= 3) to meet C-544's 11 Core happenings (validated, met_-blocked).
-    WU-777 draws the sunken gate in top-left space via draw_set_transform and resets it. WU-778's chip boxes add the
-    vignette rects. WU-779 drops the attribute hint column (desc stays in the tooltip and the about label); the
-    highlight reads first/last cell, so 3 columns are fine; the body preview bob is frozen under reduced motion.
-  - Fixed: SIM-264's paying_craft_hint said "Refine" for every profession ("Refine 3 Iron Swords"); it now takes the
-    verb from Guidance.CRAFT_VERBS (the crafting screen's VERBS now points at it), with a blacksmith test; the
-    first-hour sim also acts on the Forge/Inscribe/Mix forms so its behaviour is unchanged.
-  - Notes (not filed): paying_craft_hint asks for 3 batches but only checks one batch of held ingredients when no
-    seller has them. world_map_screen._region_of_rect finds a region by comparing Rect2s (fine while no two nodes
-    share a rect). WU-775/WU-777/WU-778/WU-779 renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-22 (reviewer, 4th run): reviewed ba30a6eb..787876fb (SIM-270, WU-780, C-548, SIM-266, SIM-265, QA-303,
   GFX-483, SIM-273, C-550, SIM-275, WU-781, WU-782; [PLAN]/[REVIEW] skipped). Main green (6073 passed). No
   BACKLOG/CHANGELOG edits by workers (SIM-275 added an open design question to DESIGN.md, allowed); no new binary assets
@@ -86,3 +70,19 @@ Last reviewed commit: 20e0fdaa
     to loosen SECT_GEAR_STONE_SHARE. SIM-292 notes patrol_cloud_sea_foxes (mist_fox, QR1) still reaches Foundation.
     WU-789's covered_places uses constant panel rects at zoom 1. GFX-485/WU-789/WU-793 renders not re-viewed by me.
   - Filed: QA-308 (P0): refresh docs/balance_baseline.txt; SIM-288 and SIM-292 both changed sim numbers and left it stale.
+- 2026-12-23 (reviewer, 4th run): reviewed 20e0fdaa..5bb01c04 (GFX-487, SIM-289, C-553, WU-794, SIM-290, SIM-291, GFX-486,
+  C-555, WU-791, SIM-296, WU-796, GFX-488; [PLAN]/[REVIEW] skipped). Main green apart from my own mid-run edit (6125
+  passed). No BACKLOG/CHANGELOG edits by workers; no new binary assets (sprites.json regions/tints of tracked Ninja
+  Adventure files); no SAVE_VERSION change.
+  - Checked: SIM-296 reads the spar cooldown key ("spar:" + id in npc_action_days) and falls through to the qi-spot line.
+    WU-796's plate state is cached in _refresh (player_changed), so label_text stays cheap. GFX-488's rock_variant hashes
+    the position (no rng draw, layouts keep their seeds); den art only draws for the ridge look in azure_peak; rock_kinds
+    is validated. C-553's seasonal happenings are met_-blocked and generic enough for every ruins place.
+  - Fixed: WU-794's whole-word row_kind dropped every inflected keyword, so "Tomorrow: good for fishing.", "Hunting: ...",
+    "herbs thrive" and "Good for gifts" lost their Today icons; words now take a plain ending (s/es/ing/ed/er/ers), still
+    whole-word ("beggar", "walks", "wants" stay out), with tests. C-555 gave the Pavilion's new disciples "Ma's Skinning
+    Knife", a keepsake whose text says Hunter Ma pressed it on you after the raiders; the Pavilion now gives a new
+    Ledger Skinning Knife (same stats/price, no_shop, own tinted icon).
+  - Notes (not filed): C-555 and SIM-296 move hints-player sim numbers; QA-309 already covers them. GFX/WU renders not
+    re-viewed by me.
+  - Filed: nothing.
