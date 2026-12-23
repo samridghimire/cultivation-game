@@ -566,7 +566,7 @@ func _rebuild_missions() -> void:
 	var ids := ordered(p, data, GameState.world_flags, Sects.available_missions(p, data, GameState.world_flags))
 	var sect_id := String(p.sect.get("id", ""))
 	var call_left := SectFactions.call_days_left(GameState.world_flags, sect_id, GameClock.total_days)
-	var call_id := SectFactions.call_mission_id(data, sect_id)
+	var call_id := SectFactions.call_mission_id(data, sect_id, p)
 	if call_left >= 0 and ids.has(call_id):
 		ids.erase(call_id)
 		ids.insert(0, call_id)

@@ -2007,6 +2007,12 @@ static func validate_missions(data: GameData) -> PackedStringArray:
 			errors.append("Mission '%s' (%s) needs an enemy" % [id, kind])
 		if enemy != "" and not data.enemies.has(enemy):
 			errors.append("Mission '%s' has unknown enemy '%s'" % [id, enemy])
+		elif enemy != "" and realm_index >= 0:
+			# SIM-294: a mission is never offered past its foe's realm (mortal foes up to Qi Refining).
+			var foe_realm := String(data.enemies[enemy].get("realm", "mortal"))
+			var offered_index := data.realm_index_of(String(mission.get("max_realm", mission.get("min_realm", "mortal"))))
+			if offered_index > maxi(data.realm_index_of(foe_realm), 1):
+				errors.append("Sect mission '%s' is offered up to %s but its enemy '%s' is %s" % [id, mission.get("max_realm", mission.get("min_realm", "mortal")), enemy, foe_realm])
 		var needed: Dictionary = mission.get("requires", {}).get("items", {})
 		for item_id in needed:
 			if not data.items.has(item_id) or int(needed[item_id]) <= 0:

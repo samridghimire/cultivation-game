@@ -207,11 +207,20 @@ static func call_days_left(flags: Dictionary, sect_id: String, today: int) -> in
 
 
 ## The id of the sect mission that answers `sect_id`'s call (requires_flag sect_call_<sect>), "" if none.
-static func call_mission_id(data: GameData, sect_id: String) -> String:
+## With `c`, the row that fits `c`'s realm wins (SIM-294: a Qi Refining and a Foundation row share the flag).
+static func call_mission_id(data: GameData, sect_id: String, c: CharacterData = null) -> String:
+	var first := ""
 	for mission_id: String in data.sect_missions:
-		if String(data.sect_missions[mission_id].get("requires_flag", "")) == "sect_call_" + sect_id:
+		var mission: Dictionary = data.sect_missions[mission_id]
+		if String(mission.get("requires_flag", "")) != "sect_call_" + sect_id:
+			continue
+		if c == null:
 			return mission_id
-	return ""
+		if first == "":
+			first = mission_id
+		if not Sects.mission_beneath(c, data, mission) and Sects.mission_rank_realm_reason(c, data, mission) == "":
+			return mission_id
+	return first
 
 
 ## Sect calls (LW-002b) lapse CALL_DAYS after they were made, or as soon as the call mission
@@ -246,7 +255,7 @@ static func expire_calls(flags: Dictionary, today: int) -> Array[String]:
 static func start_call(data: GameData, c: CharacterData, flags: Dictionary, sect_id: String, today: int) -> String:
 	flags["sect_call_" + sect_id] = true
 	flags["sect_call_day_" + sect_id] = today
-	var mission_id := call_mission_id(data, sect_id)
+	var mission_id := call_mission_id(data, sect_id, c)
 	if mission_id == "":
 		return "Your sect calls on its senior disciples."
 	if Sects.check_mission(c, data, mission_id, flags) == "":

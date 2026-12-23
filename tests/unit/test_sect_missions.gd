@@ -407,3 +407,43 @@ func test_foundation_disciple_is_not_offered_the_stag_mission() -> void:
 	c.realm_index = data().realm_index_of("foundation_establishment")
 	for _i in 200:
 		assert_false(Sects.available_missions(c, data(), {}).has("drive_off_fog_antler_stag"), "Foundation does not")
+
+
+## SIM-294: no mission is offered past its foe's realm.
+func test_mission_never_offered_past_its_foe() -> void:
+	assert_true(Sects.validate_missions(data()).is_empty(), str(Sects.validate_missions(data())))
+	var d := GameData.new()
+	d.realms = data().realms
+	d.enemies = data().enemies
+	d.sect_missions = {"fox": {"id": "fox", "kind": "hunt", "days": 1, "enemy": "mist_fox", "min_realm": "qi_refining", "max_realm": "foundation_establishment"}}
+	var errors := Sects.validate_missions(d)
+	assert_eq(errors.size(), 1, str(errors))
+	assert_true(errors[0].contains("Sect mission 'fox' is offered up to foundation_establishment but its enemy 'mist_fox' is qi_refining"), errors[0])
+	d.sect_missions["fox"]["max_realm"] = "qi_refining"
+	assert_true(Sects.validate_missions(d).is_empty())
+	var mortal_foe := ""
+	for id: String in data().enemies:
+		if String(data().enemies[id].get("realm", "mortal")) == "mortal":
+			mortal_foe = id
+			break
+	d.sect_missions = {"chore": {"id": "chore", "kind": "hunt", "days": 1, "enemy": mortal_foe, "min_realm": "mortal", "max_realm": "qi_refining"}}
+	assert_true(Sects.validate_missions(d).is_empty(), "a mortal foe may be offered up to Qi Refining")
+
+
+func test_senior_call_rows_for_foundation() -> void:
+	for sect_id in ["azure_cloud_sect", "blood_lotus_sect"]:
+		var flags := {"sect_call_" + sect_id: true}
+		var qr := _disciple(sect_id)
+		qr.stage = 4
+		var senior := _disciple(sect_id)
+		senior.realm_index = 2
+		var qr_id := SectFactions.call_mission_id(data(), sect_id, qr)
+		var senior_id := SectFactions.call_mission_id(data(), sect_id, senior)
+		assert_true(qr_id != senior_id)
+		assert_true(senior_id.ends_with("_senior"), senior_id)
+		var senior_offer := Sects.available_missions(senior, data(), flags)
+		assert_eq(Sects.check_mission(qr, data(), qr_id, flags), "")
+		assert_true(Sects.check_mission(qr, data(), senior_id, flags) != "", "a Qi Refining disciple is not ready for the senior call")
+		assert_eq(Sects.check_mission(senior, data(), senior_id, flags), "")
+		assert_false(senior_offer.has(qr_id), "beneath a Foundation disciple")
+		assert_gt(int(data().sect_missions[senior_id]["contribution"]), int(data().sect_missions[qr_id]["contribution"]))

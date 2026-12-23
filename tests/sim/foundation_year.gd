@@ -86,6 +86,9 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 			# MISSION-001: a player collects the month's mission at the sect's home region (the board is always there), then heads out.
 			gs.current_region = Sects.home_region(gs.data, String(c.sect["id"]))
 			for mission_id in Sects.available_missions(c, gs.data, gs.world_flags):
+				# SIM-294: the board rates every fight; a player does not take a Dangerous or Deadly one.
+				if Sects.mission_danger(c, gs.data, mission_id) in ["Dangerous", "Deadly"]:
+					continue
 				if Sects.check_mission(c, gs.data, mission_id, gs.world_flags, gs.current_region) == "":
 					gs.take_mission(mission_id)
 					break
