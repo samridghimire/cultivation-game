@@ -3217,7 +3217,7 @@ static func _route_day_map(c: CharacterData, data: GameData, region_id: String, 
 				continue
 			if not ignore_realm_gates and not Exploration.check_travel(c, data, cur, to)["ok"]:
 				continue
-			var d := int(best_days[cur]) + int(route.get("days", 1))
+			var d := int(best_days[cur]) + Exploration.travel_days(c, data, int(route.get("days", 1)))
 			if not best_days.has(to) or d < int(best_days[to]):
 				best_days[to] = d
 				prev[to] = cur
@@ -11137,7 +11137,11 @@ static func _goal_way_fight(found: Array[Dictionary], c: CharacterData, data: Ga
 	if days > nearest + FAIR_FIGHT_GOAL_EXTRA_DAYS:
 		return
 	var tags: Array = data.regions.get(goal, {}).get("encounter_tags", [])
+	# SIM-284: rating inside this text must not start another goal pass (hud_goal_text -> fair_fights -> here loops).
+	var was_off := _goal_pass_off
+	_goal_pass_off = true
 	var goal_text := hud_goal_text(c, data, flags, region_id, today)
+	_goal_pass_off = was_off
 	var who := RegEx.new()
 	who.compile("^Talk to (.+?) in ")
 	var m := who.search(goal_text)

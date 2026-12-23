@@ -473,8 +473,12 @@ func test_route_days_ignoring_realm_gates_matches_strong_copy() -> void:  # GUID
 	c.realm_index = 1
 	var strong := CharacterData.from_dict(c.to_dict())
 	strong.realm_index = data().realms.size() - 1
-	var want := Guidance.route_days(strong, data(), "qingshi_village", "myriad_peaks_ridge")
+	# SIM-284: hint days are real days, so the strong copy flies; compare the route at c's own speed (3 + 7 + 10 base days)
+	var want := 0
+	for base: int in [3, 7, 10]:
+		want += Exploration.travel_days(c, data(), base)
 	assert_true(want > 0)
+	assert_true(Guidance.route_days(strong, data(), "qingshi_village", "myriad_peaks_ridge") < want, "strong copy flies faster")
 	assert_eq(Guidance.route_days(c, data(), "qingshi_village", "myriad_peaks_ridge", true), want)
 	assert_eq(Guidance.route_days(c, data(), "qingshi_village", "myriad_peaks_ridge"), -1, "default still gated")
 	assert_eq(c.realm_index, 1, "character untouched")
@@ -3580,7 +3584,7 @@ func test_thin_defence_hint_points_to_the_nearest_market() -> void:
 	c.realm_index = Guidance.THIN_DEFENCE_REALM
 	assert_true(Guidance.nearest_selling(c, data(), "azure_peak", func(r: String) -> String: return r if r == "myriad_peaks_ridge" else "").is_empty(), "Core-gated route skipped")
 	c.realm_index = data().realm_index_of("core_formation")
-	assert_eq(Guidance.nearest_selling(c, data(), "azure_peak", func(r: String) -> String: return r if r == "myriad_peaks_ridge" else "")["days"], 10)
+	assert_eq(Guidance.nearest_selling(c, data(), "azure_peak", func(r: String) -> String: return r if r == "myriad_peaks_ridge" else "")["days"], 5)  # SIM-284: a Core cultivator flies, 10 base days = 5
 	c.realm_index = Guidance.THIN_DEFENCE_REALM
 	assert_eq(Guidance.nearest_selling(c, data(), "qingshi_village", func(r: String) -> String: return "here" if r == "qingshi_village" else "")["days"], 0)
 
@@ -5397,7 +5401,7 @@ func test_outgrown_hint_names_a_fair_fight_in_a_neighbouring_region() -> void:
 	while attr < 10 and line == "":
 		line = Guidance.outgrown_hint(_outgrown_foundation(attr), data(), "qingshi_village", 0)
 		attr += 1
-	assert_true(line.begins_with("Nothing here tests you any more: Rogue Cultivator in Fallen Star Market (10 days) is a fair fight ("), line)
+	assert_true(line.begins_with("Nothing here tests you any more: Rogue Cultivator in Fallen Star Market (7 days) is a fair fight ("), line)
 	assert_true(line.ends_with(" in 100)."), line)
 	var chance := int(line.get_slice("(", 2).get_slice(" in 100", 0))
 	assert_true(chance >= 70, line)
@@ -9936,7 +9940,7 @@ func test_realm_errand_hint_here_and_away() -> void:
 	var text := Guidance.realm_errand_hint(c, d, {}, "qingshi_village", 10)
 	assert_eq(text, "Elder Mo has a task for a Foundation Establishment cultivator: fetch herbs for his tea.")
 	var away := Guidance.realm_errand_hint(c, d, {"mo_tea_herbs_done": true, "qian_debtor_done": true, "cang_caiman_done": true}, "qingshi_village", 10)  # C-503/C-505: Qian and Qiu have one too
-	assert_eq(away, "Bai Qingwu has a task for a Foundation Establishment cultivator: drive the elk off her terraces (Azure Peak, 10 days away).")
+	assert_eq(away, "Bai Qingwu has a task for a Foundation Establishment cultivator: drive the elk off her terraces (Azure Peak, 8 days away).")
 
 
 func test_realm_errand_hint_item_source_tail() -> void:
