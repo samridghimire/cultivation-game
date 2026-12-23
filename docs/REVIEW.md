@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 787876fb
+Last reviewed commit: 1ffb8dcb
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-21 (reviewer, 4th run): reviewed 71a1413b..29180264 (WU-766, SIM-258, C-539, WU-765, SIM-253, WU-767, WU-768,
-  C-540, SIM-259, WU-770, WU-769, SIM-261; [PLAN]/[REVIEW] skipped). Main green (6012 passed). No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets; no SAVE_VERSION change.
-  - Checked: WU-767's drop_mission_board only fires when the compact line overflows two rows and keeps the ": <note>"
-    (test covers both sects, home and away). SIM-259's art-lag line stays <= 140 chars and its short form keeps the
-    action; the "Techniques screen" it names exists. SIM-261 gates only the card (journal text unchanged, tested).
-    WU-766/WU-769: label_covered is reset each spread, so the new fade passes don't stick; the goal's person never
-    loses the plate-vs-plate fade. WU-765's ingredient rows index ingredient_lines in the recipe's dict order (same
-    loop). WU-770 keeps the full label in meta/tooltip; rows stay Buttons (gamepad focus unchanged). C-539/C-540 are
-    validated encounter data.
-  - Notes (not filed): away from the hall, WU-767's fallback also drops the travel "(in Azure Peak (2d))" part.
-    WU-769's _fade_overlapping_plates has no direct unit test (covered by the re-pinned golden hash and the seasonal
-    overlap scan). WU-766's crowd test leaks its 5 NPC nodes if an assertion fails. _pin_person_labels' fallback can
-    fade the goal person's plate (only with no spot off every body). Sim-only changes (SIM-253/258/259) not run.
-    GFX renders not re-viewed by me.
-  - Fixed/Filed: nothing.
 - 2026-12-22 (reviewer): reviewed 29180264..f6f91a83 (WU-771, SIM-256, C-542, GFX-478, GFX-479, QA-300, SIM-267,
   GFX-480, C-541; [PLAN]/[REVIEW] skipped). Main green (6022 passed). No BACKLOG/CHANGELOG edits by workers; no new
   binary assets (GFX-478/479 add sprites.json regions of tracked Ninja Adventure tilesets); no SAVE_VERSION change.
@@ -80,3 +64,20 @@ Last reviewed commit: 787876fb
     WU-782's map_sect shot and SIM-273's quiet_stretches/balance refresh. Sim-only changes (SIM-265/266/275) not re-run.
     GFX/WU renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-23 (reviewer): reviewed 787876fb..1ffb8dcb (SIM-276, QA-304, SIM-274, C-549, SIM-277, WU-784, WU-783,
+  WU-785, QA-305, SIM-278, SIM-283, WU-787, SIM-282 (empty: no code change), WU-788; [PLAN]/[REVIEW] skipped). Main green.
+  No BACKLOG/CHANGELOG edits by workers (SIM-277 added a DESIGN.md open question, allowed); no new binary assets (WU-783
+  adds sprites.json regions of tracked Ninja Adventure icons); no SAVE_VERSION change.
+  - Checked: SIM-276's craft_batches caps by held/needed only for ingredients no local merchant sells, and the step-memo
+    reuse in hints() only applies when favor is empty (as SIM-270). SIM-274's near/far ranking keeps the nearer place on
+    ties (route order, strict >). SIM-283's main-method line is skipped when the sect offer line is shown and deduped.
+    SIM-278's `picked` dict is mutated from the lambda (reference type, works). WU-788's disabled box is a fresh
+    StyleBoxTexture (wood_box/duplicate), so the modulate does not leak into other states. WU-787's hidden stretches
+    flush the bank polylines (no line across a gap). WU-785's note is set per option on focus/hover; Leave clears it.
+  - Fixed: the explore short forms cut place names holding "'s" ("Far stories: Withered Bone Marsh's Corpse Lord's Altar
+    (5d)" became "Far stories: Corpse Lord (5d)"; the SIM-263 form did the same, even for an in-region place). Only the
+    other-region form now drops the region prefix, at the first "'s "; test added.
+  - Notes (not filed): SIM-274 now lets a neighbouring region with more unmet stories beat the current region (spec'd
+    ranking; QA-307 measures). SIM-278/SIM-283 show raw route days, not Exploration.travel_days (same as the rest of
+    Guidance). SIM-274/SIM-283 sims and balance checks were not run (QA-307 owns it); WU-784/WU-788 shots not rendered.
+  - Filed: nothing.

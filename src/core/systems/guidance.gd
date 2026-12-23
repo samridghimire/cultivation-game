@@ -666,14 +666,14 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		var far_days := far_head.rfind(" (")
 		var far_tail := far_head.substr(far_days) if far_days > 0 else ""
 		var far_name := far_head.substr(0, far_days) if far_days > 0 else far_head
-		far_name = far_name.get_slice("'s ", 1) if far_name.contains("'s ") else far_name
+		far_name = far_name.substr(far_name.find("'s ") + 3) if far_name.contains("'s ") else far_name  # region names hold no "'s"; place names may
 		return FAR_EXPLORE_PREFIX + cut_at_word(far_name, SHORT_HINT_CHARS - FAR_EXPLORE_PREFIX.length() - far_tail.length()) + far_tail
 	if line.ends_with(FRESH_EXPLORE_TAIL) and line.begins_with("Explore "):  # SIM-263: "Explore <Place>: new stories"
 		var head := line.trim_suffix(FRESH_EXPLORE_TAIL)
 		var days_at := head.rfind(" (")
-		if days_at > 0:
+		if days_at > 0:  # only the other-region form "Explore <Region>'s <Place> (Nd)" has a region prefix
 			head = head.substr(0, days_at)
-		head = head.get_slice("'s ", 1) if head.contains("'s ") else head
+			head = "Explore " + head.substr(head.find("'s ") + 3) if head.contains("'s ") else head
 		return "Explore %s: new stories" % cut_at_word(head.trim_prefix("Explore "), SHORT_HINT_CHARS - 2 - 8 - 13)
 	if line.length() <= SHORT_HINT_CHARS:
 		return line

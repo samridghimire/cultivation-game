@@ -3803,3 +3803,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     c.fishing_xp = 0 twice (harmless). SIM-252/SIM-257 log-noise and hints-only checks are deferred to SIM-254; SIM-255
     was not run in a sim either. GFX renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-21 (reviewer, 4th run): reviewed 71a1413b..29180264 (WU-766, SIM-258, C-539, WU-765, SIM-253, WU-767, WU-768,
+  C-540, SIM-259, WU-770, WU-769, SIM-261; [PLAN]/[REVIEW] skipped). Main green (6012 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-767's drop_mission_board only fires when the compact line overflows two rows and keeps the ": <note>"
+    (test covers both sects, home and away). SIM-259's art-lag line stays <= 140 chars and its short form keeps the
+    action; the "Techniques screen" it names exists. SIM-261 gates only the card (journal text unchanged, tested).
+    WU-766/WU-769: label_covered is reset each spread, so the new fade passes don't stick; the goal's person never
+    loses the plate-vs-plate fade. WU-765's ingredient rows index ingredient_lines in the recipe's dict order (same
+    loop). WU-770 keeps the full label in meta/tooltip; rows stay Buttons (gamepad focus unchanged). C-539/C-540 are
+    validated encounter data.
+  - Notes (not filed): away from the hall, WU-767's fallback also drops the travel "(in Azure Peak (2d))" part.
+    WU-769's _fade_overlapping_plates has no direct unit test (covered by the re-pinned golden hash and the seasonal
+    overlap scan). WU-766's crowd test leaks its 5 NPC nodes if an assertion fails. _pin_person_labels' fallback can
+    fade the goal person's plate (only with no spot off every body). Sim-only changes (SIM-253/258/259) not run.
+    GFX renders not re-viewed by me.
+  - Fixed/Filed: nothing.

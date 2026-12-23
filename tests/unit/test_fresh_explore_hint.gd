@@ -300,3 +300,11 @@ func test_story_note_dim_and_tip() -> void:
 	var many: Dictionary = Site.story_note(6)
 	assert_false(bool(many["note_dim"]))
 	assert_eq(String(many["note"]), "New stories here: many")
+
+
+## REVIEW: a place name with "'s" survives the short forms (only the region prefix is cut).
+func test_short_forms_keep_possessive_place_names() -> void:
+	var d := data()
+	assert_eq(Guidance.short_hint("Explore Corpse Lord's Altar" + Guidance.FRESH_EXPLORE_TAIL, d), "Explore Corpse Lord's Altar: new stories")
+	assert_eq(Guidance.short_hint("Explore Withered Bone Marsh's Corpse Lord's Altar (3d)" + Guidance.FRESH_EXPLORE_TAIL, d), "Explore Corpse Lord's Altar: new stories")
+	assert_eq(Guidance.short_hint(Guidance.FAR_EXPLORE_PREFIX + "Withered Bone Marsh's Corpse Lord's Altar (5d)" + Guidance.FAR_EXPLORE_TAIL, d), "Far stories: Corpse Lord's Altar (5d)")
