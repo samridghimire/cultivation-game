@@ -529,7 +529,7 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 			if shown >= BLOCK_CAP:
 				break
 			var t: Dictionary = tasks[i]
-			var row := _today_row(season_task_text(t), HudIcons.today_glyph("check" if bool(t["done"]) else "dot"), "season_row")
+			var row := _today_row(season_task_text(t), season_row_icon(t), "season_row")
 			var state := season_row_state(t, i == pointed)
 			row.set_meta("season_state", state)
 			for ch in row.get_children():
@@ -631,6 +631,20 @@ static func row_icon(kind: String) -> Texture2D:
 		tex = HudIcons.today_glyph("dot")
 	_row_icons[kind] = tex
 	return tex
+
+
+## WU-790: a season task row's icon: the check when done, else its kind's pack icon (catch -> fish, gather -> forage, hunt -> hunt, else duty).
+static func season_row_icon(t: Dictionary) -> Texture2D:
+	if bool(t.get("done", false)):
+		return HudIcons.today_glyph("check")
+	match String(t.get("kind", "")):
+		"catch":
+			return row_icon("fish")
+		"gather":
+			return row_icon("forage")
+		"hunt":
+			return row_icon("hunt")
+	return row_icon("duty")
 
 
 ## WU-786: the icon of a Today line: its kind's pack icon, else the old keyword glyph.

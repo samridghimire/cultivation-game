@@ -15,7 +15,7 @@ var _list: VBoxContainer
 var _name: Label
 var _info: Label
 var _ingredients: VBoxContainer
-var _where: Label
+var _where: VBoxContainer
 var _all_toggle: Button
 var _all_sources: Label
 var _output: Label
@@ -67,7 +67,9 @@ func _init() -> void:
 	_ingredients = VBoxContainer.new()
 	_ingredients.add_theme_constant_override("separation", 4)
 	details.add_child(_ingredients)
-	_where = _wrapped(UIStyle.label("", 14, Color(0.7, 0.7, 0.7)))
+	_where = VBoxContainer.new()  # WU-790: one clipped line per missing ingredient
+	_where.name = "Where"
+	_where.add_theme_constant_override("separation", 2)
 	details.add_child(_where)
 	_all_toggle = UIStyle.button("All sources", _toggle_all_sources)
 	_all_toggle.name = "AllSources"
@@ -225,6 +227,28 @@ static func all_sources_text(c: CharacterData, data: GameData, recipe_id: String
 	return "\n".join(lines)
 
 
+## WU-790: one line per ingredient, cut with an ellipsis to the column, the full text in its tooltip.
+func _build_where_lines(short: String, full: String) -> void:
+	for ch in _where.get_children():
+		_where.remove_child(ch)
+		ch.queue_free()
+	if short == "":
+		return
+	var full_lines := full.split("\n")
+	var i := 0
+	for line in short.split("\n"):
+		var l := UIStyle.label(line, 14, Color(0.7, 0.7, 0.7))
+		l.name = "WhereLine"
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.custom_minimum_size.x = 60
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.tooltip_text = full_lines[i] if i < full_lines.size() else line
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		_where.add_child(l)
+		i += 1
+
+
 func _toggle_all_sources() -> void:
 	_all_sources.visible = not _all_sources.visible
 	_all_toggle.text = "Hide sources" if _all_sources.visible else "All sources"
@@ -297,6 +321,8 @@ func _select(recipe_id: String) -> void:
 	if recipe_id == _selected:
 		return
 	_selected = recipe_id
+	_all_sources.visible = false  # WU-790: the full list is opened on purpose, never carried over
+	_all_toggle.text = "All sources"
 	for b in _list.get_children():
 		if b is Button:
 			b.set_pressed_no_signal(b.name == recipe_id)
@@ -320,8 +346,8 @@ func _show_details() -> void:
 	var prof: ProfessionDef = data.professions[recipe["profession"]]
 	_info.text = "Requires %s %s  |  takes %s" % [data.profession_rank_names[min_rank], prof.name, Calendar.format_duration(int(recipe["days"]))]
 	_build_ingredient_rows(p, data)
-	_where.text = missing_sources_text(p, data, _selected, GameState.current_region, GameClock.total_days)
-	_where.visible = _where.text != ""
+	_build_where_lines(missing_sources_text(p, data, _selected, GameState.current_region, GameClock.total_days), all_sources_text(p, data, _selected))
+	_where.visible = _where.get_child_count() > 0
 	_all_sources.text = all_sources_text(p, data, _selected)
 	_all_toggle.visible = _where.visible
 	_all_sources.visible = _all_sources.visible and _where.visible

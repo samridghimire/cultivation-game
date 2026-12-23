@@ -356,3 +356,32 @@ func test_all_sources_button_inside_panel() -> void:
 		assert_true(panel.encloses(r), "button %s inside panel %s" % [r, panel])
 		assert_true(not reason.visible or reason.text == "" or not r.intersects(reason.get_global_rect()), "no overlap with Reason")
 	layer.queue_free()
+
+
+## WU-790: each missing-ingredient source line is one line at 1280x800, with the full text in its tooltip, and the long list stays closed.
+func test_source_lines_fit_one_line_and_full_list_is_closed() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var root := tree.root
+	var old_size := root.size
+	root.size = Vector2i(1280, 800)
+	var c := new_character()
+	c.inventory = {}
+	root.get_node("GameState").start_session(c)
+	var layer := CanvasLayer.new()
+	var screen := CraftingScreen.new()
+	layer.add_child(UIStyle.centered(screen))
+	root.add_child(layer)
+	screen.open("alchemist")
+	for i in 4:
+		await tree.process_frame
+	var where := screen.find_child("Where", true, false) as VBoxContainer
+	assert_true(where != null and where.get_child_count() > 0, "source lines exist")
+	if where != null:
+		for l in where.get_children():
+			var lab := l as Label
+			assert_true(lab.get_minimum_size().y <= 24.0, "one line: %s" % lab.text)
+			assert_true(lab.tooltip_text != "", "tooltip carries the full text")
+	var toggle := screen.find_child("AllSources", true, false) as Button
+	assert_true(toggle != null and toggle.text == "All sources", "full list closed by default")
+	layer.queue_free()
+	root.size = old_size

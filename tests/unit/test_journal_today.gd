@@ -241,3 +241,16 @@ func test_season_tasks_fold_when_far_from_home() -> void:
 	assert_eq(s._today.find_children("*", "HBoxContainer", true, false).filter(func(n: Node) -> bool: return n.has_meta("season_row")).size(), 0)
 	assert_eq(String(s._today.get_child(0).name), "EarningCard", "Earning here sits above the folded line")
 	s.queue_free()
+
+
+## WU-790: an open season task row gets its kind's pack icon, never the square bullet; a done one the check.
+func test_season_row_icon_by_kind() -> void:
+	var square := HudIcons.today_glyph("dot")
+	for kind in ["catch", "gather", "hunt", "contest"]:
+		var tex := JournalScreen.season_row_icon({"kind": kind, "done": false})
+		assert_true(tex != null and tex != square, "icon for %s" % kind)
+	assert_eq(JournalScreen.season_row_icon({"kind": "catch", "done": false}), JournalScreen.row_icon("fish"))
+	assert_eq(JournalScreen.season_row_icon({"kind": "gather", "done": false}), JournalScreen.row_icon("forage"))
+	assert_eq(JournalScreen.season_row_icon({"kind": "hunt", "done": false}), JournalScreen.row_icon("hunt"))
+	assert_eq(JournalScreen.season_row_icon({"kind": "contest", "done": false}), JournalScreen.row_icon("duty"))
+	assert_eq(JournalScreen.season_row_icon({"kind": "catch", "done": true}), HudIcons.today_glyph("check"))
