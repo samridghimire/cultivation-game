@@ -54,3 +54,19 @@ func test_row_text_colours_are_legible_on_wood() -> void:
 			assert_true(UIStyle.contrast(texts[n], bg) >= min_ratio, "%s on %s: %.2f" % [n, bg.to_html(false), UIStyle.contrast(texts[n], bg)])
 	for d in ["Weak", "Even", "Risky", "Dangerous", "Deadly"]:
 		assert_true(UIStyle.contrast(UIStyle.row_danger_color(d), UIStyle.LIST_ROW) >= 4.5, d)
+
+
+## WU-788: a disabled button has its own darker stylebox and a dimmer font colour than a live one.
+func test_disabled_button_looks_disabled() -> void:
+	UIStyle.install_default_theme()
+	var b := UIStyle.button("Found", Callable())
+	b.disabled = true
+	var normal: StyleBox = b.get_theme_stylebox("normal")
+	var dis: StyleBox = b.get_theme_stylebox("disabled")
+	assert_true(dis != null and dis != normal, "disabled stylebox differs from normal")
+	assert_true(b.get_theme_color("font_disabled_color") != b.get_theme_color("font_color"), "font colour differs")
+	assert_true(b.get_theme_color("font_disabled_color").a < 0.6, "disabled text is dimmed")
+	if dis is StyleBoxTexture:
+		assert_true((dis as StyleBoxTexture).modulate_color.v < 0.7, "disabled plank is darker")
+		assert_eq(dis.get_minimum_size(), normal.get_minimum_size(), "layout does not move")
+	b.free()

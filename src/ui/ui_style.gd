@@ -296,12 +296,15 @@ static func _add_wood_buttons(t: Theme) -> void:
 		t.set_stylebox("hover", "Button", hover if hover != null else normal)
 		t.set_stylebox("pressed", "Button", pressed if pressed != null else normal)
 		t.set_stylebox("hover_pressed", "Button", pressed if pressed != null else normal)
-		t.set_stylebox("disabled", "Button", disabled if disabled != null else normal)
+		# WU-788: a button you cannot press looks it: the plank darkened, no hover/pressed change, same size and border.
+		var dis_box: StyleBoxTexture = disabled if disabled != null else normal.duplicate()
+		dis_box.modulate_color = Color(0.55, 0.55, 0.55, 1.0)
+		t.set_stylebox("disabled", "Button", dis_box)
 		for c in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
 			t.set_color(c, "Button", WOOD_TEXT)
 		t.set_color("font_pressed_color", "Button", Color.WHITE)
 		t.set_color("font_hover_pressed_color", "Button", Color.WHITE)
-		t.set_color("font_disabled_color", "Button", Color("d8cbb0"))
+		t.set_color("font_disabled_color", "Button", Color(WOOD_TEXT.r, WOOD_TEXT.g, WOOD_TEXT.b, 0.45))
 	var grab := wood_box("ui_scroll_grabber", 0.0, 0.0)
 	if grab != null:
 		for state in ["grabber", "grabber_highlight", "grabber_pressed"]:

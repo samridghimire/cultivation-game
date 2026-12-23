@@ -363,6 +363,7 @@ func _rebuild() -> void:
 		_found_status.visible = false  # the checklist carries it
 		_found_button.text = "Found the %s" % Clans.clan_name(p, data)
 		_found_button.disabled = reason != ""
+		_found_button.tooltip_text = reason  # WU-788
 		return
 	_title.text = clan.name
 	_summary.visible = true
