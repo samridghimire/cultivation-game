@@ -15,6 +15,20 @@ func test_today_icon_maps_each_kind() -> void:
 		assert_true(HudIcons.today_glyph(k) != null, k)
 
 
+## WU-786: every row kind maps to a real icon (a pack sprite), unknown kinds to the square.
+func test_row_icons_resolve() -> void:
+	for kind: String in JournalScreen.ROW_ICON_KEYS:
+		assert_true(Sprites.texture(String(JournalScreen.ROW_ICON_KEYS[kind])) != null, "sprite for " + kind)
+		var tex := JournalScreen.row_icon(kind)
+		assert_true(tex != null, kind)
+		assert_true(tex != JournalScreen.row_icon("nonsense"), kind + " has its own icon")
+	assert_true(JournalScreen.row_icon("nonsense") == HudIcons.today_glyph("dot"))
+	assert_eq(JournalScreen.row_kind("The shrine is cleaned"), "shrine")
+	assert_eq(JournalScreen.row_kind("Mei Lan has something to show you (find them at X)."), "letter")
+	assert_eq(JournalScreen.row_kind("The hens are fed"), "coop")
+	assert_eq(JournalScreen.row_kind("Nothing special"), "")
+
+
 func _screen() -> JournalScreen:
 	var root: Node = Engine.get_main_loop().root
 	var gs: Node = root.get_node("GameState")

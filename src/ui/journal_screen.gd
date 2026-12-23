@@ -570,6 +570,77 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 	_today_card("PeopleCard", "People today", people, "calendar", main_empty and earning.is_empty())
 
 
+## WU-786: the kinds a journal row can have, each with its sprites.json key (Ninja Adventure icons).
+const ROW_ICON_KEYS := {
+	"shop": "journal_shop", "forage": "journal_forage", "fish": "journal_fish", "hunt": "journal_hunt",
+	"shrine": "journal_shrine", "incense": "journal_incense", "coop": "journal_egg", "duty": "journal_duty",
+	"lecture": "journal_lecture", "letter": "journal_letter", "festival": "journal_festival",
+	"gift": "journal_gift", "season": "journal_season",
+}
+const ROW_ICON_PX := 14
+static var _row_icons: Dictionary = {}
+
+
+## WU-786: which kind a Today line is (a key of ROW_ICON_KEYS), by keyword; "" when none fits (the square stays).
+static func row_kind(line: String) -> String:
+	var t := line.to_lower()
+	if t.contains("festival") or t.contains("contest"):
+		return "festival"
+	if t.contains("shrine"):
+		return "shrine"
+	if t.contains("incense"):
+		return "incense"
+	if t.contains("coop") or t.contains("hens") or t.contains("egg"):
+		return "coop"
+	if t.contains("duty") or t.contains("sect task") or t.contains("mission"):
+		return "duty"
+	if t.contains("lecture") or t.contains("teaches") or t.contains("lesson"):
+		return "lecture"
+	if t.contains("letter") or t.contains("has something to show"):
+		return "letter"
+	if t.contains("birthday") or t.contains("gift"):
+		return "gift"
+	if t.contains("tracks") or t.contains("great beast") or t.contains("walks") or t.contains("hunt") or t.contains("bait"):
+		return "hunt"
+	if t.contains("market") or t.contains("wants") or t.contains("wanted") or t.contains("is open") or t.contains("stall"):
+		return "shop"
+	if t.contains("fish"):
+		return "fish"
+	if t.contains("herb") or t.contains("forage") or t.contains("by the path"):
+		return "forage"
+	return ""
+
+
+## WU-786: the 14 px icon for a row kind; the shared square for an unknown kind or a missing sprite.
+static func row_icon(kind: String) -> Texture2D:
+	if _row_icons.has(kind):
+		return _row_icons[kind]
+	var tex: Texture2D = null
+	if ROW_ICON_KEYS.has(kind):
+		var src: Texture2D = Sprites.texture(String(ROW_ICON_KEYS[kind]))
+		if src != null:
+			var img := src.get_image()
+			if img != null:
+				img.convert(Image.FORMAT_RGBA8)
+				var side := maxi(img.get_width(), img.get_height())
+				var sq := Image.create(side, side, false, Image.FORMAT_RGBA8)
+				sq.blit_rect(img, Rect2i(0, 0, img.get_width(), img.get_height()), Vector2i((side - img.get_width()) / 2, (side - img.get_height()) / 2))
+				sq.resize(ROW_ICON_PX, ROW_ICON_PX, Image.INTERPOLATE_NEAREST)
+				tex = ImageTexture.create_from_image(sq)
+	if tex == null:
+		tex = HudIcons.today_glyph("dot")
+	_row_icons[kind] = tex
+	return tex
+
+
+## WU-786: the icon of a Today line: its kind's pack icon, else the old keyword glyph.
+static func line_icon(line: String) -> Texture2D:
+	var kind := row_kind(line)
+	if kind != "":
+		return row_icon(kind)
+	return HudIcons.today_glyph(HudIcons.today_icon(line))
+
+
 ## WU-517: lines about the village's own upkeep (shrine, incense, project stages, coop) rather than today's happenings.
 static func is_village_line(line: String) -> bool:
 	for k in ["shrine", "incense", "stages repaired", "is whole", "coop", "hens"]:
@@ -588,7 +659,7 @@ func _block(inner: VBoxContainer, block_name: String, title: String, lines: Pack
 	blk.remove_child(blk.get_child(1))
 	inner.add_child(blk)
 	for i in mini(lines.size(), BLOCK_CAP):
-		blk.add_child(_today_row(lines[i], HudIcons.today_glyph(HudIcons.today_icon(lines[i])), meta))
+		blk.add_child(_today_row(lines[i], line_icon(lines[i]), meta))
 	if lines.size() > BLOCK_CAP:
 		blk.add_child(_more_label(lines.size() - BLOCK_CAP))
 
@@ -636,7 +707,7 @@ func _today_card(card_name: String, title: String, lines: PackedStringArray, ico
 		_add_head(inner)
 	inner.add_child(UIStyle.label(title, 15, UIStyle.ACCENT))
 	for line in lines:
-		inner.add_child(_today_row(line, HudIcons.today_glyph(icon_kind), "today_row"))
+		inner.add_child(_today_row(line, line_icon(line) if icon_kind == "calendar" else HudIcons.today_glyph(icon_kind), "today_row"))
 	_today.add_child(card)
 
 
@@ -709,7 +780,7 @@ func _today_row(line: String, tex: Texture2D, meta: String) -> HBoxContainer:
 	icon.texture = tex
 	icon.custom_minimum_size = Vector2(24, 24)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED if tex != null and tex.get_width() == ROW_ICON_PX else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	row.add_child(icon)
 	var text := RichTextLabel.new()
