@@ -4331,6 +4331,13 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				_take_one_mission(gs, c, done, kinds, [] as Array[Dictionary], id, day)
 				return "mission"
 		return ""
+	if line.begins_with("Your sect duty") and not c.is_rogue():
+		# SIM-291: no covering mission is named (stipend or steward-chore variant): take the best sane mission anyway.
+		var duty_pick := Guidance.best_mission(c, gs.data, gs.world_flags)
+		if duty_pick != "" and _mission_is_sane(gs, c, duty_pick, done, day):
+			_take_one_mission(gs, c, done, kinds, [] as Array[Dictionary], duty_pick, day)
+			return "mission"
+		return ""
 	if line.begins_with("Easy fight") or line.contains("Fights you can win"):
 		var fair := Guidance.fair_fights(c, gs.data, gs.world_flags, day, gs.current_region, gs.npcs, gs.npc_favor)
 		_take_listed_deed(gs, c, done, fair, kinds, day)
