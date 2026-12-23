@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-23 19:10
+- 12 landed since 13:10 (GFX-485, QA-297, WU-789, WU-793, SIM-292, SIM-288, GFX-487, SIM-289, C-553, WU-794, SIM-290,
+  SIM-291). Reviewer last at 20e0fdaa; it filed its baseline task as QA-308, an id already taken -> renumbered QA-309 (P0).
+  Claimed at run time: GFX-486, WU-791.
+- Planner shots (regions + screens): WU-793/WU-794 fixes show; Azure Peak still one copied rock, Beast Ridge three
+  boulders (GFX-488); ridge court flat, no height (GFX-489). Region shots scale the whole map, so WU-797 adds camera views.
+- SIM-288 reached 5/10 first gear -> planner default (DESIGN.md): a weapon in each sect's welcome (C-555). C-553 found
+  its premise wrong (places already roll >= 8 a season) -> C-554 rewritten to seasonal-only counts. Three more missions
+  send Foundation disciples at QR1 foes (patrol foxes, both war calls) -> SIM-294 with a load-time rule.
+- SIM-293 no longer waits on QA-307 (it measures itself). QA-309 goes before QA-307.
+
 ## Planner 2026-12-23 13:10
 - 10 landed since 07:10 (GFX-484, C-551, C-552, WU-790, SIM-285, SIM-286, SIM-284, C-546, WU-792, SIM-287). Reviewer last
   at 206d2f4f (wired SIM-281's all-dry line). Claimed at run time: WU-789 (two claim branches), GFX-485.
@@ -13,18 +24,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   Baseline: Foundation year foes are 385/697 Fog-Antler Stag although every roamer pool caps it at qi_refining -> SIM-292
   (find the path). Beast Ridge acted x358 in 3 years -> SIM-289; C-553/C-554 fill seasons at the two sect mountains.
 - QA-307 (the fresh-explore measurement) is still open and gates SIM-293.
-
-## Planner 2026-12-23 07:10
-- 13 landed since 01:10 (WU-784, WU-783, WU-785, QA-305, SIM-278, SIM-283, WU-787, SIM-282, WU-788, WU-786, C-545,
-  SIM-281, SIM-279). Reviewer last at 1ffb8dcb (fixed explore short forms). Claimed at run time: GFX-484 (05:50).
-- Found while speccing: hints count walking days (`_route_day_map` sums base route days) while Foundation+ flies x0.67 via
-  `Exploration.travel_days` -> SIM-284 (spec file). first_gear 3/10 in a year although Qingshi sells starter gear ->
-  SIM-286 (measure first). Four explore places (Herb Valley, Back Alleys, Ancient Cave, Fallen Immortal's Battlefield)
-  roll no autumn/winter happening for QR -> C-552.
-- Planner shots (all regions + screens): marsh hall under the HUD panel, ridge plate under Next steps (WU-789 spec);
-  journal season-task squares + crafting source lines wrap and repeat (WU-790); ridge flat and boulder-copied (GFX-485).
-  Azure stream fixed by WU-787. Region shots render the whole 1600x1000 map scaled; the in-game camera clamps at edges.
-- Systems has 4 ready rows (SIM-284..287); next planner: more systems work once QA-307's numbers are in.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

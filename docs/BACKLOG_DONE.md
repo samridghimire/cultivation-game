@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-23 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-782 | world-ui | Map roads draw under vignettes/plates; gated roads thin faint dashes with a padlock; chips avoid other roads. map_sect shot -> QA-306. |
+| WU-781 | world-ui | Azure terraces are the region ground lightened, slope bands and tufts (`Scenery.terrace_decor`); Pedlar Feng moved. Winter shot -> QA-302. Planner shot 01:10: stream banks straight -> WU-787. |
+| SIM-275 | systems | `tests/sim/rush_mountain.gd`: a ridge start reaches Foundation in 8/10 seeds (day 251) vs Qingshi 3/10 (day 349); Azure no gain. Open design question added; density cap -> SIM-280 (blocked); ridge start learns no technique -> SIM-279. |
+| C-550 | content | Chipped-sword happening needs blacksmith rank 0 (reward a step down); three new Azure craft happenings (doctor, alchemist, talisman). |
+| SIM-273 | systems | `Exploration.roll_tags/unmet_at_place/best_explore_place`: hint, explore card and sim count each place's real roll tags. quiet_stretches/balance not run -> QA-307. |
+| QA-303 | qa | Plurals go through `Items.item_plural` / new `Combat.enemy_plural` (enemies.json optional `plural`); guard test_plurals.gd. |
+| GFX-483 | world-ui | Corpse-Lily Bog lilies a pale recolour with a highlight glow; marsh map vignette gets reeds. Reeds small under the fog -> GFX-484. |
+| WU-778 | world-ui | Map region plates one line (22 px), unexplored '? Name' at 60% alpha; day chips avoid vignettes. map_sect shot -> QA-306; 7d chip on a crossing -> WU-782. |
+| WU-774 | world-ui | Explore card line 'New stories here: many / a few / one / none left for your realm' (`Exploration.new_stories_line`). Dim + tooltip -> WU-785. |
+| SIM-264 | systems | `Guidance.paying_craft_hint` 'Refine 3 <item> at <workshop> (sells ~N, ingredients ~M)' for a >= 1.3x margin recipe; hints policy crafts. Reviewer: verb per profession. Batch check -> SIM-276. |
+| SIM-272 | systems | Fresh-explore line inserted before the first pastime line (on the HUD card), runs through Core. |
+| SIM-271 | systems | Hints policy resolves the fresh-explore choice card (met_ flags set); mid-QR met 0-2 of 20 per seed; `--trace-encounters`. |
 | WU-775 | world-ui | Pill Pavilion, Clinic, Family Home plates on their own buildings (Hua, Qian moved). Winter shot -> QA-306. |
 | WU-779 | world-ui | Creation: even 2 px portrait frame, attribute hint column gone, walk-sprite preview under the portrait. |
 | SIM-270 | systems | `has_in_region_step` takes the `hints()` memo; no behaviour change. Unused memo entries -> SIM-276. |

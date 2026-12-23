@@ -216,10 +216,13 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   contribution and realm gates are first met, the examiner is rated about 25-60 in 100, and 45+ after three lost tries.
   Tuned per rank with an optional examiner `trial_power_mult`, not by lowering contribution or speeding up cultivation.
 
-### Planner default 2026-12-23 (say if it is wrong)
+### Planner defaults 2026-12-23 (say if any is wrong)
 - A first sword at the sect mountain (SIM-286 -> SIM-288): most new disciples live at Azure Peak, ten days from Qingshi's
   smithy, so Pedlar Feng at Azure Peak also sells the Iron Sword (60 stones) and the hints name it, instead of sending a new
   disciple on a 20-day round trip. Qingshi stays the starter-gear village (C-447).
+- The steward's welcome holds a cheap weapon (SIM-288 -> C-555): SIM-288's pedlar sword still left 5/10 new players without
+  gear (most hold 50-65 stones at Azure Peak), so each sect's welcome bundle adds a grade-1 weapon that fits it (Azure a
+  wooden practice sword, the Lotus a hunting knife, the Pavilion a skinning knife on account), total still <= 60 stones.
 
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*

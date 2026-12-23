@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-23 [SIM-291] Sim tool: the hints player takes a sect mission when the duty line names none.
+- 2026-12-23 [SIM-290] Tests now pin that the far-stories and craft hints name what they count.
+- 2026-12-23 [WU-794] World map day chips stay off region names; journal row icons match whole words only.
+- 2026-12-23 [C-553] Six new seasonal stories at Azure Peak's Beast Ridge and Ancient Cave.
+- 2026-12-23 [SIM-289] Sim tool: checked that 'stories you haven't met yet' at Beast Ridge is honest (92% of visits meet one).
+- 2026-12-23 [GFX-487] Azure Peak's upper slopes: thinner cloud wash, pines on the plateau, crags and Beast Ridge's own rocks.
+- 2026-12-23 [SIM-288] Pedlar Feng at Azure Peak sells an Iron Sword, and new disciples are told about it.
+- 2026-12-23 [SIM-292] A Foundation disciple no longer gets sent to chase a Qi Refining stag.
+- 2026-12-23 [WU-793] Journal season tasks show their own icons; crafting shows one source line per ingredient.
+- 2026-12-23 [WU-789] No place sits hidden under the HUD panels any more.
+- 2026-12-23 [QA-297] Region screenshots show the right arrival line and a believable family.
+- 2026-12-23 [GFX-485] Myriad Peaks Ridge: fewer copied boulders, crags along the terraces, more ledges and pines.
 - 2026-12-23 [SIM-287] A villager's letter inviting you home can now be answered by talking to them; the sim tool acts on more hint lines.
 - 2026-12-23 [C-546] Village and market gossip now points at the ten Core Formation happenings.
 - 2026-12-23 [WU-792] An explore place that is resting says on its card when to come back.

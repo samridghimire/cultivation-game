@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-23 07:10
+- 13 landed since 01:10 (WU-784, WU-783, WU-785, QA-305, SIM-278, SIM-283, WU-787, SIM-282, WU-788, WU-786, C-545,
+  SIM-281, SIM-279). Reviewer last at 1ffb8dcb (fixed explore short forms). Claimed at run time: GFX-484 (05:50).
+- Found while speccing: hints count walking days (`_route_day_map` sums base route days) while Foundation+ flies x0.67 via
+  `Exploration.travel_days` -> SIM-284 (spec file). first_gear 3/10 in a year although Qingshi sells starter gear ->
+  SIM-286 (measure first). Four explore places (Herb Valley, Back Alleys, Ancient Cave, Fallen Immortal's Battlefield)
+  roll no autumn/winter happening for QR -> C-552.
+- Planner shots (all regions + screens): marsh hall under the HUD panel, ridge plate under Next steps (WU-789 spec);
+  journal season-task squares + crafting source lines wrap and repeat (WU-790); ridge flat and boulder-copied (GFX-485).
+  Azure stream fixed by WU-787. Region shots render the whole 1600x1000 map scaled; the in-game camera clamps at edges.
+- Systems has 4 ready rows (SIM-284..287); next planner: more systems work once QA-307's numbers are in.
+
 ## Planner 2026-12-23 01:10
 - 11 landed since 19:10 (GFX-483, QA-303, SIM-273, C-550, SIM-275, WU-781, WU-782, SIM-276, QA-304, SIM-274, C-549).
   Reviewer last at 787876fb (nothing to fix). Claimed at run time: WU-783, WU-784, WU-785 (SIM-277 landed mid-run).
