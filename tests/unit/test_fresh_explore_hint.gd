@@ -288,3 +288,15 @@ func test_crafter_prefers_the_craft_place() -> void:
 		if checked > 0:
 			break
 	assert_true(checked > 0, "a craft happening exists at an explore place")
+
+
+## WU-785: the story line is a note of its own: dim when none is left, accent otherwise, with a tooltip on what counts.
+func test_story_note_dim_and_tip() -> void:
+	var Site := preload("res://src/world/interactables/explore_site.gd")
+	var none: Dictionary = Site.story_note(0)
+	assert_true(bool(none["note_dim"]))
+	assert_eq(String(none["note"]), "New stories here: none left for your realm")
+	assert_true(String(none["note_tip"]).contains("not met yet"))
+	var many: Dictionary = Site.story_note(6)
+	assert_false(bool(many["note_dim"]))
+	assert_eq(String(many["note"]), "New stories here: many")

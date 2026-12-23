@@ -15,6 +15,7 @@ var _strip: EncounterScene  ## WU-582: the place picture above an explore site's
 var _buttons: VBoxContainer
 var _scroll: ScrollContainer
 var _description: Label
+var _note: Label  # WU-785: an option's own note line under the description (dimmed when `note_dim`), with a tooltip
 var _desc_rule: HSeparator  ## WU-741: the rule above the info row
 var _portrait: PortraitBox
 var _friend_row: HBoxContainer
@@ -77,6 +78,11 @@ func _init() -> void:
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_description.custom_minimum_size = Vector2(0, 22)
 	box.add_child(_description)
+	_note = UIStyle.label("", 14, Color(0.85, 0.8, 0.55))
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.mouse_filter = Control.MOUSE_FILTER_STOP
+	_note.visible = false
+	box.add_child(_note)
 
 
 func _ready() -> void:
@@ -208,11 +214,13 @@ func _rebuild() -> void:
 		var line: String = reason if refused else String(option.get("description", ""))
 		if b.disabled:
 			b.focus_mode = Control.FOCUS_ALL
-		b.focus_entered.connect(_show_line.bind(line, warn))
-		b.mouse_entered.connect(_show_line.bind(line, warn))
+		if not refused and String(option.get("note_tip", "")) != "":
+			b.tooltip_text = String(option["note_tip"])
+		b.focus_entered.connect(_show_line.bind(line, warn, option))
+		b.mouse_entered.connect(_show_line.bind(line, warn, option))
 		_buttons.add_child(b)
 	var leave := UIStyle.button("Leave", close)
-	leave.focus_entered.connect(_show_line.bind("", false))
+	leave.focus_entered.connect(_show_line.bind("", false, {}))
 	_buttons.add_child(leave)
 	_description.text = ""
 	_desc_rule.visible = false
@@ -239,7 +247,12 @@ func _on_setting_changed(key: String, _value: Variant) -> void:
 		_fit_scroll.call_deferred()
 
 
-func _show_line(text: String, warn: bool) -> void:
+func _show_line(text: String, warn: bool, option: Dictionary = {}) -> void:
+	var note := String(option.get("note", ""))
+	_note.text = note
+	_note.visible = note != "" and text != ""
+	_note.tooltip_text = String(option.get("note_tip", ""))
+	_note.add_theme_color_override("font_color", Color(0.5, 0.5, 0.55) if bool(option.get("note_dim", false)) else Color(0.85, 0.8, 0.55))
 	_description.text = text
 	_desc_rule.visible = text != ""
 	_description.visible = text != ""  # WU-739: no empty band under "Leave"

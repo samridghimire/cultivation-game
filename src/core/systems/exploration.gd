@@ -640,6 +640,10 @@ static func best_explore_place(c: CharacterData, data: GameData, region_id: Stri
 	return best
 
 
+## WU-785: what the "New stories here" line counts (its tooltip).
+const NEW_STORIES_TIP := "Happenings at this place you have not met yet; fights without a choice do not count. More open as your realm grows."
+
+
 ## WU-774: the explore card's "anything new here?" line, from `unmet_happenings`. Words only, never ids or exact counts.
 static func new_stories_line(unmet: int) -> String:
 	if unmet >= 5:
