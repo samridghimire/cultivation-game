@@ -4802,7 +4802,7 @@ static func _talk_to_elder_mo(gs: Node, prefer: String = "", npc_id: String = "e
 		for choice: Dictionary in view.get("choices", []):
 			if not choice.get("disabled", false) and String(choice.get("label", "")).begins_with("I am new"):
 				pick = int(choice["index"])
-			if prefer != "" and not choice.get("disabled", false) and (String(choice.get("label", "")).to_lower().contains(prefer) or (npc_id != "elder_mo" and String(choice.get("label", "")).contains("(Learn "))):
+			if prefer != "" and not choice.get("disabled", false) and (String(choice.get("label", "")).to_lower().contains(prefer) or (npc_id != "elder_mo" and (String(choice.get("label", "")).contains("(Learn ") or String(choice.get("label", "")).contains("Would you show me")))):  # SIM-279: Sage Wen's "Would you show me?" opens his lesson
 				pick = int(choice["index"])
 				break
 		if pick < 0:
