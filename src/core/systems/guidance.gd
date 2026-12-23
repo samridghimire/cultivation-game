@@ -2072,6 +2072,7 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 	# then the most unmet (ties: nearer, then data order). Far pass: visited regions up to FAR_EXPLORE_DAYS, same ranking.
 	var near_pick := {}
 	var far_pick := {}
+	var dry_here := ""
 	for r: String in map["order"]:
 		var days := 0 if r == region_id else Exploration.travel_days(c, data, int(best_days[r]))
 		if days > FAR_EXPLORE_DAYS or (r != region_id and not c.visited_regions.has(r)):
@@ -2081,6 +2082,10 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 			if String(pl.get("type", "")) != "explore":
 				continue
 			var unmet := Exploration.unmet_at_place(c, data, r, pl, flags, season, today)
+			if unmet > 0 and Exploration.is_dry(flags, pl, today):  # SIM-281: rests 30 days after 3 dry explores
+				if r == region_id and dry_here == "":
+					dry_here = String(pl.get("display_name", pl.get("name", "")))
+				continue
 			var craft := unmet > 0 and Exploration.has_unmet_craft_at_place(c, data, r, pl, flags, season, today)
 			if unmet < (1 if craft else FRESH_EXPLORE_MIN):
 				continue

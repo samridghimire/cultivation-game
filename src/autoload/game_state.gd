@@ -1173,6 +1173,7 @@ func _explore_day(tags: Array, quiet: bool) -> Dictionary:
 	EventBus.topic = "world"
 	if not _can_act():
 		return {"event": "nothing"}
+	var tags_in := tags.duplicate()
 	if tags.is_empty():
 		tags = data.regions.get(current_region, {}).get("encounter_tags", [])
 	tags = tags + WorldEvents.encounter_tags(data, world_events, current_region)
@@ -1206,10 +1207,12 @@ func _explore_day(tags: Array, quiet: bool) -> Dictionary:
 			LifeStats.sync_discoveries(player, world_flags)
 		_gain_renown("discovery" if last_explore_discovery else "deep_path")
 	if encounter.is_empty():
+		Exploration.note_explore(world_flags, Exploration.place_for_explore(data, current_region, tags_in, last_explore_look), false, GameClock.total_days)
 		if not quiet:
 			EventBus.post(("You search the area but find nothing. %s" % Exploration.quiet_line(data, current_region, GameClock.total_days)).strip_edges())
 		_pass_time(1)
 		return {"event": "nothing"}
+	Exploration.note_explore(world_flags, Exploration.place_for_explore(data, current_region, tags_in, last_explore_look), int(player.encounter_counts.get(String(encounter.get("id", "")), 0)) == 0, GameClock.total_days)
 	return _meet_encounter(encounter, explore_prefix(encounter, last_explore_discovery, last_explore_deep_path))
 
 

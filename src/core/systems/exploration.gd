@@ -628,6 +628,43 @@ static func has_unmet_craft_at_place(c: CharacterData, data: GameData, region_id
 	return false
 
 
+## SIM-281: consecutive explores at a place that met nothing new before it counts as dry, and for how many days it is skipped.
+const DRY_AFTER := 3
+const DRY_SKIP_DAYS := 30
+
+
+static func dry_key(place: Dictionary) -> String:
+	return Places.place_key(String(place.get("display_name", place.get("name", ""))))
+
+
+## SIM-281: the explore place of `region_id` a day of exploring with `tags` and `look` was spent at, {} if none matches.
+static func place_for_explore(data: GameData, region_id: String, tags: Array, look: String) -> Dictionary:
+	for pl: Dictionary in data.regions.get(region_id, {}).get("places", []):
+		if String(pl.get("type", "")) == "explore" and String(pl.get("look", "")) == look and (pl.get("explore_tags", []) as Array) == tags:
+			return pl
+	return {}
+
+
+## SIM-281: records one explore day at `place`: `met_new` resets its dry run, otherwise the run grows and, from DRY_AFTER on, stamps the day it went dry.
+static func note_explore(flags: Dictionary, place: Dictionary, met_new: bool, day: int) -> void:
+	if place.is_empty():
+		return
+	var key := dry_key(place)
+	if met_new:
+		flags["explore_dry_" + key] = 0
+		return
+	var n := int(flags.get("explore_dry_" + key, 0)) + 1
+	flags["explore_dry_" + key] = n
+	if n >= DRY_AFTER:
+		flags["explore_dry_day_" + key] = day
+
+
+## SIM-281: true while `place` is resting after DRY_AFTER dry explores in a row (DRY_SKIP_DAYS from the day it went dry).
+static func is_dry(flags: Dictionary, place: Dictionary, day: int) -> bool:
+	var key := dry_key(place)
+	return int(flags.get("explore_dry_" + key, 0)) >= DRY_AFTER and day - int(flags.get("explore_dry_day_" + key, -999)) < DRY_SKIP_DAYS
+
+
 ## SIM-273: the region's explore place with the most unmet encounters: {"name", "unmet"}, {} when none has any.
 static func best_explore_place(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, season: String = "", day: int = -1) -> Dictionary:
 	var best: Dictionary = {}
@@ -635,6 +672,8 @@ static func best_explore_place(c: CharacterData, data: GameData, region_id: Stri
 		if String(pl.get("type", "")) != "explore":
 			continue
 		var n := unmet_at_place(c, data, region_id, pl, flags, season, day)
+		if n > 0 and day >= 0 and is_dry(flags, pl, day):  # SIM-281
+			continue
 		if n > 0 and (best.is_empty() or n > int(best["unmet"])):
 			best = {"name": String(pl.get("display_name", pl.get("name", ""))), "unmet": n}
 	return best
