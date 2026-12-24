@@ -2245,8 +2245,18 @@ static func plateau_pines(region: Dictionary) -> Array[Vector2]:
 	var high: Variant = region.get("map", {}).get("high", null)
 	if not high is Dictionary or not high.get("plateau_clumps", []) is Array:
 		return out
-	var blocked: Array[Rect2] = []  # as blocked_rects, but a terrace is open ground to stand on (GFX-481)
-	for r in region.get("map", {}).get("paths", []):
+	for t: Dictionary in clump_trees(region, high.get("plateau_clumps", []), "|plateau_clumps", false, []):
+		out.append(t["pos"])
+	return out
+
+
+## GFX-495: the rects a clump tree or a pen must keep clear of. Always roads, places, abodes, solid landmarks (a terrace is open
+## ground to stand on, GFX-481) and the region's `npc_spots`; with `low_ground` also the village yards, footpaths and props, the map
+## square, the festival square (its pole ring), the family home and every named NPC's folk spot (`folk_spots`) grown by 40 px.
+static func clump_blocked(region: Dictionary, low_ground: bool, folk_spots: Array) -> Array[Rect2]:
+	var blocked: Array[Rect2] = []
+	var map: Dictionary = region.get("map", {})
+	for r in map.get("paths", []):
 		blocked.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])).grow(PATH_CLEARANCE))
 	for p: Dictionary in region.get("places", []) + region.get("abodes", []):
 		var pos: Array = p.get("pos", [0, 0])
@@ -2257,9 +2267,42 @@ static func plateau_pines(region: Dictionary) -> Array[Vector2]:
 		blocked.append(r.grow(CLEARANCE / 2.0))
 	for s in region.get("npc_spots", []):
 		blocked.append(Rect2(Vector2(float(s[0]), float(s[1])) - Vector2(40, 40), Vector2(80, 80)))
+	if low_ground:
+		var size := Vector2(float(map.get("size", [1600, 1000])[0]), float(map.get("size", [1600, 1000])[1]))
+		var yards := village_yards(region, size)
+		for key in ["footpaths", "yards", "props"]:
+			for y: Dictionary in yards[key]:
+				var yr: Rect2 = y["rect"] if y.has("rect") else Rect2()
+				if not y.has("rect") and y.has("outline"):
+					yr = Rect2((y["outline"] as PackedVector2Array)[0], Vector2.ZERO)
+					for v: Vector2 in y["outline"]:
+						yr = yr.expand(v)
+				blocked.append(yr.grow(6.0))
+		if map.has("square"):
+			var sq: Array = map["square"]
+			blocked.append(Rect2(float(sq[0]), float(sq[1]), float(sq[2]), float(sq[3])))
+		if region.has("festival_square"):
+			var fs: Array = region["festival_square"]
+			blocked.append(Rect2(float(fs[0]) - 160.0, float(fs[1]) - 160.0, 320.0, 320.0))
+		if region.has("family_home"):
+			var fh: Dictionary = region["family_home"]
+			var fp: Array = fh.get("pos", [0, 0])
+			var fz: Array = fh.get("size", [90, 64])
+			blocked.append(Rect2(float(fp[0]) - float(fz[0]) / 2.0, float(fp[1]) - float(fz[1]) / 2.0, float(fz[0]), float(fz[1])).grow(CLEARANCE))
+		for f: Variant in folk_spots:
+			var fv: Vector2 = f
+			blocked.append(Rect2(fv - Vector2(40, 40), Vector2(80, 80)))
+	return blocked
+
+
+## GFX-495: scatters the trees of `clumps` ({x, y, n[, kind]}) round their centres (70 x 35 px), seeded by region id + `seed_key`;
+## a tree whose 52x16 foot box meets `clump_blocked` or another tree is dropped. Returns {pos: foot, kind}, sorted back to front.
+static func clump_trees(region: Dictionary, clumps: Array, seed_key: String, low_ground: bool, folk_spots: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var blocked := clump_blocked(region, low_ground, folk_spots)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(String(region.get("id", "")) + "|plateau_clumps")
-	for c: Variant in high.get("plateau_clumps", []):
+	rng.seed = hash(String(region.get("id", "")) + seed_key)
+	for c: Variant in clumps:
 		if not (c is Dictionary and c.has("x") and c.has("y") and c.has("n")):
 			continue
 		var centre := Vector2(float(c["x"]), float(c["y"]))
@@ -2275,13 +2318,147 @@ static func plateau_pines(region: Dictionary) -> Array[Vector2]:
 					ok = false
 					break
 			for o in out:
-				if absf(o.x - foot.x) < 34.0 and absf(o.y - foot.y) < 14.0:
+				var of: Vector2 = o["pos"]
+				if absf(of.x - foot.x) < 34.0 and absf(of.y - foot.y) < 14.0:
 					ok = false
 					break
 			if ok:
-				out.append(foot)
+				out.append({"pos": foot, "kind": String(c.get("kind", "round"))})
 				placed += 1
-	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
+	return out
+
+
+## GFX-495: the grove trees of a region's `map.decor.tree_clumps` (decor, outside the landmark cap): {pos, kind}.
+static func decor_clump_trees(region: Dictionary, folk_spots: Array) -> Array[Dictionary]:
+	var decor: Variant = region.get("map", {}).get("decor", {})
+	if not decor is Dictionary or not decor.get("tree_clumps", []) is Array:
+		return []
+	return clump_trees(region, decor.get("tree_clumps", []), "|tree_clumps", true, folk_spots)
+
+
+const PEN_MAX := 2
+const PEN_KINDS: PackedStringArray = ["hens", "goats", "garden"]
+const CLUMP_KINDS: PackedStringArray = ["round", "bamboo", "willow", "pine"]
+
+
+## GFX-495: why a `tree_clumps` value is bad ("" when fine): plateau_clumps_error plus an optional `kind` from CLUMP_KINDS.
+static func tree_clumps_error(value: Variant, bounds: Rect2) -> String:
+	var why := plateau_clumps_error(value, bounds)
+	if why != "":
+		return why
+	for c: Dictionary in value:
+		if c.has("kind") and not (c["kind"] is String and CLUMP_KINDS.has(String(c["kind"]))):
+			return "clump kind must be one of (%s)" % ", ".join(CLUMP_KINDS)
+	return ""
+
+
+## GFX-495: why a `pens` value is bad ("" when fine): <= PEN_MAX {x, y, w, h, kind}, numeric, w/h 60-200, kind in PEN_KINDS, whole rect inside `bounds`.
+static func pens_error(value: Variant, bounds: Rect2) -> String:
+	if not value is Array or (value as Array).size() > PEN_MAX:
+		return "must be a list of at most %d pens" % PEN_MAX
+	for p: Variant in value:
+		if not p is Dictionary:
+			return "pens must be {x, y, w, h, kind} objects"
+		for k in ["x", "y", "w", "h"]:
+			if not (p.get(k, null) is float or p.get(k, null) is int):
+				return "pen needs numeric x, y, w and h"
+		if float(p["w"]) < 60.0 or float(p["w"]) > 200.0 or float(p["h"]) < 60.0 or float(p["h"]) > 200.0:
+			return "pen w and h must be 60-200"
+		if not (p.get("kind", null) is String and PEN_KINDS.has(String(p["kind"]))):
+			return "pen kind must be one of (%s)" % ", ".join(PEN_KINDS)
+		if not bounds.encloses(Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))):
+			return "pen must lie inside the map"
+	return ""
+
+
+## GFX-495: the pens of `map.decor.pens` as {rect, kind, gap} (gap = side of the fence left open, nearest a road: "n" "s" "e" "w").
+static func decor_pens(region: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var decor: Variant = region.get("map", {}).get("decor", {})
+	if not decor is Dictionary or not decor.get("pens", []) is Array:
+		return out
+	var roads: Array[Rect2] = []
+	for r in region.get("map", {}).get("paths", []):
+		roads.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])))
+	for p: Variant in decor.get("pens", []):
+		if not (p is Dictionary and p.has("w") and p.has("h")):
+			continue
+		var rect := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
+		var best := 1.0e9
+		var gap := "s"
+		for side: String in ["n", "s", "e", "w"]:
+			var mid := rect.get_center()
+			match side:
+				"n": mid.y = rect.position.y
+				"s": mid.y = rect.end.y
+				"e": mid.x = rect.end.x
+				"w": mid.x = rect.position.x
+			for road in roads:
+				var d := _dist_to_rect(mid, road)
+				if d < best:
+					best = d
+					gap = side
+		out.append({"rect": rect, "kind": String(p["kind"]), "gap": gap, "props": _pen_props(rect, String(p["kind"]), gap)})
+	return out
+
+
+static func _dist_to_rect(p: Vector2, r: Rect2) -> float:
+	var dx := maxf(maxf(r.position.x - p.x, p.x - r.end.x), 0.0)
+	var dy := maxf(maxf(r.position.y - p.y, p.y - r.end.y), 0.0)
+	return sqrt(dx * dx + dy * dy)
+
+
+## GFX-495: 2-4 props inside a pen: hens (two hen rows and a coop), goats (hay piles and a trough), garden (veg rows).
+static func _pen_props(rect: Rect2, kind: String, gap: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var inner := rect.grow(-14.0)
+	match kind:
+		"hens":
+			out.append({"kind": "hens", "rect": Rect2(inner.position + Vector2(4, 8), Vector2(34, 10))})
+			out.append({"kind": "hens", "rect": Rect2(inner.position + Vector2(inner.size.x - 40.0, inner.size.y - 22.0), Vector2(34, 10))})
+			out.append({"kind": "coop", "rect": Rect2(inner.position + Vector2(inner.size.x - 34.0, 2), Vector2(30, 22))})
+		"goats":
+			out.append({"kind": "hay", "rect": Rect2(inner.position + Vector2(4, 4), Vector2(26, 14))})
+			out.append({"kind": "hay", "rect": Rect2(inner.position + Vector2(inner.size.x - 32.0, inner.size.y - 18.0), Vector2(26, 14))})
+			out.append({"kind": "goat", "rect": Rect2(inner.get_center() - Vector2(10, 4), Vector2(20, 12))})
+		_:
+			var rows := clampi(int(inner.size.y / 26.0), 1, 4)
+			for i in rows:
+				out.append({"kind": "veg_row", "rect": Rect2(inner.position + Vector2(inner.size.x / 2.0 - 18.0, 2.0 + float(i) * 26.0), Vector2(36, 20))})
+	return out
+
+
+## GFX-495: errors for a tree clump or pen that would meet the blocked set (a load error, never silently moved).
+static func _validate_decor_clear(region: Dictionary, key: String, data: GameData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var m: Dictionary = region["map"]
+	var sq: Variant = m.get("square", null)
+	if not (m.get("yards", false) is bool) or (sq != null and not (sq is Array and (sq as Array).size() == 4)):
+		return errors  # a malformed map is reported by its own key; don't pile on
+	var spots := folk_spots_of(region, data)
+	var blocked := clump_blocked(region, true, spots)
+	if key == "pens":
+		for p: Dictionary in decor_pens(region):
+			for b in blocked:
+				if b.intersects(p["rect"]):
+					errors.append("Region '%s' map.decor.pens %s at %s meets %s" % [region["id"], p["kind"], p["rect"], b])
+					break
+	return errors
+
+
+## GFX-495: every named NPC spot (data/npcs.json `spots` positions) in this region, as Vector2s.
+static func folk_spots_of(region: Dictionary, data: GameData) -> Array:
+	var out: Array = []
+	if data == null:
+		return out
+	for npc: Dictionary in data.npcs.values():
+		if String(npc.get("region", "")) != String(region.get("id", "")):
+			continue
+		for key: String in npc.get("spots", {}):
+			var v: Variant = npc["spots"][key]
+			if v is Array and (v as Array).size() == 2:
+				out.append(Vector2(float(v[0]), float(v[1])))
 	return out
 
 
@@ -2744,6 +2921,14 @@ static func validate(data: GameData) -> PackedStringArray:
 			elif key in ["grass_tint", "grass_tint_autumn", "grass_tint_winter"]:
 				if not (decor[key] is String and Color.html_is_valid(decor[key])):
 					errors.append("Region '%s' map.decor.%s is not a color" % [region["id"], key])
+			elif key == "tree_clumps" or key == "pens":  # GFX-495
+				var dsz: Variant = region["map"].get("size", [1600, 1000])
+				var dbounds := Rect2(Vector2.ZERO, Vector2(float(dsz[0]), float(dsz[1]))).grow(-RELIEF_BORDER)
+				var dwhy := tree_clumps_error(decor[key], dbounds) if key == "tree_clumps" else pens_error(decor[key], dbounds)
+				if dwhy != "":
+					errors.append("Region '%s' map.decor.%s %s" % [region["id"], key, dwhy])
+				else:
+					errors.append_array(_validate_decor_clear(region, key, data))
 			elif key == "rock_bias":
 				if not (decor[key] is float or decor[key] is int) or float(decor[key]) < 0.0 or float(decor[key]) > MAX_ROCK_BIAS:
 					errors.append("Region '%s' map.decor.rock_bias must be 0-%d" % [region["id"], int(MAX_ROCK_BIAS)])

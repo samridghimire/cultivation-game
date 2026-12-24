@@ -49,6 +49,8 @@ var _place_keepouts: Array[Rect2] = []  # GFX-407: place rects, for white winter
 ## GFX-139: Scenery.undergrowth of the region's tree groves, drawn under the decor.
 var _undergrowth: Array[Dictionary] = []
 var _square: Dictionary = {}  ## GFX-131: Scenery.village_square of a map.square region, else empty
+var _clump_trees: Array[Dictionary] = []  ## GFX-495: Scenery.decor_clump_trees of the region
+var _pens: Array[Dictionary] = []  ## GFX-495: Scenery.decor_pens of the region
 var _yards: Dictionary = {}  ## GFX-127: Scenery.village_yards of a map.yards region, else empty
 var _market_dress: Dictionary = {}  ## GFX-126: Scenery.market_props of a map.market region, else empty
 var _marsh: Dictionary = {}  ## GFX-125: Scenery.marsh_features of a bog region, else empty
@@ -873,6 +875,9 @@ func _build_decor() -> void:
 	_relief = Scenery.relief_layout(_region)
 	_marsh = {}
 	_yards = Scenery.village_yards(_region, map_size)
+	_clump_trees = Scenery.decor_clump_trees(_region, Scenery.folk_spots_of(_region, GameState.data))  # GFX-495
+	_pens = Scenery.decor_pens(_region)
+	_decor = _decor.filter(func(d: Dictionary) -> bool: return _clear_of_clumps(d["pos"]))
 	_square = Scenery.village_square(_region)
 	_market_dress = Scenery.market_props(_region, map_size) if _region.get("map", {}).has("market") else {}
 	if str(_region.get("map", {}).get("ground_style", "")) == "bog":
@@ -1892,6 +1897,7 @@ func _draw() -> void:
 		_draw_undergrowth(u)
 	for d in _decor:
 		_draw_decor(d)
+	_draw_decor_clumps_and_pens()  # GFX-495
 	_draw_margins(map, rid)
 	var border_tile := Sprites.first(["border_" + rid, "border"])
 	if not _edge.is_empty():
@@ -2168,8 +2174,13 @@ func _draw_snowy_yard(outline: PackedVector2Array, earth: Color, ground: Color, 
 func _draw_yard_props() -> void:
 	if _yards.is_empty():
 		return
+	_draw_prop_list(_yards["props"])
+
+
+## GFX-127: the body of `_draw_yard_props` for any list of {kind, rect} (GFX-495: pen props use it too).
+func _draw_prop_list(props: Array) -> void:
 	var snowy := Scenery.is_snowy(_season)
-	for p: Dictionary in _yards["props"]:
+	for p: Dictionary in props:
 		if snowy and str(p["kind"]) == "hens":  # WU-564: the hens stay in on snowy days
 			continue
 		var r: Rect2 = p["rect"]
@@ -2226,6 +2237,20 @@ func _draw_yard_props() -> void:
 					draw_rect(Rect2(hp + Vector2(5, 0), Vector2(3, 3)), Color("e8dcc4") if h == 0 else Color("a8602a"))
 					draw_rect(Rect2(hp + Vector2(7, 1), Vector2(2, 1)), Color("d9a83a"))
 					draw_rect(Rect2(hp + Vector2(5, -1), Vector2(2, 1)), Color("c83a22"))
+			"coop":  # GFX-495: a little hen house
+				draw_rect(Rect2(r.position + Vector2(0, 8), r.size - Vector2(0, 8)), Color("a8602a"))
+				draw_rect(Rect2(r.position + Vector2(-2, 2), Vector2(r.size.x + 4, 8)), Color("e8f0f8") if snowy else Color("8a3a2a"))
+				draw_rect(Rect2(r.position + Vector2(r.size.x / 2.0 - 3.0, r.size.y - 9.0), Vector2(6, 9)), Color("3a2418"))
+			"hay":  # GFX-495: a hay pile
+				draw_rect(Rect2(r.position + Vector2(2, 4), r.size - Vector2(4, 4)), Color("d9c06a"))
+				draw_rect(Rect2(r.position + Vector2(5, 0), r.size - Vector2(10, 8)), Color("e6d284"))
+				draw_rect(Rect2(r.position + Vector2(0, r.size.y - 4.0), Vector2(r.size.x, 2)), Color("a88a3a"))
+			"goat":  # GFX-495: a goat standing in its pen
+				draw_rect(Rect2(r.position + Vector2(3, 3), Vector2(13, 6)), Color("e8e4d8"))
+				draw_rect(Rect2(r.position + Vector2(14, 0), Vector2(5, 5)), Color("e8e4d8"))
+				draw_rect(Rect2(r.position + Vector2(15, -2), Vector2(1, 2)), Color("5a4228"))
+				draw_rect(Rect2(r.position + Vector2(5, 9), Vector2(1, 3)), Color("5a4228"))
+				draw_rect(Rect2(r.position + Vector2(13, 9), Vector2(1, 3)), Color("5a4228"))
 			_:
 				draw_rect(Rect2(r.position + Vector2(0, 2), Vector2(r.size.x, 4)), Color("a07a48"))
 				draw_rect(Rect2(r.position + Vector2(2, 6), Vector2(2, 4)), Color("5a4228"))
@@ -3557,6 +3582,53 @@ func _draw_crags(map: Dictionary) -> void:
 				continue  # GFX-330/377: staggered pack stones instead of a green blob or an even row
 			for pr in parts:
 				_draw_drift_mound(pr, int(it["seed"]) + int(pr.position.x), Color(0.91, 0.94, 0.97, a) if winter else Color(dcol, a), winter)
+
+
+## GFX-495: false when a scattered decor item stands inside a pen or on a clump tree's foot.
+func _clear_of_clumps(p: Vector2) -> bool:
+	for pen: Dictionary in _pens:
+		if (pen["rect"] as Rect2).grow(14.0).has_point(p):
+			return false
+	for t: Dictionary in _clump_trees:
+		if absf(p.x - t["pos"].x) < 30.0 and absf(p.y - t["pos"].y) < 16.0:
+			return false
+	return true
+
+
+## GFX-495: `map.decor.tree_clumps` groves (drawn as the region's decor trees of that kind) and `map.decor.pens` fenced yards.
+func _draw_decor_clumps_and_pens() -> void:
+	var decor: Dictionary = _region.get("map", {}).get("decor", {})
+	var base := Color(str(decor.get("tree_color", "2e5a2a")))
+	for t: Dictionary in _clump_trees:
+		_draw_decor({"kind": "tree", "tree_kind": t["kind"], "pos": t["pos"], "scale": 1.0, "color": base})
+	var snowy := Scenery.is_snowy(_season)
+	var wood := Color("8a6238")
+	for pen: Dictionary in _pens:
+		var r: Rect2 = pen["rect"]
+		var earth := Color(_region.get("map", {}).get("path_color", "8a7350"))
+		draw_rect(r.grow(2.0), (earth.lerp(Color.WHITE, 0.4) if snowy else earth).darkened(0.1))
+		draw_rect(r, earth.lerp(Color(0.93, 0.95, 1.0), 0.5) if snowy else earth.lightened(0.05))
+		_draw_prop_list(pen["props"])
+		var gap := String(pen["gap"])
+		for side: String in ["n", "s", "e", "w"]:
+			var a: Vector2 = {"n": r.position, "s": Vector2(r.position.x, r.end.y), "e": Vector2(r.end.x, r.position.y), "w": r.position}[side]
+			var b: Vector2 = {"n": Vector2(r.end.x, r.position.y), "s": r.end, "e": r.end, "w": Vector2(r.position.x, r.end.y)}[side]
+			var posts := maxi(3, int(a.distance_to(b) / 22.0))
+			var mid := (a + b) / 2.0
+			var open := side == gap
+			var prev := a
+			for i in posts + 1:
+				var pt := a.lerp(b, float(i) / float(posts))
+				if open and pt.distance_to(mid) < 20.0:
+					prev = pt
+					continue
+				draw_rect(Rect2(pt - Vector2(2, 9), Vector2(4, 11)), wood.darkened(0.25))
+				if snowy:
+					draw_rect(Rect2(pt - Vector2(2, 9), Vector2(4, 2)), Color(0.93, 0.95, 1.0))
+				if i > 0 and not (open and prev.distance_to(mid) < 20.0):
+					draw_line(prev + Vector2(0, -6), pt + Vector2(0, -6), wood, 2.0)
+					draw_line(prev + Vector2(0, -2), pt + Vector2(0, -2), wood.darkened(0.15), 2.0)
+				prev = pt
 
 
 ## GFX-113: pines leaning out over the top cliffs of a map.high region (Scenery.high_pines).
