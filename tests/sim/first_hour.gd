@@ -2740,6 +2740,38 @@ static func _note_opening(gs: Node, c: CharacterData, step: String, seed_value: 
 	opening_log.append({"seed": seed_value, "day": gs.get_node("/root/GameClock").total_days, "step": step, "stones": c.item_count("spirit_stone"), "injured": not c.injuries.is_empty(), "top": top})
 
 
+## SIM-308: --mission-trace prints, once a week inside the trace window (sim months lo..hi), the sect duty state and why each
+## offered mission is or is not takable, plus whether Guidance names a duty or mission line.
+static var mission_trace := false
+static var mission_trace_lo := 0
+static var mission_trace_hi := 0
+static var mission_trace_seed := 0
+
+
+static func _mission_trace_week(gs: Node, c: CharacterData, day: int) -> void:
+	if not mission_trace or c.is_rogue():
+		return
+	var month := day / 30 + 1
+	if month < mission_trace_lo or month > mission_trace_hi:
+		return
+	var rows := PackedStringArray()
+	var ok_rows := PackedStringArray()
+	for id: String in Sects.available_missions(c, gs.data, gs.world_flags):
+		var why: String = Sects.check_mission(c, gs.data, id, gs.world_flags)
+		if why == "" and Guidance._mission_too_dangerous(c, gs.data, id):
+			why = "too dangerous"
+		if why == "":
+			ok_rows.append(id)
+		rows.append("%s=%s" % [id, "ok" if why == "" else why.substr(0, 40)])
+	var duty_line := Guidance.duty_hint(c, gs.data, gs.world_flags, gs.current_region, day) if Guidance.duty_line_due(c, gs.data, String(gs.current_region)) else ""
+	var card := Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events)
+	var mission_lines := PackedStringArray()
+	for h: String in card:
+		mission_lines.append(h.substr(0, 90))
+	var promo := String(Sects.check_promotion(c, gs.data))
+	print("  MT seed %d day %d rank %d %s st%d contrib %d duty %d/%d (%dd left) at %s | promotion: %s | needs_trial %s | ok rows: %s | duty line: %s | card: %s" % [mission_trace_seed, day, int(c.sect["rank"]), String(gs.data.realms[c.realm_index].id), c.stage, Sects.contribution_balance(c), Sects.duty_progress(c), Sects.monthly_duty(c, gs.data), Sects.duty_days_left(c), String(gs.current_region), promo.substr(0, 60), str(Sects.needs_trial(c, gs.data)), ",".join(ok_rows), duty_line.substr(0, 90), " // ".join(mission_lines)])
+
+
 ## SIM-010: one sim month of the hints player: four weekly steps (see hints_policy). Returns the kinds of action taken.
 static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: int, density: float) -> Dictionary:
 	var kinds := {}
@@ -2747,6 +2779,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		if not c.alive:
 			break
 		var day: int = gs.get_node("/root/GameClock").total_days
+		_mission_trace_week(gs, c, day)
 		var week_start_day := day  # SIM-077
 		# FOLK-042: a player sees a friend's birthday line the day it appears (14 days ahead), not on a weekly step: wait for it.
 		if hints_policy and c.alive and Guidance.birthday_gift_hint(c, gs.data, gs.npcs, gs.current_region, gs.npc_favor, gs.world_flags, day) == "":
@@ -2943,7 +2976,9 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						tries[line] = int(tries.get(line, 0)) + 1
 					break
 		# SIM-263: a reader who sees "stories you haven't met yet" goes exploring, at most once a fortnight (it costs a day).
-		if acted == "" and day - int(done.get("last_fresh_day", -999)) >= 14:
+		# SIM-308: a due sect duty line (first on the card) goes before the fortnightly stories trip.
+		var duty_first: bool = not steps.is_empty() and steps[0].begins_with("Your sect duty")
+		if acted == "" and not duty_first and day - int(done.get("last_fresh_day", -999)) >= 14:
 			var fresh_lines: Array[String] = steps.duplicate()
 			for ranked_line: String in Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
 				fresh_lines.append(ranked_line)  # the 4th hint is below the card; a player opens the Journal's Today tab
@@ -3057,10 +3092,14 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			if idle_key == "":
 				idle_key = "(no lines)"
 			(hints_log.get_or_add("idle_lists", {}) as Dictionary)[idle_key] = int((hints_log["idle_lists"] as Dictionary).get(idle_key, 0)) + 1
+			if mission_trace and day / 30 + 1 >= mission_trace_lo and day / 30 + 1 <= mission_trace_hi:
+				print("  MT idle day %d: skipped %s" % [day, idle_key.substr(0, 300)])
 			if c.alive:
 				gs.cultivate(7, density)
 			kinds["meditate"] = true
 		else:
+			if mission_trace and day / 30 + 1 >= mission_trace_lo and day / 30 + 1 <= mission_trace_hi:
+				print("  MT acted day %d: %s -> %s" % [day, acted_line.substr(0, 70), acted])
 			hints_log["acted"][acted] = int(hints_log["acted"].get(acted, 0)) + 1
 			# SIM-011: per-line tally of lines acted on (the unmatched tally above counts the lines it could not act on).
 			var acted_key := RegEx.create_from_string("\\d+").sub(acted_line, "N", true).substr(0, 70)
@@ -3609,7 +3648,7 @@ static func _duty_mission_line(gs: Node, c: CharacterData, day: int) -> String:
 	if not Guidance.duty_line_due(c, gs.data, String(gs.current_region)) and Sects.duty_days_left(c) > Sects.DUTY_REMINDER_DAYS + 7:
 		return ""
 	var line := Guidance.duty_hint(c, gs.data, gs.world_flags, gs.current_region, day)
-	return line if line.ends_with("covers it.") else ""
+	return line if line.contains("covers it.") or line.contains("pays part of it.") else ""
 
 
 ## SIM-048: hint lines 3-5 that are 1-day errands; the only hidden lines the hints policy reads (after a 1-day action).
@@ -4344,7 +4383,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				gs.perform_deed(chore)
 				got = true
 		return "chore" if got else ""
-	if line.begins_with("Your sect duty") and line.ends_with("covers it.") and not c.is_rogue():
+	if line.begins_with("Your sect duty") and (line.contains("covers it.") or line.contains("pays part of it.")) and not c.is_rogue():
 		# SECT-047: take the covering mission the duty line names.
 		for id: String in Sects.available_missions(c, gs.data, gs.world_flags):
 			if line.contains("%s (" % String(gs.data.sect_missions[id]["name"])) and Sects.check_mission(c, gs.data, id, gs.world_flags) == "":

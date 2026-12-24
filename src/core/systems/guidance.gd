@@ -7548,7 +7548,24 @@ static func duty_hint(c: CharacterData, data: GameData, flags: Dictionary = {}, 
 	if pick != "":
 		var m: Dictionary = data.sect_missions[pick]
 		return "%s %s (%d contribution, %s) covers it." % [line, m["name"], int(m.get("contribution", 0)), Calendar.format_duration(int(m.get("days", 1)))]
+	# SIM-308: no single mission covers the duty (a Core disciple owes 80, the board pays 40): name the best ready one that
+	# fits the days left, so the duty line still points at the board.
+	var part := ""
+	for id: String in Sects.available_missions(c, data, flags):
+		var pm: Dictionary = data.sect_missions[id]
+		if int(pm.get("contribution", 0)) <= 0 or int(pm.get("days", 1)) > left:
+			continue
+		if Sects.check_mission(c, data, id, flags) != "" or _mission_too_dangerous(c, data, id):
+			continue
+		if part == "" or _mission_beats(pm, data.sect_missions[part]):
+			part = id
+	var part_text := ""
+	if part != "":
+		var pmd: Dictionary = data.sect_missions[part]
+		part_text = "%s (%d contribution, %s) pays part of it." % [pmd["name"], int(pmd.get("contribution", 0)), Calendar.format_duration(int(pmd.get("days", 1)))]
 	var chore := _steward_chore_line(c, data, flags, region_id, today)
+	if part_text != "":
+		return "%s %s%s" % [line, part_text, (" " + chore) if chore != "" else ""]
 	if chore != "":
 		return "%s %s" % [line, chore]
 	var pay := Sects.stipend(c, data)

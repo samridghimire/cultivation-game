@@ -5777,6 +5777,19 @@ func test_duty_hint_names_the_mission_that_covers_it() -> void:
 	assert_true(line.contains("Quick Errand (20 contribution, 3 days) covers it."), line)
 
 
+## SIM-308: owing more than any one mission pays still points at the board.
+func test_duty_hint_names_a_mission_that_pays_part_of_it() -> void:
+	var d := GameData.load_from_dir()
+	var c := _duty_member_for_hint(d)
+	d.sect_missions = {"small": {"id": "small", "name": "Small Errand", "contribution": 5, "days": 2, "sects": []}, "mid": {"id": "mid", "name": "Mid Errand", "contribution": 8, "days": 3, "sects": []}}
+	c.sect["month_earned"] = 0
+	var owed := Sects.monthly_duty(c, d)
+	assert_true(owed > 8, "the fixture sect's duty is above one mission's pay")
+	var line := Guidance.duty_hint(c, d)
+	assert_true(line.contains("Mid Errand (8 contribution, 3 days) pays part of it."), line)
+	assert_false(line.contains("covers it"), line)
+
+
 func test_duty_hint_names_the_stipend_when_no_mission_fits() -> void:
 	var d := GameData.load_from_dir()
 	var c := _duty_member_for_hint(d)
