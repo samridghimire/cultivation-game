@@ -904,3 +904,42 @@ func test_forced_fight_foe_within_reach_of_a_new_foundation_cultivator() -> void
 	c.realm_index = 1  # Qi Refining keeps the old rule
 	c.stage = 0
 	assert_true(Exploration.enemy_in_reach(c, d, tusker))
+
+
+func test_encounter_regions_is_validated() -> void:
+	var d := GameData.load_from_dir()
+	var before := d.load_errors.size()
+	d.encounters["bad_r1"] = {"id": "bad_r1", "tags": ["x"], "regions": []}
+	d.encounters["bad_r2"] = {"id": "bad_r2", "tags": ["x"], "regions": ["nowhere_land"]}
+	d._validate_world()
+	var text := ", ".join(d.load_errors)
+	assert_true(text.contains("'bad_r1' regions must be a non-empty list"), text)
+	assert_true(text.contains("'bad_r2' regions names unknown region 'nowhere_land'"), text)
+	assert_eq(d.load_errors.size(), before + 2, text)
+
+
+func test_encounter_with_regions_rolls_only_there() -> void:
+	var d := GameData.load_from_dir()
+	d.encounters["ridge_only_test"] = {"id": "ridge_only_test", "tags": ["ruins"], "regions": ["myriad_peaks_ridge"], "weight": 1000, "min_realm": "qi_refining"}
+	var c := new_character()
+	c.realm_index = d.realm_index_of("qi_refining")
+	var ridge_hits := 0
+	for s in range(40):
+		var at_azure := Exploration.roll_encounter(c, d, ["ruins"], {}, seeded_rng(s), null, 1.0, "", "azure_peak")
+		assert_true(String(at_azure.get("id", "")) != "ridge_only_test")
+		var at_ridge := Exploration.roll_encounter(c, d, ["ruins"], {}, seeded_rng(s), null, 1.0, "", "myriad_peaks_ridge")
+		if String(at_ridge.get("id", "")) == "ridge_only_test":
+			ridge_hits += 1
+	assert_gt(ridge_hits, 0)
+
+
+func test_stories_left_ignore_other_regions_happenings() -> void:
+	var d := GameData.load_from_dir()
+	var c := new_character()
+	c.realm_index = d.realm_index_of("qi_refining")
+	var place := {"explore_tags": ["ruins"]}
+	var ridge := Exploration.unmet_at_place(c, d, "myriad_peaks_ridge", place, {})
+	var azure := Exploration.unmet_at_place(c, d, "azure_peak", place, {})
+	d.encounters["ridge_only_test"] = {"id": "ridge_only_test", "tags": ["ruins"], "regions": ["myriad_peaks_ridge"], "weight": 1, "min_realm": "qi_refining"}
+	assert_eq(Exploration.unmet_at_place(c, d, "azure_peak", place, {}), azure)
+	assert_eq(Exploration.unmet_at_place(c, d, "myriad_peaks_ridge", place, {}), ridge + 1)

@@ -858,6 +858,14 @@ func _validate_world() -> void:
 				for rid: Variant in rr:
 					if not (rid is String) or not regions.has(rid):
 						load_errors.append("Encounter '%s' road_regions names unknown region '%s'" % [e["id"], rid])
+		if e.has("regions"):
+			var er: Variant = e["regions"]
+			if not (er is Array) or (er as Array).is_empty():
+				load_errors.append("Encounter '%s' regions must be a non-empty list of region ids" % e["id"])
+			else:
+				for rid: Variant in er:
+					if not (rid is String) or not regions.has(rid):
+						load_errors.append("Encounter '%s' regions names unknown region '%s'" % [e["id"], rid])
 		if e.has("rogue_only") and typeof(e["rogue_only"]) != TYPE_BOOL:
 			load_errors.append("Encounter '%s' rogue_only must be a bool" % e["id"])
 		if e.has("sect_only") and typeof(e["sect_only"]) != TYPE_BOOL:

@@ -359,6 +359,8 @@ static func eligible_encounters(c: CharacterData, data: GameData, tags: Array, f
 			continue
 		if e.get("discovery_only", false):
 			continue
+		if not encounter_fits_region(e, region_id):
+			continue
 		if not in_season(e, season):
 			continue
 		if resting(c, data, e, day):
@@ -412,6 +414,14 @@ static func enemy_in_reach(c: CharacterData, data: GameData, e: Dictionary) -> b
 	if maxi(0, data.realm_index_of(enemy.get("realm", "mortal"))) != c.realm_index:
 		return true
 	return int(enemy.get("stage", 0)) <= c.stage + 1
+
+
+## SIM-306: an encounter with `regions` only rolls while exploring one of them (a call that names no region, as old
+## tests and sims do, is not filtered); without `regions` it fits anywhere its tags match. The one filter rolls, plates, hints and counts all share.
+static func encounter_fits_region(e: Dictionary, region_id: String) -> bool:
+	if not e.has("regions"):
+		return true
+	return region_id == "" or (e["regions"] as Array).has(region_id)
 
 
 ## GUIDE-030: ids of the enemies of fight encounters exploring `region_id` can
