@@ -3701,6 +3701,10 @@ func _draw_landmark(lm: Dictionary) -> void:
 	if lm["kind"] == "cliff" and _draw_rock_strip(r):
 		return
 	var tex := Sprites.for_place("landmark_" + str(lm["kind"]), str(_region.get("id", "")), _season)
+	if tex != null and lm["kind"] == "house" and lm.has("house_variant"):
+		var vtex := Sprites.for_place("landmark_house_v%d" % Scenery.house_variant(lm), str(_region.get("id", "")), _season)  # GFX-500
+		if vtex != null:
+			tex = vtex
 	if tex != null and lm["kind"] != "cliff":
 		if lm["kind"] == "pine":  # GFX-319: a grove sprite keeps its proportions, bottom-centre on the landmark
 			var variant := absi(hash(str(lm["pos"]))) % 3  # GFX-368: some groves are a single bare or swamp tree (an `_alt` sprite) so the clump is not repeated

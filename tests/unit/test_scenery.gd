@@ -1637,3 +1637,15 @@ func test_azure_peak_rock_kinds() -> void:
 	var fresh := GameData.load_from_dir()
 	fresh.regions["azure_peak"]["map"]["decor"]["rock_kinds"] = ["Bad Kind"]
 	assert_true(Scenery.validate(fresh).size() > 0, "an invalid kind is an error")
+
+
+## GFX-500: house_variant picks one of three pack house looks; Qingshi uses at least three different ones.
+func test_house_variants() -> void:
+	assert_eq(Scenery.house_variant({"kind": "house", "pos": [1, 2], "house_variant": 2}), 2)
+	var h := Scenery.house_variant({"kind": "house", "pos": [10, 20]})
+	assert_true(h >= 0 and h < Scenery.HOUSE_VARIANTS)
+	var seen := {}
+	for lm: Dictionary in data().regions["qingshi_village"]["map"]["landmarks"]:
+		if lm["kind"] == "house":
+			seen[Scenery.house_variant(lm)] = true
+	assert_true(seen.size() >= 3, "Qingshi houses show %d looks" % seen.size())

@@ -59,6 +59,8 @@ const EDGE_STEP := 34.0
 const PATH_CLEARANCE := 12.0
 ## map.landmarks kinds (GFX-008, GFX-012); the solid ones block the player, the rest can be walked over.
 const LANDMARK_KINDS: PackedStringArray = ["house", "field", "pond", "fence", "well", "wall", "cliff", "stream", "lantern", "pine", "stall", "jetty", "steps", "clouds", "terrace"]
+## GFX-500: landmark `house_variant` 0..2 picks the pack house look (0 orange, 1 sand, 2 red tile); absent = by a hash of pos.
+const HOUSE_VARIANTS := 3
 const SOLID_LANDMARKS: PackedStringArray = ["house", "well", "wall", "cliff", "lantern", "pine", "stall"]
 ## Crop-row colour of the field landmark by season (GFX-037); transparent while the furrows lie bare.
 const CROP_COLORS := {"Spring": "7fc04a", "Summer": "4f9a3a", "Autumn": "d9aa3a", "Winter": "00000000"}
@@ -2955,6 +2957,8 @@ static func validate(data: GameData) -> PackedStringArray:
 				errors.append("Region '%s' landmark '%s' tree_kind must be one of (%s) and only goes on a pine" % [region["id"], lm["kind"], ", ".join(TREE_KINDS)])
 			elif lm.has("color") and not (lm["color"] is String and Color.html_is_valid(lm["color"])):
 				errors.append("Region '%s' landmark '%s' color is not a color" % [region["id"], lm["kind"]])
+			elif lm.has("house_variant") and not (lm["kind"] == "house" and (lm["house_variant"] is int or lm["house_variant"] is float) and int(lm["house_variant"]) >= 0 and int(lm["house_variant"]) < HOUSE_VARIANTS):
+				errors.append("Region '%s' landmark '%s' house_variant must be 0-%d and only goes on a house" % [region["id"], lm["kind"], HOUSE_VARIANTS - 1])
 			elif lm["kind"] == "terrace":
 				errors.append_array(_validate_terrace(region["id"], lm))
 	return errors
@@ -4976,3 +4980,10 @@ static func terrace_decor(top: Rect2, gaps: Array, avoid: Array, seed_value: int
 		if not blocked:
 			out.append({"rect": rect, "flower": i % 3 == 2 and not (scree and i % 2 == 1), "scree": scree and i % 2 == 1})
 	return out
+
+
+## GFX-500: the house look (0..HOUSE_VARIANTS-1) of a house landmark: its `house_variant`, else a hash of its position.
+static func house_variant(lm: Dictionary) -> int:
+	if lm.has("house_variant"):
+		return clampi(int(lm["house_variant"]), 0, HOUSE_VARIANTS - 1)
+	return absi(hash(str(lm.get("pos", [0, 0])))) % HOUSE_VARIANTS

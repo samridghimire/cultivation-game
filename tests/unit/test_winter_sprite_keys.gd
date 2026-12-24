@@ -27,6 +27,8 @@ const SUMMER_OK := {
 	"landmark_cliff": "bare cliff face",
 	"landmark_cliff_alt": "bare cliff face",
 	"landmark_house_qingshi_village": "a building, snow is drawn by the place art",
+	"landmark_house_v1_qingshi_village": "a building, snow is drawn by the place art",
+	"landmark_house_v2_qingshi_village": "a building, snow is drawn by the place art",
 }
 
 
