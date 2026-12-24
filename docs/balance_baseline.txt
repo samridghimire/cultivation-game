@@ -61,12 +61,12 @@ Distinct action kinds per month: 6.4; months after the first with no log lines: 
 Injury treatments (QA-128): 2, clinic stones 38
 Iron Fist level median (QA-138): m03 3, m06 5, m12 7; first Mist Wolf win: median day 421 (10/10 seeds)
 Spar-hint bouts (QA-138): 10, refusals: []
-Armor shopping (QA-140): armor worn by day 351 median (10/10 seeds); 0 loot sales for 0 stones, 0 trips to a smithy
+Armor shopping (QA-140): armor worn by day -1 median (0/10 seeds); 0 loot sales for 0 stones, 0 trips to a smithy
 Road encounters (QA-118): 6/10 seeds met one; { "road_fallen_rogue": 1, "road_spring_willow_ford": 2, "road_caravan_guard": 1, "road_talisman_peddler": 2, "road_mushroom_basket": 1, "road_overturned_cart": 1, "road_limping_peddler": 2, "road_star_market_cracked_slate": 1, "road_caravan_fire": 1 }
 Sect contribution (QA-146): m06 median 1050, m12 median 2905; stage at m12: { "QR6": 4, "QR8": 2, "Foundation Establishment, Early": 1, "QR7": 3 }
 Stones at the QR9 bottleneck (QA-146): median 284 (1/10 seeds reached it)
 Bounties (QA-146), offered by region (ids once per seed): { "qingshi_village": 24, "misty_forest": 16, "withered_bone_marsh": 1 }; taken (times): { "qingshi_village": 22 }
-Lines by category: { "warning": 212, "danger": 611, "info": 1895, "world": 849, "karma": 268, "almanac": 723, "progress": 2067, "artifact": 131, "travel": 40, "social": 6, "normal": 4 }
+Lines by category: { "warning": 212, "danger": 611, "info": 1905, "world": 849, "karma": 268, "almanac": 723, "progress": 2057, "artifact": 131, "travel": 40, "social": 6, "normal": 4 }
 
 ## log noise (seeds 1-5, 12 months)
 
@@ -617,8 +617,8 @@ Pacing (QA-156): QR9 median day 1556 (10 seeds), Foundation median day 1556 (8 s
 
 Early inheritances, curious player, 10 seeds, 36 months
 Per inheritance (10 seeds): seeds that could pass every non-fight trial, median month, median rated odds of the final fight then (claiming retries the non-lethal fight until won, so the odds only decide the month the policy tries), seeds that claimed it, seeds lost to the deadline
-  fist_saint_grave       misty_forest             deadline y15 passable  5/10  month 1  odds 0%  claimed 5 (median month 9)  lost 0
-      never passable; blocking trial at the end: { "Stone of Endurance": 5 }
+  fist_saint_grave       misty_forest             deadline y15 passable  4/10  month 1  odds 0%  claimed 4 (median month 9)  lost 0
+      never passable; blocking trial at the end: { "Stone of Endurance": 6 }
   village_founder_well   qingshi_village          deadline y12 passable 10/10  month 1  odds 0%  claimed 10 (median month 8)  lost 0
   reed_hermit_hut        withered_bone_marsh      deadline y10 passable  4/10  month 18  odds 100%  claimed 4 (median month 20)  lost 0
       never passable; blocking trial at the end: { "Silence of the Reeds": 6 }
@@ -951,9 +951,9 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio azure_pavilion_warden  trial azure_cloud_sect rank  forced                   entry  65%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio bandit_chieftain       choice city_cornered_merchan forced                   entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
   Foundatio bandit_chieftain       choice wild_wounded_disciple forced                   entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
-  Foundatio bandit_chieftain       mission bleed_the_chieftain  forced                   entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
-  Foundatio bandit_chieftain       mission break_bandit_chiefta forced                   entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
-  Foundatio bandit_chieftain       mission guard_chieftain_road forced                   entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
+  Foundatio bandit_chieftain       mission bleed_the_chieftain  forced                   entry  92%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio bandit_chieftain       mission break_bandit_chiefta forced                   entry  92%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio bandit_chieftain       mission guard_chieftain_road forced                   entry  92%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio blood_eyed_wolf        choice rival_cornered_by_bea forced                   entry  29%  peak  94%  talisman  95%  bare   0%  veteran on appearance  97%  HARD
   Foundatio blood_eyed_wolf        encounter marsh_blood_eyed_w evadable                 entry  64%  peak  94%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio blood_inner_reaver_chief contest blood_lotus_sect inn evadable                 entry  71%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
@@ -983,6 +983,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio demonic_cultivator     mission silence_a_talebearer forced                   entry  69%  peak  95%  talisman  98%  bare   0%  veteran on appearance  98%  OK
   Foundatio demonic_cultivator     realm sunken_sword_tomb floo forced                   entry  32%  peak  95%  talisman  93%  bare   0%  veteran on appearance  92%  HARD
   Foundatio drowned_venom_husk     encounter drowned_venom_husk evadable                 entry  69%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
+  Foundatio drowned_venom_husk     mission lay_the_marsh_husk   forced                   entry  69%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
   Foundatio drowned_yin_ghost      encounter marsh_drowned_yin_ evadable                 entry  70%  peak  83%  talisman  99%  bare   0%  veteran on appearance 100%  OK
   Foundatio fading_yin_ghost       bounty drowned_yin_ghost_bou evadable                 entry  50%  peak  90%  talisman  98%  bare   0%  veteran on appearance 100%  HARD
   Foundatio flame_tailed_fox       encounter wild_flame_fox     evadable                 entry  48%  peak  89%  talisman  96%  bare   0%  veteran on appearance 100%  HARD
@@ -990,8 +991,8 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio grey_fang_alpha        contest blood_lotus_sect inn evadable                 entry  57%  peak  98%  talisman  96%  bare   0%  veteran on appearance  97%  OK
   Foundatio grey_fang_alpha        encounter tide_alpha_pack    forced                   entry  57%  peak  98%  talisman  96%  bare   0%  veteran on appearance  97%  OK
   Foundatio grey_fang_alpha        encounter wild_ridge_wolf_al forced                   entry  57%  peak  98%  talisman  96%  bare   0%  veteran on appearance  97%  OK
-  Foundatio grey_fang_alpha        mission break_grey_fang_toll forced                   entry  57%  peak  98%  talisman  96%  bare   0%  veteran on appearance  97%  OK
-  Foundatio grey_fang_alpha        mission cull_grey_fang_pack  forced                   entry  57%  peak  98%  talisman  96%  bare   0%  veteran on appearance  97%  OK
+  Foundatio grey_fang_alpha        mission break_grey_fang_toll forced                   entry  80%  peak  98%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio grey_fang_alpha        mission cull_grey_fang_pack  forced                   entry  80%  peak  98%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio grey_fang_alpha        roamer myriad_peaks_ridge    evadable                 entry  57%  peak  98%  talisman  96%  bare   0%  veteran on appearance  97%  OK
   Foundatio ice_soul_spider        encounter forest_ice_spider  evadable                 entry  41%  peak  67%  talisman  93%  bare   0%  veteran on appearance  98%  HARD
   Foundatio iron_horn_rhino        bounty iron_horn_rhino_bount evadable                 entry  66%  peak  66%  talisman  97%  bare   0%  veteran on appearance  99%  OK
@@ -1011,6 +1012,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio mist_shrouded_leopard  roamer withered_bone_marsh   evadable                 entry  83%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio moon_ridge_elk         choice village_beast_at_the_ forced                   entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio moon_ridge_elk         encounter forest_moon_elk    forced                   entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio moon_ridge_elk         mission turn_the_moon_ridge_ forced                   entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio moon_ridge_elk         roamer azure_peak            evadable                 entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio moon_ridge_elk         roamer myriad_peaks_ridge    evadable                 entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio old_bog_king_toad      great roamer return withered evadable                 entry  66%  peak 100%  talisman  99%  bare   0%  veteran on appearance  99%  OK
@@ -1020,6 +1022,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio roadside_rogue_cultivator bounty roadside_rogue_bounty evadable                 entry  72%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio roadside_rogue_cultivator encounter village_roadside_r forced                   entry  93%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio roadside_rogue_cultivator mission collect_a_bad_debt   forced                   entry  72%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio roadside_rogue_cultivator mission settle_a_rogue_toll  forced                   entry  72%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio scarred_old_tusker     great roamer return misty_fo evadable                 entry  66%  peak 100%  talisman  99%  bare   0%  veteran on appearance  99%  OK
   Foundatio star_vault_warden      realm fallen_star_vault floo forced                   entry   0%  peak   0%  talisman   0%  bare   0%  veteran on appearance   0%  UNBEATABLE
   Foundatio stone_hide_boar_king   bounty stone_hide_boar_king_ evadable                 entry  70%  peak 100%  talisman 100%  bare   0%  veteran on appearance  98%  OK
@@ -1722,108 +1725,107 @@ Hints player: 520 weeks, 0 meditated with nothing to act on (0 of them preparing
 ## time breakdown (hints player, seeds 1-10, 1095 days)
 
 Quiet stretches, hints policy, 10 seeds, 1095 days
-  seed  1: 115 new days, longest stretch  79 days
-  seed  1 realm.stage at day: { 365: "1.8", 730: "1.8" }
-  seed  2: 154 new days, longest stretch  35 days
+  seed  1: 115 new days, longest stretch 162 days
+  seed  1 realm.stage at day: { 365: "1.8", 730: "2.0" }
+  seed  2: 152 new days, longest stretch  35 days
   seed  2 realm.stage at day: { 365: "1.8", 730: "2.0" }
-  seed  3: 140 new days, longest stretch  43 days
-  seed  3 realm.stage at day: { 365: "1.7", 730: "2.0", 1095: "2.0" }
-  seed  4: 162 new days, longest stretch  35 days
+  seed  3: 138 new days, longest stretch  59 days
+  seed  3 realm.stage at day: { 365: "1.7", 730: "2.0" }
+  seed  4: 156 new days, longest stretch  35 days
   seed  4 realm.stage at day: { 365: "1.7", 730: "2.0" }
-  seed  5: 163 new days, longest stretch  27 days
+  seed  5: 166 new days, longest stretch  27 days
   seed  5 realm.stage at day: { 365: "2.0", 730: "2.0" }
-  [SECT-036] day 799: trial odds 100 in 100
-  seed  6: 141 new days, longest stretch  72 days
-  seed  6 realm.stage at day: { 365: "1.7", 730: "1.8" }
-  seed  7: 119 new days, longest stretch 108 days
+  seed  6: 170 new days, longest stretch  72 days
+  seed  6 realm.stage at day: { 365: "1.7", 730: "1.8", 1095: "2.0" }
+  seed  7: 117 new days, longest stretch 109 days
   seed  7 realm.stage at day: { 365: "1.7", 730: "2.0" }
-  seed  8: 159 new days, longest stretch  29 days
-  seed  8 realm.stage at day: { 365: "2.0", 730: "2.0" }
-  seed  9: 104 new days, longest stretch 134 days
+  seed  8: 152 new days, longest stretch  28 days
+  seed  8 realm.stage at day: { 365: "2.0", 730: "2.0", 1095: "2.0" }
+  seed  9: 126 new days, longest stretch  67 days
   seed  9 realm.stage at day: { 365: "1.7", 730: "2.0" }
-  seed 10: 158 new days, longest stretch  27 days
+  seed 10: 167 new days, longest stretch  27 days
   seed 10 realm.stage at day: { 365: "1.8", 730: "2.0", 1095: "2.0" }
-SIM-015 sect: 369 sect months over 10 seeds, 40 stipends skipped for missed duty (duty met 329 months); realms at end: ["2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0"]
-Stretch (days between new things): median 6, max 134; median of per-seed medians 6, of per-seed maxes 43
-New days per month (median over seeds): 9 6 6 5 7 4 4 3 2 3 4 3 3 3 4 4 4 4 4 4 5 4 4 4 4 4 5 4 4 4 5 5 4 4 4 3 0
-  longest 1: seed 9, days 602-736 (134 days), months 21-25, actions: meditate,explore,meditate_goal,breakthrough
-  longest 2: seed 7, days 790-898 (108 days), months 27-30, actions: meditate,explore,explore_fresh,meditate_goal,contest
-  longest 3: seed 1, days 675-754 (79 days), months 23-26, actions: meditate,explore,meditate_goal,breakthrough,lecture,heal_far
+SIM-015 sect: 369 sect months over 10 seeds, 49 stipends skipped for missed duty (duty met 320 months); realms at end: ["2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0", "2.0"]
+Stretch (days between new things): median 6, max 162; median of per-seed medians 6, of per-seed maxes 59
+New days per month (median over seeds): 9 6 6 5 7 4 4 3 2 3 4 3 3 4 3 4 4 4 3 5 5 4 3 4 4 5 4 6 4 5 5 4 4 5 4 4 2
+  longest 1: seed 1, days 590-752 (162 days), months 20-26, actions: meditate,explore,meditate_goal,breakthrough,spar,explore_fresh,unseal
+  longest 2: seed 7, days 797-906 (109 days), months 27-31, actions: meditate,explore,contest,meditate_goal,spar,unseal,explore_fresh,lecture
+  longest 3: seed 1, days 515-590 (75 days), months 18-20, actions: meditate,explore,meditate_goal,breakthrough
 
-Hints player: 1480 weeks, 8 meditated with nothing to act on (6 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "explore_fresh": 544, "mission": 172, "first_gear": 9, "sect_report": 10, "unseal": 37, "teacher": 10, "lecture": 152, "meditate_goal": 261, "spar": 70, "practise": 68, "contest": 19, "breakthrough": 7, "heal_far": 4, "invite": 7, "outing": 5, "armor": 9, "heal": 7, "home_call": 3, "year_end": 2, "friend_meditate": 1, "travel": 1, "prepare": 6, "trial": 1 }
-  unactionable x22: Your Creation Artifact holds N life
-  unactionable x8: Summer tasks N/N: Land N Lotus Bass at Misty Pond Jetty in Misty Fores
-  unactionable x6: Sect: reach Foundation Establishment
-  unactionable x4: Goal: Rank N (Core Disciple) in Azure
-  unactionable x3: At Rank N (Inner Disciple) the treasury
+Hints player: 1480 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "explore_fresh": 572, "mission": 149, "first_gear": 9, "sect_report": 10, "unseal": 39, "teacher": 10, "lecture": 154, "meditate_goal": 236, "spar": 91, "practise": 65, "friend_meditate": 1, "contest": 21, "breakthrough": 5, "invite": 7, "armor": 11, "outing": 4, "year_end": 5, "heal_far": 2, "heal": 6, "rest": 2, "home_call": 2, "treasury": 1, "season_task": 3 }
+  unactionable x4: Goal: Reach Foundation Establishment for the Core Disciple trial
+  unactionable x3: Goal: Rank N (Core Disciple) in Azure
+  unactionable x2: At Rank N (Inner Disciple) the treasury
+  unactionable x2: Qingshi (Nd): season task, Gather N…
+  unactionable x2: Qingshi (Nd): task, Gather N Dew Grass
   unactionable injury rows (all 'Treat your injuries' lines): 0
-  acted x445: Explore Beast Ridge: stories you haven't met yet.
-  acted x142: Lecture at the Azure Cloud Hall: this
-  acted x112: Goal: Reach Foundation Establishment: about N months of meditation, th
-  acted x83: Goal: Reach Foundation Establishment Middle: meditate, about N years a
-  acted x74: Your sect duty is N / N contribution with N days left this month. Swee
+  acted x478: Explore Beast Ridge: stories you haven't met yet.
+  acted x144: Lecture at the Azure Cloud Hall: this
+  acted x98: Goal: Reach Foundation Establishment: about N months of meditation, th
+  acted x82: Goal: Reach Foundation Establishment Middle: meditate, about N years a
+  acted x81: Your sect duty is N / N contribution with N days left this month. Swee
 
 Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days / qi gained per activity
-  seed  1: cultivate 538/22689, travel 24/0, fights 14/240, chores/work 37/120, lend/social 19/926, crafting 1/0, injured/resting 0/0, practise 14/300, breakthrough 56/0, events/waiting 71/579 | days at QR peak 25
+  seed  1: cultivate 374/17924, travel 24/0, fights 15/240, chores/work 37/120, lend/social 17/893, crafting 1/0, injured/resting 0/0, practise 14/300, breakthrough 35/0, events/waiting 73/549 | days at QR peak 18
   seed  2: cultivate 212/18101, travel 24/0, fights 9/240, chores/work 37/120, lend/social 15/565, crafting 1/0, injured/resting 0/0, practise 14/0, breakthrough 21/0, events/waiting 41/595 | days at QR peak 11
-  seed  3: cultivate 276/13164, travel 44/0, fights 6/390, chores/work 38/120, lend/social 15/605, crafting 1/0, injured/resting 0/0, practise 14/380, breakthrough 28/0, events/waiting 73/4510 | days at QR peak 7
-  seed  4: cultivate 297/11851, travel 10/0, fights 24/1380, chores/work 82/420, lend/social 16/538, crafting 1/0, injured/resting 0/0, practise 21/0, breakthrough 14/0, events/waiting 87/1021 | days at QR peak 0
+  seed  3: cultivate 334/14300, travel 44/0, fights 9/390, chores/work 38/120, lend/social 15/605, crafting 1/0, injured/resting 0/0, practise 14/380, breakthrough 35/0, events/waiting 75/4983 | days at QR peak 19
+  seed  4: cultivate 259/10145, travel 10/0, fights 16/320, chores/work 43/120, lend/social 16/533, crafting 1/0, injured/resting 0/0, practise 21/0, breakthrough 21/0, events/waiting 98/5821 | days at QR peak 7
   seed  5: cultivate 123/12217, travel 24/0, fights 8/390, chores/work 37/120, lend/social 13/847, crafting 1/0, injured/resting 0/0, practise 0/0, breakthrough 14/0, events/waiting 28/345 | days at QR peak 0
-  seed  6: cultivate 434/12555, travel 44/0, fights 39/2120, chores/work 100/420, lend/social 17/518, crafting 1/0, injured/resting 0/0, practise 21/0, breakthrough 14/0, events/waiting 129/4196 | days at QR peak 5
-  seed  7: cultivate 313/19397, travel 44/0, fights 18/630, chores/work 46/60, lend/social 15/474, crafting 1/0, injured/resting 0/0, practise 21/0, breakthrough 21/0, events/waiting 52/1025 | days at QR peak 8
+  seed  6: cultivate 389/15396, travel 58/0, fights 28/800, chores/work 133/220, lend/social 17/518, crafting 1/0, injured/resting 0/0, practise 21/0, breakthrough 21/0, events/waiting 109/3706 | days at QR peak 9
+  seed  7: cultivate 283/17733, travel 44/115, fights 18/570, chores/work 46/60, lend/social 15/474, crafting 1/0, injured/resting 0/0, practise 21/0, breakthrough 14/0, events/waiting 52/1025 | days at QR peak 7
   seed  8: cultivate 167/14914, travel 24/0, fights 11/590, chores/work 40/120, lend/social 14/400, crafting 1/0, injured/resting 0/0, practise 21/0, breakthrough 14/0, events/waiting 39/1875 | days at QR peak 5
-  seed  9: cultivate 357/14305, travel 24/0, fights 18/890, chores/work 40/120, lend/social 16/802, crafting 1/0, injured/resting 0/0, practise 21/300, breakthrough 21/0, events/waiting 97/2921 | days at QR peak 4
+  seed  9: cultivate 387/14408, travel 47/35, fights 32/1150, chores/work 40/120, lend/social 16/802, crafting 1/0, injured/resting 0/0, practise 21/300, breakthrough 14/0, events/waiting 94/2085 | days at QR peak 10
   seed 10: cultivate 236/16509, travel 24/0, fights 13/150, chores/work 44/0, lend/social 16/620, crafting 1/0, injured/resting 0/0, practise 14/0, breakthrough 21/0, events/waiting 57/2251 | days at QR peak 2
-  medians (days/qi): cultivate 297/14914, travel 24/0, fights 14/590, chores/work 40/120, lend/social 16/605, crafting 1/0, injured/resting 0/0, practise 21/0, breakthrough 21/0, events/waiting 71/1875; days at QR peak 5
-  Foundation day (hints player): median 531, worst 799, reached 10/10 seeds
-  Foundation day spread: mean 512, p25 374, p75 595
-  Foundation day per seed: 774, 374, 495, 552, 248, 799, 531, 331, 595, 426
+  medians (days/qi): cultivate 283/15396, travel 24/0, fights 15/390, chores/work 40/120, lend/social 16/605, crafting 1/0, injured/resting 0/0, practise 21/0, breakthrough 21/0, events/waiting 73/2085; days at QR peak 9
+  Foundation day (hints player): median 494, worst 777, reached 10/10 seeds
+  Foundation day spread: mean 494, p25 374, p75 590
+  Foundation day per seed: 590, 374, 565, 485, 248, 777, 494, 331, 652, 426
 
 
 ## sect year (hints player, seeds 1-3, 730 days)
 
 Sect year: azure_cloud_sect (home azure_peak), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-  [SECT-036] day 679: trial odds 46 in 100
-       contests (SIM-093): joined d62, entered on days [84, 436], rounds won 4/5, worst-round odds in 100 at entry [9, 100], rank 1 on day 376 after joining
-  1          14         2        16         2008         0         0        20/4        56      62
-       goal rows (day after joining, month-end check): realm 635, contribution 552  | top hint: Your sect duty is 0 / 80 contribution with 4 days left this month. Missing it skips this month's stipend (20 spirit stones and a Qi Gathering Pill).
+       contests (SIM-093): joined d62, entered on days [84, 441], rounds won 4/5, worst-round odds in 100 at entry [4, 100], rank 1 on day 381 after joining
+  1          14        10        11          965         0         0        21/3        48      62
+       goal rows (day after joining, month-end check): perk 406, rank_mission 434, realm 546, contribution never  | top hint: Your Iron Fist is Lv 3; a Foundation Establishment cultivator usually holds Lv 5 (about 43 days of practice). Practise it on the Techniques screen.
        contests (SIM-093): joined d30, entered on days [84, 433], rounds won 3/4, worst-round odds in 100 at entry [0, 100], rank 1 on day 405 after joining
-  2          14         8        11          640         0         0        20/5        42      30
-       goal rows (day after joining, month-end check): perk never, rank_mission never, realm 434, contribution never  | top hint: Home to Qingshi (8d): 2 spring tasks left (21 days)
-       contests (SIM-093): joined d30, entered on days [84], rounds won 0/1, worst-round odds in 100 at entry [0], rank 1 never
-  3          14         4         5          345         0         0        25/0         0      30
-       goal rows (day after joining, month-end check): report 32, lecture 124, mission 32, rank 1 never  | top hint: Your defence is thin. Claim Manual: Stone Skin Tempering from your sect treasury (45 contribution, you have 345). Foundation foes hit hard.
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 2/3 seeds; first promotion days: [438, 435, -1]
-  rank 1 (contest champion): 2/3 seeds, median day after joining 405, days [376, 405, -1]
+  2          14        10        13          655         0         0        23/2        54      30
+       goal rows (day after joining, month-end check): perk never, rank_mission never, realm 430, contribution never  | top hint: Lecture at the Azure Cloud Hall: this month (30 days left).
+       contests (SIM-093): joined d30, entered on days [84, 442], rounds won 3/4, worst-round odds in 100 at entry [0, 100], rank 1 on day 414 after joining
+  3          14         9        13          700         0         0        25/0        60      30
+       goal rows (day after joining, month-end check): perk never, rank_mission never, realm 425, contribution never  | top hint: Your sect duty is 0 / 30 contribution with 7 days left this month. Sweep the Cloud Stair (30 contribution, 2 days) covers it.
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [443, 435, 444]
+  rank 1 (contest champion): 3/3 seeds, median day after joining 405, days [381, 405, 414]
 
 Sect year: blood_lotus_sect (home withered_bone_marsh), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-       contests (SIM-093): joined d24, entered on days [158, 539], rounds won 4/5, worst-round odds in 100 at entry [68, 100], rank 1 on day 517 after joining
-  1           0         3        17         1485         0         0        25/0        25      24
-       goal rows (day after joining, month-end check): perk 542, rank_mission never, realm never, contribution never  | top hint: Treat your injuries: claim a Meridian Rebuilding Pill from your sect treasury (150 contribution, you have 985). Damaged Meridians (heals in 6 months and 25 days) slows your cultivation to x0.25. Left alone they cost about 5 months and 4 days of cultivation and weaken you in fights.
-       contests (SIM-093): joined d24, entered on days [158, 521], rounds won 6/6, worst-round odds in 100 at entry [82, 100], rank 1 on day 136 after joining
-  2           0        10        22         1355         0         1        24/1        85      24
-       goal rows (day after joining, month-end check): perk 240, rank_mission never, realm 349, contribution never  | top hint: Your sect duty is 0 / 30 contribution with 4 days left this month. Haul the Bone Cart (30 contribution, 3 days) covers it.
-       contests (SIM-093): joined d24, entered on days [168, 512], rounds won 4/6, worst-round odds in 100 at entry [0, 0], rank 1 never
-  3           0         2         6          285         0         0        25/0         0      24
-       goal rows (day after joining, month-end check): report 0, lecture 167, mission 0, rank 1 never  | top hint: Home to Qingshi (8d): Winter task: Land 2 Silver Carp
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [541, 160, -1]
-  rank 1 (contest champion): 2/3 seeds, median day after joining 517, days [517, 136, -1]
+  [SECT-036] day 523: trial odds 76 in 100
+       contests (SIM-093): joined d26, entered on days [160, 695], rounds won 6/6, worst-round odds in 100 at entry [82, 98], rank 1 on day 136 after joining
+  1           0         6        25         2210         0         1        18/7        87      26
+       goal rows (day after joining, month-end check): realm never, contribution 445  | top hint: Lecture at the Blood Lotus Reed Hall: this month (16 days left).
+       contests (SIM-093): joined d26, entered on days [517], rounds won 3/3, worst-round odds in 100 at entry [100], rank 1 on day 493 after joining
+  2           0         9        10          495         0         0        23/2        30      26
+       goal rows (day after joining, month-end check): perk never, rank_mission never, realm 497, contribution never  | top hint: Your defence is thin. The Heavenforge Smithy in Fallen Star Market (7 days) sells Stone Ape Bracers for 160 stones. Learn a body technique such as Stone Skin Tempering. Manual: Stone Skin Tempering (Pill Pavilion, Fallen Star Market, 7 days) teaches one. Foundation foes hit hard.
+       contests (SIM-093): joined d26, entered on days [512], rounds won 3/3, worst-round odds in 100 at entry [97], rank 1 on day 488 after joining
+  3           0        14        15          975         0         0        24/1        35      26
+       goal rows (day after joining, month-end check): perk 513, rank_mission never, realm never, contribution never  | top hint: Lecture at the Blood Lotus Reed Hall: this month (30 days left).
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 1/3 seeds; first promotion days: [162, 519, 514]
+  rank 1 (contest champion): 3/3 seeds, median day after joining 488, days [136, 493, 488]
 
 Sect year: myriad_treasure_pavilion (home fallen_star_market), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-       contests (SIM-093): joined d30, entered on days [251, 609], rounds won 3/4, worst-round odds in 100 at entry [2, 100], rank 1 on day 580 after joining
-  1          85         2        15         1790         0         0        25/0        48      30
-       goal rows (day after joining, month-end check): perk 621, rank_mission 621, realm never, contribution never  | top hint: Invite Broker Qian into the Myriad Treasure Pavilion: you would train together
-       contests (SIM-093): joined d30, entered on days [253, 608], rounds won 3/4, worst-round odds in 100 at entry [2, 100], rank 1 on day 579 after joining
-  2          92         6         7          665         0         0        25/0        32      30
-       goal rows (day after joining, month-end check): perk never, rank_mission 682, realm never, contribution never  | top hint: Meditate beside Broker Qian at Rented Cultivation Room: +10% qi for 7 days
-       contests (SIM-093): joined d61, entered on days [258, 615], rounds won 2/4, worst-round odds in 100 at entry [0, 0], rank 1 never
-  3          92         2         4          385         0         0        24/0         0      61
-       goal rows (day after joining, month-end check): report 99, lecture 127, mission 34, rank 1 never  | top hint: Lecture at the Sect Envoy Hall: this month (12 days left).
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [610, 609, -1]
-  rank 1 (contest champion): 2/3 seeds, median day after joining 580, days [580, 579, -1]
+       contests (SIM-093): joined d30, entered on days [255], rounds won 0/1, worst-round odds in 100 at entry [0], rank 1 never
+  1          85         1         4          325         0         0        25/0         0      30
+       goal rows (day after joining, month-end check): report 99, lecture 706, mission 34, rank 1 never  | top hint: Lecture at the Sect Envoy Hall: this month (27 days left).
+       contests (SIM-093): joined d30, entered on days [245], rounds won 2/2, worst-round odds in 100 at entry [57], rank 1 on day 216 after joining
+  2          92         3        30         2520         0         1       10/15       144      30
+       goal rows (day after joining, month-end check): perk 416, rank_mission 553, realm never, contribution 1033  | top hint: Lecture at the Sect Envoy Hall: this month (14 days left).
+       contests (SIM-093): joined d61, entered on days [261, 620], rounds won 2/4, worst-round odds in 100 at entry [0, 0], rank 1 never
+  3          92         1         4          370         0         0        24/0         0      61
+       goal rows (day after joining, month-end check): report 99, lecture 399, mission 34, rank 1 never  | top hint: Lecture at the Sect Envoy Hall: this month (23 days left).
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 1/3 seeds; first promotion days: [-1, 246, -1]
+  rank 1 (contest champion): 1/3 seeds, median day after joining 216, days [-1, 216, -1]
 
 
 ## first Foundation Establishment year (seeds 1-10)
@@ -1832,33 +1834,33 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
   region / variant               won  lost  fled  injur  lives  stones  stage
   qingshi_village rogue             2     1     0      0      0      26      0
       met 25 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 25 fights rated <50%: 4, 50-75%: 13, 75-95%: 0, >95%: 8
-  qingshi_village sect              8     3     0      0      0     301      0
-      met 83 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 83 fights rated <50%: 10, 50-75%: 12, 75-95%: 56, >95%: 5
+  qingshi_village sect              7     2     0      0      0     187      0
+      met 70 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 70 fights rated <50%: 6, 50-75%: 11, 75-95%: 0, >95%: 53
   misty_forest rogue                6     1     2      0      0     214      0
       met 103 foes in all, evaded 28; stage by month 3/6/12: 0/0/0; 75 fights rated <50%: 12, 50-75%: 9, 75-95%: 16, >95%: 38
-  misty_forest sect                14     3     1      1      0     516      0
-      met 155 foes in all, evaded 18; stage by month 3/6/12: 0/0/0; 137 fights rated <50%: 17, 50-75%: 8, 75-95%: 68, >95%: 44
-  fallen_star_market rogue          2     1     1      1      0      56      0
-      met 40 foes in all, evaded 8; stage by month 3/6/12: 0/0/0; 32 fights rated <50%: 12, 50-75%: 9, 75-95%: 0, >95%: 11
-  fallen_star_market sect           5     2     1      1      0     146      0
-      met 89 foes in all, evaded 13; stage by month 3/6/12: 0/0/0; 76 fights rated <50%: 12, 50-75%: 12, 75-95%: 40, >95%: 12
-  azure_peak rogue                  4     2     2      0      0     144      0
-      met 67 foes in all, evaded 17; stage by month 3/6/12: 0/0/0; 50 fights rated <50%: 11, 50-75%: 12, 75-95%: 6, >95%: 21
-  azure_peak sect                  12     2     0      1      0     539      0
-      met 132 foes in all, evaded 12; stage by month 3/6/12: 0/0/0; 120 fights rated <50%: 13, 50-75%: 14, 75-95%: 75, >95%: 18
-  withered_bone_marsh rogue         7     1     1      0      0     340      0
-      met 98 foes in all, evaded 26; stage by month 3/6/12: 0/0/0; 72 fights rated <50%: 6, 50-75%: 6, 75-95%: 21, >95%: 39
-  withered_bone_marsh sect         15     2     1      1      0     572      0
-      met 165 foes in all, evaded 20; stage by month 3/6/12: 0/0/0; 145 fights rated <50%: 9, 50-75%: 7, 75-95%: 67, >95%: 62
-  myriad_peaks_ridge rogue          4     0     0      0      0     242      0
-      met 56 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 52 fights rated <50%: 2, 50-75%: 4, 75-95%: 13, >95%: 33
-  myriad_peaks_ridge sect           9     2     3      1      0     303      0
-      met 133 foes in all, evaded 23; stage by month 3/6/12: 0/0/0; 110 fights rated <50%: 10, 50-75%: 7, 75-95%: 60, >95%: 33
-  median of all runs: won 5 lost 2 fled 1 injuries 0 lives 0 stones 212 stage 0
-  runs with no artifact life spent: 118 of 120
-  rated odds of every fight fought (all runs): 977 fights rated <50%: 118, 50-75%: 113, 75-95%: 422, >95%: 324
-  foe report (fights rated >95%): mist_shrouded_leopard 64, rogue_cultivator 61, moon_ridge_elk 59, bandit_chieftain 36, corpse_refiner_puppets 21, blood_lotus_vanguard 13, caravan_raider 13, grey_fang_alpha 8
-  median win share of fought fights: 71%
+  misty_forest sect                15     1     1      0      0     489      0
+      met 150 foes in all, evaded 10; stage by month 3/6/12: 0/0/0; 140 fights rated <50%: 15, 50-75%: 6, 75-95%: 28, >95%: 91
+  fallen_star_market rogue          2     1     0      1      0      28      0
+      met 33 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 30 fights rated <50%: 8, 50-75%: 11, 75-95%: 0, >95%: 11
+  fallen_star_market sect           7     2     0      0      0     198      0
+      met 90 foes in all, evaded 8; stage by month 3/6/12: 0/0/0; 82 fights rated <50%: 15, 50-75%: 13, 75-95%: 0, >95%: 54
+  azure_peak rogue                  5     2     1      1      0     169      0
+      met 74 foes in all, evaded 16; stage by month 3/6/12: 0/0/0; 58 fights rated <50%: 13, 50-75%: 11, 75-95%: 12, >95%: 22
+  azure_peak sect                   7     3     2      1      0     184      0
+      met 113 foes in all, evaded 19; stage by month 3/6/12: 0/0/0; 94 fights rated <50%: 15, 50-75%: 13, 75-95%: 17, >95%: 49
+  withered_bone_marsh rogue         3     2     1      0      0     109      0
+      met 78 foes in all, evaded 20; stage by month 3/6/12: 0/0/0; 58 fights rated <50%: 16, 50-75%: 6, 75-95%: 15, >95%: 21
+  withered_bone_marsh sect         12     1     1      1      0     438      0
+      met 141 foes in all, evaded 17; stage by month 3/6/12: 0/0/0; 124 fights rated <50%: 8, 50-75%: 6, 75-95%: 26, >95%: 84
+  myriad_peaks_ridge rogue          4     0     0      0      0     252      0
+      met 48 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 44 fights rated <50%: 3, 50-75%: 4, 75-95%: 12, >95%: 25
+  myriad_peaks_ridge sect          11     0     0      0      0     392      0
+      met 113 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 110 fights rated <50%: 5, 50-75%: 4, 75-95%: 10, >95%: 91
+  median of all runs: won 5 lost 1 fled 0 injuries 0 lives 0 stones 184 stage 0
+  runs with no artifact life spent: 119 of 120
+  rated odds of every fight fought (all runs): 910 fights rated <50%: 120, 50-75%: 107, 75-95%: 136, >95%: 547
+  foe report (fights rated >95%): moon_ridge_elk 333, mist_shrouded_leopard 69, rogue_cultivator 69, corpse_refiner_puppets 19, caravan_raider 14, blood_lotus_vanguard 13, bandit_chieftain 8, grey_fang_alpha 6
+  median win share of fought fights: 83%
 
 ## first Foundation Establishment year, fighting sensed threats (seeds 1-10)
 
@@ -1866,33 +1868,33 @@ First Foundation Establishment year: 10 seeds, sensed threats: fight
   region / variant               won  lost  fled  injur  lives  stones  stage
   qingshi_village rogue             2     1     0      0      0      26      0
       met 25 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 25 fights rated <50%: 4, 50-75%: 13, 75-95%: 0, >95%: 8
-  qingshi_village sect              8     3     0      0      0     301      0
-      met 83 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 83 fights rated <50%: 10, 50-75%: 12, 75-95%: 56, >95%: 5
+  qingshi_village sect              7     2     0      0      0     187      0
+      met 70 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 70 fights rated <50%: 6, 50-75%: 11, 75-95%: 0, >95%: 53
   misty_forest rogue                5     4     0      2      0     125      0
       met 98 foes in all, evaded 6; stage by month 3/6/12: 0/0/0; 92 fights rated <50%: 36, 50-75%: 9, 75-95%: 14, >95%: 33
-  misty_forest sect                13     4     0      2      0     412      0
-      met 154 foes in all, evaded 9; stage by month 3/6/12: 0/0/0; 145 fights rated <50%: 39, 50-75%: 7, 75-95%: 60, >95%: 39
-  fallen_star_market rogue          2     3     0      1      0      36      0
-      met 41 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 41 fights rated <50%: 24, 50-75%: 6, 75-95%: 0, >95%: 11
-  fallen_star_market sect           6     4     0      1      0     118      0
-      met 88 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 88 fights rated <50%: 29, 50-75%: 10, 75-95%: 37, >95%: 12
-  azure_peak rogue                  1     4     0      1      0      61      0
-      met 55 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 51 fights rated <50%: 27, 50-75%: 10, 75-95%: 5, >95%: 9
-  azure_peak sect                  12     3     0      1      0     312      0
-      met 122 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 120 fights rated <50%: 32, 50-75%: 13, 75-95%: 61, >95%: 14
-  withered_bone_marsh rogue         6     3     0      2      0     240      0
-      met 90 foes in all, evaded 8; stage by month 3/6/12: 0/0/0; 82 fights rated <50%: 27, 50-75%: 7, 75-95%: 20, >95%: 28
-  withered_bone_marsh sect         15     3     0      2      0     404      0
-      met 168 foes in all, evaded 13; stage by month 3/6/12: 0/0/0; 155 fights rated <50%: 27, 50-75%: 8, 75-95%: 63, >95%: 57
-  myriad_peaks_ridge rogue          4     0     0      0      0     165      0
-      met 58 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 57 fights rated <50%: 10, 50-75%: 3, 75-95%: 12, >95%: 32
-  myriad_peaks_ridge sect           8     5     0      1      0     241      0
-      met 128 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 126 fights rated <50%: 27, 50-75%: 6, 75-95%: 55, >95%: 38
-  median of all runs: won 4 lost 3 fled 0 injuries 1 lives 0 stones 154 stage 0
-  runs with no artifact life spent: 112 of 120
-  rated odds of every fight fought (all runs): 1065 fights rated <50%: 292, 50-75%: 104, 75-95%: 383, >95%: 286
-  foe report (fights rated >95%): mist_shrouded_leopard 56, rogue_cultivator 56, moon_ridge_elk 49, bandit_chieftain 30, caravan_raider 15, corpse_refiner_puppets 15, blood_lotus_vanguard 13, grey_fang_alpha 8
-  median win share of fought fights: 57%
+  misty_forest sect                14     2     0      0      0     466      0
+      met 153 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 150 fights rated <50%: 31, 50-75%: 6, 75-95%: 27, >95%: 86
+  fallen_star_market rogue          2     2     0      0      0      41      0
+      met 36 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 35 fights rated <50%: 14, 50-75%: 11, 75-95%: 0, >95%: 10
+  fallen_star_market sect           6     3     0      0      0     144      0
+      met 78 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 78 fights rated <50%: 16, 50-75%: 13, 75-95%: 0, >95%: 49
+  azure_peak rogue                  5     4     0      1      0      86      0
+      met 82 foes in all, evaded 7; stage by month 3/6/12: 0/0/0; 75 fights rated <50%: 36, 50-75%: 10, 75-95%: 13, >95%: 16
+  azure_peak sect                   6     4     0      1      0     156      0
+      met 104 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 103 fights rated <50%: 28, 50-75%: 13, 75-95%: 16, >95%: 46
+  withered_bone_marsh rogue         2     5     0      1      0     112      0
+      met 80 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 77 fights rated <50%: 36, 50-75%: 6, 75-95%: 14, >95%: 21
+  withered_bone_marsh sect         11     4     0      2      0     354      0
+      met 140 foes in all, evaded 6; stage by month 3/6/12: 0/0/0; 134 fights rated <50%: 34, 50-75%: 6, 75-95%: 21, >95%: 73
+  myriad_peaks_ridge rogue          4     0     0      0      0     252      0
+      met 48 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 46 fights rated <50%: 7, 50-75%: 3, 75-95%: 11, >95%: 25
+  myriad_peaks_ridge sect          11     0     0      0      0     392      0
+      met 111 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 111 fights rated <50%: 10, 50-75%: 2, 75-95%: 11, >95%: 88
+  median of all runs: won 5 lost 2 fled 0 injuries 0 lives 0 stones 132 stage 0
+  runs with no artifact life spent: 113 of 120
+  rated odds of every fight fought (all runs): 996 fights rated <50%: 258, 50-75%: 103, 75-95%: 127, >95%: 508
+  foe report (fights rated >95%): moon_ridge_elk 311, rogue_cultivator 67, mist_shrouded_leopard 54, corpse_refiner_puppets 17, caravan_raider 16, blood_lotus_vanguard 13, bandit_chieftain 9, grey_fang_alpha 5
+  median win share of fought fights: 71%
 
 ## first Core Formation year (seeds 1-10)
 
@@ -1906,26 +1908,26 @@ First Core Formation year: 10 seeds, sensed threats: slip away
       met 52 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 48 fights rated <50%: 9, 50-75%: 14, 75-95%: 16, >95%: 9
   misty_forest sect                 4     1     0      0      0    3272      0
       met 54 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 51 fights rated <50%: 7, 50-75%: 19, 75-95%: 19, >95%: 6
-  fallen_star_market rogue          1     0     0      0      0      74      0
+  fallen_star_market rogue          1     1     0      0      0      77      0
       met 12 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 12 fights rated <50%: 1, 50-75%: 11, 75-95%: 0, >95%: 0
-  fallen_star_market sect           1     0     0      0      0     132      0
+  fallen_star_market sect           1     0     0      0      0     154      0
       met 13 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 13 fights rated <50%: 1, 50-75%: 12, 75-95%: 0, >95%: 0
-  azure_peak rogue                  2     1     0      0      0     274      0
-      met 36 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 33 fights rated <50%: 9, 50-75%: 10, 75-95%: 13, >95%: 1
-  azure_peak sect                   4     1     0      0      0    2058      0
-      met 45 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 44 fights rated <50%: 4, 50-75%: 17, 75-95%: 17, >95%: 6
-  withered_bone_marsh rogue         4     2     0      1      0    2230      0
-      met 63 foes in all, evaded 6; stage by month 3/6/12: 0/0/0; 57 fights rated <50%: 18, 50-75%: 11, 75-95%: 26, >95%: 2
-  withered_bone_marsh sect          2     3     0      1      1    1468      0
-      met 61 foes in all, evaded 16; stage by month 3/6/12: 0/0/0; 45 fights rated <50%: 16, 50-75%: 6, 75-95%: 22, >95%: 1
-  myriad_peaks_ridge rogue          3     0     0      0      0    1126      0
-      met 31 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 27 fights rated <50%: 4, 50-75%: 9, 75-95%: 11, >95%: 3
-  myriad_peaks_ridge sect           2     3     0      1      0     493      0
-      met 41 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 38 fights rated <50%: 16, 50-75%: 8, 75-95%: 11, >95%: 3
-  median of all runs: won 2 lost 1 fled 0 injuries 0 lives 0 stones 257 stage 0
-  runs with no artifact life spent: 99 of 120
-  rated odds of every fight fought (all runs): 403 fights rated <50%: 89, 50-75%: 148, 75-95%: 135, >95%: 31
-  foe report (fights rated >95%): storm_wildcat 11, myriad_poison_toad 8, gale_hawk 3, mire_serpent 1
+  azure_peak rogue                  2     1     0      0      0     249      0
+      met 31 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 27 fights rated <50%: 5, 50-75%: 14, 75-95%: 6, >95%: 2
+  azure_peak sect                   2     2     0      1      0     854      0
+      met 48 foes in all, evaded 5; stage by month 3/6/12: 0/0/0; 43 fights rated <50%: 16, 50-75%: 15, 75-95%: 12, >95%: 0
+  withered_bone_marsh rogue         4     1     0      1      0    3302      0
+      met 60 foes in all, evaded 7; stage by month 3/6/12: 0/0/0; 53 fights rated <50%: 9, 50-75%: 10, 75-95%: 27, >95%: 7
+  withered_bone_marsh sect          5     1     0      0      0    2328      0
+      met 64 foes in all, evaded 5; stage by month 3/6/12: 0/0/0; 59 fights rated <50%: 8, 50-75%: 10, 75-95%: 35, >95%: 6
+  myriad_peaks_ridge rogue          2     1     0      0      0     320      0
+      met 22 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 22 fights rated <50%: 3, 50-75%: 11, 75-95%: 7, >95%: 1
+  myriad_peaks_ridge sect           3     1     0      1      0    1500      0
+      met 35 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 32 fights rated <50%: 6, 50-75%: 14, 75-95%: 8, >95%: 4
+  median of all runs: won 2 lost 1 fled 0 injuries 0 lives 0 stones 249 stage 0
+  runs with no artifact life spent: 101 of 120
+  rated odds of every fight fought (all runs): 395 fights rated <50%: 69, 50-75%: 161, 75-95%: 130, >95%: 35
+  foe report (fights rated >95%): storm_wildcat 15, myriad_poison_toad 11, jade_python 2, mire_serpent 1
   median win share of fought fights: 67%
 
 ## first hour, curious practiser (seeds 1-10, 12 months)
@@ -1996,12 +1998,12 @@ first hour in presses (hints player, seeds 1-10, 12 months)
   first_win              10/10              3              3             11             11
   first_friend           10/10             14             14             31             31
   friend_tier2           10/10             30             36             63             77
-  close_friend            8/10             75             87            172            199
-  sworn_friend            4/10            129            141            263            332
-  first_lesson            8/10             75             87            172            199
+  close_friend            8/10             69             87            157            199
+  sworn_friend            4/10            114            138            293            349
+  first_lesson            8/10             69             87            157            199
   first_friend_scene     10/10             30             36             63             77
   first_technique        10/10              3              3             11             11
-  first_gear              3/10             60            120            135            300
+  first_gear             10/10             20             20             41             41
   first_breakthrough     10/10             14             14             31             31
   sect_joined            10/10             14             14             31             31
 
@@ -2009,9 +2011,9 @@ first hour in presses (hints player, seeds 1-10, 12 months)
 
 Rush the mountain (hints player, seeds 1-10, 365 days)
 region | day QR1 | day Foundation (never = -1) | Foundation by end | deaths | injuries | first technique day | stones at end (medians; counts over seeds)
-qingshi_village | QR1 20 (10/10) | Foundation 234 (3/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 67
-azure_peak | QR1 30 (10/10) | Foundation 267 (3/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 37
-myriad_peaks_ridge | QR1 17 (10/10) | Foundation 283 (8/10) | deaths 0 | injuries 1.0 | first technique 10 (10/10) | stones 101
+qingshi_village | QR1 20 (10/10) | Foundation 308 (3/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 60
+azure_peak | QR1 30 (10/10) | Foundation 289 (3/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 64
+myriad_peaks_ridge | QR1 17 (10/10) | Foundation 303 (6/10) | deaths 0 | injuries 1.0 | first technique 10 (10/10) | stones 143
 
 
 ## first hour in every start (hints player, seeds 1-10, 24 months)
@@ -2052,12 +2054,12 @@ first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_villag
   first_win              10/10              3              3             11             11
   first_friend           10/10             14             14             31             31
   friend_tier2           10/10             30             36             63             77
-  close_friend            8/10             75             87            172            199
-  sworn_friend            8/10            141            168            370            462
-  first_lesson            8/10             75             87            172            199
+  close_friend            8/10             69             87            157            199
+  sworn_friend            8/10            144            168            370            462
+  first_lesson            8/10             69             87            157            199
   first_friend_scene     10/10             30             36             63             77
   first_technique        10/10              3              3             11             11
-  first_gear              7/10            153            174            418            446
+  first_gear             10/10             20             20             41             41
   first_breakthrough     10/10             14             14             31             31
   sect_joined            10/10             14             14             31             31
 seed 1 first_win day 11
@@ -2085,25 +2087,25 @@ seed 8 first_win day 11
 seed 8 first_stage day 39
 seed 8 friend_tier2 day 67
 seed 9 first_win day 11
-seed 9 first_stage day 102
+seed 9 first_stage day 97
 seed 9 friend_tier2 day 63
 seed 10 first_win day 11
 seed 10 first_stage day 39
 seed 10 friend_tier2 day 81
 first hour in presses (hints player, seeds 1-10, 24 months, start withered_bone_marsh)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             51             39            102
+  first_stage            10/10             20             45             39             97
   first_win              10/10              3              3             11             11
   first_friend           10/10             33             33             60             60
   friend_tier2           10/10             36             45             67             96
-  close_friend            6/10             81             93            172            204
-  sworn_friend            6/10            153            192            385            425
-  first_lesson            6/10             81             93            172            204
+  close_friend            5/10             84             93            183            204
+  sworn_friend            5/10            135            159            319            392
+  first_lesson            5/10             84             93            183            204
   first_friend_scene      9/10             36             45             67             96
   first_technique        10/10              3              3             11             11
-  first_gear              5/10             57            183            124            443
-  first_breakthrough     10/10             20             51             39            102
-  sect_joined            10/10             20             57             39            109
+  first_gear             10/10             26             51             46            104
+  first_breakthrough     10/10             20             45             39             97
+  sect_joined            10/10             20             45             39             97
 seed 1 first_win day 11
 seed 1 first_stage day 37
 seed 1 friend_tier2 day 58
@@ -2118,10 +2120,10 @@ seed 4 first_stage day 19
 seed 4 friend_tier2 day 68
 seed 5 first_win day 11
 seed 5 first_stage day 19
-seed 5 friend_tier2 day 47
+seed 5 friend_tier2 day 54
 seed 6 first_win day 11
 seed 6 first_stage day 19
-seed 6 friend_tier2 day 76
+seed 6 friend_tier2 day 83
 seed 7 first_win day 11
 seed 7 first_stage day 19
 seed 7 friend_tier2 day 54
@@ -2133,17 +2135,17 @@ seed 9 first_stage day 19
 seed 9 friend_tier2 day 68
 seed 10 first_win day 11
 seed 10 first_stage day 19
-seed 10 friend_tier2 day 82
+seed 10 friend_tier2 day 68
 first hour in presses (hints player, seeds 1-10, 24 months, start myriad_peaks_ridge)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10              8             14             19             37
   first_win              10/10              3              3             11             11
   first_friend           10/10             11             14             26             37
-  friend_tier2           10/10             29             35             68             82
-  close_friend            4/10            101            101            268            288
-  sworn_friend            1/10            137            137            448            448
-  first_lesson            4/10            101            101            268            288
-  first_friend_scene     10/10             29             35             68             82
+  friend_tier2           10/10             29             32             68             83
+  close_friend            3/10            104            104            282            283
+  sworn_friend            1/10            164            164            637            637
+  first_lesson            3/10            104            104            282            283
+  first_friend_scene      9/10             26             32             68             83
   first_technique        10/10              3              3             11             11
   first_gear             10/10             14             14             33             37
   first_breakthrough     10/10              8             14             19             37
@@ -2173,25 +2175,25 @@ seed 8 first_win day 11
 seed 8 first_stage day 40
 seed 8 friend_tier2 day 82
 seed 9 first_win day 11
-seed 9 first_stage day 103
+seed 9 first_stage day 121
 seed 9 friend_tier2 day 64
 seed 10 first_win day 11
 seed 10 first_stage day 40
 seed 10 friend_tier2 day 82
 first hour in presses (hints player, seeds 1-10, 24 months, start azure_peak)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             51             40            103
+  first_stage            10/10             20             57             40            121
   first_win              10/10              3              3             11             11
   first_friend           10/10             29             29             54             54
   friend_tier2           10/10             42             45             82             97
-  close_friend            6/10             84             96            191            228
-  sworn_friend            5/10            126            180            297            462
-  first_lesson            6/10             84             96            191            228
+  close_friend            6/10             84             96            184            228
+  sworn_friend            5/10            141            180            346            463
+  first_lesson            6/10             84             96            184            228
   first_friend_scene      9/10             42             45             82             97
   first_technique        10/10              3              3             11             11
-  first_gear              8/10            174            192            427            450
-  first_breakthrough     10/10             20             51             40            103
-  sect_joined            10/10             20             57             40            110
+  first_gear             10/10             26             63             47            128
+  first_breakthrough     10/10             20             57             40            121
+  sect_joined            10/10             20             57             40            121
 seed 1 first_win day 11
 seed 1 first_stage day 72
 seed 1 friend_tier2 day 72
@@ -2233,7 +2235,7 @@ first hour in presses (hints player, seeds 1-10, 24 months, start fallen_star_ma
   first_lesson            7/10             66             90            149            227
   first_friend_scene      8/10             33             42             72             94
   first_technique        10/10              3              3             11             11
-  first_gear              5/10            180            267            446            658
+  first_gear             10/10             23             36             50             82
   first_breakthrough     10/10             17             30             40             72
   sect_joined            10/10             17             30             40             72
 seed 1 first_win day 10
@@ -2246,20 +2248,20 @@ seed 3 first_win day 10
 seed 3 first_stage day 32
 seed 3 friend_tier2 day 64
 seed 4 first_win day 10
-seed 4 first_stage day 50
-seed 4 friend_tier2 day 57
+seed 4 first_stage day 74
+seed 4 friend_tier2 day 74
 seed 5 first_win day 10
 seed 5 first_stage day 32
 seed 5 friend_tier2 day 71
 seed 6 first_win day 10
-seed 6 first_stage day 63
+seed 6 first_stage day 90
 seed 6 friend_tier2 day 55
 seed 7 first_win day 10
 seed 7 first_stage day 32
 seed 7 friend_tier2 day 64
 seed 8 first_win day 10
-seed 8 first_stage day 48
-seed 8 friend_tier2 day 55
+seed 8 first_stage day 61
+seed 8 friend_tier2 day 61
 seed 9 first_win day 10
 seed 9 first_stage day 32
 seed 9 friend_tier2 day 64
@@ -2268,18 +2270,18 @@ seed 10 first_stage day 32
 seed 10 friend_tier2 day 71
 first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             17             36             32             64
+  first_stage            10/10             17             42             32             90
   first_win              10/10              3              3             10             10
   first_friend           10/10             30             30             57             57
-  friend_tier2           10/10             33             36             64             71
-  close_friend            7/10             69            126            148            290
-  sworn_friend            7/10            111            282            285            667
-  first_lesson            7/10             69            126            148            290
-  first_friend_scene      9/10             33             36             64             71
+  friend_tier2           10/10             33             36             64             74
+  close_friend            7/10             69            117            148            290
+  sworn_friend            6/10            114            129            268            319
+  first_lesson            7/10             69            117            148            290
+  first_friend_scene      9/10             33             36             64             74
   first_technique        10/10              3              3             10             10
-  first_gear              5/10            186            225            474            532
-  first_breakthrough     10/10             17             36             32             64
-  sect_joined            10/10             17             45             32             80
+  first_gear             10/10             23             48             42            100
+  first_breakthrough     10/10             17             42             32             90
+  sect_joined            10/10             17             42             32             90
 
 ## rogue first season (hints player, seeds 1-10, 180 days)
 
