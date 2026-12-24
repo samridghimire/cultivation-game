@@ -507,6 +507,12 @@ func test_forge_look_and_tall_gate() -> void:  # GFX-490
 			smithy = pl
 	assert_eq(smithy.get("look", ""), "forge", "Village Smithy is a forge")
 	assert_true(PlaceLooks.MERCHANT_LOOKS.has("forge"))
+	var anvil: Dictionary = {}  # GFX-497: a workshop can be a forge too
+	for pl: Dictionary in d.regions["myriad_peaks_ridge"]["places"]:
+		if pl["display_name"] == "Thunder-Scorched Anvil":
+			anvil = pl
+	assert_eq(anvil.get("type", ""), "workshop")
+	assert_eq(anvil.get("look", ""), "forge", "the ridge Anvil is a forge")
 	var r := PixelPlace.rows("forge")
 	assert_eq(r.size(), PixelPlace.FORGE_H)
 	assert_eq(r[0].length(), PixelPlace.FORGE_W)

@@ -1218,7 +1218,7 @@ func _make_place(place: Dictionary) -> Interactable:
 			node.color = PixelPlace.woods_color(_region.get("map", {}), node.color)  # GFX-104
 			if node.winter:
 				node.color = PixelPlace.winter_crown(node.color)  # GFX-114
-	if place["type"] == "merchant" and place.get("look", "") == "forge":
+	if ["merchant", "workshop"].has(place["type"]) and place.get("look", "") == "forge":
 		node.art_kind = "forge"  # GFX-490: an open-fronted forge instead of a stall
 	if place["type"] == "gather":
 		node.art_kind = PixelPlace.gather_kind(String(place.get("look", "patch")))
@@ -1280,6 +1280,7 @@ func _build_abodes() -> void:
 		node.size = _vec(abode.get("size", [80, 60]))
 		node.color = Color(String(abode.get("color", "6f6a5a")))
 		node.art_kind = "abode"
+		node.region_id = String(_region.get("id", ""))  # GFX-497: region sprite variants (place_abode_<region>)
 		add_child(node)
 		move_child(node, player.get_index())
 		_add_qi_glow(node, float(Abodes.get_def(GameState.data, node.abode_id).get("qi_density", 1.0)))
