@@ -8086,8 +8086,10 @@ static func _candidate_hint(c: CharacterData, data: GameData, people: Dictionary
 	var best_key: Array = []
 	for id: String in people:
 		var npc: CharacterData = people[id]
+		if npc == null or npc == c:
+			continue
 		var age := npc.age_years()
-		if npc == null or age < age_min or age > age_max or Family.check_partner(c, npc, data, people) != "":
+		if age < age_min or age > age_max or Family.check_partner(c, npc, data, people) != "":
 			continue
 		var here := 0 if Npcs.region_of(npc, data) == region_id else 1
 		var key: Array = [here, -int(favor.get(id, 0)), absi(age - c.age_years()), id]

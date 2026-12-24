@@ -3909,3 +3909,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): JournalScreen.row_kind matches bare substrings ("egg" hits "beggar", "wants"/"walks" are broad);
     a wrong icon at worst. SIM-279 is a sim-picker change only. GFX-484/WU-786/WU-790 renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-23 (reviewer, 3rd run): reviewed 206d2f4f..20e0fdaa (SIM-286, SIM-284, WU-792, SIM-287, C-546, GFX-485, QA-297,
+  WU-789, WU-793, SIM-292, SIM-288; [PLAN]/[REVIEW] skipped). Main green (6114 passed). No BACKLOG/CHANGELOG edits by workers;
+  no new binary assets; no SAVE_VERSION change (SIM-287 reuses the saved letter_visit_<id> flag).
+  - Checked: SIM-284's _route_day_map adds Exploration.travel_days per hop (not memoised per character, so a breakthrough
+    is picked up); the _goal_pass_off guard is restored after hud_goal_text. SIM-287's start_dialogue takes the visit
+    bonus once (Letters.take_visit_bonus consumes the flag). WU-792's resting note only shows while stories remain.
+    C-546's 10 rumors each block on a real met_<C-544 id>. GFX-485's court crags use their own rng (other layouts keep
+    their seeds) and the validator caps them. WU-793's All sources block stays closed on selection. SIM-292 only drops
+    the stag mission's max_realm to qi_refining (Qi Refining disciples keep it).
+  - Fixed: SIM-288 opened starter_gear_hint to sect members, but test_starter_gear_hint_for_a_gearless_rogue still
+    asserted "a sect member has the armoury" at Qingshi, which now only holds because 25 > 0.75 x 30; the assertion now
+    says so and checks a sect member with 40 stones does hear of the 25-stone sword. The SIM-130 doc names sect members.
+  - Notes (not filed): SIM-288 missed its acceptance (first_gear 5/10, spec asked >= 7/10); the planner decides whether
+    to loosen SECT_GEAR_STONE_SHARE. SIM-292 notes patrol_cloud_sea_foxes (mist_fox, QR1) still reaches Foundation.
+    WU-789's covered_places uses constant panel rects at zoom 1. GFX-485/WU-789/WU-793 renders not re-viewed by me.
+  - Filed: QA-308 (P0): refresh docs/balance_baseline.txt; SIM-288 and SIM-292 both changed sim numbers and left it stale.
