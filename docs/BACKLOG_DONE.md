@@ -6,6 +6,19 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-24 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| QA-294 | qa | Gamepad audit: contest, season and trial (lost) cards pass. Digest + trial open() -> QA-310. |
+| SIM-293 | systems | Months 9-12 new days 2,3,4,3 (median 3): target already met, no Guidance change; `--late-year` flag. In-reach sources -> SIM-301. |
+| SIM-294 | systems | Load-time rule: a mission's max_realm fits its enemy; fox patrol and war calls cap at QR; Foundation war calls added; the Foundation-year sim skips Dangerous missions. Stage-0 tier -> SIM-298. |
+| GFX-488 | world-ui | Beast Ridge den, trampled earth and bones; Azure rocks from 4 pack kinds; scree on terraces. Plateau pine clumps -> GFX-491. |
+| WU-796 | world-ui | Explore plates: accent while stories remain, dim when none, '(resting)' while rested. Shots -> QA-310. |
+| SIM-296 | systems | `--trace-spar`: a training spar never moves the contest odds; the spar line shows once a month per partner (86 -> 43 spars a year). Baseline -> QA-309. |
+| WU-791 | world-ui | 174 manuals/scrolls/pills/herbs/fish get family-tinted icons (`tint_family`); 223 -> 49 on shared kind icons. Last 49 -> WU-798. |
+| C-555 | content | Sect welcome bundles hold a weapon (Azure practice sword, Lotus fang knife, Pavilion Ledger Skinning Knife after the reviewer). first_gear -> QA-309; equip into an empty slot -> SIM-299. |
+| GFX-486 | world-ui | Woodcutter Wen's stumps use the pack's brown stump; wood tint on logs; snow caps in Winter. |
+| SIM-291 | systems | Hints sim takes `Guidance.best_mission` on the stipend/chore duty lines (x6 gone); medians unchanged, no refresh. Last five unactionable rows -> SIM-295. |
+| SIM-290 | systems | Both fixes were already in Guidance (SIM-274 ranking, SIM-276 batches); tests added. |
+| WU-794 | world-ui | Journal `row_kind` by whole word; map day chips search up to 84 px off crowded roads (7d chip off the ridge plate). Planner shot 19:10 fine. |
+| C-553 | content | Every Azure place already rolled >= 8 a season; added 6 once-only seasonal happenings (Beast Ridge autumn/winter x4, Ancient Cave spring/summer x2) and a per-season test. C-554 rewritten the same way. |
 | SIM-289 | systems | `quiet_stretches --trace-explore`: Beast Ridge 344 new / 28 dry in 3 years (92% new); the line is honest, no change. |
 | GFX-487 | world-ui | Azure upper third: cloud-sea fade thinned (`map.high.cloud_sea`), pines on the plateau, court crags, Beast Ridge its own stacked rocks. Planner shot 19:10: still copied rocks, no den -> GFX-488. |
 | SIM-288 | systems | Pedlar Feng sells the Iron Sword; `starter_gear_hint` serves sect members (<= 0.75 x stones, <= 80). first_gear 3 -> 5/10 (asked 7) -> C-555; baseline not refreshed -> QA-309. |

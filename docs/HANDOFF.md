@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-24 19:10
+- 13 landed since 13:10 (SIM-304, QA-313, SIM-308, SIM-310, GFX-500, C-547, C-560, GFX-499, SIM-309, SIM-311, GFX-501,
+  SIM-307, GFX-496). Reviewer last at f86a3c77 (filed nothing; fixed SIM-304's checklist days). Claimed at run time: QA-311.
+- Systems queue was empty: added SIM-312..317 (three spec'd). Dual cultivation exists at meditation spots
+  (`Family.dual_cultivate`) but Guidance never names it -> SIM-314.
+- QA-313's Foundation-year <50% fights are 6/830, all sensed threats (moon_ridge_elk 5, puppets 1) at entry odds 79%/69%:
+  not filed, too few to tune.
+- Planner shots (Summer `--views`, qingshi/azure/ridge): see BACKLOG header; screenshot_regions printed "Aborted" at exit
+  after saving every PNG (exit noise only).
+
 ## Planner 2026-12-24 13:10
 - 13 landed since 07:10 (SIM-301, C-557, GFX-494, C-558, WU-798, SIM-305, GFX-495, QA-312, SIM-306, SIM-303, WU-799,
   SIM-302, GFX-493). Reviewer last at 021fd485, filed QA-313 (widened: SIM-306, per-month log lines). Claimed at run time:
@@ -13,18 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   (Fallen Star Market is the only `city` region).
 - SIM-305's balance check died at the 30-minute background cap: the BACKLOG header now tells workers to run it with a
   2-hour timeout.
-
-## Planner 2026-12-24 07:10
-- 11 landed since 01:10 (C-554, QA-309, SIM-298, SIM-299, SIM-300, GFX-491, C-556, GFX-490, SIM-295, GFX-492, plus
-  WU-795 just before). Reviewer last at 57917851, filed QA-312 (widened: SIM-300 breakdown + first_gear). Claimed at run
-  time: SIM-301, GFX-493, GFX-494, QA-311; other claim branches point at landed tasks.
-- Planner shots (Winter `--views`): Qingshi south-east still open snow with an empty fence frame -> GFX-495 (decor knobs
-  outside the landmark cap, avoiding footpaths/folk spots, which broke GFX-490's attempt); NPC plates on doors -> WU-799.
-  Misty Forest Winter fine.
-- C-554/C-556 both found the "0-1 seasonal per place" premise false; C-557 rewritten without it. Their region-named
-  stories roll anywhere with the tag -> SIM-306 (`regions` filter). Rumours for the 18 new stories -> C-558.
-- Baseline first_hour_presses shows identical first_win/first_stage/sect_joined days in all 10 seeds (like QA-311's rogue
-  run); worth a look once QA-311 lands.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

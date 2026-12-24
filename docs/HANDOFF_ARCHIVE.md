@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-24 07:10
+- 11 landed since 01:10 (C-554, QA-309, SIM-298, SIM-299, SIM-300, GFX-491, C-556, GFX-490, SIM-295, GFX-492, plus
+  WU-795 just before). Reviewer last at 57917851, filed QA-312 (widened: SIM-300 breakdown + first_gear). Claimed at run
+  time: SIM-301, GFX-493, GFX-494, QA-311; other claim branches point at landed tasks.
+- Planner shots (Winter `--views`): Qingshi south-east still open snow with an empty fence frame -> GFX-495 (decor knobs
+  outside the landmark cap, avoiding footpaths/folk spots, which broke GFX-490's attempt); NPC plates on doors -> WU-799.
+  Misty Forest Winter fine.
+- C-554/C-556 both found the "0-1 seasonal per place" premise false; C-557 rewritten without it. Their region-named
+  stories roll anywhere with the tag -> SIM-306 (`regions` filter). Rumours for the 18 new stories -> C-558.
+- Baseline first_hour_presses shows identical first_win/first_stage/sect_joined days in all 10 seeds (like QA-311's rogue
+  run); worth a look once QA-311 lands.
+
 ## Planner 2026-12-24 01:10
 - 12 landed since 19:10 (GFX-486, C-555, WU-791, SIM-296, WU-796, GFX-488, SIM-294, SIM-293, QA-294, GFX-489, SIM-297,
   WU-797). Reviewer last at 5bb01c04 (filed nothing). Claimed at run time: C-554, SIM-295, WU-795; all other stale

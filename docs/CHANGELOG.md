@@ -2,6 +2,19 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-24 [GFX-496] Azure Peak: the Crystal Vein's name sits on its gems.
+- 2026-12-24 [SIM-307] The hints name who to court and when to propose; a family in the first three years in 6 of 10 runs.
+- 2026-12-24 [GFX-501] Withered Bone Marsh: boardwalk planks of different lengths and shades, some broken.
+- 2026-12-24 [SIM-311] Sim tool: quiet months list what was in reach.
+- 2026-12-24 [SIM-309] Sitting with a close friend shows near the top of the hints instead of buried.
+- 2026-12-24 [GFX-499] Fallen Star Market: the Rented Cultivation Room is a proper city house; names stay on their buildings and off the stalls.
+- 2026-12-24 [C-560] Eight new Foundation-realm stories at Azure Peak.
+- 2026-12-24 [C-547] The first spirit gathering array takes two days to make, so an Array Master's first year pays.
+- 2026-12-24 [SIM-310] Sim tool: the hints player treats an injury when a cure is cheap and near.
+- 2026-12-24 [GFX-500] Qingshi: the village houses are no longer all the same house.
+- 2026-12-24 [SIM-308] A sect duty you cannot cover in one go names a mission that pays part of it.
+- 2026-12-24 [QA-313] Balance baseline refreshed.
+- 2026-12-24 [SIM-304] Sect rank goals that wait on a realm say which realm and how long.
 - 2026-12-24 [GFX-493] Fallen Star Market: the Heavenforge Smithy is a real forge.
 - 2026-12-24 [SIM-302] Sim tool: the hints player sits with its friends; a sworn friend in the first year in 8 of 10 runs.
 - 2026-12-24 [WU-799] Villagers' name plates step off doors and place names instead of covering them.
