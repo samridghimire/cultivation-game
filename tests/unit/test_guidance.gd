@@ -5401,7 +5401,7 @@ func test_outgrown_hint_names_a_fair_fight_in_a_neighbouring_region() -> void:
 	while attr < 10 and line == "":
 		line = Guidance.outgrown_hint(_outgrown_foundation(attr), data(), "qingshi_village", 0)
 		attr += 1
-	assert_true(line.begins_with("Nothing here tests you any more: Rogue Cultivator in Fallen Star Market (7 days) is a fair fight ("), line)
+	assert_true(line.begins_with("Nothing here tests you any more: Rogue Cultivator in Misty Forest (3 days) is a fair fight ("), line)  # SIM-305: no stage-2+ foe is rolled at stage 0
 	assert_true(line.ends_with(" in 100)."), line)
 	var chance := int(line.get_slice("(", 2).get_slice(" in 100", 0))
 	assert_true(chance >= 70, line)

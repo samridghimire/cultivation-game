@@ -149,6 +149,7 @@ func test_wounded_traveller_chain_continues() -> void:
 		return Exploration.eligible_encounters(c, d, ["forest", "city"], flags).map(func(e): return e["encounter"]["id"])
 	var flags := {"robbed_wounded_traveller": true, "wounded_traveller_avenged": true}
 	c.realm_index = d.realm_index_of("foundation_establishment")
+	c.stage = 4  # SIM-305: a new Foundation cultivator is not sent a foe more than a stage above them
 	assert_false(ids.call(flags).has("wounded_traveller_sect_elder"), "the brother was not slain")
 	Effects.apply(c, d, d.enemies["vengeful_brother"]["rewards"], flags)
 	assert_true(flags.get("slew_vengeful_brother", false))

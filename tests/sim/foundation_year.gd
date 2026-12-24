@@ -53,6 +53,7 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 	var odds: Array[float] = []
 	var foes: Array = []
 	var sources: Array = []
+	var by_source: Array = []
 	var evaded := [0]
 	var bus: Node = gs.get_node("/root/EventBus")
 	var spars := [0]
@@ -68,6 +69,8 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 			if String(fr.get("source", "")).contains("src/"):
 				path.append(String(fr.get("function", "")))
 		sources.append([String(enemy.get("id", "?")), " < ".join(path.slice(0, 4))])
+		var foe_realm := maxi(0, gs.data.realm_index_of(enemy.get("realm", "mortal")))
+		by_source.append({"source": fight_source(path), "id": String(enemy.get("id", enemy.get("name", "?"))), "chance": chance, "foe": "%s s%d" % [gs.data.realms[foe_realm].name, int(enemy.get("stage", 0))], "player": "%s s%d" % [gs.data.realms[c.realm_index].name, c.stage]})
 	var on_message := func(text: String, _category: String) -> void:
 		if text.contains("slip away before the"):
 			evaded[0] += 1
@@ -96,7 +99,7 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 		for week in WEEKS_EXPLORED:
 			gs.explore_many(7)
 			if gs.pending_encounter != "":
-				gs.choose_encounter(0)
+				gs.choose_encounter(_pick_choice(gs))
 			if gs.pending_threat != "":
 				gs.face_threat(fight_threats)
 			if not c.alive:
@@ -115,6 +118,7 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 		"odds": odds,
 		"foes": foes,
 		"sources": sources,
+		"by_source": by_source,
 		"stage_m3": stage_m3 if months > 3 else c.stage,
 		"stage_m6": stage_m6 if months > 6 else c.stage,
 		"won": LifeStats.get_stat(c, "fights_won"),
@@ -129,6 +133,39 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 	gs.end_session()
 	saves.autosave_enabled = autosave_was
 	return out
+
+
+## SIM-305: a player does not pick a fight they are told they lose: the first choice that is not a fight rated < 50%.
+static func _pick_choice(gs: Node) -> int:
+	var enc: Dictionary = gs.data.encounters.get(gs.pending_encounter, {})
+	for ch: Dictionary in Exploration.choices(gs.player, gs.data, enc, gs.world_flags):
+		if ch["disabled"]:
+			continue
+		if ch["fight"] and float(ch["chance"]) < 0.5:
+			continue
+		return int(ch["index"])
+	return 0
+
+
+## SIM-305: the kind of fight a call path (innermost function first) raised: mission, rival, threat (an explore foe met
+## while exploring, sensed or not), encounter (an explore happening's enemy), hunt, great_beast, bounty or other.
+static func fight_source(path: Array) -> String:
+	var joined := " ".join(path)
+	if "take_mission" in path:
+		return "mission"
+	if "_rival_consequences" in path:
+		return "rival"
+	if "great_beast" in joined:
+		return "great_beast"
+	if "bounty" in joined:
+		return "bounty"
+	if "hunt" in joined:
+		return "hunt"
+	if "choose_encounter" in path:
+		return "encounter"
+	if "_resolve_explore_enemy" in path or "face_threat" in path:
+		return "threat"
+	return "other"
 
 
 ## A respawn drops the player at an anchor; walk them back to the test region.

@@ -884,3 +884,23 @@ func test_quiet_word_tiers() -> void:
 	assert_eq(Guidance.quiet_word(49), "Sometimes quiet")
 	assert_eq(Guidance.quiet_word(20), "Sometimes quiet")
 	assert_eq(Guidance.quiet_word(13), "Rarely quiet")
+
+
+## SIM-305: a Foundation stage-0 cultivator is never forced into a same-realm foe above stage 1; stage 3 still can be.
+func test_forced_fight_foe_within_reach_of_a_new_foundation_cultivator() -> void:
+	var d := data()
+	var c := CharacterFactory.create("Reach", d, seeded_rng())
+	c.realm_index = 2
+	c.stage = 0
+	for e in d.encounters.values():
+		var foe: Dictionary = d.enemies.get(String(e.get("enemy", "")), {})
+		if foe.is_empty() or d.realm_index_of(foe.get("realm", "mortal")) != 2:
+			continue
+		assert_eq(Exploration.enemy_in_reach(c, d, e), int(foe.get("stage", 0)) <= 1, "stage 0 vs %s" % e["id"])
+	var tusker := {"id": "x", "enemy": "scarred_old_tusker"}  # Foundation stage 4
+	assert_false(Exploration.enemy_in_reach(c, d, tusker))
+	c.stage = 3
+	assert_true(Exploration.enemy_in_reach(c, d, tusker))
+	c.realm_index = 1  # Qi Refining keeps the old rule
+	c.stage = 0
+	assert_true(Exploration.enemy_in_reach(c, d, tusker))

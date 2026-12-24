@@ -339,6 +339,10 @@ static func discovery_for(c: CharacterData, data: GameData, region_id: String, f
 	return e
 
 
+## SIM-305: realm index (Foundation Establishment) from which enemy_in_reach applies.
+const FOE_REACH_FROM_REALM := 2
+
+
 ## Encounters that can happen for a place with `tags`, each paired with its
 ## Fortune-adjusted weight: [{encounter, weight}]. `rival` is `c`'s living
 ## rival (Rivals) or null; encounters with a `rival` condition need one.
@@ -383,6 +387,8 @@ static func eligible_encounters(c: CharacterData, data: GameData, tags: Array, f
 			continue
 		if e.get("only_if_applicable", false) and Effects.check(c, data, e.get("effects", {})) != "":
 			continue
+		if not enemy_in_reach(c, data, e):
+			continue
 		var weight := float(e.get("weight", 1))
 		match e.get("kind", "neutral"):
 			"fortune":
@@ -394,6 +400,18 @@ static func eligible_encounters(c: CharacterData, data: GameData, tags: Array, f
 		result.append({"encounter": e, "weight": weight * freshness(c, e)})
 	_keep_non_fight_share(result, unfaded_total)
 	return result
+
+
+## SIM-305: a happening that forces a fight (a top-level `enemy`) is skipped, not rolled, when a Foundation-or-later
+## cultivator would meet a foe of their own realm more than one stage above them: a new realm is not a death sentence.
+## Choice enemies are the player's pick (odds shown) and are never filtered.
+static func enemy_in_reach(c: CharacterData, data: GameData, e: Dictionary) -> bool:
+	var enemy: Dictionary = data.enemies.get(String(e.get("enemy", "")), {})
+	if enemy.is_empty() or c.realm_index < FOE_REACH_FROM_REALM:
+		return true
+	if maxi(0, data.realm_index_of(enemy.get("realm", "mortal"))) != c.realm_index:
+		return true
+	return int(enemy.get("stage", 0)) <= c.stage + 1
 
 
 ## GUIDE-030: ids of the enemies of fight encounters exploring `region_id` can

@@ -25,6 +25,32 @@ func _histogram(odds: Array) -> String:
 	return "%d fights rated <50%%: %d, 50-75%%: %d, 75-95%%: %d, >95%%: %d" % [odds.size(), b[0], b[1], b[2], b[3]]
 
 
+## SIM-305: one row per fight source: counts by rated win chance, plus the top foes rated < 50%.
+func _print_source_table(rows: Array) -> void:
+	var by: Dictionary = {}
+	for r: Dictionary in rows:
+		if not by.has(r["source"]):
+			by[r["source"]] = []
+		by[r["source"]].append(r)
+	print("  fights by source (SIM-305):  source | fights | <50% | 50-75 | 75-95 | >95")
+	var names: Array = by.keys()
+	names.sort()
+	for n: String in names:
+		var b := [0, 0, 0, 0]
+		var low := {}
+		for r: Dictionary in by[n]:
+			var ch: float = r["chance"]
+			b[0 if ch < 0.5 else (1 if ch < 0.75 else (2 if ch < 0.95 else 3))] += 1
+			if ch < 0.5:
+				var k := "%s (%s vs player %s)" % [r["id"], r["foe"], r["player"]]
+				low[k] = int(low.get(k, 0)) + 1
+		print("    %-12s %5d  %5d  %5d  %5d  %5d" % [n, by[n].size(), b[0], b[1], b[2], b[3]])
+		var ks: Array = low.keys()
+		ks.sort_custom(func(a: Variant, c: Variant) -> bool: return low[a] > low[c])
+		for k: String in ks.slice(0, 5):
+			print("        <50%%: %4d  %s" % [low[k], k])
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var seeds := int(args[0]) if args.size() > 0 else 10
@@ -41,6 +67,7 @@ func _run() -> void:
 	var foe_counts := {}
 	var source_counts := {}
 	var want_source := args.has("--foe-source")
+	var by_source: Array = []
 	for region_id in FoundationYear.friendly_regions(gs.data, realm):
 		for sect in [false, true]:
 			var met := 0
@@ -60,6 +87,7 @@ func _run() -> void:
 				m3.append(r["stage_m3"])
 				m6.append(r["stage_m6"])
 				region_odds.append_array(r["odds"])
+				by_source.append_array(r["by_source"])
 				for sf: Array in r["sources"]:
 					var key := "%s via %s" % [sf[0], sf[1]]
 					source_counts[key] = int(source_counts.get(key, 0)) + 1
@@ -87,5 +115,6 @@ func _run() -> void:
 		print("  foe source (every fight, SIM-292):")
 		for k: String in keys.slice(0, 14):
 			print("    %4d  %s" % [source_counts[k], k])
+	_print_source_table(by_source)
 	print("  median win share of fought fights: %.0f%%" % (100.0 * _median(all["won"]) / maxf(1.0, fought)))
 	quit()
