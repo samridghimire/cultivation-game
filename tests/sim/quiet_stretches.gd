@@ -74,6 +74,7 @@ func _run() -> void:
 	FirstHour.mission_trace_lo = window_lo
 	FirstHour.mission_trace_hi = window_hi
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
+	FirstHour.trace_family = args.has("--family-trace")  # SIM-307
 	FirstHour.trace_spar = args.has("--trace-spar")  # SIM-296: per seed, the training spars taken (odds before/after, favor)
 	FirstHour.trace_work = args.has("--trace-work")  # SIM-248: per seed, the sect missions taken (count, days, contribution)
 	FirstHour.patient_breakthrough = args.has("--patient-breakthrough")  # SIM-243
@@ -445,6 +446,9 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 			print("  craft happenings met, seed %d (%d of %d, %d via the craft choice): %s" % [s, met_c.size(), CRAFT_IDS.size(), crafted_c, ", ".join(met_c)])
 		if FirstHour.trace_spar:
 			_print_spar_trace(s)
+		if FirstHour.trace_family:
+			print("  family seed %d: courtable %s, proposable %s, married %s, pregnant %s, child %s" % [s, FirstHour.family_days.get("courtable", "-"), FirstHour.family_days.get("proposable", "-"), FirstHour.family_days.get("married", "-"), FirstHour.family_days.get("pregnant", "-"), FirstHour.family_days.get("child", "-")])
+			FirstHour.family_days.clear()
 		if FirstHour.trace_work:
 			print("  work trace seed %d: %s" % [s, JSON.stringify(FirstHour.trace_work_counts)])
 			FirstHour.trace_work_counts.clear()

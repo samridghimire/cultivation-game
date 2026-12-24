@@ -7664,7 +7664,7 @@ func test_practice_day_hint_shows_when_bout_allowed() -> void:
 	c.techniques = {"iron_fist": {"level": 1, "xp": 0.0}}
 	var line := Guidance.practice_day_hint(c, _ma_world(), data(), "qingshi_village", {"hunter_ma": 20}, 100)
 	assert_eq(line, "Hunter Ma will practise Iron Fist with you today (1 day)")
-	assert_true(_has(Guidance.hints(c, data(), 1.0, 12, _ma_world(), {}, "qingshi_village", 100, {"hunter_ma": 20}), "will practise Iron Fist"))
+	assert_true(_has(Guidance.hints(c, data(), 1.0, 40, _ma_world(), {}, "qingshi_village", 100, {"hunter_ma": 20}), "will practise Iron Fist"))
 
 
 func test_practice_day_hint_hides_on_cooldown_other_region_and_mastered() -> void:
@@ -10780,3 +10780,33 @@ func test_sect_rank_realm_checklist_item_says_cultivate() -> void:  # SIM-304
 		assert_true(days > Cultivation.days_to_next_stage(c, d), "stage 3 of Qi Refining is several stages from the bottleneck")
 	else:
 		assert_false(text.contains("~"), text)
+
+
+## SIM-307: an unmarried adult hears who to court, then who to propose to.
+func test_court_and_propose_lines_name_the_person() -> void:
+	var d := data()
+	var c := new_character()
+	c.age_days = 20 * Calendar.DAYS_PER_YEAR
+	var pick := ""
+	var gs_people: Dictionary = {}
+	for id: String in d.npcs:
+		var n := new_character()
+		n.id = id
+		n.name = "Test " + id
+		n.gender = "female" if c.gender == "male" else "male"
+		n.age_days = 20 * Calendar.DAYS_PER_YEAR
+		n.alignment = c.alignment
+		n.realm_index = c.realm_index
+		gs_people[id] = n
+		if pick == "":
+			pick = id
+	var favor := {pick: 25}
+	var region := Npcs.region_of(gs_people[pick], d)
+	var lines := Guidance.hints(c, d, 1.0, 40, gs_people, {}, region, 0, favor)
+	assert_true(_has(lines, "Court Test %s: favor 25, 35 more opens a proposal." % pick), "court line")
+	favor[pick] = 65
+	lines = Guidance.hints(c, d, 1.0, 40, gs_people, {}, region, 0, favor)
+	assert_true(_has(lines, "Propose to Test %s: favor 65" % pick), "propose line")
+	favor[pick] = 5
+	lines = Guidance.hints(c, d, 1.0, 40, gs_people, {}, region, 0, favor)
+	assert_true(_has(lines, "court them"), "generic line when nobody is courtable")

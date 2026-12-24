@@ -212,6 +212,8 @@ static var trace_work := false  # SIM-248: print each sect mission taken (day, i
 static var trace_work_counts: Dictionary = {}
 static var trace_spar := false  # SIM-296: log each training spar (day, partner, contest odds before/after, favor gained)
 static var trace_spar_rows: Array[Dictionary] = []
+static var trace_family := false  # SIM-307: per seed, the first day of each family step (courtship tier, proposal ready, marriage, pregnancy, birth)
+static var family_days: Dictionary = {}
 static var trace_line := ""  # the hint line _act_on_hint is acting on (SIM-248 trace)
 ## SIM-243: --patient-breakthrough: at the Foundation gate with odds under 40 in 100 and no pill, the hints player keeps
 ## earning (and buys the pill via the pill line) instead of attempting; it attempts at 40+, with a pill, or after 240 days.
@@ -2932,6 +2934,14 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					if acted != "":
 						acted_line = line
 					break
+		# SIM-307: a named courtship line is a life event a player takes the week it shows (walk to them, court or propose).
+		if acted == "" and c.alive and c.injuries.is_empty():
+			for line: String in steps:
+				if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("You could try for a child with "):
+					acted = _act_on_hint(gs, c, done, line, day)
+					if acted != "":
+						acted_line = line
+					break
 		# SIM-147: an "Unseal <power> in the artifact" line costs no stones and no days, and the weekly spar / practise lines
 		# below take the whole week when they fire, so it stayed on the card for 70+ days (56 weekly repeats in 2 seeds). A player takes it at once.
 		if acted == "":
@@ -3086,6 +3096,8 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				if int(gs.npc_favor[nid]) >= 20:
 					fav += "%s %d, " % [nid, int(gs.npc_favor[nid])]
 			print("  day %3d | %s | acted %-9s on %s | favors %s\n           top4: %s" % [day, String(gs.current_region), acted if acted != "" else "(idle)", acted_line.substr(0, 70), fav, "\n                 ".join(shown2)])
+		if trace_family:
+			_sample_family(gs, c, day)
 		if trace_friend:
 			_trace_friend_week(gs, c, day, acted, acted_line)
 		if trace_friend_all:
@@ -3160,10 +3172,6 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 	if not c.injuries.is_empty():
 		return ""
 	var card_top: Array = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events).slice(0, 2)  # the ranked hints, as --hint-rank counts them
-	if friend_debug:
-		for l: String in Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events).slice(0, 5):
-			if l.contains("join") or l.begins_with("Invite") or l.begins_with("Explore") or l.contains("request") or l.contains("sect-mate"):
-				print("  [SIM-058] day %d: card: %s" % [day, l.substr(0, 150)])
 	for line: String in card_top:
 		if line.begins_with("Equip the "):  # SIM-141: a bag piece the card says to put on
 			var equip_id := _equip_id_in_line(gs, line)
@@ -3181,7 +3189,7 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 			if aided != "":
 				return aided
 			continue
-		if line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Year-end gathering: attend") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Sit with ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
+		if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Year-end gathering: attend") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Sit with ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
 			var did := _act_on_hint(gs, c, done, line, day)
 			if friend_debug:
 				print("  [SIM-058] day %d: %s -> %s" % [day, line.substr(0, 90), did if did != "" else "no action"])
@@ -4183,6 +4191,40 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					gs.give_gift(id, liked)
 					return "birthday_gift" if int(gs.npc_favor.get(id, 0)) > favor_before else ""
 			return ""
+		return ""
+	if line.begins_with("You could try for a child with "):
+		for sid: String in c.spouses:
+			var spouse: CharacterData = gs.npcs.get(sid)
+			if spouse == null or not line.contains("with " + spouse.name):
+				continue
+			var shome := Npcs.region_of(spouse, gs.data)
+			if shome != "" and gs.current_region != shome:
+				_walk_to(gs, c, shome)
+			if gs.current_region != shome or not c.alive:
+				return ""
+			gs.try_for_child(sid)
+			return "child_try"
+		return ""
+	if line.begins_with("Court ") or line.begins_with("Propose to "):
+		# SIM-307: walk to the named person (the line names a region when they are away), then court or propose.
+		for id: String in gs.npc_favor:
+			var npc: CharacterData = gs.npcs.get(id)
+			if npc == null or not (line.begins_with("Court %s" % npc.name) or line.begins_with("Propose to %s" % npc.name)):
+				continue
+			var home := Npcs.region_of(npc, gs.data)
+			if home != "" and gs.current_region != home:
+				_walk_to(gs, c, home)
+			if gs.current_region != home or not c.alive:
+				return ""
+			if line.begins_with("Propose to "):
+				for rank: String in Family.ranks(gs.data, c.gender):
+					if Family.check_proposal(c, npc, int(gs.npc_favor.get(id, 0)), rank, gs.data, gs.npcs) == "":
+						gs.propose(id, rank)
+						return "propose" if not c.spouses.is_empty() else ""
+				return ""
+			var favor_before := int(gs.npc_favor.get(id, 0))
+			gs.court(id)
+			return "court" if int(gs.npc_favor.get(id, 0)) > favor_before else ""
 		return ""
 	if line.begins_with("Grow closer: share tea at "):
 		# FOLK-037: the line names the villager; call on them for tea.
@@ -5219,3 +5261,34 @@ static func _season_roamer_week(gs: Node, c: CharacterData) -> void:
 			continue
 		if Combat.win_chance(c, gs.data, gs.data.enemies[id]) >= 0.7:
 			gs.engage_roamer(int(r["slot"]))
+
+
+## SIM-307: records the first day each family step is reached (once per step per seed).
+static func _sample_family(gs: Node, c: CharacterData, day: int) -> void:
+	var rules: Dictionary = gs.data.family
+	var court_min := int(rules.get("courtship", {}).get("min_favor", 20))
+	var propose_min := int(rules.get("proposal", {}).get("min_favor", 60))
+	for npc_id: String in gs.npc_favor:
+		var npc: CharacterData = gs.npcs.get(npc_id)
+		var fav := int(gs.npc_favor[npc_id])
+		if npc == null or not npc.alive or fav < court_min:
+			continue
+		if Family.check_court(c, npc, fav, gs.data, gs.npcs) != "":
+			continue
+		if not family_days.has("courtable"):
+			family_days["courtable"] = day
+		if fav >= propose_min and not family_days.has("proposable"):
+			for rank: String in Family.ranks(gs.data, c.gender):
+				if Family.check_proposal(c, npc, fav, rank, gs.data, gs.npcs) == "":
+					family_days["proposable"] = day
+					break
+	if not c.spouses.is_empty() and not family_days.has("married"):
+		family_days["married"] = day
+	var carrying := Children.is_pregnant(c)
+	for sid: String in c.spouses:
+		if gs.npcs.has(sid) and Children.is_pregnant(gs.npcs[sid]):
+			carrying = true
+	if carrying and not family_days.has("pregnant"):
+		family_days["pregnant"] = day
+	if not c.children.is_empty() and not family_days.has("child"):
+		family_days["child"] = day

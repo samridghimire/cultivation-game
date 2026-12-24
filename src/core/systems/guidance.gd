@@ -1827,8 +1827,11 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			var next_teacher: String = String(step_memo["teacher"]) if favor.is_empty() and step_memo.has("teacher") else next_teacher_hint(c, people, data, region_id, favor, today, flags)  # SIM-276
 			if next_teacher != "":
 				out.append(next_teacher)
-	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people)]:
-		if hint != "":
+	var court_line := ""
+	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people, region_id, favor)]:
+		if hint.begins_with("Court ") or hint.begins_with("Propose to ") or hint.begins_with("You could try for a child"):
+			court_line = hint  # SIM-307: inserted last, as a card line (2nd), so no later insert pushes it off
+		elif hint != "":
 			out.append(hint)
 	# FOLK-036: the friend line sits in the first 4, after the leading goal/fight lines.
 	var friend := make_friend_hint(c, data, people, flags, region_id, today, favor)
@@ -2016,6 +2019,8 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			# After the lines card-order tests and players rely on (first 3 hints); the Journal's Today tab lists it.
 			out.insert(_fresh_insert_at(out), fresh)
 	out = _sit_beats_meditation(out)  # SIM-309
+	if court_line != "":
+		out.insert(mini(1, out.size()), court_line)
 	if out.size() > limit:
 		out.resize(limit)
 	return out
@@ -7936,12 +7941,15 @@ static func _abode_hint(c: CharacterData, data: GameData, region_id: String = ""
 
 
 ## Trying for a child with a spouse, or courting someone when unmarried.
-static func _family_hint(c: CharacterData, data: GameData, people: Dictionary) -> String:
+static func _family_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String = "", favor: Dictionary = {}) -> String:
 	if people.is_empty() or Children.is_pregnant(c):
 		return ""
 	var spouses := Family.living_spouses(c, people)
 	if spouses.is_empty():
 		if c.age_years() >= int(data.family.get("adult_age", 16)):
+			var named := _courtship_hint(c, data, people, region_id, favor)
+			if named != "":
+				return named
 			return "Win someone's favor with chats and gifts, then court them to start a family."
 		return ""
 	if not c.children.is_empty():
@@ -7951,6 +7959,42 @@ static func _family_hint(c: CharacterData, data: GameData, people: Dictionary) -
 		if Children.check_conception(c, spouse, data) == "":
 			return "You could try for a child with %s at a meditation spot." % spouse.name
 	return ""
+
+
+## SIM-307: names the person to court or propose to: the proposable villager with the most favor ("Propose to X ..."), else the
+## courtable one ("Court X ..."). "" when nobody qualifies. Far-away people are named with their region.
+static func _courtship_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String, favor: Dictionary) -> String:
+	var court_min := int(data.family.get("courtship", {}).get("min_favor", 20))
+	var propose_min := int(data.family.get("proposal", {}).get("min_favor", 60))
+	var best_propose := ""
+	var best_court := ""
+	var best_rank := ""
+	for id: String in favor:
+		var npc: CharacterData = people.get(id)
+		var f := int(favor.get(id, 0))
+		if npc == null or f < court_min or Family.check_court(c, npc, f, data, people) != "":
+			continue
+		var rank := ""
+		if f >= propose_min:
+			for r: String in Family.ranks(data, c.gender):
+				if Family.check_proposal(c, npc, f, r, data, people) == "":
+					rank = r
+					break
+		if rank != "" and (best_propose == "" or f > int(favor.get(best_propose, 0))):
+			best_propose = id
+			best_rank = rank
+		elif best_court == "" or f > int(favor.get(best_court, 0)):
+			best_court = id
+	var id := best_propose if best_propose != "" else best_court
+	if id == "":
+		return ""
+	var npc2: CharacterData = people[id]
+	var home := Npcs.region_of(npc2, data)
+	var where := "" if home == region_id or home == "" else " in %s" % Exploration.region_name(data, home)
+	var f2 := int(favor.get(id, 0))
+	if best_propose != "":
+		return "Propose to %s%s: favor %d, they would accept you as your %s." % [npc2.name, where, f2, Family.rank_name(data, c.gender, best_rank).to_lower()]
+	return "Court %s%s: favor %d, %d more opens a proposal." % [npc2.name, where, f2, maxi(0, propose_min - f2)]
 
 
 ## The cheapest combat-technique manual `c` could learn (GUIDE-019), or {} when
