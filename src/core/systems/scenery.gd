@@ -1644,8 +1644,20 @@ static func path_tiles(region: Dictionary, path_rect: Rect2, weather: String = "
 			var jitter_a := float(rng.randi_range(0, 1))
 			var jitter_b := float(rng.randi_range(0, 1))
 			var across0 := margin + centre_off + jitter_a
-			var board := _road_rect(path_rect, along_x, pos, across0, l - 1.0, walk - jitter_a - jitter_b)
-			out.append({"kind": "plank", "rect": board, "shade": rng.randf() * 2.0 - 1.0, "flag": pflag})
+			var board_l := l - 1.0
+			var board_shade := rng.randf() * 2.0 - 1.0
+			# GFX-501: per-plank variety from a position hash (no rng draw, so layouts keep their seeds): a board is 0-3 px shorter
+			# with a wider gap, its shade is re-mixed, and every ~8-12th board is a snapped half board.
+			var ph := absi(hash(Vector2i(int(pos * 2.0), int(len_total))))
+			board_l = maxf(board_l - float(ph % 4) * 0.75, 3.0)
+			board_shade = float((ph / 7) % 21 - 10) / 10.0
+			if pflag == "" and ph % 10 == 3:
+				pflag = "dark"
+			var across_w := walk - jitter_a - jitter_b
+			if pflag == "" and (ph / 13) % 10 == 0:
+				across_w *= 0.55  # a snapped half board
+			var board := _road_rect(path_rect, along_x, pos, across0, board_l, across_w)
+			out.append({"kind": "plank", "rect": board, "shade": board_shade, "flag": pflag})
 			if pflag == "missing":  # a broken stub at one end
 				var stub_len := rng.randf_range(2.0, 3.5)
 				var top := rng.randf() < 0.5
