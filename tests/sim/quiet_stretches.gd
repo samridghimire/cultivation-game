@@ -12,7 +12,7 @@ extends SceneTree
 ## three longest stretches with the actions of the months they sit in.
 ## SIM-022: --breakdown also prints, per seed and as medians, the days and qi per activity (from the GameState action on
 ## the call stack) from day 0 to Foundation (or the end of the run) and the days stuck at the Qi Refining peak.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year] [--months=A-B]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stones_earned"]
@@ -33,6 +33,9 @@ const CRAFT_IDS: Array[String] = ["village_cracked_pill_cauldron", "village_brok
 var _breakdown_rows: Array[Dictionary] = []
 ## SIM-293: --late-year prints, per seed, the days spent per action (and the new days) in months 9-12 (days 241-360).
 var args_late_year := false
+## SIM-301: --months=A-B generalises --late-year (months A..B, 1-based; --late-year = 9-12).
+var window_lo := 9
+var window_hi := 12
 
 
 func _initialize() -> void:
@@ -56,6 +59,12 @@ func _run() -> void:
 	args_trace_encounters = args.has("--trace-encounters")
 	args_trace_explore = args.has("--trace-explore")
 	args_late_year = args.has("--late-year")
+	for a2 in args:
+		if a2.begins_with("--months="):
+			var parts: PackedStringArray = a2.substr(9).split("-")
+			window_lo = int(parts[0])
+			window_hi = int(parts[1]) if parts.size() > 1 else window_lo
+			args_late_year = true
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
 	FirstHour.trace_spar = args.has("--trace-spar")  # SIM-296: per seed, the training spars taken (odds before/after, favor)
 	FirstHour.trace_work = args.has("--trace-work")  # SIM-248: per seed, the sect missions taken (count, days, contribution)
@@ -326,7 +335,7 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 			if not args_late_year or gs.player == null or int(log["day0"]) < 0:
 				return
 			var rel_day: int = int(clock.total_days) - int(log["day0"])
-			if rel_day > 240 and rel_day <= 360:
+			if rel_day > (window_lo - 1) * 30 and rel_day <= window_hi * 30:
 				var raw_a := String(FirstHour._activity_of(get_stack()))
 				late_days[raw_a] = int(late_days.get(raw_a, 0)) + n
 		clock.days_advanced.connect(on_trace)
@@ -344,9 +353,9 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 		if args_late_year:
 			var late_new := 0
 			for d: int in log["new_days"]:
-				if d > 240 and d <= 360:
+				if d > (window_lo - 1) * 30 and d <= window_hi * 30:
 					late_new += 1
-			print("  late year seed %d: %d new days in months 9-12; days per action: %s" % [s, late_new, JSON.stringify(late_days)])
+			print("  late year seed %d: %d new days in months %d-%d; days per action: %s" % [s, late_new, window_lo, window_hi, JSON.stringify(late_days)])
 		on_trace.call(0)
 		if args_trace_qi:
 			_qi_rows.append(qi_months)
