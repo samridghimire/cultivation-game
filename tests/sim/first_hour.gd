@@ -3658,6 +3658,24 @@ static func _promotion_mission_line(gs: Node, c: CharacterData) -> String:
 	return "Sect mission ready: %s (%d contribution to the next rank)" % [gs.data.sect_missions[best].get("name", best), need - Sects.contribution_balance(c)]
 
 
+## SIM-312: a member waiting on a contest or realm gate with the contribution met takes the board mission the card's
+## "Take <mission> (...)" line names. Same "Sect mission ready" wording as _promotion_mission_line so the sim acts on it.
+static func _contest_wait_mission_line(gs: Node, c: CharacterData, day: int) -> String:
+	if not hints_policy or c.is_rogue():
+		return ""
+	var line := Guidance.contest_wait_mission_hint(c, gs.data, gs.world_flags, String(gs.current_region), day)
+	if line == "":
+		return ""
+	var shown := false
+	for l in visible_lines(gs, c, day):
+		if l == line:
+			shown = true
+	var best := Guidance.best_mission(c, gs.data, gs.world_flags)
+	if not shown or best == "" or Sects.check_mission(c, gs.data, best, gs.world_flags, gs.current_region) != "":
+		return ""
+	return "Sect mission ready: %s (contribution while the rank waits)" % gs.data.sect_missions[best].get("name", best)
+
+
 ## SECT-047: the duty hint's own line when it names a covering mission ("... <mission> (N contribution, D) covers it."), else "".
 static func _duty_mission_line(gs: Node, c: CharacterData, day: int) -> String:
 	if not hints_policy or not sect_report or c.is_rogue() or int(c.sect.get("rank", 0)) < 1:
@@ -3694,6 +3712,10 @@ static func _next_steps(gs: Node, c: CharacterData, day: int) -> Array[String]:
 	var duty_line := _duty_mission_line(gs, c, day)
 	if duty_line != "":
 		lines.insert(0, duty_line)
+	elif sect_mission == "":
+		var wait_line := _contest_wait_mission_line(gs, c, day)  # SIM-312
+		if wait_line != "":
+			lines.insert(0, wait_line)
 	# SIM-035: a member whose sect contest is open this month (and who is not away from the hall too long) goes and enters it.
 	if enter_contests and not c.is_rogue() and Sects.contest_open(c, gs.data, day):
 		lines.insert(0, Guidance._contest_hint(c, gs.data, day))

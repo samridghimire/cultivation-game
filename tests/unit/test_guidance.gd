@@ -10810,3 +10810,34 @@ func test_court_and_propose_lines_name_the_person() -> void:
 	favor[pick] = 5
 	lines = Guidance.hints(c, d, 1.0, 40, gs_people, {}, region, 0, favor)
 	assert_true(_has(lines, "court them"), "generic line when nobody is courtable")
+
+
+## SIM-312: rank goal met, contest pending: the card still names a board mission.
+func _waiting_disciple(d: GameData) -> CharacterData:
+	var c := new_character()
+	c.realm_index = 1
+	for sect: SectDef in d.sects.values():
+		if c.is_rogue() and sect.ranks.size() > 1 and sect.ranks[1].get("by_contest", false):
+			c.sect = {"id": sect.id, "rank": 0, "contribution": int(sect.ranks[1].get("contribution", 0)), "spent": 0, "month_earned": 0}
+	c.age_days = 5000
+	return c
+
+
+func test_contest_wait_mission_hint_names_mission_and_goal() -> void:
+	var d := GameData.load_from_dir()
+	var c := _waiting_disciple(d)
+	assert_false(c.is_rogue(), "fixture joined a contest sect")
+	assert_true(Sects.next_by_contest(c, d), "the next rank is by contest")
+	d.sect_missions = {"quick": {"id": "quick", "name": "Quick Errand", "contribution": 20, "days": 3, "cooldown_days": 10, "sects": []}}
+	var line := Guidance.contest_wait_mission_hint(c, d, {}, "", c.age_days)
+	assert_eq(Guidance.best_mission(c, d), "quick")
+	assert_true(line.begins_with("Take Quick Errand (20 contribution, 3 days)"), line)
+	assert_true(line.length() <= 110, line)
+	# Took a mission 5 days ago: quiet.
+	c.mission_cooldowns["quick"] = c.age_days - 5 + 10
+	assert_eq(Guidance.contest_wait_mission_hint(c, d, {}, "", c.age_days), "")
+	c.mission_cooldowns.clear()
+	# Contribution not met: quiet.
+	c.sect["contribution"] = 0
+	assert_eq(Guidance.contest_wait_mission_hint(c, d, {}, "", c.age_days), "")
+	assert_eq(Guidance.contest_wait_mission_hint(new_character(), d, {}, "", 100), "")

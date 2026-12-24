@@ -1585,10 +1585,16 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	var contest_today := contest_day_hint(c, data, region_id, today) if today >= 0 else ""  # SECT-051
 	if contest_today != "":
 		out.append(contest_today)
+	var duty_shown := false
 	if duty_line_due(c, data, region_id):
 		var duty := duty_hint(c, data, flags, region_id, today)
 		if duty != "":
 			out.append(duty)
+			duty_shown = true
+	if today >= 0 and not duty_shown:
+		var wait_mission := contest_wait_mission_hint(c, data, flags, region_id, today)  # SIM-312
+		if wait_mission != "":
+			out.append(wait_mission)
 	var home_hint := sect_home_hint(c, data, region_id)
 	# GUIDE-264: a home behind a closed road is not something to do today; it goes after every actionable line.
 	var home_gated := home_hint.contains("the road opens at")
@@ -7637,6 +7643,48 @@ static func duty_hint(c: CharacterData, data: GameData, flags: Dictionary = {}, 
 	if parts.is_empty():
 		return line
 	return "%s Missing it skips this month's stipend (%s)." % [line, " and ".join(parts)]
+
+
+const CONTEST_WAIT_MISSION_GAP_DAYS := 14  ## SIM-312: the wait-line shows once the last mission is this many days back.
+const CONTEST_WAIT_HINT_MAX := 110
+
+## SIM-312: the day the latest mission was taken, derived from the cooldown table (until - cooldown_days); -100000 if none.
+static func _last_mission_day(c: CharacterData, data: GameData) -> int:
+	var last := -100000
+	for id: String in c.mission_cooldowns:
+		if not data.sect_missions.has(id):
+			continue
+		last = maxi(last, int(c.mission_cooldowns[id]) - int(data.sect_missions[id].get("cooldown_days", 0)))
+	return last
+
+
+## SIM-312: a member whose next rank has its contribution but waits on a contest or realm gate still has board work worth
+## taking (contribution buys treasury goods). "Take <mission> (N contribution, D days): toward <item> at the treasury (X of Y)."
+## "" for rogues, a rank still short of contribution, no ready mission, or a mission taken in the last 14 days. Pure.
+static func contest_wait_mission_hint(c: CharacterData, data: GameData, flags: Dictionary = {}, _region_id: String = "", today: int = 0) -> String:
+	if c.is_rogue() or not data.sects.has(String(c.sect.get("id", ""))):
+		return ""
+	var sect: SectDef = data.sects[c.sect["id"]]
+	var rank := int(c.sect["rank"])
+	if rank + 1 >= sect.ranks.size():
+		return ""
+	if int(sect.ranks[rank + 1].get("contribution", 0)) > int(c.sect["contribution"]):
+		return ""
+	if not Sects.next_by_contest(c, data) and _rank_realm_gate(c, data, sect.ranks[rank + 1]) == "":
+		return ""
+	if today - _last_mission_day(c, data) < CONTEST_WAIT_MISSION_GAP_DAYS:
+		return ""
+	var best := best_mission(c, data, flags)
+	if best == "":
+		return ""
+	var m: Dictionary = data.sect_missions[best]
+	var head := "Take %s (%d contribution, %s)" % [String(m.get("name", best)), int(m.get("contribution", 0)), Calendar.format_duration(int(m.get("days", 1)))]
+	var goal := _treasury_goal(c, data)
+	if not goal.is_empty():
+		var long_line := "%s: toward %s at the treasury (%d of %d)." % [head, String(data.items[String(goal["item_id"])].get("name", "")), int(goal["balance"]), int(goal["cost"])]
+		if long_line.length() <= CONTEST_WAIT_HINT_MAX:
+			return long_line
+	return head + ": the sect remembers who works."
 
 
 ## SECT-006: "<Steward> has chores (N contribution a day)." when a sect-only deed giver stands in `region_id` and a chore passes Deeds.check.
