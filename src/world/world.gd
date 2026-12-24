@@ -1687,8 +1687,30 @@ func _spread_on_screen() -> void:
 	if follower_id() != "":
 		seats.append(Rect2(_follower.position + Vector2(-60, -20), Vector2(120, 56)))  # GFX-280
 	Interactable.spread_on_screen(nodes, view, occupied, player.position if player != null else Vector2.ZERO, seats)
+	_declutter_npc_plates(nodes, view)
 	_fade_labels(nodes, view, chip_world)
 
+
+## WU-799: a name plate over a place plate or a building's door is nudged up (then down) by up to 2 plate heights.
+func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
+	var blockers: Array[Rect2] = []
+	var folk: Array = []
+	for n: Interactable in nodes:
+		if not n.visible or not n.label_drawn():
+			continue
+		if n.get("npc_id") != null or n is Roamer:
+			if view.intersects(n.drawn_label_rect(view)):
+				folk.append(n)
+		elif not n.is_person():
+			blockers.append(n.drawn_label_rect(view))
+			if n.size.y >= 48.0 and not n.is_stall():
+				blockers.append(LabelFade.door_rect(n.position, n.size))
+	if folk.is_empty() or blockers.is_empty():
+		return
+	for n: Interactable in folk:
+		var dy := LabelFade.nudge_clear(n.drawn_label_rect(view), blockers, 40.0)
+		if dy != 0.0:
+			n.screen_lift += dy
 
 ## WU-748: of the near people, only the interact target (else the nearest) prints the realm suffix.
 func _pick_full_title(nodes: Array) -> void:

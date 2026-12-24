@@ -90,3 +90,21 @@ func test_panel_alpha_fades_label_under_panel() -> void:
 	assert_eq(LabelFade.panel_alpha(Rect2(250, 60, 80, 16), panels), 0.35)
 	assert_eq(LabelFade.panel_alpha(Rect2(250, 100, 80, 16), panels), 1.0)
 	assert_eq(LabelFade.panel_alpha(Rect2(250, 60, 80, 16), [] as Array[Rect2]), 1.0)
+
+
+func test_nudge_clear_moves_a_plate_off_a_blocker_within_the_limit() -> void:  # WU-799
+	var plate := Rect2(100, 100, 60, 16)
+	var blockers: Array[Rect2] = [Rect2(90, 96, 80, 24)]
+	var dy := LabelFade.nudge_clear(plate, blockers)
+	assert_true(dy != 0.0 and absf(dy) <= 32.0)
+	assert_false(Rect2(plate.position + Vector2(0, dy), plate.size).intersects(blockers[0]))
+
+
+func test_nudge_clear_leaves_a_clear_plate_and_respects_the_max() -> void:  # WU-799
+	var plate := Rect2(100, 100, 60, 16)
+	var none: Array[Rect2] = [Rect2(300, 300, 20, 20)]
+	assert_eq(LabelFade.nudge_clear(plate, none), 0.0)
+	var tall: Array[Rect2] = [Rect2(0, 0, 400, 400)]  # nothing within 2 plate heights clears this
+	assert_eq(LabelFade.nudge_clear(plate, tall), 0.0)
+	var wide: Array[Rect2] = [Rect2(90, 96, 80, 24)]
+	assert_true(absf(LabelFade.nudge_clear(plate, wide, 16.0)) <= 16.0)

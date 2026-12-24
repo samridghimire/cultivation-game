@@ -95,3 +95,29 @@ static func full_title_index(positions: Array[Vector2], player_pos: Vector2, tar
 		if best < 0 or positions[i].distance_to(player_pos) < positions[best].distance_to(player_pos):
 			best = i
 	return best
+
+
+## WU-799: how far (px, + is down) a name plate `r` must move to clear every rect in `blockers`: tries up by one
+## plate height, up by two, then down by one and two (never more than `max_offset` = 2 plate heights, capped at 40 px).
+## 0.0 when it already clears them (or no offset clears them: the plate then stays put).
+static func nudge_clear(r: Rect2, blockers: Array[Rect2], max_offset: float = 40.0) -> float:
+	if not _hits_any(r, blockers):
+		return 0.0
+	var step := maxf(r.size.y, 1.0)
+	for k: float in [-1.0, -2.0, 1.0, 2.0]:
+		var dy := minf(absf(k) * step, max_offset) * signf(k)
+		if not _hits_any(Rect2(r.position + Vector2(0, dy), r.size), blockers):
+			return dy
+	return 0.0
+
+
+static func _hits_any(r: Rect2, blockers: Array[Rect2]) -> bool:
+	for b: Rect2 in blockers:
+		if b.size != Vector2.ZERO and r.intersects(b):
+			return true
+	return false
+
+
+## WU-799: the door of a building place (bottom-centre of its rect, world coordinates): a name plate keeps off it.
+static func door_rect(center: Vector2, size: Vector2) -> Rect2:
+	return Rect2(center + Vector2(-18.0, size.y / 2.0 - 26.0), Vector2(36.0, 30.0))
