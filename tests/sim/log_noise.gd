@@ -81,6 +81,20 @@ func _run() -> void:
 	tpls.sort_custom(func(a: String, b: String) -> bool: return _template_counts[a] > _template_counts[b] or (_template_counts[a] == _template_counts[b] and a < b))
 	for i in mini(10, tpls.size()):
 		print("  %5.2f  %s" % [float(_template_counts[tpls[i]]) / total_months, String(tpls[i]).left(110)])
+	var only_cat := ""
+	var top_n := 10
+	for a: String in args:
+		if a.begins_with("--category="):
+			only_cat = a.substr(11)
+		elif a.begins_with("--top="):
+			top_n = int(a.substr(6))
+	if only_cat != "" and _topic_templates.has(only_cat):  # SIM-303: --category=danger --top=10
+		print("Top templates in topic '%s' (per month, averaged):" % only_cat)
+		var per_c: Dictionary = _topic_templates[only_cat]
+		var ckeys: Array = per_c.keys()
+		ckeys.sort_custom(func(a: String, b: String) -> bool: return per_c[a] > per_c[b] or (per_c[a] == per_c[b] and a < b))
+		for i in mini(top_n, ckeys.size()):
+			print("  %5.2f  %s" % [float(per_c[ckeys[i]]) / total_months, String(ckeys[i]).left(110)])
 	if args.has("--log-templates"):
 		for t: String in topics.slice(0, 2):
 			print("Top templates in topic '%s' (per month, averaged):" % t)
