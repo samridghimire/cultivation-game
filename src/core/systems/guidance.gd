@@ -2015,9 +2015,49 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		if not has_rogue_line:
 			# After the lines card-order tests and players rely on (first 3 hints); the Journal's Today tab lists it.
 			out.insert(_fresh_insert_at(out), fresh)
+	out = _sit_beats_meditation(out)  # SIM-309
 	if out.size() > limit:
 		out.resize(limit)
 	return out
+
+
+## SIM-309: the free "Meditate beside <friend>" line is not buried. When the card's top action is a plain meditation line
+## the sit line replaces it in place; otherwise the sit line ranks directly below the first line.
+static func _sit_beats_meditation(out: PackedStringArray) -> PackedStringArray:
+	var sit_at := -1
+	for i in out.size():
+		if out[i].begins_with("Meditate beside"):
+			sit_at = i
+			break
+	if sit_at <= 0:
+		return out
+	var med_at := -1
+	for i in mini(2, out.size()):
+		if out[i].begins_with("Meditate") and not out[i].begins_with("Meditate beside"):
+			med_at = i
+			break
+	var target := med_at if med_at >= 0 else 1
+	if sit_at <= target:
+		return out
+	var moved := out.duplicate()
+	var sit := moved[sit_at]
+	moved.remove_at(sit_at)
+	if med_at >= 0:
+		moved[med_at] = sit  # replaces the meditation line
+	else:
+		var grow_in_three := false
+		for i in mini(3, moved.size()):
+			if moved[i].begins_with("Grow closer"):
+				grow_in_three = true
+		moved.insert(target, sit)
+		if grow_in_three and moved.size() > 3:  # GUIDE-349: a friend line in the first three keeps its place
+			for i in range(3, moved.size()):
+				if moved[i].begins_with("Grow closer"):
+					var grow := moved[i]
+					moved.remove_at(i)
+					moved.insert(2, grow)
+					break
+	return moved
 
 
 ## SIM-263: a Qi Refining or Foundation disciple who has never met 2+ of an explore place's happenings is told where to
