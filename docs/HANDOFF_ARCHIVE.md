@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-23 19:10
+- 12 landed since 13:10 (GFX-485, QA-297, WU-789, WU-793, SIM-292, SIM-288, GFX-487, SIM-289, C-553, WU-794, SIM-290,
+  SIM-291). Reviewer last at 20e0fdaa; it filed its baseline task as QA-308, an id already taken -> renumbered QA-309 (P0).
+  Claimed at run time: GFX-486, WU-791.
+- Planner shots (regions + screens): WU-793/WU-794 fixes show; Azure Peak still one copied rock, Beast Ridge three
+  boulders (GFX-488); ridge court flat, no height (GFX-489). Region shots scale the whole map, so WU-797 adds camera views.
+- SIM-288 reached 5/10 first gear -> planner default (DESIGN.md): a weapon in each sect's welcome (C-555). C-553 found
+  its premise wrong (places already roll >= 8 a season) -> C-554 rewritten to seasonal-only counts. Three more missions
+  send Foundation disciples at QR1 foes (patrol foxes, both war calls) -> SIM-294 with a load-time rule.
+- SIM-293 no longer waits on QA-307 (it measures itself). QA-309 goes before QA-307.
+
 ## Planner 2026-12-23 13:10
 - 10 landed since 07:10 (GFX-484, C-551, C-552, WU-790, SIM-285, SIM-286, SIM-284, C-546, WU-792, SIM-287). Reviewer last
   at 206d2f4f (wired SIM-281's all-dry line). Claimed at run time: WU-789 (two claim branches), GFX-485.

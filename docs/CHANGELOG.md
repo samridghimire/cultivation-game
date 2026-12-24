@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-24 [GFX-492] Misty Forest: big layered firs, moss and leaf litter on the forest floor, and a jetty that stops halfway across the pond.
+- 2026-12-24 [SIM-295] Sim tool: the hints player recharges the Creation Artifact and works the season tasks.
+- 2026-12-24 [GFX-490] Qingshi: the Village Smithy is a real forge with a glowing furnace, and the Village Gate a tall lantern-hung arch.
+- 2026-12-24 [C-556] Six new seasonal stories in Withered Bone Marsh.
+- 2026-12-24 [GFX-491] Azure Peak's upper plateau gets pine groves, snowy in winter; the ridge's court stays readable in the snow.
+- 2026-12-24 [SIM-300] A letter's invitation home stops showing in the hints after two months.
+- 2026-12-24 [SIM-299] A weapon or armour you are given or buy goes straight on when that slot is empty.
+- 2026-12-24 [SIM-298] New Foundation disciples get sect missions they can win; the hardest ones wait a stage.
+- 2026-12-24 [QA-309] Balance baseline refreshed.
+- 2026-12-24 [C-554] Six new seasonal stories on Myriad Peaks Ridge.
+- 2026-12-24 [WU-795] The HUD-clear test reads the real key bar.
 - 2026-12-24 [WU-797] Tooling: region screenshots from the player's own camera, with the HUD.
 - 2026-12-23 [SIM-297] Sim tool: the hints player lends to its friends in the free days of the week.
 - 2026-12-23 [GFX-489] Myriad Peaks Ridge: a paved, lightning-scarred court on Thunder-Struck Terraces and cliff faces that give the ridge height.

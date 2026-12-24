@@ -3,9 +3,20 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-23 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-24 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-285 | systems | Foundation goal names a teacher (`_next_teacher_pick`) before the shop manual. |
+| WU-790 | world-ui | Journal season rows by kind icon; crafting one clipped line per source. Planner shots 13:10: all three season rows wear the same hourglass and the long source block still shows -> WU-793. |
+| C-552 | content | Eight autumn/winter happenings at Herb Valley, Back Alleys, Ancient Cave and Fallen Immortal's Battlefield. |
+| C-551 | content | Twelve rumors point at the craft happenings. |
+| GFX-484 | world-ui | Woodcutter Wen's Clearing: trodden earth, stumps, log piles, chopping block; map marsh reeds x2 over the fog. Planner shot 13:10: reeds read; stumps look like orange pumpkins, no winter cap -> GFX-486. |
+| SIM-279 | systems | The hints sim takes Sage Wen's "Would you show me?" lesson: a ridge start learns a first technique 10/10 (day 10). Sim only. |
+| SIM-281 | systems | Explore places rest 30 days after 3 dry explores (`Exploration.note_explore/is_dry`); the hint skips them, all-dry says the rest wait for a season or stage. Card note -> WU-792; numbers -> QA-307. |
+| C-545 | content | Ten rumors point at Foundation happenings (Azure x5, ridge x2, marsh x2...), quiet once met. C-543/C-550 craft rumors -> C-551. |
+| WU-786 | world-ui | Journal Today rows get 14 px pack icons by kind (`JournalScreen.row_kind/row_icon`). Planner shot 07:10: season-task rows still square bullets -> WU-790. |
+| WU-788 | world-ui | Disabled buttons: darkened plank, 45% text, same size; reason in the tooltip. Shots -> QA-308. |
+| SIM-282 | systems | No code: the four unactionable lines are gone on current main. New top rows: the Qingshi invite line x21 -> SIM-287; sect duty x8 (SECT-030). |
 | WU-787 | world-ui | Azure stream banks and flow dashes hidden under terraces and cloud bands (`Scenery.stream_hidden`). Planner shot 07:10 fine. |
 | SIM-283 | systems | `Guidance.main_method_hint`: set a faster known method as main, or learn the sect/shop method; hints policy sets it. Numbers -> QA-307. |
 | SIM-278 | systems | `Guidance.realm_unlock_goal`: a second goal line (a fitting manual a visited merchant sells, else a region now safe) when the realm is a year+ away. Teacher branch -> SIM-285; sim handlers -> SIM-287. |
