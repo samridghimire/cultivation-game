@@ -1554,7 +1554,7 @@ Talisman Master (bought)    -3.4  -0.2  -0.0   1.0   2.7   3.0   1.2 |  2.0    0
 Talisman Master (gathered)   4.6   2.6   7.0   8.6   8.3   4.2   6.2 |  3.8    0%   92%    7% |  2.10
 Talisman Master (odd jobs)   1.2   1.2   1.2   3.5   2.3   2.3   4.6 |  2.0  100%    0%    0% |  0.78
 Array Master (bought)       -4.6   0.0   0.0   0.0   0.0   0.0   0.0 |  0.0   -    -     - | -0.14
-Array Master (gathered)      0.1  -0.3   4.0   4.8   1.6   6.7   2.6 |  3.4    0%   34%   65% |  1.19
+Array Master (gathered)      1.5   6.0   2.6   8.3   7.8   6.7   9.3 |  4.0    0%   22%   77% |  2.11
 Array Master (odd jobs)      1.6   1.6   1.6   4.8   3.2   3.2   6.5 |  1.0  100%    0%    0% |  1.10
 Doctor                       1.2   1.2   1.2   4.6   2.3   2.3   4.6 |  2.0  100%    0%    0% |  0.88
 Beast Tamer (bought)        -3.5  -0.3   0.0   0.0   0.0   0.0   0.0 |  0.4   -    -     - | -0.16
@@ -1626,19 +1626,19 @@ Crafter start: new talisman_master in Qingshi Village, 5 seeds, 365 days
 
 Crafter start: new array_master in Qingshi Village, 5 seeds, 365 days
   seed  d30  d90 d180  crafted  comm(got/del)  rank  renown  gather% craft% meditate%  stuck-wk (faded)  curious(d30/d90/d180)  realm d90 | d180 | d365 (curious)  cult-hint-steps
-     1   14   14   36       41     14/14        0      70      54%    29%       16%         0 (    0)  15/84/148  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 1st Layer | Qi Refining, 3rd Layer | Qi Refining, 6th Layer)  12
+     1   14   36   68       54     10/9         0      45      54%    24%       20%         0 (    0)  15/84/148  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 1st Layer | Qi Refining, 3rd Layer | Qi Refining, 6th Layer)  12
      2   10   21   75       47     13/12        0      60      61%    29%        9%         0 (    0)  22/135/98  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 3rd Layer | Qi Refining, 5th Layer | Qi Refining, 8th Layer)  75
-     3   90   90  165       67     17/15        0      75      55%    29%       15%         0 (    0)  30/119/129  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 4th Layer | Qi Refining, 6th Layer)  9
-     4   42   53  111       29     11/11        0      55      53%    22%       24%         0 (    0)  26/98/116  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 5th Layer | Qi Refining, 7th Layer)  11
-     5   24  106  182       56     16/14        1      70      57%    27%       14%         0 (    0)  28/77/105  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 5th Layer | Qi Refining, 6th Layer | Foundation Establishment, Early)  77
-  medians: stones d30/d90/d180 24/53/111 (curious 26/98/116), crafted 47, commissions got 14 delivered 14, rank 0, renown 70
-  medians: days gathering 55% / crafting 29% / meditating 15%; weeks stuck (no hint, nothing to craft, nothing to deliver) median 0, max 0; of those the craft-now hint had faded (rank 2) in 0%
-  medians past day 180: stones d180 -> d365 111 -> 409, crafts in days 181-365 30 (4.9 a month), weeks stuck after d180 median 0 max 0
+     3   70  129  152       30      9/8         1      40      54%    25%       19%         0 (    0)  30/119/129  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 4th Layer | Qi Refining, 6th Layer)  11
+     4   44   66   88       45      9/9         0      45      52%    22%       24%         0 (    0)  26/98/116  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 5th Layer | Qi Refining, 7th Layer)  11
+     5   24   97  183       48     15/13        1      65      57%    27%       14%         0 (    0)  28/77/105  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 5th Layer | Qi Refining, 6th Layer | Foundation Establishment, Early)  78
+  medians: stones d30/d90/d180 24/66/88 (curious 26/98/116), crafted 47, commissions got 10 delivered 9, rank 0, renown 45
+  medians: days gathering 54% / crafting 25% / meditating 19%; weeks stuck (no hint, nothing to craft, nothing to deliver) median 0, max 0; of those the craft-now hint had faded (rank 2) in 0%
+  medians past day 180: stones d180 -> d365 88 -> 370, crafts in days 181-365 33 (5.4 a month), weeks stuck after d180 median 0 max 0
   QA-111: order walks off; trips to a neighbouring region per seed: median 0, max 0
   QA-117: buy hint followed; seeds that never crafted: 0 of 5
   QA-119: encounter road_talisman_peddler met 0 times in 0 of 5 seeds
   QA-108: seeds past Mortal by day 120: 5 of 5 (nudge followed)
-  steps where the top hint is about cultivating or a breakthrough: median 12, max 77
+  steps where the top hint is about cultivating or a breakthrough: median 12, max 78
 
 ## crafter crafts: beast_tamer (seeds 1-5, 365 days)
 
