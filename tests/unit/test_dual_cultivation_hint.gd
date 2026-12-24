@@ -1,0 +1,63 @@
+extends TestCase
+## SIM-314: the "Cultivate with <spouse> at <spot>" line names a spouse who can share your cultivation.
+
+
+func _gs() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+
+
+func _start() -> CharacterData:
+	var gs := _gs()
+	var c := CharacterFactory.create("Hinty", gs.data, seeded_rng(88))
+	c.spiritual_roots = {"fire": 80}
+	gs.start_session(c)
+	c.home_region = "qingshi_village"
+	gs.current_region = "qingshi_village"
+	return c
+
+
+func _marry(c: CharacterData) -> CharacterData:
+	var gs := _gs()
+	var spouse: CharacterData = gs.npcs["xiao_ling"]
+	c.spouses.append(spouse.id)
+	c.spouse_ranks[spouse.id] = "wife"
+	spouse.spouses.append("player")
+	return spouse
+
+
+func test_unmarried_has_no_line() -> void:
+	var c := _start()
+	var gs := _gs()
+	assert_eq(Guidance.dual_cultivation_hint(c, gs.data, gs.npcs, gs.current_region), "")
+	gs.end_session()
+
+
+func test_married_names_spouse_and_bonus() -> void:
+	var c := _start()
+	var gs := _gs()
+	var spouse := _marry(c)
+	var line := Guidance.dual_cultivation_hint(c, gs.data, gs.npcs, gs.current_region)
+	assert_true(line.begins_with("Cultivate with %s at " % spouse.name), line)
+	var pct := roundi((Family.dual_multiplier(c, spouse, gs.data) - 1.0) * 100.0)
+	assert_gt(pct, 0)
+	assert_true(line.contains("+%d%% qi" % pct), line)
+	gs.end_session()
+
+
+func test_dead_spouse_or_refusal_has_no_line() -> void:
+	var c := _start()
+	var gs := _gs()
+	var spouse := _marry(c)
+	spouse.spiritual_roots = {}
+	assert_eq(Guidance.dual_cultivation_hint(c, gs.data, gs.npcs, gs.current_region), "", "no root: refused")
+	spouse.spiritual_roots = {"fire": 80}
+	spouse.alive = false
+	assert_eq(Guidance.dual_cultivation_hint(c, gs.data, gs.npcs, gs.current_region), "", "dead")
+	gs.end_session()
+
+
+func test_line_replaces_top_meditation_and_beats_sitting() -> void:
+	var dual := "Cultivate with Ling at the Hall: +20% qi for a month"
+	var out := Guidance._sit_beats_meditation(PackedStringArray(["Meditate at the Hall: about 9 days.", "Gather herbs here", "Meditate beside Mo at the Hall: +10% qi for 7 days", dual]))
+	assert_eq(out[0], dual)
+	assert_true(Guidance.short_hint(dual).begins_with("Cultivate with Ling"))

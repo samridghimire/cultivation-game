@@ -447,7 +447,7 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 		if FirstHour.trace_spar:
 			_print_spar_trace(s)
 		if FirstHour.trace_family:
-			print("  family seed %d: courtable %s, proposable %s, married %s, pregnant %s, child %s" % [s, FirstHour.family_days.get("courtable", "-"), FirstHour.family_days.get("proposable", "-"), FirstHour.family_days.get("married", "-"), FirstHour.family_days.get("pregnant", "-"), FirstHour.family_days.get("child", "-")])
+			print("  family seed %d: courtable %s, proposable %s, married %s, pregnant %s, child %s, dual-cultivation days %d, spouse favor %d" % [s, FirstHour.family_days.get("courtable", "-"), FirstHour.family_days.get("proposable", "-"), FirstHour.family_days.get("married", "-"), FirstHour.family_days.get("pregnant", "-"), FirstHour.family_days.get("child", "-"), int(FirstHour.family_days.get("dual_days", 0)), _best_spouse_favor(gs)])
 			FirstHour.family_days.clear()
 		if FirstHour.trace_work:
 			print("  work trace seed %d: %s" % [s, JSON.stringify(FirstHour.trace_work_counts)])
@@ -580,6 +580,15 @@ static func _kinds_between(out: Dictionary, start_day: int, end_day: int) -> Str
 
 
 ## SIM-296: one line per seed: training spars, odds gained in total and by the 1st/5th/10th spar of a month, favor gained.
+## SIM-314: the highest favor among the player's spouses (0 when unmarried).
+func _best_spouse_favor(gs: Node) -> int:
+	var best := 0
+	if gs.player != null:
+		for sid: String in gs.player.spouses:
+			best = maxi(best, int(gs.npc_favor.get(sid, 0)))
+	return best
+
+
 func _print_spar_trace(seed_value: int) -> void:
 	var rows := FirstHour.trace_spar_rows
 	var gained := 0.0

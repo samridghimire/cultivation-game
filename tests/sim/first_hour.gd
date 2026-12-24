@@ -4396,6 +4396,21 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					friend_tally["first_congrat"] = day
 				return "congratulate"
 		return ""
+	if line.begins_with("Cultivate with "):
+		# SIM-314: walk to the spouse's region if needed, then cultivate together for the month.
+		for id: String in gs.data.npcs:
+			var spouse: CharacterData = gs.npcs.get(id)
+			if spouse != null and (line.begins_with("Cultivate with %s at " % spouse.name) or line == "Cultivate with %s" % spouse.name) and c.spouses.has(id):
+				var home := Npcs.region_of(spouse, gs.data)
+				if home != "" and home != gs.current_region:
+					gs.travel(home)
+				var before := c.qi + c.stage * 1000000.0
+				gs.dual_cultivate(id, Calendar.DAYS_PER_MONTH, gs.hint_density())
+				if c.qi + c.stage * 1000000.0 == before:
+					return ""
+				family_days["dual_days"] = int(family_days.get("dual_days", 0)) + Calendar.DAYS_PER_MONTH
+				return "dual_cultivate"
+		return ""
 	if line.begins_with("Meditate beside ") or line.begins_with("Sit with "):
 		# GUIDE-294: take the "Meditate with <friend>" option the line names. SIM-127: the short card form is "Sit with <name>".
 		for id: String in gs.data.npcs:

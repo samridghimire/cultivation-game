@@ -810,6 +810,10 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 	var sit := re.search(line)
 	if sit != null:
 		return "Sit with %s" % sit.get_string(1)
+	re.compile("^Cultivate with (.+?) at ")  # SIM-314
+	var dual := re.search(line)
+	if dual != null:
+		return "Cultivate with %s" % dual.get_string(1)
 	# GUIDE-284: "Ask Elder Mo in Qingshi Village where to begin; he also teaches ..." -> "Ask Elder Mo in Qingshi where to begin"
 	re.compile("^Ask (.+?) in (.+?) where to begin[.;]")
 	var begin := re.search(line)
@@ -1674,7 +1678,9 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		letter = congratulate_letter_hint(c, data, people, region_id, today)
 		if letter != "":
 			out.append(letter)
-		sit = friend_meditation_hint(c, data, people, favor, flags, region_id, today)
+		sit = dual_cultivation_hint(c, data, people, region_id)  # SIM-314: dual cultivation beats sitting beside a friend
+		if sit == "":
+			sit = friend_meditation_hint(c, data, people, favor, flags, region_id, today)
 		if sit != "":
 			out.append(sit)
 		var along := Folk.outing_hint(c, data, people, flags, region_id, today)  # FOLK-061
@@ -2036,9 +2042,12 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 ## the sit line replaces it in place; otherwise the sit line ranks directly below the first line.
 static func _sit_beats_meditation(out: PackedStringArray) -> PackedStringArray:
 	var sit_at := -1
-	for i in out.size():
-		if out[i].begins_with("Meditate beside"):
-			sit_at = i
+	for prefix: String in ["Cultivate with ", "Meditate beside"]:  # SIM-314: the spouse line first
+		for i in out.size():
+			if out[i].begins_with(prefix):
+				sit_at = i
+				break
+		if sit_at >= 0:
 			break
 	if sit_at <= 0:
 		return out
@@ -4499,6 +4508,25 @@ static func friend_meditation_hint(c: CharacterData, data: GameData, people: Dic
 		return ""
 	var rules := Folk.meditation_rules(data)
 	return "Meditate beside %s at %s: +%d%% qi for %d days" % [people[ids[0]].name, spot["spot"], roundi((float(rules.get("qi_mult", 1.1)) - 1.0) * 100.0), int(rules.get("days", 7))]
+
+
+## SIM-314: "Cultivate with <spouse> at <spot>: +N% qi for a month" when a living spouse can share your cultivation
+## (Family.check_dual_cultivation) and you are not at a bottleneck. Names the spouse's region when it is not yours.
+static func dual_cultivation_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String) -> String:
+	if region_id == "" or c.spouses.is_empty():
+		return ""
+	for sid: String in Family.living_spouses(c, people):
+		var spouse: CharacterData = people.get(sid)
+		if spouse == null or Family.check_dual_cultivation(c, spouse, data) != "":
+			continue
+		var home := Npcs.region_of(spouse, data)
+		if home == "":
+			continue
+		var best := best_qi_in_region(c, data, home, {})
+		var spot := String(best["name"]) if String(best["name"]) != "" else "a meditation spot"
+		var where := "" if home == region_id else " in %s" % Exploration.region_name(data, home)
+		return "Cultivate with %s at %s%s: +%d%% qi for a month" % [spouse.name, spot, where, roundi((Family.dual_multiplier(c, spouse, data) - 1.0) * 100.0)]
+	return ""
 
 
 ## GUIDE-229: true when an earlier hint already sends the player to earn stones.
