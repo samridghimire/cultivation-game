@@ -1166,6 +1166,8 @@ func _label_near_edge() -> bool:
 ## GFX-340: region and season variants first (`art_kind` already carries a secret realm's or gather site's look).
 func sprite_keys() -> PackedStringArray:
 	var keys := PackedStringArray()
+	if art_kind == "travel" and size.x < size.y and size.y >= PixelPlace.TALL_GATE_MIN_H:
+		return keys  # GFX-490: a tall side-on gate draws as the paifang, not the small pack sign
 	var bases: Array[String] = []
 	if art_look != "":
 		bases.append("place_%s_%s" % [art_kind, art_look])

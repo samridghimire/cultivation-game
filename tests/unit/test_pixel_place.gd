@@ -27,7 +27,7 @@ func test_templates_are_well_formed() -> void:
 func test_supports() -> void:
 	for kind in PixelPlace.KINDS:
 		assert_true(PixelPlace.supports(kind), kind)
-	assert_eq(PixelPlace.KINDS.size(), 10)
+	assert_eq(PixelPlace.KINDS.size(), 11)
 	for kind in PixelPlace.NATURE_KINDS:
 		assert_true(PixelPlace.supports(kind), kind)
 	assert_true(PixelPlace.supports("fishing"))
@@ -44,7 +44,8 @@ func test_art_fits_every_place() -> void:
 			var size := Vector2(place["size"][0], place["size"][1])
 			var tex := PixelPlace.texture(kind, size, Color("aa4433"))
 			var px := Vector2(tex.get_size()) * scale
-			assert_true(px.x <= size.x + 8.0 and px.y <= size.y + 8.0, "%s %s: %s vs %s" % [region.get("id", "?"), kind, px, size])
+			var extra := 40.0 if kind == "travel" and size.y >= PixelPlace.TALL_GATE_MIN_H and size.x < size.y else 8.0  # GFX-490: the paifang rises above its rect
+			assert_true(px.x <= size.x + 8.0 and px.y <= size.y + extra, "%s %s: %s vs %s" % [region.get("id", "?"), kind, px, size])
 	for t: Vector2 in [Vector2(90, 64)]:
 		var tex := PixelPlace.texture("family_home", t, Color.WHITE)
 		assert_true(Vector2(tex.get_size()) * scale <= t + Vector2(8, 8), "family home fits")
@@ -496,3 +497,21 @@ func test_every_roof_kind_has_full_snow_cap() -> void:
 				if top < 0:
 					continue
 				assert_true(winter[top][x] == "n" or winter[top][x] == "o", "%s/%s column %d: roof top snowed" % [kind, style, x])
+
+
+func test_forge_look_and_tall_gate() -> void:  # GFX-490
+	var d := data()
+	var smithy: Dictionary = {}
+	for pl: Dictionary in d.regions["qingshi_village"]["places"]:
+		if pl["display_name"] == "Village Smithy":
+			smithy = pl
+	assert_eq(smithy.get("look", ""), "forge", "Village Smithy is a forge")
+	assert_true(PlaceLooks.MERCHANT_LOOKS.has("forge"))
+	var r := PixelPlace.rows("forge")
+	assert_eq(r.size(), PixelPlace.FORGE_H)
+	assert_eq(r[0].length(), PixelPlace.FORGE_W)
+	var tall := PixelPlace.rows("travel_tall")
+	assert_true(tall.size() >= 70, "paifang is tall")
+	var tex_a := PixelPlace.texture("travel", Vector2(40, 120), Color("5c4630"))
+	var tex_b := PixelPlace.texture("travel", Vector2(40, 60), Color("5c4630"))
+	assert_true(tex_a.get_height() > tex_b.get_height(), "a 120 px gate draws taller than a 60 px one")

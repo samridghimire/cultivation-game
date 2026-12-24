@@ -8,7 +8,7 @@ extends RefCounted
 ## e earth, v foliage (GFX-022 nature places: meditation, gather, explore, inheritance, abode, secret_realm, camp).
 ## Rendering only: pure and deterministic, no node access.
 
-const KINDS := ["merchant", "workshop", "sect_hall", "clinic", "orphanage", "family_home", "bounty_board", "travel", "auction", "coop"]
+const KINDS := ["merchant", "forge", "workshop", "sect_hall", "clinic", "orphanage", "family_home", "bounty_board", "travel", "auction", "coop"]
 const SHOP_MIN_WIDTH := 110.0  ## GFX-058: merchants at least this wide draw as the two-storey "shop" instead of a stall
 const NATURE_KINDS := ["meditation", "gather", "explore", "inheritance", "abode", "secret_realm", "camp", "fishing"]
 ## GFX-095: the pictures an explore place can have (regions.json `look`); "cave" is the original dome.
@@ -42,7 +42,7 @@ static var _cache: Dictionary = {}
 
 ## GFX-100: kinds that take a building style (sect halls, nature and explore looks never do).
 static func is_building(kind: String) -> bool:
-	return ["workshop", "clinic", "orphanage", "family_home", "auction", "merchant"].has(kind) or kind.begins_with("shop")
+	return ["workshop", "clinic", "orphanage", "family_home", "auction", "merchant", "forge"].has(kind) or kind.begins_with("shop")
 
 
 ## GFX-100: the style that actually applies to `kind` ("thatch" for non-buildings and unknown styles).
@@ -95,6 +95,18 @@ static func template_size(kind: String, horizontal: bool = true) -> Vector2i:
 	return Vector2i(r[0].length(), r.size()) if not r.is_empty() else Vector2i.ZERO
 
 
+## GFX-490: a merchant with `look: "forge"` draws as an open-fronted forge (see `_forge`); its canvas is 40x34.
+const TALL_GATE_MIN_H := 100.0  ## GFX-490: side-on travel gates at least this tall draw as the paifang
+const FORGE_W := 40
+const FORGE_H := 34
+
+
+## GFX-490: where an open forge's smoke leaves its chimney, relative to the place's centre.
+static func forge_smoke_offset(size: Vector2) -> Vector2:
+	var sc := float(Sprites.scale())
+	return Vector2((31.5 - FORGE_W / 2.0) * sc, size.y / 2.0 - FORGE_H * sc)
+
+
 ## GFX-067: where a smithy's smoke leaves its chimney, relative to the place's centre (matches `_shop`'s stack).
 static func smithy_smoke_offset(size: Vector2) -> Vector2:
 	var compact := size.x < 120.0
@@ -120,8 +132,10 @@ static func texture(kind: String, size: Vector2, color: Color, active: bool = fa
 		kind = shop_look(place_name)
 		compact = size.x < 120.0
 	var horizontal := size.x >= size.y
+	if kind == "travel" and not horizontal and size.y >= TALL_GATE_MIN_H:
+		kind = "travel_tall"  # GFX-490
 	style = effective_style(kind, style)
-	var key := "%s|%s|%s|%s" % [kind + ("_c" if compact else ""), color.to_html(), horizontal if kind == "travel" else true, active]
+	var key := "%s|%s|%s|%s" % [kind + ("_c" if compact else ""), color.to_html(), horizontal if kind.begins_with("travel") else true, active]
 	if style != "thatch":
 		key += "|" + style
 	winter = winter and winter_kind(kind)
@@ -165,6 +179,8 @@ static func rows(kind: String, horizontal: bool = true, active: bool = false, co
 			c = _shop("smithy", compact)
 		"shop_scrolls":
 			c = _shop("scrolls", compact)
+		"forge":
+			c = _forge()
 		"workshop":
 			c = _workshop()
 		"sect_hall":
@@ -183,6 +199,8 @@ static func rows(kind: String, horizontal: bool = true, active: bool = false, co
 			c = _coop()
 		"travel":
 			c = _gate_h() if horizontal else _gate_v()
+		"travel_tall":
+			c = _gate_v_tall()
 		"meditation":
 			c = _meditation()
 		"gather":
@@ -255,7 +273,7 @@ static func winter_kind(kind: String) -> bool:
 
 ## GFX-270: kinds whose template is a hip roof; a snowy winter lays snow along the roof's top rows.
 static func roof_kind(kind: String) -> bool:
-	return kind in ["shop", "shop_smithy", "shop_scrolls", "workshop", "sect_hall", "clinic", "orphanage", "family_home", "auction", "coop"]
+	return kind in ["forge", "shop", "shop_smithy", "shop_scrolls", "workshop", "sect_hall", "clinic", "orphanage", "family_home", "auction", "coop"]
 
 
 ## GFX-270, WU-655, GFX-276: snow on a roof: every separate roof run in a column (so each tier of a tiered hall) gets a solid
@@ -495,6 +513,32 @@ static func _shop(look: String = "", compact: bool = false) -> Array:
 	return c
 
 
+## GFX-490: an open-fronted forge: small roof on two posts, a stone furnace with a glowing mouth, an anvil, a chimney.
+static func _forge() -> Array:
+	var c := canvas(FORGE_W, FORGE_H)
+	rect(c, 6, 13, 28, 18, "T")  # dark back wall
+	box(c, 3, 13, 3, 20, "t", "T")
+	box(c, 34, 13, 3, 20, "t", "T")
+	rect(c, 4, 32, 32, 2, "e")
+	box(c, 20, 17, 13, 15, "s", "S")  # the furnace
+	rect(c, 22, 22, 9, 8, "k")
+	rect(c, 23, 24, 7, 5, "f")
+	rect(c, 25, 25, 3, 2, "g")
+	rect(c, 20, 17, 13, 1, "w")
+	rect(c, 9, 25, 10, 2, "S")  # the anvil: face, waist, foot
+	rect(c, 9, 25, 10, 1, "w")
+	rect(c, 7, 26, 3, 1, "S")
+	rect(c, 12, 27, 4, 3, "k")
+	rect(c, 10, 30, 8, 2, "k")
+	roof(c, 1, 3, 38, 11)
+	var cx := 28  # the chimney stands on the roof, its mouth glowing
+	box(c, cx, 0, 7, 10, "T", "o")
+	rect(c, cx - 1, 0, 9, 2, "o")
+	rect(c, cx + 1, 1, 5, 1, "d")
+	rect(c, cx + 2, 1, 3, 1, "g")
+	return c
+
+
 static func _workshop() -> Array:
 	var c := canvas(64, 44)
 	box(c, 6, 20, 52, 24, "w", "W")
@@ -634,6 +678,40 @@ static func _gate_v() -> Array:
 	rect(c, 13, 7, 1, 44, "R")
 	rect(c, 6, 25, 6, 10, "g")
 	rect(c, 8, 28, 2, 4, "d")
+	return c
+
+
+## GFX-490: a village paifang seen from the road (the road runs east through it): two tall posts with tiled caps and
+## hanging lanterns, a roof beam between them, a stone threshold across the road and a fence stub beyond the top post.
+## Canvas 24x76; the lower post stands on the place rect's bottom edge, the fence stub rises above the rect.
+static func _gate_v_tall() -> Array:
+	var c := canvas(24, 76)
+	rect(c, 9, 0, 6, 1, "t")  # fence stub beyond the top post
+	for fy in [0, 4]:
+		rect(c, 7, fy, 10, 1, "t")
+	rect(c, 8, 0, 2, 9, "T")
+	rect(c, 14, 0, 2, 9, "T")
+	rect(c, 3, 30, 5, 34, "s")  # the stone threshold across the road
+	rect(c, 3, 30, 5, 1, "w")
+	rect(c, 7, 30, 1, 34, "S")
+	for ty in range(34, 62, 8):
+		rect(c, 3, ty, 5, 1, "S")
+	rect(c, 9, 14, 8, 50, "r")  # the roof beam between the posts
+	rect(c, 9, 14, 1, 50, "h")
+	rect(c, 16, 14, 1, 50, "R")
+	for ty in range(17, 62, 3):
+		rect(c, 10, ty, 6, 1, "R")
+	for py in [9, 57]:  # the two posts: stone foot, tall shaft, tiled cap
+		box(c, 9, py + 3, 7, 14, "t", "T")
+		rect(c, 8, py + 17 - (0 if py == 9 else 1), 9, 3, "S")
+		rect(c, 6, py, 13, 4, "r")
+		rect(c, 6, py, 13, 1, "h")
+		rect(c, 6, py + 3, 13, 1, "R")
+		rect(c, 18, py + 5, 4, 5, "f")  # a lantern on its hook
+		rect(c, 18, py + 4, 4, 1, "g")
+		rect(c, 19, py + 7, 2, 1, "g")
+	rect(c, 11, 31, 3, 24, "d")
+	rect(c, 11, 36, 3, 10, "g")
 	return c
 
 

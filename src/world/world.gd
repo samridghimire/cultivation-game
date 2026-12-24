@@ -1213,6 +1213,8 @@ func _make_place(place: Dictionary) -> Interactable:
 			node.color = PixelPlace.woods_color(_region.get("map", {}), node.color)  # GFX-104
 			if node.winter:
 				node.color = PixelPlace.winter_crown(node.color)  # GFX-114
+	if place["type"] == "merchant" and place.get("look", "") == "forge":
+		node.art_kind = "forge"  # GFX-490: an open-fronted forge instead of a stall
 	if place["type"] == "gather":
 		node.art_kind = PixelPlace.gather_kind(String(place.get("look", "patch")))
 	if place["type"] == "inheritance" or place["type"] == "meditation":

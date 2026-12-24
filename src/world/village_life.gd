@@ -106,7 +106,14 @@ func setup(region: Dictionary, season: String, weather: String, reduce_motion: b
 					_ponds.append(rect)
 	# GFX-067: a smithy's chimney smokes steadily.
 	for pl: Dictionary in region.get("places", []):
-		if String(pl.get("type", "")) == "merchant" and float(pl["size"][0]) >= PixelPlace.SHOP_MIN_WIDTH \
+		if String(pl.get("type", "")) == "merchant" and pl.get("look", "") == "forge":  # GFX-490
+			var fsize := Vector2(float(pl["size"][0]), float(pl["size"][1]))
+			var fsmoke := make_smoke(Vector2(float(pl["pos"][0]), float(pl["pos"][1])) + PixelPlace.forge_smoke_offset(fsize), season, reduce_motion)
+			fsmoke.name = "SmithySmoke"
+			fsmoke.amount = 8
+			fsmoke.emitting = not reduce_motion
+			add_child(fsmoke)
+		elif String(pl.get("type", "")) == "merchant" and float(pl["size"][0]) >= PixelPlace.SHOP_MIN_WIDTH \
 				and PixelPlace.shop_look(String(pl.get("display_name", ""))) == "shop_smithy":
 			var psize := Vector2(float(pl["size"][0]), float(pl["size"][1]))
 			var ppos := Vector2(float(pl["pos"][0]), float(pl["pos"][1]))

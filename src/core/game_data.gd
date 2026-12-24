@@ -773,12 +773,15 @@ func _validate_world() -> void:
 				elif place.get("type", "") == "secret_realm":
 					if not PlaceLooks.REALM_LOOKS.has(String(place["look"])):
 						load_errors.append("%s: unknown secret_realm look '%s' (use %s)" % [who, place["look"], ", ".join(PlaceLooks.REALM_LOOKS)])
+				elif place.get("type", "") == "merchant":
+					if not PlaceLooks.MERCHANT_LOOKS.has(String(place["look"])):  # GFX-490
+						load_errors.append("%s: unknown merchant look '%s' (use %s)" % [who, place["look"], ", ".join(PlaceLooks.MERCHANT_LOOKS)])
 				elif ["inheritance", "meditation"].has(place.get("type", "")):
 					if not (place["look"] is String and not String(place["look"]).is_empty() and PlaceLooks.is_sprite_look(String(place["look"]))):
 						load_errors.append("%s: %s look must be a non-empty lowercase word ([a-z_])" % [who, place["type"]])
 				else:
 					if place.get("type", "") != "deed_giver":
-						load_errors.append("%s: look is only for deed_giver, explore, gather, secret_realm, inheritance and meditation places" % who)
+						load_errors.append("%s: look is only for deed_giver, merchant, explore, gather, secret_realm, inheritance and meditation places" % who)
 					load_errors.append_array(PlaceLooks.errors(place["look"], who))
 			if place.has("activity") and not PlaceLooks.ACTIVITIES.has(String(place["activity"])):
 				load_errors.append("Region '%s' place '%s': unknown activity '%s' (use %s)" % [region["id"], place.get("display_name", ""), place["activity"], ", ".join(PlaceLooks.ACTIVITIES)])
