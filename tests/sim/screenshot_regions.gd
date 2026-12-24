@@ -8,6 +8,8 @@ extends SceneTree
 ## `-- --weather=rain` (clear|cloudy|rain|snow|fog) jumps each region to a day with that weather
 ## `-- --region=a,b` limits the shots to those region ids.
 ## (WU-399; files become <region>_<weather>.png; regions that never have it are skipped).
+## WU-797: `-- --views` also saves five in-game-camera shots per region at the real zoom, with the HUD, as
+## <region>_view_<tl|tr|bl|br|c>.png (four clamped corners and the centre; the name carries the season/weather suffix too).
 ## QA-297: the family is staged on purpose (it shows the Family Home, FAM-011), so the shot character is
 ## 40 years old (a wife, sons and daughters fit that age); and each shot clears the log and posts the
 ## region's own arrival line after the teleport, so the log never shows another region's "Today in".
@@ -22,6 +24,10 @@ var started := false
 var seasons: Array = []
 var si := 0
 var weather := ""
+var views := false
+var view_i := -1  ## -1: the full-map shot is not taken yet; 0..4: the in-game views
+var view_wait := 0
+const VIEW_IDS := ["tl", "tr", "bl", "br", "c"]
 
 func _start() -> void:
 	started = true
@@ -36,6 +42,8 @@ func _start() -> void:
 			seasons = ["Spring", "Summer", "Autumn", "Winter"] if v == "All" else [v]
 		elif arg.begins_with("--region="):
 			regions = arg.substr(9).split(",")
+		elif arg == "--views":
+			views = true
 		elif arg.begins_with("--weather="):
 			weather = arg.substr(10)
 	# A spouse and children in every region, so the Family Home (FAM-011) shows.
@@ -79,12 +87,16 @@ func _load() -> void:
 	world = load("res://src/world/world.tscn").instantiate()
 	root.add_child(world)
 	frames = 0
+	view_i = -1
+	view_wait = 0
 
 func _process(_d: float) -> bool:
 	if not started:
 		_start()
 		return false
 	frames += 1
+	if view_i >= 0:
+		return _view_step()
 	if frames == 10:
 		var cam: Camera2D = world.get_node("Player").get_node_or_null("Camera2D")
 		if cam != null:
@@ -101,11 +113,60 @@ func _process(_d: float) -> bool:
 			fname = "%s_%s" % [regions[i], weather]
 		root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OUT_DIR, fname])
 		print("saved %s" % ProjectSettings.globalize_path("%s/%s.png" % [OUT_DIR, fname]))
-		i += 1
-		if i >= regions.size():
-			i = 0
-			si += 1
-			if si >= seasons.size():
-				return true
-		_load()
+		if views:
+			_begin_views()
+			return false
+		return _advance()
 	return false
+
+## Next region (then next season); true when every shot is taken.
+func _advance() -> bool:
+	i += 1
+	if i >= regions.size():
+		i = 0
+		si += 1
+		if si >= seasons.size():
+			return true
+	_load()
+	return false
+
+## WU-797: hand the view back to the player's own camera (real zoom, map limits) for the corner shots.
+func _begin_views() -> void:
+	var player: Node2D = world.get_node("Player")
+	var cam: Camera2D = player.get_node_or_null("Camera2D")
+	for ch in world.get_children():
+		if ch is Camera2D:
+			ch.queue_free()
+	if cam != null:
+		cam.enabled = true
+		cam.make_current()
+	view_i = 0
+	view_wait = 0
+	_place_view()
+
+func _place_view() -> void:
+	var player: Node2D = world.get_node("Player")
+	var ms: Vector2 = Vector2(world.map_size)
+	var pts: Array = [Vector2(0, 0), Vector2(ms.x, 0), Vector2(0, ms.y), ms, ms / 2.0]
+	player.position = pts[view_i]
+	var cam: Camera2D = player.get_node_or_null("Camera2D")
+	if cam != null:
+		cam.reset_smoothing()
+	view_wait = 0
+
+func _view_step() -> bool:
+	view_wait += 1
+	if view_wait < 6:
+		return false
+	var fname: String = regions[i] if seasons.is_empty() else "%s_%s" % [regions[i], seasons[si]]
+	if weather != "":
+		fname = "%s_%s" % [regions[i], weather]
+	var path := "%s/%s_view_%s.png" % [OUT_DIR, fname, VIEW_IDS[view_i]]
+	root.get_viewport().get_texture().get_image().save_png(path)
+	print("saved %s" % ProjectSettings.globalize_path(path))
+	view_i += 1
+	if view_i < VIEW_IDS.size():
+		_place_view()
+		return false
+	view_i = -1
+	return _advance()
