@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-23 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-787 | world-ui | Azure stream banks and flow dashes hidden under terraces and cloud bands (`Scenery.stream_hidden`). Planner shot 07:10 fine. |
+| SIM-283 | systems | `Guidance.main_method_hint`: set a faster known method as main, or learn the sect/shop method; hints policy sets it. Numbers -> QA-307. |
+| SIM-278 | systems | `Guidance.realm_unlock_goal`: a second goal line (a fitting manual a visited merchant sells, else a region now safe) when the realm is a year+ away. Teacher branch -> SIM-285; sim handlers -> SIM-287. |
+| QA-305 | qa | deck_spar_report passes the real elder; spar and combat report shots read right. |
+| WU-785 | world-ui | Explore card story line is its own note: accent for many/a few/one, dim for none left, tooltip. None-left shot -> QA-308. |
+| WU-783 | world-ui | 71 more items get their own pack icon; `screenshot_item_icons.gd` contact sheet. ~220 still share kind icons -> WU-791. |
+| WU-784 | world-ui | Crafting: All sources pinned under scrolling details; source hints one line + tooltip. Planner shot 07:10: sources still wrap and repeat -> WU-790. |
+| SIM-277 | systems | `quiet_stretches --trace-qi`: Foundation stage 1 needs 20000 qi at ~5 qi/day (~11 years a stage); meditating every day adds ~30%; 9/10 seeds hold no main method. Cause is a number -> DESIGN.md question (SIM-277); main-method hint -> SIM-283. |
+| C-549 | content | Ten Foundation happenings at the sect mountains and the marsh (Beast Ridge x4, Ancient Cave x2, Sundered Peak Trail x2, marsh x2), each with a costing choice. Rumors -> C-545. |
+| SIM-274 | systems | Fresh-explore hint ranks places (a held craft's unmet happening first); 'Far stories: <Region>'s <Place> (Nd)' up to 8 route days when nothing near is left. quiet_stretches/balance not run -> QA-307. |
+| QA-304 | qa | Baseline refreshed after the market-line, gathering, craft-card and fresh-explore rounds; market line 1.47 -> 0.83/month, nothing over 1/month. |
+| SIM-276 | systems | `Guidance.craft_batches` (0..3 from pack + local shops); the craft card says 'Refine <n>' and skips at 0. |
 | WU-782 | world-ui | Map roads draw under vignettes/plates; gated roads thin faint dashes with a padlock; chips avoid other roads. map_sect shot -> QA-306. |
 | WU-781 | world-ui | Azure terraces are the region ground lightened, slope bands and tufts (`Scenery.terrace_decor`); Pedlar Feng moved. Winter shot -> QA-302. Planner shot 01:10: stream banks straight -> WU-787. |
 | SIM-275 | systems | `tests/sim/rush_mountain.gd`: a ridge start reaches Foundation in 8/10 seeds (day 251) vs Qingshi 3/10 (day 349); Azure no gain. Open design question added; density cap -> SIM-280 (blocked); ridge start learns no technique -> SIM-279. |

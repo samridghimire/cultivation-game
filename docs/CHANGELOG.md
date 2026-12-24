@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-24 [WU-797] Tooling: region screenshots from the player's own camera, with the HUD.
+- 2026-12-23 [SIM-297] Sim tool: the hints player lends to its friends in the free days of the week.
+- 2026-12-23 [GFX-489] Myriad Peaks Ridge: a paved, lightning-scarred court on Thunder-Struck Terraces and cliff faces that give the ridge height.
+- 2026-12-23 [QA-294] The festival contest, season and trial cards checked on a gamepad.
+- 2026-12-23 [SIM-293] Sim tool: the last months of the first year measured; they already bring about three new things a month.
+- 2026-12-23 [SIM-294] Sect missions now fit your realm: Foundation disciples answer the sect's call against Foundation foes.
+- 2026-12-23 [GFX-488] Azure Peak: a beast den with bones on Beast Ridge and slopes of varied rocks.
+- 2026-12-23 [WU-796] Explore places show on their name plate whether they still have stories, or are resting.
+- 2026-12-23 [SIM-296] The contest spar hint asks for a spar once a month instead of every week.
+- 2026-12-23 [WU-791] Manuals, recipe scrolls, pills, herbs and fish get their own tinted icons.
+- 2026-12-23 [C-555] Each sect's steward hands new disciples a weapon with the welcome gifts.
+- 2026-12-23 [GFX-486] Woodcutter Wen's clearing has real tree stumps, snow-capped in winter.
 - 2026-12-23 [SIM-291] Sim tool: the hints player takes a sect mission when the duty line names none.
 - 2026-12-23 [SIM-290] Tests now pin that the far-stories and craft hints name what they count.
 - 2026-12-23 [WU-794] World map day chips stay off region names; journal row icons match whole words only.
@@ -954,12 +966,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-26 [WU-626] The HUD goal row shows the whole goal instead of cutting it off.
 - 2026-11-26 [WU-625] Fisher Pei now fishes at the Village Pond Jetty, and villagers' name labels no longer cover other people.
 - 2026-11-26 [SECT-046] Losing a promotion trial teaches you the examiner's forms: they fight weaker at your next try.
-- 2026-11-25 [WU-622] The Sect page shows when this month's duty is met and why each locked mission is not ready yet.
-- 2026-11-25 [WU-618] The Sect page lists what your next rank asks of you, ticked off as you go.
-- 2026-11-25 [GFX-255] The contest stage stands where you can see it, beside the hall and clear of labels.
-- 2026-11-25 [SIM-033] Rogue hints name the hall that holds this month's lecture; balance tooling for the rogue's first season fixed.
-- 2026-11-25 [C-423] New disciples get more chores they can take on day one: two per sect.
-- 2026-11-25 [GFX-254] The contest card shows the bout itself: a platform, sect banners, the crowd, you and your opponent.
-- 2026-11-25 [WU-620] The contest card names your rival when they wait in the final round.
-- 2026-11-25 [SIM-032] Balance tooling: weeks spent training for a trial no longer count as quiet.
-Entries before 2026-11-25 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-26 are in docs/CHANGELOG_ARCHIVE.md.

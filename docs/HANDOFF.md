@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-24 01:10
+- 12 landed since 19:10 (GFX-486, C-555, WU-791, SIM-296, WU-796, GFX-488, SIM-294, SIM-293, QA-294, GFX-489, SIM-297,
+  WU-797). Reviewer last at 5bb01c04 (filed nothing). Claimed at run time: C-554, SIM-295, WU-795; all other stale
+  claim branches point at landed tasks.
+- Planner shots with WU-797's `--views`: Qingshi smithy is a stall, gate a small sign, south-east empty (GFX-490 spec);
+  Misty Forest two stamped tree sprites, straight stream, jetty across the pond (GFX-492). Screens read right.
+- Baseline reads: Foundation missions send stage-0 disciples at stage-2 foes (SIM-298), the welcome weapon sits in the
+  bag (SIM-299), Hunter Ma's invite nags for years (SIM-300), 120-day quiet after Foundation (SIM-301), sworn friend 5/10
+  (SIM-302), 51 danger lines/month for the curious player (SIM-303), rogue_season gives 10 identical seeds (QA-311).
+- QA-309 (P0) now also covers C-555/SIM-294/SIM-296/SIM-297 and checks first_gear.
+
 ## Planner 2026-12-23 19:10
 - 12 landed since 13:10 (GFX-485, QA-297, WU-789, WU-793, SIM-292, SIM-288, GFX-487, SIM-289, C-553, WU-794, SIM-290,
   SIM-291). Reviewer last at 20e0fdaa; it filed its baseline task as QA-308, an id already taken -> renumbered QA-309 (P0).
@@ -13,17 +24,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   its premise wrong (places already roll >= 8 a season) -> C-554 rewritten to seasonal-only counts. Three more missions
   send Foundation disciples at QR1 foes (patrol foxes, both war calls) -> SIM-294 with a load-time rule.
 - SIM-293 no longer waits on QA-307 (it measures itself). QA-309 goes before QA-307.
-
-## Planner 2026-12-23 13:10
-- 10 landed since 07:10 (GFX-484, C-551, C-552, WU-790, SIM-285, SIM-286, SIM-284, C-546, WU-792, SIM-287). Reviewer last
-  at 206d2f4f (wired SIM-281's all-dry line). Claimed at run time: WU-789 (two claim branches), GFX-485.
-- Planner shots: WU-790's fixes are not in the real screens (season rows all hourglass; crafting long source block still
-  there) -> WU-793 (test through GameState, not hand-made dicts). Azure's upper third a pale wash -> GFX-487. Clearing
-  stumps orange -> GFX-486. Map chip on ridge plate + reviewer's row_kind note -> WU-794.
-- SIM-286's question decided as a small planner default (DESIGN.md): Pedlar Feng sells the Iron Sword -> SIM-288.
-  Baseline: Foundation year foes are 385/697 Fog-Antler Stag although every roamer pool caps it at qi_refining -> SIM-292
-  (find the path). Beast Ridge acted x358 in 3 years -> SIM-289; C-553/C-554 fill seasons at the two sect mountains.
-- QA-307 (the fresh-explore measurement) is still open and gates SIM-293.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

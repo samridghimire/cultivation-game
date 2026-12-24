@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-23 13:10
+- 10 landed since 07:10 (GFX-484, C-551, C-552, WU-790, SIM-285, SIM-286, SIM-284, C-546, WU-792, SIM-287). Reviewer last
+  at 206d2f4f (wired SIM-281's all-dry line). Claimed at run time: WU-789 (two claim branches), GFX-485.
+- Planner shots: WU-790's fixes are not in the real screens (season rows all hourglass; crafting long source block still
+  there) -> WU-793 (test through GameState, not hand-made dicts). Azure's upper third a pale wash -> GFX-487. Clearing
+  stumps orange -> GFX-486. Map chip on ridge plate + reviewer's row_kind note -> WU-794.
+- SIM-286's question decided as a small planner default (DESIGN.md): Pedlar Feng sells the Iron Sword -> SIM-288.
+  Baseline: Foundation year foes are 385/697 Fog-Antler Stag although every roamer pool caps it at qi_refining -> SIM-292
+  (find the path). Beast Ridge acted x358 in 3 years -> SIM-289; C-553/C-554 fill seasons at the two sect mountains.
+- QA-307 (the fresh-explore measurement) is still open and gates SIM-293.
+
 ## Planner 2026-12-23 07:10
 - 13 landed since 01:10 (WU-784, WU-783, WU-785, QA-305, SIM-278, SIM-283, WU-787, SIM-282, WU-788, WU-786, C-545,
   SIM-281, SIM-279). Reviewer last at 1ffb8dcb (fixed explore short forms). Claimed at run time: GFX-484 (05:50).
