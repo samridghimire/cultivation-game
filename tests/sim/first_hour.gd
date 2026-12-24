@@ -110,6 +110,8 @@ static var chat_teacher := false
 ## (only when the fight is rated 40%+, SEASON-024), enter the festival contest, sell a wanted good held), then walks home.
 ## simulate_curious_years.gd's --season-tasks turns it on (part of the memo key). season_task_log counts what was done.
 static var season_tasks := false
+## SIM-295: how many times the hints player worked the season tasks from a card line.
+static var season_why_hint_trips := 0
 ## SECT-041: when on, each sim month records, per rank-0 mission the member's sect lists, why it was not taken that month
 ## (cooldown, loss_cooldown, items, realm, away, flag, odds, other) or that it was taken. Read by sect_year.gd --mission-report.
 static var mission_report_on := false
@@ -4509,6 +4511,22 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				if Techniques.knows_kind(c, gs.data, "body"):
 					return "treasury"
 		return "armor" if String(c.equipment.get("armor", "")) != armor_before else ""
+	if line.begins_with("Your Creation Artifact "):
+		# SIM-295: "holds N life ... Recharge it for N spirit stones" / "is empty": recharge when the purse covers it, else sell loot here and try again.
+		if c.artifact_lives < 0:
+			return ""
+		if CreationArtifact.check_recharge(c, gs.data) == "" and c.item_count("spirit_stone") < CreationArtifact.recharge_cost(c, gs.data):
+			_sell_loot_here(gs, c, gs.current_region)
+		if CreationArtifact.check_recharge(c, gs.data) == "" and c.item_count("spirit_stone") >= CreationArtifact.recharge_cost(c, gs.data):
+			gs.recharge_artifact()
+			done["recharges"] = int(done.get("recharges", 0)) + 1
+			return "recharge"
+		return ""
+	if (line.contains(" task here: ") or line.contains(" tasks ") and line.contains("/")) and not line.begins_with("Goal: "):
+		# SIM-295: "<Season> task here: ..." / "<Season> tasks N/N: ...": the player works the open season tasks the elder's board names (travel, fish, hunt, sell to the buyer), then walks home.
+		season_why_hint_trips += 1
+		_season_task_month(gs, c)
+		return "season_task" if _day(gs) > day_before else ""
 	if line.begins_with("Before Foundation: "):
 		# SIM-225: the armour line (SIM-201/SIM-223). "buy" -> sell loot and shop; "save for ... short N; <step>" -> take the earning
 		# step the line names (errands / gathering / fishing / a sect mission), then buy when the purse now reaches.
