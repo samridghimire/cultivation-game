@@ -13,6 +13,19 @@ static func visit_flag(npc_id: String) -> String:
 	return "letter_visit_" + npc_id
 
 
+## SIM-300: the day the invitation arrived (absent on older saves).
+static func visit_day_flag(npc_id: String) -> String:
+	return "letter_visit_day_" + npc_id
+
+
+## SIM-300: true while a letter's invitation is fresh enough for Guidance to name it. A flag with no day (older save) is
+## not fresh, but take_visit_bonus still pays it.
+static func visit_fresh(npc_id: String, data: GameData, flags: Dictionary, today: int) -> bool:
+	if not flags.has(visit_flag(npc_id)) or not flags.has(visit_day_flag(npc_id)):
+		return false
+	return today - int(flags[visit_day_flag(npc_id)]) <= int(rules(data).get("visit_days", 60))
+
+
 ## The living NPC the player knows best who is not family and likes them enough
 ## to write (ties: lowest id, so the result is stable). "" when nobody does.
 static func writer(c: CharacterData, npcs: Dictionary, favor: Dictionary, data: GameData) -> String:
@@ -158,6 +171,7 @@ static func _write(c: CharacterData, npcs: Dictionary, favor: Dictionary, data: 
 			notes.append("%s warms to you" % npc.name)
 		if kind.get("visit", false):
 			flags[visit_flag(id)] = true
+			flags[visit_day_flag(id)] = _today(c, today)  # SIM-300: a new letter resets the invitation's window
 		var deal: Dictionary = kind.get("deal", {})
 		if not deal.is_empty():
 			var deal_region := Npcs.region_of(npc, data)
@@ -278,6 +292,7 @@ static func take_visit_bonus(npc_id: String, data: GameData, flags: Dictionary) 
 	if not flags.has(visit_flag(npc_id)):
 		return 0
 	flags.erase(visit_flag(npc_id))
+	flags.erase(visit_day_flag(npc_id))
 	return int(rules(data).get("visit_favor", 0))
 
 
@@ -330,6 +345,9 @@ static func validate(data: GameData) -> PackedStringArray:
 		errors.append("family.json letters.family_chance must be 0..1")
 	if int(r.get("visit_favor", 0)) < 0 or int(r.get("max_kept", 1)) < 1:
 		errors.append("family.json letters.visit_favor must be >= 0 and max_kept >= 1")
+	var visit_days := int(r.get("visit_days", 60))
+	if visit_days < 7 or visit_days > 365:
+		errors.append("family.json letters.visit_days must be 7..365")
 	if not (r.get("kinds") is Array) or r["kinds"].is_empty():
 		errors.append("family.json letters.kinds must be a non-empty list")
 		return errors

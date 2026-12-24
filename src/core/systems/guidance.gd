@@ -4024,7 +4024,12 @@ static func home_call_hint(c: CharacterData, data: GameData, people: Dictionary,
 		for key: String in ids:
 			if not key.begins_with("letter_visit_") or not bool(flags[key]):
 				continue
-			var npc: CharacterData = people.get(key.substr("letter_visit_".length()))
+			if key.begins_with("letter_visit_day_"):
+				continue
+			var npc_id := key.substr("letter_visit_".length())
+			if not Letters.visit_fresh(npc_id, data, flags, today):  # SIM-300
+				continue
+			var npc: CharacterData = people.get(npc_id)
 			if npc != null and npc.alive and Npcs.region_of(npc, data) == SeasonTasks.REGION:
 				reasons.append("%s invited you to visit" % npc.name)
 				break

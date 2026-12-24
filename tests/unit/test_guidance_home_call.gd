@@ -503,3 +503,67 @@ func test_far_season_bullet_obeys_gate() -> void:
 	var hints := Guidance.hints(c, gs.data, 1.0, 12, gs.npcs, gs.world_flags, "azure_peak", early, gs.npc_favor)
 	for h: String in hints:
 		assert_false(h.begins_with("Season task for Qingshi"), "no far bullet early: %s" % h)
+
+
+## SIM-300: a letter's invitation is named for `letters.visit_days`, then lapses; the chat bonus still pays.
+func _qingshi_person(gs: Node) -> String:
+	var ids: Array = gs.npcs.keys()
+	ids.sort()
+	for id: String in ids:
+		var npc: CharacterData = gs.npcs[id]
+		if npc.alive and Npcs.region_of(npc, gs.data) == SeasonTasks.REGION:
+			return id
+	return ""
+
+
+func test_invitation_lapses_after_visit_days() -> void:
+	var c := _start()
+	var gs := _gs()
+	var away := _away(c, gs.data)
+	var id := _qingshi_person(gs)
+	assert_true(id != "", "a living Qingshi person exists")
+	var day := _day_with_left(40)
+	var flags := {Letters.visit_flag(id): true, Letters.visit_day_flag(id): day}
+	var name: String = (gs.npcs[id] as CharacterData).name
+	var line := Guidance.home_call_hint(c, gs.data, gs.npcs, flags, away, day + 1)
+	assert_true(line.contains("%s invited you to visit" % name), "fresh invite shows: " + line)
+	var days := int(gs.data.family["letters"]["visit_days"])
+	line = Guidance.home_call_hint(c, gs.data, gs.npcs, flags, away, day + days + 1)
+	assert_false(line.contains("invited you"), "lapsed: " + line)
+	# A new letter resets the window.
+	flags[Letters.visit_day_flag(id)] = day + days
+	line = Guidance.home_call_hint(c, gs.data, gs.npcs, flags, away, day + days + 1)
+	assert_true(line.contains("invited you"), "reset: " + line)
+
+
+func test_legacy_invitation_is_hidden_but_still_pays() -> void:
+	var c := _start()
+	var gs := _gs()
+	var away := _away(c, gs.data)
+	var id := _qingshi_person(gs)
+	var day := _day_with_left(40)
+	var flags := {Letters.visit_flag(id): true}
+	var line := Guidance.home_call_hint(c, gs.data, gs.npcs, flags, away, day)
+	assert_false(line.contains("invited you"), "legacy flag not named: " + line)
+	assert_eq(Letters.take_visit_bonus(id, gs.data, flags), int(gs.data.family["letters"]["visit_favor"]))
+	assert_false(flags.has(Letters.visit_day_flag(id)))
+
+
+func test_new_invitation_records_the_day_and_visit_days_is_validated() -> void:
+	var d := GameData.load_from_dir()
+	d.family["letters"]["monthly_chance"] = 1.0
+	d.family["letters"]["kinds"] = [d.family["letters"]["kinds"][2]]
+	var flags := {}
+	Letters.monthly(new_character(), {"friend": _friend_npc()}, {"friend": 50}, d, seeded_rng(), flags, 123)
+	assert_eq(int(flags.get("letter_visit_day_friend", -1)), 123)
+	d.family["letters"]["visit_days"] = 3
+	assert_true(Letters.validate(d).size() >= 1)
+	d.family["letters"]["visit_days"] = 400
+	assert_true(Letters.validate(d).size() >= 1)
+
+
+func _friend_npc() -> CharacterData:
+	var n := CharacterData.new()
+	n.name = "Friend"
+	n.alive = true
+	return n
