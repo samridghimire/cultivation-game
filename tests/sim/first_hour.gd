@@ -2937,7 +2937,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# SIM-307: a named courtship line is a life event a player takes the week it shows (walk to them, court or propose).
 		if acted == "" and c.alive and c.injuries.is_empty():
 			for line: String in steps:
-				if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("You could try for a child with "):
+				if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("Get to know ") or line.begins_with("You could try for a child with "):
 					acted = _act_on_hint(gs, c, done, line, day)
 					if acted != "":
 						acted_line = line
@@ -3189,8 +3189,9 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 			if aided != "":
 				return aided
 			continue
-		if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Year-end gathering: attend") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Sit with ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
+		if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("Get to know ") or line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Year-end gathering: attend") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Sit with ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
 			var did := _act_on_hint(gs, c, done, line, day)
+			if line.begins_with("Get to know "): print("  [SIM-313] day %d: %s -> %s" % [day, line, did])
 			if friend_debug:
 				print("  [SIM-058] day %d: %s -> %s" % [day, line.substr(0, 90), did if did != "" else "no action"])
 			if did != "":
@@ -4226,6 +4227,25 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				return ""
 			gs.try_for_child(sid)
 			return "child_try"
+		return ""
+	if line.begins_with("Get to know "):
+		# SIM-313: chat with the named candidate (and lend a hand), walking only when they are a short trip away.
+		for id: String in gs.npcs:
+			var npc: CharacterData = gs.npcs[id]
+			if not line.begins_with("Get to know %s" % npc.name):
+				continue
+			var home := Npcs.region_of(npc, gs.data)
+			if home != "" and gs.current_region != home:
+				if Guidance.route_days(c, gs.data, gs.current_region, home) > 3:
+					return ""
+				_walk_to(gs, c, home)
+			if gs.current_region != home or not c.alive:
+				return ""
+			var favor_before := int(gs.npc_favor.get(id, 0))
+			gs.chat(id)
+			if c.alive:
+				gs.lend_a_hand(id)
+			return "get_to_know" if int(gs.npc_favor.get(id, 0)) > favor_before else ""
 		return ""
 	if line.begins_with("Court ") or line.begins_with("Propose to "):
 		# SIM-307: walk to the named person (the line names a region when they are away), then court or propose.

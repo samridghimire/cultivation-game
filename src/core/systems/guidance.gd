@@ -1835,7 +1835,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 				out.append(next_teacher)
 	var court_line := ""
 	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people, region_id, favor)]:
-		if hint.begins_with("Court ") or hint.begins_with("Propose to ") or hint.begins_with("You could try for a child"):
+		if hint.begins_with("Court ") or hint.begins_with("Propose to ") or hint.begins_with("Get to know ") or hint.begins_with("You could try for a child"):
 			court_line = hint  # SIM-307: inserted last, as a card line (2nd), so no later insert pushes it off
 		elif hint != "":
 			out.append(hint)
@@ -8035,14 +8035,50 @@ static func _courtship_hint(c: CharacterData, data: GameData, people: Dictionary
 			best_court = id
 	var id := best_propose if best_propose != "" else best_court
 	if id == "":
-		return ""
+		return _candidate_hint(c, data, people, region_id, favor)
 	var npc2: CharacterData = people[id]
 	var home := Npcs.region_of(npc2, data)
 	var where := "" if home == region_id or home == "" else " in %s" % Exploration.region_name(data, home)
 	var f2 := int(favor.get(id, 0))
 	if best_propose != "":
-		return "Propose to %s%s: favor %d, they would accept you as your %s." % [npc2.name, where, f2, Family.rank_name(data, c.gender, best_rank).to_lower()]
+		return "Propose to %s%s: favor %d, they would become your %s." % [npc2.name, where, f2, Family.rank_name(data, c.gender, best_rank).to_lower()]
 	return "Court %s%s: favor %d, %d more opens a proposal." % [npc2.name, where, f2, maxi(0, propose_min - f2)]
+
+
+## SIM-313: nobody is courtable yet, so name the best candidate to get to know: a living, unmarried person `c` could court
+## (Family.check_partner) aged `eligible_npcs` age_min..age_max, preferring `region_id`, then favor, then the closest age. "" when none.
+static func _candidate_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String, favor: Dictionary) -> String:
+	var rules: Dictionary = data.family.get("eligible_npcs", {})
+	var age_min := int(rules.get("age_min", 17))
+	var age_max := int(rules.get("age_max", 30))
+	if c.age_years() < age_min:
+		return ""
+	var court_min := int(data.family.get("courtship", {}).get("min_favor", 20))
+	var best := ""
+	var best_key: Array = []
+	for id: String in people:
+		var npc: CharacterData = people[id]
+		var age := npc.age_years()
+		if npc == null or age < age_min or age > age_max or Family.check_partner(c, npc, data, people) != "":
+			continue
+		var here := 0 if Npcs.region_of(npc, data) == region_id else 1
+		var key: Array = [here, -int(favor.get(id, 0)), absi(age - c.age_years()), id]
+		if best == "" or _key_less(key, best_key):
+			best = id
+			best_key = key
+	if best == "":
+		return ""
+	var pick: CharacterData = people[best]
+	var home := Npcs.region_of(pick, data)
+	var where := "" if home == region_id or home == "" else " in %s" % Exploration.region_name(data, home)
+	return "Get to know %s%s: favor %d, courting opens at %d (chat, gifts, a hand)." % [pick.name, where, int(favor.get(best, 0)), court_min]
+
+
+static func _key_less(a: Array, b: Array) -> bool:
+	for i in a.size():
+		if a[i] != b[i]:
+			return a[i] < b[i]
+	return false
 
 
 ## The cheapest combat-technique manual `c` could learn (GUIDE-019), or {} when

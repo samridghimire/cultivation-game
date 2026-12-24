@@ -10809,7 +10809,12 @@ func test_court_and_propose_lines_name_the_person() -> void:
 	assert_true(_has(lines, "Propose to Test %s: favor 65" % pick), "propose line")
 	favor[pick] = 5
 	lines = Guidance.hints(c, d, 1.0, 40, gs_people, {}, region, 0, favor)
-	assert_true(_has(lines, "court them"), "generic line when nobody is courtable")
+	assert_true(_has(lines, "Get to know Test "), "candidate line when nobody is courtable yet")
+	assert_true(_has(lines, "Propose to Test %s" % pick) == false)
+	favor[pick] = 25
+	lines = Guidance.hints(c, d, 1.0, 40, gs_people, {}, region, 0, favor)
+	assert_false(_has(lines, "Get to know"), "a courtable person replaces the candidate line")
+	assert_false(_has(lines, "they would accept"))
 
 
 ## SIM-312: rank goal met, contest pending: the card still names a board mission.
@@ -10841,3 +10846,29 @@ func test_contest_wait_mission_hint_names_mission_and_goal() -> void:
 	c.sect["contribution"] = 0
 	assert_eq(Guidance.contest_wait_mission_hint(c, d, {}, "", c.age_days), "")
 	assert_eq(Guidance.contest_wait_mission_hint(new_character(), d, {}, "", 100), "")
+
+
+## SIM-313: the candidate line names an unmarried person of the right gender and age, with favor; none for a child or a married player.
+func test_get_to_know_candidate() -> void:
+	var d := data()
+	var c := new_character()
+	c.gender = "male"
+	c.age_days = 18 * Calendar.DAYS_PER_YEAR
+	var people: Dictionary = {}
+	for id: String in d.npcs:
+		var n := new_character()
+		n.id = id
+		n.name = "Test " + id
+		n.gender = "female"
+		n.age_days = 22 * Calendar.DAYS_PER_YEAR
+		people[id] = n
+	var line := Guidance._candidate_hint(c, d, people, "", {})
+	assert_true(line.begins_with("Get to know Test "), line)
+	assert_true(line.contains("favor 0, courting opens at 20"), line)
+	assert_true(line.length() <= 110 + 20, line)
+	c.age_days = 12 * Calendar.DAYS_PER_YEAR
+	assert_eq(Guidance._candidate_hint(c, d, people, "", {}), "")
+	c.age_days = 18 * Calendar.DAYS_PER_YEAR
+	for id: String in people:
+		(people[id] as CharacterData).gender = "male"
+	assert_eq(Guidance._candidate_hint(c, d, people, "", {}), "", "no partner of the right gender")
