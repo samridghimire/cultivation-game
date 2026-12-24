@@ -1,7 +1,40 @@
 # Changelog archive
 
-Entries before 2026-11-26, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-11-27, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-11-26 [SECT-053] Trial preparation suggests a meal only when you have or can buy one, and reminds you weekly instead of every day.
+- 2026-11-26 [WU-633] The Sect page shows your outer contest record next to the inner one.
+- 2026-11-26 [GUIDE-293] Friends' news shows in the journal with how many days are left to congratulate them.
+- 2026-11-26 [GFX-261] The inner-sect contest gets its own gold-trimmed stage at the hall, watched by elders.
+- 2026-11-26 [SIM-036] Balance tooling: Xiao Ling begins Qi Refining within the first year in every measured run; no change.
+- 2026-11-26 [C-425] Village friends thank you for your congratulations in their own words.
+- 2026-11-26 [GFX-262] When a friend breaks through nearby, a column of light rises over them.
+- 2026-11-26 [FOLK-052] Meditate beside a cultivating friend: a week of shared cultivation for a little more qi and their favor.
+- 2026-11-26 [SECT-052] Outer and inner sect contests keep separate records.
+- 2026-11-26 [FOLK-051] Friends' news expires cleanly and a liked gift no longer pushes favor past its cap.
+- 2026-11-26 [WU-632] The breakthrough window fits the screen at 1280x720 with its stage centred.
+- 2026-11-26 [C-419] Village friends say their own line when you break through or marry.
+- 2026-11-26 [C-412] Four more friends teach you a home dish (Marsh Catfish Pot, Pine-Smoked Cloud Trout, Merchant's Fried Moon Cake, Highland Thyme Tisane).
+- 2026-11-26 [SECT-049] Contest messages are chosen by reason codes, so rewording one no longer changes the Sect page line.
+- 2026-11-26 [WU-630] The sect trial card lists what to prepare (the main gap, armor, a meal) with the same Prepare tag as the Sect page.
+- 2026-11-26 [SIM-035] The second sect rank, measured over two years: nobody reaches it, so no inner contest yet (a pacing question for the owner).
+- 2026-11-26 [WU-629] A friend's own news shows its own star bubble, and congratulating them opens a face-to-face card.
+- 2026-11-26 [GFX-260] The new-realm card shows you risen in a column of light; a failed breakthrough gets its own card.
+- 2026-11-26 [SECT-051] Long before a sect trial opens, a hint and the Sect page tell you how to prepare for it.
+- 2026-11-26 [FOLK-050] Friends cultivate on their own: when one begins Qi Refining or breaks through, you hear about it and can congratulate them.
+- 2026-11-26 [C-421] Village friends react in their own words to joining a demonic sect, promotions there and contest wins.
+- 2026-11-26 [GFX-258] The breakthrough window is staged: you meditate under a night sky, and the attempt ends in a flash of success or a burst of failure.
+- 2026-11-26 [WU-627] The Sect page shows your contest record: best round and how many times you were champion.
+- 2026-11-26 [SECT-045] Inner and core disciples get their own yearly contest with stronger foes and bigger prizes.
+- 2026-11-26 [GFX-256] Winning the whole sect contest ends on a champion's card: you alone on the platform, the crowd cheering.
+- 2026-11-26 [GUIDE-292] A rogue hears about an open lecture early enough to reach it (first lecture by about day 103, not 174).
+- 2026-11-26 [GFX-257] The Sect page's goals use real tick boxes.
+- 2026-11-26 [WU-624] Trial cards show what you learned from each lost try and how much weaker the examiner fights.
+- 2026-11-26 [SECT-048] Your contest wins are recorded: a Sect Champion milestone and a line in your life's epilogue.
+- 2026-11-26 [SECT-047] Balance tooling: the rank-1 monthly duty is measured; the hints player now meets it.
+- 2026-11-26 [WU-626] The HUD goal row shows the whole goal instead of cutting it off.
+- 2026-11-26 [WU-625] Fisher Pei now fishes at the Village Pond Jetty, and villagers' name labels no longer cover other people.
+- 2026-11-26 [SECT-046] Losing a promotion trial teaches you the examiner's forms: they fight weaker at your next try.
 - 2026-11-25 [WU-622] The Sect page shows when this month's duty is met and why each locked mission is not ready yet.
 - 2026-11-25 [WU-618] The Sect page lists what your next rank asks of you, ticked off as you go.
 - 2026-11-25 [GFX-255] The contest stage stands where you can see it, beside the hall and clear of labels.

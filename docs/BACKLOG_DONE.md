@@ -6,6 +6,19 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-24 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-289 | systems | `quiet_stretches --trace-explore`: Beast Ridge 344 new / 28 dry in 3 years (92% new); the line is honest, no change. |
+| GFX-487 | world-ui | Azure upper third: cloud-sea fade thinned (`map.high.cloud_sea`), pines on the plateau, court crags, Beast Ridge its own stacked rocks. Planner shot 19:10: still copied rocks, no den -> GFX-488. |
+| SIM-288 | systems | Pedlar Feng sells the Iron Sword; `starter_gear_hint` serves sect members (<= 0.75 x stones, <= 80). first_gear 3 -> 5/10 (asked 7) -> C-555; baseline not refreshed -> QA-309. |
+| SIM-292 | systems | All 386 stag fights came from the drive_off_fog_antler_stag mission; its max_realm -> qi_refining (>95% fights 690 -> 316). Three more QR-foe missions reach Foundation -> SIM-294; baseline -> QA-309. |
+| WU-793 | world-ui | Season rows get their kind (from SeasonTasks.list); All sources block stays closed. Planner shots 19:10 read right. |
+| WU-789 | world-ui | `HUD.covered_places` + test_hud_clear_places; six top-right places moved clear of Next steps. Live panel rects -> WU-795. |
+| QA-297 | qa | screenshot_regions posts each region's own arrival line; staged family fits a 40-year-old. first_hour --region path -> WU-797. |
+| GFX-485 | world-ui | `map.high.court_crags`; ridge rocks halved, more ledges and pines. Planner shot 19:10: court still flat, no height -> GFX-489. |
+| SIM-287 | systems | Hints sim acts on the Qingshi invite, 'Learn X at Y' and 'Travel to R: safe' lines. Game fix: a named villager's letter invitation is now paid on start_dialogue (it could never be redeemed). Last unactionable rows -> SIM-291. |
+| C-546 | content | Ten rumors point at the Core happenings (one per C-544 encounter), quiet once met. |
+| WU-792 | world-ui | Explore card says 'Quiet here for now: come back in about N days' while a place rests (`Exploration.dry_days_left/resting_line`); --explore-resting shot opened. |
+| SIM-284 | systems | Hint/goal '(Nd)' uses `Exploration.travel_days` (flying speed); a goal-text recursion fixed; baseline refreshed. |
+| SIM-286 | systems | Measurement (--gear-probe): 7/10 hints players live at Azure Peak from day ~27, out of the 2-day gear radius from Qingshi's smithy; Pedlar Feng's armour misses the 0.6 budget share. Planner default: the pedlar sells a sword -> SIM-288. |
 | SIM-285 | systems | Foundation goal names a teacher (`_next_teacher_pick`) before the shop manual. |
 | WU-790 | world-ui | Journal season rows by kind icon; crafting one clipped line per source. Planner shots 13:10: all three season rows wear the same hourglass and the long source block still shows -> WU-793. |
 | C-552 | content | Eight autumn/winter happenings at Herb Valley, Back Alleys, Ancient Cave and Fallen Immortal's Battlefield. |
