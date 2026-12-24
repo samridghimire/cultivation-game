@@ -3466,7 +3466,7 @@ static func panel_rects_for(view: Vector2) -> Dictionary:
 		"status": Rect2(16, 16, 340, 200),
 		"guide": Rect2(view.x - 356.0, 16, 340, 190),
 		"log": Rect2(16, view.y - 120.0, 400, 104),
-		"key_bar": Rect2(view.x - 640.0, view.y - 34.0, 624, 26),
+		"key_bar": Rect2(view.x - 720.0, view.y - 36.0, 704, 28),  # WU-795: the live bar is 701x28 at (view.x-717, view.y-36)
 	}
 
 
