@@ -339,6 +339,7 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 			rec["stage"] = pc.stage
 			qi_mark[1] = pc.qi
 			qi_months[m] = rec
+		var injury_weeks := {}  # SIM-310: week index -> injury row
 		var late_days := {}  # SIM-293: raw activity -> days, months 9-12
 		var on_late := func(n: int) -> void:
 			if not args_late_year or gs.player == null or int(log["day0"]) < 0:
@@ -347,6 +348,11 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 			if rel_day > (window_lo - 1) * 30 and rel_day <= window_hi * 30:
 				var raw_a := String(FirstHour._activity_of(get_stack()))
 				late_days[raw_a] = int(late_days.get(raw_a, 0)) + n
+				# SIM-310: per-week injury column (ids, days to heal, heal source, stones, route days to the named healer).
+				var wk: int = (rel_day - 1) / 7
+				if not gs.player.injuries.is_empty() and not injury_weeks.has(wk):
+					var src := Guidance.heal_source(gs.player, gs.data, gs.current_region, gs.world_flags)
+					injury_weeks[wk] = "    inj day %d (%s): %s, heals in %d d, stones %d, source: %s" % [rel_day, gs.current_region, ",".join(gs.player.injuries.keys()), Injuries.days_to_heal(gs.player), gs.player.item_count("spirit_stone"), src if src != "" else "-"]
 		clock.days_advanced.connect(on_trace)
 		clock.days_advanced.connect(on_trace_qi)
 		clock.days_advanced.connect(on_late)
@@ -365,6 +371,8 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 			for d: int in log["new_days"]:
 				if d > (window_lo - 1) * 30 and d <= window_hi * 30:
 					late_new += 1
+			for wk_key: int in injury_weeks:
+				print(injury_weeks[wk_key])
 			print("  late year seed %d: %d new days in months %d-%d; days per action: %s" % [s, late_new, window_lo, window_hi, JSON.stringify(late_days)])
 		on_trace.call(0)
 		if args_trace_qi:

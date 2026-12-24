@@ -2975,6 +2975,16 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						acted_line = line
 						tries[line] = int(tries.get(line, 0)) + 1
 					break
+		# SIM-310: a cheap cure on the card is taken at once, as a player would (a 'Goal: ... meditate' line tops the card and
+		# the injury line two rows down waited 50+ days in seed 7 while a clinic 20 stones away treated it). A line that only says
+		# to rest changes nothing (meditating heals), so it keeps its place.
+		if acted == "" and c.alive and not c.injuries.is_empty():
+			for line: String in steps:
+				if line.begins_with("Treat your injuries") and not line.contains("rest or meditate") and int(tries.get(line, 0)) < HINT_MAX_TRIES:
+					acted = _act_on_hint(gs, c, done, line, day)
+					if acted != "":
+						acted_line = line
+					break
 		# SIM-263: a reader who sees "stories you haven't met yet" goes exploring, at most once a fortnight (it costs a day).
 		# SIM-308: a due sect duty line (first on the card) goes before the fortnightly stories trip.
 		var duty_first: bool = not steps.is_empty() and steps[0].begins_with("Your sect duty")
