@@ -3877,3 +3877,20 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     WU-782's map_sect shot and SIM-273's quiet_stretches/balance refresh. Sim-only changes (SIM-265/266/275) not re-run.
     GFX/WU renders not re-viewed by me.
   - Fixed/Filed: nothing.
+- 2026-12-23 (reviewer): reviewed 787876fb..1ffb8dcb (SIM-276, QA-304, SIM-274, C-549, SIM-277, WU-784, WU-783,
+  WU-785, QA-305, SIM-278, SIM-283, WU-787, SIM-282 (empty: no code change), WU-788; [PLAN]/[REVIEW] skipped). Main green.
+  No BACKLOG/CHANGELOG edits by workers (SIM-277 added a DESIGN.md open question, allowed); no new binary assets (WU-783
+  adds sprites.json regions of tracked Ninja Adventure icons); no SAVE_VERSION change.
+  - Checked: SIM-276's craft_batches caps by held/needed only for ingredients no local merchant sells, and the step-memo
+    reuse in hints() only applies when favor is empty (as SIM-270). SIM-274's near/far ranking keeps the nearer place on
+    ties (route order, strict >). SIM-283's main-method line is skipped when the sect offer line is shown and deduped.
+    SIM-278's `picked` dict is mutated from the lambda (reference type, works). WU-788's disabled box is a fresh
+    StyleBoxTexture (wood_box/duplicate), so the modulate does not leak into other states. WU-787's hidden stretches
+    flush the bank polylines (no line across a gap). WU-785's note is set per option on focus/hover; Leave clears it.
+  - Fixed: the explore short forms cut place names holding "'s" ("Far stories: Withered Bone Marsh's Corpse Lord's Altar
+    (5d)" became "Far stories: Corpse Lord (5d)"; the SIM-263 form did the same, even for an in-region place). Only the
+    other-region form now drops the region prefix, at the first "'s "; test added.
+  - Notes (not filed): SIM-274 now lets a neighbouring region with more unmet stories beat the current region (spec'd
+    ranking; QA-307 measures). SIM-278/SIM-283 show raw route days, not Exploration.travel_days (same as the rest of
+    Guidance). SIM-274/SIM-283 sims and balance checks were not run (QA-307 owns it); WU-784/WU-788 shots not rendered.
+  - Filed: nothing.
