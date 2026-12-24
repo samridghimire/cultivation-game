@@ -2,7 +2,7 @@ extends SceneTree
 ## WU-783: contact sheets of every item's icon (ItemIcon.for_id), 1280x800 pages, 48 px cells, the item name under each icon in 10 px text.
 ## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 --resolution 1280x800 \
 ##     -s res://tests/sim/screenshot_item_icons.gd
-## PNGs go to user://screenshots/items/sheet_<n>.png. `-- --fallback` lists only items with no icon_<item id> sprite (shared kind icons).
+## PNGs go to user://screenshots/items/sheet_<n>.png. `-- --kind=armor` keeps one equip slot (WU-800). `-- --fallback` lists only items with no icon_<item id> sprite (shared kind icons).
 
 const OUT_DIR := "user://screenshots/items"
 const COLS := 13
@@ -22,6 +22,12 @@ func _process(_d: float) -> bool:
 		ids.sort()
 		if OS.get_cmdline_user_args().has("--fallback"):
 			ids = ids.filter(func(id: String) -> bool: return Sprites.texture("icon_" + id) == null)
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--kind="):
+				var slot_kind := a.substr(7)
+				ids = ids.filter(func(id: String) -> bool:
+					var eq: Dictionary = data.items[id].get("equip", {})
+					return eq.get("slot", "") == slot_kind)
 		DirAccess.make_dir_recursive_absolute(OUT_DIR)
 		_build_page()
 	elif frames > 3 and (frames - 3) % 3 == 0:
