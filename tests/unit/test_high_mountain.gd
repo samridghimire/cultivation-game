@@ -282,3 +282,40 @@ func test_court_marks_are_seeded_gappy_and_inside_the_top() -> void:  # GFX-489
 	assert_true(a["flags"].size() < full, "gappy, not a full fill")
 	var region := {"id": "x", "map": {"size": [1600, 1000], "landmarks": [{"kind": "terrace", "pos": [100, 100], "size": [200, 100], "court": "yes"}]}}
 	assert_true(Scenery._validate_terrace("x", region["map"]["landmarks"][0]).size() > 0, "court must be a bool")
+
+
+func test_azure_plateau_clumps_clear_of_places_roads_and_spots() -> void:  # GFX-491
+	var data := GameData.load_from_dir()
+	var region: Dictionary = data.regions["azure_peak"]
+	var pines := Scenery.plateau_pines(region)
+	assert_true(pines.size() >= 6, "two clumps put at least 6 pines on the plateau, got %d" % pines.size())
+	assert_eq(pines.size(), Scenery.plateau_pines(region).size(), "deterministic")
+	var forbid: Array[Rect2] = []
+	for r: Array in region["map"]["paths"]:
+		forbid.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])))
+	for pl: Dictionary in region["places"] + region.get("abodes", []):
+		var sz := Vector2(float(pl["size"][0]), float(pl["size"][1]))
+		forbid.append(Rect2(Vector2(float(pl["pos"][0]), float(pl["pos"][1])) - sz / 2.0, sz))
+	forbid.append_array(Scenery.landmark_rects(region, false, true))
+	for s: Array in region["npc_spots"]:
+		forbid.append(Rect2(Vector2(float(s[0]), float(s[1])) - Vector2(20, 20), Vector2(40, 40)))
+	for p in pines:
+		var box := Rect2(p - Vector2(26, 8), Vector2(52, 16))
+		for f in forbid:
+			assert_false(f.intersects(box), "pine %s clear of %s" % [p, f])
+		assert_true(p.x > 250.0 and p.x < 950.0, "pine on the plateau")
+	assert_true(Scenery.validate(data).is_empty(), "shipped data validates")
+
+
+func test_plateau_clumps_validation_rejects_bad_values() -> void:  # GFX-491
+	var bounds := Rect2(24, 24, 1552, 952)
+	assert_eq(Scenery.plateau_clumps_error([{"x": 500, "y": 200, "n": 4}], bounds), "")
+	assert_true(Scenery.plateau_clumps_error([{"x": 500, "y": 200, "n": 2}], bounds) != "", "n too small")
+	assert_true(Scenery.plateau_clumps_error([{"x": 500, "y": 200, "n": 7}], bounds) != "", "n too big")
+	assert_true(Scenery.plateau_clumps_error([{"x": "a", "y": 200, "n": 4}], bounds) != "", "bad type")
+	assert_true(Scenery.plateau_clumps_error([{"x": 5, "y": 200, "n": 4}], bounds) != "", "off the map")
+	assert_true(Scenery.plateau_clumps_error("no", bounds) != "", "not a list")
+	var many: Array = []
+	for i in 5:
+		many.append({"x": 500, "y": 200, "n": 4})
+	assert_true(Scenery.plateau_clumps_error(many, bounds) != "", "too many")

@@ -2193,7 +2193,9 @@ static func _road_rect(path_rect: Rect2, along_x: bool, along: float, across: fl
 ## GFX-113: map.high (a sect on a mountain): rail (bool: a carved rail round the sect hall court), wisps (int 0-8 drifting cloud wisps)
 ## lean_pines (int 0-8 pines leaning out over the top cliffs), crags (GFX-123, int 0-8 rock outcrops) drifts (int 0-12 snow drift patches) and peak (GFX-205, bool: PeakDressing cliff faces, terraces, stairs, pine clusters and mist), cliff_blocks (GFX-379, int 0-8: the first N crags draw as pack cliff blocks), court_crags (GFX-485, int 0-8: that many extra crags stand along the back edge of the map.landmarks terraces, clear of places, paths and solid landmarks), cloud_sea (GFX-487, int 0-8 like the others but read as a strength: 0 = no pale cloud-sea fade below the clouds landmark, 8 = full, default 8; `_draw_clouds`),
 ## cliff_bands (GFX-489, list of up to 4 {x, y, w}: a short cliff face w px long (150-300), top-left at x, y, drawn like a terrace face; see `cliff_band_rects`).
-const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks", "court_crags", "cloud_sea", "cliff_bands"]
+const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks", "court_crags", "cloud_sea", "cliff_bands", "plateau_clumps"]
+## plateau_clumps (GFX-491, list of up to 4 {x, y, n}: n (3-6) pines scattered round x, y on open ground; see `plateau_pines`).
+const PLATEAU_CLUMP_MAX := 4
 const CLIFF_BAND_MAX := 4
 const CLIFF_BAND_FACE := 30.0
 const CLIFF_BAND_MIN_W := 150.0
@@ -2209,6 +2211,71 @@ static func cliff_band_rects(region: Dictionary) -> Array[Rect2]:
 	for b: Variant in high.get("cliff_bands", []):
 		if b is Dictionary and b.has("x") and b.has("y") and b.has("w"):
 			out.append(Rect2(float(b["x"]), float(b["y"]), float(b["w"]), CLIFF_BAND_FACE))
+	return out
+
+
+## GFX-491: why a `plateau_clumps` value is bad, "" when fine: a list of <= PLATEAU_CLUMP_MAX {x, y, n}, numeric, n 3-6, centre inside `bounds`.
+static func plateau_clumps_error(value: Variant, bounds: Rect2) -> String:
+	if not value is Array or (value as Array).size() > PLATEAU_CLUMP_MAX:
+		return "must be a list of at most %d clumps" % PLATEAU_CLUMP_MAX
+	for c: Variant in value:
+		if not c is Dictionary:
+			return "clumps must be {x, y, n} objects"
+		for k in ["x", "y", "n"]:
+			if not (c.get(k, null) is float or c.get(k, null) is int):
+				return "clump needs numeric x, y and n"
+		if int(c["n"]) < 3 or int(c["n"]) > 6:
+			return "clump n must be 3-6"
+		if not bounds.has_point(Vector2(float(c["x"]), float(c["y"]))):
+			return "clump must lie inside the map"
+	return ""
+
+
+## GFX-491: the pines of a region's `map.high.plateau_clumps`: [{pos: Vector2 (trunk foot)}], n per clump, seeded by region id,
+## scattered within 70 x 35 px of the clump centre; a pine whose 52x16 foot box meets a place, road, solid landmark, NPC spot or
+## another pine is dropped. Sorted back to front.
+static func plateau_pines(region: Dictionary) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var high: Variant = region.get("map", {}).get("high", null)
+	if not high is Dictionary or not high.get("plateau_clumps", []) is Array:
+		return out
+	var blocked: Array[Rect2] = []  # as blocked_rects, but a terrace is open ground to stand on (GFX-481)
+	for r in region.get("map", {}).get("paths", []):
+		blocked.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])).grow(PATH_CLEARANCE))
+	for p: Dictionary in region.get("places", []) + region.get("abodes", []):
+		var pos: Array = p.get("pos", [0, 0])
+		var sz: Array = p.get("size", [64, 64])
+		var psize := Vector2(float(sz[0]), float(sz[1]))
+		blocked.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - psize / 2.0, psize).grow(CLEARANCE))
+	for r in landmark_rects(region, false, true):
+		blocked.append(r.grow(CLEARANCE / 2.0))
+	for s in region.get("npc_spots", []):
+		blocked.append(Rect2(Vector2(float(s[0]), float(s[1])) - Vector2(40, 40), Vector2(80, 80)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(region.get("id", "")) + "|plateau_clumps")
+	for c: Variant in high.get("plateau_clumps", []):
+		if not (c is Dictionary and c.has("x") and c.has("y") and c.has("n")):
+			continue
+		var centre := Vector2(float(c["x"]), float(c["y"]))
+		var placed := 0
+		for i in 30:
+			if placed >= int(c["n"]):
+				break
+			var foot := centre + Vector2(rng.randf_range(-70.0, 70.0), rng.randf_range(-35.0, 35.0))
+			var box := Rect2(foot - Vector2(26.0, 8.0), Vector2(52.0, 16.0))
+			var ok := true
+			for b in blocked:
+				if b.intersects(box):
+					ok = false
+					break
+			for o in out:
+				if absf(o.x - foot.x) < 34.0 and absf(o.y - foot.y) < 14.0:
+					ok = false
+					break
+			if ok:
+				out.append(foot)
+				placed += 1
+	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
 	return out
 
 
@@ -2576,6 +2643,11 @@ static func validate(data: GameData) -> PackedStringArray:
 						var why := cliff_bands_error(high[key], Rect2(Vector2.ZERO, Vector2(float(bw[0]), float(bw[1]))).grow(-RELIEF_BORDER))
 						if why != "":
 							errors.append("Region '%s' map.high.cliff_bands %s" % [region["id"], why])
+					elif key == "plateau_clumps":
+						var pw: Variant = region["map"].get("size", [1600, 1000])
+						var pwhy := plateau_clumps_error(high[key], Rect2(Vector2.ZERO, Vector2(float(pw[0]), float(pw[1]))).grow(-RELIEF_BORDER))
+						if pwhy != "":
+							errors.append("Region '%s' map.high.plateau_clumps %s" % [region["id"], pwhy])
 					elif key == "rail" or key == "peak":
 						if not high[key] is bool:
 							errors.append("Region '%s' map.high.%s must be a bool" % [region["id"], key])

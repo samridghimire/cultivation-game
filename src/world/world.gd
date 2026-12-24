@@ -3227,7 +3227,7 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 ## a winter dusting of snow lies over the flags.
 func _draw_court_marks(top: Rect2, snowy: bool) -> void:
 	var marks := Scenery.court_marks(top, _terrace_gaps(), hash(str(_region.get("id", "")) + "|court"))
-	var flag := Color("a8aeb4") if not snowy else Color("c9d3dc")
+	var flag := Color("a8aeb4") if not snowy else Color("7d8a9b")  # GFX-491: cooler and darker in Winter so the flags read on pale snow
 	for f: Dictionary in marks["flags"]:
 		var fr: Rect2 = f["rect"]
 		draw_rect(fr, Scenery.terrace_flag_shade(flag, int(f["seed"])))
@@ -3247,7 +3247,7 @@ func _draw_court_marks(top: Rect2, snowy: bool) -> void:
 	if snowy:
 		for f: Dictionary in marks["flags"]:
 			var fr2: Rect2 = f["rect"]
-			draw_rect(Rect2(fr2.position.x + 3.0, fr2.position.y + 2.0, fr2.size.x * 0.5, 3.0), Color(0.95, 0.97, 1.0, 0.55))
+			draw_rect(Rect2(fr2.position.x + 3.0, fr2.position.y + 2.0, fr2.size.x * 0.5, 3.0), Color(0.95, 0.97, 1.0, 0.3))
 
 
 ## GFX-489: `map.high.cliff_bands`: short cliff faces that give open ground a level change.
@@ -3538,6 +3538,12 @@ func _draw_high_pines(map: Dictionary) -> void:
 		draw_set_transform(p["pos"], float(p["lean"]) * 0.28, Vector2.ONE)
 		_draw_tree_pine(Vector2.ZERO, 1.15, base, snowy)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for foot: Vector2 in Scenery.plateau_pines(_region):  # GFX-491: pine clumps on the open plateau (the snowy pack pine in Winter)
+		if pine_tex != null:
+			var csz := pine_tex.get_size() * float(Sprites.scale())
+			draw_texture_rect(pine_tex, Rect2(Vector2(foot.x - csz.x / 2.0, foot.y - csz.y), csz), false)
+		else:
+			_draw_tree_pine(foot, 1.15, base, snowy)
 
 
 ## GFX-079: a cloud-sea band: layered pale translucent bands with rounded puffs; static (it never moves).
