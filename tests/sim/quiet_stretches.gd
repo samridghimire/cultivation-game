@@ -205,11 +205,15 @@ func _print_breakdown() -> void:
 
 
 ## SIM-311: one line of the new-thing sources in reach now: unmet happenings within 3 route days, festivals running
-## in those regions, unread letters, missions offered. Rumours and great beasts are not tracked as state, so not listed.
+## in those regions, unread letters, missions offered. SIM-317: plus rumour leads (a rumour about an unclaimed inheritance or
+## an unentered secret realm, told in a region within 3 route days) and great beasts in reach (a pick for the player's realm
+## that is not yet slain); both are derived from existing data, no new state.
 static func _in_reach(gs: Node, clock: Node) -> String:
 	var pc: CharacterData = gs.player
 	var happenings := {}
 	var festivals: Array[String] = []
+	var leads := {}
+	var beasts: Array[String] = []
 	var season: String = Calendar.season_of(int(clock.total_days))
 	for rid: String in gs.data.regions:
 		var d: int = Guidance.route_days(pc, gs.data, gs.current_region, rid)
@@ -222,13 +226,22 @@ static func _in_reach(gs: Node, clock: Node) -> String:
 				var id := String(entry["encounter"].get("id", ""))
 				if id != "" and not pc.encounter_counts.has(id):
 					happenings[id] = true
+		for rum_id: String in Rumors.eligible(pc, gs.data, gs.world_flags, rid, int(clock.total_days)):
+			var rum: Dictionary = gs.data.rumors[rum_id]
+			if rum.has("about_inheritance") or rum.has("about_secret_realm"):
+				leads[rum_id] = true
+		var great := Wildlife.great_enemy_for(pc, gs.data, rid)
+		if great != "" and not pc.great_beasts.has(great):
+			beasts.append(great)
 		for inst: Dictionary in WorldEvents.active_in(gs.world_events, rid):
 			if WorldEvents.is_festival(gs.data, String(inst.get("id", ""))):
 				festivals.append(String(inst.get("id", "")))
 	var happen_ids: Array = happenings.keys()
 	happen_ids.sort()
 	var missions: Array[String] = Sects.available_missions(pc, gs.data, gs.world_flags)
-	return "happenings %d %s; festivals %d %s; letters %d; missions %d %s" % [happen_ids.size(), str(happen_ids.slice(0, 3)), festivals.size(), str(festivals.slice(0, 3)), pc.letters.size(), missions.size(), str(missions.slice(0, 3))]
+	var lead_ids: Array = leads.keys()
+	lead_ids.sort()
+	return "happenings %d %s; festivals %d %s; letters %d; missions %d %s; rumour leads %d %s; great beasts %d %s" % [happen_ids.size(), str(happen_ids.slice(0, 3)), festivals.size(), str(festivals.slice(0, 3)), pc.letters.size(), missions.size(), str(missions.slice(0, 3)), lead_ids.size(), str(lead_ids.slice(0, 3)), beasts.size(), str(beasts.slice(0, 3))]
 
 
 static func _median(values: Array) -> float:
