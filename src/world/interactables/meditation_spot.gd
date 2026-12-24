@@ -154,6 +154,9 @@ func draw_generated_art() -> bool:
 		draw_rect(Rect2(lamp + Vector2(-3, -4), Vector2(6, 8)), Color("e8742a"))
 		draw_rect(Rect2(lamp + Vector2(-3, -4), Vector2(6, 8)), Color("2b2118"), false, 1.0)
 		return true
+	if art_look == "cliff":  # GFX-502: a rock ledge over the cloud sea, not the pack's pink pillar
+		RidgeArt.cliff_seat(self, size / 2.0, color, winter)
+		return true
 	if art_look != "isle":
 		return false
 	PlaceArt.draw_isle(self, size, region_id, season, hash(display_name))
@@ -162,7 +165,7 @@ func draw_generated_art() -> bool:
 
 ## GFX-349c: the isle has no sprite at all (it must not fall back to the plain meditation stump).
 func sprite_keys() -> PackedStringArray:
-	return PackedStringArray() if art_look == "isle" or art_look == "room" else super.sprite_keys()
+	return PackedStringArray() if art_look == "isle" or art_look == "room" or art_look == "cliff" else super.sprite_keys()
 
 
 ## GFX-363: Mossy Clearing sits on a moss carpet, ringed by a few flowers and tufts (the back ones under the stone).

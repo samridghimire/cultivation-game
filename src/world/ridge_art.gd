@@ -7,6 +7,7 @@ const STONE := Color("9a9aa4")
 const STONE_LIGHT := Color("bcbcc6")
 const STONE_DARK := Color("5e5e6c")
 const OUTLINE := Color("2a2630")
+const SNOW := Color("eef3f8")
 const SLATE := Color("4a5282")
 const SLATE_DARK := Color("333a63")
 
@@ -87,7 +88,7 @@ static func split_rock(ci: CanvasItem, at: Vector2, snowy: bool = false) -> void
 
 ## GFX-430: a cave mouth in a hillside: two pack cliff blocks side by side (stone, never lime) with a dark arched opening and a
 ## lit lintel stone over it. `h` is half the place footprint; origin is the centre. Falls back to flat stone if the pack key is missing.
-static func cave_mouth(ci: CanvasItem, h: Vector2, tint: Color) -> void:
+static func cave_mouth(ci: CanvasItem, h: Vector2, tint: Color, snowy: bool = false) -> void:
 	var bottom := h.y * 0.9
 	PlaceArt.ellipse(ci, Vector2(0, bottom), Vector2(h.x * 0.95, h.y * 0.16), Color(0, 0, 0, 0.3))
 	var tex := Sprites.texture("cliff_block")
@@ -106,6 +107,11 @@ static func cave_mouth(ci: CanvasItem, h: Vector2, tint: Color) -> void:
 	ci.draw_polyline(arch, OUTLINE, 2.0)
 	var top_y := arch[arch.size() / 2].y
 	ci.draw_rect(Rect2(-bw * 0.2, top_y - 5.0, bw * 0.4, 3.0), STONE_LIGHT)  # lintel highlight
+	if snowy:  # GFX-502: a snow cap on the rock above the mouth and a drift at its foot
+		var top := bottom - bh
+		ci.draw_rect(Rect2(-bw / 2.0, top, bw, 5.0), SNOW)
+		ci.draw_rect(Rect2(-bw * 0.3, top + 5.0, bw * 0.6, 3.0), SNOW)
+		PlaceArt.ellipse(ci, Vector2(0, bottom - 1.0), Vector2(bw * 0.22, 3.0), SNOW)
 
 
 ## GFX-430: the cave opening polygon (a round-topped doorway, bottom on `bottom`) for a mouth `bw` wide in a block `bh` tall,
@@ -120,3 +126,20 @@ static func cave_mouth_arch(bw: float, bh: float, bottom: float) -> Array:
 		pts.append(Vector2(cos(a) * w, bottom - ht * 0.45 - sin(a) * ht * 0.55))
 	pts.append(Vector2(w, bottom))
 	return [pts]
+
+
+## GFX-502: a cliff-edge meditation seat: a pale rock ledge, a flat sitting stone and a few soft cloud ellipses below the lip
+## (drawn first, so the plate stays on top). `snowy` caps the ledge and the stone with snow.
+static func cliff_seat(ci: CanvasItem, h: Vector2, tint: Color, snowy: bool) -> void:
+	var rock := STONE.lerp(tint, 0.25)
+	var ledge := Rect2(-h.x * 0.95, -h.y * 0.35, h.x * 1.9, h.y * 0.85)
+	for i in 3:  # mist below the edge
+		var o := float(i - 1)
+		PlaceArt.ellipse(ci, Vector2(o * h.x * 0.55, h.y * 0.62 + absf(o) * 3.0), Vector2(h.x * 0.5, h.y * 0.2), Color(0.93, 0.96, 1.0, 0.5 - absf(o) * 0.1))
+	_block(ci, Rect2(ledge.position.x, ledge.position.y + ledge.size.y * 0.35, ledge.size.x, ledge.size.y * 0.65), rock.darkened(0.25))  # the cliff face
+	_block(ci, Rect2(ledge.position.x, ledge.position.y, ledge.size.x, ledge.size.y * 0.45), rock.lightened(0.08))  # the flat top
+	ci.draw_rect(Rect2(ledge.position.x, ledge.position.y, ledge.size.x, 3.0), SNOW if snowy else STONE_LIGHT)
+	var sit := Vector2(0, -h.y * 0.12)
+	PlaceArt.ellipse(ci, sit + Vector2(0, 3), Vector2(h.x * 0.42, h.y * 0.2), STONE_DARK)
+	PlaceArt.ellipse(ci, sit, Vector2(h.x * 0.42, h.y * 0.2), SNOW if snowy else STONE_LIGHT)
+	PlaceArt.ellipse(ci, sit + Vector2(0, -1), Vector2(h.x * 0.3, h.y * 0.12), (SNOW if snowy else STONE_LIGHT).lightened(0.1))

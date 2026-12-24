@@ -61,6 +61,8 @@ const PATH_CLEARANCE := 12.0
 const LANDMARK_KINDS: PackedStringArray = ["house", "field", "pond", "fence", "well", "wall", "cliff", "stream", "lantern", "pine", "stall", "jetty", "steps", "clouds", "terrace"]
 ## GFX-500: landmark `house_variant` 0..2 picks the pack house look (0 orange, 1 sand, 2 red tile); absent = by a hash of pos.
 const HOUSE_VARIANTS := 3
+## GFX-502: abode `look` values (regions.json abodes); absent = the pack hut.
+const ABODE_LOOKS: PackedStringArray = ["cave"]
 const SOLID_LANDMARKS: PackedStringArray = ["house", "well", "wall", "cliff", "lantern", "pine", "stall"]
 ## Crop-row colour of the field landmark by season (GFX-037); transparent while the furrows lie bare.
 const CROP_COLORS := {"Spring": "7fc04a", "Summer": "4f9a3a", "Autumn": "d9aa3a", "Winter": "00000000"}
@@ -2819,6 +2821,9 @@ static func _relief_fits(r: Rect2, bounds: Rect2, forbid: Array[Rect2], points: 
 static func validate(data: GameData) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	for region: Dictionary in data.regions.values():
+		for ab: Dictionary in region.get("abodes", []):  # GFX-502: abode `look`
+			if ab.has("look") and not ABODE_LOOKS.has(String(ab["look"])):
+				errors.append("Region '%s' abode '%s' look must be one of (%s)" % [region["id"], ab.get("id", ""), ", ".join(ABODE_LOOKS)])
 		if region.get("map", {}).has("yards") and not region["map"]["yards"] is bool:
 			errors.append("Region '%s' map.yards must be a bool" % region["id"])
 		var plaza: Variant = region.get("map", {}).get("plaza", null)

@@ -125,6 +125,18 @@ func _draw_art_overlay() -> void:
 		PlaceArt.waterfall_strip(self, size, winter)
 
 
+## GFX-502: an abode with `look: cave` (regions.json) is a cave mouth in rock, snow-capped in winter.
+func draw_generated_art() -> bool:
+	if art_look != "cave":
+		return false
+	RidgeArt.cave_mouth(self, size / 2.0, color, winter)
+	return true
+
+
+func sprite_keys() -> PackedStringArray:
+	return PackedStringArray() if art_look == "cave" else super()
+
+
 func _draw() -> void:
 	super._draw()
 	if is_owned():

@@ -1280,6 +1280,7 @@ func _build_abodes() -> void:
 		node.size = _vec(abode.get("size", [80, 60]))
 		node.color = Color(String(abode.get("color", "6f6a5a")))
 		node.art_kind = "abode"
+		node.art_look = String(abode.get("look", ""))  # GFX-502: "cave" draws a cave mouth in rock
 		node.region_id = String(_region.get("id", ""))  # GFX-497: region sprite variants (place_abode_<region>)
 		add_child(node)
 		move_child(node, player.get_index())

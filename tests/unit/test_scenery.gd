@@ -1649,3 +1649,24 @@ func test_house_variants() -> void:
 		if lm["kind"] == "house":
 			seen[Scenery.house_variant(lm)] = true
 	assert_true(seen.size() >= 3, "Qingshi houses show %d looks" % seen.size())
+
+
+## GFX-502: an abode `look` must be known; Azure Peak's grotto is a cave mouth and Frost Ledge's plate is lifted off the road.
+func test_abode_look_and_frost_ledge_plate() -> void:
+	var azure: Dictionary = data().regions["azure_peak"]
+	assert_eq(String(azure["abodes"][0].get("look", "")), "cave")
+	var bad: Dictionary = azure.duplicate(true)
+	bad["abodes"][0]["look"] = "treehouse"
+	var d := GameData.new()
+	d.regions = {"azure_peak": bad}
+	var found := false
+	for e in Scenery.validate(d):
+		if e.contains("abode") and e.contains("look"):
+			found = true
+	assert_true(found, "an unknown abode look is rejected")
+	for pl: Dictionary in azure["places"]:
+		if pl.get("display_name", "") == "Frost Ledge":
+			assert_true(pl.has("label_offset") and float(pl["label_offset"][1]) > 0.0, "plate lowered off the road onto the ice")
+			var plate := Rect2(Vector2(pl["pos"][0], pl["pos"][1]) + Vector2(pl["label_offset"][0], pl["label_offset"][1]) - Vector2(60, 10), Vector2(120, 20))
+			for path: Array in azure["map"]["paths"]:
+				assert_false(plate.intersects(Rect2(path[0], path[1], path[2], path[3])), "plate clear of road")
