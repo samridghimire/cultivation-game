@@ -3420,8 +3420,11 @@ static func _is_reach_goal_line(line: String) -> bool:
 ## SIM-139: the week plan for a card holding the realm goal line: {"friend": the first actionable friend line on the card or "",
 ## "med_days": days to meditate after acting on it (7 alone, at most 6 with a friend line)}.
 static func goal_week_plan(card: Array) -> Dictionary:
+	for line: String in card:  # SIM-302: a sit-together week IS the meditation (+10% qi, +2 favor): it comes before the 1-day tea or lend, which wait for the weeks the sit is on cooldown
+		if line.begins_with("Sit with ") or line.begins_with("Meditate beside "):
+			return {"friend": line, "med_days": 6}
 	for line: String in card:
-		for prefix: String in ["Sit with ", "Make a friend: lend ", "Become friends: lend ", "Grow closer", "Meditate beside ", "Congratulate ", "Write to "]:
+		for prefix: String in ["Make a friend: lend ", "Become friends: lend ", "Grow closer", "Congratulate ", "Write to "]:
 			if line.begins_with(prefix):
 				return {"friend": line, "med_days": 6}
 	return {"friend": "", "med_days": 7}
@@ -4583,8 +4586,15 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		var friend_line := String(plan["friend"])
 		if friend_line != "":
 			var friend_act := _act_on_hint(gs, c, done, friend_line, day)
+			if trace_friend_all:
+				print("  [goal week] day %d friend line [%s] -> [%s]" % [day, friend_line.substr(0, 60), friend_act])
 			if friend_act == "":
 				plan = {"friend": "", "med_days": 7}
+			elif friend_act == "friend_meditate":  # SIM-302: the week of sitting beside a friend still leaves the 1-day tea (its own cooldown) before the next week
+				for extra: String in card:
+					if extra.begins_with("Grow closer"):
+						_act_on_hint(gs, c, done, extra, gs.get_node("/root/GameClock").total_days)
+						break
 		var spent: int = gs.get_node("/root/GameClock").total_days - day_before
 		# QA-274: a friend act that took no day leaves the whole week to meditation (the cap of 6 only pays for a day the act spent).
 		var week_days: int = int(plan["med_days"]) if spent > 0 or friend_line == "" else 7
@@ -5133,7 +5143,19 @@ static func _trace_friend_all_week(gs: Node, c: CharacterData, day: int, acted: 
 		if line.contains("lend ") or line.begins_with("Become friends") or line.begins_with("Make a friend"):
 			lend_line = line.substr(0, 60)
 			break
-	print("  lend_check [%s] line [%s]" % [why, lend_line])
+	var sit_line := ""  # SIM-302: the sit-together line (+2 favor per 14 days, the only gain past the gift and lend caps) and whether the card showed it
+	for line: String in _next_steps(gs, c, day):
+		if line.begins_with("Sit with ") or line.begins_with("Meditate beside "):
+			sit_line = line.substr(0, 50)
+			break
+	var sit_raw := Guidance.friend_meditation_hint(c, gs.data, gs.npcs, gs.npc_favor, gs.world_flags, gs.current_region, day)
+	var sit_rank := -1
+	var ranked: Array = Guidance.hints(c, gs.data, gs.hint_density(), 12, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events)
+	for i in ranked.size():
+		if String(ranked[i]).begins_with("Meditate beside ") or String(ranked[i]).begins_with("Sit with "):
+			sit_rank = i
+	print("  sit raw [%s] ranked at %d of %d" % [sit_raw.substr(0, 50), sit_rank, ranked.size()])
+	print("  lend_check [%s] line [%s] sit [%s] block [%s] sits so far %d" % [why, lend_line, sit_line, Folk.meditation_block(c, gs.data, npc, int(gs.npc_favor[best]), gs.world_flags, gs.current_region, day).substr(0, 40) if npc != null else "?", int(friend_tally["meds"])])
 	print("  day %4d | %s favor %d tier %d | npc at %s, player at %s | rogue %s | acted %s (%s)" % [day, best, int(gs.npc_favor[best]), Folk.tier_index(gs.data, int(gs.npc_favor[best])), (npc.home_region if npc != null else "?"), String(gs.current_region), str(c.is_rogue()), acted if acted != "" else "(idle)", acted_line.substr(0, 50)])
 
 
