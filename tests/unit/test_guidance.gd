@@ -10181,7 +10181,7 @@ func test_sect_rank_goal_hint_names_the_missing_realm() -> void:
 	var d := data()
 	var c := _treasury_member("azure_cloud_sect", 1, 2500)
 	c.realm_index = 1
-	assert_eq(Guidance.sect_rank_goal_hint(c, d), "Sect: reach Foundation Establishment for Rank 2 (Core Disciple)")
+	assert_eq(Guidance.sect_rank_goal_hint(c, d), "", "SIM-304: contribution met, realm unmet: the realm goal covers it")
 
 
 ## SIM-173: with an outer contest 40 days away the SIM-133 training line speaks and the SIM-170 work line stays off the card.
@@ -10407,7 +10407,7 @@ func test_sect_rank_goal_hint_names_the_trial() -> void:
 	# a short realm keeps the old line, a rogue gets nothing
 	var short := _treasury_member("azure_cloud_sect", 1, 2000)
 	short.realm_index = 1
-	assert_eq(Guidance.sect_rank_goal_hint(short, d), "Sect: reach Foundation Establishment for Rank 2 (Core Disciple)")
+	assert_eq(Guidance.sect_rank_goal_hint(short, d), "", "SIM-304: realm unmet: the realm goal covers it")
 	assert_eq(Guidance.sect_rank_goal_hint(new_character(), d, {}, "azure_peak"), "")
 
 
@@ -10725,3 +10725,44 @@ func test_realm_unlock_goal_names_a_teacher() -> void:
 		if line.begins_with("Learn %s from " % data().techniques[tech_id].name):
 			c.techniques[tech_id] = {"level": 1, "xp": 0.0}
 	assert_true(Guidance.realm_unlock_goal(c, data(), {}, "qingshi_village", npcs, {}, 100) != line)
+
+
+## SIM-304: rank lines that wait on a realm say what to do now.
+func test_sect_rank_lines_wait_on_realm() -> void:
+	var d := data()
+	var c := new_character()
+	c.realm_index = 1
+	c.stage = 3
+	c.sect = {"id": "azure_cloud_sect", "rank": 1, "contribution": 100}
+	var line := Guidance.sect_rank_goal_hint(c, d)
+	assert_true(line.begins_with("Goal: Rank 2 (Core Disciple) in "), line)
+	assert_true(line.ends_with(", opens at Foundation Establishment"), line)
+	c.sect["contribution"] = 2000
+	assert_eq(Guidance.sect_rank_goal_hint(c, d), "", "contribution met, realm unmet: the realm goal covers it")
+	c.realm_index = 2
+	c.stage = 0
+	c.sect["contribution"] = 100
+	var met := Guidance.sect_rank_goal_hint(c, d)
+	assert_true(met.begins_with("Goal: Rank 2") and not met.contains("opens at"), "realm met: today's line: " + met)
+
+
+func test_sect_rank_realm_checklist_item_says_cultivate() -> void:  # SIM-304
+	var d := data()
+	var c := new_character()
+	c.realm_index = 1
+	c.stage = 3
+	c.sect = {"id": "azure_cloud_sect", "rank": 1, "contribution": 0}
+	var sect: SectDef = d.sects["azure_cloud_sect"]
+	var item: Dictionary = {}
+	for g: Dictionary in Guidance._rank_goals(c, d, sect):
+		if g["key"] == "realm":
+			item = g
+	assert_false(item.is_empty())
+	var text := String(item["text"])
+	assert_true(text.begins_with("Cultivate to Foundation Establishment"), text)
+	assert_true(text.ends_with(" for the Core Disciple trial"), text)
+	var days := Cultivation.days_to_next_stage(c, d)
+	if days > 0:
+		assert_true(text.contains("(~%d day" % days), text)
+	else:
+		assert_false(text.contains("~"), text)

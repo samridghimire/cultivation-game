@@ -3358,6 +3358,8 @@ static func sect_rank_goal_hint(c: CharacterData, data: GameData, flags: Diction
 	var have := int(c.sect["contribution"])
 	if need <= have:
 		# SIM-179: the contribution is there but something else gates the rank: say what.
+		if _rank_realm_gate(c, data, sect.ranks[rank + 1]) != "":
+			return ""  # SIM-304: the realm goal already covers it
 		var needs := Sects.rank_needs(c, data)
 		if Sects.next_by_contest(c, data):  # a contest rank has its own contest lines
 			return ""
@@ -3371,7 +3373,19 @@ static func sect_rank_goal_hint(c: CharacterData, data: GameData, flags: Diction
 	var line := "Goal: Rank %d (%s) in %s: %d/%d contribution" % [rank + 1, sect.rank_name(rank + 1), sect.name, have, need]
 	if rate > 0.0:
 		line += ", ~%s of missions" % Calendar.format_duration(ceili(float(need - have) / rate))
+	var gate := _rank_realm_gate(c, data, sect.ranks[rank + 1])
+	if gate != "":
+		line += ", opens at %s" % gate  # SIM-304: a realm the player lacks is named, not left to look doable
 	return line
+
+
+## SIM-304: the realm (or stage) label the next rank needs when the character has not reached it yet, else "".
+static func _rank_realm_gate(c: CharacterData, data: GameData, def: Dictionary) -> String:
+	var min_realm := data.realm_index_of(String(def.get("min_realm", "mortal")))
+	var min_stage := int(def.get("min_stage", 0))
+	if min_realm <= 0 or c.realm_index > min_realm or (c.realm_index == min_realm and c.stage >= min_stage):
+		return ""
+	return data.realms[min_realm].stage_label(min_stage) if min_stage > 0 else data.realms[min_realm].name
 
 
 ## SIM-189: "Sect: win the <rank> trial at the <Hall> (55 in 100)" for a member who holds the next rank's contribution
@@ -9463,7 +9477,10 @@ static func _rank_goals(c: CharacterData, data: GameData, sect: SectDef) -> Arra
 		var min_realm := data.realm_index_of(String(def.get("min_realm", "mortal")))
 		if String(def.get("trial", "")) != "" and min_realm > 0:
 			var label: String = data.realms[min_realm].stage_label(int(def.get("min_stage", 0))) if int(def.get("min_stage", 0)) > 0 else data.realms[min_realm].name
-			out.append({"key": "realm", "text": "Reach %s for the %s trial" % [label, sect.rank_name(rank + 1)], "done": c.realm_index > min_realm or (c.realm_index == min_realm and c.stage >= int(def.get("min_stage", 0)))})
+			var realm_done: bool = c.realm_index > min_realm or (c.realm_index == min_realm and c.stage >= int(def.get("min_stage", 0)))
+			var days := -1 if realm_done else Cultivation.days_to_next_stage(c, data)
+			var when := " (~%d day%s)" % [days, "" if days == 1 else "s"] if days > 0 else ""
+			out.append({"key": "realm", "text": "Cultivate to %s%s for the %s trial" % [label, when, sect.rank_name(rank + 1)], "done": realm_done})
 		var need := int(def.get("contribution", 0))
 		if need > 0:
 			out.append({"key": "contribution", "text": "Earn %d contribution for %s" % [need, sect.rank_name(rank + 1)], "done": int(c.sect.get("contribution", 0)) >= need})

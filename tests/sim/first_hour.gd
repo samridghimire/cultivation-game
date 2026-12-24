@@ -4798,7 +4798,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				print("CONTEST_TRACE result seed_day %d rounds_won %d champion_total %d" % [gs.get_node("/root/GameClock").total_days, LifeStats.get_stat(c, "contest_rounds_won") - won_before, LifeStats.get_stat(c, "contest_wins")])
 			return "contest"
 		return ""
-	if line.begins_with("Gather ") and line.contains(" more qi to reach the next stage") and c.alive:
+	if (line.begins_with("Gather ") and line.contains(" more qi to reach the next stage") or line.begins_with("Cultivate to ")) and c.alive:  # SIM-304
 		gs.cultivate(7, gs.hint_density())
 		return "meditate"
 	return "" if gs.get_node("/root/GameClock").total_days == day_before else "other"
