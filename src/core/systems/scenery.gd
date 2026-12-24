@@ -15,12 +15,12 @@ const DEFAULTS := {
 }
 const MAX_COUNT := 300
 ## map.decor.tree_kinds kinds (GFX-041); "round" is the village tree and the default.
-const TREE_KINDS: PackedStringArray = ["round", "pine", "willow", "dead", "bamboo"]
+const TREE_KINDS: PackedStringArray = ["round", "pine", "willow", "dead", "bamboo", "fir"]
 ## map.decor.clusters (clumps of 4-7 trees) upper bound, and a clump's radius.
 const MAX_CLUSTERS := 12
 const CLUSTER_RADIUS := 60.0
 ## Decor keys beyond DEFAULTS' counts and colours.
-const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "lush_dead", "rock_ring", "rock_bias", "rock_kinds", "grass_clump", "grass_tint", "grass_tint_autumn", "grass_tint_winter"]
+const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "floor_patches", "lush_dead", "rock_ring", "rock_bias", "rock_kinds", "grass_clump", "grass_tint", "grass_tint_autumn", "grass_tint_winter"]
 ## map.decor.undergrowth_kinds (GFX-144): weights for what grows under groves (filler kinds; logs always come on top).
 const UNDERGROWTH_KINDS: PackedStringArray = ["fern", "bush", "mushroom", "reed", "stone"]
 const DEFAULT_UNDERGROWTH := {"fern": 6.0, "bush": 4.0}
@@ -32,6 +32,8 @@ const GROVE_GAP := 40.0
 ## the tree budget and keep apart from groves and each other. Items carry "canopy": index and the "grove" keys, so the
 ## groves' undergrowth grows round them; the world draws one merged shadow per mass.
 const MAX_CANOPY_MASSES := 20
+## map.decor.floor_patches (GFX-492): 0..MAX_FLOOR_PATCHES moss and leaf-litter ground patches on a `litter` map.
+const MAX_FLOOR_PATCHES := 24
 const CANOPY_RADIUS := 85.0
 ## map.decor.rock_ring (GFX-400): rocks keep this many px clear of every place and path rect (opt-in; 0 = the usual clearance).
 const MAX_ROCK_RING := 120.0
@@ -976,6 +978,8 @@ const JETTY_REACH := 160.0
 const JETTY_OVERLAP := 8.0
 ## GFX-116: the shore end of a jetty stands this far outside the rim; the planks run from there out over the water toward the pond centre.
 const JETTY_SHORE := 4.0
+## GFX-492: a jetty reaches at most this fraction of the pond radius (was 1.5, which bridged the whole pond).
+const JETTY_REACH_FRAC := 1.0
 
 
 ## GFX-120: where the planks meet dry land (the end a fisher stands at), from a jetty_layout result.
@@ -1034,7 +1038,7 @@ static func jetty_layout(region: Dictionary, lm: Dictionary) -> Dictionary:
 	if vertical:
 		var x := clampf(pos.x, c.x - half.x * 0.8, c.x + half.x * 0.8)
 		var t := _pond_rim_t(c, half, pseed, x, true, delta.y >= 0.0)
-		long_side = minf(long_side, maxf(JETTY_MIN_LEN, half.y * t * 1.5))  # GFX-116: the water end stays inside a shallow pond
+		long_side = minf(long_side, maxf(JETTY_MIN_LEN, half.y * t * JETTY_REACH_FRAC))  # GFX-116: the water end stays inside a shallow pond
 		if delta.y >= 0.0:
 			var rim := c.y + half.y * t
 			rect = Rect2(x - short_side / 2.0, rim + JETTY_SHORE - long_side, short_side, long_side)
@@ -1044,7 +1048,7 @@ static func jetty_layout(region: Dictionary, lm: Dictionary) -> Dictionary:
 	else:
 		var y := clampf(pos.y, c.y - half.y * 0.8, c.y + half.y * 0.8)
 		var t2 := _pond_rim_t(c, half, pseed, y, false, delta.x >= 0.0)
-		long_side = minf(long_side, maxf(JETTY_MIN_LEN, half.x * t2 * 1.5))
+		long_side = minf(long_side, maxf(JETTY_MIN_LEN, half.x * t2 * JETTY_REACH_FRAC))
 		if delta.x >= 0.0:
 			var rim3 := c.x + half.x * t2
 			rect = Rect2(rim3 + JETTY_SHORE - long_side, y - short_side / 2.0, long_side, short_side)
@@ -1105,6 +1109,8 @@ static func shadow_width(kind: String, k: float) -> float:
 	match kind:
 		"pine":
 			return canopy * 0.6
+		"fir":
+			return canopy * 0.9
 		"bamboo":
 			return canopy * 0.45
 		_:
@@ -2723,6 +2729,9 @@ static func validate(data: GameData) -> PackedStringArray:
 			elif key == "edge_belt":
 				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 0 or int(decor[key]) > MAX_EDGE_BELT:
 					errors.append("Region '%s' map.decor.edge_belt must be 0-%d" % [region["id"], MAX_EDGE_BELT])
+			elif key == "floor_patches":
+				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 0 or int(decor[key]) > MAX_FLOOR_PATCHES:
+					errors.append("Region '%s' map.decor.floor_patches must be 0-%d" % [region["id"], MAX_FLOOR_PATCHES])
 			elif key == "canopy_masses":
 				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 0 or int(decor[key]) > MAX_CANOPY_MASSES:
 					errors.append("Region '%s' map.decor.canopy_masses must be 0-%d" % [region["id"], MAX_CANOPY_MASSES])
@@ -2814,7 +2823,7 @@ static func tree_look(season: String, seed_value: int, base: Color = Color("2e5a
 			if season == "Autumn" and dead_tree_amber(seed_value):
 				return {"canopy": Color("b8802e"), "bare": true, "snow": false, "blossoms": 0, "leaves": 0}  # GFX-311
 			return {"canopy": Color("8a7f6a"), "bare": true, "snow": season == "Winter", "blossoms": 0, "leaves": 0}
-		"pine", "bamboo":
+		"pine", "bamboo", "fir":
 			var evergreen := base.lightened(0.12) if season == "Spring" else base
 			return {"canopy": evergreen, "bare": false, "snow": season == "Winter", "blossoms": 0, "leaves": 0}
 		"willow":
@@ -3304,6 +3313,36 @@ static func wisp_puffs(w: float, h: float, seed_value: int) -> Array[Rect2]:
 		var cx := w * (0.15 + 0.7 * rng.randf())
 		var cy := hh * rng.randf_range(0.35, 0.65)
 		out.append(Rect2(cx - pw / 2.0, cy - ph / 2.0, pw, ph))
+	return out
+
+
+## GFX-492: moss and leaf-litter ground patches of a `litter` map ([{center, rx, ry, kind: moss|litter, seed}]), as many as
+## map.decor.floor_patches asks (0 = none), seeded by the region id, clear of every `keepouts` rect.
+static func floor_patches(region: Dictionary, keepouts: Array[Rect2]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var map: Dictionary = region.get("map", {})
+	var want := clampi(int(map.get("decor", {}).get("floor_patches", 0)), 0, MAX_FLOOR_PATCHES)
+	if want == 0 or String(map.get("ground_style", "")) != "litter":
+		return out
+	var size_arr: Array = map.get("size", [1600, 1000])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(region.get("id", "")) + "|floor_patches")
+	for attempt in want * 8:
+		if out.size() >= want:
+			break
+		var rx := rng.randf_range(34.0, 80.0)
+		var ry := rng.randf_range(20.0, 44.0)
+		var c := Vector2(rng.randf_range(rx + 8.0, float(size_arr[0]) - rx - 8.0), rng.randf_range(ry + 8.0, float(size_arr[1]) - ry - 8.0))
+		var box := Rect2(c - Vector2(rx, ry), Vector2(rx, ry) * 2.0)
+		var kind := "moss" if rng.randf() < 0.55 else "litter"
+		var sd := rng.randi()
+		var blocked := false
+		for k in keepouts:
+			if k.intersects(box):
+				blocked = true
+				break
+		if not blocked:
+			out.append({"center": c, "rx": rx, "ry": ry, "kind": kind, "seed": sd})
 	return out
 
 

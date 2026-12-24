@@ -1852,6 +1852,7 @@ func _draw() -> void:
 	_draw_market_ground()
 	if _rain_puddles != null:
 		_rain_puddles.paint_puddles(self)  # GFX-190: above the paths and yards, below every prop and figure
+	_draw_floor_patches(map)  # GFX-492
 	_draw_scree_detail(map)
 	_draw_outcrop_scree(map)
 	_draw_relief(map)
@@ -2911,6 +2912,38 @@ func _draw_rock_band(r: Rect2, seed_value: int, rock: Color, winter: bool, px: f
 			var i2 := rng.randi_range(1, maxi(top.size() - 2, 1))
 			var pc := top[i2].lerp(bot[i2], rng.randf_range(0.4, 0.7))
 			draw_colored_polygon(Scenery.rock_polygon(pc, rng.randf_range(3.0, 5.0), rng.randi()), Color("e8eef4"))
+
+
+## GFX-492: moss and leaf-litter patches on a litter forest floor (soft wash, flecks; under the decor, clear of paths and places).
+func _draw_floor_patches(map: Dictionary) -> void:
+	if int(map.get("decor", {}).get("floor_patches", 0)) <= 0:
+		return
+	var keep: Array[Rect2] = []
+	for pr in map.get("paths", []):
+		keep.append(Rect2(float(pr[0]), float(pr[1]), float(pr[2]), float(pr[3])).grow(10.0))
+	for p: Dictionary in _region.get("places", []) + _region.get("abodes", []):
+		var pos: Array = p.get("pos", [0, 0])
+		var sz: Array = p.get("size", [64, 64])
+		var psize := Vector2(float(sz[0]), float(sz[1]))
+		keep.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - psize / 2.0, psize).grow(12.0))
+	var winter := GroundTiles.ground_season(_season, map) == "Winter"
+	for pt: Dictionary in Scenery.floor_patches(_region, keep):
+		var c: Vector2 = pt["center"]
+		var radii := Vector2(float(pt["rx"]), float(pt["ry"]))
+		var moss: bool = pt["kind"] == "moss"
+		var tone := Color("4f7a3e") if moss else Color("8a6a3a")
+		if winter:
+			tone = tone.darkened(0.25)
+		draw_colored_polygon(Scenery.shadow_blob(c, radii, int(pt["seed"])), Color(tone, 0.16 if winter else 0.26))
+		draw_colored_polygon(Scenery.shadow_blob(c, radii * 0.6, int(pt["seed"]) + 1), Color(tone.lightened(0.08), 0.16 if winter else 0.22))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(pt["seed"])
+		for i in 16:
+			var q := (c + Vector2(rng.randf_range(-radii.x, radii.x), rng.randf_range(-radii.y, radii.y)) * 0.7).floor()
+			if moss:
+				draw_rect(Rect2(q, Vector2(2, 1)), tone.lightened(0.3), true)
+			else:
+				draw_rect(Rect2(q, Vector2(3, 2)), tone.lightened(0.12 + 0.1 * float(i % 3)), true)
 
 
 ## GFX-145: sparse pebble clusters and faint lighter slope bands on a scree map (under the decor, clear of paths and places).
@@ -4322,7 +4355,7 @@ func _draw_tree(p: Vector2, k: float, base: Color, kind: String = "round") -> vo
 		_draw_tree_round(p, k, c, look, seed_value)
 		return
 	match kind:
-		"pine":
+		"pine", "fir":
 			_draw_tree_pine(p, k, c, bool(look["snow"]))
 		"bamboo":
 			_draw_tree_bamboo(p, k, c)

@@ -52,7 +52,7 @@ static func _build(region: Dictionary, map_size: Vector2, decor: Array) -> Dicti
 		banks.append(pr)
 	var leaves: Array = []
 	for d: Dictionary in decor:  # GFX-298: 2-3 clumps of 4-12 leaves round the canopy edge of every autumn-coloured tree
-		if str(d.get("kind", "")) != "tree" or str(d.get("tree_kind", "round")) in ["pine", "bamboo", "dead"]:
+		if str(d.get("kind", "")) != "tree" or str(d.get("tree_kind", "round")) in ["pine", "bamboo", "dead", "fir"]:
 			continue
 		var pos: Vector2 = d["pos"]
 		var k: float = float(d.get("scale", 1.0))
