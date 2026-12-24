@@ -2013,6 +2013,12 @@ static func validate_missions(data: GameData) -> PackedStringArray:
 			var offered_index := data.realm_index_of(String(mission.get("max_realm", mission.get("min_realm", "mortal"))))
 			if offered_index > maxi(data.realm_index_of(foe_realm), 1):
 				errors.append("Sect mission '%s' is offered up to %s but its enemy '%s' is %s" % [id, mission.get("max_realm", mission.get("min_realm", "mortal")), enemy, foe_realm])
+		if (kind == "hunt" or kind == "guard") and enemy != "" and data.enemies.has(enemy) and realm_index >= 0:
+			# SIM-298: within the mission's own realm the foe is at most one stage above the minimum stage.
+			var foe: Dictionary = data.enemies[enemy]
+			var foe_stage := int(foe.get("stage", 0))
+			if String(foe.get("realm", "mortal")) == String(mission.get("min_realm", "mortal")) and foe_stage > int(mission.get("min_stage", 0)) + 1:
+				errors.append("Mission '%s' sends stage %d at a stage %d foe" % [id, int(mission.get("min_stage", 0)), foe_stage])
 		var needed: Dictionary = mission.get("requires", {}).get("items", {})
 		for item_id in needed:
 			if not data.items.has(item_id) or int(needed[item_id]) <= 0:

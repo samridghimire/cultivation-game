@@ -24,7 +24,7 @@ static func friendly_regions(data: GameData, realm_index: int) -> Array[String]:
 ## (QA-045). Returns {won, lost, fled, evaded, injuries, lives_spent, stones, stage, alive, odds, stage_m3,
 ## stage_m6}; `odds` is the rated win chance of every real fight fought (each ends won or lost; sect spars are counted in `spars`, SIM-174), `evaded` counts foes the
 ## player slipped past without being asked (overwhelming killing intent).
-static func play(gs: Node, seed_value: int, realm_index: int, region_id: String, sect: bool, months: int = 12, fight_threats: bool = false) -> Dictionary:
+static func play(gs: Node, seed_value: int, realm_index: int, region_id: String, sect: bool, months: int = 12, fight_threats: bool = false, take_any_mission: bool = false) -> Dictionary:
 	gs.rng.seed = seed_value
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -87,7 +87,7 @@ static func play(gs: Node, seed_value: int, realm_index: int, region_id: String,
 			gs.current_region = Sects.home_region(gs.data, String(c.sect["id"]))
 			for mission_id in Sects.available_missions(c, gs.data, gs.world_flags):
 				# SIM-294: the board rates every fight; a player does not take a Dangerous or Deadly one.
-				if Sects.mission_danger(c, gs.data, mission_id) in ["Dangerous", "Deadly"]:
+				if not take_any_mission and Sects.mission_danger(c, gs.data, mission_id) in ["Dangerous", "Deadly"]:
 					continue
 				if Sects.check_mission(c, gs.data, mission_id, gs.world_flags, gs.current_region) == "":
 					gs.take_mission(mission_id)

@@ -447,3 +447,28 @@ func test_senior_call_rows_for_foundation() -> void:
 		assert_eq(Sects.check_mission(senior, data(), senior_id, flags), "")
 		assert_false(senior_offer.has(qr_id), "beneath a Foundation disciple")
 		assert_gt(int(data().sect_missions[senior_id]["contribution"]), int(data().sect_missions[qr_id]["contribution"]))
+
+
+func test_sim298_stage_rule_and_stage_zero_tier() -> void:
+	var d := GameData.new()
+	d.realms = data().realms
+	d.enemies = data().enemies
+	d.sects = data().sects
+	var fe := "foundation_establishment"
+	d.sect_missions = {"m": {"id": "m", "kind": "hunt", "days": 1, "enemy": "bandit_chieftain", "min_realm": fe, "max_realm": fe, "min_stage": 0}}
+	var errs := Sects.validate_missions(d)
+	assert_eq(errs.size(), 1, str(errs))
+	assert_true(errs[0].contains("sends stage 0 at a stage 2 foe"), errs[0])
+	d.sect_missions["m"]["min_stage"] = 1
+	assert_eq(Sects.validate_missions(d).size(), 0, "min_stage 1 passes")
+	d.sect_missions = {"m": {"id": "m", "kind": "hunt", "days": 1, "enemy": "wild_boar", "min_realm": "qi_refining", "min_stage": 0}}
+	assert_eq(Sects.validate_missions(d).size(), 0, "a foe below the min_realm is not touched")
+	var c := _disciple("azure_cloud_sect")
+	c.realm_index = data().realm_index_of(fe)
+	c.stage = 0
+	assert_eq(Sects.check_mission(c, data(), "turn_the_moon_ridge_elk"), "", "stage 0 gets its own tier")
+	for id in ["cull_grey_fang_pack", "break_bandit_chieftain"]:
+		assert_true(Sects.check_mission(c, data(), id) != "", id)
+	c.stage = 1
+	for id in ["cull_grey_fang_pack", "break_bandit_chieftain"]:
+		assert_eq(Sects.check_mission(c, data(), id), "", id)

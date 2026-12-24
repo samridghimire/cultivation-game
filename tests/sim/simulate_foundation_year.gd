@@ -50,7 +50,7 @@ func _run() -> void:
 			var region_odds: Array = []
 			var rows := {"won": [], "lost": [], "fled": [], "injuries": [], "lives_spent": [], "stones": [], "stage": []}
 			for s in range(1, seeds + 1):
-				var r: Dictionary = FoundationYear.play(gs, s, realm, region_id, sect, 12, fight_threats)
+				var r: Dictionary = FoundationYear.play(gs, s, realm, region_id, sect, 12, fight_threats, args.has("--take-any-mission"))
 				for k: String in rows:
 					rows[k].append(r[k])
 					all[k].append(r[k])
