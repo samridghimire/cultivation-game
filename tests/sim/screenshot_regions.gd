@@ -41,7 +41,12 @@ func _start() -> void:
 			var v := arg.substr(9).capitalize()
 			seasons = ["Spring", "Summer", "Autumn", "Winter"] if v == "All" else [v]
 		elif arg.begins_with("--region="):
-			regions = arg.substr(9).split(",")
+			regions = []
+			for rid: String in arg.substr(9).split(","):
+				if gs.data.regions.has(rid):
+					regions.append(rid)
+				else:
+					print("skipped '%s': not a region id (abodes such as cloud_piercing_grotto sit inside a region)" % rid)
 		elif arg == "--views":
 			views = true
 		elif arg.begins_with("--weather="):
