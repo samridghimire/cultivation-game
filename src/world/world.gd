@@ -1705,6 +1705,8 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 			blockers.append(n.drawn_label_rect(view))
 			if n.size.y >= 48.0 and not n.is_stall():
 				blockers.append(LabelFade.door_rect(n.position, n.size))
+			if n.is_stall():  # GFX-499: a stall's awning and counter art is a blocker too, not only its plate
+				blockers.append(LabelFade.stall_rect(n.position, n.size))
 	if folk.is_empty() or blockers.is_empty():
 		return
 	for n: Interactable in folk:

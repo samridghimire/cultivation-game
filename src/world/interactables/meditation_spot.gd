@@ -147,6 +147,13 @@ func _friend_meditation_options() -> Array[Dictionary]:
 
 ## GFX-349c: the marsh isle is a round earth-and-tuft island, not a tile crop.
 func draw_generated_art() -> bool:
+	if art_look == "room":  # GFX-499: a rented room in the city is a roofed house with a door lantern, not a mossy hut
+		PlaceArt.draw(self, "workshop", size, color, false, display_name, building_style, winter)
+		var lamp := Vector2(size.x * 0.18, size.y * 0.5 - 30.0)
+		draw_line(lamp + Vector2(0, -8), lamp + Vector2(0, -4), Color("4f3d26"), 1.0)
+		draw_rect(Rect2(lamp + Vector2(-3, -4), Vector2(6, 8)), Color("e8742a"))
+		draw_rect(Rect2(lamp + Vector2(-3, -4), Vector2(6, 8)), Color("2b2118"), false, 1.0)
+		return true
 	if art_look != "isle":
 		return false
 	PlaceArt.draw_isle(self, size, region_id, season, hash(display_name))
@@ -155,7 +162,7 @@ func draw_generated_art() -> bool:
 
 ## GFX-349c: the isle has no sprite at all (it must not fall back to the plain meditation stump).
 func sprite_keys() -> PackedStringArray:
-	return PackedStringArray() if art_look == "isle" else super.sprite_keys()
+	return PackedStringArray() if art_look == "isle" or art_look == "room" else super.sprite_keys()
 
 
 ## GFX-363: Mossy Clearing sits on a moss carpet, ringed by a few flowers and tufts (the back ones under the stone).

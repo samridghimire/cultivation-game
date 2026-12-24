@@ -121,3 +121,8 @@ static func _hits_any(r: Rect2, blockers: Array[Rect2]) -> bool:
 ## WU-799: the door of a building place (bottom-centre of its rect, world coordinates): a name plate keeps off it.
 static func door_rect(center: Vector2, size: Vector2) -> Rect2:
 	return Rect2(center + Vector2(-18.0, size.y / 2.0 - 26.0), Vector2(36.0, 30.0))
+
+
+## GFX-499: a merchant stall's drawn art (counter and awning stand taller than its place rect), world coordinates.
+static func stall_rect(center: Vector2, size: Vector2) -> Rect2:
+	return Rect2(center - size / 2.0 - Vector2(0, 24.0), size + Vector2(0, 24.0))

@@ -590,6 +590,8 @@ static func person_figure_rect(node: Interactable) -> Rect2:
 
 
 
+const PLACE_PLATE_MAX_DRIFT := 40.0  ## GFX-499
+
 static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] = [], player_pos: Vector2 = Vector2.ZERO, figure_blockers: Array[Rect2] = []) -> void:
 	var shown: Array = []
 	var was_lift := {}
@@ -750,6 +752,10 @@ static func spread_on_screen(nodes: Array, view: Rect2, occupied: Array[Rect2] =
 	_pin_person_labels(ranked, view, occupied, player_pos, nodes)
 	_clear_own_faces(ranked, view, occupied, player_pos, figure_blockers, nodes)
 	_fade_overlapping_plates(ranked, view)
+	for node: Interactable in ranked:  # GFX-499: a place plate never drifts more than 40 px sideways off its own building
+		if not node.is_person() and absf(node.screen_shift_x) > PLACE_PLATE_MAX_DRIFT:
+			node.screen_shift_x = clampf(node.screen_shift_x, -PLACE_PLATE_MAX_DRIFT, PLACE_PLATE_MAX_DRIFT)
+			node._redraw_label()
 
 
 ## WU-703: where a person's or beast's plate goes so it never sits on its owner's body or on another plate/body.

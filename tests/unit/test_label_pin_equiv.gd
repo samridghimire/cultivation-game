@@ -3,7 +3,7 @@ extends TestCase
 
 const NPC_SCRIPT := preload("res://src/world/interactables/npc.gd")
 const VIEW := Rect2(0, 0, 1280, 800)
-const GOLDEN := "7fcc9d311bdfc91321ef9192ccd23152"  # WU-769: re-pinned, a last pass fades a plate lying on another plate or place name  # GFX-278: re-pinned, a person's label also keeps off other persons' figures (WU-595: and the player's)  # WU-698: re-pinned, an unplaced person plate is hidden, not faded  # WU-703: re-pinned, a plate also leaves its own face and body  # REVIEW: re-pinned, that pass keeps off the player, seated figures and great beasts  # WU-716: re-pinned, a plate prefers a spot off building and stall art  # GFX-439: re-pinned, a place label keeps off the bodies of people whose own plate is hidden  # WU-766: re-pinned, a plate with no clear spot takes one off every body, else fades
+const GOLDEN := "abf0ed6df693f56a1e6b90326cb0a592"  # GFX-499: re-pinned, a place plate drifts at most 40 px sideways  # WU-769: re-pinned, a last pass fades a plate lying on another plate or place name  # GFX-278: re-pinned, a person's label also keeps off other persons' figures (WU-595: and the player's)  # WU-698: re-pinned, an unplaced person plate is hidden, not faded  # WU-703: re-pinned, a plate also leaves its own face and body  # REVIEW: re-pinned, that pass keeps off the player, seated figures and great beasts  # WU-716: re-pinned, a plate prefers a spot off building and stall art  # GFX-439: re-pinned, a place label keeps off the bodies of people whose own plate is hidden  # WU-766: re-pinned, a plate with no clear spot takes one off every body, else fades
 
 
 func _scene_hash() -> String:

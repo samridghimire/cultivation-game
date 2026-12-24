@@ -108,3 +108,17 @@ func test_nudge_clear_leaves_a_clear_plate_and_respects_the_max() -> void:  # WU
 	assert_eq(LabelFade.nudge_clear(plate, tall), 0.0)
 	var wide: Array[Rect2] = [Rect2(90, 96, 80, 24)]
 	assert_true(absf(LabelFade.nudge_clear(plate, wide, 16.0)) <= 16.0)
+
+
+func test_stall_rect_covers_the_awning_and_nudges_a_plate_off_it() -> void:  # GFX-499
+	var stall := LabelFade.stall_rect(Vector2(100, 100), Vector2(60, 40))
+	assert_true(stall.has_point(Vector2(100, 70)))  # the awning above the place rect
+	var plate := Rect2(80, 90, 60, 20)
+	var blockers: Array[Rect2] = [stall]
+	var dy := LabelFade.nudge_clear(plate, blockers)
+	assert_true(dy != 0.0)
+	assert_false(Rect2(plate.position + Vector2(0, dy), plate.size).intersects(stall))
+
+
+func test_place_plate_drift_is_capped() -> void:  # GFX-499
+	assert_eq(Interactable.PLACE_PLATE_MAX_DRIFT, 40.0)
