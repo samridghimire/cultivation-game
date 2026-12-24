@@ -146,7 +146,8 @@ func test_welcome_weapons_and_validator_limits() -> void:
 	assert_true(str(v.load_errors).contains("max 60"), str(v.load_errors))
 
 
-## C-555: a freshly reported Azure disciple is told to equip the practice sword.
+## C-555 / SIM-299: a freshly reported Azure disciple wears the practice sword (no hint needed); with a
+## filled-then-emptied bag state the equip hint still names it.
 func test_reported_azure_disciple_gets_equip_hint() -> void:
 	var c := _start()
 	var gs := _gs()
@@ -155,5 +156,40 @@ func test_reported_azure_disciple_gets_equip_hint() -> void:
 	gs.join_sect("azure_cloud_sect")
 	gs.current_region = "azure_peak"
 	gs.report_to_sect()
+	assert_eq(String(c.equipment.get("weapon", "")), "wooden_practice_sword")
+	assert_eq(c.item_count("wooden_practice_sword"), 0)
+	gs.unequip("weapon")
 	assert_eq(c.item_count("wooden_practice_sword"), 1)
 	assert_true(Guidance.equip_hint(c, gs.data).begins_with("Equip the Wooden Practice Sword"), Guidance.equip_hint(c, gs.data))
+
+
+## SIM-299: handed gear is worn when the slot is empty, and never swaps.
+func test_report_wears_welcome_weapon_only_into_empty_slot() -> void:
+	var d := _gs().data as GameData
+	var c := CharacterFactory.create("R", d, seeded_rng(1))
+	c.realm_index = 1
+	c.alignment = 50
+	Sects.join(c, d, "azure_cloud_sect")
+	var ok := Sects.report(c, d, "azure_peak")
+	assert_eq(String(c.equipment.get("weapon", "")), "wooden_practice_sword")
+	assert_eq(c.item_count("wooden_practice_sword"), 0)
+	assert_true(String(ok["line"]).contains("You belt on the Wooden Practice Sword"), String(ok["line"]))
+	# filled slot: untouched
+	var c2 := CharacterFactory.create("S", d, seeded_rng(2))
+	c2.realm_index = 1
+	c2.alignment = 50
+	c2.equipment["weapon"] = "iron_sword"
+	c2.add_item("iron_sword", 0)
+	Sects.join(c2, d, "azure_cloud_sect")
+	Sects.report(c2, d, "azure_peak")
+	assert_eq(String(c2.equipment["weapon"]), "iron_sword")
+	assert_eq(c2.item_count("wooden_practice_sword"), 1)
+
+
+func test_equip_if_empty_skips_unknown_and_non_equipment() -> void:
+	var d := _gs().data as GameData
+	var c := CharacterFactory.create("R", d, seeded_rng(1))
+	c.add_item("qi_gathering_pill", 1)
+	assert_eq(Items.equip_if_empty(c, d, "qi_gathering_pill"), "")
+	assert_eq(Items.equip_if_empty(c, d, "nope"), "")
+	assert_eq(c.item_count("qi_gathering_pill"), 1)

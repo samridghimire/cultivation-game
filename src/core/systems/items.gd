@@ -93,6 +93,20 @@ static func use_warning(data: GameData, item_id: String) -> String:
 ## Buys at a merchant affiliated with sect `faction` ("" = none), whose
 ## prices follow the buyer's reputation (Reputation.buy_price).
 ## Returns {ok, reason, stones}.
+## SIM-299: puts a weapon/armour you were handed or bought on, but only into an empty slot and only
+## when equipping commits you to nothing (no life drain, no blood binding). Never swaps. Returns the slot filled, or "".
+static func equip_if_empty(c: CharacterData, data: GameData, item_id: String) -> String:
+	if not Equipment.is_equipment(data, item_id):
+		return ""
+	var slot := Equipment.slot_of(data, item_id)
+	if slot == "" or String(c.equipment.get(slot, "")) != "":
+		return ""
+	if Equipment.check_equip(c, data, item_id) != "" or Equipment.equip_warning(c, data, item_id) != "":
+		return ""
+	Equipment.equip(c, data, item_id)
+	return slot
+
+
 static func buy(c: CharacterData, data: GameData, item_id: String, quantity: int = 1, faction: String = "", market_mult: float = 1.0, season: String = "") -> Dictionary:
 	var item: Dictionary = data.items.get(item_id, {})
 	var price := Reputation.buy_price(c, data, item_id, faction, market_mult, season) * quantity

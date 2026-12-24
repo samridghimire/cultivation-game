@@ -111,6 +111,10 @@ static func report(c: CharacterData, data: GameData, region_id: String) -> Dicti
 		c.add_item(item_id, int(items[item_id]))
 	c.sect["reported"] = true
 	var line := String(welcome.get("line", "The steward records your name in the disciple roll.")).replace("{player}", c.name)
+	for item_id: String in items:  # SIM-299: handed gear is worn gear
+		var slot := Items.equip_if_empty(c, data, item_id)
+		if slot != "":
+			line += " You %s the %s." % ["belt on" if slot == "weapon" else "put on", String(data.items[item_id].name)]
 	return {"ok": true, "reason": "", "items": items, "line": line}
 
 

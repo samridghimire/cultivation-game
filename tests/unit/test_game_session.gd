@@ -467,6 +467,20 @@ func test_buy_item_spends_stones() -> void:
 	gs.end_session()
 
 
+## SIM-299: a bought weapon goes on when the slot is empty; a second one stays in the bag.
+func test_buy_weapon_is_worn_when_slot_empty() -> void:
+	var c := _start()
+	var gs := _game_state()
+	c.equipment.erase("weapon")
+	c.inventory["spirit_stone"] = 500
+	gs.buy_item("iron_sword")
+	assert_eq(String(c.equipment.get("weapon", "")), "iron_sword")
+	assert_eq(c.item_count("iron_sword"), 0)
+	gs.buy_item("iron_sword")
+	assert_eq(c.item_count("iron_sword"), 1)
+	gs.end_session()
+
+
 func test_sell_crafted_talisman_pays_material_capped_price() -> void:
 	var c := _start()
 	var gs := _game_state()

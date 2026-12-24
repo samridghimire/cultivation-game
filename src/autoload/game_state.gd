@@ -800,6 +800,9 @@ func buy_item(item_id: String, faction: String = "", quantity: int = 1) -> void:
 		var item_name: String = data.items[item_id]["name"]
 		var what := Text.a(item_name) if quantity == 1 else "%d %s" % [quantity, item_name]
 		EventBus.post("You buy %s for %d spirit stones." % [what, result["stones"]])
+		var worn_slot := Items.equip_if_empty(player, data, item_id)  # SIM-299
+		if worn_slot != "":
+			EventBus.post("You %s the %s." % ["belt on" if worn_slot == "weapon" else "put on", item_name], "info")
 		var errands: Array = Array(buy_hints.get(current_region, []))
 		if errands.has(item_id):  # SHOP-002: you got what you came for (only that one)
 			errands.erase(item_id)
