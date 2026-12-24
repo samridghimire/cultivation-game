@@ -36,6 +36,7 @@ var args_late_year := false
 ## SIM-301: --months=A-B generalises --late-year (months A..B, 1-based; --late-year = 9-12).
 var window_lo := 9
 var window_hi := 12
+## SIM-311: with --months, one "reach" line a month: unmet happenings within 3 route days, festivals, letters, missions offered.
 ## SIM-308: --only-seed=N plays just seed N of the first [seeds].
 var only_seed := 0
 
@@ -202,6 +203,33 @@ func _print_breakdown() -> void:
 	_breakdown_rows.clear()
 
 
+## SIM-311: one line of the new-thing sources in reach now: unmet happenings within 3 route days, festivals running
+## in those regions, unread letters, missions offered. Rumours and great beasts are not tracked as state, so not listed.
+static func _in_reach(gs: Node, clock: Node) -> String:
+	var pc: CharacterData = gs.player
+	var happenings := {}
+	var festivals: Array[String] = []
+	var season: String = Calendar.season_of(int(clock.total_days))
+	for rid: String in gs.data.regions:
+		var d: int = Guidance.route_days(pc, gs.data, gs.current_region, rid)
+		if d < 0 or d > 3:
+			continue
+		for place: Dictionary in gs.data.regions[rid].get("places", []):
+			if String(place.get("type", "")) != "explore":
+				continue
+			for entry in Exploration.eligible_encounters(pc, gs.data, Exploration.roll_tags(gs.data, rid, place), gs.world_flags, null, 1.0, season, rid, 0, Callable(), int(clock.total_days)):
+				var id := String(entry["encounter"].get("id", ""))
+				if id != "" and not pc.encounter_counts.has(id):
+					happenings[id] = true
+		for inst: Dictionary in WorldEvents.active_in(gs.world_events, rid):
+			if WorldEvents.is_festival(gs.data, String(inst.get("id", ""))):
+				festivals.append(String(inst.get("id", "")))
+	var happen_ids: Array = happenings.keys()
+	happen_ids.sort()
+	var missions: Array[String] = Sects.available_missions(pc, gs.data, gs.world_flags)
+	return "happenings %d %s; festivals %d %s; letters %d; missions %d %s" % [happen_ids.size(), str(happen_ids.slice(0, 3)), festivals.size(), str(festivals.slice(0, 3)), pc.letters.size(), missions.size(), str(missions.slice(0, 3))]
+
+
 static func _median(values: Array) -> float:
 	if values.is_empty():
 		return -1.0
@@ -353,9 +381,21 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 				if not gs.player.injuries.is_empty() and not injury_weeks.has(wk):
 					var src := Guidance.heal_source(gs.player, gs.data, gs.current_region, gs.world_flags)
 					injury_weeks[wk] = "    inj day %d (%s): %s, heals in %d d, stones %d, source: %s" % [rel_day, gs.current_region, ",".join(gs.player.injuries.keys()), Injuries.days_to_heal(gs.player), gs.player.item_count("spirit_stone"), src if src != "" else "-"]
+		var reach_lines: Array[String] = []  # SIM-311: once per window, what was in reach but untaken
+		var reach_done := [-1]
+		var on_reach := func(_n: int) -> void:
+			if not args_late_year or gs.player == null or int(log["day0"]) < 0:
+				return
+			var rel: int = int(clock.total_days) - int(log["day0"])
+			var wk_i: int = (rel - 1) / 30
+			if rel <= (window_lo - 1) * 30 or rel > window_hi * 30 or int(reach_done[0]) == wk_i:
+				return
+			reach_done[0] = wk_i
+			reach_lines.append("    reach day %d: %s" % [rel, _in_reach(gs, clock)])
 		clock.days_advanced.connect(on_trace)
 		clock.days_advanced.connect(on_trace_qi)
 		clock.days_advanced.connect(on_late)
+		clock.days_advanced.connect(on_reach)
 		FirstHour.fresh_explore_log = {}
 		FirstHour.mission_trace_seed = s
 		var out: Dictionary = FirstHour.play(gs, clock, s, months, curious)
@@ -366,7 +406,10 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 		clock.days_advanced.disconnect(on_trace)
 		clock.days_advanced.disconnect(on_trace_qi)
 		clock.days_advanced.disconnect(on_late)
+		clock.days_advanced.disconnect(on_reach)
 		if args_late_year:
+			for rl in reach_lines:
+				print(rl)
 			var late_new := 0
 			for d: int in log["new_days"]:
 				if d > (window_lo - 1) * 30 and d <= window_hi * 30:
