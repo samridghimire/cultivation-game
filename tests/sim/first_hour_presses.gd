@@ -6,6 +6,7 @@ extends SceneTree
 ## SIM-200: --practise makes the hints player follow the practise hint (FirstHour.practise_hint); --body-art makes it learn a body art
 ## (FirstHour.body_art). With either flag the SNAP line also shows the main method, its qi rate and the days spent practising.
 ## SIM-023: --start=<region_id> plays from that region; --starts=a,b,c prints one table per start (the baseline's "first hour in every start").
+## SIM-316: `--trace=<seed> --week-trace` runs just that seed and prints every week (seed 6's heavy mission/fight time is its Rank 2 goal, not a loop).
 ## (--trace: one seed, each week's top 4 hint lines and the action taken until its first win, first technique and first friend; every run prints each seed's first_win day.)
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
