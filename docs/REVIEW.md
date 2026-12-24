@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 5bb01c04
+Last reviewed commit: 57917851
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-22 (reviewer, 4th run): reviewed ba30a6eb..787876fb (SIM-270, WU-780, C-548, SIM-266, SIM-265, QA-303,
-  GFX-483, SIM-273, C-550, SIM-275, WU-781, WU-782; [PLAN]/[REVIEW] skipped). Main green (6073 passed). No
-  BACKLOG/CHANGELOG edits by workers (SIM-275 added an open design question to DESIGN.md, allowed); no new binary assets
-  (GFX-483 adds a recoloured sprites.json region of the tracked Ninja Adventure tileset); no SAVE_VERSION change.
-  - Checked: SIM-270's memo only reuses sect_work when favor is empty (has_in_region_step builds it with {}); herb and
-    odd_jobs are favor-free; default-arg dicts are fresh per call. SIM-273's roll_tags (place explore_tags, else region
-    encounter_tags) now matches GameState._explore_day; no caller of the removed explore_tags is left; the explore card
-    counts the site's own tags. QA-303's enemy plural is validated and documented. WU-782's chip road-avoid keys match
-    chip_layout's sorted [a, b] keys and falls back to the banner-only rule. C-548/C-550 are validated data (new meats
-    tagged like venison; chipped-sword now rank 0, test updated). WU-781's fallback ground texture is the cached one the
-    main ground uses (no per-draw rebuild); Scenery.terrace_decor is in core with a test.
-  - Notes (not filed): PlaceArt.draw_bog_lilies keeps unused region_id/season params. WU-781's terrace tile path (only if a
-    ground sprite is ever added) ignores the season; the Winter azure_peak shot is still owed (its own follow-up), as are
-    WU-782's map_sect shot and SIM-273's quiet_stretches/balance refresh. Sim-only changes (SIM-265/266/275) not re-run.
-    GFX/WU renders not re-viewed by me.
-  - Fixed/Filed: nothing.
 - 2026-12-23 (reviewer): reviewed 787876fb..1ffb8dcb (SIM-276, QA-304, SIM-274, C-549, SIM-277, WU-784, WU-783,
   WU-785, QA-305, SIM-278, SIM-283, WU-787, SIM-282 (empty: no code change), WU-788; [PLAN]/[REVIEW] skipped). Main green.
   No BACKLOG/CHANGELOG edits by workers (SIM-277 added a DESIGN.md open question, allowed); no new binary assets (WU-783
@@ -86,3 +70,18 @@ Last reviewed commit: 5bb01c04
   - Notes (not filed): C-555 and SIM-296 move hints-player sim numbers; QA-309 already covers them. GFX/WU renders not
     re-viewed by me.
   - Filed: nothing.
+- 2026-12-24 (reviewer): reviewed 5bb01c04..57917851 (SIM-294, SIM-293, QA-294, GFX-489, SIM-297, WU-797, WU-795, C-554,
+  QA-309, SIM-298, SIM-299, SIM-300, GFX-491, C-556; [PLAN]/[REVIEW] skipped). Main green (6146 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (sprites.json look entries only); no SAVE_VERSION change (SIM-300's
+  letter_visit_day_<id> lives in world_flags, which already save; old flags without a day still pay the visit bonus).
+  - Checked: SIM-294's call_mission_id picks the realm-fitting row when given the player (start_call and the mission board
+    pass it), both call rows clear the same flag; the validator caps max_realm at the foe's realm (mortal foes to QR).
+    SIM-298's load rule (foe stage <= min_stage + 1 within min_realm) holds for all missions; new rows' foes exist.
+    SIM-299's equip_if_empty only fills an empty slot and skips items with an equip warning or refusal; tests cover
+    report and buy. SIM-300: home_call_hint skips the letter_visit_day_ keys (both share the letter_visit_ prefix), and
+    both days are GameClock.total_days. WU-795 only widens the key_bar constant to the live bar. GFX-491's plateau pines
+    are seeded by region id and keep clear of places/roads/NPC spots.
+  - Fixed: Scenery.plateau_pines' doc said it returns [{pos}] dictionaries; it returns Vector2 feet.
+  - Notes (not filed): SIM-298 measured all Foundation-year fights (33% < 50%), not mission fights only (its Follow-up asks
+    for a per-source split). Sim-only changes (SIM-293/297, WU-797) not re-run; GFX/WU renders not re-viewed by me.
+  - Filed: QA-312 (P0): refresh the balance baseline after SIM-298 and SIM-299 (both landed after QA-309's refresh).

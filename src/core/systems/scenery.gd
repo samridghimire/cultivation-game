@@ -2231,7 +2231,7 @@ static func plateau_clumps_error(value: Variant, bounds: Rect2) -> String:
 	return ""
 
 
-## GFX-491: the pines of a region's `map.high.plateau_clumps`: [{pos: Vector2 (trunk foot)}], n per clump, seeded by region id,
+## GFX-491: the pines of a region's `map.high.plateau_clumps`: trunk-foot positions (Vector2), up to n per clump, seeded by region id,
 ## scattered within 70 x 35 px of the clump centre; a pine whose 52x16 foot box meets a place, road, solid landmark, NPC spot or
 ## another pine is dropped. Sorted back to front.
 static func plateau_pines(region: Dictionary) -> Array[Vector2]:

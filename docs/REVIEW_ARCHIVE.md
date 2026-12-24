@@ -3861,3 +3861,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     seller has them. world_map_screen._region_of_rect finds a region by comparing Rect2s (fine while no two nodes
     share a rect). WU-775/WU-777/WU-778/WU-779 renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-22 (reviewer, 4th run): reviewed ba30a6eb..787876fb (SIM-270, WU-780, C-548, SIM-266, SIM-265, QA-303,
+  GFX-483, SIM-273, C-550, SIM-275, WU-781, WU-782; [PLAN]/[REVIEW] skipped). Main green (6073 passed). No
+  BACKLOG/CHANGELOG edits by workers (SIM-275 added an open design question to DESIGN.md, allowed); no new binary assets
+  (GFX-483 adds a recoloured sprites.json region of the tracked Ninja Adventure tileset); no SAVE_VERSION change.
+  - Checked: SIM-270's memo only reuses sect_work when favor is empty (has_in_region_step builds it with {}); herb and
+    odd_jobs are favor-free; default-arg dicts are fresh per call. SIM-273's roll_tags (place explore_tags, else region
+    encounter_tags) now matches GameState._explore_day; no caller of the removed explore_tags is left; the explore card
+    counts the site's own tags. QA-303's enemy plural is validated and documented. WU-782's chip road-avoid keys match
+    chip_layout's sorted [a, b] keys and falls back to the banner-only rule. C-548/C-550 are validated data (new meats
+    tagged like venison; chipped-sword now rank 0, test updated). WU-781's fallback ground texture is the cached one the
+    main ground uses (no per-draw rebuild); Scenery.terrace_decor is in core with a test.
+  - Notes (not filed): PlaceArt.draw_bog_lilies keeps unused region_id/season params. WU-781's terrace tile path (only if a
+    ground sprite is ever added) ignores the season; the Winter azure_peak shot is still owed (its own follow-up), as are
+    WU-782's map_sect shot and SIM-273's quiet_stretches/balance refresh. Sim-only changes (SIM-265/266/275) not re-run.
+    GFX/WU renders not re-viewed by me.
+  - Fixed/Filed: nothing.
