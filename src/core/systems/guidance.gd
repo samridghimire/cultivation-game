@@ -3428,6 +3428,17 @@ static func _rank_realm_gate(c: CharacterData, data: GameData, def: Dictionary) 
 	return data.realms[min_realm].stage_label(min_stage) if min_stage > 0 else data.realms[min_realm].name
 
 
+## SIM-304 (review): meditation days until `c` stands at the gate `min_realm`/`min_stage`, only when that is the next
+## step (the next stage of this realm, or the next realm's start: days to this realm's bottleneck); else -1, since
+## days_to_next_stage alone would undercount a gate several stages away.
+static func _days_to_realm_gate(c: CharacterData, data: GameData, min_realm: int, min_stage: int) -> int:
+	if min_realm == c.realm_index and min_stage == c.stage + 1:
+		return Cultivation.days_to_next_stage(c, data)
+	if min_realm == c.realm_index + 1 and min_stage == 0:
+		return Cultivation.days_to_bottleneck(c, data)
+	return -1
+
+
 ## SIM-189: "Sect: win the <rank> trial at the <Hall> (55 in 100)" for a member who holds the next rank's contribution
 ## and realm while a trial gates it; hopeless odds name the lever instead. "" when no trial is open.
 const TRIAL_GOAL_MAX_LEN := 96
@@ -9535,7 +9546,7 @@ static func _rank_goals(c: CharacterData, data: GameData, sect: SectDef) -> Arra
 		if String(def.get("trial", "")) != "" and min_realm > 0:
 			var label: String = data.realms[min_realm].stage_label(int(def.get("min_stage", 0))) if int(def.get("min_stage", 0)) > 0 else data.realms[min_realm].name
 			var realm_done: bool = c.realm_index > min_realm or (c.realm_index == min_realm and c.stage >= int(def.get("min_stage", 0)))
-			var days := -1 if realm_done else Cultivation.days_to_next_stage(c, data)
+			var days := -1 if realm_done else _days_to_realm_gate(c, data, min_realm, int(def.get("min_stage", 0)))
 			var when := " (~%d day%s)" % [days, "" if days == 1 else "s"] if days > 0 else ""
 			out.append({"key": "realm", "text": "Cultivate to %s%s for the %s trial" % [label, when, sect.rank_name(rank + 1)], "done": realm_done})
 		var need := int(def.get("contribution", 0))

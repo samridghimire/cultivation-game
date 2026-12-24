@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 021fd485
+Last reviewed commit: f86a3c77
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-23 (reviewer, 2nd run): reviewed 1ffb8dcb..206d2f4f (WU-786, C-545, SIM-281, SIM-279, GFX-484, C-551, C-552,
-  WU-790, SIM-285; [PLAN]/[REVIEW] skipped). Main green apart from my own mid-run edit (6098 passed). No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets (WU-786/GFX-484 add sprites.json regions of tracked Ninja Adventure files); no
-  SAVE_VERSION change (SIM-281's dry counters live in world_flags, which already save).
-  - Checked: every new C-545/C-551 rumor's blocked_by_flag names a real encounter (met_<id>); C-552 encounters are
-    validated data. SIM-285's techniques_only pick skips lessons and techniques Techniques.can_learn refuses, and every
-    goals() caller that has people/favor now passes them. WU-790's tooltip lines line up (missing_sources_text and
-    all_sources_text both list only missing ingredients, in recipe order). SIM-281's place_for_explore matches the
-    place by look + explore_tags, as the explore menu passes them; met_new is read before _meet_encounter counts it.
-  - Fixed: SIM-281 computed `dry_here` but never used it, so the "all dry: the rest wait for a season or stage" line its
-    commit (and the planner's Done row) describe did not exist; its test's third assertion was a tautology. The line
-    now shows on days 1-3 of a month when only resting places are left here (Guidance.DRY_WAIT_LINE), with a test.
-  - Notes (not filed): JournalScreen.row_kind matches bare substrings ("egg" hits "beggar", "wants"/"walks" are broad);
-    a wrong icon at worst. SIM-279 is a sim-picker change only. GFX-484/WU-786/WU-790 renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-23 (reviewer, 3rd run): reviewed 206d2f4f..20e0fdaa (SIM-286, SIM-284, WU-792, SIM-287, C-546, GFX-485, QA-297,
   WU-789, WU-793, SIM-292, SIM-288; [PLAN]/[REVIEW] skipped). Main green (6114 passed). No BACKLOG/CHANGELOG edits by workers;
   no new binary assets; no SAVE_VERSION change (SIM-287 reuses the saved letter_visit_<id> flag).
@@ -83,3 +68,19 @@ Last reviewed commit: 021fd485
     re-viewed by me; sim-only changes (SIM-295/301, GFX-494) not re-run.
   - Filed: QA-313 (P0): QA-312's baseline was generated before SIM-305 landed (no per-source table, Foundation-year
     <50% still 620/1200), so docs/balance_baseline.txt is stale for the Foundation-year, road-encounter and log sections.
+- 2026-12-24 (reviewer, 3rd run): reviewed 021fd485..f86a3c77 (SIM-306, SIM-303, WU-799, SIM-302, GFX-493, SIM-304, QA-313,
+  SIM-308, SIM-310, GFX-500, C-547; [PLAN]/[REVIEW] skipped). No BACKLOG/CHANGELOG edits by workers; no new binary assets
+  (GFX-500 adds two sprites.json regions of the tracked Ninja Adventure TilesetHouse.png); no SAVE_VERSION change.
+  - Checked: SIM-306's `regions` filter sits inside eligible_encounters, so rolls, plates and unmet counts agree; the
+    market_*/qingshi_* stories it left open use the city/village tags only one region has, and the open
+    azure_peak_sword_scar is discovery_only. SIM-308's "pays part of it" pick skips missions that do not fit the days
+    left or are too dangerous. GFX-500's variant 0 has no sprite key and falls back to the region house. WU-799 nudges
+    only visible NPC/roamer plates. C-547 (array recipe 3 -> 2 days) refreshed its own baseline sections.
+  - Fixed: SIM-304's checklist item "Cultivate to <realm> (~N days) for the <rank> trial" used days_to_next_stage, so a
+    Qi Refining 3 disciple read the days to its 4th stage as the days to Foundation Establishment. Days now show
+    only when the gate is the next step (next stage: days_to_next_stage; next realm's start: days_to_bottleneck), else
+    none (Guidance._days_to_realm_gate); the test asserts the bottleneck estimate.
+  - Notes (not filed): SIM-306's commit message says qingshi_village_*/fallen_star_market_* ids were swept; they were
+    not, but no other region rolls their tags. WU-799/GFX-500 renders not re-viewed by me. SIM-308 follow-up (rank-0
+    contest waiters take no missions) is for the planner.
+  - Filed: nothing.

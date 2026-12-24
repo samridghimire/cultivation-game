@@ -10774,8 +10774,9 @@ func test_sect_rank_realm_checklist_item_says_cultivate() -> void:  # SIM-304
 	var text := String(item["text"])
 	assert_true(text.begins_with("Cultivate to Foundation Establishment"), text)
 	assert_true(text.ends_with(" for the Core Disciple trial"), text)
-	var days := Cultivation.days_to_next_stage(c, d)
+	var days := Cultivation.days_to_bottleneck(c, d)  # the gate is the next realm: days to fill this one, not to the next stage
 	if days > 0:
 		assert_true(text.contains("(~%d day" % days), text)
+		assert_true(days > Cultivation.days_to_next_stage(c, d), "stage 3 of Qi Refining is several stages from the bottleneck")
 	else:
 		assert_false(text.contains("~"), text)
