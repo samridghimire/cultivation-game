@@ -765,7 +765,7 @@
 		"icon_thunder_scarred_jade": {"path": "res://assets/third_party/ninja_adventure/Items/Resource/GemGreen.png", "icon_tint": "#c8d0ff", "pack": "ninja_adventure"},
 		"icon_formation_flags": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Cloth/CapeRed.png", "pack": "ninja_adventure"},
 		"icon_wolf_pelt_cloak": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Cloth/CapeDark.png", "pack": "ninja_adventure"},
-		"icon_boar_hide_jerkin": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Cloth/CapeDamaged.png", "pack": "ninja_adventure"},
+		"icon_boar_hide_jerkin": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Cloth/CapeDamaged.png", "pack": "ninja_adventure", "icon_tint": "8a7466"},
 		"icon_stone_ape_bracers": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Hand/BraceletIron.png", "pack": "ninja_adventure"},
 		"icon_fang_hunting_knife": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Weapon/Kunai.png", "pack": "ninja_adventure"},
 		"icon_ma_skinning_knife": {"path": "res://assets/third_party/ninja_adventure/Items/Equipment/Weapon/Kunai.png", "icon_tint": "#d0b890", "pack": "ninja_adventure"},

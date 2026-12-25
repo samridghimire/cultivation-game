@@ -13,6 +13,7 @@ var _name := ""
 var _color := Color.WHITE
 var _pulse := 0.0
 var hud: Node  ## set by the world: its occupied_rects() are kept clear
+var plate_rects: Array[Rect2] = []  ## WU-802: on-screen name plates (screen space), kept clear too
 
 
 ## Where the edge arrow goes. `target` and `view` share one space (screen pixels). Returns
@@ -98,6 +99,8 @@ func _process(delta: float) -> void:
 			var avoid: Array[Rect2] = []
 			if hud != null and hud.has_method("occupied_rects"):
 				avoid = hud.occupied_rects()
+			avoid = avoid.duplicate()
+			avoid.append_array(plate_rects)
 			var half := box.size / 2.0
 			var grown: Array[Rect2] = []
 			for a: Rect2 in avoid:

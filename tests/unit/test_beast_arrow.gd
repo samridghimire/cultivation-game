@@ -61,3 +61,12 @@ func test_clamp_marker_moves_out_of_panel() -> void:
 func test_clamp_marker_free_point_unchanged() -> void:
 	var panel: Array[Rect2] = [Rect2(10, 10, 300, 200)]
 	assert_eq(BeastArrow.clamp_marker(Vector2(800, 500), VIEW, panel), Vector2(800, 500))
+
+
+func test_clear_of_slides_off_a_name_plate() -> void:  # WU-802
+	var box := Rect2(640, 0, 150, 70)
+	var plate: Array[Rect2] = [Rect2(660, 20, 100, 20)]
+	var r := BeastArrow.clear_of(box, plate, VIEW)
+	assert_false(r.intersects(plate[0]))
+	assert_true(VIEW.encloses(r))
+	assert_eq(r.position.y, box.position.y)

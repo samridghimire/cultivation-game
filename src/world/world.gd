@@ -984,12 +984,16 @@ func _build_roamers() -> void:
 	_build_tracks(blocked, great_spot)
 
 
+var _beast_arrow: BeastArrow  ## WU-802: told where the on-screen name plates are, so its label slides off them
+
+
 ## GFX-075: an edge arrow on the HUD layer that points at an off-screen great beast.
 func _build_beast_arrow() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	var arrow := BeastArrow.new()
 	arrow.hud = get_node_or_null("HUD")
+	_beast_arrow = arrow
 	layer.add_child(arrow)
 	add_child(layer)
 
@@ -1709,12 +1713,18 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 				blockers.append(LabelFade.door_rect(n.position, n.size))
 			if n.is_stall():  # GFX-499: a stall's awning and counter art is a blocker too, not only its plate
 				blockers.append(LabelFade.stall_rect(n.position, n.size))
-	if folk.is_empty() or blockers.is_empty():
-		return
-	for n: Interactable in folk:
-		var dy := LabelFade.nudge_clear(n.drawn_label_rect(view), blockers, 40.0)
-		if dy != 0.0:
-			n.screen_lift += dy
+	if not folk.is_empty() and not blockers.is_empty():
+		for n: Interactable in folk:
+			var dy := LabelFade.nudge_clear(n.drawn_label_rect(view), blockers, 40.0)
+			if dy != 0.0:
+				n.screen_lift += dy
+	if _beast_arrow != null:  # WU-802: every plate that shows, in screen space
+		var to_screen := get_canvas_transform()
+		var plates: Array[Rect2] = []
+		for n: Interactable in nodes:
+			if n.visible and n.label_drawn():
+				plates.append(to_screen * n.drawn_label_rect(view))
+		_beast_arrow.plate_rects = plates
 
 ## WU-748: of the near people, only the interact target (else the nearest) prints the realm suffix.
 func _pick_full_title(nodes: Array) -> void:
