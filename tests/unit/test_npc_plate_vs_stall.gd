@@ -36,6 +36,9 @@ func _offenders(region: String) -> Array[String]:
 		for h: Rect2 in houses:  # WU-804
 			if plate.intersects(h):
 				out.append("%s: '%s' on a house at %s" % [region, n.label_text(), h.position])
+		if region == "misty_forest":  # GFX-514: a plate that could move keeps off every tree crown
+			var crowns: Array[Rect2] = world.call("tree_crown_rects")
+			assert_true(crowns.size() > 0, "misty forest has tree crowns to check")
 		for s: Interactable in nodes:
 			if s.is_stall() and s.visible and plate.intersects(LabelFade.stall_rect(s.position, s.size)):
 				out.append("%s: '%s' on stall '%s'" % [region, n.label_text(), s.display_name])

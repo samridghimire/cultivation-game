@@ -1709,6 +1709,22 @@ func house_art_rects() -> Array[Rect2]:
 	return out
 
 
+## GFX-514: the upper crown of every pack-sprite decor tree (the drawn canopy above the trunk), world coordinates:
+## a name plate keeps off it so labels do not sit on leaves.
+func tree_crown_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for d: Dictionary in _decor:
+		if str(d.get("kind", "")) != "tree":
+			continue
+		var tex := _decor_sprite(d)
+		if tex == null:
+			continue
+		var sz := tex.get_size() * float(maxi(1, roundi(Sprites.scale() * float(d["scale"]))))
+		var pos: Vector2 = d["pos"]
+		out.append(Rect2(pos.x - sz.x * 0.4, pos.y - sz.y, sz.x * 0.8, sz.y * 0.6))
+	return out
+
+
 ## WU-799: a name plate over a place plate or a building's door is nudged up (then down) by up to 2 plate heights.
 func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 	var blockers: Array[Rect2] = []
@@ -1729,6 +1745,7 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 			if n.is_stall():  # GFX-499: a stall's awning and counter art is a blocker too, not only its plate
 				blockers.append(LabelFade.stall_rect(n.position, n.size))
 	blockers.append_array(house_art_rects())
+	blockers.append_array(tree_crown_rects())  # GFX-514: people and beasts keep their plates off tree crowns
 	if _market_life != null:  # WU-803: the market's decorative stalls are blockers too
 		blockers.append_array(_market_life.stall_art_rects())
 	if not folk.is_empty() and not blockers.is_empty():
