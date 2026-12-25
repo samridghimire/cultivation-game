@@ -3076,7 +3076,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			# SIM-178: a sect member's reach goal ("meditate, about 92 years") is first on the card and its ETA changes weekly, so it never
 			# retires and the board mission under it was never read. A member who sees a sect mission line works that first and
 			# meditates the week only when the mission gives nothing.
-			if goal_deferred == "" and not c.is_rogue() and _is_reach_goal_line(line) and _has_sect_mission_line(steps):
+			if goal_deferred == "" and not c.is_rogue() and _is_reach_goal_line(line) and (_has_sect_mission_line(steps) or _has_named_errand_line(steps)):
 				goal_deferred = line
 				continue
 			# A line acted on HINT_MAX_TRIES times that is still there is one the policy cannot finish: a player moves on.
@@ -3517,6 +3517,16 @@ static func _lifespan_trace(gs: Node, c: CharacterData, day: int) -> String:
 static func _has_sect_mission_line(card: Array) -> bool:
 	for line: String in card:
 		if line.begins_with("Sect mission: ") or line.begins_with("Goal: Rank "):
+			return true
+	return false
+
+
+## SIM-320: a long meditation goal ("about 94 years") sits first on a Foundation card for months while the lecture and the
+## get-to-know line under it were never read (seed 2: 176 quiet days, 22 weeks of meditate_goal). A player reads them first;
+## the goal still gets the week when neither gives anything.
+static func _has_named_errand_line(card: Array) -> bool:
+	for line: String in card:
+		if line.begins_with("Lecture at ") or line.begins_with("Get to know "):
 			return true
 	return false
 

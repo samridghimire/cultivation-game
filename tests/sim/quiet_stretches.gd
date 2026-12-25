@@ -326,7 +326,7 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 				return
 			var rel: int = today - int(log["day0"])
 			for cp in [365, 730, 1095, 1460, 1825, 2190]:
-				if rel >= cp and not (log["checkpoints"] as Dictionary).has(cp):
+				if rel >= cp and cp <= days and not (log["checkpoints"] as Dictionary).has(cp):
 					log["checkpoints"][cp] = "%d.%d" % [gs.player.realm_index, gs.player.stage]
 			if rel > days:
 				return
