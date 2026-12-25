@@ -1811,7 +1811,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 				lecture_lead = lecture
 			else:
 				out.append(lecture)
-		var contest_hint := _contest_hint(c, data, today) if contest_today == "" else ""  # the opening-day line already says it
+		var contest_hint := _contest_hint(c, data, today, region_id) if contest_today == "" else ""  # the opening-day line already says it
 		if contest_hint != "":
 			out.append(contest_hint)
 		var contest_odds := contest_odds_hint(c, data, today, flags, region_id, people)  # SECT-051, GUIDE-358
@@ -11270,9 +11270,46 @@ static func _explore_here_hint(c: CharacterData, data: GameData, region_id: Stri
 			best_chance = chance
 	if best_id == "":
 		return ""
+	var home := _roam_home_hint(c, data, best_id, region_id, today)
+	if home != "":
+		return ": " + home + " (%d in 100)" % roundi(best_chance * 100.0)
 	var out := ": explore here for the %s (%d in 100)" % [String(data.enemies[best_id].get("name", best_id)), roundi(best_chance * 100.0)]
 	var prep := even_prep_clause(c, data, best_id, region_id, today, flags)
 	return out + (", " + prep if prep != "" else "")
+
+
+## SIM-315: where a beast really roams: "the Moon-Ridge Elk roams Myriad Peaks Ridge (2d)" or, when its season is not now,
+## "... Azure Peak in spring (3d)". "" when this region is a home of the beast in season (explore here) or no region lists it for the player's realm.
+static func _roam_home_hint(c: CharacterData, data: GameData, enemy_id: String, region_id: String, today: int) -> String:
+	var season := Calendar.season_of(today)
+	var best_id := ""
+	var best_days := 0
+	var best_when := ""
+	for id: String in data.regions:
+		for e: Dictionary in data.regions[id].get("roamers", {}).get("enemies", []):
+			if String(e.get("enemy", "")) != enemy_id:
+				continue
+			if e.has("min_realm") and c.realm_index < data.realm_index_of(String(e["min_realm"])):
+				continue
+			if e.has("max_realm") and c.realm_index > data.realm_index_of(String(e["max_realm"])):
+				continue
+			var now := Exploration.in_season(e, season)
+			if id == region_id:
+				if now:
+					return ""
+			var days := 0 if id == region_id else route_days(c, data, region_id, id)
+			if days < 0:
+				continue
+			var when := "" if now else " in " + String((e["seasons"] as Array)[0])
+			# prefer a home in season now, then the nearest
+			if best_id == "" or (best_when != "" and when == "") or ((best_when == "") == (when == "") and days < best_days):
+				best_id = id
+				best_days = days
+				best_when = when
+	if best_id == "":
+		return ""
+	var name := String(data.enemies.get(enemy_id, {}).get("name", enemy_id))
+	return "the %s roams %s%s%s" % [name, _region_name(data, best_id), best_when, " (%s)" % Calendar.format_duration(best_days) if best_days > 0 else ""]
 
 
 ## SIM-152: ": hunt in <region> (Nd)" for the nearest other region where a foe of the player's realm is rated fair; "" when none.
@@ -12364,10 +12401,16 @@ static func contest_day_hint(c: CharacterData, data: GameData, region_id: String
 	return "Outer contest opens today: enter %s." % _hall_where(c, data, region_id)
 
 
-static func _contest_hint(c: CharacterData, data: GameData, today: int) -> String:
+## SIM-315: names the hall ("at the Azure Hall in Azure Peak (2d)") and stays hidden while the walk there takes longer
+## than the month has left, so the line is never one the player cannot act on.
+static func _contest_hint(c: CharacterData, data: GameData, today: int, region_id: String = "") -> String:
 	if not Sects.contest_open(c, data, today):
 		return ""
-	return "The %s %s is open this month; enter at the sect hall." % [(data.sects[c.sect["id"]] as SectDef).name, "inner-sect contest" if Sects.is_inner_contest(c, data) else "contest"]
+	if region_id != "":
+		var hall_days := route_days(c, data, region_id, Sects.home_region(data, String(c.sect["id"])))
+		if hall_days > Sects.days_left_in_month(today):
+			return ""
+	return "The %s %s is open this month; enter %s." % [(data.sects[c.sect["id"]] as SectDef).name, "inner-sect contest" if Sects.is_inner_contest(c, data) else "contest", _hall_where(c, data, region_id)]
 
 
 const SEASONAL_JOURNAL_MAX := 2

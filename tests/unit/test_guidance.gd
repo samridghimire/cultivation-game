@@ -9840,6 +9840,36 @@ func test_contest_after_hint_lines() -> void:
 	assert_eq(Guidance.contest_after_hint(_fresh(), d, today, {}, "qingshi_village"), "")
 
 
+## SIM-315: the elk hint names where it roams (in its season), never "explore here" where it does not; the contest
+## line names the hall and is hidden when the walk is longer than the month has left.
+func test_roam_home_and_contest_hall_hints() -> void:
+	var d := data()
+	var c := _fresh()
+	c.realm_index = 2
+	var ridge := Guidance._roam_home_hint(c, d, "moon_ridge_elk", "myriad_peaks_ridge", 10)
+	assert_eq(ridge, "", "the ridge is a home in any season: explore here")
+	var far := Guidance._roam_home_hint(c, d, "moon_ridge_elk", "qingshi_village", 10)
+	assert_true(far.begins_with("the Moon-Ridge Elk roams "), far)
+	var found_season := false
+	for day in range(0, Calendar.DAYS_PER_YEAR, 30):
+		if Calendar.season_of(day) == "Summer":
+			var peak := Guidance._roam_home_hint(c, d, "moon_ridge_elk", "azure_peak", day)
+			assert_true(peak.begins_with("the Moon-Ridge Elk roams ") and (peak.contains("Myriad Peaks Ridge") or peak.contains(" in spring")), peak)
+			found_season = true
+			break
+	assert_true(found_season)
+	assert_eq(Guidance._roam_home_hint(_fresh(), d, "moon_ridge_elk", "qingshi_village", 10), "", "below Foundation the elk does not roam")
+	var m := new_character()
+	m.realm_index = 1
+	m.sect = {"id": "azure_cloud_sect", "rank": 0, "contribution": 0, "spent": 0, "month_earned": 0, "reported": true}
+	var month := int(d.sects["azure_cloud_sect"].contest.get("month", 3))
+	var open_day := Calendar.DAYS_PER_YEAR + (month - 1) * Calendar.DAYS_PER_MONTH
+	var here := Guidance._contest_hint(m, d, open_day + 1, "")
+	assert_true(here.contains("is open this month; enter at "), here)
+	var last_day := open_day + Calendar.DAYS_PER_MONTH - 1
+	assert_eq(Guidance._contest_hint(m, d, last_day, "qingshi_village"), "", "hidden when the trip outlasts the month")
+
+
 ## SIM-149: the Foundation "Win a fight against a Foundation foe" goal names the best rated foe of the realm; bare when none is rated.
 func test_foundation_foe_goal_names_a_rated_foe() -> void:
 	var d := data()

@@ -5084,7 +5084,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			gs.attend_lecture()
 			return "lecture"
 		return ""
-	if enter_contests and (line.contains("is open this month; enter at the sect hall") or line.begins_with("Outer contest opens today: enter ")) and not c.is_rogue():
+	if enter_contests and (line.contains("is open this month; enter at ") or line.begins_with("Outer contest opens today: enter ")) and not c.is_rogue():
 		var hall2 := Sects.home_region(gs.data, String(c.sect["id"]))
 		if hall2 != "":
 			_walk_to(gs, c, hall2)
