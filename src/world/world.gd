@@ -1270,6 +1270,7 @@ func _build_family_home() -> void:
 	node.size = _vec(home.get("size", [90, 64]))
 	node.color = Color(String(home.get("color", "c9a77a")))
 	node.art_kind = "family_home"
+	node.winter = GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter"  # GFX-508: a snow cap on the roof from the first frame
 	add_child(node)
 	move_child(node, player.get_index())
 
@@ -1287,6 +1288,7 @@ func _build_abodes() -> void:
 		node.art_kind = "abode"
 		node.art_look = String(abode.get("look", ""))  # GFX-502: "cave" draws a cave mouth in rock
 		node.region_id = String(_region.get("id", ""))  # GFX-497: region sprite variants (place_abode_<region>)
+		node.winter = GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter"  # GFX-508: cave snow caps from the first frame
 		add_child(node)
 		move_child(node, player.get_index())
 		_add_qi_glow(node, float(Abodes.get_def(GameState.data, node.abode_id).get("qi_density", 1.0)))

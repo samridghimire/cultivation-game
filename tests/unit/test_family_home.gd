@@ -132,3 +132,27 @@ func test_world_builds_the_home_and_gathers_the_family() -> void:
 	assert_true(kid_node.position.distance_to(home_node.position) <= 220.0, "the child stands by the home")
 	world.free()
 	gs.end_session()
+
+
+## GFX-508: in Winter the Family Home (and so its snow-capped roof) is built with the winter flag set.
+func test_home_is_built_snowy_in_winter() -> void:
+	var gs: Node = _root().get_node("GameState")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
+	gs.start_session(c)
+	var kid := Npcs.spawn(gs.npcs, gs.data, seeded_rng(41), {"age_years": 5, "region": gs.current_region})
+	c.children.append(kid.id)
+	var day := 0
+	while Calendar.season_of(day) != "Winter":
+		day += 1
+	GameClock.total_days = day
+	var world: Node = load("res://src/world/world.tscn").instantiate()
+	_root().add_child(world)
+	var home_node: Interactable = null
+	for child in world.get_children():
+		if child is Interactable and child.art_kind == "family_home":
+			home_node = child
+	assert_true(home_node != null)
+	assert_true(home_node.winter, "the roof is snow-capped from the first frame")
+	world.free()
+	GameClock.total_days = 0
+	gs.end_session()
