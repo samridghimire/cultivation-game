@@ -71,6 +71,9 @@ func test_covered_alpha() -> void:
 	var none: Array[Rect2] = [Rect2()]
 	assert_eq(LabelFade.covered_alpha(Rect2(0, 0, 60, 16), none), 1.0)
 	assert_eq(LabelFade.bubble_rect(null), Rect2())
+	var gone := Control.new()
+	gone.free()
+	assert_eq(LabelFade.bubble_rect(gone), Rect2())  # WU-806: a freed bubble
 
 
 func test_name_yields_unless_player_is_near_its_owner() -> void:

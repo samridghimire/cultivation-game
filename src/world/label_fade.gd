@@ -69,7 +69,8 @@ static func covered_alpha(label_rect: Rect2, cover_rects: Array[Rect2]) -> float
 
 
 ## WU-631: the world-space rect of a greeting bubble parented to a node (empty when none shows).
-static func bubble_rect(bubble: Control) -> Rect2:
+## WU-806: the argument is untyped so a freed bubble reaches the validity check instead of failing the call.
+static func bubble_rect(bubble) -> Rect2:
 	if bubble == null or not is_instance_valid(bubble) or not bubble.is_inside_tree():
 		return Rect2()
 	var parent := bubble.get_parent() as Node2D
