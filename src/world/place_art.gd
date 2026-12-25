@@ -989,7 +989,7 @@ static func gate_lintel(size: Vector2) -> PackedVector2Array:
 ## GFX-480: the Drowned Battlefield's props in place-local centred space: leaning spear poles in the reeds (a, b = foot,
 ## tip), one banner pole with its flag, half-buried shields and stones. Seeded, all inside the place rect, and clear of
 ## the middle-top where the plate and the pack ruin art stand.
-static func battlefield_props(size: Vector2, seed_value: int) -> Dictionary:
+static func battlefield_props(size: Vector2, seed_value: int) -> Dictionary:  # GFX-504: the ridge draws it on a larger virtual rect
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var h := size / 2.0
@@ -1009,8 +1009,8 @@ static func battlefield_props(size: Vector2, seed_value: int) -> Dictionary:
 
 
 ## GFX-480: draws battlefield_props; `t` flips the torn banner between two frames (0.0 when motion is reduced).
-static func draw_battlefield(ci: CanvasItem, size: Vector2, t: float, snowy: bool = false) -> void:
-	var props := battlefield_props(size, hash("drowned_battlefield"))
+static func draw_battlefield(ci: CanvasItem, size: Vector2, t: float, snowy: bool = false, seed_name: String = "drowned_battlefield") -> void:
+	var props := battlefield_props(size, hash(seed_name))
 	for r: Rect2 in props["stones"]:
 		ellipse(ci, r.get_center(), r.size * 0.5, Color(0.43, 0.44, 0.42) if not snowy else Color(0.82, 0.85, 0.9))
 	for r: Rect2 in props["shields"]:  # buried to the rim: a rusted boss and a dark arc
@@ -1028,6 +1028,38 @@ static func draw_battlefield(ci: CanvasItem, size: Vector2, t: float, snowy: boo
 	var flag := PackedVector2Array([top + Vector2(2, 1), top + Vector2(24, 4 if flip else 1), top + Vector2(18, 10), top + Vector2(25, 17 if flip else 14), top + Vector2(2, 15)])
 	ci.draw_colored_polygon(flag, Color(0.5, 0.12, 0.12))
 	ci.draw_polyline(flag, Color(0.2, 0.06, 0.06), 1.0)
+
+
+## GFX-504: the Ridge battlefield's field: the place rect grown so the props spread round the grey ruin (centred space).
+static func ridge_battlefield_field(size: Vector2) -> Vector2:
+	return Vector2(size.x * 1.8, size.y * 1.4)
+
+
+## GFX-504: the forge's scorch: a dark patch and two split flagstones at its foot, place-local centred space, seeded by
+## position (no rng draws). {"patch": Rect2 (ellipse bounds), "cracks": Array[Vector2] pairs (a, b)}.
+static func scorch_marks(size: Vector2, pos: Vector2) -> Dictionary:
+	var h := size / 2.0
+	var sd := int(pos.x) * 31 + int(pos.y) * 17
+	var jx := float(sd % 7) - 3.0
+	var patch := Rect2(Vector2(-h.x * 0.9 + jx, h.y * 0.45), Vector2(size.x * 0.95, h.y * 0.75))
+	var cracks: Array[Vector2] = []
+	for i in 2:
+		var a := Vector2(-h.x * 0.4 + i * h.x * 0.55 + float((sd >> i) % 5), h.y * 0.62 + float((sd >> (i + 2)) % 6))
+		cracks.append(a)
+		cracks.append(a + Vector2(9.0 + float((sd >> (i + 1)) % 4), 3.0 - i * 5.0))
+	return {"patch": patch, "cracks": cracks}
+
+
+## GFX-504: draws scorch_marks (on top of the snow tint, so it stays visible in Winter).
+static func draw_scorch(ci: CanvasItem, size: Vector2, pos: Vector2) -> void:
+	var m := scorch_marks(size, pos)
+	var r: Rect2 = m["patch"]
+	ellipse(ci, r.get_center(), r.size * 0.5, Color(0.1, 0.08, 0.07, 0.55))
+	ellipse(ci, r.get_center() + Vector2(0, 1), r.size * 0.32, Color(0.06, 0.05, 0.05, 0.6))
+	var c: Array[Vector2] = m["cracks"]
+	for i in range(0, c.size(), 2):
+		ci.draw_line(c[i], c[i + 1], Color(0.05, 0.04, 0.04), 1.5)
+		ci.draw_line(c[i] + Vector2(0, 2), c[i + 1] + Vector2(0, 2), Color(0.5, 0.48, 0.46, 0.6), 1.0)
 
 
 ## GFX-480: where the Corpse-Lily Bog's 5 pale lilies float, centres in place-local centred space (seeded, inside the rect).

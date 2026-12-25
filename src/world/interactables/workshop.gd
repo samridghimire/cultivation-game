@@ -46,3 +46,9 @@ static func cook_options(c: CharacterData, data: GameData) -> Array[Dictionary]:
 static func _pay_note(c: CharacterData, data: GameData, prof_id: String) -> String:
 	var pay := Professions.work_preview(c, data, prof_id, Calendar.DAYS_PER_MONTH)
 	return "About %d spirit stones and %d xp this month." % [int(pay["income"]), roundi(float(pay["xp"]))]
+
+
+## GFX-504: a forge-look workshop on the ridge has its scorch mark at the foot (drawn over the snow tint).
+func _draw_art_overlay() -> void:
+	if art_kind == "forge" and region_id == "myriad_peaks_ridge":
+		PlaceArt.draw_scorch(self, size, position)

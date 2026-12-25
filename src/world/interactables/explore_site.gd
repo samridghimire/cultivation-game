@@ -81,6 +81,8 @@ func draw_generated_art() -> bool:
 func _draw_art_overlay() -> void:
 	if look == "ruins" and explore_tags.has("marsh"):
 		PlaceArt.draw_battlefield(self, size, 0.0 if MotionFx.reduced() else _pulse_time, winter)
+	elif look == "ruins" and region_id == "myriad_peaks_ridge":  # GFX-504: the ridge's weapons-and-banners field round the ruin
+		PlaceArt.draw_battlefield(self, PlaceArt.ridge_battlefield_field(size), 0.0 if MotionFx.reduced() else _pulse_time, winter, "ridge_battlefield")
 
 
 ## SIM-273: unmet stories at this very site (its own roll tags), not the whole region's.
