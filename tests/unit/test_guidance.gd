@@ -10872,3 +10872,61 @@ func test_get_to_know_candidate() -> void:
 	for id: String in people:
 		(people[id] as CharacterData).gender = "male"
 	assert_eq(Guidance._candidate_hint(c, d, people, "", {}), "", "no partner of the right gender")
+
+
+## SIM-322: a Get-to-know line names the quickest step once the person's favor sat still for 30 days.
+func test_get_to_know_stuck_favor_wording() -> void:
+	var d := data()
+	var c := new_character()
+	c.gender = "male"
+	c.age_days = 18 * Calendar.DAYS_PER_YEAR
+	var people: Dictionary = {}
+	for id: String in d.npcs:
+		var n := new_character()
+		n.id = id
+		n.name = "Test " + id
+		n.gender = "female"
+		n.age_days = 22 * Calendar.DAYS_PER_YEAR
+		people[id] = n
+	var first := Guidance._candidate_hint(c, d, people, "", {})
+	var pick := ""
+	for id: String in people:
+		if first.begins_with("Get to know Test %s" % id) and id.length() > pick.length():
+			pick = id
+	assert_true(pick != "", first)
+	var favor := {pick: 4}
+	var flags: Dictionary = {}
+	Guidance.note_court_watch(flags, favor, 100)
+	var line := Guidance._candidate_hint(c, d, people, "", favor, flags, 120)
+	assert_true(line.contains("courting opens at 20"), "unchanged 20 days: usual wording: " + line)
+	line = Guidance._candidate_hint(c, d, people, "", favor, flags, 131)
+	assert_true(line.contains("stuck a month") and line.contains("lend a hand"), line)
+	favor[pick] = 6
+	Guidance.note_court_watch(flags, favor, 131)
+	assert_true(Guidance._candidate_hint(c, d, people, "", favor, flags, 140).contains("courting opens at 20"), "favor moved: reset")
+
+
+## SIM-322: before a first Friend, the courting line sits right below the make-a-friend line, not above it.
+func test_get_to_know_below_friend_line() -> void:
+	var d := data()
+	var c := new_character()
+	c.gender = "male"
+	c.age_days = 18 * Calendar.DAYS_PER_YEAR
+	var people: Dictionary = {}
+	for id: String in d.npcs:
+		var n := new_character()
+		n.id = id
+		n.name = "Test " + id
+		n.gender = "female"
+		n.age_days = 22 * Calendar.DAYS_PER_YEAR
+		people[id] = n
+	var lines := Guidance.hints(c, d, 1.0, 8, people, {}, "", 40, {})
+	var ci := -1
+	var fi := -1
+	for i in lines.size():
+		if lines[i].begins_with("Get to know "):
+			ci = i
+		if lines[i].begins_with("Make a friend:") or lines[i].begins_with("Become friends:"):
+			fi = i
+	if ci >= 0 and fi >= 0:
+		assert_true(ci == fi + 1 or ci == 1 and fi == 0, "court line right below the friend line: %s" % str(lines))

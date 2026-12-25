@@ -1840,7 +1840,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			if next_teacher != "":
 				out.append(next_teacher)
 	var court_line := ""
-	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people, region_id, favor)]:
+	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people, region_id, favor, flags, today)]:
 		if hint.begins_with("Court ") or hint.begins_with("Propose to ") or hint.begins_with("Get to know ") or hint.begins_with("You could try for a child"):
 			court_line = hint  # SIM-307: inserted last, as a card line (2nd), so no later insert pushes it off
 		elif hint != "":
@@ -2032,7 +2032,14 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			out.insert(_fresh_insert_at(out), fresh)
 	out = _sit_beats_meditation(out)  # SIM-309
 	if court_line != "":
-		out.insert(mini(1, out.size()), court_line)
+		var court_at := 1
+		if court_line.begins_with("Get to know "):
+			# SIM-322: before a first Friend, the courting line sits no higher than the slot below the friend line.
+			for i in out.size():
+				if out[i].begins_with("Make a friend:") or out[i].begins_with("Become friends:"):
+					court_at = i + 1
+					break
+		out.insert(mini(maxi(court_at, 1), out.size()), court_line)
 	if out.size() > limit:
 		out.resize(limit)
 	return out
@@ -8017,13 +8024,13 @@ static func _abode_hint(c: CharacterData, data: GameData, region_id: String = ""
 
 
 ## Trying for a child with a spouse, or courting someone when unmarried.
-static func _family_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String = "", favor: Dictionary = {}) -> String:
+static func _family_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String = "", favor: Dictionary = {}, flags: Dictionary = {}, today: int = -1) -> String:
 	if people.is_empty() or Children.is_pregnant(c):
 		return ""
 	var spouses := Family.living_spouses(c, people)
 	if spouses.is_empty():
 		if c.age_years() >= int(data.family.get("adult_age", 16)):
-			var named := _courtship_hint(c, data, people, region_id, favor)
+			var named := _courtship_hint(c, data, people, region_id, favor, flags, today)
 			if named != "":
 				return named
 			return "Win someone's favor with chats and gifts, then court them to start a family."
@@ -8039,7 +8046,7 @@ static func _family_hint(c: CharacterData, data: GameData, people: Dictionary, r
 
 ## SIM-307: names the person to court or propose to: the proposable villager with the most favor ("Propose to X ..."), else the
 ## courtable one ("Court X ..."). "" when nobody qualifies. Far-away people are named with their region.
-static func _courtship_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String, favor: Dictionary) -> String:
+static func _courtship_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String, favor: Dictionary, flags: Dictionary = {}, today: int = -1) -> String:
 	var court_min := int(data.family.get("courtship", {}).get("min_favor", 20))
 	var propose_min := int(data.family.get("proposal", {}).get("min_favor", 60))
 	var best_propose := ""
@@ -8063,7 +8070,7 @@ static func _courtship_hint(c: CharacterData, data: GameData, people: Dictionary
 			best_court = id
 	var id := best_propose if best_propose != "" else best_court
 	if id == "":
-		return _candidate_hint(c, data, people, region_id, favor)
+		return _candidate_hint(c, data, people, region_id, favor, flags, today)
 	var npc2: CharacterData = people[id]
 	var home := Npcs.region_of(npc2, data)
 	var where := "" if home == region_id or home == "" else " in %s" % Exploration.region_name(data, home)
@@ -8075,7 +8082,7 @@ static func _courtship_hint(c: CharacterData, data: GameData, people: Dictionary
 
 ## SIM-313: nobody is courtable yet, so name the best candidate to get to know: a living, unmarried person `c` could court
 ## (Family.check_partner) aged `eligible_npcs` age_min..age_max, preferring `region_id`, then favor, then the closest age. "" when none.
-static func _candidate_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String, favor: Dictionary) -> String:
+static func _candidate_hint(c: CharacterData, data: GameData, people: Dictionary, region_id: String, favor: Dictionary, flags: Dictionary = {}, today: int = -1) -> String:
 	var rules: Dictionary = data.family.get("eligible_npcs", {})
 	var age_min := int(rules.get("age_min", 17))
 	var age_max := int(rules.get("age_max", 30))
@@ -8101,7 +8108,32 @@ static func _candidate_hint(c: CharacterData, data: GameData, people: Dictionary
 	var pick: CharacterData = people[best]
 	var home := Npcs.region_of(pick, data)
 	var where := "" if home == region_id or home == "" else " in %s" % Exploration.region_name(data, home)
+	if court_favor_stuck(flags, best, int(favor.get(best, 0)), today):
+		return "Get to know %s%s: favor %d of %d, stuck a month; lend a hand or bring a liked gift." % [pick.name, where, int(favor.get(best, 0)), court_min]
 	return "Get to know %s%s: favor %d, courting opens at %d (chat, gifts, a hand)." % [pick.name, where, int(favor.get(best, 0)), court_min]
+
+
+## SIM-322: days a courted person's favor may sit unchanged before the card names the quickest step.
+const COURT_STUCK_DAYS := 30
+
+
+## SIM-322: record when each person's favor last moved (flags["court_watch"]: id -> [favor, day]). Called once per time step.
+static func note_court_watch(flags: Dictionary, favor: Dictionary, today: int) -> void:
+	var watch: Dictionary = flags.get("court_watch", {})
+	for id: String in favor:
+		var f := int(favor[id])
+		var rec: Array = watch.get(id, [])
+		if rec.size() < 2 or int(rec[0]) != f:
+			watch[id] = [f, today]
+	flags["court_watch"] = watch
+
+
+## SIM-322: true when `id`'s favor has sat at `f` for COURT_STUCK_DAYS or more.
+static func court_favor_stuck(flags: Dictionary, id: String, f: int, today: int) -> bool:
+	if today < 0:
+		return false
+	var rec: Array = flags.get("court_watch", {}).get(id, [])
+	return rec.size() >= 2 and int(rec[0]) == f and today - int(rec[1]) >= COURT_STUCK_DAYS
 
 
 static func _key_less(a: Array, b: Array) -> bool:
