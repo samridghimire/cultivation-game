@@ -623,28 +623,28 @@ static func _orphanage() -> Array:
 	return c
 
 
-## GFX-503: the Family Home is a house one size up from the village cottages (46x32): a tall hip roof with a chimney,
+## GFX-503/506: the Family Home is a house one size up from the village cottages (58x40, a hall's little sibling): a tall hip roof with a chimney,
 ## a lantern beside the door, a washing line on the left and a low fence round the front yard with a gap at the path.
 static func _family_home() -> Array:
-	var c := canvas(46, 32)
-	box(c, 7, 13, 32, 15, "w", "W")
-	rect(c, 11, 17, 6, 5, "g")
-	rect(c, 29, 17, 6, 5, "g")
-	rect(c, 11, 22, 6, 1, "t")
-	rect(c, 29, 22, 6, 1, "t")
-	rect(c, 20, 18, 7, 10, "d")
-	roof(c, 3, 2, 40, 11)
-	box(c, 31, 0, 4, 6, "s", "S")
-	rect(c, 18, 17, 1, 5, "T")  # lantern bracket beside the door
-	rect(c, 17, 20, 2, 3, "f")
-	rect(c, 1, 12, 1, 16, "T")  # washing line: pole, line to the house, three cloths
-	rect(c, 1, 14, 6, 1, "t")
-	rect(c, 2, 15, 2, 3, "p")
-	rect(c, 4, 15, 2, 3, "b")
-	for x: int in [1, 5, 10, 15, 30, 35, 40, 44]:  # fence posts and rail, open at the path
-		rect(c, x, 27, 1, 5, "t")
-	rect(c, 1, 29, 18, 1, "T")
-	rect(c, 28, 29, 17, 1, "T")
+	var c := canvas(58, 40)
+	box(c, 9, 17, 40, 19, "w", "W")
+	rect(c, 14, 22, 8, 6, "g")
+	rect(c, 36, 22, 8, 6, "g")
+	rect(c, 14, 28, 8, 1, "t")
+	rect(c, 36, 28, 8, 1, "t")
+	rect(c, 25, 23, 8, 13, "d")
+	roof(c, 4, 3, 50, 14)
+	box(c, 39, 0, 5, 8, "s", "S")
+	rect(c, 23, 22, 1, 6, "T")  # lantern bracket beside the door
+	rect(c, 22, 25, 2, 4, "f")
+	rect(c, 1, 15, 1, 20, "T")  # washing line: pole, line to the house, three cloths
+	rect(c, 1, 18, 8, 1, "t")
+	rect(c, 2, 19, 3, 4, "p")
+	rect(c, 5, 19, 3, 4, "b")
+	for x: int in [1, 7, 13, 19, 38, 44, 50, 56]:  # fence posts and rail, open at the path
+		rect(c, x, 34, 1, 6, "t")
+	rect(c, 1, 37, 22, 1, "T")
+	rect(c, 35, 37, 22, 1, "T")
 	return c
 
 

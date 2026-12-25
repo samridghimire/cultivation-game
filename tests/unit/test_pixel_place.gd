@@ -46,7 +46,7 @@ func test_art_fits_every_place() -> void:
 			var px := Vector2(tex.get_size()) * scale
 			var extra := 40.0 if kind == "travel" and size.y >= PixelPlace.TALL_GATE_MIN_H and size.x < size.y else 8.0  # GFX-490: the paifang rises above its rect
 			assert_true(px.x <= size.x + 8.0 and px.y <= size.y + extra, "%s %s: %s vs %s" % [region.get("id", "?"), kind, px, size])
-	for t: Vector2 in [Vector2(90, 64)]:
+	for t: Vector2 in [Vector2(110, 78)]:
 		var tex := PixelPlace.texture("family_home", t, Color.WHITE)
 		assert_true(Vector2(tex.get_size()) * scale <= t + Vector2(8, 8), "family home fits")
 

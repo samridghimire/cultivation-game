@@ -109,9 +109,12 @@ static func cave_mouth(ci: CanvasItem, h: Vector2, tint: Color, snowy: bool = fa
 	ci.draw_rect(Rect2(-bw * 0.2, top_y - 5.0, bw * 0.4, 3.0), STONE_LIGHT)  # lintel highlight
 	if snowy:  # GFX-502: a snow cap on the rock above the mouth and a drift at its foot
 		var top := bottom - bh
-		ci.draw_rect(Rect2(-bw / 2.0, top, bw, 5.0), SNOW)
-		ci.draw_rect(Rect2(-bw * 0.3, top + 5.0, bw * 0.6, 3.0), SNOW)
-		PlaceArt.ellipse(ci, Vector2(0, bottom - 1.0), Vector2(bw * 0.22, 3.0), SNOW)
+		ci.draw_rect(Rect2(-bw / 2.0 - 2.0, top - 3.0, bw + 4.0, 9.0), SNOW)  # GFX-506: a thick cap with an overhang
+		ci.draw_rect(Rect2(-bw * 0.4, top + 6.0, bw * 0.8, 4.0), SNOW)
+		ci.draw_rect(Rect2(-bw * 0.2, top + 10.0, bw * 0.4, 3.0), SNOW)
+		ci.draw_rect(Rect2(-bw / 2.0 - 2.0, top + 6.0, 4.0, 3.0), SNOW)
+		ci.draw_rect(Rect2(bw / 2.0 - 2.0, top + 6.0, 4.0, 3.0), SNOW)
+		PlaceArt.ellipse(ci, Vector2(0, bottom - 1.0), Vector2(bw * 0.3, 4.0), SNOW)
 
 
 ## GFX-430: the cave opening polygon (a round-topped doorway, bottom on `bottom`) for a mouth `bw` wide in a block `bh` tall,
