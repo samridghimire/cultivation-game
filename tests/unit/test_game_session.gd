@@ -5566,3 +5566,35 @@ func test_lost_contest_sets_record_and_card_line() -> void:
 	assert_eq(int(r2["last_rounds_won"]), 1)
 	assert_eq(String(r2["last_foe"]), "Gao Ming")
 	gs.end_session()
+
+
+## SIM-324: story counts for a widow or a bereaved parent agree with what the roll can deliver.
+func test_widow_story_counts_follow_living_family() -> void:
+	var c := _start()
+	c.realm_index = 1
+	GameState.current_region = "qingshi_village"
+	var spouse := new_character(2)
+	spouse.id = "sim324_spouse"
+	var child := new_character(3)
+	child.id = "sim324_child"
+	GameState.npcs[spouse.id] = spouse
+	GameState.npcs[child.id] = child
+	c.spouses.append(spouse.id)
+	c.children.append(child.id)
+	var places: Array = GameState.data.regions["qingshi_village"]["places"].filter(func(p: Dictionary) -> bool: return String(p.get("type", "")) == "explore")
+	var married_id := "family_sweet_seller_remembers"
+	var parent_id := "family_little_one_copies"
+	var alive_ids: Dictionary = {}
+	for pl: Dictionary in places:
+		alive_ids.merge(GameState.unmet_ids_at_place(pl))
+	assert_true(alive_ids.has(married_id), "living spouse: married story counted")
+	assert_true(alive_ids.has(parent_id), "living child: parent story counted")
+	spouse.alive = false
+	child.alive = false
+	var dead_ids: Dictionary = {}
+	for pl: Dictionary in places:
+		dead_ids.merge(GameState.unmet_ids_at_place(pl))
+	assert_false(dead_ids.has(married_id), "widow: no married story promised")
+	assert_false(dead_ids.has(parent_id), "bereaved: no parent story promised")
+	GameState.npcs.erase(spouse.id)
+	GameState.npcs.erase(child.id)

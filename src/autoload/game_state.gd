@@ -1141,12 +1141,23 @@ func _clear_explore_look() -> void:
 		last_explore_look = ""
 
 
+## SIM-324: the Folk.available gate the explore roll uses, so counts and plates agree with what can roll.
+func folk_ok_callable(region_id: String = "") -> Callable:
+	var rid := region_id if region_id != "" else current_region
+	return func(e: Dictionary) -> bool: return Folk.available(e, npcs, data, player, rid)
+
+
+## SIM-324: unmet story ids `place` of the current region can roll for the player now (widow/bereaved aware).
+func unmet_ids_at_place(place: Dictionary) -> Dictionary:
+	return Exploration.unmet_ids_at_place(player, data, current_region, place, world_flags, Calendar.season_of(GameClock.total_days), GameClock.total_days, folk_ok_callable())
+
+
 ## What exploring here (or a place with `tags`) might bring, as one line.
 func explore_outlook(tags: Array = []) -> String:
 	if tags.is_empty():  # keep in step with Exploration.roll_tags
 		tags = data.regions.get(current_region, {}).get("encounter_tags", [])
 	tags = tags + WorldEvents.encounter_tags(data, world_events, current_region)
-	var outlook := Exploration.outlook(player, data, tags, world_flags, Calendar.season_of(GameClock.total_days), current_region, GameClock.total_days)
+	var outlook := Exploration.outlook(player, data, tags, world_flags, Calendar.season_of(GameClock.total_days), current_region, GameClock.total_days, folk_ok_callable())
 	var line := Guidance.outlook_plain(outlook) if Guidance.outlook_is_plain(player) else Guidance.outlook_text(outlook)
 	if Exploration.mastered(player, data, current_region, world_flags, GameClock.total_days):
 		line = (line + " You know every path here.").strip_edges()
@@ -1199,7 +1210,7 @@ func _explore_day(tags: Array, quiet: bool) -> Dictionary:
 		var hunted := Bounties.hunt_roll(player, data, current_region, GameClock.total_days, rng)
 		if hunted != "":
 			return _hunt_bounty_foe(hunted)
-		encounter = Exploration.roll_encounter(player, data, tags, world_flags, rng, _rival_for_roll(), 1.0 - ClanEstate.ward(clan, data, current_region), Calendar.season_of(GameClock.total_days), current_region, int(npc_favor.get(player.rival, 0)), func(e: Dictionary) -> bool: return Folk.available(e, npcs, data, player, current_region), GameClock.total_days)
+		encounter = Exploration.roll_encounter(player, data, tags, world_flags, rng, _rival_for_roll(), 1.0 - ClanEstate.ward(clan, data, current_region), Calendar.season_of(GameClock.total_days), current_region, int(npc_favor.get(player.rival, 0)), folk_ok_callable(), GameClock.total_days)
 		if String(encounter.get("rival", "")) != "" or encounter.has("rival_attitude"):
 			Rivals.note_encounter(data, world_flags, GameClock.total_days)
 	else:

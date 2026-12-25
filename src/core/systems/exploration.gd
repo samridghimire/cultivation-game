@@ -561,12 +561,12 @@ static func _keep_non_fight_share(pool: Array[Dictionary], before: float) -> voi
 ## {fight, choice, fortune, misfortune, other: shares 0..1 summing to 1,
 ## foes: [{name, danger, lethal}] most dangerous first, at most 4}. Encounters with an
 ## enemy count as `fight`, those with choices as `choice`, the rest by their kind.
-static func outlook(c: CharacterData, data: GameData, tags: Array, flags: Dictionary, season: String = "", region_id: String = "", day: int = -1) -> Dictionary:
+static func outlook(c: CharacterData, data: GameData, tags: Array, flags: Dictionary, season: String = "", region_id: String = "", day: int = -1, folk_ok: Callable = Callable()) -> Dictionary:
 	var sums := {"fight": 0.0, "choice": 0.0, "fortune": 0.0, "misfortune": 0.0, "other": 0.0}
 	var foes: Array[Dictionary] = []
 	var seen := {}
 	var total := 0.0
-	for entry in eligible_encounters(c, data, tags, flags, null, 1.0, season, region_id, 0, Callable(), day):
+	for entry in eligible_encounters(c, data, tags, flags, null, 1.0, season, region_id, 0, folk_ok, day):
 		var e: Dictionary = entry["encounter"]
 		var weight: float = entry["weight"]
 		var bucket := "other"
@@ -594,13 +594,13 @@ static func outlook(c: CharacterData, data: GameData, tags: Array, flags: Dictio
 
 ## SEASON-022: the region's explore sites (place dicts, data order) whose encounter pool holds a fight against
 ## `enemy_id` for `c`. Looks at every eligible encounter, not the 4-foe `outlook` summary. Pure.
-static func sites_with_foe(c: CharacterData, data: GameData, region_id: String, enemy_id: String, season: String = "", day: int = -1) -> Array:
+static func sites_with_foe(c: CharacterData, data: GameData, region_id: String, enemy_id: String, season: String = "", day: int = -1, folk_ok: Callable = Callable()) -> Array:
 	var out: Array = []
 	var region: Dictionary = data.regions.get(region_id, {})
 	for pl: Dictionary in region.get("places", []):
 		if String(pl.get("type", "")) != "explore":
 			continue
-		for entry in eligible_encounters(c, data, roll_tags(data, region_id, pl), {}, null, 1.0, season, region_id, 0, Callable(), day):
+		for entry in eligible_encounters(c, data, roll_tags(data, region_id, pl), {}, null, 1.0, season, region_id, 0, folk_ok, day):
 			if String(entry["encounter"].get("enemy", "")) == enemy_id:
 				out.append(pl)
 				break
@@ -618,9 +618,9 @@ static func roll_tags(data: GameData, region_id: String, place: Dictionary = {})
 
 ## SIM-273: ids of the encounters at `place` that `c` has never met and that are not fight-only (a fight with a plain
 ## choice counts). Each id once. Pure.
-static func unmet_ids_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1) -> Dictionary:
+static func unmet_ids_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1, folk_ok: Callable = Callable()) -> Dictionary:
 	var seen: Dictionary = {}
-	for entry in eligible_encounters(c, data, roll_tags(data, region_id, place), flags, null, 1.0, season, region_id, 0, Callable(), day):
+	for entry in eligible_encounters(c, data, roll_tags(data, region_id, place), flags, null, 1.0, season, region_id, 0, folk_ok, day):
 		var e: Dictionary = entry["encounter"]
 		var id := String(e.get("id", ""))
 		if id == "" or seen.has(id) or int(c.encounter_counts.get(id, 0)) > 0:
@@ -632,25 +632,25 @@ static func unmet_ids_at_place(c: CharacterData, data: GameData, region_id: Stri
 
 
 ## SIM-273: how many such unmet encounters `place` can roll.
-static func unmet_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1) -> int:
-	return unmet_ids_at_place(c, data, region_id, place, flags, season, day).size()
+static func unmet_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1, folk_ok: Callable = Callable()) -> int:
+	return unmet_ids_at_place(c, data, region_id, place, flags, season, day, folk_ok).size()
 
 
 ## SIM-263: how many distinct unmet encounters the explore places of `region_id` can roll for `c`. Pure.
-static func unmet_happenings(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, season: String = "", day: int = -1) -> int:
+static func unmet_happenings(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, season: String = "", day: int = -1, folk_ok: Callable = Callable()) -> int:
 	var seen: Dictionary = {}
 	for pl: Dictionary in data.regions.get(region_id, {}).get("places", []):
 		if String(pl.get("type", "")) == "explore":
-			seen.merge(unmet_ids_at_place(c, data, region_id, pl, flags, season, day))
+			seen.merge(unmet_ids_at_place(c, data, region_id, pl, flags, season, day, folk_ok))
 	return seen.size()
 
 
 ## SIM-274: true when `place` holds an unmet encounter with a choice that needs a profession `c` holds
 ## (`requires.min_profession`), i.e. a craft happening this character can answer with their trade. Pure.
-static func has_unmet_craft_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1) -> bool:
+static func has_unmet_craft_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1, folk_ok: Callable = Callable()) -> bool:
 	if c.professions.is_empty():
 		return false
-	var ids := unmet_ids_at_place(c, data, region_id, place, flags, season, day)
+	var ids := unmet_ids_at_place(c, data, region_id, place, flags, season, day, folk_ok)
 	for id: String in ids:
 		for ch: Dictionary in data.encounters.get(id, {}).get("choices", []):
 			var req: Dictionary = (ch.get("requires", {}) as Dictionary).get("min_profession", {})

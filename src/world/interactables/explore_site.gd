@@ -88,7 +88,7 @@ func _draw_art_overlay() -> void:
 ## SIM-273: unmet stories at this very site (its own roll tags), not the whole region's.
 func _unmet_here(today: int) -> int:
 	var place: Dictionary = {"explore_tags": explore_tags}
-	return Exploration.unmet_at_place(GameState.player, GameState.data, GameState.current_region, place, GameState.world_flags, Calendar.season_of(today), today)
+	return Exploration.unmet_at_place(GameState.player, GameState.data, GameState.current_region, place, GameState.world_flags, Calendar.season_of(today), today, GameState.folk_ok_callable())
 
 
 ## WU-792: days this place still rests after several dry explores (0 when open).
