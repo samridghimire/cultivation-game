@@ -27,10 +27,11 @@ static func chip_alpha(label_rect: Rect2, chip_rect: Rect2) -> float:
 
 
 ## WU-755: a label that still overlaps a HUD panel (no free spot found) fades to 35% instead of drawing under it.
-static func panel_alpha(label_rect: Rect2, panels: Array[Rect2]) -> float:
+## WU-801: a place plate (`hide_place`) under a panel hides outright, since half-covered it reads as clutter.
+static func panel_alpha(label_rect: Rect2, panels: Array[Rect2], hide_place: bool = false) -> float:
 	for r: Rect2 in panels:
 		if r.size != Vector2.ZERO and label_rect.intersects(r):
-			return OVER_PLAYER_ALPHA
+			return 0.0 if hide_place else OVER_PLAYER_ALPHA
 	return 1.0
 
 

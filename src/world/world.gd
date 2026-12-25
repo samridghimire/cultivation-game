@@ -1777,7 +1777,8 @@ func _fade_labels(nodes: Array, view: Rect2, chip: Rect2) -> void:
 			if not r2.intersects(body) and not LabelFade.near_owner(node.position, player.position):
 				a = minf(a, LabelFade.npc_alpha(r2, places))
 		if a > 0.35 and node.label_drawn() and not node.highlighted:  # WU-755: never drawn under a HUD panel
-			a = minf(a, LabelFade.panel_alpha(node.drawn_label_rect(view), _hud_world_rects))
+			var is_place: bool = not (node.get("npc_id") != null or node is Roamer)
+			a = minf(a, LabelFade.panel_alpha(node.drawn_label_rect(view), _hud_world_rects, is_place))
 		node.set_label_player_alpha(a)
 
 

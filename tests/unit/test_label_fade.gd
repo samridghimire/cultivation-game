@@ -122,3 +122,31 @@ func test_stall_rect_covers_the_awning_and_nudges_a_plate_off_it() -> void:  # G
 
 func test_place_plate_drift_is_capped() -> void:  # GFX-499
 	assert_eq(Interactable.PLACE_PLATE_MAX_DRIFT, 40.0)
+
+
+## WU-801: a place plate under a HUD panel hides; a name plate still fades to 35%.
+func test_place_plate_under_panel_hides() -> void:
+	var panels: Array[Rect2] = [Rect2(200, 0, 200, 150)]
+	assert_eq(LabelFade.panel_alpha(Rect2(250, 60, 80, 16), panels, true), 0.0)
+	assert_eq(LabelFade.panel_alpha(Rect2(250, 60, 80, 16), panels, false), 0.35)
+	assert_eq(LabelFade.panel_alpha(Rect2(250, 200, 80, 16), panels, true), 1.0)
+
+
+## WU-801: Ledger Copyist Ye stands clear of every stall's art in the market.
+func test_copyist_ye_clear_of_stalls() -> void:
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/regions.json"))
+	var places: Array = []
+	for v: Variant in doc["regions"]:
+		if (v as Dictionary).get("id", "") == "fallen_star_market":
+			places = (v as Dictionary)["places"]
+	assert_true(not places.is_empty(), "market found")
+	var ye := Rect2()
+	for p: Dictionary in places:
+		if p.get("display_name", "") == "Ledger Copyist Ye":
+			ye = Rect2(Vector2(float(p["pos"][0]), float(p["pos"][1])) - Vector2(30, 40), Vector2(60, 70))
+	assert_true(ye.size != Vector2.ZERO, "Ye exists")
+	for p: Dictionary in places:
+		if p.get("type", "") == "merchant" and p.get("look", "") != "forge":
+			var sz := Vector2(float(p["size"][0]), float(p["size"][1]))
+			var st := LabelFade.stall_rect(Vector2(float(p["pos"][0]), float(p["pos"][1])), sz)
+			assert_false(ye.intersects(st), "Ye overlaps %s" % p["display_name"])
