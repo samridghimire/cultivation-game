@@ -6,6 +6,8 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-25 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-502 | world-ui | Cloud-Sea Cliff a rock ledge with a sitting stone and mist; abodes take `look` (Cloud-Piercing Grotto a cave mouth); Frost Ledge plate on the ice. Thin Winter cap on the cave -> GFX-506. |
+| GFX-498 | world-ui | Misty Forest dead trees use the pack's bare tree; willows are the tall slender pack tree tinted per region; Qingshi bamboo frosted in Winter. Marsh willow still round -> GFX-505. |
 | SIM-314 | systems | `Guidance.dual_cultivation_hint` ("Cultivate with <spouse> at <spot>: +N% qi") replaces a top meditation line; sim acts on it; `--family-trace` counts dual days. Planner run: 0 dual days in 9/10 -> SIM-318. |
 | SIM-313 | systems | "Get to know X: favor F, courting opens at 20" names a candidate; proposal text fixed; married 5-6/10 -> 10/10 by day ~485. Rate limit not added -> SIM-322. |
 | SIM-312 | systems | `Guidance.contest_wait_mission_hint`: a member waiting on a contest or realm gate is named a mission toward a treasury item when none was taken in 14 days. Acceptance run -> QA-314. |

@@ -2,6 +2,8 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-25 [GFX-515] Azure Peak's spring slopes look greener than its summer ones.
+- 2026-12-25 [SIM-335] Your children's birthdays are kept, dated, in a Family section of the journal.
 - 2026-12-25 [WU-805] The Family screen lets you assign or change a child's training and teach a child of eight or older a technique you know.
 - 2026-12-25 [SIM-332] Sim tool: the simulated disciple no longer rests for weeks over a cure it can't afford, and woos at most once a month.
 - 2026-12-25 [GFX-514] Name plates in Misty Forest keep off the tree crowns.
