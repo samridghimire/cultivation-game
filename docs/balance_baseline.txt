@@ -1699,114 +1699,127 @@ New days per month (median over seeds): 10 8 7 9 9 8 9 5 6 9 8 7 0
   longest 3: seed 4, days 55-86 (31 days), months 2-3, actions: meditate,explore,deed,mission,gift,lecture,bounty,craft,work
 
 Quiet stretches, hints policy, 10 seeds, 365 days
-  seed  1:  44 new days, longest stretch  40 days
+  seed  1:  47 new days, longest stretch  38 days
   seed  2:  59 new days, longest stretch  26 days
   seed  3:  60 new days, longest stretch  23 days
-  seed  4:  41 new days, longest stretch  38 days
-  seed  5:  57 new days, longest stretch  25 days
-  seed  6:  46 new days, longest stretch  35 days
+  seed  4:  44 new days, longest stretch  38 days
+  seed  5:  57 new days, longest stretch  22 days
+  seed  6:  49 new days, longest stretch  38 days
   seed  7:  57 new days, longest stretch  21 days
-  seed  8:  54 new days, longest stretch  22 days
-  seed  9:  48 new days, longest stretch  35 days
-  seed 10:  46 new days, longest stretch  37 days
-SIM-015 sect: 387 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 387 months); realms at end: ["2.0", "1.8", "1.7", "2.0", "2.0", "2.0", "1.8", "2.0", "1.6", "1.8"]
-Stretch (days between new things): median 6, max 40; median of per-seed medians 6, of per-seed maxes 35
-New days per month (median over seeds): 9 6 6 5 5 4 3 4 3 3 1 2 1
-  longest 1: seed 1, days 315-355 (40 days), months 11-12, actions: meditate,explore,heal_far,explore_fresh,breakthrough,dual_cultivate,mission
-  longest 2: seed 4, days 301-339 (38 days), months 11-12, actions: meditate,explore,dual_cultivate,heal_far,breakthrough,unseal,explore_fresh
-  longest 3: seed 10, days 328-365 (37 days), months 11-13, actions: meditate,explore,explore_fresh,dual_cultivate,breakthrough,heal_far
+  seed  8:  54 new days, longest stretch  24 days
+  seed  9:  47 new days, longest stretch  59 days
+  seed 10:  60 new days, longest stretch  20 days
+SIM-015 sect: 387 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 387 months); realms at end: ["2.0", "1.8", "1.7", "2.0", "2.0", "2.0", "1.8", "2.0", "1.7", "1.8"]
+Stretch (days between new things): median 6, max 59; median of per-seed medians 6, of per-seed maxes 26
+New days per month (median over seeds): 9 6 6 5 7 4 3 5 3 3 2 2 0
+  longest 1: seed 9, days 257-316 (59 days), months 9-11, actions: meditate,explore,meditate_goal
+  longest 2: seed 1, days 271-309 (38 days), months 10-11, actions: meditate,explore,dual_cultivate,explore_fresh,breakthrough,heal_far
+  longest 3: seed 4, days 306-344 (38 days), months 11-12, actions: meditate,explore,dual_cultivate,heal_far,breakthrough,unseal,explore_fresh
 
-Hints player: 520 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "explore_fresh": 162, "mission": 49, "first_gear": 9, "sect_report": 10, "unseal": 24, "teacher": 11, "court": 27, "propose": 4, "dual_cultivate": 36, "lecture": 7, "heal_far": 6, "meditate_goal": 52, "spar": 14, "practise": 5, "get_to_know": 16, "rest": 18, "heal": 2 }
+Hints player: 520 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "explore_fresh": 175, "mission": 46, "first_gear": 9, "sect_report": 10, "unseal": 24, "teacher": 11, "court": 10, "lecture": 10, "practise": 7, "meditate_goal": 90, "propose": 3, "dual_cultivate": 24, "heal_far": 4, "spar": 15, "get_to_know": 5, "breakthrough": 1, "heal": 2 }
+  unactionable x1: Sect mission ready: Drive Off the Den Wolves (N contribution to the ne
   unactionable injury rows (all 'Treat your injuries' lines): 0
-  acted x102: Explore Beast Ridge: stories you haven't met yet.
-  acted x49: Explore Village Outskirts: new stories
-  acted x31: Goal: Reach Foundation Establishment: about N months of meditation, th
+  acted x117: Explore Beast Ridge: stories you haven't met yet.
+  acted x47: Explore Village Outskirts: new stories
+  acted x43: Goal: Reach Foundation Establishment: about N months of meditation, th
+  acted x31: Goal: Reach Foundation Establishment: about N years of meditation, the
   acted x23: Sect mission ready: Escort Mortal Villagers (N contribution to the nex
-  acted x19: Sect mission ready: Drive Off the Den Wolves (N contribution to the ne
 
 
 ## time breakdown (hints player, seeds 1-10, 1095 days)
 
 Quiet stretches, hints policy, 10 seeds, 1095 days
-  seed  1:  68 new days, longest stretch  98 days
+  abode seed 1: claimed day -, seclusion days 0, weeks saving for it 0
+  seed  1:  81 new days, longest stretch  60 days
   seed  1 realm.stage at day: { 365: "1.8", 730: "2.0", 1095: "2.0", 1460: "2.0", 1825: "2.0", 2190: "2.0" }
-  seed  2:  88 new days, longest stretch  73 days
-  seed  2 realm.stage at day: { 365: "1.8", 730: "2.0", 1095: "2.0", 1460: "2.1", 1825: "2.1" }
-  seed  3:  91 new days, longest stretch  67 days
-  seed  3 realm.stage at day: { 365: "1.7", 730: "1.8", 1095: "2.0", 1460: "2.0", 1825: "2.0" }
-  seed  4:  67 new days, longest stretch  67 days
+  abode seed 2: claimed day -, seclusion days 0, weeks saving for it 0
+  seed  2:  94 new days, longest stretch 176 days
+  seed  2 realm.stage at day: { 365: "1.8", 730: "2.0" }
+  abode seed 3: claimed day -, seclusion days 0, weeks saving for it 0
+  seed  3: 102 new days, longest stretch  94 days
+  seed  3 realm.stage at day: { 365: "1.7", 730: "2.0" }
+  abode seed 4: claimed day -, seclusion days 0, weeks saving for it 0
+  seed  4:  70 new days, longest stretch  46 days
   seed  4 realm.stage at day: { 365: "1.7", 730: "2.0", 1095: "2.0", 1460: "2.0", 1825: "2.0", 2190: "2.0" }
-  seed  5:  85 new days, longest stretch  67 days
-  seed  5 realm.stage at day: { 365: "2.0", 730: "2.0", 1095: "2.1", 1460: "2.1", 1825: "2.2" }
-  seed  6:  72 new days, longest stretch  45 days
+  abode seed 5: claimed day -, seclusion days 0, weeks saving for it 0
+  seed  5: 108 new days, longest stretch  66 days
+  seed  5 realm.stage at day: { 365: "2.0", 730: "2.0", 1095: "2.1", 1460: "2.1" }
+  abode seed 6: claimed day -, seclusion days 0, weeks saving for it 0
+  seed  6:  75 new days, longest stretch  72 days
   seed  6 realm.stage at day: { 365: "1.6", 730: "2.0", 1095: "2.0", 1460: "2.0", 1825: "2.0", 2190: "2.0" }
-  seed  7:  83 new days, longest stretch  73 days
+  abode seed 7: claimed day -, seclusion days 0, weeks saving for it 0
+  seed  7:  94 new days, longest stretch  65 days
   seed  7 realm.stage at day: { 365: "1.8", 730: "2.0", 1095: "2.0", 1460: "2.0", 1825: "2.0" }
-  seed  8:  81 new days, longest stretch  69 days
-  seed  8 realm.stage at day: { 365: "2.0", 730: "2.0", 1095: "2.0", 1460: "2.1", 1825: "2.1" }
-  seed  9:  89 new days, longest stretch  73 days
-  seed  9 realm.stage at day: { 365: "1.6", 730: "1.8", 1095: "2.0", 1460: "2.0" }
-  seed 10:  65 new days, longest stretch 165 days
-  seed 10 realm.stage at day: { 365: "1.7", 730: "1.8", 1095: "2.0", 1460: "2.0", 1825: "2.0", 2190: "2.1" }
-SIM-015 sect: 369 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 369 months); realms at end: ["2.1", "2.1", "2.0", "2.0", "2.2", "2.1", "2.1", "2.1", "2.0", "2.1"]
-Stretch (days between new things): median 7, max 165; median of per-seed medians 7, of per-seed maxes 73
-New days per month (median over seeds): 9 6 6 5 5 4 3 4 3 3 1 2 1 1 2 1 1 1 2 0 1 1 1 1 1 1 2 1 1 1 1 1 1 1 1 2 0
-  longest 1: seed 10, days 826-991 (165 days), months 28-34, actions: meditate,explore,explore_fresh,heal,dual_cultivate
-  longest 2: seed 1, days 762-860 (98 days), months 26-29, actions: meditate,explore,dual_cultivate,explore_fresh
-  longest 3: seed 2, days 587-660 (73 days), months 20-22, actions: meditate,explore,propose,unseal,practise,explore_fresh,dual_cultivate
+  abode seed 8: claimed day -, seclusion days 0, weeks saving for it 0
+  seed  8:  86 new days, longest stretch  72 days
+  seed  8 realm.stage at day: { 365: "2.0", 730: "2.0", 1095: "2.0" }
+  abode seed 9: claimed day -, seclusion days 0, weeks saving for it 0
+  seed  9:  85 new days, longest stretch  63 days
+  seed  9 realm.stage at day: { 365: "1.6", 730: "2.0", 1095: "2.0", 1460: "2.0" }
+  abode seed 10: claimed day -, seclusion days 0, weeks saving for it 0
+  seed 10:  99 new days, longest stretch  67 days
+  seed 10 realm.stage at day: { 365: "1.8", 730: "2.0", 1095: "2.0", 1460: "2.0" }
+SIM-015 sect: 369 sect months over 10 seeds, 21 stipends skipped for missed duty (duty met 348 months); realms at end: ["2.1", "2.0", "2.0", "2.0", "2.1", "2.1", "2.0", "2.1", "2.0", "2.0"]
+Stretch (days between new things): median 7, max 176; median of per-seed medians 7, of per-seed maxes 67
+New days per month (median over seeds): 9 6 6 5 7 4 3 5 3 3 2 2 2 3 1 1 2 2 2 2 2 1 1 1 1 2 1 2 2 1 1 2 2 2 1 1 0
+  longest 1: seed 2, days 530-706 (176 days), months 18-24, actions: meditate,explore,meditate_goal,breakthrough,get_to_know,unseal
+  longest 2: seed 3, days 788-882 (94 days), months 27-30, actions: meditate,explore,meditate_goal,contest
+  longest 3: seed 3, days 697-788 (91 days), months 24-27, actions: meditate,explore,meditate_goal,breakthrough,contest
 
-Hints player: 1480 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "explore_fresh": 565, "mission": 50, "first_gear": 9, "sect_report": 10, "unseal": 40, "teacher": 11, "court": 69, "propose": 11, "dual_cultivate": 423, "lecture": 8, "heal_far": 10, "heal": 14, "meditate_goal": 62, "spar": 16, "rest": 29, "get_to_know": 63, "practise": 7, "contest": 1 }
+Hints player: 1480 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "talk": 10, "forage": 10, "fish": 10, "cook": 10, "explore_fresh": 527, "mission": 68, "first_gear": 9, "sect_report": 10, "unseal": 39, "teacher": 11, "court": 53, "lecture": 15, "practise": 15, "meditate_goal": 266, "propose": 8, "dual_cultivate": 271, "heal_far": 7, "heal": 16, "spar": 16, "get_to_know": 49, "contest": 8, "breakthrough": 3 }
+  unactionable x2: At Rank N (Inner Disciple) the treasury
+  unactionable x1: Sect mission ready: Drive Off the Den Wolves (N contribution to the ne
   unactionable injury rows (all 'Treat your injuries' lines): 0
-  acted x505: Explore Beast Ridge: stories you haven't met yet.
-  acted x153: Cultivate with Bai Qingwu
-  acted x49: Cultivate with Long Chong
-  acted x49: Explore Village Outskirts: new stories
-  acted x37: Cultivate with Li Ze
+  acted x469: Explore Beast Ridge: stories you haven't met yet.
+  acted x152: Cultivate with Bai Qingwu
+  acted x150: Goal: Reach Foundation Establishment Middle: meditate, about N years a
+  acted x65: Goal: Reach Foundation Establishment: about N months of meditation, th
+  acted x47: Explore Village Outskirts: new stories
 
 Time breakdown (SIM-022): hints player, day 0 to Foundation or end of run; days / qi gained per activity
-  seed  1: cultivate 86/3210, travel 24/0, fights 9/390, chores/work 48/120, lend/social 12/300, crafting 1/0, injured/resting 0/0, practise 0/0, breakthrough 49/0, events/waiting 503/11346 | days at QR peak 321
-  seed  2: cultivate 254/17710, travel 24/0, fights 13/710, chores/work 47/120, lend/social 17/634, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 35/0, events/waiting 47/1818 | days at QR peak 8
-  seed  3: cultivate 268/12237, travel 24/0, fights 7/390, chores/work 38/120, lend/social 13/449, crafting 1/0, injured/resting 3/0, practise 21/380, breakthrough 42/0, events/waiting 382/8065 | days at QR peak 150
-  seed  4: cultivate 92/2668, travel 24/0, fights 6/390, chores/work 37/120, lend/social 10/300, crafting 1/0, injured/resting 0/0, practise 0/0, breakthrough 28/0, events/waiting 414/8719 | days at QR peak 90
-  seed  5: cultivate 127/14886, travel 24/0, fights 6/240, chores/work 37/120, lend/social 13/847, crafting 1/0, injured/resting 3/80, practise 0/0, breakthrough 21/0, events/waiting 29/545 | days at QR peak 12
-  seed  6: cultivate 86/2282, travel 24/80, fights 8/390, chores/work 37/120, lend/social 10/300, crafting 1/0, injured/resting 0/0, practise 0/0, breakthrough 28/0, events/waiting 364/8416 | days at QR peak 90
-  seed  7: cultivate 254/14594, travel 24/0, fights 11/270, chores/work 46/60, lend/social 13/474, crafting 1/0, injured/resting 0/0, practise 7/0, breakthrough 14/0, events/waiting 164/3067 | days at QR peak 60
+  seed  1: cultivate 121/4647, travel 24/0, fights 6/390, chores/work 37/120, lend/social 13/440, crafting 1/0, injured/resting 0/0, practise 7/0, breakthrough 49/0, events/waiting 375/12053 | days at QR peak 165
+  seed  2: cultivate 286/20629, travel 24/0, fights 18/910, chores/work 62/220, lend/social 17/634, crafting 1/0, injured/resting 6/0, practise 14/0, breakthrough 49/0, events/waiting 53/1818 | days at QR peak 19
+  seed  3: cultivate 420/20867, travel 24/0, fights 8/390, chores/work 38/120, lend/social 15/591, crafting 1/0, injured/resting 3/0, practise 21/380, breakthrough 56/0, events/waiting 111/6191 | days at QR peak 37
+  seed  4: cultivate 123/4106, travel 10/0, fights 6/240, chores/work 37/120, lend/social 13/406, crafting 1/0, injured/resting 0/0, practise 0/0, breakthrough 21/0, events/waiting 259/7025 | days at QR peak 32
+  seed  5: cultivate 125/14806, travel 24/0, fights 6/240, chores/work 37/120, lend/social 13/847, crafting 1/0, injured/resting 3/160, practise 0/0, breakthrough 21/0, events/waiting 30/545 | days at QR peak 11
+  seed  6: cultivate 145/4170, travel 24/0, fights 8/390, chores/work 37/120, lend/social 13/409, crafting 1/0, injured/resting 0/0, practise 7/0, breakthrough 14/0, events/waiting 310/10419 | days at QR peak 60
+  seed  7: cultivate 293/18084, travel 24/0, fights 14/270, chores/work 46/60, lend/social 15/665, crafting 1/0, injured/resting 3/0, practise 7/0, breakthrough 21/0, events/waiting 65/995 | days at QR peak 10
   seed  8: cultivate 165/16251, travel 24/0, fights 10/270, chores/work 40/120, lend/social 14/400, crafting 1/0, injured/resting 0/0, practise 7/0, breakthrough 14/0, events/waiting 44/135 | days at QR peak 1
-  seed  9: cultivate 395/15467, travel 24/0, fights 12/540, chores/work 45/220, lend/social 14/721, crafting 1/0, injured/resting 0/0, practise 0/0, breakthrough 35/0, events/waiting 242/8621 | days at QR peak 27
-  seed 10: cultivate 134/5645, travel 24/0, fights 8/270, chores/work 43/60, lend/social 11/300, crafting 1/0, injured/resting 6/0, practise 0/0, breakthrough 84/0, events/waiting 515/21968 | days at QR peak 333
-  medians (days/qi): cultivate 165/14594, travel 24/0, fights 9/390, chores/work 43/120, lend/social 13/449, crafting 1/0, injured/resting 0/0, practise 0/0, breakthrough 35/0, events/waiting 364/8416; days at QR peak 90
-  Foundation day (hints player): median 612, worst 826, reached 10/10 seeds
-  Foundation day spread: mean 585, p25 441, p75 768
-  Foundation day per seed: 732, 441, 799, 612, 261, 558, 534, 319, 768, 826
+  seed  9: cultivate 407/18259, travel 24/0, fights 12/400, chores/work 40/120, lend/social 16/822, crafting 1/0, injured/resting 3/0, practise 21/0, breakthrough 14/0, events/waiting 93/589 | days at QR peak 2
+  seed 10: cultivate 241/17638, travel 24/20, fights 9/770, chores/work 43/60, lend/social 17/531, crafting 1/0, injured/resting 3/0, practise 0/0, breakthrough 28/0, events/waiting 69/4925 | days at QR peak 10
+  medians (days/qi): cultivate 241/17638, travel 24/0, fights 9/390, chores/work 40/120, lend/social 15/591, crafting 1/0, injured/resting 3/0, practise 7/0, breakthrough 21/0, events/waiting 93/4925; days at QR peak 19
+  Foundation day (hints player): median 530, worst 697, reached 10/10 seeds
+  Foundation day spread: mean 502, p25 435, p75 631
+  Foundation day per seed: 633, 530, 697, 470, 260, 559, 489, 319, 631, 435
 
 
 ## sect year (hints player, seeds 1-3, 730 days)
 
 Sect year: azure_cloud_sect (home azure_peak), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
-       contests (SIM-093): joined d62, entered on days [84], rounds won 1/2, worst-round odds in 100 at entry [4], rank 1 never
-  1          14         1         3          355         0         0        24/0         0      62
-       goal rows (day after joining, month-end check): report 28, lecture 310, mission 28, rank 1 never  | top hint: Lecture at the Azure Cloud Hall: this month (1 days left).
+       contests (SIM-093): joined d62, entered on days [84, 434], rounds won 4/5, worst-round odds in 100 at entry [4, 100], rank 1 on day 374 after joining
+  1          14         2        14          900         0         0        24/0        60      62
+       goal rows (day after joining, month-end check): perk 406, rank_mission 406, realm 434, contribution never  | top hint: Lecture at the Azure Cloud Hall: this month (8 days left).
+       contests (SIM-093): joined d30, entered on days [84, 426], rounds won 3/4, worst-round odds in 100 at entry [0, 100], rank 1 on day 398 after joining
+  2          14         1        12          665         0         0        24/1        54      30
+       goal rows (day after joining, month-end check): perk never, rank_mission never, realm 402, contribution never  | top hint: Lecture at the Azure Cloud Hall: this month (16 days left).
        contests (SIM-093): joined d30, entered on days [84], rounds won 0/1, worst-round odds in 100 at entry [0], rank 1 never
-  2          14         1         6          525         0         0        25/0         0      30
-       goal rows (day after joining, month-end check): report 32, lecture 195, mission 32, rank 1 never  | top hint: A child is due in 1 month and 18 days.
-       contests (SIM-093): joined d30, entered on days [84], rounds won 0/1, worst-round odds in 100 at entry [0], rank 1 never
-  3          14         1         4          355         0         0        25/0         0      30
-       goal rows (day after joining, month-end check): report 32, lecture 203, mission 32, rank 1 never  | top hint: Lecture at the Azure Cloud Hall: this month (18 days left).
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [-1, -1, -1]
-  rank 1 (contest champion): 0/3 seeds, median day after joining -, days [-1, -1, -1]
+  3          14         1         4          375         0         0        25/0         0      30
+       goal rows (day after joining, month-end check): report 32, lecture 206, mission 32, rank 1 never  | top hint: Lecture at the Azure Cloud Hall: this month (24 days left).
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [436, 428, -1]
+  rank 1 (contest champion): 2/3 seeds, median day after joining 398, days [374, 398, -1]
 
 Sect year: blood_lotus_sect (home withered_bone_marsh), hints player, 730 days
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
        contests (SIM-093): joined d26, entered on days [160], rounds won 3/3, worst-round odds in 100 at entry [82], rank 1 on day 136 after joining
-  1           0         2        17         1115         0         1        5/20        60      26
-       goal rows (day after joining, month-end check): perk 309, rank_mission never, realm 990, contribution never  | top hint: Lecture at the Blood Lotus Reed Hall: this month (22 days left).
-       contests (SIM-093): joined d26, entered on days [], rounds won 0/0, worst-round odds in 100 at entry [], rank 1 never
-  2           0         0         5          305         0         0        25/0         0      26
-       goal rows (day after joining, month-end check): report 0, lecture never, mission 0, rank 1 never  | top hint: Lecture at the Blood Lotus Reed Hall (the elder gives a lesson note): this month (7 days left).
-       contests (SIM-093): joined d26, entered on days [], rounds won 0/0, worst-round odds in 100 at entry [], rank 1 never
+  1           0         4        20         1360         0         1       13/12        75      26
+       goal rows (day after joining, month-end check): perk 309, rank_mission 351, realm 510, contribution never  | top hint: Home to Qingshi (8d): Autumn task: Gather 2 Dew Grass
+       contests (SIM-093): joined d26, entered on days [174], rounds won 2/3, worst-round odds in 100 at entry [83], rank 1 never
+  2           0         1         5          335         0         0        25/0         0      26
+       goal rows (day after joining, month-end check): report 0, lecture 126, mission 0, rank 1 never  | top hint: Lecture at the Blood Lotus Reed Hall: this month (2 days left).
+       contests (SIM-093): joined d26, entered on days [159], rounds won 0/1, worst-round odds in 100 at entry [0], rank 1 never
   3           0         0         6          305         0         0        25/0         0      26
-       goal rows (day after joining, month-end check): report 0, lecture never, mission 0, rank 1 never  | top hint: Your defence is thin. The Village Smithy in Qingshi Village (3 days) sells Iron Scale Armor for 70 stones. Learn a body technique such as Stone Skin Tempering. Manual: Stone Skin Tempering (Merchant Sun, Qingshi Village, 3 days) teaches one. Foundation foes hit hard.
+       goal rows (day after joining, month-end check): report 0, lecture never, mission 0, rank 1 never  | top hint: Your defence is thin. The Village Smithy in Qingshi Village (3 days) sells Iron Scale Armor for 68 stones. Learn a body technique such as Stone Skin Tempering. Manual: Stone Skin Tempering (Merchant Sun, Qingshi Village, 3 days) teaches one. Foundation foes hit hard.
   first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 1/3 seeds; first promotion days: [162, -1, -1]
   rank 1 (contest champion): 1/3 seeds, median day after joining 136, days [136, -1, -1]
 
@@ -1814,15 +1827,15 @@ Sect year: myriad_treasure_pavilion (home fallen_star_market), hints player, 730
   seed reported  lectures  missions contribution  rank@120  rank@365 duty met/short   stipend  joined
        contests (SIM-093): joined d30, entered on days [], rounds won 0/0, worst-round odds in 100 at entry [], rank 1 never
   1          85         1         4          325         0         0        25/0         0      30
-       goal rows (day after joining, month-end check): report 99, lecture 298, mission 34, rank 1 never  | top hint: Lecture at the Sect Envoy Hall: this month (23 days left).
-       contests (SIM-093): joined d30, entered on days [], rounds won 0/0, worst-round odds in 100 at entry [], rank 1 never
-  2          92         0         4          350         0         0        25/0         0      30
-       goal rows (day after joining, month-end check): report 99, lecture never, mission 34, rank 1 never  | top hint: Lecture at the Sect Envoy Hall (the elder gives a lesson note): this month (7 days left).
+       goal rows (day after joining, month-end check): report 99, lecture 298, mission 34, rank 1 never  | top hint: Lecture at the Sect Envoy Hall: this month (9 days left).
+       contests (SIM-093): joined d30, entered on days [267], rounds won 2/2, worst-round odds in 100 at entry [57], rank 1 on day 238 after joining
+  2          92         0        19         1180         0         1        0/25       112      30
+       goal rows (day after joining, month-end check): perk 392, rank_mission 583, realm never, contribution never  | top hint: Lecture at the Sect Envoy Hall (the elder gives a lesson note): this month (26 days left).
        contests (SIM-093): joined d61, entered on days [261], rounds won 1/2, worst-round odds in 100 at entry [0], rank 1 never
   3          92         1         4          360         0         0        24/0         0      61
-       goal rows (day after joining, month-end check): report 99, lecture 290, mission 34, rank 1 never  | top hint: Lecture at the Sect Envoy Hall: this month (16 days left).
-  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 0/3 seeds; first promotion days: [-1, -1, -1]
-  rank 1 (contest champion): 0/3 seeds, median day after joining -, days [-1, -1, -1]
+       goal rows (day after joining, month-end check): report 99, lecture 290, mission 34, rank 1 never  | top hint: Lecture at the Sect Envoy Hall: this month (18 days left).
+  first promotion after day 120 (or never): 3/3 seeds; duty short > 3 months: 1/3 seeds; first promotion days: [-1, 268, -1]
+  rank 1 (contest champion): 1/3 seeds, median day after joining 238, days [-1, 238, -1]
 
 
 ## first Foundation Establishment year (seeds 1-10)
@@ -1841,10 +1854,10 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
       met 36 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 36 fights rated <50%: 0, 50-75%: 9, 75-95%: 5, >95%: 22
   fallen_star_market sect           9     0     0      0      0     264      0
       met 87 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 87 fights rated <50%: 0, 50-75%: 5, 75-95%: 0, >95%: 82
-  azure_peak rogue                  3     0     0      0      0     180      0
-      met 37 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 37 fights rated <50%: 1, 50-75%: 1, 75-95%: 14, >95%: 21
-  azure_peak sect                   7     1     0      0      0     312      0
-      met 82 foes in all, evaded 6; stage by month 3/6/12: 0/0/0; 76 fights rated <50%: 1, 50-75%: 1, 75-95%: 9, >95%: 65
+  azure_peak rogue                  4     0     0      0      0     269      0
+      met 41 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 39 fights rated <50%: 1, 50-75%: 1, 75-95%: 11, >95%: 26
+  azure_peak sect                   8     0     0      0      0     384      0
+      met 80 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 79 fights rated <50%: 0, 50-75%: 1, 75-95%: 5, >95%: 73
   withered_bone_marsh rogue         5     0     0      0      0     386      0
       met 60 foes in all, evaded 7; stage by month 3/6/12: 0/0/0; 53 fights rated <50%: 2, 50-75%: 0, 75-95%: 19, >95%: 32
   withered_bone_marsh sect         11     1     0      0      0     620      0
@@ -1853,15 +1866,15 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
       met 42 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 42 fights rated <50%: 1, 50-75%: 0, 75-95%: 12, >95%: 29
   myriad_peaks_ridge sect          11     0     0      0      0     492      0
       met 102 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 101 fights rated <50%: 1, 50-75%: 1, 75-95%: 16, >95%: 83
-  median of all runs: won 6 lost 0 fled 0 injuries 0 lives 0 stones 277 stage 0
-  runs with no artifact life spent: 114 of 120
-  rated odds of every fight fought (all runs): 792 fights rated <50%: 9, 50-75%: 27, 75-95%: 103, >95%: 653
-  foe report (fights rated >95%): moon_ridge_elk 370, rogue_cultivator 78, mist_fox 34, blood_lotus_vanguard 30, bandit_lord 29, bandit_chieftain 20, corpse_refiner_puppets 17, drowned_venom_husk 16
+  median of all runs: won 6 lost 0 fled 0 injuries 0 lives 0 stones 299 stage 0
+  runs with no artifact life spent: 116 of 120
+  rated odds of every fight fought (all runs): 797 fights rated <50%: 8, 50-75%: 27, 75-95%: 96, >95%: 666
+  foe report (fights rated >95%): moon_ridge_elk 381, rogue_cultivator 80, mist_fox 32, blood_lotus_vanguard 30, bandit_lord 29, bandit_chieftain 20, corpse_refiner_puppets 17, drowned_venom_husk 16
   fights by source (SIM-305):  source | fights | <50% | 50-75 | 75-95 | >95
-    encounter      233      0     22     69    142
-    mission        327      0      4      2    321
-    threat         232      9      1     32    190
-        <50%:    6  moon_ridge_elk (Foundation Establishment s0 vs player Foundation Establishment s0)
+    encounter      230      0     23     64    143
+    mission        335      0      4      2    329
+    threat         232      8      0     30    194
+        <50%:    5  moon_ridge_elk (Foundation Establishment s0 vs player Foundation Establishment s0)
         <50%:    3  corpse_refiner_puppets (Foundation Establishment s0 vs player Foundation Establishment s0)
   median win share of fought fights: 100%
 
@@ -1881,10 +1894,10 @@ First Foundation Establishment year: 10 seeds, sensed threats: fight
       met 36 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 36 fights rated <50%: 0, 50-75%: 9, 75-95%: 5, >95%: 22
   fallen_star_market sect           9     0     0      0      0     264      0
       met 87 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 87 fights rated <50%: 0, 50-75%: 5, 75-95%: 0, >95%: 82
-  azure_peak rogue                  3     0     0      0      0     180      0
-      met 37 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 37 fights rated <50%: 1, 50-75%: 1, 75-95%: 14, >95%: 21
-  azure_peak sect                   7     1     0      0      0     316      0
-      met 80 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 78 fights rated <50%: 3, 50-75%: 1, 75-95%: 10, >95%: 64
+  azure_peak rogue                  4     0     0      0      0     269      0
+      met 40 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 40 fights rated <50%: 2, 50-75%: 1, 75-95%: 11, >95%: 26
+  azure_peak sect                   8     0     0      0      0     384      0
+      met 77 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 76 fights rated <50%: 4, 50-75%: 1, 75-95%: 5, >95%: 66
   withered_bone_marsh rogue         5     0     0      0      0     386      0
       met 59 foes in all, evaded 5; stage by month 3/6/12: 0/0/0; 54 fights rated <50%: 5, 50-75%: 0, 75-95%: 19, >95%: 30
   withered_bone_marsh sect         11     0     0      0      0     620      0
@@ -1893,15 +1906,15 @@ First Foundation Establishment year: 10 seeds, sensed threats: fight
       met 42 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 42 fights rated <50%: 1, 50-75%: 0, 75-95%: 12, >95%: 29
   myriad_peaks_ridge sect          11     0     0      0      0     492      0
       met 102 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 102 fights rated <50%: 2, 50-75%: 1, 75-95%: 16, >95%: 83
-  median of all runs: won 6 lost 0 fled 0 injuries 0 lives 0 stones 283 stage 0
-  runs with no artifact life spent: 112 of 120
-  rated odds of every fight fought (all runs): 802 fights rated <50%: 22, 50-75%: 27, 75-95%: 107, >95%: 646
-  foe report (fights rated >95%): moon_ridge_elk 368, rogue_cultivator 79, mist_fox 32, blood_lotus_vanguard 30, bandit_lord 29, bandit_chieftain 20, corpse_refiner_puppets 15, drowned_venom_husk 15
+  median of all runs: won 6 lost 0 fled 0 injuries 0 lives 0 stones 299 stage 0
+  runs with no artifact life spent: 115 of 120
+  rated odds of every fight fought (all runs): 803 fights rated <50%: 24, 50-75%: 27, 75-95%: 99, >95%: 653
+  foe report (fights rated >95%): moon_ridge_elk 375, rogue_cultivator 80, blood_lotus_vanguard 31, mist_fox 30, bandit_lord 29, bandit_chieftain 20, corpse_refiner_puppets 15, drowned_venom_husk 15
   fights by source (SIM-305):  source | fights | <50% | 50-75 | 75-95 | >95
-    encounter      231      0     22     71    138
-    mission        325      0      4      2    319
-    threat         246     22      1     34    189
-        <50%:   13  moon_ridge_elk (Foundation Establishment s0 vs player Foundation Establishment s0)
+    encounter      226      0     23     66    137
+    mission        330      0      4      2    324
+    threat         247     24      0     31    192
+        <50%:   15  moon_ridge_elk (Foundation Establishment s0 vs player Foundation Establishment s0)
         <50%:    5  corpse_refiner_puppets (Foundation Establishment s0 vs player Foundation Establishment s0)
         <50%:    2  drowned_venom_husk (Foundation Establishment s0 vs player Foundation Establishment s0)
         <50%:    1  stone_hide_boar_king (Foundation Establishment s0 vs player Foundation Establishment s0)
@@ -1924,10 +1937,10 @@ First Core Formation year: 10 seeds, sensed threats: slip away
       met 37 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 37 fights rated <50%: 0, 50-75%: 0, 75-95%: 0, >95%: 37
   fallen_star_market sect           3     0     0      0      0     301      0
       met 30 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 30 fights rated <50%: 0, 50-75%: 0, 75-95%: 0, >95%: 30
-  azure_peak rogue                  2     0     0      0      0    1120      0
-      met 35 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 34 fights rated <50%: 0, 50-75%: 5, 75-95%: 10, >95%: 19
-  azure_peak sect                   3     0     0      0      0    1017      0
-      met 29 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 26 fights rated <50%: 0, 50-75%: 6, 75-95%: 10, >95%: 10
+  azure_peak rogue                  3     0     0      0      0    1196      0
+      met 33 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 31 fights rated <50%: 0, 50-75%: 7, 75-95%: 8, >95%: 16
+  azure_peak sect                   2     0     0      0      0    1071      0
+      met 30 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 26 fights rated <50%: 0, 50-75%: 2, 75-95%: 11, >95%: 13
   withered_bone_marsh rogue         4     1     0      0      0    1338      0
       met 47 foes in all, evaded 5; stage by month 3/6/12: 0/0/0; 42 fights rated <50%: 0, 50-75%: 0, 75-95%: 28, >95%: 14
   withered_bone_marsh sect          5     0     0      0      0    3873      0
@@ -1936,13 +1949,13 @@ First Core Formation year: 10 seeds, sensed threats: slip away
       met 25 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 24 fights rated <50%: 0, 50-75%: 6, 75-95%: 6, >95%: 12
   myriad_peaks_ridge sect           2     0     0      0      0     878      0
       met 26 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 25 fights rated <50%: 0, 50-75%: 5, 75-95%: 12, >95%: 8
-  median of all runs: won 3 lost 0 fled 0 injuries 0 lives 0 stones 398 stage 0
-  runs with no artifact life spent: 118 of 120
-  rated odds of every fight fought (all runs): 338 fights rated <50%: 0, 50-75%: 22, 75-95%: 139, >95%: 177
-  foe report (fights rated >95%): bandit_lord 47, mist_fox 42, pavilion_treasure_guardian 20, myriad_poison_toad 17, storm_wildcat 13, moon_ridge_elk 11, drowned_venom_husk 6, jade_python 4
+  median of all runs: won 3 lost 0 fled 0 injuries 0 lives 0 stones 429 stage 0
+  runs with no artifact life spent: 117 of 120
+  rated odds of every fight fought (all runs): 335 fights rated <50%: 0, 50-75%: 20, 75-95%: 138, >95%: 177
+  foe report (fights rated >95%): bandit_lord 47, mist_fox 44, myriad_poison_toad 23, pavilion_treasure_guardian 20, storm_wildcat 12, moon_ridge_elk 7, drowned_venom_husk 6, jade_python 4
   fights by source (SIM-305):  source | fights | <50% | 50-75 | 75-95 | >95
-    encounter      245      0     22     72    151
-    threat          93      0      0     67     26
+    encounter      239      0     18     73    148
+    threat          96      0      2     65     29
   median win share of fought fights: 100%
 
 ## first hour, curious practiser (seeds 1-10, 12 months)
@@ -1982,7 +1995,7 @@ seed 1 first_stage day 31
 seed 1 friend_tier2 day 70
 seed 2 first_win day 11
 seed 2 first_stage day 31
-seed 2 friend_tier2 day 52
+seed 2 friend_tier2 day 59
 seed 3 first_win day 11
 seed 3 first_stage day 31
 seed 3 friend_tier2 day 70
@@ -1994,31 +2007,31 @@ seed 5 first_stage day 31
 seed 5 friend_tier2 day 45
 seed 6 first_win day 11
 seed 6 first_stage day 31
-seed 6 friend_tier2 day 76
+seed 6 friend_tier2 day 69
 seed 7 first_win day 11
 seed 7 first_stage day 31
 seed 7 friend_tier2 day 45
 seed 8 first_win day 11
 seed 8 first_stage day 31
-seed 8 friend_tier2 day 52
+seed 8 friend_tier2 day 79
 seed 9 first_win day 11
 seed 9 first_stage day 31
-seed 9 friend_tier2 day 52
+seed 9 friend_tier2 day 101
 seed 10 first_win day 11
 seed 10 first_stage day 31
-seed 10 friend_tier2 day 66
+seed 10 friend_tier2 day 134
 first hour in presses (hints player, seeds 1-10, 12 months)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10             14             14             31             31
   first_win              10/10              3              3             11             11
   first_friend           10/10             14             14             31             31
-  friend_tier2           10/10             29             36             66             76
-  close_friend           10/10             39             48             84            104
-  sworn_friend           10/10             87            102            435            485
-  first_lesson           10/10             39             48             84            104
-  first_friend_scene      0/10          never              -          never              -
+  friend_tier2           10/10             33             69             70            134
+  close_friend           10/10             69            148            141            316
+  sworn_friend            9/10            132            192            476            597
+  first_lesson           10/10             69            148            141            316
+  first_friend_scene      8/10             33             48             70            101
   first_technique        10/10              3              3             11             11
-  first_gear              9/10             41            143             94            628
+  first_gear             10/10             23             26             52             55
   first_breakthrough     10/10             14             14             31             31
   sect_joined            10/10             14             14             31             31
 
@@ -2026,9 +2039,9 @@ first hour in presses (hints player, seeds 1-10, 12 months)
 
 Rush the mountain (hints player, seeds 1-10, 365 days)
 region | day QR1 | day Foundation (never = -1) | Foundation by end | deaths | injuries | first technique day | stones at end (medians; counts over seeds)
-qingshi_village | QR1 20 (10/10) | Foundation 271 (3/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 44
-azure_peak | QR1 30 (10/10) | Foundation 359 (4/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 12
-myriad_peaks_ridge | QR1 17 (10/10) | Foundation 291 (6/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 69
+qingshi_village | QR1 20 (10/10) | Foundation 271 (3/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 36
+azure_peak | QR1 30 (10/10) | Foundation 348 (1/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 26
+myriad_peaks_ridge | QR1 17 (10/10) | Foundation 291 (4/10) | deaths 0 | injuries 0.0 | first technique 10 (10/10) | stones 73
 
 
 ## first hour in every start (hints player, seeds 1-10, 24 months)
@@ -2038,7 +2051,7 @@ seed 1 first_stage day 31
 seed 1 friend_tier2 day 70
 seed 2 first_win day 11
 seed 2 first_stage day 31
-seed 2 friend_tier2 day 52
+seed 2 friend_tier2 day 59
 seed 3 first_win day 11
 seed 3 first_stage day 31
 seed 3 friend_tier2 day 70
@@ -2050,31 +2063,31 @@ seed 5 first_stage day 31
 seed 5 friend_tier2 day 45
 seed 6 first_win day 11
 seed 6 first_stage day 31
-seed 6 friend_tier2 day 76
+seed 6 friend_tier2 day 69
 seed 7 first_win day 11
 seed 7 first_stage day 31
 seed 7 friend_tier2 day 45
 seed 8 first_win day 11
 seed 8 first_stage day 31
-seed 8 friend_tier2 day 52
+seed 8 friend_tier2 day 79
 seed 9 first_win day 11
 seed 9 first_stage day 31
-seed 9 friend_tier2 day 52
+seed 9 friend_tier2 day 101
 seed 10 first_win day 11
 seed 10 first_stage day 31
-seed 10 friend_tier2 day 66
+seed 10 friend_tier2 day 134
 first hour in presses (hints player, seeds 1-10, 24 months, start qingshi_village)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10             14             14             31             31
   first_win              10/10              3              3             11             11
   first_friend           10/10             14             14             31             31
-  friend_tier2           10/10             29             36             66             76
-  close_friend           10/10             39             48             84            104
-  sworn_friend           10/10             87            102            435            485
-  first_lesson           10/10             39             48             84            104
-  first_friend_scene      0/10          never              -          never              -
+  friend_tier2           10/10             33             69             70            134
+  close_friend           10/10             69            148            141            316
+  sworn_friend           10/10            144            226            484            637
+  first_lesson           10/10             69            148            141            316
+  first_friend_scene      8/10             33             48             70            101
   first_technique        10/10              3              3             11             11
-  first_gear              9/10             41            143             94            628
+  first_gear             10/10             23             26             52             55
   first_breakthrough     10/10             14             14             31             31
   sect_joined            10/10             14             14             31             31
 seed 1 first_win day 11
@@ -2085,7 +2098,7 @@ seed 2 first_stage day 39
 seed 2 friend_tier2 day 67
 seed 3 first_win day 11
 seed 3 first_stage day 39
-seed 3 friend_tier2 day 81
+seed 3 friend_tier2 day 74
 seed 4 first_win day 11
 seed 4 first_stage day 39
 seed 4 friend_tier2 day 74
@@ -2094,7 +2107,7 @@ seed 5 first_stage day 39
 seed 5 friend_tier2 day 67
 seed 6 first_win day 11
 seed 6 first_stage day 39
-seed 6 friend_tier2 day 81
+seed 6 friend_tier2 day 88
 seed 7 first_win day 11
 seed 7 first_stage day 39
 seed 7 friend_tier2 day 67
@@ -2102,25 +2115,25 @@ seed 8 first_win day 11
 seed 8 first_stage day 39
 seed 8 friend_tier2 day 67
 seed 9 first_win day 11
-seed 9 first_stage day 185
+seed 9 first_stage day 109
 seed 9 friend_tier2 day 67
 seed 10 first_win day 11
 seed 10 first_stage day 39
 seed 10 friend_tier2 day 81
 first hour in presses (hints player, seeds 1-10, 24 months, start withered_bone_marsh)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             51             39            185
+  first_stage            10/10             20             45             39            109
   first_win              10/10              3              3             11             11
   first_friend           10/10             33             33             60             60
-  friend_tier2           10/10             36             42             71             81
-  close_friend           10/10             69            210            148            483
-  sworn_friend           10/10            126            249            471            786
-  first_lesson            7/10             54            123            109            322
-  first_friend_scene      5/10             36             42             67             81
+  friend_tier2           10/10             36             45             71             88
+  close_friend           10/10             75            192            162            466
+  sworn_friend           10/10            135            228            471            829
+  first_lesson            8/10             75            129            161            336
+  first_friend_scene      9/10             36             45             67             88
   first_technique        10/10              3              3             11             11
-  first_gear              9/10             26             39             46             78
-  first_breakthrough     10/10             20             51             39            185
-  sect_joined            10/10             20             57             39            192
+  first_gear             10/10             26             51             46            116
+  first_breakthrough     10/10             20             45             39            109
+  sect_joined            10/10             20             45             39            109
 seed 1 first_win day 11
 seed 1 first_stage day 37
 seed 1 friend_tier2 day 58
@@ -2147,20 +2160,20 @@ seed 8 first_stage day 19
 seed 8 friend_tier2 day 54
 seed 9 first_win day 11
 seed 9 first_stage day 19
-seed 9 friend_tier2 day 54
+seed 9 friend_tier2 day 64
 seed 10 first_win day 11
 seed 10 first_stage day 19
-seed 10 friend_tier2 day 68
+seed 10 friend_tier2 day 83
 first hour in presses (hints player, seeds 1-10, 24 months, start myriad_peaks_ridge)
   milestone            reached    presses med  presses worst       days med     days worst
   first_stage            10/10              8             14             19             37
   first_win              10/10              3              3             11             11
   first_friend           10/10             11             14             26             37
-  friend_tier2           10/10             23             29             58             76
-  close_friend           10/10             44             89            103            249
-  sworn_friend           10/10             65            242            110            814
-  first_lesson            9/10             35             89             82            249
-  first_friend_scene      3/10             29             29             68             76
+  friend_tier2           10/10             26             32             64             83
+  close_friend           10/10             53             89            132            249
+  sworn_friend           10/10             83            242            146            814
+  first_lesson            9/10             47             89            110            249
+  first_friend_scene      7/10             26             32             64             83
   first_technique        10/10              3              3             11             11
   first_gear             10/10             14             14             33             37
   first_breakthrough     10/10              8             14             19             37
@@ -2170,45 +2183,45 @@ seed 1 first_stage day 72
 seed 1 friend_tier2 day 72
 seed 2 first_win day 11
 seed 2 first_stage day 40
-seed 2 friend_tier2 day 75
+seed 2 friend_tier2 day 68
 seed 3 first_win day 11
 seed 3 first_stage day 40
-seed 3 friend_tier2 day 82
+seed 3 friend_tier2 day 75
 seed 4 first_win day 11
 seed 4 first_stage day 40
-seed 4 friend_tier2 day 82
+seed 4 friend_tier2 day 75
 seed 5 first_win day 11
 seed 5 first_stage day 40
 seed 5 friend_tier2 day 68
 seed 6 first_win day 11
 seed 6 first_stage day 40
-seed 6 friend_tier2 day 82
+seed 6 friend_tier2 day 89
 seed 7 first_win day 11
 seed 7 first_stage day 40
 seed 7 friend_tier2 day 68
 seed 8 first_win day 11
 seed 8 first_stage day 40
-seed 8 friend_tier2 day 75
+seed 8 friend_tier2 day 82
 seed 9 first_win day 11
-seed 9 first_stage day 176
+seed 9 first_stage day 110
 seed 9 friend_tier2 day 68
 seed 10 first_win day 11
 seed 10 first_stage day 40
-seed 10 friend_tier2 day 89
+seed 10 friend_tier2 day 103
 first hour in presses (hints player, seeds 1-10, 24 months, start azure_peak)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             20             51             40            176
+  first_stage            10/10             20             45             40            110
   first_win              10/10              3              3             11             11
   first_friend           10/10             29             29             54             54
-  friend_tier2           10/10             38             44             75             89
-  close_friend           10/10             51            201            103            472
-  sworn_friend           10/10             96            231            173            485
-  first_lesson            9/10             50             59            103            124
-  first_friend_scene      0/10          never              -          never              -
+  friend_tier2           10/10             39             51             75            103
+  close_friend            9/10             63             78            135            164
+  sworn_friend            9/10            102            123            260            482
+  first_lesson            9/10             63             78            135            164
+  first_friend_scene      9/10             39             51             75            103
   first_technique        10/10              3              3             11             11
-  first_gear             10/10             26            204             47             79
-  first_breakthrough     10/10             20             51             40            176
-  sect_joined            10/10             20             57             40            183
+  first_gear             10/10             26             51             47            117
+  first_breakthrough     10/10             20             45             40            110
+  sect_joined            10/10             20             45             40            110
 seed 1 first_win day 11
 seed 1 first_stage day 72
 seed 1 friend_tier2 day 72
@@ -2226,7 +2239,7 @@ seed 5 first_stage day 40
 seed 5 friend_tier2 day 79
 seed 6 first_win day 11
 seed 6 first_stage day 40
-seed 6 friend_tier2 day 79
+seed 6 friend_tier2 day 86
 seed 7 first_win day 11
 seed 7 first_stage day 40
 seed 7 friend_tier2 day 73
@@ -2245,10 +2258,10 @@ first hour in presses (hints player, seeds 1-10, 24 months, start fallen_star_ma
   first_win              10/10              3              3             11             11
   first_friend           10/10             30             30             65             66
   friend_tier2           10/10             33             45             73            101
-  close_friend           10/10             78            198            178            510
-  sworn_friend           10/10            117            249            298            863
-  first_lesson            7/10             72             78            172            184
-  first_friend_scene      6/10             33             45             73            101
+  close_friend            8/10             72            216            172            540
+  sworn_friend            8/10            114            258            298            465
+  first_lesson            7/10             69             78            167            178
+  first_friend_scene      8/10             36             45             79            101
   first_technique        10/10              3              3             11             11
   first_gear             10/10             23             36             50             82
   first_breakthrough     10/10             17             30             40             72
@@ -2261,7 +2274,7 @@ seed 2 first_stage day 32
 seed 2 friend_tier2 day 64
 seed 3 first_win day 10
 seed 3 first_stage day 32
-seed 3 friend_tier2 day 71
+seed 3 friend_tier2 day 86
 seed 4 first_win day 10
 seed 4 first_stage day 74
 seed 4 friend_tier2 day 74
@@ -2275,8 +2288,8 @@ seed 7 first_win day 10
 seed 7 first_stage day 32
 seed 7 friend_tier2 day 64
 seed 8 first_win day 10
-seed 8 first_stage day 164
-seed 8 friend_tier2 day 60
+seed 8 first_stage day 62
+seed 8 friend_tier2 day 89
 seed 9 first_win day 10
 seed 9 first_stage day 32
 seed 9 friend_tier2 day 64
@@ -2285,33 +2298,34 @@ seed 10 first_stage day 32
 seed 10 friend_tier2 day 71
 first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
   milestone            reached    presses med  presses worst       days med     days worst
-  first_stage            10/10             17             54             32            164
+  first_stage            10/10             17             42             32             90
   first_win              10/10              3              3             10             10
   first_friend           10/10             30             30             57             57
-  friend_tier2           10/10             33             36             64             74
-  close_friend           10/10             78            198            173            492
-  sworn_friend           10/10            126            243            410            882
-  first_lesson            8/10             75            117            166            317
-  first_friend_scene      7/10             33             36             64             74
+  friend_tier2           10/10             33             42             71             89
+  close_friend            9/10             75            240            166            603
+  sworn_friend            7/10            108            162            275            458
+  first_lesson            8/10             75            117            166            290
+  first_friend_scene      8/10             33             39             71             86
   first_technique        10/10              3              3             10             10
-  first_gear              9/10             23             48             42            100
-  first_breakthrough     10/10             17             54             32            164
-  sect_joined            10/10             17             54             32            164
+  first_gear             10/10             23             48             42            100
+  first_breakthrough     10/10             17             42             32             90
+  sect_joined            10/10             17             42             32             90
 
 ## rogue first season (hints player, seeds 1-10, 180 days)
 
 Rogue's first season (hints player, seeds 1-10, 180 days, start qingshi_village)
   seed  friend  style  fair win    sect which                       report
   1         31     57        24      24 azure_cloud_sect                41  lect 57
-  2         31      -        24      24 azure_cloud_sect                 -   lect -
+  2         31    116        24      24 azure_cloud_sect                76 lect 116
   3         31     57        24      24 azure_cloud_sect                41  lect 57
   4         31     57        24      24 azure_cloud_sect                41  lect 57
-  5         31      -        24      24 azure_cloud_sect                 -   lect -
+  5         31    100        24      24 azure_cloud_sect                55   lect -
   6         31     57        24      24 azure_cloud_sect                41  lect 57
-  7         31      -        24      24 azure_cloud_sect                 -   lect -
-  8         31      -        24      24 azure_cloud_sect                 -   lect -
-  9         31      -        24      24 azure_cloud_sect                 -   lect -
-  10        31      -        24      24 azure_cloud_sect                 -   lect -
-  Medians: first friend 31 (10/10); first style 57 (4/10); first fair win 24 (10/10); sect joined 24 (10/10); first report 41 (4/10); first lecture 57 (4/10)
+  7         31      -        24      24 azure_cloud_sect                55   lect -
+  8         31      -        24      24 azure_cloud_sect                55   lect -
+  9         31    101        24      24 azure_cloud_sect                48   lect -
+  10        31      -        24      24 azure_cloud_sect                55   lect -
+  Medians: first friend 31 (10/10); first style 57 (7/10); first fair win 24 (10/10); sect joined 24 (10/10); first report 55 (10/10); first lecture 57 (5/10)
   Most-shown hints the player could not act on (all seeds):
+       2 x The Azure Cloud Sect contest is open this month; enter at the sect hal
 
