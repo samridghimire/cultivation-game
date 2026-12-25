@@ -7,7 +7,9 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - 13 landed since 07:10 (SIM-321, GFX-507, GFX-506, C-563, SIM-323, C-565, WU-803, SIM-324, SIM-325, GFX-509, SIM-326, GFX-511,
   C-566). Reviewer last at 71939094 (filed nothing). Claimed at run time: GFX-508, GFX-510.
 - QA landed nothing since 01:31 and left no claim at 03:55/07:55/11:55 (routine may be idle or out of usage). The planner ran
-  `tools/balance.sh` itself on 0b27e95d for QA-314's refresh (see the QA-314 row for what is left).
+  `tools/balance.sh` itself on 0b27e95d (about 60 min in this container, "first hour in every start" alone 15 min) and committed
+  it as `[PLAN] baseline`. Odd moves (sect contest champion 3/3 -> 0/3, rogue first lecture 10/10 -> 4/10, 3-year new days
+  106-173 -> 67-91, bounty hunter wins 84% -> 65%) -> SIM-332. SIM-329, GFX-508, GFX-510 landed during the run (bookkept).
 - SIM-321's years 4-6: realm 2.0-2.2 at day 2190 -> evidence added to the owner question SIM-277 (no rule change by agents).
 - New: SIM-327 abode goal (spec file), SIM-329 spouse/child favor effects (spec), SIM-331 child birthdays, WU-804 plates off
   houses (spec file), GFX-512/513 (spec), GFX-514/515, WU-805, C-567/C-569 (spec), C-568, QA-315 (spec).

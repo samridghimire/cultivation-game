@@ -6,6 +6,9 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-25 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-311 | systems | `--months` prints a monthly reach line: seeds 7/9 have 52-66 unmet happenings, 15-16 missions, 8-10 letters in reach, so quiet months are not for lack of sources. |
+| SIM-309 | systems | The free "Meditate beside <friend>" line replaces a top meditation line or ranks 2nd. Re-run without the sim-only sit-first -> QA-314. |
+| GFX-499 | world-ui | Rented Cultivation Room is a tiled-roof house; place plates stay within 40 px of their building; NPC plates nudged off stalls. Copyist Ye still grazes a stall in Winter -> WU-801. |
 | C-560 | content | Eight once-only Foundation happenings at Azure Peak (azure_foundation_*), five without a fight, with rumours. Baseline -> QA-314; other sects -> C-562. |
 | C-547 | content | Minor spirit gathering array 3 -> 2 days: Array Master gathered 0.72 -> 1.57 stones/day. Own baseline sections refreshed. |
 | SIM-310 | systems | The hints sim takes a cheap cure on the card at once (seed 7 heals in ~4 days, was 55+); `--months` per-week injury row. Guidance was right. |

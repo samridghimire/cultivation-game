@@ -2,6 +2,9 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-25 [SIM-329] Stories can now warm your spouse or child toward you; widowed players are not sent after married-life stories.
+- 2026-12-25 [GFX-510] The Cloud-Sea Aerie stands tall: a crag on a stone ledge with a nest and prayer flags.
+- 2026-12-25 [GFX-508] Family homes and cave abodes wear their winter snow from the first day of winter.
 - 2026-12-25 [C-566] Six new stories for parents in their first years with a child, one in each region.
 - 2026-12-25 [GFX-511] Qingshi Village checked in all four seasons: place names sit under the things they name.
 - 2026-12-25 [SIM-326] A spouse writes to you after a long time away, and coming home soon after warms them.
