@@ -12,7 +12,7 @@ extends SceneTree
 ## three longest stretches with the actions of the months they sit in.
 ## SIM-022: --breakdown also prints, per seed and as medians, the days and qi per activity (from the GameState action on
 ## the call stack) from day 0 to Foundation (or the end of the run) and the days stuck at the Qi Refining peak.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year] [--months=A-B] [--mission-trace] [--skip-trace]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year] [--months=A-B] [--mission-trace] [--skip-trace] [--years]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stones_earned"]
@@ -33,6 +33,10 @@ const CRAFT_IDS: Array[String] = ["village_cracked_pill_cauldron", "village_brok
 var _breakdown_rows: Array[Dictionary] = []
 ## SIM-293: --late-year prints, per seed, the days spent per action (and the new days) in months 9-12 (days 241-360).
 var args_late_year := false
+## SIM-321: --years prints, for years 4-6 (days 1096-2190; run with days 2190), per seed the new days per month, the longest
+## stretches ending in that year with their actions, the children and their ages; plus the per-year medians.
+var args_years := false
+var _year_rows: Array = []
 ## SIM-301: --months=A-B generalises --late-year (months A..B, 1-based; --late-year = 9-12).
 var window_lo := 9
 var window_hi := 12
@@ -72,6 +76,7 @@ func _run() -> void:
 			args_late_year = true
 	FirstHour.mission_trace = args.has("--mission-trace")  # SIM-308
 	FirstHour.skip_trace = args.has("--skip-trace")  # SIM-319
+	args_years = args.has("--years")  # SIM-321
 	FirstHour.mission_trace_lo = window_lo
 	FirstHour.mission_trace_hi = window_hi
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")
@@ -320,7 +325,7 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 				log["last"] = now
 				return
 			var rel: int = today - int(log["day0"])
-			for cp in [365, 730, 1095]:
+			for cp in [365, 730, 1095, 1460, 1825, 2190]:
 				if rel >= cp and not (log["checkpoints"] as Dictionary).has(cp):
 					log["checkpoints"][cp] = "%d.%d" % [gs.player.realm_index, gs.player.stage]
 			if rel > days:
@@ -499,7 +504,11 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 		realms.append(realm_now)
 		if days > 365:
 			print("  seed %2d realm.stage at day: %s" % [s, str(log["checkpoints"])])
+		if args_years:
+			_year_rows.append(_year_row(gs, s, log, out))
 		gs.end_session()
+	if args_years and FirstHour.hints_policy:
+		_print_years()
 	if FirstHour.hints_policy and not FirstHour.sect_log.is_empty():
 		var ms := 0
 		var sk := 0
@@ -521,6 +530,52 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 		var w: Dictionary = worst[i]
 		print("  longest %d: seed %d, days %d-%d (%d days), months %s, actions: %s" % [i + 1, w["seed"], w["start"], w["end"], w["length"], str(w["months"] if w.has("months") else _month_range(w)), w["kinds"]])
 	print("")
+
+
+## SIM-321: one seed's years 4-6: new days per month, stretches ending in each year, children (name-free: id, age in years).
+func _year_row(gs: Node, seed_n: int, log: Dictionary, out: Dictionary) -> Dictionary:
+	var per_month: Array = []
+	per_month.resize(36)
+	per_month.fill(0)
+	for d: int in log["new_days"]:
+		if d > 1095 and d <= 2190:
+			per_month[mini((d - 1096) / 30, 35)] += 1
+	var stretches: Array = []
+	for st: Dictionary in log["stretches"]:
+		if int(st["end"]) > 1095:
+			var e: Dictionary = st.duplicate()
+			e["length"] = int(st["end"]) - int(st["start"])
+			e["kinds"] = _kinds_between(out, int(st["start"]), int(st["end"]))
+			stretches.append(e)
+	stretches.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["length"] > b["length"])
+	var kids: Array[String] = []
+	if gs.player != null:
+		for cid: String in gs.player.children:
+			var kid: Variant = gs.npcs.get(cid)
+			kids.append("%d" % (int(kid.age_days) / 360) if kid != null else "?")
+	return {"seed": seed_n, "months": per_month, "stretches": stretches, "cp": log["checkpoints"], "kids": kids}
+
+
+func _print_years() -> void:
+	print("Years four to six (SIM-321), hints player, %d seeds" % _year_rows.size())
+	for r: Dictionary in _year_rows:
+		var m: Array = r["months"]
+		var y: PackedStringArray = []
+		for yi in 3:
+			y.append(" ".join((m.slice(yi * 12, yi * 12 + 12) as Array).map(func(v: int) -> String: return str(v))))
+		var longest: PackedStringArray = []
+		for i in mini(3, (r["stretches"] as Array).size()):
+			var st: Dictionary = r["stretches"][i]
+			longest.append("%d-%d (%d d: %s)" % [st["start"], st["end"], st["length"], st["kinds"]])
+		print("  seed %2d new days/month y4 [%s] y5 [%s] y6 [%s]" % [r["seed"], y[0], y[1], y[2]])
+		print("          realm.stage %s; children aged (years) [%s]; longest: %s" % [str(r["cp"]), ",".join(r["kids"]), "; ".join(longest)])
+	var med: PackedStringArray = []
+	for yi in 3:
+		var tot: Array = []
+		for r2: Dictionary in _year_rows:
+			tot.append(int((r2["months"] as Array).slice(yi * 12, yi * 12 + 12).reduce(func(a: int, b: int) -> int: return a + b, 0)))
+		med.append("y%d %.0f" % [yi + 4, _median(tot)])
+	print("  median new days per year: %s" % ", ".join(med))
 
 
 ## SIM-277: median over seeds, per month since Foundation (6-month rows): qi/day over all days, meditation days of 30, spot density, qi still needed to the bottleneck.
