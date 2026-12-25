@@ -539,18 +539,34 @@ static func _forge() -> Array:
 	return c
 
 
+## GFX-507: a workshop reads as a workshop: stacked crates and a log pile left of the door, a workbench with a saw and a
+## hanging hammer on the right wall, a tall chimney (the windows are gone; the wall space holds the tools).
 static func _workshop() -> Array:
 	var c := canvas(64, 44)
 	box(c, 6, 20, 52, 24, "w", "W")
 	rect(c, 6, 20, 2, 24, "t")
 	rect(c, 56, 20, 2, 24, "T")
-	rect(c, 10, 27, 8, 6, "p")
-	rect(c, 46, 27, 8, 6, "p")
 	rect(c, 26, 29, 12, 15, "d")
 	rect(c, 28, 35, 8, 9, "g")
 	rect(c, 30, 38, 4, 6, "p")
 	roof(c, 2, 8, 60, 14)
 	box(c, 46, 0, 6, 12, "s", "S")
+	rect(c, 45, 0, 8, 1, "S")
+	box(c, 9, 33, 9, 9, "t", "T")  # crate with a lid line, and a smaller one stacked on it
+	rect(c, 9, 37, 9, 1, "T")
+	box(c, 11, 27, 6, 6, "t", "T")
+	rect(c, 19, 38, 5, 4, "e")  # log ends
+	rect(c, 20, 39, 1, 1, "g")
+	rect(c, 22, 39, 1, 1, "g")
+	rect(c, 41, 36, 14, 2, "T")  # workbench top and legs
+	rect(c, 42, 38, 2, 6, "T")
+	rect(c, 52, 38, 2, 6, "T")
+	rect(c, 44, 34, 6, 2, "s")  # a saw blade on the bench
+	rect(c, 50, 33, 2, 3, "g")
+	rect(c, 46, 25, 1, 6, "T")  # a hammer hung on the wall: handle and head
+	rect(c, 44, 25, 5, 2, "S")
+	rect(c, 51, 26, 1, 5, "T")  # and a pair of tongs
+	rect(c, 53, 26, 1, 5, "T")
 	return c
 
 
@@ -570,16 +586,27 @@ static func _sect_hall() -> Array:
 	return c
 
 
+## GFX-507: a healer's house: a gourd and a red tassel on a bracket by the door, bundles of herbs drying under the eaves,
+## a basket of green herbs on the left and a mortar on the right step.
 static func _clinic() -> Array:
 	var c := canvas(50, 36)
 	box(c, 4, 14, 42, 22, "w", "W")
-	rect(c, 8, 21, 7, 7, "p")
-	rect(c, 35, 21, 7, 7, "p")
 	rect(c, 21, 22, 8, 14, "d")
-	rect(c, 17, 20, 1, 3, "t")
-	rect(c, 16, 23, 3, 3, "g")
-	rect(c, 15, 26, 5, 4, "g")
 	roof(c, 1, 4, 48, 11)
+	for hx: int in [7, 12, 38, 43]:  # herb bundles hung from the eaves: a string and a leafy tuft
+		rect(c, hx, 15, 1, 3, "t")
+		rect(c, hx - 1, 18, 3, 4, "v")
+		rect(c, hx, 22, 1, 1, "e")
+	rect(c, 17, 17, 4, 1, "T")  # a bracket carrying the gourd sign and its red tassel
+	rect(c, 18, 18, 1, 2, "t")
+	rect(c, 17, 20, 3, 3, "g")
+	rect(c, 16, 23, 5, 4, "g")
+	rect(c, 18, 27, 1, 3, "f")
+	rect(c, 9, 29, 8, 6, "e")  # a basket of herbs left of the door
+	rect(c, 10, 27, 6, 3, "v")
+	rect(c, 33, 31, 7, 4, "S")  # a stone mortar with a pestle on the right
+	rect(c, 34, 30, 5, 1, "s")
+	rect(c, 38, 27, 1, 4, "t")
 	return c
 
 
