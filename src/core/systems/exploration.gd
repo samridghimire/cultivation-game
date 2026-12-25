@@ -258,6 +258,10 @@ static func realm_allows(c: CharacterData, data: GameData, e: Dictionary) -> boo
 		return false
 	if e.get("sect_only", false) and c.is_rogue():
 		return false
+	if e.get("married_only", false) and Family.living_spouses(c).is_empty():
+		return false
+	if e.get("parent_only", false) and c.children.is_empty():
+		return false
 	if e.has("min_realm"):
 		var min_index := data.realm_index_of(e["min_realm"])
 		if c.realm_index < min_index:

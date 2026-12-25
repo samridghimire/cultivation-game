@@ -866,6 +866,9 @@ func _validate_world() -> void:
 				for rid: Variant in er:
 					if not (rid is String) or not regions.has(rid):
 						load_errors.append("Encounter '%s' regions names unknown region '%s'" % [e["id"], rid])
+		for flag_key: String in ["married_only", "parent_only"]:
+			if e.has(flag_key) and typeof(e[flag_key]) != TYPE_BOOL:
+				load_errors.append("Encounter '%s' %s must be a bool" % [e["id"], flag_key])
 		if e.has("rogue_only") and typeof(e["rogue_only"]) != TYPE_BOOL:
 			load_errors.append("Encounter '%s' rogue_only must be a bool" % e["id"])
 		if e.has("sect_only") and typeof(e["sect_only"]) != TYPE_BOOL:
