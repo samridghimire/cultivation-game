@@ -1702,22 +1702,30 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 	var blockers: Array[Rect2] = []
 	var folk: Array = []
 	for n: Interactable in nodes:
+		if n.visible and n.is_stall() and not n.is_person() and not n.label_drawn():
+			blockers.append(LabelFade.stall_rect(n.position, n.size))  # WU-803: a stall's art blocks even when its own plate is hidden
 		if not n.visible or not n.label_drawn():
 			continue
-		if n.get("npc_id") != null or n is Roamer:
+		if n.is_person():  # WU-803: deed givers (Copyist Ye) are people too
 			if view.intersects(n.drawn_label_rect(view)):
 				folk.append(n)
-		elif not n.is_person():
+		else:
 			blockers.append(n.drawn_label_rect(view))
 			if n.size.y >= 48.0 and not n.is_stall():
 				blockers.append(LabelFade.door_rect(n.position, n.size))
 			if n.is_stall():  # GFX-499: a stall's awning and counter art is a blocker too, not only its plate
 				blockers.append(LabelFade.stall_rect(n.position, n.size))
+	if _market_life != null:  # WU-803: the market's decorative stalls are blockers too
+		blockers.append_array(_market_life.stall_art_rects())
 	if not folk.is_empty() and not blockers.is_empty():
 		for n: Interactable in folk:
 			var dy := LabelFade.nudge_clear(n.drawn_label_rect(view), blockers, 40.0)
 			if dy != 0.0:
 				n.screen_lift += dy
+			else:  # WU-803: no lift clears a wide stall: slide the plate sideways instead
+				var dx := LabelFade.nudge_clear_x(n.drawn_label_rect(view), blockers)
+				if dx != 0.0:
+					n.screen_shift_x += dx
 	if _beast_arrow != null:  # WU-802: every plate that shows, in screen space
 		var to_screen := get_canvas_transform()
 		var plates: Array[Rect2] = []

@@ -150,3 +150,14 @@ func test_copyist_ye_clear_of_stalls() -> void:
 			var sz := Vector2(float(p["size"][0]), float(p["size"][1]))
 			var st := LabelFade.stall_rect(Vector2(float(p["pos"][0]), float(p["pos"][1])), sz)
 			assert_false(ye.intersects(st), "Ye overlaps %s" % p["display_name"])
+
+
+func test_nudge_clear_x_slides_a_plate_off_a_wide_blocker() -> void:  # WU-803
+	var plate := Rect2(100, 100, 80, 20)
+	var wide: Array[Rect2] = [Rect2(60, 60, 140, 100)]
+	var dx := LabelFade.nudge_clear_x(plate, wide)
+	assert_true(dx != 0.0)
+	assert_false(Rect2(plate.position + Vector2(dx, 0), plate.size).intersects(wide[0]))
+	var none: Array[Rect2] = []
+	assert_eq(LabelFade.nudge_clear_x(plate, none), 0.0)
+	assert_eq(LabelFade.nudge_clear_x(plate, wide, 40.0), 0.0, "out of reach stays put")

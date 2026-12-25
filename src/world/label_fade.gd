@@ -112,6 +112,21 @@ static func nudge_clear(r: Rect2, blockers: Array[Rect2], max_offset: float = 40
 	return 0.0
 
 
+## WU-803: when no vertical nudge clears the blockers (a plate beside a wide stall), how far (px, + is right) it must slide
+## sideways: tries 40 px steps left and right up to `max_dx`. 0.0 when it already clears them or nothing clears them.
+static func nudge_clear_x(r: Rect2, blockers: Array[Rect2], max_dx: float = 200.0) -> float:
+	if not _hits_any(r, blockers):
+		return 0.0
+	var k := 1.0
+	while k * 40.0 <= max_dx:
+		for sgn: float in [-1.0, 1.0]:
+			var dx := k * 40.0 * sgn
+			if not _hits_any(Rect2(r.position + Vector2(dx, 0), r.size), blockers):
+				return dx
+		k += 1.0
+	return 0.0
+
+
 static func _hits_any(r: Rect2, blockers: Array[Rect2]) -> bool:
 	for b: Rect2 in blockers:
 		if b.size != Vector2.ZERO and r.intersects(b):

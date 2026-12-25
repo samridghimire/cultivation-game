@@ -21,6 +21,15 @@ var _clock := 0.0
 var _shoppers: Array[Dictionary] = []
 
 
+## WU-803: the drawn art of every market stall (counter and awning stand 24 px above its rect), world coordinates.
+func stall_art_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for s: Dictionary in (_data.get("stalls", []) as Array):
+		var r: Rect2 = s["rect"]
+		out.append(Rect2(r.position - Vector2(0, 24.0), r.size + Vector2(0, 24.0)))
+	return out
+
+
 ## Rebuilds for `region` (an empty dict or one without map.market draws nothing).
 func setup(region: Dictionary, season: String, weather: String, day: int, moving: bool) -> void:
 	_region_id = String(region.get("id", ""))
