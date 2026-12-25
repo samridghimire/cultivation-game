@@ -2021,7 +2021,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 				break
 		if rank_at >= 0 and work_at >= 0:
 			out.remove_at(maxi(rank_at, work_at))
-	var fresh := fresh_explore_hint(c, data, region_id, flags, today) if today >= 0 else ""  # SIM-263: a free slot only
+	var fresh := fresh_explore_hint(c, data, region_id, flags, today, func(e: Dictionary) -> bool: return Folk.available(e, people, data, c, region_id)) if today >= 0 else ""  # SIM-263: a free slot only
 	if fresh != "" and not out.has(fresh):
 		var has_rogue_line := false
 		for line in out:
@@ -2132,7 +2132,7 @@ static func _fresh_insert_at(out: PackedStringArray) -> int:
 		break
 	return mini(3, out.size())
 
-static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int) -> String:
+static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, folk_ok: Callable = Callable()) -> String:
 	if region_id == "" or c.realm_index < 1 or c.realm_index > 3 or Injuries.has_any(c):
 		return ""
 	var season := Calendar.season_of(today)
@@ -2151,12 +2151,12 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 		for pl: Dictionary in data.regions.get(r, {}).get("places", []):
 			if String(pl.get("type", "")) != "explore":
 				continue
-			var unmet := Exploration.unmet_at_place(c, data, r, pl, flags, season, today)
+			var unmet := Exploration.unmet_at_place(c, data, r, pl, flags, season, today, folk_ok)
 			if unmet > 0 and Exploration.is_dry(flags, pl, today):  # SIM-281: rests 30 days after 3 dry explores
 				if r == region_id and dry_here == "":
 					dry_here = String(pl.get("display_name", pl.get("name", "")))
 				continue
-			var craft := unmet > 0 and Exploration.has_unmet_craft_at_place(c, data, r, pl, flags, season, today)
+			var craft := unmet > 0 and Exploration.has_unmet_craft_at_place(c, data, r, pl, flags, season, today, folk_ok)
 			if unmet < (1 if craft else FRESH_EXPLORE_MIN):
 				continue
 			var cand := {"region": r, "place": String(pl.get("display_name", pl.get("name", ""))), "days": days, "craft": craft, "unmet": unmet}

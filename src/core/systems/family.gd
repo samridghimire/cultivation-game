@@ -50,6 +50,39 @@ static func living_spouses(c: CharacterData, people: Dictionary = {}) -> Array[S
 	return out
 
 
+## SIM-329: the youngest living child of `c` ("" without one; ties: first listed).
+static func youngest_living_child(c: CharacterData, people: Dictionary = {}) -> String:
+	var best := ""
+	var best_age := 1 << 30
+	for child_id in c.children:
+		if not is_living(child_id, people):
+			continue
+		var kid: CharacterData = people.get(child_id)
+		var age := kid.age_days if kid != null else 0
+		if age < best_age:
+			best = child_id
+			best_age = age
+	return best
+
+
+## SIM-329: {npc_id: delta} for an effects block's `spouse_favor` (main living spouse) and `child_favor` (youngest
+## living child). Empty without such a person. `favor` is the current favor map (a spouse's rise stops at the dual-cultivation cap).
+static func family_favor_changes(effects: Dictionary, c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary) -> Dictionary:
+	var out := {}
+	if effects.has("spouse_favor"):
+		var spouses := living_spouses(c, people)
+		if not spouses.is_empty():
+			var sid := spouses[0]
+			var delta := int(effects["spouse_favor"])
+			var now := int(favor.get(sid, 0))
+			out[sid] = (add_spouse_favor(data, now, delta) - now) if delta > 0 else delta
+	if effects.has("child_favor"):
+		var kid := youngest_living_child(c, people)
+		if kid != "":
+			out[kid] = int(out.get(kid, 0)) + int(effects["child_favor"])
+	return out
+
+
 ## Living spouses of `c` married at `rank`.
 static func spouses_of_rank(c: CharacterData, rank: String, people: Dictionary = {}) -> int:
 	var count := 0

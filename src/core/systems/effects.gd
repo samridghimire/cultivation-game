@@ -36,6 +36,7 @@ extends RefCounted
 ##                              `contribution`. Absent: any sect member gets it.
 ##   learn_dish: String         learn a taught home meal (recipes.json home_meals `taught`, see cooking.gd)
 ##   shorten_injury: int        ease every injury by this many days (1..60, Injuries.shorten); needs an injury
+##   spouse_favor / child_favor: int -20..20  (SIM-329) favor change with the main living spouse / youngest living child; nothing without one.
 ##   villager_favor / elder_favor: int  favor change with the person an encounter named ({villager} / {elder},
 ##                              see folk.gd, -20..20); applied by GameState, ignored by apply()
 ##   injury: String             (ENC-012) inflict this injury (data/injuries.json id, see injuries.gd)
@@ -249,7 +250,7 @@ const KEYS: Array[String] = [
 	"qi", "alignment", "items", "breakthrough_bonus", "breakthrough_realm", "set_flag", "clear_flag", "flag_days",
 	"learn_technique", "heal_injury", "burn_lifespan", "extend_lifespan", "learn_recipe", "dao_insight",
 	"buff", "reputation", "witnessed", "attributes", "bloodline", "practice_days",
-	"profession_xp", "renown", "contribution", "contribution_sect", "villager_favor", "elder_favor", "shorten_injury", "injury", "learn_dish",
+	"profession_xp", "renown", "contribution", "contribution_sect", "villager_favor", "elder_favor", "spouse_favor", "child_favor", "shorten_injury", "injury", "learn_dish",
 ]
 
 

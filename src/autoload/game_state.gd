@@ -1680,6 +1680,9 @@ func rival_text(text: String) -> String:
 func _folk_favor(effects: Dictionary) -> PackedStringArray:
 	var notes: PackedStringArray = []
 	var changes := Folk.favor_changes(effects, pending_cast)
+	var family_changes := Family.family_favor_changes(effects, player, data, npcs, npc_favor)
+	for fid: String in family_changes:
+		changes[fid] = int(changes.get(fid, 0)) + int(family_changes[fid])
 	for npc_id: String in changes:
 		var npc: CharacterData = npcs.get(npc_id)
 		if npc == null:

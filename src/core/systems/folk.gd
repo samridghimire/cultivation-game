@@ -1107,6 +1107,11 @@ static func validate(data: GameData) -> PackedStringArray:
 				blocks.append(["%s choice %d on_fail" % [e["id"], i], choice["on_fail"].get("effects", {})])
 		var joined := " ".join(texts(e))
 		for block: Array in blocks:
+			for key: String in ["spouse_favor", "child_favor"]:  # SIM-329: no name token needed
+				if block[1].has(key):
+					var fv: Variant = block[1][key]
+					if not (fv is int or (fv is float and fv == floorf(fv))) or absi(int(fv)) > FAVOR_LIMIT or int(fv) == 0:
+						errors.append("%s: %s must be a non-zero int within +-%d" % [block[0], key, FAVOR_LIMIT])
 			for pair: Array in [["villager_favor", VILLAGER], ["elder_favor", ELDER]]:
 				if not block[1].has(pair[0]):
 					continue
