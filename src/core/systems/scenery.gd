@@ -58,7 +58,9 @@ const EDGE_STEP := 34.0
 ## Decor keeps this far from a path rect (GFX-053).
 const PATH_CLEARANCE := 12.0
 ## map.landmarks kinds (GFX-008, GFX-012); the solid ones block the player, the rest can be walked over.
-const LANDMARK_KINDS: PackedStringArray = ["house", "field", "pond", "fence", "well", "wall", "cliff", "stream", "lantern", "pine", "stall", "jetty", "steps", "clouds", "terrace"]
+const LANDMARK_KINDS: PackedStringArray = ["house", "field", "pond", "fence", "well", "wall", "cliff", "stream", "lantern", "pine", "stall", "jetty", "steps", "clouds", "terrace", "prop"]
+## GFX-517: landmark `prop` ids (sprites.json `prop_<id>`): small yard scenery that never blocks walking.
+const PROP_IDS: PackedStringArray = ["barrel", "barrel_open", "crate", "crate_strapped", "hay_sack", "veg_tub", "flower_tub", "jar"]
 ## GFX-500: landmark `house_variant` 0..2 picks the pack house look (0 orange, 1 sand, 2 red tile); absent = by a hash of pos.
 const HOUSE_VARIANTS := 3
 ## GFX-502: abode `look` values (regions.json abodes); absent = the pack hut.
@@ -2976,6 +2978,10 @@ static func validate(data: GameData) -> PackedStringArray:
 				errors.append("Region '%s' landmark '%s' color is not a color" % [region["id"], lm["kind"]])
 			elif lm.has("house_variant") and not (lm["kind"] == "house" and (lm["house_variant"] is int or lm["house_variant"] is float) and int(lm["house_variant"]) >= 0 and int(lm["house_variant"]) < HOUSE_VARIANTS):
 				errors.append("Region '%s' landmark '%s' house_variant must be 0-%d and only goes on a house" % [region["id"], lm["kind"], HOUSE_VARIANTS - 1])
+			elif lm["kind"] == "prop" and not PROP_IDS.has(String(lm.get("prop", ""))):
+				errors.append("Region '%s' prop landmark has an unknown prop id (%s)" % [region["id"], ", ".join(PROP_IDS)])
+			elif lm.has("prop") and lm["kind"] != "prop":
+				errors.append("Region '%s' landmark '%s' prop only goes on a prop" % [region["id"], lm["kind"]])
 			elif lm["kind"] == "terrace":
 				errors.append_array(_validate_terrace(region["id"], lm))
 	return errors

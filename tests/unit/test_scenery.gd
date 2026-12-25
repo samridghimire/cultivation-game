@@ -103,7 +103,7 @@ func test_every_region_has_landmarks_inside_the_map() -> void:
 		var map_rect := Rect2(0, 0, float(size[0]), float(size[1]))
 		var rects := Scenery.landmark_rects(region)
 		assert_gt(rects.size(), 5, "%s needs landmarks" % region["id"])
-		var cap := 20 if region["id"] == "fallen_star_market" else (30 if region["id"] == "azure_peak" else (20 if region["id"] == "withered_bone_marsh" else (17 if region["id"] == "myriad_peaks_ridge" else 13)))  # GFX-474: two ridge terraces; GFX-473: two terraces on Azure Peak; GFX-481: two more terraces + lip pines; GFX-266: two ridge pines; GFX-265: one more marsh pool; GFX-232: marsh bog pools + dead trees; GFX-054: a lantern-lined main street; GFX-079: steps + clouds
+		var cap := 20 if region["id"] == "fallen_star_market" else (30 if region["id"] == "azure_peak" else (20 if region["id"] == "withered_bone_marsh" else (17 if region["id"] == "myriad_peaks_ridge" else (40 if region["id"] == "qingshi_village" else 13))))  # GFX-517: qingshi has 19 yard props; GFX-474: two ridge terraces; GFX-473: two terraces on Azure Peak; GFX-481: two more terraces + lip pines; GFX-266: two ridge pines; GFX-265: one more marsh pool; GFX-232: marsh bog pools + dead trees; GFX-054: a lantern-lined main street; GFX-079: steps + clouds
 		assert_true(rects.size() < cap, "%s has too many landmarks" % region["id"])
 		for r in rects:
 			assert_true(map_rect.encloses(r), "%s: landmark %s leaves the map" % [region["id"], r])
@@ -1670,3 +1670,41 @@ func test_abode_look_and_frost_ledge_plate() -> void:
 			var plate := Rect2(Vector2(pl["pos"][0], pl["pos"][1]) + Vector2(pl["label_offset"][0], pl["label_offset"][1]) - Vector2(60, 10), Vector2(120, 20))
 			for path: Array in azure["map"]["paths"]:
 				assert_false(plate.intersects(Rect2(path[0], path[1], path[2], path[3])), "plate clear of road")
+
+
+## GFX-517: a `prop` landmark needs a known prop id; props never block walking.
+func test_validate_prop_landmarks() -> void:
+	var d := GameData.new()
+	d.regions = {"ok": {"id": "ok", "map": {"landmarks": [{"kind": "prop", "prop": "barrel", "pos": [1, 2], "size": [32, 32]}]}}}
+	assert_eq(Scenery.validate(d).size(), 0)
+	d.regions = {"bad": {"id": "bad", "map": {"landmarks": [{"kind": "prop", "prop": "chandelier", "pos": [1, 2], "size": [32, 32]}, {"kind": "prop", "pos": [1, 2], "size": [32, 32]}, {"kind": "house", "prop": "barrel", "pos": [1, 2], "size": [32, 32]}]}}}
+	assert_eq(Scenery.validate(d).size(), 3)
+	assert_false(Scenery.SOLID_LANDMARKS.has("prop"))
+
+
+func test_qingshi_props_are_placed_clear() -> void:
+	var region: Dictionary = data().regions["qingshi_village"]
+	var props: Array[Rect2] = []
+	var ids := {}
+	for lm: Dictionary in region["map"]["landmarks"]:
+		if lm["kind"] == "prop":
+			ids[lm["prop"]] = true
+			props.append(Rect2(Vector2(lm["pos"][0], lm["pos"][1]) - Vector2(lm["size"][0], lm["size"][1]) / 2.0, Vector2(lm["size"][0], lm["size"][1])))
+	assert_true(props.size() >= 12 and props.size() <= 20, "12-20 props, got %d" % props.size())
+	assert_true(ids.size() >= 6, "at least 6 prop ids")
+	var spawn := Vector2(region["spawn"][0], region["spawn"][1])
+	for r: Rect2 in props:
+		for p: Array in region["map"]["paths"]:
+			assert_false(r.intersects(Rect2(p[0], p[1], p[2], p[3])), "prop %s on a path" % r)
+		for pl: Dictionary in region["places"]:
+			if pl.has("festival_only"):
+				continue
+			var psz := Vector2(pl["size"][0], pl["size"][1])
+			assert_false(r.intersects(Rect2(Vector2(pl["pos"][0], pl["pos"][1]) - psz / 2.0, psz)), "prop %s on place %s" % [r, pl["display_name"]])
+		for s: Array in region["npc_spots"]:
+			assert_false(r.grow(16.0).has_point(Vector2(s[0], s[1])), "prop %s on an npc spot" % r)
+		assert_false(r.has_point(spawn), "prop on the spawn")
+		for lm: Dictionary in region["map"]["landmarks"]:
+			if lm["kind"] != "prop":
+				var lsz := Vector2(lm["size"][0], lm["size"][1])
+				assert_false(r.intersects(Rect2(Vector2(lm["pos"][0], lm["pos"][1]) - lsz / 2.0, lsz)), "prop %s on landmark %s" % [r, lm["kind"]])

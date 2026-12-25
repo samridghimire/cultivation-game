@@ -33,6 +33,9 @@ func _offenders(region: String) -> Array[String]:
 		for r: Rect2 in (world.get("_market_life") as MarketLife).stall_art_rects() if world.get("_market_life") != null else []:
 			if plate.intersects(r):
 				out.append("%s: '%s' on a market stall at %s" % [region, n.label_text(), r.position])
+		for pr: Rect2 in (world.call("prop_rects") as Array[Rect2]):  # GFX-517
+			if plate.intersects(pr):
+				out.append("%s: '%s' on a yard prop at %s" % [region, n.label_text(), pr.position])
 		for h: Rect2 in houses:  # WU-804
 			if plate.intersects(h):
 				out.append("%s: '%s' on a house at %s" % [region, n.label_text(), h.position])

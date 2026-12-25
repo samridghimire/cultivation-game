@@ -1747,6 +1747,7 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 			if n.is_stall():  # GFX-499: a stall's awning and counter art is a blocker too, not only its plate
 				blockers.append(LabelFade.stall_rect(n.position, n.size))
 	blockers.append_array(house_art_rects())
+	blockers.append_array(prop_rects())  # GFX-517
 	blockers.append_array(tree_crown_rects())  # GFX-514: people and beasts keep their plates off tree crowns
 	if _market_life != null:  # WU-803: the market's decorative stalls are blockers too
 		blockers.append_array(_market_life.stall_art_rects())
@@ -3815,10 +3816,35 @@ func _draw_clouds(r: Rect2) -> void:
 			k += 1
 
 
+## GFX-517: a yard prop: its `prop_<id>` sprite scaled into the rect (a brown box when the key is missing), a snow cap in Winter.
+func _draw_prop(lm: Dictionary, r: Rect2) -> void:
+	var tex := Sprites.texture("prop_" + str(lm.get("prop", "")))
+	if tex != null:
+		draw_texture_rect(tex, r, false)
+	else:
+		draw_rect(r.grow(-3.0), Color("8a6a44"))
+		draw_rect(r.grow(-3.0), Color("4a3524"), false, 2.0)
+	if _season == "Winter":
+		draw_rect(Rect2(r.position.x + 3.0, r.position.y + 1.0, r.size.x - 6.0, maxf(3.0, r.size.y * 0.16)), Color(0.95, 0.97, 1.0, 0.92))
+
+
+## GFX-517: the art rect of every yard prop landmark; name plates keep off them.
+func prop_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for lm: Variant in (_region.get("map", {}).get("landmarks", []) as Array):
+		if lm is Dictionary and str(lm.get("kind", "")) == "prop":
+			var sz := _vec(lm["size"])
+			out.append(Rect2(_vec(lm["pos"]) - sz / 2.0, sz))
+	return out
+
+
 ## One map.landmarks entry: its `landmark_<kind>` sprite scaled into the rect, else placeholder art (GFX-008).
 func _draw_landmark(lm: Dictionary) -> void:
 	var size := _vec(lm["size"])
 	var r := Rect2(_vec(lm["pos"]) - size / 2.0, size)
+	if lm["kind"] == "prop":
+		_draw_prop(lm, r)
+		return
 	if lm["kind"] == "cliff" and _draw_rock_strip(r):
 		return
 	var tex := Sprites.for_place("landmark_" + str(lm["kind"]), str(_region.get("id", "")), _season)
