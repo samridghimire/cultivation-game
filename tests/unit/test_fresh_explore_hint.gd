@@ -342,3 +342,19 @@ func test_far_stories_names_the_richest_place() -> void:
 			if named != "":
 				checked += 1
 	assert_true(checked > 0, "some far line named a place")
+
+
+## REVIEW (SIM-329): a two-argument folk_ok is asked about each place's own region, not the current one, so a
+## wilderness region with no villagers does not hide villager stories in a village nearby.
+func test_two_arg_folk_ok_gets_the_place_region() -> void:
+	var d := data()
+	var c := _qr(d)
+	for r: String in d.regions:
+		c.visited_regions.append(r)
+	var asked := {}
+	var ok := func(_e: Dictionary, r: String) -> bool:
+		asked[r] = true
+		return true
+	Guidance.fresh_explore_hint(c, d, "qingshi_village", {}, 10, ok)
+	assert_true(asked.has("qingshi_village"), "asked about the current region")
+	assert_true(asked.size() >= 2, "asked about other regions with their own id: %s" % str(asked.keys()))
