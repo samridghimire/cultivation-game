@@ -12,7 +12,7 @@ extends SceneTree
 ## three longest stretches with the actions of the months they sit in.
 ## SIM-022: --breakdown also prints, per seed and as medians, the days and qi per activity (from the GameState action on
 ## the call stack) from day 0 to Foundation (or the end of the run) and the days stuck at the Qi Refining peak.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year] [--months=A-B] [--mission-trace]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year] [--months=A-B] [--mission-trace] [--skip-trace]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stones_earned"]
@@ -71,6 +71,7 @@ func _run() -> void:
 			window_hi = int(parts[1]) if parts.size() > 1 else window_lo
 			args_late_year = true
 	FirstHour.mission_trace = args.has("--mission-trace")  # SIM-308
+	FirstHour.skip_trace = args.has("--skip-trace")  # SIM-319
 	FirstHour.mission_trace_lo = window_lo
 	FirstHour.mission_trace_hi = window_hi
 	FirstHour.trace_breakthrough = args.has("--trace-breakthrough")

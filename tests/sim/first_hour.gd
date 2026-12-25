@@ -373,6 +373,8 @@ static func play(gs: Node, clock: Node, seed_value: int, months: int, curious: b
 			var short := RegEx.create_from_string("\\((\\d+)/(\\d+) contribution\\)").search(text)  # QA-170: earned/duty
 			var rank_now := int(c.sect.get("rank", 0)) if not c.is_rogue() else -1
 			sect_entry["short"].append([rank_now, int(short.get_string(1)), int(short.get_string(2))] if short != null else [rank_now, -1, -1])
+			if skip_trace:  # SIM-319: one line per withheld stipend
+				print("  SKIP seed %d day %d rank %d %s st%d at %s earned/duty %s" % [seed_value, clock.total_days, rank_now, String(gs.data.realms[c.realm_index].id), c.stage, String(gs.current_region), (short.get_string(1) + "/" + short.get_string(2)) if short != null else "?"])
 		elif text.begins_with("Mission complete:") and not c.is_rogue():
 			var key := "missions_rank%d" % int(c.sect.get("rank", 0))  # QA-170
 			sect_entry[key] = int(sect_entry.get(key, 0)) + 1
@@ -2748,6 +2750,8 @@ static func _note_opening(gs: Node, c: CharacterData, step: String, seed_value: 
 ## SIM-308: --mission-trace prints, once a week inside the trace window (sim months lo..hi), the sect duty state and why each
 ## offered mission is or is not takable, plus whether Guidance names a duty or mission line.
 static var mission_trace := false
+## SIM-319: --skip-trace prints one SKIP line per stipend withheld for missed duty (seed, day, rank, realm, region, earned/duty).
+static var skip_trace := false
 static var mission_trace_lo := 0
 static var mission_trace_hi := 0
 static var mission_trace_seed := 0
