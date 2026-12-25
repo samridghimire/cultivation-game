@@ -233,4 +233,51 @@ static func validate(data: GameData) -> PackedStringArray:
 			errors.append("family.json children.%s must be within 0..1" % key)
 	if int(r.get("purity_variance", 0)) < 0 or int(r.get("attribute_variance", 0)) < 0 or int(r.get("cultivation_start_age", 0)) < 0:
 		errors.append("family.json children variances and cultivation_start_age must be >= 0")
+	var coming := int(data.family.get("coming_of_age", 16))  # SIM-331
+	if coming < 1 or coming > 60:
+		errors.append("family.json coming_of_age must be within 1..60")
 	return errors
+
+
+## SIM-331: the ages (years) at which a child's birthday is marked: cultivation start, teaching, coming of age.
+static func milestone_ages(data: GameData) -> Array[int]:
+	var ages: Array[int] = [cultivation_start_age(data), int(data.family.get("training", {}).get("teach_min_age", 8)), int(data.family.get("coming_of_age", 16))]
+	return ages
+
+
+const NOTES_KEPT := 10
+
+
+## SIM-331: remembers a milestone line for the journal (world_flags["child_notes"], newest last, 10 kept).
+static func note_milestone(flags: Dictionary, line: String) -> void:
+	var notes: Array = flags.get("child_notes", [])
+	notes.append(line)
+	while notes.size() > NOTES_KEPT:
+		notes.pop_front()
+	flags["child_notes"] = notes
+
+
+## SIM-331: lines for the milestone ages the living children of `c` reach when `days` more days pass, once per child and
+## age (stamped in `flags` as child_milestone_<id>_<age>). Dead children post nothing.
+@warning_ignore("integer_division")
+static func milestone_lines(c: CharacterData, people: Dictionary, data: GameData, days: int, flags: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	var teach := int(data.family.get("training", {}).get("teach_min_age", 8))
+	for id in c.children:
+		var kid: CharacterData = people.get(id)
+		if kid == null or not kid.alive:
+			continue
+		var was_years := kid.age_days / Calendar.DAYS_PER_YEAR
+		var now_years := (kid.age_days + days) / Calendar.DAYS_PER_YEAR
+		for age in milestone_ages(data):
+			var key := "child_milestone_%s_%d" % [id, age]
+			if was_years >= age or now_years < age or flags.has(key):
+				continue
+			flags[key] = true
+			if age == cultivation_start_age(data):
+				out.append("%s turns %d today: old enough to start cultivating (Family screen [F])." % [kid.name, age])
+			elif age == teach:
+				out.append("%s turns %d: old enough to be taught a technique." % [kid.name, age])
+			else:
+				out.append("%s turns %d and comes of age." % [kid.name, age])
+	return out
