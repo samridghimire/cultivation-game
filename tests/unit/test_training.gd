@@ -218,3 +218,58 @@ func test_child_npc_menu_teaches_and_gives() -> void:
 	assert_false(labels.any(func(l: String) -> bool: return l.begins_with("Teach ")), "only your own children")
 	npc.free()
 	gs.end_session()
+
+
+## SIM-325: the training hint.
+func _hint(f: Dictionary, today: int, flags: Dictionary = {}) -> String:
+	return Guidance.child_training_hint(f["parent"], data(), f["people"], flags, today)
+
+
+func test_training_hint_names_cheapest_assignment() -> void:
+	var f := _family(7)
+	var line := _hint(f, 100)
+	assert_true(line.contains("Lin Bao is old enough to train: set them to Cultivation (5 stones a month)"), line)
+	assert_true(line.ends_with("[F]."), line)
+
+
+func test_training_hint_quiet_when_assigned_young_dead_or_poor() -> void:
+	var f := _family(7)
+	var parent: CharacterData = f["parent"]
+	var child: CharacterData = f["child"]
+	child.age_days = 5 * Calendar.DAYS_PER_YEAR
+	assert_eq(_hint(f, 100), "", "too young")
+	child.age_days = 7 * Calendar.DAYS_PER_YEAR
+	parent.inventory = {"spirit_stone": 2}
+	assert_eq(_hint(f, 100), "", "unaffordable")
+	parent.inventory = {"spirit_stone": 100}
+	child.alive = false
+	assert_eq(_hint(f, 100), "", "dead child")
+	child.alive = true
+	Training.assign(parent, child, "cultivate", "", data())
+	assert_eq(_hint(f, 100), "", "already assigned")
+
+
+func test_teach_hint_when_child_old_enough() -> void:
+	var f := _family(9)
+	var parent: CharacterData = f["parent"]
+	Techniques.learn(parent, data(), "basic_breathing")
+	var line := _hint(f, 100)
+	assert_true(line.begins_with("Teach Lin Bao "), line)
+	assert_true(line.ends_with("(30 days)"), line)
+	Training.teach(parent, f["child"], "basic_breathing", data())
+	assert_true(_hint(f, 100).contains("old enough to train"), "falls back to training once taught")
+
+
+func test_training_hint_cooldown() -> void:
+	var f := _family(7)
+	var flags := {}
+	assert_true(_hint(f, 100, flags) != "", "shown before a stamp")
+	Guidance.note_child_hint(f["parent"], data(), f["people"], flags, 100)
+	assert_eq(int(flags["child_hint_day_gen_child"]), 100)
+	assert_true(_hint(f, 105, flags) != "", "still shown early")
+	assert_eq(_hint(f, 115, flags), "", "quiet after the window")
+	Guidance.note_child_hint(f["parent"], data(), f["people"], flags, 120)
+	assert_eq(int(flags["child_hint_day_gen_child"]), 100, "no re-stamp inside the cooldown")
+	Guidance.note_child_hint(f["parent"], data(), f["people"], flags, 131)
+	assert_eq(int(flags["child_hint_day_gen_child"]), 131)
+	assert_true(_hint(f, 131, flags) != "")

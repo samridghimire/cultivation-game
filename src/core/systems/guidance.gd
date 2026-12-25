@@ -1840,7 +1840,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			if next_teacher != "":
 				out.append(next_teacher)
 	var court_line := ""
-	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people, region_id, favor, flags, today)]:
+	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people, region_id, favor, flags, today), child_training_hint(c, data, people, flags, today)]:
 		if hint.begins_with("Court ") or hint.begins_with("Propose to ") or hint.begins_with("Get to know ") or hint.begins_with("You could try for a child"):
 			court_line = hint  # SIM-307: inserted last, as a card line (2nd), so no later insert pushes it off
 		elif hint != "":
@@ -8121,6 +8121,68 @@ static func _candidate_hint(c: CharacterData, data: GameData, people: Dictionary
 	if court_favor_stuck(flags, best, int(favor.get(best, 0)), today):
 		return "Get to know %s%s: favor %d of %d, stuck a month; lend a hand or bring a liked gift." % [pick.name, where, int(favor.get(best, 0)), court_min]
 	return "Get to know %s%s: favor %d, courting opens at %d (chat, gifts, a hand)." % [pick.name, where, int(favor.get(best, 0)), court_min]
+
+
+const CHILD_HINT_COOLDOWN := 30  ## SIM-325: days between the training line for one child.
+const CHILD_HINT_SHOWN := 10  ## SIM-325: days the line stays on the card after it starts.
+
+
+static func child_hint_key(child_id: String) -> String:
+	return "child_hint_day_" + child_id
+
+
+## SIM-325: the one child the training line is about: {child, line}, or {}. Teaching a known technique beats a new assignment.
+static func _child_training_pick(c: CharacterData, data: GameData, people: Dictionary) -> Dictionary:
+	var stones := c.item_count("spirit_stone")
+	for child_id in c.children:
+		var child: CharacterData = people.get(child_id)
+		if child == null or Training.check_child(c, child) != "":
+			continue
+		if child.age_years() >= int(Training.rules(data).get("teach_min_age", 8)):
+			var ids: Array = c.techniques.keys()
+			ids.sort()
+			for tech_id: String in ids:
+				if Training.check_teach(c, child, tech_id, data) == "":
+					return {"child": child, "line": "Teach %s %s (%d days)" % [child.name, (data.techniques[tech_id] as TechniqueDef).name, int(Training.rules(data).get("teach_days", 30))]}
+		if Training.current(child) != "" or not Children.can_cultivate_yet(child, data):
+			continue
+		var best := ""
+		for id in Training.assignments(data):
+			if String(Training.assignment(data, id).get("kind", "")) == "profession":
+				continue
+			if Training.check_assign(c, child, id, "", data) != "" or Training.monthly_cost(data, id) > stones:
+				continue
+			if best == "" or Training.monthly_cost(data, id) < Training.monthly_cost(data, best):
+				best = id
+		if best != "":
+			return {"child": child, "line": "%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [child.name, Training.assignment_name(data, best), Training.monthly_cost(data, best)]}
+	return {}
+
+
+## SIM-325: names a child old enough to train (or to be taught a technique). Shown for CHILD_HINT_SHOWN days from the day
+## note_child_hint stamps, then quiet until CHILD_HINT_COOLDOWN days after the stamp.
+static func child_training_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, today: int) -> String:
+	if c.children.is_empty() or people.is_empty():
+		return ""
+	var pick := _child_training_pick(c, data, people)
+	if pick.is_empty():
+		return ""
+	var key := child_hint_key((pick["child"] as CharacterData).id)
+	if today >= 0 and flags.has(key) and today - int(flags[key]) >= CHILD_HINT_SHOWN:
+		return ""
+	return String(pick["line"])
+
+
+## SIM-325: stamp the day the child line starts (once per cooldown). Called once per time step.
+static func note_child_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, today: int) -> void:
+	if c.children.is_empty():
+		return
+	var pick := _child_training_pick(c, data, people)
+	if pick.is_empty():
+		return
+	var key := child_hint_key((pick["child"] as CharacterData).id)
+	if not flags.has(key) or today - int(flags[key]) >= CHILD_HINT_COOLDOWN:
+		flags[key] = today
 
 
 ## SIM-322: days a courted person's favor may sit unchanged before the card names the quickest step.

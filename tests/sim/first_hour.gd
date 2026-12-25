@@ -2944,7 +2944,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# SIM-307: a named courtship line is a life event a player takes the week it shows (walk to them, court or propose).
 		if acted == "" and c.alive and c.injuries.is_empty():
 			for line: String in steps:
-				if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("Get to know ") or line.begins_with("You could try for a child with "):
+				if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("Get to know ") or line.begins_with("You could try for a child with ") or line.begins_with("Teach ") or line.contains(" is old enough to train: set them to "):
 					acted = _act_on_hint(gs, c, done, line, day)
 					if acted != "":
 						acted_line = line
@@ -4413,6 +4413,30 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				if friend_tally["first_congrat"] < 0:
 					friend_tally["first_congrat"] = day
 				return "congratulate"
+		return ""
+	if line.begins_with("Teach ") or line.contains(" is old enough to train: set them to "):
+		# SIM-325: train or teach the child the line names (walk to them to teach).
+		for cid: String in c.children:
+			var child: CharacterData = gs.npcs.get(cid)
+			if child == null or not line.begins_with(child.name):
+				continue
+			if line.begins_with("Teach "):
+				var chome := Npcs.region_of(child, gs.data)
+				if chome != "" and gs.current_region != chome:
+					_walk_to(gs, c, chome)
+				if gs.current_region != chome or not c.alive:
+					return ""
+				for tech_id: String in c.techniques:
+					if Training.check_teach(c, child, tech_id, gs.data) == "":
+						gs.teach_technique(cid, tech_id)
+						family_days["child_taught"] = int(family_days.get("child_taught", 0)) + 1
+						return "teach_child"
+				return ""
+			for aid in Training.assignments(gs.data):
+				if line.contains("set them to %s (" % Training.assignment_name(gs.data, aid)):
+					gs.assign_training(cid, aid)
+					family_days["child_trained"] = int(family_days.get("child_trained", 0)) + 1
+					return "train_child" if Training.current(child) == aid else ""
 		return ""
 	if line.begins_with("Cultivate with "):
 		# SIM-314: walk to the spouse's region if needed, then cultivate together for the month.

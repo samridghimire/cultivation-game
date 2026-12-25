@@ -6050,6 +6050,7 @@ func _on_days_advanced(days: int) -> void:
 		return
 	_review_season_if_changed()
 	Guidance.note_court_watch(world_flags, npc_favor, GameClock.total_days)  # SIM-322
+	Guidance.note_child_hint(player, data, npcs, world_flags, GameClock.total_days)  # SIM-325
 	var outing_notice := Sects.outing_line(player, data, GameClock.total_days)  # SECT-055: once a year
 	if outing_notice != "" and int(world_flags.get("outing_noted_year", -1)) != Calendar.year_of(GameClock.total_days):
 		world_flags["outing_noted_year"] = Calendar.year_of(GameClock.total_days)
