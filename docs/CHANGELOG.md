@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-24 [GFX-503] The Family Home looks like a home: a bigger house with a chimney, a lantern, a washing line and a fenced yard.
+- 2026-12-24 [C-559] More stories that name a place now only happen in that place.
+- 2026-12-24 [SIM-317] Sim tool: quiet months also list rumours to follow and great beasts in reach.
+- 2026-12-24 [WU-800] Armour icons look like robes and plate instead of lumps.
+- 2026-12-24 [SIM-316] Sim tool: one seed's busy first hour explained (a legitimate run of sect missions).
+- 2026-12-24 [GFX-502] Azure Peak: the Cloud-Sea Cliff is a rocky ledge in the clouds and the Cloud-Piercing Grotto a cave mouth.
+- 2026-12-24 [GFX-498] Willows look like willows and dead trees stand bare; Qingshi's bamboo frosts over in winter.
+- 2026-12-24 [SIM-314] The hints suggest cultivating together with your spouse for extra qi.
+- 2026-12-24 [SIM-313] The hints name someone to get to know when you want to start a family.
+- 2026-12-24 [SIM-312] An outer disciple waiting for the contest is pointed at missions that earn toward treasury items.
+- 2026-12-24 [C-562] Eight new Foundation-realm stories at Withered Bone Marsh and Fallen Star Market.
+- 2026-12-24 [GFX-497] Myriad Peaks Ridge: the Thunder-Scorched Anvil is a forge and the Cloud-Sea Aerie a crag spire.
 - 2026-12-24 [GFX-496] Azure Peak: the Crystal Vein's name sits on its gems.
 - 2026-12-24 [SIM-307] The hints name who to court and when to propose; a family in the first three years in 6 of 10 runs.
 - 2026-12-24 [GFX-501] Withered Bone Marsh: boardwalk planks of different lengths and shades, some broken.
@@ -913,61 +925,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-11-28 [C-434] More friends speak in their own voice beside you at the sect lecture.
 - 2026-11-28 [C-430] Friends who joined your sect greet you like sect-mates.
 - 2026-11-28 [SIM-041] Balance tooling: the first year measured again; the trip home and the season set still come late or never.
-- 2026-11-27 [WU-650] The message log shows the face of the villager who spoke.
-- 2026-11-27 [GUIDE-304] Coming home to Qingshi after a respawn or a teleport also tells you what waits there.
-- 2026-11-27 [SIM-043] Balance tooling: the test player hunts the season's beast.
-- 2026-11-27 [GFX-271] Qingshi's place labels stay readable in winter: no trees or herbs under them.
-- 2026-11-27 [GFX-270] Roofs carry snow in winter.
-- 2026-11-27 [SIM-042] Balance tooling: the test player practises its fighting style, so practice levels show up in the measurements.
-- 2026-11-27 [C-432] A friend beside you at the sect lecture speaks in their own voice.
-- 2026-11-27 [GUIDE-303] The call home for season tasks and friends' news ranks higher in Next steps.
-- 2026-11-27 [WU-648] The lecture mat and seated disciples move beside the hall when the map edge would hide them.
-- 2026-11-27 [GUIDE-302] Next steps call you home for a season hunt you can win.
-- 2026-11-27 [WU-647] A friend in your sect sits in the lecture's front row, named.
-- 2026-11-27 [SECT-054] A friend who joined your sect attends the monthly lecture beside you, and you grow closer.
-- 2026-11-27 [GUIDE-301] Next steps name a qi goal and a better place to meditate when the next layer is a month or more away.
-- 2026-11-27 [WU-645] The world map marks Qingshi while you are away and says what waits there.
-- 2026-11-27 [C-431] The first year's hunt tasks name beasts a first-year cultivator can beat.
-- 2026-11-27 [WU-646] Letters open centred on their paper card; a setting keeps letters quiet.
-- 2026-11-27 [GFX-269] Qingshi Village turns with the seasons: autumn colours and winter snow.
-- 2026-11-27 [FOLK-058] Lending a hand brings a villager closer to friendship sooner.
-- 2026-11-27 [SIM-040] A sect disciple far from Qingshi is now called home for season tasks; balance tooling follows the call.
-- 2026-11-27 [GFX-268] Fallen Star Market's vault seal no longer sits on the Envoy Hall.
-- 2026-11-27 [WU-644] Coming home to Qingshi after a long trip, the arrival says what waits for you.
-- 2026-11-27 [SIM-039] Balance tooling: the first year re-measured after the practice-loop, home-call and friend fixes.
-- 2026-11-27 [GFX-267] The Myriad Treasure Pavilion's envoy hall gets a stone court and a gate like the other sect halls.
-- 2026-11-27 [C-429] Letters from home are written in each villager's own voice.
-- 2026-11-27 [FOLK-057] At your sect's home, Next steps suggest lending a hand to someone there instead of a gift to a villager far away.
-- 2026-11-27 [GUIDE-300] Next steps show a season hunt task with the fight's odds and how many days the season has left.
-- 2026-11-27 [GFX-266] Azure Peak's hall steward no longer stands at the map's edge; Myriad Peaks Ridge looks less bare.
-- 2026-11-27 [WU-643] A friend's letter opens on a sheet of paper with their figure, the text and any request.
-- 2026-11-27 [GUIDE-299] Next steps call you home to Qingshi when a friend there has news or a season task is running out; news reaches you by letter.
-- 2026-11-27 [C-428] A friend's request for help and their thanks gift now fit the breakthrough they face.
-- 2026-11-27 [GUIDE-298] Balance tooling: the first-year sim no longer trains for the sect trial every week.
-- 2026-11-27 [WU-642] A friend's thanks gift arrives on a card with the gift and a line from them.
-- 2026-11-27 [WU-638] The Sect page lists the friends who are your sect-mates and their realm.
-- 2026-11-27 [SIM-038] Balance tooling: the first season re-measured after the hint fixes.
-- 2026-11-27 [GFX-265] Withered Bone Marsh reads better: the workbench and names no longer overlap and the empty ground has a bog pool.
-- 2026-11-27 [FOLK-056] A friend you helped through a breakthrough sends you a thanks gift.
-- 2026-11-27 [GUIDE-297] Next steps keep the monthly sect lecture near the top so you attend your first one soon after joining.
-- 2026-11-27 [C-427] Friends stuck at a breakthrough ask for a wider range of pills, some cheap enough for a newcomer.
-- 2026-11-27 [WU-641] On lecture day your sect's hall shows the elder teaching seated disciples.
-- 2026-11-27 [GUIDE-296] Next steps point to an open season task you can do in the village.
-- 2026-11-27 [WU-640] Reduce motion now stills the breakthrough column and confetti; name labels no longer cover place labels.
-- 2026-11-27 [WU-639] The season's open village tasks get small markers over the places that serve them, and a task count near the village.
-- 2026-11-27 [GUIDE-295] Balance tooling: the first-season sim now follows the fighting-style hint (first technique by day 15).
-- 2026-11-27 [FOLK-055] You can invite a close friend who cultivates into your sect; they move to the sect and stand at its hall.
-- 2026-11-27 [WU-637] A friend's request for help opens a card showing them stuck at their breakthrough and the item they need.
-- 2026-11-27 [QA-251] Tests: the contest tests can no longer leave changed contest data behind.
-- 2026-11-27 [C-426] Friends beyond the village speak about their news and your congratulations in their own voices.
-- 2026-11-27 [GUIDE-294] Next steps suggest congratulating a friend with news and meditating beside a cultivating friend.
-- 2026-11-27 [FOLK-054] A friend stuck at a breakthrough asks you for a pill once; giving it raises their favor and helps their breakthrough.
-- 2026-11-27 [QA-250] Balance tooling: the balance baseline is refreshed on current main.
-- 2026-11-27 [GFX-264] Friends who cultivate show a soft glow at their feet that grows with their realm.
-- 2026-11-27 [WU-635] Meditating with a friend opens a short scene of the two of you seated under the night sky.
-- 2026-11-27 [SIM-037] Balance tooling: the first season measured as a list of firsts and dead stretches.
-- 2026-11-27 [FOLK-053] Friends' news you missed before becoming friends now reaches you, so you can congratulate them.
-- 2026-11-27 [C-424] Every named cultivator speaks about their own progress in their own words.
-- 2026-11-27 [WU-631] Place names fade under a greeting bubble instead of being covered.
-- 2026-11-27 [WU-634] The village book shows your friends' cultivation realm and when they have news.
 Entries before 2026-11-26 are in docs/CHANGELOG_ARCHIVE.md.

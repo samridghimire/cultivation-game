@@ -3,9 +3,21 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-24 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-25 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-490 | world-ui | Village Smithy draws as a forge (`look: forge`: anvil, furnace glow, smoke); a tall side-on gate draws as a paifang. South-east still empty (landmark cap) -> GFX-495. |
+| C-556 | content | Six once-only marsh seasonal happenings (Drowned Battlefield, Black Reed Shallows); test_marsh_season_places. Region-only filter -> SIM-306; rumours -> C-558. |
+| GFX-491 | world-ui | `map.high.plateau_clumps` (seeded pines clear of places/roads/NPC spots); three Azure clumps, snowy in Winter; darker Winter court flags on the ridge. |
+| SIM-300 | systems | `letter_visit_day_<id>`: the home-call hint names an invite only within `letters.visit_days` (60); legacy flags still pay. Breakdown check -> QA-312. |
+| SIM-299 | systems | `Items.equip_if_empty`: welcome and bought weapons/armour are worn into an empty slot. first_gear + baseline -> QA-312. |
+| SIM-298 | systems | Load rule: foe stage <= min_stage + 1 within the mission's realm; five missions to min_stage 1; a stage-0 mission per sect. All Foundation-year fights <50%: 38% -> 33% -> SIM-305. |
+| QA-309 | qa | Baseline refreshed after SIM-288/SIM-292 (hints-player and Foundation-year sections explained). first_gear not pasted -> QA-312. |
+| C-554 | content | Six once-only ridge seasonal happenings; every ridge place has >= 1 per season. Shared tags also roll them at Azure -> SIM-306. |
+| WU-795 | world-ui | test_hud_clear_places reads the live key bar width instead of a constant. |
+| WU-797 | world-ui | `screenshot_regions.gd --views`: five in-game-camera shots per region at real zoom with the HUD. Planner used it 01:10 -> GFX-490, GFX-492..494. |
+| SIM-297 | systems | No close friend: the hints sim acted once a week and never lent; `FirstHour.friend_extras` (`--friend-trace`): close_friend 6/10 -> 8/10, first_lesson 6 -> 8. Sworn friend 5/10 -> SIM-302; baseline -> QA-309. |
+| GFX-489 | world-ui | Thunder-Struck Terraces paved with gappy flags, scorch marks and a split stone; `map.high.cliff_bands` cliff faces. Court at player zoom + pale winter flags -> GFX-491. |
 | QA-294 | qa | Gamepad audit: contest, season and trial (lost) cards pass. Digest + trial open() -> QA-310. |
 | SIM-293 | systems | Months 9-12 new days 2,3,4,3 (median 3): target already met, no Guidance change; `--late-year` flag. In-reach sources -> SIM-301. |
 | SIM-294 | systems | Load-time rule: a mission's max_realm fits its enemy; fox patrol and war calls cap at QR; Foundation war calls added; the Foundation-year sim skips Dangerous missions. Stage-0 tier -> SIM-298. |

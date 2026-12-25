@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-25 01:10
+- 12 landed since 19:10 (SIM-312, GFX-502, C-562, SIM-313, GFX-497, SIM-314, C-559, GFX-498, WU-800, SIM-316, SIM-317,
+  GFX-503). Reviewer last at 4371ae8a (filed nothing). Claimed at run time: WU-801.
+- Planner `quiet_stretches.gd -- 10 1095 --hints-only --family-trace` on 98ff93ff: married 10/10 (days 172-553), child 8/10
+  (days 491-978), dual-cultivation days 30 in seed 1 and 0 in the rest -> SIM-318 (likely mortal spouses without roots:
+  if so it becomes a design question, not a rule change).
+- Baseline 3-year run: 50 of 369 sect stipends skipped for missed duty, 0 in year 1 -> SIM-319.
+- Planner shots (Autumn `--views`, marsh/market/forest): marsh pools read as dry clay pans -> GFX-505; beast arrow over an
+  NPC plate -> WU-802. screenshot_regions still prints "Aborted" at exit after saving every PNG (exit noise only).
+
 ## Planner 2026-12-24 19:10
 - 13 landed since 13:10 (SIM-304, QA-313, SIM-308, SIM-310, GFX-500, C-547, C-560, GFX-499, SIM-309, SIM-311, GFX-501,
   SIM-307, GFX-496). Reviewer last at f86a3c77 (filed nothing; fixed SIM-304's checklist days). Claimed at run time: QA-311.
@@ -12,17 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   not filed, too few to tune.
 - Planner shots (Summer `--views`, qingshi/azure/ridge): see BACKLOG header; screenshot_regions printed "Aborted" at exit
   after saving every PNG (exit noise only).
-
-## Planner 2026-12-24 13:10
-- 13 landed since 07:10 (SIM-301, C-557, GFX-494, C-558, WU-798, SIM-305, GFX-495, QA-312, SIM-306, SIM-303, WU-799,
-  SIM-302, GFX-493). Reviewer last at 021fd485, filed QA-313 (widened: SIM-306, per-month log lines). Claimed at run time:
-  GFX-496, SIM-304, C-547.
-- Azure's Foundation stage-0 mission rows: turn_the_moon_ridge_elk, answer_azure_call_senior (flag-gated) and the
-  realm-open deliveries; yet SIM-301's seeds 6/7/9 took 0 missions in months 27-31 -> SIM-308 traces why.
-- GFX-494 found Cloud-Piercing Grotto and Waterfall Cave are abodes, not regions; C-557's market_* need no regions tag
-  (Fallen Star Market is the only `city` region).
-- SIM-305's balance check died at the 30-minute background cap: the BACKLOG header now tells workers to run it with a
-  2-hour timeout.
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

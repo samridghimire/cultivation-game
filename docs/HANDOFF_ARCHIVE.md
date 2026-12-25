@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-24 13:10
+- 13 landed since 07:10 (SIM-301, C-557, GFX-494, C-558, WU-798, SIM-305, GFX-495, QA-312, SIM-306, SIM-303, WU-799,
+  SIM-302, GFX-493). Reviewer last at 021fd485, filed QA-313 (widened: SIM-306, per-month log lines). Claimed at run time:
+  GFX-496, SIM-304, C-547.
+- Azure's Foundation stage-0 mission rows: turn_the_moon_ridge_elk, answer_azure_call_senior (flag-gated) and the
+  realm-open deliveries; yet SIM-301's seeds 6/7/9 took 0 missions in months 27-31 -> SIM-308 traces why.
+- GFX-494 found Cloud-Piercing Grotto and Waterfall Cave are abodes, not regions; C-557's market_* need no regions tag
+  (Fallen Star Market is the only `city` region).
+- SIM-305's balance check died at the 30-minute background cap: the BACKLOG header now tells workers to run it with a
+  2-hour timeout.
+
 ## Planner 2026-12-24 07:10
 - 11 landed since 01:10 (C-554, QA-309, SIM-298, SIM-299, SIM-300, GFX-491, C-556, GFX-490, SIM-295, GFX-492, plus
   WU-795 just before). Reviewer last at 57917851, filed QA-312 (widened: SIM-300 breakdown + first_gear). Claimed at run
