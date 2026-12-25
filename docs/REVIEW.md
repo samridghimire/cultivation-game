@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 4371ae8a
+Last reviewed commit: 53a7d92a
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-23 (reviewer, 4th run): reviewed 20e0fdaa..5bb01c04 (GFX-487, SIM-289, C-553, WU-794, SIM-290, SIM-291, GFX-486,
-  C-555, WU-791, SIM-296, WU-796, GFX-488; [PLAN]/[REVIEW] skipped). Main green apart from my own mid-run edit (6125
-  passed). No BACKLOG/CHANGELOG edits by workers; no new binary assets (sprites.json regions/tints of tracked Ninja
-  Adventure files); no SAVE_VERSION change.
-  - Checked: SIM-296 reads the spar cooldown key ("spar:" + id in npc_action_days) and falls through to the qi-spot line.
-    WU-796's plate state is cached in _refresh (player_changed), so label_text stays cheap. GFX-488's rock_variant hashes
-    the position (no rng draw, layouts keep their seeds); den art only draws for the ridge look in azure_peak; rock_kinds
-    is validated. C-553's seasonal happenings are met_-blocked and generic enough for every ruins place.
-  - Fixed: WU-794's whole-word row_kind dropped every inflected keyword, so "Tomorrow: good for fishing.", "Hunting: ...",
-    "herbs thrive" and "Good for gifts" lost their Today icons; words now take a plain ending (s/es/ing/ed/er/ers), still
-    whole-word ("beggar", "walks", "wants" stay out), with tests. C-555 gave the Pavilion's new disciples "Ma's Skinning
-    Knife", a keepsake whose text says Hunter Ma pressed it on you after the raiders; the Pavilion now gives a new
-    Ledger Skinning Knife (same stats/price, no_shop, own tinted icon).
-  - Notes (not filed): C-555 and SIM-296 move hints-player sim numbers; QA-309 already covers them. GFX/WU renders not
-    re-viewed by me.
-  - Filed: nothing.
 - 2026-12-24 (reviewer): reviewed 5bb01c04..57917851 (SIM-294, SIM-293, QA-294, GFX-489, SIM-297, WU-797, WU-795, C-554,
   QA-309, SIM-298, SIM-299, SIM-300, GFX-491, C-556; [PLAN]/[REVIEW] skipped). Main green (6146 passed). No BACKLOG/CHANGELOG
   edits by workers; no new binary assets (sprites.json look entries only); no SAVE_VERSION change (SIM-300's
@@ -83,4 +67,20 @@ Last reviewed commit: 4371ae8a
     ever held them; it now skips null and the player first.
   - Notes (not filed): SIM-312/313/314 did not run their sim acceptance or balance check; QA-314 (baseline refresh)
     already covers the hints-player numbers. SIM-313 left out the spec's rate limit. GFX renders not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-25 (reviewer): reviewed 4371ae8a..53a7d92a (GFX-502, SIM-316, WU-800, SIM-317, C-559, GFX-503, QA-295, WU-801,
+  SIM-318, GFX-505, GFX-504, C-564; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (sprites.json regions/tints of tracked pack files); no SAVE_VERSION change.
+  - Checked: GFX-505's damp patches and reed beds use their own rng appended after the existing marsh features, so
+    earlier layouts keep their seeds. GFX-502's abode `look` is validated (ABODE_LOOKS). GFX-504's scorch hashes the
+    position; its battlefield field test keeps it clear of places, NPC spots and the home. WU-801 hides only place
+    plates (not NPCs/roamers) under a HUD panel. C-559's test covers C-564's region-bound family stories too.
+  - Fixed: C-564's married_only/parent_only gate (Exploration.realm_allows) has no `npcs`, so Family.living_spouses
+    treated every spouse as alive: a widowed player still met "the one you married takes your hand", and a parent
+    whose children died met "your child sits by the well". Folk.available (the roll's folk_ok hook, which has npcs)
+    now also needs a living spouse / child, with a test. family_hot_spring_morning's "The sect can spare you" (not
+    sect_only) now reads "Cultivation can spare you".
+  - Notes (not filed): the unmet-story counts/plates (eligible lists without folk_ok) still count family stories for a
+    widowed player. C-564 moves hints-player sim numbers a little (its Follow-up says so); the next baseline refresh
+    covers it. GFX/WU renders not re-viewed by me; sim-only changes (SIM-316/317/318, QA-295) not re-run.
   - Filed: nothing.

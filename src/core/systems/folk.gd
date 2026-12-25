@@ -43,8 +43,21 @@ static func candidates(npcs: Dictionary, data: GameData, player: CharacterData, 
 
 
 ## Whether `encounter` can happen in `region_id`: one that names people needs someone there to name.
+## A married_only / parent_only happening (C-564) also needs a living spouse / child: Exploration.realm_allows has no
+## `npcs`, so it lets a widowed player (or one whose children died) through.
 static func available(encounter: Dictionary, npcs: Dictionary, data: GameData, player: CharacterData, region_id: String) -> bool:
+	if encounter.get("married_only", false) and Family.living_spouses(player, npcs).is_empty():
+		return false
+	if encounter.get("parent_only", false) and not _has_living(player.children, npcs):
+		return false
 	return not uses(encounter) or not candidates(npcs, data, player, region_id).is_empty()
+
+
+static func _has_living(ids: Array, npcs: Dictionary) -> bool:
+	for id: Variant in ids:
+		if Family.is_living(String(id), npcs):
+			return true
+	return false
 
 
 ## Chooses the cast of `encounter`: {villager: id, elder: id}, or {} when it names nobody or nobody lives there.

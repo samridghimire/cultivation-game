@@ -46,3 +46,22 @@ func test_stories_shaped() -> void:
 	assert_eq(married, 5)
 	assert_eq(parent, 3)
 	assert_true(IDS.size() - fights >= 6, "at least 6 without a fight")
+
+
+func test_widowed_or_bereaved_refused_through_folk() -> void:
+	var c := new_character()
+	var spouse := new_character(2)
+	spouse.id = "spouse_1"
+	var child := new_character(3)
+	child.id = "child_1"
+	c.spouses.append(spouse.id)
+	c.children.append(child.id)
+	var npcs: Dictionary = {spouse.id: spouse, child.id: child}
+	var married: Dictionary = {"married_only": true}
+	var parent: Dictionary = {"parent_only": true}
+	assert_true(Folk.available(married, npcs, data(), c, "qingshi_village"), "living spouse allowed")
+	assert_true(Folk.available(parent, npcs, data(), c, "qingshi_village"), "living child allowed")
+	spouse.alive = false
+	child.alive = false
+	assert_false(Folk.available(married, npcs, data(), c, "qingshi_village"), "widowed refused")
+	assert_false(Folk.available(parent, npcs, data(), c, "qingshi_village"), "bereaved parent refused")
