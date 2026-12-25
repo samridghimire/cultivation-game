@@ -181,3 +181,10 @@ func test_gfx462_foe_never_wears_the_players_sheet() -> void:
 	assert_true(Sprites.foe_sheet_avoiding(mine, mine) != mine, "same path -> another sheet")
 	var other := "res://assets/third_party/ninja_adventure/Actor/Character/NinjaBlue/SpriteSheet.png"
 	assert_eq(Sprites.foe_sheet_avoiding(mine, other), other)
+
+
+func test_sprite_outline_offsets_are_one_sprite_pixel() -> void:
+	var offs := Player.outline_offsets(2.0)  # GFX-513
+	assert_eq(offs.size(), 4)
+	for d: Vector2 in offs:
+		assert_eq(absf(d.x) + absf(d.y), 2.0)
