@@ -2507,6 +2507,10 @@ static func _mud_blob(r: Rect2, seed: int, k: float) -> PackedVector2Array:
 ## GFX-125: shallow pools of a bog (pale ice with a crack in winter, ripples in rain). Drawn under the landmarks.
 func _draw_marsh_pools() -> void:
 	var winter := GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter"
+	for dm: Dictionary in _marsh.get("damp", []):  # GFX-505: soft damp ground, darker than the bog floor
+		var dr: Rect2 = dm["rect"]
+		draw_colored_polygon(_mud_blob(dr, hash(str(dr)), 1.0), Color("232d1e", 0.4) if not winter else Color("7d858c", 0.5))
+		draw_colored_polygon(_mud_blob(dr, hash(str(dr)) + 3, 0.6), Color("1c261a", 0.35) if not winter else Color("6c737a", 0.5))
 	for m: Dictionary in _marsh.get("mud", []):  # GFX-136: dark mud patches
 		var mr: Rect2 = m["rect"]
 		var mp := _mud_blob(mr, hash(str(mr)), 1.0)  # GFX-416: soft ovals, not square blots

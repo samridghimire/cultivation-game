@@ -3901,7 +3901,33 @@ static func marsh_features(region_seed: int, size: Vector2, keepouts: Array[Rect
 			var lr := frng.randf_range(0.0, 0.55)
 			leaves.append({"pos": pc + Vector2(cos(la) * pr.size.x * 0.4 * lr, sin(la) * pr.size.y * 0.4 * lr), "angle": frng.randf() * PI})
 		mist.append({"pos": pc + Vector2(frng.randf_range(-10.0, 10.0), -pr.size.y * 0.1), "w": pr.size.x * frng.randf_range(0.9, 1.4)})
-	return {"pools": pools, "reeds": reeds, "mud": mud, "bones": bones, "dead": dead, "fringe": fringe, "leaves": leaves, "mist": mist}
+	# GFX-505: damp ground patches and 4 reed beds (dense clumps along the pools' edges); own rng, appended after the rest.
+	var drng := RandomNumberGenerator.new()
+	drng.seed = region_seed + 505
+	var damp: Array[Dictionary] = []
+	tries = 0
+	while damp.size() < 8 and tries < 400:
+		tries += 1
+		var dw := drng.randf_range(44.0, 90.0)
+		var dh := dw * drng.randf_range(0.4, 0.6)
+		var dr := Rect2(Vector2(drng.randf_range(30.0, size.x - dw - 30.0), drng.randf_range(30.0, size.y - dh - 30.0)), Vector2(dw, dh))
+		if _marsh_hits(dr.grow(4.0), keepouts, taken, 4.0):
+			continue
+		taken.append(dr)
+		damp.append({"rect": dr})
+	var beds := 0
+	for pool: Dictionary in pools:
+		if beds >= 4:
+			break
+		var pr2: Rect2 = pool["rect"]
+		var a2 := drng.randf() * TAU
+		var before := reeds.size()
+		var at2: Vector2 = pool["center"] + Vector2(cos(a2) * pr2.size.x * 0.5, sin(a2) * pr2.size.y * 0.5)
+		_marsh_add_reeds(reeds, clump_rects, at2, drng, keepouts, taken, size)
+		if reeds.size() > before:
+			(reeds[reeds.size() - 1]["stalks"] as Array).append({"dx": 12.0, "h": 18.0})
+			beds += 1
+	return {"pools": pools, "reeds": reeds, "mud": mud, "bones": bones, "dead": dead, "fringe": fringe, "leaves": leaves, "mist": mist, "damp": damp}
 
 ## GFX-135: smoothed seeded radius factor (1.0 +/- amp) of a ragged shoreline at `angle` (radians): 12 control points round the
 ## circle, cosine-interpolated. Same seed, same shape; different seeds differ.

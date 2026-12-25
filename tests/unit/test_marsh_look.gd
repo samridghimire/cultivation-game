@@ -121,3 +121,22 @@ func test_pool_rims_are_broken_and_outside() -> void:
 		assert_true(rim.size() > 0 and rim.size() < pts.size(), "rim is broken, not a full ring: %d of %d" % [rim.size(), pts.size()])
 		for t: Dictionary in rim:
 			assert_true((t["pos"] as Vector2).distance_to(c) > 5.0, "tuft outside the water centre")
+
+
+## GFX-505: damp patches are seeded, clear of keepouts and pools; the marsh ponds are dark water, not olive clay.
+func test_damp_patches_and_dark_ponds() -> void:
+	var region := _bone_marsh()
+	var keep := Scenery.marsh_keepouts(region)
+	var f := Scenery.marsh_features(hash("withered_bone_marsh|marsh"), Vector2(1600, 1000), keep)
+	var g := Scenery.marsh_features(hash("withered_bone_marsh|marsh"), Vector2(1600, 1000), keep)
+	assert_true((f["damp"] as Array).size() >= 3, "damp patches placed")
+	assert_eq(str(f["damp"]), str(g["damp"]), "damp patches deterministic")
+	for d: Dictionary in f["damp"]:
+		for k in keep:
+			assert_false(k.intersects(d["rect"] as Rect2), "damp patch clear of keepouts")
+		for pool: Dictionary in f["pools"]:
+			assert_false((pool["rect"] as Rect2).intersects(d["rect"] as Rect2), "damp patch clear of pools")
+	var ground := Color(str(region["map"]["ground"]))
+	for lm: Dictionary in region["map"]["landmarks"]:
+		if str(lm.get("kind", "")) == "pond":
+			assert_true(Color(str(lm["color"])).get_luminance() < ground.get_luminance() - 0.04, "pond water darker than the ground")
