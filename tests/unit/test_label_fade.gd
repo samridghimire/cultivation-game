@@ -161,3 +161,13 @@ func test_nudge_clear_x_slides_a_plate_off_a_wide_blocker() -> void:  # WU-803
 	var none: Array[Rect2] = []
 	assert_eq(LabelFade.nudge_clear_x(plate, none), 0.0)
 	assert_eq(LabelFade.nudge_clear_x(plate, wide, 40.0), 0.0, "out of reach stays put")
+
+
+func test_building_rect_covers_roof_and_is_wider_than_door() -> void:
+	var c := Vector2(400, 300)
+	var sz := Vector2(80, 70)
+	var b := LabelFade.building_rect(c, sz)
+	var d := LabelFade.door_rect(c, sz)
+	assert_true(b.size.x > d.size.x, "wider than the door")
+	assert_true(b.position.y < c.y - sz.y / 2.0, "covers the roof above the place rect")
+	assert_true(b.encloses(d), "contains the door")

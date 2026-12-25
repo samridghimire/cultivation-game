@@ -1700,6 +1700,15 @@ func _spread_on_screen() -> void:
 	_fade_labels(nodes, view, chip_world)
 
 
+## WU-804: the drawn art of every decor house landmark (`house` in map.landmarks), world coordinates.
+func house_art_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for lm: Variant in (_region.get("map", {}).get("landmarks", []) as Array):
+		if lm is Dictionary and str(lm.get("kind", "")) == "house":
+			out.append(LabelFade.building_rect(_vec(lm["pos"]), _vec(lm["size"])))
+	return out
+
+
 ## WU-799: a name plate over a place plate or a building's door is nudged up (then down) by up to 2 plate heights.
 func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 	var blockers: Array[Rect2] = []
@@ -1716,8 +1725,10 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 			blockers.append(n.drawn_label_rect(view))
 			if n.size.y >= 48.0 and not n.is_stall():
 				blockers.append(LabelFade.door_rect(n.position, n.size))
+				blockers.append(LabelFade.building_rect(n.position, n.size))  # WU-804: roof and walls too
 			if n.is_stall():  # GFX-499: a stall's awning and counter art is a blocker too, not only its plate
 				blockers.append(LabelFade.stall_rect(n.position, n.size))
+	blockers.append_array(house_art_rects())
 	if _market_life != null:  # WU-803: the market's decorative stalls are blockers too
 		blockers.append_array(_market_life.stall_art_rects())
 	if not folk.is_empty() and not blockers.is_empty():

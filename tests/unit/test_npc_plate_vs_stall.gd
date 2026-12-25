@@ -27,11 +27,15 @@ func _offenders(region: String) -> Array[String]:
 	if region == "fallen_star_market":
 		assert_true(folk.size() > 0 and (world.get("_market_life") as MarketLife).stall_art_rects().size() > 0, "the market has folk and stalls to check")
 	var out: Array[String] = []
+	var houses: Array[Rect2] = world.call("house_art_rects")
 	for n: Interactable in folk:
 		var plate := n.drawn_label_rect(view)
 		for r: Rect2 in (world.get("_market_life") as MarketLife).stall_art_rects() if world.get("_market_life") != null else []:
 			if plate.intersects(r):
 				out.append("%s: '%s' on a market stall at %s" % [region, n.label_text(), r.position])
+		for h: Rect2 in houses:  # WU-804
+			if plate.intersects(h):
+				out.append("%s: '%s' on a house at %s" % [region, n.label_text(), h.position])
 		for s: Interactable in nodes:
 			if s.is_stall() and s.visible and plate.intersects(LabelFade.stall_rect(s.position, s.size)):
 				out.append("%s: '%s' on stall '%s'" % [region, n.label_text(), s.display_name])

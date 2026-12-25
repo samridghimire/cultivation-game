@@ -142,3 +142,9 @@ static func door_rect(center: Vector2, size: Vector2) -> Rect2:
 ## GFX-499: a merchant stall's drawn art (counter and awning stand taller than its place rect), world coordinates.
 static func stall_rect(center: Vector2, size: Vector2) -> Rect2:
 	return Rect2(center - size / 2.0 - Vector2(0, 24.0), size + Vector2(0, 24.0))
+
+
+## WU-804: a house's drawn art (roof and walls, the landmark sprite fills the place rect, plus the chimney and eaves),
+## world coordinates: a name plate keeps off it, not only off the door.
+static func building_rect(center: Vector2, size: Vector2) -> Rect2:
+	return Rect2(center - size / 2.0 - Vector2(0, 12.0), size + Vector2(0, 18.0))
