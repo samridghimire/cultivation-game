@@ -61,3 +61,21 @@ func test_line_replaces_top_meditation_and_beats_sitting() -> void:
 	var out := Guidance._sit_beats_meditation(PackedStringArray(["Meditate at the Hall: about 9 days.", "Gather herbs here", "Meditate beside Mo at the Hall: +10% qi for 7 days", dual]))
 	assert_eq(out[0], dual)
 	assert_true(Guidance.short_hint(dual).begins_with("Cultivate with Ling"))
+
+
+## SIM-323: a childless couple gets one line with both parts; a child removes the clause; the plain child line yields.
+func test_one_family_line_with_child_clause() -> void:
+	var c := _start()
+	var gs := _gs()
+	var spouse := _marry(c)
+	var ok := Children.check_conception(c, spouse, gs.data) == ""
+	var line := Guidance.dual_cultivation_hint(c, gs.data, gs.npcs, gs.current_region)
+	assert_true(line.begins_with("Cultivate with "), line)
+	assert_eq(line.contains("you could also try for a child"), ok, line)
+	if ok:
+		var plain := Guidance._family_hint(c, gs.data, gs.npcs, gs.current_region)
+		assert_false(plain.contains("try for a child"), "plain child line yields: " + plain)
+	c.children.append("kid_x")
+	var with_child := Guidance.dual_cultivation_hint(c, gs.data, gs.npcs, gs.current_region)
+	assert_false(with_child.contains("child"), with_child)
+	gs.end_session()

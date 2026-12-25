@@ -813,7 +813,7 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 	re.compile("^Cultivate with (.+?) at ")  # SIM-314
 	var dual := re.search(line)
 	if dual != null:
-		return "Cultivate with %s" % dual.get_string(1)
+		return "Cultivate with %s%s" % [dual.get_string(1), ", try for a child" if line.contains("try for a child") else ""]  # SIM-323
 	# GUIDE-284: "Ask Elder Mo in Qingshi Village where to begin; he also teaches ..." -> "Ask Elder Mo in Qingshi where to begin"
 	re.compile("^Ask (.+?) in (.+?) where to begin[.;]")
 	var begin := re.search(line)
@@ -4532,8 +4532,16 @@ static func dual_cultivation_hint(c: CharacterData, data: GameData, people: Dict
 		var best := best_qi_in_region(c, data, home, {})
 		var spot := String(best["name"]) if String(best["name"]) != "" else "a meditation spot"
 		var where := "" if home == region_id else " in %s" % Exploration.region_name(data, home)
-		return "Cultivate with %s at %s%s: +%d%% qi for a month" % [spouse.name, spot, where, roundi((Family.dual_multiplier(c, spouse, data) - 1.0) * 100.0)]
+		var line := "Cultivate with %s at %s%s: +%d%% qi for a month" % [spouse.name, spot, where, roundi((Family.dual_multiplier(c, spouse, data) - 1.0) * 100.0)]
+		if _can_try_for_child(c, spouse, data):
+			line += "; you could also try for a child"  # SIM-323: one family line, not two competing for the card
+		return line
 	return ""
+
+
+## SIM-323: childless, not pregnant, and this spouse can conceive.
+static func _can_try_for_child(c: CharacterData, spouse: CharacterData, data: GameData) -> bool:
+	return c.children.is_empty() and not Children.is_pregnant(c) and Children.check_conception(c, spouse, data) == ""
 
 
 ## GUIDE-229: true when an earlier hint already sends the player to earn stones.
@@ -8039,6 +8047,8 @@ static func _family_hint(c: CharacterData, data: GameData, people: Dictionary, r
 		return ""
 	for spouse_id in spouses:
 		var spouse: CharacterData = people[spouse_id]
+		if region_id != "" and Family.check_dual_cultivation(c, spouse, data) == "" and Npcs.region_of(spouse, data) != "":
+			continue  # SIM-323: the "Cultivate with" line carries the child clause
 		if Children.check_conception(c, spouse, data) == "":
 			return "You could try for a child with %s at a meditation spot." % spouse.name
 	return ""

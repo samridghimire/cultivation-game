@@ -4418,7 +4418,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		# SIM-314: walk to the spouse's region if needed, then cultivate together for the month.
 		for id: String in c.spouses:  # SIM-318: a spouse may be a generated person who is not in data.npcs
 			var spouse: CharacterData = gs.npcs.get(id)
-			if spouse != null and (line.begins_with("Cultivate with %s at " % spouse.name) or line == "Cultivate with %s" % spouse.name) and c.spouses.has(id):
+			if spouse != null and (line.begins_with("Cultivate with %s at " % spouse.name) or line == "Cultivate with %s" % spouse.name or line == "Cultivate with %s, try for a child" % spouse.name) and c.spouses.has(id):
 				var home := Npcs.region_of(spouse, gs.data)
 				if home != "" and home != gs.current_region:
 					gs.travel(home)
@@ -4427,6 +4427,11 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				if c.qi + c.stage * 1000000.0 == before:
 					return ""
 				family_days["dual_days"] = int(family_days.get("dual_days", 0)) + Calendar.DAYS_PER_MONTH
+				# SIM-323: the same line offers a child; take it when none was tried in the last 60 days.
+				var today: int = gs.get_node("/root/GameClock").total_days
+				if line.contains("try for a child") and c.alive and today - int(done.get("last_child_try_day", -999)) >= 60:
+					done["last_child_try_day"] = today
+					gs.try_for_child(id)
 				return "dual_cultivate"
 		return ""
 	if line.begins_with("Meditate beside ") or line.begins_with("Sit with "):
