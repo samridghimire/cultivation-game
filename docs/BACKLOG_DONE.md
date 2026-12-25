@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-25 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-495 | world-ui | `map.decor.tree_clumps` + `map.decor.pens` (one placer, `Scenery.clump_trees`); Qingshi bamboo grove and hen pen. Winter bamboo -> GFX-498. |
+| SIM-305 | systems | Foundation-year fights by source; `Exploration.enemy_in_reach` skips forced same-realm foes > stage + 1 from Foundation on. Default fights < 50%: 34% -> 1%. Baseline -> QA-313. |
+| WU-798 | world-ui | The last 49 items get pack icons with family tints; `--fallback` lists 0. Armour reads as lumps -> WU-800. |
+| C-558 | content | 18 rumours point at the Azure, ridge and marsh seasonal happenings, quiet once met; test_seasonal_rumors. |
+| GFX-494 | world-ui | screenshot_regions skips non-region ids (Cloud-Piercing Grotto is an abode); marsh views read well. Polish -> GFX-501. |
+| C-557 | content | Six once-only seasonal happenings in the Pavilion's voice at Fallen Star Market (only city region, so no regions tag needed). |
+| SIM-301 | systems | `quiet_stretches --months=A-B`. Months 27-31: seeds 1/6/7/9 meditate 109-135 of ~150 days; no mission/duty line, injury line ignored -> SIM-308, SIM-310, C-560, SIM-311. |
+| GFX-492 | world-ui | Misty Forest at player zoom: three-tier pack firs, moss and leaf-litter patches, the jetty stops at mid-pond (the stream already bends). Planner Winter shot 07:10 fine; dead/willow sprites -> GFX-498. |
+| SIM-295 | systems | Hints sim acts on the artifact-recharge and season-task lines (x27, x8, x6, x5 -> 0; idle weeks 3 -> 0). Realm-gated rank lines -> SIM-304. |
 | GFX-490 | world-ui | Village Smithy draws as a forge (`look: forge`: anvil, furnace glow, smoke); a tall side-on gate draws as a paifang. South-east still empty (landmark cap) -> GFX-495. |
 | C-556 | content | Six once-only marsh seasonal happenings (Drowned Battlefield, Black Reed Shallows); test_marsh_season_places. Region-only filter -> SIM-306; rumours -> C-558. |
 | GFX-491 | world-ui | `map.high.plateau_clumps` (seeded pines clear of places/roads/NPC spots); three Azure clumps, snowy in Winter; darker Winter court flags on the ridge. |

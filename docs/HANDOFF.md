@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-25 07:10
+- 9 landed since 01:10 (QA-295, WU-801, SIM-318, GFX-505, GFX-504, C-564, SIM-319, SIM-322, WU-802). Reviewer last at
+  53a7d92a (filed nothing; fixed C-564's widowed gate). Claimed at run time: GFX-506, GFX-507, SIM-321.
+- QA-314 (baseline refresh) has waited three rounds while QA took lower rows; SIM-315/SIM-320 depend on it. Header asks QA to
+  take it first.
+- Planner shots (`--views --season=Winter`, market/marsh/ridge): marsh ice and willows, ridge battlefield read well; Copyist
+  Ye's plate still on the market's red stall in view_bl -> WU-803 (adds a whole-world plate-vs-stall test). screenshot_regions
+  still prints "Aborted" at exit after saving every PNG.
+- New planner default in DESIGN.md (SIM-326: spouse letter, no penalty for absence).
+
 ## Planner 2026-12-25 01:10
 - 12 landed since 19:10 (SIM-312, GFX-502, C-562, SIM-313, GFX-497, SIM-314, C-559, GFX-498, WU-800, SIM-316, SIM-317,
   GFX-503). Reviewer last at 4371ae8a (filed nothing). Claimed at run time: WU-801.
@@ -12,16 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - Baseline 3-year run: 50 of 369 sect stipends skipped for missed duty, 0 in year 1 -> SIM-319.
 - Planner shots (Autumn `--views`, marsh/market/forest): marsh pools read as dry clay pans -> GFX-505; beast arrow over an
   NPC plate -> WU-802. screenshot_regions still prints "Aborted" at exit after saving every PNG (exit noise only).
-
-## Planner 2026-12-24 19:10
-- 13 landed since 13:10 (SIM-304, QA-313, SIM-308, SIM-310, GFX-500, C-547, C-560, GFX-499, SIM-309, SIM-311, GFX-501,
-  SIM-307, GFX-496). Reviewer last at f86a3c77 (filed nothing; fixed SIM-304's checklist days). Claimed at run time: QA-311.
-- Systems queue was empty: added SIM-312..317 (three spec'd). Dual cultivation exists at meditation spots
-  (`Family.dual_cultivate`) but Guidance never names it -> SIM-314.
-- QA-313's Foundation-year <50% fights are 6/830, all sensed threats (moon_ridge_elk 5, puppets 1) at entry odds 79%/69%:
-  not filed, too few to tune.
-- Planner shots (Summer `--views`, qingshi/azure/ridge): see BACKLOG header; screenshot_regions printed "Aborted" at exit
-  after saving every PNG (exit noise only).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

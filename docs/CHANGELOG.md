@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-25 [WU-802] The beast arrow's name no longer covers villagers' name plates; the boar-hide jerkin has its own colour.
+- 2026-12-25 [SIM-322] The "get to know" hint sits where it belongs and names the quickest step when favour stalls.
+- 2026-12-25 [SIM-319] Sim tool: a trace of every withheld sect stipend (none are missed on main).
+- 2026-12-25 [C-564] Eight new stories that happen only to married players or parents.
+- 2026-12-24 [GFX-504] Myriad Peaks Ridge: a scorched anvil, a battlefield strewn with weapons and banners, and a stone-grey Aerie.
+- 2026-12-24 [GFX-505] Withered Bone Marsh: pools of dark murky water, reed beds, damp patches and drooping willows.
+- 2026-12-24 [SIM-318] Sim tool: married hint players now cultivate together with their spouse.
+- 2026-12-24 [WU-801] Name plates keep off the market's stalls and hide under HUD panels instead of half-showing.
+- 2026-12-24 [QA-295] Sim tool: the default first-hour policy is documented as a meditation-only floor.
 - 2026-12-24 [GFX-503] The Family Home looks like a home: a bigger house with a chimney, a lantern, a washing line and a fenced yard.
 - 2026-12-24 [C-559] More stories that name a place now only happen in that place.
 - 2026-12-24 [SIM-317] Sim tool: quiet months also list rumours to follow and great beasts in reach.
