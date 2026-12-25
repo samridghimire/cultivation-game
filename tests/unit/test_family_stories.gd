@@ -65,3 +65,41 @@ func test_widowed_or_bereaved_refused_through_folk() -> void:
 	child.alive = false
 	assert_false(Folk.available(married, npcs, data(), c, "qingshi_village"), "widowed refused")
 	assert_false(Folk.available(parent, npcs, data(), c, "qingshi_village"), "bereaved parent refused")
+
+
+const PARENT_IDS: Array[String] = [
+	"family_lullaby_woman", "family_keepsake_in_the_leaves", "family_charm_for_a_child",
+	"family_elder_on_raising_cultivators", "family_goatherd_bell", "family_birth_date_reading",
+]
+const PARENT_REGIONS: Array[String] = [
+	"qingshi_village", "misty_forest", "withered_bone_marsh", "azure_peak", "myriad_peaks_ridge", "fallen_star_market",
+]
+
+
+## C-566: six once-only parent stories, one per region, two tied to a season, none a fight, none for the childless.
+func test_parent_stories() -> void:
+	var seasonal := 0
+	for i: int in PARENT_IDS.size():
+		var id: String = PARENT_IDS[i]
+		assert_true(data().encounters.has(id), "%s exists" % id)
+		var e: Dictionary = data().encounters[id]
+		assert_true(e.get("parent_only", false), "%s parent_only" % id)
+		assert_eq(String(e.get("blocked_by_flag", "")), "met_" + id, "%s once-only" % id)
+		assert_eq(e.get("regions", []), [PARENT_REGIONS[i]], "%s region-bound" % id)
+		assert_false(e.has("enemy"), "%s no fight" % id)
+		for ch: Dictionary in e.get("choices", []):
+			assert_false(ch.has("enemy"), "%s choice no fight" % id)
+		if e.has("seasons"):
+			seasonal += 1
+		var childless := new_character()
+		assert_false(Exploration.realm_allows(childless, data(), e), "%s refused to the childless" % id)
+		var npcs: Dictionary = {}
+		assert_false(Folk.available(e, npcs, data(), childless, PARENT_REGIONS[i]), "%s not rolled for the childless" % id)
+		var parent := new_character()
+		var kid := new_character(3)
+		kid.id = "child_1"
+		parent.children.append(kid.id)
+		npcs[kid.id] = kid
+		kid.alive = false
+		assert_false(Folk.available(e, npcs, data(), parent, PARENT_REGIONS[i]), "%s not rolled once the child died" % id)
+	assert_true(seasonal >= 2, "at least 2 seasonal")
