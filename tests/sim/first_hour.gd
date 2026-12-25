@@ -2358,6 +2358,22 @@ static func cheapest_combat_manual(gs: Node, c: CharacterData) -> String:
 	return best
 
 
+## SIM-333: the goal "Learn a fighting style: <merchant> (15 stones)" names a shop: a player who can pay walks there (the nearest
+## affordable shop Guidance.style_source finds), buys the manual and studies it. True when a combat style is known afterwards.
+static func _buy_style_manual(gs: Node, c: CharacterData) -> bool:
+	var src := Guidance.style_source(c, gs.data, String(gs.current_region), gs.npcs, gs.npc_favor, gs.world_flags, _day(gs))
+	if src.is_empty() or String(src["kind"]) != "shop":
+		return false
+	if gs.current_region != String(src["region_id"]) and not _go_to(gs, c, String(src["region_id"])):
+		return false
+	var manual_id := cheapest_combat_manual(gs, c)
+	if manual_id != "" and c.item_count("spirit_stone") >= int(gs.data.items[manual_id].get("price", 0)):
+		gs.buy_item(manual_id)
+		if c.item_count(manual_id) > 0:
+			gs.use_item(manual_id)
+	return Techniques.knows_kind(c, gs.data, "combat")
+
+
 ## QA-048: the rest of what the menus offer, each tried once a month and only when the core
 ## check allows it: craft, profession work, gift, pointers/spar, lecture, secret realm, and
 ## (every 6th month) a trip to the nearest unvisited region and back.
@@ -2940,6 +2956,17 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					acted = _act_on_hint(gs, c, done, line, day)
 					if acted != "":
 						acted_line = line
+					break
+		# SIM-333: the first style and the month's lecture are one-off errands a player takes the week the card names them; the
+		# courtship and fresh-stories lines above and below took those weeks in rogue seeds 5, 7, 8, 9 and 10 (style at day 110-124).
+		if acted == "" and c.alive and c.injuries.is_empty():
+			for line: String in steps:
+				if line.begins_with("Goal: Learn a fighting style") and not Techniques.knows_kind(c, gs.data, "combat"):
+					acted = _act_on_hint(gs, c, done, line, day)
+				elif (line.begins_with("Lecture at ") or (line.begins_with("Goal: Attend ") and line.contains("lecture"))) and not c.is_rogue():
+					acted = _act_on_hint(gs, c, done, line, day)
+				if acted != "":
+					acted_line = line
 					break
 		# SIM-307: a named courtship line is a life event a player takes the week it shows (walk to them, court or propose).
 		if acted == "" and c.alive and c.injuries.is_empty():
@@ -4728,6 +4755,8 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				gs.use_item(manual_id)
 			if Techniques.knows_kind(c, gs.data, "combat"):
 				return "manual"
+	if line.begins_with("Goal: Learn a fighting style") and not Techniques.knows_kind(c, gs.data, "combat") and _buy_style_manual(gs, c):
+		return "manual"  # SIM-333
 	if line.contains("can teach you") or line.begins_with("Goal: Learn a fighting style"):
 		# SIM-011: a player who reads the hint walks to the teacher, runs his favor errand, gifts, and asks for the lesson.
 		var favor_before: Dictionary = gs.npc_favor.duplicate()

@@ -4,7 +4,8 @@ extends SceneTree
 ## the first favor tier), first fighting style, first fair fight won, sect joined (and which), first report and first lecture.
 ## "-" = not by the end of the run. Lecture and report days are noted at each month end / by signal, so lectures are +-30 days.
 ## Also prints the 3 most-shown hint lines the hints player could not act on.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/rogue_season.gd -- [seeds] [days]
+## SIM-333: --week-trace=<seed> prints one line per week of that seed (day, region, purse, the action taken, the top three card lines).
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/rogue_season.gd -- [seeds] [days] [--week-trace=N]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 
@@ -21,6 +22,10 @@ func _run() -> void:
 	var gs: Node = root.get_node("GameState")
 	var clock: Node = root.get_node("GameClock")
 	var bus: Node = root.get_node("EventBus")
+	var trace_seed := -1
+	for a in args:
+		if a.begins_with("--week-trace="):
+			trace_seed = int(a.substr(13))
 	FirstHour.hints_policy = true
 	FirstHour.weekly_extras = true  # SIM-033
 	FirstHour.start_region = "qingshi_village"
@@ -29,6 +34,10 @@ func _run() -> void:
 	var cols := [[], [], [], [], [], []]
 	FirstHour.hints_log = {"acted": {}, "idle_weeks": 0, "weeks": 0, "unmatched": {}}
 	for s in range(1, seeds + 1):
+		if trace_seed >= 0 and s != trace_seed:
+			continue
+		FirstHour.record_weeks = trace_seed == s
+		FirstHour.week_trace = []
 		var rec := {"report": -1, "lecture": -1}
 		var on_report := func(_id: String, _items: Dictionary) -> void:
 			if rec["report"] < 0:
@@ -39,6 +48,10 @@ func _run() -> void:
 				rec["lecture"] = clock.total_days
 		var out: Dictionary = FirstHour.play(gs, clock, s, int(ceil(days / 30.0)), false, hook)
 		bus.sect_reported.disconnect(on_report)
+		if trace_seed == s:
+			for w: Dictionary in FirstHour.week_trace:
+				var top: Array = w.get("top", [])
+				print("  d%-4d %-18s %4s stones  %-14s | %s" % [int(w["day"]), String(w.get("region", "")), str(w.get("stones", "")), String(w["acted"]), " || ".join(top.slice(0, 3)) if not top.is_empty() else String(w.get("line", ""))])
 		var first: Dictionary = FirstHour.press_log["first"]
 		var which := ""
 		if gs.player != null and not gs.player.is_rogue():
