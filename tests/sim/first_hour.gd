@@ -14,6 +14,9 @@ const SPRING_DENSITY := 2.0  # Spirit Spring, see data/regions.json
 ## Starts a fresh session for `seed_value` and returns the counters dict.
 ## Keys: layer_day (layer number -> first day), sect_day, month_lines (Array of
 ## {category: count} per month), injuries, fights_won, fights_lost, fights_fled.
+## QA-295: the DEFAULT policy is deliberately not a player: it ignores the HUD's 'Easy fight' line and posted bounties, so its
+## 1 fight a year / 0 bounties / 0 road encounters are by design (a floor for pure meditation). The `curious` and `hints_policy`
+## players are the ones that follow those lines and bounties (odds >= 70); read them for player-like first-hour numbers.
 ## `curious` adds the QA-029 policy each month (see _curious_month); the default
 ## newcomer only meditates and explores once. `month_hook(month)` (optional) runs
 ## after each month's actions. QA-044: `no_help` makes the curious player never ask for pointers or spar.
