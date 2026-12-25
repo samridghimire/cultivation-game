@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 53a7d92a
+Last reviewed commit: 71939094
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-24 (reviewer): reviewed 5bb01c04..57917851 (SIM-294, SIM-293, QA-294, GFX-489, SIM-297, WU-797, WU-795, C-554,
-  QA-309, SIM-298, SIM-299, SIM-300, GFX-491, C-556; [PLAN]/[REVIEW] skipped). Main green (6146 passed). No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets (sprites.json look entries only); no SAVE_VERSION change (SIM-300's
-  letter_visit_day_<id> lives in world_flags, which already save; old flags without a day still pay the visit bonus).
-  - Checked: SIM-294's call_mission_id picks the realm-fitting row when given the player (start_call and the mission board
-    pass it), both call rows clear the same flag; the validator caps max_realm at the foe's realm (mortal foes to QR).
-    SIM-298's load rule (foe stage <= min_stage + 1 within min_realm) holds for all missions; new rows' foes exist.
-    SIM-299's equip_if_empty only fills an empty slot and skips items with an equip warning or refusal; tests cover
-    report and buy. SIM-300: home_call_hint skips the letter_visit_day_ keys (both share the letter_visit_ prefix), and
-    both days are GameClock.total_days. WU-795 only widens the key_bar constant to the live bar. GFX-491's plateau pines
-    are seeded by region id and keep clear of places/roads/NPC spots.
-  - Fixed: Scenery.plateau_pines' doc said it returns [{pos}] dictionaries; it returns Vector2 feet.
-  - Notes (not filed): SIM-298 measured all Foundation-year fights (33% < 50%), not mission fights only (its Follow-up asks
-    for a per-source split). Sim-only changes (SIM-293/297, WU-797) not re-run; GFX/WU renders not re-viewed by me.
-  - Filed: QA-312 (P0): refresh the balance baseline after SIM-298 and SIM-299 (both landed after QA-309's refresh).
 - 2026-12-24 (reviewer, 2nd run): reviewed 57917851..021fd485 (GFX-490, SIM-295, GFX-492, SIM-301, C-557, GFX-494,
   C-558, WU-798, SIM-305, GFX-495, QA-312; [PLAN] skipped). Main green (6160 passed). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (sprites.json regions of tracked Ninja Adventure files); no SAVE_VERSION change.
@@ -83,4 +68,21 @@ Last reviewed commit: 53a7d92a
   - Notes (not filed): the unmet-story counts/plates (eligible lists without folk_ok) still count family stories for a
     widowed player. C-564 moves hints-player sim numbers a little (its Follow-up says so); the next baseline refresh
     covers it. GFX/WU renders not re-viewed by me; sim-only changes (SIM-316/317/318, QA-295) not re-run.
+  - Filed: nothing.
+- 2026-12-25 (reviewer, 2nd run): reviewed 53a7d92a..71939094 (SIM-319, SIM-322, WU-802, SIM-321, GFX-507, GFX-506,
+  C-563, SIM-323, C-565, WU-803, SIM-324; [PLAN]/[REVIEW] skipped). Main green (6213 passed). No BACKLOG/CHANGELOG edits
+  by workers; no new binary assets (WU-802 only tints a sprites.json icon); no SAVE_VERSION change (SIM-322's
+  court_watch lives in world_flags, which already save; int() reads survive the JSON float round trip).
+  - Checked: SIM-324 threads GameState.folk_ok_callable() into the roll, explore_outlook, the explore-site count and the
+    world-map foes, so widowed counts match what can roll. SIM-323 folds the child clause into the dual line only when
+    childless, not pregnant and check_conception passes; the plain child line stays when dual cultivation is not
+    possible (per spec). SIM-322's stuck note only fires when today >= 0 and the favor sat unchanged 30 days. WU-803
+    adds hidden-plate stalls and MarketLife stall art as plate blockers. C-563/C-565 stories are once-only, region-bound,
+    gated (rogue_only / seasonal) and each has a met_-blocked rumor, with tests.
+  - Fixed: SIM-323's _family_hint dropped the child line whenever dual cultivation was possible, but the dual line that
+    carries the clause is only built when today >= 0; the skip now needs today >= 0 too, so a hints() call without a day
+    still offers the child line.
+  - Notes (not filed): SIM-322/323, C-563 and C-565 move hints-player sim numbers and did not run balance; QA-314 (still
+    todo) should refresh after them. SIM-324's Follow-up: Guidance.fresh_explore_hint still counts unmet stories without
+    folk_ok. Owed renders (GFX-506 ridge/marsh Winter, WU-802/803 views) not re-viewed by me; sim-only SIM-319/321 not re-run.
   - Filed: nothing.

@@ -3941,3 +3941,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): C-555 and SIM-296 move hints-player sim numbers; QA-309 already covers them. GFX/WU renders not
     re-viewed by me.
   - Filed: nothing.
+- 2026-12-24 (reviewer): reviewed 5bb01c04..57917851 (SIM-294, SIM-293, QA-294, GFX-489, SIM-297, WU-797, WU-795, C-554,
+  QA-309, SIM-298, SIM-299, SIM-300, GFX-491, C-556; [PLAN]/[REVIEW] skipped). Main green (6146 passed). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (sprites.json look entries only); no SAVE_VERSION change (SIM-300's
+  letter_visit_day_<id> lives in world_flags, which already save; old flags without a day still pay the visit bonus).
+  - Checked: SIM-294's call_mission_id picks the realm-fitting row when given the player (start_call and the mission board
+    pass it), both call rows clear the same flag; the validator caps max_realm at the foe's realm (mortal foes to QR).
+    SIM-298's load rule (foe stage <= min_stage + 1 within min_realm) holds for all missions; new rows' foes exist.
+    SIM-299's equip_if_empty only fills an empty slot and skips items with an equip warning or refusal; tests cover
+    report and buy. SIM-300: home_call_hint skips the letter_visit_day_ keys (both share the letter_visit_ prefix), and
+    both days are GameClock.total_days. WU-795 only widens the key_bar constant to the live bar. GFX-491's plateau pines
+    are seeded by region id and keep clear of places/roads/NPC spots.
+  - Fixed: Scenery.plateau_pines' doc said it returns [{pos}] dictionaries; it returns Vector2 feet.
+  - Notes (not filed): SIM-298 measured all Foundation-year fights (33% < 50%), not mission fights only (its Follow-up asks
+    for a per-source split). Sim-only changes (SIM-293/297, WU-797) not re-run; GFX/WU renders not re-viewed by me.
+  - Filed: QA-312 (P0): refresh the balance baseline after SIM-298 and SIM-299 (both landed after QA-309's refresh).

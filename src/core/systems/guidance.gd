@@ -8047,8 +8047,8 @@ static func _family_hint(c: CharacterData, data: GameData, people: Dictionary, r
 		return ""
 	for spouse_id in spouses:
 		var spouse: CharacterData = people[spouse_id]
-		if region_id != "" and Family.check_dual_cultivation(c, spouse, data) == "" and Npcs.region_of(spouse, data) != "":
-			continue  # SIM-323: the "Cultivate with" line carries the child clause
+		if region_id != "" and today >= 0 and Family.check_dual_cultivation(c, spouse, data) == "" and Npcs.region_of(spouse, data) != "":
+			continue  # SIM-323: the "Cultivate with" line (shown only when today >= 0) carries the child clause
 		if Children.check_conception(c, spouse, data) == "":
 			return "You could try for a child with %s at a meditation spot." % spouse.name
 	return ""
