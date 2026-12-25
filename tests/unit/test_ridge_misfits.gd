@@ -49,3 +49,11 @@ func test_aerie_sprite_is_grey_not_orange() -> void:
 		var c := img.get_pixel(16, 30)
 		if c.a > 0.0:
 			assert_true(absf(c.r - c.b) < 0.2, "stone grey: " + key)
+
+
+func test_aerie_draws_generated_crag() -> void:
+	var node := load("res://src/world/interactables/abode.gd").new() as Interactable
+	node.abode_id = "myriad_aerie_abode"
+	assert_true(node.is_aerie(), "aerie detected")
+	assert_true(node.sprite_keys().is_empty(), "no small pack stone")
+	node.free()

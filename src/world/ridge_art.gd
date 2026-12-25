@@ -146,3 +146,36 @@ static func cliff_seat(ci: CanvasItem, h: Vector2, tint: Color, snowy: bool) -> 
 	PlaceArt.ellipse(ci, sit + Vector2(0, 3), Vector2(h.x * 0.42, h.y * 0.2), STONE_DARK)
 	PlaceArt.ellipse(ci, sit, Vector2(h.x * 0.42, h.y * 0.2), SNOW if snowy else STONE_LIGHT)
 	PlaceArt.ellipse(ci, sit + Vector2(0, -1), Vector2(h.x * 0.3, h.y * 0.12), (SNOW if snowy else STONE_LIGHT).lightened(0.1))
+
+
+## GFX-510: the Cloud-Sea Aerie, a tall stone-grey crag on a flat ledge with a nest and a string of prayer flags, snow-capped
+## in winter. `h` is half the place footprint; origin is the centre; everything stays inside the footprint.
+static func aerie(ci: CanvasItem, h: Vector2, snowy: bool = false) -> void:
+	var base_y := h.y * 0.85
+	PlaceArt.ellipse(ci, Vector2(0, base_y), Vector2(h.x * 0.8, h.y * 0.18), Color(0, 0, 0, 0.25))
+	_block(ci, Rect2(-h.x * 0.7, base_y - 12.0, h.x * 1.4, 12.0), STONE_DARK.lightened(0.2))  # the ledge
+	var top := -h.y * 0.95
+	var spire := PackedVector2Array([Vector2(-h.x * 0.51, base_y - 12.0), Vector2(-h.x * 0.36, top * 0.35), Vector2(-h.x * 0.18, top * 0.75), Vector2(-h.x * 0.03, top), Vector2(h.x * 0.21, top * 0.7), Vector2(h.x * 0.45, top * 0.3), Vector2(h.x * 0.57, base_y - 12.0)])
+	ci.draw_colored_polygon(spire, STONE)
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(-h.x * 0.03, top), Vector2(h.x * 0.21, top * 0.7), Vector2(h.x * 0.45, top * 0.3), Vector2(h.x * 0.57, base_y - 12.0), Vector2(h.x * 0.06, base_y - 12.0), Vector2(h.x * 0.03, top * 0.5)]), STONE_DARK.lightened(0.15))
+	var outline := spire.duplicate()
+	outline.append(spire[0])
+	ci.draw_polyline(outline, OUTLINE, 1.0)
+	ci.draw_polyline(PackedVector2Array([Vector2(-h.x * 0.30, top * 0.2), Vector2(-h.x * 0.09, 0.0)]), STONE_LIGHT, 1.0)  # strata
+	var shelf_y := top * 0.45  # a nest on a small shelf of the crag
+	ci.draw_rect(Rect2(-h.x * 0.51, shelf_y, h.x * 0.22, 3.0), STONE_LIGHT)
+	PlaceArt.ellipse(ci, Vector2(-h.x * 0.23, shelf_y - 2.0), Vector2(7, 3.5), Color("7a5a38"))
+	ci.draw_rect(Rect2(-h.x * 0.27, shelf_y - 4.0, 8.0, 2.0), Color("e8dcc0"))  # an egg
+	var pole_top := Vector2(h.x * 0.55, base_y - 40.0)  # prayer flags strung from the ledge to the spire
+	ci.draw_line(Vector2(h.x * 0.55, base_y - 12.0), pole_top, Color("5a4630"), 2.0)
+	var from := Vector2(-h.x * 0.03, top + 6.0)
+	ci.draw_line(from, pole_top, Color("2a2630"), 1.0)
+	var cols := [Color("d85a4a"), Color("e8d060"), Color("5a8ad8"), Color("f0f0f0"), Color("5aa860")]
+	for i in cols.size():
+		var t := (i + 0.5) / cols.size()
+		var at := from.lerp(pole_top, t) + Vector2(0, 1.5 * sin(t * PI))
+		ci.draw_rect(Rect2(at, Vector2(4, 6)), cols[i])
+	if snowy:
+		var snow := PackedVector2Array([Vector2(-h.x * 0.18, top * 0.75), Vector2(-h.x * 0.03, top), Vector2(h.x * 0.21, top * 0.7), Vector2(h.x * 0.09, top * 0.62), Vector2(-h.x * 0.06, top * 0.72)])
+		ci.draw_colored_polygon(snow, SNOW)
+		ci.draw_rect(Rect2(-h.x * 0.7, base_y - 13.0, h.x * 1.4, 3.0), SNOW)

@@ -127,6 +127,9 @@ func _draw_art_overlay() -> void:
 
 ## GFX-502: an abode with `look: cave` (regions.json) is a cave mouth in rock, snow-capped in winter.
 func draw_generated_art() -> bool:
+	if is_aerie():
+		RidgeArt.aerie(self, size / 2.0, winter)
+		return true
 	if art_look != "cave":
 		return false
 	RidgeArt.cave_mouth(self, size / 2.0, color, winter)
@@ -134,7 +137,12 @@ func draw_generated_art() -> bool:
 
 
 func sprite_keys() -> PackedStringArray:
-	return PackedStringArray() if art_look == "cave" else super()
+	return PackedStringArray() if art_look == "cave" or is_aerie() else super()
+
+
+## GFX-510: the Cloud-Sea Aerie draws as a tall crag on a ledge (RidgeArt.aerie), not the small pack stone.
+func is_aerie() -> bool:
+	return abode_id == "myriad_aerie_abode"
 
 
 func _draw() -> void:
