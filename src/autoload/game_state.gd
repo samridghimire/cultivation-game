@@ -1007,6 +1007,10 @@ func _set_region(region_id: String, travelled: bool = false) -> void:
 		# GUIDE-320: remember the trip home, so the card does not call you back for the same season.
 		world_flags["home_call_season"] = SeasonTasks.season_key(GameClock.total_days)
 		world_flags["home_call_arrived"] = GameClock.total_days
+	if player != null and region_id != current_region and data != null:
+		var warmth := Letters.spouse_arrival(player, npcs, npc_favor, data, world_flags, GameClock.total_days, region_id)  # SIM-326
+		if warmth > 0:
+			EventBus.post("%s is glad you came home. (favor +%d)" % [npcs[Letters.main_spouse(player, npcs)].name, warmth], "progress")
 	current_region = region_id
 
 
@@ -6198,6 +6202,8 @@ func _on_days_advanced(days: int) -> void:
 		var letter := Letters.monthly(player, npcs, npc_favor, data, rng, world_flags, GameClock.total_days, current_region)
 		if letter.is_empty():
 			letter = Letters.home_news(player, npcs, data, world_flags, GameClock.total_days, current_region)  # GUIDE-299
+		if letter.is_empty():
+			letter = Letters.spouse_letter(player, npcs, npc_favor, data, world_flags, GameClock.total_days, current_region)  # SIM-326
 		if not letter.is_empty():
 			var line := "A letter from %s: %s" % [npcs[letter["npc_id"]].name, letter["text"]]
 			Letters.remember(player, data, line, GameClock.total_days)

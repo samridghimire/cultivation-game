@@ -5372,6 +5372,10 @@ static func _sample_family(gs: Node, c: CharacterData, day: int) -> void:
 	var rules: Dictionary = gs.data.family
 	var court_min := int(rules.get("courtship", {}).get("min_favor", 20))
 	var propose_min := int(rules.get("proposal", {}).get("min_favor", 60))
+	var letter_day: int = int(gs.world_flags.get(Letters.SPOUSE_LETTER_DAY_FLAG, -1))  # SIM-326: count each spouse letter once
+	if letter_day >= 0 and letter_day != int(family_days.get("spouse_letter_last", -1)):
+		family_days["spouse_letter_last"] = letter_day
+		family_days["spouse_letters"] = int(family_days.get("spouse_letters", 0)) + 1
 	for npc_id: String in gs.npc_favor:
 		var npc: CharacterData = gs.npcs.get(npc_id)
 		var fav := int(gs.npc_favor[npc_id])

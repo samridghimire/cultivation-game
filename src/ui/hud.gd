@@ -2536,6 +2536,11 @@ func _open_letter(npc_id: String, npc_name: String, text: String) -> void:
 		days = Guidance.route_days(GameState.player, data, GameState.current_region, SeasonTasks.REGION)
 		if days >= 1 and days <= int(data.family.get("home_call", {}).get("max_route_days", 12)):
 			home = SeasonTasks.REGION
+	var spouse_region := Letters.spouse_letter_region(data, GameState.world_flags, npc_id, today)  # SIM-326
+	if home == "" and spouse_region != "" and spouse_region != GameState.current_region:
+		days = Guidance.route_days(GameState.player, data, GameState.current_region, spouse_region)
+		if days >= 1 and days <= int(data.family.get("home_call", {}).get("max_route_days", 12)):
+			home = spouse_region
 	_letter_card.open(npc_id, npc_name, text, Letters.open_request(GameState.player, npc_id, today), today, home, days if home != "" else 0)
 	_update_modal()
 

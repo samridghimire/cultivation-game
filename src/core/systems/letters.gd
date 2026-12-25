@@ -118,6 +118,79 @@ static func home_news(c: CharacterData, npcs: Dictionary, data: GameData, flags:
 	return {}
 
 
+## SIM-326: the flag holding the day the player was last in the main spouse's region.
+const SPOUSE_SEEN_FLAG := "spouse_seen_day"
+const SPOUSE_LETTER_DAY_FLAG := "spouse_letter_day"
+## {npc_id, region, day} of the latest unanswered spouse letter (until the player arrives or 30 days pass).
+const SPOUSE_PENDING_FLAG := "spouse_letter_pending"
+
+
+static func spouse_rules(data: GameData) -> Dictionary:
+	return data.family.get("spouse_letter", {})
+
+
+## The first living spouse, or "".
+static func main_spouse(c: CharacterData, npcs: Dictionary) -> String:
+	var living := Family.living_spouses(c, npcs)
+	return "" if living.is_empty() else living[0]
+
+
+## SIM-326: a married player away from the main spouse's region for `away_days` gets one letter from them
+## (`cooldown_days` apart). Run monthly. Returns {npc_id, text, notes: [], request: false} or {}.
+static func spouse_letter(c: CharacterData, npcs: Dictionary, favor: Dictionary, data: GameData, flags: Dictionary, today: int, region_id: String) -> Dictionary:
+	var r := spouse_rules(data)
+	if r.is_empty() or c == null or today < 0 or region_id == "":
+		return {}
+	var id := main_spouse(c, npcs)
+	if id == "":
+		return {}
+	var spouse: CharacterData = npcs[id]
+	var home := Npcs.region_of(spouse, data)
+	if home == region_id or not flags.has(SPOUSE_SEEN_FLAG):
+		flags[SPOUSE_SEEN_FLAG] = today
+		return {}
+	if today - int(flags[SPOUSE_SEEN_FLAG]) < int(r.get("away_days", 90)):
+		return {}
+	if today - int(flags.get(SPOUSE_LETTER_DAY_FLAG, -100000)) < int(r.get("cooldown_days", 180)):
+		return {}
+	var lines: Array = r.get("lines", [])
+	if lines.is_empty():
+		return {}
+	var region_name := String(data.regions.get(home, {}).get("name", "home"))
+	var text := String(lines[absi(("%s|spouse_letter|%d" % [id, today]).hash()) % lines.size()]).replace("{name}", spouse.name).replace("{region}", region_name)
+	flags[SPOUSE_LETTER_DAY_FLAG] = today
+	flags[SPOUSE_PENDING_FLAG] = {"npc_id": id, "region": home, "day": today}
+	return {"npc_id": id, "text": text, "notes": [], "request": false}
+
+
+## The region a spouse letter from `npc_id` calls the player to, or "" (no fresh pending letter from them).
+static func spouse_letter_region(data: GameData, flags: Dictionary, npc_id: String, today: int) -> String:
+	var pending: Variant = flags.get(SPOUSE_PENDING_FLAG)
+	if not pending is Dictionary or String(pending.get("npc_id", "")) != npc_id:
+		return ""
+	if today - int(pending.get("day", 0)) > int(spouse_rules(data).get("arrive_days", 30)):
+		return ""
+	return String(pending.get("region", ""))
+
+
+## SIM-326: arriving in the spouse's region within `arrive_days` of the letter adds `favor` once. Returns the gain.
+static func spouse_arrival(c: CharacterData, npcs: Dictionary, favor: Dictionary, data: GameData, flags: Dictionary, today: int, region_id: String) -> int:
+	var r := spouse_rules(data)
+	var id := main_spouse(c, npcs) if c != null else ""
+	if r.is_empty() or id == "":
+		return 0
+	if Npcs.region_of(npcs[id], data) != region_id:
+		return 0
+	flags[SPOUSE_SEEN_FLAG] = today
+	var region := spouse_letter_region(data, flags, id, today)
+	flags.erase(SPOUSE_PENDING_FLAG)
+	if region != region_id:
+		return 0
+	var gain := clampi(int(r.get("favor", 0)), 0, maxi(0, int(data.family.get("dual_cultivation", {}).get("max_favor", 100)) - int(favor.get(id, 0))))
+	favor[id] = int(favor.get(id, 0)) + gain
+	return gain
+
+
 ## The text of `id`'s home-news letter for their friend_news `entry` (stable per entry, no rng).
 static func _home_news_text(data: GameData, id: String, name: String, entry: Dictionary) -> String:
 	var news := "I began Qi Refining." if String(entry.get("kind", "")) == "qi_start" else "I broke through to %s." % String(entry.get("realm", "a new realm"))
@@ -345,6 +418,11 @@ static func validate(data: GameData) -> PackedStringArray:
 		errors.append("family.json letters.family_chance must be 0..1")
 	if int(r.get("visit_favor", 0)) < 0 or int(r.get("max_kept", 1)) < 1:
 		errors.append("family.json letters.visit_favor must be >= 0 and max_kept >= 1")
+	var sl := spouse_rules(data)
+	if not sl.is_empty():
+		var sl_lines: Variant = sl.get("lines")
+		if int(sl.get("away_days", 0)) < 1 or int(sl.get("cooldown_days", 0)) < 1 or int(sl.get("arrive_days", 30)) < 1 or int(sl.get("favor", -1)) < 0 or not sl_lines is Array or sl_lines.size() < 3:
+			errors.append("family.json spouse_letter needs away_days >= 1, cooldown_days >= 1, favor >= 0 and 3+ lines")
 	var visit_days := int(r.get("visit_days", 60))
 	if visit_days < 7 or visit_days > 365:
 		errors.append("family.json letters.visit_days must be 7..365")
