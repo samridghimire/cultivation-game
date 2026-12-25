@@ -3012,6 +3012,17 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						acted_line = line
 						done["last_fresh_day"] = day
 					break
+		# SIM-318: the spouse's "Cultivate with" line sits below the goal line (third on a 3-line card), so the goal's meditate step
+		# took the week every time (dual days 0 in 9/10 seeds). A player who reads it spends the month with their spouse, at most
+		# once a month, unless a sect duty line leads the card.
+		if acted == "" and not duty_first and day - int(done.get("last_dual_day", -999)) >= Calendar.DAYS_PER_MONTH:
+			for line: String in steps:
+				if line.begins_with("Cultivate with "):
+					acted = _act_on_hint(gs, c, done, line, day)
+					if acted != "":
+						acted_line = line
+						done["last_dual_day"] = day
+					break
 		var practise_deferred := ""
 		var goal_deferred := ""
 		var practised_recently := day - int(done.get("last_practise_day", -999)) < 14
@@ -4401,7 +4412,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		return ""
 	if line.begins_with("Cultivate with "):
 		# SIM-314: walk to the spouse's region if needed, then cultivate together for the month.
-		for id: String in gs.data.npcs:
+		for id: String in c.spouses:  # SIM-318: a spouse may be a generated person who is not in data.npcs
 			var spouse: CharacterData = gs.npcs.get(id)
 			if spouse != null and (line.begins_with("Cultivate with %s at " % spouse.name) or line == "Cultivate with %s" % spouse.name) and c.spouses.has(id):
 				var home := Npcs.region_of(spouse, gs.data)
@@ -5352,3 +5363,22 @@ static func _sample_family(gs: Node, c: CharacterData, day: int) -> void:
 		family_days["pregnant"] = day
 	if not c.children.is_empty() and not family_days.has("child"):
 		family_days["child"] = day
+	# SIM-318: why the dual-cultivation line is or is not offered on a sampled married day.
+	if not c.spouses.is_empty():
+		var key := "dual_none"
+		for sid: String in Family.living_spouses(c, gs.npcs):
+			var why := Family.check_dual_cultivation(c, gs.npcs[sid], gs.data)
+			if why == "":
+				key = "dual_offered" if Npcs.region_of(gs.npcs[sid], gs.data) != "" else "dual_no_region"
+				break
+			key = "dual_bottleneck" if why.begins_with("You are at a bottleneck") else ("dual_rootless" if why.contains("no spiritual root") else "dual_none")
+		family_days[key + "_samples"] = int(family_days.get(key + "_samples", 0)) + 1
+		if key == "dual_offered":
+			var at := -1
+			var card := _next_steps(gs, c, day)
+			for i in card.size():
+				if card[i].begins_with("Cultivate with "):
+					at = i
+					break
+			var ck := "dual_card_absent" if at < 0 else ("dual_card_top" if at == 0 else "dual_card_below")
+			family_days[ck] = int(family_days.get(ck, 0)) + 1
