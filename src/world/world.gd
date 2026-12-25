@@ -328,7 +328,8 @@ func _refresh_ambient() -> void:
 	if not Settings.get_value("ambient_effects"):
 		return
 	var plan := Ambient.weather_plan(_weather_kind)
-	_refresh_fog_water(bool(plan["fog"]))
+	var mist_kind := Ambient.kind_for(_region.get("map", {}).get("ambient", {}), _season)
+	_refresh_fog_water(bool(plan["fog"]) or (mist_kind == "mist" and str(plan["emitter"]) == ""))  # GFX-512: mist days too
 	if plan["fog"]:
 		_ambient = Ambient.make_fog(map_size, not Settings.get_value("reduce_motion"), _mist_strength())
 	elif plan["emitter"] == "rain":

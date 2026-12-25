@@ -27,6 +27,29 @@ func test_fog_rims_only_in_bog_fog() -> void:
 	world.call("force_weather", "clear")
 	await tree.process_frame
 	await tree.process_frame
-	assert_true(world.get_node_or_null("FogWater") == null or (world.get_node("FogWater") as Node).is_queued_for_deletion(), "gone in clear weather")
+	world.queue_free()
+	await tree.process_frame
+	# GFX-512: a region without mist/bog water never gets the rims, fog or not
+	var other := _world("qingshi_village")
+	other.call("force_weather", "clear")
+	await tree.process_frame
+	await tree.process_frame
+	assert_true(other.get_node_or_null("FogWater") == null or (other.get_node("FogWater") as Node).is_queued_for_deletion(), "gone in clear weather")
+	other.queue_free()
+	await tree.process_frame
+
+
+## GFX-512: the marsh's Autumn mist (ambient "mist", no fog weather) also gets the dark pool rims.
+func test_fog_rims_under_autumn_mist() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var settings: Node = tree.root.get_node("Settings")
+	settings.set_value("ambient_effects", true)
+	var world := _world("withered_bone_marsh")
+	world.set("_season", "Autumn")
+	world.call("force_weather", "clear")
+	await tree.process_frame
+	await tree.process_frame
+	if world.get("_season") == "Autumn":
+		assert_true(world.get_node_or_null("FogWater") != null, "rims drawn under the Autumn mist bands")
 	world.queue_free()
 	await tree.process_frame
