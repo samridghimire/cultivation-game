@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-25 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-314 | systems | `Guidance.dual_cultivation_hint` ("Cultivate with <spouse> at <spot>: +N% qi") replaces a top meditation line; sim acts on it; `--family-trace` counts dual days. Planner run: 0 dual days in 9/10 -> SIM-318. |
+| SIM-313 | systems | "Get to know X: favor F, courting opens at 20" names a candidate; proposal text fixed; married 5-6/10 -> 10/10 by day ~485. Rate limit not added -> SIM-322. |
+| SIM-312 | systems | `Guidance.contest_wait_mission_hint`: a member waiting on a contest or realm gate is named a mission toward a treasury item when none was taken in 14 days. Acceptance run -> QA-314. |
+| C-562 | content | Eight once-only Foundation happenings, four at the marsh and four at the market, six without a fight, each with a rumour; test_sect_foundation_stories. |
+| GFX-497 | world-ui | Thunder-Scorched Anvil draws as a forge (workshops take `look: forge`); Cloud-Sea Aerie a crag spire; two pine clumps in the empty south-west. Scorch, battlefield, plates, spire tint -> GFX-504. |
+| GFX-496 | world-ui | Azure Peak: Crystal Vein moved off the cliff wall with a label_offset. Cloud-Sea Cliff, Winter grotto, Frost Ledge plate -> GFX-502. |
+| SIM-307 | systems | `--family-trace`: married 0/10 -> 6/10 (days 172-476) once Guidance names who to court/propose to (2nd on the card). Seeds 3/5/7/9 never reach favor 20 -> SIM-313; dual cultivation never hinted -> SIM-314. |
+| GFX-501 | world-ui | Marsh boardwalk planks vary by a position hash (shorter, shade, dark and snapped boards). Bog Pond Shore plate already clear. |
 | SIM-311 | systems | `--months` prints a monthly reach line: seeds 7/9 have 52-66 unmet happenings, 15-16 missions, 8-10 letters in reach, so quiet months are not for lack of sources. |
 | SIM-309 | systems | The free "Meditate beside <friend>" line replaces a top meditation line or ranks 2nd. Re-run without the sim-only sit-first -> QA-314. |
 | GFX-499 | world-ui | Rented Cultivation Room is a tiled-roof house; place plates stay within 40 px of their building; NPC plates nudged off stalls. Copyist Ye still grazes a stall in Winter -> WU-801. |

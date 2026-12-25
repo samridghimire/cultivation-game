@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-25 [WU-805] The Family screen lets you assign or change a child's training and teach a child of eight or older a technique you know.
+- 2026-12-25 [SIM-332] Sim tool: the simulated disciple no longer rests for weeks over a cure it can't afford, and woos at most once a month.
+- 2026-12-25 [GFX-514] Name plates in Misty Forest keep off the tree crowns.
+- 2026-12-25 [C-567] Eight seasonal stories for Foundation disciples at Azure Peak, two for each season.
+- 2026-12-25 [SIM-327] The cave-abode goal names which abode, where it is and what it costs.
+- 2026-12-25 [WU-804] Villagers' name plates keep off house roofs.
+- 2026-12-25 [GFX-513] Your character stands out in the crowd at the start: a pale outline and a brighter ring at your feet.
+- 2026-12-25 [SIM-331] Your children's birthdays at 6, 8 and 16 are marked with a family message.
 - 2026-12-25 [SIM-329] Stories can now warm your spouse or child toward you; widowed players are not sent after married-life stories.
 - 2026-12-25 [GFX-510] The Cloud-Sea Aerie stands tall: a crag on a stone ledge with a nest and prayer flags.
 - 2026-12-25 [GFX-508] Family homes and cave abodes wear their winter snow from the first day of winter.
@@ -832,122 +840,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-12-01 [GUIDE-327] A crafter who knows no recipe of their rank is told where to buy or learn one.
 - 2026-12-01 [GFX-295] Winter snow banks along roads look natural and snow patches vary in size.
 - 2026-12-01 [GFX-294] Breath clouds in the winter air, warmer windows and chimney smoke in the cold seasons.
-- 2026-11-30 [SIM-058] The test player now acts on friend lines; congratulations, shared meditation and friends joining your sect are measured.
-- 2026-11-30 [WU-675] Place labels and the prompt checked at 1280x720: nothing cut or hidden.
-- 2026-11-30 [SIM-059] Why some newcomers stay weak: an injury in one seed, weak roots in another; nobody has a fighting style by day 200.
-- 2026-11-30 [GFX-293] Winter looks like winter: snow drifts against houses, fences and roads, snow patches and frosted ponds.
-- 2026-11-30 [WU-682] The delve card shows the secret realm's entrance behind its light.
-- 2026-11-30 [WU-681] The season task shows once on the card, with its progress: "Season task (0/3 this winter)".
-- 2026-11-30 [SIM-057] The test player follows the card to the year-end gathering, secret realm floors, a first craft and season tasks.
-- 2026-11-30 [GUIDE-324] When the fighting teacher is far, the card also offers the fighting manual sold nearby.
-- 2026-11-30 [WU-680] Shot pass of the year-end hall, the marsh rift and the contest month; region load times stay under budget.
-- 2026-11-30 [SIM-052] The first winter measured: long quiet stretches, and the test player never reaches the gathering or a winter task.
-- 2026-11-30 [GUIDE-326] After a floor is cleared, the card tells you when the next floor of the secret realm is worth trying.
-- 2026-11-30 [C-446] The Verdant Remnant's first guardian is a real fight again, not a free win.
-- 2026-11-30 [GUIDE-325] The rift label and the coming-up line agree on when a secret realm is near; an open realm closing soon leads the card.
-- 2026-11-30 [GFX-291] Each secret realm opens with its own coloured light and motif.
-- 2026-11-30 [WU-679] When a rival takes a secret-realm floor before you, a card says so and when to try again.
-- 2026-11-30 [WU-678] Coming home to Qingshi, the arrival card leads with the season task waiting for you.
-- 2026-11-30 [GFX-292] The status card gets a portrait, a realm badge and a qi bar in the realm's colour that glows when full.
-- 2026-11-30 [GUIDE-323] Before your first craft, the card says where to gather the missing ingredient for a recipe you know.
-- 2026-11-30 [SECT-062] A sect's errand ask says where its goods are gathered or sold, and when that seller is next open.
-- 2026-11-30 [C-445] The Verdant Remnant's first floor is a fight a first-year cultivator can win.
-- 2026-11-30 [GUIDE-322] The coming-up line tells you when a secret realm that admits you opens.
-- 2026-11-30 [GUIDE-321] With no fighting style yet, the card points you to a teacher or a manual instead of "Practise".
-- 2026-11-30 [WU-677] Each secret-realm floor ends on a card: the guardian duel, the loot and the next floor's odds.
-- 2026-11-30 [GFX-290] Year-end lanterns stand on solid ground inside the court.
-- 2026-11-30 [GUIDE-320] The season task calls you home once per season, and leads the card while you are there.
-- 2026-11-30 [GFX-289] An open rift glows with a light column and drifting motes; its label shows the days left.
-- 2026-11-30 [WU-672] Shot pass over Azure Peak, an open rift and the sect cards; shots can start on any day.
-- 2026-11-30 [GUIDE-319] The Next steps order is pinned by tests; "Grow closer" for the friend who could join your sect ranks higher.
-- 2026-11-30 [SIM-053] First year measured after GUIDE-318: the home call sends you back and forth too often.
-- 2026-11-30 [WU-674] The sect lecture and a friend's aura sit fully in frame.
-- 2026-11-30 [WU-673] Season task leaf markers are larger and pulse.
-- 2026-11-30 [GUIDE-318] Until your first season task of the year, the home-call line names it.
-- 2026-11-30 [SECT-061] The coming-up line names the bigger event first; the gathering, outing and contest wake you from meditation.
-- 2026-11-30 [WU-676] The calendar's legend and captions read at a glance.
-- 2026-11-30 [QA-193] Village foraging and armor-loot sales re-measured.
-- 2026-11-30 [GFX-288] Larger, glowing year-end lanterns in every sect hall.
-- 2026-11-30 [SIM-054] Measured the first-year secret realm's guardians against a newcomer.
-- 2026-11-30 [C-442] Each sect's errands ask for its own goods, sold near its hall.
-- 2026-11-29 [GUIDE-313] The Season task line leads until your first season task of the year, and names the nearest region when no Qingshi place serves it.
-- 2026-11-29 [QA-252] Render pass of the friend, season-task and lecture-day cards.
-- 2026-11-29 [WU-671] The calendar shows the year-end gathering and autumn outing; the Coming-up line opens it on that day.
-- 2026-11-29 [GFX-287] The [E] prompt stays beside its target and never lands on anyone.
-- 2026-11-29 [GUIDE-317] Practise suggests the fighting style you last won with.
-- 2026-11-29 [SECT-060] New disciples report to the hall before the year-end gathering.
-- 2026-11-29 [GFX-286] No place label prints half off the screen edge.
-- 2026-11-29 [GUIDE-315] "Grow closer" names the friend who would join your sect once favor is high enough.
-- 2026-11-29 [SECT-059] Next steps name what is coming within two months (gathering, outing, contest, lecture, birthday, secret realm) when the card is quiet.
-- 2026-11-29 [GFX-285] Red lanterns and your friends in the hall courtyard during the year-end gathering.
-- 2026-11-29 [GUIDE-316] The Practise line looks only at fighting styles.
-- 2026-11-29 [WU-670] The lost-trial card gives its advice once.
-- 2026-11-29 [GFX-283] World labels keep clear of the HUD panels.
-- 2026-11-29 [WU-669] The year-end gathering gets its own card: the sect's words, contribution and each friend present.
-- 2026-11-29 [C-444] Verdant Remnant opens in the first year (days 200-260), a delve for Qi Refining newcomers.
-- 2026-11-29 [GFX-284] The [E] prompt moves beside the label when the spot above is taken, never onto you.
-- 2026-11-29 [GFX-282] Mountain side paths bend from the road to each door.
-- 2026-11-29 [WU-667] Gamepad focus checked on the new outing, notice letter and friend cards.
-- 2026-11-29 [GUIDE-314] Every disciple is shown a "Practise" line until a fighting style reaches level 2.
-- 2026-11-29 [QA-247] Shot tooling: practice-level and reported-member shots; the new sect cards rendered.
-- 2026-11-29 [WU-668] The sect's notice letter shows its writer; the friend at your side seen on a bend.
-- 2026-11-29 [GUIDE-312] Next steps say what the friend who would join your sect still waits for.
-- 2026-11-29 [SECT-058] The year-end gathering: once a year at your sect's hall, with contribution and favor with friends there.
-- 2026-11-29 [GFX-281] The [E] prompt never sits on you or the friend walking behind.
-- 2026-11-29 [GFX-279] Azure Peak and the ridge look like a mountain: stone outcrops, alpine grass, flowers and side paths.
-- 2026-11-29 [GFX-280] A friend who comes along walks behind you in the world.
-- 2026-11-29 [FOLK-062] Friends have small news in the first year (a technique, a harvest, a rank) you can congratulate.
-- 2026-11-29 [C-440] Friends say a line of their own after a spar.
-- 2026-11-29 [SIM-049] Balance tooling: the first year measured with the HUD-following test player.
-- 2026-11-29 [GFX-278] Name labels never sit on another person.
-- 2026-11-29 [SECT-057] The day out with a sect-mate only goes where you can walk in a couple of days, and costs the road.
-- 2026-11-29 [GUIDE-311] Next steps suggest inviting a friend into your sect when the sect would take them.
-- 2026-11-29 [WU-665] The sect's outing letter shows its senior member; outing card items work with a gamepad.
-- 2026-11-29 [GUIDE-309] In quiet months Next steps suggest crafting or an open secret realm.
-- 2026-11-28 [C-439] Each sect has its own favors a sect-mate friend may ask of you.
-- 2026-11-28 [SIM-051] Balance tooling: the balance baseline matches main again.
-- 2026-11-28 [WU-663] A day out with a sect-mate ends with its own summary card.
-- 2026-11-28 [GFX-277] While the sect's outing is open, its party waits at the gate with packs and a pennant.
-- 2026-11-28 [SIM-050] Next steps say "Spar with <name>" instead of a cut-off name; the test player acts on spar and outing lines.
-- 2026-11-28 [C-438] Sect-mate friends speak in their own voice on the outing and the day out.
-- 2026-11-28 [GUIDE-310] Once the lecture is routine, Next steps make room for things you have never done.
-- 2026-11-28 [WU-662] Markers and labels checked in screenshots.
-- 2026-11-28 [RV-020] The sect outing never leaves an encounter waiting for you back at the hall.
-- 2026-11-28 [WU-659] The sect outing ends with a summary card: where, how long, what you found and who came along.
-- 2026-11-28 [WU-661] The sect's outing notice arrives as a letter you can act on: join, or travel to the hall.
-- 2026-11-28 [FOLK-061] A sect-mate friend can come exploring with you for a day, fighting at your side.
-- 2026-11-28 [SECT-056] The sect outing takes the real road there and back, and skips places you cannot reach.
-- 2026-11-28 [WU-660] Journal rows scroll fully into view at 720p.
-- 2026-11-28 [GFX-276] In winter every roof carries snow, sect halls included.
-- 2026-11-28 [GFX-275] Place labels never sit on the heads of disciples seated at a lecture.
-- 2026-11-28 [SIM-048] Balance tooling: the test player only acts on what the HUD's Next steps card shows.
-- 2026-11-28 [GUIDE-308] Away from home, Next steps point to Qingshi's season tasks you can do where you are.
-- 2026-11-28 [WU-658] A jade marker bobs over the place your next step names.
-- 2026-11-28 [SIM-046] Balance tooling prints the full Next steps list on chosen days.
-- 2026-11-28 [QA-240] The screenshot run no longer shows the sect join card over the fight report.
-- 2026-11-28 [C-436] Friends speak in their own voice when you meditate together.
-- 2026-11-28 [SECT-055] Sects hold a yearly autumn outing for outer disciples, announced by letter and joined at the hall.
-- 2026-11-28 [FOLK-060] A friend who joined your sect may ask you a favor for their sect work.
-- 2026-11-28 [QA-249] The morning cards checked at Steam Deck and 720p sizes; nothing clipped.
-- 2026-11-28 [GFX-274] A "Guide marker" setting; the marker on your next step hides once you are there.
-- 2026-11-28 [WU-657] Friends' faces in the journal's news and on their news letters.
-- 2026-11-28 [SIM-047] Next steps name season contests and market tasks; balance tooling shows each season task's progress.
-- 2026-11-28 [C-435] Friends reply in their own voice when you congratulate them by letter.
-- 2026-11-28 [GUIDE-307] The call home, a sect-mate's offer to meditate together and a closing letter now lead Next steps.
-- 2026-11-28 [GUIDE-306] Next steps suggest sparring with a sect-mate who would spar with you.
-- 2026-11-28 [WU-655] Every tier of the Azure Cloud Hall's roof carries snow in winter.
-- 2026-11-28 [GFX-273] Place labels keep their trees and herbs clear using the real label width.
-- 2026-11-28 [WU-653] The journal's friends' news has a "Send congratulations" button for friends far away.
-- 2026-11-28 [GUIDE-305] Once the first stage goal is met, Next steps name the next sect rank as the goal for the rest of the year.
-- 2026-11-28 [SIM-045] Balance tooling: the test player meditates beside a sect-mate.
-- 2026-11-28 [C-433] Qingshi friends greet you home in their own voice.
-- 2026-11-28 [GFX-272] On Azure Peak the lecture rows sit beside the hall, clear of the key bar.
-- 2026-11-28 [WU-654] The faces in the log checked at Steam Deck and 720p sizes.
-- 2026-11-28 [FOLK-059] Congratulate a far-away friend on their news by letter.
-- 2026-11-28 [SIM-044] Balance tooling: the test player answers the season call home.
-- 2026-11-28 [WU-651] A sect-mate seated at the lecture is no longer drawn twice.
-- 2026-11-28 [WU-652] A letter from home has a "Travel home" button.
-- 2026-11-28 [C-434] More friends speak in their own voice beside you at the sect lecture.
-- 2026-11-28 [C-430] Friends who joined your sect greet you like sect-mates.
-- 2026-11-28 [SIM-041] Balance tooling: the first year measured again; the trip home and the season set still come late or never.
 Entries before 2026-11-26 are in docs/CHANGELOG_ARCHIVE.md.

@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-25 07:10
+- 9 landed since 01:10 (QA-295, WU-801, SIM-318, GFX-505, GFX-504, C-564, SIM-319, SIM-322, WU-802). Reviewer last at
+  53a7d92a (filed nothing; fixed C-564's widowed gate). Claimed at run time: GFX-506, GFX-507, SIM-321.
+- QA-314 (baseline refresh) has waited three rounds while QA took lower rows; SIM-315/SIM-320 depend on it. Header asks QA to
+  take it first.
+- Planner shots (`--views --season=Winter`, market/marsh/ridge): marsh ice and willows, ridge battlefield read well; Copyist
+  Ye's plate still on the market's red stall in view_bl -> WU-803 (adds a whole-world plate-vs-stall test). screenshot_regions
+  still prints "Aborted" at exit after saving every PNG.
+- New planner default in DESIGN.md (SIM-326: spouse letter, no penalty for absence).
+
 ## Planner 2026-12-25 01:10
 - 12 landed since 19:10 (SIM-312, GFX-502, C-562, SIM-313, GFX-497, SIM-314, C-559, GFX-498, WU-800, SIM-316, SIM-317,
   GFX-503). Reviewer last at 4371ae8a (filed nothing). Claimed at run time: WU-801.
