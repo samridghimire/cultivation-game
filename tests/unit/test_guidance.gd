@@ -10930,3 +10930,18 @@ func test_get_to_know_below_friend_line() -> void:
 			fi = i
 	if ci >= 0 and fi >= 0:
 		assert_true(ci == fi + 1 or ci == 1 and fi == 0, "court line right below the friend line: %s" % str(lines))
+
+
+func test_foundation_abode_goal_names_the_seat() -> void:
+	var c := _fresh()
+	c.realm_index = 2
+	var goal := String(Guidance.foundation_goals(c, data(), {}, null, 1.0, "qingshi_village")[3]["text"])
+	var pick := Guidance._abode_pick(c, data())
+	assert_true(pick != "")
+	assert_true(goal.begins_with("Claim a cave abode ("))
+	assert_true(goal.contains(Abodes.abode_name(data(), pick)))
+	assert_true(goal.contains("(you have 0)"))
+	c.abode = pick
+	var done := Guidance.foundation_goals(c, data(), {}, null, 1.0, "qingshi_village")[3]
+	assert_true(done["done"])
+	assert_eq(done["text"], "Claim a cave abode")

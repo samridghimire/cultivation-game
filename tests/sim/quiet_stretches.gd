@@ -444,6 +444,10 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 			print("  encounter trace seed %d (%d met):" % [s, trace_lines.size()])
 			for l: String in trace_lines:
 				print(l)
+		if _breakdown:  # SIM-327: the abode claim day and the seclusion days after it
+			print("  abode seed %d: claimed day %s, seclusion days %d, weeks saving for it %d" % [s, str(FirstHour.family_days.get("abode_claim_day", "-")), int(FirstHour.family_days.get("abode_seclusion_days", 0)), int(FirstHour.family_days.get("abode_saving", 0))])
+			if not FirstHour.trace_family:
+				FirstHour.family_days.clear()
 		_breakdown_rows.append(row)
 		if args_mid_qr:  # SIM-256: which of the C-539/C-540 mid-Qi-Refining encounters this seed met
 			var met: Array[String] = []

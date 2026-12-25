@@ -9872,7 +9872,7 @@ static func foundation_goals(c: CharacterData, data: GameData, flags: Dictionary
 		[_stage_goal_text(c, data, "Reach Foundation Establishment Middle", 2, 1, density, region_id, flags), c.realm_index > 2 or (c.realm_index == 2 and c.stage >= 1)],
 		["Learn a body art and wear armor", Techniques.knows_kind(c, data, "body") and String(c.equipment.get("armor", "")) != ""],
 		["Win a fight against a Foundation foe", bool(flags.get(beat_realm_flag("foundation_establishment"), false))],
-		["Claim a cave abode", c.abode != ""],
+		["Claim a cave abode" + ("" if c.abode != "" else _abode_seat_clause(c, data, region_id)), c.abode != ""],
 		["Temper your body to its first stage", c.body_stage >= 1],
 		["Found a clan or rise to Inner Disciple", clan != null or (not c.is_rogue() and int(c.sect["rank"]) >= 2)],
 	]

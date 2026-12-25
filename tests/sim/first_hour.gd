@@ -4014,6 +4014,35 @@ static func parse_unlock_goal(data: GameData, line: String) -> Dictionary:
 	return {}
 
 
+## SIM-327: the card line asks for an abode claim: the goal row "Goal: Claim a cave abode (...)" or `_abode_hint`'s "Claim <abode> in ...".
+static func _is_abode_claim_line(gs: Node, c: CharacterData, line: String) -> bool:
+	if c.abode != "":
+		return false
+	if line.begins_with("Goal: Claim a cave abode"):
+		return true
+	var pick := Guidance._abode_pick(c, gs.data)
+	return pick != "" and line.begins_with("Claim " + Abodes.abode_name(gs.data, pick) + " in ")
+
+
+## SIM-327: claim the abode `Guidance._abode_pick` names. Not affordable: the player is saving (counted, no futile try).
+static func _try_claim_abode(gs: Node, c: CharacterData, _done: Dictionary, day: int) -> String:
+	var pick := Guidance._abode_pick(c, gs.data)
+	if pick == "":
+		return ""
+	var def: Dictionary = gs.data.abodes[pick]
+	if c.item_count("spirit_stone") < int(def.get("cost", 0)):
+		family_days["abode_saving"] = int(family_days.get("abode_saving", 0)) + 1
+		return ""
+	var rid := String(def.get("region", ""))
+	if not _go_to(gs, c, rid):
+		return "travel" if c.alive and gs.current_region != rid else ""
+	gs.claim_abode(pick)
+	if c.abode == pick:
+		family_days["abode_claim_day"] = day
+		return "claim_abode"
+	return ""
+
+
 static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: String, day: int) -> String:
 	trace_line = line
 	var kinds := {}
@@ -4126,6 +4155,18 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					_note_fresh_explore("%s (%s)" % [String(place.get("display_name", "")), Calendar.season_of(gs.get_node("/root/GameClock").total_days)], _met_total(c) > met_before)  # SIM-289
 					return "explore_fresh" if gs.get_node("/root/GameClock").total_days > day_before else ""
 		return ""
+	if c.abode != "" and line.begins_with("Cultivate in seclusion at "):
+		# SIM-327: a week of seclusion at the abode (walk there first).
+		var abode_rid := String(gs.data.abodes[c.abode].get("region", ""))
+		if not _go_to(gs, c, abode_rid):
+			return "travel" if c.alive and gs.current_region != abode_rid else ""
+		var before_days: int = gs.get_node("/root/GameClock").total_days
+		gs.cultivate_in_seclusion(7)
+		family_days["abode_seclusion_days"] = int(family_days.get("abode_seclusion_days", 0)) + gs.get_node("/root/GameClock").total_days - before_days
+		return "meditate_goal" if gs.get_node("/root/GameClock").total_days > before_days else ""
+	if _is_abode_claim_line(gs, c, line):
+		# SIM-327: the goal row or the card's claim line names the abode; walk there and claim it once the stones are in hand.
+		return _try_claim_abode(gs, c, done, day)
 	if line.begins_with("Goal: Explore the wilds as a rogue:"):
 		# SIM-125: travel to the first named explore place's region and explore once.
 		for rid: String in gs.data.regions:
