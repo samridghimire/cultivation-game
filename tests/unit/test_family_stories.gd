@@ -103,3 +103,27 @@ func test_parent_stories() -> void:
 		kid.alive = false
 		assert_false(Folk.available(e, npcs, data(), parent, PARENT_REGIONS[i]), "%s not rolled once the child died" % id)
 	assert_true(seasonal >= 2, "at least 2 seasonal")
+
+
+func test_marriage_seasons() -> void:
+	## C-569: six seasonal, region-bound, once-only marriage_* happenings, none a fight.
+	var ids: Array[String] = ["marriage_spring_plum_branch", "marriage_summer_rain_hut", "marriage_autumn_ridge_walk",
+		"marriage_winter_market_noodles", "marriage_summer_ridge_stars", "marriage_winter_marsh_frost"]
+	var seen: Dictionary = {}
+	var regions: Dictionary = {}
+	for id: String in ids:
+		assert_true(data().encounters.has(id), "%s exists" % id)
+		var e: Dictionary = data().encounters[id]
+		assert_true(e.get("married_only", false), "%s married_only" % id)
+		assert_eq(String(e.get("blocked_by_flag", "")), "met_" + id, "%s once-only" % id)
+		assert_eq(e.get("regions", []).size(), 1, "%s region-bound" % id)
+		regions[e["regions"][0]] = true
+		assert_false(e.get("seasons", []).is_empty(), "%s seasonal" % id)
+		seen[e["seasons"][0]] = true
+		for ch: Dictionary in e.get("choices", []):
+			assert_false(ch.has("enemy"), "%s no fight" % id)
+	assert_eq(seen.size(), 4, "every season covered")
+	assert_eq(regions.size(), 6, "six distinct regions")
+	for id: String in data().encounters:
+		if id.begins_with("marriage_"):
+			assert_true(ids.has(id), "%s is listed" % id)
