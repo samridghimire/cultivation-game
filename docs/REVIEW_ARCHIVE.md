@@ -3956,3 +3956,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): SIM-298 measured all Foundation-year fights (33% < 50%), not mission fights only (its Follow-up asks
     for a per-source split). Sim-only changes (SIM-293/297, WU-797) not re-run; GFX/WU renders not re-viewed by me.
   - Filed: QA-312 (P0): refresh the balance baseline after SIM-298 and SIM-299 (both landed after QA-309's refresh).
+- 2026-12-24 (reviewer, 2nd run): reviewed 57917851..021fd485 (GFX-490, SIM-295, GFX-492, SIM-301, C-557, GFX-494,
+  C-558, WU-798, SIM-305, GFX-495, QA-312; [PLAN] skipped). Main green (6160 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (sprites.json regions of tracked Ninja Adventure files); no SAVE_VERSION change.
+  - Checked: SIM-305's Exploration.enemy_in_reach sits in eligible_encounters, so rolls, the GUIDE-030 foe list and
+    outgrown_hint share it; it only skips a forced top-level `enemy` of the player's own realm > stage + 1 from Foundation
+    on (choice enemies untouched, foe stats untouched). GFX-495's plateau_pines refactor keeps its seed key and blocked
+    set (low_ground false); pens are validated against yards/footpaths/square/festival square/home/folk spots; Qingshi's
+    grove and pen clear every NPC home pos too. GFX-490's merchant `look` is validated (MERCHANT_LOOKS). GFX-492's
+    floor_patches are validated (0-24) and the world only redraws on events. C-558's 18 rumors sit in regions with a
+    merchant and fall quiet on the met_ flags.
+  - Notes (not filed): C-557's market stories (Pavilion text) also roll in other city-tagged regions until SIM-306 lands
+    (its Follow-up says so). test_plateau_pines_unchanged_by_refactor only checks determinism. GFX/WU renders not
+    re-viewed by me; sim-only changes (SIM-295/301, GFX-494) not re-run.
+  - Filed: QA-313 (P0): QA-312's baseline was generated before SIM-305 landed (no per-source table, Foundation-year
+    <50% still 620/1200), so docs/balance_baseline.txt is stale for the Foundation-year, road-encounter and log sections.
