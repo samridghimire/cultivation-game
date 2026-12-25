@@ -322,9 +322,10 @@ func _show_teach(child_id: String) -> void:
 		b.disabled = reason != ""
 		b.tooltip_text = reason
 		_sect_actions.add_child(b)
-	var first := _sect_actions.get_child(0) as Control
-	if first is Button and not (first as Button).disabled:
-		first.grab_focus.call_deferred()
+	for b in _sect_actions.get_children():  # focus the first technique that can be taught, not only the first row
+		if b is Button and not (b as Button).disabled:
+			(b as Button).grab_focus.call_deferred()
+			break
 
 
 ## "Send to <sect>" per sect for a child outside any sect (disabled with the

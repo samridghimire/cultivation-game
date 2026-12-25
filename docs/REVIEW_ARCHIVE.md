@@ -3971,3 +3971,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     re-viewed by me; sim-only changes (SIM-295/301, GFX-494) not re-run.
   - Filed: QA-313 (P0): QA-312's baseline was generated before SIM-305 landed (no per-source table, Foundation-year
     <50% still 620/1200), so docs/balance_baseline.txt is stale for the Foundation-year, road-encounter and log sections.
+- 2026-12-24 (reviewer, 3rd run): reviewed 021fd485..f86a3c77 (SIM-306, SIM-303, WU-799, SIM-302, GFX-493, SIM-304, QA-313,
+  SIM-308, SIM-310, GFX-500, C-547; [PLAN]/[REVIEW] skipped). No BACKLOG/CHANGELOG edits by workers; no new binary assets
+  (GFX-500 adds two sprites.json regions of the tracked Ninja Adventure TilesetHouse.png); no SAVE_VERSION change.
+  - Checked: SIM-306's `regions` filter sits inside eligible_encounters, so rolls, plates and unmet counts agree; the
+    market_*/qingshi_* stories it left open use the city/village tags only one region has, and the open
+    azure_peak_sword_scar is discovery_only. SIM-308's "pays part of it" pick skips missions that do not fit the days
+    left or are too dangerous. GFX-500's variant 0 has no sprite key and falls back to the region house. WU-799 nudges
+    only visible NPC/roamer plates. C-547 (array recipe 3 -> 2 days) refreshed its own baseline sections.
+  - Fixed: SIM-304's checklist item "Cultivate to <realm> (~N days) for the <rank> trial" used days_to_next_stage, so a
+    Qi Refining 3 disciple read the days to its 4th stage as the days to Foundation Establishment. Days now show
+    only when the gate is the next step (next stage: days_to_next_stage; next realm's start: days_to_bottleneck), else
+    none (Guidance._days_to_realm_gate); the test asserts the bottleneck estimate.
+  - Notes (not filed): SIM-306's commit message says qingshi_village_*/fallen_star_market_* ids were swept; they were
+    not, but no other region rolls their tags. WU-799/GFX-500 renders not re-viewed by me. SIM-308 follow-up (rank-0
+    contest waiters take no missions) is for the planner.
+  - Filed: nothing.

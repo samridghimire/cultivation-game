@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: bb7dfe77
+Last reviewed commit: 3e4fa35b
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-24 (reviewer, 3rd run): reviewed 021fd485..f86a3c77 (SIM-306, SIM-303, WU-799, SIM-302, GFX-493, SIM-304, QA-313,
-  SIM-308, SIM-310, GFX-500, C-547; [PLAN]/[REVIEW] skipped). No BACKLOG/CHANGELOG edits by workers; no new binary assets
-  (GFX-500 adds two sprites.json regions of the tracked Ninja Adventure TilesetHouse.png); no SAVE_VERSION change.
-  - Checked: SIM-306's `regions` filter sits inside eligible_encounters, so rolls, plates and unmet counts agree; the
-    market_*/qingshi_* stories it left open use the city/village tags only one region has, and the open
-    azure_peak_sword_scar is discovery_only. SIM-308's "pays part of it" pick skips missions that do not fit the days
-    left or are too dangerous. GFX-500's variant 0 has no sprite key and falls back to the region house. WU-799 nudges
-    only visible NPC/roamer plates. C-547 (array recipe 3 -> 2 days) refreshed its own baseline sections.
-  - Fixed: SIM-304's checklist item "Cultivate to <realm> (~N days) for the <rank> trial" used days_to_next_stage, so a
-    Qi Refining 3 disciple read the days to its 4th stage as the days to Foundation Establishment. Days now show
-    only when the gate is the next step (next stage: days_to_next_stage; next realm's start: days_to_bottleneck), else
-    none (Guidance._days_to_realm_gate); the test asserts the bottleneck estimate.
-  - Notes (not filed): SIM-306's commit message says qingshi_village_*/fallen_star_market_* ids were swept; they were
-    not, but no other region rolls their tags. WU-799/GFX-500 renders not re-viewed by me. SIM-308 follow-up (rank-0
-    contest waiters take no missions) is for the planner.
-  - Filed: nothing.
 - 2026-12-24 (reviewer, 3rd run): reviewed f86a3c77..4371ae8a (C-560, GFX-499, SIM-309, SIM-311, GFX-501, SIM-307,
   GFX-496, GFX-497, C-562, SIM-312, SIM-313, SIM-314, GFX-498; [PLAN]/[REVIEW] skipped). Main green (6187 passed). No
   BACKLOG/CHANGELOG edits by workers; no new binary assets (sprites.json regions/recolors of tracked Ninja Adventure
@@ -39,7 +23,7 @@ Last reviewed commit: bb7dfe77
     already covers the hints-player numbers. SIM-313 left out the spec's rate limit. GFX renders not re-viewed by me.
   - Filed: nothing.
 - 2026-12-25 (reviewer): reviewed 4371ae8a..53a7d92a (GFX-502, SIM-316, WU-800, SIM-317, C-559, GFX-503, QA-295, WU-801,
-  SIM-318, GFX-505, GFX-504, C-564; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  SIM-318, GFX-505, GFX-504, C-564; [PLAN]/[REVIEW] skipped). Main green (6256 passed). No BACKLOG/CHANGELOG edits by workers; no new
   binary assets (sprites.json regions/tints of tracked pack files); no SAVE_VERSION change.
   - Checked: GFX-505's damp patches and reed beds use their own rng appended after the existing marsh features, so
     earlier layouts keep their seeds. GFX-502's abode `look` is validated (ABODE_LOOKS). GFX-504's scorch hashes the
@@ -87,4 +71,21 @@ Last reviewed commit: bb7dfe77
     so); the next planner baseline refresh covers them. SIM-326's away clock only starts on the first monthly check
     (a player married before this landed waits 90 days from then). SIM-331's child_notes are not yet shown anywhere
     (its Follow-up). Renders (GFX-508/509/510/511/513, WU-804) not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-25 (reviewer, 4th run): reviewed bb7dfe77..3e4fa35b (GFX-514, SIM-332, WU-805, SIM-335, GFX-515, C-571,
+  SIM-333, SIM-320, WU-806, GFX-517, SIM-330, SIM-336; [PLAN]/[REVIEW] skipped). Main green (6256 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-517's props are new sprites.json regions of the tracked Ninja Adventure
+  TilesetHouse.png); no SAVE_VERSION change (SIM-335's child_notes become {day, text}, and Children.notes reads old plain
+  strings as day -1).
+  - Checked: SIM-335 dates each milestone on its real birthday inside a long step and only says "today" when the birthday
+    is the step's last day. SIM-336's sect pick uses Sects.check_send_child (age 12+), prefers the player's own sect, then
+    the nearest by route days; its coming-of-age note uses check_join (no age gate, fine at coming of age). WU-806 untypes
+    bubble_rect so a freed bubble returns Rect2(). GFX-517 `prop` is not in SOLID_LANDMARKS (walkable) and is validated.
+    C-571's eight seasonal Qingshi stories are once-only with met_-blocked rumors; their item costs go through Effects.check.
+  - Notes (not filed): SIM-336's sect line shares the per-child hint stamp with the training line, so a child just
+    hinted for training stays quiet about sects until the cooldown ends (as the spec asked). SIM-336's Follow-up says a
+    balance --check after it showed a big unexplained diff; the planner's next baseline refresh should cover SIM-336. Renders (GFX-514/515/517, WU-805/806)
+    not re-viewed by me; sim-only SIM-320/330/332/333 not re-run.
+  - Fixed: WU-805's Teach list only focused its first row, so when the first technique could not be taught a gamepad
+    player had no focus there; it now focuses the first enabled Teach button.
   - Filed: nothing.
