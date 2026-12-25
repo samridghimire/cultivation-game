@@ -2315,17 +2315,17 @@ first hour in presses (hints player, seeds 1-10, 24 months, start misty_forest)
 
 Rogue's first season (hints player, seeds 1-10, 180 days, start qingshi_village)
   seed  friend  style  fair win    sect which                       report
-  1         31     57        24      24 azure_cloud_sect                41  lect 57
-  2         31    116        24      24 azure_cloud_sect                76 lect 116
-  3         31     57        24      24 azure_cloud_sect                41  lect 57
-  4         31     57        24      24 azure_cloud_sect                41  lect 57
-  5         31    100        24      24 azure_cloud_sect                55   lect -
-  6         31     57        24      24 azure_cloud_sect                41  lect 57
-  7         31      -        24      24 azure_cloud_sect                55   lect -
-  8         31      -        24      24 azure_cloud_sect                55   lect -
-  9         31    101        24      24 azure_cloud_sect                48   lect -
-  10        31      -        24      24 azure_cloud_sect                55   lect -
-  Medians: first friend 31 (10/10); first style 57 (7/10); first fair win 24 (10/10); sect joined 24 (10/10); first report 55 (10/10); first lecture 57 (5/10)
+  1         31     85        24      24 azure_cloud_sect                50  lect 57
+  2         31     93        24      24 azure_cloud_sect                55  lect 93
+  3         31     85        24      24 azure_cloud_sect                50  lect 57
+  4         31     85        24      24 azure_cloud_sect                50  lect 57
+  5         31     93        24      24 azure_cloud_sect                55  lect 93
+  6         31     85        24      24 azure_cloud_sect                50  lect 57
+  7         31     99        24      24 azure_cloud_sect                55 lect 137
+  8         31     55        24      24 azure_cloud_sect                48  lect 93
+  9         31     55        24      24 azure_cloud_sect                48  lect 93
+  10        31     93        24      24 azure_cloud_sect                55  lect 93
+  Medians: first friend 31 (10/10); first style 85 (10/10); first fair win 24 (10/10); sect joined 24 (10/10); first report 50 (10/10); first lecture 93 (10/10)
   Most-shown hints the player could not act on (all seeds):
-       2 x The Azure Cloud Sect contest is open this month; enter at the sect hal
+       1 x The Azure Cloud Sect contest is open this month; enter at the sect hal
 
