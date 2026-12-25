@@ -3,19 +3,20 @@ extends RefCounted
 ## through the same Family/Npcs calls a save would hold. Static so a unit test can run it headless.
 
 
-## Returns the ids by role: {"spouse", "parent", "son", "daughter"}. `gs` is the GameState node (session started).
+## Returns the ids by role: {"spouse", "parent", "son", "elder", "daughter"}. `gs` is the GameState node (session started).
 static func setup(gs: Node) -> Dictionary:
 	var c: CharacterData = gs.player
 	var wife := Npcs.spawn(gs.npcs, gs.data, _rng(11), {"gender": "female", "age_years": 28, "region": gs.current_region})
 	Family.marry(c, wife, "wife")
 	var son := Npcs.spawn(gs.npcs, gs.data, _rng(12), {"gender": "male", "age_years": 7, "region": gs.current_region})
+	var elder := Npcs.spawn(gs.npcs, gs.data, _rng(15), {"gender": "male", "age_years": 9, "region": gs.current_region})  # WU-805: old enough to be taught
 	var daughter := Npcs.spawn(gs.npcs, gs.data, _rng(13), {"gender": "female", "age_years": 2, "region": gs.current_region})
 	var father := Npcs.spawn(gs.npcs, gs.data, _rng(14), {"gender": "male", "age_years": 55, "region": gs.current_region})
-	for kid in [son, daughter]:
+	for kid in [son, daughter, elder]:
 		kid.parents = [c.id, wife.id] as Array[String]
-	c.children.append_array([son.id, daughter.id])
+	c.children.append_array([son.id, daughter.id, elder.id])
 	c.parents = [father.id] as Array[String]
-	return {"spouse": wife.id, "parent": father.id, "son": son.id, "daughter": daughter.id}
+	return {"spouse": wife.id, "parent": father.id, "son": son.id, "elder": elder.id, "daughter": daughter.id}
 
 
 static func _rng(seed_value: int) -> RandomNumberGenerator:

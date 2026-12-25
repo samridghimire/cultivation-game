@@ -194,6 +194,8 @@ static func person_lines(c: CharacterData, person: CharacterData, data: GameData
 	if c.children.has(person.id):
 		var assignment := Training.current(person)
 		lines.append("Training: %s" % (Training.assignment_name(data, assignment) if assignment != "" else "none"))
+		if assignment == "" and person.age_years() < int(Training.rules(data).get("teach_min_age", 8)):
+			lines.append("Not yet cultivating.")
 	if Children.is_pregnant(person):
 		lines.append("With child.")
 	return lines
@@ -278,9 +280,14 @@ func _show_details() -> void:
 	if not person.alive:
 		return
 	if p.children.has(person.id):
-		var training := UIStyle.button("Training...", func(): EventBus.child_training_requested.emit())
+		var assigned := Training.current(person) != ""
+		var training := UIStyle.button("Change training" if assigned else "Assign training", func(): EventBus.child_training_requested.emit())
 		training.name = "Training"
 		_actions.add_child(training)
+		if person.age_years() >= int(Training.rules(data).get("teach_min_age", 8)):  # WU-805: teaching starts at 8
+			var teach := UIStyle.button("Teach", _show_teach.bind(person.id))
+			teach.name = "Teach"
+			_actions.add_child(teach)
 		_add_sect_actions(p, person, data)
 	var clan: ClanData = GameState.clan
 	if clan != null and clan.members.has(person.id):
@@ -292,6 +299,32 @@ func _show_details() -> void:
 		heir.disabled = reason != ""
 		heir.tooltip_text = reason
 		_actions.add_child(heir)
+
+
+## WU-805: "Teach the <technique>" per technique the player knows (disabled with the Training.check_teach reason).
+func _show_teach(child_id: String) -> void:
+	var child: CharacterData = GameState.npcs.get(child_id)
+	if child == null:
+		return
+	for c in _sect_actions.get_children():
+		_sect_actions.remove_child(c)
+		c.queue_free()
+	var p := GameState.player
+	var data := GameState.data
+	var ids: Array = p.techniques.keys()
+	ids.sort()
+	if ids.is_empty():
+		_sect_actions.add_child(UIStyle.label("You know no technique to teach yet.", 14, Color(0.6, 0.6, 0.6)))
+	for tech_id: String in ids:
+		var reason := Training.check_teach(p, child, tech_id, data)
+		var b := UIStyle.button("Teach the %s" % (data.techniques[tech_id] as TechniqueDef).name, GameState.teach_technique.bind(child_id, tech_id))
+		b.name = "Teach_" + tech_id
+		b.disabled = reason != ""
+		b.tooltip_text = reason
+		_sect_actions.add_child(b)
+	var first := _sect_actions.get_child(0) as Control
+	if first is Button and not (first as Button).disabled:
+		first.grab_focus.call_deferred()
 
 
 ## "Send to <sect>" per sect for a child outside any sect (disabled with the

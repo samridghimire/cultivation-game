@@ -207,3 +207,26 @@ func test_family_rows_use_pack_faces_or_fallback() -> void:
 	screen.close()
 	screen.free()
 	gs.end_session()
+
+
+func test_child_rows_offer_training_and_teach() -> void:
+	var gs: Node = _root().get_node("GameState")
+	gs.start_session(new_character())
+	var Setup := preload("res://tests/sim/family_shot_setup.gd")
+	var ids: Dictionary = Setup.setup(gs)
+	var screen := FamilyScreen.new()
+	_root().add_child(screen)
+	screen.open()
+	screen._select(String(ids["son"]))  # age 7
+	var train := screen._actions.get_node_or_null("Training") as Button
+	assert_true(train != null, "Assign training for a 7-year-old")
+	assert_eq(train.text, "Assign training")
+	assert_eq(train.focus_mode, Control.FOCUS_ALL)
+	assert_true(screen._actions.get_node_or_null("Teach") == null, "no Teach under 8")
+	assert_true(screen._info.text.contains("Not yet cultivating"), screen._info.text)
+	screen._select(String(ids["elder"]))  # age 9
+	var teach := screen._actions.get_node_or_null("Teach") as Button
+	assert_true(teach != null, "Teach from age 8")
+	assert_eq(teach.focus_mode, Control.FOCUS_ALL)
+	screen.free()
+	gs.end_session()
