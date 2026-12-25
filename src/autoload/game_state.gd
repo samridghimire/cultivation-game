@@ -6106,9 +6106,9 @@ func _on_days_advanced(days: int) -> void:
 	var reserved := npc_favor.duplicate()
 	for spouse_id in player.spouses:
 		reserved[spouse_id] = true
-	for milestone in Children.milestone_lines(player, npcs, data, days, world_flags):  # SIM-331: the children are aged by Npcs.simulate below
-		EventBus.post(milestone, "family")
-		Children.note_milestone(world_flags, milestone)
+	for milestone in Children.milestone_lines(player, npcs, data, days, world_flags, GameClock.total_days - days):  # SIM-331: the children are aged by Npcs.simulate below
+		EventBus.post(String(milestone["text"]), "family")
+		Children.note_milestone(world_flags, String(milestone["text"]), int(milestone["day"]))
 	for event in Npcs.simulate(npcs, data, days, rng, reserved, world_flags, FriendAid.hold_ids(npcs, data, npc_favor, world_flags, GameClock.total_days)):
 		if String(event.get("kind", "")) == "aid_thanks":  # FOLK-056
 			FriendAid.queue_thanks(player, data, npcs[String(event["npc_id"])], String(event.get("aid_item", "")), rng, GameClock.total_days)

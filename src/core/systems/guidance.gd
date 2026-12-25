@@ -10618,6 +10618,7 @@ static func journal(c: CharacterData, data: GameData, flags: Dictionary, today: 
 	_karma_entries(out, c, data, people)
 	for line in Letters.journal_lines(c, LETTERS_JOURNAL_MAX):
 		_add(out, "Letters", line, "normal")
+	_family_entry(out, flags, today)
 	for order in c.commissions:
 		var missing := Commissions.missing_line(c, data, order, region_id, today)
 		_add(out, "Commissions", Commissions.describe(c, data, order, today) + (". " + missing if missing != "" else ""), "warning" if Commissions.days_left(order, today) <= 7 else "normal")
@@ -11929,6 +11930,18 @@ static func _lower_first(t: String) -> String:
 
 static func _deed_phrase(task: String, giver: String) -> String:
 	return "%s for %s" % [_lower_first(task), giver]
+
+
+## SIM-335: the last five child milestones, newest first; dim once older than 60 days. Pure.
+static func _family_entry(out: Array[Dictionary], flags: Dictionary, today: int) -> void:
+	var notes := Children.notes(flags)
+	notes.reverse()
+	for note in notes.slice(0, 5):
+		var day := int(note["day"])
+		var text := String(note["text"])
+		if day >= 0:
+			text = "%s: %s" % [Calendar.format_date(day), text]
+		_add(out, "Family", text, "normal" if day < 0 or today - day <= 60 else "dim")
 
 
 static func _add(out: Array[Dictionary], section: String, text: String, tone: String) -> void:

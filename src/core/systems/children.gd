@@ -248,20 +248,31 @@ static func milestone_ages(data: GameData) -> Array[int]:
 const NOTES_KEPT := 10
 
 
-## SIM-331: remembers a milestone line for the journal (world_flags["child_notes"], newest last, 10 kept).
-static func note_milestone(flags: Dictionary, line: String) -> void:
+## SIM-331/SIM-335: remembers a milestone for the journal (world_flags["child_notes"], newest last, 10 kept) as {day, text}.
+static func note_milestone(flags: Dictionary, line: String, day: int = -1) -> void:
 	var notes: Array = flags.get("child_notes", [])
-	notes.append(line)
+	notes.append({"day": day, "text": line})
 	while notes.size() > NOTES_KEPT:
 		notes.pop_front()
 	flags["child_notes"] = notes
 
 
+## SIM-335: the stored notes as {day, text} (newest last); old saves hold plain strings, read as day -1.
+static func notes(flags: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for n in flags.get("child_notes", []):
+		if n is Dictionary:
+			out.append({"day": int(n.get("day", -1)), "text": String(n.get("text", ""))})
+		else:
+			out.append({"day": -1, "text": String(n)})
+	return out
+
+
 ## SIM-331: lines for the milestone ages the living children of `c` reach when `days` more days pass, once per child and
 ## age (stamped in `flags` as child_milestone_<id>_<age>). Dead children post nothing.
 @warning_ignore("integer_division")
-static func milestone_lines(c: CharacterData, people: Dictionary, data: GameData, days: int, flags: Dictionary) -> PackedStringArray:
-	var out := PackedStringArray()
+static func milestone_lines(c: CharacterData, people: Dictionary, data: GameData, days: int, flags: Dictionary, today: int = -1) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	var teach := int(data.family.get("training", {}).get("teach_min_age", 8))
 	for id in c.children:
 		var kid: CharacterData = people.get(id)
@@ -274,10 +285,15 @@ static func milestone_lines(c: CharacterData, people: Dictionary, data: GameData
 			if was_years >= age or now_years < age or flags.has(key):
 				continue
 			flags[key] = true
+			var offset := age * Calendar.DAYS_PER_YEAR - kid.age_days  # days after the step starts
+			var on_day := -1 if today < 0 else today + offset
+			var is_today := today < 0 or offset >= days  # the birthday is the step's last (current) day
+			var text: String
 			if age == cultivation_start_age(data):
-				out.append("%s turns %d today: old enough to start cultivating (Family screen [F])." % [kid.name, age])
+				text = "%s turns %d%s: old enough to start cultivating (Family screen [F])." % [kid.name, age, " today" if is_today else ""]
 			elif age == teach:
-				out.append("%s turns %d: old enough to be taught a technique." % [kid.name, age])
+				text = "%s turns %d: old enough to be taught a technique." % [kid.name, age]
 			else:
-				out.append("%s turns %d and comes of age." % [kid.name, age])
+				text = "%s turns %d and comes of age." % [kid.name, age]
+			out.append({"day": on_day, "text": text})
 	return out
