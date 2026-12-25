@@ -6,6 +6,19 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-25 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-560 | content | Eight once-only Foundation happenings at Azure Peak (azure_foundation_*), five without a fight, with rumours. Baseline -> QA-314; other sects -> C-562. |
+| C-547 | content | Minor spirit gathering array 3 -> 2 days: Array Master gathered 0.72 -> 1.57 stones/day. Own baseline sections refreshed. |
+| SIM-310 | systems | The hints sim takes a cheap cure on the card at once (seed 7 heals in ~4 days, was 55+); `--months` per-week injury row. Guidance was right. |
+| GFX-500 | world-ui | Landmark `house_variant` (orange/sand/red tile): Qingshi's four houses show three looks. Family Home look + Winter render -> GFX-503. |
+| SIM-308 | systems | `--mission-trace`; duty_hint names a mission that "pays part of" the duty. Seed 6 months 27-31: 0 -> 19 mission days. Rank-0 contest waiters (seeds 7/9) -> SIM-312. |
+| QA-313 | qa | Baseline refreshed after SIM-305 (Foundation-year <50%: 120-258 -> 6-19 of ~840; Core year 69 -> 0). first_gear 9/10. |
+| SIM-304 | systems | Rank goal ends ", opens at <realm>"; checklist "Cultivate to <realm> (~N days)" (reviewer: days to the realm gate). Breakdown re-run -> QA-314. |
+| GFX-493 | world-ui | Fallen Star Market's Heavenforge Smithy draws as a forge (was a copy of the Pill Pavilion). Waterfall Cave is an abode, read fine. Room look, Bounty Board plate, Copyist Ye's plate -> GFX-499. |
+| SIM-302 | systems | Cause: the hints sim's goal week took 'Grow closer: tea' over 'Meditate beside'; sim takes the sit first. sworn_friend 4/10 -> 8/10, close 8/10. Card ranking -> SIM-309. |
+| WU-799 | world-ui | `LabelFade.nudge_clear`: NPC name plates lift (then lower) off place plates and door rects, up to 40 px. Planner shot 13:10: Qingshi doors clear; market stall -> GFX-499. |
+| SIM-303 | systems | `log_noise --category/--top`: 615 danger lines were 10 seeds x 12 months; 2.9 a player-month, under the aim. No rule change. Per-month averages in the baseline -> QA-313. |
+| SIM-306 | systems | Encounters get optional `regions` (`Exploration.encounter_fits_region` inside eligible_encounters); 151 place-prefixed happenings tagged. Text-named ones -> C-559; baseline -> QA-313. |
+| QA-312 | qa | Baseline refreshed after SIM-298/299/300: first_gear 10/10, Foundation-year tables explained (taken before SIM-305 -> QA-313). |
 | GFX-495 | world-ui | `map.decor.tree_clumps` + `map.decor.pens` (one placer, `Scenery.clump_trees`); Qingshi bamboo grove and hen pen. Winter bamboo -> GFX-498. |
 | SIM-305 | systems | Foundation-year fights by source; `Exploration.enemy_in_reach` skips forced same-realm foes > stage + 1 from Foundation on. Default fights < 50%: 34% -> 1%. Baseline -> QA-313. |
 | WU-798 | world-ui | The last 49 items get pack icons with family tints; `--fallback` lists 0. Armour reads as lumps -> WU-800. |

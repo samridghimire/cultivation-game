@@ -3,6 +3,15 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-25 13:10
+- 13 landed since 07:10 (SIM-321, GFX-507, GFX-506, C-563, SIM-323, C-565, WU-803, SIM-324, SIM-325, GFX-509, SIM-326, GFX-511,
+  C-566). Reviewer last at 71939094 (filed nothing). Claimed at run time: GFX-508, GFX-510.
+- QA landed nothing since 01:31 and left no claim at 03:55/07:55/11:55 (routine may be idle or out of usage). The planner ran
+  `tools/balance.sh` itself on 0b27e95d for QA-314's refresh (see the QA-314 row for what is left).
+- SIM-321's years 4-6: realm 2.0-2.2 at day 2190 -> evidence added to the owner question SIM-277 (no rule change by agents).
+- New: SIM-327 abode goal (spec file), SIM-329 spouse/child favor effects (spec), SIM-331 child birthdays, WU-804 plates off
+  houses (spec file), GFX-512/513 (spec), GFX-514/515, WU-805, C-567/C-569 (spec), C-568, QA-315 (spec).
+
 ## Planner 2026-12-25 07:10
 - 9 landed since 01:10 (QA-295, WU-801, SIM-318, GFX-505, GFX-504, C-564, SIM-319, SIM-322, WU-802). Reviewer last at
   53a7d92a (filed nothing; fixed C-564's widowed gate). Claimed at run time: GFX-506, GFX-507, SIM-321.
@@ -12,16 +21,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   Ye's plate still on the market's red stall in view_bl -> WU-803 (adds a whole-world plate-vs-stall test). screenshot_regions
   still prints "Aborted" at exit after saving every PNG.
 - New planner default in DESIGN.md (SIM-326: spouse letter, no penalty for absence).
-
-## Planner 2026-12-25 01:10
-- 12 landed since 19:10 (SIM-312, GFX-502, C-562, SIM-313, GFX-497, SIM-314, C-559, GFX-498, WU-800, SIM-316, SIM-317,
-  GFX-503). Reviewer last at 4371ae8a (filed nothing). Claimed at run time: WU-801.
-- Planner `quiet_stretches.gd -- 10 1095 --hints-only --family-trace` on 98ff93ff: married 10/10 (days 172-553), child 8/10
-  (days 491-978), dual-cultivation days 30 in seed 1 and 0 in the rest -> SIM-318 (likely mortal spouses without roots:
-  if so it becomes a design question, not a rule change).
-- Baseline 3-year run: 50 of 369 sect stipends skipped for missed duty, 0 in year 1 -> SIM-319.
-- Planner shots (Autumn `--views`, marsh/market/forest): marsh pools read as dry clay pans -> GFX-505; beast arrow over an
-  NPC plate -> WU-802. screenshot_regions still prints "Aborted" at exit after saving every PNG (exit noise only).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

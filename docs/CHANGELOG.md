@@ -2,6 +2,19 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-25 [C-566] Six new stories for parents in their first years with a child, one in each region.
+- 2026-12-25 [GFX-511] Qingshi Village checked in all four seasons: place names sit under the things they name.
+- 2026-12-25 [SIM-326] A spouse writes to you after a long time away, and coming home soon after warms them.
+- 2026-12-25 [GFX-509] The marsh's pools stay dark and wet even on foggy days.
+- 2026-12-25 [SIM-325] The hint card tells you when your child is old enough to train or be taught.
+- 2026-12-25 [SIM-324] A widowed player is no longer told married-life stories wait in a place.
+- 2026-12-25 [WU-803] Name plates keep off the market's stall art, including Ledger Copyist Ye's.
+- 2026-12-25 [C-565] Eight seasonal stories in Misty Forest and Herb Valley, two for each season.
+- 2026-12-25 [SIM-323] The hint to cultivate with your spouse also mentions trying for a child.
+- 2026-12-25 [C-563] Six new Foundation stories for rogue cultivators in Qingshi, Misty Forest and the ridge.
+- 2026-12-25 [GFX-506] The Family Home is a size bigger in every region, and the cave mouth wears a thicker winter snow cap.
+- 2026-12-25 [GFX-507] Fallen Star Market's clinic and artisan workshop each look like what they are.
+- 2026-12-25 [SIM-321] Sim tool: years four to six of a hints player's life measured.
 - 2026-12-25 [WU-802] The beast arrow's name no longer covers villagers' name plates; the boar-hide jerkin has its own colour.
 - 2026-12-25 [SIM-322] The "get to know" hint sits where it belongs and names the quickest step when favour stalls.
 - 2026-12-25 [SIM-319] Sim tool: a trace of every withheld sect stipend (none are missed on main).
