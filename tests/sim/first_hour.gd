@@ -4502,6 +4502,17 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 					friend_tally["first_congrat"] = day
 				return "congratulate"
 		return ""
+	if line.contains(" could join the "):
+		# SIM-336: send the child to the sect the line names.
+		var pick := Guidance._child_sect_pick(c, gs.data, gs.npcs)
+		if not pick.is_empty() and line == String(pick["line"]):
+			gs.send_child_to_sect((pick["child"] as CharacterData).id, String(pick["sect_id"]))
+			if not (pick["child"] as CharacterData).is_rogue():
+				if not family_days.has("child_sect_day"):
+					family_days["child_sect_day"] = gs.get_node("/root/GameClock").total_days
+				family_days["child_sect"] = int(family_days.get("child_sect", 0)) + 1
+				return "send_child_sect"
+		return ""
 	if line.begins_with("Teach ") or line.contains(" is old enough to train: set them to "):
 		# SIM-325: train or teach the child the line names (walk to them to teach).
 		for cid: String in c.children:

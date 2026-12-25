@@ -273,3 +273,101 @@ func test_training_hint_cooldown() -> void:
 	Guidance.note_child_hint(f["parent"], data(), f["people"], flags, 131)
 	assert_eq(int(flags["child_hint_day_gen_child"]), 131)
 	assert_true(_hint(f, 131, flags) != "")
+
+
+## SIM-336: the sect line for a grown rogue child.
+func _sect_family(age: int) -> Dictionary:
+	var f := _family(age)
+	Training.assign(f["parent"], f["child"], "cultivate", "", data())  # no training line competes
+	return f
+
+
+func test_sect_hint_names_nearest_sect() -> void:
+	var f := _sect_family(13)
+	var line := _hint(f, 100)
+	assert_true(line.begins_with("Lin Bao (13) could join the "), line)
+	assert_true(line.ends_with("send them from the Family screen [F]."), line)
+	var pick := Guidance._child_sect_pick(f["parent"], data(), f["people"])
+	assert_eq(Sects.check_send_child(f["parent"], f["child"], data(), String(pick["sect_id"])), "")
+
+
+func test_sect_hint_prefers_the_parents_sect() -> void:
+	var f := _sect_family(13)
+	var parent: CharacterData = f["parent"]
+	var ids: Array = data().sects.keys()
+	ids.sort()
+	for id: String in ids:
+		if Sects.check_send_child(parent, f["child"], data(), id) == "" and Sects.join(parent, data(), id)["ok"]:
+			var pick := Guidance._child_sect_pick(parent, data(), f["people"])
+			assert_eq(String(pick.get("sect_id", "")), id)
+			return
+	assert_true(false, "no sect takes the test child")
+
+
+func test_sect_hint_quiet_cases() -> void:
+	var f := _sect_family(10)
+	assert_eq(_hint(f, 100), "", "too young")
+	var g := _sect_family(13)
+	(g["child"] as CharacterData).spiritual_roots = {}
+	assert_eq(_hint(g, 100), "", "no roots")
+	var h := _sect_family(13)
+	var ids: Array = data().sects.keys()
+	ids.sort()
+	for id: String in ids:
+		if Sects.check_send_child(h["parent"], h["child"], data(), id) == "":
+			Sects.npc_join(h["child"], data(), id)
+			break
+	assert_eq(_hint(h, 100), "", "already in a sect")
+
+
+func test_training_line_wins_over_the_sect_line() -> void:
+	var f := _family(13)
+	assert_true(_hint(f, 100).contains("old enough to train"), _hint(f, 100))
+
+
+func test_sect_hint_shares_the_quiet_window() -> void:
+	var f := _sect_family(13)
+	var flags := {}
+	assert_true(_hint(f, 0, flags) != "")
+	Guidance.note_child_hint(f["parent"], data(), f["people"], flags, 0)
+	assert_true(_hint(f, 5, flags) != "")
+	assert_eq(_hint(f, 10, flags), "")
+	Guidance.note_child_hint(f["parent"], data(), f["people"], flags, 30)
+	assert_true(_hint(f, 30, flags) != "", "back after the cooldown")
+
+
+func test_sending_the_child_clears_the_line() -> void:
+	var f := _sect_family(13)
+	var pick := Guidance._child_sect_pick(f["parent"], data(), f["people"])
+	assert_true(Sects.send_child(f["parent"], f["child"], data(), String(pick["sect_id"]))["ok"])
+	assert_eq(_hint(f, 100), "")
+
+
+func test_coming_of_age_names_a_sect() -> void:
+	var c := new_character()
+	var people := {}
+	var kid := new_character(98)
+	kid.id = "kid16"
+	kid.name = "Mei"
+	kid.age_days = 16 * Calendar.DAYS_PER_YEAR - 2
+	kid.spiritual_roots = {"fire": 60}
+	kid.realm_index = 1
+	people["kid16"] = kid
+	c.children.append("kid16")
+	var lines := Children.milestone_lines(c, people, data(), 5, {}, 100)
+	assert_true(String(lines[0]["text"]).contains("would take them"), String(lines[0]["text"]))
+	var kid2 := new_character(97)
+	kid2.id = "kid2"
+	kid2.name = "Ren"
+	kid2.age_days = kid.age_days
+	people["kid2"] = kid2
+	c.children.append("kid2")
+	var ids: Array = data().sects.keys()
+	ids.sort()
+	Sects.npc_join(kid2, data(), String(ids[0]))
+	var l2 := Children.milestone_lines(c, people, data(), 5, {}, 100)
+	var found := false
+	for l in l2:
+		if String(l["text"]).begins_with("Ren") and String(l["text"]).contains("A disciple of the"):
+			found = true
+	assert_true(found)

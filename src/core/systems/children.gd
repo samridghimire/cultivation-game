@@ -268,6 +268,18 @@ static func notes(flags: Dictionary) -> Array[Dictionary]:
 	return out
 
 
+## SIM-336: the coming-of-age sentence about a sect: the child's own, or the first sect that would take them.
+static func _sect_note(kid: CharacterData, data: GameData) -> String:
+	if not kid.is_rogue():
+		return " A disciple of the %s." % (data.sects[kid.sect["id"]] as SectDef).name
+	var ids: Array = data.sects.keys()
+	ids.sort()
+	for id: String in ids:
+		if Sects.check_join(kid, data, id)["ok"]:
+			return " The %s would take them (Family screen [F])." % (data.sects[id] as SectDef).name
+	return ""
+
+
 ## SIM-331: lines for the milestone ages the living children of `c` reach when `days` more days pass, once per child and
 ## age (stamped in `flags` as child_milestone_<id>_<age>). Dead children post nothing.
 @warning_ignore("integer_division")
@@ -295,5 +307,6 @@ static func milestone_lines(c: CharacterData, people: Dictionary, data: GameData
 				text = "%s turns %d: old enough to be taught a technique." % [kid.name, age]
 			else:
 				text = "%s turns %d and comes of age." % [kid.name, age]
+				text += _sect_note(kid, data)
 			out.append({"day": on_day, "text": text})
 	return out

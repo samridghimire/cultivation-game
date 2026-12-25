@@ -8158,7 +8158,45 @@ static func _child_training_pick(c: CharacterData, data: GameData, people: Dicti
 				best = id
 		if best != "":
 			return {"child": child, "line": "%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [child.name, Training.assignment_name(data, best), Training.monthly_cost(data, best)]}
-	return {}
+	return _child_sect_pick(c, data, people)
+
+
+## SIM-336: the oldest living rogue child a sect would take: {child, sect_id, line}, or {}. The player's own sect first,
+## else the sect nearest the child's home (route days, ties by id).
+static func _child_sect_pick(c: CharacterData, data: GameData, people: Dictionary) -> Dictionary:
+	var best_child: CharacterData = null
+	var best_sect := ""
+	for child_id in c.children:
+		var child: CharacterData = people.get(child_id)
+		if child == null or not child.alive or not child.is_rogue() or child.spiritual_roots.is_empty():
+			continue
+		if best_child != null and child.age_days <= best_child.age_days:
+			continue
+		var sect_id := ""
+		var days := 0
+		var ids: Array = data.sects.keys()
+		ids.sort()
+		if not c.is_rogue():
+			ids.push_front(String(c.sect["id"]))
+		for id: String in ids:
+			if Sects.check_send_child(c, child, data, id) != "":
+				continue
+			if not c.is_rogue() and id == String(c.sect["id"]):
+				sect_id = id
+				break
+			var from_id := Npcs.region_of(child, data)
+			var d := route_days(c, data, from_id, Sects.home_region(data, id)) if from_id != "" else 0
+			if d < 0:
+				d = 9999
+			if sect_id == "" or d < days:
+				sect_id = id
+				days = d
+		if sect_id != "":
+			best_child = child
+			best_sect = sect_id
+	if best_child == null:
+		return {}
+	return {"child": best_child, "sect_id": best_sect, "line": "%s (%d) could join the %s: send them from the Family screen [F]." % [best_child.name, best_child.age_years(), (data.sects[best_sect] as SectDef).name]}
 
 
 ## SIM-325: names a child old enough to train (or to be taught a technique). Shown for CHILD_HINT_SHOWN days from the day
