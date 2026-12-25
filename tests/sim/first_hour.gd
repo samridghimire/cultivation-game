@@ -2945,9 +2945,16 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		if acted == "" and c.alive and c.injuries.is_empty():
 			for line: String in steps:
 				if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("Get to know ") or line.begins_with("You could try for a child with ") or line.begins_with("Teach ") or line.contains(" is old enough to train: set them to "):
+					# SIM-332: courting and getting to know someone is a week of walking and talking; a player does it every few weeks, not
+					# every week, so the style teacher, the report and the lecture keep their weeks (rogue first season: style 4/10 seeds, was 10/10).
+					var wooing: bool = line.begins_with("Court ") or line.begins_with("Get to know ")
+					if wooing and day - int(done.get("last_court_day", -999)) < 28:
+						continue
 					acted = _act_on_hint(gs, c, done, line, day)
 					if acted != "":
 						acted_line = line
+						if wooing:
+							done["last_court_day"] = day
 					break
 		# SIM-147: an "Unseal <power> in the artifact" line costs no stones and no days, and the weekly spar / practise lines
 		# below take the whole week when they fire, so it stayed on the card for 70+ days (56 weekly repeats in 2 seeds). A player takes it at once.
@@ -2997,7 +3004,10 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# to rest changes nothing (meditating heals), so it keeps its place.
 		if acted == "" and c.alive and not c.injuries.is_empty():
 			for line: String in steps:
-				if line.begins_with("Treat your injuries") and not line.contains("rest or meditate") and int(tries.get(line, 0)) < HINT_MAX_TRIES:
+				# SIM-332: a cure the purse cannot pay ("(you have N)") is only a rest; taking it each week kept the outer disciple off the
+				# missions that earn the stones (azure seed 1 rested days 90-160 and never won the contest).
+				var unaffordable: bool = Guidance.heal_source(c, gs.data, gs.current_region, gs.world_flags).contains(" (you have ")
+				if line.begins_with("Treat your injuries") and not line.contains("rest or meditate") and not unaffordable and int(tries.get(line, 0)) < HINT_MAX_TRIES:
 					acted = _act_on_hint(gs, c, done, line, day)
 					if acted != "":
 						acted_line = line
