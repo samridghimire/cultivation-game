@@ -136,7 +136,8 @@ static func apply(c: CharacterData, data: GameData, effects: Dictionary, flags: 
 	if effects.has("qi"):
 		var result := Cultivation.add_qi(c, data, Cultivation.fixed_qi(c, data, float(effects["qi"])))
 		LifeStats.add(c, "qi_gathered", int(result["qi_gained"]))
-		notes.append("+%s qi" % Text.qi_amount(float(result["qi_gained"])))
+		if float(result["qi_gained"]) >= 0.05:  # QA-287: a capped peak stage gains nothing, no "+0 qi"
+			notes.append("+%s qi" % Text.qi_amount(float(result["qi_gained"])))
 	if effects.has("burn_lifespan") and Cultivation.burn_lifespan(c, int(effects["burn_lifespan"])):
 		notes.append("-%d years of lifespan" % int(effects["burn_lifespan"]))
 	if effects.has("extend_lifespan") and Cultivation.extend_lifespan(c, int(effects["extend_lifespan"])):

@@ -234,3 +234,17 @@ func test_contribution_sect_validation_and_pay() -> void:
 	assert_eq(int(c.sect["contribution"]), 0)
 	assert_false(" ".join(notes).contains("contribution"), "nothing posted when skipped")
 	assert_eq(String(d.deeds["bai_elk_on_terraces"]["effects"]["contribution_sect"]), "azure_cloud_sect")
+
+
+## QA-287: a qi effect that adds nothing (the peak stage's qi is full) leaves no "+0 qi" note.
+func test_qi_effect_without_gain_posts_no_zero_note() -> void:
+	var d := data()
+	var c := CharacterData.new()
+	c.realm_index = 0
+	c.stage = d.realms[0].stage_count() - 1
+	c.qi = d.realms[0].qi_required(c.stage)
+	var notes := Effects.apply(c, d, {"qi": 5}, {})
+	assert_eq(" ".join(notes).contains("+0 qi"), false, "no zero note: %s" % " ".join(notes))
+	c.qi = 0.0
+	notes = Effects.apply(c, d, {"qi": 5}, {})
+	assert_true(" ".join(notes).contains("qi"), "a real gain is still noted")
