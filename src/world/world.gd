@@ -328,6 +328,7 @@ func _refresh_ambient() -> void:
 	if not Settings.get_value("ambient_effects"):
 		return
 	var plan := Ambient.weather_plan(_weather_kind)
+	_refresh_fog_water(bool(plan["fog"]))
 	if plan["fog"]:
 		_ambient = Ambient.make_fog(map_size, not Settings.get_value("reduce_motion"), _mist_strength())
 	elif plan["emitter"] == "rain":
@@ -2609,6 +2610,64 @@ func _gate_keepouts() -> Array[Rect2]:
 	return out
 
 
+## GFX-509: on a fog day (not winter ice) a bog's pools and ponds get a dark rim above the fog sheets.
+func _refresh_fog_water(fog: bool) -> void:
+	var node := get_node_or_null("FogWater") as FogWater
+	var winter := GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter"
+	if not fog or winter or _marsh.is_empty() or not Settings.get_value("ambient_effects"):
+		if node != null:
+			node.queue_free()
+		return
+	if node == null:
+		node = FogWater.new()
+		node.name = "FogWater"
+		node.z_index = 51
+		add_child(node)
+	var outlines: Array[PackedVector2Array] = []
+	for pool: Dictionary in _marsh.get("pools", []):
+		var c: Vector2 = pool["center"]
+		var o := PackedVector2Array()
+		for q: Vector2 in pool["pts"]:
+			o.append(c + (q - c) * 1.06)
+		outlines.append(o)
+	for pts in _pond_outlines(_region.get("map", {})):
+		outlines.append(pts)
+	node.setup(outlines)
+
+
+## GFX-509: the real (irregular) bank outline of every pond landmark.
+func _pond_outlines(map: Dictionary) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for lm: Dictionary in map.get("landmarks", []):
+		if str(lm.get("kind", "")) != "pond":
+			continue
+		var half := _vec(lm["size"]) / 2.0
+		var c := _vec(lm["pos"])
+		var pseed := hash(str(lm["pos"]))
+		var o := PackedVector2Array()
+		for i in 48:
+			var ang := TAU * float(i) / 48.0
+			o.append(c + Vector2(cos(ang), sin(ang)) * half * Scenery.pond_edge(ang, pseed) * 0.92)
+		out.append(o)
+	return out
+
+
+## GFX-509: seeded green scum flecks on the bog's ponds (own rng, drawn after the older features).
+func _draw_pond_scum(map: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(_region.get("id", "")) + "|scum")
+	for o in _pond_outlines(map):
+		var r := Rect2()
+		for i in o.size():
+			r = r.expand(o[i]) if i > 0 else Rect2(o[i], Vector2.ZERO)
+		for i in 7:
+			var at := r.position + Vector2(rng.randf(), rng.randf()) * r.size
+			var w := rng.randf_range(2.0, 4.0)
+			if Geometry2D.is_point_in_polygon(at, o) and Geometry2D.is_point_in_polygon(at + Vector2(w, 0), o):
+				draw_rect(Rect2(at, Vector2(w, 1.0)), Color("6f9a4a", 0.85))
+				draw_rect(Rect2(at + Vector2(1, 1), Vector2(w - 1.0, 1.0)), Color("47703a", 0.7))
+
+
 ## GFX-125: lily pads on the pools and the bog's ponds, then reed clumps (snow caps in winter).
 func _draw_marsh_life(map: Dictionary) -> void:
 	if _marsh.is_empty():
@@ -2665,6 +2724,7 @@ func _draw_marsh_life(map: Dictionary) -> void:
 			var pr: float = pad["r"]
 			draw_circle(pad["pos"], pr, Color("4f8a45"))
 			draw_circle(pad["pos"] + Vector2(1, -1), pr * 0.45, Color("6fae5a"))
+		_draw_pond_scum(map)
 	var reed_tex: Texture2D = null
 	if not winter:
 		reed_tex = Sprites.for_place("marsh_reed", str(_region.get("id", "")), _season)  # GFX-336
