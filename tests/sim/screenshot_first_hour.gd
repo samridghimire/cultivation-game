@@ -115,7 +115,7 @@ extends SceneTree
 
 const OUT_DIR := "user://screenshots/first_hour"
 const SETTLE_FRAMES := 6
-const BANNER_WAIT_MSEC := 3000  ## counted in frames at --fixed-fps 60 (WU-810): real time runs ahead of game time when frames are not drawn
+const BANNER_WAIT_MSEC := 4500  ## counted in frames at --fixed-fps 60 (WU-810): real time runs ahead of game time when frames are not drawn
 
 var world: Node = null
 var hud: CanvasLayer = null

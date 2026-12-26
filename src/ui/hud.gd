@@ -1164,6 +1164,7 @@ func _build_log() -> void:
 	_set_anchored_rect(panel, Vector4(0, 1, 0, 1), Vector4(16, -108, 416, -16))
 	_log.custom_minimum_size.y = LOG_CARD_MIN_LINE_PX
 	panel.offset_top = -16.0 - LOG_CARD_MIN_LINE_PX - LOG_CARD_PADDING
+	_set_log_card_background(false)
 	# Seed from the history so the log survives a world reload (travel, respawn).
 	var recent: Array = EventBus.history.slice(maxi(0, EventBus.history.size() - MAX_LOG_LINES))
 	for e: Dictionary in recent:
@@ -2063,6 +2064,7 @@ func _fit_log_card() -> void:
 			LogFace.append(_log, line)
 	var room := float(LOG_CARD_MAX_LINES * LOG_CARD_MIN_LINE_PX)
 	var count := _log_lines.size()
+	_set_log_card_background(count > 0)
 	var total := float(_log.get_content_height())
 	var offsets: Array[float] = []
 	for i in count:
@@ -2103,6 +2105,21 @@ func _fit_log_card() -> void:
 	_log_panel.offset_top = -16.0 - h - LOG_CARD_PADDING
 	_log_panel.size.y = 0.0
 	_log.scroll_to_line(0)
+
+
+## WU-813: the log card's dark box shows only while the log has lines (an empty box sat bottom-left at arrival).
+func _set_log_card_background(shown: bool) -> void:
+	if _log_panel == null:
+		return
+	if shown:
+		_log_panel.remove_theme_stylebox_override("panel")
+	else:
+		_log_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+
+
+## WU-813: true while the log card draws its background (test hook).
+func log_card_background_shown() -> bool:
+	return _log_panel != null and not (_log_panel.get_theme_stylebox("panel") is StyleBoxEmpty)
 
 
 ## The message text of a log line without its BBCode tags.
