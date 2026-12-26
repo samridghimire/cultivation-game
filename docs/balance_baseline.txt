@@ -2378,3 +2378,31 @@ Rogue's first season (hints player, seeds 1-10, 180 days, start qingshi_village)
   Most-shown hints the player could not act on (all seeds):
        1 x The Azure Cloud Sect contest is open this month; enter at a sect hall.
 
+## family years (hint-following player, seeds 1-10, 730 days)
+
+seed 1: of age d244/d132, match line dnever, match dnever (0 candidates, none), adult help 17 months 85 stones, grandchild dnever, alliances 0, refused 0
+seed 2: of age d80/d66, match line dnever, match dnever (0 candidates, none), adult help 23 months 122 stones, grandchild dnever, alliances 0, refused 0
+seed 3: of age d251/d195, match line dnever, match dnever (0 candidates, none), adult help 17 months 92 stones, grandchild dnever, alliances 0, refused 0
+seed 4: of age d276/d65, match line dnever, match dnever (0 candidates, none), adult help 16 months 97 stones, grandchild dnever, alliances 0, refused 0
+seed 5: of age d124/d23, match line dnever, match dnever (0 candidates, none), adult help 21 months 102 stones, grandchild dnever, alliances 0, refused 0
+seed 6: of age d339/d16, match line dnever, match dnever (0 candidates, none), adult help 14 months 76 stones, grandchild dnever, alliances 0, refused 0
+seed 7: of age d7/d326, match line dnever, match dnever (0 candidates, none), adult help 25 months 128 stones, grandchild dnever, alliances 0, refused 0
+seed 8: of age d318/d171, match line dnever, match dnever (0 candidates, none), adult help 15 months 81 stones, grandchild dnever, alliances 0, refused 0
+seed 9: of age d178/d185, match line dnever, match dnever (0 candidates, none), adult help 20 months 100 stones, grandchild dnever, alliances 0, refused 0
+seed 10: of age d122/d346, match line dnever, match dnever (0 candidates, none), adult help 21 months 114 stones, grandchild dnever, alliances 0, refused 0
+SUMMARY (10 seeds, 730 days): median day the first child came of age 122, median match day never, match line seen 0/10, matches within 60 days of age 0/10, median adult-help months 20, median help stones 100, seeds with a grandchild 0/10 (median day never)
+
+## family years (matches at once, seeds 1-10, 730 days)
+
+seed 1: of age d239/d132, match line dnever, match d132 (4 candidates, paid 30), adult help 18 months 101 stones, grandchild dnever, alliances 0, refused 0
+seed 2: of age d82/d66, match line dnever, match d66 (4 candidates, paid 30), adult help 23 months 140 stones, grandchild dnever, alliances 1, refused 0
+seed 3: of age d253/d195, match line dnever, match d195 (5 candidates, paid 30), adult help 17 months 85 stones, grandchild dnever, alliances 1, refused 0
+seed 4: of age d278/d65, match line dnever, match d65 (5 candidates, paid 30), adult help 16 months 88 stones, grandchild dnever, alliances 0, refused 0
+seed 5: of age d126/d23, match line dnever, match d23 (3 candidates, paid 30), adult help 21 months 107 stones, grandchild dnever, alliances 1, refused 0
+seed 6: of age d341/d16, match line dnever, match d16 (2 candidates, paid 30), adult help 14 months 70 stones, grandchild d607, alliances 0, refused 0
+seed 7: of age d7/d328, match line dnever, match d7 (5 candidates, paid 30), adult help 25 months 139 stones, grandchild d405, alliances 1, refused 0
+seed 8: of age d320/d171, match line dnever, match d171 (3 candidates, paid 30), adult help 15 months 70 stones, grandchild d572, alliances 0, refused 0
+seed 9: of age d178/d187, match line dnever, match d178 (5 candidates, paid 33), adult help 20 months 110 stones, grandchild dnever, alliances 1, refused 0
+seed 10: of age d122/d348, match line dnever, match d122 (3 candidates, paid 30), adult help 21 months 121 stones, grandchild dnever, alliances 1, refused 0
+SUMMARY (10 seeds, 730 days): median day the first child came of age 122, median match day 122, match line seen 0/10, matches within 60 days of age 10/10, median adult-help months 20, median help stones 107, seeds with a grandchild 3/10 (median day 572)
+

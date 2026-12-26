@@ -53,6 +53,8 @@ fresh() {
 	run "quiet stretches (seeds 1-10, 365 days)" res://tests/sim/quiet_stretches.gd -- 10 365
 	run "time breakdown (hints player, seeds 1-10, 1095 days)" res://tests/sim/quiet_stretches.gd -- 10 1095 --hints-only --breakdown
 	run "sect year (hints player, seeds 1-3, 730 days)" res://tests/sim/sect_year.gd -- 3 730
+	run "family years (hint-following player, seeds 1-10, 730 days)" res://tests/sim/family_years.gd -- 10 730
+	run "family years (matches at once, seeds 1-10, 730 days)" res://tests/sim/family_years.gd -- 10 730 --direct
 	run "first Foundation Establishment year (seeds 1-10)" res://tests/sim/simulate_foundation_year.gd -- 10 2
 	run "first Foundation Establishment year, fighting sensed threats (seeds 1-10)" res://tests/sim/simulate_foundation_year.gd -- 10 2 --threats=fight
 	run "first Core Formation year (seeds 1-10)" res://tests/sim/simulate_foundation_year.gd -- 10 3
