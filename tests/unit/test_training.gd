@@ -265,13 +265,13 @@ func test_training_hint_cooldown() -> void:
 	var flags := {}
 	assert_true(_hint(f, 100, flags) != "", "shown before a stamp")
 	Guidance.note_child_hint(f["parent"], data(), f["people"], flags, 100)
-	assert_eq(int(flags["child_hint_day_gen_child"]), 100)
+	assert_eq(int(flags["child_hint_day_gen_child_train"]), 100)
 	assert_true(_hint(f, 105, flags) != "", "still shown early")
 	assert_eq(_hint(f, 115, flags), "", "quiet after the window")
 	Guidance.note_child_hint(f["parent"], data(), f["people"], flags, 120)
-	assert_eq(int(flags["child_hint_day_gen_child"]), 100, "no re-stamp inside the cooldown")
+	assert_eq(int(flags["child_hint_day_gen_child_train"]), 100, "no re-stamp inside the cooldown")
 	Guidance.note_child_hint(f["parent"], data(), f["people"], flags, 131)
-	assert_eq(int(flags["child_hint_day_gen_child"]), 131)
+	assert_eq(int(flags["child_hint_day_gen_child_train"]), 131)
 	assert_true(_hint(f, 131, flags) != "")
 
 

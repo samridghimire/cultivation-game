@@ -48,6 +48,43 @@ func test_cooldown_ninety_days() -> void:
 	assert_true(Guidance.child_training_hint(s[1], s[0], s[2], flags, 105).contains("unmarried"))
 	assert_eq(Guidance.child_training_hint(s[1], s[0], s[2], flags, 150), "", "quiet after shown window")
 	Guidance.note_child_hint(s[1], s[0], s[2], flags, 150)
-	assert_eq(int(flags[Guidance.child_hint_key((s[3] as CharacterData).id)]), 100, "not re-stamped before 90 days")
+	assert_eq(int(flags[Guidance.child_hint_kind_key((s[3] as CharacterData).id, "match")]), 100, "not re-stamped before 90 days")
 	Guidance.note_child_hint(s[1], s[0], s[2], flags, 190)
-	assert_eq(int(flags[Guidance.child_hint_key((s[3] as CharacterData).id)]), 190)
+	assert_eq(int(flags[Guidance.child_hint_kind_key((s[3] as CharacterData).id, "match")]), 190)
+
+
+## SIM-353: the sect line, once ignored, goes quiet and the match line gets the card.
+func test_sect_and_match_lines_rotate() -> void:
+	var s := _setup()
+	(s[3] as CharacterData).spiritual_roots = {"fire": 60}
+	var flags := {}
+	var first := Guidance.child_training_hint(s[1], s[0], s[2], flags, 0)
+	assert_true(first.contains("could join the"), first)
+	Guidance.note_child_hint(s[1], s[0], s[2], flags, 0)
+	assert_true(Guidance.child_training_hint(s[1], s[0], s[2], flags, 5).contains("could join the"), "still showing")
+	assert_true(Guidance.child_training_hint(s[1], s[0], s[2], flags, 10).contains("unmarried"), "match line while the sect line is quiet")
+	Guidance.note_child_hint(s[1], s[0], s[2], flags, 10)
+	assert_true(Guidance.child_training_hint(s[1], s[0], s[2], flags, 12).contains("unmarried"))
+	assert_true(Guidance.child_training_hint(s[1], s[0], s[2], flags, 30).contains("could join the"), "sect line back after its cooldown")
+	assert_eq(Guidance.child_training_hint(s[1], s[0], s[2], flags, 25), "", "both quiet: nothing on the card")
+
+
+func test_no_clock_returns_the_first_pick() -> void:
+	var s := _setup()
+	(s[3] as CharacterData).spiritual_roots = {"fire": 60}
+	var flags := {Guidance.child_hint_kind_key((s[3] as CharacterData).id, "sect"): 0}
+	assert_true(Guidance.child_training_hint(s[1], s[0], s[2], flags, -1).contains("could join the"))
+
+
+func test_old_save_stamp_counts_for_the_first_line() -> void:
+	var s := _setup()
+	(s[3] as CharacterData).spiritual_roots = {"fire": 60}
+	var id := (s[3] as CharacterData).id
+	var flags := {Guidance.child_hint_key(id): 99}
+	assert_true(Guidance.child_training_hint(s[1], s[0], s[2], flags, 100).contains("could join the"), "shown a day ago: still showing")
+	Guidance.note_child_hint(s[1], s[0], s[2], flags, 100)
+	assert_false(flags.has(Guidance.child_hint_kind_key(id, "sect")), "not re-stamped")
+	flags = {Guidance.child_hint_key(id): 85}
+	assert_true(Guidance.child_training_hint(s[1], s[0], s[2], flags, 100).contains("unmarried"), "sect line quiet by the old stamp")
+	Guidance.note_child_hint(s[1], s[0], s[2], flags, 100)
+	assert_true(flags.has(Guidance.child_hint_kind_key(id, "match")))

@@ -8139,8 +8139,14 @@ static func child_hint_key(child_id: String) -> String:
 	return "child_hint_day_" + child_id
 
 
-## SIM-325: the one child the training line is about: {child, line}, or {}. Teaching a known technique beats a new assignment.
-static func _child_training_pick(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary = {}) -> Dictionary:
+## SIM-353: stamp key for one (child, kind) family line; kind is teach, train, sect or match.
+static func child_hint_kind_key(child_id: String, kind: String) -> String:
+	return "child_hint_day_%s_%s" % [child_id, kind]
+
+
+## SIM-353: every candidate family line in order (teach/train per child, then sect, then match), each with its "kind".
+static func _child_family_picks(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary = {}) -> Array[Dictionary]:
+	var picks: Array[Dictionary] = []
 	var stones := c.item_count("spirit_stone")
 	for child_id in c.children:
 		var child: CharacterData = people.get(child_id)
@@ -8149,9 +8155,14 @@ static func _child_training_pick(c: CharacterData, data: GameData, people: Dicti
 		if child.age_years() >= int(Training.rules(data).get("teach_min_age", 8)):
 			var ids: Array = c.techniques.keys()
 			ids.sort()
+			var taught := false
 			for tech_id: String in ids:
 				if Training.check_teach(c, child, tech_id, data) == "":
-					return {"child": child, "line": "Teach %s %s (%d days)" % [child.name, (data.techniques[tech_id] as TechniqueDef).name, int(Training.rules(data).get("teach_days", 30))]}
+					picks.append({"kind": "teach", "child": child, "line": "Teach %s %s (%d days)" % [child.name, (data.techniques[tech_id] as TechniqueDef).name, int(Training.rules(data).get("teach_days", 30))]})
+					taught = true
+					break
+			if taught:
+				continue
 		if Training.current(child) != "" or not Children.can_cultivate_yet(child, data):
 			continue
 		var best := ""
@@ -8163,11 +8174,45 @@ static func _child_training_pick(c: CharacterData, data: GameData, people: Dicti
 			if best == "" or Training.monthly_cost(data, id) < Training.monthly_cost(data, best):
 				best = id
 		if best != "":
-			return {"child": child, "line": "%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [child.name, Training.assignment_name(data, best), Training.monthly_cost(data, best)]}
+			picks.append({"kind": "train", "child": child, "line": "%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [child.name, Training.assignment_name(data, best), Training.monthly_cost(data, best)]})
 	var sect_pick := _child_sect_pick(c, data, people)
 	if not sect_pick.is_empty():
-		return sect_pick
-	return _child_match_pick(c, data, people, favor)
+		sect_pick["kind"] = "sect"
+		picks.append(sect_pick)
+	var match_pick := _child_match_pick(c, data, people, favor)
+	if not match_pick.is_empty():
+		match_pick["kind"] = "match"
+		picks.append(match_pick)
+	return picks
+
+
+## SIM-353: the day a pick's line was last stamped, or -1. An old-save per-child stamp counts for that child's first pick.
+static func _pick_stamp(pick: Dictionary, first_of_child: bool, flags: Dictionary) -> int:
+	var id := (pick["child"] as CharacterData).id
+	var key := child_hint_kind_key(id, String(pick["kind"]))
+	if flags.has(key):
+		return int(flags[key])
+	if first_of_child and flags.has(child_hint_key(id)):
+		return int(flags[child_hint_key(id)])
+	return -1
+
+
+## SIM-325/353: the family line to show: the first pick that is unstamped, still showing, or past its cooldown.
+## With today < 0 (no clock) the first pick. {child, kind, line}, or {}.
+static func _child_training_pick(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary = {}, flags: Dictionary = {}, today: int = -1) -> Dictionary:
+	var picks := _child_family_picks(c, data, people, favor)
+	if today < 0:
+		return picks[0] if not picks.is_empty() else {}
+	var seen := {}
+	for pick in picks:
+		var id := (pick["child"] as CharacterData).id
+		var first := not seen.has(id)
+		seen[id] = true
+		var stamp := _pick_stamp(pick, first, flags)
+		pick["first"] = first
+		if stamp < 0 or today - stamp < CHILD_HINT_SHOWN or today - stamp >= int(pick.get("cooldown", CHILD_HINT_COOLDOWN)):
+			return pick
+	return {}
 
 
 ## SIM-344: the oldest living own child of age with no living spouse and match candidates: {child, line, cooldown}, or {}.
@@ -8253,29 +8298,25 @@ static func _child_sect_pick(c: CharacterData, data: GameData, people: Dictionar
 	return {"child": best_child, "sect_id": best_sect, "line": "%s (%d) could join the %s: send them from the Family screen [F]." % [best_child.name, best_child.age_years(), (data.sects[best_sect] as SectDef).name]}
 
 
-## SIM-325: names a child old enough to train (or to be taught a technique). Shown for CHILD_HINT_SHOWN days from the day
-## note_child_hint stamps, then quiet until CHILD_HINT_COOLDOWN days after the stamp.
+## SIM-325/353: names the one family line to show (teach, train, sect or match). Each (child, kind) is shown for
+## CHILD_HINT_SHOWN days from the day note_child_hint stamps it, then quiet for its cooldown, and the next line gets the card.
 static func child_training_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, today: int, favor: Dictionary = {}) -> String:
 	if c.children.is_empty() or people.is_empty():
 		return ""
-	var pick := _child_training_pick(c, data, people, favor)
-	if pick.is_empty():
-		return ""
-	var key := child_hint_key((pick["child"] as CharacterData).id)
-	if today >= 0 and flags.has(key) and today - int(flags[key]) >= CHILD_HINT_SHOWN:
-		return ""
-	return String(pick["line"])
+	var pick := _child_training_pick(c, data, people, favor, flags, today)
+	return "" if pick.is_empty() else String(pick["line"])
 
 
-## SIM-325: stamp the day the child line starts (once per cooldown). Called once per time step.
+## SIM-325/353: stamp the day the shown family line starts (once per cooldown). Called once per time step.
 static func note_child_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, today: int, favor: Dictionary = {}) -> void:
 	if c.children.is_empty():
 		return
-	var pick := _child_training_pick(c, data, people, favor)
+	var pick := _child_training_pick(c, data, people, favor, flags, today)
 	if pick.is_empty():
 		return
-	var key := child_hint_key((pick["child"] as CharacterData).id)
-	if not flags.has(key) or today - int(flags[key]) >= int(pick.get("cooldown", CHILD_HINT_COOLDOWN)):
+	var key := child_hint_kind_key((pick["child"] as CharacterData).id, String(pick["kind"]))
+	var stamp := _pick_stamp(pick, bool(pick.get("first", false)), flags)
+	if stamp < 0 or today - stamp >= int(pick.get("cooldown", CHILD_HINT_COOLDOWN)):
 		flags[key] = today
 
 
