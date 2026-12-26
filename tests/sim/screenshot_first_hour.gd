@@ -1,7 +1,7 @@
 extends SceneTree
 ## First-hour screenshots (WU-077): a FRESH character in Qingshi Village, day 0, no sect,
 ## for eyeballing what a new player sees at 1280x800 without a display.
-## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 \
+## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 --fixed-fps 60 \
 ##     --resolution 1280x800 -s res://tests/sim/screenshot_first_hour.gd
 ## WU-218: append `-- --crafter` for a new Alchemist's first hour (workshop, hint, gather site, crafting,
 ## journal Commissions, Deliver) as crafter_*.png.
@@ -115,7 +115,7 @@ extends SceneTree
 
 const OUT_DIR := "user://screenshots/first_hour"
 const SETTLE_FRAMES := 6
-const BANNER_WAIT_MSEC := 3000
+const BANNER_WAIT_MSEC := 3000  ## counted in frames at --fixed-fps 60 (WU-810): real time runs ahead of game time when frames are not drawn
 
 var world: Node = null
 var hud: CanvasLayer = null
@@ -124,6 +124,7 @@ var index := 0
 var frames := 0
 var banner_wait_start := -1
 var started := false
+var frames_total := 0
 var region_list: Array[String] = []  ## QA-187: --region= ids
 var member_shot := ""  ## GFX-247: --member=<sect_id>
 var opened := false
@@ -1966,9 +1967,14 @@ func _has_season_arg() -> bool:
 
 func _process(_d: float) -> bool:
 	if not started:
+		# WU-810: no GPU, so most time goes to drawing frames nobody saves. Draw only the 5 frames before a capture.
+		# Needs `--fixed-fps 60` (each frame = 1/60 s of game time, drawn or not). Remove if the game gets GPU particles:
+		# frame_post_draw, GPU particles, shader TIME and VisibleOnScreen notifiers only advance on drawn frames.
+		RenderingServer.render_loop_enabled = false
 		_start()
 		return false
 	if index >= shots.size():
+		RenderingServer.render_loop_enabled = true
 		# WU-809: tear the world down and let two frames pass before quitting, so nothing is freed mid-teardown
 		if world != null:
 			root.remove_child(world)
@@ -1990,6 +1996,8 @@ func _process(_d: float) -> bool:
 		frames = 0
 		return false
 	frames += 1
+	frames_total += 1
+	RenderingServer.render_loop_enabled = frames >= int(shot.get("settle", SETTLE_FRAMES)) - 5 or banner_wait_start >= 0
 	if shot["name"] != "season_card" and hud.get("_season_card").visible:  # WU-534: a season-start card queued behind a screen
 		hud.get("_season_card").close()
 		frames = 0
@@ -1997,8 +2005,8 @@ func _process(_d: float) -> bool:
 	# WU-386: after a fight a milestone banner is still fading; wait it out (at most ~3 s) so it never dims a screen shot.
 	if frames >= SETTLE_FRAMES and hud.get("_banner").visible and not shot.get("keep_banner", false) and (shot.get("wait_banner", false) or shot["name"] not in ["hud_arrival", "arrival_card", "home_task"] and not String(shot["name"]).begins_with("prompt_")) and not (OS.get_cmdline_user_args().has("--first-visit") and String(shot["name"]).begins_with("region_")):  # QA-182: queued notices covered the modals
 		if banner_wait_start < 0:
-			banner_wait_start = Time.get_ticks_msec()
-		if Time.get_ticks_msec() - banner_wait_start < BANNER_WAIT_MSEC:
+			banner_wait_start = frames_total
+		if (frames_total - banner_wait_start) * 1000 / 60 < BANNER_WAIT_MSEC:
 			return false
 		var banner: Control = hud.get("_banner")
 		push_warning("%s: banner still showing after %d ms (queued=%d); hidden by hand" % [shot["name"], BANNER_WAIT_MSEC, banner.queued_count()])
@@ -2033,6 +2041,7 @@ func _process(_d: float) -> bool:
 							z = maxi(1, int(b.substr(7)))
 					img.resize(img.get_width() * z, img.get_height() * z, Image.INTERPOLATE_NEAREST)
 		img.save_png(file)
+		RenderingServer.render_loop_enabled = false
 		print("saved %s" % ProjectSettings.globalize_path(file))
 		(shot["close"] as Callable).call()
 		opened = false

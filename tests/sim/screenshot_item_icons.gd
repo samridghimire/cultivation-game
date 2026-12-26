@@ -1,6 +1,6 @@
 extends SceneTree
 ## WU-783: contact sheets of every item's icon (ItemIcon.for_id), 1280x800 pages, 48 px cells, the item name under each icon in 10 px text.
-## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 --resolution 1280x800 \
+## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 --fixed-fps 60 --resolution 1280x800 \
 ##     -s res://tests/sim/screenshot_item_icons.gd
 ## PNGs go to user://screenshots/items/sheet_<n>.png. `-- --kind=armor` keeps one equip slot (WU-800). `-- --fallback` lists only items with no icon_<item id> sprite (shared kind icons).
 
@@ -16,6 +16,10 @@ var holder: Control = null
 
 func _process(_d: float) -> bool:
 	frames += 1
+	# WU-810: no GPU, so most time goes to drawing frames nobody saves. Draw only the 5 frames before a capture.
+	# Needs `--fixed-fps 60` (each frame = 1/60 s of game time, drawn or not). Remove if the game gets GPU particles:
+	# frame_post_draw, GPU particles, shader TIME and VisibleOnScreen notifiers only advance on drawn frames.
+	RenderingServer.render_loop_enabled = frames >= 3  # pages build and capture 3 frames apart, so only start-up is skipped
 	if frames == 3:
 		data = GameData.load_from_dir()
 		ids = data.items.keys()

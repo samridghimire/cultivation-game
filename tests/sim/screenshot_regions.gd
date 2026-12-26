@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of every region's world scene, for eyeballing placeholder art and
 ## layout without a display. Needs a GPU-less X server:
-## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 \
+## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 --fixed-fps 60 \
 ##     --resolution 1280x800 -s res://tests/sim/screenshot_regions.gd
 ## PNGs go to user://screenshots/<region>.png (OUT_DIR). Add `-- --season=Winter` for
 ## one season (files become <region>_<season>.png) or `-- --season=all` for all four.
@@ -31,6 +31,10 @@ const VIEW_IDS := ["tl", "tr", "bl", "br", "c"]
 
 func _start() -> void:
 	started = true
+	# WU-810: no GPU, so most time goes to drawing frames nobody saves. Draw only the 5 frames before a capture.
+	# Needs `--fixed-fps 60` (each frame = 1/60 s of game time, drawn or not). Remove if the game gets GPU particles:
+	# frame_post_draw, GPU particles, shader TIME and VisibleOnScreen notifiers only advance on drawn frames.
+	RenderingServer.render_loop_enabled = false
 	var gs: Node = root.get_node("GameState")
 	gs.start_session(CharacterFactory.create("Shot", gs.data, RandomNumberGenerator.new()))
 	gs.pending_event = ""
@@ -100,6 +104,7 @@ func _process(_d: float) -> bool:
 		_start()
 		return false
 	frames += 1
+	RenderingServer.render_loop_enabled = (view_wait >= 1) if view_i >= 0 else frames >= 11
 	if view_i >= 0:
 		return _view_step()
 	if frames == 10:
@@ -118,6 +123,7 @@ func _process(_d: float) -> bool:
 			fname = "%s_%s" % [regions[i], weather]
 		root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OUT_DIR, fname])
 		print("saved %s" % ProjectSettings.globalize_path("%s/%s.png" % [OUT_DIR, fname]))
+		RenderingServer.render_loop_enabled = false
 		if views:
 			_begin_views()
 			return false
@@ -169,6 +175,7 @@ func _view_step() -> bool:
 	var path := "%s/%s_view_%s.png" % [OUT_DIR, fname, VIEW_IDS[view_i]]
 	root.get_viewport().get_texture().get_image().save_png(path)
 	print("saved %s" % ProjectSettings.globalize_path(path))
+	RenderingServer.render_loop_enabled = false
 	view_i += 1
 	if view_i < VIEW_IDS.size():
 		_place_view()

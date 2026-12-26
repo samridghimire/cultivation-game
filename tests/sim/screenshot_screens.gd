@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of every HUD screen for a mid-game character, for eyeballing
 ## layout at 1280x800 without a display (WU-021). Needs a GPU-less X server:
-## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 \
+## xvfb-run -a -s "-screen 0 1280x800x24" tools/godot.sh --path . --rendering-driver opengl3 --fixed-fps 60 \
 ##     --resolution 1280x800 -s res://tests/sim/screenshot_screens.gd
 ## PNGs go to user://screenshots/screens/<name>.png (OUT_DIR). Never writes saves.
 ## SIM-192: the default mid-game character wears an Iron Sword and Iron Scale Armor with half its stage's qi; `-- --bare` restores the empty slots and 0 qi.
@@ -4552,9 +4552,14 @@ func _clear_banners() -> void:
 
 func _process(_d: float) -> bool:
 	if not started:
+		# WU-810: no GPU, so most time goes to drawing frames nobody saves. Draw only the 5 frames before a capture.
+		# Needs `--fixed-fps 60` (each frame = 1/60 s of game time, drawn or not). Remove if the game gets GPU particles:
+		# frame_post_draw, GPU particles, shader TIME and VisibleOnScreen notifiers only advance on drawn frames.
+		RenderingServer.render_loop_enabled = false
 		_start()
 		return false
 	if index >= shots.size():
+		RenderingServer.render_loop_enabled = true
 		return true
 	var shot: Dictionary = shots[index]
 	if not opened:
@@ -4568,10 +4573,12 @@ func _process(_d: float) -> bool:
 		frames = 0
 		return false
 	frames += 1
+	RenderingServer.render_loop_enabled = frames >= int(shot.get("settle", SETTLE_FRAMES)) - 5
 	if frames == int(shot.get("settle", SETTLE_FRAMES)):
 		DirAccess.make_dir_recursive_absolute(OUT_DIR)
 		var file := "%s/%s.png" % [OUT_DIR, shot["name"]]
 		root.get_viewport().get_texture().get_image().save_png(file)
+		RenderingServer.render_loop_enabled = false
 		print("saved %s" % ProjectSettings.globalize_path(file))
 		(shot["close"] as Callable).call()
 		opened = false
