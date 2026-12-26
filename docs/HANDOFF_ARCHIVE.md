@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-26 01:10
+- 11 landed since 19:10 (C-571, SIM-333, SIM-320, WU-806, GFX-517, SIM-330, SIM-336, QA-287, C-569, GFX-512, SIM-334).
+  Reviewer last at 3e4fa35b (filed nothing). Claimed at run time: GFX-518, WU-808. QA is back (QA-287).
+- Planner render `screenshot_first_hour.gd -- --region=qingshi_village` on a75dae9f: GFX-517 props saturated orange, hay
+  sacks peach domes, a trio on Xiao Ling's plate -> GFX-520 (spec file); the run ends `Aborted` (exit 134) after
+  character_sheet.png (a balance run was going in parallel) -> WU-809 (spec file).
+- Planner ran `tools/balance.sh` on a75dae9f (background) for SIM-320/333/336, C-569/571, QA-287; see the `[PLAN] baseline` commit.
+- New: SIM-337/SIM-338 (spec files), SIM-339 armor (curious sim 0/10 wears armor), SIM-340, SIM-341, GFX-520/WU-809 (spec
+  files), GFX-521, C-572, QA-316; C-568/C-570 spec'd; QA-311 moved up; SIM-330's abode evidence on SIM-157 in DESIGN.md.
+
 ## Planner 2026-12-25 19:10
 - 8 landed since 13:10 (SIM-331, GFX-513, WU-804, SIM-327, C-567, GFX-514, SIM-332, WU-805). Reviewer last at bb7dfe77
   (filed nothing). Claimed at run time: GFX-512, GFX-515, SIM-320. QA still idle (no landing or claim since 01:31): owner notified.

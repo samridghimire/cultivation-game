@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-26 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-804 | world-ui | `LabelFade.building_rect` and `World.house_art_rects` join the NPC plate blockers in all six regions. Elder Mo/Hunter Ma/Jetty renders -> WU-806. |
+| GFX-513 | world-ui | The player's pack sprite gets the pale silhouette outline and a stronger gold ground ring (hud_arrival.png). Winter render (--day overrides --season) and the Zhuge Shu plate -> WU-808. |
+| SIM-331 | systems | A family message the day a living child turns 6, 8 or 16 (family.json `coming_of_age`), stamped once per child/age; notes kept in world_flags child_notes. Journal lines -> SIM-335; coming of age -> SIM-336. |
+| SIM-329 | systems | `spouse_favor`/`child_favor` encounter effects (main living spouse, youngest living child), validated; fresh_explore_hint takes folk_ok. Content -> C-568. |
+| GFX-510 | world-ui | Cloud-Sea Aerie is generated art: a taller crag on a ledge with a nest and prayer flags, Winter snow cap. Spring ridge misfits -> GFX-516. |
+| GFX-508 | world-ui | The Family Home and abodes are built with the Winter flag, so roofs wear snow from day one. Forest plates on tree crowns -> GFX-514; market leftovers -> GFX-516. |
+| C-566 | content | Six once-only `parent_only` happenings, one per region, none a fight. No favor effect key for a spouse/child -> SIM-329. |
+| GFX-511 | world-ui | Qingshi rendered in all four seasons (20 views): Old Quarry Tailings and Blossom Crack plates moved under their art. NPC plates on house art, Jetty plate -> WU-804. |
+| SIM-326 | systems | A spouse letter after 90+ days away (data/family.json `spouse_letter`, 180-day cooldown, no penalty) with "Travel home"; +3 favor on arriving within 30 days. |
 | GFX-509 | world-ui | On fog days a FogWater layer redraws the marsh pools' dark rim and fill over the fog; green scum flecks on ponds. Autumn mist bands -> GFX-512. |
 | SIM-325 | systems | `Guidance.child_training_hint` names a child at cultivation age without an assignment, or a technique to teach at 8+; 30-day quiet. Staged-children sim check -> QA-315. |
 | SIM-324 | systems | Exploration's counters/outlook/site lists take an optional `folk_ok`; widowed players are not counted family stories. fresh_explore_hint -> SIM-329. |

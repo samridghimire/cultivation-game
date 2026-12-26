@@ -237,6 +237,9 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
 - A grown child at home helps (SIM-346): an adult own child trained in a profession, not in a sect and living where your
   family home is, brings home 3-8 stones a month (sometimes a profession item). Small on purpose; say if it should be more,
   or nothing.
+- A match binds a clan (SIM-347, SIM-351): when your child (later a grandchild) weds a member of an NPC clan, that clan
+  becomes your ally even if you have founded no clan, and an allied clan sends a small yearly gift. The match list never
+  offers someone you are courting yourself. Say if alliances should need a founded clan.
 
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*

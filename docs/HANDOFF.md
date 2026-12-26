@@ -3,6 +3,14 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-26 13:10
+- 9 landed since 07:10 (SIM-342, C-572, GFX-519, SIM-344, WU-810, GFX-521, SIM-346, C-574, GFX-522 partial).
+  Reviewer last at 9d407764 (filed nothing). Claimed at run time: SIM-341 (done on its branch), SIM-343, SIM-345, GFX-523, WU-812.
+- Planner render `screenshot_first_hour.gd -- --region=qingshi_village` on 888d7177: looks good; still `Aborted` (134) at
+  quit, banner stuck 3 s, empty log strip bottom-left -> WU-813 (spec). No balance refresh this round (no sim-moving landings).
+- New: SIM-347 (spec file), SIM-348 (spec), SIM-349, SIM-350, SIM-351, SIM-352; WU-813 (spec), GFX-524 (spec), GFX-525,
+  WU-814, GFX-526; C-576 (spec), C-577. DESIGN planner default: a match binds a clan.
+
 ## Planner 2026-12-26 07:10
 - 13 landed since 01:10 (GFX-518, WU-808, SIM-338, SIM-337, GFX-520, C-568, C-570, WU-809, SIM-340, WU-807, SIM-339,
   SIM-315, GFX-516). Reviewer last at a0b4180c (filed nothing). Claimed at run time: GFX-519; QA-311's claim is 01:24 (expired).
@@ -11,16 +19,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - Planner ran `tools/balance.sh` on 6ef3e912 for SIM-337/339/315 and C-568/570; see the `[PLAN] baseline` commit.
 - New: SIM-342 (spec file), SIM-343, SIM-344, SIM-345, SIM-346; WU-810 (spec), GFX-522, GFX-523, WU-811, WU-812; C-574, C-575;
   QA-317. DESIGN.md planner defaults 2026-12-26 (arranged matches, a grown child's help).
-
-## Planner 2026-12-26 01:10
-- 11 landed since 19:10 (C-571, SIM-333, SIM-320, WU-806, GFX-517, SIM-330, SIM-336, QA-287, C-569, GFX-512, SIM-334).
-  Reviewer last at 3e4fa35b (filed nothing). Claimed at run time: GFX-518, WU-808. QA is back (QA-287).
-- Planner render `screenshot_first_hour.gd -- --region=qingshi_village` on a75dae9f: GFX-517 props saturated orange, hay
-  sacks peach domes, a trio on Xiao Ling's plate -> GFX-520 (spec file); the run ends `Aborted` (exit 134) after
-  character_sheet.png (a balance run was going in parallel) -> WU-809 (spec file).
-- Planner ran `tools/balance.sh` on a75dae9f (background) for SIM-320/333/336, C-569/571, QA-287; see the `[PLAN] baseline` commit.
-- New: SIM-337/SIM-338 (spec files), SIM-339 armor (curious sim 0/10 wears armor), SIM-340, SIM-341, GFX-520/WU-809 (spec
-  files), GFX-521, C-572, QA-316; C-568/C-570 spec'd; QA-311 moved up; SIM-330's abode evidence on SIM-157 in DESIGN.md.
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

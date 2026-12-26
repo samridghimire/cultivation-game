@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-26 [GFX-522] Myriad Peaks Ridge looks fresher in spring: new-growth pine tips and greener scree.
+- 2026-12-26 [C-574] Eight new stories in Misty Forest, two in each season.
+- 2026-12-26 [SIM-346] A grown child who works a profession at home brings a few spirit stones each month.
+- 2026-12-26 [GFX-521] Crates, barrels and jars now furnish Fallen Star Market, the marsh and Azure Peak.
+- 2026-12-26 [WU-810] Sim tool: screenshots render much faster.
+- 2026-12-26 [SIM-344] The hint card tells you when a grown child is ready for a match.
+- 2026-12-26 [GFX-519] Azure Peak's Frost Ledge looks like frozen rock in every season.
+- 2026-12-26 [C-572] Qingshi's villagers now remember the help you give them in stories.
+- 2026-12-26 [SIM-342] Arrange a match for your grown child, and welcome your grandchildren.
 - 2026-12-26 [GFX-516] The Family Home's winter snow reads at a glance, and the marsh's Family Home no longer sits on the boardwalk.
 - 2026-12-26 [SIM-339] The hint card points a Qi Refining cultivator to their first armor much earlier.
 - 2026-12-26 [WU-807] The Family screen shows each child's latest milestones and marks those who have come of age.
