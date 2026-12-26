@@ -138,7 +138,7 @@
         {"type": "sect_hall", "display_name": "Sect Envoy Hall", "sect": "myriad_treasure_pavilion", "hall_ground": "earth", "pos": [1200, 750], "size": [160, 110], "color": "b33f33"},
         {"type": "deed_giver", "display_name": "Clerk Han", "activity": "read", "pos": [1330, 620], "size": [30, 30], "color": "b08a2e", "look": {"robe": "b08a2e"}, "deed_context": "pavilion_steward"},
         {"type": "meditation", "anchor_id": "fallen_star_room", "display_name": "Rented Cultivation Room", "look": "room", "pos": [1480, 260], "size": [90, 70], "color": "8c919e", "qi_density": 1.3},
-        {"type": "gather", "display_name": "Meteor Crater Field", "look": "crater", "pos": [800, 760], "size": [130, 80], "color": "7a3b2a", "gather_days": 15,
+        {"type": "gather", "display_name": "Meteor Crater Field", "look": "crater", "label_offset": [0, 104], "pos": [800, 760], "size": [130, 80], "color": "7a3b2a", "gather_days": 15,
          "gather_table": [{"item": "fire_marrow_crystal", "weight": 0.06, "min": 1, "max": 1}, {"item": "earth_vein_jade", "weight": 0.09, "min": 1, "max": 1}, {"item": "scarlet_flame_fruit", "weight": 0.06, "min": 1, "max": 1}, {"item": "iron_essence", "weight": 6, "min": 1, "max": 1}, {"item": "star_silver", "weight": 0.012, "min": 1, "max": 1}, {"item": "", "weight": 5.3}]},
         {"type": "auction", "display_name": "Fallen Star Auction House", "sound": "amb_crowd", "pos": [1000, 780], "size": [140, 100], "color": "8a5a2b", "house_id": "fallen_star_auction"},
         {"type": "deed_giver", "display_name": "Street Child Su", "pos": [1050, 435], "size": [24, 24], "color": "b39b7a", "look": {"child": true}, "deed_context": "street_child", "hidden_by_flag": "street_child_gone"},

@@ -1308,7 +1308,7 @@ func _focus_on() -> void:
 	for node in world.find_children("*", "Interactable", true, false):
 		var slug := str((node as Node).get("display_name")).to_lower().replace(" ", "_").replace("-", "_").replace("'", "")
 		var tags: Array = node.get("tags") if node.get("tags") != null else []
-		if str(node.get("npc_id")) == want or slug == want or tags.has(want):  # WU-688: a place's data tag (jetty) also matches
+		if str(node.get("npc_id")) == want or slug == want or tags.has(want) or str(node.get("abode_id")) == want:  # GFX-527: an abode matches by its id (myriad_aerie_abode)  # WU-688: a place's data tag (jetty) also matches
 			var half: Vector2 = (node.get("size") as Vector2) * 0.5  # beside the place's rect read from data, not a hard-coded point
 			_teleport_player((node as Node2D).position + Vector2(0, half.y + 24 if OS.get_cmdline_user_args().has("--near") else 90))
 			return
