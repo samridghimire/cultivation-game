@@ -1,0 +1,161 @@
+From a93a62fbb20e7aa9b035b69c6b5af196853e9e32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 12:37:41 +0000
+Subject: [PATCH] [SIM-341] A main method by Foundation
+
+Finding (hints sim, 10 seeds x 1095 days, SIM-277 table, before): methods column { "": 10 } at months 0/3/6/9, { "": 9 } at 12-18,
+{ "": 6 } by 24-30: no seed ever holds a main method. All 10 seeds are Azure Cloud sect members. Why: (1) the sect branch of
+main_method_hint returned "" whenever the treasury had nothing to claim (Azure Cloud Heart Sutra: 700 contribution at rank 1; the
+seeds hold 320-540 and reserve the Foundation pill), so the merchant search was never reached for members; (2) the only 300-stone
+seller, the Ten Thousand Scrolls Pavilion at Fallen Star Market, is 12 days from the sect mountain (the search stopped at 4) and
+stocked only the wood manual (the other four element manuals lacked the scripture tag); (3) the sim never acted on a Learn line.
+Fix: a member with nothing to claim gets the merchant line (search radius 12 days, visited regions, stones must cover the price),
+the four element manuals carry the scripture tag, the hints player walks, buys, learns and sets it. No method numbers changed.
+After: methods column unchanged in the 10-seed run because no seed holds 300 stones and has visited Fallen Star Market yet
+(stones 19-274 at month 12); the new line appears for stone-rich players (see the refreshed baseline hint rows).
+Balance baseline refreshed: the Foundation goal line is replaced by 'Learn Deep Loam Method from ... (300 stones): x1.5 qi' for
+stone-rich players, which also moves a few hints-player step counts.
+
+Follow-ups: a sect member never visits Fallen Star Market, so the card cannot name the Pavilion; the planner may want the Pavilion
+(or a 300-stone seller) nearer the sect mountain or a lower element-method price (owner question, SIM-277). No per-30-day cooldown
+was added: the line is a pure function of state and shows only while a faster method is buyable.
+
+Claude-Session: https://claude.ai/code/session_01L4vu8xR6emf8gtJekPWw2k
+---
+ data/items.json              |  8 ++++----
+ src/core/systems/guidance.gd | 11 +++++++----
+ tests/sim/first_hour.gd      | 29 +++++++++++++++++++++++++++++
+ tests/unit/test_guidance.gd  | 20 ++++++++++++++++++++
+ 4 files changed, 60 insertions(+), 8 deletions(-)
+
+diff --git a/data/items.json b/data/items.json
+index a02f6966..701b562d 100644
+--- a/data/items.json
++++ b/data/items.json
+@@ -240,10 +240,10 @@
+     {"id": "manual_iron_fist", "name": "Manual: Iron Fist", "description": "Crude drawings of punches.", "price": 15, "usable": true, "effects": {"learn_technique": "iron_fist"}},
+     {"id": "manual_stone_skin", "name": "Manual: Stone Skin Tempering", "description": "A body-tempering regimen carved on a slate.", "price": 40, "usable": true, "effects": {"learn_technique": "stone_skin"}},
+     {"id": "manual_verdant_spring", "name": "Manual: Verdant Spring Method", "description": "A wood-element main cultivation method (faster qi gathering, best with a wood root). Good up to Foundation Establishment.", "price": 300, "usable": true, "tags": ["scripture"], "effects": {"learn_technique": "verdant_spring_method"}},
+-    {"id": "manual_ember_heart", "name": "Manual: Ember Heart Method", "description": "A fire-element main cultivation method (faster qi gathering, best with a fire root). Good up to Foundation Establishment.", "price": 300, "usable": true, "effects": {"learn_technique": "ember_heart_method"}},
+-    {"id": "manual_still_lake", "name": "Manual: Still Lake Method", "description": "A water-element main cultivation method (faster qi gathering, best with a water root). Good up to Foundation Establishment.", "price": 300, "usable": true, "effects": {"learn_technique": "still_lake_method"}},
+-    {"id": "manual_iron_marrow", "name": "Manual: Iron Marrow Method", "description": "A metal-element main cultivation method (faster qi gathering, best with a metal root). Good up to Foundation Establishment.", "price": 300, "usable": true, "effects": {"learn_technique": "iron_marrow_method"}},
+-    {"id": "manual_deep_loam", "name": "Manual: Deep Loam Method", "description": "An earth-element main cultivation method (faster qi gathering, best with an earth root). Good up to Foundation Establishment.", "price": 300, "usable": true, "effects": {"learn_technique": "deep_loam_method"}},
++    {"id": "manual_ember_heart", "tags": ["scripture"], "name": "Manual: Ember Heart Method", "description": "A fire-element main cultivation method (faster qi gathering, best with a fire root). Good up to Foundation Establishment.", "price": 300, "usable": true, "effects": {"learn_technique": "ember_heart_method"}},
++    {"id": "manual_still_lake", "tags": ["scripture"], "name": "Manual: Still Lake Method", "description": "A water-element main cultivation method (faster qi gathering, best with a water root). Good up to Foundation Establishment.", "price": 300, "usable": true, "effects": {"learn_technique": "still_lake_method"}},
++    {"id": "manual_iron_marrow", "tags": ["scripture"], "name": "Manual: Iron Marrow Method", "description": "A metal-element main cultivation method (faster qi gathering, best with a metal root). Good up to Foundation Establishment.", "price": 300, "usable": true, "effects": {"learn_technique": "iron_marrow_method"}},
++    {"id": "manual_deep_loam", "tags": ["scripture"], "name": "Manual: Deep Loam Method", "description": "An earth-element main cultivation method (faster qi gathering, best with an earth root). Good up to Foundation Establishment.", "price": 300, "usable": true, "effects": {"learn_technique": "deep_loam_method"}},
+     {"id": "manual_azure_cloud_heart", "name": "Manual: Azure Cloud Heart Sutra", "description": "The Azure Cloud Sect's water-element main method, good through Core Formation. Only the sect hands it out, for contribution.", "price": 0, "usable": true, "effects": {"learn_technique": "azure_cloud_heart_sutra"}},
+     {"id": "manual_azure_sky_primordial", "name": "Manual: Azure Sky Primordial Canon", "description": "The Azure Cloud Sect's secret water-element canon, good to Void Refinement. Lent only to Elders, for a great deal of contribution.", "price": 0, "usable": true, "effects": {"learn_technique": "azure_sky_primordial_canon"}},
+     {"id": "manual_blood_sea_sovereign", "name": "Manual: Blood Sea Sovereign Scripture", "description": "The Blood Lotus Sect's forbidden fire-element scripture, good to Void Refinement. Only Blood Elders may read it.", "price": 0, "usable": true, "effects": {"learn_technique": "blood_sea_sovereign_scripture"}},
+diff --git a/src/core/systems/guidance.gd b/src/core/systems/guidance.gd
+index e2db1da0..d86b15dc 100644
+--- a/src/core/systems/guidance.gd
++++ b/src/core/systems/guidance.gd
+@@ -1444,8 +1444,9 @@ static func _remedy_manual(c: CharacterData, data: GameData, region_id: String,
+ ## set: "Set <Method> as your main method on the Techniques screen (xA.B qi)"; (2) a sect member's treasury method: "Learn
+ ## <Method> at <sect> treasury (N contribution): xA.B qi"; (3) a rogue's: a faster method manual a merchant in a visited region
+ ## sells within MAIN_METHOD_BUY_DAYS and the stones cover: "Learn <Method> from <Place>, <Region> (Nd, P stones): xA.B qi".
++## SIM-341: a sect member with nothing to claim yet takes the same merchant search.
+ ## "" before Qi Refining or when nothing beats the main method.
+-const MAIN_METHOD_BUY_DAYS := 4
++const MAIN_METHOD_BUY_DAYS := 12  # SIM-341: the only 300-stone seller (the Pavilion) is 12 days from the sect mountain
+ 
+ 
+ static func main_method_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int = -1) -> String:
+@@ -1468,10 +1469,12 @@ static func main_method_hint(c: CharacterData, data: GameData, region_id: String
+ 		return "Set %s as your main method on the Techniques screen (x%s qi)" % [data.techniques[best_id].name, String.num(best_rate, 1)]
+ 	if not c.is_rogue():
+ 		var offer := sect_method_offer(c, data)
+-		if offer.is_empty() or bool(offer.get("held", false)):
++		if bool(offer.get("held", false)):
+ 			return ""
+-		var sect_name := String(data.sects[c.sect["id"]].name) if data.sects.has(c.sect.get("id", "")) else "sect"
+-		return "Learn %s at the %s treasury (%d contribution): x%s qi" % [data.techniques[offer["tech_id"]].name, sect_name, int(offer["cost"]), String.num(float(offer["rate"]), 1)]
++		if not offer.is_empty():
++			var sect_name := String(data.sects[c.sect["id"]].name) if data.sects.has(c.sect.get("id", "")) else "sect"
++			return "Learn %s at the %s treasury (%d contribution): x%s qi" % [data.techniques[offer["tech_id"]].name, sect_name, int(offer["cost"]), String.num(float(offer["rate"]), 1)]
++		# SIM-341: the treasury has nothing to claim yet (rank or contribution): a member may buy a merchant's manual like a rogue.
+ 	if region_id == "" or not data.regions.has(region_id):
+ 		return ""
+ 	var stones := c.item_count("spirit_stone")
+diff --git a/tests/sim/first_hour.gd b/tests/sim/first_hour.gd
+index c196acef..92af18ec 100644
+--- a/tests/sim/first_hour.gd
++++ b/tests/sim/first_hour.gd
+@@ -1485,6 +1485,32 @@ static func _body_art_month(gs: Node, c: CharacterData, today: int) -> void:
+ 			log["month"] = today / Calendar.DAYS_PER_MONTH
+ 
+ 
++## SIM-341: acts on the card's "Learn <Method> from <Place>[, <Region> (Nd)] (P stones): xR qi" line (a merchant's main method).
++## Walks to the region, buys the manual, learns it and makes it the main method. Not the "Save for" line (stones short).
++static func _follow_method_buy_hint(gs: Node, c: CharacterData, day: int) -> void:
++	var line := Guidance.main_method_hint(c, gs.data, gs.current_region, gs.world_flags, day)
++	if not line.begins_with("Learn ") or not line.contains(" stones): x") or line.contains(" treasury "):
++		return
++	for item_id: String in gs.data.items:
++		var tech_id := Items.manual_technique(gs.data, item_id)
++		if tech_id == "" or not line.begins_with("Learn %s from " % gs.data.techniques[tech_id].name):
++			continue
++		var target: String = gs.current_region
++		for rid: String in gs.data.regions:
++			if line.contains(", %s (" % Exploration.region_name(gs.data, rid)):
++				target = rid
++		if target != gs.current_region:
++			_walk_to(gs, c, target)
++		if gs.current_region != target:
++			return
++		gs.buy_item(item_id)
++		if c.item_count(item_id) > 0:
++			gs.use_item(item_id)
++		if Techniques.knows(c, tech_id):
++			gs.set_main_method(tech_id)
++		return
++
++
+ ## QA-156: see sect_method.
+ static func _buy_sect_method(gs: Node, c: CharacterData) -> void:
+ 	var data: GameData = gs.data
+@@ -2831,6 +2857,9 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
+ 						best_id = tech_id
+ 				if best_id != "":
+ 					gs.set_main_method(best_id)
++			# SIM-341: the card says "Learn <Method> from <Place>, <Region> (Nd) (P stones): xR qi": walk there, buy, learn, set it.
++			if hints_policy:
++				_follow_method_buy_hint(gs, c, day)
+ 			day = gs.get_node("/root/GameClock").total_days
+ 		if season_hunt and c.alive:
+ 			_season_roamer_week(gs, c)
+diff --git a/tests/unit/test_guidance.gd b/tests/unit/test_guidance.gd
+index cc8650ff..2f5717bc 100644
+--- a/tests/unit/test_guidance.gd
++++ b/tests/unit/test_guidance.gd
+@@ -10752,6 +10752,26 @@ func test_main_method_hint_rogue_shop() -> void:
+ 	assert_eq(Guidance.main_method_hint(poor, d, "fallen_star_market", {}), "")
+ 
+ 
++# SIM-341: a sect member with nothing to claim at the treasury is pointed at a merchant's main method like a rogue
++func test_main_method_hint_member_merchant_fallback() -> void:
++	var d := data()
++	var c := _method_member(0, 100, "foundation_establishment_pill")  # rank 0: the 700-contribution manual is out of reach
++	c.add_item("spirit_stone", 5000)
++	c.visited_regions.append("fallen_star_market")
++	assert_true(Guidance.sect_method_offer(c, d).is_empty())
++	var line := Guidance.main_method_hint(c, d, "fallen_star_market", {})
++	assert_true(line.begins_with("Learn ") and line.contains("Ten Thousand Scrolls Pavilion") and line.contains("stones): x"), line)
++	assert_eq(Guidance.main_method_hint(c, d, "fallen_star_market", {}).contains("treasury"), false)
++	var poor := _method_member(0, 100, "foundation_establishment_pill")
++	poor.add_item("spirit_stone", 20)
++	poor.visited_regions.append("fallen_star_market")
++	assert_eq(Guidance.main_method_hint(poor, d, "fallen_star_market", {}), "")
++	# every element's 300-stone manual is stocked by the Pavilion (SIM-341 tagged them scripture)
++	for id: String in ["manual_verdant_spring", "manual_ember_heart", "manual_still_lake", "manual_iron_marrow", "manual_deep_loam"]:
++		assert_true(Items.merchant_sells(d, d.items[id], ["scripture", "manual_iron_fist", "ledger_paper"], 0, -1), id)
++		assert_false(Items.merchant_sells(d, d.items[id], ["scripture"], 150, -1), id)  # the cheap scroll sellers do not
++
++
+ # SIM-285: the Foundation goal names a teacher
+ func test_realm_unlock_goal_names_a_teacher() -> void:
+ 	var c := CharacterData.new()
+-- 
+2.43.0
+

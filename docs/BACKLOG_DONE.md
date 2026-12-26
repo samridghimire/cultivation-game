@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-26 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-517 | world-ui | `prop` landmark kind (8 TilesetHouse ids, walkable, plate blockers), 19 props in six Qingshi vignettes. Planner render: loud orange, Xiao Ling's plate covered -> GFX-520; other regions -> GFX-521. |
+| WU-806 | world-ui | `LabelFade.bubble_rect` takes an untyped bubble; the world drops a freed `_greet_bubble`. Owed renders and world test -> WU-809. |
+| SIM-320 | systems | The hints sim defers a reach goal while a lecture or get-to-know line is on the card: worst 1095-day stretch 176 -> 73 days (all seeds <= 73). |
+| SIM-333 | systems | The hints sim takes the style goal via the shop and the lecture line first: first style 7/10 -> 10/10, lecture 5/10 -> 10/10 by day 180; `rogue_season.gd --week-trace`. |
+| C-571 | content | Eight once-only seasonal `qingshi_year_*` happenings (two per season) for mortals and Qi Refining, each with a rumour. Named-villager favor -> SIM-338, C-572. |
+| GFX-515 | world-ui | Azure Peak rendered in all four seasons; Spring scree ground greener (SCREE_SPRING_EXTRA 0.2). Frost Ledge plate/ice leftovers -> GFX-519. |
+| SIM-335 | systems | Dated child_notes ({day, text}), the exact birthday day inside long steps, a journal 'Family' section. Family screen -> WU-807. |
+| WU-805 | world-ui | Family screen child rows: Assign/Change training, Teach (8+) with known techniques, 'Not yet cultivating'; family_shot_setup gains a 9-year-old. family.png not rendered -> WU-806. |
+| SIM-332 | systems | Sim policy: the cheap-cure hook skips an unaffordable physician (azure contest champion 0/3 -> 2/3); courting at most once per 28 days (rogue first report 4/10 -> 10/10). Rogue seeds 7/8/10, bounty win rate -> SIM-333. |
+| GFX-514 | world-ui | `World.tree_crown_rects` join the NPC/beast plate blockers (Misty Forest). Autumn views, Family Home place plate on crowns, Ye Zixuan plate over the pond -> GFX-518. |
+| C-567 | content | Eight once-only seasonal Foundation happenings at Azure Peak (two per season), each with a rumour, no fights. |
+| SIM-327 | systems | The Foundation abode goal names the abode, place, distance and price; the hints sim walks there and claims it; `--breakdown` prints claim day, seclusion days, saving weeks. 2190-day acceptance -> SIM-330. |
 | WU-804 | world-ui | `LabelFade.building_rect` and `World.house_art_rects` join the NPC plate blockers in all six regions. Elder Mo/Hunter Ma/Jetty renders -> WU-806. |
 | GFX-513 | world-ui | The player's pack sprite gets the pale silhouette outline and a stronger gold ground ring (hud_arrival.png). Winter render (--day overrides --season) and the Zhuge Shu plate -> WU-808. |
 | SIM-331 | systems | A family message the day a living child turns 6, 8 or 16 (family.json `coming_of_age`), stamped once per child/age; notes kept in world_flags child_notes. Journal lines -> SIM-335; coming of age -> SIM-336. |

@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-26 [GFX-525] Fish-drying racks stand by the marsh's stilt houses, and Azure Peak's training yard has weapon racks, practice posts and a drum.
+- 2026-12-26 [SIM-351] A clan allied to you by marriage sends a New Year gift.
+- 2026-12-26 [GFX-524] Myriad Peaks Ridge blooms with ground flowers in spring.
+- 2026-12-26 [C-576] Farmer Tian is now one of Qingshi's named villagers, with his own favor, birthday and stories.
+- 2026-12-26 [SIM-350] A child who rises in a sect sends spirit stones, and sometimes a gift, with their yearly letter.
+- 2026-12-26 [SIM-349] Arrange matches for your grandchildren too, and welcome your great-grandchildren.
+- 2026-12-26 [WU-811] The Next steps card stays readable over winter snow.
+- 2026-12-26 [WU-813] No empty message box at arrival; sim tool: the arrival banner no longer trips the screenshot script.
+- 2026-12-26 [SIM-348] Sim tool: a family sim follows grown children through matches, help at home and grandchildren.
+- 2026-12-26 [SIM-347] Marrying your child into an NPC clan makes that clan your ally, and the match list never offers someone you are courting.
+- 2026-12-26 [WU-812] Arrange a match for a grown child from the Family screen.
+- 2026-12-26 [SIM-345] Sim tool: a year of first fights measured foe by foe; no change needed.
 - 2026-12-26 [GFX-522] Myriad Peaks Ridge looks fresher in spring: new-growth pine tips and greener scree.
 - 2026-12-26 [C-574] Eight new stories in Misty Forest, two in each season.
 - 2026-12-26 [SIM-346] A grown child who works a profession at home brings a few spirit stones each month.

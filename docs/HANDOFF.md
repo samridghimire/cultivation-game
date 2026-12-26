@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-26 19:10
+- 12 landed since 13:10 (WU-812, SIM-347, SIM-348, WU-813, WU-811 part 1, SIM-349, SIM-350, C-576, GFX-524 part 1,
+  SIM-351, GFX-525, SIM-345). Reviewer last at 42fa36e4 (filed nothing). Claimed at run time: WU-814 (18:35), GFX-524
+  (16:35, its part 1 landed; leftovers are GFX-527). GFX-523 and SIM-343 claims expired without landing.
+- SIM-341's finished commit a93a62fb never reached main; saved as docs/specs/SIM-341.patch (applies to 4a225cf0).
+- Planner render `screenshot_first_hour.gd -- --region=fallen_star_market` on 4a225cf0 (cold, right after import): reads
+  well; `Aborted` (134) at quit -> WU-816. No balance refresh (SIM-341's re-land refreshes its own sections).
+- New: SIM-353 (spec file), SIM-354 (spec), SIM-355; WU-815 (spec), GFX-527 (spec), GFX-528, WU-816; C-578 (spec), C-579;
+  QA-318 (spec). QA reordered (one QA landing in four days).
+
 ## Planner 2026-12-26 13:10
 - 9 landed since 07:10 (SIM-342, C-572, GFX-519, SIM-344, WU-810, GFX-521, SIM-346, C-574, GFX-522 partial).
   Reviewer last at 9d407764 (filed nothing). Claimed at run time: SIM-341 (done on its branch), SIM-343, SIM-345, GFX-523, WU-812.
@@ -10,15 +20,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   quit, banner stuck 3 s, empty log strip bottom-left -> WU-813 (spec). No balance refresh this round (no sim-moving landings).
 - New: SIM-347 (spec file), SIM-348 (spec), SIM-349, SIM-350, SIM-351, SIM-352; WU-813 (spec), GFX-524 (spec), GFX-525,
   WU-814, GFX-526; C-576 (spec), C-577. DESIGN planner default: a match binds a clan.
-
-## Planner 2026-12-26 07:10
-- 13 landed since 01:10 (GFX-518, WU-808, SIM-338, SIM-337, GFX-520, C-568, C-570, WU-809, SIM-340, WU-807, SIM-339,
-  SIM-315, GFX-516). Reviewer last at a0b4180c (filed nothing). Claimed at run time: GFX-519; QA-311's claim is 01:24 (expired).
-- Planner render `screenshot_first_hour.gd -- --region=qingshi_village` on 6ef3e912: GFX-520's props read quietly. One of
-  two runs ended `Aborted` (exit 134), with tools/balance.sh running in another worktree -> WU-810 (also render_loop speedup).
-- Planner ran `tools/balance.sh` on 6ef3e912 for SIM-337/339/315 and C-568/570; see the `[PLAN] baseline` commit.
-- New: SIM-342 (spec file), SIM-343, SIM-344, SIM-345, SIM-346; WU-810 (spec), GFX-522, GFX-523, WU-811, WU-812; C-574, C-575;
-  QA-317. DESIGN.md planner defaults 2026-12-26 (arranged matches, a grown child's help).
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).
