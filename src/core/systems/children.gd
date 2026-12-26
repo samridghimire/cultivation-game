@@ -350,7 +350,10 @@ static func sect_letters(c: CharacterData, people: Dictionary, data: GameData, f
 		if kid == null or not kid.alive or kid.is_rogue() or not data.sects.has(String(kid.sect["id"])):
 			continue
 		var joined := int(flags.get("sect_join_%s" % id, -1))
-		if joined < 0 or lines.is_empty():
+		if joined < 0:  # joined before SIM-340 (older save): start counting from today
+			record_sect_join(flags, kid, today)
+			continue
+		if lines.is_empty():
 			continue
 		var state: Dictionary = flags.get("sect_letter_%s" % id, {"n": 0, "rank": int(kid.sect["rank"]), "realm": kid.realm_index})
 		var years := (today - joined) / Calendar.DAYS_PER_YEAR

@@ -4003,3 +4003,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): SIM-312/313/314 did not run their sim acceptance or balance check; QA-314 (baseline refresh)
     already covers the hints-player numbers. SIM-313 left out the spec's rate limit. GFX renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-25 (reviewer): reviewed 4371ae8a..53a7d92a (GFX-502, SIM-316, WU-800, SIM-317, C-559, GFX-503, QA-295, WU-801,
+  SIM-318, GFX-505, GFX-504, C-564; [PLAN]/[REVIEW] skipped). Main green (6256 passed). No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (sprites.json regions/tints of tracked pack files); no SAVE_VERSION change.
+  - Checked: GFX-505's damp patches and reed beds use their own rng appended after the existing marsh features, so
+    earlier layouts keep their seeds. GFX-502's abode `look` is validated (ABODE_LOOKS). GFX-504's scorch hashes the
+    position; its battlefield field test keeps it clear of places, NPC spots and the home. WU-801 hides only place
+    plates (not NPCs/roamers) under a HUD panel. C-559's test covers C-564's region-bound family stories too.
+  - Fixed: C-564's married_only/parent_only gate (Exploration.realm_allows) has no `npcs`, so Family.living_spouses
+    treated every spouse as alive: a widowed player still met "the one you married takes your hand", and a parent
+    whose children died met "your child sits by the well". Folk.available (the roll's folk_ok hook, which has npcs)
+    now also needs a living spouse / child, with a test. family_hot_spring_morning's "The sect can spare you" (not
+    sect_only) now reads "Cultivation can spare you".
+  - Notes (not filed): the unmet-story counts/plates (eligible lists without folk_ok) still count family stories for a
+    widowed player. C-564 moves hints-player sim numbers a little (its Follow-up says so); the next baseline refresh
+    covers it. GFX/WU renders not re-viewed by me; sim-only changes (SIM-316/317/318, QA-295) not re-run.
+  - Filed: nothing.

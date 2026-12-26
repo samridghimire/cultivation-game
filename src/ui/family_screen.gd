@@ -149,7 +149,7 @@ static func milestone_lines(person: CharacterData, flags: Dictionary) -> PackedS
 	var hits: Array[String] = []
 	for note in Children.notes(flags):
 		var text := String(note["text"])
-		if not text.begins_with(person.name):
+		if not text.begins_with(person.name + " "):  # not "Shen Lin" for "Shen Li"
 			continue
 		var day := int(note["day"])
 		hits.append("%s: %s" % [Calendar.format_date(day), text] if day >= 0 else text)

@@ -48,3 +48,11 @@ func test_dead_or_expelled_child_sends_nothing() -> void:
 	s[3].alive = true
 	Sects.leave(s[3])
 	assert_eq(Children.sect_letters(s[1], s[2], s[0], flags, Calendar.DAYS_PER_YEAR).size(), 0)
+
+
+func test_child_already_in_a_sect_from_an_old_save_starts_writing() -> void:
+	var s := _setup()
+	var flags := {}
+	assert_eq(Children.sect_letters(s[1], s[2], s[0], flags, 500).size(), 0, "no join day yet")
+	assert_eq(int(flags.get("sect_join_kid", -1)), 500, "join day backfilled")
+	assert_eq(Children.sect_letters(s[1], s[2], s[0], flags, 500 + Calendar.DAYS_PER_YEAR).size(), 1)

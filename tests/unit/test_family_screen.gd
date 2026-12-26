@@ -254,3 +254,14 @@ func test_milestone_lines_name_the_right_child() -> void:
 	me.children = [b.id] as Array[String]
 	assert_true(FamilyScreen.came_of_age(me, b, data()))
 	assert_false(FamilyScreen.came_of_age(me, a, data()))
+
+
+func test_milestone_lines_skip_a_longer_name() -> void:
+	var a := new_character(4)
+	a.name = "Shen Li"
+	var flags := {}
+	Children.note_milestone(flags, "Shen Lin turns 6: old enough.", 400)
+	Children.note_milestone(flags, "Shen Li turns 6: old enough.", 410)
+	var lines := FamilyScreen.milestone_lines(a, flags)
+	assert_eq(lines.size(), 1, str(lines))
+	assert_true(lines[0].contains("Shen Li turns"), str(lines))

@@ -3408,7 +3408,6 @@ func arrange_child_match(child_id: String, npc_id: String) -> void:
 func _grandchild_line(mother: CharacterData, baby: CharacterData) -> String:
 	if baby == null:
 		return ""
-	var father: CharacterData = npcs.get(String(mother.pregnancy.get("partner", "")))
 	var other := ""
 	for sid in baby.parents:
 		if sid != mother.id and npcs.has(sid):
