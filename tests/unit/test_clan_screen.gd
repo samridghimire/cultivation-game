@@ -307,3 +307,28 @@ func test_found_view_checklist_cards_and_detail_pane() -> void:
 	assert_true(screen._card_detail.text.contains("Hostile to"), screen._card_detail.text)
 	assert_true(screen._card_detail.text.contains("Yin"), screen._card_detail.text)
 	screen.free()
+
+
+func test_allied_clan_lines_name_the_wed_pair_and_gift() -> void:
+	var gs := _root().get_node("GameState")
+	gs.start_session(new_character())
+	var ids: Dictionary = load("res://tests/sim/family_shot_setup.gd").setup(gs)
+	var desc := Children.descendants(gs.player, gs.npcs)
+	var lines := ClanScreen.ally_note_lines(gs.npc_clans, gs.npcs, gs.world_flags, desc)
+	assert_eq(lines.size(), 1)
+	var wed: CharacterData = gs.npcs[ids["wed"]]
+	var in_law: CharacterData = gs.npcs[ids["in_law"]]
+	assert_true(lines[0].contains("Bound by the marriage of %s and %s" % [wed.name, in_law.name]), lines[0])
+	assert_true(lines[0].contains("Last New Year gift: 18 spirit stones (Year 3)"), lines[0])
+	# no wed pair: no bond line
+	var clan_id: String = (gs.npc_clans.keys() as Array)[0]
+	assert_eq(NpcClans.marriage_bond_line(gs.npc_clans, gs.npcs, clan_id, [] as Array[String]), "")
+	# the screen opens for a player with no clan and shows the note
+	gs.clan = null
+	var screen := ClanScreen.new()
+	_root().add_child(screen)
+	screen.open()
+	var note := screen.find_child("AllyNote", true, false) as Label
+	assert_true(note.visible and note.text.contains("You have founded no clan"), note.text)
+	screen.queue_free()
+	gs.end_session()

@@ -31,6 +31,7 @@ var _close_button: Button
 var _check_box: VBoxContainer
 var _cards: VBoxContainer
 var _card_detail: Label
+var _ally_note: Label  # WU-815
 var _found_card := ""
 var _clan_grid: GridContainer
 ## "m:<id>" for a member, "r:<id>" for a recruit candidate, "b:<id>" for an
@@ -49,6 +50,9 @@ func _init() -> void:
 	box.add_child(_title)
 	_summary = _wrapped(UIStyle.label("", 16))
 	box.add_child(_summary)
+	_ally_note = _wrapped(UIStyle.label("", 14, Color(0.7, 0.7, 0.7)))
+	_ally_note.name = "AllyNote"
+	box.add_child(_ally_note)
 
 	_found_box = VBoxContainer.new()
 	_found_box.add_theme_constant_override("separation", 8)
@@ -341,10 +345,36 @@ func _person(id: String) -> CharacterData:
 	return GameState.player if id == GameState.player.id else GameState.npcs.get(id)
 
 
+## WU-815: one dim block of lines for the NPC clans allied with the player: the marriage that binds them and the last gift.
+static func ally_note_lines(clans: Dictionary, npcs: Dictionary, flags: Dictionary, descendants: Array[String]) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var ids: Array = clans.keys()
+	ids.sort()
+	for id: String in ids:
+		var c: ClanData = clans[id]
+		if not c.allies.has(NpcClans.PLAYER) or NpcClans.is_extinct(c):
+			continue
+		var parts: PackedStringArray = []
+		var bond := NpcClans.marriage_bond_line(clans, npcs, id, descendants)
+		if bond != "":
+			parts.append(bond)
+		var gift := NpcClans.gift_line(flags, id)
+		if gift != "":
+			parts.append(gift)
+		if not parts.is_empty():
+			out.append("%s: %s." % [c.name, ". ".join(parts)])
+	return out
+
+
 func _rebuild() -> void:
 	var p := GameState.player
 	var data := GameState.data
 	var clan: ClanData = GameState.clan
+	var notes := ally_note_lines(GameState.npc_clans, GameState.npcs, GameState.world_flags, Children.descendants(p, GameState.npcs))
+	if clan == null and not notes.is_empty():
+		notes.append("You have founded no clan.")
+	_ally_note.text = "\n".join(notes)
+	_ally_note.visible = not notes.is_empty()
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()

@@ -32,6 +32,11 @@ static func setup(gs: Node) -> Dictionary:
 		var clan_id: String = (gs.npc_clans.keys() as Array)[0]
 		(gs.npc_clans[clan_id] as ClanData).members[in_law.id] = "member"
 	Family.marry(wed, in_law, "husband")
+	if not gs.npc_clans.is_empty():  # WU-815: the wedding binds the clan to the player; one New Year gift stamped
+		NpcClans.sync_alliances(gs.npc_clans, gs.npcs, gs.data, gs.player, gs.clan, Children.descendants(gs.player, gs.npcs))
+		var allied_id: String = (gs.npc_clans.keys() as Array)[0]
+		gs.world_flags["clan_gift_day_%s" % allied_id] = 2 * Calendar.DAYS_PER_YEAR + 5
+		gs.world_flags["clan_gift_last_%s" % allied_id] = 18
 	var grandchild := Npcs.spawn(gs.npcs, gs.data, _rng(21), {"gender": "male", "age_years": 1, "region": gs.current_region})
 	grandchild.parents = [wed.id, in_law.id] as Array[String]
 	wed.children.append(grandchild.id)

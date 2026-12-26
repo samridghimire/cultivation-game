@@ -322,6 +322,7 @@ static func allied_gifts(clans: Dictionary, data: GameData, flags: Dictionary, t
 		flags[key] = today
 		var range_: Array = rules["stones"]
 		var stones := rng.randi_range(int(range_[0]), int(range_[1]))
+		flags["clan_gift_last_%s" % id] = stones  # WU-815: the Clan screen shows the last amount
 		var item := ""
 		var pool: Array = rules.get("items", [])
 		if not pool.is_empty() and rng.randf() < float(rules.get("item_chance", 0)):
@@ -332,6 +333,38 @@ static func allied_gifts(clans: Dictionary, data: GameData, flags: Dictionary, t
 			text += " and %s" % Text.a(def.name if def != null else item)
 		out.append({"clan_id": id, "text": text + ".", "stones": stones, "item": item})
 	return out
+
+
+## WU-815: "Bound by the marriage of <descendant> and <clan member>" for a clan allied with PLAYER: a living descendant of the
+## player (`descendants`) whose living spouse is a member of `clan_id`. "" when there is no such pair or the clan is not allied.
+static func marriage_bond_line(clans: Dictionary, npcs: Dictionary, clan_id: String, descendants: Array[String]) -> String:
+	var clan: ClanData = clans.get(clan_id)
+	if clan == null or not clan.allies.has(PLAYER):
+		return ""
+	var ids: Array = clan.members.keys()
+	ids.sort()
+	for member_id: String in ids:
+		var member: CharacterData = npcs.get(member_id)
+		if member == null or not member.alive:
+			continue
+		for spouse_id in member.spouses:
+			var spouse: CharacterData = npcs.get(spouse_id)
+			if spouse != null and spouse.alive and descendants.has(spouse_id):
+				return "Bound by the marriage of %s and %s" % [spouse.name, member.name]
+	return ""
+
+
+## WU-815: "Last New Year gift: N spirit stones (Year Y)" from the SIM-351 flags; only the year when the amount was not stored;
+## "" when no gift has come (the stamp is only the first sighting).
+static func gift_line(flags: Dictionary, clan_id: String) -> String:
+	var day_key := "clan_gift_day_%s" % clan_id
+	if not flags.has(day_key):
+		return ""
+	var year := Calendar.year_of(int(flags[day_key]))
+	var last_key := "clan_gift_last_%s" % clan_id
+	if flags.has(last_key):
+		return "Last New Year gift: %d spirit stones (Year %d)" % [int(flags[last_key]), year]
+	return ""
 
 
 ## "The Mo Clan and the Yun Clan are Hostile." for each pair of living NPC
