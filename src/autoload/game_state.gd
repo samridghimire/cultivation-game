@@ -170,6 +170,7 @@ func start_session(character: CharacterData) -> void:
 	dialogue_event = ""
 	pending_event = String(data.artifact.get("intro_event", ""))
 	Npcs.ensure_all(npcs, data, rng)
+	Npcs.bury_deed_victims(npcs, data, world_flags)  # SIM-354: older saves with villager_dead
 	FolkNews.remember_realms(player, data, npcs)  # FOLK-053
 	Npcs.ensure_eligible(npcs, data, rng, Children.descendants(player, npcs))
 	npc_clans = {}
@@ -760,6 +761,8 @@ func perform_deed(deed_id: String) -> void:
 		EventBus.post(result["reason"], "warning")
 		return
 	LifeStats.add(player, "deeds_done")
+	for dead_name in Npcs.bury_deed_victims(npcs, data, world_flags):  # SIM-354
+		EventBus.post("%s is dead." % dead_name, "warning")
 	var favor_notes := _deed_favor(deed)
 	if not favor_notes.is_empty():
 		result["notes"].append_array(favor_notes)

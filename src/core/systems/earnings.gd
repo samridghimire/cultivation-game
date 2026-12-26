@@ -15,25 +15,23 @@ static func earning_options(c: CharacterData, data: GameData, flags: Dictionary,
 	var best_chore := {}
 	var best_gather := {}
 	var best_fish := {}
+	for giver: Dictionary in deed_givers(data, region_id, flags, today):
+		var name := String(giver["name"])
+		for deed in Deeds.available(data, String(giver["context"]), flags):
+			var stones := int(deed.get("effects", {}).get("items", {}).get("spirit_stone", 0))
+			var contribution := Effects.contribution_for(c, deed.get("effects", {}))
+			var worth := float(contribution) * (Sects.contribution_value(data, String(c.sect["id"])) if not c.is_rogue() else 0.0)
+			# GUIDE-230: a wage is a good, repeatable errand, never a one-time crime or a fight.
+			if (stones <= 0 and worth <= 0.0) or not Deeds.is_repeatable(deed) or int(deed.get("effects", {}).get("alignment", 0)) < 0 \
+					or String(deed.get("enemy", "")) != "" or Deeds.check(c, data, deed, flags, today) != "":
+				continue
+			var per_day := (float(stones) + worth) / float(maxi(1, int(deed.get("days", 1))))
+			if per_day > float(best_chore.get("per_day", 0.0)):
+				best_chore = {"kind": "chore", "place": name, "per_day": per_day, "note": String(deed.get("name", "")), "contribution": contribution}
 	for place: Dictionary in region.get("places", []):
 		var kind := String(place.get("type", ""))
 		var name := String(place.get("display_name", kind))
-		if kind == "deed_giver" and String(place.get("deed_context", "")) != "":
-			var hidden := String(place.get("hidden_by_flag", ""))
-			if hidden != "" and Effects.flag_active(flags, hidden, today):
-				continue
-			for deed in Deeds.available(data, String(place["deed_context"]), flags):
-				var stones := int(deed.get("effects", {}).get("items", {}).get("spirit_stone", 0))
-				var contribution := Effects.contribution_for(c, deed.get("effects", {}))
-				var worth := float(contribution) * (Sects.contribution_value(data, String(c.sect["id"])) if not c.is_rogue() else 0.0)
-				# GUIDE-230: a wage is a good, repeatable errand, never a one-time crime or a fight.
-				if (stones <= 0 and worth <= 0.0) or not Deeds.is_repeatable(deed) or int(deed.get("effects", {}).get("alignment", 0)) < 0 \
-						or String(deed.get("enemy", "")) != "" or Deeds.check(c, data, deed, flags, today) != "":
-					continue
-				var per_day := (float(stones) + worth) / float(maxi(1, int(deed.get("days", 1))))
-				if per_day > float(best_chore.get("per_day", 0.0)):
-					best_chore = {"kind": "chore", "place": name, "per_day": per_day, "note": String(deed.get("name", "")), "contribution": contribution}
-		elif kind == "gather":
+		if kind == "gather":
 			var v := _gather_trip_value(c, data, place.get("gather_table", []), region_id, today, season) * (1.0 + Almanac.gather_bonus(omen)) / float(maxi(1, int(place.get("gather_days", 1))))
 			if v > float(best_gather.get("per_day", 0.0)):
 				best_gather = {"kind": "gather", "place": name, "per_day": v, "note": "gathering"}
@@ -133,18 +131,31 @@ static func _best_mission(c: CharacterData, data: GameData, flags: Dictionary, r
 	return best
 
 
-## GUIDE-233: up to 2 one-time paid jobs {kind: "job", place, note, stones, items, days} for the givers here:
-## good (alignment >= 0), not repeatable, no fight, doable now, paying stones or items with a sell value. Most stones first.
-static func one_time_rows(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int) -> Array[Dictionary]:
-	var rows: Array[Dictionary] = []
-	var season := Calendar.season_of(today)
+## SIM-354: who gives deeds in `region_id`: regions.json `deed_giver` places and named npcs.json entries with a
+## `deed_context` living there (since C-576 the villager deeds come from Farmer Tian). Rows {name, context}.
+static func deed_givers(data: GameData, region_id: String, flags: Dictionary, today: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	for place: Dictionary in data.regions.get(region_id, {}).get("places", []):
 		if String(place.get("type", "")) != "deed_giver" or String(place.get("deed_context", "")) == "":
 			continue
 		var hidden := String(place.get("hidden_by_flag", ""))
 		if hidden != "" and Effects.flag_active(flags, hidden, today):
 			continue
-		for deed in Deeds.available(data, String(place["deed_context"]), flags):
+		out.append({"name": String(place.get("display_name", "deed_giver")), "context": String(place["deed_context"])})
+	for npc_id: String in data.npcs:
+		var def: Dictionary = data.npcs[npc_id]
+		if String(def.get("region", "")) == region_id and String(def.get("deed_context", "")) != "":
+			out.append({"name": String(def.get("name", npc_id)), "context": String(def["deed_context"])})
+	return out
+
+
+## GUIDE-233: up to 2 one-time paid jobs {kind: "job", place, note, stones, items, days} for the givers here:
+## good (alignment >= 0), not repeatable, no fight, doable now, paying stones or items with a sell value. Most stones first.
+static func one_time_rows(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var season := Calendar.season_of(today)
+	for giver: Dictionary in deed_givers(data, region_id, flags, today):
+		for deed in Deeds.available(data, String(giver["context"]), flags):
 			var eff: Dictionary = deed.get("effects", {})
 			if Deeds.is_repeatable(deed) or int(eff.get("alignment", 0)) < 0 or String(deed.get("enemy", "")) != "" \
 					or Deeds.check(c, data, deed, flags, today) != "":
@@ -162,7 +173,7 @@ static func one_time_rows(c: CharacterData, data: GameData, flags: Dictionary, r
 						items[id] = n
 			if worth <= 0:
 				continue
-			rows.append({"kind": "job", "place": String(place.get("display_name", "")), "note": String(deed.get("name", "")), "stones": stones, "items": items, "days": maxi(1, int(deed.get("days", 1)))})
+			rows.append({"kind": "job", "place": String(giver["name"]), "note": String(deed.get("name", "")), "stones": stones, "items": items, "days": maxi(1, int(deed.get("days", 1)))})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["stones"]) > int(b["stones"]))
 	return rows.slice(0, 2)
 

@@ -305,6 +305,22 @@ static func die(c: CharacterData, cause: String) -> bool:
 	return true
 
 
+## SIM-354: a living named NPC whose `deed_context` has its `<context>_dead` world flag set is killed
+## (the player's kill deed, or an older save that already set the flag). Returns the names newly dead.
+static func bury_deed_victims(npcs: Dictionary, data: GameData, flags: Dictionary) -> PackedStringArray:
+	var names := PackedStringArray()
+	for npc_id: String in data.npcs:
+		var context := String(data.npcs[npc_id].get("deed_context", ""))
+		if context == "" or not bool(flags.get(context + "_dead", false)):
+			continue
+		var c: CharacterData = npcs.get(npc_id)
+		if c == null or not c.alive:
+			continue
+		die(c, "killed")
+		names.append(c.name)
+	return names
+
+
 static func _live(c: CharacterData, data: GameData, days: int, rng: RandomNumberGenerator, events: Array[Dictionary], flags: Dictionary = {}, holds: Dictionary = {}) -> void:
 	c.age_days += days
 	if c.age_years() >= Cultivation.lifespan_years(c, data):

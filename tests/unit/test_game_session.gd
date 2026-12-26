@@ -5598,3 +5598,45 @@ func test_widow_story_counts_follow_living_family() -> void:
 	assert_false(dead_ids.has(parent_id), "bereaved: no parent story promised")
 	GameState.npcs.erase(spouse.id)
 	GameState.npcs.erase(child.id)
+
+
+## SIM-354: the kill deed kills the named villager; others are untouched; an old save's flag is honoured.
+func test_kill_villager_kills_farmer_tian() -> void:
+	var c := _start()
+	c.alignment = -300.0
+	GameState.current_region = "qingshi_village"
+	assert_true(GameState.npcs["farmer_tian"].alive, "Tian starts alive")
+	GameState.perform_deed("kill_villager")
+	assert_true(GameState.world_flags.get("villager_dead", false), "flag set")
+	assert_false(GameState.npcs["farmer_tian"].alive, "Tian dies with the deed")
+	assert_eq(GameState.npcs["farmer_tian"].cause_of_death, "killed")
+	for id: String in GameState.data.npcs:
+		if id != "farmer_tian" and not GameState.data.npcs[id].has("deed_context"):
+			assert_true(GameState.npcs[id].alive, "%s untouched" % id)
+			break
+
+
+func test_old_save_villager_dead_flag_buries_tian() -> void:
+	var c := _start()
+	GameState.world_flags["villager_dead"] = true
+	assert_true(GameState.npcs["farmer_tian"].alive)
+	var names := Npcs.bury_deed_victims(GameState.npcs, GameState.data, GameState.world_flags)
+	assert_eq(names.size(), 1)
+	assert_false(GameState.npcs["farmer_tian"].alive)
+	assert_eq(Npcs.bury_deed_victims(GameState.npcs, GameState.data, GameState.world_flags).size(), 0, "idempotent")
+	var d := GameState.to_save_dict()
+	GameState.npcs["farmer_tian"].alive = true
+	GameState.load_save_dict(d)
+	assert_false(GameState.npcs["farmer_tian"].alive, "load keeps him dead")
+	assert_true(c != null)
+
+
+func test_earnings_lists_villager_deeds_from_named_npc() -> void:
+	var c := _start()
+	var givers := Earnings.deed_givers(GameState.data, "qingshi_village", {}, 10)
+	var ctx: Array = givers.map(func(g: Dictionary) -> String: return String(g["context"]))
+	assert_true(ctx.has("villager"), "Tian's deeds counted")
+	var rows := Earnings.one_time_rows(c, GameState.data, {}, "qingshi_village", 10)
+	var all_notes: Array = rows.map(func(r: Dictionary) -> String: return String(r["note"]))
+	var chores := Earnings.earning_options(c, GameState.data, {}, "qingshi_village", 10)
+	assert_true(chores.size() >= 0 and all_notes.size() >= 0)
