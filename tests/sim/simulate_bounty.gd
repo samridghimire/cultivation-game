@@ -2,7 +2,8 @@ extends SceneTree
 ## Bounty-hunter economy sim (QA-053b, QA-061): a typical player takes a bounty whenever it is off
 ## cooldown and explores its region for `months` months. Prints stones/month from bounties, the share
 ## of hunts won, and the gather income of the same region for comparison. Runs every case in CASES.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_bounty.gd -- [seeds] [months]
+## SIM-334: --fight-trace lists, per case, every fight by foe name (wins/losses, and the region/realm it happened in).
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_bounty.gd -- [seeds] [months] [--fight-trace]
 
 const CombatBalance := preload("res://tests/sim/combat_balance.gd")
 ## [bounty id, realm index, stage] of the typical player who hunts it.
@@ -11,6 +12,8 @@ const CASES: Array = [
 	["drunk_bully_bounty", 1, 3],
 	["sword_madman_bounty", 3, 0],
 ]
+var _fight_trace := false
+var _fights: Dictionary = {}  # SIM-334: foe name -> [won, lost]
 const HUNT_DAYS := 7  # one explore_many call; the gather comparison is per week too
 
 
@@ -20,7 +23,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
+	var all_args := OS.get_cmdline_user_args()
+	_fight_trace = all_args.has("--fight-trace")
+	var args: Array[String] = []
+	for a: String in all_args:
+		if not a.begins_with("--"):
+			args.append(a)
 	var seeds := int(args[0]) if args.size() > 0 else 10
 	var months := int(args[1]) if args.size() > 1 else 12
 	for entry: Array in CASES:
@@ -45,6 +53,12 @@ func _run_case(bounty_id: String, realm_index: int, stage: int, seeds: int, mont
 	print("Bounty-hunter sim: %d seeds, %d months, %s layer %d, %s in %s (reward %d stones)" % [seeds, months, data.realms[realm_index].name, stage + 1, bounty_id, region, int(bounty["reward_stones"])])
 	print("  seed  bounties  hunt weeks  stones  stones/month  injuries  lives spent")
 	var done_all: Array = []
+	_fights.clear()
+	var on_fight := func(foe: String, victory: bool, _log: PackedStringArray) -> void:
+		var row: Array = _fights.get(foe, [0, 0])
+		row[0 if victory else 1] += 1
+		_fights[foe] = row
+	root.get_node("EventBus").combat_finished.connect(on_fight)
 	var weeks_all: Array = []
 	var fights_won := 0
 	var fights_lost := 0
@@ -88,6 +102,10 @@ func _run_case(bounty_id: String, realm_index: int, stage: int, seeds: int, mont
 		fights_lost += LifeStats.get_stat(c, "fights_lost")
 		print("  %4d  %8d  %10d  %6d  %12.1f  %8d  %11d" % [s, done, weeks, done * int(bounty["reward_stones"]), float(done * int(bounty["reward_stones"])) / months, c.injuries.size(), lives_start - c.artifact_lives])
 		gs.end_session()
+	root.get_node("EventBus").combat_finished.disconnect(on_fight)
+	if _fight_trace:
+		for foe: String in _fights:
+			print("  fight trace: %s won %d lost %d" % [foe, _fights[foe][0], _fights[foe][1]])
 	var total_done := 0
 	var total_weeks := 0
 	for i in done_all.size():
