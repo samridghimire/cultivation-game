@@ -16,6 +16,8 @@ static func setup(gs: Node) -> Dictionary:
 		kid.parents = [c.id, wife.id] as Array[String]
 	c.children.append_array([son.id, daughter.id, elder.id])
 	c.parents = [father.id] as Array[String]
+	Children.note_milestone(gs.world_flags, "%s turns 6: old enough to start cultivating (Family screen [F])." % son.name, 4 * Calendar.DAYS_PER_YEAR + 40)  # WU-807
+	Children.note_milestone(gs.world_flags, "%s turns 9: old enough to be taught a technique." % elder.name, 5 * Calendar.DAYS_PER_YEAR + 100)
 	return {"spouse": wife.id, "parent": father.id, "son": son.id, "elder": elder.id, "daughter": daughter.id}
 
 

@@ -230,3 +230,27 @@ func test_child_rows_offer_training_and_teach() -> void:
 	assert_eq(teach.focus_mode, Control.FOCUS_ALL)
 	screen.free()
 	gs.end_session()
+
+
+func test_milestone_lines_name_the_right_child() -> void:
+	var me := new_character()
+	var a := new_character(4)
+	a.id = "aming"
+	a.name = "Aming"
+	var b := new_character(5)
+	b.id = "bohai"
+	b.name = "Bohai"
+	var flags := {}
+	Children.note_milestone(flags, "Aming turns 6: old enough.", 400)
+	Children.note_milestone(flags, "Bohai turns 9: old enough.", 500)
+	Children.note_milestone(flags, "Aming turns 9: taught.", 600)
+	Children.note_milestone(flags, "Aming turns 16 and comes of age.", 700)
+	var lines := FamilyScreen.milestone_lines(a, flags)
+	assert_eq(lines.size(), 2)
+	assert_true(lines[0].contains("turns 9") and lines[1].contains("comes of age"), str(lines))
+	assert_true(lines[0].contains("Year"), str(lines))
+	assert_eq(FamilyScreen.milestone_lines(b, flags).size(), 1)
+	b.age_days = 16 * Calendar.DAYS_PER_YEAR
+	me.children = [b.id] as Array[String]
+	assert_true(FamilyScreen.came_of_age(me, b, data()))
+	assert_false(FamilyScreen.came_of_age(me, a, data()))

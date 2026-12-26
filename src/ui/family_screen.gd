@@ -143,6 +143,27 @@ static func row_tag(person: CharacterData, data: GameData) -> String:
 	return "%s  %d" % [realm_short(person, data), person.age_years()]
 
 
+## WU-807: the last two milestone notes (SIM-335 `Children.notes`) whose text names `person`, oldest first, each dated
+## ("Year 4, Month 2: ..."); undated old-save notes show bare.
+static func milestone_lines(person: CharacterData, flags: Dictionary) -> PackedStringArray:
+	var hits: Array[String] = []
+	for note in Children.notes(flags):
+		var text := String(note["text"])
+		if not text.begins_with(person.name):
+			continue
+		var day := int(note["day"])
+		hits.append("%s: %s" % [Calendar.format_date(day), text] if day >= 0 else text)
+	var out: PackedStringArray = []
+	for line in hits.slice(maxi(0, hits.size() - 2)):
+		out.append(line)
+	return out
+
+
+## WU-807: true for a living child of `parent` who has reached the coming-of-age year.
+static func came_of_age(parent: CharacterData, person: CharacterData, data: GameData) -> bool:
+	return person.alive and parent.children.has(person.id) and person.age_years() >= int(data.family.get("coming_of_age", 16))
+
+
 ## The figure look of a relative: a child figure under 16, grey hair when old, sect or plain robe.
 static func look_of(person: CharacterData) -> Dictionary:
 	var look: Dictionary = NPC_SCRIPT.look_of(person.id, Color("9a8f7a"))
@@ -244,6 +265,15 @@ func _rebuild() -> void:
 			if not person.alive:
 				b.modulate = Color(1, 1, 1, 0.55)
 			_list.add_child(b)
+			var extra: PackedStringArray = milestone_lines(person, GameState.world_flags)
+			if came_of_age(p, person, data):
+				extra.insert(0, "Came of age")
+			if not extra.is_empty():
+				var memo := UIStyle.label("\n".join(extra), 13, Color(0.6, 0.6, 0.6))
+				memo.name = "Notes_%s" % id
+				memo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				memo.custom_minimum_size = Vector2(ROW_NAME_AVAIL + 60, 0)
+				_list.add_child(memo)
 			ids.append(String(id))
 	if not ids.has(_selected):
 		_selected = ids[0] if not ids.is_empty() else ""
