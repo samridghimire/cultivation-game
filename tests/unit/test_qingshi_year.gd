@@ -92,7 +92,11 @@ const FAVOR_IDS: Array[String] = [
 	"market_year_summer_pickpocket", "market_year_autumn_herb_caravan", "market_year_autumn_debt_collector",
 	"market_year_winter_lantern_street", "market_year_winter_cold_purse", "azure_hermit_chess_ford",
 	"azure_hermit_chess_game", "azure_cliffside_hermit_garden", "azure_lost_disciple_sword",
-	"azure_poisoned_junior", "azure_junior_stance_drill", "azure_foundation_elders_tea_brick"
+	"azure_poisoned_junior", "azure_junior_stance_drill", "azure_foundation_elders_tea_brick",
+	"marsh_bone_carver_tools", "marsh_autumn_bone_harvest", "marsh_reed_cutter_debt", "marsh_foundation_bone_lamp_rite",
+	"marsh_foundation_broken_oath", "marsh_autumn_fog_toll", "marsh_spring_drowned_cart", "ridge_cracked_ward_pillar",
+	"ridge_collapsing_formation", "ridge_spring_cairn_mending", "ridge_sundered_peak_boundary_stone",
+	"ridge_cracked_beast_ward", "ridge_nascent_elder_test"
 ]
 
 
@@ -101,7 +105,7 @@ func test_market_and_mountain_favor() -> void:
 		var e: Dictionary = data().encounters[id]
 		var warm := 0
 		for ch: Dictionary in e["choices"]:
-			var fv: Dictionary = ch["effects"].get("npc_favor", {})
+			var fv: Dictionary = ch.get("effects", {}).get("npc_favor", {})
 			for npc_id: String in fv:
 				var def: Dictionary = data().npcs.get(npc_id, {})
 				assert_true((e["regions"] as Array).has(String(def.get("region", "?"))), "%s: %s lives in a bound region" % [id, npc_id])
