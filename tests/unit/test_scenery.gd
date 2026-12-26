@@ -103,7 +103,7 @@ func test_every_region_has_landmarks_inside_the_map() -> void:
 		var map_rect := Rect2(0, 0, float(size[0]), float(size[1]))
 		var rects := Scenery.landmark_rects(region)
 		assert_gt(rects.size(), 5, "%s needs landmarks" % region["id"])
-		var cap := 20 if region["id"] == "fallen_star_market" else (30 if region["id"] == "azure_peak" else (20 if region["id"] == "withered_bone_marsh" else (17 if region["id"] == "myriad_peaks_ridge" else (40 if region["id"] == "qingshi_village" else 13))))  # GFX-517: qingshi has 19 yard props; GFX-474: two ridge terraces; GFX-473: two terraces on Azure Peak; GFX-481: two more terraces + lip pines; GFX-266: two ridge pines; GFX-265: one more marsh pool; GFX-232: marsh bog pools + dead trees; GFX-054: a lantern-lined main street; GFX-079: steps + clouds
+		var cap := 34 if region["id"] == "fallen_star_market" else (40 if region["id"] == "azure_peak" else (30 if region["id"] == "withered_bone_marsh" else (17 if region["id"] == "myriad_peaks_ridge" else (40 if region["id"] == "qingshi_village" else 13))))  # GFX-517: qingshi has 19 yard props; GFX-474: two ridge terraces; GFX-473: two terraces on Azure Peak; GFX-481: two more terraces + lip pines; GFX-266: two ridge pines; GFX-265: one more marsh pool; GFX-232: marsh bog pools + dead trees; GFX-054: a lantern-lined main street; GFX-079: steps + clouds
 		assert_true(rects.size() < cap, "%s has too many landmarks" % region["id"])
 		for r in rects:
 			assert_true(map_rect.encloses(r), "%s: landmark %s leaves the map" % [region["id"], r])
@@ -1708,3 +1708,38 @@ func test_qingshi_props_are_placed_clear() -> void:
 			if lm["kind"] != "prop":
 				var lsz := Vector2(lm["size"][0], lm["size"][1])
 				assert_false(r.intersects(Rect2(Vector2(lm["pos"][0], lm["pos"][1]) - lsz / 2.0, lsz)), "prop %s on landmark %s" % [r, lm["kind"]])
+
+
+## GFX-521: market, marsh and Azure Peak props are placed clear of paths, places, homes, npc spots and landmarks.
+func test_market_marsh_peak_props_are_placed_clear() -> void:
+	var want := {"fallen_star_market": [8, 12], "withered_bone_marsh": [6, 8], "azure_peak": [6, 8]}
+	for rid: String in want:
+		var region: Dictionary = data().regions[rid]
+		var props: Array[Rect2] = []
+		var ids := {}
+		for lm: Dictionary in region["map"]["landmarks"]:
+			if lm["kind"] == "prop":
+				ids[lm["prop"]] = true
+				props.append(Rect2(Vector2(lm["pos"][0], lm["pos"][1]) - Vector2(lm["size"][0], lm["size"][1]) / 2.0, Vector2(lm["size"][0], lm["size"][1])))
+		assert_true(props.size() >= want[rid][0] and props.size() <= want[rid][1], "%s: %d props" % [rid, props.size()])
+		assert_true(ids.size() >= 3, "%s: at least 3 prop ids" % rid)
+		var spawn := Vector2(region["spawn"][0], region["spawn"][1])
+		var fh: Dictionary = region["family_home"]
+		var fsz := Vector2(fh["size"][0], fh["size"][1])
+		var home := Rect2(Vector2(fh["pos"][0], fh["pos"][1]) - fsz / 2.0, fsz)
+		for r: Rect2 in props:
+			for p: Array in region["map"]["paths"]:
+				assert_false(r.intersects(Rect2(p[0], p[1], p[2], p[3])), "%s: prop %s on a path" % [rid, r])
+			for pl: Dictionary in region["places"]:
+				if pl.has("festival_only"):
+					continue
+				var psz := Vector2(pl["size"][0], pl["size"][1])
+				assert_false(r.intersects(Rect2(Vector2(pl["pos"][0], pl["pos"][1]) - psz / 2.0, psz)), "%s: prop %s on place %s" % [rid, r, pl["display_name"]])
+			for s: Array in region["npc_spots"]:
+				assert_false(r.grow(24.0).has_point(Vector2(s[0], s[1])), "%s: prop %s near an npc spot" % [rid, r])
+			assert_false(r.has_point(spawn), "%s: prop on the spawn" % rid)
+			assert_false(r.intersects(home), "%s: prop on the family home" % rid)
+			for lm: Dictionary in region["map"]["landmarks"]:
+				if not (lm["kind"] in ["prop", "terrace", "steps", "clouds", "pine", "lantern"]):
+					var lsz := Vector2(lm["size"][0], lm["size"][1])
+					assert_false(r.intersects(Rect2(Vector2(lm["pos"][0], lm["pos"][1]) - lsz / 2.0, lsz)), "%s: prop %s on landmark %s" % [rid, r, lm["kind"]])
