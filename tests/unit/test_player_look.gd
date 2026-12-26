@@ -188,3 +188,8 @@ func test_sprite_outline_offsets_are_one_sprite_pixel() -> void:
 	assert_eq(offs.size(), 4)
 	for d: Vector2 in offs:
 		assert_eq(absf(d.x) + absf(d.y), 2.0)
+
+
+func test_outline_is_dark_on_snow() -> void:
+	assert_eq(Player.outline_color(false), Player.OUTLINE_COLOR)  # WU-808
+	assert_true(Player.outline_color(true).v < 0.3)

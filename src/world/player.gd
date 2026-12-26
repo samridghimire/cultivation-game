@@ -206,6 +206,12 @@ static func idle_bob(t: float, reduced: bool) -> float:
 
 ## GFX-101: the player figure's 1 px silhouette outline.
 const OUTLINE_COLOR := Color("f3e6c4")
+## WU-808: on snow the pale outline vanishes, so the silhouette goes dark brown and the ring a deeper gold.
+const OUTLINE_COLOR_SNOW := Color("3a2a1c")
+
+
+static func outline_color(on_snow: bool) -> Color:
+	return OUTLINE_COLOR_SNOW if on_snow else OUTLINE_COLOR
 
 
 ## GFX-513: the four 1-source-pixel offsets the pale outline silhouette is drawn at (s = the sprite scale).
@@ -223,7 +229,7 @@ func _draw() -> void:
 	_draw_aura()
 	# GFX-201: a soft gold ring under the feet (pulses gently every 2 s) so you find yourself in a crowd
 	var ring_pulse := 0.0 if MotionFx.reduced() else 0.5 + 0.5 * sin(_time * TAU / 2.0)
-	PlaceArt.ellipse(self, Vector2(0, 12.0), Vector2(11.0 + ring_pulse, 4.0 + ring_pulse * 0.3), Color(1.0, 0.82, 0.35, 0.42 + 0.12 * ring_pulse))  # GFX-513: a little wider and stronger
+	PlaceArt.ellipse(self, Vector2(0, 12.0), Vector2(11.0 + ring_pulse, 4.0 + ring_pulse * 0.3), Color(0.95, 0.68, 0.15, 0.62 + 0.12 * ring_pulse) if snowy else Color(1.0, 0.82, 0.35, 0.42 + 0.12 * ring_pulse))  # GFX-513: a little wider and stronger
 	# Shadow stays on the ground; the body bobs while walking.
 	var sh := Scenery.figure_shadow(Vector2(RADIUS * 2.0 + 8.0, RADIUS * 2.0), snowy)  # GFX-117: same helper as villagers
 	var shc := Scenery.figure_shadow_color(snowy)
@@ -244,7 +250,7 @@ func _draw() -> void:
 	var s := float(Sprites.scale())
 	var size := Vector2(tex.get_size()) * s
 	var body := Rect2(o + Vector2(-size.x / 2.0, 12.0 - size.y), size)
-	var sil := PixelFigure.silhouette(tex, OUTLINE_COLOR)  # GFX-101: pale outline so you can find yourself in a crowd
+	var sil := PixelFigure.silhouette(tex, outline_color(snowy))  # GFX-101: pale outline so you can find yourself in a crowd
 	for d: Vector2 in [Vector2(s, 0), Vector2(-s, 0), Vector2(0, s), Vector2(0, -s)]:
 		draw_texture_rect(sil, Rect2(body.position + d, size), false)
 	draw_texture_rect(tex, body, false)
@@ -311,7 +317,7 @@ func _draw_sprite(o: Vector2, sash: Color) -> bool:
 	var size := tex.get_size() * s
 	# Centred on the feet (the placeholder robe hem sits at y=12); the sash line keeps sect and alignment readable.
 	var sprite_rect := Rect2(o + Vector2(-size.x / 2.0, 12.0 - size.y), size)
-	var sil := PixelFigure.silhouette(tex, OUTLINE_COLOR)  # GFX-513: the pack sprite gets the same pale outline as the generated figure
+	var sil := PixelFigure.silhouette(tex, outline_color(snowy))  # GFX-513: the pack sprite gets the same pale outline as the generated figure
 	for d in outline_offsets(s):
 		draw_texture_rect(sil, Rect2(sprite_rect.position + d, size), false)
 	draw_texture_rect(tex, sprite_rect, false)

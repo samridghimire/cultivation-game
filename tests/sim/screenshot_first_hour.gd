@@ -74,6 +74,7 @@ extends SceneTree
 ## GFX-305: `--no-labels` hides every name plate and place label (Interactable.labels_suppressed) so the art shows bare.
 ## GFX-303: `--crop=x,y,w,h [--zoom=3]` saves just that window rect (nearest-filter enlarged) for every shot.
 ## GFX-037: append `-- --season=Winter` (Spring/Summer/Autumn/Winter) to start on that season's first day.
+## WU-808: `--season=` also applies after `--day=<n>`: the clock moves to that season's first day in the year `--day` gives.
 ## GFX-029: append `-- --field` for field.png (a growing field).
 ## GFX-023: append `-- --celebration` for celebration.png (wedding lanterns and red sashes).
 ## WU-223: append `-- --gather-note` for the Village Herb Slope menu in each season: gather_note_<season>.png.
@@ -230,6 +231,12 @@ func _start() -> void:
 	for arg_d in OS.get_cmdline_user_args():  # WU-672: --day=<n> sets the clock's total_days directly (after --realm-open)
 		if arg_d.begins_with("--day="):
 			root.get_node("GameClock").total_days = int(arg_d.substr(6))
+	for arg_s in OS.get_cmdline_user_args():  # WU-808: --season= wins over --day= for the day of the year (the year --day gives is kept)
+		if arg_s.begins_with("--season="):
+			var s_idx := ["Spring", "Summer", "Autumn", "Winter"].find(arg_s.substr(9).capitalize())
+			if s_idx >= 0:
+				var clock_s: Node = root.get_node("GameClock")
+				clock_s.total_days = (clock_s.total_days / Calendar.DAYS_PER_YEAR) * Calendar.DAYS_PER_YEAR + s_idx * 3 * Calendar.DAYS_PER_MONTH
 	for arg in OS.get_cmdline_user_args():  # GFX-247: a member of the sect, standing in its home region
 		if arg.begins_with("--member="):
 			var mid := arg.substr(9)
