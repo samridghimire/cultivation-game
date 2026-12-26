@@ -229,6 +229,15 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   letter (at most every 180 days) with "Travel home"; coming home within 30 days gives a little favor. Ignoring it costs
   nothing: no jealousy or favor decay, so a cultivator in seclusion is never punished. Say if spouses should mind long absences.
 
+### Planner defaults 2026-12-26 (say if any is wrong)
+- Grown children marry by your arrangement (SIM-342): from 16 you may arrange a match for an unmarried own child with an
+  eligible villager of the child's region for a small betrothal gift (30 stones); the couple's children are your
+  grandchildren and are announced. A grown child never marries off-screen on their own. Say if children should choose
+  for themselves, or if a match should need the child's consent or favor.
+- A grown child at home helps (SIM-346): an adult own child trained in a profession, not in a sect and living where your
+  family home is, brings home 3-8 stones a month (sometimes a profession item). Small on purpose; say if it should be more,
+  or nothing.
+
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*
 1. **(F-005d) Pacing**: a sensible player reaches Core Formation at ~20 and Nascent Soul at ~36; content currently stops at Core. How long should each realm take? *QA-066 (2026-10-15): the curious sim waits ~45 days at the Qi Refining bottleneck and makes ~2 Foundation attempts at 38-55% with no pill (it costs 300 stones; players hold ~170). Agents added a small "lessons from failure" bonus (FOUND-003, +3% per failure, cap 9%) and taught the sim to save: 6 of 10 sim players now afford the pill (QA-072). QA-076: a player who keeps earning for up to 120 days at the bottleneck affords the pill in every seed that was short, so today the pill costs about 2-4 extra months. The pill price stays as is until you set the pacing.*

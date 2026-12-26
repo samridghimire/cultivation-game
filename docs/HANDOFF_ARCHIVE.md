@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-25 19:10
+- 8 landed since 13:10 (SIM-331, GFX-513, WU-804, SIM-327, C-567, GFX-514, SIM-332, WU-805). Reviewer last at bb7dfe77
+  (filed nothing). Claimed at run time: GFX-512, GFX-515, SIM-320. QA still idle (no landing or claim since 01:31): owner notified.
+- Planner render of `screenshot_first_hour.gd -- --region=qingshi_village` on 352a1210 aborted after shop.png: freed
+  `_greet_bubble` passed to typed `LabelFade.bubble_rect` (world.gd:1818) -> WU-806 (P0). Qingshi otherwise reads well; wide
+  bare grass stretches -> GFX-517 (props).
+- Planner ran `tools/balance.sh` again on 352a1210 (background) for SIM-327/329/332 and C-567; see the `[PLAN] baseline` commit.
+- New: WU-806, GFX-517 (spec file), GFX-518, WU-807, WU-808, SIM-333, SIM-334, SIM-335 (spec file), SIM-336 (spec file),
+  C-570, C-571.
+
 ## Planner 2026-12-25 13:10
 - 13 landed since 07:10 (SIM-321, GFX-507, GFX-506, C-563, SIM-323, C-565, WU-803, SIM-324, SIM-325, GFX-509, SIM-326, GFX-511,
   C-566). Reviewer last at 71939094 (filed nothing). Claimed at run time: GFX-508, GFX-510.

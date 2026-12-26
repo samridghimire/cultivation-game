@@ -6,6 +6,19 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-26 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-509 | world-ui | On fog days a FogWater layer redraws the marsh pools' dark rim and fill over the fog; green scum flecks on ponds. Autumn mist bands -> GFX-512. |
+| SIM-325 | systems | `Guidance.child_training_hint` names a child at cultivation age without an assignment, or a technique to teach at 8+; 30-day quiet. Staged-children sim check -> QA-315. |
+| SIM-324 | systems | Exploration's counters/outlook/site lists take an optional `folk_ok`; widowed players are not counted family stories. fresh_explore_hint -> SIM-329. |
+| WU-803 | world-ui | Deed givers join the plate declutter; market stall art blocks plates; plates slide sideways when no lift clears. Owed renders -> QA-315. |
+| C-565 | content | Eight once-only seasonal happenings at Misty Forest and Herb Valley (two per season), none a fight, each with a rumour. |
+| SIM-323 | systems | The "Cultivate with" line adds "you could also try for a child"; the sim tries every 60 days: child by day 1095 in 9/10 (was 0/10). Seed 9 dual days 1230 -> 480 -> SIM-320. |
+| C-563 | content | Six once-only `rogue_only` Foundation happenings at Qingshi, Misty Forest and the ridge, five without a fight. |
+| GFX-506 | world-ui | Family Home one step bigger in all six regions (Azure's moved off the Cloud Hall); thicker Winter snow on the cave mouth. Ridge/marsh Winter not rendered -> GFX-512. |
+| GFX-507 | world-ui | Fallen Star's Clinic (gourd sign, drying herbs, mortar) and Artisan Quarter workshop (crates, logs, workbench) read apart. |
+| SIM-321 | systems | `quiet_stretches --years` (years 4-6): median 14-15 new days a year, realm 2.0-2.2 at day 2190. Abode goal unactionable -> SIM-327; seed 3's stretches -> SIM-320; pacing -> DESIGN SIM-277. |
+| WU-802 | world-ui | The world feeds on-screen name plate rects to BeastArrow, whose label slides off them; boar_hide_jerkin icon dark brown. Not rendered -> WU-803. |
+| SIM-322 | systems | The Get-to-know line sits right below make-a-friend before a first Friend and names the quickest step once favor has not moved for 30 days (`court_watch`). Family-trace owed -> SIM-323. |
+| SIM-319 | systems | Already met on main: 0 of 369 sect stipends skipped over 10 seeds x 1095 days (baseline's 50 predates SIM-308/312). `--skip-trace` added. Stale baseline line -> QA-314. |
 | C-564 | content | `married_only`/`parent_only` encounter fields and 8 once-only family happenings. Reviewer: Folk.available now needs a living spouse/child; counts still count them -> SIM-324. |
 | GFX-504 | world-ui | Ridge: Anvil scorch and split flagstones, a weapons-and-banner field at the Fallen Immortal's Battlefield, Sundered Peak/Thunder Tarn plates on their art, stone-grey Aerie. Spring + bigger crag -> GFX-510. |
 | GFX-505 | world-ui | Marsh pools dark murky green (ice in Winter), seeded damp patches and reed beds, the slender willow tinted dull. Autumn fog washes them out -> GFX-509. |

@@ -2,6 +2,19 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-26 [GFX-516] The Family Home's winter snow reads at a glance, and the marsh's Family Home no longer sits on the boardwalk.
+- 2026-12-26 [SIM-339] The hint card points a Qi Refining cultivator to their first armor much earlier.
+- 2026-12-26 [WU-807] The Family screen shows each child's latest milestones and marks those who have come of age.
+- 2026-12-26 [SIM-340] A child you sent to a sect writes home once a year with their rank and realm.
+- 2026-12-26 [WU-809] Sim tool: the first-hour screenshot script no longer frees the world mid-quit.
+- 2026-12-26 [C-570] Eight new stories at Fallen Star Market, two in each season.
+- 2026-12-26 [C-568] Warm family stories now raise your spouse's or child's favor.
+- 2026-12-26 [GFX-520] Qingshi's barrels, crates and hay sacks are toned down and kept clear of the villagers.
+- 2026-12-26 [SIM-337] A spouse who lives in another region is named with the days of travel to reach them.
+- 2026-12-26 [SIM-338] Stories can now make a named villager like you more (or less).
+- 2026-12-26 [WU-808] Your character stays easy to see on winter snow.
+- 2026-12-26 [GFX-518] Name plates in Misty Forest keep off tree crowns and ponds.
+- 2026-12-25 [SIM-315] The Foundation goals name where the Moon-Ridge Elk roams and hide a sect contest you can't reach in time.
 - 2026-12-26 [SIM-334] Sim tool: the bounty hunter sim can list every fight it won and lost, by foe.
 - 2026-12-25 [GFX-512] The marsh's pools keep their dark rim under the autumn mist; the ridge and marsh family homes checked in winter.
 - 2026-12-25 [C-569] Six seasonal stories for married players, one in each region.
