@@ -279,7 +279,7 @@ static func roof_kind(kind: String) -> bool:
 ## GFX-270, WU-655, GFX-276: snow on a roof: every separate roof run in a column (so each tier of a tiered hall) gets a solid
 ## cap, 3 px under a run of 8+ rows and 2 px under a shorter one, the pixels white ("n") and, under a 3 px cap, a pale-blue
 ## underside ("b") on every 3rd column of its last row; a few drip pixels sit on the eaves. A gold ridge ("g") lying on the roof top counts as roof.
-static func snow_roof(c: Array) -> void:
+static func snow_roof(c: Array, extra: int = 0) -> void:
 	var w: int = c[0].size()
 	var h: int = c.size()
 	for x in w:
@@ -291,7 +291,7 @@ static func snow_roof(c: Array) -> void:
 			var y1 := y
 			while y1 + 1 < h and _roof_cell(c, x, y1 + 1):
 				y1 += 1
-			var depth := 3 if y1 - y + 1 >= 8 else 2
+			var depth := (3 if y1 - y + 1 >= 8 else 2) + extra
 			for i in depth:
 				if y + i <= y1:
 					c[y + i][x] = "b" if (depth == 3 and i == 2 and x % 3 == 0) else "n"
@@ -318,7 +318,7 @@ static func winter_crown(c: Color) -> Color:
 ## pixel. Gather beds: living greens (v, r, h) become dormant brown stubs ("t", "e") with snow pixels ("n").
 static func winterize(kind: String, c: Array) -> void:
 	if roof_kind(kind):
-		snow_roof(c)
+		snow_roof(c, 2 if kind == "family_home" else 0)  # GFX-516: the Family Home's cap reads at player zoom
 		return
 	if kind.begins_with("explore_woods"):
 		return  # GFX-189: the winter grove is its own template (_winter_woods)

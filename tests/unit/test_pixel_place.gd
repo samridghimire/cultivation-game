@@ -521,3 +521,18 @@ func test_forge_look_and_tall_gate() -> void:  # GFX-490
 	var tex_a := PixelPlace.texture("travel", Vector2(40, 120), Color("5c4630"))
 	var tex_b := PixelPlace.texture("travel", Vector2(40, 60), Color("5c4630"))
 	assert_true(tex_a.get_height() > tex_b.get_height(), "a 120 px gate draws taller than a 60 px one")
+
+
+## GFX-516: the Family Home's winter roof cap is 2 px thicker than a hall roof (3 + 2 where the roof run is tall) so it reads against the snow at player zoom.
+func test_family_home_winter_cap_is_thicker() -> void:
+	var plain: Array[String] = PixelPlace.rows("family_home", true, false, false, "thatch", true)
+	var shop: Array[String] = PixelPlace.rows("workshop", true, false, false, "thatch", true)
+	var col := 29
+	var run := 0
+	for y in plain.size():
+		if plain[y][col] == "n":
+			run += 1
+		elif run > 0:
+			break
+	assert_true(run >= 4, "family home cap at the ridge is thicker than the old 3 px (got %d)" % run)
+	assert_true(shop.size() > 0)
