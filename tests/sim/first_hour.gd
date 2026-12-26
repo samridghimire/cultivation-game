@@ -813,6 +813,9 @@ static func _curious_month(gs: Node, c: CharacterData, done: Dictionary, today: 
 		_body_art_month(gs, c, today)
 	if shop_armor:
 		_shop_for_armor(gs, c)
+	# SIM-339: the first day armor is worn, however it got there (this smithy trip, the Prepare line, the best-buy card).
+	if armor_log["day"] < 0 and c.alive and String(c.equipment.get("armor", "")) != "":
+		armor_log["day"] = gs.get_node("/root/GameClock").total_days
 	var region: Dictionary = gs.data.regions.get(gs.current_region, {})
 	for place: Dictionary in region.get("places", []):
 		var ctx := String(place.get("deed_context", ""))

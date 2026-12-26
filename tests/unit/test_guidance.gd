@@ -10945,3 +10945,10 @@ func test_foundation_abode_goal_names_the_seat() -> void:
 	var done := Guidance.foundation_goals(c, data(), {}, null, 1.0, "qingshi_village")[3]
 	assert_true(done["done"])
 	assert_eq(done["text"], "Claim a cave abode")
+
+
+## SIM-339: a first-stage Qi Refining fighter with the stones is told about armor too (it used to wait for stage 3).
+func test_armor_hint_shown_from_the_first_stage() -> void:
+	var c := _armor_hint_fighter()
+	c.stage = 1
+	assert_true(Guidance.armor_hint(c, data(), "myriad_peaks_ridge").begins_with("Armor keeps you standing"))

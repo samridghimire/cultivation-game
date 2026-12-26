@@ -48,7 +48,7 @@ const HEADLINE_CHARS := 120  ## The HUD shows this many characters of a hint (HU
 const MORTAL_CRAFTER_NUDGE_DAY := 30
 const NEAREST_HOPS := 2  # GUIDE-072: how many routes away a hint may send the player
 const THIN_DEFENCE_REALM := 2  # GUIDE-065: Foundation Establishment, where foes first outclass a bare-handed fighter
-const ARMOR_HINT_MIN_STAGE := 3  # GUIDE-069: Qi Refining stage from which an unarmored fighter is nudged to buy armor
+const ARMOR_HINT_MIN_STAGE := 1  # GUIDE-069: Qi Refining stage from which an unarmored fighter (SIM-339: 1, was 3; first armor at day 89 not 329) is nudged to buy armor
 const IDLE_CULTIVATION_DAYS := 30  # GUIDE-057: days without cultivating before a Qi Refining crafter is nudged
 
 
