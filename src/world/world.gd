@@ -3848,14 +3848,57 @@ func _draw_clouds(r: Rect2) -> void:
 
 ## GFX-517: a yard prop: its `prop_<id>` sprite scaled into the rect (a brown box when the key is missing), a snow cap in Winter.
 func _draw_prop(lm: Dictionary, r: Rect2) -> void:
-	var tex := Sprites.texture("prop_" + str(lm.get("prop", "")))
-	if tex != null:
+	var pid := str(lm.get("prop", ""))
+	var tex := Sprites.texture("prop_" + pid)
+	if tex == null and Scenery.GENERATED_PROP_IDS.has(pid):  # GFX-525: drawn racks, posts and a drum (no pack tile fits)
+		_draw_generated_prop(pid, r)
+	elif tex != null:
 		draw_texture_rect(tex, r, false)
 	else:
 		draw_rect(r.grow(-3.0), Color("8a6a44"))
 		draw_rect(r.grow(-3.0), Color("4a3524"), false, 2.0)
 	if _season == "Winter":
 		draw_rect(Rect2(r.position.x + 3.0, r.position.y + 1.0, r.size.x - 6.0, maxf(3.0, r.size.y * 0.16)), Color(0.95, 0.97, 1.0, 0.92))
+
+
+## GFX-525: muted brown-wood props drawn in code: a fish-drying rack with hung fish, a weapon rack, a practice post, a drum.
+func _draw_generated_prop(pid: String, r: Rect2) -> void:
+	var wood := Color("5e422a")
+	var dark := Color("3a2819")
+	var light := Color("7a5c3e")
+	var c := r.get_center()
+	match pid:
+		"drying_rack":
+			draw_rect(Rect2(r.position.x + 3.0, r.position.y + 4.0, 3.0, r.size.y - 6.0), wood)
+			draw_rect(Rect2(r.end.x - 6.0, r.position.y + 4.0, 3.0, r.size.y - 6.0), wood)
+			draw_rect(Rect2(r.position.x + 1.0, r.position.y + 5.0, r.size.x - 2.0, 3.0), light)
+			var n := maxi(3, int(r.size.x / 12.0))
+			for i in n:
+				var fx := r.position.x + 9.0 + float(i) * (r.size.x - 18.0) / float(n)
+				draw_line(Vector2(fx, r.position.y + 8.0), Vector2(fx, r.position.y + 12.0), dark, 1.0)
+				draw_rect(Rect2(fx - 2.0, r.position.y + 12.0, 4.0, 11.0), Color("9a9a8c") if i % 2 == 0 else Color("7d8478"))
+		"weapon_rack":
+			draw_rect(Rect2(c.x - 14.0, r.end.y - 5.0, 28.0, 3.0), dark)
+			draw_rect(Rect2(c.x - 14.0, r.position.y + 6.0, 3.0, r.size.y - 10.0), wood)
+			draw_rect(Rect2(c.x + 11.0, r.position.y + 6.0, 3.0, r.size.y - 10.0), wood)
+			draw_rect(Rect2(c.x - 14.0, r.position.y + 12.0, 28.0, 2.0), light)
+			for i in 3:
+				var wx := c.x - 8.0 + float(i) * 8.0
+				draw_line(Vector2(wx, r.end.y - 6.0), Vector2(wx + 2.0, r.position.y + 2.0), Color("8a8f94"), 2.0)
+				draw_rect(Rect2(wx - 1.0, r.end.y - 11.0, 4.0, 2.0), dark)
+		"practice_post":
+			draw_rect(Rect2(c.x - 9.0, r.end.y - 4.0, 18.0, 3.0), dark)
+			draw_rect(Rect2(c.x - 4.0, r.position.y + 3.0, 8.0, r.size.y - 6.0), wood)
+			draw_rect(Rect2(c.x - 4.0, r.position.y + 3.0, 3.0, r.size.y - 6.0), light)
+			draw_rect(Rect2(c.x - 4.0, c.y - 3.0, 8.0, 3.0), Color("a89a78"))
+			draw_rect(Rect2(c.x - 4.0, c.y + 4.0, 8.0, 3.0), Color("a89a78"))
+		"drum":
+			draw_rect(Rect2(c.x - 11.0, r.position.y + 7.0, 22.0, r.size.y - 12.0), Color("7a3a2c"))
+			draw_rect(Rect2(c.x - 11.0, r.position.y + 7.0, 22.0, 3.0), Color("c9b27c"))
+			draw_rect(Rect2(c.x - 11.0, r.end.y - 8.0, 22.0, 3.0), Color("c9b27c"))
+			draw_rect(Rect2(c.x - 11.0, r.position.y + 7.0, 22.0, r.size.y - 12.0), dark, false, 1.0)
+			draw_rect(Rect2(c.x - 12.0, r.end.y - 5.0, 4.0, 4.0), wood)
+			draw_rect(Rect2(c.x + 8.0, r.end.y - 5.0, 4.0, 4.0), wood)
 
 
 ## GFX-518: the rect of every pond landmark; name plates keep off the water.

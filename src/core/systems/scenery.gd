@@ -60,7 +60,9 @@ const PATH_CLEARANCE := 12.0
 ## map.landmarks kinds (GFX-008, GFX-012); the solid ones block the player, the rest can be walked over.
 const LANDMARK_KINDS: PackedStringArray = ["house", "field", "pond", "fence", "well", "wall", "cliff", "stream", "lantern", "pine", "stall", "jetty", "steps", "clouds", "terrace", "prop"]
 ## GFX-517: landmark `prop` ids (sprites.json `prop_<id>`): small yard scenery that never blocks walking.
-const PROP_IDS: PackedStringArray = ["barrel", "barrel_open", "crate", "crate_strapped", "hay_sack", "veg_tub", "flower_tub", "jar"]
+const PROP_IDS: PackedStringArray = ["barrel", "barrel_open", "crate", "crate_strapped", "hay_sack", "veg_tub", "flower_tub", "jar", "drying_rack", "weapon_rack", "practice_post", "drum"]
+## GFX-525: prop ids with no pack tile; world.gd draws them in code.
+const GENERATED_PROP_IDS: PackedStringArray = ["drying_rack", "weapon_rack", "practice_post", "drum"]
 ## GFX-500: landmark `house_variant` 0..2 picks the pack house look (0 orange, 1 sand, 2 red tile); absent = by a hash of pos.
 const HOUSE_VARIANTS := 3
 ## GFX-502: abode `look` values (regions.json abodes); absent = the pack hut.

@@ -1743,3 +1743,17 @@ func test_market_marsh_peak_props_are_placed_clear() -> void:
 				if not (lm["kind"] in ["prop", "terrace", "steps", "clouds", "pine", "lantern"]):
 					var lsz := Vector2(lm["size"][0], lm["size"][1])
 					assert_false(r.intersects(Rect2(Vector2(lm["pos"][0], lm["pos"][1]) - lsz / 2.0, lsz)), "%s: prop %s on landmark %s" % [rid, r, lm["kind"]])
+
+
+## GFX-525: fish-drying racks stand in the marsh, weapon racks, posts and a drum on Azure Peak's training yard (drawn in code, no pack tile).
+func test_generated_props_marsh_racks_and_training_yard() -> void:
+	var count := func(rid: String, ids: Array) -> int:
+		var n := 0
+		for lm: Dictionary in data().regions[rid]["map"]["landmarks"]:
+			if lm["kind"] == "prop" and lm["prop"] in ids:
+				n += 1
+		return n
+	assert_true(int(count.call("withered_bone_marsh", ["drying_rack"])) >= 2, "marsh drying racks")
+	assert_true(int(count.call("azure_peak", ["weapon_rack", "practice_post", "drum"])) >= 4, "azure training props")
+	for id in ["drying_rack", "weapon_rack", "practice_post", "drum"]:
+		assert_true(Scenery.PROP_IDS.has(id) and Scenery.GENERATED_PROP_IDS.has(id), id)
