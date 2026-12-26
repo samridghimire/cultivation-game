@@ -45,3 +45,18 @@ func test_rolls_in_season_for_mortals() -> void:
 			seen[String(en["encounter"]["id"])] = season
 	for id: String in IDS:
 		assert_true(seen.has(id), "%s rolls" % id)
+
+
+func test_kind_choices_warm_named_villagers() -> void:
+	for id: String in IDS:
+		var warm := 0
+		for ch: Dictionary in data().encounters[id]["choices"]:
+			var fv: Dictionary = ch["effects"].get("npc_favor", {})
+			for npc_id: String in fv:
+				var def: Dictionary = data().npcs.get(npc_id, {})
+				assert_eq(String(def.get("region", "")), "qingshi_village", "%s: %s lives in Qingshi" % [id, npc_id])
+				var v := int(fv[npc_id])
+				assert_true(v != 0 and v >= -4 and v <= 6, "%s: %s favor %d in range" % [id, npc_id, v])
+				if v > 0:
+					warm += 1
+		assert_true(warm >= 1, "%s warms someone" % id)
