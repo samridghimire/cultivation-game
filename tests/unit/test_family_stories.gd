@@ -127,3 +127,21 @@ func test_marriage_seasons() -> void:
 	for id: String in data().encounters:
 		if id.begins_with("marriage_"):
 			assert_true(ids.has(id), "%s is listed" % id)
+
+
+func test_warm_stories_favor_in_range() -> void:
+	## C-568: spouse_favor / child_favor only on married_only / parent_only stories, in +2..+5 on warm outcomes.
+	var changed: int = 0
+	for id: String in data().encounters:
+		var e: Dictionary = data().encounters[id]
+		for ch: Dictionary in e.get("choices", []):
+			var fx: Dictionary = ch.get("effects", {})
+			if fx.has("spouse_favor"):
+				changed += 1
+				assert_true(e.get("married_only", false), "%s spouse_favor needs married_only" % id)
+				assert_true(int(fx["spouse_favor"]) >= 2 and int(fx["spouse_favor"]) <= 5, "%s spouse_favor in range" % id)
+			if fx.has("child_favor"):
+				changed += 1
+				assert_true(e.get("parent_only", false), "%s child_favor needs parent_only" % id)
+				assert_true(int(fx["child_favor"]) >= 2 and int(fx["child_favor"]) <= 5, "%s child_favor in range" % id)
+	assert_true(changed >= 14, "warm outcomes carry favor (%d)" % changed)
