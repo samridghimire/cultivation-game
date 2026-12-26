@@ -1096,8 +1096,8 @@ func _build_guide_panel() -> void:
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	box.add_child(UIStyle.label("Next steps", 12, Color(0.55, 0.57, 0.63)))
-	_goal = UIStyle.label("", 14, Color(0.62, 0.64, 0.7))
+	box.add_child(UIStyle.label("Next steps", 12, Color(0.70, 0.72, 0.78)))
+	_goal = UIStyle.label("", 14, Color(0.76, 0.78, 0.84))
 	_goal.custom_minimum_size = Vector2(GOAL_W, 0)
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # WU-236: "Goal: Reach Tribulation Transcendence Middle" wraps
 	box.add_child(_goal)
