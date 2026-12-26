@@ -3026,6 +3026,9 @@ static func _is_pair(v: Variant) -> bool:
 ## `blossoms` and `leaves` (fallen) pixel counts. `kind` is a tree_kinds kind: only "round" blossoms (and only when
 ## `blossoms_ok`), pine and bamboo stay green, willow yellows in autumn and bares in winter, dead is always bare.
 ## Pure: the same (season, seed, base, kind) always gives the same look.
+const SPRING_NEEDLE := Color("6fb35a")  ## GFX-522: Spring new growth on pines, bamboo and firs
+
+
 static func tree_look(season: String, seed_value: int, base: Color = Color("2e5a2a"), kind: String = "round", blossoms_ok: bool = true, lush_dead: bool = false) -> Dictionary:
 	var h := absi(seed_value * 2654435761) % 1000
 	match kind:
@@ -3036,7 +3039,7 @@ static func tree_look(season: String, seed_value: int, base: Color = Color("2e5a
 				return {"canopy": Color("b8802e"), "bare": true, "snow": false, "blossoms": 0, "leaves": 0}  # GFX-311
 			return {"canopy": Color("8a7f6a"), "bare": true, "snow": season == "Winter", "blossoms": 0, "leaves": 0}
 		"pine", "bamboo", "fir":
-			var evergreen := base.lightened(0.12) if season == "Spring" else base
+			var evergreen := base.lerp(SPRING_NEEDLE, 0.4).lightened(0.1) if season == "Spring" else base  # GFX-522: new growth reads fresher than summer
 			return {"canopy": evergreen, "bare": false, "snow": season == "Winter", "blossoms": 0, "leaves": 0}
 		"willow":
 			match season:
