@@ -3382,6 +3382,42 @@ func send_child_to_sect(child_id: String, sect_id: String) -> void:
 	_pass_time(result["days"])
 
 
+## SIM-342: arrange a match between one of your grown children and a candidate.
+func arrange_child_match(child_id: String, npc_id: String) -> void:
+	EventBus.topic = "family"
+	if not _can_act():
+		return
+	var child: CharacterData = npcs.get(child_id)
+	var candidate: CharacterData = npcs.get(npc_id)
+	var result := Family.arrange_child_match(player, child, candidate, int(npc_favor.get(child_id, 0)), player.item_count("spirit_stone"), npcs, data)
+	if not result["ok"]:
+		EventBus.post(result["reason"], "info")
+		EventBus.player_changed.emit()
+		return
+	player.add_item("spirit_stone", -int(result["stones"]))
+	if not npc_favor.has(npc_id):
+		npc_favor[npc_id] = 10
+	var line := "%s and %s are wed. The betrothal gift cost %d spirit stones." % [child.name, candidate.name, int(result["stones"])]
+	EventBus.post(line, "family")
+	Children.note_milestone(world_flags, "%s married %s." % [child.name, candidate.name], GameClock.total_days)
+	EventBus.player_changed.emit()
+	_pass_time(int(result["days"]))
+
+
+## SIM-342: "Your grandchild X is born to A and B." for a birth in the player's line; "" if not a grandchild.
+func _grandchild_line(mother: CharacterData, baby: CharacterData) -> String:
+	if baby == null:
+		return ""
+	var father: CharacterData = npcs.get(String(mother.pregnancy.get("partner", "")))
+	var other := ""
+	for sid in baby.parents:
+		if sid != mother.id and npcs.has(sid):
+			other = (npcs[sid] as CharacterData).name
+	if other == "":
+		return "Your grandchild %s is born to %s." % [baby.name, mother.name]
+	return "Your grandchild %s is born to %s and %s." % [baby.name, mother.name, other]
+
+
 ## Call one of the player's children home from their sect. Takes no time.
 func recall_child_from_sect(child_id: String) -> void:
 	EventBus.topic = "family"
@@ -6113,7 +6149,17 @@ func _on_days_advanced(days: int) -> void:
 	for milestone in Children.milestone_lines(player, npcs, data, days, world_flags, GameClock.total_days - days):  # SIM-331: the children are aged by Npcs.simulate below
 		EventBus.post(String(milestone["text"]), "family")
 		Children.note_milestone(world_flags, String(milestone["text"]), int(milestone["day"]))
-	for event in Npcs.simulate(npcs, data, days, rng, reserved, world_flags, FriendAid.hold_ids(npcs, data, npc_favor, world_flags, GameClock.total_days)):
+	var line_ids := {}  # SIM-342: the player's descendants, exempt from the population cap
+	for descendant_id in Children.descendants(player, npcs):
+		line_ids[descendant_id] = true
+	for event in Npcs.simulate(npcs, data, days, rng, reserved, world_flags, FriendAid.hold_ids(npcs, data, npc_favor, world_flags, GameClock.total_days), line_ids):
+		var grand: CharacterData = npcs.get(String(event.get("child_id", ""))) if String(event.get("kind", "")) == "birth" else null
+		if grand != null and not player.children.has(grand.id) and (grand.parents.any(func(pid: String) -> bool: return line_ids.has(pid))):
+			var line := _grandchild_line(npcs[String(event["npc_id"])], grand)
+			if line != "":
+				EventBus.post(line, "family")
+				Children.note_milestone(world_flags, line, GameClock.total_days)
+				continue
 		if String(event.get("kind", "")) == "aid_thanks":  # FOLK-056
 			FriendAid.queue_thanks(player, data, npcs[String(event["npc_id"])], String(event.get("aid_item", "")), rng, GameClock.total_days)
 			continue

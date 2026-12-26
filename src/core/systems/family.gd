@@ -514,6 +514,83 @@ static func breakthrough_news(c: CharacterData, data: GameData, npcs: Dictionary
 	return raised
 
 
+## SIM-342: data/family.json "child_match" (empty when matches are not arranged).
+static func child_match_rules(data: GameData) -> Dictionary:
+	return data.family.get("child_match", {})
+
+
+## Why `child` (one of `parent`'s children) cannot be matched with `candidate` ("" if they can).
+## `stones` < 0 skips the gift check (used for the candidate list).
+static func check_child_match(parent: CharacterData, child: CharacterData, candidate: CharacterData, favor: int, stones: int, people: Dictionary, data: GameData) -> String:
+	var rules := child_match_rules(data)
+	if rules.is_empty():
+		return "Matches are not arranged in this world."
+	if child == null or not parent.children.has(child.id):
+		return "Only your own children."
+	if not child.alive:
+		return "%s is no longer living." % child.name
+	var adult := int(data.family.get("coming_of_age", 16))
+	if child.age_years() < adult:
+		return "%s is too young to marry (%d)." % [child.name, child.age_years()]
+	if not living_spouses(child, people).is_empty():
+		return "%s is already married." % child.name
+	if favor < int(rules.get("min_child_favor", 0)):
+		return "%s will not hear of a match from you." % child.name
+	return _check_match_candidate(child, candidate, people, data, stones, int(rules.get("gift_stones", 0)))
+
+
+static func _check_match_candidate(child: CharacterData, candidate: CharacterData, people: Dictionary, data: GameData, stones: int, gift: int) -> String:
+	if candidate == null or not Npcs.is_eligible(candidate, data):
+		return "%s cannot marry." % (candidate.name if candidate != null else "They")
+	if not (gender_rules(data, child.gender).get("partner_genders", []) as Array).has(candidate.gender):
+		return "%s is not a match for %s." % [candidate.name, child.name]
+	if NpcFamilies.are_related(child, candidate) or is_close_kin(child, candidate, people):
+		return "%s is kin to %s." % [candidate.name, child.name]
+	var region := Npcs.region_of(child, data)
+	if Npcs.region_of(candidate, data) != region:
+		var home := Sects.home_region(data, String(child.sect.get("id", ""))) if not child.is_rogue() else ""
+		if home == "" or Npcs.region_of(candidate, data) != home:
+			return "%s lives too far from %s." % [candidate.name, child.name]
+	if stones >= 0 and stones < gift:
+		return "The betrothal gift costs %d spirit stones." % gift
+	return ""
+
+
+## Eligible match candidates for `child`, best first (realm, roots, name, id), at most max_candidates.
+static func child_match_candidates(parent: CharacterData, child: CharacterData, people: Dictionary, data: GameData) -> Array[String]:
+	var out: Array[String] = []
+	var rules := child_match_rules(data)
+	if rules.is_empty() or child == null or not parent.children.has(child.id):
+		return out
+	var found: Array[CharacterData] = []
+	for c: CharacterData in people.values():
+		if _check_match_candidate(child, c, people, data, -1, 0) == "":
+			found.append(c)
+	found.sort_custom(func(a: CharacterData, b: CharacterData) -> bool:
+		if a.realm_index != b.realm_index:
+			return a.realm_index > b.realm_index
+		var ra := SpiritualRoots.cultivation_multiplier(a.spiritual_roots, data)
+		var rb := SpiritualRoots.cultivation_multiplier(b.spiritual_roots, data)
+		if ra != rb:
+			return ra > rb
+		if a.name != b.name:
+			return a.name < b.name
+		return a.id < b.id)
+	for c in found.slice(0, int(rules.get("max_candidates", 5))):
+		out.append(c.id)
+	return out
+
+
+## Marries `child` and `candidate`. Returns {ok, reason, days, stones}.
+static func arrange_child_match(parent: CharacterData, child: CharacterData, candidate: CharacterData, favor: int, stones: int, people: Dictionary, data: GameData) -> Dictionary:
+	var reason := check_child_match(parent, child, candidate, favor, stones, people, data)
+	if reason != "":
+		return {"ok": false, "reason": reason, "days": 0, "stones": 0}
+	marry(child, candidate, NpcFamilies.marriage_rank(child, candidate, data))
+	var rules := child_match_rules(data)
+	return {"ok": true, "reason": "", "days": int(rules.get("days", 1)), "stones": int(rules.get("gift_stones", 0))}
+
+
 ## Load errors for data/family.json.
 static func validate(data: GameData) -> PackedStringArray:
 	var errors: PackedStringArray = []
@@ -561,6 +638,16 @@ static func validate(data: GameData) -> PackedStringArray:
 			errors.append("family.json acquaintance gift_dislike_favor must be <= 0")
 		if int(acq.get("taste_hint_favor", 20)) < 0 or int(acq.get("taste_hint_favor", 20)) > 100:
 			errors.append("family.json acquaintance taste_hint_favor must be 0..100")
+	var match_rules: Dictionary = data.family.get("child_match", {})
+	if not match_rules.is_empty():
+		if int(match_rules.get("gift_stones", -1)) < 0:
+			errors.append("family.json child_match.gift_stones must be an int >= 0")
+		if int(match_rules.get("days", 0)) < 1:
+			errors.append("family.json child_match.days must be an int >= 1")
+		if int(match_rules.get("min_child_favor", 0)) < -100 or int(match_rules.get("min_child_favor", 0)) > 100:
+			errors.append("family.json child_match.min_child_favor must be within -100..100")
+		if int(match_rules.get("max_candidates", 0)) < 1 or int(match_rules.get("max_candidates", 0)) > 10:
+			errors.append("family.json child_match.max_candidates must be within 1..10")
 	var tags_used: Dictionary = {}
 	for item: Dictionary in data.items.values():
 		for tag in item.get("tags", []):

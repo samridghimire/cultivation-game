@@ -272,7 +272,7 @@ static func ensure_all(npcs: Dictionary, data: GameData, rng: RandomNumberGenera
 ## Lives `days` for every NPC, then their family life (NpcFamilies: marriages,
 ## children; NPCs in `reserved` never marry off-screen). Returns notable events
 ## as [{npc_id, text, category}] (family events also carry a "kind").
-static func simulate(npcs: Dictionary, data: GameData, days: int, rng: RandomNumberGenerator, reserved: Dictionary = {}, flags: Dictionary = {}, holds: Dictionary = {}) -> Array[Dictionary]:
+static func simulate(npcs: Dictionary, data: GameData, days: int, rng: RandomNumberGenerator, reserved: Dictionary = {}, flags: Dictionary = {}, holds: Dictionary = {}, family_of_player: Dictionary = {}) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	# One base draw per call, then a stream per NPC (hash of base + id), so
 	# adding an NPC to the data does not shift anyone else's dice.
@@ -289,7 +289,7 @@ static func simulate(npcs: Dictionary, data: GameData, days: int, rng: RandomNum
 			var step := mini(remaining, STEP_DAYS)
 			remaining -= step
 			_live(c, data, step, npc_rng, events, flags, holds)
-	events.append_array(NpcFamilies.simulate(npcs, data, days, rng, reserved))
+	events.append_array(NpcFamilies.simulate(npcs, data, days, rng, reserved, family_of_player))
 	return events
 
 

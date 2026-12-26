@@ -56,7 +56,7 @@ static func marriage_rank(a: CharacterData, b: CharacterData, data: GameData) ->
 ## Lives `days` of family life for every NPC, a month at a time. NPCs in
 ## `reserved` (id -> anything) never marry off-screen. Returns events as
 ## [{npc_id, text, category, kind}] with kind "marriage" or "birth".
-static func simulate(npcs: Dictionary, data: GameData, days: int, rng: RandomNumberGenerator, reserved: Dictionary = {}) -> Array[Dictionary]:
+static func simulate(npcs: Dictionary, data: GameData, days: int, rng: RandomNumberGenerator, reserved: Dictionary = {}, family_of_player: Dictionary = {}) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	if rules(data).is_empty():
 		return events
@@ -65,7 +65,7 @@ static func simulate(npcs: Dictionary, data: GameData, days: int, rng: RandomNum
 		var step := mini(remaining, Npcs.STEP_DAYS)
 		remaining -= step
 		_births(npcs, data, step, remaining, rng, events)
-		_conceptions(npcs, data, step, rng)
+		_conceptions(npcs, data, step, rng, family_of_player)
 		_marriages(npcs, data, step, rng, reserved, events)
 	return events
 
@@ -96,17 +96,27 @@ static func _marriages(npcs: Dictionary, data: GameData, days: int, rng: RandomN
 			events.append({"npc_id": a.id, "text": "%s and %s are married." % [a.name, b.name], "category": "info", "kind": "marriage", "other_id": b.id})
 
 
-static func _conceptions(npcs: Dictionary, data: GameData, days: int, rng: RandomNumberGenerator) -> void:
+static func _any_spouse_in(c: CharacterData, ids: Dictionary, npcs: Dictionary) -> bool:
+	for spouse_id in Family.living_spouses(c, npcs):
+		if ids.has(spouse_id):
+			return true
+	return false
+
+
+static func _conceptions(npcs: Dictionary, data: GameData, days: int, rng: RandomNumberGenerator, family_of_player: Dictionary = {}) -> void:
 	var r := rules(data)
 	var chance := float(r.get("attempt_chance_per_month", 0.0)) * days / Calendar.DAYS_PER_MONTH
-	if chance <= 0.0 or population(npcs) >= int(r.get("population_cap", 0)):
+	if chance <= 0.0:
 		return
+	var capped := population(npcs) >= int(r.get("population_cap", 0))
 	var carrier_gender := String(Children.rules(data).get("carrier_gender", ""))
 	for mother: CharacterData in npcs.values():
 		if not mother.alive or mother.gender != carrier_gender or Children.is_pregnant(mother):
 			continue
 		if mother.children.size() >= int(r.get("max_children", 0)):
 			continue
+		if capped and not (family_of_player.has(mother.id) or _any_spouse_in(mother, family_of_player, npcs)):
+			continue  # SIM-342: the cap never stops the player's descendants
 		for spouse_id in Family.living_spouses(mother, npcs):
 			var father: CharacterData = npcs.get(spouse_id)
 			if father == null or rng.randf() >= chance:
@@ -127,7 +137,7 @@ static func _births(npcs: Dictionary, data: GameData, days: int, left: int, rng:
 		var father: CharacterData = npcs[String(mother.pregnancy["partner"])]
 		var child := Children.give_birth(mother, father, npcs, data, rng, Npcs.region_of(mother, data))
 		child.age_days = left
-		events.append({"npc_id": mother.id, "text": "%s gives birth to %s." % [mother.name, child.name], "category": "info", "kind": "birth"})
+		events.append({"npc_id": mother.id, "text": "%s gives birth to %s." % [mother.name, child.name], "category": "info", "kind": "birth", "child_id": child.id})
 
 
 ## Load errors for data/family.json "npc_families" (optional block).
