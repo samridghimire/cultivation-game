@@ -6198,6 +6198,11 @@ func _on_days_advanced(days: int) -> void:
 	for letter in Children.sect_letters(player, npcs, data, world_flags, GameClock.total_days):  # SIM-340
 		EventBus.post(String(letter["text"]), "family")
 		Children.note_milestone(world_flags, String(letter["text"]), int(letter["day"]))
+	for help in Children.adult_help(player, npcs, data, rng, world_flags, GameClock.total_days, npc_favor, current_region):  # SIM-346
+		player.add_item("spirit_stone", int(help["stones"]))
+		if String(help["item"]) != "":
+			player.add_item(String(help["item"]), 1)
+		EventBus.post(String(help["text"]), "family")
 	Guidance.note_trial_prep(player, data, GameClock.total_days, world_flags)  # SECT-053
 	Guidance.note_contest_prep(player, data, GameClock.total_days, current_region, world_flags, npcs)  # GUIDE-358
 	_rival_news()

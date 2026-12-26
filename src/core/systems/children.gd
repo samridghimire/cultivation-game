@@ -243,6 +243,21 @@ static func validate(data: GameData) -> PackedStringArray:
 		for line in letters:
 			if not (line is String) or not String(line).contains("{child}"):
 				errors.append("family.json sect_child_letters lines must be strings with a {child} placeholder")
+	var help = data.family.get("adult_child_help", {})  # SIM-346
+	if not help.is_empty():
+		var st = help.get("stones", [])
+		if not (st is Array) or st.size() != 2 or int(st[0]) < 0 or int(st[1]) < int(st[0]):
+			errors.append("family.json adult_child_help stones must be [min, max] with 0 <= min <= max")
+		var chance := float(help.get("item_chance", 0))
+		if chance < 0.0 or chance > 1.0:
+			errors.append("family.json adult_child_help item_chance must be within 0..1")
+		var by_prof: Dictionary = help.get("items_by_profession", {})
+		for prof_id in by_prof:
+			if not data.professions.has(prof_id):
+				errors.append("family.json adult_child_help names unknown profession %s" % prof_id)
+			for item_id in by_prof[prof_id]:
+				if not data.items.has(item_id):
+					errors.append("family.json adult_child_help names unknown item %s" % item_id)
 	return errors
 
 
@@ -358,4 +373,61 @@ static func sect_letters(c: CharacterData, people: Dictionary, data: GameData, f
 		state["realm"] = kid.realm_index
 		flags["sect_letter_%s" % id] = state
 		out.append({"day": today, "text": text})
+	return out
+
+
+## SIM-346: the profession a grown child works at ("" if none): the assigned apprenticeship, else the one with most xp.
+static func work_profession(kid: CharacterData, data: GameData) -> String:
+	var assigned := String(kid.training.get("profession", ""))
+	if assigned != "" and data.professions.has(assigned):
+		return assigned
+	var best := ""
+	var best_xp := 0.0
+	for prof_id in kid.professions:
+		var xp := float(kid.professions[prof_id].get("xp", 0)) + float(kid.professions[prof_id].get("rank", 0)) * 1000.0
+		if data.professions.has(prof_id) and xp > best_xp:
+			best = prof_id
+			best_xp = xp
+	return best
+
+
+## SIM-346: once a month each grown own child who works a profession, is not in a sect, lives where the family home stands
+## (the region of a living spouse with a house; else `region`, the player's own) and holds favor >= 0 brings home
+## a few spirit stones, sometimes an item. Returns [{child_id, stones, item, text}] (not yet paid; the caller adds them) and
+## stamps the month in `flags`. `favor` is the player's npc_favor.
+static func adult_help(c: CharacterData, people: Dictionary, data: GameData, rng: RandomNumberGenerator, flags: Dictionary, today: int, favor: Dictionary = {}, region: String = "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rules: Dictionary = data.family.get("adult_child_help", {})
+	if rules.is_empty():
+		return out
+	var month := today / Calendar.DAYS_PER_MONTH
+	var homes: Array[String] = []
+	for sid in c.spouses:  # the family home stands where a living spouse lives
+		var spouse: CharacterData = people.get(sid)
+		var r := Npcs.region_of(spouse, data) if spouse != null and spouse.alive else ""
+		if r != "" and data.regions.get(r, {}).has("family_home") and not homes.has(r):
+			homes.append(r)
+	for id in c.children:
+		var kid: CharacterData = people.get(id)
+		if kid == null or not kid.alive or not kid.is_rogue() or kid.age_years() < int(data.family.get("coming_of_age", 16)):
+			continue
+		if int(favor.get(id, 0)) < 0 or int(flags.get("adult_help_%s" % id, -1)) >= month:
+			continue
+		var prof_id := work_profession(kid, data)
+		if prof_id == "":
+			continue
+		var kid_region := Npcs.region_of(kid, data)
+		if not (homes.has(kid_region) if not homes.is_empty() else kid_region == region):
+			continue
+		flags["adult_help_%s" % id] = month
+		var stones_range: Array = rules["stones"]
+		var stones := rng.randi_range(int(stones_range[0]), int(stones_range[1]))
+		var item := ""
+		var pool: Array = rules.get("items_by_profession", {}).get(prof_id, [])
+		if not pool.is_empty() and rng.randf() < float(rules.get("item_chance", 0)):
+			item = String(pool[rng.randi_range(0, pool.size() - 1)])
+		var text := "%s brings home %d spirit stones from the %s work" % [kid.name, stones, data.professions[prof_id].name.to_lower()]
+		if item != "":
+			text += ", and a %s" % data.items[item].name
+		out.append({"child_id": id, "stones": stones, "item": item, "text": text + "."})
 	return out
