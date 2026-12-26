@@ -8161,7 +8161,40 @@ static func _child_training_pick(c: CharacterData, data: GameData, people: Dicti
 				best = id
 		if best != "":
 			return {"child": child, "line": "%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [child.name, Training.assignment_name(data, best), Training.monthly_cost(data, best)]}
-	return _child_sect_pick(c, data, people)
+	var sect_pick := _child_sect_pick(c, data, people)
+	if not sect_pick.is_empty():
+		return sect_pick
+	return _child_match_pick(c, data, people)
+
+
+## SIM-344: the oldest living own child of age with no living spouse and match candidates: {child, line, cooldown}, or {}.
+const CHILD_MATCH_COOLDOWN := 90
+
+
+static func _child_match_pick(c: CharacterData, data: GameData, people: Dictionary) -> Dictionary:
+	var rules := Family.child_match_rules(data)
+	if rules.is_empty():
+		return {}
+	var best: CharacterData = null
+	var best_n := 0
+	for child_id in c.children:
+		var child: CharacterData = people.get(child_id)
+		if child == null or not child.alive or child.age_years() < int(data.family.get("coming_of_age", 16)):
+			continue
+		if not Family.living_spouses(child, people).is_empty() or (best != null and child.age_days <= best.age_days):
+			continue
+		var n := Family.child_match_candidates(c, child, people, data).size()
+		if n > 0:
+			best = child
+			best_n = n
+	if best == null:
+		return {}
+	var gift := int(rules.get("gift_stones", 0))
+	var where := Exploration.region_name(data, Npcs.region_of(best, data))
+	var line := "%s is of age and unmarried: arrange a match on the Family screen [F] (%d candidates in %s, gift %d stones)." % [best.name, best_n, where, gift]
+	if c.item_count("spirit_stone") < gift:
+		line = "%s is of age and unmarried: arrange a match on the Family screen [F] (%d candidates in %s) once you hold %d spirit stones." % [best.name, best_n, where, gift]
+	return {"child": best, "line": line, "cooldown": CHILD_MATCH_COOLDOWN}
 
 
 ## SIM-336: the oldest living rogue child a sect would take: {child, sect_id, line}, or {}. The player's own sect first,
@@ -8224,7 +8257,7 @@ static func note_child_hint(c: CharacterData, data: GameData, people: Dictionary
 	if pick.is_empty():
 		return
 	var key := child_hint_key((pick["child"] as CharacterData).id)
-	if not flags.has(key) or today - int(flags[key]) >= CHILD_HINT_COOLDOWN:
+	if not flags.has(key) or today - int(flags[key]) >= int(pick.get("cooldown", CHILD_HINT_COOLDOWN)):
 		flags[key] = today
 
 
