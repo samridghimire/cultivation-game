@@ -189,9 +189,10 @@ static func marriage_lines(person: CharacterData, people: Dictionary) -> PackedS
 	return out
 
 
-## WU-812: true for a living, unmarried own child of age (the "Arrange a match" button shows).
+## WU-812: true for a living, unmarried own child or grandchild of age (the "Arrange a match" button shows).
 static func can_offer_match(parent: CharacterData, person: CharacterData, data: GameData, people: Dictionary) -> bool:
-	return came_of_age(parent, person, data) and Family.living_spouses(person, people).is_empty()
+	var adult := person.alive and person.age_years() >= int(data.family.get("coming_of_age", 16))
+	return adult and Family.is_child_or_grandchild(parent, person.id, people) and Family.living_spouses(person, people).is_empty()  # SIM-349
 
 
 ## The figure look of a relative: a child figure under 16, grey hair when old, sect or plain robe.
@@ -351,24 +352,9 @@ func _show_details() -> void:
 			teach.name = "Teach"
 			_actions.add_child(teach)
 		_add_sect_actions(p, person, data)
-		if can_offer_match(p, person, data, GameState.npcs):
-			var cands := Family.child_match_candidates(p, person, GameState.npcs, data)
-			var reason := ""
-			if cands.is_empty():  # the rule reason (favor, rules) wins over the generic no-candidate line
-				reason = Family.check_child_match(p, person, null, int(GameState.npc_favor.get(person.id, 0)), -1, GameState.npcs, data)
-				if reason == "" or reason.ends_with("cannot marry."):
-					reason = "No suitable match lives near %s." % person.name
-			var match_b := UIStyle.button("Arrange a match", _show_match.bind(person.id))
-			match_b.name = "Match"
-			match_b.disabled = cands.is_empty()
-			match_b.tooltip_text = reason
-			_actions.add_child(match_b)
-			if match_b.disabled:
-				var dim := UIStyle.label(reason, 14, Color(0.6, 0.6, 0.6))
-				dim.name = "MatchReason"
-				_sect_actions.add_child(dim)
-		if _match_open:
-			_show_match(person.id)
+		_add_match_actions(p, person, data)
+	elif Family.grandparent_generation(p, person.id, GameState.npcs) == 2:
+		_add_match_actions(p, person, data)
 	var clan: ClanData = GameState.clan
 	if clan != null and clan.members.has(person.id):
 		var people := GameState.npcs.duplicate()
@@ -508,3 +494,25 @@ func _focus_selected() -> void:
 func _on_player_changed_rebuild() -> void:
 	if visible:
 		_rebuild()
+
+
+## SIM-349: the "Arrange a match" button (own child or grandchild of age, unmarried).
+func _add_match_actions(p: CharacterData, person: CharacterData, data: GameData) -> void:
+	if can_offer_match(p, person, data, GameState.npcs):
+		var cands := Family.child_match_candidates(p, person, GameState.npcs, data)
+		var reason := ""
+		if cands.is_empty():  # the rule reason (favor, rules) wins over the generic no-candidate line
+			reason = Family.check_child_match(p, person, null, int(GameState.npc_favor.get(person.id, 0)), -1, GameState.npcs, data)
+			if reason == "" or reason.ends_with("cannot marry."):
+				reason = "No suitable match lives near %s." % person.name
+		var match_b := UIStyle.button("Arrange a match", _show_match.bind(person.id))
+		match_b.name = "Match"
+		match_b.disabled = cands.is_empty()
+		match_b.tooltip_text = reason
+		_actions.add_child(match_b)
+		if match_b.disabled:
+			var dim := UIStyle.label(reason, 14, Color(0.6, 0.6, 0.6))
+			dim.name = "MatchReason"
+			_sect_actions.add_child(dim)
+	if _match_open:
+		_show_match(person.id)

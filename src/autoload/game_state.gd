@@ -3415,13 +3415,17 @@ func child_match_note(npc_id: String) -> String:
 func _grandchild_line(mother: CharacterData, baby: CharacterData) -> String:
 	if baby == null:
 		return ""
+	var kin := "Your grandchild"  # SIM-349: a baby of a grandchild's couple is a great-grandchild
+	for pid in baby.parents:
+		if Family.grandparent_generation(player, pid, npcs) == 2:
+			kin = "Your great-grandchild"
 	var other := ""
 	for sid in baby.parents:
 		if sid != mother.id and npcs.has(sid):
 			other = (npcs[sid] as CharacterData).name
 	if other == "":
-		return "Your grandchild %s is born to %s." % [baby.name, mother.name]
-	return "Your grandchild %s is born to %s and %s." % [baby.name, mother.name, other]
+		return "%s %s is born to %s." % [kin, baby.name, mother.name]
+	return "%s %s is born to %s and %s." % [kin, baby.name, mother.name, other]
 
 
 ## Call one of the player's children home from their sect. Takes no time.

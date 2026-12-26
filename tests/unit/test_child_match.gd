@@ -140,3 +140,72 @@ func test_game_state_arrange_and_grandchild() -> void:
 		if String(m["text"]).begins_with("Your grandchild %s is born" % grand.name):
 			found = true
 	assert_true(found, "grandchild message")
+
+
+## SIM-349: a grandchild can be matched; a great-nephew (child of a sibling's child) cannot.
+func _grand_setup(d: GameData) -> Array:
+	var s := _setup(d)
+	var p: CharacterData = s[0]
+	var kid: CharacterData = s[1]
+	var npcs: Dictionary = s[2]
+	var grand := Npcs.spawn(npcs, d, seeded_rng(30), {"age_years": 18, "region": "qingshi_village", "gender": "male"})
+	grand.parents = [kid.id]
+	kid.children.append(grand.id)
+	return [p, kid, npcs, grand]
+
+
+func test_grandchild_allowed_and_great_nephew_refused() -> void:
+	var d := data()
+	var s := _grand_setup(d)
+	var p: CharacterData = s[0]
+	var npcs: Dictionary = s[2]
+	var grand: CharacterData = s[3]
+	var girl := _cand(npcs, d)
+	assert_eq(Family.check_child_match(p, grand, girl, 0, 100, npcs, d), "")
+	assert_true(Family.child_match_candidates(p, grand, npcs, d).has(girl.id))
+	var r := Family.arrange_child_match(p, grand, girl, 0, 100, npcs, d)
+	assert_true(r["ok"])
+	assert_true(grand.spouses.has(girl.id))
+	# A stranger's child, and a great-grandchild, are refused.
+	var other := Npcs.spawn(npcs, d, seeded_rng(31), {"age_years": 18, "region": "qingshi_village", "gender": "male"})
+	assert_eq(Family.check_child_match(p, other, _cand(npcs, d), 0, 100, npcs, d), "Only your own children and grandchildren.")
+	var great := Npcs.spawn(npcs, d, seeded_rng(32), {"age_years": 18, "region": "qingshi_village", "gender": "male"})
+	great.parents = [grand.id]
+	grand.children.append(great.id)
+	assert_eq(Family.check_child_match(p, great, _cand(npcs, d), 0, 100, npcs, d), "Only your own children and grandchildren.")
+
+
+func test_hint_names_own_children_before_grandchildren() -> void:
+	var d := data()
+	var s := _grand_setup(d)
+	var p: CharacterData = s[0]
+	var kid: CharacterData = s[1]
+	var npcs: Dictionary = s[2]
+	var grand: CharacterData = s[3]
+	_cand(npcs, d)
+	_cand(npcs, d)
+	var pick := Guidance._child_match_pick(p, d, npcs)
+	assert_eq(pick["child"], kid)
+	assert_false(String(pick["line"]).contains("your grandchild"))
+	kid.spouses = ["wed"]
+	var spouse := _cand(npcs, d)
+	kid.spouses = [spouse.id]
+	pick = Guidance._child_match_pick(p, d, npcs)
+	assert_eq(pick["child"], grand)
+	assert_true(String(pick["line"]).begins_with("%s, your grandchild, is of age" % grand.name))
+
+
+func test_great_grandchild_birth_line() -> void:
+	var gs: Node = _root().get_node("GameState")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
+	gs.start_session(c)
+	var kid := Npcs.spawn(gs.npcs, gs.data, seeded_rng(5), {"age_years": 40, "region": gs.current_region, "gender": "male"})
+	var grand := Npcs.spawn(gs.npcs, gs.data, seeded_rng(6), {"age_years": 20, "region": gs.current_region, "gender": "female"})
+	var baby := Npcs.spawn(gs.npcs, gs.data, seeded_rng(7), {"age_years": 0, "region": gs.current_region, "gender": "male"})
+	c.children.append(kid.id)
+	kid.children.append(grand.id)
+	grand.children.append(baby.id)
+	baby.parents = [grand.id]
+	assert_true(String(gs._grandchild_line(grand, baby)).begins_with("Your great-grandchild %s is born" % baby.name))
+	baby.parents = [kid.id]
+	assert_true(String(gs._grandchild_line(kid, baby)).begins_with("Your grandchild %s is born" % baby.name))

@@ -519,14 +519,36 @@ static func child_match_rules(data: GameData) -> Dictionary:
 	return data.family.get("child_match", {})
 
 
-## Why `child` (one of `parent`'s children) cannot be matched with `candidate` ("" if they can).
+## SIM-349: whether `person_id` is one of `parent`'s children or a child of one of them.
+static func is_child_or_grandchild(parent: CharacterData, person_id: String, people: Dictionary) -> bool:
+	return grandparent_generation(parent, person_id, people) > 0
+
+
+## SIM-349: 1 for an own child, 2 for a grandchild, 3 for a great-grandchild (of the player's line), else 0.
+static func grandparent_generation(parent: CharacterData, person_id: String, people: Dictionary) -> int:
+	if parent.children.has(person_id):
+		return 1
+	for cid in parent.children:
+		var c: CharacterData = people.get(cid)
+		if c == null:
+			continue
+		if c.children.has(person_id):
+			return 2
+		for gid in c.children:
+			var g: CharacterData = people.get(gid)
+			if g != null and g.children.has(person_id):
+				return 3
+	return 0
+
+
+## Why `child` (one of `parent`'s children or grandchildren) cannot be matched with `candidate` ("" if they can).
 ## `stones` < 0 skips the gift check (used for the candidate list).
 static func check_child_match(parent: CharacterData, child: CharacterData, candidate: CharacterData, favor: int, stones: int, people: Dictionary, data: GameData, player_favor: Dictionary = {}) -> String:
 	var rules := child_match_rules(data)
 	if rules.is_empty():
 		return "Matches are not arranged in this world."
-	if child == null or not parent.children.has(child.id):
-		return "Only your own children."
+	if child == null or not _is_match_kin(parent, child.id, people):
+		return "Only your own children and grandchildren."
 	if not child.alive:
 		return "%s is no longer living." % child.name
 	var adult := int(data.family.get("coming_of_age", 16))
@@ -539,6 +561,11 @@ static func check_child_match(parent: CharacterData, child: CharacterData, candi
 	if candidate != null and _is_courted(candidate.id, player_favor, data):
 		return "You are courting %s yourself." % candidate.name
 	return _check_match_candidate(child, candidate, people, data, stones, int(rules.get("gift_stones", 0)))
+
+
+static func _is_match_kin(parent: CharacterData, id: String, people: Dictionary) -> bool:
+	var g := grandparent_generation(parent, id, people)
+	return g == 1 or g == 2
 
 
 static func _is_courted(id: String, player_favor: Dictionary, data: GameData) -> bool:
@@ -575,7 +602,7 @@ static func _check_match_candidate(child: CharacterData, candidate: CharacterDat
 static func child_match_candidates(parent: CharacterData, child: CharacterData, people: Dictionary, data: GameData, player_favor: Dictionary = {}, clans: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	var rules := child_match_rules(data)
-	if rules.is_empty() or child == null or not parent.children.has(child.id):
+	if rules.is_empty() or child == null or not _is_match_kin(parent, child.id, people):
 		return out
 	var found: Array[CharacterData] = []
 	for c: CharacterData in people.values():

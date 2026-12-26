@@ -8175,27 +8175,40 @@ static func _child_match_pick(c: CharacterData, data: GameData, people: Dictiona
 	var rules := Family.child_match_rules(data)
 	if rules.is_empty():
 		return {}
+	var gens: Array = [c.children.duplicate()]  # SIM-349: own children first, then grandchildren
+	var grand: Array[String] = []
+	for child_id in c.children:
+		var own: CharacterData = people.get(child_id)
+		if own != null:
+			grand.append_array(own.children)
+	gens.append(grand)
 	var best: CharacterData = null
 	var best_n := 0
-	for child_id in c.children:
-		var child: CharacterData = people.get(child_id)
-		if child == null or not child.alive or child.age_years() < int(data.family.get("coming_of_age", 16)):
-			continue
-		if not Family.living_spouses(child, people).is_empty() or (best != null and child.age_days <= best.age_days):
-			continue
-		if int(favor.get(child_id, 0)) < int(rules.get("min_child_favor", 0)):
-			continue
-		var n := Family.child_match_candidates(c, child, people, data, favor).size()
-		if n > 0:
-			best = child
-			best_n = n
+	var best_gen := 0
+	for gi in gens.size():
+		for child_id in gens[gi]:
+			var child: CharacterData = people.get(child_id)
+			if child == null or not child.alive or child.age_years() < int(data.family.get("coming_of_age", 16)):
+				continue
+			if not Family.living_spouses(child, people).is_empty() or (best != null and child.age_days <= best.age_days):
+				continue
+			if int(favor.get(child_id, 0)) < int(rules.get("min_child_favor", 0)):
+				continue
+			var n := Family.child_match_candidates(c, child, people, data, favor).size()
+			if n > 0:
+				best = child
+				best_n = n
+				best_gen = gi
+		if best != null:
+			break
 	if best == null:
 		return {}
 	var gift := int(rules.get("gift_stones", 0))
 	var where := Exploration.region_name(data, Npcs.region_of(best, data))
-	var line := "%s is of age and unmarried: arrange a match on the Family screen [F] (%d candidates in %s, gift %d stones)." % [best.name, best_n, where, gift]
+	var who := best.name if best_gen == 0 else "%s, your grandchild," % best.name
+	var line := "%s is of age and unmarried: arrange a match on the Family screen [F] (%d candidates in %s, gift %d stones)." % [who, best_n, where, gift]
 	if c.item_count("spirit_stone") < gift:
-		line = "%s is of age and unmarried: arrange a match on the Family screen [F] (%d candidates in %s) once you hold %d spirit stones." % [best.name, best_n, where, gift]
+		line = "%s is of age and unmarried: arrange a match on the Family screen [F] (%d candidates in %s) once you hold %d spirit stones." % [who, best_n, where, gift]
 	return {"child": best, "line": line, "cooldown": CHILD_MATCH_COOLDOWN}
 
 
