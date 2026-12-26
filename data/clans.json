@@ -36,7 +36,7 @@
     "acts": {"humiliate": -15, "rob": -30, "kill": -60},
     "kindness": {"gift": 2, "treat_npc": 8},
     "marriage": 30,
-    "alliance_gift": {"stones": [15, 40], "item_chance": 0.3, "items": ["qi_gathering_pill", "meridian_mending_pill"]},
+    "alliance_gift": {"stones": [15, 40], "item_chance": 0.3, "items": ["qi_gathering_pill", "meridian_mending_pill", "iron_essence", "cold_iron", "spirit_gathering_pill", "golden_bell_talisman", "talisman_paper"]},
     "standings": [
       {"min": -100, "name": "Blood feud", "favor_scale": 0.0, "grudge": 30},
       {"min": -59, "name": "Hostile", "favor_scale": 0.5},

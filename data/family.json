@@ -147,7 +147,7 @@
   "eligible_npcs": {"per_gender": 2, "age_min": 17, "age_max": 30, "proud_chance": 0.25, "bloodline_chance": 0.04, "realms_by_danger": [["mortal", "qi_refining"], ["qi_refining"], ["qi_refining", "foundation_establishment"], ["foundation_establishment"]]},
   "coming_of_age": 16,
   "child_match": {"gift_stones": 30, "days": 2, "min_child_favor": 0, "max_candidates": 5},
-  "sect_child_gift": {"min_rank": 2, "stones": [5, 12], "item_chance": 0.25, "items_by_sect": {"azure_cloud_sect": ["qi_gathering_pill"], "blood_lotus_sect": ["qi_gathering_pill"], "myriad_treasure_pavilion": ["golden_bell_talisman"]}},
+  "sect_child_gift": {"min_rank": 2, "stones": [5, 12], "item_chance": 0.25, "items_by_sect": {"azure_cloud_sect": ["swift_wind_talisman", "cloud_mist_qi_pill", "sword_oil"], "blood_lotus_sect": ["blood_demon_pill", "beast_marrow_pill", "beast_blood"], "myriad_treasure_pavilion": ["golden_bell_talisman", "cold_iron", "formation_jade"]}},
   "adult_child_help": {"stones": [3, 8], "item_chance": 0.3, "items_by_profession": {"alchemist": ["qi_gathering_pill"], "blacksmith": ["sword_oil"], "talisman_master": ["golden_bell_talisman"], "doctor": ["burn_salve"], "array_master": ["talisman_paper"], "beast_tamer": ["beast_blood"]}},
   "sect_child_letters": [
     "{child} asks after your health and promises to keep the sect's rules.",
