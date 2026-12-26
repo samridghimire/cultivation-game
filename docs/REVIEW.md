@@ -3,26 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 9d407764
+Last reviewed commit: 42fa36e4
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-25 (reviewer, 2nd run): reviewed 53a7d92a..71939094 (SIM-319, SIM-322, WU-802, SIM-321, GFX-507, GFX-506,
-  C-563, SIM-323, C-565, WU-803, SIM-324; [PLAN]/[REVIEW] skipped). Main green (6213 passed). No BACKLOG/CHANGELOG edits
-  by workers; no new binary assets (WU-802 only tints a sprites.json icon); no SAVE_VERSION change (SIM-322's
-  court_watch lives in world_flags, which already save; int() reads survive the JSON float round trip).
-  - Checked: SIM-324 threads GameState.folk_ok_callable() into the roll, explore_outlook, the explore-site count and the
-    world-map foes, so widowed counts match what can roll. SIM-323 folds the child clause into the dual line only when
-    childless, not pregnant and check_conception passes; the plain child line stays when dual cultivation is not
-    possible (per spec). SIM-322's stuck note only fires when today >= 0 and the favor sat unchanged 30 days. WU-803
-    adds hidden-plate stalls and MarketLife stall art as plate blockers. C-563/C-565 stories are once-only, region-bound,
-    gated (rogue_only / seasonal) and each has a met_-blocked rumor, with tests.
-  - Fixed: SIM-323's _family_hint dropped the child line whenever dual cultivation was possible, but the dual line that
-    carries the clause is only built when today >= 0; the skip now needs today >= 0 too, so a hints() call without a day
-    still offers the child line.
-  - Notes (not filed): SIM-322/323, C-563 and C-565 move hints-player sim numbers and did not run balance; QA-314 (still
-    todo) should refresh after them. SIM-324's Follow-up: Guidance.fresh_explore_hint still counts unmet stories without
-    folk_ok. Owed renders (GFX-506 ridge/marsh Winter, WU-802/803 views) not re-viewed by me; sim-only SIM-319/321 not re-run.
-  - Filed: nothing.
 - 2026-12-25 (reviewer, 3rd run): reviewed 71939094..bb7dfe77 (SIM-325, GFX-509, SIM-326, GFX-511, C-566, GFX-508,
   GFX-510, SIM-329, SIM-331, GFX-513, WU-804, SIM-327, C-567; [PLAN]/[REVIEW] skipped). Main green (6240 passed). No
   BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change (SIM-325/326/331 state lives in
@@ -90,4 +73,25 @@ Last reviewed commit: 9d407764
     design call if it matters. SIM-339/SIM-342 did not run tools/balance.sh --check (SIM-339 moves the armor hint to Qi
     Refining stage 1, which shifts first-year fight rows); the next baseline refresh should cover it. Renders
     (GFX-516/519/521) not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-26 (reviewer, 3rd run): reviewed 9d407764..42fa36e4 (SIM-346, C-574, GFX-522, SIM-345, WU-812, SIM-347,
+  SIM-348, WU-813, WU-811, SIM-349; [PLAN]/[REVIEW] skipped). Main green (6312 passed before my fix). No BACKLOG/CHANGELOG edits
+  by workers; no new binary assets; no SAVE_VERSION change (SIM-346's adult_help_<id> month stamp lives in world_flags).
+  - Checked: SIM-346 pays only rogue, of-age, non-negative-favor children with a profession, once per month (stamped),
+    and validates its family.json block. SIM-347 passes descendants to both sync_alliances calls, refuses courted
+    candidates in check_child_match and skips children below min_child_favor in the hint. C-574's eight forest
+    happenings are once-only, seasonal, fight-free, each with one rumour; favor ids are Qingshi villagers. WU-813's log
+    box hides only while empty; WU-811 only lifts two label colours. SIM-345/348 are sim-only (SIM-348 adds a baseline
+    section). SIM-349 widens check/candidates to grandchildren (generation 2 only) and names great-grandchild births.
+  - Fixed: WU-812 landed before SIM-347 and its Family screen called child_match_candidates / check_child_match
+    without npc_favor, so someone the player courts was still listed with an enabled Choose (GameState then refused
+    with "You are courting X yourself"). The screen now passes npc_favor and npc_clans (clan-friendly sort) and shows
+    GameState.child_match_note beside a candidate in a clan; test added. GFX-522 put SPRING_NEEDLE between
+    tree_look's doc comment and the function (the doc attached to the const); moved above it.
+  - Notes (not filed): SIM-348's Follow-up (the SIM-344 match line never shows because the sect/training lines come
+    first) is a real gap in the hint order; for the planner. SIM-346 pays the "else player's region" case only while
+    the player stands in the child's region that month. WU-813's cold-run exit 134 stays unexplained. SIM-349's
+    Family.is_child_or_grandchild also returns true for a great-grandchild (its doc says child or grandchild); its
+    one caller (can_offer_match) is only reached for generation 1-2, so nothing misbehaves yet. Renders (GFX-522,
+    WU-811/812/813) not re-viewed by me.
   - Filed: nothing.

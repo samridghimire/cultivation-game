@@ -341,3 +341,23 @@ func test_match_button_disabled_without_candidates() -> void:
 	assert_true(screen._sect_actions.get_node_or_null("MatchReason") != null)
 	screen.free()
 	gs.end_session()
+
+
+## [REVIEW] SIM-347 x WU-812: the screen's candidate list skips someone the player is courting.
+func test_match_list_skips_courted_candidates() -> void:
+	var gs: Node = _root().get_node("GameState")
+	gs.start_session(new_character())
+	var ids: Dictionary = preload("res://tests/sim/family_shot_setup.gd").setup(gs)
+	gs.player.add_item("spirit_stone", 500)
+	var grown: CharacterData = gs.npcs[ids["grown"]]
+	var all := Family.child_match_candidates(gs.player, grown, gs.npcs, gs.data)
+	assert_true(all.size() >= 1, "setup offers a candidate")
+	gs.npc_favor[all[0]] = 50  # the player courts the top candidate
+	var screen := FamilyScreen.new()
+	_root().add_child(screen)
+	screen.open()
+	screen._select(String(ids["grown"]))
+	screen._show_match(String(ids["grown"]))
+	assert_true(screen._sect_actions.get_node_or_null("Cand_" + String(all[0])) == null, "courted candidate not listed")
+	screen.free()
+	gs.end_session()

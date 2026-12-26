@@ -3022,13 +3022,13 @@ static func _is_pair(v: Variant) -> bool:
 	return v is Array and (v as Array).size() == 2 and (v as Array).all(func(n: Variant) -> bool: return n is float or n is int)
 
 
+const SPRING_NEEDLE := Color("6fb35a")  ## GFX-522: Spring new growth on pines, bamboo and firs
+
+
 ## How a tree looks in `season` (GFX-037, GFX-041): `canopy` colour, `bare` (no leaves), `snow` (white caps),
 ## `blossoms` and `leaves` (fallen) pixel counts. `kind` is a tree_kinds kind: only "round" blossoms (and only when
 ## `blossoms_ok`), pine and bamboo stay green, willow yellows in autumn and bares in winter, dead is always bare.
 ## Pure: the same (season, seed, base, kind) always gives the same look.
-const SPRING_NEEDLE := Color("6fb35a")  ## GFX-522: Spring new growth on pines, bamboo and firs
-
-
 static func tree_look(season: String, seed_value: int, base: Color = Color("2e5a2a"), kind: String = "round", blossoms_ok: bool = true, lush_dead: bool = false) -> Dictionary:
 	var h := absi(seed_value * 2654435761) % 1000
 	match kind:

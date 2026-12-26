@@ -4019,3 +4019,20 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     widowed player. C-564 moves hints-player sim numbers a little (its Follow-up says so); the next baseline refresh
     covers it. GFX/WU renders not re-viewed by me; sim-only changes (SIM-316/317/318, QA-295) not re-run.
   - Filed: nothing.
+- 2026-12-25 (reviewer, 2nd run): reviewed 53a7d92a..71939094 (SIM-319, SIM-322, WU-802, SIM-321, GFX-507, GFX-506,
+  C-563, SIM-323, C-565, WU-803, SIM-324; [PLAN]/[REVIEW] skipped). Main green (6213 passed). No BACKLOG/CHANGELOG edits
+  by workers; no new binary assets (WU-802 only tints a sprites.json icon); no SAVE_VERSION change (SIM-322's
+  court_watch lives in world_flags, which already save; int() reads survive the JSON float round trip).
+  - Checked: SIM-324 threads GameState.folk_ok_callable() into the roll, explore_outlook, the explore-site count and the
+    world-map foes, so widowed counts match what can roll. SIM-323 folds the child clause into the dual line only when
+    childless, not pregnant and check_conception passes; the plain child line stays when dual cultivation is not
+    possible (per spec). SIM-322's stuck note only fires when today >= 0 and the favor sat unchanged 30 days. WU-803
+    adds hidden-plate stalls and MarketLife stall art as plate blockers. C-563/C-565 stories are once-only, region-bound,
+    gated (rogue_only / seasonal) and each has a met_-blocked rumor, with tests.
+  - Fixed: SIM-323's _family_hint dropped the child line whenever dual cultivation was possible, but the dual line that
+    carries the clause is only built when today >= 0; the skip now needs today >= 0 too, so a hints() call without a day
+    still offers the child line.
+  - Notes (not filed): SIM-322/323, C-563 and C-565 move hints-player sim numbers and did not run balance; QA-314 (still
+    todo) should refresh after them. SIM-324's Follow-up: Guidance.fresh_explore_hint still counts unmet stories without
+    folk_ok. Owed renders (GFX-506 ridge/marsh Winter, WU-802/803 views) not re-viewed by me; sim-only SIM-319/321 not re-run.
+  - Filed: nothing.

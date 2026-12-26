@@ -380,16 +380,19 @@ func _show_match(child_id: String) -> void:
 	var data := GameState.data
 	var gift := int(Family.child_match_rules(data).get("gift_stones", 0))
 	_sect_actions.add_child(UIStyle.label("The betrothal gift costs %d spirit stones." % gift, 14, Color(0.6, 0.6, 0.6)))
-	for cid in Family.child_match_candidates(p, child, GameState.npcs, data):
+	for cid in Family.child_match_candidates(p, child, GameState.npcs, data, GameState.npc_favor, GameState.npc_clans):
 		var cand: CharacterData = GameState.npcs[cid]
 		var row := HBoxContainer.new()
 		row.name = "Cand_" + String(cid)
 		row.add_theme_constant_override("separation", 8)
 		var info := UIStyle.label("%s, %d, %s, %s, %s" % [cand.name, cand.age_years(), Cultivation.realm_label(cand, data), String(SpiritualRoots.grade_for(cand.spiritual_roots, data).get("name", "No root")), Exploration.region_name(data, Npcs.region_of(cand, data))], 14)
+		var clan_note := GameState.child_match_note(String(cid))  # SIM-347: "<Clan>, <standing>"
+		if clan_note != "":
+			info.text += " (%s)" % clan_note
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(info)
-		var reason := Family.check_child_match(p, child, cand, int(GameState.npc_favor.get(child_id, 0)), p.item_count("spirit_stone"), GameState.npcs, data)
+		var reason := Family.check_child_match(p, child, cand, int(GameState.npc_favor.get(child_id, 0)), p.item_count("spirit_stone"), GameState.npcs, data, GameState.npc_favor)
 		var choose := UIStyle.button("Choose", _choose_match.bind(child_id, String(cid)))
 		choose.name = "Choose"
 		choose.disabled = reason != ""
@@ -499,10 +502,10 @@ func _on_player_changed_rebuild() -> void:
 ## SIM-349: the "Arrange a match" button (own child or grandchild of age, unmarried).
 func _add_match_actions(p: CharacterData, person: CharacterData, data: GameData) -> void:
 	if can_offer_match(p, person, data, GameState.npcs):
-		var cands := Family.child_match_candidates(p, person, GameState.npcs, data)
+		var cands := Family.child_match_candidates(p, person, GameState.npcs, data, GameState.npc_favor, GameState.npc_clans)  # SIM-347: skips people you court
 		var reason := ""
 		if cands.is_empty():  # the rule reason (favor, rules) wins over the generic no-candidate line
-			reason = Family.check_child_match(p, person, null, int(GameState.npc_favor.get(person.id, 0)), -1, GameState.npcs, data)
+			reason = Family.check_child_match(p, person, null, int(GameState.npc_favor.get(person.id, 0)), -1, GameState.npcs, data, GameState.npc_favor)
 			if reason == "" or reason.ends_with("cannot marry."):
 				reason = "No suitable match lives near %s." % person.name
 		var match_b := UIStyle.button("Arrange a match", _show_match.bind(person.id))
