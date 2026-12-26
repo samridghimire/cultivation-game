@@ -299,6 +299,41 @@ static func sync_alliances(clans: Dictionary, npcs: Dictionary, data: GameData, 
 	return events
 
 
+## SIM-351: the New Year gift of each living NPC clan allied with PLAYER: at most once a calendar year. The first time an
+## allied clan is seen its day is only stamped (`clan_gift_day_<clan id>` in `flags`); a gift follows once the year has turned
+## since the stamp. Needs relations.alliance_gift. Returns [{clan_id, text, stones, item}] (the caller grants the goods).
+static func allied_gifts(clans: Dictionary, data: GameData, flags: Dictionary, today: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rules: Dictionary = _rules(data).get("alliance_gift", {})
+	if rules.is_empty() or rng == null:
+		return out
+	var ids: Array = clans.keys()
+	ids.sort()
+	for id: String in ids:
+		var clan: ClanData = clans[id]
+		if is_extinct(clan) or not clan.allies.has(PLAYER):
+			continue
+		var key := "clan_gift_day_%s" % id
+		if not flags.has(key):
+			flags[key] = today
+			continue
+		if Calendar.year_of(today) <= Calendar.year_of(int(flags[key])):
+			continue
+		flags[key] = today
+		var range_: Array = rules["stones"]
+		var stones := rng.randi_range(int(range_[0]), int(range_[1]))
+		var item := ""
+		var pool: Array = rules.get("items", [])
+		if not pool.is_empty() and rng.randf() < float(rules.get("item_chance", 0)):
+			item = String(pool[rng.randi_range(0, pool.size() - 1)])
+		var text := "The %s sends a New Year gift: %d spirit stones" % [clan.name, stones]
+		if item != "":
+			var def: Variant = data.items.get(item)
+			text += " and %s" % Text.a(def.name if def != null else item)
+		out.append({"clan_id": id, "text": text + ".", "stones": stones, "item": item})
+	return out
+
+
 ## "The Mo Clan and the Yun Clan are Hostile." for each pair of living NPC
 ## clans whose relation is not Neutral (or that are allied), sorted.
 static func rivalry_lines(clans: Dictionary, data: GameData) -> PackedStringArray:
@@ -447,6 +482,16 @@ static func _validate_relations(data: GameData) -> PackedStringArray:
 	for source in rules.get("kindness", {}):
 		if not data.karma.get("gratitude", {}).get("sources", {}).has(source):
 			errors.append("clans.json relations.kindness has unknown gratitude source '%s'" % source)
+	if rules.has("alliance_gift"):
+		var gift: Dictionary = rules["alliance_gift"]
+		var range_: Array = gift.get("stones", [])
+		if range_.size() != 2 or int(range_[0]) < 1 or int(range_[0]) > int(range_[1]):
+			errors.append("clans.json relations.alliance_gift.stones must be [min, max] with 1 <= min <= max")
+		if float(gift.get("item_chance", 0.0)) < 0.0 or float(gift.get("item_chance", 0.0)) > 1.0:
+			errors.append("clans.json relations.alliance_gift.item_chance must be 0..1")
+		for item_id in gift.get("items", []):
+			if not data.items.has(item_id):
+				errors.append("clans.json relations.alliance_gift has unknown item '%s'" % item_id)
 	var standings: Array = rules.get("standings", [])
 	if standings.is_empty() or int(standings[0].get("min", 0)) != low:
 		errors.append("clans.json relations.standings must start at relations.min")

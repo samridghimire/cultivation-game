@@ -6226,6 +6226,11 @@ func _on_days_advanced(days: int) -> void:
 		EventBus.post(event["text"], event["category"])
 	for event in NpcClans.sync_alliances(npc_clans, npcs, data, player, clan, Children.descendants(player, npcs)):
 		EventBus.post(event["text"], "progress" if event["ally"] == NpcClans.PLAYER else "info", "family")
+	for gift in NpcClans.allied_gifts(npc_clans, data, world_flags, GameClock.total_days, rng):  # SIM-351
+		player.add_item("spirit_stone", int(gift["stones"]))
+		if String(gift["item"]) != "":
+			player.add_item(String(gift["item"]), 1)
+		EventBus.post(String(gift["text"]), "progress", "family")
 	@warning_ignore("integer_division")
 	if player.age_years() > age_before / Calendar.DAYS_PER_YEAR:
 		_prune_dead_npcs()

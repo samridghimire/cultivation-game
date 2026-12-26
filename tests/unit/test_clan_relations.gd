@@ -168,3 +168,37 @@ func test_game_state_clan_deeds_and_alliances() -> void:
 	gs.load_save_dict(saved)
 	assert_true((gs.npc_clans["yun_clan"] as ClanData).allies.has(NpcClans.PLAYER), "alliances survive a save")
 	gs.end_session()
+
+
+## SIM-351: an allied clan sends a New Year gift once a year; others never.
+func test_allied_clan_gift() -> void:
+	var npcs := {}
+	var clans := _clans(npcs)
+	var flags := {}
+	var rng := seeded_rng()
+	var day := Calendar.DAYS_PER_YEAR * 3 + 5
+	assert_eq(NpcClans.allied_gifts(clans, data(), flags, day, rng).size(), 0, "no ally, no gift")
+	assert_false(flags.has("clan_gift_day_zhao_clan"), "non-allied clans are not stamped")
+	var zhao: ClanData = clans["zhao_clan"]
+	zhao.allies.append(NpcClans.PLAYER)
+	assert_eq(NpcClans.allied_gifts(clans, data(), flags, day, rng).size(), 0, "first sight only stamps")
+	assert_eq(int(flags["clan_gift_day_zhao_clan"]), day)
+	assert_eq(NpcClans.allied_gifts(clans, data(), flags, day + 30, rng).size(), 0, "same year")
+	var gifts := NpcClans.allied_gifts(clans, data(), flags, Calendar.DAYS_PER_YEAR * 4, rng)
+	assert_eq(gifts.size(), 1)
+	assert_true(String(gifts[0]["text"]).begins_with("The Zhao Clan sends a New Year gift: "), gifts[0]["text"])
+	assert_true(int(gifts[0]["stones"]) >= 15 and int(gifts[0]["stones"]) <= 40)
+	assert_eq(NpcClans.allied_gifts(clans, data(), flags, Calendar.DAYS_PER_YEAR * 4 + 10, rng).size(), 0, "once a year")
+	assert_eq(NpcClans.allied_gifts(clans, data(), flags, Calendar.DAYS_PER_YEAR * 5, rng).size(), 1, "next year again")
+	zhao.head = ""
+	assert_eq(NpcClans.allied_gifts(clans, data(), flags, Calendar.DAYS_PER_YEAR * 6, rng).size(), 0, "extinct clans send nothing")
+
+
+func test_alliance_gift_validation() -> void:
+	var d := data()
+	var saved: Dictionary = d.clan_relations.duplicate(true)
+	d.clan_relations["alliance_gift"] = {"stones": [0, 5], "item_chance": 2.0, "items": ["nope"]}
+	assert_eq(NpcClans._validate_relations(d).size(), 3, str(NpcClans._validate_relations(d)))
+	d.clan_relations.erase("alliance_gift")
+	assert_eq(NpcClans._validate_relations(d).size(), 0)
+	d.clan_relations = saved
