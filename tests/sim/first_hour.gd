@@ -4544,7 +4544,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			if spouse != null and (line.begins_with("Cultivate with %s at " % spouse.name) or line == "Cultivate with %s" % spouse.name or line == "Cultivate with %s, try for a child" % spouse.name) and c.spouses.has(id):
 				var home := Npcs.region_of(spouse, gs.data)
 				if home != "" and home != gs.current_region:
-					gs.travel(home)
+					_walk_to(gs, c, home)  # SIM-337: a spouse two roads away (Azure Peak to Qingshi) needs the whole route, not one hop
 				var before := c.qi + c.stage * 1000000.0
 				gs.dual_cultivate(id, Calendar.DAYS_PER_MONTH, gs.hint_density())
 				if c.qi + c.stage * 1000000.0 == before:

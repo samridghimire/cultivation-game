@@ -79,3 +79,23 @@ func test_one_family_line_with_child_clause() -> void:
 	var with_child := Guidance.dual_cultivation_hint(c, gs.data, gs.npcs, gs.current_region)
 	assert_false(with_child.contains("child"), with_child)
 	gs.end_session()
+
+
+## SIM-337: a spouse in another region is named with the route days; together the line has no route.
+func test_far_spouse_names_route_days() -> void:
+	var c := _start()
+	var gs := _gs()
+	var spouse := _marry(c)
+	var home := Npcs.region_of(spouse, gs.data)
+	var here := Guidance.dual_cultivation_hint(c, gs.data, gs.npcs, home)
+	assert_false(here.contains(" days)"), here)
+	var away := ""
+	for rid: String in gs.data.regions:
+		if rid != home and Guidance.route_days(c, gs.data, rid, home) > 0:
+			away = rid
+			break
+	assert_true(away != "", "a region away from the spouse")
+	var days := Guidance.route_days(c, gs.data, away, home)
+	var line := Guidance.dual_cultivation_hint(c, gs.data, gs.npcs, away)
+	assert_true(line.contains("in %s (%d days)" % [Exploration.region_name(gs.data, home), days]), line)
+	gs.end_session()

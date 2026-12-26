@@ -4533,7 +4533,10 @@ static func dual_cultivation_hint(c: CharacterData, data: GameData, people: Dict
 			continue
 		var best := best_qi_in_region(c, data, home, {})
 		var spot := String(best["name"]) if String(best["name"]) != "" else "a meditation spot"
-		var where := "" if home == region_id else " in %s" % Exploration.region_name(data, home)
+		var where := ""
+		if home != region_id:
+			var days := route_days(c, data, region_id, home)  # SIM-337: say how far the spouse waits
+			where = " in %s%s" % [Exploration.region_name(data, home), " (%d days)" % days if days > 0 else ""]
 		var line := "Cultivate with %s at %s%s: +%d%% qi for a month" % [spouse.name, spot, where, roundi((Family.dual_multiplier(c, spouse, data) - 1.0) * 100.0)]
 		if _can_try_for_child(c, spouse, data):
 			line += "; you could also try for a child"  # SIM-323: one family line, not two competing for the card
