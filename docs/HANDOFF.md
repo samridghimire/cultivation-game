@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-26 01:10
+- 11 landed since 19:10 (C-571, SIM-333, SIM-320, WU-806, GFX-517, SIM-330, SIM-336, QA-287, C-569, GFX-512, SIM-334).
+  Reviewer last at 3e4fa35b (filed nothing). Claimed at run time: GFX-518, WU-808. QA is back (QA-287).
+- Planner render `screenshot_first_hour.gd -- --region=qingshi_village` on a75dae9f: GFX-517 props saturated orange, hay
+  sacks peach domes, a trio on Xiao Ling's plate -> GFX-520 (spec file); the run ends `Aborted` (exit 134) after
+  character_sheet.png (a balance run was going in parallel) -> WU-809 (spec file).
+- Planner ran `tools/balance.sh` on a75dae9f (background) for SIM-320/333/336, C-569/571, QA-287; see the `[PLAN] baseline` commit.
+- New: SIM-337/SIM-338 (spec files), SIM-339 armor (curious sim 0/10 wears armor), SIM-340, SIM-341, GFX-520/WU-809 (spec
+  files), GFX-521, C-572, QA-316; C-568/C-570 spec'd; QA-311 moved up; SIM-330's abode evidence on SIM-157 in DESIGN.md.
+
 ## Planner 2026-12-25 19:10
 - 8 landed since 13:10 (SIM-331, GFX-513, WU-804, SIM-327, C-567, GFX-514, SIM-332, WU-805). Reviewer last at bb7dfe77
   (filed nothing). Claimed at run time: GFX-512, GFX-515, SIM-320. QA still idle (no landing or claim since 01:31): owner notified.
@@ -12,17 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - Planner ran `tools/balance.sh` again on 352a1210 (background) for SIM-327/329/332 and C-567; see the `[PLAN] baseline` commit.
 - New: WU-806, GFX-517 (spec file), GFX-518, WU-807, WU-808, SIM-333, SIM-334, SIM-335 (spec file), SIM-336 (spec file),
   C-570, C-571.
-
-## Planner 2026-12-25 13:10
-- 13 landed since 07:10 (SIM-321, GFX-507, GFX-506, C-563, SIM-323, C-565, WU-803, SIM-324, SIM-325, GFX-509, SIM-326, GFX-511,
-  C-566). Reviewer last at 71939094 (filed nothing). Claimed at run time: GFX-508, GFX-510.
-- QA landed nothing since 01:31 and left no claim at 03:55/07:55/11:55 (routine may be idle or out of usage). The planner ran
-  `tools/balance.sh` itself on 0b27e95d (about 60 min in this container, "first hour in every start" alone 15 min) and committed
-  it as `[PLAN] baseline`. Odd moves (sect contest champion 3/3 -> 0/3, rogue first lecture 10/10 -> 4/10, 3-year new days
-  106-173 -> 67-91, bounty hunter wins 84% -> 65%) -> SIM-332. SIM-329, GFX-508, GFX-510 landed during the run (bookkept).
-- SIM-321's years 4-6: realm 2.0-2.2 at day 2190 -> evidence added to the owner question SIM-277 (no rule change by agents).
-- New: SIM-327 abode goal (spec file), SIM-329 spouse/child favor effects (spec), SIM-331 child birthdays, WU-804 plates off
-  houses (spec file), GFX-512/513 (spec), GFX-514/515, WU-805, C-567/C-569 (spec), C-568, QA-315 (spec).
 
 ## Test and sim tools
 - `TEST_ONLY=<substring> tools/godot.sh --headless --path . -s res://tests/run_tests.gd` runs one test file.

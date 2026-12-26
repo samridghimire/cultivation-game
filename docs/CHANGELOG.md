@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-26 [SIM-334] Sim tool: the bounty hunter sim can list every fight it won and lost, by foe.
+- 2026-12-25 [GFX-512] The marsh's pools keep their dark rim under the autumn mist; the ridge and marsh family homes checked in winter.
+- 2026-12-25 [C-569] Six seasonal stories for married players, one in each region.
+- 2026-12-25 [QA-287] Effects that give no qi no longer say "+0 qi".
+- 2026-12-25 [SIM-336] The hint card names a sect for a child of twelve or older, and a child's coming of age names one too.
+- 2026-12-25 [SIM-330] Sim tool: years four to six of a hints player's life measured again after the family rounds.
+- 2026-12-25 [GFX-517] Qingshi Village gets barrels, crates, jars and tubs in its yards.
+- 2026-12-25 [WU-806] Fixed an error after a villager's greeting bubble faded that stopped name plates from updating.
+- 2026-12-25 [SIM-320] Sim tool: the simulated player reads the lecture and get-to-know lines before a long goal.
+- 2026-12-25 [SIM-333] Sim tool: the simulated rogue buys and studies a fighting style and attends a lecture in its first season.
+- 2026-12-25 [C-571] Eight new Qingshi stories for mortals and Qi Refining cultivators, two in each season.
 - 2026-12-25 [GFX-515] Azure Peak's spring slopes look greener than its summer ones.
 - 2026-12-25 [SIM-335] Your children's birthdays are kept, dated, in a Family section of the journal.
 - 2026-12-25 [WU-805] The Family screen lets you assign or change a child's training and teach a child of eight or older a technique you know.

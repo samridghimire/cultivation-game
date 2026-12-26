@@ -3,9 +3,20 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-25 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-26 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-564 | content | `married_only`/`parent_only` encounter fields and 8 once-only family happenings. Reviewer: Folk.available now needs a living spouse/child; counts still count them -> SIM-324. |
+| GFX-504 | world-ui | Ridge: Anvil scorch and split flagstones, a weapons-and-banner field at the Fallen Immortal's Battlefield, Sundered Peak/Thunder Tarn plates on their art, stone-grey Aerie. Spring + bigger crag -> GFX-510. |
+| GFX-505 | world-ui | Marsh pools dark murky green (ice in Winter), seeded damp patches and reed beds, the slender willow tinted dull. Autumn fog washes them out -> GFX-509. |
+| SIM-318 | systems | Cause in the sim (spouse line third on the card; generated spouses not found); sim takes the Cultivate-with line monthly: dual days > 0 in 8/10. Seeds 3/8 never conceive -> SIM-323. |
+| WU-801 | world-ui | Copyist Ye moved off the stall art; a place plate under a HUD panel hides. Planner Winter view_bl 07:10: Ye's plate still on the red stall -> WU-803. |
+| QA-295 | qa | Comment only: the default first-hour policy is deliberately a meditation-only floor; curious/hints players follow fights and bounties. |
+| GFX-503 | world-ui | The Family Home: a 46x32 house one size up from the cottages, chimney, lantern, washing line, fenced yard, Winter snow cap. Still small beside the sect hall; ridge/Azure not re-rendered -> GFX-506. |
+| C-559 | content | `regions` on 22 more happenings that name Qingshi, Misty Forest or Fallen Star, and three Ridge ones; a few rewritten generically to stay open. |
+| SIM-317 | systems | `--months` reach lists rumour leads (inheritance/secret-realm rumours within 3 route days) and great beasts not yet slain; every seed sees 1-2 leads in months 27-31. |
+| WU-800 | world-ui | Armour icons use the pack's robes and cuirasses instead of the lumpy Armor*.png pads; `screenshot_item_icons.gd --kind=<slot>`. Two orange-brown jerkins -> WU-802. |
+| SIM-316 | systems | Seed 6 is a legit outlier (8 weeks of sect missions, 29 fight days, Foundation day 731), no loop or exploit; `--trace=<seed> --week-trace` documented. |
 | GFX-502 | world-ui | Cloud-Sea Cliff a rock ledge with a sitting stone and mist; abodes take `look` (Cloud-Piercing Grotto a cave mouth); Frost Ledge plate on the ice. Thin Winter cap on the cave -> GFX-506. |
 | GFX-498 | world-ui | Misty Forest dead trees use the pack's bare tree; willows are the tall slender pack tree tinted per region; Qingshi bamboo frosted in Winter. Marsh willow still round -> GFX-505. |
 | SIM-314 | systems | `Guidance.dual_cultivation_hint` ("Cultivate with <spouse> at <spot>: +N% qi") replaces a top meditation line; sim acts on it; `--family-trace` counts dual days. Planner run: 0 dual days in 9/10 -> SIM-318. |
