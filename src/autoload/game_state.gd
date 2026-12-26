@@ -3377,6 +3377,7 @@ func send_child_to_sect(child_id: String, sect_id: String) -> void:
 		EventBus.post(result["reason"], "warning")
 		EventBus.player_changed.emit()
 		return
+	Children.record_sect_join(world_flags, child, GameClock.total_days)  # SIM-340
 	EventBus.post("You escort %s to the %s. %s is now %s." % [child.name, (data.sects[sect_id] as SectDef).name, child.name, Sects.member_text(child, data)], "progress")
 	_pass_time(result["days"])
 
@@ -6147,6 +6148,10 @@ func _on_days_advanced(days: int) -> void:
 	FolkNews.prune_own(player, data, GameClock.total_days)
 	FriendAid.prune(player, data, npcs, GameClock.total_days)  # FOLK-054
 	_deliver_friend_thanks()  # FOLK-056
+	EventBus.topic = "family"
+	for letter in Children.sect_letters(player, npcs, data, world_flags, GameClock.total_days):  # SIM-340
+		EventBus.post(String(letter["text"]), "family")
+		Children.note_milestone(world_flags, String(letter["text"]), int(letter["day"]))
 	Guidance.note_trial_prep(player, data, GameClock.total_days, world_flags)  # SECT-053
 	Guidance.note_contest_prep(player, data, GameClock.total_days, current_region, world_flags, npcs)  # GUIDE-358
 	_rival_news()

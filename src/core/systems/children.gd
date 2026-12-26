@@ -236,6 +236,13 @@ static func validate(data: GameData) -> PackedStringArray:
 	var coming := int(data.family.get("coming_of_age", 16))  # SIM-331
 	if coming < 1 or coming > 60:
 		errors.append("family.json coming_of_age must be within 1..60")
+	var letters = data.family.get("sect_child_letters", [])  # SIM-340
+	if not (letters is Array) or letters.is_empty():
+		errors.append("family.json sect_child_letters must be a non-empty list of lines")
+	else:
+		for line in letters:
+			if not (line is String) or not String(line).contains("{child}"):
+				errors.append("family.json sect_child_letters lines must be strings with a {child} placeholder")
 	return errors
 
 
@@ -309,4 +316,46 @@ static func milestone_lines(c: CharacterData, people: Dictionary, data: GameData
 				text = "%s turns %d and comes of age." % [kid.name, age]
 				text += _sect_note(kid, data)
 			out.append({"day": on_day, "text": text})
+	return out
+
+
+## SIM-340: remembers the day `child` joined a sect and the rank/realm they held, so letters can name what changed.
+static func record_sect_join(flags: Dictionary, child: CharacterData, today: int) -> void:
+	flags["sect_join_%s" % child.id] = today
+	flags["sect_letter_%s" % child.id] = {"n": 0, "rank": int(child.sect.get("rank", 0)), "realm": child.realm_index}
+
+
+## SIM-340: one letter per year since the join day for each living child still in a sect. Names the rank and realm, and
+## what was gained since the last letter. Returns [{day, text}]; stamps the state in `flags`. Dead or sect-less children send nothing.
+static func sect_letters(c: CharacterData, people: Dictionary, data: GameData, flags: Dictionary, today: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var lines: Array = data.family.get("sect_child_letters", [])
+	for id in c.children:
+		var kid: CharacterData = people.get(id)
+		if kid == null or not kid.alive or kid.is_rogue() or not data.sects.has(String(kid.sect["id"])):
+			continue
+		var joined := int(flags.get("sect_join_%s" % id, -1))
+		if joined < 0 or lines.is_empty():
+			continue
+		var state: Dictionary = flags.get("sect_letter_%s" % id, {"n": 0, "rank": int(kid.sect["rank"]), "realm": kid.realm_index})
+		var years := (today - joined) / Calendar.DAYS_PER_YEAR
+		if years <= int(state["n"]):
+			continue
+		var sect: SectDef = data.sects[kid.sect["id"]]
+		var rank := int(kid.sect["rank"])
+		var text := "%s writes from the %s: now %s, %s." % [kid.name, sect.name, sect.rank_name(rank), data.realms[kid.realm_index].name]
+		var gains: Array[String] = []
+		if rank > int(state["rank"]):
+			gains.append("passed the trial to become %s" % Text.a(sect.rank_name(rank)))
+		if kid.realm_index > int(state["realm"]):
+			gains.append("broke through to %s" % data.realms[kid.realm_index].name)
+		if not gains.is_empty():
+			var gained := Text.join_and(gains)
+			text += " " + gained.substr(0, 1).to_upper() + gained.substr(1) + "."
+		text += " " + String(lines[(years + absi(String(id).hash())) % lines.size()]).replace("{child}", kid.name)
+		state["n"] = years
+		state["rank"] = rank
+		state["realm"] = kid.realm_index
+		flags["sect_letter_%s" % id] = state
+		out.append({"day": today, "text": text})
 	return out
