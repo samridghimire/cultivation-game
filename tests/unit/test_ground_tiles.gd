@@ -420,3 +420,21 @@ func test_rock_strip_shift_varies() -> void:
 		assert_true(absf(s) <= 1.0, "shift in range")
 		seen[snappedf(s, 0.1)] = true
 	assert_true(seen.size() >= 6, "crops differ along an edge")
+
+
+## GFX-524: the ridge's Spring ground carries bloom clumps that the Summer draw does not know about.
+func test_ridge_spring_blooms_are_spring_only() -> void:
+	var size := Vector2i(400, 300)
+	var life := {"speckle": 0.33}
+	var spring := GroundTiles.ground_texture(BASE, "bloom_t", size, false, "Spring", "scree", [], 0.4, life).get_image()
+	var count := 0
+	for b in GroundTiles.alpine_blobs("bloom_t", "springbloom", 40, size):
+		if spring.get_pixel(int(b.x), int(b.y)) in [Color("f2c94c"), Color("e0922f")]:
+			count += 1
+	assert_gt(count, 3, "gold flower hearts are drawn in Spring")
+	var summer := GroundTiles.ground_texture(BASE, "bloom_t", size, false, "Summer", "scree", [], 0.4, life).get_image()
+	var found := 0
+	for b in GroundTiles.alpine_blobs("bloom_t", "springbloom", 40, size):
+		if summer.get_pixel(int(b.x), int(b.y)) in [Color("f2c94c"), Color("e0922f")]:
+			found += 1
+	assert_true(found < count, "Summer does not use the bloom pass")

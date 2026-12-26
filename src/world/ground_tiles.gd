@@ -199,6 +199,8 @@ static func ground_image(base: Color, rid: String, size_px: Vector2i, flowers: b
 		_tint_image(img, SCREE_MOSS, moss)
 	_apply_season(img, rid, season, PAVED_SNOW if style == "paved" else WINTER_SNOW)
 	_prof("season", t0)
+	if style == "scree" and season == "Spring":
+		_spring_ridge_flowers(img, rid, maxi(4, int(float(size_px.x * size_px.y) / 1000000.0 * 14.0)), size_px)  # GFX-524: after the spring frost tint, so the blooms keep their colour
 	if summer != null:
 		t0 = Time.get_ticks_usec() if profiling else 0
 		_winter_streets(img, summer, rid, zones)
@@ -673,6 +675,22 @@ static func _alpine_life(img: Image, rid: String, season: String, meadow: float 
 		"Summer":
 			for b in alpine_blobs(rid, "flower", n * 6, size_px):
 				_set_clipped(img, int(b.x), int(b.y), FLOWER_COLORS[int(b.z) % FLOWER_COLORS.size()])
+
+
+## GFX-524: Spring-only ground flowers on the ridge: small plus-shaped blooms (4 petals round a gold heart) on a green
+## stem tuft, in the four spring petal colours. Not called in other seasons, so the Summer image stays as it was.
+static func _spring_ridge_flowers(img: Image, rid: String, n: int, size_px: Vector2i) -> void:
+	var petals := [Color("f6f8ff"), Color("e88a9a"), Color("c6a0e8"), Color("f2d24b")]
+	for b in alpine_blobs(rid, "springbloom", n * 8, size_px):
+		var x := int(b.x)
+		var y := int(b.y)
+		var petal: Color = petals[int(b.z) % petals.size()]
+		_set_clipped(img, x, y + 2, Color("5f8a45"))
+		_set_clipped(img, x - 1, y + 1, Color("78a050"))
+		_set_clipped(img, x + 1, y + 1, Color("78a050"))
+		for o in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+			_set_clipped(img, x + o.x, y + o.y, petal)
+		_set_clipped(img, x, y, Color("f2c94c") if petal != petals[3] else Color("e0922f"))
 
 
 ## GFX-316: sparse scree shows the season: flower-and-tuft clumps in spring/summer, rust-olive moss patches in autumn, nothing in winter.
