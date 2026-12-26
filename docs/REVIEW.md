@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 3e4fa35b
+Last reviewed commit: a0b4180c
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-24 (reviewer, 3rd run): reviewed f86a3c77..4371ae8a (C-560, GFX-499, SIM-309, SIM-311, GFX-501, SIM-307,
-  GFX-496, GFX-497, C-562, SIM-312, SIM-313, SIM-314, GFX-498; [PLAN]/[REVIEW] skipped). Main green (6187 passed). No
-  BACKLOG/CHANGELOG edits by workers; no new binary assets (sprites.json regions/recolors of tracked Ninja Adventure
-  files); no SAVE_VERSION change (SIM-312 derives the last mission day from mission_cooldowns).
-  - Checked: SIM-307/313 courtship lines use Family.check_court/check_partner, so kin, married and underage people are
-    skipped; the court line is inserted 2nd after _sit_beats_meditation. SIM-314's dual line goes through
-    Family.check_dual_cultivation (no line at a bottleneck or without roots) and outranks "Meditate beside". SIM-312 only
-    fires for a rank that has its contribution but waits on a contest or realm gate, and not when the duty line shows.
-    GFX-497 widens the forge look to workshops in the validator, world.gd and village_life.gd alike. GFX-501's plank
-    variety hashes the position (no extra rng draws). C-560/C-562 stories are Foundation-gated, region-bound and
-    met_-blocked, each with a matching rumor.
-  - Fixed: SIM-313's _candidate_hint called npc.age_years() before its null check and could name the player if `people`
-    ever held them; it now skips null and the player first.
-  - Notes (not filed): SIM-312/313/314 did not run their sim acceptance or balance check; QA-314 (baseline refresh)
-    already covers the hints-player numbers. SIM-313 left out the spec's rate limit. GFX renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-25 (reviewer): reviewed 4371ae8a..53a7d92a (GFX-502, SIM-316, WU-800, SIM-317, C-559, GFX-503, QA-295, WU-801,
   SIM-318, GFX-505, GFX-504, C-564; [PLAN]/[REVIEW] skipped). Main green (6256 passed). No BACKLOG/CHANGELOG edits by workers; no new
   binary assets (sprites.json regions/tints of tracked pack files); no SAVE_VERSION change.
@@ -88,4 +72,18 @@ Last reviewed commit: 3e4fa35b
     not re-viewed by me; sim-only SIM-320/330/332/333 not re-run.
   - Fixed: WU-805's Teach list only focused its first row, so when the first technique could not be taught a gamepad
     player had no focus there; it now focuses the first enabled Teach button.
+  - Filed: nothing.
+- 2026-12-26 (reviewer): reviewed 3e4fa35b..a0b4180c (QA-287, C-569, GFX-512, SIM-334, GFX-518, WU-808, SIM-338,
+  SIM-337, GFX-520, C-568, C-570; [PLAN]/[REVIEW] skipped). Main green (6266 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-520 only retunes sprites.json/regions.json); no SAVE_VERSION change.
+  - Checked: SIM-338's npc_favor is validated on encounter, choice and on_fail effects (unknown id, 0, out of range),
+    merged in GameState._folk_favor through the same clamp/note path, and skips the dead. C-568's spouse_favor /
+    child_favor sit only on married_only / parent_only stories (tested). C-569/C-570 stories are seasonal,
+    region-bound, met_-blocked, fight-free, each C-570 one with a rumor. SIM-337's route-days hint keeps the
+    "Cultivate with X at " prefix the sim maps. GFX-512/518 and WU-808 are world-side only.
+  - Fixed: QA-287 dropped the qi note for every qi_gained below 0.05, so negative qi effects (encounters with
+    "qi": -20 .. -12000000) lost their note entirely (before it read "+-5000 qi"). Effects.apply now notes a loss as
+    "-N qi", with a test.
+  - Notes (not filed): SIM-337 changed a hint the sim reads and the sim's walking policy but did not say whether it
+    ran tools/balance.sh --check; the next baseline refresh covers it. GFX/WU renders not re-viewed by me.
   - Filed: nothing.

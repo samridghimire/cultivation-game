@@ -248,3 +248,9 @@ func test_qi_effect_without_gain_posts_no_zero_note() -> void:
 	c.qi = 0.0
 	notes = Effects.apply(c, d, {"qi": 5}, {})
 	assert_true(" ".join(notes).contains("qi"), "a real gain is still noted")
+	c.stage = 0
+	var loss: int = maxi(1, int(d.realms[0].qi_required(0) / 4.0))
+	c.qi = loss * 2.0
+	notes = Effects.apply(c, d, {"qi": -loss}, {})
+	assert_true(" ".join(notes).contains("-%d qi" % loss), "a qi loss is still noted: %s" % " ".join(notes))
+	assert_false(" ".join(notes).contains("+-"), "no '+-' note")
