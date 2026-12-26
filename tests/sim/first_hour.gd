@@ -1485,6 +1485,32 @@ static func _body_art_month(gs: Node, c: CharacterData, today: int) -> void:
 			log["month"] = today / Calendar.DAYS_PER_MONTH
 
 
+## SIM-341: acts on the card's "Learn <Method> from <Place>[, <Region> (Nd)] (P stones): xR qi" line (a merchant's main method).
+## Walks to the region, buys the manual, learns it and makes it the main method. Not the "Save for" line (stones short).
+static func _follow_method_buy_hint(gs: Node, c: CharacterData, day: int) -> void:
+	var line := Guidance.main_method_hint(c, gs.data, gs.current_region, gs.world_flags, day)
+	if not line.begins_with("Learn ") or not line.contains(" stones): x") or line.contains(" treasury "):
+		return
+	for item_id: String in gs.data.items:
+		var tech_id := Items.manual_technique(gs.data, item_id)
+		if tech_id == "" or not line.begins_with("Learn %s from " % gs.data.techniques[tech_id].name):
+			continue
+		var target: String = gs.current_region
+		for rid: String in gs.data.regions:
+			if line.contains(", %s (" % Exploration.region_name(gs.data, rid)):
+				target = rid
+		if target != gs.current_region:
+			_walk_to(gs, c, target)
+		if gs.current_region != target:
+			return
+		gs.buy_item(item_id)
+		if c.item_count(item_id) > 0:
+			gs.use_item(item_id)
+		if Techniques.knows(c, tech_id):
+			gs.set_main_method(tech_id)
+		return
+
+
 ## QA-156: see sect_method.
 static func _buy_sect_method(gs: Node, c: CharacterData) -> void:
 	var data: GameData = gs.data
@@ -2831,6 +2857,9 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						best_id = tech_id
 				if best_id != "":
 					gs.set_main_method(best_id)
+			# SIM-341: the card says "Learn <Method> from <Place>, <Region> (Nd) (P stones): xR qi": walk there, buy, learn, set it.
+			if hints_policy:
+				_follow_method_buy_hint(gs, c, day)
 			day = gs.get_node("/root/GameClock").total_days
 		if season_hunt and c.alive:
 			_season_roamer_week(gs, c)

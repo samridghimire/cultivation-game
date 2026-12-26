@@ -10752,6 +10752,26 @@ func test_main_method_hint_rogue_shop() -> void:
 	assert_eq(Guidance.main_method_hint(poor, d, "fallen_star_market", {}), "")
 
 
+# SIM-341: a sect member with nothing to claim at the treasury is pointed at a merchant's main method like a rogue
+func test_main_method_hint_member_merchant_fallback() -> void:
+	var d := data()
+	var c := _method_member(0, 100, "foundation_establishment_pill")  # rank 0: the 700-contribution manual is out of reach
+	c.add_item("spirit_stone", 5000)
+	c.visited_regions.append("fallen_star_market")
+	assert_true(Guidance.sect_method_offer(c, d).is_empty())
+	var line := Guidance.main_method_hint(c, d, "fallen_star_market", {})
+	assert_true(line.begins_with("Learn ") and line.contains("Ten Thousand Scrolls Pavilion") and line.contains("stones): x"), line)
+	assert_eq(Guidance.main_method_hint(c, d, "fallen_star_market", {}).contains("treasury"), false)
+	var poor := _method_member(0, 100, "foundation_establishment_pill")
+	poor.add_item("spirit_stone", 20)
+	poor.visited_regions.append("fallen_star_market")
+	assert_eq(Guidance.main_method_hint(poor, d, "fallen_star_market", {}), "")
+	# every element's 300-stone manual is stocked by the Pavilion (SIM-341 tagged them scripture)
+	for id: String in ["manual_verdant_spring", "manual_ember_heart", "manual_still_lake", "manual_iron_marrow", "manual_deep_loam"]:
+		assert_true(Items.merchant_sells(d, d.items[id], ["scripture", "manual_iron_fist", "ledger_paper"], 0, -1), id)
+		assert_false(Items.merchant_sells(d, d.items[id], ["scripture"], 150, -1), id)  # the cheap scroll sellers do not
+
+
 # SIM-285: the Foundation goal names a teacher
 func test_realm_unlock_goal_names_a_teacher() -> void:
 	var c := CharacterData.new()
