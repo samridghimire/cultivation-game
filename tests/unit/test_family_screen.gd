@@ -265,3 +265,79 @@ func test_milestone_lines_skip_a_longer_name() -> void:
 	var lines := FamilyScreen.milestone_lines(a, flags)
 	assert_eq(lines.size(), 1, str(lines))
 	assert_true(lines[0].contains("Shen Li turns"), str(lines))
+
+
+func test_arrange_a_match_button_list_and_cancel() -> void:
+	var gs: Node = _root().get_node("GameState")
+	gs.start_session(new_character())
+	var ids: Dictionary = preload("res://tests/sim/family_shot_setup.gd").setup(gs)
+	gs.player.add_item("spirit_stone", 500)
+	var screen := FamilyScreen.new()
+	_root().add_child(screen)
+	screen.open()
+	screen._select(String(ids["son"]))  # 7: too young
+	assert_true(screen._actions.get_node_or_null("Match") == null, "no match button for a child")
+	screen._select(String(ids["grown"]))  # 18, unmarried
+	var btn := screen._actions.get_node_or_null("Match") as Button
+	assert_true(btn != null, "Arrange a match for an unmarried adult own child")
+	assert_false(btn.disabled)
+	assert_eq(btn.focus_mode, Control.FOCUS_ALL)
+	screen._show_match(String(ids["grown"]))
+	await _root().get_tree().process_frame
+	await _root().get_tree().process_frame
+	var choose := screen._sect_actions.find_child("Choose", true, false) as Button
+	assert_true(choose != null, "a Choose button per candidate")
+	assert_true(choose.is_inside_tree() and screen.get_viewport().gui_get_focus_owner() == choose, "focus on the first Choose")
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	screen._unhandled_input(cancel)
+	assert_true(screen.visible, "cancel closes the list, not the screen")
+	assert_false(screen._match_open)
+	await _root().get_tree().process_frame
+	await _root().get_tree().process_frame
+	assert_eq(screen.get_viewport().gui_get_focus_owner(), screen._actions.get_node("Match"), "focus back on the child's button")
+	screen.free()
+	gs.end_session()
+
+
+func test_choosing_a_match_marries_the_child() -> void:
+	var gs: Node = _root().get_node("GameState")
+	gs.start_session(new_character())
+	var ids: Dictionary = preload("res://tests/sim/family_shot_setup.gd").setup(gs)
+	gs.player.add_item("spirit_stone", 500)
+	var screen := FamilyScreen.new()
+	_root().add_child(screen)
+	screen.open()
+	screen._select(String(ids["grown"]))
+	screen._show_match(String(ids["grown"]))
+	var choose := screen._sect_actions.find_child("Choose", true, false) as Button
+	choose.pressed.emit()
+	var grown: CharacterData = gs.npcs[ids["grown"]]
+	assert_eq(grown.spouses.size(), 1)
+	var lines := FamilyScreen.marriage_lines(grown, gs.npcs)
+	assert_true(lines[0].begins_with("Married to "), str(lines))
+	assert_true(screen._list.get_node_or_null("Notes_%s" % ids["grown"]) != null)
+	assert_true(screen._actions.get_node_or_null("Match") == null, "no second match")
+	screen.free()
+	gs.end_session()
+
+
+func test_match_button_disabled_without_candidates() -> void:
+	var gs: Node = _root().get_node("GameState")
+	gs.start_session(new_character())
+	var ids: Dictionary = preload("res://tests/sim/family_shot_setup.gd").setup(gs)
+	var related: Array = [ids["spouse"], ids["parent"], ids["son"], ids["elder"], ids["daughter"], ids["grown"]]
+	for id in gs.npcs.keys():  # nobody left who could be matched
+		if not related.has(id):
+			gs.npcs.erase(id)
+	var screen := FamilyScreen.new()
+	_root().add_child(screen)
+	screen.open()
+	screen._select(String(ids["grown"]))
+	var btn := screen._actions.get_node_or_null("Match") as Button
+	assert_true(btn != null and btn.disabled, "disabled with no candidate")
+	assert_true(btn.tooltip_text != "")
+	assert_true(screen._sect_actions.get_node_or_null("MatchReason") != null)
+	screen.free()
+	gs.end_session()

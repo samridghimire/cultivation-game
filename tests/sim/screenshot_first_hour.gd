@@ -666,6 +666,12 @@ func _start() -> void:
 			fscreen.open()
 			(fscreen as Object).call("_select", fam_ids["son"])
 			hud.call("_update_modal"), "close": fscreen.close})
+		shots.append({"name": "family_match", "open": func() -> void:  # WU-812: the 18-year-old's candidate list
+			hud.get("_banner").visible = false
+			fscreen.open()
+			(fscreen as Object).call("_select", fam_ids["grown"])
+			(fscreen as Object).call("_show_match", fam_ids["grown"])
+			hud.call("_update_modal"), "close": fscreen.close})
 		special = true
 	if OS.get_cmdline_user_args().has("--log-faces"):  # WU-654: face rows in the HUD log and the message log
 		var lscreen: Control = hud.get("_screens")["toggle_message_log"]

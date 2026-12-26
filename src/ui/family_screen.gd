@@ -25,6 +25,7 @@ var _actions: HBoxContainer
 var _sect_actions: VBoxContainer
 var _close_button: Button
 var _selected := ""
+var _match_open := false  # WU-812: the candidate list is showing in _sect_actions
 
 
 func _init() -> void:
@@ -76,11 +77,15 @@ func _init() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
+		if _match_open:  # WU-812: cancel closes the list, not the screen
+			_close_match()
+			return
 		close()
 
 
 func open() -> void:
 	_selected = ""
+	_match_open = false
 	_rebuild()
 	visible = true
 	_focus_selected.call_deferred()
@@ -162,6 +167,31 @@ static func milestone_lines(person: CharacterData, flags: Dictionary) -> PackedS
 ## WU-807: true for a living child of `parent` who has reached the coming-of-age year.
 static func came_of_age(parent: CharacterData, person: CharacterData, data: GameData) -> bool:
 	return person.alive and parent.children.has(person.id) and person.age_years() >= int(data.family.get("coming_of_age", 16))
+
+
+## WU-812: dim lines under an own child's row: "Married to <Name>" and "Grandchildren: <names>".
+static func marriage_lines(person: CharacterData, people: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var spouse_names: PackedStringArray = []
+	for sid in person.spouses:
+		var sp: CharacterData = people.get(sid)
+		if sp != null:
+			spouse_names.append(sp.name)
+	if not spouse_names.is_empty():
+		out.append("Married to %s" % ", ".join(spouse_names))
+	var grand: PackedStringArray = []
+	for gid in person.children:
+		var g: CharacterData = people.get(gid)
+		if g != null:
+			grand.append(g.name)
+	if not grand.is_empty():
+		out.append("Grandchildren: %s" % ", ".join(grand))
+	return out
+
+
+## WU-812: true for a living, unmarried own child of age (the "Arrange a match" button shows).
+static func can_offer_match(parent: CharacterData, person: CharacterData, data: GameData, people: Dictionary) -> bool:
+	return came_of_age(parent, person, data) and Family.living_spouses(person, people).is_empty()
 
 
 ## The figure look of a relative: a child figure under 16, grey hair when old, sect or plain robe.
@@ -268,6 +298,8 @@ func _rebuild() -> void:
 			var extra: PackedStringArray = milestone_lines(person, GameState.world_flags)
 			if came_of_age(p, person, data):
 				extra.insert(0, "Came of age")
+			if p.children.has(person.id):
+				extra.append_array(marriage_lines(person, people))  # WU-812
 			if not extra.is_empty():
 				var memo := UIStyle.label("\n".join(extra), 13, Color(0.6, 0.6, 0.6))
 				memo.name = "Notes_%s" % id
@@ -319,6 +351,24 @@ func _show_details() -> void:
 			teach.name = "Teach"
 			_actions.add_child(teach)
 		_add_sect_actions(p, person, data)
+		if can_offer_match(p, person, data, GameState.npcs):
+			var cands := Family.child_match_candidates(p, person, GameState.npcs, data)
+			var reason := ""
+			if cands.is_empty():  # the rule reason (favor, rules) wins over the generic no-candidate line
+				reason = Family.check_child_match(p, person, null, int(GameState.npc_favor.get(person.id, 0)), -1, GameState.npcs, data)
+				if reason == "" or reason.ends_with("cannot marry."):
+					reason = "No suitable match lives near %s." % person.name
+			var match_b := UIStyle.button("Arrange a match", _show_match.bind(person.id))
+			match_b.name = "Match"
+			match_b.disabled = cands.is_empty()
+			match_b.tooltip_text = reason
+			_actions.add_child(match_b)
+			if match_b.disabled:
+				var dim := UIStyle.label(reason, 14, Color(0.6, 0.6, 0.6))
+				dim.name = "MatchReason"
+				_sect_actions.add_child(dim)
+		if _match_open:
+			_show_match(person.id)
 	var clan: ClanData = GameState.clan
 	if clan != null and clan.members.has(person.id):
 		var people := GameState.npcs.duplicate()
@@ -329,6 +379,69 @@ func _show_details() -> void:
 		heir.disabled = reason != ""
 		heir.tooltip_text = reason
 		_actions.add_child(heir)
+
+
+## WU-812: the match candidates of `child_id` with a Choose button each; Cancel (or ui_cancel) closes the list.
+func _show_match(child_id: String) -> void:
+	var child: CharacterData = GameState.npcs.get(child_id)
+	if child == null:
+		return
+	_match_open = true
+	for c in _sect_actions.get_children():
+		_sect_actions.remove_child(c)
+		c.queue_free()
+	var p := GameState.player
+	var data := GameState.data
+	var gift := int(Family.child_match_rules(data).get("gift_stones", 0))
+	_sect_actions.add_child(UIStyle.label("The betrothal gift costs %d spirit stones." % gift, 14, Color(0.6, 0.6, 0.6)))
+	for cid in Family.child_match_candidates(p, child, GameState.npcs, data):
+		var cand: CharacterData = GameState.npcs[cid]
+		var row := HBoxContainer.new()
+		row.name = "Cand_" + String(cid)
+		row.add_theme_constant_override("separation", 8)
+		var info := UIStyle.label("%s, %d, %s, %s, %s" % [cand.name, cand.age_years(), Cultivation.realm_label(cand, data), String(SpiritualRoots.grade_for(cand.spiritual_roots, data).get("name", "No root")), Exploration.region_name(data, Npcs.region_of(cand, data))], 14)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(info)
+		var reason := Family.check_child_match(p, child, cand, int(GameState.npc_favor.get(child_id, 0)), p.item_count("spirit_stone"), GameState.npcs, data)
+		var choose := UIStyle.button("Choose", _choose_match.bind(child_id, String(cid)))
+		choose.name = "Choose"
+		choose.disabled = reason != ""
+		choose.tooltip_text = reason
+		row.add_child(choose)
+		_sect_actions.add_child(row)
+	var cancel := UIStyle.button("Cancel", _close_match)
+	cancel.name = "CancelMatch"
+	_sect_actions.add_child(cancel)
+	var first: Button = cancel
+	for row in _sect_actions.get_children():
+		var ch := row.get_node_or_null("Choose") as Button
+		if ch != null and not ch.disabled:
+			first = ch
+			break
+	_grab.call_deferred(first)
+
+
+func _choose_match(child_id: String, npc_id: String) -> void:
+	_match_open = false
+	GameState.arrange_child_match(child_id, npc_id)
+	_rebuild()
+	_focus_selected.call_deferred()
+
+
+func _close_match() -> void:
+	_match_open = false
+	_show_details()
+	var b := _actions.get_node_or_null("Match") as Button
+	if b != null and not b.disabled:
+		_grab.call_deferred(b)
+	else:
+		_focus_selected.call_deferred()
+
+
+func _grab(b: Button) -> void:
+	if is_instance_valid(b) and b.is_inside_tree() and b.is_visible_in_tree():
+		b.grab_focus()
 
 
 ## WU-805: "Teach the <technique>" per technique the player knows (disabled with the Training.check_teach reason).
