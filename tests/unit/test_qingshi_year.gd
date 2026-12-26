@@ -60,3 +60,27 @@ func test_kind_choices_warm_named_villagers() -> void:
 				if v > 0:
 					warm += 1
 		assert_true(warm >= 1, "%s warms someone" % id)
+
+
+const TIAN_IDS: Array[String] = ["village_spring_planting", "village_summer_hailstorm", "village_summer_flood", "village_spring_seedling_beds", "village_autumn_rice_threshing", "village_broken_plough_share"]
+
+
+func test_farmer_tian_is_a_named_villager() -> void:
+	var def: Dictionary = data().npcs.get("farmer_tian", {})
+	assert_eq(String(def.get("region", "")), "qingshi_village", "Tian lives in Qingshi")
+	assert_eq(String(def.get("deed_context", "")), "villager", "Tian gives the villager deeds")
+	for region_id: String in data().regions:
+		for place: Dictionary in data().regions[region_id].get("places", []):
+			assert_true(String(place.get("display_name", "")) != "Farmer Tian" or String(place.get("type", "")) != "deed_giver", "no second Tian plate")
+	for id: String in TIAN_IDS:
+		var enc: Dictionary = data().encounters[id]
+		assert_true((enc.get("regions", []) as Array).has("qingshi_village"), "%s bound to Qingshi" % id)
+		var warm := 0
+		for ch: Dictionary in enc["choices"]:
+			var fv: Dictionary = ch.get("effects", {}).get("npc_favor", {})
+			if fv.has("farmer_tian"):
+				var v := int(fv["farmer_tian"])
+				assert_true(v != 0 and v >= -4 and v <= 6, "%s: Tian favor %d in range" % [id, v])
+				if v > 0:
+					warm += 1
+		assert_true(warm >= 1, "%s warms Tian" % id)
