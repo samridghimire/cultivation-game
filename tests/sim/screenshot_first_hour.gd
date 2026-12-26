@@ -1969,7 +1969,16 @@ func _process(_d: float) -> bool:
 		_start()
 		return false
 	if index >= shots.size():
-		return true
+		# WU-809: tear the world down and let two frames pass before quitting, so nothing is freed mid-teardown
+		if world != null:
+			root.remove_child(world)
+			world.queue_free()
+			world = null
+			hud = null
+			frames = 0
+			return false
+		frames += 1
+		return frames > 2
 	var shot: Dictionary = shots[index]
 	if not opened:
 		var stale: Variant = hud.get("_letter_card_n")  # GFX-429: a sect notice left open by the arrival must not cover the next shot
