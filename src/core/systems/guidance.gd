@@ -1444,8 +1444,9 @@ static func _remedy_manual(c: CharacterData, data: GameData, region_id: String, 
 ## set: "Set <Method> as your main method on the Techniques screen (xA.B qi)"; (2) a sect member's treasury method: "Learn
 ## <Method> at <sect> treasury (N contribution): xA.B qi"; (3) a rogue's: a faster method manual a merchant in a visited region
 ## sells within MAIN_METHOD_BUY_DAYS and the stones cover: "Learn <Method> from <Place>, <Region> (Nd, P stones): xA.B qi".
+## SIM-341: a sect member with nothing to claim yet takes the same merchant search.
 ## "" before Qi Refining or when nothing beats the main method.
-const MAIN_METHOD_BUY_DAYS := 4
+const MAIN_METHOD_BUY_DAYS := 12  # SIM-341: the only 300-stone seller (the Pavilion) is 12 days from the sect mountain
 
 
 static func main_method_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int = -1) -> String:
@@ -1468,10 +1469,12 @@ static func main_method_hint(c: CharacterData, data: GameData, region_id: String
 		return "Set %s as your main method on the Techniques screen (x%s qi)" % [data.techniques[best_id].name, String.num(best_rate, 1)]
 	if not c.is_rogue():
 		var offer := sect_method_offer(c, data)
-		if offer.is_empty() or bool(offer.get("held", false)):
+		if bool(offer.get("held", false)):
 			return ""
-		var sect_name := String(data.sects[c.sect["id"]].name) if data.sects.has(c.sect.get("id", "")) else "sect"
-		return "Learn %s at the %s treasury (%d contribution): x%s qi" % [data.techniques[offer["tech_id"]].name, sect_name, int(offer["cost"]), String.num(float(offer["rate"]), 1)]
+		if not offer.is_empty():
+			var sect_name := String(data.sects[c.sect["id"]].name) if data.sects.has(c.sect.get("id", "")) else "sect"
+			return "Learn %s at the %s treasury (%d contribution): x%s qi" % [data.techniques[offer["tech_id"]].name, sect_name, int(offer["cost"]), String.num(float(offer["rate"]), 1)]
+		# SIM-341: the treasury has nothing to claim yet (rank or contribution): a member may buy a merchant's manual like a rogue.
 	if region_id == "" or not data.regions.has(region_id):
 		return ""
 	var stones := c.item_count("spirit_stone")
