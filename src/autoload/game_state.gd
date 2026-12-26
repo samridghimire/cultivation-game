@@ -6205,7 +6205,11 @@ func _on_days_advanced(days: int) -> void:
 	FriendAid.prune(player, data, npcs, GameClock.total_days)  # FOLK-054
 	_deliver_friend_thanks()  # FOLK-056
 	EventBus.topic = "family"
-	for letter in Children.sect_letters(player, npcs, data, world_flags, GameClock.total_days):  # SIM-340
+	for letter in Children.sect_letters(player, npcs, data, world_flags, GameClock.total_days, rng):  # SIM-340
+		if int(letter.get("stones", 0)) > 0:  # SIM-350
+			player.add_item("spirit_stone", int(letter["stones"]))
+		if String(letter.get("item", "")) != "":
+			player.add_item(String(letter["item"]), 1)
 		EventBus.post(String(letter["text"]), "family")
 		Children.note_milestone(world_flags, String(letter["text"]), int(letter["day"]))
 	for help in Children.adult_help(player, npcs, data, rng, world_flags, GameClock.total_days, npc_favor, current_region):  # SIM-346

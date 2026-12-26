@@ -243,6 +243,23 @@ static func validate(data: GameData) -> PackedStringArray:
 		for line in letters:
 			if not (line is String) or not String(line).contains("{child}"):
 				errors.append("family.json sect_child_letters lines must be strings with a {child} placeholder")
+	var gift = data.family.get("sect_child_gift", {})  # SIM-350
+	if not gift.is_empty():
+		var gst = gift.get("stones", [])
+		if not (gst is Array) or gst.size() != 2 or int(gst[0]) < 0 or int(gst[1]) < int(gst[0]):
+			errors.append("family.json sect_child_gift stones must be [min, max] with 0 <= min <= max")
+		if int(gift.get("min_rank", 2)) < 1:
+			errors.append("family.json sect_child_gift min_rank must be >= 1")
+		var gchance := float(gift.get("item_chance", 0))
+		if gchance < 0.0 or gchance > 1.0:
+			errors.append("family.json sect_child_gift item_chance must be within 0..1")
+		var by_sect: Dictionary = gift.get("items_by_sect", {})
+		for sect_id in by_sect:
+			if not data.sects.has(sect_id):
+				errors.append("family.json sect_child_gift names unknown sect %s" % sect_id)
+			for item_id in by_sect[sect_id]:
+				if not data.items.has(item_id):
+					errors.append("family.json sect_child_gift names unknown item %s" % item_id)
 	var help = data.family.get("adult_child_help", {})  # SIM-346
 	if not help.is_empty():
 		var st = help.get("stones", [])
@@ -342,7 +359,7 @@ static func record_sect_join(flags: Dictionary, child: CharacterData, today: int
 
 ## SIM-340: one letter per year since the join day for each living child still in a sect. Names the rank and realm, and
 ## what was gained since the last letter. Returns [{day, text}]; stamps the state in `flags`. Dead or sect-less children send nothing.
-static func sect_letters(c: CharacterData, people: Dictionary, data: GameData, flags: Dictionary, today: int) -> Array[Dictionary]:
+static func sect_letters(c: CharacterData, people: Dictionary, data: GameData, flags: Dictionary, today: int, rng: RandomNumberGenerator = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var lines: Array = data.family.get("sect_child_letters", [])
 	for id in c.children:
@@ -375,8 +392,33 @@ static func sect_letters(c: CharacterData, people: Dictionary, data: GameData, f
 		state["rank"] = rank
 		state["realm"] = kid.realm_index
 		flags["sect_letter_%s" % id] = state
-		out.append({"day": today, "text": text})
+		var gift := sect_child_gift(kid, sect, data, rng)  # SIM-350
+		if int(gift["stones"]) > 0:
+			text += " With it: %d spirit stones%s." % [int(gift["stones"]), " (and %s)" % Text.a(data.items[gift["item"]].name) if String(gift["item"]) != "" else ""]
+		out.append({"day": today, "text": text, "stones": int(gift["stones"]), "item": String(gift["item"])})
 	return out
+
+
+## SIM-350: the gift a sect child sends with a yearly letter: {stones, item}. Nothing unless family.json `sect_child_gift`
+## exists, `rng` is given and the child is at sect rank >= min_rank or at Foundation Establishment or above.
+static func sect_child_gift(kid: CharacterData, sect: SectDef, data: GameData, rng: RandomNumberGenerator) -> Dictionary:
+	var none := {"stones": 0, "item": ""}
+	var rules: Dictionary = data.family.get("sect_child_gift", {})
+	if rules.is_empty() or rng == null:
+		return none
+	var foundation := -1
+	for i in data.realms.size():
+		if data.realms[i].id == "foundation_establishment":
+			foundation = i
+	if int(kid.sect["rank"]) < int(rules.get("min_rank", 2)) and not (foundation >= 0 and kid.realm_index >= foundation):
+		return none
+	var range_: Array = rules["stones"]
+	var stones := rng.randi_range(int(range_[0]), int(range_[1]))
+	var item := ""
+	var pool: Array = rules.get("items_by_sect", {}).get(String(sect.id), [])
+	if not pool.is_empty() and rng.randf() < float(rules.get("item_chance", 0)):
+		item = String(pool[rng.randi_range(0, pool.size() - 1)])
+	return {"stones": stones, "item": item}
 
 
 ## SIM-346: the profession a grown child works at ("" if none): the assigned apprenticeship, else the one with most xp.
