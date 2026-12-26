@@ -1955,6 +1955,7 @@ func _draw() -> void:
 	_draw_peak_ground(map)
 	_draw_sect_courts()
 	_draw_terrace_places()
+	_draw_frost_ledge_ground()
 	_draw_marsh_pools()
 	for lm: Dictionary in map.get("landmarks", []):
 		if str(lm.get("kind", "")) != "jetty":
@@ -3244,6 +3245,27 @@ func _draw_ridge_patch(pt: Dictionary, col: Color) -> void:
 				var sr := rng.randf_range(2.0, 4.5)
 				draw_colored_polygon(Scenery.rock_polygon(cc, sr, rng.randi()), Color(col, 0.85))
 				draw_rect(Rect2(cc + Vector2(-sr * 0.4, -sr * 0.8), Vector2(sr * 0.8, 1.0)), Color(col.lightened(0.2), 0.8))
+
+
+## GFX-519: "frost" gather places sit on frozen grey rock with a pale frost rim, so the ice reads as high cold ground
+## (not a pond on green grass) in every season. Draw-only, under the place art.
+func _draw_frost_ledge_ground() -> void:
+	var winter := GroundTiles.ground_season(_season, _region.get("map", {})) == "Winter"
+	for place: Dictionary in _region.get("places", []):
+		if String(place.get("type", "")) != "gather" or String(place.get("look", "")) != "frost":
+			continue
+		var sz := _vec(place.get("size", [100, 70]))
+		var c := _vec(place["pos"])
+		var seed_value := int(c.x) * 13 + int(c.y) * 7
+		var rim := Scenery.rock_polygon(c, maxf(sz.x, sz.y) * 0.78, seed_value)
+		draw_colored_polygon(rim, Color(0.86, 0.92, 0.97, 0.9) if winter else Color(0.80, 0.87, 0.93, 0.85))
+		var stone := Scenery.rock_polygon(c + Vector2(0, 3), maxf(sz.x, sz.y) * 0.66, seed_value + 5)
+		draw_colored_polygon(stone, Color(0.66, 0.71, 0.76, 0.95) if not winter else Color(0.74, 0.8, 0.86, 0.95))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		for k in 7:
+			var cc := c + Vector2(rng.randf_range(-sz.x, sz.x), rng.randf_range(-sz.y, sz.y)) * 0.6
+			draw_colored_polygon(Scenery.rock_polygon(cc, rng.randf_range(3.0, 6.0), rng.randi()), Color(0.55, 0.6, 0.66, 0.8))
 
 
 ## GFX-147/GFX-160: "terrace" gather places as wide flat hillside bands: soil toned from the region ground, ends fading into the
