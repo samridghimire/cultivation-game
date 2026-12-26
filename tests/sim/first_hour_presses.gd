@@ -24,7 +24,7 @@ func _run() -> void:
 	var months := int(args[1]) if args.size() > 1 and not args[1].begins_with("--") else 12
 	var gs: Node = root.get_node("GameState")
 	var clock: Node = root.get_node("GameClock")
-	FirstHour.hints_policy = true
+	FirstHour.hints_policy = not args.has("--curious")  # SIM-345: --curious runs the curious newcomer instead of the hints player
 	FirstHour.friend_extras = not args.has("--no-friend-extras")  # SIM-297
 	FirstHour.gear_probe = args.has("--gear-probe")  # SIM-286
 	var trace_seed := -1
@@ -80,7 +80,7 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 		var hook := Callable()
 		if OS.get_cmdline_user_args().has("--foundation-snapshot"):
 			hook = func(_month: int) -> void: _foundation_hook(gs, clock, s, snap)
-		var played: Dictionary = FirstHour.play(gs, clock, s, months, false, hook)
+		var played: Dictionary = FirstHour.play(gs, clock, s, months, OS.get_cmdline_user_args().has("--curious"), hook)
 		if hook.is_valid() and not snap["done"]:  # SIM-195: never reached Foundation
 			var pc: CharacterData = gs.player
 			print("SNAP seed %d never reached Foundation: realm %d stage %d on day %d" % [s, pc.realm_index, pc.stage, clock.total_days])
@@ -90,6 +90,8 @@ func _measure(gs: Node, clock: Node, seeds: int, months: int, trace_seed: int) -
 			print("PELTS seed %d: alive %s, fights won %d lost %d fled %d, injuries %d, stones %d, pelts held %d" % [s, pc2.alive, int(played.get("fights_won", 0)), int(played.get("fights_lost", 0)), int(played.get("fights_fled", 0)), int(played.get("injuries", 0)), int(stones_by_month[-1]) if not stones_by_month.is_empty() else -1, _pelt_count(pc2)])
 		if OS.get_cmdline_user_args().has("--stones"):  # SIM-157: stones held at each month's end, to read a monthly income
 			print("seed %d stones by month: %s" % [s, played.get("stones", [])])
+		if OS.get_cmdline_user_args().has("--foe-table"):  # SIM-345: wins per foe id, per quarter, from the monthly wins_by_foe snapshots
+			_print_foe_table(s, played.get("foe_wins", []))
 		if OS.get_cmdline_user_args().has("--contribution"):  # SIM-163: contribution held at each month's end, and what the card's claim line took
 			print("seed %d contribution by month: %s" % [s, played.get("contribution", [])])
 			print("seed %d treasury claims: %s" % [s, FirstHour.treasury_claims])
@@ -239,3 +241,21 @@ func _print_stretches(s: int) -> void:
 		print("seed %d empty days %d-%d (%d): %s | line: %s" % [s, st["from"], st["to"], st["days"], ", ".join(acts), best])
 	FirstHour.empty_log.clear()
 	FirstHour._novelty_prev = {}
+
+
+## SIM-345: "seed N foe wins: Q1 wild_boar 5, ... | Q2 ..." from the cumulative per-month wins_by_foe snapshots.
+static func _print_foe_table(seed_value: int, snaps: Array) -> void:
+	var parts: Array[String] = []
+	var prev := {}
+	for q in range(0, snaps.size(), 3):
+		var last: Dictionary = snaps[mini(q + 2, snaps.size() - 1)]
+		var row: Array[String] = []
+		var ids: Array = last.keys()
+		ids.sort()
+		for id in ids:
+			var n := int(last[id]) - int(prev.get(id, 0))
+			if n > 0:
+				row.append("%s %d" % [id, n])
+		parts.append("Q%d %s" % [q / 3 + 1, ", ".join(row) if not row.is_empty() else "-"])
+		prev = last
+	print("seed %d foe wins: %s" % [seed_value, " | ".join(parts)])

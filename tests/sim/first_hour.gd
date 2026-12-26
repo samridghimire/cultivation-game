@@ -341,7 +341,7 @@ static func play(gs: Node, clock: Node, seed_value: int, months: int, curious: b
 		gs.join_sect(join_sect_id)
 	var bus: Node = gs.get_node("/root/EventBus")
 	bus.clear_history()
-	var out := {"layer_day": {}, "sect_day": -1, "rank_day": -1, "month_lines": [], "injuries": 0, "player": c, "kinds": [], "kind_sets": [], "stones": [], "realms": [], "first_win_day": -1, "first_style_day": -1, "first_win_enemy": "", "breaks": [], "bottleneck_day": {}, "waited_days": 0, "road": [], "contribution": [], "bottleneck_stones": -1, "month_days": []}
+	var out := {"layer_day": {}, "sect_day": -1, "rank_day": -1, "month_lines": [], "injuries": 0, "player": c, "kinds": [], "kind_sets": [], "stones": [], "realms": [], "first_win_day": -1, "first_style_day": -1, "first_win_enemy": "", "breaks": [], "bottleneck_day": {}, "waited_days": 0, "road": [], "contribution": [], "bottleneck_stones": -1, "month_days": [], "foe_wins": []}
 	bounty_log["seen"] = {}
 	press_log = {"presses": 0, "first": {}}
 	_teach_rec = {"style_day": -1, "source": "", "bouts": 0, "mastered_day": -1, "chats": 0}
@@ -513,6 +513,7 @@ static func play(gs: Node, clock: Node, seed_value: int, months: int, curious: b
 		out["kind_sets"].append(with_break)
 		out["stones"].append(c.item_count("spirit_stone"))
 		out["month_days"].append(clock.total_days)
+		out["foe_wins"].append(c.wins_by_foe.duplicate())  # SIM-345: wins per foe id at each month end (--foe-table)
 		out["realms"].append(Cultivation.realm_label(c, gs.data))
 		if injury_report:
 			_injury_sync(gs, c, clock.total_days, open_injuries, seed_value, "")
