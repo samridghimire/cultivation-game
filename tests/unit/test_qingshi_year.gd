@@ -84,3 +84,29 @@ func test_farmer_tian_is_a_named_villager() -> void:
 				if v > 0:
 					warm += 1
 		assert_true(warm >= 1, "%s warms Tian" % id)
+
+
+## C-575: the market's and the mountain's stories warm named NPCs of their own region.
+const FAVOR_IDS: Array[String] = [
+	"market_year_spring_seed_auction", "market_year_spring_lost_ledger", "market_year_summer_night_market",
+	"market_year_summer_pickpocket", "market_year_autumn_herb_caravan", "market_year_autumn_debt_collector",
+	"market_year_winter_lantern_street", "market_year_winter_cold_purse", "azure_hermit_chess_ford",
+	"azure_hermit_chess_game", "azure_cliffside_hermit_garden", "azure_lost_disciple_sword",
+	"azure_poisoned_junior", "azure_junior_stance_drill", "azure_foundation_elders_tea_brick"
+]
+
+
+func test_market_and_mountain_favor() -> void:
+	for id: String in FAVOR_IDS:
+		var e: Dictionary = data().encounters[id]
+		var warm := 0
+		for ch: Dictionary in e["choices"]:
+			var fv: Dictionary = ch["effects"].get("npc_favor", {})
+			for npc_id: String in fv:
+				var def: Dictionary = data().npcs.get(npc_id, {})
+				assert_true((e["regions"] as Array).has(String(def.get("region", "?"))), "%s: %s lives in a bound region" % [id, npc_id])
+				var v := int(fv[npc_id])
+				assert_true((v >= 2 and v <= 6) or (v <= -2 and v >= -4), "%s: %s favor %d in range" % [id, npc_id, v])
+				if v > 0:
+					warm += 1
+		assert_true(warm >= 1, "%s warms someone" % id)
