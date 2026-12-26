@@ -170,7 +170,6 @@ func start_session(character: CharacterData) -> void:
 	dialogue_event = ""
 	pending_event = String(data.artifact.get("intro_event", ""))
 	Npcs.ensure_all(npcs, data, rng)
-	Npcs.bury_deed_victims(npcs, data, world_flags)  # SIM-354: older saves with villager_dead
 	FolkNews.remember_realms(player, data, npcs)  # FOLK-053
 	Npcs.ensure_eligible(npcs, data, rng, Children.descendants(player, npcs))
 	npc_clans = {}
@@ -5635,6 +5634,7 @@ func load_save_dict(d: Dictionary) -> void:
 	last_arrival_first_visit = false
 	npcs = Npcs.from_dict(d.get("npcs", {}))
 	Npcs.ensure_all(npcs, data, rng)
+	Npcs.bury_deed_victims(npcs, data, world_flags)  # SIM-354: older saves with villager_dead (pre-C-576 Tian is new and alive)
 	FolkNews.remember_realms(player, data, npcs)  # FOLK-053: old saves start from the current realms
 	Npcs.ensure_eligible(npcs, data, rng, Children.descendants(player, npcs))
 	npc_favor = {}

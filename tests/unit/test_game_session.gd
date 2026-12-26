@@ -5625,9 +5625,13 @@ func test_old_save_villager_dead_flag_buries_tian() -> void:
 	assert_false(GameState.npcs["farmer_tian"].alive)
 	assert_eq(Npcs.bury_deed_victims(GameState.npcs, GameState.data, GameState.world_flags).size(), 0, "idempotent")
 	var d := GameState.to_save_dict()
-	GameState.npcs["farmer_tian"].alive = true
 	GameState.load_save_dict(d)
 	assert_false(GameState.npcs["farmer_tian"].alive, "load keeps him dead")
+	# [REVIEW] a pre-C-576 save: the flag is set but Tian is not in the save, so ensure_all creates him alive.
+	d = GameState.to_save_dict()
+	d["npcs"].erase("farmer_tian")
+	GameState.load_save_dict(d)
+	assert_false(GameState.npcs["farmer_tian"].alive, "an older save's villager_dead buries the new Tian on load")
 	assert_true(c != null)
 
 

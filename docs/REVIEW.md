@@ -3,26 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 42fa36e4
+Last reviewed commit: 3bddba24
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-25 (reviewer, 3rd run): reviewed 71939094..bb7dfe77 (SIM-325, GFX-509, SIM-326, GFX-511, C-566, GFX-508,
-  GFX-510, SIM-329, SIM-331, GFX-513, WU-804, SIM-327, C-567; [PLAN]/[REVIEW] skipped). Main green (6240 passed). No
-  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change (SIM-325/326/331 state lives in
-  world_flags: child_hint_day_<id>, spouse_seen_day / spouse_letter_day / spouse_letter_pending, child_milestone_*, child_notes).
-  - Checked: SIM-326's arrival favor is clamped to the dual-cultivation max_favor and paid once (pending erased on
-    arrival); the letter card's travel button only offers a route within home_call.max_route_days. SIM-329's spouse
-    rise uses add_spouse_favor's cap; the validator rejects zero/out-of-range keys. SIM-331 stamps each child/age once
-    even across a long step, before Npcs.simulate ages the children. GFX-513's pack-sprite silhouette is cached per
-    texture (Sprites caches its AtlasTextures). WU-804 only adds blockers.
-  - Fixed: SIM-329 gave Guidance.fresh_explore_hint a folk_ok bound to the current region, so standing in a region with
-    no villagers hid every villager story in the regions it names. A two-argument folk_ok now gets each place's own
-    region (Callable.bind), with a test.
-  - Notes (not filed): SIM-325/326/327/329 change the hints-sim policy and did not run balance (their Follow-ups say
-    so); the next planner baseline refresh covers them. SIM-326's away clock only starts on the first monthly check
-    (a player married before this landed waits 90 days from then). SIM-331's child_notes are not yet shown anywhere
-    (its Follow-up). Renders (GFX-508/509/510/511/513, WU-804) not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-25 (reviewer, 4th run): reviewed bb7dfe77..3e4fa35b (GFX-514, SIM-332, WU-805, SIM-335, GFX-515, C-571,
   SIM-333, SIM-320, WU-806, GFX-517, SIM-330, SIM-336; [PLAN]/[REVIEW] skipped). Main green (6256 passed). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (GFX-517's props are new sprites.json regions of the tracked Ninja Adventure
@@ -94,4 +77,22 @@ Last reviewed commit: 42fa36e4
     Family.is_child_or_grandchild also returns true for a great-grandchild (its doc says child or grandchild); its
     one caller (can_offer_match) is only reached for generation 1-2, so nothing misbehaves yet. Renders (GFX-522,
     WU-811/812/813) not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-26 (reviewer, 4th run): reviewed 42fa36e4..3bddba24 (SIM-350, C-576, GFX-524, SIM-351, GFX-525, C-575,
+  WU-814, C-577, SIM-341, SIM-353, WU-815, SIM-354; [PLAN]/[REVIEW] skipped). Main green (6338 passed with the fixes). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (C-576's Village6 sheet and GFX-525's code-drawn props); no SAVE_VERSION change (SIM-351
+  clan_gift_day_/clan_gift_last_, SIM-353 child_hint_day_<id>_<kind> live in world_flags).
+  - Checked: SIM-350's gift needs rank >= min_rank or Foundation+, items/sects validated, GameState pays what the letter
+    says. SIM-351 stamps on first sight and pays once per calendar year, skips extinct clans, validated. SIM-353's old
+    per-child stamp only counts for that child's first pick; nothing else reads child_hint_key. SIM-354's deed_givers
+    may list a dead Tian, but his deeds carry blocked_by_flag villager_dead, so no rows. SIM-341's DESIGN.md line is
+    an addition under the existing SIM-277 open question. C-575/C-577 npc_favor ids go through the SIM-338 validator.
+  - Fixed: SIM-354 buried deed victims in start_session right after world_flags = {} (a no-op) and never in
+    load_save_dict, so a pre-C-576 save with villager_dead got a living Tian on load (the test passed only because the
+    save dict already held him dead). The call now runs in load_save_dict after ensure_all; the test loads a save
+    without Tian. WU-815's marriage line only looked at the player's descendants, so a clan allied through the
+    player's own marriage (the first alliance case) showed no pair; marriage_bond_line takes the player, with a test.
+    Fixed gift_line's doc (it returns "" when no amount was stored).
+  - Notes (not filed): SIM-353/SIM-341 change hint policy; SIM-353 did not run balance (Follow-up). Renders (GFX-524/525,
+    WU-814 family_screen.png not rendered) not re-viewed by me.
   - Filed: nothing.

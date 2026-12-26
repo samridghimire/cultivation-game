@@ -4036,3 +4036,20 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     todo) should refresh after them. SIM-324's Follow-up: Guidance.fresh_explore_hint still counts unmet stories without
     folk_ok. Owed renders (GFX-506 ridge/marsh Winter, WU-802/803 views) not re-viewed by me; sim-only SIM-319/321 not re-run.
   - Filed: nothing.
+- 2026-12-25 (reviewer, 3rd run): reviewed 71939094..bb7dfe77 (SIM-325, GFX-509, SIM-326, GFX-511, C-566, GFX-508,
+  GFX-510, SIM-329, SIM-331, GFX-513, WU-804, SIM-327, C-567; [PLAN]/[REVIEW] skipped). Main green (6240 passed). No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change (SIM-325/326/331 state lives in
+  world_flags: child_hint_day_<id>, spouse_seen_day / spouse_letter_day / spouse_letter_pending, child_milestone_*, child_notes).
+  - Checked: SIM-326's arrival favor is clamped to the dual-cultivation max_favor and paid once (pending erased on
+    arrival); the letter card's travel button only offers a route within home_call.max_route_days. SIM-329's spouse
+    rise uses add_spouse_favor's cap; the validator rejects zero/out-of-range keys. SIM-331 stamps each child/age once
+    even across a long step, before Npcs.simulate ages the children. GFX-513's pack-sprite silhouette is cached per
+    texture (Sprites caches its AtlasTextures). WU-804 only adds blockers.
+  - Fixed: SIM-329 gave Guidance.fresh_explore_hint a folk_ok bound to the current region, so standing in a region with
+    no villagers hid every villager story in the regions it names. A two-argument folk_ok now gets each place's own
+    region (Callable.bind), with a test.
+  - Notes (not filed): SIM-325/326/327/329 change the hints-sim policy and did not run balance (their Follow-ups say
+    so); the next planner baseline refresh covers them. SIM-326's away clock only starts on the first monthly check
+    (a player married before this landed waits 90 days from then). SIM-331's child_notes are not yet shown anywhere
+    (its Follow-up). Renders (GFX-508/509/510/511/513, WU-804) not re-viewed by me.
+  - Filed: nothing.

@@ -332,3 +332,20 @@ func test_allied_clan_lines_name_the_wed_pair_and_gift() -> void:
 	assert_true(note.visible and note.text.contains("You have founded no clan"), note.text)
 	screen.queue_free()
 	gs.end_session()
+
+
+## [REVIEW] WU-815: the player wed to a clan member (the first alliance case) names the pair too.
+func test_allied_clan_line_names_the_players_own_marriage() -> void:
+	var gs := _root().get_node("GameState")
+	gs.start_session(new_character())
+	var clan_id: String = (gs.npc_clans.keys() as Array)[0]
+	var clan: ClanData = gs.npc_clans[clan_id]
+	var member: CharacterData = gs.npcs[clan.head]
+	if not clan.allies.has(NpcClans.PLAYER):
+		clan.allies.append(NpcClans.PLAYER)
+	member.spouses.append(gs.player.id)
+	var none: Array[String] = []
+	assert_eq(NpcClans.marriage_bond_line(gs.npc_clans, gs.npcs, clan_id, none), "", "without the player no pair")
+	var line := NpcClans.marriage_bond_line(gs.npc_clans, gs.npcs, clan_id, none, gs.player)
+	assert_eq(line, "Bound by the marriage of %s and %s" % [gs.player.name, member.name])
+	member.spouses.erase(gs.player.id)

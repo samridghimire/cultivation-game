@@ -346,7 +346,7 @@ func _person(id: String) -> CharacterData:
 
 
 ## WU-815: one dim block of lines for the NPC clans allied with the player: the marriage that binds them and the last gift.
-static func ally_note_lines(clans: Dictionary, npcs: Dictionary, flags: Dictionary, descendants: Array[String]) -> PackedStringArray:
+static func ally_note_lines(clans: Dictionary, npcs: Dictionary, flags: Dictionary, descendants: Array[String], player: CharacterData = null) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var ids: Array = clans.keys()
 	ids.sort()
@@ -355,7 +355,7 @@ static func ally_note_lines(clans: Dictionary, npcs: Dictionary, flags: Dictiona
 		if not c.allies.has(NpcClans.PLAYER) or NpcClans.is_extinct(c):
 			continue
 		var parts: PackedStringArray = []
-		var bond := NpcClans.marriage_bond_line(clans, npcs, id, descendants)
+		var bond := NpcClans.marriage_bond_line(clans, npcs, id, descendants, player)
 		if bond != "":
 			parts.append(bond)
 		var gift := NpcClans.gift_line(flags, id)
@@ -370,7 +370,7 @@ func _rebuild() -> void:
 	var p := GameState.player
 	var data := GameState.data
 	var clan: ClanData = GameState.clan
-	var notes := ally_note_lines(GameState.npc_clans, GameState.npcs, GameState.world_flags, Children.descendants(p, GameState.npcs))
+	var notes := ally_note_lines(GameState.npc_clans, GameState.npcs, GameState.world_flags, Children.descendants(p, GameState.npcs), p)
 	if clan == null and not notes.is_empty():
 		notes.append("You have founded no clan.")
 	_ally_note.text = "\n".join(notes)

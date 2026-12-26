@@ -336,8 +336,9 @@ static func allied_gifts(clans: Dictionary, data: GameData, flags: Dictionary, t
 
 
 ## WU-815: "Bound by the marriage of <descendant> and <clan member>" for a clan allied with PLAYER: a living descendant of the
-## player (`descendants`) whose living spouse is a member of `clan_id`. "" when there is no such pair or the clan is not allied.
-static func marriage_bond_line(clans: Dictionary, npcs: Dictionary, clan_id: String, descendants: Array[String]) -> String:
+## player (`descendants`) whose living spouse is a member of `clan_id`, or (given `player`) the player wed to a member.
+## "" when there is no such pair or the clan is not allied.
+static func marriage_bond_line(clans: Dictionary, npcs: Dictionary, clan_id: String, descendants: Array[String], player: CharacterData = null) -> String:
 	var clan: ClanData = clans.get(clan_id)
 	if clan == null or not clan.allies.has(PLAYER):
 		return ""
@@ -348,14 +349,14 @@ static func marriage_bond_line(clans: Dictionary, npcs: Dictionary, clan_id: Str
 		if member == null or not member.alive:
 			continue
 		for spouse_id in member.spouses:
-			var spouse: CharacterData = npcs.get(spouse_id)
-			if spouse != null and spouse.alive and descendants.has(spouse_id):
+			var spouse: CharacterData = player if player != null and spouse_id == player.id else npcs.get(spouse_id)
+			if spouse != null and spouse.alive and (spouse == player or descendants.has(spouse_id)):
 				return "Bound by the marriage of %s and %s" % [spouse.name, member.name]
 	return ""
 
 
-## WU-815: "Last New Year gift: N spirit stones (Year Y)" from the SIM-351 flags; only the year when the amount was not stored;
-## "" when no gift has come (the stamp is only the first sighting).
+## WU-815: "Last New Year gift: N spirit stones (Year Y)" from the SIM-351 flags; "" when no amount was stored (no gift yet:
+## the day stamp alone is only the first sighting, or a pre-WU-815 gift).
 static func gift_line(flags: Dictionary, clan_id: String) -> String:
 	var day_key := "clan_gift_day_%s" % clan_id
 	if not flags.has(day_key):
