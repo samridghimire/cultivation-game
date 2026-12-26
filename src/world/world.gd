@@ -2359,8 +2359,10 @@ func _draw_market_ground() -> void:
 	for r: Rect2 in ([] if snowy else _market_dress["patches"]):  # GFX-386: no grey squares on the snow
 		draw_rect(r, base.lightened(0.1).blend(Color(0.55, 0.45, 0.3, 0.5)) if not snowy else Color(0.45, 0.42, 0.38, 0.35))  # GFX-158: bare earth showing through the snow
 	var earth_base := Color("8a7350")  # GFX-392: worn, packed earth before the doors and along the foot paths
-	var earth_fill := _ground_fill(earth_base.lightened(0.04), snowy)
-	var earth_edge := earth_fill.darkened(0.06) if snowy else earth_base.darkened(0.14)
+	# GFX-526: trodden ground sits on the grass, not on it like a mud stain: the earth is pulled toward the ground
+	# colour and has a 2 px edge halfway to the grass instead of a hard dark one.
+	var earth_fill := _ground_fill(earth_base.lightened(0.04).lerp(Color("6f7656"), 0.6), snowy)  # the grass tiles' tone (the map ground colour is brown)
+	var earth_edge := earth_fill.darkened(0.06) if snowy else earth_fill.lerp(Color("6f7656"), 0.5)
 	for tp: Dictionary in _market_dress.get("trodden", []):
 		_fill_poly(_grow_poly(tp["outline"], 2.0), earth_edge)
 	for tp: Dictionary in _market_dress.get("trodden", []):
