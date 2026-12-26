@@ -521,7 +521,7 @@ static func child_match_rules(data: GameData) -> Dictionary:
 
 ## Why `child` (one of `parent`'s children) cannot be matched with `candidate` ("" if they can).
 ## `stones` < 0 skips the gift check (used for the candidate list).
-static func check_child_match(parent: CharacterData, child: CharacterData, candidate: CharacterData, favor: int, stones: int, people: Dictionary, data: GameData) -> String:
+static func check_child_match(parent: CharacterData, child: CharacterData, candidate: CharacterData, favor: int, stones: int, people: Dictionary, data: GameData, player_favor: Dictionary = {}) -> String:
 	var rules := child_match_rules(data)
 	if rules.is_empty():
 		return "Matches are not arranged in this world."
@@ -536,7 +536,22 @@ static func check_child_match(parent: CharacterData, child: CharacterData, candi
 		return "%s is already married." % child.name
 	if favor < int(rules.get("min_child_favor", 0)):
 		return "%s will not hear of a match from you." % child.name
+	if candidate != null and _is_courted(candidate.id, player_favor, data):
+		return "You are courting %s yourself." % candidate.name
 	return _check_match_candidate(child, candidate, people, data, stones, int(rules.get("gift_stones", 0)))
+
+
+static func _is_courted(id: String, player_favor: Dictionary, data: GameData) -> bool:
+	return int(player_favor.get(id, 0)) >= int(data.family.get("courtship", {}).get("min_favor", 20))
+
+
+## SIM-347: "<Clan>, <standing>" for a candidate who belongs to an NPC clan, else "".
+static func match_candidate_note(candidate_id: String, clans: Dictionary, data: GameData) -> String:
+	var clan_id := NpcClans.clan_of(clans, candidate_id)
+	if clan_id == "":
+		return ""
+	var clan: ClanData = clans[clan_id]
+	return "%s, %s" % [clan.name, NpcClans.standing_name(data, NpcClans.relation(clans, data, clan_id, NpcClans.PLAYER))]
 
 
 static func _check_match_candidate(child: CharacterData, candidate: CharacterData, people: Dictionary, data: GameData, stones: int, gift: int) -> String:
@@ -557,18 +572,25 @@ static func _check_match_candidate(child: CharacterData, candidate: CharacterDat
 
 
 ## Eligible match candidates for `child`, best first (realm, roots, name, id), at most max_candidates.
-static func child_match_candidates(parent: CharacterData, child: CharacterData, people: Dictionary, data: GameData) -> Array[String]:
+static func child_match_candidates(parent: CharacterData, child: CharacterData, people: Dictionary, data: GameData, player_favor: Dictionary = {}, clans: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	var rules := child_match_rules(data)
 	if rules.is_empty() or child == null or not parent.children.has(child.id):
 		return out
 	var found: Array[CharacterData] = []
 	for c: CharacterData in people.values():
-		if _check_match_candidate(child, c, people, data, -1, 0) == "":
+		if _check_match_candidate(child, c, people, data, -1, 0) == "" and not _is_courted(c.id, player_favor, data):
 			found.append(c)
+	var open_clan := func(id: String) -> bool:
+		var cid := NpcClans.clan_of(clans, id)
+		return cid != "" and NpcClans.relation(clans, data, cid, NpcClans.PLAYER) >= 0
 	found.sort_custom(func(a: CharacterData, b: CharacterData) -> bool:
 		if a.realm_index != b.realm_index:
 			return a.realm_index > b.realm_index
+		var oa: bool = open_clan.call(a.id)
+		var ob: bool = open_clan.call(b.id)
+		if oa != ob:
+			return oa
 		var ra := SpiritualRoots.cultivation_multiplier(a.spiritual_roots, data)
 		var rb := SpiritualRoots.cultivation_multiplier(b.spiritual_roots, data)
 		if ra != rb:
@@ -582,8 +604,8 @@ static func child_match_candidates(parent: CharacterData, child: CharacterData, 
 
 
 ## Marries `child` and `candidate`. Returns {ok, reason, days, stones}.
-static func arrange_child_match(parent: CharacterData, child: CharacterData, candidate: CharacterData, favor: int, stones: int, people: Dictionary, data: GameData) -> Dictionary:
-	var reason := check_child_match(parent, child, candidate, favor, stones, people, data)
+static func arrange_child_match(parent: CharacterData, child: CharacterData, candidate: CharacterData, favor: int, stones: int, people: Dictionary, data: GameData, player_favor: Dictionary = {}) -> Dictionary:
+	var reason := check_child_match(parent, child, candidate, favor, stones, people, data, player_favor)
 	if reason != "":
 		return {"ok": false, "reason": reason, "days": 0, "stones": 0}
 	marry(child, candidate, NpcFamilies.marriage_rank(child, candidate, data))

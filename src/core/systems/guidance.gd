@@ -1840,7 +1840,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 			if next_teacher != "":
 				out.append(next_teacher)
 	var court_line := ""
-	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people, region_id, favor, flags, today), child_training_hint(c, data, people, flags, today)]:
+	for hint in [_dao_hint(c, data), _abode_hint(c, data, region_id, flags), _family_hint(c, data, people, region_id, favor, flags, today), child_training_hint(c, data, people, flags, today, favor)]:
 		if hint.begins_with("Court ") or hint.begins_with("Propose to ") or hint.begins_with("Get to know ") or hint.begins_with("You could try for a child"):
 			court_line = hint  # SIM-307: inserted last, as a card line (2nd), so no later insert pushes it off
 		elif hint != "":
@@ -8137,7 +8137,7 @@ static func child_hint_key(child_id: String) -> String:
 
 
 ## SIM-325: the one child the training line is about: {child, line}, or {}. Teaching a known technique beats a new assignment.
-static func _child_training_pick(c: CharacterData, data: GameData, people: Dictionary) -> Dictionary:
+static func _child_training_pick(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary = {}) -> Dictionary:
 	var stones := c.item_count("spirit_stone")
 	for child_id in c.children:
 		var child: CharacterData = people.get(child_id)
@@ -8164,14 +8164,14 @@ static func _child_training_pick(c: CharacterData, data: GameData, people: Dicti
 	var sect_pick := _child_sect_pick(c, data, people)
 	if not sect_pick.is_empty():
 		return sect_pick
-	return _child_match_pick(c, data, people)
+	return _child_match_pick(c, data, people, favor)
 
 
 ## SIM-344: the oldest living own child of age with no living spouse and match candidates: {child, line, cooldown}, or {}.
 const CHILD_MATCH_COOLDOWN := 90
 
 
-static func _child_match_pick(c: CharacterData, data: GameData, people: Dictionary) -> Dictionary:
+static func _child_match_pick(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary = {}) -> Dictionary:
 	var rules := Family.child_match_rules(data)
 	if rules.is_empty():
 		return {}
@@ -8183,7 +8183,9 @@ static func _child_match_pick(c: CharacterData, data: GameData, people: Dictiona
 			continue
 		if not Family.living_spouses(child, people).is_empty() or (best != null and child.age_days <= best.age_days):
 			continue
-		var n := Family.child_match_candidates(c, child, people, data).size()
+		if int(favor.get(child_id, 0)) < int(rules.get("min_child_favor", 0)):
+			continue
+		var n := Family.child_match_candidates(c, child, people, data, favor).size()
 		if n > 0:
 			best = child
 			best_n = n
@@ -8237,10 +8239,10 @@ static func _child_sect_pick(c: CharacterData, data: GameData, people: Dictionar
 
 ## SIM-325: names a child old enough to train (or to be taught a technique). Shown for CHILD_HINT_SHOWN days from the day
 ## note_child_hint stamps, then quiet until CHILD_HINT_COOLDOWN days after the stamp.
-static func child_training_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, today: int) -> String:
+static func child_training_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, today: int, favor: Dictionary = {}) -> String:
 	if c.children.is_empty() or people.is_empty():
 		return ""
-	var pick := _child_training_pick(c, data, people)
+	var pick := _child_training_pick(c, data, people, favor)
 	if pick.is_empty():
 		return ""
 	var key := child_hint_key((pick["child"] as CharacterData).id)
@@ -8250,10 +8252,10 @@ static func child_training_hint(c: CharacterData, data: GameData, people: Dictio
 
 
 ## SIM-325: stamp the day the child line starts (once per cooldown). Called once per time step.
-static func note_child_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, today: int) -> void:
+static func note_child_hint(c: CharacterData, data: GameData, people: Dictionary, flags: Dictionary, today: int, favor: Dictionary = {}) -> void:
 	if c.children.is_empty():
 		return
-	var pick := _child_training_pick(c, data, people)
+	var pick := _child_training_pick(c, data, people, favor)
 	if pick.is_empty():
 		return
 	var key := child_hint_key((pick["child"] as CharacterData).id)

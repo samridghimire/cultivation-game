@@ -261,11 +261,11 @@ static func _swear_feud(clan: ClanData, player: CharacterData, npcs: Dictionary,
 
 
 ## Marriage alliances: an NPC clan is bound to the player (PLAYER) when one of
-## its members is wed to the player or to a member of `player_clan`, and to
+## its members is wed to the player, to a member of `player_clan` or to one of the player's `descendants` (SIM-347), and to
 ## another NPC clan when wed to one of its members. A new alliance raises the
 ## relation by relations.marriage (both ways between NPC clans). Returns news
 ## [{clan_id, ally, text}].
-static func sync_alliances(clans: Dictionary, npcs: Dictionary, data: GameData, player: CharacterData, player_clan: ClanData) -> Array[Dictionary]:
+static func sync_alliances(clans: Dictionary, npcs: Dictionary, data: GameData, player: CharacterData, player_clan: ClanData, descendants: Array[String] = []) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	var bonus := int(_rules(data).get("marriage", 0))
 	var ids: Array = clans.keys()
@@ -278,7 +278,7 @@ static func sync_alliances(clans: Dictionary, npcs: Dictionary, data: GameData, 
 				continue
 			for spouse_id in member.spouses:
 				var ally := ""
-				if player != null and (spouse_id == player.id or (player_clan != null and player_clan.members.has(spouse_id))):
+				if player != null and (spouse_id == player.id or (player_clan != null and player_clan.members.has(spouse_id)) or descendants.has(spouse_id)):
 					ally = PLAYER
 				else:
 					ally = clan_of(clans, spouse_id)

@@ -3389,7 +3389,7 @@ func arrange_child_match(child_id: String, npc_id: String) -> void:
 		return
 	var child: CharacterData = npcs.get(child_id)
 	var candidate: CharacterData = npcs.get(npc_id)
-	var result := Family.arrange_child_match(player, child, candidate, int(npc_favor.get(child_id, 0)), player.item_count("spirit_stone"), npcs, data)
+	var result := Family.arrange_child_match(player, child, candidate, int(npc_favor.get(child_id, 0)), player.item_count("spirit_stone"), npcs, data, npc_favor)
 	if not result["ok"]:
 		EventBus.post(result["reason"], "info")
 		EventBus.player_changed.emit()
@@ -3400,8 +3400,15 @@ func arrange_child_match(child_id: String, npc_id: String) -> void:
 	var line := "%s and %s are wed. The betrothal gift cost %d spirit stones." % [child.name, candidate.name, int(result["stones"])]
 	EventBus.post(line, "family")
 	Children.note_milestone(world_flags, "%s married %s." % [child.name, candidate.name], GameClock.total_days)
+	for event in NpcClans.sync_alliances(npc_clans, npcs, data, player, clan, Children.descendants(player, npcs)):  # SIM-347
+		EventBus.post(event["text"], "progress" if event["ally"] == NpcClans.PLAYER else "info", "family")
 	EventBus.player_changed.emit()
 	_pass_time(int(result["days"]))
+
+
+## SIM-347: "<Clan>, <standing>" for a match candidate in an NPC clan, else "".
+func child_match_note(npc_id: String) -> String:
+	return Family.match_candidate_note(npc_id, npc_clans, data)
 
 
 ## SIM-342: "Your grandchild X is born to A and B." for a birth in the player's line; "" if not a grandchild.
@@ -6096,7 +6103,7 @@ func _on_days_advanced(days: int) -> void:
 		return
 	_review_season_if_changed()
 	Guidance.note_court_watch(world_flags, npc_favor, GameClock.total_days)  # SIM-322
-	Guidance.note_child_hint(player, data, npcs, world_flags, GameClock.total_days)  # SIM-325
+	Guidance.note_child_hint(player, data, npcs, world_flags, GameClock.total_days, npc_favor)  # SIM-325
 	var outing_notice := Sects.outing_line(player, data, GameClock.total_days)  # SECT-055: once a year
 	if outing_notice != "" and int(world_flags.get("outing_noted_year", -1)) != Calendar.year_of(GameClock.total_days):
 		world_flags["outing_noted_year"] = Calendar.year_of(GameClock.total_days)
@@ -6209,7 +6216,7 @@ func _on_days_advanced(days: int) -> void:
 	Npcs.ensure_eligible(npcs, data, rng, Children.descendants(player, npcs))
 	for event in NpcClans.simulate(npc_clans, npcs, data):
 		EventBus.post(event["text"], event["category"])
-	for event in NpcClans.sync_alliances(npc_clans, npcs, data, player, clan):
+	for event in NpcClans.sync_alliances(npc_clans, npcs, data, player, clan, Children.descendants(player, npcs)):
 		EventBus.post(event["text"], "progress" if event["ally"] == NpcClans.PLAYER else "info", "family")
 	@warning_ignore("integer_division")
 	if player.age_years() > age_before / Calendar.DAYS_PER_YEAR:
