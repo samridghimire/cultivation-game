@@ -1683,6 +1683,9 @@ func _folk_favor(effects: Dictionary) -> PackedStringArray:
 	var family_changes := Family.family_favor_changes(effects, player, data, npcs, npc_favor)
 	for fid: String in family_changes:
 		changes[fid] = int(changes.get(fid, 0)) + int(family_changes[fid])
+	var named_changes := Folk.named_favor_changes(effects, npcs)  # SIM-338
+	for nid: String in named_changes:
+		changes[nid] = int(changes.get(nid, 0)) + int(named_changes[nid])
 	for npc_id: String in changes:
 		var npc: CharacterData = npcs.get(npc_id)
 		if npc == null:

@@ -1077,6 +1077,35 @@ static func validate_requests(data: GameData) -> PackedStringArray:
 	return errors
 
 
+## SIM-338: {npc_id: delta} for an effects block's `npc_favor` over the named people in `npcs` (living only).
+static func named_favor_changes(effects: Dictionary, npcs: Dictionary) -> Dictionary:
+	var out := {}
+	var named: Variant = effects.get("npc_favor", {})
+	if not (named is Dictionary):
+		return out
+	for npc_id: Variant in named:
+		var npc: CharacterData = npcs.get(String(npc_id))
+		if npc == null or not npc.alive:
+			continue
+		out[String(npc_id)] = int(named[npc_id])
+	return out
+
+
+## SIM-338: load errors for one `npc_favor` value: a Dictionary of known npc ids to non-zero ints within +-FAVOR_LIMIT.
+static func _validate_npc_favor(where: String, value: Variant, data: GameData) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if not (value is Dictionary) or (value as Dictionary).is_empty():
+		errors.append("%s: npc_favor must be a non-empty Dictionary of npc id -> int" % where)
+		return errors
+	for npc_id: Variant in value:
+		if not data.npcs.has(String(npc_id)):
+			errors.append("%s: npc_favor names unknown npc '%s'" % [where, npc_id])
+		var v: Variant = value[npc_id]
+		if not (v is int or (v is float and v == floorf(v))) or absi(int(v)) > FAVOR_LIMIT or int(v) == 0:
+			errors.append("%s: npc_favor for '%s' must be a non-zero int within +-%d" % [where, npc_id, FAVOR_LIMIT])
+	return errors
+
+
 ## Load errors: favor effects are ints within +-FAVOR_LIMIT and need their placeholder in the encounter's texts.
 static func validate(data: GameData) -> PackedStringArray:
 	var errors: PackedStringArray = validate_greetings(data)
@@ -1112,6 +1141,8 @@ static func validate(data: GameData) -> PackedStringArray:
 					var fv: Variant = block[1][key]
 					if not (fv is int or (fv is float and fv == floorf(fv))) or absi(int(fv)) > FAVOR_LIMIT or int(fv) == 0:
 						errors.append("%s: %s must be a non-zero int within +-%d" % [block[0], key, FAVOR_LIMIT])
+			if block[1].has("npc_favor"):  # SIM-338
+				errors.append_array(_validate_npc_favor(String(block[0]), block[1]["npc_favor"], data))
 			for pair: Array in [["villager_favor", VILLAGER], ["elder_favor", ELDER]]:
 				if not block[1].has(pair[0]):
 					continue
