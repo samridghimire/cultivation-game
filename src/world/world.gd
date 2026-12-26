@@ -1698,6 +1698,8 @@ func _spread_on_screen() -> void:
 	var seats := _decor_figure_rects()
 	if follower_id() != "":
 		seats.append(Rect2(_follower.position + Vector2(-60, -20), Vector2(120, 56)))  # GFX-280
+	for cr: Rect2 in tree_crown_rects():  # GFX-518: place plates (the Family Home's) keep off tree crowns too
+		seats.append(cr)
 	Interactable.spread_on_screen(nodes, view, occupied, player.position if player != null else Vector2.ZERO, seats)
 	_declutter_npc_plates(nodes, view)
 	_fade_labels(nodes, view, chip_world)
@@ -1750,15 +1752,20 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 	blockers.append_array(house_art_rects())
 	blockers.append_array(prop_rects())  # GFX-517
 	blockers.append_array(tree_crown_rects())  # GFX-514: people and beasts keep their plates off tree crowns
+	var ponds := water_rects()  # GFX-518: and off ponds (unless the person stands at that pond, fishers and the like)
 	if _market_life != null:  # WU-803: the market's decorative stalls are blockers too
 		blockers.append_array(_market_life.stall_art_rects())
 	if not folk.is_empty() and not blockers.is_empty():
 		for n: Interactable in folk:
-			var dy := LabelFade.nudge_clear(n.drawn_label_rect(view), blockers, 40.0)
+			var mine: Array[Rect2] = blockers.duplicate()
+			for pr: Rect2 in ponds:
+				if not pr.grow(PLATE_POND_NEAR).has_point(n.position):
+					mine.append(pr)
+			var dy := LabelFade.nudge_clear(n.drawn_label_rect(view), mine, 40.0)
 			if dy != 0.0:
 				n.screen_lift += dy
 			else:  # WU-803: no lift clears a wide stall: slide the plate sideways instead
-				var dx := LabelFade.nudge_clear_x(n.drawn_label_rect(view), blockers)
+				var dx := LabelFade.nudge_clear_x(n.drawn_label_rect(view), mine)
 				if dx != 0.0:
 					n.screen_shift_x += dx
 	if _beast_arrow != null:  # WU-802: every plate that shows, in screen space
@@ -3827,6 +3834,19 @@ func _draw_prop(lm: Dictionary, r: Rect2) -> void:
 		draw_rect(r.grow(-3.0), Color("4a3524"), false, 2.0)
 	if _season == "Winter":
 		draw_rect(Rect2(r.position.x + 3.0, r.position.y + 1.0, r.size.x - 6.0, maxf(3.0, r.size.y * 0.16)), Color(0.95, 0.97, 1.0, 0.92))
+
+
+## GFX-518: the rect of every pond landmark; name plates keep off the water.
+const PLATE_POND_NEAR := 60.0
+
+
+func water_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for lm: Variant in (_region.get("map", {}).get("landmarks", []) as Array):
+		if lm is Dictionary and str(lm.get("kind", "")) == "pond":
+			var sz := _vec(lm["size"])
+			out.append(Rect2(_vec(lm["pos"]) - sz / 2.0, sz))
+	return out
 
 
 ## GFX-517: the art rect of every yard prop landmark; name plates keep off them.

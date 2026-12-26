@@ -42,6 +42,9 @@ func _offenders(region: String) -> Array[String]:
 		if region == "misty_forest":  # GFX-514: a plate that could move keeps off every tree crown
 			var crowns: Array[Rect2] = world.call("tree_crown_rects")
 			assert_true(crowns.size() > 0, "misty forest has tree crowns to check")
+			for pr: Rect2 in (world.call("water_rects") as Array[Rect2]):  # GFX-518
+				if plate.intersects(pr) and not pr.grow(world.PLATE_POND_NEAR).has_point(n.position):
+					out.append("%s: '%s' over a pond at %s" % [region, n.label_text(), pr.position])
 		for s: Interactable in nodes:
 			if s.is_stall() and s.visible and plate.intersects(LabelFade.stall_rect(s.position, s.size)):
 				out.append("%s: '%s' on stall '%s'" % [region, n.label_text(), s.display_name])
