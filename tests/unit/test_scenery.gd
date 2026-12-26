@@ -1702,7 +1702,7 @@ func test_qingshi_props_are_placed_clear() -> void:
 			var psz := Vector2(pl["size"][0], pl["size"][1])
 			assert_false(r.intersects(Rect2(Vector2(pl["pos"][0], pl["pos"][1]) - psz / 2.0, psz)), "prop %s on place %s" % [r, pl["display_name"]])
 		for s: Array in region["npc_spots"]:
-			assert_false(r.grow(16.0).has_point(Vector2(s[0], s[1])), "prop %s on an npc spot" % r)
+			assert_false(r.grow(24.0).has_point(Vector2(s[0], s[1])), "prop %s within 24 px of an npc spot" % r)  # GFX-520
 		assert_false(r.has_point(spawn), "prop on the spawn")
 		for lm: Dictionary in region["map"]["landmarks"]:
 			if lm["kind"] != "prop":
