@@ -13,6 +13,7 @@ signal closed
 const NPC_SCRIPT := preload("res://src/world/interactables/npc.gd")
 ## WU-772: text width of a person row (the 300 px list minus the face, the right tag and the margins).
 const ROW_NAME_AVAIL := 140.0
+const GRANDCHILD_INDENT := 28
 const EMPTY_TEXT := "No family yet. Court a villager you are close to, or adopt at the Temple of Mercy."
 const RANK_WORDS := {"wife": "Wife", "concubine": "Concubine", "dao_companion": "Dao companion"}
 
@@ -169,23 +170,17 @@ static func came_of_age(parent: CharacterData, person: CharacterData, data: Game
 	return person.alive and parent.children.has(person.id) and person.age_years() >= int(data.family.get("coming_of_age", 16))
 
 
-## WU-812: dim lines under an own child's row: "Married to <Name>" and "Grandchildren: <names>".
-static func marriage_lines(person: CharacterData, people: Dictionary) -> PackedStringArray:
+## WU-812/WU-814: the dim line under an own child's row: "Married to <Name> (<Clan>, <standing>)" (grandchildren have rows of their own).
+static func marriage_lines(person: CharacterData, people: Dictionary, clans: Dictionary = {}, data: GameData = null) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var spouse_names: PackedStringArray = []
 	for sid in person.spouses:
 		var sp: CharacterData = people.get(sid)
 		if sp != null:
-			spouse_names.append(sp.name)
+			var note := Family.match_candidate_note(sid, clans, data) if data != null else ""  # WU-814: clan and standing
+			spouse_names.append("%s (%s)" % [sp.name, note] if note != "" else sp.name)
 	if not spouse_names.is_empty():
 		out.append("Married to %s" % ", ".join(spouse_names))
-	var grand: PackedStringArray = []
-	for gid in person.children:
-		var g: CharacterData = people.get(gid)
-		if g != null:
-			grand.append(g.name)
-	if not grand.is_empty():
-		out.append("Grandchildren: %s" % ", ".join(grand))
 	return out
 
 
@@ -216,7 +211,7 @@ static func portrait_of(person: CharacterData) -> Texture2D:
 
 ## The figure of `person` scaled `zoom`x (nearest) for button icons.
 static func figure_texture(person: CharacterData, zoom: int) -> Texture2D:
-	var img := PixelFigure.frame(look_of(person), "down", 0).get_image()
+	var img: Image = PixelFigure.frame(look_of(person), "down", 0).get_image().duplicate()
 	img.resize(img.get_width() * zoom, img.get_height() * zoom, Image.INTERPOLATE_NEAREST)
 	return ImageTexture.create_from_image(img)
 
@@ -269,48 +264,80 @@ func _rebuild() -> void:
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_list.add_child(empty)
+	var placed: Array = []
 	for group in groups:
+		if group[0] == "Grandchildren":  # WU-814: shown under their parent's row below
+			continue
 		_list.add_child(UIStyle.label(String(group[0]), 16, Color(0.75, 0.75, 0.75)))
 		for id in group[1]:
-			var person: CharacterData = people[id]
-			var b := UIStyle.button(person.name, _select.bind(String(id)))
-			UIStyle.style_list_row(b)  # GFX-372
-			var face := face_of(person)
-			b.icon = face if face != null else figure_texture(person, 2)  # WU-725
-			b.expand_icon = false
-			b.add_theme_constant_override("icon_max_width", face.get_width() if face != null else PixelFigure.SIZE.x * 2)
-			b.custom_minimum_size.y = (face.get_height() if face != null else PixelFigure.SIZE.y * 2) + 4
-			UIStyle.fit_row_name(b, person.name, ROW_NAME_AVAIL, 18, b.custom_minimum_size.y)  # WU-772
-			var tag := UIStyle.label(row_tag(person, data), 13, Color(0.65, 0.65, 0.65))
-			tag.name = "Tag"
-			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			tag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			tag.offset_right = -10
-			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			b.add_child(tag)
-			b.name = String(id)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.toggle_mode = true
-			b.focus_entered.connect(_select.bind(String(id)))
-			if not person.alive:
-				b.modulate = Color(1, 1, 1, 0.55)
-			_list.add_child(b)
-			var extra: PackedStringArray = milestone_lines(person, GameState.world_flags)
-			if came_of_age(p, person, data):
-				extra.insert(0, "Came of age")
-			if p.children.has(person.id):
-				extra.append_array(marriage_lines(person, people))  # WU-812
-			if not extra.is_empty():
-				var memo := UIStyle.label("\n".join(extra), 13, Color(0.6, 0.6, 0.6))
-				memo.name = "Notes_%s" % id
-				memo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				memo.custom_minimum_size = Vector2(ROW_NAME_AVAIL + 60, 0)
-				_list.add_child(memo)
-			ids.append(String(id))
+			_add_person_row(p, people[id], 0, ids)
+			if p.children.has(id):
+				for gid in (people[id] as CharacterData).children:
+					var grand: CharacterData = people.get(gid)
+					if grand != null and not placed.has(gid):
+						placed.append(gid)
+						_add_person_row(p, grand, 1, ids)
 	if not ids.has(_selected):
 		_selected = ids[0] if not ids.is_empty() else ""
 	_show_details()
+
+
+## One list row (button, tag, dim notes). Depth 1 = a grandchild, indented under its parent (WU-814).
+func _add_person_row(p: CharacterData, person: CharacterData, depth: int, ids: Array) -> void:
+	var data := GameState.data
+	var people := GameState.npcs
+	var id := person.id
+	var indent := depth * GRANDCHILD_INDENT
+	var b := UIStyle.button(person.name, _select.bind(String(id)))
+	UIStyle.style_list_row(b)  # GFX-372
+	var face := face_of(person)
+	b.icon = face if face != null else figure_texture(person, 2)  # WU-725
+	b.expand_icon = false
+	b.add_theme_constant_override("icon_max_width", face.get_width() if face != null else PixelFigure.SIZE.x * 2)
+	b.custom_minimum_size.y = (face.get_height() if face != null else PixelFigure.SIZE.y * 2) + 4
+	UIStyle.fit_row_name(b, person.name, ROW_NAME_AVAIL - indent, 18, b.custom_minimum_size.y)  # WU-772
+	var tag := UIStyle.label(row_tag(person, data), 13, Color(0.65, 0.65, 0.65))
+	tag.name = "Tag"
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tag.offset_right = -10
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.add_child(tag)
+	b.name = String(id)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.toggle_mode = true
+	b.focus_entered.connect(_select.bind(String(id)))
+	if not person.alive:
+		b.modulate = Color(1, 1, 1, 0.55)
+	var holder: Control = b
+	if depth > 0:
+		var wrap := MarginContainer.new()
+		wrap.name = "Wrap_%s" % id
+		wrap.add_theme_constant_override("margin_left", indent)
+		wrap.add_child(b)
+		holder = wrap
+	_list.add_child(holder)
+	var extra: PackedStringArray = milestone_lines(person, GameState.world_flags)
+	if came_of_age(p, person, data):
+		extra.insert(0, "Came of age")
+	if p.children.has(person.id):
+		extra.append_array(marriage_lines(person, people, GameState.npc_clans, data))  # WU-812, WU-814
+	if depth > 0:
+		extra.insert(0, "Roots: %s" % String(SpiritualRoots.grade_for(person.spiritual_roots, data).get("name", "none")))
+	if not extra.is_empty():
+		var memo := UIStyle.label("\n".join(extra), 13, Color(0.6, 0.6, 0.6))
+		memo.name = "Notes_%s" % id
+		memo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		memo.custom_minimum_size = Vector2(ROW_NAME_AVAIL + 60 - indent, 0)
+		if depth > 0:
+			var mwrap := MarginContainer.new()
+			mwrap.add_theme_constant_override("margin_left", indent)
+			mwrap.add_child(memo)
+			_list.add_child(mwrap)
+		else:
+			_list.add_child(memo)
+	ids.append(String(id))
 
 
 func _select(id: String) -> void:
@@ -321,9 +348,8 @@ func _select(id: String) -> void:
 func _show_details() -> void:
 	var p := GameState.player
 	var data := GameState.data
-	for b in _list.get_children():
-		if b is Button:
-			b.set_pressed_no_signal(b.name == _selected)
+	for b in _list.find_children("*", "Button", true, false):
+		(b as Button).set_pressed_no_signal(b.name == _selected)
 	for row in [_actions, _sect_actions]:
 		for child in row.get_children():
 			row.remove_child(child)
@@ -487,7 +513,7 @@ func _add_sect_actions(p: CharacterData, child: CharacterData, data: GameData) -
 func _focus_selected() -> void:
 	if not visible:
 		return
-	var b := _list.get_node_or_null(NodePath(_selected)) as Button
+	var b: Button = _list.find_child(_selected, true, false) as Button if _selected != "" else null
 	if b != null:
 		b.grab_focus()
 	else:

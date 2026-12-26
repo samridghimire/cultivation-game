@@ -361,3 +361,22 @@ func test_match_list_skips_courted_candidates() -> void:
 	assert_true(screen._sect_actions.get_node_or_null("Cand_" + String(all[0])) == null, "courted candidate not listed")
 	screen.free()
 	gs.end_session()
+
+
+func test_grandchild_row_and_clan_in_married_line() -> void:  # WU-814
+	var gs: Node = _root().get_node("GameState")
+	gs.start_session(new_character())
+	var ids: Dictionary = preload("res://tests/sim/family_shot_setup.gd").setup(gs)
+	var screen := FamilyScreen.new()
+	_root().add_child(screen)
+	screen.open()
+	var row := screen._list.find_child(String(ids["grandchild"]), true, false) as Button
+	assert_true(row != null, "grandchild row exists")
+	assert_true(row.get_parent() is MarginContainer, "indented under the parent")
+	var lines := FamilyScreen.marriage_lines(gs.npcs[ids["wed"]], gs.npcs, gs.npc_clans, gs.data)
+	var clan_name: String = (gs.npc_clans[(gs.npc_clans.keys() as Array)[0]] as ClanData).name
+	assert_true(lines[0].begins_with("Married to ") and lines[0].contains(clan_name), str(lines))
+	var notes := screen._list.find_child("Notes_%s" % ids["wed"], true, false) as Label
+	assert_true(notes != null and notes.text.contains(clan_name))
+	screen.free()
+	gs.end_session()
