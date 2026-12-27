@@ -1995,7 +1995,10 @@ func _process(_d: float) -> bool:
 			frames = 0
 			return false
 		frames += 1
-		return frames > 2
+		if frames > 2:
+			GroundCache.flush()  # WU-816: background ground bakes must finish before quit, or the cold run aborts (134)
+			return true
+		return false
 	var shot: Dictionary = shots[index]
 	if not opened:
 		var stale: Variant = hud.get("_letter_card_n")  # GFX-429: a sect notice left open by the arrival must not cover the next shot

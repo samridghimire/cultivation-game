@@ -4560,6 +4560,7 @@ func _process(_d: float) -> bool:
 		return false
 	if index >= shots.size():
 		RenderingServer.render_loop_enabled = true
+		GroundCache.flush()  # WU-816: finish background bakes before quit
 		return true
 	var shot: Dictionary = shots[index]
 	if not opened:

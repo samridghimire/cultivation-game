@@ -137,7 +137,8 @@ func _advance() -> bool:
 		i = 0
 		si += 1
 		if si >= seasons.size():
-			return true
+			GroundCache.flush()  # WU-816: finish background bakes before quit
+		return true
 	_load()
 	return false
 
