@@ -3,26 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 3bddba24
+Last reviewed commit: cd851015
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-25 (reviewer, 4th run): reviewed bb7dfe77..3e4fa35b (GFX-514, SIM-332, WU-805, SIM-335, GFX-515, C-571,
-  SIM-333, SIM-320, WU-806, GFX-517, SIM-330, SIM-336; [PLAN]/[REVIEW] skipped). Main green (6256 passed). No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (GFX-517's props are new sprites.json regions of the tracked Ninja Adventure
-  TilesetHouse.png); no SAVE_VERSION change (SIM-335's child_notes become {day, text}, and Children.notes reads old plain
-  strings as day -1).
-  - Checked: SIM-335 dates each milestone on its real birthday inside a long step and only says "today" when the birthday
-    is the step's last day. SIM-336's sect pick uses Sects.check_send_child (age 12+), prefers the player's own sect, then
-    the nearest by route days; its coming-of-age note uses check_join (no age gate, fine at coming of age). WU-806 untypes
-    bubble_rect so a freed bubble returns Rect2(). GFX-517 `prop` is not in SOLID_LANDMARKS (walkable) and is validated.
-    C-571's eight seasonal Qingshi stories are once-only with met_-blocked rumors; their item costs go through Effects.check.
-  - Notes (not filed): SIM-336's sect line shares the per-child hint stamp with the training line, so a child just
-    hinted for training stays quiet about sects until the cooldown ends (as the spec asked). SIM-336's Follow-up says a
-    balance --check after it showed a big unexplained diff; the planner's next baseline refresh should cover SIM-336. Renders (GFX-514/515/517, WU-805/806)
-    not re-viewed by me; sim-only SIM-320/330/332/333 not re-run.
-  - Fixed: WU-805's Teach list only focused its first row, so when the first technique could not be taught a gamepad
-    player had no focus there; it now focuses the first enabled Teach button.
-  - Filed: nothing.
 - 2026-12-26 (reviewer): reviewed 3e4fa35b..a0b4180c (QA-287, C-569, GFX-512, SIM-334, GFX-518, WU-808, SIM-338,
   SIM-337, GFX-520, C-568, C-570; [PLAN]/[REVIEW] skipped). Main green (6266 passed). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (GFX-520 only retunes sprites.json/regions.json); no SAVE_VERSION change.
@@ -95,4 +78,19 @@ Last reviewed commit: 3bddba24
     Fixed gift_line's doc (it returns "" when no amount was stored).
   - Notes (not filed): SIM-353/SIM-341 change hint policy; SIM-353 did not run balance (Follow-up). Renders (GFX-524/525,
     WU-814 family_screen.png not rendered) not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-27 (reviewer): reviewed 3bddba24..cd851015 (GFX-527, C-578, C-579, SIM-352, WU-816, GFX-523, SIM-356,
+  SIM-357, WU-817; [PLAN]/[REVIEW] skipped). Main green (6347 passed with the fixes). No BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION
+  change.
+  - Checked: SIM-352 threads `people` through every Training check/action in GameState, the screens and the NPC menu
+    (only the Household guidance entry still uses own children, as its Follow-up says). SIM-357's check_send_child takes
+    generation 2 via Family.grandparent_generation; recall, letters and the sect hint cover grandchildren, own children
+    first. SIM-356's gift_items/gift_phrase are validated (unknown item, empty or > 40 chars). C-579's new gift items
+    exist (game data validates). WU-817's note labels sit in _cards between buttons; only card_<id> is looked up by
+    name, so focus is unaffected; GroundCache.flush only waits on queued tasks.
+  - Fixed: WU-816 dedented `return true` in screenshot_regions.gd _advance, so a --season=All run quit after Spring;
+    re-indented. SIM-352's train line began with a lowercase "your grandchild X is old enough to train"; it now uses
+    "Your grandchild " (test updated; the sim matches with contains).
+  - Notes (not filed): SIM-356's gift_phrase is appended even when no item came ("40 spirit stones from their
+    forges"), acceptable. Renders (GFX-523/527, WU-817 clan/family screens not rendered) not re-viewed by me.
   - Filed: nothing.

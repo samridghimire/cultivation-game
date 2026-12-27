@@ -426,7 +426,7 @@ func test_training_hint_names_a_grandchild_after_the_children() -> void:
 	Training.assign(f["parent"], kid, "cultivate", "", data(), f["people"])  # the own child is handled
 	kid.techniques = {}
 	var line := _hint(f, 100)
-	assert_true(line.contains("your grandchild Lin Mei is old enough to train"), line)
+	assert_true(line.contains("Your grandchild Lin Mei is old enough to train"), line)
 	var own := _three_gen(7)
 	assert_true(_hint(own, 100).contains("Lin Bao"), "an unhandled own child comes first")
 

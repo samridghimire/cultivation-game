@@ -8175,7 +8175,7 @@ static func _child_family_picks(c: CharacterData, data: GameData, people: Dictio
 			if best == "" or Training.monthly_cost(data, id) < Training.monthly_cost(data, best):
 				best = id
 		if best != "":
-			picks.append({"kind": "train", "child": child, "line": "%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [cname, Training.assignment_name(data, best), Training.monthly_cost(data, best)]})
+			picks.append({"kind": "train", "child": child, "line": "%s%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [Children.kin_prefix(c, child_id), child.name, Training.assignment_name(data, best), Training.monthly_cost(data, best)]})
 	var sect_pick := _child_sect_pick(c, data, people)
 	if not sect_pick.is_empty():
 		sect_pick["kind"] = "sect"
