@@ -1335,3 +1335,28 @@ func test_contest_season_and_trial_cards_by_gamepad() -> void:
 	hud.free()
 	gs.end_session()
 	await _frames()
+
+
+## QA-310: the trial card opened for a real sect member (not open_lost) is focused, d-pad reachable and closes on cancel.
+func test_trial_card_open_for_sect_member_by_gamepad() -> void:
+	var root := _tree().root
+	var gs: Node = root.get_node("GameState")
+	var c := new_character()
+	gs.start_session(c)
+	gs.pending_event = ""
+	gs.player.realm_index = maxi(gs.player.realm_index, 1)
+	give_rank_one_trial(gs.data, "azure_cloud_sect")
+	gs.join_sect("azure_cloud_sect")
+	gs.player.sect["rank"] = 0
+	gs.player.sect["contribution"] = 100000
+	var hud: CanvasLayer = load("res://src/ui/hud.tscn").instantiate()
+	root.add_child(hud)
+	await _frames()
+	var trial: Control = hud.get("_trial_card")
+	assert_true(trial.call("open", gs.player, gs.data), "trial opens")
+	await _check_card(trial, "trial card (open)")
+	restore_rank_one_contest(gs.data, "azure_cloud_sect")
+	root.remove_child(hud)
+	hud.free()
+	gs.end_session()
+	await _frames()
