@@ -1,0 +1,29 @@
+extends TestCase
+## WU-821: a boxed-in plate still ends clear of an opaque HUD card; a plate over water gets a darker backing.
+
+
+func test_shift_clear_x_leaves_card_on_nearer_side() -> void:
+	var card: Array[Rect2] = [Rect2(924, 10, 340, 120)]
+	var plate := Rect2(850, 60, 110, 18)  # runs 36 px under the card's left edge
+	var dx := LabelFade.shift_clear_x(plate, card)
+	assert_true(dx < 0.0)
+	assert_false(Rect2(plate.position + Vector2(dx, 0), plate.size).intersects(card[0]))
+
+
+func test_shift_clear_x_zero_when_clear() -> void:
+	var card: Array[Rect2] = [Rect2(924, 10, 340, 120)]
+	assert_eq(LabelFade.shift_clear_x(Rect2(100, 60, 110, 18), card), 0.0)
+	assert_eq(LabelFade.shift_clear_x(Rect2(100, 60, 110, 18), [] as Array[Rect2]), 0.0)
+
+
+func test_covered_share() -> void:
+	var water: Array[Rect2] = [Rect2(0, 0, 100, 100)]
+	assert_eq(LabelFade.covered_share(Rect2(10, 10, 20, 10), water), 1.0)
+	assert_eq(LabelFade.covered_share(Rect2(90, 10, 20, 10), water), 0.5)
+	assert_eq(LabelFade.covered_share(Rect2(200, 10, 20, 10), water), 0.0)
+
+
+func test_water_backing_is_darker() -> void:
+	assert_true(Interactable.plate_alpha(1.0, false, true) > Interactable.plate_alpha(1.0, true))
+	assert_true(Interactable.plate_alpha(1.0, false, true) >= 0.75)
+	assert_eq(Interactable.plate_alpha(0.0, false, true), 0.0)

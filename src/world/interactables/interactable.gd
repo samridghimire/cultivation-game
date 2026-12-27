@@ -72,6 +72,13 @@ var guide_near := false
 const GUIDE_NEAR := 48.0
 ## Added to the label's y (and badge) by spread_on_screen when the screen-edge clamp made it overlap (WU-281).
 var screen_lift := 0.0
+## WU-821: the plate lies mostly over a pond: its backing is darker so the name stays readable on dark water.
+var on_water := false:
+	set(v):
+		if v != on_water:
+			on_water = v
+			if _label_node != null:
+				_label_node.queue_redraw()
 ## Fade of the name label by distance to the player (GFX-015); 0 hides it and frees its spot.
 var label_fade := 1.0
 ## Set by spread_on_screen when a HUD panel covers the label and it cannot move clear: drawn dimmed.
@@ -1330,7 +1337,7 @@ func _draw_label() -> void:
 	var mark_w := name_mark_width()
 	if mark_w > 0.0:
 		plate = plate.grow_individual(mark_w + 2.0, 0.0, 0.0, 0.0)
-	_label_node.draw_rect(plate, Color(0.05, 0.05, 0.07, plate_alpha(fade, winter)))
+	_label_node.draw_rect(plate, Color(0.05, 0.05, 0.07, plate_alpha(fade, winter, on_water)))
 	# A dark outline first so the name reads on any ground (GFX-015, GFX-052).
 	_label_node.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE, 4, paint["outline"])
 	_label_node.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE, paint["fill"])
@@ -1342,10 +1349,10 @@ func _draw_label() -> void:
 ## GFX-295: the dark plate behind a name keeps most of its strength when the label is dimmed (never below 60%),
 ## so a far name stays readable on pale snow.
 ## GFX-301: on snowy ground the plate is stronger (0.58), since grey text on pale grey was hard to read.
-static func plate_alpha(fade: float, snowy: bool = false) -> float:
+static func plate_alpha(fade: float, snowy: bool = false, on_water: bool = false) -> float:
 	if fade <= 0.0:
 		return 0.0
-	return (0.58 if snowy else 0.4) * lerpf(0.6, 1.0, clampf(fade, 0.0, 1.0))
+	return (0.8 if on_water else 0.58 if snowy else 0.4) * lerpf(0.6, 1.0, clampf(fade, 0.0, 1.0))
 
 
 ## Fill and outline colours of a name label at `fade` (0..1): a far label's fill moves toward a muted tone

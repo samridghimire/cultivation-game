@@ -140,6 +140,34 @@ static func shift_inside(r: Rect2, view: Rect2, margin: float = 4.0) -> float:
 	return 0.0
 
 
+## WU-821: the smallest sideways slide (px, + is right) that takes `r` clear of every rect in `panels`; 0.0 when it is
+## already clear. Used when the full nudge found no free spot, so a plate never ends half under an opaque HUD card.
+static func shift_clear_x(r: Rect2, panels: Array[Rect2]) -> float:
+	var best := 0.0
+	var found := false
+	for p: Rect2 in panels:
+		if p.size == Vector2.ZERO or not r.intersects(p):
+			continue
+		for dx: float in [p.position.x - r.end.x, p.end.x - r.position.x]:
+			if not found or absf(dx) < absf(best):
+				best = dx
+				found = true
+	if not found:
+		return 0.0
+	var moved := Rect2(r.position + Vector2(best, 0), r.size)
+	return best if not _hits_any(moved, panels) else 0.0
+
+
+## WU-821: share of `r`'s area that lies over the rects in `areas` (0..1; overlaps between areas are not merged).
+static func covered_share(r: Rect2, areas: Array[Rect2]) -> float:
+	if r.get_area() <= 0.0:
+		return 0.0
+	var sum := 0.0
+	for a: Rect2 in areas:
+		sum += r.intersection(a).get_area()
+	return minf(sum / r.get_area(), 1.0)
+
+
 static func _hits_any(r: Rect2, blockers: Array[Rect2]) -> bool:
 	for b: Rect2 in blockers:
 		if b.size != Vector2.ZERO and r.intersects(b):

@@ -1736,6 +1736,7 @@ func tree_crown_rects() -> Array[Rect2]:
 func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 	var blockers: Array[Rect2] = []
 	var folk: Array = []
+	var ponds_early := water_rects()
 	for n: Interactable in nodes:
 		if n.visible and n.is_stall() and not n.is_person() and not n.label_drawn():
 			blockers.append(LabelFade.stall_rect(n.position, n.size))  # WU-803: a stall's art blocks even when its own plate is hidden
@@ -1746,6 +1747,7 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 				folk.append(n)
 		else:
 			blockers.append(n.drawn_label_rect(view))
+			n.on_water = LabelFade.covered_share(n.drawn_label_rect(view), ponds_early) >= WATER_PLATE_SHARE  # WU-821
 			if n.size.y >= 48.0 and not n.is_stall():
 				blockers.append(LabelFade.door_rect(n.position, n.size))
 				blockers.append(LabelFade.building_rect(n.position, n.size))  # WU-804: roof and walls too
@@ -1772,6 +1774,12 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 				var dx := LabelFade.nudge_clear_x(n.drawn_label_rect(view), mine)
 				if dx != 0.0:
 					n.screen_shift_x += dx
+			var panels: Array[Rect2] = []
+			for hr: Rect2 in _hud_world_rects:
+				panels.append(hr.grow(HUD_LABEL_GAP))
+			var px := LabelFade.shift_clear_x(n.drawn_label_rect(view), panels)  # WU-821: boxed in by art: still never half under a card
+			if px != 0.0:
+				n.screen_shift_x += px
 			var sx := LabelFade.shift_inside(n.drawn_label_rect(view), view)  # WU-819: never cut by the screen edge
 			if sx != 0.0:
 				n.screen_shift_x += sx
@@ -3918,6 +3926,9 @@ func _draw_generated_prop(pid: String, r: Rect2) -> void:
 
 ## GFX-518: the rect of every pond landmark; name plates keep off the water.
 const PLATE_POND_NEAR := 60.0
+
+## WU-821: a place plate with at least this share of its rect over water draws on a dark backing.
+const WATER_PLATE_SHARE := 0.5
 
 
 func water_rects() -> Array[Rect2]:
