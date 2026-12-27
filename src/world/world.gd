@@ -3859,6 +3859,12 @@ func _draw_clouds(r: Rect2) -> void:
 func _draw_prop(lm: Dictionary, r: Rect2) -> void:
 	var pid := str(lm.get("prop", ""))
 	var tex := Sprites.texture("prop_" + pid)
+	if _season == "Winter":  # GFX-532: a soft contact shadow so a prop does not float on the snow
+		var sh := PackedVector2Array()
+		for k in 16:
+			var a := TAU * float(k) / 16.0
+			sh.append(Vector2(r.get_center().x + cos(a) * r.size.x * 0.46, r.end.y - 1.0 + sin(a) * 3.5))
+		draw_colored_polygon(sh, Color(0.25, 0.3, 0.4, 0.35))
 	if tex == null and Scenery.GENERATED_PROP_IDS.has(pid):  # GFX-525: drawn racks, posts and a drum (no pack tile fits)
 		_draw_generated_prop(pid, r)
 	elif tex != null:
