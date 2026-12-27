@@ -3084,7 +3084,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# SIM-263: a reader who sees "stories you haven't met yet" goes exploring, at most once a fortnight (it costs a day).
 		# SIM-308: a due sect duty line (first on the card) goes before the fortnightly stories trip.
 		var duty_first: bool = not steps.is_empty() and steps[0].begins_with("Your sect duty")
-		if acted == "" and not duty_first and day - int(done.get("last_fresh_day", -999)) >= 14:
+		if acted == "" and not duty_first and day - int(done.get("last_fresh_day", -999)) >= 7:
 			var fresh_lines: Array[String] = steps.duplicate()
 			for ranked_line: String in Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
 				fresh_lines.append(ranked_line)  # the 4th hint is below the card; a player opens the Journal's Today tab
