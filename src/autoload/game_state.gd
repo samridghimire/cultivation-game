@@ -3374,13 +3374,16 @@ func send_child_to_sect(child_id: String, sect_id: String) -> void:
 	if not _can_act():
 		return
 	var child: CharacterData = npcs.get(child_id)
-	var result := Sects.send_child(player, child, data, sect_id)
+	var result := Sects.send_child(player, child, data, sect_id, npcs)
 	if not result["ok"]:
 		EventBus.post(result["reason"], "warning")
 		EventBus.player_changed.emit()
 		return
 	Children.record_sect_join(world_flags, child, GameClock.total_days)  # SIM-340
-	EventBus.post("You escort %s to the %s. %s is now %s." % [child.name, (data.sects[sect_id] as SectDef).name, child.name, Sects.member_text(child, data)], "progress")
+	if player.children.has(child_id):
+		EventBus.post("You escort %s to the %s. %s is now %s." % [child.name, (data.sects[sect_id] as SectDef).name, child.name, Sects.member_text(child, data)], "progress")
+	else:  # SIM-357
+		EventBus.post("Your grandchild %s joins the %s. %s is now %s." % [child.name, (data.sects[sect_id] as SectDef).name, child.name, Sects.member_text(child, data)], "progress")
 	_pass_time(result["days"])
 
 
@@ -3436,7 +3439,7 @@ func recall_child_from_sect(child_id: String) -> void:
 	if not _can_act():
 		return
 	var child: CharacterData = npcs.get(child_id)
-	if child == null or not player.children.has(child_id) or child.is_rogue():
+	if child == null or not (player.children.has(child_id) or Children.is_grandchild(player, child_id, npcs)) or child.is_rogue():
 		EventBus.post("They are not in a sect.", "warning")
 		EventBus.player_changed.emit()
 		return

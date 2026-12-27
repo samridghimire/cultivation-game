@@ -377,8 +377,7 @@ func _show_details() -> void:
 			var teach := UIStyle.button("Teach", _show_teach.bind(person.id))
 			teach.name = "Teach"
 			_actions.add_child(teach)
-		if p.children.has(person.id):
-			_add_sect_actions(p, person, data)
+		_add_sect_actions(p, person, data)  # SIM-357: own child or grandchild
 		_add_match_actions(p, person, data)
 	elif Family.grandparent_generation(p, person.id, GameState.npcs) == 2:
 		_add_match_actions(p, person, data)
@@ -503,7 +502,7 @@ func _add_sect_actions(p: CharacterData, child: CharacterData, data: GameData) -
 	var ids: Array = data.sects.keys()
 	ids.sort()
 	for sect_id: String in ids:
-		var reason := Sects.check_send_child(p, child, data, sect_id)
+		var reason := Sects.check_send_child(p, child, data, sect_id, GameState.npcs)
 		var send := UIStyle.button("Send to the %s" % (data.sects[sect_id] as SectDef).name, func(): GameState.send_child_to_sect(child.id, sect_id))
 		send.name = "Send_" + sect_id
 		send.disabled = reason != ""

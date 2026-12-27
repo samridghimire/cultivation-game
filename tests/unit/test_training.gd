@@ -442,3 +442,34 @@ func test_grandchild_milestones_and_help_wording() -> void:
 		if String(l["text"]).begins_with("Your grandchild Lin Mei turns 6"):
 			found = true
 	assert_true(found, str(lines))
+
+
+## SIM-357: grandchildren can be sent to a sect.
+func test_check_send_child_accepts_a_grandchild() -> void:
+	var f := _three_gen(13)
+	var parent: CharacterData = f["parent"]
+	var grand: CharacterData = f["grand"]
+	var people: Dictionary = f["people"]
+	assert_true(Sects.check_send_child(parent, grand, data(), "azure_cloud_sect").begins_with("Only your own"), "no people given")
+	assert_eq(Sects.check_send_child(parent, grand, data(), "azure_cloud_sect", people), "")
+	var stranger := new_character(5)
+	stranger.id = "gen_stranger"
+	people[stranger.id] = stranger
+	assert_true(Sects.check_send_child(parent, stranger, data(), "azure_cloud_sect", people).begins_with("Only your own"))
+	grand.age_days = 10 * Calendar.DAYS_PER_YEAR
+	assert_true(Sects.check_send_child(parent, grand, data(), "azure_cloud_sect", people).contains("too young"))
+	grand.age_days = 13 * Calendar.DAYS_PER_YEAR
+	grand.alive = false
+	assert_true(Sects.check_send_child(parent, grand, data(), "azure_cloud_sect", people).begins_with("Only your own"))
+
+
+func test_sect_hint_names_a_grandchild_but_prefers_the_own_child() -> void:
+	var f := _three_gen(13)
+	var kid: CharacterData = f["child"]
+	kid.spiritual_roots = {}  # the own child is not eligible: only the grandchild
+	var pick := Guidance._child_sect_pick(f["parent"], data(), f["people"])
+	assert_true(String(pick["line"]).begins_with("Lin Mei, your grandchild (13) could join the "), String(pick["line"]))
+	assert_eq(Sects.check_send_child(f["parent"], f["grand"], data(), String(pick["sect_id"]), f["people"]), "")
+	kid.spiritual_roots = {"fire": 60}
+	var both := Guidance._child_sect_pick(f["parent"], data(), f["people"])
+	assert_true(String(both["line"]).begins_with("Lin Bao ("), String(both["line"]))

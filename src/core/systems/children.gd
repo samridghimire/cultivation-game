@@ -395,7 +395,7 @@ static func record_sect_join(flags: Dictionary, child: CharacterData, today: int
 static func sect_letters(c: CharacterData, people: Dictionary, data: GameData, flags: Dictionary, today: int, rng: RandomNumberGenerator = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var lines: Array = data.family.get("sect_child_letters", [])
-	for id in c.children:
+	for id in kin_ids(c, people):  # SIM-357: grandchildren too
 		var kid: CharacterData = people.get(id)
 		if kid == null or not kid.alive or kid.is_rogue() or not data.sects.has(String(kid.sect["id"])):
 			continue
@@ -411,7 +411,7 @@ static func sect_letters(c: CharacterData, people: Dictionary, data: GameData, f
 			continue
 		var sect: SectDef = data.sects[kid.sect["id"]]
 		var rank := int(kid.sect["rank"])
-		var text := "%s writes from the %s: now %s, %s." % [kid.name, sect.name, sect.rank_name(rank), data.realms[kid.realm_index].name]
+		var text := "%s%s writes from the %s: now %s, %s." % [kin_prefix(c, id), kid.name, sect.name, sect.rank_name(rank), data.realms[kid.realm_index].name]
 		var gains: Array[String] = []
 		if rank > int(state["rank"]):
 			gains.append("passed the trial to become %s" % Text.a(sect.rank_name(rank)))

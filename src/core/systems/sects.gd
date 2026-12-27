@@ -209,9 +209,9 @@ static func member_text(c: CharacterData, data: GameData) -> String:
 
 
 ## Why `parent` cannot send their child `child` to `sect_id`, or "".
-static func check_send_child(parent: CharacterData, child: CharacterData, data: GameData, sect_id: String) -> String:
-	if child == null or not child.alive or not parent.children.has(child.id):
-		return "Only your own living children can be sent to a sect."
+static func check_send_child(parent: CharacterData, child: CharacterData, data: GameData, sect_id: String, people: Dictionary = {}) -> String:
+	if child == null or not child.alive or not (parent.children.has(child.id) or (not people.is_empty() and Family.grandparent_generation(parent, child.id, people) == 2)):  # SIM-357
+		return "Only your own living children and grandchildren can be sent to a sect."
 	if not data.sects.has(sect_id):
 		return "No such sect."
 	if not child.is_rogue():
@@ -226,8 +226,8 @@ static func check_send_child(parent: CharacterData, child: CharacterData, data: 
 
 
 ## Sends `child` to `sect_id`. Returns {ok, reason, days}.
-static func send_child(parent: CharacterData, child: CharacterData, data: GameData, sect_id: String) -> Dictionary:
-	var reason := check_send_child(parent, child, data, sect_id)
+static func send_child(parent: CharacterData, child: CharacterData, data: GameData, sect_id: String, people: Dictionary = {}) -> Dictionary:
+	var reason := check_send_child(parent, child, data, sect_id, people)
 	if reason != "":
 		return {"ok": false, "reason": reason, "days": 0}
 	npc_join(child, data, sect_id)

@@ -127,3 +127,18 @@ func test_game_state_send_and_recall_child() -> void:
 	gs.send_child_to_sect(kid.id, "blood_lotus_sect")
 	assert_true(kid.is_rogue(), "refused by a demonic sect")
 	gs.end_session()
+
+
+func test_game_state_sends_a_grandchild_to_a_sect() -> void:  # SIM-357
+	var gs: Node = _root().get_node("GameState")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
+	gs.start_session(c)
+	var kid := Npcs.spawn(gs.npcs, gs.data, seeded_rng(5), {"age_years": 40, "region": gs.current_region, "realm": "qi_refining", "alignment": 100})
+	var grand := Npcs.spawn(gs.npcs, gs.data, seeded_rng(6), {"age_years": 14, "region": gs.current_region, "realm": "qi_refining", "alignment": 100})
+	c.children.append(kid.id)
+	kid.children.append(grand.id)
+	gs.send_child_to_sect(grand.id, "azure_cloud_sect")
+	assert_eq(String(grand.sect.get("id", "")), "azure_cloud_sect")
+	gs.recall_child_from_sect(grand.id)
+	assert_true(grand.is_rogue())
+	gs.end_session()

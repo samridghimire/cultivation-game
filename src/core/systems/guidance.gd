@@ -8266,11 +8266,15 @@ static func _child_match_pick(c: CharacterData, data: GameData, people: Dictiona
 static func _child_sect_pick(c: CharacterData, data: GameData, people: Dictionary) -> Dictionary:
 	var best_child: CharacterData = null
 	var best_sect := ""
-	for child_id in c.children:
+	var best_gen := 0
+	for child_id in Children.kin_ids(c, people):  # SIM-357: own children first, then grandchildren
 		var child: CharacterData = people.get(child_id)
 		if child == null or not child.alive or not child.is_rogue() or child.spiritual_roots.is_empty():
 			continue
-		if best_child != null and child.age_days <= best_child.age_days:
+		var gen := 1 if c.children.has(child_id) else 2
+		if best_child != null and gen == best_gen and child.age_days <= best_child.age_days:
+			continue
+		if best_child != null and gen > best_gen:
 			continue
 		var sect_id := ""
 		var days := 0
@@ -8279,7 +8283,7 @@ static func _child_sect_pick(c: CharacterData, data: GameData, people: Dictionar
 		if not c.is_rogue():
 			ids.push_front(String(c.sect["id"]))
 		for id: String in ids:
-			if Sects.check_send_child(c, child, data, id) != "":
+			if Sects.check_send_child(c, child, data, id, people) != "":
 				continue
 			if not c.is_rogue() and id == String(c.sect["id"]):
 				sect_id = id
@@ -8294,9 +8298,10 @@ static func _child_sect_pick(c: CharacterData, data: GameData, people: Dictionar
 		if sect_id != "":
 			best_child = child
 			best_sect = sect_id
+			best_gen = gen
 	if best_child == null:
 		return {}
-	return {"child": best_child, "sect_id": best_sect, "line": "%s (%d) could join the %s: send them from the Family screen [F]." % [best_child.name, best_child.age_years(), (data.sects[best_sect] as SectDef).name]}
+	return {"child": best_child, "sect_id": best_sect, "line": "%s%s (%d) could join the %s: send them from the Family screen [F]." % [best_child.name, "" if best_gen == 1 else ", your grandchild", best_child.age_years(), (data.sects[best_sect] as SectDef).name]}
 
 
 ## SIM-325/353: names the one family line to show (teach, train, sect or match). Each (child, kind) is shown for
