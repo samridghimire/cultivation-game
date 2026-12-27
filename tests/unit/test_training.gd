@@ -240,7 +240,7 @@ func test_training_hint_quiet_when_assigned_young_dead_or_poor() -> void:
 	assert_eq(_hint(f, 100), "", "too young")
 	child.age_days = 7 * Calendar.DAYS_PER_YEAR
 	parent.inventory = {"spirit_stone": 2}
-	assert_eq(_hint(f, 100), "", "unaffordable")
+	assert_true(_hint(f, 100).contains("you hold 2"), "unaffordable: shown with the shortfall (SIM-359)")
 	parent.inventory = {"spirit_stone": 100}
 	child.alive = false
 	assert_eq(_hint(f, 100), "", "dead child")
@@ -429,6 +429,22 @@ func test_training_hint_names_a_grandchild_after_the_children() -> void:
 	assert_true(line.contains("Your grandchild Lin Mei is old enough to train"), line)
 	var own := _three_gen(7)
 	assert_true(_hint(own, 100).contains("Lin Bao"), "an unhandled own child comes first")
+
+
+func test_training_line_shown_to_a_poor_player_with_the_shortfall() -> void:  # SIM-359
+	var f := _three_gen(7)
+	var kid: CharacterData = f["child"]
+	Training.assign(f["parent"], kid, "cultivate", "", data(), f["people"])
+	kid.techniques = {}
+	var parent: CharacterData = f["parent"]
+	parent.inventory.clear()
+	parent.add_item("spirit_stone", 2)
+	var line := _hint(f, 100)
+	assert_true(line.contains("Your grandchild Lin Mei is old enough to train"), line)
+	assert_true(line.contains("you hold 2"), line)
+	parent.add_item("spirit_stone", 50)
+	line = _hint(f, 100)
+	assert_true(line.contains("Lin Mei is old enough to train") and not line.contains("you hold"), "an affordable line has no shortfall: " + line)
 
 
 func test_grandchild_milestones_and_help_wording() -> void:

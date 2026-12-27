@@ -4,12 +4,14 @@ extends SceneTree
 ## SIM-344 match line shows, the player arranges the first candidate's match if stones allow. Reports per seed the day
 ## each child came of age, the match day and candidate count, adult-help months and stones (SIM-346), the first
 ## grandchild's day, alliances formed (SIM-347) and any refusal. Measures only; it changes no rules.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/family_years.gd -- [seeds=10] [days=730] [--direct]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/family_years.gd -- [seeds=10] [days=730] [--direct] [--trace-grandchild]
 ## --direct: the player arranges a match as soon as a child is of age and candidates exist, whether or not the hint line shows (measures the loop behind the line).
 
 const START_REGION := "qingshi_village"
 const START_STONES := 200
 const CHILD_AGE := 15
+## SIM-359: --trace-grandchild prints, once a month per living grandchild of 6+, the family line on the card, the training refusal, stones and regions.
+static var trace_grandchild := false
 
 
 func _initialize() -> void:
@@ -23,6 +25,7 @@ func _run() -> void:
 	var days := int(args[1]) if args.size() > 1 else 730
 	var rows: Array[Dictionary] = []
 	for s in range(1, seeds + 1):
+		trace_grandchild = args.has("--trace-grandchild")
 		var row := run_seed(root.get_node("GameState"), root.get_node("GameClock"), root.get_node("EventBus"), s, days, args.has("--direct"))
 		rows.append(row)
 		print("seed %d: of age d%s/d%s, match line d%s, match d%s (%d candidates, %s), adult help %d months %d stones, grandchild d%s, alliances %d, refused %d" % [
@@ -187,6 +190,13 @@ static func _third_generation(gs: Node, row: Dictionary, day: int) -> void:
 		var g: CharacterData = gs.npcs.get(gid)
 		if g == null or not g.alive:
 			continue
+		if trace_grandchild and g.age_years() >= 6 and day % 30 < 7 and int(row["g_trained_day"]) < 0:
+			var today: int = gs.get_node("/root/GameClock").total_days
+			var pick: Dictionary = Guidance._child_training_pick(gs.player, gs.data, gs.npcs, gs.npc_favor, gs.world_flags, today)
+			var refusal := Training.check_assign(gs.player, g, "cultivate", "", gs.data, gs.npcs)
+			print("  [trace d%d] grandchild %s age %d: card=%s | check_child='%s' check_assign(cultivate)='%s' | stones %d | child region %s, player region %s" % [
+				day, g.name, g.age_years(), ("%s/%s: %s" % [pick["kind"], (pick["child"] as CharacterData).name, pick["line"]]) if not pick.is_empty() else "none",
+				Training.check_child(gs.player, g, gs.npcs), refusal, gs.player.item_count("spirit_stone"), Npcs.region_of(g, gs.data), gs.current_region])
 		if int(row["g_trained_day"]) < 0:
 			var line := Guidance.child_training_hint(gs.player, gs.data, gs.npcs, gs.world_flags, gs.get_node("/root/GameClock").total_days)
 			if line.contains(g.name) and line.contains("grandchild"):

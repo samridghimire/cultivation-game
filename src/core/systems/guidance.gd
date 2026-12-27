@@ -8170,12 +8170,14 @@ static func _child_family_picks(c: CharacterData, data: GameData, people: Dictio
 		for id in Training.assignments(data):
 			if String(Training.assignment(data, id).get("kind", "")) == "profession":
 				continue
-			if Training.check_assign(c, child, id, "", data, people) != "" or Training.monthly_cost(data, id) > stones:
+			if Training.check_assign(c, child, id, "", data, people) != "":
 				continue
 			if best == "" or Training.monthly_cost(data, id) < Training.monthly_cost(data, best):
 				best = id
 		if best != "":
-			picks.append({"kind": "train", "child": child, "line": "%s%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [Children.kin_prefix(c, child_id), child.name, Training.assignment_name(data, best), Training.monthly_cost(data, best)]})
+			# SIM-359: shown even when the player cannot pay yet (it names the shortfall), so a poor elder still sees the grandchild.
+			var short := "" if Training.monthly_cost(data, best) <= stones else ", you hold %d" % stones
+			picks.append({"kind": "train", "child": child, "line": "%s%s is old enough to train: set them to %s (%d stones a month%s) on the Family screen [F]." % [Children.kin_prefix(c, child_id), child.name, Training.assignment_name(data, best), Training.monthly_cost(data, best), short]})
 	var sect_pick := _child_sect_pick(c, data, people)
 	if not sect_pick.is_empty():
 		sect_pick["kind"] = "sect"
