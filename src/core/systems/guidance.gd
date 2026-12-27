@@ -4565,15 +4565,15 @@ static func _has_work_hint(out: PackedStringArray) -> bool:
 
 
 const EMPTY_PURSE_FLOOR := 15
-const RogueEarnStones := 20  ## SIM-363: a rogue holding fewer stones than this is told how to earn them.
+const ROGUE_EARN_STONES := 20  ## SIM-363: a rogue holding fewer stones than this is told how to earn them.
 
 
-## SIM-363: a sect-less player under RogueEarnStones is told the best way to earn here, chores included (empty_purse_hint
+## SIM-363: a sect-less player under ROGUE_EARN_STONES is told the best way to earn here, chores included (empty_purse_hint
 ## stays silent when a free chore pays best, and the headman's line sat below the card, so a hints rogue held ~5 stones for 90 days).
 ## "Headman Zhou has work today: ..." when the best row is his errand and one is open, else "Short on stones: <verb> at <place>,
-## about N a day." (gathering, fishing, crafting) or the far row. "" for a sect member, a purse of RogueEarnStones+, or no row.
+## about N a day." (gathering, fishing, crafting) or the far row. "" for a sect member, a purse of ROGUE_EARN_STONES+, or no row.
 static func rogue_earning_hint(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int) -> String:
-	if today < 0 or not c.is_rogue() or c.item_count("spirit_stone") >= RogueEarnStones:
+	if today < 0 or not c.is_rogue() or c.item_count("spirit_stone") >= ROGUE_EARN_STONES:
 		return ""
 	var rows: Array[Dictionary] = []
 	for r: Dictionary in Earnings.earning_options(c, data, flags, region_id, today):

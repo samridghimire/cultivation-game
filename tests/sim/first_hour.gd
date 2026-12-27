@@ -2907,9 +2907,9 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			acted = _follow_friend_line(gs, c, done, day)  # SIM-058
 			if acted != "":
 				acted_line = "(card) " + acted
-		# SIM-363: a never-joining rogue under Guidance.RogueEarnStones takes the card's earning line (the headman's errand, or the
+		# SIM-363: a never-joining rogue under Guidance.ROGUE_EARN_STONES takes the card's earning line (the headman's errand, or the
 		# best gather / fishing / craft row) the week it shows, instead of leaving the purse at ~5 stones for 90 days.
-		if acted == "" and stay_rogue and c.is_rogue() and c.alive and c.injuries.is_empty() and c.item_count("spirit_stone") < Guidance.RogueEarnStones:
+		if acted == "" and stay_rogue and c.is_rogue() and c.alive and c.injuries.is_empty() and c.item_count("spirit_stone") < Guidance.ROGUE_EARN_STONES:
 			for line: String in Guidance.hints(c, gs.data, gs.hint_density(), 16, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
 				if line.begins_with("Headman Zhou has work today: ") or line.begins_with("Short on stones: "):
 					acted = _act_on_hint(gs, c, done, line, day)

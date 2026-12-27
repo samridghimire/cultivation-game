@@ -3,30 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: df620b3f
+Last reviewed commit: 5bc26335
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-26 (reviewer, 3rd run): reviewed 9d407764..42fa36e4 (SIM-346, C-574, GFX-522, SIM-345, WU-812, SIM-347,
-  SIM-348, WU-813, WU-811, SIM-349; [PLAN]/[REVIEW] skipped). Main green (6312 passed before my fix). No BACKLOG/CHANGELOG edits
-  by workers; no new binary assets; no SAVE_VERSION change (SIM-346's adult_help_<id> month stamp lives in world_flags).
-  - Checked: SIM-346 pays only rogue, of-age, non-negative-favor children with a profession, once per month (stamped),
-    and validates its family.json block. SIM-347 passes descendants to both sync_alliances calls, refuses courted
-    candidates in check_child_match and skips children below min_child_favor in the hint. C-574's eight forest
-    happenings are once-only, seasonal, fight-free, each with one rumour; favor ids are Qingshi villagers. WU-813's log
-    box hides only while empty; WU-811 only lifts two label colours. SIM-345/348 are sim-only (SIM-348 adds a baseline
-    section). SIM-349 widens check/candidates to grandchildren (generation 2 only) and names great-grandchild births.
-  - Fixed: WU-812 landed before SIM-347 and its Family screen called child_match_candidates / check_child_match
-    without npc_favor, so someone the player courts was still listed with an enabled Choose (GameState then refused
-    with "You are courting X yourself"). The screen now passes npc_favor and npc_clans (clan-friendly sort) and shows
-    GameState.child_match_note beside a candidate in a clan; test added. GFX-522 put SPRING_NEEDLE between
-    tree_look's doc comment and the function (the doc attached to the const); moved above it.
-  - Notes (not filed): SIM-348's Follow-up (the SIM-344 match line never shows because the sect/training lines come
-    first) is a real gap in the hint order; for the planner. SIM-346 pays the "else player's region" case only while
-    the player stands in the child's region that month. WU-813's cold-run exit 134 stays unexplained. SIM-349's
-    Family.is_child_or_grandchild also returns true for a great-grandchild (its doc says child or grandchild); its
-    one caller (can_offer_match) is only reached for generation 1-2, so nothing misbehaves yet. Renders (GFX-522,
-    WU-811/812/813) not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-26 (reviewer, 4th run): reviewed 42fa36e4..3bddba24 (SIM-350, C-576, GFX-524, SIM-351, GFX-525, C-575,
   WU-814, C-577, SIM-341, SIM-353, WU-815, SIM-354; [PLAN]/[REVIEW] skipped). Main green (6338 passed with the fixes). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (C-576's Village6 sheet and GFX-525's code-drawn props); no SAVE_VERSION change (SIM-351
@@ -87,4 +66,24 @@ Last reviewed commit: df620b3f
   - Notes (not filed): GFX-532's winter contact shadow is drawn under every yard prop in every region, not only Azure
     Peak (fine, props get a snow cap everywhere too). WU-821 parts 3 (the 'Hea..' plate) and 5 are open per its
     follow-ups. Renders not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-27 (reviewer, 4th run): reviewed df620b3f..5bc26335 (SIM-362, QA-307, WU-822, GFX-534, GFX-533, SIM-363,
+  C-587, SIM-364, SIM-366, GFX-536; [PLAN]/[REVIEW] skipped). Main green, 6373 passed (my first run's one failure was a race with my
+  own mid-run rename; clean rerun passed). No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-536 uses
+  title_* regions of the already-listed Ninja Adventure TilesetNature.png); no SAVE_VERSION change (SIM-366's
+  road_first_long_met lives in world_flags; a missing flag = not yet met, as the spec says).
+  - Checked: SIM-366 skips only the chance roll when guaranteed, sets the flag only when an encounter or ambush really
+    happened (an empty pool keeps the guarantee), validates first_long_trip_days. The first sect trip is Misty Forest ->
+    Azure Peak (7 days), so the guarantee and C-587's azure_peak road happenings meet there. C-587's three happenings
+    are once-only (every choice sets its blocked_by_flag), Qi Refining only; the 2-stone toll goes through
+    Effects.check. SIM-363's rogue_earning_hint sits below the card's goals, skips the headman line (already shown)
+    and suppresses empty_purse_hint via _has_work_hint (no duplicate purse line). WU-822's disabled Teach also states the
+    reason in the info line (a gamepad player sees no tooltip); GFX-533's forage avoid-rects skip ForagePickups and hidden nodes.
+  - Fixed: SIM-363's constant was named RogueEarnStones (PascalCase, breaks the CONST naming); renamed
+    Guidance.ROGUE_EARN_STONES in guidance.gd, test_guidance.gd and first_hour.gd.
+  - Notes (not filed): SIM-363, SIM-364 and SIM-366 all change sim RNG paths / hint policy and none ran
+    `tools/balance.sh --check` (their Follow-ups say so); the baseline QA-307 refreshed is now stale for the first-hour,
+    stay-rogue and sect-year sections; for the planner's next baseline refresh. SIM-363 met the d90 floor but not the
+    median (57 vs 90); SIM-364 met 2/10 seeds, not 8/10 (both "partly" in their subjects). SIM-366 skipped its
+    quiet_stretches before/after. Renders (GFX-533/534/536, WU-822) not re-viewed by me.
   - Filed: nothing.

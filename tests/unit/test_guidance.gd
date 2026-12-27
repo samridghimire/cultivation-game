@@ -11022,7 +11022,7 @@ func test_rogue_earning_hint_shown_and_hidden() -> void:
 	var alt := Guidance.rogue_earning_hint(c, d, flags, "qingshi_village", 11)
 	assert_true(alt.begins_with("Short on stones: ") and alt.contains(" a day"), alt)
 	# Hidden: enough stones, a sect member, an unknown region, before the game starts.
-	c.inventory["spirit_stone"] = Guidance.RogueEarnStones
+	c.inventory["spirit_stone"] = Guidance.ROGUE_EARN_STONES
 	assert_eq(Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", 10), "")
 	c.inventory["spirit_stone"] = 5
 	assert_eq(Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", -1), "")
