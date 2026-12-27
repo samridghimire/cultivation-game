@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-27 [GFX-523] In the Misty Forest's autumn, the Charcoal Burner's Stall sign no longer sits on the rift's light.
+- 2026-12-27 [WU-816] Tooling: the first screenshot run after an import no longer aborts at quit.
+- 2026-12-27 [SIM-352] Teach and train your grandchildren, and hear about their milestones.
+- 2026-12-26 [C-579] Sect children's gifts fit their sect, and allied clans send a wider choice of gifts.
+- 2026-12-26 [GFX-527] Fallen Star Market's crater sign stands on the snow rim, not on the crater.
+- 2026-12-26 [SIM-354] Killing Farmer Tian means he is gone from the village.
+- 2026-12-26 [WU-815] The Clan screen shows who married into each allied clan and their last New Year gift.
+- 2026-12-26 [SIM-353] Family hints take turns, so a match or sect line is no longer drowned out by another.
+- 2026-12-26 [SIM-341] A sect disciple with nothing to claim is told where to buy a main cultivation method.
+- 2026-12-26 [C-577] Marsh and ridge villagers remember how you treated them in their stories.
+- 2026-12-26 [WU-814] Grandchildren and in-laws appear on the Family screen.
+- 2026-12-26 [C-575] Market and Azure Peak villagers remember how you treated them in their stories.
 - 2026-12-26 [GFX-525] Fish-drying racks stand by the marsh's stilt houses, and Azure Peak's training yard has weapon racks, practice posts and a drum.
 - 2026-12-26 [SIM-351] A clan allied to you by marriage sends a New Year gift.
 - 2026-12-26 [GFX-524] Myriad Peaks Ridge blooms with ground flowers in spring.

@@ -3,9 +3,24 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-26 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-27 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-340 | systems | A yearly letter from each living child in a sect (rank, realm, gains, a family.json `sect_child_letters` line); join day and letter state in world_flags. |
+| WU-809 | world-ui | screenshot_first_hour.gd removes the world and waits two frames before quitting; test_greeting_bubble_freed. Planner 07:10 still sees `Aborted` (exit 134) -> WU-810. |
+| C-570 | content | Eight once-only Fallen Star Market happenings, two per season, four mortal/Qi Refining and four Foundation+, each with a rumour; test_market_year. |
+| C-568 | content | spouse_favor (+2..+5) on seven warm married stories, child_favor on three parent stories (family_first_wooden_sword's qi swapped for child_favor). |
+| GFX-520 | world-ui | Qingshi's prop wood muted to browns, hay sack straw-tan at 44 px, 13 props (max 4 a vignette), none within 24 px of an NPC spot (tested). Planner render 07:10: reads quietly. |
+| SIM-337 | systems | Cause: the hints sim walked to a far spouse in one travel hop; it now walks the whole route, and the hint names the route days. Seed 3 child by day 878 (was never); 10/10 conceive. |
+| SIM-338 | systems | New effects key `npc_favor {npc id: +-20}`, validated in Folk.validate, merged in GameState._folk_favor (dead/unknown skipped); test_npc_favor.gd. |
+| WU-808 | world-ui | `--season=` applies after `--day=`; on snow the player's outline is dark brown and the ring deeper gold (outline_color test). HUD contrast on snow, Zhuge Shu plate -> WU-811. |
+| GFX-518 | world-ui | Place plates treat tree crowns as blockers; NPC plates keep off ponds unless standing at them (fishers). Misty Forest Autumn renders not done -> GFX-523. |
+| SIM-334 | systems | Measurement plus `simulate_bounty.gd --fight-trace`: new days 94-155 come from the family rounds (lend/social 10-43 days a seed) and practice; the bounty hunter's 65% is the Iron-Back Boar's designed odds (27 won / 21 lost); no rule change. |
+| GFX-512 | world-ui | Ridge and marsh Winter views rendered (homes clear, snow caps); marsh pools keep their dark rim under the Autumn mist. Ridge roof vs snow, marsh home by the boardwalk -> GFX-516 (3). |
+| C-569 | content | Six once-only `married_only` seasonal `marriage_*` happenings, one per region, all four seasons. Favor on them -> C-568. |
+| QA-287 | qa | FUZZ_LOG sweep (default, veteran Foundation, demonic Foundation, every region): 26 '+0 qi' notes dropped in Effects.apply. Core profile and card sweep -> QA-316. |
+| SIM-336 | systems | `Guidance._child_sect_pick` names a sect for a child of 12+ (own sect first, then nearest by route), the coming-of-age post names it, the hints sim sends the child. Letters from that child -> SIM-340. |
+| SIM-330 | systems | Years 4-6: 28-31 new days a year, stage 2.0-2.3 at day 2190, children 9/10 (seed 3 never conceives -> SIM-337), abode 0/10 (2500 stones vs 38-180 held: evidence on SIM-157). |
 | GFX-517 | world-ui | `prop` landmark kind (8 TilesetHouse ids, walkable, plate blockers), 19 props in six Qingshi vignettes. Planner render: loud orange, Xiao Ling's plate covered -> GFX-520; other regions -> GFX-521. |
 | WU-806 | world-ui | `LabelFade.bubble_rect` takes an untyped bubble; the world drops a freed `_greet_bubble`. Owed renders and world test -> WU-809. |
 | SIM-320 | systems | The hints sim defers a reach goal while a lecture or get-to-know line is on the card: worst 1095-day stretch 176 -> 73 days (all seeds <= 73). |

@@ -2,6 +2,14 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-26 13:10
+- 9 landed since 07:10 (SIM-342, C-572, GFX-519, SIM-344, WU-810, GFX-521, SIM-346, C-574, GFX-522 partial).
+  Reviewer last at 9d407764 (filed nothing). Claimed at run time: SIM-341 (done on its branch), SIM-343, SIM-345, GFX-523, WU-812.
+- Planner render `screenshot_first_hour.gd -- --region=qingshi_village` on 888d7177: looks good; still `Aborted` (134) at
+  quit, banner stuck 3 s, empty log strip bottom-left -> WU-813 (spec). No balance refresh this round (no sim-moving landings).
+- New: SIM-347 (spec file), SIM-348 (spec), SIM-349, SIM-350, SIM-351, SIM-352; WU-813 (spec), GFX-524 (spec), GFX-525,
+  WU-814, GFX-526; C-576 (spec), C-577. DESIGN planner default: a match binds a clan.
+
 ## Planner 2026-12-26 07:10
 - 13 landed since 01:10 (GFX-518, WU-808, SIM-338, SIM-337, GFX-520, C-568, C-570, WU-809, SIM-340, WU-807, SIM-339,
   SIM-315, GFX-516). Reviewer last at a0b4180c (filed nothing). Claimed at run time: GFX-519; QA-311's claim is 01:24 (expired).
