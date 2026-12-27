@@ -1879,7 +1879,7 @@ Sect year: myriad_treasure_pavilion (home fallen_star_market), hints player, 730
 
 ## family years (hint-following player, seeds 1-10, 730 days)
 
-seed 1: of age d239/d132, match line d132, match d132 (4 candidates, paid 30), adult help 18 months 105 stones, grandchild dnever, alliances 0, refused 0
+seed 1: of age d239/d132, match line d132, match d132 (4 candidates, paid 30), adult help 18 months 101 stones, grandchild dnever, alliances 0, refused 0
   third generation: 0 grandchildren, 6th dnever, 8th dnever, trained dnever, matched dnever
 seed 2: of age d82/d66, match line d66, match d66 (4 candidates, paid 30), adult help 23 months 144 stones, grandchild dnever, alliances 1, refused 0
   third generation: 0 grandchildren, 6th dnever, 8th dnever, trained dnever, matched dnever
@@ -1903,7 +1903,7 @@ SUMMARY (10 seeds, 730 days): median day the first child came of age 122, median
 
 ## family years (matches at once, seeds 1-10, 730 days)
 
-seed 1: of age d239/d132, match line d132, match d132 (4 candidates, paid 30), adult help 18 months 105 stones, grandchild dnever, alliances 0, refused 0
+seed 1: of age d239/d132, match line d132, match d132 (4 candidates, paid 30), adult help 18 months 101 stones, grandchild dnever, alliances 0, refused 0
   third generation: 0 grandchildren, 6th dnever, 8th dnever, trained dnever, matched dnever
 seed 2: of age d82/d66, match line d66, match d66 (4 candidates, paid 30), adult help 23 months 144 stones, grandchild dnever, alliances 1, refused 0
   third generation: 0 grandchildren, 6th dnever, 8th dnever, trained dnever, matched dnever
@@ -1913,7 +1913,7 @@ seed 4: of age d278/d65, match line d65, match d65 (5 candidates, paid 30), adul
   third generation: 0 grandchildren, 6th dnever, 8th dnever, trained dnever, matched dnever
 seed 5: of age d126/d23, match line d23, match d23 (3 candidates, paid 30), adult help 21 months 108 stones, grandchild dnever, alliances 1, refused 0
   third generation: 0 grandchildren, 6th dnever, 8th dnever, trained dnever, matched dnever
-seed 6: of age d341/d16, match line dnever, match d16 (2 candidates, paid 30), adult help 14 months 70 stones, grandchild d607, alliances 0, refused 0
+seed 6: of age d341/d16, match line dnever, match d16 (2 candidates, paid 30), adult help 14 months 74 stones, grandchild d607, alliances 0, refused 0
   third generation: 1 grandchildren, 6th dnever, 8th dnever, trained dnever, matched dnever
 seed 7: of age d7/d328, match line dnever, match d7 (5 candidates, paid 30), adult help 25 months 139 stones, grandchild d405, alliances 1, refused 0
   third generation: 2 grandchildren, 6th dnever, 8th dnever, trained dnever, matched dnever
