@@ -2416,3 +2416,59 @@ Rogue's first season (hints player, seeds 1-10, 180 days, start qingshi_village)
   Most-shown hints the player could not act on (all seeds):
        1 x The Azure Cloud Sect contest is open this month; enter at a sect hall.
 
+## rogue who never joins (hints player, seeds 1-10, 120 days)
+
+Rogue's first season (hints player, seeds 1-10, 120 days, start qingshi_village)
+  seed  friend  style  fair win    sect which                       report
+  1         30     51        23       - -                                -   lect -
+        stones d30/d60/d90: 3 / 6 / 6; realm 1 stage 0 at d90
+  2         30     79        23       - -                                -   lect -
+        stones d30/d60/d90: 13 / 13 / 13; realm 1 stage 1 at d90
+  3         30     51        23       - -                                -   lect -
+        stones d30/d60/d90: 3 / 3 / 6; realm 1 stage 1 at d90
+  4         44     55        23       - -                                -   lect -
+        stones d30/d60/d90: 5 / 5 / 14; realm 1 stage 0 at d90
+  5         30     79        23       - -                                -   lect -
+        stones d30/d60/d90: 3 / 3 / 3; realm 1 stage 2 at d90
+  6         30     51        23       - -                                -   lect -
+        stones d30/d60/d90: 3 / 3 / 6; realm 1 stage 0 at d90
+  7         30     79        23       - -                                -   lect -
+        stones d30/d60/d90: 5 / 5 / 5; realm 1 stage 1 at d90
+  8         30     79        23       - -                                -   lect -
+        stones d30/d60/d90: 5 / 5 / 13; realm 1 stage 1 at d90
+  9         30     51        23       - -                                -   lect -
+        stones d30/d60/d90: 5 / 6 / 6; realm 1 stage 0 at d90
+  10        30     51        23       - -                                -   lect -
+        stones d30/d60/d90: 5 / 5 / 5; realm 1 stage 0 at d90
+  Medians: first friend 30 (10/10); first style 55 (10/10); first fair win 23 (10/10); sect joined never (0/10); first report never (0/10); first lecture never (0/10)
+  Most-shown hints the player could not act on (all seeds):
+
+## rogue who never joins, quiet stretches (hints player, seeds 1-10, 90 days)
+
+Quiet stretches, hints policy, 10 seeds, 90 days
+  seed  1:  16 new days, longest stretch   9 days
+  seed  2:  18 new days, longest stretch  12 days
+  seed  3:  15 new days, longest stretch  11 days
+  seed  4:  16 new days, longest stretch  15 days
+  seed  5:  17 new days, longest stretch  10 days
+  seed  6:  17 new days, longest stretch  16 days
+  seed  7:  15 new days, longest stretch  13 days
+  seed  8:  19 new days, longest stretch  10 days
+  seed  9:  17 new days, longest stretch  10 days
+  seed 10:  14 new days, longest stretch  14 days
+SIM-015 sect: 0 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 0 months); realms at end: ["1.0", "1.1", "1.0", "1.0", "1.1", "1.0", "1.0", "1.1", "1.0", "1.0"]
+Stretch (days between new things): median 5, max 16; median of per-seed medians 5, of per-seed maxes 12
+New days per month (median over seeds): 8 6 3
+  longest 1: seed 6, days 34-50 (16 days), months 2-2, actions: meditate,explore,cook,teacher,meditate_goal,breakthrough
+  longest 2: seed 4, days 34-49 (15 days), months 2-2, actions: meditate,explore,cook,teacher,meditate_goal,breakthrough
+  longest 3: seed 10, days 55-69 (14 days), months 2-3, actions: meditate,explore,cook,teacher,meditate_goal,court,breakthrough,explore_fresh,explore_goal
+
+Hints player: 120 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "first_gear": 10, "talk": 10, "forage": 10, "fish": 10, "explore_fresh": 30, "cook": 10, "teacher": 10, "explore_goal": 18, "meditate_goal": 8, "court": 4 }
+  unactionable injury rows (all 'Treat your injuries' lines): 0
+  acted x18: Explore Village Outskirts: new stories
+  acted x18: Goal: Explore the wilds as a rogue: Village Outskirts or Deep Woods (N
+  acted x12: Explore Village Outskirts: stories you haven't met yet.
+  acted x10: Buy a Wooden Practice Sword at Village Smithy (N stones): it adds N at
+  acted x10: Goal: Catch a fish at Village Pond Jetty, or bring in a harvest at Far
+
+

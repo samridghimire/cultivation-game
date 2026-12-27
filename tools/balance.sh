@@ -63,6 +63,8 @@ fresh() {
 	run "rush the mountain (hints player, seeds 1-10, 365 days)" res://tests/sim/rush_mountain.gd -- 10 365
 	run "first hour in every start (hints player, seeds 1-10, 24 months)" res://tests/sim/first_hour_presses.gd -- 10 24 --starts=qingshi_village,withered_bone_marsh,myriad_peaks_ridge,azure_peak,fallen_star_market,misty_forest
 	run "rogue first season (hints player, seeds 1-10, 180 days)" res://tests/sim/rogue_season.gd -- 10 180
+	run "rogue who never joins (hints player, seeds 1-10, 120 days)" res://tests/sim/rogue_season.gd -- 10 120 --stay-rogue
+	run "rogue who never joins, quiet stretches (hints player, seeds 1-10, 90 days)" res://tests/sim/quiet_stretches.gd -- 10 90 --hints-only --stay-rogue
 }
 CHECK=0
 while [[ $# -gt 0 ]]; do
