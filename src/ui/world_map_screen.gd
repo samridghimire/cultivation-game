@@ -60,6 +60,8 @@ var _foes: RichTextLabel
 var _routes: Label
 var _today: Label
 var _close_button: Button
+var _tip: PanelContainer  ## WU-824: custom place tooltip (focus and hover, no engine tooltip)
+var _tip_label: Label
 var _selected := ""
 var _positions: Dictionary = {}
 var _rects: Dictionary = {}
@@ -748,7 +750,7 @@ func _rebuild() -> void:
 			b.modulate = Color(1, 1, 1, 0.6)
 		b.clip_text = false  # WU-772: node_rect already fits the whole name
 		if not sect_home(GameState.player, data, region_id).is_empty():
-			b.tooltip_text = "Your sect"
+			b.set_meta("tip", "Your sect")
 		b.position = rect.position
 		b.size = rect.size
 		b.toggle_mode = true
@@ -760,7 +762,7 @@ func _rebuild() -> void:
 		if region_id == SeasonTasks.REGION:  # WU-645: what waits at home
 			var badge := Guidance.home_badge(GameState.player, data, GameState.npcs, GameClock.total_days, GameState.current_region)
 			if badge != "":
-				b.tooltip_text = "\n".join(Guidance.home_waiting(GameState.player, data, GameState.npcs, GameClock.total_days))
+				b.set_meta("tip", "\n".join(Guidance.home_waiting(GameState.player, data, GameState.npcs, GameClock.total_days)))
 				var tag := Label.new()
 				tag.name = "HomeBadge"
 				tag.text = "\u2766 " + badge
@@ -771,10 +773,60 @@ func _rebuild() -> void:
 				tag.position = Vector2(rect.position.x, rect.position.y - 20)
 				_canvas.add_child(tag)
 		b.focus_entered.connect(_select.bind(region_id))
+		b.mouse_entered.connect(_show_tip.bind(region_id))
+		b.mouse_exited.connect(_hide_tip)
 		b.pressed.connect(_select.bind(region_id))
 		_canvas.add_child(b)
+	_tip = null
 	_canvas.queue_redraw()
 	_show_details()
+	if _selected != "":
+		_show_tip(_selected)
+
+
+## WU-824: where the tooltip panel goes: right of the place, else left, clamped
+## inside the map rect and never over the place's own rect.
+static func tip_rect(place: Rect2, size: Vector2, bounds: Rect2) -> Rect2:
+	var x := place.end.x + 6.0
+	if x + size.x > bounds.end.x:
+		x = place.position.x - 6.0 - size.x
+	x = clampf(x, bounds.position.x, maxf(bounds.position.x, bounds.end.x - size.x))
+	var y := clampf(place.position.y, bounds.position.y, maxf(bounds.position.y, bounds.end.y - size.y))
+	var r := Rect2(Vector2(x, y), size)
+	if r.intersects(place):  # too narrow beside it: drop below, else above
+		r.position.x = clampf(place.position.x, bounds.position.x, maxf(bounds.position.x, bounds.end.x - size.x))
+		r.position.y = place.end.y + 4.0
+		if r.end.y > bounds.end.y:
+			r.position.y = maxf(bounds.position.y, place.position.y - 4.0 - size.y)
+	return r
+
+
+func _hide_tip() -> void:
+	if _tip != null and is_instance_valid(_tip):
+		_tip.visible = false
+
+
+func _show_tip(region_id: String) -> void:
+	var b := _canvas.get_node_or_null(NodePath(region_id)) as Button
+	var text := String(b.get_meta("tip", "")) if b != null else ""
+	if text == "":
+		_hide_tip()
+		return
+	if _tip == null or not is_instance_valid(_tip):
+		_tip = UIStyle.panel()
+		_tip.name = "PlaceTip"
+		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tip.z_index = 10
+		_tip_label = _wrapped(UIStyle.label("", 14))
+		_tip_label.custom_minimum_size = Vector2(190, 0)
+		_tip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tip.add_child(_tip_label)
+		_canvas.add_child(_tip)
+	_tip_label.text = text
+	_tip.reset_size()
+	_tip.size = _tip.get_combined_minimum_size()
+	_tip.position = tip_rect(_rects[region_id], _tip.size, Rect2(Vector2.ZERO, _canvas.size)).position
+	_tip.visible = true
 
 
 ## GFX-059: ground colour of a region's land blob from its map.ground_style.
@@ -1171,6 +1223,7 @@ static func _route_gated(data: GameData, a: String, b: String) -> bool:
 
 func _select(region_id: String) -> void:
 	_selected = region_id
+	_show_tip(region_id)
 	details_scroll.scroll_vertical = 0
 	for b in _canvas.get_children():
 		if b is Button:

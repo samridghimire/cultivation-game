@@ -711,3 +711,43 @@ func test_clearing_decor_keeps_clear() -> void:
 		if p["type"] == "field_plot":
 			found = bool(p.get("clearing", false))
 	assert_true(found, "Wen's clearing is flagged")
+
+
+## WU-824: the place tooltip panel stays inside the map and off the place's own rect.
+func test_tip_rect_stays_inside_map_at_every_edge() -> void:
+	var bounds := Rect2(Vector2.ZERO, Vector2(660, 480))
+	var size := Vector2(200, 60)
+	for c in [Vector2(10, 10), Vector2(560, 10), Vector2(10, 440), Vector2(540, 440), Vector2(300, 240), Vector2(560, 230)]:
+		var place := Rect2(c, Vector2(100, 28))
+		var r := WorldMapScreen.tip_rect(place, size, bounds)
+		assert_true(bounds.encloses(r), "tip leaves the map for place at %s: %s" % [c, r])
+		assert_false(r.intersects(place), "tip covers the place at %s" % c)
+
+
+func test_tip_panel_follows_focus() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs := root.get_node("GameState")
+	var c := new_character()
+	gs.start_session(c)
+	var screen := WorldMapScreen.new()
+	root.add_child(screen)
+	screen.open()
+	var tipped: Array[String] = []
+	for b in screen._canvas.get_children():
+		if b is Button and String(b.get_meta("tip", "")) != "":
+			tipped.append(b.name)
+	if tipped.size() > 0:
+		screen._select(tipped[0])
+		assert_true(screen._tip != null and screen._tip.visible)
+		assert_false(screen._tip.get_rect().intersects(screen._rects[tipped[0]]))
+		assert_true(Rect2(Vector2.ZERO, screen._canvas.size).encloses(screen._tip.get_rect()))
+	var plain := ""
+	for id in screen._rects:
+		if not tipped.has(id):
+			plain = id
+			break
+	screen._select(plain)
+	assert_false(screen._tip != null and screen._tip.visible, "no tip for a place without one")
+	screen.close()
+	screen.free()
+	gs.end_session()
