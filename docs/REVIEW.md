@@ -3,29 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 57946bb6
+Last reviewed commit: df620b3f
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-26 (reviewer, 2nd run): reviewed a0b4180c..9d407764 (SIM-339, SIM-315, WU-807, SIM-340, WU-809, GFX-516,
-  SIM-342, C-572, GFX-519, SIM-344, WU-810, GFX-521; [PLAN]/[REVIEW] skipped). Main green (6289 passed with the fixes). No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets; no SAVE_VERSION change (SIM-340 keeps its state in world_flags). WU-807's empty
-  `claim WU-807` commit reached main (the rebase did not drop it); harmless.
-  - Checked: SIM-342's match uses Npcs.is_eligible (generated, unmarried, adult), gender rules, are_related/is_close_kin,
-    same region or the child's sect home, and the gift; the population cap only lifts for the player's descendants and
-    their spouses; grandchild births post one family line and skip the generic/full-month news. SIM-344 runs after the
-    training and sect picks with its own 90-day cooldown on the shared stamp. SIM-315's contest line hides when the hall
-    is farther than the month has left. C-572's npc_favor ids are all Qingshi villagers; the untagged "village" stories
-    only roll in Qingshi (the one region with that encounter tag). WU-809/810 touch capture scripts only.
-  - Fixed: SIM-340 only wrote letters for children sent after it landed (the join day is stamped in
-    send_child_to_sect), so a child already in a sect in an older save never wrote; sect_letters now backfills the join
-    day on first sight (letters start a year later), with a test. WU-807's Family-screen notes matched by name prefix, so
-    "Shen Lin ..." notes showed under "Shen Li"; it now needs the name plus a space, with a test. Dropped SIM-342's unused
-    `father` local in GameState._grandchild_line.
-  - Notes (not filed): SIM-342 may offer someone the player is courting (any generated eligible NPC) as a match; a
-    design call if it matters. SIM-339/SIM-342 did not run tools/balance.sh --check (SIM-339 moves the armor hint to Qi
-    Refining stage 1, which shifts first-year fight rows); the next baseline refresh should cover it. Renders
-    (GFX-516/519/521) not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-26 (reviewer, 3rd run): reviewed 9d407764..42fa36e4 (SIM-346, C-574, GFX-522, SIM-345, WU-812, SIM-347,
   SIM-348, WU-813, WU-811, SIM-349; [PLAN]/[REVIEW] skipped). Main green (6312 passed before my fix). No BACKLOG/CHANGELOG edits
   by workers; no new binary assets; no SAVE_VERSION change (SIM-346's adult_help_<id> month stamp lives in world_flags).
@@ -93,4 +73,18 @@ Last reviewed commit: 57946bb6
     fight_enemy passes both, with a test.
   - Notes (not filed): SIM-359/SIM-361 did not run tools/balance.sh (SIM-359 left the family_years 3300 refresh as a
     follow-up). WU-819 parts 3-5 and its renders were not done (the planner should keep them open). Renders not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-27 (reviewer, 3rd run): reviewed 57946bb6..df620b3f (QA-310, SIM-343, GFX-530, C-581, SIM-360, GFX-531,
+  GFX-532, SIM-358, GFX-535, WU-821, C-585; QA-310/SIM-343/GFX-530 landed before the last [REVIEW] push but after its
+  range; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-535
+  reuses the pack's player_idle_down); no SAVE_VERSION change.
+  - Checked: C-581's new gift items and C-585's played_weiqi_blind_elder flag exist (the weiqi encounter sets it);
+    choice-level renown is an existing pattern. QA-310 restores the shared rank-1 data. WU-821's on_water is only set
+    for place plates and shift_clear_x only applies a slide that clears every card. GFX-530's off_water only moves
+    generated villagers (data NPC spots are fixed in npcs.json). SIM-343/358/360 are sim/baseline only.
+  - Fixed: misty_forest forager_pu's work spot [1200,820] lay inside the pond at (1250,860) (GFX-531's follow-up);
+    moved to [1100,820], and GFX-531's marsh-only pond-spot test now checks every region.
+  - Notes (not filed): GFX-532's winter contact shadow is drawn under every yard prop in every region, not only Azure
+    Peak (fine, props get a snow cap everywhere too). WU-821 parts 3 (the 'Hea..' plate) and 5 are open per its
+    follow-ups. Renders not re-viewed by me.
   - Filed: nothing.

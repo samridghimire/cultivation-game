@@ -4084,3 +4084,23 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): SIM-337 changed a hint the sim reads and the sim's walking policy but did not say whether it
     ran tools/balance.sh --check; the next baseline refresh covers it. GFX/WU renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-26 (reviewer, 2nd run): reviewed a0b4180c..9d407764 (SIM-339, SIM-315, WU-807, SIM-340, WU-809, GFX-516,
+  SIM-342, C-572, GFX-519, SIM-344, WU-810, GFX-521; [PLAN]/[REVIEW] skipped). Main green (6289 passed with the fixes). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change (SIM-340 keeps its state in world_flags). WU-807's empty
+  `claim WU-807` commit reached main (the rebase did not drop it); harmless.
+  - Checked: SIM-342's match uses Npcs.is_eligible (generated, unmarried, adult), gender rules, are_related/is_close_kin,
+    same region or the child's sect home, and the gift; the population cap only lifts for the player's descendants and
+    their spouses; grandchild births post one family line and skip the generic/full-month news. SIM-344 runs after the
+    training and sect picks with its own 90-day cooldown on the shared stamp. SIM-315's contest line hides when the hall
+    is farther than the month has left. C-572's npc_favor ids are all Qingshi villagers; the untagged "village" stories
+    only roll in Qingshi (the one region with that encounter tag). WU-809/810 touch capture scripts only.
+  - Fixed: SIM-340 only wrote letters for children sent after it landed (the join day is stamped in
+    send_child_to_sect), so a child already in a sect in an older save never wrote; sect_letters now backfills the join
+    day on first sight (letters start a year later), with a test. WU-807's Family-screen notes matched by name prefix, so
+    "Shen Lin ..." notes showed under "Shen Li"; it now needs the name plus a space, with a test. Dropped SIM-342's unused
+    `father` local in GameState._grandchild_line.
+  - Notes (not filed): SIM-342 may offer someone the player is courting (any generated eligible NPC) as a match; a
+    design call if it matters. SIM-339/SIM-342 did not run tools/balance.sh --check (SIM-339 moves the armor hint to Qi
+    Refining stage 1, which shifts first-year fight rows); the next baseline refresh should cover it. Renders
+    (GFX-516/519/521) not re-viewed by me.
+  - Filed: nothing.

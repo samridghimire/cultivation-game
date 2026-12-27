@@ -42,17 +42,19 @@ func test_boardwalk_exit_draws_planks() -> void:
 	assert_true(found, "Rotting Boardwalk has an end_piece")
 
 
-## GFX-531: no marsh person's post or spot (rain, work...) lies inside a pond, so nobody stands on the ice.
-func test_no_marsh_spot_in_a_pond() -> void:
+## GFX-531: no person's post or spot (rain, work...) lies inside a pond, so nobody stands on the water or ice.
+## (Was marsh-only; the review widened it to every region after misty_forest forager_pu's work spot sat in a pond.)
+func test_no_person_spot_in_a_pond() -> void:
 	var d := data()
-	var ponds: Array[Rect2] = []
-	for lm: Dictionary in d.regions["withered_bone_marsh"]["map"].get("landmarks", []):
-		if lm.get("kind", "") == "pond":
-			var lh := Vector2(float(lm["size"][0]), float(lm["size"][1])) / 2.0
-			ponds.append(Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - lh, lh * 2.0))
 	for nd: Dictionary in d.npcs.values():
-		if str(nd.get("region", "")) != "withered_bone_marsh":
+		var region: Dictionary = d.regions.get(str(nd.get("region", "")), {})
+		if region.is_empty():
 			continue
+		var ponds: Array[Rect2] = []
+		for lm: Dictionary in region.get("map", {}).get("landmarks", []):
+			if lm.get("kind", "") == "pond":
+				var lh := Vector2(float(lm["size"][0]), float(lm["size"][1])) / 2.0
+				ponds.append(Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - lh, lh * 2.0))
 		var pts: Array = [nd.get("pos", [])]
 		for v: Variant in (nd.get("spots", {}) as Dictionary).values():
 			if v is Array:
