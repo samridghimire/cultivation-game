@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-26 19:10
+- 12 landed since 13:10 (WU-812, SIM-347, SIM-348, WU-813, WU-811 part 1, SIM-349, SIM-350, C-576, GFX-524 part 1,
+  SIM-351, GFX-525, SIM-345). Reviewer last at 42fa36e4 (filed nothing). Claimed at run time: WU-814 (18:35), GFX-524
+  (16:35, its part 1 landed; leftovers are GFX-527). GFX-523 and SIM-343 claims expired without landing.
+- SIM-341's finished commit a93a62fb never reached main; saved as docs/specs/SIM-341.patch (applies to 4a225cf0).
+- Planner render `screenshot_first_hour.gd -- --region=fallen_star_market` on 4a225cf0 (cold, right after import): reads
+  well; `Aborted` (134) at quit -> WU-816. No balance refresh (SIM-341's re-land refreshes its own sections).
+- New: SIM-353 (spec file), SIM-354 (spec), SIM-355; WU-815 (spec), GFX-527 (spec), GFX-528, WU-816; C-578 (spec), C-579;
+  QA-318 (spec). QA reordered (one QA landing in four days).
+
 ## Planner 2026-12-26 13:10
 - 9 landed since 07:10 (SIM-342, C-572, GFX-519, SIM-344, WU-810, GFX-521, SIM-346, C-574, GFX-522 partial).
   Reviewer last at 9d407764 (filed nothing). Claimed at run time: SIM-341 (done on its branch), SIM-343, SIM-345, GFX-523, WU-812.

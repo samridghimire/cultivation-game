@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-27 [GFX-528] Azure Peak's Beast Ridge sign no longer hides under the arrival banner, and the ridge's battlefield sign stays on screen.
+- 2026-12-27 [QA-311] Sim tool: the rogue season sim's identical early days are explained (the scripted opening); no change.
+- 2026-12-27 [SIM-355] Household guidance names your grandchildren; sim tool: the family sim follows the third generation.
+- 2026-12-27 [GFX-529] Fallen Star Market in winter: the Envoy Hall sign is off its roof; the Misty Forest's rift sign sits on the bank.
+- 2026-12-27 [C-582] Five new Myriad Peaks Ridge stories with the great elders Xuan Moying and Ye Zhuoran, who remember how you treated them.
+- 2026-12-27 [WU-817] Each allied clan's marriage and gift lines sit under its own row on the Clan screen; quitting no longer leaves ground work running.
+- 2026-12-27 [GFX-526] Fallen Star Market's worn ground reads as grass, and its barrels and crates stand off the road.
+- 2026-12-27 [SIM-357] Send a grandchild to a sect, and hear from them in yearly letters.
+- 2026-12-27 [SIM-356] Each allied clan sends New Year gifts of its own trade.
 - 2026-12-27 [GFX-523] In the Misty Forest's autumn, the Charcoal Burner's Stall sign no longer sits on the rift's light.
 - 2026-12-27 [WU-816] Tooling: the first screenshot run after an import no longer aborts at quit.
 - 2026-12-27 [SIM-352] Teach and train your grandchildren, and hear about their milestones.

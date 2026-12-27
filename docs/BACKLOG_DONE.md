@@ -6,6 +6,13 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-27 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-519 | world-ui | Frost gather places stand on a grey stone ledge with a frost rim in every season; plate under its art (label_offset y 90); test_frost_ledge_plate. |
+| C-572 | content | npc_favor (+2..+6 kind, -2..-4 cold) on the eight qingshi_year_* and seven older Qingshi stories; generic neighbours rewritten to named villagers. Farmer Tian as named folk -> C-576. |
+| SIM-342 | systems | `Family.check_child_match`/`child_match_candidates`/`arrange_child_match` (30-stone gift), grandchild births announced with a dated note; the population cap no longer blocks the player's line. Screen -> WU-812; clan alliance and courting exclusion -> SIM-347. |
+| GFX-516 | world-ui | Family Home roof snow cap 2 px thicker; the marsh Family Home moved 55 px off the boardwalk. Ridge Spring trees, Aerie cap, market Winter plate/views not rendered -> GFX-522. |
+| SIM-315 | systems | The elk goal names where and when the beast roams instead of 'explore here'; the sect contest line names the hall and hides when the walk outlasts the month. Not re-measured -> SIM-343. |
+| SIM-339 | systems | The curious sim's armor metric counts armor however it was got; ARMOR_HINT_MIN_STAGE 3 -> 1: first armor day 329 -> 89 (10/10). Planner baseline refresh 07:10 covers it. |
+| WU-807 | world-ui | Child rows on the Family screen show their last two dated milestone notes (dim) and a Came of age tag at 16+. Second row's note needs a scroll to shoot -> WU-810. |
 | SIM-340 | systems | A yearly letter from each living child in a sect (rank, realm, gains, a family.json `sect_child_letters` line); join day and letter state in world_flags. |
 | WU-809 | world-ui | screenshot_first_hour.gd removes the world and waits two frames before quitting; test_greeting_bubble_freed. Planner 07:10 still sees `Aborted` (exit 134) -> WU-810. |
 | C-570 | content | Eight once-only Fallen Star Market happenings, two per season, four mortal/Qi Refining and four Foundation+, each with a rumour; test_market_year. |

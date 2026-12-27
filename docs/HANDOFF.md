@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-27 07:10
+- 9 landed since 01:10 (SIM-356, SIM-357, WU-817 without its renders, C-582, GFX-529 part, SIM-355, GFX-526, QA-311,
+  GFX-528). Reviewer last at cd851015 (filed nothing). Claimed at run time: SIM-343 (second claim 04:05), WU-818 (06:35).
+- Planner render `screenshot_first_hour.gd -- --region=qingshi_village` on d65dfe11 (cold, after import, exit 0, so
+  WU-816's fix holds): hud_arrival and combat_report read well; a 'Hea...' label cut by the Next steps card. Four region
+  checks in a row fixed plates one offset at a time; WU-819 makes it one rule (people's plates inside the screen, off panels).
+- SIM-355 numbers: first grandchild ~d1174, so no grandchild can be matched within 3300 days; SIM-359 targets training only.
+- New: SIM-359, SIM-361 (alliance aid; DESIGN default added), SIM-362 (first 90 days), SIM-360 (stay-rogue); WU-819 (spec
+  file), WU-820, GFX-531, GFX-532; C-584 (spec); GFX-530 and C-581 spec'd. No balance run this time.
+
 ## Planner 2026-12-27 01:10
 - 13 landed since 19:10 (C-575, WU-814, C-577, SIM-341, SIM-353, WU-815, SIM-354, GFX-527 part 1, C-578 question only,
   C-579, SIM-352, WU-816, GFX-523 part 1). Reviewer last at 3bddba24 (filed nothing). Claimed at run time: SIM-343
@@ -13,16 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - Planner balance check: `tools/balance.sh --check` on 97a3eb87 (~52 min) moved most sections; the baseline is refreshed
   from it (second [PLAN] commit). SIM-353 explains the family sections (match line 0/10 -> 10/10); the rest (curious
   years QR9 791 -> 703, Foundation by m24 5/10 -> 4/10, Treasure Pavilion rank 1 0/3 -> 2/3) is SIM-358's to attribute.
-
-## Planner 2026-12-26 19:10
-- 12 landed since 13:10 (WU-812, SIM-347, SIM-348, WU-813, WU-811 part 1, SIM-349, SIM-350, C-576, GFX-524 part 1,
-  SIM-351, GFX-525, SIM-345). Reviewer last at 42fa36e4 (filed nothing). Claimed at run time: WU-814 (18:35), GFX-524
-  (16:35, its part 1 landed; leftovers are GFX-527). GFX-523 and SIM-343 claims expired without landing.
-- SIM-341's finished commit a93a62fb never reached main; saved as docs/specs/SIM-341.patch (applies to 4a225cf0).
-- Planner render `screenshot_first_hour.gd -- --region=fallen_star_market` on 4a225cf0 (cold, right after import): reads
-  well; `Aborted` (134) at quit -> WU-816. No balance refresh (SIM-341's re-land refreshes its own sections).
-- New: SIM-353 (spec file), SIM-354 (spec), SIM-355; WU-815 (spec), GFX-527 (spec), GFX-528, WU-816; C-578 (spec), C-579;
-  QA-318 (spec). QA reordered (one QA landing in four days).
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).
