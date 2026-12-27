@@ -168,7 +168,7 @@ func _place_view() -> void:
 
 func _view_step() -> bool:
 	view_wait += 1
-	if view_wait < 6:
+	if view_wait < 14:  # GFX-534: the camera jump + plate re-spread need ~10 frames; 6 shot Spring view_c with a plate cut by the edge
 		return false
 	var fname: String = regions[i] if seasons.is_empty() else "%s_%s" % [regions[i], seasons[si]]
 	if weather != "":
