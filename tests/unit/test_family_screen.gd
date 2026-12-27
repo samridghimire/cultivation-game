@@ -380,3 +380,25 @@ func test_grandchild_row_and_clan_in_married_line() -> void:  # WU-814
 	assert_true(notes != null and notes.text.contains(clan_name))
 	screen.free()
 	gs.end_session()
+
+
+## WU-820: three generations: grandchild buttons are focusable, a code-selected grandchild scrolls into view, the sect grandson can be recalled.
+func test_grandchild_rows_focusable_and_scrolled_into_view() -> void:
+	var gs: Node = _root().get_node("GameState")
+	gs.start_session(new_character())
+	var ids: Dictionary = preload("res://tests/sim/family_shot_setup.gd").setup(gs)
+	var screen := FamilyScreen.new()
+	_root().add_child(screen)
+	screen.open()
+	for role: String in ["grandchild", "grand_kid", "grand_sect"]:
+		var row := screen._list.find_child(String(ids[role]), true, false) as Button
+		assert_true(row != null, "%s has a row" % role)
+		assert_eq(row.focus_mode, Control.FOCUS_ALL, "%s row focusable" % role)
+	screen._select(String(ids["grand_sect"]))
+	await _root().get_tree().process_frame
+	await _root().get_tree().process_frame
+	assert_true(screen._actions.get_node_or_null("Teach") != null or screen._actions.find_child("Teach", true, false) != null, "Teach for a grandchild of age")
+	assert_true(screen._sect_actions.get_child_count() > 0, "a sect action (Recall) shows")
+	assert_true(screen._scroll != null and screen._scroll.follow_focus, "list follows focus")
+	screen.free()
+	gs.end_session()

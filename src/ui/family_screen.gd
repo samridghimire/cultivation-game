@@ -24,6 +24,7 @@ var _relation: Label
 var _info: Label
 var _actions: HBoxContainer
 var _sect_actions: VBoxContainer
+var _scroll: ScrollContainer  # WU-820: the people list's scroll
 var _close_button: Button
 var _selected := ""
 var _match_open := false  # WU-812: the candidate list is showing in _sect_actions
@@ -41,6 +42,8 @@ func _init() -> void:
 	columns.add_theme_constant_override("separation", 16)
 	box.add_child(columns)
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
+	scroll.follow_focus = true  # WU-820: a focused row scrolls into view
 	scroll.custom_minimum_size = Vector2(300, 360)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	columns.add_child(scroll)
@@ -343,6 +346,15 @@ func _add_person_row(p: CharacterData, person: CharacterData, depth: int, ids: A
 func _select(id: String) -> void:
 	_selected = id
 	_show_details()
+	_scroll_to_selected.call_deferred()
+
+
+## WU-820: keep the selected row in view when it was picked by code (or a long list scrolled away).
+func _scroll_to_selected() -> void:
+	if _scroll == null or not is_inside_tree() or not _list.has_node(NodePath(_selected)):
+		return
+	var row: Control = _list.get_node(NodePath(_selected))
+	_scroll.ensure_control_visible(row.get_parent() if row.get_parent() != _list else row)
 
 
 func _show_details() -> void:

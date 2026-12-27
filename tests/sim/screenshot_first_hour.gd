@@ -672,6 +672,12 @@ func _start() -> void:
 			(fscreen as Object).call("_select", fam_ids["grown"])
 			(fscreen as Object).call("_show_match", fam_ids["grown"])
 			hud.call("_update_modal"), "close": fscreen.close})
+		for gname: String in ["grand_kid", "grand_sect"]:  # WU-820: grandchildren of training age and in a sect
+			shots.append({"name": "family_%s" % gname, "open": func() -> void:
+				hud.get("_banner").visible = false
+				fscreen.open()
+				(fscreen as Object).call("_select", fam_ids[gname])
+				hud.call("_update_modal"), "close": fscreen.close})
 		var cscreen: Control = hud.get("_screens")["toggle_clan"]
 		shots.append({"name": "clan_screen", "open": func() -> void:  # WU-815: allied clan lines
 			hud.get("_banner").visible = false

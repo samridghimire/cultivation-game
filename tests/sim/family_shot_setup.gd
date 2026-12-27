@@ -40,9 +40,19 @@ static func setup(gs: Node) -> Dictionary:
 	var grandchild := Npcs.spawn(gs.npcs, gs.data, _rng(21), {"gender": "male", "age_years": 1, "region": gs.current_region})
 	grandchild.parents = [wed.id, in_law.id] as Array[String]
 	wed.children.append(grandchild.id)
+	# WU-820: a second grandchild of training age (7) and a third (13) already sent to a sect (SIM-357)
+	var grand_kid := Npcs.spawn(gs.npcs, gs.data, _rng(22), {"gender": "female", "age_years": 7, "region": gs.current_region})
+	grand_kid.parents = [wed.id, in_law.id] as Array[String]
+	wed.children.append(grand_kid.id)
+	var grand_sect := Npcs.spawn(gs.npcs, gs.data, _rng(23), {"gender": "male", "age_years": 13, "region": gs.current_region})
+	grand_sect.parents = [wed.id, in_law.id] as Array[String]
+	wed.children.append(grand_sect.id)
+	var sect_ids: Array = gs.data.sects.keys()
+	sect_ids.sort()
+	Sects.npc_join(grand_sect, gs.data, String(sect_ids[0]))
 	Children.note_milestone(gs.world_flags, "%s turns 6: old enough to start cultivating (Family screen [F])." % son.name, 4 * Calendar.DAYS_PER_YEAR + 40)  # WU-807
 	Children.note_milestone(gs.world_flags, "%s turns 9: old enough to be taught a technique." % elder.name, 5 * Calendar.DAYS_PER_YEAR + 100)
-	return {"spouse": wife.id, "parent": father.id, "son": son.id, "elder": elder.id, "daughter": daughter.id, "grown": grown.id, "match_a": match_a.id, "match_b": match_b.id, "wed": wed.id, "in_law": in_law.id, "grandchild": grandchild.id}
+	return {"spouse": wife.id, "parent": father.id, "son": son.id, "elder": elder.id, "daughter": daughter.id, "grown": grown.id, "match_a": match_a.id, "match_b": match_b.id, "wed": wed.id, "in_law": in_law.id, "grandchild": grandchild.id, "grand_kid": grand_kid.id, "grand_sect": grand_sect.id}
 
 
 static func _rng(seed_value: int) -> RandomNumberGenerator:
