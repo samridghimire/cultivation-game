@@ -40,3 +40,24 @@ func test_boardwalk_exit_draws_planks() -> void:
 			assert_eq(planks.size(), 5)
 			assert_true(planks[4].position.x > -float(place["pos"][0]), "planks stay inside the map edge")
 	assert_true(found, "Rotting Boardwalk has an end_piece")
+
+
+## GFX-531: no marsh person's post or spot (rain, work...) lies inside a pond, so nobody stands on the ice.
+func test_no_marsh_spot_in_a_pond() -> void:
+	var d := data()
+	var ponds: Array[Rect2] = []
+	for lm: Dictionary in d.regions["withered_bone_marsh"]["map"].get("landmarks", []):
+		if lm.get("kind", "") == "pond":
+			var lh := Vector2(float(lm["size"][0]), float(lm["size"][1])) / 2.0
+			ponds.append(Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - lh, lh * 2.0))
+	for nd: Dictionary in d.npcs.values():
+		if str(nd.get("region", "")) != "withered_bone_marsh":
+			continue
+		var pts: Array = [nd.get("pos", [])]
+		for v: Variant in (nd.get("spots", {}) as Dictionary).values():
+			if v is Array:
+				pts.append(v)
+		for p: Variant in pts:
+			if p is Array and (p as Array).size() == 2:
+				for r: Rect2 in ponds:
+					assert_false(r.has_point(Vector2(float(p[0]), float(p[1]))), "%s has a spot in a pond" % nd.get("id", ""))
