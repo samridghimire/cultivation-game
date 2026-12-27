@@ -1755,6 +1755,7 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 				blockers.append(LabelFade.building_rect(n.position, n.size))  # WU-804: roof and walls too
 			if n.is_stall():  # GFX-499: a stall's awning and counter art is a blocker too, not only its plate
 				blockers.append(LabelFade.stall_rect(n.position, n.size))
+	_keep_place_plates_whole(nodes, view)
 	blockers.append_array(house_art_rects())
 	blockers.append_array(prop_rects())  # GFX-517
 	blockers.append_array(tree_crown_rects())  # GFX-514: people and beasts keep their plates off tree crowns
@@ -1792,6 +1793,22 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 			if n.visible and n.label_drawn():
 				plates.append(to_screen * n.drawn_label_rect(view))
 		_beast_arrow.plate_rects = plates
+
+## WU-823: place plates follow people's rule: slide clear of an opaque HUD card, then stay inside the screen.
+func _keep_place_plates_whole(nodes: Array, view: Rect2) -> void:
+	var panels: Array[Rect2] = []
+	for hr: Rect2 in _hud_world_rects:
+		panels.append(hr.grow(HUD_LABEL_GAP))
+	for n: Interactable in nodes:
+		if not n.visible or not n.label_drawn() or n.is_person():
+			continue
+		var px := LabelFade.shift_clear_x(n.drawn_label_rect(view), panels)
+		if px != 0.0:
+			n.screen_shift_x += px
+		var sx := LabelFade.shift_inside(n.drawn_label_rect(view), view)
+		if sx != 0.0:
+			n.screen_shift_x += sx
+
 
 ## WU-748: of the near people, only the interact target (else the nearest) prints the realm suffix.
 func _pick_full_title(nodes: Array) -> void:

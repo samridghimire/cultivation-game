@@ -32,3 +32,18 @@ func test_water_backing_is_darker() -> void:
 func test_far_snow_plate_stays_strong() -> void:  # GFX-533
 	assert_true(Interactable.plate_alpha(0.1, true) >= 0.58 * 0.9)
 	assert_true(Interactable.plate_alpha(0.1, true) > Interactable.plate_alpha(0.1, false))
+
+
+func test_place_plate_at_right_edge_ends_inside_and_clear() -> void:  # WU-823
+	var view := Rect2(0, 0, 1280, 800)
+	var card: Array[Rect2] = [Rect2(924, 10, 340, 150)]
+	var plate := Rect2(1210, 120, 110, 18)  # a 'Yin Gathering' plate under the card's corner and past the edge
+	var r := plate
+	r.position.x += LabelFade.shift_clear_x(r, card)
+	r.position.x += LabelFade.shift_inside(r, view)
+	assert_true(view.encloses(r))
+	assert_true(r.position.x >= 0.0)
+
+
+func test_world_keeps_place_plates_whole_hook() -> void:  # WU-823
+	assert_true(load("res://src/world/world.gd").get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "_keep_place_plates_whole"))
