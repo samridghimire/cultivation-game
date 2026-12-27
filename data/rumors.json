@@ -146,6 +146,7 @@
     {"id": "tell_forest_year_autumn_chestnut_fall", "region": "misty_forest", "max_realm": "qi_refining", "blocked_by_flag": "met_forest_year_autumn_chestnut_fall", "text": "When the autumn wind shakes the Misty Forest chestnuts, the pickers say a year of work falls in an hour."},
     {"id": "tell_forest_year_autumn_hunter_snare", "region": "misty_forest", "min_realm": "foundation_establishment", "blocked_by_flag": "met_forest_year_autumn_hunter_snare", "text": "Hunter Ma sets snares in the Misty Forest every autumn, and not all of them catch what he wants."},
     {"id": "tell_forest_year_winter_woodcutter_hut", "region": "misty_forest", "max_realm": "qi_refining", "blocked_by_flag": "met_forest_year_winter_woodcutter_hut", "text": "A woodcutter's hut at the edge of the Misty Forest is left unlatched all winter for anyone caught out in the snow."},
-    {"id": "tell_forest_year_winter_frozen_spring", "region": "misty_forest", "min_realm": "foundation_establishment", "blocked_by_flag": "met_forest_year_winter_frozen_spring", "text": "A spring in the Misty Forest freezes clear each winter, and the old pickers say something bright lies under the ice."}
+    {"id": "tell_forest_year_winter_frozen_spring", "region": "misty_forest", "min_realm": "foundation_establishment", "blocked_by_flag": "met_forest_year_winter_frozen_spring", "text": "A spring in the Misty Forest freezes clear each winter, and the old pickers say something bright lies under the ice."},
+    {"id": "tell_market_gong_grandson", "region": "fallen_star_market", "min_realm": "qi_refining", "blocked_by_flag": "met_market_gong_grandson", "text": "Old Gong's grandson lingers at the noodle stall with a face full of questions he will not ask his grandfather."}
   ]
 }
