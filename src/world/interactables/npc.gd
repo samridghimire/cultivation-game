@@ -1124,7 +1124,7 @@ func _child_options() -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
 	var p := GameState.player
 	var npc: CharacterData = GameState.npcs.get(npc_id)
-	if p == null or npc == null or not p.children.has(npc_id):
+	if p == null or npc == null or not (p.children.has(npc_id) or Children.is_grandchild(p, npc_id, GameState.npcs)):  # SIM-352
 		return options
 	var reason := "" if not p.techniques.is_empty() else "you know no techniques"
 	options.append(_entry("Teach %s a technique" % npc.name, reason, _set_child_mode.bind("teach")))
@@ -1147,7 +1147,7 @@ func _teach_options() -> Array[Dictionary]:
 	ids.sort_custom(func(a: String, b: String) -> bool: return (data.techniques[a] as TechniqueDef).name < (data.techniques[b] as TechniqueDef).name)
 	for tech_id: String in ids:
 		var label := "Teach the %s (%s)" % [(data.techniques[tech_id] as TechniqueDef).name, days]
-		options.append(_entry(label, Training.check_teach(p, npc, tech_id, data), GameState.teach_technique.bind(npc_id, tech_id)))
+		options.append(_entry(label, Training.check_teach(p, npc, tech_id, data, GameState.npcs), GameState.teach_technique.bind(npc_id, tech_id)))
 	options.append({"label": "Back", "action": _set_child_mode.bind(""), "keep_open": true})
 	return options
 
@@ -1204,7 +1204,7 @@ func _give_options() -> Array[Dictionary]:
 		return options
 	for item_id in usable_item_ids(p, data):
 		var label := "Give %s x%d" % [data.items[item_id].get("name", item_id), p.item_count(item_id)]
-		options.append(_entry(label, Training.check_give(p, npc, item_id, data), GameState.give_to_child.bind(npc_id, item_id)))
+		options.append(_entry(label, Training.check_give(p, npc, item_id, data, GameState.npcs), GameState.give_to_child.bind(npc_id, item_id)))
 	options.append({"label": "Back", "action": _set_child_mode.bind(""), "keep_open": true})
 	return options
 

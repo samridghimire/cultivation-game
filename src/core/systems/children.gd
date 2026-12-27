@@ -45,6 +45,37 @@ static func descendants(c: CharacterData, people: Dictionary) -> Array[String]:
 	return out
 
 
+## SIM-352: ids of `c`'s grandchildren (children of own children found in `people`).
+static func grandchild_ids(c: CharacterData, people: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for id in c.children:
+		var kid: CharacterData = people.get(id)
+		if kid != null:
+			for gid in kid.children:
+				if not out.has(gid):
+					out.append(gid)
+	return out
+
+
+## SIM-352: own children first, then grandchildren.
+static func kin_ids(c: CharacterData, people: Dictionary) -> Array[String]:
+	var out: Array[String] = c.children.duplicate()
+	out.append_array(grandchild_ids(c, people))
+	return out
+
+
+## SIM-352: true when `id` is a child of one of `c`'s children (and not itself an own child).
+static func is_grandchild(c: CharacterData, id: String, people: Dictionary) -> bool:
+	if people.is_empty() or c.children.has(id):
+		return false
+	return grandchild_ids(c, people).has(id)
+
+
+## SIM-352: "Your grandchild " for a grandchild, else "" (post wording prefix).
+static func kin_prefix(c: CharacterData, id: String) -> String:
+	return "" if c.children.has(id) else "Your grandchild "
+
+
 ## Whether `c` is old enough to start cultivating.
 static func can_cultivate_yet(c: CharacterData, data: GameData) -> bool:
 	return c.age_years() >= cultivation_start_age(data)
@@ -325,10 +356,12 @@ static func _sect_note(kid: CharacterData, data: GameData) -> String:
 static func milestone_lines(c: CharacterData, people: Dictionary, data: GameData, days: int, flags: Dictionary, today: int = -1) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var teach := int(data.family.get("training", {}).get("teach_min_age", 8))
-	for id in c.children:
+	for id in kin_ids(c, people):  # SIM-352: grandchildren too
 		var kid: CharacterData = people.get(id)
 		if kid == null or not kid.alive:
 			continue
+		var pre := kin_prefix(c, id)
+		var kname := kid.name if pre == "" else pre + kid.name
 		var was_years := kid.age_days / Calendar.DAYS_PER_YEAR
 		var now_years := (kid.age_days + days) / Calendar.DAYS_PER_YEAR
 		for age in milestone_ages(data):
@@ -341,11 +374,11 @@ static func milestone_lines(c: CharacterData, people: Dictionary, data: GameData
 			var is_today := today < 0 or offset >= days  # the birthday is the step's last (current) day
 			var text: String
 			if age == cultivation_start_age(data):
-				text = "%s turns %d%s: old enough to start cultivating (Family screen [F])." % [kid.name, age, " today" if is_today else ""]
+				text = "%s turns %d%s: old enough to start cultivating (Family screen [F])." % [kname, age, " today" if is_today else ""]
 			elif age == teach:
-				text = "%s turns %d: old enough to be taught a technique." % [kid.name, age]
+				text = "%s turns %d: old enough to be taught a technique." % [kname, age]
 			else:
-				text = "%s turns %d and comes of age." % [kid.name, age]
+				text = "%s turns %d and comes of age." % [kname, age]
 				text += _sect_note(kid, data)
 			out.append({"day": on_day, "text": text})
 	return out
@@ -452,7 +485,7 @@ static func adult_help(c: CharacterData, people: Dictionary, data: GameData, rng
 		var r := Npcs.region_of(spouse, data) if spouse != null and spouse.alive else ""
 		if r != "" and data.regions.get(r, {}).has("family_home") and not homes.has(r):
 			homes.append(r)
-	for id in c.children:
+	for id in kin_ids(c, people):  # SIM-352: grandchildren too
 		var kid: CharacterData = people.get(id)
 		if kid == null or not kid.alive or not kid.is_rogue() or kid.age_years() < int(data.family.get("coming_of_age", 16)):
 			continue
@@ -471,7 +504,7 @@ static func adult_help(c: CharacterData, people: Dictionary, data: GameData, rng
 		var pool: Array = rules.get("items_by_profession", {}).get(prof_id, [])
 		if not pool.is_empty() and rng.randf() < float(rules.get("item_chance", 0)):
 			item = String(pool[rng.randi_range(0, pool.size() - 1)])
-		var text := "%s brings home %d spirit stones from the %s work" % [kid.name, stones, data.professions[prof_id].name.to_lower()]
+		var text := "%s%s brings home %d spirit stones from the %s work" % [kin_prefix(c, id), kid.name, stones, data.professions[prof_id].name.to_lower()]
 		if item != "":
 			text += ", and a %s" % data.items[item].name
 		out.append({"child_id": id, "stones": stones, "item": item, "text": text + "."})

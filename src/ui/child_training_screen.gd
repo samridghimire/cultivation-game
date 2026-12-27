@@ -86,10 +86,10 @@ func close() -> void:
 	closed.emit()
 
 
-## The player's living children, in birth order.
+## The player's living children, in birth order, then living grandchildren (SIM-352).
 static func living_children(c: CharacterData, people: Dictionary) -> Array[CharacterData]:
 	var out: Array[CharacterData] = []
-	for child_id in c.children:
+	for child_id in Children.kin_ids(c, people):
 		var child: CharacterData = people.get(child_id)
 		if child != null and child.alive:
 			out.append(child)
@@ -111,7 +111,7 @@ static func current_text(child: CharacterData, data: GameData) -> String:
 
 ## One entry per choosable assignment for `child`: {label, assignment,
 ## profession, reason}. Apprenticeships get one entry per profession.
-static func assignment_options(c: CharacterData, child: CharacterData, data: GameData) -> Array[Dictionary]:
+static func assignment_options(c: CharacterData, child: CharacterData, data: GameData, people: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id in Training.assignments(data):
 		var base := "%s (%d stones/month)" % [Training.assignment_name(data, id), Training.monthly_cost(data, id)]
@@ -123,7 +123,7 @@ static func assignment_options(c: CharacterData, child: CharacterData, data: Gam
 			var label := base
 			if prof_id != "":
 				label = "%s: %s (%d stones/month)" % [Training.assignment_name(data, id), data.professions[prof_id].name, Training.monthly_cost(data, id)]
-			var reason := Training.check_assign(c, child, id, prof_id, data)
+			var reason := Training.check_assign(c, child, id, prof_id, data, people)
 			if reason == "" and Training.current(child) == id and String(child.training.get("profession", "")) == prof_id:
 				reason = "Already training this."
 			out.append({"label": label, "assignment": id, "profession": prof_id, "reason": reason})
@@ -181,7 +181,7 @@ func _show_details() -> void:
 	_name.text = kid.name
 	_info.text = "Age %d  |  %s  |  %s" % [kid.age_years(), Cultivation.realm_label(kid, data), SpiritualRoots.describe(kid.spiritual_roots, data)]
 	_current.text = current_text(kid, data)
-	for option in assignment_options(p, kid, data):
+	for option in assignment_options(p, kid, data, GameState.npcs):
 		var reason := String(option["reason"])
 		var label := String(option["label"])
 		if reason != "":

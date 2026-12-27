@@ -238,7 +238,7 @@ static func person_lines(c: CharacterData, person: CharacterData, data: GameData
 		if Clans.heir(clan, c, people, data) == person.id:
 			rank += ", %s" % Clans.heir_title(data, person.gender)
 		lines.append("%s of the %s" % [rank, clan.name])
-	if c.children.has(person.id):
+	if c.children.has(person.id) or Children.is_grandchild(c, person.id, people):  # SIM-352
 		var assignment := Training.current(person)
 		lines.append("Training: %s" % (Training.assignment_name(data, assignment) if assignment != "" else "none"))
 		if assignment == "" and person.age_years() < int(Training.rules(data).get("teach_min_age", 8)):
@@ -368,7 +368,7 @@ func _show_details() -> void:
 	_info.text = "\n".join(person_lines(p, person, data, GameState.npcs, GameState.npc_favor, GameState.clan))
 	if not person.alive:
 		return
-	if p.children.has(person.id):
+	if p.children.has(person.id) or Children.is_grandchild(p, person.id, GameState.npcs):  # SIM-352
 		var assigned := Training.current(person) != ""
 		var training := UIStyle.button("Change training" if assigned else "Assign training", func(): EventBus.child_training_requested.emit())
 		training.name = "Training"
@@ -377,7 +377,8 @@ func _show_details() -> void:
 			var teach := UIStyle.button("Teach", _show_teach.bind(person.id))
 			teach.name = "Teach"
 			_actions.add_child(teach)
-		_add_sect_actions(p, person, data)
+		if p.children.has(person.id):
+			_add_sect_actions(p, person, data)
 		_add_match_actions(p, person, data)
 	elif Family.grandparent_generation(p, person.id, GameState.npcs) == 2:
 		_add_match_actions(p, person, data)
@@ -474,7 +475,7 @@ func _show_teach(child_id: String) -> void:
 	if ids.is_empty():
 		_sect_actions.add_child(UIStyle.label("You know no technique to teach yet.", 14, Color(0.6, 0.6, 0.6)))
 	for tech_id: String in ids:
-		var reason := Training.check_teach(p, child, tech_id, data)
+		var reason := Training.check_teach(p, child, tech_id, data, GameState.npcs)
 		var b := UIStyle.button("Teach the %s" % (data.techniques[tech_id] as TechniqueDef).name, GameState.teach_technique.bind(child_id, tech_id))
 		b.name = "Teach_" + tech_id
 		b.disabled = reason != ""

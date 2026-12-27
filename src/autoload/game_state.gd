@@ -3520,7 +3520,7 @@ func assign_training(child_id: String, assignment_id: String, profession: String
 	if not _can_act():
 		return
 	var child: CharacterData = npcs.get(child_id)
-	var result := Training.assign(player, child, assignment_id, profession, data)
+	var result := Training.assign(player, child, assignment_id, profession, data, npcs)
 	if result["ok"]:
 		var what := Training.assignment_name(data, assignment_id)
 		if profession != "" and child.training.has("profession"):
@@ -3537,7 +3537,7 @@ func clear_training(child_id: String) -> void:
 	if not _can_act():
 		return
 	var child: CharacterData = npcs.get(child_id)
-	var reason := Training.check_child(player, child)
+	var reason := Training.check_child(player, child, npcs)
 	if reason != "":
 		EventBus.post(reason, "warning")
 	elif Training.current(child) != "":
@@ -3554,7 +3554,7 @@ func teach_technique(child_id: String, tech_id: String) -> void:
 	var child: CharacterData = npcs.get(child_id)
 	if not _child_is_here(child):
 		return
-	var result := Training.teach(player, child, tech_id, data)
+	var result := Training.teach(player, child, tech_id, data, npcs)
 	if not result["ok"]:
 		EventBus.post(result["reason"], "warning")
 		EventBus.player_changed.emit()
@@ -3571,7 +3571,7 @@ func give_to_child(child_id: String, item_id: String) -> void:
 	var child: CharacterData = npcs.get(child_id)
 	if not _child_is_here(child):
 		return
-	var result := Training.give(player, child, item_id, data, world_flags)
+	var result := Training.give(player, child, item_id, data, world_flags, npcs)
 	if result["ok"]:
 		EventBus.post("%s takes the %s. (%s)" % [child.name, data.items[item_id]["name"], ", ".join(result["notes"])], "progress")
 	else:

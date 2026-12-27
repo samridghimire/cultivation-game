@@ -371,3 +371,74 @@ func test_coming_of_age_names_a_sect() -> void:
 		if String(l["text"]).begins_with("Ren") and String(l["text"]).contains("A disciple of the"):
 			found = true
 	assert_true(found)
+
+
+## SIM-352: a parent, their grown child and the child's own child (age `age`), all in one people dictionary.
+func _three_gen(age: int = 12) -> Dictionary:
+	var f := _family(30)
+	var kid: CharacterData = f["child"]
+	var grand := new_character(98)
+	grand.id = "gen_grand"
+	grand.name = "Lin Mei"
+	grand.age_days = age * Calendar.DAYS_PER_YEAR
+	grand.spiritual_roots = {"fire": 60}
+	grand.realm_index = 1
+	grand.home_region = data().start_region
+	grand.parents = [kid.id]
+	kid.children.append(grand.id)
+	f["grand"] = grand
+	f["people"][grand.id] = grand
+	return f
+
+
+func test_grandchild_can_be_assigned_and_taught() -> void:
+	var f := _three_gen()
+	var parent: CharacterData = f["parent"]
+	var grand: CharacterData = f["grand"]
+	var people: Dictionary = f["people"]
+	assert_true(Training.check_assign(parent, grand, "cultivate", "", data()).contains("own children and grandchildren"), "no people given")
+	assert_eq(Training.check_assign(parent, grand, "cultivate", "", data(), people), "")
+	assert_true(Training.assign(parent, grand, "cultivate", "", data(), people)["ok"])
+	assert_true(Training.has_options(parent, grand, data(), people))
+	Techniques.learn(parent, data(), "basic_breathing")
+	assert_true(Training.teach(parent, grand, "basic_breathing", data(), people)["ok"])
+	assert_eq(Training.check_give(parent, grand, "qi_gathering_pill", data(), people).contains("own children"), false)
+	var stranger := new_character(5)
+	stranger.id = "gen_stranger"
+	assert_true(Training.check_assign(parent, stranger, "cultivate", "", data(), people).contains("own children and grandchildren"))
+	grand.alive = false
+	assert_true(Training.check_assign(parent, grand, "cultivate", "", data(), people).contains("passed away"))
+
+
+func test_grandchild_training_is_paid_monthly() -> void:
+	var f := _three_gen()
+	var parent: CharacterData = f["parent"]
+	var grand: CharacterData = f["grand"]
+	Training.assign(parent, grand, "cultivate", "", data(), f["people"])
+	var before := parent.item_count("spirit_stone")
+	Training.advance(parent, f["people"], data(), 2)
+	assert_eq(before - parent.item_count("spirit_stone"), 2 * Training.monthly_cost(data(), "cultivate"))
+
+
+func test_training_hint_names_a_grandchild_after_the_children() -> void:
+	var f := _three_gen(7)
+	var kid: CharacterData = f["child"]
+	Training.assign(f["parent"], kid, "cultivate", "", data(), f["people"])  # the own child is handled
+	kid.techniques = {}
+	var line := _hint(f, 100)
+	assert_true(line.contains("your grandchild Lin Mei is old enough to train"), line)
+	var own := _three_gen(7)
+	assert_true(_hint(own, 100).contains("Lin Bao"), "an unhandled own child comes first")
+
+
+func test_grandchild_milestones_and_help_wording() -> void:
+	var f := _three_gen(5)
+	var grand: CharacterData = f["grand"]
+	grand.age_days = 6 * Calendar.DAYS_PER_YEAR - 5
+	var flags := {}
+	var lines := Children.milestone_lines(f["parent"], f["people"], data(), 10, flags, 200)
+	var found := false
+	for l: Dictionary in lines:
+		if String(l["text"]).begins_with("Your grandchild Lin Mei turns 6"):
+			found = true
+	assert_true(found, str(lines))

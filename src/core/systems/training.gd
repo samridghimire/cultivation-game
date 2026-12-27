@@ -42,9 +42,10 @@ static func current(child: CharacterData) -> String:
 
 
 ## Why `c` cannot direct `child`'s training at all, or "".
-static func check_child(c: CharacterData, child: CharacterData) -> String:
-	if child == null or not c.children.has(child.id):
-		return "Only your own children can be trained by you."
+## SIM-352: with `people` (id -> CharacterData) a living grandchild counts as well as an own child.
+static func check_child(c: CharacterData, child: CharacterData, people: Dictionary = {}) -> String:
+	if child == null or not (c.children.has(child.id) or Children.is_grandchild(c, child.id, people)):
+		return "Only your own children and grandchildren."
 	if not child.alive:
 		return "%s has passed away." % child.name
 	return ""
@@ -52,8 +53,8 @@ static func check_child(c: CharacterData, child: CharacterData) -> String:
 
 ## Why `child` cannot take `assignment_id` (with `profession` for profession
 ## assignments), or "" if they can.
-static func check_assign(c: CharacterData, child: CharacterData, assignment_id: String, profession: String, data: GameData) -> String:
-	var reason := check_child(c, child)
+static func check_assign(c: CharacterData, child: CharacterData, assignment_id: String, profession: String, data: GameData, people: Dictionary = {}) -> String:
+	var reason := check_child(c, child, people)
 	if reason != "":
 		return reason
 	var a := assignment(data, assignment_id)
@@ -75,22 +76,22 @@ static func check_assign(c: CharacterData, child: CharacterData, assignment_id: 
 
 
 ## True if `child` can take any training assignment or learn any of `c`'s techniques right now.
-static func has_options(c: CharacterData, child: CharacterData, data: GameData) -> bool:
-	if check_child(c, child) != "":
+static func has_options(c: CharacterData, child: CharacterData, data: GameData, people: Dictionary = {}) -> bool:
+	if check_child(c, child, people) != "":
 		return false
 	var profession := String(data.professions.keys()[0]) if not data.professions.is_empty() else ""
 	for id in assignments(data):
-		if check_assign(c, child, id, profession, data) == "":
+		if check_assign(c, child, id, profession, data, people) == "":
 			return true
 	for tech_id: String in c.techniques.keys():
-		if check_teach(c, child, tech_id, data) == "":
+		if check_teach(c, child, tech_id, data, people) == "":
 			return true
 	return false
 
 
 ## Sets `child`'s assignment. Returns {ok, reason}.
-static func assign(c: CharacterData, child: CharacterData, assignment_id: String, profession: String, data: GameData) -> Dictionary:
-	var reason := check_assign(c, child, assignment_id, profession, data)
+static func assign(c: CharacterData, child: CharacterData, assignment_id: String, profession: String, data: GameData, people: Dictionary = {}) -> Dictionary:
+	var reason := check_assign(c, child, assignment_id, profession, data, people)
 	if reason != "":
 		return {"ok": false, "reason": reason}
 	child.training = {"assignment": assignment_id}
@@ -104,8 +105,8 @@ static func clear(child: CharacterData) -> void:
 
 
 ## Why `c` cannot teach `child` the technique now, or "".
-static func check_teach(c: CharacterData, child: CharacterData, tech_id: String, data: GameData) -> String:
-	var reason := check_child(c, child)
+static func check_teach(c: CharacterData, child: CharacterData, tech_id: String, data: GameData, people: Dictionary = {}) -> String:
+	var reason := check_child(c, child, people)
 	if reason != "":
 		return reason
 	if not Techniques.knows(c, tech_id):
@@ -124,8 +125,8 @@ static func check_teach(c: CharacterData, child: CharacterData, tech_id: String,
 
 
 ## Teaches `child` a technique `c` knows. Returns {ok, reason, days}.
-static func teach(c: CharacterData, child: CharacterData, tech_id: String, data: GameData) -> Dictionary:
-	var reason := check_teach(c, child, tech_id, data)
+static func teach(c: CharacterData, child: CharacterData, tech_id: String, data: GameData, people: Dictionary = {}) -> Dictionary:
+	var reason := check_teach(c, child, tech_id, data, people)
 	if reason != "":
 		return {"ok": false, "reason": reason, "days": 0}
 	Techniques.learn(child, data, tech_id)
@@ -133,8 +134,8 @@ static func teach(c: CharacterData, child: CharacterData, tech_id: String, data:
 
 
 ## Why `c` cannot give `child` a usable item (e.g. a pill), or "".
-static func check_give(c: CharacterData, child: CharacterData, item_id: String, data: GameData) -> String:
-	var reason := check_child(c, child)
+static func check_give(c: CharacterData, child: CharacterData, item_id: String, data: GameData, people: Dictionary = {}) -> String:
+	var reason := check_child(c, child, people)
 	if reason != "":
 		return reason
 	var item: Dictionary = data.items.get(item_id, {})
@@ -155,8 +156,8 @@ static func check_give(c: CharacterData, child: CharacterData, item_id: String, 
 
 
 ## `c` hands one `item_id` to `child`, who uses it at once. Returns {ok, reason, notes}.
-static func give(c: CharacterData, child: CharacterData, item_id: String, data: GameData, flags: Dictionary) -> Dictionary:
-	var reason := check_give(c, child, item_id, data)
+static func give(c: CharacterData, child: CharacterData, item_id: String, data: GameData, flags: Dictionary, people: Dictionary = {}) -> Dictionary:
+	var reason := check_give(c, child, item_id, data, people)
 	if reason != "":
 		return {"ok": false, "reason": reason, "notes": PackedStringArray()}
 	c.add_item(item_id, -1)
@@ -170,7 +171,7 @@ static func give(c: CharacterData, child: CharacterData, item_id: String, data: 
 static func advance(c: CharacterData, people: Dictionary, data: GameData, months: int, speed: float = 1.0, flags: Dictionary = {}) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	for i in months:
-		for child_id in c.children:
+		for child_id in Children.kin_ids(c, people):  # SIM-352: children, then grandchildren
 			var child: CharacterData = people.get(child_id)
 			if child == null or not child.alive or current(child) == "":
 				continue

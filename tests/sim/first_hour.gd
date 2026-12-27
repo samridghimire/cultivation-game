@@ -4548,9 +4548,9 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		return ""
 	if line.begins_with("Teach ") or line.contains(" is old enough to train: set them to "):
 		# SIM-325: train or teach the child the line names (walk to them to teach).
-		for cid: String in c.children:
+		for cid: String in Children.kin_ids(c, gs.npcs):  # SIM-352: grandchildren too
 			var child: CharacterData = gs.npcs.get(cid)
-			if child == null or not line.begins_with(child.name):
+			if child == null or not (line.begins_with(child.name) or line.contains(" " + child.name)):
 				continue
 			if line.begins_with("Teach "):
 				var chome := Npcs.region_of(child, gs.data)
@@ -4559,7 +4559,7 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				if gs.current_region != chome or not c.alive:
 					return ""
 				for tech_id: String in c.techniques:
-					if Training.check_teach(c, child, tech_id, gs.data) == "":
+					if Training.check_teach(c, child, tech_id, gs.data, gs.npcs) == "":
 						gs.teach_technique(cid, tech_id)
 						family_days["child_taught"] = int(family_days.get("child_taught", 0)) + 1
 						return "teach_child"

@@ -8148,17 +8148,18 @@ static func child_hint_kind_key(child_id: String, kind: String) -> String:
 static func _child_family_picks(c: CharacterData, data: GameData, people: Dictionary, favor: Dictionary = {}) -> Array[Dictionary]:
 	var picks: Array[Dictionary] = []
 	var stones := c.item_count("spirit_stone")
-	for child_id in c.children:
+	for child_id in Children.kin_ids(c, people):  # SIM-352: own children first, then grandchildren
 		var child: CharacterData = people.get(child_id)
-		if child == null or Training.check_child(c, child) != "":
+		if child == null or Training.check_child(c, child, people) != "":
 			continue
+		var cname := Children.kin_prefix(c, child_id).to_lower() + child.name
 		if child.age_years() >= int(Training.rules(data).get("teach_min_age", 8)):
 			var ids: Array = c.techniques.keys()
 			ids.sort()
 			var taught := false
 			for tech_id: String in ids:
-				if Training.check_teach(c, child, tech_id, data) == "":
-					picks.append({"kind": "teach", "child": child, "line": "Teach %s %s (%d days)" % [child.name, (data.techniques[tech_id] as TechniqueDef).name, int(Training.rules(data).get("teach_days", 30))]})
+				if Training.check_teach(c, child, tech_id, data, people) == "":
+					picks.append({"kind": "teach", "child": child, "line": "Teach %s %s (%d days)" % [cname, (data.techniques[tech_id] as TechniqueDef).name, int(Training.rules(data).get("teach_days", 30))]})
 					taught = true
 					break
 			if taught:
@@ -8169,12 +8170,12 @@ static func _child_family_picks(c: CharacterData, data: GameData, people: Dictio
 		for id in Training.assignments(data):
 			if String(Training.assignment(data, id).get("kind", "")) == "profession":
 				continue
-			if Training.check_assign(c, child, id, "", data) != "" or Training.monthly_cost(data, id) > stones:
+			if Training.check_assign(c, child, id, "", data, people) != "" or Training.monthly_cost(data, id) > stones:
 				continue
 			if best == "" or Training.monthly_cost(data, id) < Training.monthly_cost(data, best):
 				best = id
 		if best != "":
-			picks.append({"kind": "train", "child": child, "line": "%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [child.name, Training.assignment_name(data, best), Training.monthly_cost(data, best)]})
+			picks.append({"kind": "train", "child": child, "line": "%s is old enough to train: set them to %s (%d stones a month) on the Family screen [F]." % [cname, Training.assignment_name(data, best), Training.monthly_cost(data, best)]})
 	var sect_pick := _child_sect_pick(c, data, people)
 	if not sect_pick.is_empty():
 		sect_pick["kind"] = "sect"
