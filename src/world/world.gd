@@ -1756,9 +1756,11 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 	var ponds := water_rects()  # GFX-518: and off ponds (unless the person stands at that pond, fishers and the like)
 	if _market_life != null:  # WU-803: the market's decorative stalls are blockers too
 		blockers.append_array(_market_life.stall_art_rects())
-	if not folk.is_empty() and not blockers.is_empty():
+	if not folk.is_empty():
 		for n: Interactable in folk:
 			var mine: Array[Rect2] = blockers.duplicate()
+			for hr: Rect2 in _hud_world_rects:  # WU-819: people's plates keep off the HUD panels too
+				mine.append(hr.grow(HUD_LABEL_GAP))
 			for pr: Rect2 in ponds:
 				if not pr.grow(PLATE_POND_NEAR).has_point(n.position):
 					mine.append(pr)
@@ -1769,6 +1771,9 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 				var dx := LabelFade.nudge_clear_x(n.drawn_label_rect(view), mine)
 				if dx != 0.0:
 					n.screen_shift_x += dx
+			var sx := LabelFade.shift_inside(n.drawn_label_rect(view), view)  # WU-819: never cut by the screen edge
+			if sx != 0.0:
+				n.screen_shift_x += sx
 	if _beast_arrow != null:  # WU-802: every plate that shows, in screen space
 		var to_screen := get_canvas_transform()
 		var plates: Array[Rect2] = []

@@ -128,6 +128,18 @@ static func nudge_clear_x(r: Rect2, blockers: Array[Rect2], max_dx: float = 200.
 	return 0.0
 
 
+## WU-819: how far (px, + is right) a plate must slide to sit inside `view` with `margin` to spare.
+## 0.0 when it is already inside or wider than the view.
+static func shift_inside(r: Rect2, view: Rect2, margin: float = 4.0) -> float:
+	if r.size.x + 2.0 * margin > view.size.x:
+		return 0.0
+	if r.position.x < view.position.x + margin:
+		return view.position.x + margin - r.position.x
+	if r.end.x > view.end.x - margin:
+		return view.end.x - margin - r.end.x
+	return 0.0
+
+
 static func _hits_any(r: Rect2, blockers: Array[Rect2]) -> bool:
 	for b: Rect2 in blockers:
 		if b.size != Vector2.ZERO and r.intersects(b):

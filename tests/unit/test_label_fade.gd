@@ -174,3 +174,21 @@ func test_building_rect_covers_roof_and_is_wider_than_door() -> void:
 	assert_true(b.size.x > d.size.x, "wider than the door")
 	assert_true(b.position.y < c.y - sz.y / 2.0, "covers the roof above the place rect")
 	assert_true(b.encloses(d), "contains the door")
+
+
+func test_shift_inside_pulls_a_plate_back_into_the_view() -> void:  # WU-819
+	var view := Rect2(0, 0, 1000, 600)
+	assert_eq(LabelFade.shift_inside(Rect2(950, 100, 80, 20), view), -34.0, "right overflow + margin")
+	assert_eq(LabelFade.shift_inside(Rect2(-20, 100, 80, 20), view), 24.0, "left overflow + margin")
+	assert_eq(LabelFade.shift_inside(Rect2(400, 100, 80, 20), view), 0.0, "inside")
+	assert_eq(LabelFade.shift_inside(Rect2(-50, 100, 1200, 20), view), 0.0, "wider than the view")
+
+
+func test_plate_nudges_off_a_hud_panel_rect() -> void:  # WU-819
+	var plate := Rect2(100, 100, 80, 20)
+	var panel: Array[Rect2] = [Rect2(80, 90, 140, 24).grow(4.0)]
+	var dy := LabelFade.nudge_clear(plate, panel, 40.0)
+	assert_true(dy != 0.0)
+	assert_false(Rect2(plate.position + Vector2(0, dy), plate.size).intersects(panel[0]))
+	var boxed: Array[Rect2] = [Rect2(0, 0, 400, 400)]
+	assert_eq(LabelFade.nudge_clear(plate, boxed, 40.0), 0.0, "boxed in stays put (then fades)")
