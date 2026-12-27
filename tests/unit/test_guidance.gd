@@ -11002,3 +11002,29 @@ func test_armor_hint_shown_from_the_first_stage() -> void:
 	var c := _armor_hint_fighter()
 	c.stage = 1
 	assert_true(Guidance.armor_hint(c, data(), "myriad_peaks_ridge").begins_with("Armor keeps you standing"))
+
+
+## SIM-363: a broke rogue hears how to earn; a sect member, a fuller purse and a region with nothing to earn hear nothing.
+func test_rogue_earning_hint_shown_and_hidden() -> void:
+	var d := data()
+	var c := _fresh()
+	c.inventory["spirit_stone"] = 5
+	var line := Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", 10)
+	assert_true(line.begins_with("Headman Zhou has work today: ") or line.begins_with("Short on stones: "), line)
+	# The headman's errands all on cooldown: the next best row (gathering, fishing) is named with its per-day number.
+	var flags: Dictionary = {}
+	for id: String in d.deeds:
+		var deed: Dictionary = d.deeds[id]
+		if String(deed.get("context", "")) == "headman" and String(id).begins_with("chore_"):
+			c.deed_days[id] = 10
+			if deed.has("blocked_by_flag"):
+				flags[String(deed["blocked_by_flag"])] = true
+	var alt := Guidance.rogue_earning_hint(c, d, flags, "qingshi_village", 11)
+	assert_true(alt.begins_with("Short on stones: ") and alt.contains(" a day"), alt)
+	# Hidden: enough stones, a sect member, an unknown region, before the game starts.
+	c.inventory["spirit_stone"] = Guidance.RogueEarnStones
+	assert_eq(Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", 10), "")
+	c.inventory["spirit_stone"] = 5
+	assert_eq(Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", -1), "")
+	c.sect = {"id": "azure_cloud_sect", "rank": 0}
+	assert_eq(Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", 10), "")

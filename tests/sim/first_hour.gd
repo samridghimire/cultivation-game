@@ -2907,6 +2907,15 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			acted = _follow_friend_line(gs, c, done, day)  # SIM-058
 			if acted != "":
 				acted_line = "(card) " + acted
+		# SIM-363: a never-joining rogue under Guidance.RogueEarnStones takes the card's earning line (the headman's errand, or the
+		# best gather / fishing / craft row) the week it shows, instead of leaving the purse at ~5 stones for 90 days.
+		if acted == "" and stay_rogue and c.is_rogue() and c.alive and c.injuries.is_empty() and c.item_count("spirit_stone") < Guidance.RogueEarnStones:
+			for line: String in Guidance.hints(c, gs.data, gs.hint_density(), 16, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
+				if line.begins_with("Headman Zhou has work today: ") or line.begins_with("Short on stones: "):
+					acted = _act_on_hint(gs, c, done, line, day)
+					if acted != "":
+						acted_line = line
+					break
 		# SIM-077: the card puts "Learn your first technique" first from day 0; a player does it before spending 9-24 days on season tasks.
 		# SIM-087: at Qi Refining 7+ with the next stage more than 30 days of qi off, a player meditates instead of walking the season
 		# and festival lines (traces showed 600-1000 days on QR7-9, half of them travel and work).
@@ -3167,7 +3176,11 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 			var life_trace := _lifespan_trace(gs, c, day)
 			if life_trace != "":
 				print("  [SIM-260] %s" % life_trace)
-			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day, "defence": defence, "goal_rank": goal_rank, "body": Techniques.knows_kind(c, gs.data, "body"), "armor": String(c.equipment.get("armor", "")) != "", "realm": c.realm_index, "buy": String(Guidance.best_buy_offer(c, gs.data, String(gs.current_region), {"_today": day}).get("name", "")), "life": life_trace})  # SIM-085  # SIM-260
+			var earn_lines: Array[String] = []  # SIM-363: the earning lines anywhere in the card's hints, to see whether a broke player is told how to earn
+			for el: String in all_steps:
+				if el.begins_with("Short on stones") or el.begins_with("Short of stones") or el.begins_with("Low on stones") or el.begins_with("Headman Zhou has work"):
+					earn_lines.append(el.substr(0, 90))
+			week_trace.append({"day": day, "acted": acted if acted != "" else "(idle)", "line": acted_line.substr(0, 80), "top": top, "earn": earn_lines, "region": String(gs.current_region), "stones": c.item_count("spirit_stone"), "start_day": week_start_day, "defence": defence, "goal_rank": goal_rank, "body": Techniques.knows_kind(c, gs.data, "body"), "armor": String(c.equipment.get("armor", "")) != "", "realm": c.realm_index, "buy": String(Guidance.best_buy_offer(c, gs.data, String(gs.current_region), {"_today": day}).get("name", "")), "life": life_trace})  # SIM-085  # SIM-260
 		if empty_stretches:
 			note_novelty(gs, c, day, acted, acted_line)
 		if trace_first_win and (LifeStats.get_stat(c, "fights_won") < 1 or c.techniques.is_empty() or not press_log["first"].has("first_friend") or not press_log["first"].has("first_stage")):  # GUIDE-281/282: traced on to the first technique and the first friend

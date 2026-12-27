@@ -1756,6 +1756,10 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		if odd_jobs != "":
 			out.append(odd_jobs)
 	if today >= 0 and not _has_work_hint(out):
+		var rogue_earn := rogue_earning_hint(c, data, flags, region_id, today)  # SIM-363: below the card's goals, so no ranking test moves
+		if rogue_earn != "" and not out.has(rogue_earn) and not rogue_earn.begins_with("Headman Zhou"):
+			out.append(rogue_earn)
+	if today >= 0 and not _has_work_hint(out):
 		var purse := empty_purse_hint(c, data, region_id, today, flags)
 		if purse != "":
 			out.append(purse)
@@ -4561,6 +4565,33 @@ static func _has_work_hint(out: PackedStringArray) -> bool:
 
 
 const EMPTY_PURSE_FLOOR := 15
+const RogueEarnStones := 20  ## SIM-363: a rogue holding fewer stones than this is told how to earn them.
+
+
+## SIM-363: a sect-less player under RogueEarnStones is told the best way to earn here, chores included (empty_purse_hint
+## stays silent when a free chore pays best, and the headman's line sat below the card, so a hints rogue held ~5 stones for 90 days).
+## "Headman Zhou has work today: ..." when the best row is his errand and one is open, else "Short on stones: <verb> at <place>,
+## about N a day." (gathering, fishing, crafting) or the far row. "" for a sect member, a purse of RogueEarnStones+, or no row.
+static func rogue_earning_hint(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int) -> String:
+	if today < 0 or not c.is_rogue() or c.item_count("spirit_stone") >= RogueEarnStones:
+		return ""
+	var rows: Array[Dictionary] = []
+	for r: Dictionary in Earnings.earning_options(c, data, flags, region_id, today):
+		if String(r["kind"]) != "bounty":
+			rows.append(r)
+	if rows.is_empty() or float(rows[0]["per_day"]) < 1.0:
+		var far := Earnings.far_row(c, data, flags, region_id, today)
+		if not far.is_empty():
+			return "Short on stones: %s" % Earnings.lines([far] as Array[Dictionary])[0]
+	for r: Dictionary in rows:
+		if String(r["kind"]) == "chore":
+			var work := headman_work_hint(c, data, flags, today) if region_id == CHORE_REGION else ""
+			if work != "":
+				return work
+			continue
+		var verb: String = {"gather": "gather", "fishing": "fish", "craft": "craft"}.get(String(r["kind"]), "work")
+		return "Short on stones: %s at %s, about %d a day." % [verb, r["place"], maxi(1, roundi(float(r["per_day"])))]
+	return ""
 
 ## GUIDE-229: stones held below the price of the next wanted manual (or below EMPTY_PURSE_FLOOR): name the best
 ## way to earn here ("Short on stones: fish at Village Pond Jetty, about 2 a day."). "" when a free chore pays best.

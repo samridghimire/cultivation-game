@@ -9,6 +9,7 @@ extends SceneTree
 ## on day 24 is the hints player's intent (it follows guidance); set FirstHour.stay_rogue to measure a player who stays rogue.
 ## Also prints the 3 most-shown hint lines the hints player could not act on.
 ## SIM-333: --week-trace=<seed> prints one line per week of that seed (day, region, purse, the action taken, the top three card lines).
+## SIM-363: --trace-stones (with --week-trace=N) prints each week's purse, action and the earning lines among the hints.
 ## Usage: tools/godot.sh --headless --path . -s res://tests/sim/rogue_season.gd -- [seeds] [days] [--week-trace=N] [--stay-rogue]
 ## SIM-360: --stay-rogue sets FirstHour.stay_rogue (never joins a sect); every run also prints stones at day 30/60/90 and the Qi Refining stage at day 90
 ## (read at the month-end hook, so +-30 days like the lecture day).
@@ -45,7 +46,7 @@ func _run() -> void:
 			continue
 		FirstHour.record_weeks = trace_seed == s
 		FirstHour.week_trace = []
-		var rec := {"report": -1, "lecture": -1, "stones": {}, "stage90": -1}
+		var rec := {"report": -1, "lecture": -1, "stones": {}, "earned": {}, "stage90": -1}
 		var on_report := func(_id: String, _items: Dictionary) -> void:
 			if rec["report"] < 0:
 				rec["report"] = clock.total_days
@@ -55,6 +56,7 @@ func _run() -> void:
 				for d in [30, 60, 90]:
 					if clock.total_days >= d - 3 and not rec["stones"].has(d):
 						rec["stones"][d] = gs.player.item_count("spirit_stone")
+						rec["earned"][d] = LifeStats.get_stat(gs.player, "stones_earned")  # SIM-363
 						if d == 90:
 							rec["stage90"] = gs.player.realm_index * 10 + gs.player.stage
 			if rec["lecture"] < 0 and gs.player != null and LifeStats.get_stat(gs.player, "lectures_attended") > 0:
@@ -63,6 +65,9 @@ func _run() -> void:
 		bus.sect_reported.disconnect(on_report)
 		if trace_seed == s:
 			for w: Dictionary in FirstHour.week_trace:
+				if args.has("--trace-stones"):  # SIM-363: the weekly purse and the earning lines the card's hints held that week
+					print("  [stones] d%-4d %3s stones %-14s earn lines: %s" % [int(w["day"]), str(w.get("stones", "")), String(w["acted"]), str(w.get("earn", []))])
+					continue
 				var top: Array = w.get("top", [])
 				print("  d%-4d %-18s %4s stones  %-14s | %s" % [int(w["day"]), String(w.get("region", "")), str(w.get("stones", "")), String(w["acted"]), " || ".join(top.slice(0, 3)) if not top.is_empty() else String(w.get("line", ""))])
 		var first: Dictionary = FirstHour.press_log["first"]
@@ -81,7 +86,7 @@ func _run() -> void:
 		for i in vals.size():
 			cols[i].append(vals[i])
 		var st: Dictionary = rec["stones"]
-		print("        stones d30/d60/d90: %s / %s / %s; realm %d stage %s at d90" % [str(st.get(30, "-")), str(st.get(60, "-")), str(st.get(90, "-")), int(rec["stage90"]) / 10, str(int(rec["stage90"]) % 10) if int(rec["stage90"]) >= 0 else "-"])
+		print("        stones d30/d60/d90: %s / %s / %s; realm %d stage %s at d90; earned by d30/d60/d90 %s / %s / %s" % [str(st.get(30, "-")), str(st.get(60, "-")), str(st.get(90, "-")), int(rec["stage90"]) / 10, str(int(rec["stage90"]) % 10) if int(rec["stage90"]) >= 0 else "-", str(rec["earned"].get(30, "-")), str(rec["earned"].get(60, "-")), str(rec["earned"].get(90, "-"))])
 		gs.end_session()
 	var names := ["first friend", "first style", "first fair win", "sect joined", "first report", "first lecture"]
 	var parts: PackedStringArray = []
