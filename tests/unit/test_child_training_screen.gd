@@ -71,3 +71,16 @@ func test_sheet_button_only_with_living_children() -> void:
 	sheet._rebuild()
 	assert_false(sheet._train_children.visible)
 	sheet.free()
+
+
+## WU-818: a toddler sees one summary line, not a column of greyed-out rows.
+func test_young_child_gets_one_summary_line() -> void:
+	var child := _session_with_child(4)
+	var screen := ChildTrainingScreen.new()
+	screen._rebuild()
+	assert_eq(screen._selected, child.id)
+	assert_true(screen._actions.get_node_or_null("too_young_hint") != null)
+	assert_true(screen._actions.get_node_or_null("assign_cultivate_") == null, "the greyed rows are folded away")
+	assert_true((screen._actions.get_node("too_young_hint") as Label).text.contains("Cultivation"))
+	screen.free()
+	(_root().get_node("GameState") as Node).end_session()

@@ -27,6 +27,8 @@ var _reason: Label
 var _bid_button: Button
 var _close_button: Button
 var _house_id := ""
+## The right-hand column (bid stepper and hints); hidden while the hall is empty (WU-818).
+var _details: VBoxContainer
 ## Selected lot index (-1 = none).
 var _selected := -1
 ## The bid amount for the selected lot.
@@ -54,7 +56,8 @@ func _init() -> void:
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
-	var details := VBoxContainer.new()
+	_details = VBoxContainer.new()
+	var details := _details
 	details.custom_minimum_size = Vector2(420, 0)
 	details.add_theme_constant_override("separation", 8)
 	columns.add_child(details)
@@ -152,10 +155,11 @@ func _rebuild() -> void:
 	var def := Auctions.house(data, _house_id)
 	_title.text = String(def.get("name", "Auction House"))
 	var lots := _lots()
-	_status.text = "%s. %s\nYou carry %d spirit stones." % [String(def.get("description", "")), status_text(def, GameClock.total_days).capitalize(), GameState.player.item_count("spirit_stone")]
+	_status.text = "%s. %s\nYou carry %d spirit stones." % [String(def.get("description", "")).trim_suffix("."), status_text(def, GameClock.total_days).capitalize(), GameState.player.item_count("spirit_stone")]
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
+	_details.visible = not lots.is_empty()
 	if lots.is_empty():
 		_list.add_child(_wrapped(UIStyle.label("The hall is empty. Come back when the next auction opens.", 16, Color(0.7, 0.7, 0.7))))
 		_selected = -1

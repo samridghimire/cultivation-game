@@ -181,8 +181,18 @@ func _show_details() -> void:
 	_name.text = kid.name
 	_info.text = "Age %d  |  %s  |  %s" % [kid.age_years(), Cultivation.realm_label(kid, data), SpiritualRoots.describe(kid.spiritual_roots, data)]
 	_current.text = current_text(kid, data)
+	var young: Dictionary = {}
 	for option in assignment_options(p, kid, data, GameState.npcs):
 		var reason := String(option["reason"])
+		if reason.contains("too young"):
+			# WU-818: one summary line instead of ten greyed rows
+			var age_text := reason.get_slice("(age ", 1).get_slice(")", 0)
+			var short := String(option["label"]).get_slice(": ", 1) if String(option["label"]).contains(": ") else String(option["label"])
+			short = short.get_slice(" (", 0)
+			if not young.has(age_text):
+				young[age_text] = []
+			(young[age_text] as Array).append(short)
+			continue
 		var label := String(option["label"])
 		if reason != "":
 			label += "  - " + reason
@@ -192,6 +202,14 @@ func _show_details() -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.disabled = reason != ""
 		_actions.add_child(b)
+	if not young.is_empty():
+		var lines: Array[String] = []
+		for age_text in young:
+			lines.append("From age %s: %s" % [age_text, ", ".join(young[age_text])])
+		var hint := UIStyle.label("%s is too young for these yet.\n%s" % [kid.name, "\n".join(lines)], 15, Color(0.7, 0.7, 0.7))
+		hint.name = "too_young_hint"
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_actions.add_child(hint)
 	if Training.current(kid) != "":
 		var stop := UIStyle.button("Stop training", _stop)
 		stop.name = "stop"

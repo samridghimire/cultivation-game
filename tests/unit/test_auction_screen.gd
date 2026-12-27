@@ -73,3 +73,21 @@ func test_fallen_star_market_has_the_auction_house() -> void:
 	var places: Array = data().regions["fallen_star_market"]["places"].filter(func(p: Dictionary) -> bool: return p["type"] == "auction")
 	assert_eq(places.size(), 1)
 	assert_eq(String(places[0]["house_id"]), "fallen_star_auction")
+
+
+## WU-818: an empty hall shows no bid controls and no stray double period.
+func test_empty_hall_hides_bid_controls() -> void:
+	var gs := _root().get_node("GameState")
+	var clock := _root().get_node("GameClock")
+	gs.start_session(new_character())
+	var def := Auctions.house(gs.data, "fallen_star_auction")
+	clock.total_days = 0
+	if Auctions.is_open(def, 0):
+		gs.end_session()
+		return
+	var screen := AuctionScreen.new()
+	screen.open("fallen_star_auction")
+	assert_false(screen._details.visible)
+	assert_false(screen._status.text.contains(".."), screen._status.text)
+	screen.free()
+	gs.end_session()
