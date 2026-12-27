@@ -96,7 +96,8 @@ const FAVOR_IDS: Array[String] = [
 	"marsh_bone_carver_tools", "marsh_autumn_bone_harvest", "marsh_reed_cutter_debt", "marsh_foundation_bone_lamp_rite",
 	"marsh_foundation_broken_oath", "marsh_autumn_fog_toll", "marsh_spring_drowned_cart", "ridge_cracked_ward_pillar",
 	"ridge_collapsing_formation", "ridge_spring_cairn_mending", "ridge_sundered_peak_boundary_stone",
-	"ridge_cracked_beast_ward", "ridge_nascent_elder_test"
+	"ridge_cracked_beast_ward", "ridge_nascent_elder_test",
+	"ridge_xuan_skull_cairn", "ridge_xuan_moon_cake_watch", "ridge_xuan_wall_breach", "ridge_ye_cloud_orchids", "ridge_ye_lingzhi_rain"
 ]
 
 
