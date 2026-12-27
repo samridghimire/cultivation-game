@@ -229,3 +229,12 @@ func test_body_scrolls_and_is_focusable() -> void:
 		assert_eq(screen._scroll.scroll_vertical, 0, "page %s starts at the top" % id)
 		assert_gt(screen._body.get_parsed_text().length(), 0, "page %s has text" % id)
 	screen.queue_free()
+
+
+## WU-822: the Calendar label fits the key column on one line; the Controls page ends with a bottom margin.
+func test_controls_labels_short_and_bottom_margin() -> void:
+	var names: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/help.json")).get("action_names", {})
+	var font := ThemeDB.fallback_font
+	for action: String in names:
+		assert_true(font.get_string_size(String(names[action]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x < 250.0, "label too wide: %s" % names[action])
+	assert_true(HelpScreen.controls_text([]).ends_with("\n\n"))

@@ -43,6 +43,7 @@ var _offer_button: Button
 var _tab := "missions"
 ## WU-752: the list column's fixed width; list + details (440) + margins fit 1280 with a gutter.
 const LIST_WIDTH := 480
+const LIST_ROWS_HEIGHT := 376  ## WU-822: ten 34 px rows plus nine 4 px gaps, so the list edge never cuts a row
 
 
 func _init() -> void:
@@ -68,7 +69,8 @@ func _init() -> void:
 	columns.add_theme_constant_override("separation", 16)
 	box.add_child(columns)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(LIST_WIDTH, 380)
+	scroll.custom_minimum_size = Vector2(LIST_WIDTH, LIST_ROWS_HEIGHT)  # WU-822: whole rows
+	scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	columns.add_child(scroll)
 	_list = VBoxContainer.new()

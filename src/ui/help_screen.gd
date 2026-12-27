@@ -137,7 +137,7 @@ static func controls_text(rows: Array) -> String:
 	var out := "[table=3][cell][color=#%s]Action[/color][/cell][cell][color=#%s]Keyboard[/color][/cell][cell][color=#%s]Gamepad[/color][/cell]" % [dim, dim, dim]
 	for row in rows:
 		out += "[cell]%s   [/cell][cell]%s   [/cell][cell]%s[/cell]" % [row[0], row[1] if row[1] != "" else "-", row[2] if row[2] != "" else "-"]
-	return out + "[/table]\n\n" + MENU_HINT
+	return out + "[/table]\n\n" + MENU_HINT + "\n\n"  # WU-822: bottom margin so the last line clears Back
 
 
 ## BBCode for one data/help.json page.

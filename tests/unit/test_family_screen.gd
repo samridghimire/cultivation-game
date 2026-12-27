@@ -222,7 +222,9 @@ func test_child_rows_offer_training_and_teach() -> void:
 	assert_true(train != null, "Assign training for a 7-year-old")
 	assert_eq(train.text, "Assign training")
 	assert_eq(train.focus_mode, Control.FOCUS_ALL)
-	assert_true(screen._actions.get_node_or_null("Teach") == null, "no Teach under 8")
+	var young_teach := screen._actions.get_node_or_null("Teach") as Button  # WU-822: shown disabled with the reason
+	assert_true(young_teach != null and young_teach.disabled, "Teach disabled under 8")
+	assert_true(young_teach.tooltip_text.contains("too young"), young_teach.tooltip_text)
 	assert_true(screen._info.text.contains("Not yet cultivating"), screen._info.text)
 	screen._select(String(ids["elder"]))  # age 9
 	var teach := screen._actions.get_node_or_null("Teach") as Button

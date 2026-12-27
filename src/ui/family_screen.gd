@@ -245,7 +245,7 @@ static func person_lines(c: CharacterData, person: CharacterData, data: GameData
 		var assignment := Training.current(person)
 		lines.append("Training: %s" % (Training.assignment_name(data, assignment) if assignment != "" else "none"))
 		if assignment == "" and person.age_years() < int(Training.rules(data).get("teach_min_age", 8)):
-			lines.append("Not yet cultivating.")
+			lines.append("Not yet cultivating: too young to be taught (from age %d)." % int(Training.rules(data).get("teach_min_age", 8)))
 	if Children.is_pregnant(person):
 		lines.append("With child.")
 	return lines
@@ -385,10 +385,13 @@ func _show_details() -> void:
 		var training := UIStyle.button("Change training" if assigned else "Assign training", func(): EventBus.child_training_requested.emit())
 		training.name = "Training"
 		_actions.add_child(training)
-		if person.age_years() >= int(Training.rules(data).get("teach_min_age", 8)):  # WU-805: teaching starts at 8
-			var teach := UIStyle.button("Teach", _show_teach.bind(person.id))
-			teach.name = "Teach"
-			_actions.add_child(teach)
+		var teach := UIStyle.button("Teach", _show_teach.bind(person.id))
+		teach.name = "Teach"
+		var teach_reason := teach_age_reason(person, data)  # WU-822: a too-young child gets a disabled button and the reason
+		if teach_reason != "":
+			teach.disabled = true
+			teach.tooltip_text = teach_reason
+		_actions.add_child(teach)
 		_add_sect_actions(p, person, data)  # SIM-357: own child or grandchild
 		_add_match_actions(p, person, data)
 	elif Family.grandparent_generation(p, person.id, GameState.npcs) == 2:
@@ -469,6 +472,14 @@ func _close_match() -> void:
 func _grab(b: Button) -> void:
 	if is_instance_valid(b) and b.is_inside_tree() and b.is_visible_in_tree():
 		b.grab_focus()
+
+
+## WU-822: why `person` cannot be taught yet (age), or "".
+static func teach_age_reason(person: CharacterData, data: GameData) -> String:
+	var min_age := int(Training.rules(data).get("teach_min_age", 8))
+	if person.age_years() < min_age:
+		return "%s is too young to be taught (from age %d)." % [person.name, min_age]
+	return ""
 
 
 ## WU-805: "Teach the <technique>" per technique the player knows (disabled with the Training.check_teach reason).

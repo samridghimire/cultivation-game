@@ -730,3 +730,8 @@ func test_check_mark_is_a_control() -> void:
 	assert_gt(tick.custom_minimum_size.x, 0.0)
 	tick.free()
 	cross.free()
+
+
+## WU-822: the list viewport is a whole number of rows tall.
+func test_list_height_is_whole_rows() -> void:
+	assert_eq(MissionBoard.LIST_ROWS_HEIGHT, 10 * 34 + 9 * 4)
