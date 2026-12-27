@@ -27,3 +27,8 @@ func test_water_backing_is_darker() -> void:
 	assert_true(Interactable.plate_alpha(1.0, false, true) > Interactable.plate_alpha(1.0, true))
 	assert_true(Interactable.plate_alpha(1.0, false, true) >= 0.75)
 	assert_eq(Interactable.plate_alpha(0.0, false, true), 0.0)
+
+
+func test_far_snow_plate_stays_strong() -> void:  # GFX-533
+	assert_true(Interactable.plate_alpha(0.1, true) >= 0.58 * 0.9)
+	assert_true(Interactable.plate_alpha(0.1, true) > Interactable.plate_alpha(0.1, false))

@@ -1352,7 +1352,8 @@ func _draw_label() -> void:
 static func plate_alpha(fade: float, snowy: bool = false, on_water: bool = false) -> float:
 	if fade <= 0.0:
 		return 0.0
-	return (0.8 if on_water else 0.58 if snowy else 0.4) * lerpf(0.6, 1.0, clampf(fade, 0.0, 1.0))
+	# GFX-533: on snow a far plate keeps 90% of its strength (grey name on a pale plate was unreadable).
+	return (0.8 if on_water else 0.58 if snowy else 0.4) * lerpf(0.9 if snowy else 0.6, 1.0, clampf(fade, 0.0, 1.0))
 
 
 ## Fill and outline colours of a name label at `fade` (0..1): a far label's fill moves toward a muted tone

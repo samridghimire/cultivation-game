@@ -1073,6 +1073,8 @@ func _build_forage() -> void:
 	for node in get_children():
 		if node is Roamer and not node.is_queued_for_deletion():
 			avoid.append(node.home)
+		elif node is Interactable and not node is ForagePickup and node.visible and not node.is_queued_for_deletion():
+			blocked.append(node.label_rect().grow(8.0))  # GFX-533: no herb on a person's name plate
 	var slot_count := 0
 	for n: Dictionary in nodes:
 		slot_count = maxi(slot_count, int(n["slot"]) + 1)
