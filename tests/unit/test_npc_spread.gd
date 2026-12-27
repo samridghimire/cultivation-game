@@ -188,3 +188,12 @@ func test_figure_under_label_moves() -> void:
 	var sizes: Array[Vector2] = [Vector2(80, 14)]
 	var out := Npcs.clear_label_overlaps(stands, [] as Array[Vector2], sizes, Vector2.ZERO, Callable(), [label] as Array[Rect2])
 	assert_false(Npcs.figure_under_label(out[0], [label] as Array[Rect2]), "moved off the label")
+
+
+## GFX-530: a spot inside a pond moves below it; spots elsewhere stay.
+func test_off_water_moves_pond_spots() -> void:
+	var ponds: Array[Rect2] = [Rect2(100, 100, 80, 60)]
+	var spots: Array[Vector2] = [Vector2(140, 130), Vector2(400, 400)]
+	var out := Npcs.off_water(spots, ponds)
+	assert_eq(out[1], Vector2(400, 400))
+	assert_true(out[0].y > 160.0 and out[0].x == 140.0, "moved below the pond")

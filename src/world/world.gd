@@ -1398,6 +1398,7 @@ func _build_generated_npcs() -> void:
 	for i in spots.size():  # GFX-076, WU-484: nobody stands in the gate
 		spots[i] = SectCourt.settle_stand(spots[i], _region, false)
 	spots = Npcs.spread_stands(spots, _region)  # FOLK-032
+	spots = Npcs.off_water(spots, water_rects())  # GFX-530: nobody stands on a pond
 	if not family.is_empty():
 		var split := FamilyHome.split_spots(spots, family.size(), _vec(_region["family_home"].get("pos", [0, 0])))
 		spots = split[1]
