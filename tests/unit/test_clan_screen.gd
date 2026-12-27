@@ -330,6 +330,20 @@ func test_allied_clan_lines_name_the_wed_pair_and_gift() -> void:
 	screen.open()
 	var note := screen.find_child("AllyNote", true, false) as Label
 	assert_true(note.visible and note.text.contains("You have founded no clan"), note.text)
+	# WU-817: the pair line is a child right after its clan's card; non-allied clans have none
+	var allied: String = ""
+	for cid: String in gs.npc_clans:
+		if (gs.npc_clans[cid] as ClanData).allies.has(NpcClans.PLAYER):
+			allied = cid
+	assert_true(allied != "")
+	var cards := screen.find_child("Cards", true, false) as VBoxContainer
+	var card := cards.get_node("card_" + allied)
+	var nxt := cards.get_child(card.get_index() + 1)
+	assert_eq(String(nxt.name), "note_" + allied)
+	assert_true((nxt as Label).text.contains("Last New Year gift"))
+	for cid: String in gs.npc_clans:
+		if cid != allied:
+			assert_true(cards.get_node_or_null("note_" + cid) == null)
 	screen.queue_free()
 	gs.end_session()
 

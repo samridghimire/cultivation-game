@@ -789,6 +789,7 @@ func _notification(what: int) -> void:
 			(p as AudioStreamPlayer2D).stream_paused = what == NOTIFICATION_APPLICATION_FOCUS_OUT
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		SaveManager.autosave(true)
+		GroundCache.flush()
 		get_tree().quit()
 	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		SaveManager.autosave_on_suspend()

@@ -75,4 +75,5 @@ func _quit_to_menu() -> void:
 	if GameState.player.alive:
 		SaveManager.save_game()
 	GameState.end_session()
+	GroundCache.flush()
 	get_tree().change_scene_to_file(MAIN_MENU)

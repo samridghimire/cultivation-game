@@ -56,7 +56,9 @@ func _ready() -> void:
 	box.add_child(help_button)
 	var credits_button := UIStyle.button("Credits", _open_credits)
 	box.add_child(credits_button)
-	box.add_child(UIStyle.button("Quit", func(): get_tree().quit()))
+	box.add_child(UIStyle.button("Quit", func():
+		GroundCache.flush()
+		get_tree().quit()))
 	# Lower-left column over the dark foreground; the moon, pavilion and figure stay clear.
 	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 48)
 	add_child(box)
