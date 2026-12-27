@@ -154,3 +154,14 @@ func test_cloud_ends_fade_out() -> void:
 		for y in img.get_height():
 			assert_true(img.get_pixel(0, y).a <= 0.1, "left end of cloud %d is soft" % i)
 			assert_true(img.get_pixel(img.get_width() - 1, y).a <= 0.1, "right end of cloud %d is soft" % i)
+
+
+## GFX-535: the title's cultivator is the player's actor sprite; without the code figure the rock stays and the hair pixel is gone.
+func test_scene_without_code_figure_keeps_rock() -> void:
+	var with_fig := TitleBackdrop.build_scene(true)
+	var without := TitleBackdrop.build_scene(false)
+	var top := TitleBackdrop.figure_top()
+	assert_true(with_fig.get_pixel(TitleBackdrop.FIGURE_X, top) != without.get_pixel(TitleBackdrop.FIGURE_X, top), "code figure omitted")
+	var rock_y := TitleBackdrop.ROCK_GROUND - 1
+	assert_eq(with_fig.get_pixel(TitleBackdrop.FIGURE_X, rock_y), without.get_pixel(TitleBackdrop.FIGURE_X, rock_y), "rock kept")
+	assert_true(Sprites.frame(TitleBackdrop.CULTIVATOR_SPRITE, 0) != null, "player actor sprite exists")

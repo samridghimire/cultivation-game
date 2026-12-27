@@ -42,6 +42,9 @@ const SKIN := Color(0.88, 0.72, 0.58)
 const WINDOW_GLOW := Color(1.0, 0.80, 0.35)
 const LANTERN := Color(1.0, 0.45, 0.25)
 
+## GFX-535: the player's own actor sprite (data/sprites.json) sits on the rock at integer scale; null keeps the code-drawn figure.
+const CULTIVATOR_SPRITE := "player_idle_down"
+var _sprite: Texture2D
 var _time: float = 0.0
 var _image: Image
 var _texture: ImageTexture
@@ -55,7 +58,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_image = build_scene()
+	_sprite = Sprites.frame(CULTIVATOR_SPRITE, 0)
+	_image = build_scene(_sprite == null)
 	_texture = ImageTexture.create_from_image(_image)
 	_stars = star_positions()
 	_clouds = cloud_strips()
@@ -162,7 +166,7 @@ static func cloud_x(index: int, shift: float) -> int:
 
 
 ## The static 320x200 scene. Same pixels every call.
-static func build_scene() -> Image:
+static func build_scene(with_figure: bool = true) -> Image:
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	_paint_sky(img)
 	_paint_moon(img)
@@ -172,7 +176,7 @@ static func build_scene() -> Image:
 		_paint_range(img, i)
 	_paint_pavilion(img)
 	_paint_pines(img)
-	_paint_rock_and_figure(img)
+	_paint_rock_and_figure(img, with_figure)
 	return img
 
 
@@ -303,13 +307,15 @@ static func figure_top() -> int:
 
 
 ## A rock in the foreground (right of the menu column) with a cultivator seated in lotus pose, facing the pavilion.
-static func _paint_rock_and_figure(img: Image) -> void:
+static func _paint_rock_and_figure(img: Image, with_figure: bool = true) -> void:
 	var rock := Color(0.09, 0.09, 0.17)
 	var fx := FIGURE_X
 	var ground := ROCK_GROUND
 	_rect(img, fx - 9, ground - 2, 20, 4, rock)
 	_rect(img, fx - 6, ground - 5, 14, 3, rock)
 	_rect(img, fx - 3, ground - 7, 8, 2, rock)
+	if not with_figure:
+		return
 	var top := figure_top()  # 11 wide x 14 tall, facing right (the moon side)
 	img.set_pixel(fx, top, HAIR)  # hair bun
 	_rect(img, fx - 1, top + 1, 3, 1, HAIR)
@@ -373,6 +379,10 @@ func _draw() -> void:
 	var pulse := 0.4 if reduced_motion() else 0.425 + 0.175 * sin(_time * TAU / 4.0)
 	var wc := Vector2(PAVILION_X, pavilion_floor_y() - 3)
 	draw_rect(Rect2(origin + (wc - Vector2(1, 1)) * s, Vector2(3, 3) * s), Color(WINDOW_GLOW, pulse))
+	if _sprite != null:
+		var sz := _sprite.get_size()
+		var at := Vector2(FIGURE_X - int(sz.x) / 2, ROCK_GROUND - 6 - int(sz.y))
+		draw_texture_rect(_sprite, Rect2(origin + at * s, sz * s), false)
 	# Qi motes rising from the cultivator.
 	var frozen := reduced_motion()
 	var motes := mote_positions(_time, frozen)
