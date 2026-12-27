@@ -650,6 +650,9 @@ func _validate_world() -> void:
 			var v: Variant = road.get(key)
 			if not (v is float or v is int) or float(v) < 0.0 or float(v) > 1.0:
 				load_errors.append("road.%s must be a number in 0..1" % key)
+		var long_days: Variant = road.get("first_long_trip_days", 0)
+		if not (long_days is int or (long_days is float and float(long_days) == floorf(long_days))) or int(long_days) < 0:
+			load_errors.append("road.first_long_trip_days must be a non-negative int")
 		var road_tags: Variant = road.get("encounter_tags")
 		if not (road_tags is Array) or (road_tags as Array).is_empty():
 			load_errors.append("road.encounter_tags must be a non-empty array")

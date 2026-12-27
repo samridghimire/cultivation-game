@@ -297,14 +297,20 @@ static func road_note(data: GameData, days: int) -> String:
 	return "Roads are quiet."
 
 
+## SIM-366: the first journey of `first_long_trip_days` or more always meets something on the road (until one is met).
+static func first_long_trip(data: GameData, days: int, flags: Dictionary) -> bool:
+	if data.road.is_empty() or flags.get("road_first_long_met", false):
+		return false
+	return days >= int(data.road.get("first_long_trip_days", 0)) and int(data.road.get("first_long_trip_days", 0)) > 0
+
+
 ## `from_region` / `to_region` (TRAVEL-001) name the journey: an encounter with `road_regions` is only eligible when
 ## one of them is listed (and then weighs x2); its `weather` gate reads the destination's weather on `day`.
 ## Calls without regions (old sims) only see encounters without `road_regions`, which keeps their output stable.
-static func road_encounter(c: CharacterData, data: GameData, days: int, flags: Dictionary, rng: RandomNumberGenerator, season: String, day: int = -1, from_region: String = "", to_region: String = "") -> Dictionary:
+static func road_encounter(c: CharacterData, data: GameData, days: int, flags: Dictionary, rng: RandomNumberGenerator, season: String, day: int = -1, from_region: String = "", to_region: String = "", guaranteed: bool = false) -> Dictionary:
 	if data.road.is_empty():
 		return {}
-	var chance := road_chance(data, days)
-	if rng.randf() >= chance:
+	if not guaranteed and rng.randf() >= road_chance(data, days):
 		return {}
 	var ok := func(e: Dictionary) -> bool:
 		if Folk.uses(e):

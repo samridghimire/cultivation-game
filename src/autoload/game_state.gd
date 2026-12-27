@@ -901,9 +901,15 @@ func travel(region_id: String) -> void:
 		EventBus.post(first_sight, "info")
 	_warn_beasts(region_id, GameClock.total_days + int(check["days"]))  # the season you arrive in
 	_pass_time(check["days"], "Travelling to %s" % Exploration.region_name(data, region_id))
-	if not _road_ambush() and _can_act():
-		var road := Exploration.road_encounter(player, data, int(check["days"]), world_flags, rng, Calendar.season_of(GameClock.total_days), GameClock.total_days, last_travel_from, region_id)
+	var first_long := Exploration.first_long_trip(data, int(check["days"]), world_flags)
+	if _road_ambush():
+		if first_long:
+			world_flags["road_first_long_met"] = true  # SIM-366: an ambush counts
+	elif _can_act():
+		var road := Exploration.road_encounter(player, data, int(check["days"]), world_flags, rng, Calendar.season_of(GameClock.total_days), GameClock.total_days, last_travel_from, region_id, first_long)
 		if not road.is_empty():
+			if first_long:
+				world_flags["road_first_long_met"] = true
 			last_travel_road_encounter = String(road.get("id", ""))
 			# Not an exploration find: the encounter window must not title it a discovery.
 			last_explore_discovery = false

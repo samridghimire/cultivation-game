@@ -1968,6 +1968,35 @@ func test_travel_meets_route_encounter_of_its_road() -> void:
 	assert_true(only.has(gs.last_travel_road_encounter), gs.last_travel_road_encounter)
 
 
+func test_first_long_trip_is_never_silent() -> void:
+	var gs := _game_state()
+	var c := _start()
+	c.realm_index = 1
+	var old_road: Dictionary = gs.data.road
+	gs.data.road = {"chance_per_day": 0.0, "max_chance": 0.0, "first_long_trip_days": 5, "encounter_tags": ["road"]}
+	gs.world_flags.erase("road_first_long_met")
+	gs.travel("fallen_star_market")
+	var met_first: bool = gs.last_travel_road_encounter != "" or gs.world_flags.get("road_first_long_met", false)
+	assert_true(met_first, "first long trip meets something")
+	assert_true(gs.world_flags.get("road_first_long_met", false))
+	gs.travel("qingshi_village")
+	assert_eq(gs.last_travel_road_encounter, "", "second long trip is back to the normal roll")
+	gs.data.road = old_road
+
+
+func test_short_trip_keeps_first_long_guarantee() -> void:
+	var gs := _game_state()
+	var c := _start()
+	c.realm_index = 1
+	var old_road: Dictionary = gs.data.road
+	gs.data.road = {"chance_per_day": 0.0, "max_chance": 0.0, "first_long_trip_days": 50, "encounter_tags": ["road"]}
+	gs.world_flags.erase("road_first_long_met")
+	var target := String(gs.data.regions[gs.data.start_region]["routes"][0]["to"])
+	gs.travel(target)
+	assert_false(gs.world_flags.get("road_first_long_met", false))
+	gs.data.road = old_road
+
+
 func test_travel_meets_road_encounter() -> void:
 	var gs := _game_state()
 	var c := _start()

@@ -600,6 +600,20 @@ func test_road_encounter_chance_scales_with_days_and_caps() -> void:
 	assert_true(hits[9] < 400 * 0.3 + 50 and hits[9] > 400 * 0.3 - 50, "capped near max_chance: %d" % hits[9])
 
 
+func test_first_long_trip_and_guaranteed_encounter() -> void:
+	var d := GameData.load_from_dir()
+	d.encounters = {"r": {"id": "r", "tags": ["road"], "weight": 1, "kind": "neutral", "text": "Road."}}
+	d.road = {"chance_per_day": 0.0, "max_chance": 0.0, "first_long_trip_days": 5, "encounter_tags": ["road"]}
+	var c := new_character()
+	assert_true(Exploration.first_long_trip(d, 5, {}))
+	assert_false(Exploration.first_long_trip(d, 4, {}))
+	assert_false(Exploration.first_long_trip(d, 10, {"road_first_long_met": true}))
+	for seed_value in range(20):
+		assert_eq(String(Exploration.road_encounter(c, d, 10, {}, seeded_rng(seed_value), "Spring", -1, "", "", true).get("id", "")), "r")
+	d.encounters = {}
+	assert_true(Exploration.road_encounter(c, d, 10, {}, seeded_rng(1), "Spring", -1, "", "", true).is_empty())
+
+
 func test_road_data_is_valid() -> void:
 	var d := GameData.load_from_dir()
 	assert_true(d.load_errors.is_empty(), str(d.load_errors))
