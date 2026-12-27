@@ -28,6 +28,7 @@ func _run() -> void:
 		print("seed %d: of age d%s/d%s, match line d%s, match d%s (%d candidates, %s), adult help %d months %d stones, grandchild d%s, alliances %d, refused %d" % [
 			s, _d(row["age_a"]), _d(row["age_b"]), _d(row["line_day"]), _d(row["match_day"]), int(row["candidates"]), String(row["wed"]),
 			int(row["help_months"]), int(row["help_stones"]), _d(row["grandchild_day"]), int(row["alliances"]), int(row["refused"])])
+		print("  third generation: %d grandchildren, 6th d%s, 8th d%s, trained d%s, matched d%s" % [int(row["grandchildren"]), _d(row["g6_day"]), _d(row["g8_day"]), _d(row["g_trained_day"]), _d(row["g_match_day"])])
 	print(summary(rows, seeds, days))
 	quit(0)
 
@@ -58,7 +59,24 @@ static func summary(rows: Array[Dictionary], seeds: int, days: int) -> String:
 	var helps: Array = []
 	var stones: Array = []
 	var gdays: Array = []
+	var g_any := 0
+	var g_counts: Array = []
+	var g6: Array = []
+	var g8: Array = []
+	var g_trained := 0
+	var g_match := 0
 	for r in rows:
+		if int(r["grandchildren"]) > 0:
+			g_any += 1
+		g_counts.append(int(r["grandchildren"]))
+		if int(r["g6_day"]) >= 0:
+			g6.append(int(r["g6_day"]))
+		if int(r["g8_day"]) >= 0:
+			g8.append(int(r["g8_day"]))
+		if int(r["g_trained_day"]) >= 0:
+			g_trained += 1
+		if int(r["g_match_day"]) >= 0:
+			g_match += 1
 		ages.append(_first_of_age(r))
 		if int(r["line_day"]) >= 0:
 			lines += 1
@@ -71,8 +89,8 @@ static func summary(rows: Array[Dictionary], seeds: int, days: int) -> String:
 			gdays.append(int(r["grandchild_day"]))
 		helps.append(int(r["help_months"]))
 		stones.append(int(r["help_stones"]))
-	return "SUMMARY (%d seeds, %d days): median day the first child came of age %s, median match day %s, match line seen %d/%d, matches within 60 days of age %d/%d, median adult-help months %s, median help stones %s, seeds with a grandchild %d/%d (median day %s)" % [
-		seeds, days, _median(ages), _median(matches), lines, seeds, within60, seeds, _median(helps), _median(stones), grand, seeds, _median(gdays)]
+	return "SUMMARY (%d seeds, %d days): median day the first child came of age %s, median match day %s, match line seen %d/%d, matches within 60 days of age %d/%d, median adult-help months %s, median help stones %s, seeds with a grandchild %d/%d (median day %s); third generation: grandchildren median %s, 6th birthday seen %d/%d (median day %s), 8th %d/%d (median day %s), a grandchild trained %d/%d, a grandchild matched %d/%d" % [
+		seeds, days, _median(ages), _median(matches), lines, seeds, within60, seeds, _median(helps), _median(stones), grand, seeds, _median(gdays), _median(g_counts), g6.size(), seeds, _median(g6), g8.size(), seeds, _median(g8), g_trained, seeds, g_match, seeds]
 
 
 ## Plays one seed; returns the report row (days are counted from the start, -1 = never).
@@ -97,12 +115,16 @@ static func run_seed(gs: Node, clock: Node, bus: Node, seed_value: int, days: in
 		kids.append(kid)
 	gs.assign_training(kids[0].id, "profession", "alchemist")
 	var row := {"age_a": -1, "age_b": -1, "match_day": -1, "candidates": 0, "wed": "none", "help_months": 0, "help_stones": 0,
-		"grandchild_day": -1, "alliances": 0, "refused": 0, "train_hint_shown": 0, "line_day": -1}
-	var counts := {"help": 0, "stones": 0, "alliances": 0, "refused": 0}
+		"grandchild_day": -1, "grandchildren": 0, "g6_day": -1, "g8_day": -1, "g_trained_day": -1, "g_match_day": -1, "alliances": 0, "refused": 0, "train_hint_shown": 0, "line_day": -1}
+	var counts := {"now": 0, "help": 0, "stones": 0, "alliances": 0, "refused": 0}
 	var on_post := func(text: String, _category: String) -> void:
 		if text.contains("brings home"):
 			counts["help"] += 1
 			counts["stones"] += int(text.split(" brings home ")[1].split(" ")[0])
+		elif text.begins_with("Your grandchild") and text.contains(" turns 6"):
+			counts["g6"] = counts.get("g6", -1) if int(counts.get("g6", -1)) >= 0 else counts["now"]
+		elif text.begins_with("Your grandchild") and text.contains(" turns 8"):
+			counts["g8"] = counts.get("g8", -1) if int(counts.get("g8", -1)) >= 0 else counts["now"]
 		elif text.contains("binds the"):
 			counts["alliances"] += 1
 		elif text.contains("Only your own") or text.contains("cannot be arranged"):
@@ -136,6 +158,8 @@ static func run_seed(gs: Node, clock: Node, bus: Node, seed_value: int, days: in
 						break
 		if int(row["grandchild_day"]) < 0 and Children.descendants(gs.player, gs.npcs).size() > gs.player.children.size():
 			row["grandchild_day"] = day
+		counts["now"] = day
+		_third_generation(gs, row, day)
 		var before_day: int = clock.total_days
 		gs.cultivate(7)
 		if clock.total_days == before_day:  # at the bottleneck: rest a week instead (the family loop is what is measured)
@@ -143,8 +167,43 @@ static func run_seed(gs: Node, clock: Node, bus: Node, seed_value: int, days: in
 		if not gs.player.alive:
 			break
 	bus.message_posted.disconnect(on_post)
+	row["g6_day"] = int(counts.get("g6", -1))
+	row["g8_day"] = int(counts.get("g8", -1))
+	row["grandchildren"] = Children.grandchild_ids(gs.player, gs.npcs).size()
 	row["help_months"] = counts["help"]
 	row["help_stones"] = counts["stones"]
 	row["alliances"] = counts["alliances"]
 	row["refused"] = counts["refused"]
 	return row
+
+
+## SIM-355: the third generation. When the training hint names a grandchild, assign the cheapest training offered
+## (SIM-352's Training.assign with people); a grandchild of age is matched when the rules allow it.
+static func _third_generation(gs: Node, row: Dictionary, day: int) -> void:
+	var grand_ids := Children.grandchild_ids(gs.player, gs.npcs)
+	if grand_ids.is_empty():
+		return
+	for gid in grand_ids:
+		var g: CharacterData = gs.npcs.get(gid)
+		if g == null or not g.alive:
+			continue
+		if int(row["g_trained_day"]) < 0:
+			var line := Guidance.child_training_hint(gs.player, gs.data, gs.npcs, gs.world_flags, gs.get_node("/root/GameClock").total_days)
+			if line.contains(g.name) and line.contains("grandchild"):
+				var best := ""
+				var best_cost := 1 << 30
+				for a in Training.assignments(gs.data):
+					var prof := String(gs.data.professions.keys()[0]) if String(Training.assignment(gs.data, a).get("kind", "")) == "profession" else ""
+					if Training.check_assign(gs.player, g, a, prof, gs.data, gs.npcs) == "" and Training.monthly_cost(gs.data, a) < best_cost:
+						best = a
+						best_cost = Training.monthly_cost(gs.data, a)
+				if best != "":
+					var prof2 := String(gs.data.professions.keys()[0]) if String(Training.assignment(gs.data, best).get("kind", "")) == "profession" else ""
+					if Training.assign(gs.player, g, best, prof2, gs.data, gs.npcs)["ok"]:
+						row["g_trained_day"] = day
+		if int(row["g_match_day"]) < 0 and g.age_years() >= int(gs.data.family.get("coming_of_age", 16)):
+			var cands := Family.child_match_candidates(gs.player, g, gs.npcs, gs.data)
+			if not cands.is_empty():
+				gs.arrange_child_match(g.id, cands[0])
+				if not Family.living_spouses(g, gs.npcs).is_empty():
+					row["g_match_day"] = day

@@ -473,3 +473,15 @@ func test_sect_hint_names_a_grandchild_but_prefers_the_own_child() -> void:
 	kid.spiritual_roots = {"fire": 60}
 	var both := Guidance._child_sect_pick(f["parent"], data(), f["people"])
 	assert_true(String(both["line"]).begins_with("Lin Bao ("), String(both["line"]))
+
+
+func test_household_line_names_a_grandchild() -> void:
+	var f := _three_gen(7)
+	var parent: CharacterData = f["parent"]
+	var people: Dictionary = f["people"]
+	Training.assign(parent, f["child"], "cultivate", "", data(), people)  # the own child is handled
+	var lines := Guidance.journal(parent, data(), {}, 0, "qingshi_village", 1.0, people, []).filter(func(e: Dictionary) -> bool: return e["section"] == "Household")
+	assert_true(lines.any(func(e: Dictionary) -> bool: return String(e["text"]).contains("Lin Mei") and String(e["text"]).contains("your grandchild") and String(e["text"]).contains("can be trained or taught now")), str(lines))
+	Training.assign(parent, f["grand"], "cultivate", "", data(), people)
+	lines = Guidance.journal(parent, data(), {}, 0, "qingshi_village", 1.0, people, []).filter(func(e: Dictionary) -> bool: return e["section"] == "Household")
+	assert_false(lines.any(func(e: Dictionary) -> bool: return String(e["text"]).contains("Lin Mei")), "assigned: hidden")

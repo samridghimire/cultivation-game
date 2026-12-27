@@ -12162,12 +12162,13 @@ static func _festival_entries(out: Array[Dictionary], data: GameData, today: int
 
 ## Children to teach, garden plots, companion beasts and pregnancies.
 static func _household_entries(out: Array[Dictionary], c: CharacterData, data: GameData, people: Dictionary) -> void:
-	for child_id in c.children:
+	for child_id in Children.kin_ids(c, people):  # SIM-355: grandchildren too
 		var child: CharacterData = people.get(child_id)
-		if child == null or Training.check_child(c, child) != "":
+		if child == null or Training.check_child(c, child, people) != "":
 			continue
-		if Children.can_cultivate_yet(child, data) and Training.current(child) == "" and Training.has_options(c, child, data):
-			_add(out, "Household", "%s (age %d) can be trained or taught now." % [child.name, child.age_years()], "normal")
+		if Children.can_cultivate_yet(child, data) and Training.current(child) == "" and Training.has_options(c, child, data, people):
+			var who := child.name if c.children.has(child_id) else "%s, your grandchild" % child.name
+			_add(out, "Household", "%s (age %d) can be trained or taught now." % [who, child.age_years()], "normal")
 	var ready := 0
 	for plot: Dictionary in c.garden:
 		if int(plot.get("days_left", 1)) <= 0:
