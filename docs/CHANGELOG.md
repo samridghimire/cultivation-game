@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-27 [GFX-531] In the marsh, Old Monster Gui no longer stands on the frozen pond in rain or winter.
+- 2026-12-27 [SIM-360] Sim tool: a rogue who never joins a sect is measured (stones, first friend, style and win, quiet stretches).
+- 2026-12-27 [C-581] Allied clans send gifts that fit their trade: rice wine, talisman paper, an iron sword, a hunting knife, grave incense.
+- 2026-12-27 [GFX-530] In the Misty Forest, nobody's family member stands in a pond.
+- 2026-12-27 [SIM-343] Sim tool: the Foundation goals are re-measured; the test player now follows the sect-trial realm goal.
+- 2026-12-27 [QA-310] Test: the sect trial card is reachable by gamepad for a sect member.
+- 2026-12-27 [SIM-359] The card asks you to train a grandchild even when you are short, and says how many stones you lack.
+- 2026-12-27 [WU-820] The Family screen scrolls to the selected grandchild.
+- 2026-12-27 [C-583] Fallen Star Market's weiqi elder has a name, Gong Shouzhi, and remembers whether you played with him.
+- 2026-12-27 [WU-819] People's name plates stay inside the screen and off the HUD panels.
+- 2026-12-27 [WU-818] An empty auction hall no longer shows bid buttons, and a toddler's training list folds into one line.
+- 2026-12-27 [SIM-361] A clan allied with you by marriage sends someone to fight beside you, at most twice a year.
 - 2026-12-27 [GFX-528] Azure Peak's Beast Ridge sign no longer hides under the arrival banner, and the ridge's battlefield sign stays on screen.
 - 2026-12-27 [QA-311] Sim tool: the rogue season sim's identical early days are explained (the scripted opening); no change.
 - 2026-12-27 [SIM-355] Household guidance names your grandchildren; sim tool: the family sim follows the third generation.

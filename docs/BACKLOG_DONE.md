@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-27 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-811 | world-ui | Winter: the Next steps card header and goal line lifted to ~5:1 contrast on snow (test_hud_card_contrast); plates, key bar, log fine (part 1). Zhuge Shu's Winter plate -> GFX-527. |
+| WU-813 | world-ui | The banner holds 3.6 s by design: the capture wait is 4500 ms (no warning); the log card's box is transparent while empty. Cold-run exit 134 unexplained -> WU-816. |
+| SIM-348 | systems | `tests/sim/family_years.gd` (+ unit test, balance sections): hint policy 0/10 matches (the sect line hides the match line -> SIM-353); `--direct` 10/10 matches, 20 months of adult help, grandchild 3/10, alliance 6/10. |
+| SIM-347 | systems | Descendants' marriages bind NPC clans to the player; the match list skips courted people and prefers friendly clans, with a clan note; alliance line on the wedding day. |
+| WU-812 | world-ui | Family screen: Arrange a match (disabled with a reason), candidate list with Choose/Cancel and gamepad focus, Married to / Grandchildren lines. Not rendered -> QA-318. |
+| SIM-345 | systems | `first_hour_presses.gd --foe-table/--curious`: no boar farming on main (Weak foes 19% of wins after month 3; Mist Wolf wins from Q2); no rule change. |
+| GFX-522 | world-ui | Ridge Spring pines/bamboo/firs get a fresh new-growth tint, Spring scree moss 0.3 (partial). Spring flowers, Aerie Winter cap, market Winter misfits, snow -> GFX-524. |
+| C-574 | content | Eight once-only seasonal `forest_year_*` happenings in Misty Forest (four mortal, four Foundation), each with a rumour; Xiao Ling and Hunter Ma gain npc_favor. |
+| SIM-346 | systems | `Children.adult_help`: a grown own child with a profession, not in a sect, at the family home region, favor >= 0 brings 3-8 stones a month (sometimes an item); family.json `adult_child_help`. Uses FamilyHome regions already. |
+| GFX-521 | world-ui | Muted props: 12 in fallen_star_market, 7 jars/barrels in the marsh, 7 on the Azure Cloud Hall terrace; placement test. Marsh rack/net, training ground, 15 views unopened -> GFX-525. |
+| WU-810 | world-ui | Capture scripts draw only the 5 frames before each shot (`render_loop_enabled`, needs `--fixed-fps 60`). Planner 13:10 still sees `Aborted` at quit and the Qingshi banner stuck 3 s -> WU-813. |
+| SIM-344 | systems | `Guidance._child_match_pick`: '<Name> is of age and unmarried: arrange a match on the Family screen [F] (N candidates in <region>, gift G stones)', 90-day per-child quiet. Favor refusal -> SIM-347. |
 | GFX-519 | world-ui | Frost gather places stand on a grey stone ledge with a frost rim in every season; plate under its art (label_offset y 90); test_frost_ledge_plate. |
 | C-572 | content | npc_favor (+2..+6 kind, -2..-4 cold) on the eight qingshi_year_* and seven older Qingshi stories; generic neighbours rewritten to named villagers. Farmer Tian as named folk -> C-576. |
 | SIM-342 | systems | `Family.check_child_match`/`child_match_candidates`/`arrange_child_match` (30-stone gift), grandchild births announced with a dated note; the population cap no longer blocks the player's line. Screen -> WU-812; clan alliance and courting exclusion -> SIM-347. |

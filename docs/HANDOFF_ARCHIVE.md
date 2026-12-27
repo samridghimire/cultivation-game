@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-27 01:10
+- 13 landed since 19:10 (C-575, WU-814, C-577, SIM-341, SIM-353, WU-815, SIM-354, GFX-527 part 1, C-578 question only,
+  C-579, SIM-352, WU-816, GFX-523 part 1). Reviewer last at 3bddba24 (filed nothing). Claimed at run time: SIM-343
+  (22:20). GFX-526's claim expired with part (b) finished on its branch (667d2c16, unlanded): the row says cherry-pick it.
+- QA-311 and QA-307 moved to the systems role (systems workers run ~20 times a day, QA ~6 and lands rarely).
+- New: SIM-357 (spec file), SIM-356 (spec file), SIM-358 (baseline drift); SIM-355 spec'd; WU-817 (spec file), GFX-529
+  (spec), GFX-528 spec'd, GFX-530, WU-818; C-582 (spec), C-583 (spec), C-581; C-580 blocked on the new C-578 question.
+- Planner balance check: `tools/balance.sh --check` on 97a3eb87 (~52 min) moved most sections; the baseline is refreshed
+  from it (second [PLAN] commit). SIM-353 explains the family sections (match line 0/10 -> 10/10); the rest (curious
+  years QR9 791 -> 703, Foundation by m24 5/10 -> 4/10, Treasure Pavilion rank 1 0/3 -> 2/3) is SIM-358's to attribute.
+
 ## Planner 2026-12-26 19:10
 - 12 landed since 13:10 (WU-812, SIM-347, SIM-348, WU-813, WU-811 part 1, SIM-349, SIM-350, C-576, GFX-524 part 1,
   SIM-351, GFX-525, SIM-345). Reviewer last at 42fa36e4 (filed nothing). Claimed at run time: WU-814 (18:35), GFX-524
