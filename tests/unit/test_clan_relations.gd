@@ -245,3 +245,52 @@ func test_clan_gift_items_validation() -> void:
 	assert_eq(NpcClans.validate(d).size(), 1)
 	d.npc_clans["hu_clan"] = saved
 	assert_eq(NpcClans.validate(d).size(), 0)
+
+
+## SIM-361: an allied clan's adult in the fight's region strikes once per cooldown; never against their own clan.
+func test_alliance_striker() -> void:
+	var npcs := {}
+	var clans := _clans(npcs)
+	var flags := {}
+	var day := 1000
+	assert_eq(NpcClans.alliance_striker(clans, npcs, data(), "qingshi_village", flags, day), "", "no ally, no striker")
+	var zhao: ClanData = clans["zhao_clan"]
+	zhao.allies.append(NpcClans.PLAYER)
+	var plain := NpcClans.alliance_striker(clans, npcs, data(), "qingshi_village", flags, day)
+	assert_true(plain != "" and zhao.members.has(plain), "an adult of the allied clan in the region")
+	assert_eq(NpcClans.alliance_striker(clans, npcs, data(), "azure_peak", flags, day), "", "none outside the region")
+	assert_eq(NpcClans.alliance_striker(clans, npcs, data(), "qingshi_village", flags, day, zhao.head), "", "none against their own clan")
+	# An in-law (wed to someone outside every NPC clan) comes first.
+	var inlaw_id := _child_of(zhao)
+	var spouse := new_character()
+	spouse.id = "stray_spouse"
+	npcs[spouse.id] = spouse
+	(npcs[inlaw_id] as CharacterData).spouses.append(spouse.id)
+	assert_eq(NpcClans.alliance_striker(clans, npcs, data(), "qingshi_village", flags, day), inlaw_id, "the in-law first")
+	var strike := NpcClans.alliance_strike(clans, npcs, data(), flags, day, inlaw_id)
+	assert_true(int(strike["damage"]) >= 1)
+	assert_true(String(strike["text"]).ends_with("of the Zhao clan strikes for you."), strike["text"])
+	assert_eq(int(flags["clan_aid_day_zhao_clan"]), day)
+	assert_eq(NpcClans.alliance_striker(clans, npcs, data(), "qingshi_village", flags, day + 10), "", "on cooldown")
+	assert_true(NpcClans.alliance_striker(clans, npcs, data(), "qingshi_village", flags, day + 180) != "", "ready again")
+	var off := data()
+	var saved: Dictionary = off.clan_relations["alliance_aid"]
+	off.clan_relations.erase("alliance_aid")
+	assert_eq(NpcClans.alliance_striker(clans, npcs, off, "qingshi_village", {}, day), "", "no block, feature off")
+	off.clan_relations["alliance_aid"] = {"cooldown_days": 0, "blows": 0}
+	assert_true(NpcClans._validate_relations(off).size() > 0, "validated")
+	off.clan_relations["alliance_aid"] = saved
+
+
+func test_game_state_allied_clan_joins_fight() -> void:
+	var gs: Node = _root().get_node("GameState")
+	var c := CharacterFactory.create("Lin Ren", gs.data, seeded_rng(), "male")
+	gs.start_session(c)
+	var zhao: ClanData = gs.npc_clans["zhao_clan"]
+	zhao.allies.append(NpcClans.PLAYER)
+	gs.current_region = "qingshi_village"
+	c.realm_index = 3
+	var foe: Dictionary = gs.data.enemies[gs.data.enemies.keys()[0]]
+	gs.fight_enemy(foe)
+	assert_true(gs.world_flags.has("clan_aid_day_zhao_clan"), "the ally joined")
+	assert_true(EventBus.history.any(func(e: Dictionary) -> bool: return String(e["text"]).contains("clan strikes for you")))

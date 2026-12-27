@@ -340,6 +340,58 @@ static func allied_gifts(clans: Dictionary, data: GameData, flags: Dictionary, t
 	return out
 
 
+## SIM-361: the allied clan member who stands with the player in a fight in `region_id`: a living adult of a living NPC clan
+## allied with PLAYER, whose clan is not on cooldown (`clan_aid_day_<clan id>` in `flags`, relations.alliance_aid.cooldown_days)
+## and is not the foe's own clan (`exclude_id` is the foe's id). Prefers an in-law (a member wed to someone outside every NPC
+## clan, i.e. to the player's side), else the strongest adult there. "" when none or the block is absent.
+static func alliance_striker(clans: Dictionary, npcs: Dictionary, data: GameData, region_id: String, flags: Dictionary, today: int, exclude_id: String = "") -> String:
+	var rules: Dictionary = _rules(data).get("alliance_aid", {})
+	if rules.is_empty():
+		return ""
+	var foe_clan := clan_of(clans, exclude_id) if exclude_id != "" else ""
+	var adult := int(data.family.get("adult_age", 16))
+	var best := ""
+	var best_key := -1
+	var ids: Array = clans.keys()
+	ids.sort()
+	for id: String in ids:
+		var clan: ClanData = clans[id]
+		if is_extinct(clan) or not clan.allies.has(PLAYER) or id == foe_clan:
+			continue
+		var key := "clan_aid_day_%s" % id
+		if flags.has(key) and today - int(flags[key]) < int(rules.get("cooldown_days", 0)):
+			continue
+		var members: Array = clan.members.keys()
+		members.sort()
+		for member_id: String in members:
+			var member: CharacterData = npcs.get(member_id)
+			if member == null or not member.alive or member_id == exclude_id or member.age_years() < adult or Npcs.region_of(member, data) != region_id:
+				continue
+			var score := int(Combat.stats(member, data)["attack"])
+			for spouse_id in member.spouses:
+				var spouse: CharacterData = npcs.get(spouse_id)
+				if spouse != null and spouse.alive and clan_of(clans, spouse_id) == "":
+					score += 100000  # an in-law outranks any strength
+					break
+			if score > best_key:
+				best_key = score
+				best = String(member_id)
+	return best
+
+
+## SIM-361: `ally_id` (from alliance_striker) strikes: {name, damage, text} (alliance_aid.blows x their attack), stamping
+## `clan_aid_day_<clan id>`. {} when the block is absent or the member is unknown.
+static func alliance_strike(clans: Dictionary, npcs: Dictionary, data: GameData, flags: Dictionary, today: int, ally_id: String) -> Dictionary:
+	var rules: Dictionary = _rules(data).get("alliance_aid", {})
+	var ally: CharacterData = npcs.get(ally_id)
+	var clan_id := clan_of(clans, ally_id)
+	if rules.is_empty() or ally == null or clan_id == "":
+		return {}
+	flags["clan_aid_day_%s" % clan_id] = today
+	var damage := maxi(1, int(Combat.stats(ally, data)["attack"]) * int(rules.get("blows", 1)))
+	return {"name": ally.name, "damage": damage, "text": "%s of the %s clan strikes for you." % [ally.name, short_name(clans[clan_id].name)]}
+
+
 ## WU-815: "Bound by the marriage of <descendant> and <clan member>" for a clan allied with PLAYER: a living descendant of the
 ## player (`descendants`) whose living spouse is a member of `clan_id`, or (given `player`) the player wed to a member.
 ## "" when there is no such pair or the clan is not allied.
@@ -536,6 +588,10 @@ static func _validate_relations(data: GameData) -> PackedStringArray:
 		for item_id in gift.get("items", []):
 			if not data.items.has(item_id):
 				errors.append("clans.json relations.alliance_gift has unknown item '%s'" % item_id)
+	if rules.has("alliance_aid"):
+		var aid: Dictionary = rules["alliance_aid"]
+		if int(aid.get("cooldown_days", 0)) < 1 or int(aid.get("blows", 0)) < 1:
+			errors.append("clans.json relations.alliance_aid needs cooldown_days >= 1 and blows >= 1")
 	var standings: Array = rules.get("standings", [])
 	if standings.is_empty() or int(standings[0].get("min", 0)) != low:
 		errors.append("clans.json relations.standings must start at relations.min")

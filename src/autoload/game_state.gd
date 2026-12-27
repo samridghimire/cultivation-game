@@ -5181,6 +5181,12 @@ func fight_enemy(enemy: Dictionary, start_hp: int = -1, prefix: String = "") -> 
 		var ally_id := Karma.strike_ally(player, npcs, data, current_region, String(enemy.get("id", "")))
 		if ally_id != "":
 			allies.append(Karma.ally_strike(player, npcs, data, ally_id))
+		var aid_id := NpcClans.alliance_striker(npc_clans, npcs, data, current_region, world_flags, GameClock.total_days, String(enemy.get("id", "")))
+		if aid_id != "":
+			var aid := NpcClans.alliance_strike(npc_clans, npcs, data, world_flags, GameClock.total_days, aid_id)
+			if not aid.is_empty():
+				allies.append(aid)
+				EventBus.post(String(aid["text"]), "progress")
 		companion_id = Folk.companion_today(player, GameClock.total_days)
 		if companion_id != "" and npcs.has(companion_id) and npcs[companion_id].alive:
 			allies.append(Folk.companion_strike(npcs, data, companion_id))
