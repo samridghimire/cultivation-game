@@ -324,13 +324,18 @@ static func allied_gifts(clans: Dictionary, data: GameData, flags: Dictionary, t
 		var stones := rng.randi_range(int(range_[0]), int(range_[1]))
 		flags["clan_gift_last_%s" % id] = stones  # WU-815: the Clan screen shows the last amount
 		var item := ""
-		var pool: Array = rules.get("items", [])
+		var def_clan: Dictionary = data.npc_clans.get(id, {})
+		var own: Array = def_clan.get("gift_items", [])
+		var pool: Array = own if not own.is_empty() else rules.get("items", [])
 		if not pool.is_empty() and rng.randf() < float(rules.get("item_chance", 0)):
 			item = String(pool[rng.randi_range(0, pool.size() - 1)])
 		var text := "The %s sends a New Year gift: %d spirit stones" % [clan.name, stones]
 		if item != "":
 			var def: Variant = data.items.get(item)
 			text += " and %s" % Text.a(def.name if def != null else item)
+		var phrase := String(def_clan.get("gift_phrase", "")) if not own.is_empty() else ""
+		if phrase != "":
+			text += " " + phrase
 		out.append({"clan_id": id, "text": text + ".", "stones": stones, "item": item})
 	return out
 
@@ -485,6 +490,11 @@ static func validate(data: GameData) -> PackedStringArray:
 			var section: Dictionary = def.get(part, {})
 			if section.has("realm") and data.realm_index_of(String(section["realm"])) < 0:
 				errors.append("clans.json clan '%s' %s has unknown realm '%s'" % [id, part, section["realm"]])
+		for gift_item in def.get("gift_items", []):
+			if not data.items.has(gift_item):
+				errors.append("clans.json clan '%s' gift_items has unknown item '%s'" % [id, gift_item])
+		if def.has("gift_phrase") and (typeof(def["gift_phrase"]) != TYPE_STRING or String(def["gift_phrase"]) == "" or String(def["gift_phrase"]).length() > 40):
+			errors.append("clans.json clan '%s' gift_phrase must be a non-empty string of at most 40 characters" % id)
 		var kids: Dictionary = def.get("children", {})
 		for key in ["count", "age_years"]:
 			var range_value: Array = kids.get(key, [0, 0])

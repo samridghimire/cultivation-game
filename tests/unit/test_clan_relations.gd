@@ -202,3 +202,46 @@ func test_alliance_gift_validation() -> void:
 	d.clan_relations.erase("alliance_gift")
 	assert_eq(NpcClans._validate_relations(d).size(), 0)
 	d.clan_relations = saved
+
+
+## SIM-356: an allied clan with gift_items gifts from its own trade and names it; one without uses the shared pool.
+func test_allied_gift_own_trade() -> void:
+	var d := data()
+	var saved: Dictionary = d.clan_relations.duplicate(true)
+	d.clan_relations["alliance_gift"]["item_chance"] = 1.0
+	var npcs := {}
+	var clans := _clans(npcs)
+	var hu: ClanData = clans["hu_clan"]
+	hu.allies.append(NpcClans.PLAYER)
+	var own: Array = d.npc_clans["hu_clan"]["gift_items"]
+	var flags := {"clan_gift_day_hu_clan": 0}
+	var rng := seeded_rng()
+	for year in range(1, 15):
+		var gifts := NpcClans.allied_gifts(clans, d, flags, Calendar.DAYS_PER_YEAR * year, rng)
+		assert_eq(gifts.size(), 1)
+		assert_true(own.has(gifts[0]["item"]), "Hu gifts come from its own list: %s" % gifts[0]["item"])
+		assert_true(String(gifts[0]["text"]).ends_with(" from their hunts."), gifts[0]["text"])
+	var shared: Array = d.clan_relations["alliance_gift"]["items"]
+	var saved_clan: Dictionary = d.npc_clans["hu_clan"].duplicate(true)
+	d.npc_clans["hu_clan"].erase("gift_items")
+	d.npc_clans["hu_clan"].erase("gift_phrase")
+	flags["clan_gift_day_hu_clan"] = 0
+	var plain := NpcClans.allied_gifts(clans, d, flags, Calendar.DAYS_PER_YEAR * 20, rng)
+	assert_true(shared.has(plain[0]["item"]), "no gift_items: the shared pool")
+	assert_true(String(plain[0]["text"]).ends_with("."))
+	assert_false(String(plain[0]["text"]).contains("from their hunts"))
+	d.npc_clans["hu_clan"] = saved_clan
+	d.clan_relations = saved
+
+
+func test_clan_gift_items_validation() -> void:
+	var d := data()
+	var saved: Dictionary = d.npc_clans["hu_clan"].duplicate(true)
+	d.npc_clans["hu_clan"]["gift_items"] = ["nope"]
+	d.npc_clans["hu_clan"]["gift_phrase"] = ""
+	assert_eq(NpcClans.validate(d).size(), 2, str(NpcClans.validate(d)))
+	d.npc_clans["hu_clan"]["gift_items"] = ["boar_hide"]
+	d.npc_clans["hu_clan"]["gift_phrase"] = "x".repeat(41)
+	assert_eq(NpcClans.validate(d).size(), 1)
+	d.npc_clans["hu_clan"] = saved
+	assert_eq(NpcClans.validate(d).size(), 0)
