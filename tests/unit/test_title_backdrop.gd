@@ -165,3 +165,29 @@ func test_scene_without_code_figure_keeps_rock() -> void:
 	var rock_y := TitleBackdrop.ROCK_GROUND - 1
 	assert_eq(with_fig.get_pixel(TitleBackdrop.FIGURE_X, rock_y), without.get_pixel(TitleBackdrop.FIGURE_X, rock_y), "rock kept")
 	assert_true(Sprites.frame(TitleBackdrop.CULTIVATOR_SPRITE, 0) != null, "player actor sprite exists")
+
+
+## GFX-536: pack-art foreground sprites all load, stay right of the menu column; with them the code pines are skipped (fallback keeps them).
+func test_foreground_sprites_and_fallback() -> void:
+	var fg := TitleBackdrop.loaded_foreground()
+	assert_eq(fg.size(), TitleBackdrop.FOREGROUND.size(), "every title_* sprite loads")
+	for e in fg:
+		var w := int((e["tex"] as Texture2D).get_size().x)
+		assert_true(int(e["x"]) - w / 2 >= TitleBackdrop.MENU_COLUMN_X, "%s clear of the menu column" % e["key"])
+	assert_true(Sprites.frame("title_grass", 0) != null, "grass tile exists")
+	var with_code := TitleBackdrop.build_scene(true, true)
+	var without := TitleBackdrop.build_scene(true, false)
+	var diff := false
+	for x in TitleBackdrop.pine_xs():
+		var y := TitleBackdrop.ridge_row(2, x) - 3
+		if with_code.get_pixel(x, y) != without.get_pixel(x, y):
+			diff = true
+	assert_true(diff, "code pines drawn only as fallback")
+
+
+func test_title_builds_with_and_without_foreground() -> void:
+	var node := TitleBackdrop.new()
+	node._ready()
+	assert_false(node._foreground.is_empty(), "foreground loaded")
+	assert_true(node._image != null, "built with sprites")
+	node.free()

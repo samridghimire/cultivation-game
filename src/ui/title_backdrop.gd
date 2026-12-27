@@ -45,6 +45,17 @@ const LANTERN := Color(1.0, 0.45, 0.25)
 ## GFX-535: the player's own actor sprite (data/sprites.json) sits on the rock at integer scale; null keeps the code-drawn figure.
 const CULTIVATOR_SPRITE := "player_idle_down"
 var _sprite: Texture2D
+## GFX-536: pack-art foreground (data/sprites.json `title_*`), darkened toward the dusk sky; empty keeps the code pines.
+const FOREGROUND_DUSK := Color(0.50, 0.46, 0.68)
+## {key, x (centre column), bottom row} on the 320x200 canvas. All right of the menu column (x >= MENU_COLUMN_X).
+const FOREGROUND: Array[Dictionary] = [
+	{"key": "title_rock", "x": 214, "bottom": 192},
+	{"key": "title_pine", "x": 128, "bottom": 190},
+	{"key": "title_pine_big", "x": 270, "bottom": 194},
+	{"key": "title_pine", "x": 302, "bottom": 192},
+]
+const GRASS_ROW := 184
+var _foreground: Array[Dictionary] = []
 var _time: float = 0.0
 var _image: Image
 var _texture: ImageTexture
@@ -59,12 +70,26 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite = Sprites.frame(CULTIVATOR_SPRITE, 0)
-	_image = build_scene(_sprite == null)
+	_foreground = loaded_foreground()
+	_image = build_scene(_sprite == null, _foreground.is_empty())
 	_texture = ImageTexture.create_from_image(_image)
 	_stars = star_positions()
 	_clouds = cloud_strips()
 	for i in _clouds.size():
 		_cloud_images.append(ImageTexture.create_from_image(cloud_image(i)))
+
+
+## FOREGROUND entries whose sprite loaded, with the texture added; empty when any is missing (code pines stay).
+static func loaded_foreground() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for spec in FOREGROUND:
+		var tex := Sprites.frame(str(spec["key"]), 0)
+		if tex == null:
+			return []
+		var e := spec.duplicate()
+		e["tex"] = tex
+		out.append(e)
+	return out
 
 
 func _process(delta: float) -> void:
@@ -166,7 +191,7 @@ static func cloud_x(index: int, shift: float) -> int:
 
 
 ## The static 320x200 scene. Same pixels every call.
-static func build_scene(with_figure: bool = true) -> Image:
+static func build_scene(with_figure: bool = true, with_pines: bool = true) -> Image:
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	_paint_sky(img)
 	_paint_moon(img)
@@ -175,7 +200,8 @@ static func build_scene(with_figure: bool = true) -> Image:
 	for i in RANGES.size():
 		_paint_range(img, i)
 	_paint_pavilion(img)
-	_paint_pines(img)
+	if with_pines:
+		_paint_pines(img)
 	_paint_rock_and_figure(img, with_figure)
 	return img
 
@@ -379,10 +405,12 @@ func _draw() -> void:
 	var pulse := 0.4 if reduced_motion() else 0.425 + 0.175 * sin(_time * TAU / 4.0)
 	var wc := Vector2(PAVILION_X, pavilion_floor_y() - 3)
 	draw_rect(Rect2(origin + (wc - Vector2(1, 1)) * s, Vector2(3, 3) * s), Color(WINDOW_GLOW, pulse))
+	_draw_foreground(origin, s, false)
 	if _sprite != null:
 		var sz := _sprite.get_size()
 		var at := Vector2(FIGURE_X - int(sz.x) / 2, ROCK_GROUND - 6 - int(sz.y))
 		draw_texture_rect(_sprite, Rect2(origin + at * s, sz * s), false)
+	_draw_foreground(origin, s, true)
 	# Qi motes rising from the cultivator.
 	var frozen := reduced_motion()
 	var motes := mote_positions(_time, frozen)
@@ -390,3 +418,22 @@ func _draw() -> void:
 		var t := 0.4 if frozen else fposmod(_time / 3.0 + float(i) / MOTE_COUNT, 1.0)
 		var a := clampf(1.0 - t, 0.0, 1.0) * 0.9
 		draw_rect(Rect2(origin + motes[i].floor() * s, Vector2(s, s)), Color(MOTE_COLOR, a))
+
+
+## Pack-art ground and trees in the lower third: grass strip and rock behind the cultivator, pines in front.
+func _draw_foreground(origin: Vector2, s: int, front: bool) -> void:
+	if _foreground.is_empty():
+		return
+	if not front:
+		var grass := Sprites.frame("title_grass", 0)
+		if grass != null:
+			for gx in range(MENU_COLUMN_X, W, 16):
+				draw_texture_rect(grass, Rect2(origin + Vector2(gx, GRASS_ROW) * s, grass.get_size() * s), false, FOREGROUND_DUSK)
+	for e in _foreground:
+		var is_front := str(e["key"]).begins_with("title_pine")
+		if is_front != front:
+			continue
+		var tex: Texture2D = e["tex"]
+		var sz := tex.get_size()
+		var at := Vector2(int(e["x"]) - int(sz.x) / 2, int(e["bottom"]) - int(sz.y))
+		draw_texture_rect(tex, Rect2(origin + at * s, sz * s), false, FOREGROUND_DUSK)
