@@ -267,6 +267,8 @@ func test_alliance_striker() -> void:
 	npcs[spouse.id] = spouse
 	(npcs[inlaw_id] as CharacterData).spouses.append(spouse.id)
 	assert_eq(NpcClans.alliance_striker(clans, npcs, data(), "qingshi_village", flags, day), inlaw_id, "the in-law first")
+	var other := NpcClans.alliance_striker(clans, npcs, data(), "qingshi_village", flags, day, "", [inlaw_id])
+	assert_true(other != "" and other != inlaw_id, "one already at your side is not picked twice")
 	var strike := NpcClans.alliance_strike(clans, npcs, data(), flags, day, inlaw_id)
 	assert_true(int(strike["damage"]) >= 1)
 	assert_true(String(strike["text"]).ends_with("of the Zhao clan strikes for you."), strike["text"])

@@ -4070,3 +4070,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Fixed: WU-805's Teach list only focused its first row, so when the first technique could not be taught a gamepad
     player had no focus there; it now focuses the first enabled Teach button.
   - Filed: nothing.
+- 2026-12-26 (reviewer): reviewed 3e4fa35b..a0b4180c (QA-287, C-569, GFX-512, SIM-334, GFX-518, WU-808, SIM-338,
+  SIM-337, GFX-520, C-568, C-570; [PLAN]/[REVIEW] skipped). Main green (6266 passed). No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (GFX-520 only retunes sprites.json/regions.json); no SAVE_VERSION change.
+  - Checked: SIM-338's npc_favor is validated on encounter, choice and on_fail effects (unknown id, 0, out of range),
+    merged in GameState._folk_favor through the same clamp/note path, and skips the dead. C-568's spouse_favor /
+    child_favor sit only on married_only / parent_only stories (tested). C-569/C-570 stories are seasonal,
+    region-bound, met_-blocked, fight-free, each C-570 one with a rumor. SIM-337's route-days hint keeps the
+    "Cultivate with X at " prefix the sim maps. GFX-512/518 and WU-808 are world-side only.
+  - Fixed: QA-287 dropped the qi note for every qi_gained below 0.05, so negative qi effects (encounters with
+    "qi": -20 .. -12000000) lost their note entirely (before it read "+-5000 qi"). Effects.apply now notes a loss as
+    "-N qi", with a test.
+  - Notes (not filed): SIM-337 changed a hint the sim reads and the sim's walking policy but did not say whether it
+    ran tools/balance.sh --check; the next baseline refresh covers it. GFX/WU renders not re-viewed by me.
+  - Filed: nothing.

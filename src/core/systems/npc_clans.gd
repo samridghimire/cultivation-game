@@ -343,8 +343,9 @@ static func allied_gifts(clans: Dictionary, data: GameData, flags: Dictionary, t
 ## SIM-361: the allied clan member who stands with the player in a fight in `region_id`: a living adult of a living NPC clan
 ## allied with PLAYER, whose clan is not on cooldown (`clan_aid_day_<clan id>` in `flags`, relations.alliance_aid.cooldown_days)
 ## and is not the foe's own clan (`exclude_id` is the foe's id). Prefers an in-law (a member wed to someone outside every NPC
-## clan, i.e. to the player's side), else the strongest adult there. "" when none or the block is absent.
-static func alliance_striker(clans: Dictionary, npcs: Dictionary, data: GameData, region_id: String, flags: Dictionary, today: int, exclude_id: String = "") -> String:
+## clan, i.e. to the player's side), else the strongest adult there. "" when none or the block is absent. `busy`: ids already
+## fighting at the player's side this bout (the grateful ally, the companion), never picked twice.
+static func alliance_striker(clans: Dictionary, npcs: Dictionary, data: GameData, region_id: String, flags: Dictionary, today: int, exclude_id: String = "", busy: Array = []) -> String:
 	var rules: Dictionary = _rules(data).get("alliance_aid", {})
 	if rules.is_empty():
 		return ""
@@ -365,7 +366,7 @@ static func alliance_striker(clans: Dictionary, npcs: Dictionary, data: GameData
 		members.sort()
 		for member_id: String in members:
 			var member: CharacterData = npcs.get(member_id)
-			if member == null or not member.alive or member_id == exclude_id or member.age_years() < adult or Npcs.region_of(member, data) != region_id:
+			if member == null or not member.alive or member_id == exclude_id or busy.has(member_id) or member.age_years() < adult or Npcs.region_of(member, data) != region_id:
 				continue
 			var score := int(Combat.stats(member, data)["attack"])
 			for spouse_id in member.spouses:

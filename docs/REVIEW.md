@@ -3,23 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: cd851015
+Last reviewed commit: 57946bb6
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-26 (reviewer): reviewed 3e4fa35b..a0b4180c (QA-287, C-569, GFX-512, SIM-334, GFX-518, WU-808, SIM-338,
-  SIM-337, GFX-520, C-568, C-570; [PLAN]/[REVIEW] skipped). Main green (6266 passed). No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (GFX-520 only retunes sprites.json/regions.json); no SAVE_VERSION change.
-  - Checked: SIM-338's npc_favor is validated on encounter, choice and on_fail effects (unknown id, 0, out of range),
-    merged in GameState._folk_favor through the same clamp/note path, and skips the dead. C-568's spouse_favor /
-    child_favor sit only on married_only / parent_only stories (tested). C-569/C-570 stories are seasonal,
-    region-bound, met_-blocked, fight-free, each C-570 one with a rumor. SIM-337's route-days hint keeps the
-    "Cultivate with X at " prefix the sim maps. GFX-512/518 and WU-808 are world-side only.
-  - Fixed: QA-287 dropped the qi note for every qi_gained below 0.05, so negative qi effects (encounters with
-    "qi": -20 .. -12000000) lost their note entirely (before it read "+-5000 qi"). Effects.apply now notes a loss as
-    "-N qi", with a test.
-  - Notes (not filed): SIM-337 changed a hint the sim reads and the sim's walking policy but did not say whether it
-    ran tools/balance.sh --check; the next baseline refresh covers it. GFX/WU renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-26 (reviewer, 2nd run): reviewed a0b4180c..9d407764 (SIM-339, SIM-315, WU-807, SIM-340, WU-809, GFX-516,
   SIM-342, C-572, GFX-519, SIM-344, WU-810, GFX-521; [PLAN]/[REVIEW] skipped). Main green (6289 passed with the fixes). No BACKLOG/CHANGELOG edits by
   workers; no new binary assets; no SAVE_VERSION change (SIM-340 keeps its state in world_flags). WU-807's empty
@@ -93,4 +79,18 @@ Last reviewed commit: cd851015
     "Your grandchild " (test updated; the sim matches with contains).
   - Notes (not filed): SIM-356's gift_phrase is appended even when no item came ("40 spirit stones from their
     forges"), acceptable. Renders (GFX-523/527, WU-817 clan/family screens not rendered) not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-27 (reviewer, 2nd run): reviewed cd851015..57946bb6 (SIM-355, C-582, GFX-529, GFX-526, QA-311, GFX-528,
+  SIM-361, WU-818, WU-819, C-583, WU-820, SIM-359; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (C-583's elder_gong reuses the ninja_adventure OldMan sheet with a recolour); no
+  SAVE_VERSION change (SIM-361 stamps world_flags clan_aid_day_<clan>).
+  - Checked: SIM-361 skips spars, the foe's own clan, the cooldown and the absent block, and is validated. SIM-359 only
+    drops the affordability filter from the train pick and names the shortfall. SIM-355's household line walks
+    Children.kin_ids with the people dict. WU-818/819/820 are UI/world-only (auction details hidden when empty, toddler
+    rows folded, plates shifted inside the view and off HUD rects, family list follow_focus).
+  - Fixed: SIM-361's allied-clan striker could be the same NPC who already struck as the grateful ally (Karma.strike_ally)
+    or walks as today's companion, so one person struck twice in a bout; alliance_striker now takes a `busy` list and
+    fight_enemy passes both, with a test.
+  - Notes (not filed): SIM-359/SIM-361 did not run tools/balance.sh (SIM-359 left the family_years 3300 refresh as a
+    follow-up). WU-819 parts 3-5 and its renders were not done (the planner should keep them open). Renders not re-viewed by me.
   - Filed: nothing.
