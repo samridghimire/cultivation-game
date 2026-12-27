@@ -3,6 +3,10 @@ extends SceneTree
 ## (tests/sim/first_hour.gd) plays N days from a fresh start; per seed this prints the day of the first friend (favor 40,
 ## the first favor tier), first fighting style, first fair fight won, sect joined (and which), first report and first lecture.
 ## "-" = not by the end of the run. Lecture and report days are noted at each month end / by signal, so lectures are +-30 days.
+## QA-311: the seed DOES reach the run (FirstHour.play seeds gs.rng and the character rng; style, report and lecture days differ per seed).
+## friend 31 / fair win 24 / sect 24 are identical because the hints player's opening is scripted: the same starting purse and foe,
+## the first fair fight is a certain win, and the hints line 'join the Azure Cloud Sect' is taken the first week it is offered. Joining
+## on day 24 is the hints player's intent (it follows guidance); set FirstHour.stay_rogue to measure a player who stays rogue.
 ## Also prints the 3 most-shown hint lines the hints player could not act on.
 ## SIM-333: --week-trace=<seed> prints one line per week of that seed (day, region, purse, the action taken, the top three card lines).
 ## Usage: tools/godot.sh --headless --path . -s res://tests/sim/rogue_season.gd -- [seeds] [days] [--week-trace=N]
