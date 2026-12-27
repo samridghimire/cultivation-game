@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-27 19:10
+- 9 landed since 13:10 (GFX-532, SIM-358, GFX-535 part, WU-821 parts 3-4, C-585, SIM-362, QA-307, WU-822, GFX-534).
+  Reviewer last at df620b3f (filed nothing). Claimed at run time: GFX-533 (17:50), SIM-363 (18:05).
+- SIM-362: first 90 days already <= 10-day stretches; the longest is the silent 10-day road to the sect (road chance caps
+  at 0.4). New: SIM-366 (first long trip guarantees a road happening, spec) + C-587 (three Azure road happenings, spec).
+- QA-307 follow-ups -> SIM-367 (crafters meet 0-1 of 8 craft happenings a year) and SIM-368 (unactionable card rows).
+- World-ui: WU-823 (stray plates: Qingshi 'Hea..' root cause via a label dump, Yin Gathering, forest son), GFX-536 (title
+  foreground in pack art), WU-824 (custom map tooltip + unopened screens), GFX-537 (ridge/forest Winter plates).
+- SIM-358 follow-up (a grandchild never matched in 3300 days) not filed: late game, low priority. No render, no balance run.
+
 ## Planner 2026-12-27 13:10
 - 12 landed since 07:10 (GFX-531, SIM-360, C-581, GFX-530, SIM-343, QA-310 part, SIM-359, WU-820, C-583, WU-819 parts
   1-2, WU-818, SIM-361). Reviewer last at 57946bb6 (filed nothing). Claimed at run time: SIM-362 (10:21), GFX-532 (12:35).
@@ -11,16 +21,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - World-ui: WU-821 (WU-819 parts 3-5 + renders), GFX-535 (title and creation rendered, pack art), WU-822 (screen
   leftovers + grandchild Teach reason), GFX-533 (marsh), GFX-534 (forest). Content: C-585 (Gong Shouzhi stories).
 - SIM-358 also owns the family_years 3300 refresh (SIM-359); QA-317 owns QA-310's unrendered items. No render, no balance run.
-
-## Planner 2026-12-27 07:10
-- 9 landed since 01:10 (SIM-356, SIM-357, WU-817 without its renders, C-582, GFX-529 part, SIM-355, GFX-526, QA-311,
-  GFX-528). Reviewer last at cd851015 (filed nothing). Claimed at run time: SIM-343 (second claim 04:05), WU-818 (06:35).
-- Planner render `screenshot_first_hour.gd -- --region=qingshi_village` on d65dfe11 (cold, after import, exit 0, so
-  WU-816's fix holds): hud_arrival and combat_report read well; a 'Hea...' label cut by the Next steps card. Four region
-  checks in a row fixed plates one offset at a time; WU-819 makes it one rule (people's plates inside the screen, off panels).
-- SIM-355 numbers: first grandchild ~d1174, so no grandchild can be matched within 3300 days; SIM-359 targets training only.
-- New: SIM-359, SIM-361 (alliance aid; DESIGN default added), SIM-362 (first 90 days), SIM-360 (stay-rogue); WU-819 (spec
-  file), WU-820, GFX-531, GFX-532; C-584 (spec); GFX-530 and C-581 spec'd. No balance run this time.
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

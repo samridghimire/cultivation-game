@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-27 [GFX-534] Screenshot tool: region views wait for name plates to settle after a camera jump.
+- 2026-12-27 [WU-822] The help screen and mission board fit 1280x800, and a grandchild too young to be taught shows why.
+- 2026-12-27 [QA-307] Sim tool: the fresh-explore rounds are measured and the balance baseline refreshed.
+- 2026-12-27 [SIM-362] Sim tool: quiet stretches can print the Next steps card; the first 90 days have no stretch longer than 10 days.
+- 2026-12-27 [C-585] Gong Shouzhi, the market's weiqi elder, has three new stories: a rematch, his grandson, and a winter teahouse board.
+- 2026-12-27 [WU-821] A place name over water gets a dark backing, and a name plate slides clear of the Next steps card.
+- 2026-12-27 [GFX-535] The title screen's seated cultivator is drawn with the player's pixel-art sprite.
+- 2026-12-27 [SIM-358] Sim tool: the balance baseline drift of the curious and family rounds is explained.
+- 2026-12-27 [GFX-532] In Azure Peak's winter yard, racks, posts and the drum cast a shadow on the snow.
 - 2026-12-27 [GFX-531] In the marsh, Old Monster Gui no longer stands on the frozen pond in rain or winter.
 - 2026-12-27 [SIM-360] Sim tool: a rogue who never joins a sect is measured (stones, first friend, style and win, quiet stretches).
 - 2026-12-27 [C-581] Allied clans send gifts that fit their trade: rice wine, talisman paper, an iron sword, a hunting knife, grave incense.
@@ -920,4 +929,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-12-01 [GUIDE-327] A crafter who knows no recipe of their rank is told where to buy or learn one.
 - 2026-12-01 [GFX-295] Winter snow banks along roads look natural and snow patches vary in size.
 - 2026-12-01 [GFX-294] Breath clouds in the winter air, warmer windows and chimney smoke in the cold seasons.
-Entries before 2026-11-26 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-11-27 are in docs/CHANGELOG_ARCHIVE.md.

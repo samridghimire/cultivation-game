@@ -6,6 +6,15 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-27 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-577 | content | npc_favor on 7 marsh and 6 ridge stories, stand-ins named. Ridge great elders -> C-582. |
+| WU-814 | world-ui | Grandchildren rows and the married line (spouse's clan) on the Family screen. Render -> WU-817. |
+| C-575 | content | npc_favor on 8 market and 7 Azure Peak stories, stand-ins named. Weiqi elder -> C-583. |
+| GFX-525 | world-ui | Generated drying_rack, weapon_rack, practice_post and drum props: 3 marsh jars became racks, Azure Cloud Hall's yard got 5; placement tested. Winter racks and the unopened views -> GFX-526, QA-318. |
+| SIM-351 | systems | An allied NPC clan sends a New Year gift once a year (clans.json `relations.alliance_gift`, stamp `clan_gift_day_<clan>`); no passive decay exists, so the Friendly floor is moot. Clan-screen line -> WU-815. |
+| GFX-524 | world-ui | Ridge Spring scree gets Spring-only bloom clumps (Summer hash unchanged, GroundCache 25) (part 1). Aerie/market/frost ledge in Winter -> GFX-527. |
+| C-576 | content | Named `farmer_tian` (Tian Gen) with favor, birthday, lines, two scenes; gives the villager deeds via deed_context (regions.json deed_giver removed); npc_favor on six field stories. Kill deed leaves him alive -> SIM-354. |
+| SIM-350 | systems | A sect child at rank >= 2 (or Foundation+) sends 5-12 stones and sometimes an item with the yearly letter (family.json `sect_child_gift`). More item variety -> C-579. |
+| SIM-349 | systems | Matches for grandchildren ('Only your own children and grandchildren.'), the hint names own children first, great-grandchild births announced. |
 | WU-811 | world-ui | Winter: the Next steps card header and goal line lifted to ~5:1 contrast on snow (test_hud_card_contrast); plates, key bar, log fine (part 1). Zhuge Shu's Winter plate -> GFX-527. |
 | WU-813 | world-ui | The banner holds 3.6 s by design: the capture wait is 4500 ms (no warning); the log card's box is transparent while empty. Cold-run exit 134 unexplained -> WU-816. |
 | SIM-348 | systems | `tests/sim/family_years.gd` (+ unit test, balance sections): hint policy 0/10 matches (the sect line hides the match line -> SIM-353); `--direct` 10/10 matches, 20 months of adult help, grandchild 3/10, alliance 6/10. |

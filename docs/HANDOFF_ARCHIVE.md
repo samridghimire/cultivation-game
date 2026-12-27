@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-27 07:10
+- 9 landed since 01:10 (SIM-356, SIM-357, WU-817 without its renders, C-582, GFX-529 part, SIM-355, GFX-526, QA-311,
+  GFX-528). Reviewer last at cd851015 (filed nothing). Claimed at run time: SIM-343 (second claim 04:05), WU-818 (06:35).
+- Planner render `screenshot_first_hour.gd -- --region=qingshi_village` on d65dfe11 (cold, after import, exit 0, so
+  WU-816's fix holds): hud_arrival and combat_report read well; a 'Hea...' label cut by the Next steps card. Four region
+  checks in a row fixed plates one offset at a time; WU-819 makes it one rule (people's plates inside the screen, off panels).
+- SIM-355 numbers: first grandchild ~d1174, so no grandchild can be matched within 3300 days; SIM-359 targets training only.
+- New: SIM-359, SIM-361 (alliance aid; DESIGN default added), SIM-362 (first 90 days), SIM-360 (stay-rogue); WU-819 (spec
+  file), WU-820, GFX-531, GFX-532; C-584 (spec); GFX-530 and C-581 spec'd. No balance run this time.
+
 ## Planner 2026-12-27 01:10
 - 13 landed since 19:10 (C-575, WU-814, C-577, SIM-341, SIM-353, WU-815, SIM-354, GFX-527 part 1, C-578 question only,
   C-579, SIM-352, WU-816, GFX-523 part 1). Reviewer last at 3bddba24 (filed nothing). Claimed at run time: SIM-343
