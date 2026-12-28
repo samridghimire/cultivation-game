@@ -372,7 +372,8 @@ func _craft_char(d: GameData, prof: String, rank: int) -> CharacterData:
 
 func test_craft_line_shown_for_the_trade() -> void:
 	var d := data()
-	var c := _craft_char(d, "alchemist", 0)
+	var c := _qr(d)  # the real pool: the cauldron must hold a fair share of the village place's rolls
+	c.professions["alchemist"] = {"rank": 0, "xp": 0.0}
 	var line := Guidance.craft_explore_hint(c, d, "qingshi_village", {}, 10)
 	assert_true(line.begins_with(Guidance.CRAFT_EXPLORE_PREFIX), line)
 	assert_true(line.length() <= 90, line)
