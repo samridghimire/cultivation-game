@@ -12,6 +12,9 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   Shots 05/06 (WU-827, SIM-375) read well. New: WU-831 (8 more walkthrough moments, spec file), WU-832 (trial card perk
   wall -> rows), WU-833 (blank band over the opening dream), GFX-543 (FX renders, element colour, snow), C-591/C-592
   (demonic road and first season), QA-321.
+- `tools/balance.sh --check` on 3cdb2efa: only RNG-path shifts from C-589's new market road happenings (curious-player
+  lines/month +0.1, road encounter ids, 3-year seeds 1/6/9 reach Foundation at other months, seed 1 fails it 5 times);
+  no rule moved. SIM-376's rogue numbers matched its own refresh. Baseline refreshed from the check's diff (`[PLAN] baseline`).
 
 ## Planner 2026-12-28 07:10
 - 6 landed since 01:10 (SIM-369, WU-823 parts 1-2, C-588, GFX-538, WU-825, WU-826). Reviewer last at f234a822 (filed
