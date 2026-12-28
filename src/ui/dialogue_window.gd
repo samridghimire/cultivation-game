@@ -10,6 +10,7 @@ signal closed
 const TEXT_WIDTH := 656
 
 var _speaker: Label
+var _scene: EncounterScene  # WU-833: the optional strip above a node's text
 var _text: Label
 var _choices: VBoxContainer
 var _portrait: PortraitBox
@@ -33,6 +34,10 @@ func _init() -> void:
 	box.add_theme_constant_override("separation", 12)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(box)
+	_scene = EncounterScene.new()
+	_scene.visible = false
+	_scene.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(_scene)
 	_speaker = UIStyle.label("", 22, UIStyle.ACCENT)
 	box.add_child(_speaker)
 	# WU-422: friendship hearts under a generated villager's name, as in the choice menu.
@@ -106,6 +111,12 @@ func open() -> void:
 		close()
 		return
 	_speaker.text = view["speaker"]
+	_speaker.visible = _speaker.text != ""  # WU-833: a speakerless node leaves no blank band
+	var scene_id := String(view.get("scene", ""))
+	_scene.visible = scene_id != ""
+	if scene_id != "":
+		_scene.show_encounter({}, scene_id)
+		_scene.set_night(bool(view.get("night", false)))
 	if not _source_has_portrait:
 		_apply_portrait(SpeakerPortrait.texture_for(String(view["speaker"])))
 	_text.text = view["text"]
@@ -138,6 +149,14 @@ func choice_buttons() -> Array[Button]:
 		if child is Button:
 			out.append(child)
 	return out
+
+
+func scene_visible() -> bool:
+	return _scene.visible
+
+
+func speaker_visible() -> bool:
+	return _speaker.visible
 
 
 func speaker_text() -> String:

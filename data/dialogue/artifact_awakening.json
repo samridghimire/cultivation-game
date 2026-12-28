@@ -4,7 +4,7 @@
     {"node": "dream"}
   ],
   "nodes": {
-    "dream": {"speaker": "", "text": "The night before you set out, you dream of a sky with no stars. Something small and warm rests against your heart: a seal of dark bronze, older than any sect, that you have carried since before you can remember.",
+    "dream": {"speaker": "", "scene": "village", "night": true, "text": "The night before you set out, you dream of a sky with no stars. Something small and warm rests against your heart: a seal of dark bronze, older than any sect, that you have carried since before you can remember.",
       "choices": [
         {"label": "Reach for it.", "next": "voice"},
         {"label": "Pull away from it.", "next": "voice_reluctant"}
@@ -13,7 +13,7 @@
       "choices": [
         {"label": "...", "next": "voice"}
       ]},
-    "voice": {"speaker": "The Creation Artifact", "text": "...Bound. At last, bound. Your soul is anchored to me now. Fall, and I will pull you back to the places you have marked. But every return costs me a life, and I have only a few to give. So tell me: what will you do with a life that does not end where it should?",
+    "voice": {"speaker": "The Creation Artifact", "scene": "village", "night": true, "text": "...Bound. At last, bound. Your soul is anchored to me now. Fall, and I will pull you back to the places you have marked. But every return costs me a life, and I have only a few to give. So tell me: what will you do with a life that does not end where it should?",
       "choices": [
         {"label": "Protect those who cannot protect themselves.", "next": "path_righteous", "effects": {"alignment": 20, "attributes": {"charisma": 1}, "set_flag": "intro_path_righteous"}},
         {"label": "Walk my own road, and see where it leads.", "next": "path_neutral", "effects": {"attributes": {"fortune": 1}, "set_flag": "intro_path_neutral"}},

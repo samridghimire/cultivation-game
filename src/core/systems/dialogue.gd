@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ## A dialogue file: {"id", "entries": [{"node", "if"}], "nodes": {node_id: node}}.
 ## The first entry whose "if" passes is where a conversation starts.
-## node: {"text", "speaker" (optional), "choices": [choice]}
+## node: {"text", "speaker" (optional), "scene" (optional, WU-833: an encounter scene id from SCENES drawn as a strip
+##        above the text), "night" (optional bool, the strip under a night sky), "choices": [choice]}
 ## choice: {"label", "next" (node id; "" or "end" ends), "if", "effects",
 ##          "favor" (int, change in this NPC's favor), "days",
 ##          "show_locked" (bool: show disabled with a reason instead of hiding),
@@ -39,6 +40,10 @@ static func entry_node(dialogue: Dictionary, ctx: Dictionary) -> String:
 
 ## What to show for `node_id`: {id, speaker, text, choices: [{index, label,
 ## disabled, reason}]}. `index` is what choose() expects.
+## WU-833: the scene ids a node may name; kept equal to EncounterScene.LOOK_BACKDROPS' keys (a unit test checks).
+const SCENES: Array = ["cave", "woods", "glade", "ruins", "reeds", "ridge", "trail", "village", "river", "cliff"]
+
+
 static func view(dialogue: Dictionary, node_id: String, ctx: Dictionary) -> Dictionary:
 	var node: Dictionary = dialogue.get("nodes", {}).get(node_id, {})
 	var npc: CharacterData = ctx["npc"]
@@ -58,6 +63,8 @@ static func view(dialogue: Dictionary, node_id: String, ctx: Dictionary) -> Dict
 		"id": "%s:%s" % [dialogue.get("id", ""), node_id],
 		"speaker": format(String(node.get("speaker", npc.name if npc else "")), ctx),
 		"text": format(node.get("text", ""), ctx),
+		"scene": String(node.get("scene", "")),
+		"night": bool(node.get("night", false)),
 		"choices": choices,
 	}
 
@@ -198,6 +205,9 @@ static func validate(dialogue: Dictionary, data: GameData) -> PackedStringArray:
 			errors.append("Dialogue '%s' entry points to unknown node '%s'" % [id, entry.get("node", "")])
 		conds.append(entry.get("if", {}))
 	for node_id in nodes:
+		var scene_id := String(nodes[node_id].get("scene", ""))
+		if scene_id != "" and not scene_id in SCENES:
+			errors.append("Dialogue '%s' node '%s' names unknown scene '%s'" % [id, node_id, scene_id])
 		for choice: Dictionary in nodes[node_id].get("choices", []):
 			var next: String = choice.get("next", "")
 			if next != "" and next != END and not nodes.has(next):

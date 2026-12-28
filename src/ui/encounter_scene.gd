@@ -21,6 +21,7 @@ const CORPSE_LOOK := {"robe": Color("5a4a40"), "sash": Color("3a2f2f")}
 
 var _figure: String = "player"
 var _snowing: bool = false
+var _night: bool = false  # WU-833: the dream's strip under a night sky
 var _force_snow: bool = false  # WU-495: the season card's winter strip
 
 
@@ -113,6 +114,16 @@ func set_snow(on: bool) -> void:
 	queue_redraw()
 
 
+## WU-833: a dark sky with a few still stars over the strip (static, so reduced motion needs nothing).
+func set_night(on: bool) -> void:
+	_night = on
+	queue_redraw()
+
+
+func is_night() -> bool:
+	return _night
+
+
 func figure() -> String:
 	return _figure
 
@@ -150,6 +161,11 @@ func _draw() -> void:
 	elif _snowing:
 		for p: Vector2 in particles(size.x, size.y):
 			draw_rect(Rect2(p, Vector2(2, 2)), Color(1, 1, 1, 0.85))
+	if _night:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.14, 0.6))
+		for i in 14:
+			var star := Vector2(unit_hash("star", i * 2) * size.x, unit_hash("star", i * 2 + 1) * size.y * 0.45)
+			draw_rect(Rect2(star, Vector2(2, 2)), Color(1, 0.97, 0.85, 0.9))
 
 
 func _draw_treasure(feet: Vector2) -> void:
