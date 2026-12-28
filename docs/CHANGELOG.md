@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-28 [C-590] Every village chore now ends with a line about how it went.
+- 2026-12-28 [SIM-375] The meditation card says about how many more days of sitting the next stage needs.
+- 2026-12-28 [GFX-540] Rain, snow, falling leaves and spring petals are drawn in pixel art, with splashes where the rain lands.
+- 2026-12-28 [SIM-376] A rogue saving for their next purchase still explores and makes friends instead of only running errands.
+- 2026-12-28 [C-589] The road to Fallen Star Market: a salt caravan's lame mule, a bone reader and a stone swap.
+- 2026-12-28 [WU-828] The journal's Today page never cuts a card in half, and name plates no longer show through a dialogue's dim backdrop.
+- 2026-12-28 [WU-827] A finished chore shows a result card with what you earned; milestone banners wait until the card closes.
+- 2026-12-28 [GFX-539] Fights show a slash over the struck fighter, and breakthroughs a burst of aura (or smoke when they fail).
+- 2026-12-28 [QA-316] Fixed 'in 1 days' in sect notices and '+0 favor' after treating someone.
+- 2026-12-28 [SIM-371] Checked a demonic newcomer's first 90 days: they reach the Blood Lotus Sect and always have something to do.
 - 2026-12-28 [WU-826] Screenshot tool: a new game's first half hour is shot moment by moment; the creation screen no longer hides the cultivator's head behind the panel.
 - 2026-12-28 [WU-825] The title screen's cultivator is drawn larger, with the qi gathering around his head.
 - 2026-12-28 [GFX-538] In the winter forest the charcoal burner's stall wears a snow cap, and wandering villagers keep off ponds and place names.

@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-28 13:10
+- 10 landed since 07:10 (SIM-371, QA-316, GFX-539, WU-827, WU-828, C-589, SIM-376, GFX-540, SIM-375, C-590). Reviewer last
+  at adf562b2 (filed nothing). Claimed at run time: SIM-365, GFX-541, WU-829. SIM-367/368/370 claims expired unlanded.
+- Planner re-ran WU-826's walkthrough on 3cdb2efa and opened all 12 shots. Two real bugs -> top fixes: SIM-377 (data NPC
+  elder_gong is a mortal aged 78 > lifespan 70, dies on day 3 of every new game, killing C-583/C-585's stories; no
+  validation of NPC ages) and WU-830 (creation pre-fills 'Han Li', a reserved famous protagonist, CLAUDE.md rule 9).
+  Shots 05/06 (WU-827, SIM-375) read well. New: WU-831 (8 more walkthrough moments, spec file), WU-832 (trial card perk
+  wall -> rows), WU-833 (blank band over the opening dream), GFX-543 (FX renders, element colour, snow), C-591/C-592
+  (demonic road and first season), QA-321.
+
 ## Planner 2026-12-28 07:10
 - 6 landed since 01:10 (SIM-369, WU-823 parts 1-2, C-588, GFX-538, WU-825, WU-826). Reviewer last at f234a822 (filed
   nothing). Claimed at run time: SIM-365, SIM-367 (failed try on `claude/wip-sim367-unlanded`), SIM-371, GFX-539, QA-316.
@@ -15,16 +25,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   rogue now only does headman errands and buys qi pills: first friend never (was d36), no exploring, all seeds identical,
   quiet stretches longer -> SIM-376 (top of systems). Also C-588's bog_leech_swarm row, a bounty-sim RNG shift and a
   tie reorder in the combat table. Baseline refreshed from the check's diff (`[PLAN]` commit).
-
-## Planner 2026-12-28 01:10
-- 9 landed since 19:10 (SIM-363 part, GFX-533 part, C-587, SIM-364 part, SIM-366, GFX-536, WU-824 part 1, C-586, GFX-537
-  part). Reviewer last at 5bc26335 (filed nothing). Claimed at run time: SIM-365, SIM-367, SIM-368, WU-823 (v2 has an unlanded commit).
-- None of SIM-363/364/366 ran balance; the planner ran `tools/balance.sh` on a77d1b5f and committed the baseline (`[PLAN] baseline`).
-- New systems: SIM-369 rogue savings goal (spec), SIM-370 far lines + report goal (spec), SIM-371 demonic first 90 days
-  (spec), SIM-374 sim friend lines, SIM-372 crafter's first sale, SIM-373 demonic first year.
-- World-ui: GFX-538 (winter leftovers, spec), WU-825 (unopened screens + title cultivator, spec), GFX-539 (pack FX for
-  strikes/breakthroughs, spec: FX/ folder was unused), WU-826 (first half hour walkthrough shots), GFX-540 (weather particles).
-- Content: C-588 rogue second season (spec), C-589 market road (spec). QA: QA-319 owed checks of this round (spec).
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

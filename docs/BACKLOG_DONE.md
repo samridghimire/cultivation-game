@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-28 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-359 | systems | The grandchild train line shows when unaffordable and names the shortfall; `--trace-grandchild` in family_years. Baseline refresh of family_years -> SIM-358. |
+| WU-820 | world-ui | Family screen rendered with three generations: the list scrolls to the focused row; --family setup has a training-age grandchild and a grandson in a sect. Teach reason for a 7-year-old -> WU-822. |
+| C-583 | content | Named weiqi elder Gong Shouzhi (elder_gong) at Fallen Star Market with lines, birthday and npc_favor in the weiqi story. More stories -> C-585. |
+| WU-819 | world-ui | Parts 1-2: LabelFade.shift_inside keeps people's plates inside the screen, HUD panel rects block plates (unit tests). Parts 3-5 and renders -> WU-821. |
+| WU-818 | world-ui | 14 HUD screens opened at 1280x800: empty auction hall hides its bid column, a toddler's training list folds to one line. Help, map, mission board leftovers -> WU-822. |
+| SIM-361 | systems | An allied NPC clan's adult in the fight's region strikes once per 180 days (relations.alliance_aid), in-law first, never against their own clan or in spars; reviewer: never the ally or companion already fighting. |
+| GFX-528 | world-ui | Azure Peak Beast Ridge plate moved below the ridge art (off the arrival banner); ridge battlefield plate shifted inside the screen. Wen Qing cut at the right edge -> WU-819; azure Winter view_br, training-yard props in Winter -> GFX-532. |
+| QA-311 | systems | The rogue season sim is seeded already: identical early days are the hints player's scripted opening (sect joined on day 24 by intent); documented in the sim header. A never-joining rogue -> SIM-360. |
 | SIM-355 | systems | Household guidance names grandchildren; family_years reports the third generation (3300 days: grandchild 10/10, a grandchild trained 2/10, matched 0/10). Third generation barely used -> SIM-359. |
 | GFX-526 | world-ui | Market trodden ground reads as worn grass (cherry-picked part b); barrels, crates and a hay sack moved off the dirt strip. Marsh water plates, "Yin G..." cut by the card -> WU-819; marsh Winter racks view_bl -> GFX-531. |
 | C-582 | content | Five once-only ridge happenings with Xuan Moying (3) and Ye Zhuoran (2), kind and cold choices with npc_favor. Rumours -> C-584. |
