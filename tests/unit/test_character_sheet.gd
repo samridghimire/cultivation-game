@@ -321,3 +321,21 @@ func test_next_step_rows_goal_first_and_today_dropped() -> void:
 	assert_eq(adv.size(), 2)
 	for r in adv:
 		assert_false(r.begins_with("Today in "))
+
+
+## WU-834: Attributes (no header) sit in the left column (two per row), inside the 1280x800 screen, not in the scroll cards.
+func test_attributes_in_left_column_visible() -> void:
+	var gs := _game_state()
+	gs.start_session(CharacterFactory.create("Han Wen", gs.data, seeded_rng(81), "male"))
+	var sheet := CharacterSheet.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
+	sheet.open()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var text := CharacterSheet.attribute_text(gs.player, gs.data)
+	assert_eq(text.split("\n").size(), (gs.data.attributes.size() + 1) / 2)
+	assert_eq(sheet._attr_label.text, text)
+	assert_true(sheet._cards.find_child("card_Attributes", true, false) == null, "no Attributes card")
+	assert_true(sheet._attr_label.get_global_rect().end.y <= 800.0, "attributes inside 800 px")
+	assert_false(sheet._scroll.is_ancestor_of(sheet._attr_label))
+	sheet.queue_free()

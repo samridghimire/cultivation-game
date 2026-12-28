@@ -171,7 +171,7 @@ func test_category_tabs_filter_list_and_focus_first() -> void:
 func test_use_lines_show_buyers_and_recipes() -> void:
 	var lines := InventoryScreen.use_lines(data(), "boar_hide", "qingshi_village")
 	var text := "\n".join(lines)
-	assert_true(text.contains("They pay"), text)
+	assert_true(text.contains("Sells for"), text)
 	assert_true(text.contains("Merchant Sun (Qingshi Village)"), text)
 	assert_true(text.contains("Used in: Boar Hide Jerkin"), text)
 
@@ -239,9 +239,12 @@ func test_qi_worth_line_says_when_qi_will_not_fit() -> void:
 	assert_eq(InventoryScreen.qi_worth_line(c, data, "big_pill", "qingshi_village", {}), "None of its 7000 qi fits before your breakthrough")
 
 
-func test_price_wording_says_shops_ask() -> void:
-	var text := "\n".join(InventoryScreen.use_lines(data(), "boar_hide", "qingshi_village"))
-	assert_true(text.contains("They pay") and not text.contains("Sells for"), text)
+func test_one_money_line_per_item() -> void:
+	var hide := "\n".join(InventoryScreen.use_lines(data(), "boar_hide", "qingshi_village"))
+	assert_true(hide.contains("Sells for") and not hide.contains("each") and not hide.contains("Worth about"), hide)
+	assert_true("\n".join(InventoryScreen.use_lines(data(), "boar_hide", "qingshi_village", 3)).contains(" each at "))
+	var pill := "\n".join(InventoryScreen.use_lines(data(), "qi_gathering_pill", "qingshi_village"))
+	assert_true(pill.contains("Worth about 15") and pill.contains("no merchant buys it") and not pill.contains("Sells for"), pill)
 
 
 func test_qi_worth_line_uses_scaled_qi_in_foundation() -> void:

@@ -46,6 +46,8 @@ var _action_row: HFlowContainer
 var _gender_row: HBoxContainer
 var _equip_row: HBoxContainer
 var _gear_box: VBoxContainer
+## WU-834: the five attributes, two per row, in the left column.
+var _attr_label: Label
 var _gear_stats: Label
 var _train_children: Button
 var _family_button: Button
@@ -112,12 +114,12 @@ func _init() -> void:
 func _build_left_column() -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.custom_minimum_size = Vector2(LEFT_WIDTH, 0)
-	col.add_theme_constant_override("separation", 6)
+	col.add_theme_constant_override("separation", 4)
 	_portrait_frame = PanelContainer.new()
 	var frame := _portrait_frame
 	frame.add_theme_stylebox_override("panel", UIStyle.panel_style())
 	_portrait = TextureRect.new()
-	_portrait.custom_minimum_size = Vector2(PixelFigure.SIZE * 4)
+	_portrait.custom_minimum_size = Vector2(PixelFigure.SIZE * 3)
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	frame.add_child(_portrait)
@@ -144,6 +146,9 @@ func _build_left_column() -> VBoxContainer:
 	_root_box = VBoxContainer.new()
 	_root_box.add_theme_constant_override("separation", 3)
 	col.add_child(_root_box)
+	_attr_label = UIStyle.label("", 14, Color("dddddd"))  # WU-834: visible without scrolling
+	_attr_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(_attr_label)
 	col.add_child(UIStyle.label("Gear", 15, UIStyle.ACCENT))
 	_gear_box = VBoxContainer.new()
 	_gear_box.add_theme_constant_override("separation", 3)
@@ -153,16 +158,31 @@ func _build_left_column() -> VBoxContainer:
 	return col
 
 
+## WU-834: attributes two per row ("Name: N   Name: N").
+static func attribute_text(p: CharacterData, data: GameData) -> String:
+	var rows: PackedStringArray = []
+	var cells: PackedStringArray = []
+	for attr in data.attributes:
+		cells.append("%s %d" % [attr["name"], p.attribute(attr["id"])])
+		if cells.size() == 2:
+			rows.append("   ".join(cells))
+			cells = []
+	if not cells.is_empty():
+		rows.append("   ".join(cells))
+	return "\n".join(rows)
+
+
 ## Fills the left column from the player: portrait, name, age, realm, qi bar, root bars.
 func _rebuild_left() -> void:
 	var p := GameState.player
 	var data := GameState.data
 	var tex := PlayerLook.portrait(p, data)
-	PlayerLook.show_in(_portrait, tex, 2, 4)  # GFX-342
+	PlayerLook.show_in(_portrait, tex, 1, 3)  # GFX-342; WU-834: smaller so Attributes fit
 	# GFX-384: a pack face sits in the same scaled faceset frame as the dialogue face.
-	var box: StyleBox = PortraitBox.face_frame(2) if PortraitBox.is_face(tex) else null
+	var box: StyleBox = PortraitBox.face_frame(1) if PortraitBox.is_face(tex) else null
 	_portrait_frame.add_theme_stylebox_override("panel", box if box != null else UIStyle.panel_style())
 	_name_label.text = p.name
+	_attr_label.text = attribute_text(p, data)
 	_age_label.text = "Age %d of %d · Born %s" % [p.age_years(), Cultivation.lifespan_years(p, data), Folk.player_birthday_text(p).replace("Month ", "M").replace(", Day ", " D")]
 	var arts_years := Cultivation.arts_lifespan_years(p, data)
 	if arts_years > 0:
@@ -426,9 +446,6 @@ func _rebuild() -> void:
 	t += "[color=#%s]Sect Reputation[/color]\n" % accent
 	for line in reputation_rows(p, data):
 		t += "  %s\n" % line
-	t += "\n[color=#%s]Attributes[/color]\n" % accent
-	for attr in data.attributes:
-		t += "  %s: %d\n" % [attr["name"], p.attribute(attr["id"])]
 	var stats := Combat.stats(p, data)
 	t += "\n[color=#%s]Combat[/color]\n" % accent
 	t += "  Health %d   Attack %d   Defense %d   Speed %d   Crit %d%%\n" % [int(stats["max_hp"]), int(stats["attack"]), int(stats["defense"]), int(stats["speed"]), roundi(stats["crit"] * 100)]

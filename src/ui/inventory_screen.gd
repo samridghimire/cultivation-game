@@ -266,8 +266,6 @@ func _show_details() -> void:
 	_picture_frame.visible = _picture.texture != null
 	_description.text = String(item.get("description", ""))
 	var lines := Items.describe_effects(item.get("effects", {}), data, GameState.player)
-	if int(item.get("price", 0)) > 0:
-		lines.append("Shops ask about %d spirit stones" % int(item["price"]))
 	var equippable := _selected != "" and Equipment.is_equipment(data, _selected)
 	if _selected != "":
 		var worth := qi_worth_line(GameState.player, data, _selected, GameState.current_region, GameState.world_flags)
@@ -282,7 +280,7 @@ func _show_details() -> void:
 		if blocked != "":
 			lines.append(blocked)
 	if _selected != "" and not GameState.player.equipment.values().has(_selected):
-		lines.append_array(use_lines(data, _selected, GameState.current_region))
+		lines.append_array(use_lines(data, _selected, GameState.current_region, GameState.player.inventory.get(_selected, 1)))
 	if _selected != "":
 		lines.append_array(season_lines(data, _selected, Calendar.season_of(GameClock.total_days)))
 	if equippable:
@@ -343,18 +341,19 @@ static func wanted_by_sect_line(c: CharacterData, data: GameData, item_id: Strin
 
 
 ## WU-045: who buys the item and which recipes use it.
-static func use_lines(data: GameData, item_id: String, region_id: String) -> Array[String]:
+## WU-834: exactly one money line: what merchants pay ("each" only for a stack), else the worth.
+static func use_lines(data: GameData, item_id: String, region_id: String, count: int = 1) -> Array[String]:
 	var lines: Array[String] = []
 	var buyers := Items.buyers(data, item_id)
 	if buyers.is_empty():
 		if int(data.items.get(item_id, {}).get("price", 0)) > 0:
-			lines.append("No merchant buys this.")
+			lines.append("Worth about %d spirit stones; no merchant buys it" % int(data.items[item_id]["price"]))
 	else:
 		buyers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["region_id"] == region_id and b["region_id"] != region_id)
 		var shown: Array[String] = []
 		for b in buyers.slice(0, 2):
 			shown.append("%s (%s)" % [b["place_name"], b["region_name"]])
-		var text := "They pay %d each at %s" % [Items.sell_price(data, item_id, GameState.price_season()), " and ".join(shown)]
+		var text := "Sells for %d%s at %s" % [Items.sell_price(data, item_id, GameState.price_season()), " each" if count > 1 else "", " and ".join(shown)]
 		if buyers.size() > 2:
 			text += " and %d more" % (buyers.size() - 2)
 		lines.append(text)
