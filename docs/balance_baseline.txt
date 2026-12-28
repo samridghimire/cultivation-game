@@ -681,8 +681,8 @@ Qi Refining layer 1:
   road_deserter          rated  23% (Dangerous) real  29%
   mountain_bandit        rated 100% (Weak     ) real 100%
   iron_back_boar         rated   0% (Deadly   ) real   0%
-  fog_antler_stag        rated   0% (Deadly   ) real   1%
   quillback_porcupine    rated   0% (Deadly   ) real   0%
+  fog_antler_stag        rated   0% (Deadly   ) real   1%
   rogue_cultivator       rated   0% (Deadly   ) real   0%
   mist_python            rated   0% (Deadly   ) real   0%
 Qi Refining layer 2:
@@ -694,8 +694,8 @@ Qi Refining layer 2:
   road_deserter          rated  59% (Risky    ) real  60%
   mountain_bandit        rated 100% (Weak     ) real 100%
   iron_back_boar         rated   0% (Deadly   ) real   0%
-  fog_antler_stag        rated   4% (Deadly   ) real   9%
   quillback_porcupine    rated   2% (Deadly   ) real   1%
+  fog_antler_stag        rated   4% (Deadly   ) real   9%
   rogue_cultivator       rated   0% (Deadly   ) real   0%
   mist_python            rated   0% (Deadly   ) real   0%
 Qi Refining layer 3:
@@ -707,8 +707,8 @@ Qi Refining layer 3:
   road_deserter          rated  78% (Even     ) real  79%
   mountain_bandit        rated 100% (Weak     ) real 100%
   iron_back_boar         rated   0% (Deadly   ) real   0%
-  fog_antler_stag        rated  23% (Dangerous) real  30%
   quillback_porcupine    rated  13% (Deadly   ) real  10%
+  fog_antler_stag        rated  23% (Dangerous) real  30%
   rogue_cultivator       rated   0% (Deadly   ) real   0%
   mist_python            rated   0% (Deadly   ) real   0%
 Qi Refining layer 4:
@@ -720,8 +720,8 @@ Qi Refining layer 4:
   road_deserter          rated  95% (Weak     ) real  95%
   mountain_bandit        rated 100% (Weak     ) real 100%
   iron_back_boar         rated   0% (Deadly   ) real   1%
-  fog_antler_stag        rated  40% (Dangerous) real  48%
   quillback_porcupine    rated  26% (Dangerous) real  30%
+  fog_antler_stag        rated  40% (Dangerous) real  48%
   rogue_cultivator       rated   0% (Deadly   ) real   0%
   mist_python            rated   0% (Deadly   ) real   0%
 Qi Refining layer 5:
@@ -733,8 +733,8 @@ Qi Refining layer 5:
   road_deserter          rated 100% (Weak     ) real  99%
   mountain_bandit        rated 100% (Weak     ) real 100%
   iron_back_boar         rated   2% (Deadly   ) real   2%
-  fog_antler_stag        rated  68% (Risky    ) real  67%
   quillback_porcupine    rated  47% (Dangerous) real  41%
+  fog_antler_stag        rated  68% (Risky    ) real  67%
   rogue_cultivator       rated   0% (Deadly   ) real   0%
   mist_python            rated   0% (Deadly   ) real   0%
 Qi Refining layer 6:
@@ -746,8 +746,8 @@ Qi Refining layer 6:
   road_deserter          rated 100% (Weak     ) real 100%
   mountain_bandit        rated 100% (Weak     ) real 100%
   iron_back_boar         rated  13% (Deadly   ) real   8%
-  fog_antler_stag        rated  90% (Weak     ) real  86%
   quillback_porcupine    rated  61% (Risky    ) real  70%
+  fog_antler_stag        rated  90% (Weak     ) real  86%
   rogue_cultivator       rated   0% (Deadly   ) real   0%
   mist_python            rated   1% (Deadly   ) real   0%
 Qi Refining layer 7:
@@ -759,8 +759,8 @@ Qi Refining layer 7:
   road_deserter          rated 100% (Weak     ) real 100%
   mountain_bandit        rated 100% (Weak     ) real 100%
   iron_back_boar         rated  17% (Dangerous) real  18%
-  fog_antler_stag        rated  96% (Weak     ) real  93%
   quillback_porcupine    rated  82% (Even     ) real  81%
+  fog_antler_stag        rated  96% (Weak     ) real  93%
   rogue_cultivator       rated   0% (Deadly   ) real   0%
   mist_python            rated   3% (Deadly   ) real   2%
 Rows off by more than 15 points: 0
@@ -891,6 +891,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Qi Refini blood_outer_novice     contest blood_lotus_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare  24%  veteran on appearance 100%  TRIVIAL
   Qi Refini blood_outer_pitfighter contest blood_lotus_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare   1%  veteran on appearance 100%  TRIVIAL
   Qi Refini blood_outer_reaver     contest blood_lotus_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare  13%  veteran on appearance 100%  TRIVIAL
+  Qi Refini bog_leech_swarm        choice marsh_loose_bounty_ti forced                   entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
   Qi Refini bog_prince_toad        great roamer return withered evadable                 entry   1%  peak  97%  talisman  23%  bare   0%  veteran on appearance   8%  HARD
   Qi Refini caravan_raider         choice forest_hunted_spirit_ forced                   entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
   Qi Refini caravan_raider         choice road_caravan_guard/Gu forced                   entry 100%  peak 100%  talisman 100%  bare  72%  veteran on appearance 100%  TRIVIAL
@@ -1505,18 +1506,18 @@ Net stones per sect mission over all lives (top 12): gather_spirit_herbs 1617472
 Bounty-hunter sim: 10 seeds, 12 months, Qi Refining layer 4, iron_back_boar_bounty in misty_forest (reward 40 stones)
   seed  bounties  hunt weeks  stones  stones/month  injuries  lives spent
      1         3           5     120          10.0         0            0
-     2         2          32      80           6.7         0            0
+     2         2          46      80           6.7         0            0
      3         2          30      80           6.7         0            0
-     4         3           6     120          10.0         0            0
-     5         3           8     120          10.0         0            0
+     4         3           9     120          10.0         0            0
+     5         3           6     120          10.0         0            0
      6         3           6     120          10.0         0            0
-     7         3          16     120          10.0         0            0
+     7         3          15     120          10.0         0            0
      8         3           8     120          10.0         0            0
      9         3          13     120          10.0         0            0
-    10         2          32      80           6.7         0            0
-Hunt weeks per bounty claimed: 5.8; fights won 48, lost 22 (69% won)
-Gathering in misty_forest: 4.3 stones/week (best place). One bounty = 9.20 weeks of gather income; a week hunting earns 6.9 stones.
-Best gathering anywhere for this realm: qingshi_village at 5.3 stones/week (a bounty week earns 1.3x that).
+    10         3          19     120          10.0         1            0
+Hunt weeks per bounty claimed: 5.6; fights won 45, lost 26 (63% won)
+Gathering in misty_forest: 4.3 stones/week (best place). One bounty = 9.20 weeks of gather income; a week hunting earns 7.1 stones.
+Best gathering anywhere for this realm: qingshi_village at 5.3 stones/week (a bounty week earns 1.4x that).
 
 Bounty-hunter sim: 10 seeds, 12 months, Qi Refining layer 4, drunk_bully_bounty in qingshi_village (reward 20 stones)
   seed  bounties  hunt weeks  stones  stones/month  injuries  lives spent
@@ -2421,55 +2422,55 @@ Rogue's first season (hints player, seeds 1-10, 180 days, start qingshi_village)
 
 Rogue's first season (hints player, seeds 1-10, 120 days, start qingshi_village)
   seed  friend  style  fair win    sect which                       report
-  1         36      -        22       - -                                -   lect -
-        stones d30/d60/d90: 27 / 27 / 27; realm 1 stage 1 at d90; earned by d30/d60/d90 42 / 42 / 42
-  2         36      -        22       - -                                -   lect -
-        stones d30/d60/d90: 33 / 37 / 37; realm 1 stage 1 at d90; earned by d30/d60/d90 48 / 52 / 52
-  3         36      -        22       - -                                -   lect -
-        stones d30/d60/d90: 33 / 33 / 43; realm 1 stage 1 at d90; earned by d30/d60/d90 48 / 48 / 58
-  4         36      -        22       - -                                -   lect -
-        stones d30/d60/d90: 27 / 44 / 47; realm 1 stage 1 at d90; earned by d30/d60/d90 42 / 59 / 62
-  5         36    106        22       - -                                -   lect -
-        stones d30/d60/d90: 27 / 27 / 27; realm 1 stage 2 at d90; earned by d30/d60/d90 42 / 42 / 57
-  6         36      -        22       - -                                -   lect -
-        stones d30/d60/d90: 25 / 34 / 42; realm 1 stage 0 at d90; earned by d30/d60/d90 42 / 51 / 59
-  7         36      -        22       - -                                -   lect -
-        stones d30/d60/d90: 27 / 27 / 35; realm 1 stage 1 at d90; earned by d30/d60/d90 42 / 42 / 50
-  8         36      -        22       - -                                -   lect -
-        stones d30/d60/d90: 27 / 25 / 25; realm 1 stage 1 at d90; earned by d30/d60/d90 42 / 42 / 42
-  9         36      -        22       - -                                -   lect -
-        stones d30/d60/d90: 27 / 33 / 33; realm 1 stage 0 at d90; earned by d30/d60/d90 42 / 48 / 48
-  10        36      -        22       - -                                -   lect -
-        stones d30/d60/d90: 27 / 27 / 39; realm 1 stage 1 at d90; earned by d30/d60/d90 42 / 42 / 54
-  Medians: first friend 36 (10/10); first style 106 (1/10); first fair win 22 (10/10); sect joined never (0/10); first report never (0/10); first lecture never (0/10)
+  1          -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
+  2          -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 2 at d90; earned by d30/d60/d90 60 / 78 / 105
+  3          -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
+  4          -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
+  5          -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 3 at d90; earned by d30/d60/d90 60 / 78 / 105
+  6          -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 13; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
+  7          -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
+  8          -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 2 at d90; earned by d30/d60/d90 60 / 78 / 105
+  9          -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
+  10         -      -        23       - -                                -   lect -
+        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 2 at d90; earned by d30/d60/d90 60 / 78 / 105
+  Medians: first friend never (0/10); first style never (0/10); first fair win 23 (10/10); sect joined never (0/10); first report never (0/10); first lecture never (0/10)
   Most-shown hints the player could not act on (all seeds):
 
 ## rogue who never joins, quiet stretches (hints player, seeds 1-10, 90 days)
 
 Quiet stretches, hints policy, 10 seeds, 90 days
-  seed  1:  17 new days, longest stretch   8 days
-  seed  2:  19 new days, longest stretch  12 days
-  seed  3:  19 new days, longest stretch   7 days
-  seed  4:  18 new days, longest stretch   7 days
-  seed  5:  18 new days, longest stretch  13 days
-  seed  6:  19 new days, longest stretch  12 days
-  seed  7:  22 new days, longest stretch   9 days
-  seed  8:  20 new days, longest stretch  12 days
-  seed  9:  20 new days, longest stretch   7 days
-  seed 10:  20 new days, longest stretch   7 days
-SIM-015 sect: 0 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 0 months); realms at end: ["1.0", "1.1", "1.0", "1.0", "1.2", "1.0", "1.1", "1.1", "1.0", "1.1"]
-Stretch (days between new things): median 3, max 13; median of per-seed medians 3, of per-seed maxes 9
-New days per month (median over seeds): 10 6 3
-  longest 1: seed 5, days 63-76 (13 days), months 3-3, actions: meditate,explore,explore_fresh,forage
-  longest 2: seed 2, days 29-41 (12 days), months 1-2, actions: meditate,explore,first_gear,headman,talk,breakthrough,explore_fresh,forage
-  longest 3: seed 6, days 29-41 (12 days), months 1-2, actions: meditate,explore,first_gear,headman,talk,breakthrough,explore_fresh,forage
+  seed  1:  14 new days, longest stretch  12 days
+  seed  2:  15 new days, longest stretch   9 days
+  seed  3:  15 new days, longest stretch  12 days
+  seed  4:  14 new days, longest stretch  14 days
+  seed  5:  15 new days, longest stretch  12 days
+  seed  6:  14 new days, longest stretch  14 days
+  seed  7:  15 new days, longest stretch  12 days
+  seed  8:  15 new days, longest stretch  14 days
+  seed  9:  14 new days, longest stretch  14 days
+  seed 10:  15 new days, longest stretch  12 days
+SIM-015 sect: 0 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 0 months); realms at end: ["1.0", "1.1", "1.1", "1.0", "1.2", "1.0", "1.1", "1.1", "1.0", "1.1"]
+Stretch (days between new things): median 5, max 14; median of per-seed medians 5, of per-seed maxes 12
+New days per month (median over seeds): 9 3 2
+  longest 1: seed 4, days 46-60 (14 days), months 2-2, actions: meditate,explore,goal_buy,headman
+  longest 2: seed 6, days 50-64 (14 days), months 2-3, actions: meditate,explore,goal_buy,headman
+  longest 3: seed 8, days 50-64 (14 days), months 2-3, actions: meditate,explore,goal_buy,headman
 
-Hints player: 120 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "first_gear": 10, "headman": 31, "talk": 10, "forage": 6, "fish": 3, "cook": 1, "manual": 1, "meditate_goal": 2, "explore_fresh": 56 }
+Hints player: 120 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "headman": 68, "talk": 10, "forage": 10, "fish": 1, "cook": 1, "manual": 1, "goal_buy": 29 }
   unactionable injury rows (all 'Treat your injuries' lines): 0
-  acted x51: Explore Village Outskirts: stories you haven't met yet.
-  acted x21: Headman Zhou has work today: Run errands around the village for Headma
-  acted x10: Buy a Wooden Practice Sword at Village Smithy (N stones): it adds N at
+  acted x58: Headman Zhou has work today: Run errands around the village for Headma
+  acted x29: (goal) Qi Gathering Pill
   acted x10: Goal: Learn your first technique
+  acted x10: Goal: Pick something by the path (herbs grow along the Qingshi roads)
   acted x10: Headman Zhou has work today: Carry water and firewood for the Temple o
 
 

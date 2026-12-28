@@ -6,6 +6,12 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-28 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-355 | systems | Household guidance names grandchildren; family_years reports the third generation (3300 days: grandchild 10/10, a grandchild trained 2/10, matched 0/10). Third generation barely used -> SIM-359. |
+| GFX-526 | world-ui | Market trodden ground reads as worn grass (cherry-picked part b); barrels, crates and a hay sack moved off the dirt strip. Marsh water plates, "Yin G..." cut by the card -> WU-819; marsh Winter racks view_bl -> GFX-531. |
+| C-582 | content | Five once-only ridge happenings with Xuan Moying (3) and Ye Zhuoran (2), kind and cold choices with npc_favor. Rumours -> C-584. |
+| GFX-529 | world-ui | Market Winter: Envoy Hall plate off its roof; Misty Forest Shimmering Rift plate moved to the bank. Hua Qingyi under the banner, family plate on the pond -> WU-819; Zhuge Shu is a generated name (dropped); Spring misty view_c -> GFX-530. |
+| WU-817 | world-ui | Allied clan pair and gift lines sit under each clan's row; GroundCache.flush() on window close, quit to menu and main-menu Quit. Family/clan screens not rendered -> WU-820. |
+| SIM-357 | systems | Sects.check_send_child/send_child take people: send a grandchild to a sect; sect hint, coming-of-age note, letters, recall and Family-screen buttons cover grandchildren. |
 | SIM-356 | systems | Optional per-clan `gift_items`/`gift_phrase` in data/clans.json (NpcClans.allied_gifts, shared pool fallback), validated. Lists to polish -> C-581. |
 | GFX-523 | world-ui | Misty Forest Autumn views rendered (tl/tr/bl/br/c, tr not opened); Charcoal Burner's Stall plate moved off the rift beam. view_tr, Shimmering Rift plate over the river -> GFX-529. |
 | WU-816 | world-ui | Cold-run abort found: ground bakes on worker threads still running at quit; capture scripts call GroundCache.flush(); cold runs exit 0. The game's own quit -> WU-817. |

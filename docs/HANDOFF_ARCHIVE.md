@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-27 19:10
+- 9 landed since 13:10 (GFX-532, SIM-358, GFX-535 part, WU-821 parts 3-4, C-585, SIM-362, QA-307, WU-822, GFX-534).
+  Reviewer last at df620b3f (filed nothing). Claimed at run time: GFX-533 (17:50), SIM-363 (18:05).
+- SIM-362: first 90 days already <= 10-day stretches; the longest is the silent 10-day road to the sect (road chance caps
+  at 0.4). New: SIM-366 (first long trip guarantees a road happening, spec) + C-587 (three Azure road happenings, spec).
+- QA-307 follow-ups -> SIM-367 (crafters meet 0-1 of 8 craft happenings a year) and SIM-368 (unactionable card rows).
+- World-ui: WU-823 (stray plates: Qingshi 'Hea..' root cause via a label dump, Yin Gathering, forest son), GFX-536 (title
+  foreground in pack art), WU-824 (custom map tooltip + unopened screens), GFX-537 (ridge/forest Winter plates).
+- SIM-358 follow-up (a grandchild never matched in 3300 days) not filed: late game, low priority. No render, no balance run.
+
 ## Planner 2026-12-27 13:10
 - 12 landed since 07:10 (GFX-531, SIM-360, C-581, GFX-530, SIM-343, QA-310 part, SIM-359, WU-820, C-583, WU-819 parts
   1-2, WU-818, SIM-361). Reviewer last at 57946bb6 (filed nothing). Claimed at run time: SIM-362 (10:21), GFX-532 (12:35).

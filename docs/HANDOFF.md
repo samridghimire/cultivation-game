@@ -3,6 +3,19 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-28 07:10
+- 6 landed since 01:10 (SIM-369, WU-823 parts 1-2, C-588, GFX-538, WU-825, WU-826). Reviewer last at f234a822 (filed
+  nothing). Claimed at run time: SIM-365, SIM-367 (failed try on `claude/wip-sim367-unlanded`), SIM-371, GFX-539, QA-316.
+- WU-826's walkthrough (tests/sim/screenshot_walkthrough.gd, 12 shots of a new game) is the best first-hour check we have:
+  its flaws became WU-827 (chore result card + banner + meditation gains, spec), WU-828 (journal order, Azure arrival,
+  dream plates, spec), GFX-541 (breakthrough window in pack art), SIM-375 (meditation 'days left' line, spec), C-590
+  (result lines for 11 chores). GFX-542 puts the HUD cards in the pack's unused Ui/Theme Wood frame (after GFX-541).
+- WU-829: forest daughter's plate (WU-823 part 3). QA-320: SIM-369 rogue trace, C-588 reach, GFX-538/WU-825 renders.
+- `tools/balance.sh --check` on dcb32a1b: SIM-369 lifted the stay-rogue d90 earnings to 105 (target 90) but the hints
+  rogue now only does headman errands and buys qi pills: first friend never (was d36), no exploring, all seeds identical,
+  quiet stretches longer -> SIM-376 (top of systems). Also C-588's bog_leech_swarm row, a bounty-sim RNG shift and a
+  tie reorder in the combat table. Baseline refreshed from the check's diff (`[PLAN]` commit).
+
 ## Planner 2026-12-28 01:10
 - 9 landed since 19:10 (SIM-363 part, GFX-533 part, C-587, SIM-364 part, SIM-366, GFX-536, WU-824 part 1, C-586, GFX-537
   part). Reviewer last at 5bc26335 (filed nothing). Claimed at run time: SIM-365, SIM-367, SIM-368, WU-823 (v2 has an unlanded commit).
@@ -12,16 +25,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - World-ui: GFX-538 (winter leftovers, spec), WU-825 (unopened screens + title cultivator, spec), GFX-539 (pack FX for
   strikes/breakthroughs, spec: FX/ folder was unused), WU-826 (first half hour walkthrough shots), GFX-540 (weather particles).
 - Content: C-588 rogue second season (spec), C-589 market road (spec). QA: QA-319 owed checks of this round (spec).
-
-## Planner 2026-12-27 19:10
-- 9 landed since 13:10 (GFX-532, SIM-358, GFX-535 part, WU-821 parts 3-4, C-585, SIM-362, QA-307, WU-822, GFX-534).
-  Reviewer last at df620b3f (filed nothing). Claimed at run time: GFX-533 (17:50), SIM-363 (18:05).
-- SIM-362: first 90 days already <= 10-day stretches; the longest is the silent 10-day road to the sect (road chance caps
-  at 0.4). New: SIM-366 (first long trip guarantees a road happening, spec) + C-587 (three Azure road happenings, spec).
-- QA-307 follow-ups -> SIM-367 (crafters meet 0-1 of 8 craft happenings a year) and SIM-368 (unactionable card rows).
-- World-ui: WU-823 (stray plates: Qingshi 'Hea..' root cause via a label dump, Yin Gathering, forest son), GFX-536 (title
-  foreground in pack art), WU-824 (custom map tooltip + unopened screens), GFX-537 (ridge/forest Winter plates).
-- SIM-358 follow-up (a grandchild never matched in 3300 days) not filed: late game, low priority. No render, no balance run.
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

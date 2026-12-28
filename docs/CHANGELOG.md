@@ -2,6 +2,12 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-28 [WU-826] Screenshot tool: a new game's first half hour is shot moment by moment; the creation screen no longer hides the cultivator's head behind the panel.
+- 2026-12-28 [WU-825] The title screen's cultivator is drawn larger, with the qi gathering around his head.
+- 2026-12-28 [GFX-538] In the winter forest the charcoal burner's stall wears a snow cap, and wandering villagers keep off ponds and place names.
+- 2026-12-28 [C-588] A rogue's second season: an escort run, a leech-swarm bounty tip and an apothecary's herb contract for stronger newcomers.
+- 2026-12-28 [WU-823] Place names keep clear of the HUD cards and the screen edge, so the marsh's Yin Gathering reads whole.
+- 2026-12-28 [SIM-369] A rogue is told what to save for next (gear, a qi pill, a manual) and when they can afford it.
 - 2026-12-28 [GFX-537] On the snowy ridge, Cairn Keeper Dun no longer stands behind a fir, so his name is readable.
 - 2026-12-27 [C-586] A rogue's first season: a charcoal burner, a herb buyer and Hunter Ma offer a newcomer paid work.
 - 2026-12-27 [WU-824] The map shows a place's details in a small panel beside the place, which also follows gamepad focus.
@@ -938,4 +944,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-12-01 [GUIDE-327] A crafter who knows no recipe of their rank is told where to buy or learn one.
 - 2026-12-01 [GFX-295] Winter snow banks along roads look natural and snow patches vary in size.
 - 2026-12-01 [GFX-294] Breath clouds in the winter air, warmer windows and chimney smoke in the cold seasons.
-Entries before 2026-11-27 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-12-01 are in docs/CHANGELOG_ARCHIVE.md.
