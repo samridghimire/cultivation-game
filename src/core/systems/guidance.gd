@@ -12863,7 +12863,7 @@ static func _sect_entries(out: Array[Dictionary], c: CharacterData, data: GameDa
 	var duty := Sects.monthly_duty(c, data)
 	if duty > 0:
 		var days_left := Calendar.DAYS_PER_MONTH - c.age_days % Calendar.DAYS_PER_MONTH
-		_add(out, "Sect", "Monthly duty: %d / %d contribution, %d days left this month." % [Sects.duty_progress(c), duty, days_left], "warning" if Sects.duty_reminder(c, data) != "" and days_left <= 7 else "normal")
+		_add(out, "Sect", "Monthly duty: %d / %d contribution, %d %s left this month." % [Sects.duty_progress(c), duty, days_left, "day" if days_left == 1 else "days"], "warning" if Sects.duty_reminder(c, data) != "" and days_left <= 7 else "normal")
 	var call_left := SectFactions.call_days_left(flags, String(c.sect.get("id", "")), today)
 	if call_left >= 0:
 		_add(out, "Sect", "The sect's call: %d days left" % call_left, "warning" if call_left <= 7 else "normal")

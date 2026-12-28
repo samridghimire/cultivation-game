@@ -727,7 +727,7 @@ static func duty_reminder(c: CharacterData, data: GameData) -> String:
 	var duty := monthly_duty(c, data)
 	if duty <= 0 or duty_progress(c) >= duty or bool(c.sect.get("duty_grace", false)):
 		return ""
-	return "Your sect duty is %d / %d contribution with %d days left this month." % [duty_progress(c), duty, duty_days_left(c)]
+	return "Your sect duty is %d / %d contribution with %d %s left this month." % [duty_progress(c), duty, duty_days_left(c), "day" if duty_days_left(c) == 1 else "days"]
 
 
 ## The monthly stipend of `c`'s rank: {spirit_stones, items} ({} if none).

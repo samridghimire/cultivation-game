@@ -56,6 +56,7 @@ var fishing_weather: Dictionary = {}  # FISH-001: regions.json "fishing_weather"
 var herb_lore: Dictionary = {}  # GATHER-001: regions.json "herb_lore" (HerbLore); {} = none
 var weather_effects: Dictionary = {}  # WEATHER-002: regions.json "weather_effects"
 ## ENC-014: encounters.json `figure` values (what the encounter strip draws).
+const NAMED_NPC_MIN_YEARS_LEFT := 15  # SIM-377: a named person starts with at least this many years of lifespan left
 const ENCOUNTER_FIGURES: Array = ["none", "beast", "robed", "villager", "child", "elder", "spirit", "treasure", "corpse"]
 ## GFX-106: valid items.json `icon` values (ItemIcon must have a glyph and body colour for each; a unit test checks).
 const ITEM_ICON_KINDS: PackedStringArray = ["pill", "herb", "ore", "beast_material", "spirit_stone", "weapon", "armor", "accessory", "talisman", "manual", "scroll", "fish", "pouch", "food", "drink", "lantern", "incense", "charm", "kite", "thread", "trophy", "meat", "grain"]
@@ -178,6 +179,21 @@ static func load_from_dir(dir: String = DEFAULT_DIR) -> GameData:
 static func plain_name(display_name: String) -> String:
 	var cut := display_name.rfind(" (")
 	return display_name.left(cut) if cut > 0 and display_name.ends_with(")") else display_name
+
+
+## SIM-377: error text when a data NPC would start with fewer than NAMED_NPC_MIN_YEARS_LEFT years left
+## (lifespan as Cultivation.lifespan_years: realm lifespan + constitution - 10). "" when fine or no age.
+func npc_lifespan_error(npc: Dictionary) -> String:
+	if not npc.has("age_years"):
+		return ""
+	var idx := realm_index_of(String(npc.get("realm", "mortal")))
+	if idx < 0:
+		return ""
+	var con := int((npc.get("attributes", {}) as Dictionary).get("constitution", 10))
+	var left: int = realms[idx].lifespan_years + con - 10 - int(npc["age_years"])
+	if left < NAMED_NPC_MIN_YEARS_LEFT:
+		return "NPC '%s' aged %d has only %d years of lifespan left (need %d; lower age_years)" % [npc.get("id", "?"), int(npc["age_years"]), left, NAMED_NPC_MIN_YEARS_LEFT]
+	return ""
 
 
 func realm_index_of(realm_id: String) -> int:
@@ -916,6 +932,9 @@ func _validate_world() -> void:
 			load_errors.append("NPC '%s' is in unknown region '%s'" % [npc["id"], npc.get("region", "")])
 		if realm_index_of(npc.get("realm", "mortal")) < 0:
 			load_errors.append("NPC '%s' has unknown realm '%s'" % [npc["id"], npc.get("realm", "")])
+		var life_err := npc_lifespan_error(npc)
+		if life_err != "":
+			load_errors.append(life_err)
 		load_errors.append_array(Folk.validate_spots(npc, self))
 		if npc.has("activity") and not PlaceLooks.ACTIVITIES.has(String(npc["activity"])):
 			load_errors.append("NPC '%s' has unknown activity '%s' (use %s)" % [npc["id"], npc["activity"], ", ".join(PlaceLooks.ACTIVITIES)])
