@@ -366,6 +366,15 @@ static func _paint_rock_and_figure(img: Image, with_figure: bool = true) -> void
 	img.set_pixel(fx, top + 12, ROBE_FOLD)  # knot of the crossed legs
 
 
+## WU-825: the pack's cultivator is drawn at this integer multiple of the canvas scale so he reads as the subject next to the 32 px pines.
+const SPRITE_SCALE := 2
+
+
+## Top-left (canvas pixels) of the cultivator sprite, seated on the rock.
+static func sprite_origin(sz: Vector2) -> Vector2:
+	return Vector2(FIGURE_X - int(sz.x) * SPRITE_SCALE / 2, ROCK_GROUND - 6 - int(sz.y) * SPRITE_SCALE)
+
+
 ## Positions (canvas pixels) of the rising qi motes after `time` seconds; fixed ones when `frozen`.
 static func mote_positions(time: float, frozen: bool = false) -> Array[Vector2]:
 	var out: Array[Vector2] = []
@@ -408,16 +417,19 @@ func _draw() -> void:
 	_draw_foreground(origin, s, false)
 	if _sprite != null:
 		var sz := _sprite.get_size()
-		var at := Vector2(FIGURE_X - int(sz.x) / 2, ROCK_GROUND - 6 - int(sz.y))
-		draw_texture_rect(_sprite, Rect2(origin + at * s, sz * s), false)
+		var at := sprite_origin(sz)
+		draw_texture_rect(_sprite, Rect2(origin + at * s, sz * SPRITE_SCALE * s), false)
 	_draw_foreground(origin, s, true)
 	# Qi motes rising from the cultivator.
 	var frozen := reduced_motion()
 	var motes := mote_positions(_time, frozen)
+	var lift := 0.0
+	if _sprite != null:
+		lift = float(figure_top()) - sprite_origin(_sprite.get_size()).y
 	for i in motes.size():
 		var t := 0.4 if frozen else fposmod(_time / 3.0 + float(i) / MOTE_COUNT, 1.0)
 		var a := clampf(1.0 - t, 0.0, 1.0) * 0.9
-		draw_rect(Rect2(origin + motes[i].floor() * s, Vector2(s, s)), Color(MOTE_COLOR, a))
+		draw_rect(Rect2(origin + (motes[i] - Vector2(0, lift)).floor() * s, Vector2(s, s)), Color(MOTE_COLOR, a))
 
 
 ## Pack-art ground and trees in the lower third: grass strip and rock behind the cultivator, pines in front.

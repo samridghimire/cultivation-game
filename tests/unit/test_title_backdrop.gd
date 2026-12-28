@@ -191,3 +191,12 @@ func test_title_builds_with_and_without_foreground() -> void:
 	assert_false(node._foreground.is_empty(), "foreground loaded")
 	assert_true(node._image != null, "built with sprites")
 	node.free()
+
+
+## WU-825: the pack cultivator is drawn one integer scale larger, stays right of the menu column and clear of the canvas edge.
+func test_cultivator_sprite_is_enlarged_and_clear_of_menu() -> void:
+	var sz := Vector2(16, 16)
+	assert_true(TitleBackdrop.SPRITE_SCALE >= 2, "scaled up")
+	var at := TitleBackdrop.sprite_origin(sz)
+	assert_true(at.x >= TitleBackdrop.MENU_COLUMN_X, "clear of the menu column: %s" % str(at))
+	assert_true(at.y >= 0.0 and at.y + sz.y * TitleBackdrop.SPRITE_SCALE <= TitleBackdrop.ROCK_GROUND, "sits on the rock")

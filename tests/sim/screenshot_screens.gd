@@ -4260,7 +4260,15 @@ func _modal(label: String, field: String, args: Array = []) -> void:
 	# PERF-018: Settings/Help/Load are built on first use, so go through the HUD's lazy accessors
 	var lazy := {"_settings": "_settings_screen", "_help": "_help_screen", "_load_screen": "_load_screen_node"}
 	var s: Control = hud.call(lazy[field]) if lazy.has(field) else hud.get(field)
-	shots.append({"name": label, "open": Callable(s, "open").bindv(args), "close": s.close})
+	var opener := Callable(s, "open").bindv(args)
+	if field == "_settings" or field == "_help":
+		# WU-825: like the real flow (HUD._open_settings), the pause menu hides while Settings/Help are up.
+		opener = func() -> void:
+			var pm: Variant = hud.get("_pause_menu_n")
+			if pm != null:
+				(pm as Control).visible = false
+			s.open()
+	shots.append({"name": label, "open": opener, "close": s.close})
 
 
 func _build_shots(gs: Node) -> void:
