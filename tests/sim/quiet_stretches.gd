@@ -547,9 +547,12 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 	if FirstHour.hints_policy and not FirstHour.sect_log.is_empty():
 		var ms := 0
 		var sk := 0
+		var joined_days: Array[int] = []
 		for e: Dictionary in FirstHour.sect_log:
 			ms += int(e.get("months", 0))
 			sk += int(e.get("skipped", 0))
+			joined_days.append(int(e.get("joined", -1)))
+		print("SIM-371 sect joined (first month end it was a member, -1 = never): %s" % str(joined_days))
 		print("SIM-015 sect: %d sect months over %d seeds, %d stipends skipped for missed duty (duty met %d months); realms at end: %s" % [ms, seeds, sk, ms - sk, str(realms)])
 	elif FirstHour.hints_policy:
 		print("SIM-015 realms at end: %s" % str(realms))
