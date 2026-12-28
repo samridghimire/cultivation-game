@@ -1407,6 +1407,10 @@ func _build_generated_npcs() -> void:
 		var split := FamilyHome.split_spots(spots, family.size(), _vec(_region["family_home"].get("pos", [0, 0])))
 		spots = split[1]
 		spots.append_array(split[0])
+		# WU-829: the family's plates need a plate's reach (PLATE_POND_NEAR) of dry ground around a pond
+		var dry := Npcs.off_water(spots.slice(spots.size() - family.size()), water_rects(), PLATE_POND_NEAR)
+		for fi in family.size():
+			spots[spots.size() - family.size() + fi] = dry[fi]
 		people.append_array(family)
 	var neighbours: Array[CharacterData] = []
 	for c in people:

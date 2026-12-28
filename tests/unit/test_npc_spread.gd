@@ -197,3 +197,13 @@ func test_off_water_moves_pond_spots() -> void:
 	var out := Npcs.off_water(spots, ponds)
 	assert_eq(out[1], Vector2(400, 400))
 	assert_true(out[0].y > 160.0 and out[0].x == 140.0, "moved below the pond")
+
+
+## WU-829: a wider margin moves a spot that only sits near the pond to 60 px clear of it.
+func test_off_water_margin_keeps_a_plate_reach_clear() -> void:
+	var ponds: Array[Rect2] = [Rect2(100, 100, 80, 60)]
+	var spots: Array[Vector2] = [Vector2(140, 170), Vector2(400, 400)]
+	assert_eq(Npcs.off_water(spots, ponds)[0], Vector2(140, 170), "default margin leaves a spot 10 px off the pond")
+	var out := Npcs.off_water(spots, ponds, 60.0)
+	assert_false(ponds[0].grow(59.0).has_point(out[0]), "60 px clear of the pond")
+	assert_eq(out[1], Vector2(400, 400))

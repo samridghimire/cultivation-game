@@ -738,13 +738,14 @@ static func _arrival_ok(pos: Vector2, points: Array[Vector2]) -> bool:
 
 ## GFX-530: a stand spot inside a pond (the family's spots nearest the Family Home) moves to just below the
 ## pond's bottom edge, so nobody stands (and no name plate sits) on the water. `ponds` are world rects.
-static func off_water(stands: Array[Vector2], ponds: Array[Rect2]) -> Array[Vector2]:
+## WU-829: `margin` widens the zone (family members keep a plate's reach clear of the pond).
+static func off_water(stands: Array[Vector2], ponds: Array[Rect2], margin: float = 6.0) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for p: Vector2 in stands:
 		var q := p
 		for r: Rect2 in ponds:
-			if r.grow(6.0).has_point(q):
-				q = Vector2(q.x, r.end.y + 28.0)
+			if r.grow(margin).has_point(q):
+				q = Vector2(q.x, r.end.y + maxf(28.0, margin + 4.0))
 		out.append(q)
 	return out
 
