@@ -11029,12 +11029,12 @@ func test_rogue_saving_and_afford_lines() -> void:
 	var c := _fresh()
 	c.inventory["spirit_stone"] = Guidance.ROGUE_EARN_STONES
 	var goal := Guidance.rogue_savings_goal(c, d, "qingshi_village")
-	if goal.is_empty():
-		return
+	assert_false(goal.is_empty(), "Qingshi's merchants sell a first weapon or armor")
 	var price := int(goal["price"])
 	if price > Guidance.ROGUE_EARN_STONES:
 		var line := Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", 10)
-		assert_true(line.begins_with("Saving for %s (%d stones" % [goal["name"], price]) or line == "", line)
+		assert_true(line.begins_with("Saving for %s (%d stones" % [goal["name"], price]) or line.begins_with("Headman Zhou has work today: ") or line == "", line)
+		assert_false(line.contains("): Headman Zhou"), "the headman line is never wrapped: " + line)
 		assert_true(Guidance.rogue_should_earn(c, d, "qingshi_village"))
 	c.inventory["spirit_stone"] = maxi(price, Guidance.ROGUE_EARN_STONES)
 	var flags: Dictionary = {}

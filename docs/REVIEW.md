@@ -3,27 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 5bc26335
+Last reviewed commit: f234a822
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-26 (reviewer, 4th run): reviewed 42fa36e4..3bddba24 (SIM-350, C-576, GFX-524, SIM-351, GFX-525, C-575,
-  WU-814, C-577, SIM-341, SIM-353, WU-815, SIM-354; [PLAN]/[REVIEW] skipped). Main green (6338 passed with the fixes). No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (C-576's Village6 sheet and GFX-525's code-drawn props); no SAVE_VERSION change (SIM-351
-  clan_gift_day_/clan_gift_last_, SIM-353 child_hint_day_<id>_<kind> live in world_flags).
-  - Checked: SIM-350's gift needs rank >= min_rank or Foundation+, items/sects validated, GameState pays what the letter
-    says. SIM-351 stamps on first sight and pays once per calendar year, skips extinct clans, validated. SIM-353's old
-    per-child stamp only counts for that child's first pick; nothing else reads child_hint_key. SIM-354's deed_givers
-    may list a dead Tian, but his deeds carry blocked_by_flag villager_dead, so no rows. SIM-341's DESIGN.md line is
-    an addition under the existing SIM-277 open question. C-575/C-577 npc_favor ids go through the SIM-338 validator.
-  - Fixed: SIM-354 buried deed victims in start_session right after world_flags = {} (a no-op) and never in
-    load_save_dict, so a pre-C-576 save with villager_dead got a living Tian on load (the test passed only because the
-    save dict already held him dead). The call now runs in load_save_dict after ensure_all; the test loads a save
-    without Tian. WU-815's marriage line only looked at the player's descendants, so a clan allied through the
-    player's own marriage (the first alliance case) showed no pair; marriage_bond_line takes the player, with a test.
-    Fixed gift_line's doc (it returns "" when no amount was stored).
-  - Notes (not filed): SIM-353/SIM-341 change hint policy; SIM-353 did not run balance (Follow-up). Renders (GFX-524/525,
-    WU-814 family_screen.png not rendered) not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-27 (reviewer): reviewed 3bddba24..cd851015 (GFX-527, C-578, C-579, SIM-352, WU-816, GFX-523, SIM-356,
   SIM-357, WU-817; [PLAN]/[REVIEW] skipped). Main green (6347 passed with the fixes). No BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION
   change.
@@ -86,4 +68,20 @@ Last reviewed commit: 5bc26335
     stay-rogue and sect-year sections; for the planner's next baseline refresh. SIM-363 met the d90 floor but not the
     median (57 vs 90); SIM-364 met 2/10 seeds, not 8/10 (both "partly" in their subjects). SIM-366 skipped its
     quiet_stretches before/after. Renders (GFX-533/534/536, WU-822) not re-viewed by me.
+  - Filed: nothing.
+
+- 2026-12-28 (reviewer): reviewed 5bc26335..f234a822 (WU-824, C-586, GFX-537, SIM-369, WU-823 x2, C-588; WU-824 landed
+  after the last review's range but before its push; [PLAN]/[REVIEW] skipped). Main green with the fixes. No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change (SIM-369's rogue_goal_day_<item>
+  lives in world_flags).
+  - Checked: C-586/C-588 happenings are rogue_only, Qi Refining, once-only (every choice sets its blocked_by_flag);
+    herb-costing choices are disabled when unpaid. WU-824's tip panel is freed with the canvas on rebuild, hidden for
+    places without a tip, gamepad focus shows it. WU-823's plate shifts reset each spread pass.
+  - Fixed: SIM-369 wrapped the headman row too ("Saving for X (...): Headman Zhou has work today: ..."), which read
+    badly and made the hints sim's `Saving for` branch skip the headman deed (_act_on_hint only matches the bare line);
+    only "Short on stones" rows are wrapped now. SIM-369's test returned early when no goal was found; it now asserts
+    Qingshi has one and that the headman line is never wrapped. WU-823's _keep_place_plates_whole ran after the
+    blocker loop, so people dodged the place plates' pre-shift rects; it now runs before the loop.
+  - Notes (not filed): SIM-369 did not run tools/balance.sh or the rogue_season trace (its Follow-up). WU-823 part 3
+    (misty_forest daughter's plate over the pond) is still open per its follow-up. Renders not re-viewed by me.
   - Filed: nothing.

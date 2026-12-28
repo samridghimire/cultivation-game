@@ -4588,8 +4588,8 @@ static func rogue_earning_hint(c: CharacterData, data: GameData, flags: Dictiona
 	if stones >= maxi(ROGUE_EARN_STONES, int(goal.get("price", 0))):
 		return ""
 	var earn := _rogue_earning_row(c, data, flags, region_id, today)
-	if earn == "" or stones < ROGUE_EARN_STONES or goal.is_empty():
-		return earn
+	if earn == "" or stones < ROGUE_EARN_STONES or goal.is_empty() or not earn.begins_with("Short on stones: "):
+		return earn  # the headman line stays whole (the sim and the player follow it as is)
 	var tail := earn.trim_prefix("Short on stones: ")
 	return "Saving for %s (%d stones at %s, you have %d): %s" % [goal["name"], goal["price"], goal["where"], stones, tail]
 

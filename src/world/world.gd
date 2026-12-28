@@ -1741,6 +1741,7 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 	var blockers: Array[Rect2] = []
 	var folk: Array = []
 	var ponds_early := water_rects()
+	_keep_place_plates_whole(nodes, view)  # WU-823: before the loop, so people dodge the shifted place plates
 	for n: Interactable in nodes:
 		if n.visible and n.is_stall() and not n.is_person() and not n.label_drawn():
 			blockers.append(LabelFade.stall_rect(n.position, n.size))  # WU-803: a stall's art blocks even when its own plate is hidden
@@ -1757,7 +1758,6 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 				blockers.append(LabelFade.building_rect(n.position, n.size))  # WU-804: roof and walls too
 			if n.is_stall():  # GFX-499: a stall's awning and counter art is a blocker too, not only its plate
 				blockers.append(LabelFade.stall_rect(n.position, n.size))
-	_keep_place_plates_whole(nodes, view)
 	blockers.append_array(house_art_rects())
 	blockers.append_array(prop_rects())  # GFX-517
 	blockers.append_array(tree_crown_rects())  # GFX-514: people and beasts keep their plates off tree crowns
