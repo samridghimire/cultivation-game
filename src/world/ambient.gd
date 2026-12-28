@@ -33,6 +33,9 @@ const SOFT_TEX_SIZE := 32
 ## Fraction of a fog sheet's width over which its alpha fades out at each side.
 const FOG_EDGE := 0.25
 
+## GFX-540: the pack's particle sheets per preset (data/sprites.json). A missing sprite keeps the code-drawn square.
+const PACK_SPRITES := {"petals": "fx_leaf_pink", "leaves": "fx_leaf", "snow": "fx_snow"}
+
 static var _soft_tex: ImageTexture
 static var _fog_tex: Dictionary = {}
 
@@ -100,11 +103,44 @@ static func make_rain(area: Vector2) -> CPUParticles2D:
 	p.scale_amount_min = 1.0
 	p.scale_amount_max = 1.0
 	p.color = RAIN["color"]
-	var img := Image.create(2, 8, false, Image.FORMAT_RGBA8)
-	img.fill(Color.WHITE)
-	p.texture = ImageTexture.create_from_image(img)
-	p.particle_flag_align_y = true
+	if not _use_pack(p, "fx_rain", true):
+		var img := Image.create(2, 8, false, Image.FORMAT_RGBA8)
+		img.fill(Color.WHITE)
+		p.texture = ImageTexture.create_from_image(img)
+		p.particle_flag_align_y = true
 	return p
+
+
+## GFX-540: draw the particles from the pack sheet `key` (its frames picked at random per particle, at scale 1 so the
+## pixels stay crisp), untinted. `flip` mirrors the sheet (the pack's rain leans one way, the wind the other).
+## False, with `p` untouched, when the sprite is missing.
+static func _use_pack(p: CPUParticles2D, key: String, flip: bool = false) -> bool:
+	var tex := Sprites.texture(key)
+	if tex == null:
+		return false
+	if flip:
+		var img := tex.get_image()
+		if img == null:
+			return false
+		img.flip_x()
+		# flipping the whole strip also reverses the frame order; harmless, frames are picked at random
+		tex = ImageTexture.create_from_image(img)
+	p.texture = tex
+	var mat := CanvasItemMaterial.new()
+	mat.particles_animation = true
+	mat.particles_anim_h_frames = Sprites.frame_count(key)
+	mat.particles_anim_v_frames = 1
+	mat.particles_anim_loop = false
+	p.material = mat
+	p.anim_speed_min = 0.0
+	p.anim_speed_max = 0.0
+	p.anim_offset_min = 0.0
+	p.anim_offset_max = 1.0
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 1.0
+	p.color = Color(1, 1, 1, p.color.a)
+	p.particle_flag_align_y = false
+	return true
 
 
 ## True on days that leave the ground wet (rain and storm).
@@ -191,5 +227,7 @@ static func make_emitter(kind: String, area: Vector2, strength: float = 1.0) -> 
 		# The 32 px texture is the particle: scale 1.0 = 32 px, so size / 32.
 		p.scale_amount_min = float(preset["size"]) * 0.6 / SOFT_TEX_SIZE
 		p.scale_amount_max = float(preset["size"]) / SOFT_TEX_SIZE
+	if PACK_SPRITES.has(kind):
+		_use_pack(p, String(PACK_SPRITES[kind]))
 	p.z_index = 50
 	return p

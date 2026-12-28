@@ -139,6 +139,10 @@ func _draw() -> void:
 	for r in _ripples:
 		var pd: Dictionary = _puddles[int(r["i"])]
 		var k := float(r["t"]) / RIPPLE_LIFE
+		var splash := Sprites.frame("fx_rain_floor", clampi(int(k * float(Sprites.frame_count("fx_rain_floor"))), 0, Sprites.frame_count("fx_rain_floor") - 1))
+		if splash != null:  # GFX-540: the pack's splash frames (8x8) instead of a ring
+			draw_texture(splash, (pd["pos"] as Vector2).round() - splash.get_size() / 2.0, Color(1, 1, 1, 1.0 - 0.4 * k))
+			continue
 		var pts := _oval_points(pd["pos"], float(pd["rx"]) * (0.3 + 0.6 * k), float(pd["ry"]) * (0.3 + 0.6 * k))
 		pts.append(pts[0])
 		draw_polyline(pts, Color(0.92, 0.97, 1.0, 0.7 * (1.0 - k)), 1.0)

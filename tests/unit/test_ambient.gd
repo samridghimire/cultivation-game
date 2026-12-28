@@ -70,8 +70,8 @@ func test_weather_plan_maps_kind_to_preset() -> void:
 func test_rain_and_fog_nodes_build() -> void:
 	var rain := Ambient.make_rain(Vector2(1600, 1000))
 	assert_true(rain.amount <= 450)
-	assert_eq(rain.texture.get_size(), Vector2(2, 8))
-	assert_eq(rain.color, Color("c8d8f0", 0.7))
+	assert_eq(rain.texture.get_size(), Vector2(24, 8))  # GFX-540: the pack sheet (3 frames of 8x8)
+	assert_eq(rain.color, Color(1, 1, 1, 0.7))  # untinted pack art, alpha kept
 	rain.free()
 	var fog := Ambient.make_fog(Vector2(1600, 1000), false)
 	assert_eq(fog.get_child_count(), Ambient.FOG_SHEETS)
@@ -116,7 +116,7 @@ func test_mist_uses_soft_texture_and_strength_scales_alpha() -> void:
 	assert_true(full.texture == Ambient.soft_texture())
 	assert_true(absf(half.color.a - full.color.a * 0.5) < 0.001)
 	var petals := Ambient.make_emitter("petals", Vector2(1600, 1000))
-	assert_true(petals.texture == null, "small presets stay square")
+	assert_true(petals.texture != Ambient.soft_texture(), "small presets are never the soft blob")
 	full.free()
 	half.free()
 	petals.free()
@@ -203,3 +203,43 @@ func test_mist_band_alpha_capped() -> void:
 	assert_true(MistBands.band_color(false, 0.9).a <= MistBands.MAX_DRAWN_ALPHA + 0.001)
 	assert_true(MistBands.band_color(true, 0.9).a <= MistBands.MAX_DRAWN_ALPHA + 0.001)
 	assert_true(MistBands.band_color(false, 0.3).a > 0.25, "dense mist still reads")
+
+
+## GFX-540: rain, snow and leaf emitters draw from the pack sheets; a missing sprite keeps the code-drawn particle.
+func test_weather_particles_use_pack_sheets() -> void:
+	for key in ["fx_rain", "fx_rain_floor", "fx_leaf", "fx_leaf_pink", "fx_snow"]:
+		assert_true(Sprites.texture(key) != null, key)
+	var rain := Ambient.make_rain(Vector2(800, 600))
+	assert_eq(_frames(rain), 3)
+	assert_eq(rain.texture.get_width(), 24)
+	rain.free()
+	for kind in ["snow", "leaves", "petals"]:
+		var p := Ambient.make_emitter(kind, Vector2(800, 600))
+		assert_true(_frames(p) > 1, kind)
+		assert_eq(p.scale_amount_min, 1.0)
+		p.free()
+	var mist := Ambient.make_emitter("mist", Vector2(800, 600))
+	assert_eq(_frames(mist), 1)
+	mist.free()
+
+
+func test_weather_particles_fall_back_without_sprites() -> void:
+	for key in ["fx_rain", "fx_snow"]:
+		Sprites._overrides[key] = null
+	Sprites._overrides.erase("fx_rain")
+	Sprites._overrides.erase("fx_snow")
+	var saved: Dictionary = Sprites._cache.duplicate()
+	Sprites._cache["fx_rain"] = null
+	Sprites._cache["fx_snow"] = null
+	var rain := Ambient.make_rain(Vector2(800, 600))
+	assert_eq(_frames(rain), 1)
+	assert_eq(rain.texture.get_width(), 2)
+	var snow := Ambient.make_emitter("snow", Vector2(800, 600))
+	assert_eq(_frames(snow), 1)
+	rain.free()
+	snow.free()
+	Sprites._cache = saved
+
+
+func _frames(p: CPUParticles2D) -> int:
+	return (p.material as CanvasItemMaterial).particles_anim_h_frames if p.material is CanvasItemMaterial else 1
