@@ -2910,7 +2910,7 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		# SIM-369: a never-joining rogue holding the price of its savings goal (Guidance.rogue_savings_goal) walks to the seller (<= 3 route
 		# days), buys it (the existing _go_to / buy_item / equip_item / use_item paths) and wears or uses it.
 		if acted == "" and stay_rogue and c.is_rogue() and c.alive and c.injuries.is_empty():
-			var goal := Guidance.rogue_savings_goal(c, gs.data, gs.current_region)
+			var goal := Guidance.rogue_savings_goal(c, gs.data, gs.current_region, gs.world_flags, day)
 			if not goal.is_empty() and c.item_count("spirit_stone") >= int(goal["price"]) and _go_to(gs, c, String(goal["region_id"])):
 				var goal_id := String(goal["id"])
 				gs.buy_item(goal_id)
@@ -2919,12 +2919,13 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						gs.equip_item(goal_id)
 					else:
 						gs.use_item(goal_id)
+					gs.world_flags["rogue_goal_day_" + goal_id] = day  # SIM-376: a bought consumable rests as a goal
 					acted = "goal_buy"
 					acted_line = "(goal) " + String(goal["name"])
 					done.get_or_add("goal_buys", []).append({"day": day, "item": goal_id})
 		# SIM-363: a never-joining rogue under Guidance.ROGUE_EARN_STONES takes the card's earning line (the headman's errand, or the
 		# best gather / fishing / craft row) the week it shows, instead of leaving the purse at ~5 stones for 90 days.
-		if acted == "" and stay_rogue and c.is_rogue() and c.alive and c.injuries.is_empty() and Guidance.rogue_should_earn(c, gs.data, gs.current_region):
+		if acted == "" and stay_rogue and c.is_rogue() and c.alive and c.injuries.is_empty() and Guidance.rogue_should_earn(c, gs.data, gs.current_region, gs.world_flags, day):
 			for line: String in Guidance.hints(c, gs.data, gs.hint_density(), 16, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
 				if line.begins_with("Headman Zhou has work today: ") or line.begins_with("Short on stones: ") or line.begins_with("Saving for "):
 					acted = _act_on_hint(gs, c, done, line, day)

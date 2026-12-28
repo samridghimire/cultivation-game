@@ -11046,6 +11046,31 @@ func test_rogue_saving_and_afford_lines() -> void:
 	assert_false(Guidance.rogue_should_earn(c, d, "qingshi_village"))
 
 
+## SIM-376: a stamped qi pill is not the goal again for 30 days; a far goal rests on odd days only.
+func test_rogue_goal_pill_rest_and_far_goal_alternation() -> void:
+	var d := data()
+	var c := _fresh()
+	c.realm_index = 1
+	c.equipment["weapon"] = "iron_sword"
+	c.equipment["armor"] = "cloth_robe"
+	c.inventory["spirit_stone"] = 20
+	var goal := Guidance.rogue_savings_goal(c, d, "qingshi_village")
+	if goal.is_empty() or not String(goal["id"]).ends_with("_pill"):
+		return  # no pill goal in this data: nothing to rest
+	var flags := {"rogue_goal_day_" + String(goal["id"]): 100}
+	var rested := Guidance.rogue_savings_goal(c, d, "qingshi_village", flags, 110)
+	assert_true(rested.is_empty() or not String(rested["id"]).ends_with("_pill"), "pill rests for 30 days")
+	assert_eq(String(Guidance.rogue_savings_goal(c, d, "qingshi_village", flags, 131).get("id", "")), String(goal["id"]), "back after 30 days")
+	# far goal: odd day rests, even day shows
+	var far := Guidance.rogue_savings_goal(c, d, "qingshi_village")
+	c.inventory["spirit_stone"] = Guidance.ROGUE_EARN_STONES
+	if int(far["price"]) - Guidance.ROGUE_EARN_STONES > 14 * 8:
+		assert_true(Guidance.rogue_saving_rests(c, d, {}, "qingshi_village", 11, 20, far))
+		assert_false(Guidance.rogue_saving_rests(c, d, {}, "qingshi_village", 10, 20, far))
+		assert_false(Guidance.rogue_should_earn(c, d, "qingshi_village", {}, 11))
+	assert_false(Guidance.rogue_saving_rests(c, d, {}, "qingshi_village", 11, 20, {}))
+
+
 ## SIM-363: a broke rogue hears how to earn; a sect member, a fuller purse and a region with nothing to earn hear nothing.
 func test_rogue_earning_hint_shown_and_hidden() -> void:
 	var d := data()

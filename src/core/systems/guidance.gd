@@ -4576,7 +4576,9 @@ static func rogue_earning_hint(c: CharacterData, data: GameData, flags: Dictiona
 	if today < 0 or not c.is_rogue():
 		return ""
 	var stones := c.item_count("spirit_stone")
-	var goal := rogue_savings_goal(c, data, region_id)
+	var goal := rogue_savings_goal(c, data, region_id, flags, today)
+	if rogue_saving_rests(c, data, flags, region_id, today, stones, goal):
+		return ""  # SIM-376: a far goal rests on odd days, so the explore and friend lines lead
 	if stones >= ROGUE_EARN_STONES and not goal.is_empty() and stones >= int(goal["price"]):
 		# SIM-369: the purse reaches the goal: say so once, then rest the line.
 		var key := "rogue_goal_day_" + String(goal["id"])
@@ -4600,21 +4602,49 @@ const ROGUE_GOAL_DAYS := 3  ## SIM-369: the goal's seller is at most this many r
 
 ## SIM-369: whether a rogue should be earning now (the card shows a saving or earning line): fewer stones than
 ## ROGUE_EARN_STONES or than the price of the savings goal. Shared with the hints sim.
-static func rogue_should_earn(c: CharacterData, data: GameData, region_id: String) -> bool:
+static func rogue_should_earn(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1) -> bool:
 	if not c.is_rogue():
 		return false
 	var stones := c.item_count("spirit_stone")
+	var goal := rogue_savings_goal(c, data, region_id, flags, today)
+	if rogue_saving_rests(c, data, flags, region_id, today, stones, goal):
+		return false
 	if stones < ROGUE_EARN_STONES:
 		return true
-	var goal := rogue_savings_goal(c, data, region_id)
 	return not goal.is_empty() and stones < int(goal["price"])
+
+
+const ROGUE_FAR_DAYS := 14  ## SIM-376: a goal more than this many days of earning away is "far".
+const ROGUE_PILL_REST := 30  ## SIM-376: a consumable goal (qi pill) is bought at most once per this many days.
+
+
+## SIM-376: true on odd days while the rogue's savings goal is far (the shortfall is over ROGUE_FAR_DAYS of the best earning row),
+## so the explore-new-stories and friend lines lead the card on those days instead of 'Saving for ...' and the headman's errand.
+static func rogue_saving_rests(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int, stones: int, goal: Dictionary) -> bool:
+	if today < 0 or today % 2 == 0 or goal.is_empty() or stones < ROGUE_EARN_STONES:
+		return false
+	var short := int(goal["price"]) - stones
+	if short <= 0:
+		return false
+	var per_day := 1.0
+	for r: Dictionary in Earnings.earning_options(c, data, flags, region_id, today):
+		if String(r["kind"]) != "bounty":
+			per_day = maxf(per_day, float(r["per_day"]))
+			break
+	return float(short) > per_day * ROGUE_FAR_DAYS
 
 
 ## SIM-369: {id, name, price, where, region_id} of the cheapest useful purchase a rogue lacks, within ROGUE_GOAL_DAYS route days:
 ## a first weapon or armor piece when none is equipped, else a qi pill fit for the realm, else a technique manual. {} when none.
-static func rogue_savings_goal(c: CharacterData, data: GameData, region_id: String) -> Dictionary:
+static func rogue_savings_goal(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1) -> Dictionary:
 	if not c.is_rogue() or not data.regions.has(region_id):
 		return {}
+	# SIM-376: a pill was named (and so bought) within ROGUE_PILL_REST days: no pill goal now, the next category instead.
+	var pill_rests := false
+	if today >= 0:
+		for key: String in flags:
+			if key.begins_with("rogue_goal_day_") and key.ends_with("_pill") and int(flags[key]) >= 0 and today - int(flags[key]) < ROGUE_PILL_REST:
+				pill_rests = true
 	var map := _route_day_map(c, data, region_id, -1)
 	var days: Dictionary = map["days"]
 	var gear_missing := true
@@ -4623,6 +4653,8 @@ static func rogue_savings_goal(c: CharacterData, data: GameData, region_id: Stri
 			gear_missing = false
 	for kind: String in ["gear", "pill", "manual"]:
 		if kind == "gear" and not gear_missing:
+			continue
+		if kind == "pill" and pill_rests:
 			continue
 		var best := {}
 		for r: String in map["order"]:

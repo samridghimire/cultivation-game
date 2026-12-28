@@ -2422,55 +2422,56 @@ Rogue's first season (hints player, seeds 1-10, 180 days, start qingshi_village)
 
 Rogue's first season (hints player, seeds 1-10, 120 days, start qingshi_village)
   seed  friend  style  fair win    sect which                       report
-  1          -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
-  2          -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 2 at d90; earned by d30/d60/d90 60 / 78 / 105
-  3          -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
-  4          -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
-  5          -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 3 at d90; earned by d30/d60/d90 60 / 78 / 105
-  6          -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 13; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
-  7          -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
-  8          -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 2 at d90; earned by d30/d60/d90 60 / 78 / 105
-  9          -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 1 at d90; earned by d30/d60/d90 60 / 78 / 105
-  10         -      -        23       - -                                -   lect -
-        stones d30/d60/d90: 15 / 3 / 15; realm 1 stage 2 at d90; earned by d30/d60/d90 60 / 78 / 105
-  Medians: first friend never (0/10); first style never (0/10); first fair win 23 (10/10); sect joined never (0/10); first report never (0/10); first lecture never (0/10)
+  1         44      -        23       - -                                -   lect -
+        stones d30/d60/d90: 22 / 25 / 19; realm 1 stage 1 at d90; earned by d30/d60/d90 52 / 70 / 79
+  2         44      -        23       - -                                -   lect -
+        stones d30/d60/d90: 21 / 28 / 22; realm 1 stage 2 at d90; earned by d30/d60/d90 51 / 73 / 82
+  3         44      -        23       - -                                -   lect -
+        stones d30/d60/d90: 21 / 24 / 22; realm 1 stage 1 at d90; earned by d30/d60/d90 51 / 69 / 82
+  4         44      -        23       - -                                -   lect -
+        stones d30/d60/d90: 24 / 25 / 27; realm 1 stage 1 at d90; earned by d30/d60/d90 54 / 72 / 89
+  5         44    106        23       - -                                -   lect -
+        stones d30/d60/d90: 21 / 24 / 12; realm 1 stage 3 at d90; earned by d30/d60/d90 51 / 69 / 87
+  6         44      -        23       - -                                -   lect -
+        stones d30/d60/d90: 21 / 24 / 19; realm 1 stage 1 at d90; earned by d30/d60/d90 51 / 69 / 79
+  7         44      -        23       - -                                -   lect -
+        stones d30/d60/d90: 21 / 28 / 22; realm 1 stage 1 at d90; earned by d30/d60/d90 51 / 73 / 82
+  8         44      -        23       - -                                -   lect -
+        stones d30/d60/d90: 21 / 24 / 18; realm 1 stage 2 at d90; earned by d30/d60/d90 51 / 69 / 78
+  9         44      -        23       - -                                -   lect -
+        stones d30/d60/d90: 21 / 24 / 16; realm 1 stage 1 at d90; earned by d30/d60/d90 51 / 69 / 78
+  10        44      -        23       - -                                -   lect -
+        stones d30/d60/d90: 21 / 23 / 17; realm 1 stage 1 at d90; earned by d30/d60/d90 51 / 68 / 77
+  Medians: first friend 44 (10/10); first style 106 (1/10); first fair win 23 (10/10); sect joined never (0/10); first report never (0/10); first lecture never (0/10)
   Most-shown hints the player could not act on (all seeds):
 
 ## rogue who never joins, quiet stretches (hints player, seeds 1-10, 90 days)
 
 Quiet stretches, hints policy, 10 seeds, 90 days
-  seed  1:  14 new days, longest stretch  12 days
-  seed  2:  15 new days, longest stretch   9 days
-  seed  3:  15 new days, longest stretch  12 days
-  seed  4:  14 new days, longest stretch  14 days
-  seed  5:  15 new days, longest stretch  12 days
-  seed  6:  14 new days, longest stretch  14 days
-  seed  7:  15 new days, longest stretch  12 days
-  seed  8:  15 new days, longest stretch  14 days
-  seed  9:  14 new days, longest stretch  14 days
-  seed 10:  15 new days, longest stretch  12 days
+  seed  1:  15 new days, longest stretch   7 days
+  seed  2:  17 new days, longest stretch   7 days
+  seed  3:  17 new days, longest stretch   7 days
+  seed  4:  16 new days, longest stretch  14 days
+  seed  5:  16 new days, longest stretch  13 days
+  seed  6:  16 new days, longest stretch  14 days
+  seed  7:  17 new days, longest stretch  12 days
+  seed  8:  16 new days, longest stretch   9 days
+  seed  9:  15 new days, longest stretch  15 days
+  seed 10:  16 new days, longest stretch  13 days
+SIM-371 sect joined (first month end it was a member, -1 = never): [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
 SIM-015 sect: 0 sect months over 10 seeds, 0 stipends skipped for missed duty (duty met 0 months); realms at end: ["1.0", "1.1", "1.1", "1.0", "1.2", "1.0", "1.1", "1.1", "1.0", "1.1"]
-Stretch (days between new things): median 5, max 14; median of per-seed medians 5, of per-seed maxes 12
-New days per month (median over seeds): 9 3 2
-  longest 1: seed 4, days 46-60 (14 days), months 2-2, actions: meditate,explore,goal_buy,headman
-  longest 2: seed 6, days 50-64 (14 days), months 2-3, actions: meditate,explore,goal_buy,headman
-  longest 3: seed 8, days 50-64 (14 days), months 2-3, actions: meditate,explore,goal_buy,headman
+Stretch (days between new things): median 5, max 15; median of per-seed medians 5, of per-seed maxes 13
+New days per month (median over seeds): 9 5 3
+  longest 1: seed 9, days 49-64 (15 days), months 2-3, actions: meditate,explore,goal_buy,headman,explore_fresh
+  longest 2: seed 4, days 46-60 (14 days), months 2-2, actions: meditate,explore,goal_buy,headman,explore_fresh
+  longest 3: seed 6, days 50-64 (14 days), months 2-3, actions: meditate,explore,goal_buy,headman,explore_fresh
 
-Hints player: 120 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "headman": 68, "talk": 10, "forage": 10, "fish": 1, "cook": 1, "manual": 1, "goal_buy": 29 }
+Hints player: 120 weeks, 0 meditated with nothing to act on (0 of them preparing for a beast); acted: { "headman": 60, "talk": 10, "forage": 10, "fish": 1, "cook": 1, "manual": 1, "goal_buy": 19, "explore_fresh": 18 }
   unactionable injury rows (all 'Treat your injuries' lines): 0
-  acted x58: Headman Zhou has work today: Run errands around the village for Headma
-  acted x29: (goal) Qi Gathering Pill
+  acted x50: Headman Zhou has work today: Run errands around the village for Headma
+  acted x19: (goal) Qi Gathering Pill
+  acted x18: Explore Village Outskirts: stories you haven't met yet.
   acted x10: Goal: Learn your first technique
   acted x10: Goal: Pick something by the path (herbs grow along the Qingshi roads)
-  acted x10: Headman Zhou has work today: Carry water and firewood for the Temple o
 
 
