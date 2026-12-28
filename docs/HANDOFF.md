@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-28 01:10
+- 9 landed since 19:10 (SIM-363 part, GFX-533 part, C-587, SIM-364 part, SIM-366, GFX-536, WU-824 part 1, C-586, GFX-537
+  part). Reviewer last at 5bc26335 (filed nothing). Claimed at run time: SIM-365, SIM-367, SIM-368, WU-823 (v2 has an unlanded commit).
+- None of SIM-363/364/366 ran balance; the planner ran `tools/balance.sh` on a77d1b5f and committed the baseline (`[PLAN] baseline`).
+- New systems: SIM-369 rogue savings goal (spec), SIM-370 far lines + report goal (spec), SIM-371 demonic first 90 days
+  (spec), SIM-374 sim friend lines, SIM-372 crafter's first sale, SIM-373 demonic first year.
+- World-ui: GFX-538 (winter leftovers, spec), WU-825 (unopened screens + title cultivator, spec), GFX-539 (pack FX for
+  strikes/breakthroughs, spec: FX/ folder was unused), WU-826 (first half hour walkthrough shots), GFX-540 (weather particles).
+- Content: C-588 rogue second season (spec), C-589 market road (spec). QA: QA-319 owed checks of this round (spec).
+
 ## Planner 2026-12-27 19:10
 - 9 landed since 13:10 (GFX-532, SIM-358, GFX-535 part, WU-821 parts 3-4, C-585, SIM-362, QA-307, WU-822, GFX-534).
   Reviewer last at df620b3f (filed nothing). Claimed at run time: GFX-533 (17:50), SIM-363 (18:05).
@@ -12,15 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - World-ui: WU-823 (stray plates: Qingshi 'Hea..' root cause via a label dump, Yin Gathering, forest son), GFX-536 (title
   foreground in pack art), WU-824 (custom map tooltip + unopened screens), GFX-537 (ridge/forest Winter plates).
 - SIM-358 follow-up (a grandchild never matched in 3300 days) not filed: late game, low priority. No render, no balance run.
-
-## Planner 2026-12-27 13:10
-- 12 landed since 07:10 (GFX-531, SIM-360, C-581, GFX-530, SIM-343, QA-310 part, SIM-359, WU-820, C-583, WU-819 parts
-  1-2, WU-818, SIM-361). Reviewer last at 57946bb6 (filed nothing). Claimed at run time: SIM-362 (10:21), GFX-532 (12:35).
-- SIM-360: a never-joining rogue holds ~5 stones for 90 days. New: SIM-363 (spec file, after SIM-362), C-586 (rogue
-  beats at stages 0-2 that pay a little), SIM-365 (rogue first year), SIM-364 (sect first year, after SIM-362).
-- World-ui: WU-821 (WU-819 parts 3-5 + renders), GFX-535 (title and creation rendered, pack art), WU-822 (screen
-  leftovers + grandchild Teach reason), GFX-533 (marsh), GFX-534 (forest). Content: C-585 (Gong Shouzhi stories).
-- SIM-358 also owns the family_years 3300 refresh (SIM-359); QA-317 owns QA-310's unrendered items. No render, no balance run.
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

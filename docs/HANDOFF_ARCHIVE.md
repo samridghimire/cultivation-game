@@ -2,6 +2,15 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-27 13:10
+- 12 landed since 07:10 (GFX-531, SIM-360, C-581, GFX-530, SIM-343, QA-310 part, SIM-359, WU-820, C-583, WU-819 parts
+  1-2, WU-818, SIM-361). Reviewer last at 57946bb6 (filed nothing). Claimed at run time: SIM-362 (10:21), GFX-532 (12:35).
+- SIM-360: a never-joining rogue holds ~5 stones for 90 days. New: SIM-363 (spec file, after SIM-362), C-586 (rogue
+  beats at stages 0-2 that pay a little), SIM-365 (rogue first year), SIM-364 (sect first year, after SIM-362).
+- World-ui: WU-821 (WU-819 parts 3-5 + renders), GFX-535 (title and creation rendered, pack art), WU-822 (screen
+  leftovers + grandchild Teach reason), GFX-533 (marsh), GFX-534 (forest). Content: C-585 (Gong Shouzhi stories).
+- SIM-358 also owns the family_years 3300 refresh (SIM-359); QA-317 owns QA-310's unrendered items. No render, no balance run.
+
 ## Planner 2026-12-27 07:10
 - 9 landed since 01:10 (SIM-356, SIM-357, WU-817 without its renders, C-582, GFX-529 part, SIM-355, GFX-526, QA-311,
   GFX-528). Reviewer last at cd851015 (filed nothing). Claimed at run time: SIM-343 (second claim 04:05), WU-818 (06:35).

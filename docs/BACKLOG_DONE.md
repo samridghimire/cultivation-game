@@ -3,9 +3,20 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-27 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-28 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-356 | systems | Optional per-clan `gift_items`/`gift_phrase` in data/clans.json (NpcClans.allied_gifts, shared pool fallback), validated. Lists to polish -> C-581. |
+| GFX-523 | world-ui | Misty Forest Autumn views rendered (tl/tr/bl/br/c, tr not opened); Charcoal Burner's Stall plate moved off the rift beam. view_tr, Shimmering Rift plate over the river -> GFX-529. |
+| WU-816 | world-ui | Cold-run abort found: ground bakes on worker threads still running at quit; capture scripts call GroundCache.flush(); cold runs exit 0. The game's own quit -> WU-817. |
+| SIM-352 | systems | Training check/assign/teach/give take people; grandchildren trained, taught and paid for, named in hints, milestones and adult help; buttons on the Family, training and NPC screens. Household guidance -> SIM-355. |
+| C-579 | content | Three fitting items per sect child gift, seven in the clan alliance pool. Per-clan gift schema -> SIM-356, C-581. |
+| C-578 | content | No merchant lies within 4 route days of Azure Peak and Qingshi: DESIGN.md open question added, no data change. If approved -> C-580 (blocked). |
+| GFX-527 | world-ui | Aerie Winter checked (fine); market crater plate moved to the snow rim; `--focus=` matches abode ids. Envoy Hall and Hua Qingyi plates, market Winter views, Zhuge Shu -> GFX-529; azure_peak Winter view_br -> GFX-528. |
+| SIM-354 | systems | A kill deed kills the living named npc with that deed_context (Farmer Tian); reviewer moved the old-save burial into load_save_dict. |
+| WU-815 | world-ui | Clan screen lists the wed pair and the last New Year gift per allied clan; reviewer added the player's own marriage. Lines under each row -> WU-817. |
+| SIM-353 | systems | Family hint lines stamp per child and kind, so an ignored line steps aside for the next. Owed sim numbers -> SIM-355. |
+| SIM-341 | systems | Re-landed from the saved patch: merchant method line for a sect member with nothing to claim, element manuals tagged scripture, the hints sim buys a method. |
 | C-577 | content | npc_favor on 7 marsh and 6 ridge stories, stand-ins named. Ridge great elders -> C-582. |
 | WU-814 | world-ui | Grandchildren rows and the married line (spouse's clan) on the Family screen. Render -> WU-817. |
 | C-575 | content | npc_favor on 8 market and 7 Azure Peak stories, stand-ins named. Weiqi elder -> C-583. |

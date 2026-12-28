@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-28 [GFX-537] On the snowy ridge, Cairn Keeper Dun no longer stands behind a fir, so his name is readable.
+- 2026-12-27 [C-586] A rogue's first season: a charcoal burner, a herb buyer and Hunter Ma offer a newcomer paid work.
+- 2026-12-27 [WU-824] The map shows a place's details in a small panel beside the place, which also follows gamepad focus.
+- 2026-12-27 [GFX-536] The title screen's rock, pines and grass are drawn in pixel art.
+- 2026-12-27 [SIM-366] Your first long journey always brings a meeting on the road.
+- 2026-12-27 [SIM-364] Sim tool: the test player takes new-stories trips weekly; a sect member's first year is re-measured.
+- 2026-12-27 [C-587] Three new happenings on the road to Azure Peak: fellow hopefuls, a toll bridge, a fallen disciple's sword.
+- 2026-12-27 [GFX-533] In the winter marsh, far place names stay readable, and herbs no longer sprout on a person's name.
+- 2026-12-27 [SIM-363] A rogue short on stones is told the best way to earn them where they stand.
 - 2026-12-27 [GFX-534] Screenshot tool: region views wait for name plates to settle after a camera jump.
 - 2026-12-27 [WU-822] The help screen and mission board fit 1280x800, and a grandchild too young to be taught shows why.
 - 2026-12-27 [QA-307] Sim tool: the fresh-explore rounds are measured and the balance baseline refreshed.
