@@ -35,7 +35,9 @@ var _reroll_button: Button
 
 func _ready() -> void:
 	GameState.rng.randomize()
-	add_child(TitleBackdrop.new())  # GFX-048: same night-mountain backdrop as the title screen
+	var backdrop := TitleBackdrop.new()  # GFX-048: same night-mountain backdrop as the title screen
+	backdrop.show_figure = false  # WU-826: the centred panel would hide his head; the portrait is the player here
+	add_child(backdrop)
 
 	var panel := UIStyle.panel(Vector2(860, 0))
 	var box := VBoxContainer.new()

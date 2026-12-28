@@ -38,6 +38,8 @@ func test_creation_fits_720p_and_first_control_focused() -> void:
 	var has_backdrop := false
 	for ch in scene.get_children():
 		has_backdrop = has_backdrop or ch is TitleBackdrop
+		if ch is TitleBackdrop:
+			assert_false((ch as TitleBackdrop).show_figure, "WU-826: no seated cultivator under the centred panel")
 	assert_true(has_backdrop)
 	scene.queue_free()
 

@@ -45,6 +45,8 @@ const LANTERN := Color(1.0, 0.45, 0.25)
 ## GFX-535: the player's own actor sprite (data/sprites.json) sits on the rock at integer scale; null keeps the code-drawn figure.
 const CULTIVATOR_SPRITE := "player_idle_down"
 var _sprite: Texture2D
+## WU-826: false hides the seated cultivator and his qi motes (character creation's panel covers him and shows the portrait).
+var show_figure: bool = true
 ## GFX-536: pack-art foreground (data/sprites.json `title_*`), darkened toward the dusk sky; empty keeps the code pines.
 const FOREGROUND_DUSK := Color(0.50, 0.46, 0.68)
 ## {key, x (centre column), bottom row} on the 320x200 canvas. All right of the menu column (x >= MENU_COLUMN_X).
@@ -415,7 +417,7 @@ func _draw() -> void:
 	var wc := Vector2(PAVILION_X, pavilion_floor_y() - 3)
 	draw_rect(Rect2(origin + (wc - Vector2(1, 1)) * s, Vector2(3, 3) * s), Color(WINDOW_GLOW, pulse))
 	_draw_foreground(origin, s, false)
-	if _sprite != null:
+	if _sprite != null and show_figure:
 		var sz := _sprite.get_size()
 		var at := sprite_origin(sz)
 		draw_texture_rect(_sprite, Rect2(origin + at * s, sz * SPRITE_SCALE * s), false)
@@ -423,6 +425,8 @@ func _draw() -> void:
 	# Qi motes rising from the cultivator.
 	var frozen := reduced_motion()
 	var motes := mote_positions(_time, frozen)
+	if not show_figure:
+		motes.clear()
 	var lift := 0.0
 	if _sprite != null:
 		lift = float(figure_top()) - sprite_origin(_sprite.get_size()).y
