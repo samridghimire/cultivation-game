@@ -4158,3 +4158,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): SIM-356's gift_phrase is appended even when no item came ("40 spirit stones from their
     forges"), acceptable. Renders (GFX-523/527, WU-817 clan/family screens not rendered) not re-viewed by me.
   - Filed: nothing.
+- 2026-12-27 (reviewer, 2nd run): reviewed cd851015..57946bb6 (SIM-355, C-582, GFX-529, GFX-526, QA-311, GFX-528,
+  SIM-361, WU-818, WU-819, C-583, WU-820, SIM-359; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (C-583's elder_gong reuses the ninja_adventure OldMan sheet with a recolour); no
+  SAVE_VERSION change (SIM-361 stamps world_flags clan_aid_day_<clan>).
+  - Checked: SIM-361 skips spars, the foe's own clan, the cooldown and the absent block, and is validated. SIM-359 only
+    drops the affordability filter from the train pick and names the shortfall. SIM-355's household line walks
+    Children.kin_ids with the people dict. WU-818/819/820 are UI/world-only (auction details hidden when empty, toddler
+    rows folded, plates shifted inside the view and off HUD rects, family list follow_focus).
+  - Fixed: SIM-361's allied-clan striker could be the same NPC who already struck as the grateful ally (Karma.strike_ally)
+    or walks as today's companion, so one person struck twice in a bout; alliance_striker now takes a `busy` list and
+    fight_enemy passes both, with a test.
+  - Notes (not filed): SIM-359/SIM-361 did not run tools/balance.sh (SIM-359 left the family_years 3300 refresh as a
+    follow-up). WU-819 parts 3-5 and its renders were not done (the planner should keep them open). Renders not re-viewed by me.
+  - Filed: nothing.
