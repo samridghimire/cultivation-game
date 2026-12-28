@@ -1123,7 +1123,7 @@ func _start() -> void:
 	if OS.get_cmdline_user_args().has("--epilogue"):  # END-002: the Ascension screen with a test summary
 		shots.append({"name": "epilogue", "open": func() -> void:
 			gs.get_node("/root/EventBus").game_ended.emit(Epilogue.summary(gs.player, gs.data, gs.npcs, gs.clan)), "close": func() -> void: pass})
-	shots.append({"name": arrival_name, "open": func() -> void:
+	shots.append({"name": arrival_name, "settle": 14, "open": func() -> void:  # WU-823: plates re-spread ~0.2 s after the camera jump (as GFX-534)
 		_walk_along()
 		_focus_on(), "close": func() -> void: pass})
 	if region_list.size() == 1:
@@ -2041,6 +2041,8 @@ func _process(_d: float) -> bool:
 		DirAccess.make_dir_recursive_absolute(OUT_DIR)
 		var file := "%s/%s.png" % [OUT_DIR, shot["name"]]
 		var img: Image = root.get_viewport().get_texture().get_image()
+		if OS.get_cmdline_user_args().has("--dump-labels"):  # WU-823: every drawn plate/Label with its screen rect
+			_dump_labels(root, String(shot["name"]))
 		if shot.get("crop", false):  # WU-471: the guide panel at 2x
 			var panel: Control = hud.get("_guide_panel")
 			var r := panel.get_global_rect().grow(6.0)
@@ -2137,3 +2139,19 @@ func _faces_sheet_panel(gs: Node) -> Control:
 			bg.add_child(lab)
 			row += 1
 	return bg
+
+
+## WU-823: prints each visible Label and drawn Interactable plate (path, class, text, screen rect).
+func _dump_labels(node: Node, shot_name: String) -> void:
+	print("--dump-labels %s" % shot_name)
+	var xf: Transform2D = root.get_viewport().get_canvas_transform()
+	var stack: Array[Node] = [node]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if n is Label and (n as Label).is_visible_in_tree() and (n as Label).text != "":
+			print("  LABEL %s [%s] '%s' %s" % [n.get_path(), n.get_class(), (n as Label).text, (n as Label).get_global_rect()])
+		elif n is Area2D and n.has_method("label_drawn") and n.visible and n.call("label_drawn"):
+			var r: Rect2 = xf * (n.call("drawn_label_rect", root.get_viewport().get_visible_rect()) as Rect2)
+			print("  PLATE %s [%s] %s shift=%s lift=%s text=%s" % [n.get_path(), n.get_script().resource_path.get_file(), r, n.get("screen_shift_x"), n.get("screen_lift"), n.get("display_name")])
