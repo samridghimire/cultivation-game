@@ -289,3 +289,17 @@ func test_news_reaches_xiao_ling_talk() -> void:
 	assert_true(line.contains("\n\n"), "news leads the talk: " + line)
 	assert_eq(gs.pending_greeting, "", "read once")
 	_teardown(gs, hud)
+
+
+func test_perk_rows_split_and_more() -> void:  # WU-832
+	var rows := TrialCard.rows_from_perks("Core Disciple", PackedStringArray([
+		"can buy A", "stipend: 20 spirit stones", "duty: 80 contribution a month", "can buy B", "can buy C", "can buy D", "can buy E"]))
+	assert_eq(rows.size(), 3)
+	assert_eq(rows[0]["kind"], "stipend")
+	assert_eq(rows[1]["kind"], "duty")
+	assert_eq(rows[2]["text"], "A, B, C +2 more")
+	var three := TrialCard.rows_from_perks("X", PackedStringArray(["can buy A", "can buy B", "can buy C"]))
+	assert_eq(three[0]["text"], "A, B, C")
+	var none := TrialCard.rows_from_perks("Outer", PackedStringArray())
+	assert_eq(none.size(), 1)
+	assert_true(String(none[0]["text"]).contains("your standing in the sect rises"))

@@ -311,7 +311,11 @@ func _build_sect() -> void:
 			l.custom_minimum_size = Vector2(700, 0)
 			lbox.add_child(l)
 		if bool(r["current"]) or seen_next and text.begins_with("Next: "):
-			var perks := ", ".join(r["perks"] as PackedStringArray)
+			var parts := PackedStringArray()  # WU-832: Stipend / Duty / Treasury, not one comma wall
+			if not (r["perks"] as PackedStringArray).is_empty():
+				for pr in TrialCard.rows_from_perks("", r["perks"] as PackedStringArray):
+					parts.append("%s: %s" % [pr["tag"], pr["text"]])
+			var perks := "; ".join(parts)
 			if perks != "":
 				var pl := UIStyle.label("    " + perks, 14, DIM)
 				pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

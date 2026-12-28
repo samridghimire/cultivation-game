@@ -20,6 +20,7 @@ var _odds: Label
 var _prep: VBoxContainer  # WU-630
 var _safe: Label
 var _perks: Label
+var _perk_box: VBoxContainer  # WU-832: the rank's rewards as Stipend / Duty / Treasury rows
 var _step_button: Button
 var _wait_button: Button
 var arena: TrialArena
@@ -58,6 +59,9 @@ func _init() -> void:
 	box.add_child(_prep)
 	_safe = _wrapped(box, 16, Color(0.75, 0.85, 0.7))
 	_perks = _wrapped(box, 16)
+	_perk_box = VBoxContainer.new()
+	_perk_box.name = "PerkRows"
+	box.add_child(_perk_box)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
@@ -130,7 +134,8 @@ func open(c: CharacterData, data: GameData, color: Color = UIStyle.ACCENT) -> bo
 		_fill_prep(Sects.trial_advice_items(c, data, 2, GameState.current_region))
 	_safe.text = SAFE_LINE
 	_perks.text = _perk_text(c, data, sect, next)
-	_perks.visible = _perks.text != ""
+	_fill_perk_rows(perk_rows(c, data, sect, next))
+	_perks.visible = false  # the rows replace the comma wall; _perks stays the plain text for the log and tests
 	_step_button.visible = true
 	_wait_button.text = "Not yet"
 	visible = true
@@ -154,6 +159,57 @@ func _fill_prep(items: PackedStringArray) -> void:
 		t.custom_minimum_size = Vector2(WRAP_WIDTH - 80, 0)
 		t.text = item
 		_prep.add_child(row)
+
+
+## WU-832: one "Tag  text" row per reward kind.
+func _fill_perk_rows(rows: Array[Dictionary]) -> void:
+	for ch in _perk_box.get_children():
+		_perk_box.remove_child(ch)
+		ch.free()
+	for r in rows:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var tag := UIStyle.label(String(r["tag"]), 15, UIStyle.ACCENT)
+		tag.custom_minimum_size = Vector2(110, 0)
+		row.add_child(tag)
+		var t := _wrapped(row, 16)
+		t.custom_minimum_size = Vector2(WRAP_WIDTH - 130, 0)
+		t.text = String(r["text"])
+		_perk_box.add_child(row)
+
+
+## WU-832: the next rank's rewards as rows {kind, tag, text}: stipend, duty, treasury (3 wares then "+N more").
+static func perk_rows(c: CharacterData, data: GameData, sect: SectDef, rank: int) -> Array[Dictionary]:
+	var rows := Sects.ladder(c, data)
+	var perks := PackedStringArray()
+	if rank < rows.size():
+		perks = rows[rank]["perks"]
+	return rows_from_perks(sect.rank_name(rank), perks)
+
+
+## Pure split of ladder perk strings ("stipend: ...", "duty: ...", "can buy X") into rows.
+static func rows_from_perks(rank_name: String, perks: PackedStringArray) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var wares := PackedStringArray()
+	for p in perks:
+		if p.begins_with("stipend: "):
+			out.append({"kind": "stipend", "tag": "Stipend", "text": p.trim_prefix("stipend: ")})
+		elif p.begins_with("duty: "):
+			out.append({"kind": "duty", "tag": "Duty", "text": p.trim_prefix("duty: ")})
+		elif p.begins_with("can buy "):
+			wares.append(p.trim_prefix("can buy "))
+		else:
+			out.append({"kind": "other", "tag": "Perk", "text": p})
+	if not wares.is_empty():
+		var shown := ", ".join(wares.slice(0, 3))
+		if wares.size() > 3:
+			shown += " +%d more" % (wares.size() - 3)
+		out.append({"kind": "wares", "tag": "Treasury opens", "text": shown})
+	if out.is_empty():
+		out.append({"kind": "none", "tag": rank_name, "text": "your standing in the sect rises"})
+	var order := {"stipend": 0, "duty": 1, "wares": 2, "other": 3, "none": 4}
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order[a["kind"]] < order[b["kind"]])
+	return out
 
 
 ## What the next rank brings: its ladder perks (SECT-033). "" when none are listed.
