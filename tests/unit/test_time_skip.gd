@@ -356,3 +356,38 @@ func test_deed_summary_card() -> void:
 	assert_eq(Array(e["lines"]).size(), 0)
 	var many := TimeSkip.deed_summary({"lines": ["+1 qi", "+2 spirit stones"]}, "n", "r", PackedStringArray(["A thinks better", "B thinks better", "C thinks better"]))
 	assert_eq(Array(many["lines"]).size(), 4)
+
+
+func test_progress_line_branches() -> void:
+	var c := _start()
+	var data: GameData = _gs().data
+	var d := Cultivation.days_to_next_stage(c, data, 1.0)
+	assert_true(d > 0)
+	var line := TimeSkip.progress_line(c, data, 1.0)
+	assert_true(line.contains("about %d more %s" % [d, "day" if d == 1 else "days"]))
+	c.qi = data.realms[c.realm_index].qi_required(c.stage) - 0.0001
+	assert_true(TimeSkip.progress_line(c, data, 1.0).contains("about 1 more day at"))
+	assert_false(TimeSkip.progress_line(c, data, 1.0).contains("1 more days"))
+	c.stage = data.realms[c.realm_index].stages - 1 if "stages" in data.realms[c.realm_index] else c.stage
+	if Cultivation.is_at_bottleneck(c, data):
+		assert_eq(TimeSkip.progress_line(c, data, 1.0), "Ready for a breakthrough")
+	c.realm_index = data.realms.size() - 1
+	assert_eq(TimeSkip.progress_line(c, data, 1.0), "")
+
+
+func test_summarize_appends_progress_line() -> void:
+	var b := {"qi": 0.0, "realm_index": 1, "stage": 1, "stones": 0}
+	var a := {"qi": 50.0, "realm_index": 1, "stage": 1, "stones": 0}
+	var s := TimeSkip.summarize("Meditating", 10, b, a, "X", 0, "Y: about 3 more days at this spot")
+	assert_eq(Array(s["lines"]), ["+50 qi", "Y: about 3 more days at this spot"])
+
+
+func test_cultivate_summary_has_days_left() -> void:
+	_start()
+	var got := _capture(func(): _gs().cultivate(10))
+	assert_true(got.size() > 0)
+	var found := false
+	for l in got[0][1]["lines"]:
+		if String(l).contains("more days") or String(l).contains("more day "):
+			found = true
+	assert_true(found)

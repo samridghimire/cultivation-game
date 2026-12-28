@@ -5775,7 +5775,8 @@ func _pass_time(days: int, skip_title: String = "", summary_days: int = -1) -> v
 	if skip_title != "" and _can_act() and not _skip_before.is_empty():
 		var shown_days := summary_days if summary_days > 0 else days  # SECT-057: a trip's summary spans all its days
 		var summary := TimeSkip.summarize(skip_title, shown_days, _skip_before, TimeSkip.snapshot(player),
-				Cultivation.realm_label(player, data), EventBus.posted_count - posted_before)
+				Cultivation.realm_label(player, data), EventBus.posted_count - posted_before,
+				TimeSkip.progress_line(player, data, last_cultivate_density) if TimeSkipOverlay.QI_TITLES.has(skip_title) else "")
 		if not _skip_lend.is_empty():
 			summary = TimeSkip.lend_summary(summary, String(_skip_lend["name"]), String(_skip_lend["verb"]), String(_skip_lend["npc_id"]))
 		if not _skip_tea.is_empty():

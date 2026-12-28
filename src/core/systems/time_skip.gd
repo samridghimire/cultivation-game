@@ -83,7 +83,7 @@ static func tea_summary(summary: Dictionary, name: String, npc_id: String) -> Di
 
 ## Overlay content: {title, days, lines}. `realm_label` is the realm after the
 ## skip (Cultivation.realm_label); `news` counts log lines posted while time passed.
-static func summarize(title: String, days: int, before: Dictionary, after: Dictionary, realm_label: String, news: int) -> Dictionary:
+static func summarize(title: String, days: int, before: Dictionary, after: Dictionary, realm_label: String, news: int, progress_line: String = "") -> Dictionary:
 	var lines: PackedStringArray = []
 	var rose := int(after["realm_index"]) != int(before["realm_index"]) or int(after["stage"]) != int(before["stage"])
 	if rose:
@@ -92,6 +92,8 @@ static func summarize(title: String, days: int, before: Dictionary, after: Dicti
 		var qi := float(after["qi"]) - float(before["qi"])
 		if qi > 0.04:
 			lines.append("+%s qi" % Text.qi_amount(qi))
+	if progress_line != "":
+		lines.append(progress_line)
 	var stones := int(after["stones"]) - int(before["stones"])
 	if stones != 0:
 		lines.append("%+d spirit stones" % stones)
@@ -100,3 +102,16 @@ static func summarize(title: String, days: int, before: Dictionary, after: Dicti
 	if lines.is_empty():
 		lines.append("Nothing of note happened.")
 	return {"title": title, "days": days, "lines": lines}
+
+
+## SIM-375: how far the next stage is after a meditation skip, at the density just used.
+## "Ready for a breakthrough" at the bottleneck; "" in the final realm or beyond 3650 days.
+static func progress_line(c: CharacterData, data: GameData, density: float) -> String:
+	if Cultivation.is_final_realm(c, data):
+		return ""
+	if Cultivation.is_at_bottleneck(c, data):
+		return "Ready for a breakthrough"
+	var d := Cultivation.days_to_next_stage(c, data, density)
+	if d < 0 or d > 3650:
+		return ""
+	return "%s: about %d more %s at this spot" % [Cultivation.realm_label(c, data), d, "day" if d == 1 else "days"]
