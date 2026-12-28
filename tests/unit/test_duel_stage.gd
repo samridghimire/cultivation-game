@@ -931,3 +931,23 @@ func test_kneel_info_cached_per_texture() -> void:
 	assert_true(st._kneel_cache.has(tex.get_instance_id()))
 	assert_true(st._kneel_info(tex) == info, "second call returns the cached entry")
 	st.free()
+
+
+## GFX-543: the slash takes the striking technique's element colour; no element keeps the sheet's own colours.
+func test_fx_element_modulate() -> void:
+	var st := DuelStage.new()
+	assert_eq(st.fx_modulate(), Color.WHITE)
+	st.element = "fire"
+	var fire := st.fx_modulate()
+	assert_true(fire != Color.WHITE and fire.r > fire.b, "fire tints warm")
+	st.element = "nonsense"
+	assert_eq(st.fx_modulate(), Color.WHITE)
+	st.element = ""
+	assert_eq(st.fx_modulate(), Color.WHITE)
+	st.free()
+
+
+func test_element_of_technique() -> void:
+	var data := GameData.new()
+	assert_eq(DuelStage.element_of_technique(null, "x"), "")
+	assert_eq(DuelStage.element_of_technique(data, "No Such Art"), "")

@@ -34,6 +34,8 @@ const SOFT_TEX_SIZE := 32
 const FOG_EDGE := 0.25
 
 ## GFX-540: the pack's particle sheets per preset (data/sprites.json). A missing sprite keeps the code-drawn square.
+## GFX-543: pack snowflakes are white on pale ground; a cool grey-blue tint keeps them readable over snow.
+const SNOW_PACK_TINT := Color(0.72, 0.8, 0.95, 0.75)
 const PACK_SPRITES := {"petals": "fx_leaf_pink", "leaves": "fx_leaf", "snow": "fx_snow"}
 
 static var _soft_tex: ImageTexture
@@ -229,5 +231,7 @@ static func make_emitter(kind: String, area: Vector2, strength: float = 1.0) -> 
 		p.scale_amount_max = float(preset["size"]) / SOFT_TEX_SIZE
 	if PACK_SPRITES.has(kind):
 		_use_pack(p, String(PACK_SPRITES[kind]))
+		if kind == "snow" and p.texture != null and p.texture != soft_texture():
+			p.color = SNOW_PACK_TINT
 	p.z_index = 50
 	return p

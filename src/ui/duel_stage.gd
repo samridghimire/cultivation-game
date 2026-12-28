@@ -92,6 +92,7 @@ const FX_SECONDS := 0.3  # GFX-539: how long a pack slash plays over the struck 
 const FX_SCALE := 3
 var _fx_start: Array[float] = [-1.0, -1.0]  ## ticks (s) when a slash began over [player, foe], -1 for none
 var _fx_heavy: Array[bool] = [false, false]
+var element: String = ""  ## GFX-543: the striking technique's element id; tints the slash ("" = the sheet's own colours)
 var _stage_shake_start := -1.0  # ticks (s) when the heavy-hit shake began
 
 const STAGE_SHAKE_SECONDS := 0.15
@@ -329,6 +330,23 @@ func fx_texture(who: int, elapsed: float) -> Texture2D:
 	return MotionFx.fx_frame("fx_slash_heavy" if _fx_heavy[who] else "fx_slash", elapsed, FX_SECONDS, MotionFx.reduced())
 
 
+## GFX-543: the slash's tint: the element's colour (as the creation screen's root bars), lightened so it still glows; white for none.
+func fx_modulate() -> Color:
+	if element == "" or not CharacterSheet.ELEMENT_COLORS.has(element):
+		return Color.WHITE
+	return (CharacterSheet.ELEMENT_COLORS[element] as Color).lerp(Color.WHITE, 0.25)
+
+
+## GFX-543: the element of the technique named `tech_name` ("" when unknown or elementless).
+static func element_of_technique(data: GameData, tech_name: String) -> String:
+	if data == null:
+		return ""
+	for t in data.techniques.values():
+		if String(t.name) == tech_name:
+			return String(t.element)
+	return ""
+
+
 func _draw_fx(who: int) -> void:
 	if _fx_start[who] < 0.0:
 		return
@@ -341,7 +359,7 @@ func _draw_fx(who: int) -> void:
 	var centre := Vector2(feet.x, feet.y - _body_size(who).y * 0.5)
 	var flip := -1.0 if who == 1 else 1.0  # the arc opens toward the attacker
 	draw_set_transform(centre, 0.0, Vector2(flip, 1.0))
-	draw_texture_rect(tex, Rect2(-sz / 2.0, sz), false)
+	draw_texture_rect(tex, Rect2(-sz / 2.0, sz), false, fx_modulate())
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

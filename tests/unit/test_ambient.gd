@@ -243,3 +243,11 @@ func test_weather_particles_fall_back_without_sprites() -> void:
 
 func _frames(p: CPUParticles2D) -> int:
 	return (p.material as CanvasItemMaterial).particles_anim_h_frames if p.material is CanvasItemMaterial else 1
+
+
+## GFX-543: pack snowflakes get a cool tint so they read over snow-covered ground.
+func test_pack_snow_is_tinted() -> void:
+	var p := Ambient.make_emitter("snow", Vector2(1600, 1000))
+	if Sprites.texture("fx_snow") != null:
+		assert_true(p.color.r < 0.9, "tinted, not pure white")
+	p.free()

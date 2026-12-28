@@ -275,6 +275,7 @@ func _reveal(i: int, sound: bool = true) -> void:
 			var side := DuelStage.blow_side(prev, _trace[i])
 			var struck := 1 if side == 1 else 0
 			var heavy := side != 0 and MotionFx.is_heavy_hit(int(prev[struck]) - int(_trace[i][struck]), int(_player_bar.get_meta("max") if struck == 0 else _enemy_bar.get_meta("max")))
+			_stage.element = DuelStage.element_of_technique(GameState.data, DuelStage.technique_of(_lines[i]))
 			_stage.blow(side, _lines[i].contains("critically"), heavy)
 			_stage.show_blow(DuelStage.blow_info(prev, _trace[i], _lines[i]), DuelStage.technique_of(_lines[i]))
 	if sound and _is_hit(_lines[i]):
