@@ -70,3 +70,16 @@ func test_disabled_button_looks_disabled() -> void:
 		assert_true((dis as StyleBoxTexture).modulate_color.v < 0.7, "disabled plank is darker")
 		assert_eq(dis.get_minimum_size(), normal.get_minimum_size(), "layout does not move")
 	b.free()
+
+
+## GFX-542: card_style() is the pack's framed texture when the sprite loads, and the flat fallback otherwise.
+func test_card_style_uses_the_pack_frame() -> void:
+	var style := UIStyle.card_style()
+	if Sprites.texture("ui_card_frame") != null:
+		assert_true(style is StyleBoxTexture, "card_style is a StyleBoxTexture when ui_card_frame loads")
+		var tb := style as StyleBoxTexture
+		assert_eq(tb.get_texture_margin(SIDE_LEFT), float(Sprites.margin("ui_card_frame", 5) * UIStyle.CARD_SCALE))
+		assert_true(tb.get_content_margin(SIDE_LEFT) >= 12.0, "content margin at least panel_style's")
+	else:
+		assert_true(style is FramedPanel or style is StyleBoxFlat, "falls back to the drawn panel")
+	assert_true(UIStyle.card() is PanelContainer)

@@ -27,7 +27,7 @@ var arena: TrialArena
 
 
 func _init() -> void:
-	var style_source := UIStyle.panel()
+	var style_source := UIStyle.card()
 	add_theme_stylebox_override("panel", style_source.get_theme_stylebox("panel"))
 	style_source.free()
 	visible = false

@@ -337,6 +337,44 @@ static func panel_style() -> StyleBox:
 	return fallback_panel_style()
 
 
+## GFX-542: the pack's framed panel (nine_path_panel_2) for cards and modals: its border at an integer 2x scale with the
+## centre repainted the quiet olive-brown of ui_panel, so text sits on the same brown as before. Falls back to panel_style().
+const CARD_SCALE: int = 2
+static var _card_texture: Texture2D = null
+
+static func card_style() -> StyleBox:
+	var tex := Sprites.texture("ui_card_frame")
+	if tex == null:
+		return panel_style()
+	if _card_texture == null:
+		var img := tex.get_image()
+		if img == null:
+			return panel_style()
+		img.convert(Image.FORMAT_RGBA8)
+		var m: int = Sprites.margin("ui_card_frame", 5)
+		var fill: Color = img.get_pixel(m - 1, img.get_height() / 2)  # the frame's own dark inner line
+		for y in range(m, img.get_height() - m):
+			for x in range(m, img.get_width() - m):
+				img.set_pixel(x, y, fill)
+		img.resize(img.get_width() * CARD_SCALE, img.get_height() * CARD_SCALE, Image.INTERPOLATE_NEAREST)
+		_card_texture = ImageTexture.create_from_image(img)
+	var tb := StyleBoxTexture.new()
+	tb.texture = _card_texture
+	tb.set_texture_margin_all(float(Sprites.margin("ui_card_frame", 5) * CARD_SCALE))
+	tb.set_content_margin_all(12)
+	tb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	tb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	return tb
+
+
+## A PanelContainer in the card frame.
+static func card(min_size: Vector2 = Vector2.ZERO) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", card_style())
+	p.custom_minimum_size = min_size
+	return p
+
+
 ## The drawn (asset-free) framed panel.
 static func fallback_panel_style() -> FramedPanel:
 	var style := FramedPanel.new()

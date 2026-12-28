@@ -969,9 +969,9 @@ func _ensure_companion_chip() -> HBoxContainer:
 
 
 func _build_status_panel() -> void:
-	var panel := UIStyle.panel(Vector2(316, 0))
+	var panel := UIStyle.card(Vector2(316, 0))
 	_status_panel = panel
-	var style := UIStyle.panel_style()
+	var style := UIStyle.card_style()
 	style.set_content_margin_all(8)  # GFX-031: tighter inner margin keeps the card as short as before
 	panel.add_theme_stylebox_override("panel", style)
 	panel.position = Vector2(16, 16)
@@ -1092,7 +1092,7 @@ func _small_icon() -> TextureRect:
 
 ## GFX-010: the "Next steps" card on the top right (goal, hunt, festival fight, hints).
 func _build_guide_panel() -> void:
-	var panel := UIStyle.panel(Vector2(340, 0))
+	var panel := UIStyle.card(Vector2(340, 0))
 	_guide_panel = panel
 	_set_anchored_rect(panel, Vector4(1, 0, 1, 0), Vector4(-356, 16, -16, 16))
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -1154,7 +1154,7 @@ func _build_guide_panel() -> void:
 
 
 func _build_log() -> void:
-	var panel := UIStyle.panel()
+	var panel := UIStyle.card()
 	_log_panel = panel
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
