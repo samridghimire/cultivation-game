@@ -71,3 +71,12 @@ func test_bad_road_regions_are_errors() -> void:
 		d.load_errors = PackedStringArray()
 		d._validate_world()
 		assert_false(d.load_errors.is_empty(), str(bad))
+
+
+func test_marsh_road_pool_c591() -> void:
+	var d := GameData.load_from_dir()
+	for id: String in ["road_marsh_corpse_ferry", "road_marsh_blood_lotus_recruiter", "road_marsh_lantern_hag"]:
+		var e: Dictionary = d.encounters[id]
+		assert_true((e["road_regions"] as Array).has("withered_bone_marsh"), id)
+		assert_eq(e["blocked_by_flag"], "met_" + id)
+		assert_true(not e.has("enemy"), id)
