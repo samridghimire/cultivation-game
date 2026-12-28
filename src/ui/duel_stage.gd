@@ -88,6 +88,10 @@ var _beaten_kneel: Array[bool] = [false, false]  # WU-773: a person beaten in a 
 var _dust_start := -1.0  # WU-563: when the fall dust puffed (seconds), -1 for none
 var _dark: Array[float] = [0.0, 0.0]  # 0..1 darkening of a fallen fighter
 var _tween: Tween
+const FX_SECONDS := 0.3  # GFX-539: how long a pack slash plays over the struck figure
+const FX_SCALE := 3
+var _fx_start: Array[float] = [-1.0, -1.0]  ## ticks (s) when a slash began over [player, foe], -1 for none
+var _fx_heavy: Array[bool] = [false, false]
 var _stage_shake_start := -1.0  # ticks (s) when the heavy-hit shake began
 
 const STAGE_SHAKE_SECONDS := 0.15
@@ -292,6 +296,7 @@ func blow(side: int, crit: bool = false, heavy: bool = false) -> void:
 	_tween.tween_method(_set_offset.bind(striker), dir * LUNGE, 0.0, LUNGE_SECONDS / 2.0).set_delay(LUNGE_SECONDS / 2.0)
 	_striking[striker] = true  # GFX-318: the striking pose lasts the lunge
 	_tween.tween_callback(_end_strike.bind(striker)).set_delay(LUNGE_SECONDS)
+	_start_fx(struck, heavy)
 	if MotionFx.reduced():
 		return
 	_tween.tween_method(_set_flash.bind(struck), 1.0, 0.0, LUNGE_SECONDS * 2.0)
@@ -299,6 +304,45 @@ func blow(side: int, crit: bool = false, heavy: bool = false) -> void:
 	if heavy:
 		_stage_shake_start = Time.get_ticks_msec() / 1000.0
 		_tween.tween_method(_redraw_tick, 0.0, 1.0, STAGE_SHAKE_SECONDS)  # WU-557: a method, not a lambda (a freed capture logged errors)
+
+
+## GFX-539: plays the pack slash over `struck` (the heavy one for a heavy hit). A missing sprite draws nothing extra.
+func _start_fx(struck: int, heavy: bool) -> void:
+	var key := "fx_slash_heavy" if heavy else "fx_slash"
+	if Sprites.texture(key) == null:
+		return
+	_fx_start[struck] = Time.get_ticks_msec() / 1000.0
+	_fx_heavy[struck] = heavy
+	_tween.tween_method(_redraw_tick, 0.0, 1.0, FX_SECONDS)
+	_tween.tween_callback(_end_fx.bind(struck)).set_delay(FX_SECONDS)
+
+
+func _end_fx(who: int) -> void:
+	_fx_start[who] = -1.0
+	queue_redraw()
+
+
+## The texture of the slash over `who` `elapsed` seconds in, or null (none playing, over, or sprite missing).
+func fx_texture(who: int, elapsed: float) -> Texture2D:
+	if _fx_start[who] < 0.0:
+		return null
+	return MotionFx.fx_frame("fx_slash_heavy" if _fx_heavy[who] else "fx_slash", elapsed, FX_SECONDS, MotionFx.reduced())
+
+
+func _draw_fx(who: int) -> void:
+	if _fx_start[who] < 0.0:
+		return
+	var tex := fx_texture(who, Time.get_ticks_msec() / 1000.0 - _fx_start[who])
+	if tex == null:
+		return
+	var sc := float(FX_SCALE - 1 if _fx_heavy[who] else FX_SCALE)
+	var sz := tex.get_size() * sc
+	var feet := _feet_of(who)
+	var centre := Vector2(feet.x, feet.y - _body_size(who).y * 0.5)
+	var flip := -1.0 if who == 1 else 1.0  # the arc opens toward the attacker
+	draw_set_transform(centre, 0.0, Vector2(flip, 1.0))
+	draw_texture_rect(tex, Rect2(-sz / 2.0, sz), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _redraw_tick(_v: float) -> void:
@@ -560,6 +604,8 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_fighter(0, Vector2(size.x * 0.25 + dx, base_y))
 	_draw_fighter(1, Vector2(size.x * 0.75 + dx, base_y))
+	for who in 2:
+		_draw_fx(who)
 	_draw_floaters(base_y, dx)
 	for who in 2:
 		if is_fallen(who):

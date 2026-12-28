@@ -26,6 +26,8 @@ var _success := true
 var _frozen := false  ## debug_set_phase holds the picture still for screenshots
 var _pose := ""  ## GFX-260: "risen" (standing in a light column) or "scattered" (head bowed, motes drifting off); "" is the window's stage
 var _caption := ""
+const FX_SECONDS := ATTEMPT_TIME * (1.0 - GATHER_END)  ## GFX-539: the aura (success) or smoke puff (failure) over the seated player
+const FX_SCALE := 5
 var _result := 0  ## 0 none, 1 success, -1 failure: how the player is drawn after the beat
 
 
@@ -160,10 +162,32 @@ func _draw() -> void:
 	if _ghost_alpha > 0.0:  # the heart vision, facing the player from the right
 		var gt := PixelFigure.frame({"robe": Color(0.5, 0.4, 0.7), "hair": Color(0.7, 0.7, 0.85)}, "left", 0)
 		draw_texture_rect(gt, Rect2(SEAT_X + 70, BASE - 20 * s, 16 * s, 20 * s), false, Color(0.7, 0.6, 1.0, _ghost_alpha))
+	_draw_fx()
 	if _t >= 0.0 and _t > ATTEMPT_TIME * GATHER_END:  # the flash
 		var k := clampf((_t - ATTEMPT_TIME * GATHER_END) / (ATTEMPT_TIME * (1.0 - GATHER_END)), 0.0, 1.0)
 		var flash := Color(1.0, 0.95, 0.7, 0.9 * (1.0 - k)) if _success else Color(0.8, 0.1, 0.1, 0.5 * (1.0 - k))
 		draw_rect(Rect2(0, 0, W, H), flash)
+
+
+## GFX-539: seconds since the burst began (the aura or smoke clock), -1 before it. Plays once, then stops.
+func fx_elapsed() -> float:
+	if _t < 0.0:
+		return -1.0
+	return _t - ATTEMPT_TIME * GATHER_END if _t > ATTEMPT_TIME * GATHER_END else -1.0
+
+
+func fx_texture() -> Texture2D:
+	return MotionFx.fx_frame("fx_aura" if _success else "fx_smoke", fx_elapsed(), FX_SECONDS, MotionFx.reduced())
+
+
+func _draw_fx() -> void:
+	var tex := fx_texture()
+	if tex == null:
+		return
+	var sz := tex.get_size() * float(FX_SCALE)
+	var e := fx_elapsed()
+	var col := Color(1, 1, 1, clampf(1.0 - maxf(0.0, e / FX_SECONDS - 0.6) / 0.4, 0.0, 1.0))
+	draw_texture_rect(tex, Rect2(Vector2(SEAT_X - 8.0, BASE - 24.0) - sz / 2.0, sz), false, col)
 
 
 ## GFX-260: the two still poses. Risen: a soft light column, the player standing, motes settled in a ring at the feet,
