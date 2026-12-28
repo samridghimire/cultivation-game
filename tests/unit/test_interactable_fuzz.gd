@@ -81,6 +81,11 @@ func _start(kind: String) -> CharacterData:
 		c.stage = 6
 		c.alignment = 300
 		gs.join_sect("azure_cloud_sect")
+	elif kind == "core":
+		c.realm_index = gs.data.realm_index_of("core_formation")
+		c.stage = 2
+		c.alignment = 100
+		gs.join_sect("azure_cloud_sect")
 	else:
 		c.realm_index = gs.data.realm_index_of("foundation_establishment")
 		c.stage = 1
@@ -333,6 +338,12 @@ func test_fuzz_veteran_family_head() -> void:
 	assert_true(_gs().clan == null or _gs().clan.members.size() >= 1)
 
 
+## QA-316: a Core Formation cultivator walks every region (wording checks run on every message).
+func test_fuzz_core_formation() -> void:
+	await _fuzz_all_regions("core")
+	assert_gt(_calls, 80, "the fuzz should reach many options")
+
+
 func test_fuzz_demonic_foundation() -> void:
 	await _fuzz_all_regions("demonic")
 	assert_gt(_calls, 80, "the fuzz should reach many options")
@@ -342,6 +353,10 @@ func test_fuzz_demonic_foundation() -> void:
 func _check_message(text: String, _category: String) -> void:
 	for bad: String in ["<null>", "{", "}", "%s", "%d", "%f", "null", "<Object"]:
 		assert_false(text.contains(bad), "message leaks '%s': %s" % [bad, text])
+	# QA-316: wording slips (doubled words, "1 days", empty parentheses, "+0", snake_case ids).
+	var slips := RegEx.create_from_string("\\b([a-z]+) \\1\\b|\\b1 days\\b|\\(\\s*\\)|(^|[\\s(])\\+0(\\s|$|[,)]|\\.\\s|\\.$)|\\b[a-z]+_[a-z_]+\\b")
+	var m := slips.search(text.replace("Fuzz realm_window", "Fuzz"))  # the profile's own name carries an id
+	assert_true(m == null, "message wording slip '%s': %s" % [m.get_string() if m else "", text])
 
 
 func _log_message(text: String, category: String) -> void:

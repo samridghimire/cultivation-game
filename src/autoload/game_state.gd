@@ -3850,7 +3850,13 @@ func treat_npc(npc_id: String) -> void:
 	var outcome := "it is fully healed" if result["healed"] else "%s left" % Calendar.format_duration(patient.injuries[result["injury"]])
 	var owed := Karma.on_kindness(player, data, npc_id, "treat_npc")
 	var debt := ", they owe you" if owed > 0 else ""
-	EventBus.post("You treat %s's %s: %s. (+%d favor, alignment %+d, now %s%s)" % [patient.name, injury_name, outcome, treated, result["alignment"], Alignment.tier_name(player.alignment, data), debt], "karma")
+	var gains: Array[String] = []  # QA-316: no "+0 favor" / "alignment +0" in the line
+	if treated != 0:
+		gains.append("%+d favor" % treated)
+	if int(result["alignment"]) != 0:
+		gains.append("alignment %+d" % int(result["alignment"]))
+	gains.append("now %s%s" % [Alignment.tier_name(player.alignment, data), debt])
+	EventBus.post("You treat %s's %s: %s. (%s)" % [patient.name, injury_name, outcome, ", ".join(gains)], "karma")
 	_clan_deed(npc_id, "treat_npc")
 	if result["ranks_gained"] > 0:
 		_post_rank_up(Medicine.DOCTOR, int(result["ranks_gained"]))

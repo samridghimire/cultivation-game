@@ -889,3 +889,10 @@ func test_old_contest_record_reads_default_last_loss() -> void:
 	assert_eq(int(rec.get("last_day", -1)), -1)
 	assert_eq(int(rec.get("last_rounds_won", 0)), 0)
 	assert_eq(String(rec.get("last_foe", "")), "")
+
+
+## QA-316: a one-day count reads "1 day", never "1 days".
+func test_day_count_is_singular_for_one() -> void:
+	assert_eq(Sects._day_count(1), "1 day")
+	assert_eq(Sects._day_count(2), "2 days")
+	assert_eq(Sects._day_count(0), "0 days")

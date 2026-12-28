@@ -292,7 +292,7 @@ static func contest_need(c: CharacterData, data: GameData, today: int = -1) -> S
 	if days == 0:
 		return "Win the outer-sect contest in %s (this month)" % month
 	if days > 0:
-		return "Win the outer-sect contest in %s (in %d days)" % [month, days]
+		return "Win the outer-sect contest in %s (in %s)" % [month, _day_count(days)]
 	return "Win the outer-sect contest (%s)" % month
 
 
@@ -1029,8 +1029,8 @@ static func outing_line(c: CharacterData, data: GameData, total_days: int) -> St
 	var place := Exploration.region_name(data, dest)
 	var span := Calendar.format_duration(maxi(outing_days(c, data, home_region(data, String(c.sect["id"])), dest), int(def["days"])))
 	if phase == "notice":
-		return "The hall posts an autumn outing to %s in %d days (%s)." % [place, int(def["day_min"]) - _year_day(total_days), span]
-	return "Autumn outing to %s: join at the hall (%s, %d days left)." % [place, span, int(def["day_max"]) - _year_day(total_days) + 1]
+		return "The hall posts an autumn outing to %s in %s (%s)." % [place, _day_count(int(def["day_min"]) - _year_day(total_days)), span]
+	return "Autumn outing to %s: join at the hall (%s, %s left)." % [place, span, _day_count(int(def["day_max"]) - _year_day(total_days) + 1)]
 
 
 ## Marks the outing taken this year and pays its contribution.
@@ -1125,8 +1125,8 @@ static func year_end_line(c: CharacterData, data: GameData, total_days: int) -> 
 		return ""
 	var def := year_end_def(c, data)
 	if phase == "notice":
-		return "The hall posts a year-end gathering in %d days." % (int(def["day_min"]) - _year_day(total_days))
-	return "Year-end gathering: attend at the hall (%d days left)." % (int(def["day_max"]) - _year_day(total_days) + 1)
+		return "The hall posts a year-end gathering in %s." % _day_count(int(def["day_min"]) - _year_day(total_days))
+	return "Year-end gathering: attend at the hall (%s left)." % _day_count(int(def["day_max"]) - _year_day(total_days) + 1)
 
 
 ## SECT-059: days until the next window opens, for a yearly {day_min} block: -1 with no block, 0 while the window is open
@@ -1441,7 +1441,7 @@ static func contest_line(c: CharacterData, data: GameData, total_days: int) -> S
 		var target := total_days - total_days % Calendar.DAYS_PER_YEAR + (month - 1) * Calendar.DAYS_PER_MONTH
 		if target <= total_days:
 			target += Calendar.DAYS_PER_YEAR
-		return "%s: month %d (in %d days)" % [contest_label(c, data), month, target - total_days]
+		return "%s: month %d (in %s)" % [contest_label(c, data), month, _day_count(target - total_days)]
 	var check := contest_check(c, data, total_days)
 	var why := String(check["message"])
 	if check["reason"] == "ok":
@@ -2031,3 +2031,8 @@ static func validate_missions(data: GameData) -> PackedStringArray:
 			if not data.items.has(item_id):
 				errors.append("Mission '%s' rewards unknown item '%s'" % [id, item_id])
 	return errors
+
+
+## QA-316: "1 day" / "N days" (notices said "in 1 days").
+static func _day_count(n: int) -> String:
+	return "%d day%s" % [n, "" if n == 1 else "s"]
