@@ -4143,3 +4143,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): SIM-353/SIM-341 change hint policy; SIM-353 did not run balance (Follow-up). Renders (GFX-524/525,
     WU-814 family_screen.png not rendered) not re-viewed by me.
   - Filed: nothing.
+- 2026-12-27 (reviewer): reviewed 3bddba24..cd851015 (GFX-527, C-578, C-579, SIM-352, WU-816, GFX-523, SIM-356,
+  SIM-357, WU-817; [PLAN]/[REVIEW] skipped). Main green (6347 passed with the fixes). No BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION
+  change.
+  - Checked: SIM-352 threads `people` through every Training check/action in GameState, the screens and the NPC menu
+    (only the Household guidance entry still uses own children, as its Follow-up says). SIM-357's check_send_child takes
+    generation 2 via Family.grandparent_generation; recall, letters and the sect hint cover grandchildren, own children
+    first. SIM-356's gift_items/gift_phrase are validated (unknown item, empty or > 40 chars). C-579's new gift items
+    exist (game data validates). WU-817's note labels sit in _cards between buttons; only card_<id> is looked up by
+    name, so focus is unaffected; GroundCache.flush only waits on queued tasks.
+  - Fixed: WU-816 dedented `return true` in screenshot_regions.gd _advance, so a --season=All run quit after Spring;
+    re-indented. SIM-352's train line began with a lowercase "your grandchild X is old enough to train"; it now uses
+    "Your grandchild " (test updated; the sim matches with contains).
+  - Notes (not filed): SIM-356's gift_phrase is appended even when no item came ("40 spirit stones from their
+    forges"), acceptable. Renders (GFX-523/527, WU-817 clan/family screens not rendered) not re-viewed by me.
+  - Filed: nothing.

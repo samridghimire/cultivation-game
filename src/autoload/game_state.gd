@@ -781,7 +781,8 @@ func perform_deed(deed_id: String) -> void:
 	elif deed_alignment < 0.0:
 		_artifact_whisper("first_demonic_act")
 	_skip_deed = {"name": String(deed["name"]), "result": String(deed.get("result", "")), "notes": result["notes"]}
-	_pass_time(result["days"], String(deed["name"]))
+	# REVIEW: an instant deed (donate, rob: 0 days) keeps its log lines only, no "... 0 days" card
+	_pass_time(result["days"], String(deed["name"]) if int(result["days"]) > 0 else "")
 
 
 ## C-380: a deed's `favor` {npc_id: delta} changes named villagers' favor; the notes say whom.

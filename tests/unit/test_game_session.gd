@@ -321,6 +321,20 @@ func test_chore_shows_result_card() -> void:
 	gs.end_session()
 
 
+## REVIEW (WU-827): an instant (0-day) deed shows no result card.
+func test_instant_deed_shows_no_card() -> void:
+	_start()
+	var gs := _game_state()
+	gs.player.inventory["spirit_stone"] = 20
+	_skips.clear()
+	_root().get_node("EventBus").time_skipped.connect(_collect_skip)
+	gs.perform_deed("donate_stones")
+	_root().get_node("EventBus").time_skipped.disconnect(_collect_skip)
+	assert_eq(gs.player.item_count("spirit_stone"), 15, "the deed was done")
+	assert_eq(_skips.size(), 0)
+	gs.end_session()
+
+
 func test_attend_lecture_once_a_month() -> void:
 	var c := _start()
 	var gs := _game_state()

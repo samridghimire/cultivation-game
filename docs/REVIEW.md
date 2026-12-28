@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: f234a822
+Last reviewed commit: adf562b2
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-27 (reviewer): reviewed 3bddba24..cd851015 (GFX-527, C-578, C-579, SIM-352, WU-816, GFX-523, SIM-356,
-  SIM-357, WU-817; [PLAN]/[REVIEW] skipped). Main green (6347 passed with the fixes). No BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION
-  change.
-  - Checked: SIM-352 threads `people` through every Training check/action in GameState, the screens and the NPC menu
-    (only the Household guidance entry still uses own children, as its Follow-up says). SIM-357's check_send_child takes
-    generation 2 via Family.grandparent_generation; recall, letters and the sect hint cover grandchildren, own children
-    first. SIM-356's gift_items/gift_phrase are validated (unknown item, empty or > 40 chars). C-579's new gift items
-    exist (game data validates). WU-817's note labels sit in _cards between buttons; only card_<id> is looked up by
-    name, so focus is unaffected; GroundCache.flush only waits on queued tasks.
-  - Fixed: WU-816 dedented `return true` in screenshot_regions.gd _advance, so a --season=All run quit after Spring;
-    re-indented. SIM-352's train line began with a lowercase "your grandchild X is old enough to train"; it now uses
-    "Your grandchild " (test updated; the sim matches with contains).
-  - Notes (not filed): SIM-356's gift_phrase is appended even when no item came ("40 spirit stones from their
-    forges"), acceptable. Renders (GFX-523/527, WU-817 clan/family screens not rendered) not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-27 (reviewer, 2nd run): reviewed cd851015..57946bb6 (SIM-355, C-582, GFX-529, GFX-526, QA-311, GFX-528,
   SIM-361, WU-818, WU-819, C-583, WU-820, SIM-359; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (C-583's elder_gong reuses the ninja_adventure OldMan sheet with a recolour); no
@@ -84,4 +69,18 @@ Last reviewed commit: f234a822
     blocker loop, so people dodged the place plates' pre-shift rects; it now runs before the loop.
   - Notes (not filed): SIM-369 did not run tools/balance.sh or the rogue_season trace (its Follow-up). WU-823 part 3
     (misty_forest daughter's plate over the pond) is still open per its follow-up. Renders not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-28 (reviewer, 2nd run): reviewed f234a822..adf562b2 (GFX-538, WU-825, WU-826, SIM-371, QA-316, GFX-539,
+  WU-827, WU-828; [PLAN]/[REVIEW] skipped). Main green, 6395 passed. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (GFX-539's fx_* use Ninja Adventure FX sheets, covered by the pack's ASSETS.md row); no SAVE_VERSION
+  change. WU-826's empty `claim WU-826` commit (500c7a23) reached main (the rebase did not drop it); harmless.
+  - Checked: GFX-538 adds label bands to the roamer blocked list in both spawn paths; wander_target falls back to home.
+    QA-316's _day_count covers every sect notice; the treat line drops zero parts. WU-827 takes the snapshot only
+    when none is pending and clears it on a failed perform; a beaten combat deed passes no title (no card). WU-828's
+    static labels_dimmed/hidden_place_text are reset in hud _exit_tree. GFX-539's MotionFx.reduced() by path is null-safe.
+  - Fixed: WU-827 gave every deed a skip title, so instant (0-day) deeds (donate stones, rob a villager/traveller,
+    feed/sell a street child, extort the headman) popped an always-shown "... 0 days" card; only deeds with days > 0
+    get the card now, with a session test.
+  - Notes (not filed): WU-827 part 2's hud banner-hold test was not written (the hold is one line). GFX-539 has no
+    duel/breakthrough render (its follow-up). Renders not re-viewed by me.
   - Filed: nothing.
