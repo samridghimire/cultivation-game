@@ -40,6 +40,31 @@ static func lend_summary(summary: Dictionary, name: String, verb: String, npc_id
 	return out
 
 
+## WU-827: turns a summary into a deed's result card: the deed's name as title, its result line first,
+## then the qi/stones lines and the notes the lines do not already say (favour). At most 4 lines; always shown.
+static func deed_summary(summary: Dictionary, deed_name: String, result_text: String, notes: PackedStringArray) -> Dictionary:
+	var out := summary.duplicate(true)
+	out["title"] = deed_name if deed_name.length() <= 40 else deed_name.substr(0, 37) + "..."
+	var lines: Array = []
+	if result_text != "":
+		lines.append(result_text)
+	for l in summary.get("lines", []):
+		var t := String(l)
+		if t == "Nothing of note happened." or t.ends_with("in the log"):
+			continue
+		lines.append(t)
+	for n in notes:
+		var raw := n.strip_edges()
+		var low := raw.to_lower()
+		# stones and qi are said above; alignment and reputation numbers stay in the log
+		if raw.is_empty() or low.contains("spirit stone") or low.ends_with(" qi") or low.begins_with("alignment") or low.contains(" reputation "):
+			continue
+		lines.append(raw)
+	out["lines"] = lines.slice(0, 4)
+	out["always"] = true
+	return out
+
+
 ## GFX-226: turns a summary into the "Tea with {name}" card (always shown; the overlay seats both figures).
 static func tea_summary(summary: Dictionary, name: String, npc_id: String) -> Dictionary:
 	var out := summary.duplicate(true)

@@ -116,11 +116,11 @@ func _build() -> void:
 		hud.get("_choice_menu").close()
 		hud.get("_banner").visible = false
 		gs.perform_deed("chore_widow_roof"), "close": func() -> void:
-		hud.get("_time_skip").close()})
+		hud.get("_time_skip").close(), "settle": 50})
 	shots.append({"name": "first_meditation", "open": func() -> void:
 		hud.get("_banner").visible = false
 		gs.cultivate(10, 1.0), "close": func() -> void:
-		hud.get("_time_skip").close()})
+		hud.get("_time_skip").close(), "settle": 50})
 	shots.append({"name": "breakthrough_window", "open": func() -> void:
 		hud.get("_banner").visible = false
 		var realm: RealmDef = gs.data.realms[gs.player.realm_index]

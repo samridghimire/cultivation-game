@@ -341,3 +341,18 @@ func test_summary_shows_fractional_qi() -> void:
 	var after := {"qi": 10.4, "realm_index": 2, "stage": 0, "stones": 50}
 	var s := TimeSkip.summarize("Rest", 1, before, after, "Foundation Early", 0)
 	assert_eq(Array(s["lines"]), ["+0.4 qi"])
+
+
+## WU-827: a deed's result card: name as title, result line first, stones, favour notes, max 4 lines.
+func test_deed_summary_card() -> void:
+	var base := {"title": "x", "days": 1, "lines": ["+9 spirit stones", "2 pieces of news in the log"]}
+	var notes := PackedStringArray(["+9 Spirit Stone", "Alignment +2, now Neutral", "Widow Hu thinks better of you"])
+	var s := TimeSkip.deed_summary(base, "Mend the roof", "Hu bows.", notes)
+	assert_eq(s["title"], "Mend the roof")
+	assert_eq(Array(s["lines"]), ["Hu bows.", "+9 spirit stones", "Widow Hu thinks better of you"])
+	assert_true(bool(s["always"]))
+	var e := TimeSkip.deed_summary({"title": "x", "days": 1, "lines": ["Nothing of note happened."]}, "A" .repeat(50), "", PackedStringArray())
+	assert_eq(String(e["title"]).length(), 40)
+	assert_eq(Array(e["lines"]).size(), 0)
+	var many := TimeSkip.deed_summary({"lines": ["+1 qi", "+2 spirit stones"]}, "n", "r", PackedStringArray(["A thinks better", "B thinks better", "C thinks better"]))
+	assert_eq(Array(many["lines"]).size(), 4)

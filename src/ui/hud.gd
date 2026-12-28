@@ -3601,7 +3601,7 @@ func _update_modal() -> void:
 
 ## WU-523: banners wait while any modal (screen, shop, dialogue, report, menu) is up, then play in order.
 func _hold_banners() -> void:
-	_banner.set_held(_is_blocking())
+	_banner.set_held(_is_blocking() or _time_skip.visible)  # WU-827: a result card is never covered
 
 
 func _return_to_menu() -> void:

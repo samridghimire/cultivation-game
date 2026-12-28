@@ -306,6 +306,21 @@ func test_outing_leaves_nothing_pending() -> void:
 	gs.end_session()
 
 
+## WU-827: a paid chore shows a result card with its title and the stones gained.
+func test_chore_shows_result_card() -> void:
+	_start()
+	var gs := _game_state()
+	_skips.clear()
+	_root().get_node("EventBus").time_skipped.connect(_collect_skip)
+	gs.perform_deed("chore_odd_jobs")
+	_root().get_node("EventBus").time_skipped.disconnect(_collect_skip)
+	assert_eq(_skips.size(), 1)
+	var card: Dictionary = _skips[0]
+	assert_eq(card["title"], "Run errands around the village for He...")
+	assert_true(Array(card["lines"]).has("+9 spirit stones"), str(card["lines"]))
+	gs.end_session()
+
+
 func test_attend_lecture_once_a_month() -> void:
 	var c := _start()
 	var gs := _game_state()

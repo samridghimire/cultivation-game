@@ -107,6 +107,8 @@ var _skip_before: Dictionary = {}
 ## GFX-221: {npc_id, name, verb} while a lend-a-hand day passes, so its card names the villager.
 var _skip_lend: Dictionary = {}
 var _skip_tea: Dictionary = {}
+## WU-827: {name, result, notes} while a deed's days pass, so its card shows the payoff.
+var _skip_deed: Dictionary = {}
 ## The last 5+ day action's digest {days, lines} (DAY-001); never saved, cleared when a new action starts.
 var last_digest: Dictionary = {}
 ## Player hp at the end of the last fight_enemy() (carried between tournament bouts).
@@ -755,9 +757,12 @@ func perform_deed(deed_id: String) -> void:
 				EventBus.post("Beaten, you abandon the attempt.", "warning")
 				_pass_time(int(deed.get("days", 0)))
 			return
+	if _skip_before.is_empty():
+		_start_time_skip()
 	var result := Deeds.perform(player, data, deed_id, world_flags, GameClock.total_days)
 	if not result["ok"]:
 		EventBus.post(result["reason"], "warning")
+		_skip_before = {}
 		return
 	LifeStats.add(player, "deeds_done")
 	for dead_name in Npcs.bury_deed_victims(npcs, data, world_flags):  # SIM-354
@@ -775,7 +780,8 @@ func perform_deed(deed_id: String) -> void:
 		_artifact_whisper("first_righteous_deed")
 	elif deed_alignment < 0.0:
 		_artifact_whisper("first_demonic_act")
-	_pass_time(result["days"])
+	_skip_deed = {"name": String(deed["name"]), "result": String(deed.get("result", "")), "notes": result["notes"]}
+	_pass_time(result["days"], String(deed["name"]))
 
 
 ## C-380: a deed's `favor` {npc_id: delta} changes named villagers' favor; the notes say whom.
@@ -5773,7 +5779,10 @@ func _pass_time(days: int, skip_title: String = "", summary_days: int = -1) -> v
 			summary = TimeSkip.lend_summary(summary, String(_skip_lend["name"]), String(_skip_lend["verb"]), String(_skip_lend["npc_id"]))
 		if not _skip_tea.is_empty():
 			summary = TimeSkip.tea_summary(summary, String(_skip_tea["name"]), String(_skip_tea["npc_id"]))
+		if not _skip_deed.is_empty():
+			summary = TimeSkip.deed_summary(summary, String(_skip_deed["name"]), String(_skip_deed["result"]), _skip_deed["notes"])
 		EventBus.time_skipped.emit(shown_days, summary)
+	_skip_deed = {}
 	_skip_lend = {}
 	_skip_tea = {}
 	_skip_before = {}
