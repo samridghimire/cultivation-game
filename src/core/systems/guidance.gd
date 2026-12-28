@@ -2076,9 +2076,74 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 					court_at = i + 1
 					break
 		out.insert(mini(maxi(court_at, 1), out.size()), court_line)
+	out = _far_lines_last(out, c, data, region_id, flags, today, people, favor)  # SIM-370
 	if out.size() > limit:
 		out.resize(limit)
 	return out
+
+
+## SIM-370: person lines (courting, gifts, visits) that name someone more than FAR_LINE_DAYS route days away rank below
+## every line the player can act on where they stand. When nothing else actionable is left, the nearest new thing in
+## reach (an explore place with unmet stories, a sect mission) is added above them. Pure.
+const FAR_LINE_DAYS := 3
+const FAR_LINE_PREFIXES: PackedStringArray = ["Court ", "Propose to ", "Get to know ", "Congratulate", "Grow closer", "Become friends", "Make a friend", "Write to "]
+const IDLE_LINE_PREFIXES: PackedStringArray = ["Meditate", "Cultivate", "Goal:"]
+
+
+## Route days from `from_id` to `to_id` as the player's gates allow; -1 when there is no road. Pure.
+static func _route_days(c: CharacterData, data: GameData, from_id: String, to_id: String) -> int:
+	if from_id == to_id:
+		return 0
+	return route_days(c, data, from_id, to_id)
+
+
+## Route days to the region a person line names (" in <Region name>"), or 0 when the line names no other region. Pure.
+static func _far_line_days(c: CharacterData, data: GameData, line: String, region_id: String) -> int:
+	var named := false
+	for p: String in FAR_LINE_PREFIXES:
+		if line.begins_with(p):
+			named = true
+			break
+	if not named or region_id == "":
+		return 0
+	for rid: String in data.regions:
+		if rid == region_id:
+			continue
+		if line.contains(" in %s" % Exploration.region_name(data, rid)):
+			var d := _route_days(c, data, region_id, rid)
+			return d if d >= 0 else FAR_LINE_DAYS + 1
+	return 0
+
+
+static func _far_lines_last(out: PackedStringArray, c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, people: Dictionary, favor: Dictionary) -> PackedStringArray:
+	if region_id == "":
+		return out
+	var near: PackedStringArray = []
+	var far: PackedStringArray = []
+	for line in out:
+		if _far_line_days(c, data, line, region_id) > FAR_LINE_DAYS:
+			far.append(line)
+		else:
+			near.append(line)
+	if far.is_empty():
+		return out
+	var actionable := false
+	for line in near:
+		var idle := false
+		for p: String in IDLE_LINE_PREFIXES:
+			if line.begins_with(p):
+				idle = true
+		if not idle:
+			actionable = true
+			break
+	if not actionable and today >= 0:
+		var add := fresh_explore_hint(c, data, region_id, flags, today, func(e: Dictionary, r: String) -> bool: return Folk.available(e, people, data, c, r))
+		if add == "":
+			add = sect_work_hint(c, data, flags, region_id, today, people, favor)
+		if add != "" and not near.has(add):
+			near.append(add)
+	near.append_array(far)
+	return near
 
 
 ## SIM-309: the free "Meditate beside <friend>" line is not buried. When the card's top action is a plain meditation line

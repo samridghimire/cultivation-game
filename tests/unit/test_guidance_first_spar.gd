@@ -36,3 +36,27 @@ func test_short_forms_of_spar_and_pointers_lines() -> void:
 	assert_true(pointers.begins_with("Pointers"), pointers)
 	assert_true(pointers.length() <= Guidance.SHORT_HINT_CHARS, pointers)
 	assert_true(pointers != spar)
+
+
+## SIM-370: a courting line naming someone more than 3 route days away ranks below a local line; with only far lines left,
+## a local explore line is added above them.
+func test_far_courting_line_ranks_below_local_lines() -> void:
+	var d := data()
+	var c := CharacterFactory.create("Farwalker", d, seeded_rng(3))
+	var here := "qingshi_village"
+	var far_id := ""
+	for rid: String in d.regions:
+		if Guidance.route_days(c, d, here, rid) > Guidance.FAR_LINE_DAYS:
+			far_id = rid
+			break
+	assert_true(far_id != "", "a region more than 3 days from Qingshi")
+	var court := "Court Li Wen in %s: favor 25, 35 more opens a proposal." % Exploration.region_name(d, far_id)
+	var local := "Sect mission: fetch something."
+	var out := Guidance._far_lines_last(PackedStringArray([court, local]), c, d, here, {}, 10, {}, {})
+	assert_eq(out[0], local, "the local line leads")
+	assert_eq(out[1], court)
+	var near_court := "Court Li Wen: favor 25, 35 more opens a proposal."
+	out = Guidance._far_lines_last(PackedStringArray([near_court, local]), c, d, here, {}, 10, {}, {})
+	assert_eq(out[0], near_court, "a court line in the player's own region keeps its place")
+	var only := Guidance._far_lines_last(PackedStringArray(["Meditate at the spot.", court]), c, d, here, {}, 10, {}, {})
+	assert_eq(only[only.size() - 1], court, "the far line stays last")
