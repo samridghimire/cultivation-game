@@ -3306,7 +3306,7 @@ static func _follow_friend_line(gs: Node, c: CharacterData, done: Dictionary, da
 			if aided != "":
 				return aided
 			continue
-		if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("Get to know ") or line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Year-end gathering: attend") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Sit with ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")):
+		if line.begins_with("Court ") or line.begins_with("Propose to ") or line.begins_with("Get to know ") or line.begins_with("Congratulate ") or line.begins_with("Grow closer") or line.begins_with("Autumn outing to ") or line.begins_with("Year-end gathering: attend") or line.begins_with("Write to ") or line.begins_with("Meditate beside ") or line.begins_with("Sit with ") or line.begins_with("Invite ") or (line.begins_with("Explore ") and line.contains(" with ")) or line.contains(" here would spar with you") or line.begins_with("Make a friend: lend ") or line.begins_with("Become friends: lend "):  # SIM-374: spar and lend lines too
 			var did := _act_on_hint(gs, c, done, line, day)
 			if line.begins_with("Get to know "): print("  [SIM-313] day %d: %s -> %s" % [day, line, did])
 			if friend_debug:

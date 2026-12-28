@@ -105,6 +105,8 @@ func _run() -> void:
 	FirstHour.patient_breakthrough = args.has("--patient-breakthrough")  # SIM-243
 	FirstHour.record_weeks = args.has("--weeks")  # GUIDE-280: print the hint lines and action of each week of the longest stretch
 	FirstHour.sect_report = true
+	FirstHour.follow_card = not args.has("--no-friend-lines")  # SIM-374: the hints player acts on the card's friend lines (congratulate, spar, lend)
+	FirstHour.friend_extras = not args.has("--no-friend-lines")
 	FirstHour.stay_rogue = args.has("--stay-rogue")  # SIM-360: the hints player never joins a sect
 	FirstHour.trial_log = args.has("--trial-log")  # SIM-030: print each sect trial attempt
 	for policy in ["default", "curious", "hints"]:
