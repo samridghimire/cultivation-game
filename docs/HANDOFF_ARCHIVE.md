@@ -2,6 +2,19 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-28 07:10
+- 6 landed since 01:10 (SIM-369, WU-823 parts 1-2, C-588, GFX-538, WU-825, WU-826). Reviewer last at f234a822 (filed
+  nothing). Claimed at run time: SIM-365, SIM-367 (failed try on `claude/wip-sim367-unlanded`), SIM-371, GFX-539, QA-316.
+- WU-826's walkthrough (tests/sim/screenshot_walkthrough.gd, 12 shots of a new game) is the best first-hour check we have:
+  its flaws became WU-827 (chore result card + banner + meditation gains, spec), WU-828 (journal order, Azure arrival,
+  dream plates, spec), GFX-541 (breakthrough window in pack art), SIM-375 (meditation 'days left' line, spec), C-590
+  (result lines for 11 chores). GFX-542 puts the HUD cards in the pack's unused Ui/Theme Wood frame (after GFX-541).
+- WU-829: forest daughter's plate (WU-823 part 3). QA-320: SIM-369 rogue trace, C-588 reach, GFX-538/WU-825 renders.
+- `tools/balance.sh --check` on dcb32a1b: SIM-369 lifted the stay-rogue d90 earnings to 105 (target 90) but the hints
+  rogue now only does headman errands and buys qi pills: first friend never (was d36), no exploring, all seeds identical,
+  quiet stretches longer -> SIM-376 (top of systems). Also C-588's bog_leech_swarm row, a bounty-sim RNG shift and a
+  tie reorder in the combat table. Baseline refreshed from the check's diff (`[PLAN]` commit).
+
 ## Planner 2026-12-28 01:10
 - 9 landed since 19:10 (SIM-363 part, GFX-533 part, C-587, SIM-364 part, SIM-366, GFX-536, WU-824 part 1, C-586, GFX-537
   part). Reviewer last at 5bc26335 (filed nothing). Claimed at run time: SIM-365, SIM-367, SIM-368, WU-823 (v2 has an unlanded commit).

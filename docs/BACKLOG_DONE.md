@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-28 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-358 | systems | Curious-years drift attributed to RNG-path shifts (C-572, SIM-350), no rule regressed; family_years 3300: a grandchild trained 5/10, never matched. |
+| GFX-532 | world-ui | Azure Peak Winter yard props get a contact shadow on snow. Ridge plates on a fir/road, Wen Qing at the edge -> GFX-537. |
+| GFX-531 | world-ui | Marsh Autumn/Winter at player zoom: Old Monster Gui's rain spot moved off the pond; test_no_marsh_spot_in_a_pond. Pale Winter plates, Carver Ku, roamer by Family Home, rack snow -> GFX-533. |
+| SIM-360 | systems | `--stay-rogue` in rogue_season/quiet_stretches: a never-joining hints rogue holds ~5 stones at d30/60/90 (about 0.1 a day), first fair win d23, longest quiet stretch 9-16 days. Earning gap -> SIM-363. |
+| C-581 | content | Per-clan gift_items and gift_phrase polished to fit each clan's trade. |
+| GFX-530 | world-ui | Misty Forest Spring/Autumn at player zoom: Npcs.off_water moves a family stand spot out of a pond. Son's plate on the pond, right-edge plates, Summer/Winter -> GFX-534. |
+| SIM-343 | systems | Foundation goals measured: the sim missed the 'Goal: Cultivate to ...' form (sim fix); Foundation median 607 -> 588, 10/10. Remaining rows (Get to know x4, contest x3) small: no task. |
+| QA-310 | qa | Trial card open() focus test for a sect member (item 2); the digest card has no buttons. Items 1 and 3 (renders) -> QA-317. |
 | SIM-359 | systems | The grandchild train line shows when unaffordable and names the shortfall; `--trace-grandchild` in family_years. Baseline refresh of family_years -> SIM-358. |
 | WU-820 | world-ui | Family screen rendered with three generations: the list scrolls to the focused row; --family setup has a training-age grandchild and a grandson in a sect. Teach reason for a 7-year-old -> WU-822. |
 | C-583 | content | Named weiqi elder Gong Shouzhi (elder_gong) at Fallen Star Market with lines, birthday and npc_favor in the weiqi story. More stories -> C-585. |

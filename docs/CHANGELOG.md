@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-28 [GFX-543] A strike's slash flashes in the colour of the technique's element, and snowflakes show against snowy ground.
+- 2026-12-28 [WU-832] A sect rank's rewards are listed as stipend, duty and treasury rows instead of one long sentence.
+- 2026-12-28 [C-591] The road to Withered Bone Marsh: a corpse ferry, a Blood Lotus recruiter and a lantern hag.
+- 2026-12-28 [WU-830] Character creation suggests a fresh name and rerolls it with your fate, unless you typed your own.
+- 2026-12-28 [SIM-377] Elder Gong and other elderly villagers no longer die of old age in the first days of a new game.
+- 2026-12-28 [WU-831] Fixed '1 spirit stones' on the shop button and '~0 days' on the character sheet at a bottleneck.
+- 2026-12-28 [GFX-541] The breakthrough window has a wooden frame and title plank from the pixel-art pack, with your cultivator seated in it.
+- 2026-12-28 [WU-829] In Misty Forest, your daughter's name no longer hangs over the pond.
 - 2026-12-28 [C-590] Every village chore now ends with a line about how it went.
 - 2026-12-28 [SIM-375] The meditation card says about how many more days of sitting the next stage needs.
 - 2026-12-28 [GFX-540] Rain, snow, falling leaves and spring petals are drawn in pixel art, with splashes where the rain lands.
