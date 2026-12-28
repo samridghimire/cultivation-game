@@ -31,10 +31,16 @@ var _aura_colors: Array[Color] = []
 var _bars: Array[ProgressBar] = []
 var _begin_button: Button
 var _reroll_button: Button
+var _name_edited := false  # WU-830: the player typed a name, so rerolls leave it alone
+## Screenshot scripts set this (>= 0) so the generated name and fate stay stable.
+static var fixed_seed := -1
 
 
 func _ready() -> void:
-	GameState.rng.randomize()
+	if fixed_seed >= 0:
+		GameState.rng.seed = fixed_seed
+	else:
+		GameState.rng.randomize()
 	var backdrop := TitleBackdrop.new()  # GFX-048: same night-mountain backdrop as the title screen
 	backdrop.show_figure = false  # WU-826: the centred panel would hide his head; the portrait is the player here
 	add_child(backdrop)
@@ -87,8 +93,8 @@ func _ready() -> void:
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body_holder.add_child(_body)
 	left.add_child(_body_holder)
-	_surname_edit = _field(left, "Surname", "Han", 12)
-	_name_edit = _field(left, "Given name", "Li", 16)
+	_surname_edit = _field(left, "Surname", "", 12)
+	_name_edit = _field(left, "Given name", "", 16)
 	left.add_child(UIStyle.label("Sex", 14, Color(0.75, 0.75, 0.75)))
 	_gender = OptionButton.new()
 	for g in Names.genders(GameState.data):
@@ -144,6 +150,9 @@ func _ready() -> void:
 	_gender.focus_neighbor_bottom = _reroll_button.get_path()
 	_reroll_button.focus_neighbor_top = _gender.get_path()
 
+	_surname_edit.text_changed.connect(func(_t: String) -> void: _name_edited = true)
+	_name_edit.text_changed.connect(func(_t: String) -> void: _name_edited = true)
+	_roll_name(true)
 	_roll(false)
 	_begin_button.grab_focus.call_deferred()  # WU-568: Begin is the default focus; Reroll is one step left
 
@@ -158,8 +167,26 @@ func _field(parent: Control, caption: String, text: String, max_len: int) -> Lin
 	return edit
 
 
+## WU-830: fills the name fields with a generated, never-reserved name (given name only when `surname` is false).
+func _roll_name(surname: bool) -> void:
+	var data := GameState.data
+	var sur := _surname_edit.text
+	var given := ""
+	for _try in 20:
+		if surname:
+			sur = Names.roll_surname(data, GameState.rng)
+		given = Names.roll_given_name(data, _selected_gender(), GameState.rng)
+		if not Names.is_reserved(data, Names.full_name(sur, given)):
+			break
+	_surname_edit.text = sur
+	_name_edit.text = given
+	_name_edited = false  # programmatic fill, not a typed name
+
+
 ## Reroll button: new fate, then focus Begin so a gamepad player can start at once.
 func _reroll() -> void:
+	if not _name_edited:
+		_roll_name(true)
 	_roll()
 	_begin_button.grab_focus()
 
@@ -426,6 +453,8 @@ func _process(delta: float) -> void:
 
 
 func _on_gender_changed() -> void:
+	if not _name_edited:
+		_roll_name(false)
 	_refresh_portrait()
 
 

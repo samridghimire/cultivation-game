@@ -343,7 +343,7 @@ func _start_first_screens(gs: Node) -> void:
 			holder.get_child(0).queue_free()})
 	if args.has("--creation"):
 		shots.append({"name": "creation", "open": func() -> void:
-			gs.rng.seed = 7
+			(load("res://src/ui/character_creation.gd") as GDScript).set("fixed_seed", 7)
 			holder.add_child(load("res://src/ui/character_creation.tscn").instantiate()), "close": func() -> void:
 			holder.get_child(0).queue_free()})
 

@@ -70,6 +70,7 @@ func test_root_rows_match_rolled_roots() -> void:
 func test_sex_change_rebuilds_portrait_and_keeps_name() -> void:
 	var scene: Control = await _scene()
 	scene._name_edit.text = "Mei"
+	scene._name_edit.text_changed.emit("Mei")  # WU-830: a typed name survives a sex change
 	var before: Texture2D = scene._portrait.texture
 	scene._gender.select(1 - scene._gender.selected)
 	scene._on_gender_changed()
@@ -228,3 +229,50 @@ func test_creation_clean_layout() -> void:
 		sizes[body.texture.resource_path + str(body.texture.get_rid())] = true
 	assert_true(scene._frame.custom_minimum_size.x >= scene._portrait.custom_minimum_size.x + 2.0 * (scene.FRAME_PAD + 2))
 	scene.queue_free()
+
+
+func _open_creation(seed_value: int) -> Control:
+	(load("res://src/ui/character_creation.gd") as GDScript).set("fixed_seed", seed_value)
+	var scene: Control = (load("res://src/ui/character_creation.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(scene)
+	(load("res://src/ui/character_creation.gd") as GDScript).set("fixed_seed", -1)
+	return scene
+
+
+func test_default_name_is_never_reserved() -> void:  # WU-830
+	for s in 50:
+		var scene := _open_creation(s)
+		var full := Names.full_name(scene._surname_edit.text, scene._name_edit.text)
+		assert_true(full != "" and not Names.is_reserved(data(), full), "seed %d: %s" % [s, full])
+		scene.free()
+
+
+func test_reroll_changes_unedited_name_and_keeps_typed_one() -> void:  # WU-830
+	var scene := _open_creation(3)
+	var seen := {}
+	for i in 12:
+		scene._reroll()
+		seen[scene._surname_edit.text + scene._name_edit.text] = true
+	assert_true(seen.size() > 1, "an unedited name rerolls")
+	scene._name_edit.text = "Typed"
+	scene._name_edit.text_changed.emit("Typed")
+	var sur: String = scene._surname_edit.text
+	scene._reroll()
+	assert_eq(scene._name_edit.text, "Typed")
+	assert_eq(scene._surname_edit.text, sur)
+	scene.free()
+
+
+func test_gender_change_rerolls_given_name_only_when_unedited() -> void:  # WU-830
+	var scene := _open_creation(4)
+	var sur: String = scene._surname_edit.text
+	scene._name_edit.text_changed.emit("Typed")
+	scene._name_edit.text = "Typed"
+	scene._gender.select(1 if scene._gender.selected == 0 else 0)
+	scene._on_gender_changed()
+	assert_eq(scene._name_edit.text, "Typed")
+	scene._name_edited = false
+	scene._on_gender_changed()
+	assert_eq(scene._surname_edit.text, sur)
+	assert_true(scene._name_edit.text != "Typed")
+	scene.free()

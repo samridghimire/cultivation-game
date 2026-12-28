@@ -99,6 +99,7 @@ func _build() -> void:
 		holder.add_child(load("res://src/ui/main_menu.tscn").instantiate()), "close": func() -> void:
 		holder.get_child(0).queue_free()})
 	shots.append({"name": "creation", "open": func() -> void:
+		(load("res://src/ui/character_creation.gd") as GDScript).set("fixed_seed", 7)
 		holder.add_child(load("res://src/ui/character_creation.tscn").instantiate()), "close": func() -> void:
 		holder.get_child(0).queue_free()})
 	shots.append({"name": "qingshi_arrival", "open": func() -> void:
