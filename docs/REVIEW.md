@@ -3,23 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 8e4fc0b5
+Last reviewed commit: 854ed375
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-27 (reviewer, 3rd run): reviewed 57946bb6..df620b3f (QA-310, SIM-343, GFX-530, C-581, SIM-360, GFX-531,
-  GFX-532, SIM-358, GFX-535, WU-821, C-585; QA-310/SIM-343/GFX-530 landed before the last [REVIEW] push but after its
-  range; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-535
-  reuses the pack's player_idle_down); no SAVE_VERSION change.
-  - Checked: C-581's new gift items and C-585's played_weiqi_blind_elder flag exist (the weiqi encounter sets it);
-    choice-level renown is an existing pattern. QA-310 restores the shared rank-1 data. WU-821's on_water is only set
-    for place plates and shift_clear_x only applies a slide that clears every card. GFX-530's off_water only moves
-    generated villagers (data NPC spots are fixed in npcs.json). SIM-343/358/360 are sim/baseline only.
-  - Fixed: misty_forest forager_pu's work spot [1200,820] lay inside the pond at (1250,860) (GFX-531's follow-up);
-    moved to [1100,820], and GFX-531's marsh-only pond-spot test now checks every region.
-  - Notes (not filed): GFX-532's winter contact shadow is drawn under every yard prop in every region, not only Azure
-    Peak (fine, props get a snow cap everywhere too). WU-821 parts 3 (the 'Hea..' plate) and 5 are open per its
-    follow-ups. Renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-27 (reviewer, 4th run): reviewed df620b3f..5bc26335 (SIM-362, QA-307, WU-822, GFX-534, GFX-533, SIM-363,
   C-587, SIM-364, SIM-366, GFX-536; [PLAN]/[REVIEW] skipped). Main green, 6373 passed (my first run's one failure was a race with my
   own mid-run rename; clean rerun passed). No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-536 uses
@@ -84,4 +70,18 @@ Last reviewed commit: 8e4fc0b5
     an unbought pill also rests 30 days (harmless). WU-829 moves a spot above a pond to below it (a long jump, never into
     water). SIM-376 misses its acceptance by a hair (d90 earned 79 vs 80, new days 16 vs 17); WU-831's follow-ups (first_night
     card still says "Talk to Elder Mo" after meeting him; bag sale-price wording) are for the planner. Renders not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-28 (reviewer, 4th run): reviewed 8e4fc0b5..854ed375 (C-591, WU-832, GFX-543, WU-833, SIM-378, GFX-542, WU-834;
+  [PLAN]/[REVIEW] skipped). Main green at 854ed375, 6423 passed. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (GFX-542's ui_card_frame reuses the listed Theme Wood nine_path_panel_2); no SAVE_VERSION change.
+  - Checked: C-591's three marsh happenings set their met_ flags in every choice; paper_lantern/beast_blood exist and the
+    recruiter's `requires.max_alignment` is a handled key. SIM-378's past_elder_mo uses the existing MET_FLAG; the
+    realm-whole cut only acts on "…" cuts. WU-833 validates `scene` against Dialogue.SCENES (test keeps it equal to
+    LOOK_BACKDROPS). GFX-542's card_style caches the repainted texture but returns a fresh StyleBox per call, so the HUD
+    status card's 8 px margin override stays local. WU-834 keeps exactly one money line; "each" only for stacks.
+    GFX-543 falls back to white for an elementless/unknown technique.
+  - Notes (not filed): WU-833's night strip draws 14 stars over the dream whose text says "a sky with no stars" (the
+    spec asked for stars; a starless option for the dream node, or a text tweak, is the planner's call). WU-832 always
+    shows a perk row ("your standing in the sect rises") where the old line was hidden for a perk-less rank. GFX-543
+    and WU-832/833 left their renders as follow-ups. Renders not re-viewed by me.
   - Filed: nothing.

@@ -4172,3 +4172,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): SIM-359/SIM-361 did not run tools/balance.sh (SIM-359 left the family_years 3300 refresh as a
     follow-up). WU-819 parts 3-5 and its renders were not done (the planner should keep them open). Renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-27 (reviewer, 3rd run): reviewed 57946bb6..df620b3f (QA-310, SIM-343, GFX-530, C-581, SIM-360, GFX-531,
+  GFX-532, SIM-358, GFX-535, WU-821, C-585; QA-310/SIM-343/GFX-530 landed before the last [REVIEW] push but after its
+  range; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-535
+  reuses the pack's player_idle_down); no SAVE_VERSION change.
+  - Checked: C-581's new gift items and C-585's played_weiqi_blind_elder flag exist (the weiqi encounter sets it);
+    choice-level renown is an existing pattern. QA-310 restores the shared rank-1 data. WU-821's on_water is only set
+    for place plates and shift_clear_x only applies a slide that clears every card. GFX-530's off_water only moves
+    generated villagers (data NPC spots are fixed in npcs.json). SIM-343/358/360 are sim/baseline only.
+  - Fixed: misty_forest forager_pu's work spot [1200,820] lay inside the pond at (1250,860) (GFX-531's follow-up);
+    moved to [1100,820], and GFX-531's marsh-only pond-spot test now checks every region.
+  - Notes (not filed): GFX-532's winter contact shadow is drawn under every yard prop in every region, not only Azure
+    Peak (fine, props get a snow cap everywhere too). WU-821 parts 3 (the 'Hea..' plate) and 5 are open per its
+    follow-ups. Renders not re-viewed by me.
+  - Filed: nothing.
