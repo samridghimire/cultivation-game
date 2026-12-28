@@ -577,6 +577,8 @@ func _on_encounter_resolved() -> void:
 
 
 func _exit_tree() -> void:
+	Interactable.labels_dimmed = false  # WU-828
+	Interactable.hidden_place_text = ""
 	GameState.combat_report_shown = false
 
 
@@ -1558,6 +1560,27 @@ func occupied_rects() -> Array[Rect2]:
 	if banner_showing():  # GFX-206: a label never hides behind the announcement ribbon
 		rects.append(_banner.ribbon_rect())
 	return rects
+
+
+## WU-828: the region name the arrival banner shows right now, else "" (a place plate with this text hides meanwhile).
+func arrival_plate_text() -> String:
+	if _arrival_title != "" and banner_showing() and _banner.title_text() == _arrival_title:
+		return _arrival_title
+	return ""
+
+
+## WU-828: a dialogue's dim backdrop hides every plate (restored on close).
+func _sync_dim_labels() -> void:
+	var dim := _up(_dialogue_n) and _backdrop.visible
+	if dim == Interactable.labels_dimmed:
+		return
+	Interactable.labels_dimmed = dim
+	var p := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+	if p == null or p.get_parent() == null:
+		return
+	for c in p.get_parent().get_children():
+		if c is Interactable:
+			c._redraw_label()
 
 
 ## GFX-206: whether an announcement banner is on screen (the world re-spreads labels when this flips).
@@ -3587,6 +3610,7 @@ func _update_modal() -> void:
 		_digest_card.dismiss()
 	_log_panel.visible = not blocking
 	_backdrop.visible = blocking
+	_sync_dim_labels()
 	_prompt.visible = not blocking and not _time_skip.visible and not _sworn_oath.visible  # GFX-228: no "[E] name" over a card
 	_place_prompt()
 	_update_guide_visibility()

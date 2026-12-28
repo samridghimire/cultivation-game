@@ -568,6 +568,51 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 	if not earning_first:
 		_today_card("EarningCard", "Earning here", earning, "coin", main_empty)
 	_today_card("PeopleCard", "People today", people, "calendar", main_empty and earning.is_empty())
+	_fit_fold.call_deferred()
+
+
+## WU-828: the gap that pushes a card wholly below the fold when it would be cut by it: `tops`/`bottoms` are the cards' y
+## ranges in the list, `view_h` the visible height. 0 when no card straddles the fold (or the straddler is the first card).
+static func fold_gap(tops: Array, bottoms: Array, view_h: float) -> float:
+	for i in range(1, tops.size()):
+		if float(tops[i]) < view_h and float(bottoms[i]) > view_h:
+			return view_h - float(tops[i]) + 4.0
+	return 0.0
+
+
+## WU-828: no card is cut at the bottom of the Today page; a straddling card starts below the fold (the scroll reaches it).
+func _fit_fold() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame  # the cards have their sizes after one layout pass
+	if not is_instance_valid(_today) or not _today.visible or _scroll == null or _scroll.size.y <= 0.0:
+		return
+	var old := _today.get_node_or_null("FoldGap")
+	if old != null:
+		_today.remove_child(old)
+		old.queue_free()
+	var tops := []
+	var bottoms := []
+	var cards: Array[Node] = []
+	for c in _today.get_children():
+		if c is Control:
+			tops.append((c as Control).position.y)
+			bottoms.append((c as Control).position.y + (c as Control).size.y)
+			cards.append(c)
+	var view_h := _scroll.size.y + _scroll.scroll_vertical
+	var gap := fold_gap(tops, bottoms, view_h)
+	if gap <= 0.0:
+		return
+	var spacer := Control.new()
+	spacer.name = "FoldGap"
+	spacer.custom_minimum_size.y = gap
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in range(1, tops.size()):
+		if float(tops[i]) < view_h and float(bottoms[i]) > view_h:
+			_today.add_child(spacer)
+			_today.move_child(spacer, cards[i].get_index())
+			return
+	spacer.free()
 
 
 ## WU-786: the kinds a journal row can have, each with its sprites.json key (Ninja Adventure icons).

@@ -264,3 +264,17 @@ func test_season_row_icon_by_kind() -> void:
 	assert_eq(JournalScreen.season_row_icon({"kind": "hunt", "done": false}), JournalScreen.row_icon("hunt"))
 	assert_eq(JournalScreen.season_row_icon({"kind": "contest", "done": false}), JournalScreen.row_icon("duty"))
 	assert_eq(JournalScreen.season_row_icon({"kind": "catch", "done": true}), HudIcons.today_glyph("check"))
+
+
+## WU-828: the main card (here today, the season's tasks, what is asked of you) comes before Earning here; a card the fold would cut moves below it.
+func test_main_card_first_and_fold_gap() -> void:
+	var s := _screen()
+	s._build_today(PackedStringArray(["Market day today at X."]), [], "", PackedStringArray(["Sell herbs."]))
+	var first := s._today.get_child(0)
+	assert_eq(String(first.name), "TodayCard")
+	assert_true(s._today.get_node_or_null("EarningCard") != null)
+	s.queue_free()
+	assert_eq(JournalScreen.fold_gap([0.0, 300.0], [290.0, 400.0], 340.0), 44.0)  # card 2 straddles 340: push it below
+	assert_eq(JournalScreen.fold_gap([0.0, 300.0], [290.0, 330.0], 340.0), 0.0)  # whole inside
+	assert_eq(JournalScreen.fold_gap([0.0, 400.0], [390.0, 500.0], 340.0), 0.0)  # starts below the fold
+	assert_eq(JournalScreen.fold_gap([0.0], [500.0], 340.0), 0.0)  # the first card is never moved

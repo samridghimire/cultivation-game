@@ -517,9 +517,20 @@ func label_drawn_ignoring_target() -> bool:
 static var labels_suppressed := false
 
 
+## WU-828: set while a dialogue with a dim backdrop is up: no plate reads through the dimmed world.
+static var labels_dimmed := false
+## WU-828: the arrival banner's title while it shows; a place plate with the same text is hidden (the name shows once).
+static var hidden_place_text := ""
+
+
+## WU-828: whether a place plate repeats the arrival banner's title (people never match: their plates are names of people).
+func _repeats_arrival_title() -> bool:
+	return hidden_place_text != "" and not is_person() and label_text() == hidden_place_text
+
+
 ## Whether the name label is drawn at all (unavailable places and the current target hide it).
 func label_drawn() -> bool:
-	return visible and not labels_suppressed and not label_offscreen and not crowd_hidden and label_visible(highlighted) and label_fade > 0.0
+	return visible and not labels_suppressed and not labels_dimmed and not _repeats_arrival_title() and not label_offscreen and not crowd_hidden and label_visible(highlighted) and label_fade > 0.0
 
 
 ## How visible the name label is for a player standing at `player_pos` (parent coordinates).
@@ -1324,7 +1335,7 @@ func _draw_label() -> void:
 		_label_node.draw_arc(center, 10.0, 0.0, TAU, 24, Color(0.1, 0.08, 0.04), 1.5)
 		var mw := font.get_string_size("!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		_label_node.draw_string(font, center + Vector2(-mw / 2.0, 6.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.1, 0.08, 0.04))
-	if not label_visible(highlighted) or crowd_hidden or labels_suppressed:
+	if not label_visible(highlighted) or crowd_hidden or labels_suppressed or labels_dimmed or _repeats_arrival_title():
 		return
 	var fade := minf(label_fade, PLACE_FAR_ALPHA) if label_covered else label_fade
 	if fade <= 0.0:

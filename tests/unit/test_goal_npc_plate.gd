@@ -12,6 +12,7 @@ func _open_qingshi() -> Node:
 	tree.root.add_child(world)
 	for i in 4:
 		await tree.process_frame
+	Interactable.labels_dimmed = false  # WU-828: the opening dream hides plates; these check the world after it closes
 	world.call("_spread_on_screen")
 	return world
 

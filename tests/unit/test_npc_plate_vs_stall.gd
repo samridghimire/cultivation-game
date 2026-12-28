@@ -13,6 +13,7 @@ func _offenders(region: String) -> Array[String]:
 	tree.root.add_child(world)
 	for i in 4:
 		await tree.process_frame
+	Interactable.labels_dimmed = false  # WU-828: the opening dream hides plates; this checks the layout after it closes
 	world.call("_spread_on_screen")
 	var view := Rect2(-100000, -100000, 200000, 200000)  # every plate, wherever the camera is
 	var nodes: Array = world.get_children().filter(func(n: Node) -> bool: return n is Interactable)

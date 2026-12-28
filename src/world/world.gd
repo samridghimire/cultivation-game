@@ -1682,6 +1682,12 @@ func _spread_on_screen() -> void:
 	_hud_world_rects.clear()
 	var chip_world := Rect2()
 	var hud := get_node_or_null("HUD")
+	if hud != null and hud.has_method("arrival_plate_text"):  # WU-828: the arrival banner names the region once
+		var hide_text: String = hud.arrival_plate_text()
+		if hide_text != Interactable.hidden_place_text:
+			Interactable.hidden_place_text = hide_text
+			for node: Interactable in nodes:
+				node._redraw_label()
 	if hud != null and hud.has_method("occupied_rects"):
 		var to_world := get_canvas_transform().affine_inverse()
 		for r: Rect2 in hud.occupied_rects():
