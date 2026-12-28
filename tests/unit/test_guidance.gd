@@ -11004,6 +11004,48 @@ func test_armor_hint_shown_from_the_first_stage() -> void:
 	assert_true(Guidance.armor_hint(c, data(), "myriad_peaks_ridge").begins_with("Armor keeps you standing"))
 
 
+## SIM-369: the savings goal order: gear first when none is worn, then a pill, nothing for a sect member.
+func test_rogue_savings_goal_order() -> void:
+	var d := data()
+	var c := _fresh()
+	c.inventory["spirit_stone"] = 25
+	var goal := Guidance.rogue_savings_goal(c, d, "qingshi_village")
+	if not goal.is_empty():
+		assert_true(Equipment.slot_of(d, String(goal["id"])) != "", "no gear worn: the goal is gear, got " + String(goal["id"]))
+		assert_true(int(goal["price"]) > 0)
+	c.equipment["weapon"] = "iron_sword"
+	c.equipment["armor"] = "cloth_robe"
+	var geared := Guidance.rogue_savings_goal(c, d, "qingshi_village")
+	if not geared.is_empty():
+		assert_true(Equipment.slot_of(d, String(geared["id"])) == "", "geared: not gear again")
+	c.sect = {"id": "azure_cloud_sect", "rank": 0}
+	assert_eq(Guidance.rogue_savings_goal(c, d, "qingshi_village"), {})
+	assert_false(Guidance.rogue_should_earn(c, d, "qingshi_village"))
+
+
+## SIM-369: 20+ stones under the goal's price reads 'Saving for ...'; at the price 'You can afford ...' once, then 14 days of rest.
+func test_rogue_saving_and_afford_lines() -> void:
+	var d := data()
+	var c := _fresh()
+	c.inventory["spirit_stone"] = Guidance.ROGUE_EARN_STONES
+	var goal := Guidance.rogue_savings_goal(c, d, "qingshi_village")
+	if goal.is_empty():
+		return
+	var price := int(goal["price"])
+	if price > Guidance.ROGUE_EARN_STONES:
+		var line := Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", 10)
+		assert_true(line.begins_with("Saving for %s (%d stones" % [goal["name"], price]) or line == "", line)
+		assert_true(Guidance.rogue_should_earn(c, d, "qingshi_village"))
+	c.inventory["spirit_stone"] = maxi(price, Guidance.ROGUE_EARN_STONES)
+	var flags: Dictionary = {}
+	var afford := Guidance.rogue_earning_hint(c, d, flags, "qingshi_village", 20)
+	assert_true(afford.begins_with("You can afford %s" % goal["name"]), afford)
+	assert_true(flags.has("rogue_goal_day_" + String(goal["id"])))
+	assert_eq(Guidance.rogue_earning_hint(c, d, flags, "qingshi_village", 25), "")
+	assert_true(Guidance.rogue_earning_hint(c, d, flags, "qingshi_village", 34).begins_with("You can afford"))
+	assert_false(Guidance.rogue_should_earn(c, d, "qingshi_village"))
+
+
 ## SIM-363: a broke rogue hears how to earn; a sect member, a fuller purse and a region with nothing to earn hear nothing.
 func test_rogue_earning_hint_shown_and_hidden() -> void:
 	var d := data()
@@ -11023,7 +11065,8 @@ func test_rogue_earning_hint_shown_and_hidden() -> void:
 	assert_true(alt.begins_with("Short on stones: ") and alt.contains(" a day"), alt)
 	# Hidden: enough stones, a sect member, an unknown region, before the game starts.
 	c.inventory["spirit_stone"] = Guidance.ROGUE_EARN_STONES
-	assert_eq(Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", 10), "")
+	var at20 := Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", 10)  # SIM-369: a savings goal keeps the line (as 'Saving for')
+	assert_true(at20 == "" or at20.begins_with("Saving for "), at20)
 	c.inventory["spirit_stone"] = 5
 	assert_eq(Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", -1), "")
 	c.sect = {"id": "azure_cloud_sect", "rank": 0}

@@ -4573,8 +4573,93 @@ const ROGUE_EARN_STONES := 20  ## SIM-363: a rogue holding fewer stones than thi
 ## "Headman Zhou has work today: ..." when the best row is his errand and one is open, else "Short on stones: <verb> at <place>,
 ## about N a day." (gathering, fishing, crafting) or the far row. "" for a sect member, a purse of ROGUE_EARN_STONES+, or no row.
 static func rogue_earning_hint(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int) -> String:
-	if today < 0 or not c.is_rogue() or c.item_count("spirit_stone") >= ROGUE_EARN_STONES:
+	if today < 0 or not c.is_rogue():
 		return ""
+	var stones := c.item_count("spirit_stone")
+	var goal := rogue_savings_goal(c, data, region_id)
+	if stones >= ROGUE_EARN_STONES and not goal.is_empty() and stones >= int(goal["price"]):
+		# SIM-369: the purse reaches the goal: say so once, then rest the line.
+		var key := "rogue_goal_day_" + String(goal["id"])
+		var stamp := int(flags.get(key, -1))
+		if stamp >= 0 and stamp != today and today - stamp < ROGUE_GOAL_REST:
+			return ""
+		flags[key] = today if stamp < 0 or today - stamp >= ROGUE_GOAL_REST else stamp
+		return "You can afford %s at %s." % [goal["name"], goal["where"]]
+	if stones >= maxi(ROGUE_EARN_STONES, int(goal.get("price", 0))):
+		return ""
+	var earn := _rogue_earning_row(c, data, flags, region_id, today)
+	if earn == "" or stones < ROGUE_EARN_STONES or goal.is_empty():
+		return earn
+	var tail := earn.trim_prefix("Short on stones: ")
+	return "Saving for %s (%d stones at %s, you have %d): %s" % [goal["name"], goal["price"], goal["where"], stones, tail]
+
+
+const ROGUE_GOAL_REST := 14  ## SIM-369: days the "You can afford" line rests after it shows.
+const ROGUE_GOAL_DAYS := 3  ## SIM-369: the goal's seller is at most this many route days away.
+
+
+## SIM-369: whether a rogue should be earning now (the card shows a saving or earning line): fewer stones than
+## ROGUE_EARN_STONES or than the price of the savings goal. Shared with the hints sim.
+static func rogue_should_earn(c: CharacterData, data: GameData, region_id: String) -> bool:
+	if not c.is_rogue():
+		return false
+	var stones := c.item_count("spirit_stone")
+	if stones < ROGUE_EARN_STONES:
+		return true
+	var goal := rogue_savings_goal(c, data, region_id)
+	return not goal.is_empty() and stones < int(goal["price"])
+
+
+## SIM-369: {id, name, price, where, region_id} of the cheapest useful purchase a rogue lacks, within ROGUE_GOAL_DAYS route days:
+## a first weapon or armor piece when none is equipped, else a qi pill fit for the realm, else a technique manual. {} when none.
+static func rogue_savings_goal(c: CharacterData, data: GameData, region_id: String) -> Dictionary:
+	if not c.is_rogue() or not data.regions.has(region_id):
+		return {}
+	var map := _route_day_map(c, data, region_id, -1)
+	var days: Dictionary = map["days"]
+	var gear_missing := true
+	for slot: String in Equipment.SLOTS:
+		if String(c.equipment.get(slot, "")) != "":
+			gear_missing = false
+	for kind: String in ["gear", "pill", "manual"]:
+		if kind == "gear" and not gear_missing:
+			continue
+		var best := {}
+		for r: String in map["order"]:
+			if int(days[r]) > ROGUE_GOAL_DAYS:
+				continue
+			for place: Dictionary in data.regions[r].get("places", []):
+				if String(place.get("type", "")) != "merchant" or place.has("open_days"):
+					continue
+				for item_id: String in data.items:
+					if not _goal_item_fits(c, data, item_id, kind) or not Items.merchant_sells(data, data.items[item_id], place.get("stock_tags", []), int(place.get("max_price", 0))):
+						continue
+					var price := _place_price(c, data, r, item_id, place)
+					if best.is_empty() or price < int(best["price"]) or (price == int(best["price"]) and int(days[r]) < int(best["days"])):
+						var at := String(place.get("display_name", "the merchant"))
+						if r != region_id:
+							at += " in %s" % Exploration.region_name(data, r)
+						best = {"id": item_id, "name": String(data.items[item_id]["name"]), "price": price, "where": at, "region_id": r, "days": int(days[r])}
+		if not best.is_empty():
+			best.erase("days")
+			return best
+	return {}
+
+
+static func _goal_item_fits(c: CharacterData, data: GameData, item_id: String, kind: String) -> bool:
+	var item: Dictionary = data.items[item_id]
+	match kind:
+		"gear":
+			return Equipment.slot_of(data, item_id) != "" and Items.realm_block(c, data, item_id) == ""
+		"pill":
+			return c.realm_index >= 1 and item_id.ends_with("_pill") and Items.feeds_cultivation(data, item_id) and Items.realm_block(c, data, item_id) == "" and Cultivation.fixed_qi(c, data, float(item.get("effects", {}).get("qi", 0.0))) > 0.0
+		_:
+			var tech_id := Items.manual_technique(data, item_id)
+			return tech_id != "" and not Techniques.knows(c, tech_id) and c.item_count(item_id) == 0 and Sects.check_purchase(c, data, item_id) == ""
+	return false
+
+
+static func _rogue_earning_row(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int) -> String:
 	var rows: Array[Dictionary] = []
 	for r: Dictionary in Earnings.earning_options(c, data, flags, region_id, today):
 		if String(r["kind"]) != "bounty":
