@@ -11096,3 +11096,33 @@ func test_rogue_earning_hint_shown_and_hidden() -> void:
 	assert_eq(Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", -1), "")
 	c.sect = {"id": "azure_cloud_sect", "rank": 0}
 	assert_eq(Guidance.rogue_earning_hint(c, d, {}, "qingshi_village", 10), "")
+
+
+## SIM-378: meeting Elder Mo or learning Basic Breathing from him ticks off the first goal and drops the "Ask" hint.
+func test_elder_mo_goal_ticks_off_when_met_or_taught() -> void:
+	var c := _fresh()
+	assert_false(Guidance.past_elder_mo(c, {}))
+	var met := {Guidance.MET_FLAG + "elder_mo": 1}
+	assert_true(Guidance.past_elder_mo(c, met), "opened his dialogue")
+	assert_true(Guidance.first_goals(c, data(), met)[0]["done"])
+	assert_false(_has(Guidance._newcomer_hints(c, data(), met, "qingshi_village"), "Ask Elder Mo"))
+	var taught := _fresh()
+	taught.techniques["basic_breathing"] = {"level": 1, "xp": 0.0}
+	assert_true(Guidance.past_elder_mo(taught, {}), "knows Basic Breathing")
+	assert_false(_has(Guidance._newcomer_hints(taught, data(), {}, "qingshi_village"), "Ask Elder Mo"))
+	assert_true(_has(Guidance._newcomer_hints(c, data(), {}, "qingshi_village"), "Ask Elder Mo"), "never met: still asked")
+	assert_false(Guidance.first_goals(c, data(), {})[0]["done"])
+
+
+## SIM-378: the short bottleneck line keeps the whole realm name.
+func test_short_breakthrough_line_keeps_realm_whole() -> void:
+	for r: RealmDef in data().realms:
+		if r.name == "Qi Refining" or r.name == "Foundation Establishment":
+			var line := "You are ready to break through to %s (98%% chance). Attempt it at a meditation spot." % r.name
+			var short := Guidance.short_hint(line, data())
+			assert_true(short.contains(r.name), short)
+			if r.name == "Qi Refining":
+				assert_true(short.contains("98%"), short)
+			assert_false(short.ends_with("…"), short)
+	var cut := Guidance._keep_realm_whole("Something to Foundation Establishment now", "Something to Foundation…", data())
+	assert_eq(cut, "Something…")

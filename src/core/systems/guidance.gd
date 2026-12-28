@@ -613,7 +613,28 @@ const SHORT_HINT_CHARS := 42  ## GUIDE-220: a short hint plus the HUD's " (J)" f
 ## GUIDE-220: `line` squeezed to SHORT_HINT_CHARS keeping the verb and the target: known long forms are
 ## rewritten, others fall back to their first sentence, then a word-boundary cut (never "...").
 static func short_hint(line: String, data: GameData = null) -> String:
-	return _with_route_days(line, _short_hint_base(line, data), data)
+	return _keep_realm_whole(line, _with_route_days(line, _short_hint_base(line, data), data), data)
+
+
+## SIM-378: a word cut ("...to Qi…") never ends inside a realm display name: cut before the name instead.
+static func _keep_realm_whole(line: String, short: String, data: GameData) -> String:
+	if data == null or not short.ends_with("…"):
+		return short
+	var stem := short.trim_suffix("…")
+	for r: RealmDef in data.realms:
+		if r.name == "" or not line.contains(r.name) or stem.ends_with(r.name):
+			continue
+		var words := r.name.split(" ")
+		for k in range(words.size() - 1, 0, -1):
+			var part := " ".join(words.slice(0, k))
+			if stem.ends_with(" " + part):
+				stem = stem.substr(0, stem.length() - part.length()).strip_edges()
+				var danglers := ["a", "an", "the", "to", "of", "for", "from", "at", "in", "on", "and", "or", "with", "by"]
+				var w := Array(stem.split(" ", false))
+				while w.size() > 1 and String(w[-1]).to_lower().rstrip(",;:.-") in danglers:
+					w.remove_at(w.size() - 1)
+				return " ".join(w).rstrip(",;:.-") + "…"
+	return short
 
 
 ## GUIDE-248: a short form of a long line that names another region and its route ("in Withered Bone Marsh (9 days"
@@ -677,6 +698,14 @@ static func _short_hint_base(line: String, data: GameData = null) -> String:
 		return "Explore %s: new stories" % cut_at_word(head.trim_prefix("Explore "), SHORT_HINT_CHARS - 2 - 8 - 13)
 	if line.length() <= SHORT_HINT_CHARS:
 		return line
+	if line.begins_with("You are ready to break through to "):  # SIM-378: keep the realm whole: "Break through to Qi Refining (98%)"
+		var bm := RegEx.create_from_string("^You are ready to break through to (.+?) \\((\\d+%) chance\\)").search(line)
+		if bm != null:
+			var named := "Break through to %s (%s)" % [bm.get_string(1), bm.get_string(2)]
+			for t: String in [named + " at a meditation spot", named, "Break through to " + bm.get_string(1)]:
+				if t.length() <= SHORT_HINT_CHARS:
+					return t
+			return "Break through to " + bm.get_string(1)
 	if line.begins_with("Your ") and line.contains(" usually holds Lv "):  # SIM-259: the art-lag line keeps its action: "Practise Stone Skin Tempering (Lv 1/3)"
 		var am := RegEx.create_from_string("^Your (.+?) is Lv (\\d+); a .+? cultivator usually holds Lv (\\d+)").search(line)
 		if am != null:
@@ -9369,7 +9398,9 @@ static func headman_work_hint(c: CharacterData, data: GameData, flags: Dictionar
 
 ## GUIDE-287: the Elder Mo goal and hint are over once you talked to him, reached Qi Refining or joined a sect. Pure.
 static func past_elder_mo(c: CharacterData, flags: Dictionary) -> bool:
-	return bool(flags.get(ELDER_MO_FLAG, false)) or c.realm_index >= 1 or not c.is_rogue()
+	# SIM-378: opening his dialogue (met flag) or knowing Basic Breathing also counts, not only the "where to begin" choice.
+	return bool(flags.get(ELDER_MO_FLAG, false)) or flags.has(MET_FLAG + "elder_mo") or c.techniques.has("basic_breathing") \
+		or c.realm_index >= 1 or not c.is_rogue()
 
 
 ## First-steps pointers for Mortal and Qi Refining players, most useful first.
