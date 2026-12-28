@@ -213,6 +213,7 @@ func test_pace_line_plurals() -> void:
 	assert_eq(CharacterSheet.pace_line(c, gs.data, 0.26, 57), nxt + " at this pace: ~3 months (57 years left)")
 	assert_eq(CharacterSheet.pace_line(c, gs.data, 4.0, 1), nxt + " at this pace: ~4 years (1 year left)")
 	assert_eq(CharacterSheet.pace_line(c, gs.data, 0.1, 1), nxt + " at this pace: ~36 days (1 year left)")
+	assert_eq(CharacterSheet.pace_line(c, gs.data, 0.0, 54), nxt + " at this pace: ready now (54 years left)")  # WU-831: not "~0 days"
 	assert_eq(Text.count_of(1, "day"), "1 day")
 	assert_eq(Text.count_of(0, "day"), "0 days")
 	assert_eq(Text.count_of(2, "day"), "2 days")

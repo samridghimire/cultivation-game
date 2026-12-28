@@ -818,7 +818,7 @@ func _show_details() -> void:
 	if _selling and not want.is_empty() and String(want["item"]) == _selected:
 		var bonus := mini(_quantity, int(want["left"]))
 		total = unit * (_quantity - bonus) + unit_price(p, data, _selected, true, _faction, 1.0, GameState.price_season(), float(want["mult"])) * bonus
-	_trade_button.text = "%s %d for %d spirit stones" % ["Sell" if _selling else "Buy", _quantity, total]
+	_trade_button.text = "%s %d for %s" % ["Sell" if _selling else "Buy", _quantity, Text.count_of(total, "spirit stone")]
 	_trade_button.disabled = most < 1
 	_trade_button.tooltip_text = ""
 	if most < 1 and not _selling:

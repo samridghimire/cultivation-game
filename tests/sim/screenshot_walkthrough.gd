@@ -141,6 +141,7 @@ func _build() -> void:
 		gs.pending_encounter = "road_overturned_cart"
 		hud.get("_encounter").open(), "close": func() -> void:
 		hud.get("_encounter").close()})
+	_second_half(gs, c)
 	shots.append({"name": "azure_peak_arrival", "open": func() -> void:
 		c.alignment = 0
 		c.realm_index = maxi(c.realm_index, 1)
@@ -166,3 +167,55 @@ func _build() -> void:
 		print("trial check: '", Sects.check_promotion(c, gs.data), "'")
 		Sects.add_contribution(c, gs.data, int((gs.data.sects["azure_cloud_sect"] as SectDef).ranks[2].get("contribution", 0)))
 		gs.offer_promotion_trial(), "settle": 30, "close": func() -> void: hud.get("_trial_card").close()})
+
+
+## WU-831: the core verbs a new player meets next (fight, fishing, shop, bag, sheet, first lesson, night), on the Qingshi character.
+func _second_half(gs: Node, c: CharacterData) -> void:
+	shots.append({"name": "first_fight", "open": func() -> void:
+		hud.get("_banner").visible = false
+		gs.fight("wild_boar"), "close": func() -> void: pass, "settle": 9})  # mid-bout: the report plays blow by blow
+	shots.append({"name": "fight_report", "open": func() -> void:
+		hud.get("_combat_report").skip(), "close": func() -> void:
+		hud.get("_combat_report").close()
+		hud.get("_respawn").close()
+		hud.get("_banner").visible = false})
+	shots.append({"name": "fishing_cast", "open": func() -> void:
+		var spot: Node = null
+		for node in world.find_children("*", "Interactable", true, false):
+			if node.get("catch_table") != null:
+				spot = node
+				break
+		assert(spot != null, "no fishing spot in Qingshi")
+		hud.call("_on_cast_requested", spot.get("catch_table"), int(spot.get("gather_days")), str(spot.get("display_name"))), "close": func() -> void:
+		hud.get("_cast_bar").close()})
+	shots.append({"name": "shop_buy", "open": func() -> void:
+		c.add_item("spirit_stone", 60)
+		hud.get("_shop").open("Merchant Sun", 0, ["herb", "ore", "beast_material"]), "close": func() -> void:
+		hud.get("_shop").close()})
+	shots.append({"name": "bag", "open": func() -> void:
+		hud.get("_screens")["toggle_inventory"].open()
+		hud.get("_screens")["toggle_inventory"].call("_select", "qi_gathering_pill"), "close": func() -> void:
+		hud.get("_screens")["toggle_inventory"].close()})
+	shots.append({"name": "character_sheet", "open": func() -> void:
+		hud.get("_screens")["toggle_character_sheet"].open(), "close": func() -> void:
+		hud.get("_screens")["toggle_character_sheet"].close()})
+	shots.append({"name": "learn_technique", "open": func() -> void:
+		gs.start_dialogue("elder_mo")
+		for ch: Dictionary in gs.dialogue_view().get("choices", []):
+			if str(ch["label"]).begins_with("Senior, please teach"):
+				gs.choose_dialogue(int(ch["index"]))
+				break
+		hud.get("_dialogue").open(), "close": func() -> void:
+		gs.dialogue_npc = ""
+		gs.dialogue_node = ""
+		hud.get("_dialogue").close()})
+	shots.append({"name": "first_night", "open": func() -> void:
+		var banner: Control = hud.get("_banner")
+		while banner.queued_count() > 0:
+			banner.finish_current()
+		banner.finish_current()
+		banner.visible = false
+		if world.get("_day_tween") != null:
+			world.get("_day_tween").kill()
+		world.call("_apply_day_phase", 0.5, 1.0), "close": func() -> void:
+		world.call("_apply_day_phase", 0.0, 1.0)})

@@ -10486,7 +10486,9 @@ static func pace_text(c: CharacterData, data: GameData, pace_years: float, verb:
 	var realm_name := "Next realm"
 	if c.realm_index + 1 < data.realms.size():
 		realm_name = data.realms[c.realm_index + 1].name
-	return "%s%s: ~%s" % [realm_name, "" if verb == "" else " " + verb, Calendar.format_rough(roundi(pace_years * Calendar.DAYS_PER_YEAR))]
+	var days := roundi(pace_years * Calendar.DAYS_PER_YEAR)
+	var span := "~" + Calendar.format_rough(days) if days >= 1 else "ready now"  # WU-831: never "~0 days" at the bottleneck
+	return "%s%s: %s" % [realm_name, "" if verb == "" else " " + verb, span]
 
 
 ## SIM-183: the sheet's "next realm at this pace" text as lines. Within the lifespan: the plain line. Beyond it: the line says

@@ -544,3 +544,20 @@ func test_can_afford_price() -> void:  # WU-704
 	c.add_item("spirit_stone", 10)
 	assert_true(ShopScreen.can_afford(c, 10), "exactly enough")
 	assert_false(ShopScreen.can_afford(c, 11), "one short")
+
+
+func test_trade_button_says_one_spirit_stone_not_stones() -> void:
+	# WU-831: "Buy 1 for 1 spirit stones" read wrong in the first shop a new player opens.
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs := root.get_node("GameState")
+	var c := new_character()
+	c.inventory = {"spirit_stone": 60}
+	gs.start_session(c)
+	var screen := ShopScreen.new()
+	root.add_child(screen)
+	screen.open("Merchant Sun", 0, ["herb", "ore", "beast_material"])
+	screen._select("marsh_cress")
+	assert_true(screen._trade_button.text.ends_with("for 1 spirit stone"), screen._trade_button.text)
+	screen.close()
+	screen.free()
+	gs.end_session()
