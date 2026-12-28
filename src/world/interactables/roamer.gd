@@ -157,7 +157,7 @@ func _wander(delta: float) -> void:
 		if _wait <= 0.0:
 			_wait = _rng.randf_range(1.5, 4.0)
 			var offset := Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(10.0, WANDER_RADIUS)
-			_target = wander_target(home, offset, arrival_points)  # WU-515 (REVIEW: was never called)
+			_target = wander_target(home, offset, arrival_points, blocked_rects)  # WU-515 (REVIEW: was never called)
 		return
 	var step := (_target - position).normalized() * minf(WALK_SPEED * delta, position.distance_to(_target))
 	position += step
@@ -168,9 +168,11 @@ func _wander(delta: float) -> void:
 
 ## WU-515: `home + offset` kept inside the map's top-left margin and out of ARRIVAL_CLEAR of every arrival point
 ## (pushed radially out of a ring; stays at `home` when even that would be inside).
-static func wander_target(home_pos: Vector2, offset: Vector2, arrivals: Array[Vector2]) -> Vector2:
+static func wander_target(home_pos: Vector2, offset: Vector2, arrivals: Array[Vector2], blocked: Array[Rect2] = []) -> Vector2:
 	var t := home_pos + offset
 	t = Vector2(maxf(24.0, t.x), maxf(24.0, t.y))
+	if _in_blocked(t, blocked):  # GFX-538: never wander onto water or under a place plate
+		return home_pos
 	for a in arrivals:
 		if t.distance_to(a) < ARRIVAL_CLEAR:
 			var dir := (t - a).normalized() if t.distance_to(a) > 0.01 else Vector2.RIGHT

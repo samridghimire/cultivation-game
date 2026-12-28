@@ -114,7 +114,7 @@ extends SceneTree
 ## (The mid-game sibling is screenshot_screens.gd.)
 
 const OUT_DIR := "user://screenshots/first_hour"
-const SETTLE_FRAMES := 6
+const SETTLE_FRAMES := 14  ## GFX-538: the camera jump + plate re-spread need ~10 frames (GFX-534 gave screenshot_regions 14)
 const BANNER_WAIT_MSEC := 4500  ## counted in frames at --fixed-fps 60 (WU-810): real time runs ahead of game time when frames are not drawn
 
 var world: Node = null

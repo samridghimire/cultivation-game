@@ -260,3 +260,26 @@ func test_roamer_wander_respects_arrival_points() -> void:
 			break
 	assert_true(picked > 5, "the beast picked new targets")
 	r.free()
+
+
+## GFX-538: a wander target never lands in a blocked rect (water, a place plate): the beast stays at home instead.
+func test_wander_target_skips_blocked() -> void:
+	var home := Vector2(500, 500)
+	var water: Array[Rect2] = [Rect2(540, 480, 100, 100)]
+	var none: Array[Vector2] = []
+	assert_eq(Roamer.wander_target(home, Vector2(80, 0), none, water), home)
+	assert_eq(Roamer.wander_target(home, Vector2(-80, 0), none, water), home + Vector2(-80, 0))
+
+
+## GFX-538: the marsh's roamers never stand on a pond or under a place plate.
+func test_marsh_roamer_off_water_and_plates() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var world := _world("withered_bone_marsh")
+	var bad: Array[Rect2] = world.water_rects()
+	bad.append_array(Scenery.label_bands(gs.data.regions["withered_bone_marsh"]))
+	for c in world.get_children():
+		if c is Roamer:
+			for r in bad:
+				assert_false(r.has_point(c.position), "roamer %s at %s inside %s" % [c.display_name, c.position, r])
+	world.free()
+	gs.end_session()

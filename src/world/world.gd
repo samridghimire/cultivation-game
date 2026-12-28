@@ -978,6 +978,7 @@ func _build_roamers() -> void:
 		blocked.append(Rect2(_vec(place.get("pos", [0, 0])) - sz / 2.0, sz))
 	for p: Array in _region.get("map", {}).get("paths", []):
 		blocked.append(Rect2(float(p[0]), float(p[1]), float(p[2]), float(p[3])))
+	blocked.append_array(Scenery.label_bands(_region))  # GFX-538: a beast never stands (or wanders) under a place plate
 	var avoid: Array[Vector2] = [_vec(_region.get("spawn", [map_size.x / 2.0, map_size.y / 2.0]))]
 	var great_spot := Vector2(-1, -1)
 	for r: Dictionary in GameState.roamers_here():
@@ -1159,6 +1160,7 @@ func _on_roamers_changed() -> void:
 		blocked.append(Rect2(_vec(place.get("pos", [0, 0])) - sz / 2.0, sz))
 	for p: Array in _region.get("map", {}).get("paths", []):
 		blocked.append(Rect2(float(p[0]), float(p[1]), float(p[2]), float(p[3])))
+	blocked.append_array(Scenery.label_bands(_region))  # GFX-538
 	for r: Dictionary in GameState.roamers_here():
 		if not present.has(int(r["slot"])):
 			_spawn_roamer(r, blocked, avoid)

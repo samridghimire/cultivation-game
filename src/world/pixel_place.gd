@@ -268,7 +268,7 @@ static func rows(kind: String, horizontal: bool = true, active: bool = false, co
 
 ## GFX-114: kinds whose picture changes in a snowy winter: tree crowns and the living gather beds.
 static func winter_kind(kind: String) -> bool:
-	return kind in ["explore_woods", "explore_woods_herbs", "gather", "gather_terrace", "gather_bog"] or roof_kind(kind)
+	return kind in ["explore_woods", "explore_woods_herbs", "gather", "gather_terrace", "gather_bog"] or kind == "merchant" or roof_kind(kind)
 
 
 ## GFX-270: kinds whose template is a hip roof; a snowy winter lays snow along the roof's top rows.
@@ -317,6 +317,11 @@ static func winter_crown(c: Color) -> Color:
 ## GFX-114: winter edits on template rows. Woods: a 2 px snow cap on top of every crown column with a pale underside
 ## pixel. Gather beds: living greens (v, r, h) become dormant brown stubs ("t", "e") with snow pixels ("n").
 static func winterize(kind: String, c: Array) -> void:
+	if kind == "merchant":  # GFX-538: a stall's awning carries a 2 px snow cap with a few drips (GFX-293's houses do the same)
+		rect(c, 0, 1, 30, 2, "n")
+		for x in range(1, 30, 4):
+			rect(c, x, 3, 1, 1, "n")
+		return
 	if roof_kind(kind):
 		snow_roof(c, 2 if kind == "family_home" else 0)  # GFX-516: the Family Home's cap reads at player zoom
 		return

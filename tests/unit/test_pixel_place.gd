@@ -536,3 +536,13 @@ func test_family_home_winter_cap_is_thicker() -> void:
 			break
 	assert_true(run >= 4, "family home cap at the ridge is thicker than the old 3 px (got %d)" % run)
 	assert_true(shop.size() > 0)
+
+
+## GFX-538: a merchant stall gets a snow cap on its awning in Winter only.
+func test_merchant_stall_winter_cap() -> void:
+	assert_true(PixelPlace.winter_kind("merchant"))
+	var plain := PixelPlace.rows("merchant")
+	var snowy := PixelPlace.rows("merchant", true, false, false, "thatch", true)
+	# The outline pass adds a border row and column, so the cap sits on row 2 between two "o"s.
+	assert_false(plain[2].contains("nnnnnn"))
+	assert_true(snowy[2].contains("n".repeat(20)), snowy[2])
