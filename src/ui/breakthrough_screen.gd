@@ -42,7 +42,8 @@ func _init() -> void:
 	add_child(box)
 	_box = box
 	_title = UIStyle.label("", 26, UIStyle.ACCENT)
-	box.add_child(_title)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title_banner(_title))
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
@@ -198,6 +199,17 @@ func open() -> void:
 	visible = true
 	_fit.call_deferred()
 	_focus_first.call_deferred()
+
+
+## GFX-541: the title sits in a pack wood plank; the bare label when the banner sprite is missing.
+static func title_banner(title: Label) -> Control:
+	var plank := UIStyle.wood_box("ui_button_normal", 14.0, 4.0, 2)
+	if plank == null:
+		return title
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", plank)
+	pc.add_child(title)
+	return pc
 
 
 func _refresh() -> void:

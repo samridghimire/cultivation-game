@@ -87,3 +87,19 @@ func test_closes_at_once_when_no_attempt_happens() -> void:
 	assert_false(screen.visible)
 	assert_false(screen._stage.is_playing())
 	host.queue_free()
+
+
+## GFX-541: the pack frame, the sprite figure and the title banner resolve; each falls back when its sprite is missing.
+func test_pack_art_and_fallbacks() -> void:
+	assert_true(BreakthroughStage.frame_style() != null and not BreakthroughStage.frame_style().draw_center, "stage frame, centre not drawn")
+	assert_true(BreakthroughStage.figure_texture({}) == Sprites.frame(BreakthroughStage.FIGURE_SPRITE, 0), "pack player sprite")
+	var title := Label.new()
+	assert_true(BreakthroughScreen.title_banner(title) is PanelContainer, "banner wraps the title")
+	Sprites.override("ui_stage_frame", null)
+	Sprites.override("ui_button_normal", null)
+	Sprites.override(BreakthroughStage.FIGURE_SPRITE, null)
+	assert_true(BreakthroughStage.frame_style() == null, "no frame without the sprite")
+	assert_true(BreakthroughStage.figure_texture({}) != null, "figure falls back to PixelFigure")
+	assert_true(BreakthroughScreen.title_banner(title) == title, "bare label without the banner sprite")
+	Sprites.clear_overrides()
+	title.free()

@@ -6,9 +6,9 @@ extends Control
 
 signal attempt_finished
 
-const W := 480
+const W := 536  ## GFX-541: fills the breakthrough panel's content width (560 - 2 x 12)
 const H := 128
-const SEAT_X := 240.0
+const SEAT_X := 268.0
 const BASE := 112.0
 const MOTES := 16
 const ATTEMPT_TIME := 1.4
@@ -28,6 +28,9 @@ var _pose := ""  ## GFX-260: "risen" (standing in a light column) or "scattered"
 var _caption := ""
 const FX_SECONDS := ATTEMPT_TIME * (1.0 - GATHER_END)  ## GFX-539: the aura (success) or smoke puff (failure) over the seated player
 const FX_SCALE := 5
+const FIGURE_SPRITE := "player_idle_down"  ## GFX-541: the pack's player sprite seats on the mat; PixelFigure stays the fallback
+const FRAME_KEY := "ui_stage_frame"
+const FRAME_SCALE := 2
 var _result := 0  ## 0 none, 1 success, -1 failure: how the player is drawn after the beat
 
 
@@ -134,6 +137,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 96, W, H - 96), Color(0.09, 0.09, 0.14))
 	if _pose != "":
 		_draw_pose()
+		_draw_frame()
 		return
 	var pull := 0.0
 	var burst := 0.0
@@ -149,7 +153,7 @@ func _draw() -> void:
 			draw_rect(Rect2(p.x, p.y, 4, 4), Color(_mote_color, 0.85 * fade))
 	# The mat and the seated player (standing frame cropped above the knees, darker lap band).
 	var s := 3.0
-	var tex := PixelFigure.frame(_look if _look.size() > 0 else {"robe": Color(0.8, 0.8, 0.75)}, "down", 0)
+	var tex := figure_texture(_look)
 	var shade := Color.WHITE
 	if _result == 1 or (_t >= 0.0 and _success and _t > ATTEMPT_TIME * GATHER_END):
 		shade = Color(1.25, 1.2, 1.0)
@@ -167,6 +171,33 @@ func _draw() -> void:
 		var k := clampf((_t - ATTEMPT_TIME * GATHER_END) / (ATTEMPT_TIME * (1.0 - GATHER_END)), 0.0, 1.0)
 		var flash := Color(1.0, 0.95, 0.7, 0.9 * (1.0 - k)) if _success else Color(0.8, 0.1, 0.1, 0.5 * (1.0 - k))
 		draw_rect(Rect2(0, 0, W, H), flash)
+	_draw_frame()
+
+
+## GFX-541: the seated figure's texture: the pack's player sprite when it resolves, else the look's PixelFigure.
+static func figure_texture(look: Dictionary) -> Texture2D:
+	var sprite := Sprites.frame(FIGURE_SPRITE, 0)
+	if sprite != null:
+		return sprite
+	return PixelFigure.frame(look if look.size() > 0 else {"robe": Color(0.8, 0.8, 0.75)}, "down", 0)
+
+
+## GFX-541: the pack's wood frame around the picture (centre not drawn); null when the sprite is missing (no frame, as before).
+static func frame_style() -> StyleBoxTexture:
+	var tex := Sprites.texture(FRAME_KEY)  # not UIStyle.wood_box: UIStyle names an autoload, which sim scripts cannot compile against
+	if tex == null:
+		return null
+	var box := StyleBoxTexture.new()
+	box.texture = tex
+	box.set_texture_margin_all(float(Sprites.margin(FRAME_KEY, 5) * FRAME_SCALE))
+	box.draw_center = false
+	return box
+
+
+func _draw_frame() -> void:
+	var box := frame_style()
+	if box != null:
+		box.draw(get_canvas_item(), Rect2(0, 0, W, H))
 
 
 ## GFX-539: seconds since the burst began (the aura or smoke clock), -1 before it. Plays once, then stops.
