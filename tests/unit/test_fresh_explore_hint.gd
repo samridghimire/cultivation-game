@@ -358,3 +358,49 @@ func test_two_arg_folk_ok_gets_the_place_region() -> void:
 	Guidance.fresh_explore_hint(c, d, "qingshi_village", {}, 10, ok)
 	assert_true(asked.has("qingshi_village"), "asked about the current region")
 	assert_true(asked.size() >= 2, "asked about other regions with their own id: %s" % str(asked.keys()))
+
+
+## SIM-367: the craft line names the place with a happening only the character's trade answers.
+func _craft_char(d: GameData, prof: String, rank: int) -> CharacterData:
+	var c := _qr(d)
+	c.professions[prof] = {"rank": rank, "xp": 0.0}
+	for id: String in d.encounters:
+		if id != "village_cracked_pill_cauldron":
+			c.encounter_counts[id] = 1
+	return c
+
+
+func test_craft_line_shown_for_the_trade() -> void:
+	var d := data()
+	var c := _craft_char(d, "alchemist", 0)
+	var line := Guidance.craft_explore_hint(c, d, "qingshi_village", {}, 10)
+	assert_true(line.begins_with(Guidance.CRAFT_EXPLORE_PREFIX), line)
+	assert_true(line.length() <= 90, line)
+
+
+func test_craft_line_hidden_when_met_wrong_trade_or_low_rank() -> void:
+	var d := data()
+	var c := _craft_char(d, "alchemist", 0)
+	c.encounter_counts["village_cracked_pill_cauldron"] = 1
+	assert_eq(Guidance.craft_explore_hint(c, d, "qingshi_village", {}, 10), "", "met")
+	var smith := _craft_char(d, "blacksmith", 0)
+	assert_eq(Guidance.craft_explore_hint(smith, d, "qingshi_village", {}, 10), "", "wrong trade")
+	var plain := _qr(d)
+	assert_eq(Guidance.craft_explore_hint(plain, d, "qingshi_village", {}, 10), "", "no trade")
+	var ranked := _qr(d)
+	ranked.professions["alchemist"] = {"rank": 0, "xp": 0.0}
+	for id: String in d.encounters:
+		if id != "market_unfired_pill_furnace":
+			ranked.encounter_counts[id] = 1
+	assert_false(Guidance._craft_choice_open(ranked, d.encounters["market_unfired_pill_furnace"]), "rank 1 needed")
+
+
+func test_craft_line_hidden_when_too_far() -> void:
+	var d := data()
+	var c := _craft_char(d, "alchemist", 0)
+	var far := ""
+	for r: String in d.regions:
+		if r != "qingshi_village" and Guidance.craft_explore_hint(c, d, r, {}, 10) == "":
+			far = r
+			break
+	assert_true(far != "", "some region is out of reach of the village place")

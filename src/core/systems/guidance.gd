@@ -2029,6 +2029,10 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		if rank_at >= 0 and work_at >= 0:
 			out.remove_at(maxi(rank_at, work_at))
 	var fresh := fresh_explore_hint(c, data, region_id, flags, today, func(e: Dictionary, r: String) -> bool: return Folk.available(e, people, data, c, r)) if today >= 0 else ""  # SIM-263: a free slot only
+	if today >= 0:
+		var craft_line := craft_explore_hint(c, data, region_id, flags, today, func(e: Dictionary, r: String) -> bool: return Folk.available(e, people, data, c, r))  # SIM-367
+		if craft_line != "":
+			fresh = craft_line
 	if fresh != "" and not out.has(fresh):
 		var has_rogue_line := false
 		for line in out:
@@ -2138,6 +2142,60 @@ static func _fresh_insert_at(out: PackedStringArray) -> int:
 			return i
 		break
 	return mini(3, out.size())
+
+## SIM-367: a character with a trade is told where a happening is waiting that only the trade can answer (a choice with
+## `requires.min_profession` the character meets at its rank): "Your craft is needed: explore <Place> (Nd)." Regions up to
+## FRESH_EXPLORE_DAYS route days away count, visited or not. Hidden once met, when the place rests (dry), when injured,
+## outside Qi Refining/Foundation or with no matching rank. Pure.
+const CRAFT_EXPLORE_PREFIX := "Your craft is needed: explore "
+const CRAFT_EXPLORE_MIN_SHARE := 0.08
+
+static func craft_explore_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, folk_ok: Callable = Callable()) -> String:
+	if region_id == "" or c.professions.is_empty() or c.realm_index < 1 or c.realm_index > 3 or Injuries.has_any(c):
+		return ""
+	var season := Calendar.season_of(today)
+	var map := _route_day_map(c, data, region_id, FAR_EXPLORE_HOPS)
+	var best_days: Dictionary = map["days"]
+	for r: String in map["order"]:
+		var days := 0 if r == region_id else Exploration.travel_days(c, data, int(best_days[r]))
+		if days > FRESH_EXPLORE_DAYS:
+			continue
+		var ok_r: Callable = folk_ok.bind(r) if folk_ok.is_valid() and folk_ok.get_argument_count() == 2 else folk_ok
+		for pl: Dictionary in data.regions.get(r, {}).get("places", []):
+			if String(pl.get("type", "")) != "explore" or Exploration.is_dry(flags, pl, today):
+				continue
+			var total := 0.0
+			var craft_ids: Array[String] = []
+			var craft_w := 0.0
+			for entry in Exploration.eligible_encounters(c, data, Exploration.roll_tags(data, r, pl), flags, null, 1.0, season, r, 0, ok_r, today):
+				var e: Dictionary = entry["encounter"]
+				total += float(entry["weight"])
+				if int(c.encounter_counts.get(String(e.get("id", "")), 0)) == 0 and _craft_choice_open(c, e):
+					craft_ids.append(String(e.get("id", "")))
+					craft_w += float(entry["weight"])
+			# A craft happening lost among dozens of rolls is not worth the trip: it needs a fair share of the place's pool.
+			for id: String in craft_ids:
+				if total <= 0.0 or craft_w / total < CRAFT_EXPLORE_MIN_SHARE:
+					break
+				var place := String(pl.get("display_name", pl.get("name", "")))
+				if r == region_id:
+					return "%s%s." % [CRAFT_EXPLORE_PREFIX, place]
+				return "%s%s's %s (%s)." % [CRAFT_EXPLORE_PREFIX, Exploration.region_name(data, r), place, Calendar.format_duration(days)]
+	return ""
+
+
+## SIM-367: true when `e` is a one-off craft happening with a choice that needs a profession `c` holds at the required rank.
+static func _craft_choice_open(c: CharacterData, e: Dictionary) -> bool:
+	# Only the one-off craft happenings (gated by their own met_ flag): a wild encounter with a craft choice is too rare to chase.
+	if String(e.get("blocked_by_flag", "")) != "met_" + String(e.get("id", "")):
+		return false
+	for ch: Dictionary in e.get("choices", []):
+		var req: Dictionary = (ch.get("requires", {}) as Dictionary).get("min_profession", {})
+		for prof: String in req:
+			if c.professions.has(prof) and int((c.professions[prof] as Dictionary).get("rank", 0)) >= int(req[prof]):
+				return true
+	return false
+
 
 static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int, folk_ok: Callable = Callable()) -> String:
 	if region_id == "" or c.realm_index < 1 or c.realm_index > 3 or Injuries.has_any(c):

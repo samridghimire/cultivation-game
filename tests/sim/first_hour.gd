@@ -4097,6 +4097,8 @@ static func _note_fresh_explore(place_name: String, met_new: bool) -> void:
 static func is_fresh_explore_line(line: String) -> bool:
 	if line.begins_with(Guidance.FAR_EXPLORE_PREFIX) and line.ends_with(Guidance.FAR_EXPLORE_TAIL):  # SIM-274
 		return true
+	if line.begins_with(Guidance.CRAFT_EXPLORE_PREFIX):  # SIM-367
+		return true
 	return line.begins_with("Explore ") and (line.ends_with(Guidance.FRESH_EXPLORE_TAIL) or line.ends_with(": new stories"))
 
 
