@@ -42,8 +42,12 @@ var _waiting: Array = []
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UIStyle.card_style())
-	custom_minimum_size = Vector2(480, 0)
+	var frame := UIStyle.card_style()
+	# WU-840: the rows sat 2 px inside the frame border; widen the sides only (the window is already as tall as a Deck allows).
+	frame.content_margin_left = 20.0
+	frame.content_margin_right = 20.0
+	add_theme_stylebox_override("panel", frame)
+	custom_minimum_size = Vector2(496, 0)
 	visible = false
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 12)

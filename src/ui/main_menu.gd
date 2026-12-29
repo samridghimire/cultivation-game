@@ -21,7 +21,7 @@ func _ready() -> void:
 	box.custom_minimum_size = Vector2(360, 0)
 	# GFX-105: the title sits on a framed plaque; the tagline under it in the dim gold accent.
 	var plaque := PanelContainer.new()
-	plaque.add_theme_stylebox_override("panel", UIStyle.panel_style())
+	plaque.add_theme_stylebox_override("panel", UIStyle.card_style())
 	var plaque_box := VBoxContainer.new()
 	plaque_box.add_theme_constant_override("separation", 4)
 	var title := UIStyle.label(ProjectSettings.get_setting("application/config/name"), 32, UIStyle.ACCENT)
