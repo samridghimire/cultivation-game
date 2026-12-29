@@ -2903,7 +2903,18 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 		var acted_line := ""
 		var skipped: Array[String] = []
 		var tries: Dictionary = done.get_or_add("hint_tries", {})
-		if follow_card and c.alive:
+		# SIM-379: the card leads with 'Report at the <hall>' while a new disciple owes a report; the friend lines below
+		# (lend/court) used to win every week, so the report stayed on the card for 20+ days at the sect's home.
+		if hints_policy and c.alive and not c.is_rogue() and Sects.needs_report(c):
+			var report_region := Sects.home_region(gs.data, String(c.sect["id"]))
+			if report_region != "":
+				_walk_to(gs, c, report_region)
+				if gs.current_region == report_region and Sects.needs_report(c):
+					gs.report_to_sect()
+				if not Sects.needs_report(c):
+					acted = "sect_report"
+					acted_line = "(card) sect_report"
+		if acted == "" and follow_card and c.alive:
 			acted = _follow_friend_line(gs, c, done, day)  # SIM-058
 			if acted != "":
 				acted_line = "(card) " + acted
