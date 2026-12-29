@@ -35,7 +35,7 @@ func _init() -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_font_size_override("normal_font_size", 16)
 	_scroll.add_child(_body)
-	box.add_child(UIStyle.label("Right stick / PgUp, PgDn: scroll    B / Esc: back", 14, DIM))
+	box.add_child(UIStyle.label(InputConfig.hint("PgUp, PgDn: scroll    Esc: back", "Right stick: scroll    B: back"), 14, DIM))
 	_back = UIStyle.button("Back", close)
 	box.add_child(_back)
 

@@ -266,11 +266,13 @@ func test_shop_hint_follows_rebinds() -> void:
 	var screen := ShopScreen.new()
 	root.add_child(screen)
 	screen.open("Shop")
+	ic.last_input_joypad = true  # GFX-551: the hint names the current device
 	ic.rebind_joy("toggle_techniques", JOY_BUTTON_X)
 	assert_true(screen._hint_label.text.contains("X/"), "live rebind: " + screen._hint_label.text)
 	ic.rebind_joy("toggle_techniques", JOY_BUTTON_Y)
 	screen.open("Shop")
 	assert_true(screen._hint_label.text.contains("Y/"), "reopen: " + screen._hint_label.text)
+	ic.last_input_joypad = false
 	ic.reset_controls()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ic.path))
 	ic.path = old_path

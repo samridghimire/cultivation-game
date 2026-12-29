@@ -131,7 +131,7 @@ func _ready() -> void:
 	_attr_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_attr_about.custom_minimum_size = Vector2(0, 36)
 	right.add_child(_attr_about)
-	var pad_hint := UIStyle.label("(Right stick / PgUp-PgDn: read about each)", 12, Color(0.5, 0.5, 0.5))
+	var pad_hint := UIStyle.label(InputConfig.hint("(PgUp-PgDn: read about each)", "(Right stick: read about each)"), 12, Color(0.5, 0.5, 0.5))
 	pad_hint.name = "pad_hint"
 	right.add_child(pad_hint)
 

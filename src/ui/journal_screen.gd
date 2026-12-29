@@ -77,7 +77,7 @@ func _init() -> void:
 	box.add_child(footer)
 	_close_button = UIStyle.button("Close", close)
 	footer.add_child(_close_button)
-	footer.add_child(UIStyle.label("[PgUp/PgDn] or right stick: scroll", 14, DIM))
+	footer.add_child(UIStyle.label(InputConfig.hint("[PgUp/PgDn]: scroll", "Right stick: scroll"), 14, DIM))
 
 
 func _unhandled_input(event: InputEvent) -> void:

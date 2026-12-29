@@ -94,7 +94,7 @@ func _init() -> void:
 	_count = UIStyle.label("", 14, DATE_COLOR)
 	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_count)
-	footer.add_child(UIStyle.label("[PgUp/PgDn] or right stick: scroll", 14, DATE_COLOR))
+	footer.add_child(UIStyle.label(InputConfig.hint("[PgUp/PgDn]: scroll", "Right stick: scroll"), 14, DATE_COLOR))
 	EventBus.message_posted.connect(_on_message_posted_rebuild)
 	EventBus.message_replaced.connect(_on_message_posted_rebuild)
 	EventBus.message_folded.connect(_on_message_folded_rebuild)

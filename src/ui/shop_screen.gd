@@ -210,7 +210,7 @@ static func trend_text(trend: int, season: String) -> String:
 
 
 func _refresh_hint() -> void:
-	_hint_label.text = "Left/Right: change quantity. %s/%s or PgUp/PgDn: by 10" % [InputConfig.binding_label("toggle_techniques", true), InputConfig.binding_label("toggle_artifact", true)]
+	_hint_label.text = InputConfig.hint("Left/Right: change quantity. PgUp/PgDn: by 10", "Left/Right: change quantity. %s/%s: by 10" % [InputConfig.binding_label("toggle_techniques", true), InputConfig.binding_label("toggle_artifact", true)])
 
 
 func _wrapped(l: Label) -> Label:

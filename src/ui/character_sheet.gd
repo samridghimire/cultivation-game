@@ -71,7 +71,7 @@ func _init() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	columns.add_child(_scroll)
-	scroll_hint = UIStyle.label("[PgUp/PgDn] or right stick: scroll", 14, Color(0.6, 0.6, 0.6))
+	scroll_hint = UIStyle.label(InputConfig.hint("[PgUp/PgDn]: scroll", "Right stick: scroll"), 14, Color(0.6, 0.6, 0.6))
 	scroll_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	scroll_hint.visible = false
 	box.add_child(scroll_hint)

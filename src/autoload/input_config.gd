@@ -111,6 +111,11 @@ func binding_label(action: String, joypad: bool) -> String:
 	return "" if codes.is_empty() else OS.get_keycode_string(codes[0])
 
 
+## GFX-551: picks the hint text for the device used last (keyboard text or gamepad text).
+func hint(keyboard: String, pad: String) -> String:
+	return pad if last_input_joypad else keyboard
+
+
 ## binding_label for whichever device was used last.
 func current_label(action: String) -> String:
 	return binding_label(action, last_input_joypad)
