@@ -2927,6 +2927,15 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 						acted_line = line
 						done["last_fresh_day"] = day
 					break
+		# SIM-373: the card's first goal 'Learn your first technique: ask <teacher> (free)' is a one-visit errand a player takes the
+		# week it shows; behind the friend lines it sat on the card for a whole year in demonic seeds (no technique, 0 Gui lessons).
+		if acted == "" and hints_policy and c.alive and c.injuries.is_empty() and c.techniques.is_empty():
+			for goal_line: String in _next_steps(gs, c, day):
+				if goal_line.begins_with("Goal: Learn your first technique: ask ") or goal_line.begins_with("Goal: Learn your first technique: buy "):
+					acted = _act_on_hint(gs, c, done, goal_line, day)
+					if acted != "":
+						acted_line = goal_line
+					break
 		if acted == "" and follow_card and c.alive:
 			acted = _follow_friend_line(gs, c, done, day)  # SIM-058
 			if acted != "":

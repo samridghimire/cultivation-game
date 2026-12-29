@@ -10867,6 +10867,34 @@ func test_court_and_propose_lines_name_the_person() -> void:
 	assert_false(_has(lines, "they would accept"))
 
 
+## SIM-373: past the proposal bar with a realm gap no station fits, the card stops naming "Court X: 0 more opens a proposal".
+func test_court_line_hidden_when_no_proposal_can_open() -> void:
+	var d := data()
+	var c := new_character()
+	c.age_days = 20 * Calendar.DAYS_PER_YEAR
+	var pick := ""
+	var gs_people: Dictionary = {}
+	for id: String in d.npcs:
+		var n := new_character()
+		n.id = id
+		n.name = "Test " + id
+		n.gender = "female" if c.gender == "male" else "male"
+		n.age_days = 20 * Calendar.DAYS_PER_YEAR
+		n.alignment = c.alignment
+		n.realm_index = c.realm_index
+		gs_people[id] = n
+		if pick == "":
+			pick = id
+	var region := Npcs.region_of(gs_people[pick], d)
+	var favor := {pick: 200}
+	var lines := Guidance.hints(c, d, 1.0, 40, gs_people, {}, region, 0, favor)
+	assert_true(_has(lines, "Propose to Test %s" % pick), "an eligible partner past the bar is proposed to")
+	(gs_people[pick] as CharacterData).alignment = c.alignment + 5000  # no station fits now
+	lines = Guidance.hints(c, d, 1.0, 40, gs_people, {}, region, 0, favor)
+	assert_false(_has(lines, "Court Test %s" % pick), "no 'Court X: 0 more' line when the proposal cannot open")
+	assert_false(_has(lines, "0 more opens a proposal"))
+
+
 ## SIM-312: rank goal met, contest pending: the card still names a board mission.
 func _waiting_disciple(d: GameData) -> CharacterData:
 	var c := new_character()

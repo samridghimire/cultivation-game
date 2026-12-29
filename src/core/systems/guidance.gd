@@ -8330,6 +8330,8 @@ static func _courtship_hint(c: CharacterData, data: GameData, people: Dictionary
 				if Family.check_proposal(c, npc, f, r, data, people) == "":
 					rank = r
 					break
+			if rank == "":
+				continue  # SIM-373: favor is past the proposal bar yet no station fits (realm or alignment gap): more courting cannot open it
 		if rank != "" and (best_propose == "" or f > int(favor.get(best_propose, 0))):
 			best_propose = id
 			best_rank = rank
