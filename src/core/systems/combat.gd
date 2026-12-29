@@ -531,6 +531,8 @@ static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, res
 
 ## Cache of win_chance results (PERF-001), keyed by fight_fingerprint + enemy + samples.
 static var _chance_cache: Dictionary = {}
+## SIM-381: mean hp fraction left over the winning samples of a full rating, under the same key as _chance_cache.
+static var _hp_cache: Dictionary = {}
 ## How many fight simulations win_chance has actually run (tests watch this).
 static var _sim_count: int = 0
 const CHANCE_CACHE_MAX := 256
@@ -601,16 +603,17 @@ static func win_chance(c: CharacterData, data: GameData, enemy: Dictionary, samp
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var wins := 0
+	var hp_sum := 0.0
 	var pre_p := stats(c, data)
 	var pre_e := enemy_stats(enemy, data)
 	for i in samples:
-		if resolve(c, data, enemy, rng, [], -1, true, pre_p, pre_e)["victory"]:
+		var r := resolve(c, data, enemy, rng, [], -1, true, pre_p, pre_e)
+		if r["victory"]:
 			wins += 1
+			hp_sum += _hp_fraction(r)
 	_sim_count += 1
 	var chance := float(wins) / samples
-	if _chance_cache.size() >= CHANCE_CACHE_MAX:
-		_chance_cache.clear()
-	_chance_cache[key] = chance
+	_store_rating(key, chance, hp_sum / wins if wins > 0 else 0.0)
 	return chance
 
 
@@ -633,9 +636,12 @@ static func win_chance_at_least(c: CharacterData, data: GameData, enemy: Diction
 	var wins := 0
 	var pre_p := stats(c, data)
 	var pre_e := enemy_stats(enemy, data)
+	var hp_sum := 0.0
 	for i in samples:
-		if resolve(c, data, enemy, rng, [], -1, true, pre_p, pre_e)["victory"]:
+		var r := resolve(c, data, enemy, rng, [], -1, true, pre_p, pre_e)
+		if r["victory"]:
 			wins += 1
+			hp_sum += _hp_fraction(r)
 		elif float(samples - (i + 1 - wins)) / samples < floor_chance:
 			_remember_miss(miss_key)
 			return -1.0
@@ -644,10 +650,55 @@ static func win_chance_at_least(c: CharacterData, data: GameData, enemy: Diction
 			return -1.0
 	_sim_count += 1
 	var chance := float(wins) / samples
+	_store_rating(key, chance, hp_sum / wins if wins > 0 else 0.0)
+	return chance
+
+
+## SIM-381: a winning fight's hp left as a fraction of max hp.
+static func _hp_fraction(r: Dictionary) -> float:
+	return float(r["player_hp"]) / maxf(1.0, float(r["player_max_hp"]))
+
+
+## SIM-381: remembers a full rating's chance and mean hp left under `key`.
+static func _store_rating(key: String, chance: float, hp_left: float) -> void:
 	if _chance_cache.size() >= CHANCE_CACHE_MAX:
 		_chance_cache.clear()
+		_hp_cache.clear()
 	_chance_cache[key] = chance
-	return chance
+	_hp_cache[key] = hp_left
+
+
+## SIM-381: mean player_hp / player_max_hp over the winning samples of win_chance's fixed-seed simulation
+## (0.0 if no wins). Shares win_chance's cache key, so a rated fight costs no extra sims.
+static func expected_hp_left(c: CharacterData, data: GameData, enemy: Dictionary, samples: int = RATING_SAMPLES) -> float:
+	var key := "%d|%d|%s|%s" % [data.get_instance_id(), samples, str(enemy), rating_key(c, data)]
+	if not _hp_cache.has(key):
+		_chance_cache.erase(key)
+		win_chance(c, data, enemy, samples)
+	return float(_hp_cache.get(key, 0.0))
+
+
+## SIM-381: a win that leaves less than this share of max hp is "costly".
+const COSTLY_HP_LEFT := 0.5
+## SIM-381: the cost clause only follows an Easy rating (win chance >= 0.9).
+const COSTLY_MIN_CHANCE := 0.9
+
+
+## SIM-381: "" when the expected hp left is >= COSTLY_HP_LEFT, else "costly: expect to end near N of M hp" (N to 5).
+static func odds_cost_clause(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+	if win_chance(c, data, enemy) < COSTLY_MIN_CHANCE:  # only an "Easy" rating needs the warning
+		return ""
+	var left := expected_hp_left(c, data, enemy)
+	if left >= COSTLY_HP_LEFT:
+		return ""
+	return cost_clause_for(left, int(stats(c, data)["max_hp"]))
+
+
+## SIM-381: the clause for a known hp-left fraction and max hp ('' when not costly).
+static func cost_clause_for(hp_left: float, max_hp: int) -> String:
+	if hp_left >= COSTLY_HP_LEFT:
+		return ""
+	return "costly: expect to end near %d of %d hp" % [maxi(5, roundi(hp_left * max_hp / 5.0) * 5), max_hp]
 
 
 ## PERF-028: remembers that a bounded rating gave up (value unused; the key carries the arguments).
@@ -672,21 +723,24 @@ static func win_chance_in_band(c: CharacterData, data: GameData, enemy: Dictiona
 	var pre_p := stats(c, data)
 	var pre_e := enemy_stats(enemy, data)
 	var wins := 0
+	var hp_sum := 0.0
 	for i in QUICK_SAMPLES:
-		if resolve(c, data, enemy, rng, [], -1, true, pre_p, pre_e)["victory"]:
+		var r := resolve(c, data, enemy, rng, [], -1, true, pre_p, pre_e)
+		if r["victory"]:
 			wins += 1
+			hp_sum += _hp_fraction(r)
 	var quick := float(wins) / QUICK_SAMPLES
 	if quick < low - margin or quick >= high + margin:
 		_remember_miss(miss_key)
 		return -1.0
 	for i in range(QUICK_SAMPLES, RATING_SAMPLES):
-		if resolve(c, data, enemy, rng, [], -1, true, pre_p, pre_e)["victory"]:
+		var r := resolve(c, data, enemy, rng, [], -1, true, pre_p, pre_e)
+		if r["victory"]:
 			wins += 1
+			hp_sum += _hp_fraction(r)
 	_sim_count += 1
 	var chance := float(wins) / RATING_SAMPLES
-	if _chance_cache.size() >= CHANCE_CACHE_MAX:
-		_chance_cache.clear()
-	_chance_cache[key] = chance
+	_store_rating(key, chance, hp_sum / wins if wins > 0 else 0.0)
 	return chance
 
 

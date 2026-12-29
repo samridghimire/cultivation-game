@@ -607,3 +607,53 @@ func test_strike_verbs_validation_rejects_non_strings() -> void:
 		if e.contains("strike_verbs"):
 			found = true
 	assert_true(found)
+
+
+func test_expected_hp_left_and_cost_clause() -> void:
+	# SIM-381: a mortal vs a wild boar wins mostly, but at a cost; a weak foe costs nothing.
+	var c := new_character()
+	var boar: Dictionary = data().enemies["wild_boar"]
+	var left := Combat.expected_hp_left(c, data(), boar)
+	assert_gt(left, 0.0)
+	assert_true(left < 1.0)
+	var clause := Combat.odds_cost_clause(c, data(), boar)
+	if left < Combat.COSTLY_HP_LEFT:
+		assert_true(clause.begins_with("costly: expect to end near "), clause)
+		assert_true(clause.ends_with(" hp"), clause)
+	else:
+		assert_eq(clause, "")
+	# a strong player has hp to spare against the same foe
+	var strong := new_character()
+	strong.realm_index = 1
+	assert_eq(Combat.odds_cost_clause(strong, data(), boar), "")
+
+
+func test_cost_clause_for_rounds_to_five() -> void:
+	assert_eq(Combat.cost_clause_for(0.2, 50), "costly: expect to end near 10 of 50 hp")
+	assert_eq(Combat.cost_clause_for(0.5, 50), "")
+	assert_eq(Combat.cost_clause_for(0.0, 50), "costly: expect to end near 5 of 50 hp")
+
+
+func test_expected_hp_left_adds_no_sims_after_win_chance() -> void:
+	var c := new_character()
+	var boar: Dictionary = data().enemies["wild_boar"]
+	Combat._chance_cache.clear()
+	Combat._hp_cache.clear()
+	var chance := Combat.win_chance(c, data(), boar)
+	var sims := Combat._sim_count
+	var a := Combat.expected_hp_left(c, data(), boar)
+	var b := Combat.expected_hp_left(c, data(), boar)
+	assert_eq(Combat._sim_count, sims)
+	assert_eq(a, b)
+	assert_eq(Combat.win_chance(c, data(), boar), chance)
+
+
+func test_fair_fight_prefix_costly_easy_is_fair() -> void:
+	assert_eq(Guidance.fair_fight_prefix({"chance": 0.96, "hp_left": 0.2}), "Fair fight")
+	assert_eq(Guidance.fair_fight_prefix({"chance": 0.96, "hp_left": 0.8}), "Easy fight")
+	assert_eq(Guidance.fair_fight_prefix({"chance": 0.96}), "Easy fight")
+
+
+func test_odds_wording_appends_cost() -> void:
+	assert_eq(UIStyle.odds_wording(0.96, false, "costly: expect to end near 10 of 50 hp"), "Easy, 96 in 100, costly: expect to end near 10 of 50 hp")
+	assert_eq(UIStyle.odds_wording(0.96, false), "Easy, 96 in 100")

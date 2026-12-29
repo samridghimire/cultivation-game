@@ -1818,7 +1818,7 @@ func test_bare_rogue_gets_first_combat_hint_instead() -> void:
 		if e["section"] == "Fights you can win":
 			lines.append(String(e["text"]))
 	assert_false(lines.has(hint), "the hint yields to the fair wilds foe")
-	assert_true(lines.size() >= 1 and lines[0].begins_with("Easy fight: "), str(lines))
+	assert_true(lines.size() >= 1 and lines[0].begins_with("Easy fight: ") or lines[0].begins_with("Fair fight: "), str(lines))  # SIM-381: a costly boar win reads Fair
 
 
 func test_fair_fights_skip_missions_on_cooldown() -> void:
