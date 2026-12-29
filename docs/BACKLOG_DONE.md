@@ -3,9 +3,17 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-28 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-29 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-363 | systems | Partly: the hints rogue takes the earning line under 20 stones (Guidance.rogue_earning_hint); d90 earned 46-63, median 57 < 90. Savings goal -> SIM-369. |
+| GFX-534 | world-ui | Forest pond spots and right-edge plates already fine; screenshot_regions.gd waits 14 frames after a camera jump so plates re-spread (Yun's plate whole). Winter Charcoal Burner's Stall -> GFX-537. |
+| WU-822 | world-ui | Help Calendar label one line, Controls bottom margin; mission list a whole number of rows; a grandchild under teaching age shows a disabled Teach with the reason. Map tooltip and unopened shots -> WU-824. |
+| QA-307 | systems | Fresh-explore rounds measured (1.05 explore days per new happening, Beast Ridge the main fresh place); 7 of 8 craft happenings never met by crafters -> SIM-367; unactionable card rows -> SIM-368; baseline refreshed. |
+| SIM-362 | systems | quiet_stretches `--trace-card`; the hints policy already keeps every first-90-day stretch <= 10 days (the road to the sect). Quiet road -> SIM-366, C-587. |
+| C-585 | content | Gong Shouzhi's rematch, grandson and winter board happenings at the market, a tell rumour for the grandson. |
+| WU-821 | world-ui | A place plate mostly over water draws on a dark backing; a stuck person plate slides clear of a HUD card (parts 3 partial, 4). Hea.. plate, son's plate on the pond, Yin Gathering -> WU-823. |
+| GFX-535 | world-ui | Title and creation rendered (screenshot_screens.gd --title --creation); the title cultivator is the pack's player sprite. Foreground tiles -> GFX-536. |
 | SIM-358 | systems | Curious-years drift attributed to RNG-path shifts (C-572, SIM-350), no rule regressed; family_years 3300: a grandchild trained 5/10, never matched. |
 | GFX-532 | world-ui | Azure Peak Winter yard props get a contact shadow on snow. Ridge plates on a fir/road, Wen Qing at the edge -> GFX-537. |
 | GFX-531 | world-ui | Marsh Autumn/Winter at player zoom: Old Monster Gui's rain spot moved off the pond; test_no_marsh_spot_in_a_pond. Pale Winter plates, Carver Ku, roamer by Family Home, rack snow -> GFX-533. |

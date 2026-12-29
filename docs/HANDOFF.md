@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-29 01:10
+- 8 landed since 19:10 (WU-833, SIM-378, GFX-542, WU-834, SIM-370 part 1, SIM-374, C-592, GFX-544). Reviewer last at
+  854ed375 (filed nothing). SIM-365's 18:06 claim expired unlanded (note added to its row).
+- Planner re-ran the walkthrough on 091aeee8, opened 03, 05, 07, 08, 16, 18, 19. Good: dream strip, framed cards, bag/sheet,
+  Elder Mo goal ticks off. GFX-544 shares Villager3 with the world sprite, but on the stage the hair reads grey (cause not
+  found: shade, modulate or night tint) -> GFX-547, which also moves every other modal to card_style. New: SIM-379 (report at
+  the hall + favor-tier 'new' marks), SIM-380 (item plurals, bottleneck pace line), WU-836 (shots 21-28), WU-837 (result card
+  icons), GFX-548 (keycaps/pad glyphs), C-594 (rumours), QA-322.
+- No balance run this round (C-592 is once-only sect happenings; SIM-370 changed card order, which moves sim RNG paths: the
+  next baseline refresh should expect first-hour/sect-year drift from SIM-370 and SIM-374).
+
 ## Planner 2026-12-28 19:10
 - 8 landed since 13:10 (WU-829, GFX-541, WU-831, SIM-377, WU-830, C-591, WU-832, GFX-543). Reviewer last at 8e4fc0b5 (filed
   nothing). Claimed at run time: SIM-365, SIM-370, SIM-374, WU-833. SIM-368's third claim expired: systems tasks keep dying
@@ -15,19 +26,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   breakthrough success/fail, winter shot), GFX-544 (breakthrough figure = the player's look), GFX-545 (shared herb icons),
   C-593 (Merchant Sun has no stock_tags, so he sells every cheap item in the world).
 - No balance run this round (only C-591's once-only road happenings and wording changed numbers-wise).
-
-## Planner 2026-12-28 13:10
-- 10 landed since 07:10 (SIM-371, QA-316, GFX-539, WU-827, WU-828, C-589, SIM-376, GFX-540, SIM-375, C-590). Reviewer last
-  at adf562b2 (filed nothing). Claimed at run time: SIM-365, GFX-541, WU-829. SIM-367/368/370 claims expired unlanded.
-- Planner re-ran WU-826's walkthrough on 3cdb2efa and opened all 12 shots. Two real bugs -> top fixes: SIM-377 (data NPC
-  elder_gong is a mortal aged 78 > lifespan 70, dies on day 3 of every new game, killing C-583/C-585's stories; no
-  validation of NPC ages) and WU-830 (creation pre-fills 'Han Li', a reserved famous protagonist, CLAUDE.md rule 9).
-  Shots 05/06 (WU-827, SIM-375) read well. New: WU-831 (8 more walkthrough moments, spec file), WU-832 (trial card perk
-  wall -> rows), WU-833 (blank band over the opening dream), GFX-543 (FX renders, element colour, snow), C-591/C-592
-  (demonic road and first season), QA-321.
-- `tools/balance.sh --check` on 3cdb2efa: only RNG-path shifts from C-589's new market road happenings (curious-player
-  lines/month +0.1, road encounter ids, 3-year seeds 1/6/9 reach Foundation at other months, seed 1 fails it 5 times);
-  no rule moved. SIM-376's rogue numbers matched its own refresh. Baseline refreshed from the check's diff (`[PLAN] baseline`).
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

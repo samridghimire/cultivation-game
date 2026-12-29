@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-29 [GFX-544] The breakthrough window seats the same pack sprite as your character in the world, including a woman's or a sect member's look.
+- 2026-12-28 [C-592] A new Blood Lotus disciple meets three happenings of their own in the marsh: a senior's leech pool, a captive in the Reed Hall cells and a rival's shared hunt.
+- 2026-12-28 [SIM-374] The test player now acts on spar, lend-a-hand and courting lines, so the first-year sims measure quiet stretches honestly.
+- 2026-12-28 [SIM-370] Next steps puts people far away below what you can do where you stand.
+- 2026-12-28 [WU-834] The bag shows one selling price per item, and the character sheet shows your attributes without scrolling.
+- 2026-12-28 [GFX-542] The HUD cards, bag, character sheet, shop, journal and breakthrough window have the pixel-art pack's framed border.
+- 2026-12-28 [SIM-378] 'Talk to Elder Mo' ticks off once you have met him or learned from him, and the HUD never cuts 'Qi Refining' in half.
+- 2026-12-28 [WU-833] The opening dream shows the village at night above the text, with no empty band.
 - 2026-12-28 [GFX-543] A strike's slash flashes in the colour of the technique's element, and snowflakes show against snowy ground.
 - 2026-12-28 [WU-832] A sect rank's rewards are listed as stipend, duty and treasury rows instead of one long sentence.
 - 2026-12-28 [C-591] The road to Withered Bone Marsh: a corpse ferry, a Blood Lotus recruiter and a lantern hag.
