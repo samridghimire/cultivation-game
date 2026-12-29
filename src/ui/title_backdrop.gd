@@ -43,7 +43,7 @@ const WINDOW_GLOW := Color(1.0, 0.80, 0.35)
 const LANTERN := Color(1.0, 0.45, 0.25)
 
 ## GFX-535: the player's own actor sprite (data/sprites.json) sits on the rock at integer scale; null keeps the code-drawn figure.
-const CULTIVATOR_SPRITE := "player_idle_down"
+const CULTIVATOR_SPRITE := "player_idle_right"
 var _sprite: Texture2D
 ## WU-826: false hides the seated cultivator and his qi motes (character creation's panel covers him and shows the portrait).
 var show_figure: bool = true
@@ -204,7 +204,8 @@ static func build_scene(with_figure: bool = true, with_pines: bool = true) -> Im
 	_paint_pavilion(img)
 	if with_pines:
 		_paint_pines(img)
-	_paint_rock_and_figure(img, with_figure)
+	if with_pines or with_figure:  # the pack's rock and figure replace the code ones (GFX-553)
+		_paint_rock_and_figure(img, with_figure)
 	return img
 
 
@@ -268,7 +269,9 @@ static func _paint_pavilion(img: Image) -> void:
 	var win := Color(1.0, 0.85, 0.40)
 	var floor_y := base + 2
 	_rect(img, PAVILION_X - 8, floor_y, 17, 2, Color(0.08, 0.07, 0.12))
-	_rect(img, PAVILION_X - 6, floor_y + 2, 13, 12, RANGES[0]["color"])
+	# GFX-553: a retaining wall from the platform down to the ridge in every column, so the pavilion sits on the crest, not above it.
+	for x in range(PAVILION_X - 8, PAVILION_X + 9):
+		_rect(img, x, floor_y + 2, 1, maxi(ridge_row(0, x) - floor_y, 1) + 2, RANGES[0]["color"])
 	_rect(img, PAVILION_X - 6, floor_y - 7, 2, 7, pillar)
 	_rect(img, PAVILION_X + 5, floor_y - 7, 2, 7, pillar)
 	_rect(img, PAVILION_X - 3, floor_y - 5, 6, 5, Color(0.14, 0.11, 0.18))
@@ -372,18 +375,23 @@ static func _paint_rock_and_figure(img: Image, with_figure: bool = true) -> void
 const SPRITE_SCALE := 2
 
 
-## Top-left (canvas pixels) of the cultivator sprite, seated on the rock.
+## GFX-553: the pack figure stands on the grass row, left of the rock, facing the moon (feet on SPRITE_FEET).
+const SPRITE_X := 164
+const SPRITE_FEET := 190
+
+
+## Top-left (canvas pixels) of the cultivator sprite, standing on the grass.
 static func sprite_origin(sz: Vector2) -> Vector2:
-	return Vector2(FIGURE_X - int(sz.x) * SPRITE_SCALE / 2, ROCK_GROUND - 6 - int(sz.y) * SPRITE_SCALE)
+	return Vector2(SPRITE_X - int(sz.x) * SPRITE_SCALE / 2, SPRITE_FEET - int(sz.y) * SPRITE_SCALE)
 
 
 ## Positions (canvas pixels) of the rising qi motes after `time` seconds; fixed ones when `frozen`.
-static func mote_positions(time: float, frozen: bool = false) -> Array[Vector2]:
+static func mote_positions(time: float, frozen: bool = false, sprite_mode: bool = true) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for i in MOTE_COUNT:
 		var t := float(i) / MOTE_COUNT if frozen else fposmod(time / 3.0 + float(i) / MOTE_COUNT, 1.0)
 		var sway := sin(float(i) * 2.3 + t * 5.0) * 3.0
-		out.append(Vector2(float(FIGURE_X) + sway + (i - 2), float(figure_top()) - 2.0 - t * 22.0))
+		out.append(Vector2(float(SPRITE_X if sprite_mode else FIGURE_X) + sway + (i - 2), float(figure_top()) - 2.0 - t * 22.0))
 	return out
 
 
@@ -424,7 +432,7 @@ func _draw() -> void:
 	_draw_foreground(origin, s, true)
 	# Qi motes rising from the cultivator.
 	var frozen := reduced_motion()
-	var motes := mote_positions(_time, frozen)
+	var motes := mote_positions(_time, frozen, _sprite != null)
 	if not show_figure:
 		motes.clear()
 	var lift := 0.0

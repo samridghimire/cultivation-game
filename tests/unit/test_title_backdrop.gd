@@ -199,4 +199,5 @@ func test_cultivator_sprite_is_enlarged_and_clear_of_menu() -> void:
 	assert_true(TitleBackdrop.SPRITE_SCALE >= 2, "scaled up")
 	var at := TitleBackdrop.sprite_origin(sz)
 	assert_true(at.x >= TitleBackdrop.MENU_COLUMN_X, "clear of the menu column: %s" % str(at))
-	assert_true(at.y >= 0.0 and at.y + sz.y * TitleBackdrop.SPRITE_SCALE <= TitleBackdrop.ROCK_GROUND, "sits on the rock")
+	assert_true(at.y >= 0.0 and at.y + sz.y * TitleBackdrop.SPRITE_SCALE == TitleBackdrop.SPRITE_FEET, "feet on the grass row")
+	assert_true(TitleBackdrop.SPRITE_FEET >= TitleBackdrop.GRASS_ROW, "below the grass top")
