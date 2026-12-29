@@ -5782,7 +5782,7 @@ func _pass_time(days: int, skip_title: String = "", summary_days: int = -1) -> v
 		if not _skip_tea.is_empty():
 			summary = TimeSkip.tea_summary(summary, String(_skip_tea["name"]), String(_skip_tea["npc_id"]))
 		if not _skip_deed.is_empty():
-			summary = TimeSkip.deed_summary(summary, String(_skip_deed["name"]), String(_skip_deed["result"]), _skip_deed["notes"])
+			summary = TimeSkip.deed_summary(summary, String(_skip_deed["name"]), String(_skip_deed["result"]), _skip_deed["notes"], data)
 		EventBus.time_skipped.emit(shown_days, summary)
 	_skip_deed = {}
 	_skip_lend = {}

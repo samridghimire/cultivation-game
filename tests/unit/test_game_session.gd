@@ -316,7 +316,7 @@ func test_chore_shows_result_card() -> void:
 	_root().get_node("EventBus").time_skipped.disconnect(_collect_skip)
 	assert_eq(_skips.size(), 1)
 	var card: Dictionary = _skips[0]
-	assert_eq(card["title"], "Run errands around the village for He...")
+	assert_eq(card["title"], "Run errands around the village for...")
 	assert_true(Array(card["lines"]).has("+9 spirit stones"), str(card["lines"]))
 	gs.end_session()
 

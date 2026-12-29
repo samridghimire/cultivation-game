@@ -42,9 +42,10 @@ static func lend_summary(summary: Dictionary, name: String, verb: String, npc_id
 
 ## WU-827: turns a summary into a deed's result card: the deed's name as title, its result line first,
 ## then the qi/stones lines and the notes the lines do not already say (favour). At most 4 lines; always shown.
-static func deed_summary(summary: Dictionary, deed_name: String, result_text: String, notes: PackedStringArray) -> Dictionary:
+## WU-837: with `data`, "icons" lists an item id per line ("" for none): a "+N Item Name" note or the stones line.
+static func deed_summary(summary: Dictionary, deed_name: String, result_text: String, notes: PackedStringArray, data: GameData = null) -> Dictionary:
 	var out := summary.duplicate(true)
-	out["title"] = deed_name if deed_name.length() <= 40 else deed_name.substr(0, 37) + "..."
+	out["title"] = cut_title(deed_name, 40)
 	var lines: Array = []
 	if result_text != "":
 		lines.append(result_text)
@@ -62,7 +63,42 @@ static func deed_summary(summary: Dictionary, deed_name: String, result_text: St
 		lines.append(raw)
 	out["lines"] = lines.slice(0, 4)
 	out["always"] = true
+	out["deed"] = true
+	var icons: Array = []
+	for l in out["lines"]:
+		icons.append(reward_icon(String(l), data))
+	out["icons"] = icons
 	return out
+
+
+## WU-837: a title of at most `max_len` characters, cut at a word and ended with "..."; one long word is cut hard.
+static func cut_title(t: String, max_len: int) -> String:
+	if t.length() <= max_len:
+		return t
+	var head := t.substr(0, max_len - 3)
+	var sp := head.rfind(" ")
+	if sp > max_len / 2:
+		head = head.substr(0, sp)
+	return head.strip_edges() + "..."
+
+
+## WU-837: the item id whose icon heads a reward line: "+9 spirit stones" -> spirit_stone, "+2 Qi Gathering Pill" -> that item. "" if none.
+static func reward_icon(line: String, data: GameData) -> String:
+	if line.ends_with("spirit stones") or line.ends_with("spirit stone"):
+		return "spirit_stone"
+	if data == null or not line.begins_with("+"):
+		return ""
+	var rest := line.substr(1)
+	var sp := rest.find(" ")
+	if sp < 0:
+		return ""
+	var nm := rest.substr(sp + 1).to_lower()
+	for id in data.items:
+		var it: Dictionary = data.items[id]
+		var n := String(it.get("name", "")).to_lower()
+		if n == nm or Items.item_plural(data, String(id), 2).to_lower() == nm:
+			return String(id)
+	return ""
 
 
 ## GFX-226: turns a summary into the "Tea with {name}" card (always shown; the overlay seats both figures).

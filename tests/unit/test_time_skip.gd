@@ -391,3 +391,34 @@ func test_cultivate_summary_has_days_left() -> void:
 		if String(l).contains("more days") or String(l).contains("more day "):
 			found = true
 	assert_true(found)
+
+
+## WU-837: the done card hides its bar and shows one icon per reward row.
+func test_deed_card_icons_and_no_bar() -> void:
+	_start()
+	var data: GameData = _gs().data
+	var base := {"title": "x", "days": 2, "lines": ["+9 spirit stones"]}
+	var s := TimeSkip.deed_summary(base, "Mend the roof", "Hu bows.", PackedStringArray(["+2 Qi Gathering Pill", "Widow Hu thinks better of you"]), data)
+	assert_eq(Array(s["icons"]), ["", "spirit_stone", "qi_gathering_pill", ""])
+	var overlay := TimeSkipOverlay.new()
+	_root().add_child(overlay)
+	overlay.show_skip(s)
+	var rows := overlay.row_info()
+	assert_eq(rows.size(), 4)
+	var with_icon := 0
+	for r in rows:
+		if bool(r["icon"]):
+			with_icon += 1
+	assert_eq(with_icon, 2)
+	overlay.close()
+	overlay.queue_free()
+	_gs().end_session()
+
+
+func test_cut_title_at_a_word() -> void:
+	assert_eq(TimeSkip.cut_title("Short", 40), "Short")
+	var t := TimeSkip.cut_title("Mend Widow Chen's leaking roof before the autumn rains arrive", 40)
+	assert_true(t.length() <= 40)
+	assert_true(t.ends_with("..."))
+	assert_false(t.trim_suffix("...").ends_with(" "))
+	assert_true("Mend Widow Chen's leaking roof before the autumn rains arrive".begins_with(t.trim_suffix("...") + " "))

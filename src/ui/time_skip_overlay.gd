@@ -11,7 +11,8 @@ const HOLD_SECONDS := 1.8
 
 var _title: Label
 var _bar: ProgressBar
-var _lines: Label
+var _lines: VBoxContainer  ## WU-837: one row per line (an optional item icon, then the text)
+var _text := ""
 var _hint: Label
 var _tween: Tween
 var _gather: QiGathering
@@ -55,9 +56,8 @@ func _init() -> void:
 	_bar.max_value = 1.0
 	_bar.step = 0.0
 	box.add_child(_bar)
-	_lines = UIStyle.label("", 18)
-	_lines.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lines = VBoxContainer.new()
+	_lines.add_theme_constant_override("separation", 4)
 	box.add_child(_lines)
 	_hint = UIStyle.label("Press any button to continue", 14, Color(0.7, 0.7, 0.7))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -80,7 +80,7 @@ func show_skip(summary: Dictionary, plays_cycle: bool = false) -> void:
 		_title.text = String(summary["card_title"])
 	else:
 		_title.text = "%s... %s" % [summary.get("title", "Time passes"), Calendar.format_duration(int(summary.get("days", 0)))]
-	_lines.text = "\n".join(PackedStringArray(summary.get("lines", [])))
+	_fill_lines(summary)
 	_lines.modulate.a = 0.0
 	_bar.value = 0.0
 	_bar.visible = not summary.has("card_title")
@@ -99,6 +99,8 @@ func show_skip(summary: Dictionary, plays_cycle: bool = false) -> void:
 		Audio.play("meditate_hum")  # WU-573
 	_tween = create_tween()
 	_tween.tween_property(_bar, "value", 1.0, FILL_SECONDS)
+	if bool(summary.get("deed", false)):  # WU-837: the card is a result, not a wait
+		_tween.tween_callback(func() -> void: _bar.visible = false)
 	_tween.tween_property(_lines, "modulate:a", 1.0, 0.15)
 	_tween.tween_interval(float(summary.get("hold", HOLD_SECONDS)))
 	_tween.tween_callback(close)
@@ -106,7 +108,43 @@ func show_skip(summary: Dictionary, plays_cycle: bool = false) -> void:
 
 ## The summary text currently shown (for tests).
 func summary_text() -> String:
-	return _lines.text
+	return _text
+
+
+## WU-837: the rows currently shown, as [{text, icon: bool}] (for tests).
+func row_info() -> Array:
+	var out: Array = []
+	for r in _lines.get_children():
+		out.append({"text": (r.get_child(r.get_child_count() - 1) as Label).text, "icon": r.get_child_count() > 1})
+	return out
+
+
+func _fill_lines(summary: Dictionary) -> void:
+	for c in _lines.get_children():
+		_lines.remove_child(c)
+		c.queue_free()
+	var lines: Array = summary.get("lines", [])
+	var icons: Array = summary.get("icons", [])
+	_text = "\n".join(PackedStringArray(lines))
+	for i in lines.size():
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 6)
+		var id := String(icons[i]) if i < icons.size() else ""
+		var tex: Texture2D = ItemIcon.for_id(GameState.data, id) if id != "" and GameState.data != null else null
+		if tex != null:
+			var tr := TextureRect.new()
+			tr.texture = tex
+			tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			tr.custom_minimum_size = Vector2(ItemIcon.SIZE * 2, ItemIcon.SIZE * 2)
+			row.add_child(tr)
+		var l := UIStyle.label(String(lines[i]), 18)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL if tex == null else Control.SIZE_SHRINK_CENTER
+		row.add_child(l)
+		_lines.add_child(row)
 
 
 func close() -> void:
