@@ -251,3 +251,15 @@ func test_keepsakes_and_trophies_have_their_own_icons() -> void:
 		assert_true(Sprites.texture("icon_" + id) != null, id)
 	assert_true(ItemIcon.frame_key("hearth_keepers_ladle", data().items["hearth_keepers_ladle"]) != ItemIcon.frame_key("dogwood_sprig", data().items["dogwood_sprig"]))
 	assert_true(ItemIcon.frame_key("ancestor_incense", data().items["ancestor_incense"]) != ItemIcon.frame_key("hearth_keepers_ladle", data().items["hearth_keepers_ladle"]))
+
+
+## GFX-545: the herbs a Qi Refining player gathers or buys each draw their own icon (pack sprite + tint).
+func test_early_herbs_have_distinct_icons() -> void:
+	var ids: Array[String] = ["misty_fern", "ridge_lichen", "frozen_reed_root", "reed_plume", "cicada_shell", "highland_thyme", "bamboo_shoot",
+		"azure_pine_needle", "cliff_edelweiss", "winter_plum_bud", "marsh_marigold", "rain_cap_mushroom", "fogbloom_moss"]
+	var seen: Dictionary = {}
+	for id: String in ids:
+		assert_true(data().items.has(id), id)
+		var key := ItemIcon.frame_key(id, data().items[id])
+		assert_false(seen.has(key), "%s shares an icon with %s" % [id, seen.get(key, "")])
+		seen[key] = id
