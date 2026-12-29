@@ -176,7 +176,7 @@ func _draw() -> void:
 
 ## GFX-541: the seated figure's texture: the pack's player sprite when it resolves, else the look's PixelFigure.
 static func figure_texture(look: Dictionary) -> Texture2D:
-	var sprite := Sprites.frame(FIGURE_SPRITE, 0)
+	var sprite := Sprites.frame(PlayerLook.sprite_key(Vector2.ZERO, "down", "", String(look.get("sheet", ""))), 0)  # GFX-544: the world Player's own pick
 	if sprite != null:
 		return sprite
 	return PixelFigure.frame(look if look.size() > 0 else {"robe": Color(0.8, 0.8, 0.75)}, "down", 0)
@@ -230,8 +230,9 @@ func _draw_pose() -> void:
 		for k in 5:  # the column, widest and faintest outermost
 			var half := 46.0 - 8.0 * k
 			draw_rect(Rect2(SEAT_X - half, 0, half * 2.0, BASE), Color(1.0, 0.95, 0.7, 0.07 + 0.04 * k))
-		var tex := PixelFigure.frame(look, "down", 0)
-		draw_texture_rect(tex, Rect2(SEAT_X - 24, BASE - 20 * s, 16 * s, 20 * s), false, Color(1.15, 1.12, 1.0))
+		var tex := figure_texture(look)
+		var th := float(tex.get_height())
+		draw_texture_rect(tex, Rect2(SEAT_X - 24, BASE - th * s, 16 * s, th * s), false, Color(1.15, 1.12, 1.0))
 		for i in MOTES:  # settled ring at the feet
 			var a := float(i) * TAU / float(MOTES)
 			draw_rect(Rect2(SEAT_X + cos(a) * 46.0 - 2.0, BASE - 2.0 + sin(a) * 7.0, 4, 4), Color(_mote_color, 0.9))
@@ -243,7 +244,7 @@ func _draw_pose() -> void:
 		for i in MOTES:  # drifting away, thin and fading
 			var p := mote_pos(i, 1.5 + float(i) * 0.3, 0.0, 0.8)
 			draw_rect(Rect2(p.x, p.y, 4, 4), Color(_mote_color, 0.35))
-		var tex2 := PixelFigure.frame(look, "down", 0)
+		var tex2 := figure_texture(look)
 		draw_rect(Rect2(SEAT_X - 34, BASE - 6, 68, 10), Color(0.4, 0.17, 0.16))
 		draw_texture_rect_region(tex2, Rect2(SEAT_X - 24, BASE - 15 * s + 3.0, 16 * s, 15 * s), Rect2(0, 0, 16, 15), Color(0.55, 0.5, 0.55))
 		draw_rect(Rect2(SEAT_X - 28, BASE - 9, 56, 6), Color(0, 0, 0, 0.3))

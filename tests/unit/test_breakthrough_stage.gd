@@ -93,6 +93,11 @@ func test_closes_at_once_when_no_attempt_happens() -> void:
 func test_pack_art_and_fallbacks() -> void:
 	assert_true(BreakthroughStage.frame_style() != null and not BreakthroughStage.frame_style().draw_center, "stage frame, centre not drawn")
 	assert_true(BreakthroughStage.figure_texture({}) == Sprites.frame(BreakthroughStage.FIGURE_SPRITE, 0), "pack player sprite")
+	# GFX-544: the figure follows the player's own sheet (woman / sect member), the same pick the world Player makes.
+	var female := {"sheet": "player_f_"}
+	var expect_key := PlayerLook.sprite_key(Vector2.ZERO, "down", "", "player_f_")
+	assert_true(BreakthroughStage.figure_texture(female) == Sprites.frame(expect_key, 0), "female look seats the female sheet")
+	assert_true(BreakthroughStage.figure_texture({"sheet": "player_"}) == Sprites.frame("player_idle_down", 0), "default sheet")
 	var title := Label.new()
 	assert_true(BreakthroughScreen.title_banner(title) is PanelContainer, "banner wraps the title")
 	Sprites.override("ui_stage_frame", null)

@@ -36,6 +36,21 @@ static func sheet_prefix(c: CharacterData) -> String:
 	return "player_"
 
 
+## GFX-318/342/351: the sprite key for a facing (moved here from Player so UI stages can share it without autoloads).
+static func sprite_key(vel: Vector2, dir: String, gender: String = "", sect_prefix: String = "") -> String:
+	var prefixes: Array[String] = ["player_"]
+	if gender == "female":
+		prefixes = ["player_f_", "player_"]
+	if sect_prefix != "" and sect_prefix not in prefixes:  # GFX-351: PlayerLook.sheet_prefix of a sect member
+		prefixes.push_front(sect_prefix)
+	for prefix in prefixes:
+		if vel == Vector2.ZERO and Sprites.frame(prefix + "idle_" + dir, 0) != null:
+			return prefix + "idle_" + dir
+		if Sprites.frame(prefix + dir, 0) != null:
+			return prefix + dir
+	return "player_" + dir
+
+
 ## GFX-342: the pack Faceset of the player's sheet for their gender (`player_f_down` for a woman, `player_down` otherwise);
 ## null when the pack is absent. Aura rings are not drawn around it (the world sprite carries them).
 static func face(c: CharacterData) -> Texture2D:
@@ -88,4 +103,5 @@ static func of(c: CharacterData, data: GameData) -> Dictionary:
 		"style": "long" if c.gender == "female" else "bun",
 		"aura_rings": rings,
 		"aura": AURA_LOW.lerp(AURA_HIGH, t),
+		"sheet": sheet_prefix(c),  # GFX-544: which pack sheet the world sprite uses, so staged windows seat the same figure
 	}
