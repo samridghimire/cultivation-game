@@ -30,6 +30,22 @@ func test_region_and_realm_filters() -> void:
 	assert_eq(Rumors.eligible(f, d, {}, "azure_peak") as Array, ["b", "c"])
 
 
+func test_max_realm_and_rogue_only() -> void:
+	var d := _rd([
+		{"id": "a", "text": "A", "max_realm": "qi_refining"},
+		{"id": "b", "text": "B", "rogue_only": true},
+	])
+	var qi := _qi()
+	assert_true(qi.is_rogue())
+	assert_eq(Rumors.eligible(qi, d, {}, "azure_peak") as Array, ["a", "b"])
+	var f := _qi()
+	f.realm_index = 2
+	assert_eq(Rumors.eligible(f, d, {}, "azure_peak") as Array, ["b"])
+	qi.sect = {"id": "azure_cloud_sect"}
+	assert_false(qi.is_rogue())
+	assert_eq(Rumors.eligible(qi, d, {}, "azure_peak") as Array, ["a"])
+
+
 func test_flags() -> void:
 	var d := _rd([
 		{"id": "a", "text": "A", "requires_flag": "x"},
@@ -52,10 +68,10 @@ func test_empty_and_single() -> void:
 
 
 func test_validation() -> void:
-	var d := _rd([{"id": "a", "text": "", "region": "nowhere", "min_realm": "nope"}], 0)
+	var d := _rd([{"id": "a", "text": "", "region": "nowhere", "min_realm": "nope", "max_realm": "nope", "rogue_only": 1}], 0)
 	d.load_errors.clear()
 	d._validate_rumors()
-	assert_eq(d.load_errors.size(), 4, str(d.load_errors))
+	assert_eq(d.load_errors.size(), 6, str(d.load_errors))
 	var ok := GameData.load_from_dir()
 	assert_eq(ok.load_errors.size(), 0, str(ok.load_errors))
 	assert_gt(ok.rumors.size(), 2)

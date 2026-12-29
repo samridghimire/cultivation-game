@@ -12,6 +12,10 @@ static func eligible(c: CharacterData, data: GameData, flags: Dictionary, region
 			continue
 		if r.has("min_realm") and c.realm_index < data.realm_index_of(String(r["min_realm"])):
 			continue
+		if r.has("max_realm") and c.realm_index > data.realm_index_of(String(r["max_realm"])):  # REVIEW: was ignored
+			continue
+		if r.get("rogue_only", false) and not c.is_rogue():
+			continue
 		if r.has("requires_flag") and not flags.get(String(r["requires_flag"]), false):
 			continue
 		if r.has("blocked_by_flag") and flags.get(String(r["blocked_by_flag"]), false):

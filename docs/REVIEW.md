@@ -3,23 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: bfb12274
+Last reviewed commit: c596c260
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-28 (reviewer, 2nd run): reviewed f234a822..adf562b2 (GFX-538, WU-825, WU-826, SIM-371, QA-316, GFX-539,
-  WU-827, WU-828; [PLAN]/[REVIEW] skipped). Main green, 6395 passed. No BACKLOG/CHANGELOG edits by workers; no new
-  binary assets (GFX-539's fx_* use Ninja Adventure FX sheets, covered by the pack's ASSETS.md row); no SAVE_VERSION
-  change. WU-826's empty `claim WU-826` commit (500c7a23) reached main (the rebase did not drop it); harmless.
-  - Checked: GFX-538 adds label bands to the roamer blocked list in both spawn paths; wander_target falls back to home.
-    QA-316's _day_count covers every sect notice; the treat line drops zero parts. WU-827 takes the snapshot only
-    when none is pending and clears it on a failed perform; a beaten combat deed passes no title (no card). WU-828's
-    static labels_dimmed/hidden_place_text are reset in hud _exit_tree. GFX-539's MotionFx.reduced() by path is null-safe.
-  - Fixed: WU-827 gave every deed a skip title, so instant (0-day) deeds (donate stones, rob a villager/traveller,
-    feed/sell a street child, extort the headman) popped an always-shown "... 0 days" card; only deeds with days > 0
-    get the card now, with a session test.
-  - Notes (not filed): WU-827 part 2's hud banner-hold test was not written (the hold is one line). GFX-539 has no
-    duel/breakthrough render (its follow-up). Renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-28 (reviewer, 3rd run): reviewed adf562b2..8e4fc0b5 (C-589, SIM-376, GFX-540, SIM-375, C-590, WU-829, GFX-541,
   WU-831, SIM-377, WU-830; [PLAN]/[REVIEW] skipped). Main green at 795e45c1, 6408 passed (WU-830 landed during the run;
   read only, docs-only review commit). No BACKLOG/CHANGELOG edits by workers; no new binary
@@ -80,4 +66,19 @@ Last reviewed commit: bfb12274
     the planner should schedule a --check). The encounter window's fight choices use odds_wording without the cost
     clause (only odds_text gets it). SectHall.shop_options() is now unused by get_options(). The C-584 rumours for
     seasonal happenings are not season-gated (same as the older forest tell_ rumours). Renders not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-29 (reviewer, 3rd run): reviewed bfb12274..c596c260 (SIM-382, GFX-550, GFX-549, GFX-551, SIM-383, WU-842,
+  WU-841, C-594; [PLAN]/[REVIEW] skipped). Main green, 6454 passed after the fix. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (GFX-550 remaps existing pack sprites); no SAVE_VERSION change.
+  - Checked: WU-841's odds_label_for is used by the card, odds_wording, encounter choices (new 'cost' key) and the board
+    row; fair_fight_prefix applies the same rule; Deadly fights sort after doable non-fight missions. SIM-383 never shows
+    debug lines and never a card of only the count line; nothing matched the old GOT_AWAY text. GFX-549's pill keeps the
+    full label as a tooltip. WU-842's reasons are static strings. SIM-382 is sim-only.
+  - Fixed: Rumors.eligible ignored `max_realm` (undocumented, unvalidated), so 23 rumours (C-594's six and older seasonal
+    tell_ ones) kept telling a Foundation player about Qi Refining happenings they can never meet, and C-594's three
+    rogue_only happenings ("Loose cultivators charge for work") were told to sect disciples. Rumours now honour
+    `max_realm` and a new `rogue_only` (documented in the rumors _doc, validated); the three loose_ rumours carry it. Tests.
+  - Notes (not filed): GFX-551's hints are picked when the screen is built, not refreshed on a device switch. GFX-549's
+    unellipsised name can widen the card (its follow-up: render). C-594's rumours ignore the encounters' min_stage 3.
+    Renders not re-viewed by me.
   - Filed: nothing.
