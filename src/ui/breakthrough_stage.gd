@@ -218,7 +218,7 @@ func _draw_fx() -> void:
 	var sz := tex.get_size() * float(FX_SCALE)
 	var e := fx_elapsed()
 	var col := Color(1, 1, 1, clampf(1.0 - maxf(0.0, e / FX_SECONDS - 0.6) / 0.4, 0.0, 1.0))
-	draw_texture_rect(tex, Rect2(Vector2(SEAT_X - 8.0, BASE - 24.0) - sz / 2.0, sz), false, col)
+	draw_texture_rect(tex, Rect2(Vector2(SEAT_X - 8.0, minf(BASE - 24.0, float(H) - sz.y / 2.0)) - sz / 2.0, sz), false, col)  # WU-835: kept inside the frame
 
 
 ## GFX-260: the two still poses. Risen: a soft light column, the player standing, motes settled in a ring at the feet,

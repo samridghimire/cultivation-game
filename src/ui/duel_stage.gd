@@ -92,6 +92,7 @@ const FX_SECONDS := 0.3  # GFX-539: how long a pack slash plays over the struck 
 const FX_SCALE := 3
 var _fx_start: Array[float] = [-1.0, -1.0]  ## ticks (s) when a slash began over [player, foe], -1 for none
 var _fx_heavy: Array[bool] = [false, false]
+var _fx_hold := -1.0  ## WU-835: when >= 0 the slash is drawn frozen at this many seconds in (hold_at)
 var element: String = ""  ## GFX-543: the striking technique's element id; tints the slash ("" = the sheet's own colours)
 var _stage_shake_start := -1.0  # ticks (s) when the heavy-hit shake began
 
@@ -287,6 +288,7 @@ func blow(side: int, crit: bool = false, heavy: bool = false) -> void:
 	var striker := 0 if side == 1 else 1
 	var struck := 1 - striker
 	var dir := 1.0 if striker == 0 else -1.0
+	_fx_hold = -1.0
 	if _tween != null:
 		_tween.kill()
 	_offset = [0.0, 0.0]
@@ -316,6 +318,25 @@ func _start_fx(struck: int, heavy: bool) -> void:
 	_fx_heavy[struck] = heavy
 	_tween.tween_method(_redraw_tick, 0.0, 1.0, FX_SECONDS)
 	_tween.tween_callback(_end_fx.bind(struck)).set_delay(FX_SECONDS)
+
+
+## WU-835 (screenshots/tests only): freezes the stage `t` seconds into a blow by `side` (blow_side's meaning): the striker
+## lunged, the struck figure flashing, the slash frozen at `t`. Never called in play.
+func hold_at(side: int, t: float, heavy: bool = false) -> void:
+	if side == 0:
+		return
+	blow(side, false, heavy)
+	if _tween != null:
+		_tween.kill()
+	var striker := 0 if side == 1 else 1
+	var struck := 1 - striker
+	_offset[striker] = (1.0 if striker == 0 else -1.0) * LUNGE
+	_striking[striker] = true
+	_flash[struck] = 1.0 - clampf(t / (LUNGE_SECONDS * 2.0), 0.0, 1.0)
+	_fx_start[struck] = 0.0
+	_fx_heavy[struck] = heavy
+	_fx_hold = t
+	queue_redraw()
 
 
 func _end_fx(who: int) -> void:
@@ -350,7 +371,7 @@ static func element_of_technique(data: GameData, tech_name: String) -> String:
 func _draw_fx(who: int) -> void:
 	if _fx_start[who] < 0.0:
 		return
-	var tex := fx_texture(who, Time.get_ticks_msec() / 1000.0 - _fx_start[who])
+	var tex := fx_texture(who, _fx_hold if _fx_hold >= 0.0 else Time.get_ticks_msec() / 1000.0 - _fx_start[who])
 	if tex == null:
 		return
 	var sc := float(FX_SCALE - 1 if _fx_heavy[who] else FX_SCALE)

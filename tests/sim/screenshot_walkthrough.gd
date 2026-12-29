@@ -48,6 +48,8 @@ func _process(_d: float) -> bool:
 		frames = 0
 		return false
 	frames += 1
+	if frames == 3 and shot.has("mid"):  # WU-835: a step that needs the opened screen to have been laid out
+		(shot["mid"] as Callable).call()
 	RenderingServer.render_loop_enabled = frames >= int(shot.get("settle", SETTLE)) - 5
 	if frames >= int(shot.get("settle", SETTLE)):
 		DirAccess.make_dir_recursive_absolute(OUT_DIR)
@@ -59,6 +61,33 @@ func _process(_d: float) -> bool:
 		opened = false
 		index += 1
 	return false
+
+
+## WU-835: stops the report's timer and steps it to the first line where a blow lands, then freezes the stage mid-slash.
+func _freeze_first_strike() -> void:
+	var report: Control = hud.get("_combat_report")
+	(report.get("_timer") as Timer).stop()
+	var trace: Array = report.get("_trace")
+	var stage: Control = report.get("_stage")
+	var duel: GDScript = load("res://src/ui/duel_stage.gd")  # by path: the class name does not compile under -s
+	if report.get("_collapsed"):  # a short fight is summarised: expand it, then replay it from the top by hand
+		report.call("show_every_blow")
+		report.get("_log").call("clear")
+		report.set("_shown", 0)
+		report.set("playing", true)
+		report.get("_stage").call("reset_pose")
+	var guard := 0
+	while report.get("playing") and guard < 60:
+		var i: int = report.get("_shown")
+		report.call("tick")
+		guard += 1
+		if i < trace.size():
+			var prev: Array = [int(report.get("_player_bar").get_meta("max")), int(report.get("_enemy_bar").get_meta("max"))] if i == 0 else trace[i - 1]
+			var side: int = duel.call("blow_side", prev, trace[i])
+			if side != 0:
+				(report.get("_timer") as Timer).stop()
+				stage.hold_at(side, 0.12)
+				return
 
 
 func _find_person(display_name: String) -> Node:
@@ -129,6 +158,13 @@ func _build() -> void:
 		gs.player.qi = realm.qi_required(gs.player.stage)
 		hud.get("_breakthrough").open(), "close": func() -> void:
 		hud.get("_breakthrough").close()})
+	for fx: Array in [["07b_breakthrough_success", true], ["07c_breakthrough_fail", false]]:  # WU-835: aura / smoke mid-burst
+		shots.append({"name": fx[0], "open": func() -> void:
+			hud.get("_banner").visible = false
+			hud.get("_breakthrough").open()
+			var stage: Control = hud.get("_breakthrough").get("_stage")
+			stage.call("debug_set_phase", 1.4 * (0.55 + 0.2), fx[1]), "close": func() -> void:
+			hud.get("_breakthrough").close()})
 	shots.append({"name": "next_steps", "open": func() -> void:
 		hud.get("_banner").visible = false
 		hud.get("_screens")["toggle_journal"].open(), "close": func() -> void:
@@ -175,7 +211,7 @@ func _build() -> void:
 func _second_half(gs: Node, c: CharacterData) -> void:
 	shots.append({"name": "first_fight", "open": func() -> void:
 		hud.get("_banner").visible = false
-		gs.fight("wild_boar"), "close": func() -> void: pass, "settle": 9})  # mid-bout: the report plays blow by blow
+		gs.fight("wild_boar"), "mid": _freeze_first_strike, "close": func() -> void: pass, "settle": 10})  # WU-835: frozen mid-slash of the first landed blow
 	shots.append({"name": "fight_report", "open": func() -> void:
 		hud.get("_combat_report").skip(), "close": func() -> void:
 		hud.get("_combat_report").close()

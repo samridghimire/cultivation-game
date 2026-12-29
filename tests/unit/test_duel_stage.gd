@@ -947,6 +947,17 @@ func test_fx_element_modulate() -> void:
 	st.free()
 
 
+func test_hold_at_freezes_the_slash() -> void:
+	var st := DuelStage.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(st)
+	st.hold_at(1, 0.1)  # the player struck: the foe (1) wears the slash
+	if Sprites.texture("fx_slash") != null:
+		assert_true(st.fx_texture(1, 0.1) != null, "slash frozen over the struck foe")
+		assert_true(st.fx_texture(0, 0.1) == null, "none over the striker")
+	st.hold_at(0, 0.1)  # no blow: a no-op
+	st.free()
+
+
 func test_element_of_technique() -> void:
 	var data := GameData.new()
 	assert_eq(DuelStage.element_of_technique(null, "x"), "")
