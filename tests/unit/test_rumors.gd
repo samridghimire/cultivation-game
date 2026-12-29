@@ -152,3 +152,32 @@ func test_rumor_about_unknown_place_is_reported() -> void:
 	d.load_errors.clear()
 	d._validate_rumors()
 	assert_eq(d.load_errors.size(), 2, str(d.load_errors))
+
+
+func test_sect_and_min_stage() -> void:
+	var d := _rd([
+		{"id": "a", "text": "A", "sect": "blood_lotus_sect"},
+		{"id": "b", "text": "B", "min_realm": "qi_refining", "min_stage": 3},
+		{"id": "c", "text": "C"},
+	])
+	var c := _qi()
+	assert_eq(Rumors.eligible(c, d, {}, "azure_peak") as Array, ["c"])
+	c.stage = 3
+	assert_eq(Rumors.eligible(c, d, {}, "azure_peak") as Array, ["b", "c"])
+	c.sect = {"id": "azure_cloud_sect"}
+	assert_eq(Rumors.eligible(c, d, {}, "azure_peak") as Array, ["b", "c"])
+	c.sect = {"id": "blood_lotus_sect"}
+	assert_eq(Rumors.eligible(c, d, {}, "azure_peak") as Array, ["a", "b", "c"])
+
+
+func test_blood_lotus_rumours_data() -> void:
+	var d := GameData.load_from_dir()
+	assert_eq(d.load_errors.size(), 0)
+	for id in ["tell_bloodlotus_leech_pool", "tell_bloodlotus_cell_whisper", "tell_bloodlotus_shared_hunt"]:
+		assert_eq(String(d.rumors[id]["sect"]), "blood_lotus_sect")
+	var c := _qi()
+	c.sect = {"id": "azure_cloud_sect"}
+	assert_false("tell_bloodlotus_leech_pool" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))
+	c.sect = {"id": "blood_lotus_sect"}
+	assert_true("tell_bloodlotus_leech_pool" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))
+	assert_false("tell_marsh_loose_bounty_tip" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))

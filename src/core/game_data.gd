@@ -1317,6 +1317,10 @@ func _validate_rumors() -> void:
 		for key in ["min_realm", "max_realm"]:
 			if r.has(key) and realm_index_of(String(r[key])) < 0:
 				load_errors.append("%s has unknown %s '%s'" % [label, key, r[key]])
+		if r.has("sect") and not sects.has(String(r["sect"])):
+			load_errors.append("%s has unknown sect '%s'" % [label, r["sect"]])
+		if r.has("min_stage") and (not r["min_stage"] is int and not r["min_stage"] is float or not r.has("min_realm")):
+			load_errors.append("%s min_stage needs a number and a min_realm" % label)
 		if r.has("rogue_only") and not r["rogue_only"] is bool:
 			load_errors.append("%s rogue_only must be a bool" % label)
 		if r.has("about_inheritance") and not inheritances.has(String(r["about_inheritance"])):
