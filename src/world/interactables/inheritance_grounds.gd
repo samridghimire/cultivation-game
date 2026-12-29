@@ -154,7 +154,7 @@ func get_options() -> Array[Dictionary]:
 		if not attempt.is_empty():
 			options.append(attempt)
 	if options.is_empty():
-		options.append({"label": "Weathered stones and silence. Nothing here calls to you yet.", "action": func(): pass, "disabled": true})
+		options.append({"label": "Weathered stones and silence. Nothing here calls to you yet.", "action": func(): pass, "disabled": true, "reason": "No trial here is open to you at this stage."})
 	return options
 
 

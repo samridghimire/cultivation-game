@@ -90,7 +90,7 @@ func get_options() -> Array[Dictionary]:
 		var why := SeasonTasks.can_offer_incense(GameState.player, GameState.data, GameState.world_flags, GameClock.total_days)
 		var item_name := String(GameState.data.items.get(String(inc["item"]), {}).get("name", "incense"))
 		return [{"label": "Light incense (1 %s)" % item_name, "action": GameState.offer_incense, "disabled": why != "", "reason": why}]
-	return [{"label": need_line(stage_now(), stage_total()), "action": func(): pass, "disabled": true}]
+	return [{"label": need_line(stage_now(), stage_total()), "action": func(): pass, "disabled": true, "reason": "Village tasks done this season move the shrine forward."}]
 
 
 func _process(delta: float) -> void:

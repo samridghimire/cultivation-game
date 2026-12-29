@@ -34,6 +34,6 @@ func get_options() -> Array[Dictionary]:
 static func project_options() -> Array[Dictionary]:
 	var p := progress(GameState.player, GameState.data)
 	if GameState.player == null or p[1] == 0 or p[0] < p[1]:
-		return [{"label": need_line(p[0], p[1]), "action": func(): pass, "disabled": true}]
+		return [{"label": need_line(p[0], p[1]), "action": func(): pass, "disabled": true, "reason": "Complete this season's village tasks to restore the well."}]
 	var why := SeasonTasks.can_draw(GameState.player, GameState.data, GameState.world_flags, GameClock.total_days)
 	return [{"label": "Draw water", "action": GameState.draw_well_water, "disabled": why != "", "reason": why}]

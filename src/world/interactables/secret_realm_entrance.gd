@@ -81,7 +81,7 @@ func get_options() -> Array[Dictionary]:
 	var today: int = GameClock.total_days
 	for realm_id in SecretRealms.in_region(data, GameState.current_region):
 		var def := SecretRealms.realm(data, realm_id)
-		options.append({"label": "%s: %s" % [def["name"], SecretRealms.status_text(c, data, realm_id, today)], "action": func(): pass, "disabled": true})
+		options.append({"label": "%s: %s" % [def["name"], SecretRealms.status_text(c, data, realm_id, today)], "action": func(): pass, "disabled": true, "reason": "The gate only parts while its window is open."})
 		if not SecretRealms.is_open(def, today):
 			continue
 		var floor_def := SecretRealms.next_floor(c, def, today)
@@ -89,7 +89,7 @@ func get_options() -> Array[Dictionary]:
 			continue
 		options.append(delve_option(c, data, realm_id, today))
 	if options.is_empty():
-		options.append({"label": "The air ripples, but no realm answers.", "action": func(): pass, "disabled": true})
+		options.append({"label": "The air ripples, but no realm answers.", "action": func(): pass, "disabled": true, "reason": "Come back when a realm is due to open."})
 	return options
 
 

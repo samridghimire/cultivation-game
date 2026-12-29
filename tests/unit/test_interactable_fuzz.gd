@@ -202,9 +202,27 @@ func _label_key(label: String) -> String:
 	return digits.sub(label, "#", true)
 
 
+## WU-842: every greyed row says why (a `reason`, or a parenthetical in its label).
+## Offenders as "script | label (numbers masked)".
+var _greyed_offenders := {}
+## WU-842 follow-ups: known offenders, "script file | masked label". Empty when none are left.
+const GREYED_ALLOWLIST: Array[String] = []
+
+
+func _scan_greyed(node: Interactable) -> void:
+	for option: Dictionary in node.menu_options():
+		if not option.get("disabled", false):
+			continue
+		var label := String(option.get("label", ""))
+		if String(option.get("reason", "")) != "" or (label.contains("(") and label.contains(")")):
+			continue
+		_greyed_offenders["%s | %s" % [node.get_script().resource_path.get_file(), _label_key(label)]] = true
+
+
 ## Calls every enabled option of `node`, re-reading the menu after each call
 ## since actions open sub-menus or change what is offered.
 func _fuzz_node(node: Interactable, region_id: String) -> void:
+	_scan_greyed(node)
 	var done := {}
 	var calls := 0
 	while calls < MAX_CALLS_PER_NODE:
@@ -374,3 +392,13 @@ func test_fuzz_secret_realm_window() -> void:
 func test_fuzz_promotion_trial() -> void:
 	await _fuzz_all_regions("trial")
 	assert_gt(_calls, 10, "the fuzz should reach many options")
+
+
+## WU-842: runs after the profile walks above (tests run in declaration order).
+func test_zz_greyed_rows_say_why() -> void:
+	var bad: Array = []
+	for key: String in _greyed_offenders:
+		if not GREYED_ALLOWLIST.has(key):
+			bad.append(key)
+	bad.sort()
+	assert_true(bad.is_empty(), "greyed rows with no reason:\n  " + "\n  ".join(bad))
