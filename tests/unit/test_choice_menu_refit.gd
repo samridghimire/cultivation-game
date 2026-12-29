@@ -150,3 +150,9 @@ func test_long_menu_with_strip_leaves_room_for_it() -> void:
 	assert_true(menu.strip_visible())
 	assert_eq(menu._scroll.custom_minimum_size.y, 800.0 - ChoiceMenu.MENU_MARGIN - ChoiceMenu.STRIP_HEIGHT - 6.0)
 	vp.free()
+
+
+func test_greyed_row_shows_reason_inline() -> void:  # WU-844
+	assert_true(ChoiceMenu.row_label({"label": "Enter the contest", "disabled": true, "reason": "Needs Qi Refining 3"}).contains("(Needs Qi Refining 3)"))
+	assert_eq(ChoiceMenu.row_label({"label": "Rest (3 days)", "disabled": true, "reason": "Too tired"}), "Rest (3 days)")
+	assert_eq(ChoiceMenu.row_label({"label": "Go", "reason": "x"}), "Go")

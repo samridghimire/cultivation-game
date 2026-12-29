@@ -80,7 +80,7 @@ func test_hud_panels_hide_behind_modals() -> void:
 	var skip: Control = hud.get("_time_skip")
 	skip.visible = true
 	hud.call("_update_modal")
-	assert_true(status.visible and log_panel.visible, "time-skip overlay keeps the HUD")
+	assert_true(status.visible and not log_panel.visible, "time-skip overlay keeps the status card but hides the log (WU-844)")
 	skip.visible = false
 	hud.queue_free()
 

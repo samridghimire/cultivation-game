@@ -3487,6 +3487,8 @@ func _process(delta: float) -> void:
 	var log_target := _fade_targets.y
 	if _log_lines.is_empty():  # WU-489: no empty framed box on a new game; fades in with the first message
 		log_target = 0.0
+	if _digest_card != null and _digest_card.visible:
+		log_target = 0.0  # WU-844: the log never peeks out below the "N days pass" digest card
 	var idle := log_idle_alpha(float(Time.get_ticks_msec() - _last_message_msec) / 1000.0)
 	if idle < 1.0 and not _log_panel.get_global_rect().has_point(_log_panel.get_global_mouse_position()):
 		log_target = minf(log_target, idle)
@@ -3618,7 +3620,7 @@ func _update_modal() -> void:
 	_status_panel.visible = not blocking
 	if blocking and _digest_card != null:
 		_digest_card.dismiss()
-	_log_panel.visible = not blocking
+	_log_panel.visible = not blocking and not _time_skip.visible  # WU-844: the log never peeks out around the time-skip card
 	_backdrop.visible = blocking
 	_sync_dim_labels()
 	_prompt.visible = not blocking and not _time_skip.visible and not _sworn_oath.visible  # GFX-228: no "[E] name" over a card

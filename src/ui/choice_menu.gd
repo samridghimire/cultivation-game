@@ -199,7 +199,7 @@ func _rebuild() -> void:
 	if options.is_empty():
 		_buttons.add_child(UIStyle.label("There is nothing to do here.", 16))
 	for option in options:
-		var b := UIStyle.button(option["label"], _choose.bind(option))
+		var b := UIStyle.button(row_label(option), _choose.bind(option))
 		if option.get("icon") is Texture2D:
 			ItemIcon.apply(b, option["icon"])
 		b.disabled = option.get("disabled", false)
@@ -227,6 +227,15 @@ func _rebuild() -> void:
 	_description.visible = false  # WU-739: the info row shows only while it has text (the first focus fills it)
 	_fit_scroll.call_deferred()
 	_focus_first.call_deferred()
+
+
+## WU-844: a greyed row names its reason inline (like dialogue choices), unless the label already ends in a parenthetical.
+static func row_label(option: Dictionary) -> String:
+	var text: String = String(option["label"])
+	var reason: String = String(option.get("reason", ""))
+	if option.get("disabled", false) and reason != "" and not text.ends_with(")"):
+		text += "  (%s)" % reason
+	return text
 
 
 ## Caps the button list's height so the title, description and a margin stay on screen.

@@ -40,7 +40,7 @@ func test_description_line_follows_focus() -> void:
 	var menu := ChoiceMenu.new()
 	_tree().root.add_child(menu)
 	menu.open_for(src)
-	_button(menu, "Locked").focus_entered.emit()
+	_button(menu, "Locked  (needs more favor)").focus_entered.emit()
 	assert_eq(menu._description.text, "needs more favor")
 	assert_eq(menu._description.get_theme_color("font_color"), UIStyle.CATEGORY_COLORS["warning"])
 	_button(menu, "Open").focus_entered.emit()

@@ -656,7 +656,7 @@ func test_wu171_choice_menu_and_encounter_footer_focus() -> void:
 			seen.append((owner as Button).text)
 		_press("ui_down")
 		await _frames()
-	for label: String in ["Talk", "Challenge your rival X to a bout", "Attempt the tribulation", "Ask about the sect", "Leave"]:
+	for label: String in ["Talk", "Challenge your rival X to a bout  (X wants no part of you.)", "Attempt the tribulation", "Ask about the sect", "Leave"]:
 		assert_true(seen.has(label), "d-pad down reaches '%s'" % label)
 	menu.close()
 	root.remove_child(source)
