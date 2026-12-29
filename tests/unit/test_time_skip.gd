@@ -410,6 +410,15 @@ func test_deed_card_icons_and_no_bar() -> void:
 		if bool(r["icon"]):
 			with_icon += 1
 	assert_eq(with_icon, 2)
+	await _root().get_tree().process_frame
+	await _root().get_tree().process_frame
+	for row in overlay._lines.get_children():  # WU-838: rows read across, not one letter per line
+		var lab := row.get_child(row.get_child_count() - 1) as Label
+		assert_eq(lab.get_line_count(), 1)
+		assert_true(lab.size.x > 100.0)
+		if row.get_child_count() > 1:
+			assert_true((row.get_child(0) as Control).size.x >= ItemIcon.SIZE * 2)
+	assert_true((overlay._lines.get_parent().get_parent() as Control).size.y < 400.0)
 	overlay.close()
 	overlay.queue_free()
 	_gs().end_session()

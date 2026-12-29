@@ -136,13 +136,19 @@ func _fill_lines(summary: Dictionary) -> void:
 			var tr := TextureRect.new()
 			tr.texture = tex
 			tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tr.custom_minimum_size = Vector2(ItemIcon.SIZE * 2, ItemIcon.SIZE * 2)
 			row.add_child(tr)
 		var l := UIStyle.label(String(lines[i]), 18)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL if tex == null else Control.SIZE_SHRINK_CENTER
+		if tex == null:
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		else:  # WU-838: a reward row reads across; a one-line label never wraps per glyph
+			l.text = TimeSkip.cut_title(String(lines[i]), 40)
+			l.autowrap_mode = TextServer.AUTOWRAP_OFF
+			l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		row.add_child(l)
 		_lines.add_child(row)
 
