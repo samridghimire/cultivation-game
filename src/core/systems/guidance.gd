@@ -12125,7 +12125,7 @@ static func goal_trip_note(c: CharacterData, data: GameData, goal: String, regio
 ## "Fair fight" when the entry's chance is below EASY_FIGHT_CHANCE (or it has none) or SIM-381: its expected hp left
 ## ('hp_left', when present) is below Combat.COSTLY_HP_LEFT, "Easy fight" otherwise.
 static func fair_fight_prefix(entry: Dictionary) -> String:
-	if entry.has("chance") and float(entry["chance"]) >= EASY_FIGHT_CHANCE and float(entry.get("hp_left", 1.0)) >= Combat.COSTLY_HP_LEFT:
+	if entry.has("chance") and float(entry["chance"]) >= EASY_FIGHT_CHANCE and Combat.odds_label_for(float(entry["chance"]), Combat.cost_clause_for(float(entry.get("hp_left", 1.0)), 50)) == "Easy":  # WU-841: one rule
 		return "Easy fight"
 	return "Fair fight"
 

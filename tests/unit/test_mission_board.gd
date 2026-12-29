@@ -205,7 +205,9 @@ func test_board_shows_colored_danger_for_fight_missions() -> void:
 			continue
 		fights += 1
 		var text := _without_pay(String(b.get_meta("label"))).get_slice(" · fair at ", 0).get_slice(", costly: ", 0).trim_suffix("]") + "]"  # SIM-381: an Easy row may carry a cost clause; SIM-197: Deadly rows may end with " · fair at <Stage>"; WU-751: and the pay
-		assert_true(String(b.get_meta("label")).contains("[%s, " % ("Easy" if danger == "Weak" else danger)) and text.ends_with(" in 100]") or text.ends_with(" in 100, to the death]"), String(b.get_meta("label")))
+		var lbl := String(b.get_meta("label"))
+		var word_ok := lbl.contains("[%s, " % ("Easy" if danger == "Weak" else danger)) or lbl.contains("[Fair, ")  # WU-841: costly Easy reads Fair
+		assert_true(word_ok and (text.ends_with(" in 100]") or text.ends_with(" in 100, to the death]")), lbl)
 		assert_eq(b.get_theme_color("font_color"), UIStyle.row_danger_color(danger))
 		board._select(mission_id)
 		assert_true(board._danger.visible)
@@ -390,7 +392,7 @@ func test_ordered_puts_fair_fights_first_and_unavailable_last() -> void:
 	for id in out:
 		var takeable := Sects.check_mission(c, d, id, {}) == ""
 		var rating := ratings.find(Sects.mission_danger(c, d, id))
-		var group := 2 if not takeable else (0 if rating >= 0 else 1)
+		var group := 3 if not takeable else (0 if rating >= 0 and rating < 4 else (2 if rating == 4 else 1))  # WU-841: Deadly after non-fights
 		assert_true(group >= phase, "group order at %s" % id)
 		if group > phase:
 			phase = group
@@ -715,7 +717,7 @@ func test_row_parts_split_name_odds_pay() -> void:
 			no_fight += 1
 		else:
 			var odds := String(parts["odds"]).trim_suffix(" !")
-			assert_true(odds.split(" ").size() == 2 and odds.split(" ")[1].is_valid_int(), odds)
+			assert_true(odds == "Deadly" or (odds.split(" ").size() == 2 and odds.split(" ")[1].is_valid_int()), odds)  # WU-841
 			assert_false(odds.contains("in 100"))
 			fights += 1
 	assert_gt(fights, 0)
@@ -735,3 +737,22 @@ func test_check_mark_is_a_control() -> void:
 ## WU-822: the list viewport is a whole number of rows tall.
 func test_list_height_is_whole_rows() -> void:
 	assert_eq(MissionBoard.LIST_ROWS_HEIGHT, 10 * 34 + 9 * 4)
+
+
+func test_deadly_fights_sort_after_doable_and_tag_has_no_zero() -> void:  # WU-841
+	var gs := _root().get_node("GameState")
+	var c := _disciple()
+	var d := data()
+	var ids := Sects.available_missions(c, d, {})
+	var out := MissionBoard.ordered(c, d, {}, ids)
+	var seen_deadly := false
+	for id in out:
+		if Sects.check_mission(c, d, id, {}) != "":
+			continue
+		var deadly := Sects.mission_danger(c, d, id) == "Deadly"
+		if deadly:
+			seen_deadly = true
+		else:
+			assert_true(not seen_deadly, "a doable row after a Deadly fight: %s" % id)
+		var parts := MissionBoard.row_parts(c, d, id, "", -1, id)
+		assert_true(not String(parts["odds"]).ends_with(" 0"), "odds tag %s" % parts["odds"])

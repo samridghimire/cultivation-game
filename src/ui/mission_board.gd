@@ -304,19 +304,22 @@ static func shop_detail_lines(c: CharacterData, data: GameData, item_id: String,
 	return lines
 
 
-## Mission ids ordered for the list: takeable fights by rating (Weak first,
-## Deadly last), then takeable non-fight missions, then the ones you can't take
-## now. Data order is kept inside each group.
+## Mission ids ordered for the list (WU-841): takeable non-Deadly fights by rating (Weak first), then takeable
+## non-fight missions, then takeable Deadly fights, then the ones you can't take now. Data order is kept inside each group.
 static func ordered(c: CharacterData, data: GameData, flags: Dictionary, ids: Array[String]) -> Array[String]:
-	var ratings := ["Weak", "Even", "Risky", "Dangerous", "Deadly"]
+	var ratings := ["Weak", "Even", "Risky", "Dangerous"]
 	var groups: Array = []
-	for i in ratings.size() + 2:
+	for i in ratings.size() + 3:
 		groups.append([] as Array[String])
 	for mission_id in ids:
-		var group := ratings.size() + 1
+		var group := ratings.size() + 2
 		if Sects.check_mission(c, data, mission_id, flags) == "":
-			var rating := ratings.find(Sects.mission_danger(c, data, mission_id))
-			group = rating if rating >= 0 else ratings.size()
+			var danger := Sects.mission_danger(c, data, mission_id)
+			var rating := ratings.find(danger)
+			if rating >= 0:
+				group = rating
+			else:
+				group = ratings.size() + 1 if danger == "Deadly" else ratings.size()
 		groups[group].append(mission_id)
 	var result: Array[String] = []
 	for g in groups:
@@ -499,7 +502,9 @@ static func row_parts(p: CharacterData, data: GameData, mission_id: String, call
 	var color := Color.WHITE
 	if danger != "":
 		var chance := Combat.win_chance(p, data, data.enemies[String(mission["enemy"])])
-		odds = "%s %d" % [Combat.odds_word(chance), roundi(chance * 100.0)]
+		var pct := roundi(chance * 100.0)
+		var word := Combat.odds_label(p, data, data.enemies[String(mission["enemy"])])  # WU-841: same word as the card
+		odds = word if pct == 0 else "%s %d" % [word, pct]
 		if low_artifact_warning(p, data, mission_id) != "":
 			odds += " !"
 		color = UIStyle.row_danger_color(danger)

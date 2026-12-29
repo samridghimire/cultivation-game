@@ -655,5 +655,16 @@ func test_fair_fight_prefix_costly_easy_is_fair() -> void:
 
 
 func test_odds_wording_appends_cost() -> void:
-	assert_eq(UIStyle.odds_wording(0.96, false, "costly: expect to end near 10 of 50 hp"), "Easy, 96 in 100, costly: expect to end near 10 of 50 hp")
+	assert_eq(UIStyle.odds_wording(0.96, false, "costly: expect to end near 10 of 50 hp"), "Fair, 96 in 100, costly: expect to end near 10 of 50 hp")
 	assert_eq(UIStyle.odds_wording(0.96, false), "Easy, 96 in 100")
+
+
+func test_odds_label_one_rule() -> void:  # WU-841
+	assert_eq(Combat.odds_label_for(0.96, "costly: expect to end near 20 of 50 hp"), "Fair")
+	assert_eq(Combat.odds_label_for(0.96, ""), "Easy")
+	assert_eq(Combat.odds_label_for(0.04, ""), "Deadly")
+	assert_eq(Combat.odds_label_for(0.8, ""), "Even")
+	var cost := "costly: expect to end near 20 of 50 hp"
+	var fair := Guidance.fair_fight_prefix({"chance": 0.96, "hp_left": 0.4}) == "Fair fight"
+	assert_eq(fair, Combat.odds_label_for(0.96, cost) == "Fair")
+	assert_true(UIStyle.odds_wording(0.96, false, cost).begins_with("Fair, 96 in 100, costly"))

@@ -751,6 +751,17 @@ static func danger_label(c: CharacterData, data: GameData, enemy: Dictionary) ->
 	return label_for_chance(win_chance(c, data, enemy))
 
 
+## WU-841: the one rating word for a fight: odds_word, except a costly Easy fight (cost clause given) is "Fair".
+static func odds_label_for(chance: float, cost: String) -> String:
+	var w := odds_word(chance)
+	return "Fair" if w == "Easy" and cost != "" else w
+
+
+## WU-841: odds_label_for the fight of `c` against `enemy` (the word the card, report and windows all use).
+static func odds_label(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+	return odds_label_for(win_chance(c, data, enemy), odds_cost_clause(c, data, enemy))
+
+
 ## WU-584: the word for your odds ("Easy" where the threat rank says "Weak"), used wherever a win chance is shown.
 static func odds_word(chance: float) -> String:
 	var w := label_for_chance(chance)
