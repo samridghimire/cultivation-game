@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: c596c260
+Last reviewed commit: 70163b7f
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-28 (reviewer, 3rd run): reviewed adf562b2..8e4fc0b5 (C-589, SIM-376, GFX-540, SIM-375, C-590, WU-829, GFX-541,
-  WU-831, SIM-377, WU-830; [PLAN]/[REVIEW] skipped). Main green at 795e45c1, 6408 passed (WU-830 landed during the run;
-  read only, docs-only review commit). No BACKLOG/CHANGELOG edits by workers; no new binary
-  assets (GFX-540/541 use already-present Ninja Adventure FX/Particle sheets and Theme Wood nine_path_panel_2); no
-  SAVE_VERSION change.
-  - Checked: C-589's three road happenings set their met_ blocking flags in every choice. SIM-377's lifespan check mirrors
-    Cultivation.lifespan_years (realm + constitution - 10) and Gong's encounter texts don't depend on his age. SIM-376's pill
-    rest keys on rogue_goal_day_*_pill (every pill id ends in _pill); a far goal only rests when stones >= ROGUE_EARN_STONES.
-    WU-829 widens off_water only for the family's own spots.
-    WU-830 rerolls the name only while untyped (LineEdit text_changed does not fire on programmatic fills), with tests. SIM-375 adds the progress line only for QI_TITLES skips.
-  - Notes (not filed): SIM-376's pill rest starts when the purse reaches the price ("say once" stamp), not on purchase, so
-    an unbought pill also rests 30 days (harmless). WU-829 moves a spot above a pond to below it (a long jump, never into
-    water). SIM-376 misses its acceptance by a hair (d90 earned 79 vs 80, new days 16 vs 17); WU-831's follow-ups (first_night
-    card still says "Talk to Elder Mo" after meeting him; bag sale-price wording) are for the planner. Renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-28 (reviewer, 4th run): reviewed 8e4fc0b5..854ed375 (C-591, WU-832, GFX-543, WU-833, SIM-378, GFX-542, WU-834;
   [PLAN]/[REVIEW] skipped). Main green at 854ed375, 6423 passed. No BACKLOG/CHANGELOG edits by workers; no new binary
   assets (GFX-542's ui_card_frame reuses the listed Theme Wood nine_path_panel_2); no SAVE_VERSION change.
@@ -81,4 +66,19 @@ Last reviewed commit: c596c260
   - Notes (not filed): GFX-551's hints are picked when the screen is built, not refreshed on a device switch. GFX-549's
     unellipsised name can widen the card (its follow-up: render). C-594's rumours ignore the encounters' min_stage 3.
     Renders not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-29 (reviewer, 4th run): reviewed c596c260..70163b7f (SIM-365-partial, WU-840, GFX-552, SIM-373, SIM-386, SIM-385,
+  GFX-553; [PLAN]/[REVIEW] skipped). Main green, 6458 passed. No BACKLOG/CHANGELOG edits by workers; no new binary assets;
+  no SAVE_VERSION change.
+  - Checked: SIM-386's three Blood Lotus rumours are blocked by their encounters' own once-flags (each choice sets it) and
+    share the encounters' sect/region/realm gates; min_stage only applies inside min_realm, as for encounters, and is
+    validated to need one. SIM-385's two-realm gap only touches explore/roamer kinds (trial, mission, deed, bounty, rival
+    lines keep rating weaker foes) and every enemy has a realm. SIM-373's court skip only drops a past-the-bar person no
+    station fits, so the next courtable person is named instead. GFX-553: build_scene skips the code rock only when both
+    pack figure and pack foreground exist; every sprite/foreground fallback combination still paints a figure.
+  - Fixed: nothing.
+  - Notes (not filed): SIM-373 and SIM-385 did not run tools/balance.sh / quiet_stretches (hint-only; SIM-373 reports the
+    baseline already drifts in untouched sections, so the planner should schedule a refresh). The Blood Lotus rumours have
+    no min_realm (the encounters need Qi Refining; a sect member is at least that in practice). The title motes still rise
+    from figure_top() (the code figure's head) in sprite mode; the render looked right. Renders not re-viewed by me.
   - Filed: nothing.
