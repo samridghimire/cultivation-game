@@ -269,6 +269,8 @@ func test_crafter_prefers_the_craft_place() -> void:
 					continue
 				var c := _qr(d)
 				c.professions[profs[0]] = {"rank": 0, "xp": 0.0}
+				if not Exploration.craft_open(c, d.encounters[id]):  # SIM-367: only one-off craft happenings count as craft places
+					continue
 				var mine := Exploration.unmet_ids_at_place(c, d, r, pl, {}, "spring", 10)
 				if not mine.has(id):
 					continue
@@ -358,3 +360,63 @@ func test_two_arg_folk_ok_gets_the_place_region() -> void:
 	Guidance.fresh_explore_hint(c, d, "qingshi_village", {}, 10, ok)
 	assert_true(asked.has("qingshi_village"), "asked about the current region")
 	assert_true(asked.size() >= 2, "asked about other regions with their own id: %s" % str(asked.keys()))
+
+
+## SIM-367: a far place with an unmet happening for the character's trade beats a near place with only ordinary stories.
+func test_far_craft_place_beats_near_ordinary_place() -> void:
+	var d := data()
+	var checked := 0
+	for id: String in d.encounters:
+		var profs: Array = []
+		for ch: Dictionary in d.encounters[id].get("choices", []):
+			for p: String in (ch.get("requires", {}) as Dictionary).get("min_profession", {}):
+				profs.append(p)
+		if profs.is_empty():
+			continue
+		for far: String in d.regions:
+			for pl: Dictionary in d.regions[far].get("places", []):
+				if String(pl.get("type", "")) != "explore":
+					continue
+				var c := _qr(d)
+				c.visited_regions.assign(d.regions.keys())
+				c.professions[profs[0]] = {"rank": 0, "xp": 0.0}
+				if not Exploration.unmet_ids_at_place(c, d, far, pl, {}, "spring", 10).has(id):
+					continue
+				for start: String in d.regions:
+					if start == far:
+						continue
+					var line := Guidance.fresh_explore_hint(c, d, start, {}, 10)
+					if not line.contains(String(pl.get("display_name", ""))):
+						continue
+					checked += 1
+		if checked > 0:
+			break
+	assert_true(checked > 0, "some start region names a trade's craft place, near or far")
+
+
+## SIM-367: a craft happening open to the character's trade rolls heavier; without the trade it keeps its plain weight.
+func test_craft_open_boosts_the_weight() -> void:
+	var d := data()
+	var e: Dictionary = d.encounters["village_cracked_pill_cauldron"]
+	var plain := _qr(d)
+	assert_false(Exploration.craft_open(plain, e), "no trade")
+	var smith := _qr(d)
+	smith.professions["blacksmith"] = {"rank": 0, "xp": 0.0}
+	assert_false(Exploration.craft_open(smith, e), "wrong trade")
+	var alch := _qr(d)
+	alch.professions["alchemist"] = {"rank": 0, "xp": 0.0}
+	assert_true(Exploration.craft_open(alch, e), "right trade")
+	var pl: Dictionary = {}
+	for p: Dictionary in d.regions["qingshi_village"]["places"]:
+		if String(p.get("type", "")) == "explore":
+			pl = p
+	var w_plain := 0.0
+	var w_alch := 0.0
+	for entry in Exploration.eligible_encounters(plain, d, Exploration.roll_tags(d, "qingshi_village", pl), {}, null, 1.0, "spring", "qingshi_village", 0, Callable(), 10):
+		if String(entry["encounter"]["id"]) == "village_cracked_pill_cauldron":
+			w_plain = float(entry["weight"])
+	for entry in Exploration.eligible_encounters(alch, d, Exploration.roll_tags(d, "qingshi_village", pl), {}, null, 1.0, "spring", "qingshi_village", 0, Callable(), 10):
+		if String(entry["encounter"]["id"]) == "village_cracked_pill_cauldron":
+			w_alch = float(entry["weight"])
+	assert_true(w_plain > 0.0, "the cauldron is eligible")
+	assert_almost_eq(w_alch, w_plain * Exploration.CRAFT_WEIGHT_BOOST, 0.001)

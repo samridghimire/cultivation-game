@@ -33,6 +33,20 @@ var args_trace_card := false
 const MID_QR_IDS: Array[String] = ["village_feud_judgement", "forest_moulting_serpent", "road_forged_manual_page", "waterfall_bottleneck_insight", "village_junior_pointers", "road_nesting_bird_herb", "qingshi_appraiser_test", "road_fallen_senior", "misty_forest_lost_pilgrim", "road_toll_collector_boar", "azure_cliff_rope_mender", "azure_junior_stance_drill", "azure_ledge_hawk_egg", "azure_pilgrim_tea_hut", "market_apprentice_bellows", "market_sealed_pill_bottle", "marsh_fever_doctor_call", "marsh_sunk_cache", "ridge_ruin_hidden_cellar", "ridge_ruin_inscribed_lintel"]
 ## SIM-266: the eight C-542 craft happenings (--craft prints which each seed met and how many it resolved with the craft choice).
 const CRAFT_IDS: Array[String] = ["village_cracked_pill_cauldron", "village_broken_plough_share", "road_limping_peddler", "forest_woodcutter_haunt_post", "forest_ailing_charcoal_burner", "azure_chipped_sword_disciple", "marsh_stake_ring_boundary", "market_unfired_pill_furnace"]
+## SIM-367: every one-off craft happening in the data (own met_ flag, a choice needing a profession), not just the eight of C-542.
+func _craft_ids(data: GameData) -> Array[String]:
+	var out: Array[String] = []
+	for id: String in data.encounters:
+		var e: Dictionary = data.encounters[id]
+		if String(e.get("blocked_by_flag", "")) != "met_" + id:
+			continue
+		for ch: Dictionary in e.get("choices", []):
+			if (ch.get("requires", {}) as Dictionary).has("min_profession"):
+				out.append(id)
+				break
+	return out
+
+
 var _breakdown_rows: Array[Dictionary] = []
 ## SIM-293: --late-year prints, per seed, the days spent per action (and the new days) in months 9-12 (days 241-360).
 var args_late_year := false
@@ -491,14 +505,14 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 			var met_c: Array[String] = []
 			var crafted_c := 0
 			for f: String in gs.world_flags:
-				if f.begins_with("met_") and CRAFT_IDS.has(f.substr(4)):
+				if f.begins_with("met_") and _craft_ids(gs.data).has(f.substr(4)):
 					met_c.append(f.substr(4))
 			for id: String in met_c:
 				var def: Dictionary = gs.data.encounters[id]
 				var picked: int = int(FirstHour.choice_log.get(id, -1))
 				if picked >= 0 and (def["choices"][picked].get("requires", {}) as Dictionary).has("min_profession"):
 					crafted_c += 1
-			print("  craft happenings met, seed %d (%d of %d, %d via the craft choice): %s" % [s, met_c.size(), CRAFT_IDS.size(), crafted_c, ", ".join(met_c)])
+			print("  craft happenings met, seed %d (%d of %d, %d via the craft choice): %s" % [s, met_c.size(), _craft_ids(gs.data).size(), crafted_c, ", ".join(met_c)])
 		if FirstHour.trace_spar:
 			_print_spar_trace(s)
 		if FirstHour.trace_family:

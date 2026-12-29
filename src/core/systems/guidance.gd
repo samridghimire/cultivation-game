@@ -2198,6 +2198,9 @@ const FRESH_EXPLORE_TAIL := ": stories you haven't met yet."
 ## SIM-274: when nothing near is left, visited regions up to FAR_EXPLORE_DAYS route days away: "Far stories: <Region>'s <Place> (Nd) holds tales you haven't met."
 const FAR_EXPLORE_DAYS := 8
 const FAR_EXPLORE_HOPS := 4
+## SIM-367: a place with a happening for the character's trade is worth a longer walk than ordinary stories (a sect alchemist's
+## craft happenings are all 10+ route days from the mountain).
+const CRAFT_EXPLORE_DAYS := 14
 const FAR_EXPLORE_PREFIX := "Far stories: "
 const FAR_EXPLORE_TAIL := " holds tales you haven't met."
 ## SIM-281: when every place with stories left is resting after dry explores, the first DRY_WAIT_DAYS of each month say so.
@@ -2246,7 +2249,7 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 	var dry_here := ""
 	for r: String in map["order"]:
 		var days := 0 if r == region_id else Exploration.travel_days(c, data, int(best_days[r]))
-		if days > FAR_EXPLORE_DAYS or (r != region_id and not c.visited_regions.has(r)):
+		if days > CRAFT_EXPLORE_DAYS or (r != region_id and not c.visited_regions.has(r)):
 			continue
 		var near := days <= FRESH_EXPLORE_DAYS
 		# REVIEW: a two-argument folk_ok checks the villagers of the region `r` the place is in, not the current one.
@@ -2260,7 +2263,7 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 					dry_here = String(pl.get("display_name", pl.get("name", "")))
 				continue
 			var craft := unmet > 0 and Exploration.has_unmet_craft_at_place(c, data, r, pl, flags, season, today, ok_r)
-			if unmet < (1 if craft else FRESH_EXPLORE_MIN):
+			if unmet < (1 if craft else FRESH_EXPLORE_MIN) or (days > FAR_EXPLORE_DAYS and not craft):
 				continue
 			var cand := {"region": r, "place": String(pl.get("display_name", pl.get("name", ""))), "days": days, "craft": craft, "unmet": unmet}
 			var cur: Dictionary = near_pick if near else far_pick
@@ -2269,6 +2272,10 @@ static func fresh_explore_hint(c: CharacterData, data: GameData, region_id: Stri
 					near_pick = cand
 				else:
 					far_pick = cand
+	# SIM-367: a far place holding a craft happening for the character's trade beats a near place with only ordinary stories
+	# (the hints alchemist met 0 of the 8 craft happenings in a year, always sent to Beast Ridge).
+	if not far_pick.is_empty() and bool(far_pick["craft"]) and not (not near_pick.is_empty() and bool(near_pick["craft"])):
+		near_pick = {}
 	if not near_pick.is_empty():
 		if String(near_pick["region"]) == region_id:
 			return "Explore %s%s" % [near_pick["place"], FRESH_EXPLORE_TAIL]

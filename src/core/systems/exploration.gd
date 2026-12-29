@@ -409,6 +409,8 @@ static func eligible_encounters(c: CharacterData, data: GameData, tags: Array, f
 				weight *= maxf(0.1, 1.0 + fortune_shift)
 			"misfortune":
 				weight *= maxf(0.1, 1.0 - fortune_shift) * misfortune_scale
+		if craft_open(c, e):
+			weight *= CRAFT_WEIGHT_BOOST
 		if not _may_fight(e):
 			unfaded_total += weight
 		result.append({"encounter": e, "weight": weight * freshness(c, e)})
@@ -658,13 +660,33 @@ static func unmet_happenings(c: CharacterData, data: GameData, region_id: String
 static func has_unmet_craft_at_place(c: CharacterData, data: GameData, region_id: String, place: Dictionary, flags: Dictionary, season: String = "", day: int = -1, folk_ok: Callable = Callable()) -> bool:
 	if c.professions.is_empty():
 		return false
-	var ids := unmet_ids_at_place(c, data, region_id, place, flags, season, day, folk_ok)
-	for id: String in ids:
-		for ch: Dictionary in data.encounters.get(id, {}).get("choices", []):
-			var req: Dictionary = (ch.get("requires", {}) as Dictionary).get("min_profession", {})
-			for prof: String in req:
-				if c.professions.has(prof):
-					return true
+	# SIM-367: only the one-off craft happenings (gated by their own met_ flag) whose craft choice the character's rank opens,
+	# and only when they hold a fair share of the place's rolls (35 stories at Beast Ridge made every place look like a craft place).
+	var total := 0.0
+	var craft_w := 0.0
+	for entry in eligible_encounters(c, data, roll_tags(data, region_id, place), flags, null, 1.0, season, region_id, 0, folk_ok, day):
+		var e: Dictionary = entry["encounter"]
+		total += float(entry["weight"])
+		if int(c.encounter_counts.get(String(e.get("id", "")), 0)) == 0 and craft_open(c, e):
+			craft_w += float(entry["weight"])
+	return total > 0.0 and craft_w / total >= CRAFT_PLACE_MIN_SHARE
+
+
+const CRAFT_PLACE_MIN_SHARE := 0.08
+## SIM-367: a one-off craft happening (own met_ flag) whose craft choice the character's trade rank opens rolls this much
+## heavier: at weight 1 among ~50 it was met by 0 of 10 crafters in a year (~2% of a place's rolls).
+const CRAFT_WEIGHT_BOOST := 10.0
+
+
+## SIM-367: true when `e` is a one-off craft happening with a choice needing a profession `c` holds at the required rank. Pure.
+static func craft_open(c: CharacterData, e: Dictionary) -> bool:
+	if c.professions.is_empty() or String(e.get("blocked_by_flag", "")) != "met_" + String(e.get("id", "")):
+		return false
+	for ch: Dictionary in e.get("choices", []):
+		var req: Dictionary = (ch.get("requires", {}) as Dictionary).get("min_profession", {})
+		for prof: String in req:
+			if c.professions.has(prof) and int((c.professions[prof] as Dictionary).get("rank", 0)) >= int(req[prof]):
+				return true
 	return false
 
 
