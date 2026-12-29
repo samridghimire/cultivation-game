@@ -42,7 +42,7 @@ func _init() -> void:
 	dim.color = Color(0, 0, 0, 0.45)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
-	var panel := UIStyle.panel(Vector2(440, 0))
+	var panel := UIStyle.card(Vector2(440, 0))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	panel.add_child(box)

@@ -19,7 +19,7 @@ var _box: VBoxContainer
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UIStyle.panel_style())
+	add_theme_stylebox_override("panel", UIStyle.card_style())
 	visible = false
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)

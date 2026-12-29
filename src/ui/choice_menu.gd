@@ -26,7 +26,7 @@ var _teach_box: VBoxContainer  ## WU-537: the "Teaches:" lines under the friend 
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UIStyle.panel_style())
+	add_theme_stylebox_override("panel", UIStyle.card_style())
 	custom_minimum_size = Vector2(440, 0)
 	visible = false
 	var row := HBoxContainer.new()

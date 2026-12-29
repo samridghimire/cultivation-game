@@ -42,7 +42,7 @@ var _waiting: Array = []
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UIStyle.panel_style())
+	add_theme_stylebox_override("panel", UIStyle.card_style())
 	custom_minimum_size = Vector2(480, 0)
 	visible = false
 	var outer := VBoxContainer.new()

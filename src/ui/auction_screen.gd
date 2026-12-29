@@ -36,7 +36,7 @@ var _amount := 0
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UIStyle.panel_style())
+	add_theme_stylebox_override("panel", UIStyle.card_style())
 	custom_minimum_size = Vector2(780, 0)
 	visible = false
 	var box := VBoxContainer.new()

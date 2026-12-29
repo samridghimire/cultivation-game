@@ -20,7 +20,7 @@ var _age: float = 0.0
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UIStyle.panel_style())
+	add_theme_stylebox_override("panel", UIStyle.card_style())
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 	visible = false
