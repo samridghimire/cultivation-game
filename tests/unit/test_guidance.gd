@@ -11154,3 +11154,21 @@ func test_short_breakthrough_line_keeps_realm_whole() -> void:
 			assert_false(short.ends_with("…"), short)
 	var cut := Guidance._keep_realm_whole("Something to Foundation Establishment now", "Something to Foundation…", data())
 	assert_eq(cut, "Something…")
+
+
+## SIM-385: a Foundation cultivator gets no wander-in fight line for a mortal beast; a Qi Refining one still does.
+func test_fair_fights_hide_foes_two_realms_below() -> void:
+	var c := _fresh()
+	c.sect = {}
+	c.techniques = {}
+	_rest_yard_dogs(c, c.age_days)
+	var flags := {"chore_boar_done": true}
+	c.realm_index = 1
+	var qr_wild := 0
+	for f in Guidance.fair_fights(c, data(), flags, c.age_days, "qingshi_village"):
+		if f["kind"] in ["explore", "roamer"]:
+			qr_wild += 1
+	assert_true(qr_wild >= 1, "Qi Refining still gets wilds fights")
+	c.realm_index = 2
+	for f in Guidance.fair_fights(c, data(), flags, c.age_days, "qingshi_village"):
+		assert_false(f["kind"] in ["explore", "roamer"] and data().realm_index_of(String(data().enemies[String(f["enemy_id"])].get("realm", "mortal"))) == 0, "no mortal beast line for Foundation: %s" % f["text"])
