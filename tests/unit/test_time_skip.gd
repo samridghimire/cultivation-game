@@ -393,13 +393,34 @@ func test_cultivate_summary_has_days_left() -> void:
 	assert_true(found)
 
 
+## WU-843: a favour gain row carries the heart icon key, a loss the dimmed one.
+func test_favour_rows_get_a_heart() -> void:
+	_start()
+	var data: GameData = _gs().data
+	var base := {"title": "x", "days": 1, "lines": []}
+	var s := TimeSkip.deed_summary(base, "Mend the roof", "Hu bows.", PackedStringArray(["Widow Hu thinks better of you (+3 favor).", "Old Ma cools (-2 favor)."]), data)
+	assert_eq(Array(s["icons"]), ["", "ui_heart", "ui_heart_lost"])
+	assert_true(Sprites.texture("ui_heart") != null)
+	var overlay := TimeSkipOverlay.new()
+	_root().add_child(overlay)
+	overlay.show_skip(s)
+	var n := 0
+	for r in overlay.row_info():
+		if bool(r["icon"]):
+			n += 1
+	assert_eq(n, 2)
+	overlay.close()
+	overlay.queue_free()
+	_gs().end_session()
+
+
 ## WU-837: the done card hides its bar and shows one icon per reward row.
 func test_deed_card_icons_and_no_bar() -> void:
 	_start()
 	var data: GameData = _gs().data
 	var base := {"title": "x", "days": 2, "lines": ["+9 spirit stones"]}
 	var s := TimeSkip.deed_summary(base, "Mend the roof", "Hu bows.", PackedStringArray(["+2 Qi Gathering Pill", "Widow Hu thinks better of you"]), data)
-	assert_eq(Array(s["icons"]), ["", "spirit_stone", "qi_gathering_pill", ""])
+	assert_eq(Array(s["icons"]), ["", "spirit_stone", "qi_gathering_pill", "ui_heart"])
 	var overlay := TimeSkipOverlay.new()
 	_root().add_child(overlay)
 	overlay.show_skip(s)
@@ -409,7 +430,7 @@ func test_deed_card_icons_and_no_bar() -> void:
 	for r in rows:
 		if bool(r["icon"]):
 			with_icon += 1
-	assert_eq(with_icon, 2)
+	assert_eq(with_icon, 3)  # WU-843: the favour row has its heart
 	await _root().get_tree().process_frame
 	await _root().get_tree().process_frame
 	for row in overlay._lines.get_children():  # WU-838: rows read across, not one letter per line

@@ -83,7 +83,11 @@ static func cut_title(t: String, max_len: int) -> String:
 
 
 ## WU-837: the item id whose icon heads a reward line: "+9 spirit stones" -> spirit_stone, "+2 Qi Gathering Pill" -> that item. "" if none.
+## WU-843: a favour row ("... (+5 favor)", "thinks better of you") gets the heart ("ui_heart"; "ui_heart_lost" for a loss, drawn dimmed).
 static func reward_icon(line: String, data: GameData) -> String:
+	var low := line.to_lower()
+	if low.contains("favor") or low.contains("favour") or low.contains("thinks better of you") or low.contains("thinks less of you"):
+		return "ui_heart_lost" if (low.contains("(-") or low.contains("less of you") or low.contains("lose")) else "ui_heart"
 	if line.ends_with("spirit stones") or line.ends_with("spirit stone"):
 		return "spirit_stone"
 	if data == null or not line.begins_with("+"):

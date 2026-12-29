@@ -131,7 +131,11 @@ func _fill_lines(summary: Dictionary) -> void:
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_theme_constant_override("separation", 6)
 		var id := String(icons[i]) if i < icons.size() else ""
-		var tex: Texture2D = ItemIcon.for_id(GameState.data, id) if id != "" and GameState.data != null else null
+		var tex: Texture2D = null
+		if id.begins_with("ui_"):  # WU-843: the favour heart (a loss is dimmed)
+			tex = Sprites.texture(id)
+		elif id != "" and GameState.data != null:
+			tex = ItemIcon.for_id(GameState.data, id)
 		if tex != null:
 			var tr := TextureRect.new()
 			tr.texture = tex
@@ -139,6 +143,8 @@ func _fill_lines(summary: Dictionary) -> void:
 			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tr.custom_minimum_size = Vector2(ItemIcon.SIZE * 2, ItemIcon.SIZE * 2)
+			if id == "ui_heart_lost":
+				tr.modulate = Color(1, 1, 1, 0.45)
 			row.add_child(tr)
 		var l := UIStyle.label(String(lines[i]), 18)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
