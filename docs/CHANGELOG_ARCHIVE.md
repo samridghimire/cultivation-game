@@ -1,7 +1,37 @@
 # Changelog archive
 
-Entries before 2026-12-01, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-12-02, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-12-01 [GUIDE-334] A long season task line is shortened at a word so what finishing the set pays still shows.
+- 2026-12-01 [GFX-299] Azure Peak, Misty Forest and the marsh looked at in winter and autumn; season lines cut at a whole word.
+- 2026-12-01 [GUIDE-335] The next floor of an open secret realm you have delved leads the Next steps card.
+- 2026-12-01 [SIM-065] The test report lists long trips in year two; the test player stops repeating empty trips home.
+- 2026-12-01 [GFX-300] Summer has its own look: lotus on the ponds, tall grass by the fences, sunflowers by the houses.
+- 2026-12-01 [WU-688] The jetty prompt, the Meditation Rock label and the winter breath checked on screen.
+- 2026-12-01 [C-448] A test confirms a wild boar roams Misty Forest in every season.
+- 2026-12-01 [GUIDE-332] After your first craft and breakthrough, the card suggests a fighting-style teacher, selling your goods or a friend's company.
+- 2026-12-01 [SIM-062] The test player now works on the season's tasks.
+- 2026-12-01 [WU-689] A shortened season line keeps where the task is done.
+- 2026-12-01 [WU-686] The pond jetty sits on the shore; place labels and the [E] prompt keep off villagers.
+- 2026-12-01 [WU-687] The journal's Today page checked at 1280x720 and 1280x800: it fits and scrolls.
+- 2026-12-01 [SIM-056] The second year measured: long quiet stretches of meditation and travel.
+- 2026-12-01 [GUIDE-331] Near the end of a season, the season task line says what finishing the set pays.
+- 2026-12-01 [GFX-298] Autumn leaves pile in clumps, and tufts, pebbles and flowers dot the open grass.
+- 2026-12-01 [GFX-297] Winter roads have ragged snow banks without a bright edge line, and yards look snow-dusted.
+- 2026-12-01 [SIM-061] The test player delivers friends' requests and travels for a first weapon.
+- 2026-12-01 [WU-685] The journal's Today page lists what friends and customers have asked of you.
+- 2026-12-01 [SEASON-028] Away from home, the card tells you which season task waits in Qingshi and how many days the road takes.
+- 2026-12-01 [SIM-060] The test-player report shows each seed's most-shown card lines.
+- 2026-12-01 [WU-684] The [E] chip and the winter checked on screen; the arrival banner no longer covers the status card.
+- 2026-12-01 [GUIDE-329] Without a weapon or armour, the card names a cheap piece sold nearby and how much it improves your odds.
+- 2026-12-01 [GUIDE-330] A friend's request stays on the Next steps card until it is done, with where to find the item.
+- 2026-12-01 [GFX-296] Fallen leaves gather under autumn trees and along fences and roads.
+- 2026-12-01 [WU-683] The journal shows the season's tasks with progress, done rows dimmed and the one the card names highlighted.
+- 2026-12-01 [GUIDE-328] A newcomer with no fighting style hears about it early when the next fight looks hard.
+- 2026-12-01 [SEASON-027] Season tasks are tested to count; the test player now finishes most spring and summer sets.
+- 2026-12-01 [GUIDE-327] A crafter who knows no recipe of their rank is told where to buy or learn one.
+- 2026-12-01 [GFX-295] Winter snow banks along roads look natural and snow patches vary in size.
+- 2026-12-01 [GFX-294] Breath clouds in the winter air, warmer windows and chimney smoke in the cold seasons.
 - 2026-11-30 [SIM-058] The test player now acts on friend lines; congratulations, shared meditation and friends joining your sect are measured.
 - 2026-11-30 [WU-675] Place labels and the prompt checked at 1280x720: nothing cut or hidden.
 - 2026-11-30 [SIM-059] Why some newcomers stay weak: an injury in one seed, weak roots in another; nobody has a fighting style by day 200.

@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-29 07:10
+- 8 landed since 01:10 (SIM-380, SIM-379, GFX-545, GFX-547, WU-836, WU-837, GFX-548, SIM-367 part 1). Reviewer last at
+  2e6cc7d1 (added an encounter `sect` field for C-592 itself, filed nothing).
+- Planner re-ran the 28-shot walkthrough on 7e26af9f and opened 03, 05, 12, 14, 21, 26, 27, 28. WU-837 (landed without a
+  render) broke shot 05: the reward row label sits in an HBox with SHRINK_CENTER + autowrap, so it wraps per glyph -> WU-838
+  top fix. Workers keep landing visual tasks unrendered (WU-837, GFX-548): the specs now say "render and open shot N".
+  New: SIM-381 (Easy 96% but 8/50 hp left), WU-839 (sect hall menu), GFX-549 (HUD name cut), GFX-550, GFX-551, WU-840,
+  SIM-382, QA-323 (balance --check owed since SIM-367/370/374/379).
+- No balance run this round.
+
 ## Planner 2026-12-29 01:10
 - 8 landed since 19:10 (WU-833, SIM-378, GFX-542, WU-834, SIM-370 part 1, SIM-374, C-592, GFX-544). Reviewer last at
   854ed375 (filed nothing). SIM-365's 18:06 claim expired unlanded (note added to its row).
@@ -13,19 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   icons), GFX-548 (keycaps/pad glyphs), C-594 (rumours), QA-322.
 - No balance run this round (C-592 is once-only sect happenings; SIM-370 changed card order, which moves sim RNG paths: the
   next baseline refresh should expect first-hour/sect-year drift from SIM-370 and SIM-374).
-
-## Planner 2026-12-28 19:10
-- 8 landed since 13:10 (WU-829, GFX-541, WU-831, SIM-377, WU-830, C-591, WU-832, GFX-543). Reviewer last at 8e4fc0b5 (filed
-  nothing). Claimed at run time: SIM-365, SIM-370, SIM-374, WU-833. SIM-368's third claim expired: systems tasks keep dying
-  on 10-seed, 365-day sims; the BACKLOG note now asks for 3-5 seeds x <=180 days and landing the measured part.
-- Planner re-ran the 20-shot walkthrough on be9846e9 and opened 02, 05, 07, 12, 14, 15, 16, 18, 20. Fixed and good: the
-  generated creation name, no Gong death, the framed breakthrough window, the trial card's reward rows, the fight report.
-  New: SIM-378 (top fix: talked_elder_mo is only set by one dialogue choice, so 'Talk to Elder Mo' stays after he teaches
-  you; HUD short hint cuts 'Qi Refining'), GFX-542 re-spec'd (UIStyle.panel_style already uses the flat nine_path_bg:
-  the job is the framed nine_path_panel*), WU-834 (bag price lines, Attributes above the fold), WU-835 (staged duel strike,
-  breakthrough success/fail, winter shot), GFX-544 (breakthrough figure = the player's look), GFX-545 (shared herb icons),
-  C-593 (Merchant Sun has no stock_tags, so he sells every cheap item in the world).
-- No balance run this round (only C-591's once-only road happenings and wording changed numbers-wise).
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

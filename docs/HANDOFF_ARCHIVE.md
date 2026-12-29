@@ -2,6 +2,19 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-28 19:10
+- 8 landed since 13:10 (WU-829, GFX-541, WU-831, SIM-377, WU-830, C-591, WU-832, GFX-543). Reviewer last at 8e4fc0b5 (filed
+  nothing). Claimed at run time: SIM-365, SIM-370, SIM-374, WU-833. SIM-368's third claim expired: systems tasks keep dying
+  on 10-seed, 365-day sims; the BACKLOG note now asks for 3-5 seeds x <=180 days and landing the measured part.
+- Planner re-ran the 20-shot walkthrough on be9846e9 and opened 02, 05, 07, 12, 14, 15, 16, 18, 20. Fixed and good: the
+  generated creation name, no Gong death, the framed breakthrough window, the trial card's reward rows, the fight report.
+  New: SIM-378 (top fix: talked_elder_mo is only set by one dialogue choice, so 'Talk to Elder Mo' stays after he teaches
+  you; HUD short hint cuts 'Qi Refining'), GFX-542 re-spec'd (UIStyle.panel_style already uses the flat nine_path_bg:
+  the job is the framed nine_path_panel*), WU-834 (bag price lines, Attributes above the fold), WU-835 (staged duel strike,
+  breakthrough success/fail, winter shot), GFX-544 (breakthrough figure = the player's look), GFX-545 (shared herb icons),
+  C-593 (Merchant Sun has no stock_tags, so he sells every cheap item in the world).
+- No balance run this round (only C-591's once-only road happenings and wording changed numbers-wise).
+
 ## Planner 2026-12-28 13:10
 - 10 landed since 07:10 (SIM-371, QA-316, GFX-539, WU-827, WU-828, C-589, SIM-376, GFX-540, SIM-375, C-590). Reviewer last
   at adf562b2 (filed nothing). Claimed at run time: SIM-365, GFX-541, WU-829. SIM-367/368/370 claims expired unlanded.

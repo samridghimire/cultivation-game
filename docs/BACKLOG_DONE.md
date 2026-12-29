@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-29 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-537 | world-ui | Ridge Winter: Cairn Keeper Dun's stand spot moved onto open ground. Wen Qing's stale plate, forest Winter stall -> GFX-538; Lin Longyuan is a generated visitor (dropped). |
+| C-586 | content | Three rogue-only happenings at Qi Refining stage 0+: a charcoal burner's hauling, a herb buyer, Hunter Ma's deer. Which seeds meet them -> QA-319. |
+| WU-824 | world-ui | Part 1: the map's place tooltip is a custom panel beside the focused or hovered place, clamped inside the map. Unopened screens, map.png -> WU-825. |
+| GFX-536 | world-ui | Title foreground in pack art (rock, pines, grass, dusk modulate), code pines as fallback. Small cultivator -> WU-825. |
+| SIM-366 | systems | road.first_long_trip_days 5: the first trip of 5+ days always meets a road happening (road_first_long_met). Before/after -> QA-319. |
+| SIM-364 | systems | Partly: the hints sim takes 'new stories' trips weekly; longest first-year stretch median 23 -> 20, 2/10 seeds <= 14. Far lines, report goal -> SIM-370; friend lines -> SIM-374. |
+| C-587 | content | Three Azure Peak road happenings: the applicants, the toll bridge, the fallen disciple's sword. |
+| GFX-533 | world-ui | Marsh Winter far place plates stay dark; forage spots avoid people's plates. Roamer at Family Home, after shot -> GFX-538. |
 | SIM-363 | systems | Partly: the hints rogue takes the earning line under 20 stones (Guidance.rogue_earning_hint); d90 earned 46-63, median 57 < 90. Savings goal -> SIM-369. |
 | GFX-534 | world-ui | Forest pond spots and right-edge plates already fine; screenshot_regions.gd waits 14 frames after a camera jump so plates re-spread (Yun's plate whole). Winter Charcoal Burner's Stall -> GFX-537. |
 | WU-822 | world-ui | Help Calendar label one line, Controls bottom margin; mission list a whole number of rows; a grandchild under teaching age shows a disabled Teach with the reason. Map tooltip and unopened shots -> WU-824. |
