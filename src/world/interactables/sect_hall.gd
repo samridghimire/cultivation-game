@@ -56,12 +56,13 @@ func get_options() -> Array[Dictionary]:
 	for sect: SectDef in GameState.data.sects.values():
 		if player.sect.get("id", "") == sect.id:
 			options.append({"label": "Leave the %s" % sect.name, "action": _ask.bind("leave"), "keep_open": true})
-		else:
+		elif not player.sect.has("id"):  # WU-839: a member can only join another sect after leaving
 			var check := Sects.check_join(player, GameState.data, sect.id)
 			var label := "Join the %s (%s)" % [sect.name, sect.alignment_tag]
 			options.append({"label": label, "action": _ask.bind("join:" + sect.id), "disabled": not check["ok"], "reason": "" if check["ok"] else check["reason"], "keep_open": true})
 	options.append({"label": "Balance of power", "action": EventBus.sect_balance_requested.emit})
-	options.append_array(shop_options())
+	if not Sects.shop_items(player, GameState.data).is_empty():  # WU-839: one row, the Shop tab has the wares
+		options.append({"label": "Sect treasury (%d contribution)" % Sects.contribution_balance(player), "action": EventBus.sect_treasury_requested.emit})
 	options.append_array(preload("res://src/world/interactables/explore_site.gd").event_options())
 	return options
 
@@ -72,7 +73,9 @@ static func overview_label(player: CharacterData, data: GameData, total_days: in
 	if status.is_empty() or Sects.needs_report(player):
 		return ""
 	var def: SectDef = data.sects[player.sect["id"]]
-	var duty := "no duty" if int(status["duty"]) <= 0 else "duty %d/%d" % [int(status["progress"]), int(status["duty"])]
+	var duty := "no duty"
+	if int(status["duty"]) > 0:
+		duty = "duty done" if int(status["progress"]) >= int(status["duty"]) else "duty %d/%d" % [int(status["progress"]), int(status["duty"])]
 	return "Sect overview: %s, %s, %d contribution" % [def.rank_name(int(player.sect["rank"])), duty, int(status["balance"])]
 
 

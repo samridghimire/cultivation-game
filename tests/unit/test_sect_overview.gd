@@ -50,3 +50,30 @@ func test_digest_sect_rows() -> void:
 	assert_eq(DigestCard.sect_row("You fell short of your sect duty (4/10 contribution), so this month's stipend is withheld."), "Duty short by 6: stipend withheld")
 	assert_eq(DigestCard.sect_row("A storm passes."), "A storm passes.")
 	assert_eq(DayDigest.kind_of("Your sect pays your monthly stipend: 3 spirit stones.", "progress"), "sect")
+
+
+func test_member_hall_fits_one_screen() -> void:  # WU-839
+	var c := _member()
+	c.sect["reported"] = true
+	c.sect["contribution"] = 2000
+	var hall: Node = HallScript.new()
+	hall.sect = "azure_cloud_sect"
+	var options: Array[Dictionary] = hall.get_options()
+	var treasury := 0
+	for o in options:
+		var label := String(o["label"])
+		assert_false(label.begins_with("Claim "), label)
+		assert_false(label.begins_with("Join the "), label)
+		if label.begins_with("Sect treasury"):
+			treasury += 1
+	assert_eq(treasury, 1)
+	assert_true(options.size() <= 10, str(options.size()))
+	var d := _gs().data as GameData
+	c.sect["rank"] = 1
+	assert_true(Sects.monthly_duty(c, d) > 0)
+	c.sect["month_earned"] = 0
+	assert_true(HallScript.overview_label(c, d, 0, {}).contains("duty 0/"))
+	c.sect["month_earned"] = 99999
+	assert_true(HallScript.overview_label(c, d, 0, {}).contains("duty done"))
+	hall.free()
+	_gs().end_session()

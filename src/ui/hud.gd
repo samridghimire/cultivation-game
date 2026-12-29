@@ -684,6 +684,7 @@ func _ready() -> void:
 	EventBus.crafting_requested.connect(_on_crafting_requested)
 	EventBus.shop_requested.connect(_on_shop_requested)
 	EventBus.mission_board_requested.connect(_on_mission_board_requested)
+	EventBus.sect_treasury_requested.connect(_on_sect_treasury_requested)
 	EventBus.season_board_requested.connect(_on_season_board_requested)
 	EventBus.auction_requested.connect(_on_auction_requested)
 	EventBus.sect_balance_requested.connect(_on_sect_balance_requested)
@@ -849,6 +850,11 @@ func _on_season_board_requested() -> void:
 
 func _on_mission_board_requested() -> void:
 	_mission_board.open()
+	_update_modal()
+
+
+func _on_sect_treasury_requested() -> void:
+	_mission_board.open("shop")
 	_update_modal()
 
 
