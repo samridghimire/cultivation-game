@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 2e6cc7d1
+Last reviewed commit: bfb12274
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-28 (reviewer): reviewed 5bc26335..f234a822 (WU-824, C-586, GFX-537, SIM-369, WU-823 x2, C-588; WU-824 landed
-  after the last review's range but before its push; [PLAN]/[REVIEW] skipped). Main green with the fixes. No
-  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change (SIM-369's rogue_goal_day_<item>
-  lives in world_flags).
-  - Checked: C-586/C-588 happenings are rogue_only, Qi Refining, once-only (every choice sets its blocked_by_flag);
-    herb-costing choices are disabled when unpaid. WU-824's tip panel is freed with the canvas on rebuild, hidden for
-    places without a tip, gamepad focus shows it. WU-823's plate shifts reset each spread pass.
-  - Fixed: SIM-369 wrapped the headman row too ("Saving for X (...): Headman Zhou has work today: ..."), which read
-    badly and made the hints sim's `Saving for` branch skip the headman deed (_act_on_hint only matches the bare line);
-    only "Short on stones" rows are wrapped now. SIM-369's test returned early when no goal was found; it now asserts
-    Qingshi has one and that the headman line is never wrapped. WU-823's _keep_place_plates_whole ran after the
-    blocker loop, so people dodged the place plates' pre-shift rects; it now runs before the loop.
-  - Notes (not filed): SIM-369 did not run tools/balance.sh or the rogue_season trace (its Follow-up). WU-823 part 3
-    (misty_forest daughter's plate over the pond) is still open per its follow-up. Renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-28 (reviewer, 2nd run): reviewed f234a822..adf562b2 (GFX-538, WU-825, WU-826, SIM-371, QA-316, GFX-539,
   WU-827, WU-828; [PLAN]/[REVIEW] skipped). Main green, 6395 passed. No BACKLOG/CHANGELOG edits by workers; no new
   binary assets (GFX-539's fx_* use Ninja Adventure FX sheets, covered by the pack's ASSETS.md row); no SAVE_VERSION
@@ -81,4 +66,18 @@ Last reviewed commit: 2e6cc7d1
     blood_lotus_sect on the three; test added. C-594's rumours for them should carry the same gate if rumors allow it.
   - Notes (not filed): SIM-370 skipped its 10-seed before/after (QA-322 owns it); no balance --check this round.
     Renders (GFX-544/545/547, WU-836) not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-29 (reviewer, 2nd run): reviewed 2e6cc7d1..bfb12274 (SIM-367, GFX-548, WU-837 were in the last [PLAN]; new:
+  WU-835, C-584, SIM-381, WU-838, WU-839; [PLAN]/[REVIEW] skipped). Main green, 6442 passed. No BACKLOG/CHANGELOG edits
+  by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: C-584's 11 ridge tell_ rumours: every blocked_by_flag is the encounter's own once-flag and the realm gates
+    match. SIM-381's expected_hp_left shares win_chance's key, so a rated fight costs no extra sims; all three rating
+    paths store hp. WU-839 hides other-sect Join rows for members only; the treasury row opens MissionBoard.open("shop").
+    WU-835's hold_at is a test/screenshot hook only; blow() resets the hold.
+  - Fixed: SIM-381's _hp_cache was only cleared in _store_rating, so a run of bounded-rating misses (_remember_miss
+    clears _chance_cache) let it grow past CHANCE_CACHE_MAX; _remember_miss clears it too.
+  - Notes (not filed): SIM-381 did not run tools/balance.sh (its Follow-up; the hints sim reads 'Easy fight' lines, so
+    the planner should schedule a --check). The encounter window's fight choices use odds_wording without the cost
+    clause (only odds_text gets it). SectHall.shop_options() is now unused by get_options(). The C-584 rumours for
+    seasonal happenings are not season-gated (same as the older forest tell_ rumours). Renders not re-viewed by me.
   - Filed: nothing.

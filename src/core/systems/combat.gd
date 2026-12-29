@@ -705,6 +705,7 @@ static func cost_clause_for(hp_left: float, max_hp: int) -> String:
 static func _remember_miss(miss_key: String) -> void:
 	if _chance_cache.size() >= CHANCE_CACHE_MAX:
 		_chance_cache.clear()
+		_hp_cache.clear()  # SIM-381 review: keep the hp cache bounded with the chance cache
 	_chance_cache[miss_key] = -1.0
 
 

@@ -4207,3 +4207,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     median (57 vs 90); SIM-364 met 2/10 seeds, not 8/10 (both "partly" in their subjects). SIM-366 skipped its
     quiet_stretches before/after. Renders (GFX-533/534/536, WU-822) not re-viewed by me.
   - Filed: nothing.
+- 2026-12-28 (reviewer): reviewed 5bc26335..f234a822 (WU-824, C-586, GFX-537, SIM-369, WU-823 x2, C-588; WU-824 landed
+  after the last review's range but before its push; [PLAN]/[REVIEW] skipped). Main green with the fixes. No
+  BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change (SIM-369's rogue_goal_day_<item>
+  lives in world_flags).
+  - Checked: C-586/C-588 happenings are rogue_only, Qi Refining, once-only (every choice sets its blocked_by_flag);
+    herb-costing choices are disabled when unpaid. WU-824's tip panel is freed with the canvas on rebuild, hidden for
+    places without a tip, gamepad focus shows it. WU-823's plate shifts reset each spread pass.
+  - Fixed: SIM-369 wrapped the headman row too ("Saving for X (...): Headman Zhou has work today: ..."), which read
+    badly and made the hints sim's `Saving for` branch skip the headman deed (_act_on_hint only matches the bare line);
+    only "Short on stones" rows are wrapped now. SIM-369's test returned early when no goal was found; it now asserts
+    Qingshi has one and that the headman line is never wrapped. WU-823's _keep_place_plates_whole ran after the
+    blocker loop, so people dodged the place plates' pre-shift rects; it now runs before the loop.
+  - Notes (not filed): SIM-369 did not run tools/balance.sh or the rogue_season trace (its Follow-up). WU-823 part 3
+    (misty_forest daughter's plate over the pond) is still open per its follow-up. Renders not re-viewed by me.
+  - Filed: nothing.
