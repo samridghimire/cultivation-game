@@ -68,7 +68,7 @@ func _print_card_trace(seed_n: int, new_days: Array, rows: Array) -> void:
 	marks.append_array(new_days)
 	for i in range(marks.size()):
 		var lo: int = int(marks[i])
-		var hi: int = int(marks[i + 1]) if i + 1 < marks.size() else lo
+		var hi: int = int(marks[i + 1]) if i + 1 < marks.size() else (int(rows[-1][0]) + 1 if not rows.is_empty() else lo)  # SIM-365: the last stretch runs to the end of the run
 		if hi - lo <= 7:
 			continue
 		print("  card trace seed %d, quiet stretch days %d-%d (%d days):" % [seed_n, lo, hi, hi - lo])
