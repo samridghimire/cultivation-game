@@ -274,6 +274,9 @@ func _start() -> void:
 	if OS.get_cmdline_user_args().has("--soul-shot"):
 		_start_soul_shot(gs)
 		return
+	if OS.get_cmdline_user_args().has("--late-bag-shot"):
+		_start_late_bag_shot(gs)
+		return
 	if OS.get_cmdline_user_args().has("--breakthrough-shots"):
 		_start_breakthrough_shots(gs)
 		return
@@ -1128,6 +1131,35 @@ func _start_soul_shot(gs: Node) -> void:
 	shots.append({"name": "soul_journal_end", "open": func() -> void:
 		journal.open()
 		journal.get("_scroll").set_deferred("scroll_vertical", 100000), "close": journal.close})
+
+
+## GFX-552: append `-- --late-bag-shot` for a Nascent Soul player carrying the late-game herbs: late_bag.png (bag), late_shop_sell.png
+## (shop Sell tab) and late_hud_nascent.png (HUD status card with a long realm/stage label, Nascent Soul Middle).
+func _start_late_bag_shot(gs: Node) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
+	gs.start_session(c)
+	gs.pending_event = ""
+	c.age_days = 120 * Calendar.DAYS_PER_YEAR
+	c.realm_index = gs.data.realm_index_of("nascent_soul")
+	c.stage = 1
+	c.inventory = {"spirit_stone": 900}
+	for id: String in ["soul_infant_fruit", "lotus_seed_pod", "frostbell_herb", "thousand_year_lingzhi", "nine_leaf_soul_grass",
+			"purple_cloud_mushroom", "earth_marrow_fungus", "flame_lotus", "autumn_bog_lily", "misty_fern", "cliff_edelweiss", "marsh_marigold", "spirit_herb"]:
+		c.inventory[id] = 4
+	world = load("res://src/world/world.tscn").instantiate()
+	root.add_child(world)
+	hud = world.get_node("HUD")
+	var inv: Control = hud.get("_screens")["toggle_inventory"]
+	var shop: Control = hud.get("_screens")["shop"] if hud.get("_screens").has("shop") else hud.get("_shop")
+	shots.append({"name": "late_bag", "open": func() -> void: inv.open(), "close": inv.close})
+	shots.append({"name": "late_shop_sell", "open": func() -> void:
+		gs.current_region = "fallen_star_market"
+		shop.open("Merchant Sun", 0, ["herb", "ore"])
+		shop._set_tab(true), "close": shop.close})
+	shots.append({"name": "late_hud_nascent", "open": func() -> void:
+		hud.get("_banner").visible = false, "close": func() -> void: pass})
 
 
 ## WU-188: a Void Refinement Early player, journal and HUD.
