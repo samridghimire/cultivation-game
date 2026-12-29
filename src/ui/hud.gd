@@ -2175,6 +2175,8 @@ func _refresh_key_hints() -> void:
 		bg.bg_color = Color(0.05, 0.05, 0.08, 0.8)
 		bg.set_content_margin_all(6)
 		bg.set_corner_radius_all(4)
+		bg.border_color = Color(0.82, 0.68, 0.40, 0.7)
+		bg.border_width_left = 3  # GFX-548: an amber edge marks it as the key prompt
 		_prompt.add_theme_stylebox_override("normal", bg)
 	else:
 		_prompt.remove_theme_stylebox_override("normal")
@@ -3943,5 +3945,4 @@ class KeyCaps extends Control:
 		var sb := bar.get_theme_stylebox("normal")
 		var mr := sb.get_margin(SIDE_RIGHT) if sb != null else 0.0
 		for r in UIStyle.key_cap_rects(font, fs, bar.text, size.x, mr, size.y):
-			draw_rect(Rect2(r.position + Vector2(0, 1), r.size), Color(0, 0, 0, 0.6))
-			draw_rect(r, Color(0.28, 0.29, 0.34, 0.9))
+			draw_style_box(UIStyle.key_cap_style(InputConfig.last_input_joypad, r.size.y), r)

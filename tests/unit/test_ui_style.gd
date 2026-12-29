@@ -83,3 +83,13 @@ func test_card_style_uses_the_pack_frame() -> void:
 	else:
 		assert_true(style is FramedPanel or style is StyleBoxFlat, "falls back to the drawn panel")
 	assert_true(UIStyle.card() is PanelContainer)
+
+
+## GFX-548: keyboard caps are square with a thick bottom edge, gamepad caps are round.
+func test_key_cap_style_follows_device() -> void:
+	var k := UIStyle.key_cap_style(false, 20.0)
+	var p := UIStyle.key_cap_style(true, 20.0)
+	assert_eq(k.corner_radius_top_left, 3)
+	assert_eq(k.border_width_bottom, 3, "raised keyboard cap")
+	assert_eq(p.corner_radius_top_left, 10, "round pad cap")
+	assert_true(k.bg_color != p.bg_color)

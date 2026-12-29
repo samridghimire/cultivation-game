@@ -487,6 +487,19 @@ static func centered(child: Control) -> CenterContainer:
 	return c
 
 
+## GFX-548: a raised keyboard cap (darker bottom edge) or, for a gamepad, a round button cap.
+static func key_cap_style(pad: bool, height: float = 20.0) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.40, 0.30, 0.18, 0.95) if pad else Color(0.28, 0.29, 0.34, 0.95)
+	sb.border_color = Color(0.82, 0.68, 0.40, 0.9) if pad else Color(0.52, 0.53, 0.60, 0.9)
+	sb.set_border_width_all(1)
+	if not pad:
+		sb.border_width_bottom = 3
+		sb.border_color = Color(0.52, 0.53, 0.60, 0.9)
+	sb.set_corner_radius_all(int(height / 2.0) if pad else 3)
+	return sb
+
+
 ## GFX-099: rects (in the label's local space, right-aligned with `margin_right`) of each "[X]" key in `text`,
 ## so the key bar can draw them as small key caps.
 static func key_cap_rects(font: Font, font_size: int, text: String, width: float, margin_right: float, height: float) -> Array[Rect2]:
