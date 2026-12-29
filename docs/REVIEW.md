@@ -3,30 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 854ed375
+Last reviewed commit: 2e6cc7d1
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-27 (reviewer, 4th run): reviewed df620b3f..5bc26335 (SIM-362, QA-307, WU-822, GFX-534, GFX-533, SIM-363,
-  C-587, SIM-364, SIM-366, GFX-536; [PLAN]/[REVIEW] skipped). Main green, 6373 passed (my first run's one failure was a race with my
-  own mid-run rename; clean rerun passed). No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-536 uses
-  title_* regions of the already-listed Ninja Adventure TilesetNature.png); no SAVE_VERSION change (SIM-366's
-  road_first_long_met lives in world_flags; a missing flag = not yet met, as the spec says).
-  - Checked: SIM-366 skips only the chance roll when guaranteed, sets the flag only when an encounter or ambush really
-    happened (an empty pool keeps the guarantee), validates first_long_trip_days. The first sect trip is Misty Forest ->
-    Azure Peak (7 days), so the guarantee and C-587's azure_peak road happenings meet there. C-587's three happenings
-    are once-only (every choice sets its blocked_by_flag), Qi Refining only; the 2-stone toll goes through
-    Effects.check. SIM-363's rogue_earning_hint sits below the card's goals, skips the headman line (already shown)
-    and suppresses empty_purse_hint via _has_work_hint (no duplicate purse line). WU-822's disabled Teach also states the
-    reason in the info line (a gamepad player sees no tooltip); GFX-533's forage avoid-rects skip ForagePickups and hidden nodes.
-  - Fixed: SIM-363's constant was named RogueEarnStones (PascalCase, breaks the CONST naming); renamed
-    Guidance.ROGUE_EARN_STONES in guidance.gd, test_guidance.gd and first_hour.gd.
-  - Notes (not filed): SIM-363, SIM-364 and SIM-366 all change sim RNG paths / hint policy and none ran
-    `tools/balance.sh --check` (their Follow-ups say so); the baseline QA-307 refreshed is now stale for the first-hour,
-    stay-rogue and sect-year sections; for the planner's next baseline refresh. SIM-363 met the d90 floor but not the
-    median (57 vs 90); SIM-364 met 2/10 seeds, not 8/10 (both "partly" in their subjects). SIM-366 skipped its
-    quiet_stretches before/after. Renders (GFX-533/534/536, WU-822) not re-viewed by me.
-  - Filed: nothing.
-
 - 2026-12-28 (reviewer): reviewed 5bc26335..f234a822 (WU-824, C-586, GFX-537, SIM-369, WU-823 x2, C-588; WU-824 landed
   after the last review's range but before its push; [PLAN]/[REVIEW] skipped). Main green with the fixes. No
   BACKLOG/CHANGELOG edits by workers; no new binary assets; no SAVE_VERSION change (SIM-369's rogue_goal_day_<item>
@@ -84,4 +63,22 @@ Last reviewed commit: 854ed375
     spec asked for stars; a starless option for the dream node, or a text tweak, is the planner's call). WU-832 always
     shows a perk row ("your standing in the sect rises") where the old line was hidden for a perk-less rank. GFX-543
     and WU-832/833 left their renders as follow-ups. Renders not re-viewed by me.
+  - Filed: nothing.
+
+- 2026-12-29 (reviewer): reviewed 854ed375..2e6cc7d1 (SIM-370, SIM-374, C-592, GFX-544, GFX-545, SIM-380, SIM-379,
+  GFX-547, WU-836; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets
+  (GFX-545 uses already-listed Ninja Adventure item icons); no SAVE_VERSION change.
+  - Checked: SIM-370 only reorders lines naming another region > 3 route days away (no road counts as far) and adds a
+    local explore/sect-work line only when nothing actionable is left. SIM-380's item_plural uses |delta| so losses read
+    "-2 ... Pills"; the bottleneck pace line drops the years-left clause (the sheet's "cultivating at" branch still says
+    "ready now (N yr left ...)", cosmetic). SIM-374/379 are sim-policy only. GFX-544 moves sprite_key into PlayerLook
+    (Player delegates); GFX-547 is a one-line panel->card style swap in 20 screens. WU-836's ellipsis label is
+    MOUSE_FILTER_PASS so the row still gets the click.
+  - Fixed: C-592's three Blood Lotus happenings were gated only by sect_only + max_alignment -30, but Azure Cloud
+    (min -100) and the Pavilion (min -500) both keep members at -30, so an Azure or Pavilion disciple in the marsh met
+    "a senior of the Blood Lotus" and earned contribution for their own sect. Added an optional encounter `sect` field
+    (sect id; Exploration.realm_allows, validated in GameData, documented in the encounters _doc) and set it to
+    blood_lotus_sect on the three; test added. C-594's rumours for them should carry the same gate if rumors allow it.
+  - Notes (not filed): SIM-370 skipped its 10-seed before/after (QA-322 owns it); no balance --check this round.
+    Renders (GFX-544/545/547, WU-836) not re-viewed by me.
   - Filed: nothing.

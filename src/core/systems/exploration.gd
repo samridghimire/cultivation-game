@@ -258,6 +258,8 @@ static func realm_allows(c: CharacterData, data: GameData, e: Dictionary) -> boo
 		return false
 	if e.get("sect_only", false) and c.is_rogue():
 		return false
+	if e.has("sect") and String(c.sect.get("id", "")) != String(e["sect"]):  # REVIEW: a happening for one sect's disciples
+		return false
 	if e.get("married_only", false) and Family.living_spouses(c).is_empty():
 		return false
 	if e.get("parent_only", false) and c.children.is_empty():
