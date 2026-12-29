@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-29 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| QA-316 | qa | Core Formation fuzz profile; every fuzz message checked for doubled words, '1 days', empty parens, '+0', snake_case; fixed 'in 1 days' sect notices and '+0 favor'. Card-line sweep at Qi Refining -> QA-321. |
+| SIM-371 | systems | Demonic newcomer's 90 days measured: longest stretch <=12 in 9/10, Blood Lotus joined 10/10 by d60, no righteous-only line. Report goal from Qingshi, marsh road line -> SIM-373/SIM-374. |
+| WU-826 | world-ui | tests/sim/screenshot_walkthrough.gd shoots 12 moments of a new game; creation hides the title cultivator behind the panel. Chore result card, meditation gains, milestone banner -> WU-827; journal order, Azure arrival, dream plates -> WU-828; breakthrough look -> GFX-541. |
+| WU-825 | world-ui | Title cultivator at 2x with the qi motes at his head; screens shot hides the pause menu behind Settings/Help; map, clan, family, gossip fit. bounty/sect_balance shots -> QA-320. |
+| GFX-538 | world-ui | Forest Winter stall plate on open snow with a snow cap; roamers avoid water and place plates; first-hour shots settle 14 frames. Marsh/ridge Winter renders -> QA-320. |
+| C-588 | content | Three rogue-only stage-3+ happenings: cloth-run escort (market), leech-swarm bounty tip (marsh), apothecary herb contract (forest). Who meets them -> QA-320. |
+| WU-823 | world-ui | Place plates follow people's rule (clear of HUD cards, inside the screen): marsh 'Yin Gathering' whole; Qingshi 'Hea..' was a stale layout (14 settle frames); `--dump-labels`. Forest daughter's plate -> WU-829. |
+| SIM-369 | systems | Guidance.rogue_savings_goal (gear, qi pill, manual within 3 route days): 'Saving for ...' and 'You can afford ...' lines; the hints rogue buys the goal. Reviewer kept the headman line unwrapped. Trace -> QA-320. |
 | GFX-537 | world-ui | Ridge Winter: Cairn Keeper Dun's stand spot moved onto open ground. Wen Qing's stale plate, forest Winter stall -> GFX-538; Lin Longyuan is a generated visitor (dropped). |
 | C-586 | content | Three rogue-only happenings at Qi Refining stage 0+: a charcoal burner's hauling, a herb buyer, Hunter Ma's deer. Which seeds meet them -> QA-319. |
 | WU-824 | world-ui | Part 1: the map's place tooltip is a custom panel beside the focused or hovered place, clamped inside the map. Unopened screens, map.png -> WU-825. |

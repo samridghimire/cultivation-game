@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-29 [GFX-549] Your name on the HUD is never cut short; a long realm label wraps under it.
+- 2026-12-29 [GFX-550] Nine late-game herbs have their own icons.
+- 2026-12-29 [SIM-382] The test crafter follows the hint to places where their craft opens a story.
+- 2026-12-29 [WU-839] The sect hall menu fits on one screen: one treasury row, no other sects' join rows, and "duty done" once met.
+- 2026-12-29 [WU-838] A chore's reward rows read across the result card instead of one letter per line.
+- 2026-12-29 [SIM-381] A fight you would win but barely says so: "costly: expect to end near N of M hp", and hints call it a fair fight.
+- 2026-12-29 [WU-835] Fight slashes and breakthrough aura and smoke are checked in the walkthrough shots.
+- 2026-12-29 [C-584] Rumours at Myriad Peaks Ridge point to the elders' and villagers' stories.
 - 2026-12-29 [SIM-367] A crafter is pointed to places where their craft opens a happening, up to two weeks' travel away.
 - 2026-12-29 [GFX-548] Key prompts look like keycaps on a keyboard and round buttons on a gamepad.
 - 2026-12-29 [WU-837] A chore's result card shows an icon for each reward.
@@ -870,82 +878,4 @@ One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 - 2026-12-05 [GFX-313] Myriad Peaks Ridge in four seasons: the green months tint the scree toward moss.
 - 2026-12-05 [WU-707] Misty Forest's unnamed villagers show their trade up close: "Name (Forager)".
 - 2026-12-05 [C-462] Encounter text no longer guesses a villager's pronouns.
-- 2026-12-04 [C-459] Misty Forest's charcoal stall and the marsh's peddler skiff now sell pills, light armor and (marsh) a manual for 40-90 stones.
-- 2026-12-04 [GUIDE-350] The open-realm line names floor 1's guardian and its odds before you walk there.
-- 2026-12-04 [SIM-082] The 97-day walk traced: the test player's delve and season walks no longer double back.
-- 2026-12-04 [GFX-312] Misty Forest in four seasons: spring is a fresher green than summer.
-- 2026-12-04 [WU-705] The fight stage draws people twice as large; the shop list scrolls to the focused row.
-- 2026-12-04 [GUIDE-349] Until you have a first Friend, the make-a-friend line gets a visible slot on the card.
-- 2026-12-04 [GUIDE-348] The trip-home line keeps the season task's item when the line is cut.
-- 2026-12-04 [QA-254] The first-hour balance baseline refreshed after the delving, friendly test player.
-- 2026-12-04 [WU-703] Name plates never cover their owner's face, the player or another plate.
-- 2026-12-04 [GFX-311] Marsh ponds change colour with the season, and bare trees keep amber twigs in autumn.
-- 2026-12-04 [C-458] Misty Forest has eight new once-only meetings, two for each season.
-- 2026-12-04 [SIM-080] The first-friend delay traced: the make-a-friend line sits below the card's two hints; the test player now lends a hand (first Friend median day 123).
-- 2026-12-04 [WU-702] A lost fight looks like one: the defeated player's tag is in the loss colour.
-- 2026-12-04 [SIM-079] The test player delves the Verdant Remnant's first floor when it is open and fair.
-- 2026-12-04 [PERF-037] The journal opens without a hitch: only the Today page is built on open.
-- 2026-12-04 [WU-704] The Cloud-Stair Pedlar's shop rendered; prices you cannot afford are grey.
-- 2026-12-04 [C-454] The marsh has eight new once-only meetings, two for each season.
-- 2026-12-04 [SIM-078] The Foundation body-art goal says where to learn it (the treasury or a merchant here).
-- 2026-12-04 [C-456] The Cloud-Stair Pedlar on Azure Peak now sells a qi pill, iron scale armor and a body-tempering manual.
-- 2026-12-04 [SIM-077] The test player learns its first technique before running season errands (median day 10).
-- 2026-12-04 [GFX-309] The marsh in four seasons looked at; the Bog Pond Shore plate moves off the jetty planks.
-- 2026-12-04 [GFX-310] Azure Peak's gate reads as a gate, and the Orchid Terraces bud, bloom, dry and sleep by season.
-- 2026-12-04 [WU-699] Part 3: a sect-mate's plate in the hall stays on screen and off the place labels.
-- 2026-12-04 [GUIDE-347] The trip-home line names the season task's item: "Home to Qingshi (3d): Spring task: Peach-Blossom Bream".
-- 2026-12-04 [GUIDE-346] The sect treasury goal shows how far you are ("64/200") and where to earn the rest.
-- 2026-12-04 [WU-701] A test keeps the log panel among the HUD rects that name plates avoid.
-- 2026-12-04 [C-449] The Verdant Remnant's entry costs 6 stones instead of 10.
-- 2026-12-04 [SIM-075] The quiet-stretch measure counts season tasks, crafts, trips and promotions, not only firsts.
-- 2026-12-04 [PERF-036] The lazy HUD measured; a per-part HUD timer added.
-- 2026-12-04 [WU-699] Part 2: shifted name plates stay inside the screen (part 1: the Misty Pond Jetty plate sits on the bank).
-- 2026-12-04 [SIM-074] The first technique and seed 6's long year traced (`--early`).
-- 2026-12-04 [GUIDE-345] A sect member at their hall sees the season task when Qingshi is within reach.
-- 2026-12-04 [GFX-308] Azure Peak by season: greener spring grass, and the frozen stream keeps its banks.
-- 2026-12-04 [WU-700] The combat report fits its text, with no empty band above "Show every blow".
-- 2026-12-04 [C-455] 35 beasts and foes fall in their own words at the end of a won fight.
-- 2026-12-04 [SIM-073] A breakthrough you can attempt now ranks right below urgent lines; the Foundation wait traced.
-- 2026-12-04 [C-453] Twelve seasonal meetings on the mountain roads.
-- 2026-12-04 [GUIDE-344] A trip home names its season task in full and only when the season outlasts the road.
-- 2026-12-04 [WU-698] Name plates with no free spot are hidden instead of drawn faded; labels keep clear of HUD panels.
-- 2026-12-04 [SIM-072] The test player's stale card measured (`--stale`).
-- 2026-12-03 [GUIDE-340] A friend's home-call reason is pinned to where the friend really is (a test; no game change).
-- 2026-12-03 [PERF-035] The dialogue, encounter, combat report and pause menu are built the first time they open.
-- 2026-12-03 [SIM-068] The first hour measured again: unchanged presses; first technique and Foundation attempt come later in the sim.
-- 2026-12-03 [C-452] Season task texts lead with the thing: "Land a Lotus Bass", "Gather 3 Peach Blossom Petals".
-- 2026-12-03 [GFX-307] The gold diamonds (Creation Artifact anchors) sit by their place's art, and the F1 help explains them.
-- 2026-12-03 [GFX-306] The summer forest no longer shows a clump of leafless trees.
-- 2026-12-03 [SIM-071] The winter perch and the lend line measured.
-- 2026-12-03 [GUIDE-343] The season line keeps the fish and names its place once.
-- 2026-12-03 [GFX-305] The village jetty's four repair stages now show (it was hidden under the pond); a no-labels shot flag.
-- 2026-12-03 [SIM-070] The quiet months after the company line measured.
-- 2026-12-03 [WU-695] The sect year-end letter and card looked at for three sects; they fit at both screen sizes.
-- 2026-12-03 [C-406] Calling on a friend for tea brings a line of their own talk.
-- 2026-12-03 [GUIDE-337] The "your defence is thin" line sends you to a far market only when you can learn and afford what it sells.
-- 2026-12-03 [PERF-034] Switching regions is faster: rarely used HUD cards are built the first time they open.
-- 2026-12-03 [WU-697] The shop header shows season prices on their own line; creation hints wrap instead of being cut.
-- 2026-12-03 [GFX-304] Fisher Pei stands on the pond bank instead of on the water; no villager waits inside a pond.
-- 2026-12-03 [C-451] Ice Perch bites at the forest pond in winter, and wild boars roam Misty Forest more often then.
-- 2026-12-03 [GUIDE-342] The season line shows one count and one kind of ellipsis.
-- 2026-12-03 [WU-696] Name labels stay inside the screen and off realm entrances; the region gate's sign hangs below its post.
-- 2026-12-03 [GUIDE-341] The card stops suggesting "lend a hand" while that villager can't take your help yet.
-- 2026-12-03 [GFX-302] Spring and summer beyond the village looked at; long season items are shortened without losing the item.
-- 2026-12-03 [SIM-069] Seed 4's long working year traced: the lend-a-hand line stays shown while it can't be used.
-- 2026-12-03 [C-450] Seventeen new seasonal meetings on the village and forest roads for new cultivators.
-- 2026-12-03 [SIM-067] The test player now walks to where each season task is done and hunts the roaming beasts.
-- 2026-12-03 [WU-691] The first ten minutes looked at again; the season line no longer ends on "a" or "the".
-- 2026-12-03 [PERF-033] Switching regions spends less time placing villagers' name labels.
-- 2026-12-03 [GFX-303] Beast name labels keep off ponds and off the beast itself.
-- 2026-12-03 [GUIDE-339] In a long quiet stretch of meditation the card suggests a friend's company.
-- 2026-12-03 [GUIDE-338] The card shows one season line, and it says where the task is done.
-- 2026-12-03 [WU-694] Season-task screenshots now show the right season; the "task here" line reaches the real card.
-- 2026-12-03 [WU-692] Place labels stay off merchant stalls, and the card's season line keeps where the task is done.
-- 2026-12-03 [WU-693] Places one road from Qingshi where a season task can be done carry the season marker.
-- 2026-12-03 [GFX-301] Summer lotus pads show on open water, the winter snow rim follows the bank, and the jetty grows a rail.
-- 2026-12-02 [SIM-066] The "congratulate your friend" line leads the card when you arrive, so trips home for it pay off.
-- 2026-12-02 [GUIDE-336] A season task done in another region is shown there as "task here" instead of a trip home.
-- 2026-12-02 [C-443] Each sect's year-end gathering speaks in its own voice, and sect-mates bring their own toasts.
-- 2026-12-02 [WU-690] Seasonal ground details are computed once per region and season instead of every frame.
-- 2026-12-02 [SIM-064] The second year measured again: quiet stretches are shorter but still over 90 days.
-Entries before 2026-12-02 are in docs/CHANGELOG_ARCHIVE.md.
+Entries before 2026-12-05 are in docs/CHANGELOG_ARCHIVE.md.

@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-29 01:10
+- 8 landed since 19:10 (WU-833, SIM-378, GFX-542, WU-834, SIM-370 part 1, SIM-374, C-592, GFX-544). Reviewer last at
+  854ed375 (filed nothing). SIM-365's 18:06 claim expired unlanded (note added to its row).
+- Planner re-ran the walkthrough on 091aeee8, opened 03, 05, 07, 08, 16, 18, 19. Good: dream strip, framed cards, bag/sheet,
+  Elder Mo goal ticks off. GFX-544 shares Villager3 with the world sprite, but on the stage the hair reads grey (cause not
+  found: shade, modulate or night tint) -> GFX-547, which also moves every other modal to card_style. New: SIM-379 (report at
+  the hall + favor-tier 'new' marks), SIM-380 (item plurals, bottleneck pace line), WU-836 (shots 21-28), WU-837 (result card
+  icons), GFX-548 (keycaps/pad glyphs), C-594 (rumours), QA-322.
+- No balance run this round (C-592 is once-only sect happenings; SIM-370 changed card order, which moves sim RNG paths: the
+  next baseline refresh should expect first-hour/sect-year drift from SIM-370 and SIM-374).
+
 ## Planner 2026-12-28 19:10
 - 8 landed since 13:10 (WU-829, GFX-541, WU-831, SIM-377, WU-830, C-591, WU-832, GFX-543). Reviewer last at 8e4fc0b5 (filed
   nothing). Claimed at run time: SIM-365, SIM-370, SIM-374, WU-833. SIM-368's third claim expired: systems tasks keep dying
