@@ -11172,3 +11172,30 @@ func test_fair_fights_hide_foes_two_realms_below() -> void:
 	c.realm_index = 2
 	for f in Guidance.fair_fights(c, data(), flags, c.age_days, "qingshi_village"):
 		assert_false(f["kind"] in ["explore", "roamer"] and data().realm_index_of(String(data().enemies[String(f["enemy_id"])].get("realm", "mortal"))) == 0, "no mortal beast line for Foundation: %s" % f["text"])
+
+
+## SIM-365: a rogue's card names a clearly better qi spot a few route days away; a disciple's hall line covers it.
+func test_rogue_spot_worth_rule() -> void:
+	var rogue := new_character()
+	assert_true(Guidance._rogue_spot_worth(rogue, 1.0, 1.5, 2, 5), "1.5x spot 2 days away")
+	assert_false(Guidance._rogue_spot_worth(rogue, 1.0, 1.5, 6, 5), "6 route days away")
+	assert_false(Guidance._rogue_spot_worth(rogue, 1.0, 1.1, 2, 5), "barely better and saves little")
+	assert_true(Guidance._rogue_spot_worth(rogue, 1.0, 1.1, 2, 25), "saves 20+ days")
+	assert_false(Guidance._rogue_spot_worth(rogue, 1.0, 1.5, 2, 0), "saves nothing net of the trip")
+	var disciple := new_character()
+	disciple.sect = {"id": "azure_cloud_sect", "rank": 1, "contribution": 0, "spent": 0}
+	assert_false(Guidance._rogue_spot_worth(disciple, 1.0, 1.5, 2, 50), "a disciple keeps the old threshold")
+
+
+func test_rogue_faster_spot_uses_the_low_threshold() -> void:
+	var d := data()
+	var c := new_character()
+	var best := Guidance.best_qi_reachable(c, d, "qingshi_village", {})
+	if best.is_empty():
+		return
+	var days := Cultivation.days_to_bottleneck(c, d, 1.0)
+	var days_best := Cultivation.days_to_bottleneck(c, d, float(best["density"]))
+	var away := Guidance.route_days(c, d, "qingshi_village", String(best["region"]))
+	var saved := days - days_best - 2 * away
+	var want := Guidance._rogue_spot_worth(c, 1.0, float(best["density"]), away, saved) or saved >= maxi(Guidance.FASTER_SPOT_MIN_SAVED, days / 3)
+	assert_eq(not Guidance._faster_spot(c, d, 1.0, "qingshi_village", {}, days).is_empty(), want)

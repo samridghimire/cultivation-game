@@ -5150,6 +5150,15 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 				picked = true
 		if picked:
 			return "forage"
+		# SIM-365: nothing grows here today: the goal names the Qingshi roads, so go where the card says it grows (near by).
+		if line.begins_with("Goal: ") and line.contains("Qingshi") and gs.current_region != "qingshi_village" \
+				and Guidance.route_days(c, gs.data, gs.current_region, "qingshi_village") <= 3 and not gs.forage_today("qingshi_village").is_empty():
+			_walk_to(gs, c, "qingshi_village")
+			for n: Dictionary in gs.forage_here():
+				if gs.pick_forage(int(n["slot"])):
+					picked = true
+			if picked:
+				return "forage"
 		if line.begins_with("Goal: "):
 			_explore(gs)
 			return "explore"

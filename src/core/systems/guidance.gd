@@ -10540,9 +10540,24 @@ static func _faster_spot(c: CharacterData, data: GameData, density: float, regio
 	var best_region := String(best["region"])
 	var away := 0 if best_region == region_id else route_days(c, data, region_id, best_region)
 	var saved := days - days_best - 2 * away
-	if saved < maxi(FASTER_SPOT_MIN_SAVED, days / 3):
+	if not _rogue_spot_worth(c, density, float(best["density"]), away, saved) and saved < maxi(FASTER_SPOT_MIN_SAVED, days / 3):
 		return {}
 	return {"saved": saved, "clause": " (about %s at %s in %s)" % [Calendar.format_rough(days_best + 2 * away), GameData.plain_name(String(best["name"])), Exploration.region_name(data, best_region)]}
+
+
+## SIM-365: a sect-less cultivator has no hall line to cover a better spot, so the card names it when the spot is at
+## least ROGUE_SPOT_RATIO times the current qi rate and within ROGUE_SPOT_MAX_AWAY route days, or saves 20+ days.
+const ROGUE_SPOT_RATIO := 1.3
+const ROGUE_SPOT_MAX_AWAY := 3
+const ROGUE_SPOT_MIN_SAVED := 20
+
+
+static func _rogue_spot_worth(c: CharacterData, density: float, best_density: float, away: int, saved: int) -> bool:
+	if not c.is_rogue() or saved <= 0:
+		return false
+	if away > ROGUE_SPOT_MAX_AWAY:
+		return false
+	return best_density >= density * ROGUE_SPOT_RATIO or saved >= ROGUE_SPOT_MIN_SAVED
 
 
 static func _faster_spot_clause(c: CharacterData, data: GameData, density: float, region_id: String, flags: Dictionary, days: int) -> String:
