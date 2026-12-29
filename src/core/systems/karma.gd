@@ -132,7 +132,7 @@ static func commit(c: CharacterData, npc: CharacterData, act_id: String, won: bo
 		notes.append("+%d Spirit Stone" % stones)
 		for item_id in npc.inventory.keys():
 			c.add_item(item_id, npc.item_count(item_id))
-			notes.append("+%d %s" % [npc.item_count(item_id), data.items.get(item_id, {}).get("name", item_id)])
+			notes.append("+%d %s" % [npc.item_count(item_id), Items.item_plural(data, String(item_id), npc.item_count(item_id))])
 		npc.inventory.clear()
 	if bool(a.get("kills", false)):
 		if Npcs.die(npc, "slain by %s" % c.name):

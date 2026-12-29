@@ -880,9 +880,9 @@ func _on_player_changed_rebuild() -> void:
 
 ## The "next realm" pace line (WU-727, SIM-237): "Qi Refining at this pace: ~3 months (57 years left)".
 static func pace_line(p: CharacterData, data: GameData, pace_years: float, years_left: int) -> String:
-	return "%s (%s left)" % [Guidance.pace_text(p, data, pace_years), Text.count_of(years_left, "year")]
+	return Guidance.pace_with_left(p, data, pace_years, years_left)
 
 
 ## SIM-206: the sheet's forecast at the recent qi pace: "Qi Refining at your recent pace: ~4 years (57 years left)".
 static func recent_pace_line(p: CharacterData, data: GameData, pace_years: float, years_left: int) -> String:
-	return "%s (%s left)" % [Guidance.pace_text(p, data, pace_years, "at your recent pace"), Text.count_of(years_left, "year")]
+	return Guidance.pace_with_left(p, data, pace_years, years_left, "at your recent pace")

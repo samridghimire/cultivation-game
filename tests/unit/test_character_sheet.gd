@@ -213,7 +213,7 @@ func test_pace_line_plurals() -> void:
 	assert_eq(CharacterSheet.pace_line(c, gs.data, 0.26, 57), nxt + " at this pace: ~3 months (57 years left)")
 	assert_eq(CharacterSheet.pace_line(c, gs.data, 4.0, 1), nxt + " at this pace: ~4 years (1 year left)")
 	assert_eq(CharacterSheet.pace_line(c, gs.data, 0.1, 1), nxt + " at this pace: ~36 days (1 year left)")
-	assert_eq(CharacterSheet.pace_line(c, gs.data, 0.0, 54), nxt + " at this pace: ready now (54 years left)")  # WU-831: not "~0 days"
+	assert_eq(CharacterSheet.pace_line(c, gs.data, 0.0, 54), nxt + ": ready to break through (%d%%)" % roundi(Cultivation.breakthrough_chance(c, gs.data) * 100))  # SIM-380: no lifespan clause at the bottleneck
 	assert_eq(Text.count_of(1, "day"), "1 day")
 	assert_eq(Text.count_of(0, "day"), "0 days")
 	assert_eq(Text.count_of(2, "day"), "2 days")
@@ -339,3 +339,22 @@ func test_attributes_in_left_column_visible() -> void:
 	assert_true(sheet._attr_label.get_global_rect().end.y <= 800.0, "attributes inside 800 px")
 	assert_false(sheet._scroll.is_ancestor_of(sheet._attr_label))
 	sheet.queue_free()
+
+
+func test_pace_line_bottleneck_has_chance_not_years_left() -> void:
+	var gs := _game_state()
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(79), "male")
+	var line := CharacterSheet.pace_line(c, gs.data, 0.0, 54)
+	assert_true(line.contains("ready to break through ("), line)
+	assert_true(line.contains("%"), line)
+	assert_false(line.contains("years left"), line)
+	assert_true(CharacterSheet.pace_line(c, gs.data, 4.0, 10).contains("(10 years left)"))
+
+
+func test_item_note_plurals() -> void:
+	var gs := _game_state()
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(79), "male")
+	var two := Effects.apply(c, gs.data, {"items": {"qi_gathering_pill": 2}}, {})
+	assert_true(", ".join(two).contains("+2 Qi Gathering Pills"), ", ".join(two))
+	var one := Effects.apply(c, gs.data, {"items": {"qi_gathering_pill": 1}}, {})
+	assert_true(", ".join(one).contains("+1 Qi Gathering Pill") and not ", ".join(one).contains("Pills"), ", ".join(one))

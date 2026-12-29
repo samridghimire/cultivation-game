@@ -5139,7 +5139,7 @@ func join_village_hunt() -> bool:
 			var n := int(spoils[item_id])
 			player.add_item(item_id, n)
 			spoils[item_id] = n * 2
-			last_fight_spoils.append("+%d %s (the hunters' share)" % [n, data.items.get(item_id, {}).get("name", item_id)])
+			last_fight_spoils.append("+%d %s (the hunters' share)" % [n, Items.item_plural(data, String(item_id), n)])
 		Wildlife.record_spoils(player, enemy_id, spoils)
 		if not spoils.is_empty():
 			EventBus.post("Shared with the hunters, the %s's spoils come twice over." % String(data.enemies[enemy_id]["name"]).to_lower(), "progress")
@@ -5248,7 +5248,7 @@ func fight_enemy(enemy: Dictionary, start_hp: int = -1, prefix: String = "") -> 
 			var price := Items.sell_price(data, String(item_id), price_season())
 			if price > 0 and int(enemy["rewards"]["items"][item_id]) > 0:
 				var count := int(enemy["rewards"]["items"][item_id])
-				worth["+%d %s" % [count, data.items.get(item_id, {}).get("name", item_id)]] = {"price": price, "count": count}
+				worth["+%d %s" % [count, Items.item_plural(data, String(item_id), count)]] = {"price": price, "count": count}
 		for note in outcome["notes"]:
 			if not String(note).begins_with("Burned:"):
 				if worth.has(String(note)):

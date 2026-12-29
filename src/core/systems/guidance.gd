@@ -10587,12 +10587,20 @@ static func pace_text(c: CharacterData, data: GameData, pace_years: float, verb:
 	return "%s%s: %s" % [realm_name, "" if verb == "" else " " + verb, span]
 
 
+## SIM-380: the pace text with the lifespan clause. At the bottleneck ("ready now") it names the breakthrough chance and says
+## nothing of years left; elsewhere "(N years left)" stays.
+static func pace_with_left(c: CharacterData, data: GameData, pace_years: float, years_left: int, verb: String = "at this pace") -> String:
+	if roundi(pace_years * Calendar.DAYS_PER_YEAR) < 1 and c.realm_index + 1 < data.realms.size():
+		return "%s: ready to break through (%d%%)" % [data.realms[c.realm_index + 1].name, roundi(Cultivation.breakthrough_chance(c, data) * 100)]
+	return "%s (%s left)" % [pace_text(c, data, pace_years, verb), Text.count_of(years_left, "year")]
+
+
 ## SIM-183: the sheet's "next realm at this pace" text as lines. Within the lifespan: the plain line. Beyond it: the line says
 ## so, and a second line names the single biggest speed-up (SIM-167's helper, so the card and the sheet agree).
 static func pace_lines(c: CharacterData, data: GameData, pace_years: float, years_left: int, density: float, region_id: String, flags: Dictionary) -> PackedStringArray:
 	var left_text := Text.count_of(years_left, "year")
 	if pace_years <= float(years_left):
-		return PackedStringArray(["%s (%s left)" % [pace_text(c, data, pace_years), left_text]])
+		return PackedStringArray([pace_with_left(c, data, pace_years, years_left)])
 	var out := PackedStringArray(["%s: longer than your %s left" % [pace_text(c, data, pace_years), left_text]])
 	var days := Cultivation.days_to_bottleneck(c, data, density)
 	var clause := ""
