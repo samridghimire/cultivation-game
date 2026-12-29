@@ -35,12 +35,17 @@ static func summarize(entries: Array[Dictionary], days: int) -> PackedStringArra
 	if days < MIN_DAYS or entries.is_empty():
 		return out
 	var groups: Dictionary = {}
+	var plain: Array[String] = []  # uncategorized entries, posting order, no duplicates
 	var rest := 0
 	for e in entries:
 		var text := String(e.get("text", ""))
-		var k := kind_of(text, String(e.get("category", "info")))
+		var cat := String(e.get("category", "info"))
+		var k := kind_of(text, cat)
 		if k == "":
-			rest += 1
+			if cat != "debug" and not plain.has(text):
+				plain.append(text)
+			else:
+				rest += 1
 		else:
 			if not groups.has(k):
 				groups[k] = []
@@ -49,7 +54,7 @@ static func summarize(entries: Array[Dictionary], days: int) -> PackedStringArra
 	for k in KINDS:
 		if groups.has(k):
 			kinds_present.append(k)
-	var budget := MAX_LINES - (1 if (rest > 0 or kinds_present.size() > MAX_LINES) else 0)
+	var budget := MAX_LINES - (1 if (not plain.is_empty() or kinds_present.size() > MAX_LINES) else 0)
 	for k in kinds_present:
 		var texts: Array = groups[k]
 		if out.size() >= budget:
@@ -59,6 +64,25 @@ static func summarize(entries: Array[Dictionary], days: int) -> PackedStringArra
 			out.append(String(texts[0]))
 		else:
 			out.append("%s ...and %d more like it" % [String(texts[0]), texts.size() - 1])
+	# SIM-383: free slots show the first uncategorized entries; only the remainder is counted.
+	var free := MAX_LINES - out.size()
+	var show := plain.size() if plain.size() < free else maxi(free - 1, 0)
+	if show == 0 and out.is_empty() and not plain.is_empty():
+		show = 1
+	for i in show:
+		out.append(_fit(plain[i]))
+	rest += plain.size() - show
 	if rest > 0:
 		out.append("...and %d more in the log" % rest)
 	return out
+
+
+## Cuts a line to 90 characters at a word boundary.
+static func _fit(text: String) -> String:
+	if text.length() <= 90:
+		return text
+	var cut := text.substr(0, 89)
+	var sp := cut.rfind(" ")
+	if sp > 40:
+		cut = cut.substr(0, sp)
+	return cut + "…"

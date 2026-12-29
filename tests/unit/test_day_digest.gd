@@ -21,7 +21,7 @@ func test_grouping_and_order() -> void:
 	assert_eq(lines[1], "Your Spirit Herb is ready to harvest.")
 	assert_true(lines[2].begins_with("A storm rolls in."))
 	assert_true(lines[2].contains("1 more"))
-	assert_eq(lines[lines.size() - 1], "...and 1 more in the log")
+	assert_eq(lines[lines.size() - 1], "Nothing special.")
 
 
 func test_cap() -> void:
@@ -52,3 +52,36 @@ func test_gamestate_long_meditation_fills_digest() -> void:
 	gs._pass_time(1)
 	assert_true(gs.last_digest.is_empty(), "cleared when a new action starts")
 	assert_true(EventBus.posted_count >= hist_before)
+
+
+func test_uncategorized_fill_free_slots() -> void:
+	var entries: Array[Dictionary] = []
+	for i in 5:
+		entries.append(_e("Note %d." % i))
+	var lines := DayDigest.summarize(entries, 7)
+	assert_eq(lines.size(), DayDigest.MAX_LINES)
+	for i in DayDigest.MAX_LINES - 1:
+		assert_eq(lines[i], "Note %d." % i)
+	assert_eq(lines[lines.size() - 1], "...and 1 more in the log")
+
+
+func test_kind_line_first_then_plain() -> void:
+	var entries: Array[Dictionary] = [_e("A storm rolls in.")]
+	for i in 4:
+		entries.append(_e("Note %d." % i))
+	var lines := DayDigest.summarize(entries, 7)
+	assert_eq(lines[0], "A storm rolls in.")
+	assert_eq(lines[1], "Note 0.")
+	assert_eq(lines.size(), 5)
+	assert_eq(lines[4], "...and 1 more in the log")
+
+
+func test_single_plain_entry_no_count() -> void:
+	var entries: Array[Dictionary] = [_e("Quiet days.")]
+	var lines := DayDigest.summarize(entries, 7)
+	assert_eq(lines.size(), 1)
+	assert_eq(lines[0], "Quiet days.")
+
+
+func test_fishing_wording() -> void:
+	assert_eq(Fishing.GOT_AWAY, "A fish takes the bait, then slips the hook.")
