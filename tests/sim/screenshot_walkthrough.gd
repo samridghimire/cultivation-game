@@ -76,6 +76,7 @@ func _freeze_first_strike() -> void:
 		report.set("_shown", 0)
 		report.set("playing", true)
 		report.get("_stage").call("reset_pose")
+	(report.get("_title") as Label).text = "Fight: Wild Boar"  # QA-324: frozen mid-blow, so no 'Victory' yet
 	var guard := 0
 	while report.get("playing") and guard < 60:
 		var i: int = report.get("_shown")

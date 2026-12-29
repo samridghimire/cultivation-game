@@ -143,17 +143,3 @@ func trial_option() -> Dictionary:
 	var label := "Attempt the trial for %s (vs %s, %s)" % [sect.rank_name(Sects.next_rank(player, data)), enemy["name"], UIStyle.fight_label(player, data, enemy)]
 	var reason := Sects.check_promotion(player, data)
 	return {"label": label, "action": GameState.offer_promotion_trial, "disabled": reason != "", "reason": reason}
-
-
-## One "Claim <item>" entry per item in the player's sect shop; unavailable
-## ones are disabled with the Sects.check_purchase reason.
-func shop_options() -> Array[Dictionary]:
-	var options: Array[Dictionary] = []
-	var player := GameState.player
-	var data := GameState.data
-	for entry in Sects.shop_items(player, data):
-		var item_id := String(entry["item_id"])
-		var label := "Claim %s (%d of %d contribution)" % [data.items[item_id].get("name", item_id), int(entry["contribution"]), Sects.contribution_balance(player)]
-		var reason := Sects.check_purchase(player, data, item_id)
-		options.append({"label": label, "action": GameState.buy_with_contribution.bind(item_id), "disabled": reason != "", "reason": reason, "keep_open": true})
-	return options
