@@ -263,3 +263,15 @@ func test_early_herbs_have_distinct_icons() -> void:
 		var key := ItemIcon.frame_key(id, data().items[id])
 		assert_false(seen.has(key), "%s shares an icon with %s" % [id, seen.get(key, "")])
 		seen[key] = id
+
+
+## GFX-550: the late-game herbs each draw their own icon too.
+func test_late_herbs_have_distinct_icons() -> void:
+	var ids: Array[String] = ["soul_infant_fruit", "lotus_seed_pod", "frostbell_herb", "thousand_year_lingzhi", "nine_leaf_soul_grass",
+		"purple_cloud_mushroom", "earth_marrow_fungus", "flame_lotus", "autumn_bog_lily", "misty_fern", "cliff_edelweiss", "marsh_marigold"]
+	var seen: Dictionary = {}
+	for id: String in ids:
+		assert_true(data().items.has(id), id)
+		var key := ItemIcon.frame_key(id, data().items[id])
+		assert_false(seen.has(key), "%s shares an icon with %s" % [id, seen.get(key, "")])
+		seen[key] = id
