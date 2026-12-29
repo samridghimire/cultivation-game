@@ -249,3 +249,19 @@ func test_longest_technique_name_row_gets_enough_height() -> void:
 	var w := ThemeDB.fallback_font.get_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, -1, TechniquesScreen.ROW_FONT_SMALL).x
 	assert_true(lines * avail >= w, "%s: %d lines of %d px hold %d px" % [longest, lines, avail, w])
 	b.free()
+
+
+## WU-836: a row's second line (realm mark, Taught by) that overruns ends in an ellipsis and keeps its full text as a tooltip.
+func test_second_line_ellipsizes_and_has_tooltip() -> void:
+	var gs := _root().get_node("GameState")
+	var c := new_character()
+	c.techniques = {"stone_skin": {"level": 1, "xp": 0.0}}
+	c.realm_index = 2
+	gs.start_session(c)
+	var screen := TechniquesScreen.new()
+	screen._rebuild()
+	var l := screen._list.find_child("Taught_stone_skin", true, false) as Label
+	assert_true(l != null, "a lagging art shows its realm mark line")
+	assert_eq(l.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS)
+	assert_eq(l.tooltip_text, l.text)
+	screen.free()

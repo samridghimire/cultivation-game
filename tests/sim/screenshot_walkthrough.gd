@@ -168,6 +168,7 @@ func _build() -> void:
 		print("trial check: '", Sects.check_promotion(c, gs.data), "'")
 		Sects.add_contribution(c, gs.data, int((gs.data.sects["azure_cloud_sect"] as SectDef).ranks[2].get("contribution", 0)))
 		gs.offer_promotion_trial(), "settle": 30, "close": func() -> void: hud.get("_trial_card").close()})
+	_sect_life(gs, c)
 
 
 ## WU-831: the core verbs a new player meets next (fight, fishing, shop, bag, sheet, first lesson, night), on the Qingshi character.
@@ -220,3 +221,68 @@ func _second_half(gs: Node, c: CharacterData) -> void:
 			world.get("_day_tween").kill()
 		world.call("_apply_day_phase", 0.5, 1.0), "close": func() -> void:
 		world.call("_apply_day_phase", 0.0, 1.0)})
+
+
+## WU-836: sect life and crafts (hall, board, treasury, alchemy, arts, a friend's menu, the artifact's revival, winter).
+func _sect_life(gs: Node, c: CharacterData) -> void:
+	shots.append({"name": "sect_joined", "open": func() -> void:
+		_clear_overlays()
+		var hall: Node = null
+		for node in world.find_children("*", "Interactable", true, false):
+			if str(node.get("kind")) == "sect_hall" or node.get_script() == load("res://src/world/interactables/sect_hall.gd"):
+				hall = node
+				break
+		assert(hall != null, "no sect hall at Azure Peak")
+		hud.get("_choice_menu").open_for(hall), "close": func() -> void: hud.get("_choice_menu").close()})
+	shots.append({"name": "mission_board", "open": func() -> void:
+		hud.get("_mission_board").open("missions"), "close": func() -> void: hud.get("_mission_board").close()})
+	shots.append({"name": "sect_treasury", "open": func() -> void:
+		Sects.add_contribution(c, gs.data, 120)
+		hud.get("_mission_board").open("shop"), "close": func() -> void: hud.get("_mission_board").close()})
+	shots.append({"name": "crafting", "open": func() -> void:
+		c.professions["alchemist"] = {"rank": 0, "xp": 0.0}
+		c.add_item("spirit_herb", 6)
+		c.add_item("dew_grass", 3)
+		hud.get("_crafting").open("alchemist"), "close": func() -> void: hud.get("_crafting").close()})
+	shots.append({"name": "techniques", "open": func() -> void:
+		for tech_id in ["metal_edge_sword", "rippling_moon_sword"]:
+			if gs.data.techniques.has(tech_id):
+				Techniques.learn(c, gs.data, tech_id)
+		hud.get("_screens")["toggle_techniques"].open(), "close": func() -> void:
+		hud.get("_screens")["toggle_techniques"].close()})
+	shots.append({"name": "friend_menu", "open": func() -> void:
+		gs.current_region = "qingshi_village"
+		_build_world(gs)
+		_clear_overlays()
+		gs.npc_favor["xiao_ling"] = 25
+		var ling: Node = null
+		for node in world.find_children("*", "Interactable", true, false):
+			if str(node.get("display_name")).begins_with("Xiao Ling"):
+				ling = node
+		assert(ling != null, "no Xiao Ling in Qingshi")
+		hud.get("_choice_menu").open_for(ling), "close": func() -> void: hud.get("_choice_menu").close()})
+	shots.append({"name": "artifact_revive", "open": func() -> void:
+		c.artifact_lives = 3
+		_clear_overlays()
+		gs.call("_die_violently", "A Wild Boar gores you in the marsh.")
+		hud.get("_respawn").open(), "close": func() -> void: hud.get("_respawn").close()})
+	shots.append({"name": "winter_village", "open": func() -> void:
+		gs.pending_respawn = {}
+		gs.current_region = "qingshi_village"
+		root.get_node("GameClock").total_days = 270 + 12  # month 10: winter
+		_build_world(gs)
+		_clear_overlays(), "close": func() -> void: pass, "settle": 40})
+
+
+## Drops queued banners, cards and the time-skip overlay so a shot shows only its own subject.
+func _clear_overlays() -> void:
+	(hud.get("_pending_moments") as Array).clear()
+	for key in ["_sect_card", "_time_skip", "_choice_menu", "_dialogue"]:
+		hud.get(key).close()
+	var banner: Control = hud.get("_banner")
+	while banner.queued_count() > 0:
+		banner.finish_current()
+	banner.finish_current()
+	banner.visible = false
+	hud.get("_digest_card").visible = false
+	(hud.get("_digest_pending") as Dictionary).clear()

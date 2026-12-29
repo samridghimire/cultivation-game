@@ -276,6 +276,9 @@ func _add_entry(tech_id: String) -> void:
 		l.name = "Taught_" + tech_id
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # WU-836: a long line ends in '...', not mid-letter
+		l.tooltip_text = l.text
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		l.offset_left = 10.0
 		l.offset_right = -BADGE_WIDTH
