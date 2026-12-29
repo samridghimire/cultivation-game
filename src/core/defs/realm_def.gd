@@ -58,3 +58,12 @@ func stage_label(stage: int) -> String:
 	if stage < 0 or stage >= stage_count() or stage_names[stage] == "":
 		return name
 	return "%s, %s" % [name, stage_names[stage]]
+
+
+## GFX-549: compact form for the HUD pill: first word of a long realm name, a stage without "Layer"
+## ("Foundation · Peak", "Qi Refining · 3rd"). The full label stays in stage_label().
+func stage_short(stage: int) -> String:
+	var short_name := name if name.length() <= 12 else name.split(" ")[0]
+	if stage < 0 or stage >= stage_count() or stage_names[stage] == "":
+		return short_name
+	return "%s · %s" % [short_name, stage_names[stage].replace(" Layer", "")]

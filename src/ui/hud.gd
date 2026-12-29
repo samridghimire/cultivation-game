@@ -989,14 +989,14 @@ func _build_status_panel() -> void:
 	box.add_child(top)
 	_portrait = PortraitChip.new()
 	top.add_child(_portrait)
-	var who := HBoxContainer.new()
-	who.add_theme_constant_override("separation", 8)
+	var who := HFlowContainer.new()  # GFX-549: the pill drops under the name when both do not fit
+	who.add_theme_constant_override("h_separation", 8)
+	who.add_theme_constant_override("v_separation", 0)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(who)
 	_name = UIStyle.label("", 15)
-	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
 	who.add_child(_name)
 	_realm_pill = PanelContainer.new()
 	_realm_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1276,7 +1276,9 @@ func _refresh() -> void:
 		_realm_pill.add_theme_stylebox_override("panel", _pill_style)
 	_portrait.refresh(p, data, tint)
 	_refresh_lives(p)
-	_realm.text = Cultivation.realm_label(p, data)
+	_realm.text = data.realms[p.realm_index].stage_short(p.stage)
+	_realm_pill.tooltip_text = Cultivation.realm_label(p, data)
+	_realm_pill.mouse_filter = Control.MOUSE_FILTER_PASS
 	_qi_text.text = "Qi %d / %d" % [int(p.qi), int(Cultivation.qi_required(p, data))]
 	_currency.text = currency_line(p)
 	_stone_icon.texture = ItemIcon.for_id(data, "spirit_stone")

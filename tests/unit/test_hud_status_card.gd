@@ -23,7 +23,7 @@ func test_pill_chip_age_and_bar() -> void:
 	var gs: Node = _tree().root.get_node("GameState")
 	var p: CharacterData = gs.player
 	var realm: Label = hud.get("_realm")
-	assert_eq(realm.text, Cultivation.realm_label(p, gs.data), "pill text is the realm")
+	assert_eq(realm.text, gs.data.realms[p.realm_index].stage_short(p.stage), "pill text is the short realm")
 	var chip: Control = hud.get("_portrait")
 	assert_true(chip != null and chip.is_visible_in_tree(), "portrait chip visible")
 	var age: Label = hud.get("_age")
@@ -36,6 +36,28 @@ func test_pill_chip_age_and_bar() -> void:
 	var fill2: Color = (hud.get("_qi_bar") as ProgressBar).get_theme_stylebox("fill").bg_color
 	assert_true(fill0 != fill2, "qi fill differs between realms")
 	assert_true(HudScript.realm_tint(99) != HudScript.realm_tint(0), "later realms have their own tint")
+	hud.queue_free()
+
+
+func test_name_never_cut_any_realm() -> void:
+	var hud := await _build()
+	var gs: Node = _tree().root.get_node("GameState")
+	var p: CharacterData = gs.player
+	p.name = "Abcdefghijklmnop"  # 16 chars
+	var name_lbl: Label = hud.get("_name")
+	for ri in gs.data.realms.size():
+		var realm_def: RealmDef = gs.data.realms[ri]
+		for st in maxi(realm_def.stage_count(), 1):
+			p.realm_index = ri
+			p.stage = st
+			hud.call("_refresh")
+			await _tree().process_frame
+			await _tree().process_frame
+			var font: Font = name_lbl.get_theme_font("font")
+			var w := font.get_string_size(p.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_lbl.get_theme_font_size("font_size")).x
+			assert_eq(name_lbl.text, p.name, "name whole")
+			assert_true(name_lbl.size.x >= w - 1.0, "name label wide enough at %s/%d" % [realm_def.id, st])
+			assert_eq(name_lbl.get_visible_line_count(), 1, "one line")
 	hud.queue_free()
 
 
