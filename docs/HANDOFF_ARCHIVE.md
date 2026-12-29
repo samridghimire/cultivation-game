@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-29 07:10
+- 8 landed since 01:10 (SIM-380, SIM-379, GFX-545, GFX-547, WU-836, WU-837, GFX-548, SIM-367 part 1). Reviewer last at
+  2e6cc7d1 (added an encounter `sect` field for C-592 itself, filed nothing).
+- Planner re-ran the 28-shot walkthrough on 7e26af9f and opened 03, 05, 12, 14, 21, 26, 27, 28. WU-837 (landed without a
+  render) broke shot 05: the reward row label sits in an HBox with SHRINK_CENTER + autowrap, so it wraps per glyph -> WU-838
+  top fix. Workers keep landing visual tasks unrendered (WU-837, GFX-548): the specs now say "render and open shot N".
+  New: SIM-381 (Easy 96% but 8/50 hp left), WU-839 (sect hall menu), GFX-549 (HUD name cut), GFX-550, GFX-551, WU-840,
+  SIM-382, QA-323 (balance --check owed since SIM-367/370/374/379).
+- No balance run this round.
+
 ## Planner 2026-12-29 01:10
 - 8 landed since 19:10 (WU-833, SIM-378, GFX-542, WU-834, SIM-370 part 1, SIM-374, C-592, GFX-544). Reviewer last at
   854ed375 (filed nothing). SIM-365's 18:06 claim expired unlanded (note added to its row).

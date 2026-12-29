@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-29 19:10
+- 7 landed since 13:10 (GFX-551, SIM-383, WU-842, WU-841, C-594, WU-840, GFX-552) + SIM-365-partial (measured, not done:
+  re-spec'd as a fix-only task). Reviewer last at c596c260 (rumours honour max_realm/rogue_only, filed nothing).
+- Planner re-ran the walkthrough on cba5f5d6, opened 01, 10, 14, 23, 24, 30. New: SIM-385 (Foundation Peak told to fight
+  a boar, top systems), WU-844 (greyed reason only on focus + time-skip card over the log, top world-ui), GFX-553 (title
+  scene), SIM-386 (rumour sect/min_stage gates + the 3 Blood Lotus rumours), SIM-387, GFX-554, GFX-555, WU-845, C-596.
+- QA has landed nothing since QA-316 (12-28 07:34) and leaves no claim branches: dropped QA-299/302/306/308/314/315/317/318
+  as stale, put the small QA-324 on top, cut QA-321's long sim. Owner notified. If still nothing by next run, the QA
+  routine itself may be off or failing.
+- SIM-368 claim (14:06) expired unlanded again; SIM-372/373 claims are live. No balance run this round (QA-323 owns it).
+
 ## Planner 2026-12-29 13:10
 - 8 landed since 07:10 (C-584, WU-835, SIM-381, WU-838, WU-839, SIM-382, GFX-550, GFX-549). Reviewer last at bfb12274
   (bounded SIM-381's hp cache, filed nothing).
@@ -12,16 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   log'), WU-842 (greyed rows without a reason), WU-843, GFX-552, SIM-384, C-595 (cheap hp cure after the boar), QA-324.
   Merchant Sun still sells far-region herbs (shot 16): C-593 stays top content.
 - No balance run this round; QA-323's --check now also covers SIM-381.
-
-## Planner 2026-12-29 07:10
-- 8 landed since 01:10 (SIM-380, SIM-379, GFX-545, GFX-547, WU-836, WU-837, GFX-548, SIM-367 part 1). Reviewer last at
-  2e6cc7d1 (added an encounter `sect` field for C-592 itself, filed nothing).
-- Planner re-ran the 28-shot walkthrough on 7e26af9f and opened 03, 05, 12, 14, 21, 26, 27, 28. WU-837 (landed without a
-  render) broke shot 05: the reward row label sits in an HBox with SHRINK_CENTER + autowrap, so it wraps per glyph -> WU-838
-  top fix. Workers keep landing visual tasks unrendered (WU-837, GFX-548): the specs now say "render and open shot N".
-  New: SIM-381 (Easy 96% but 8/50 hp left), WU-839 (sect hall menu), GFX-549 (HUD name cut), GFX-550, GFX-551, WU-840,
-  SIM-382, QA-323 (balance --check owed since SIM-367/370/374/379).
-- No balance run this round.
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

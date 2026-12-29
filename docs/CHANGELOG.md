@@ -2,6 +2,13 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-29 [GFX-552] The late-game bag, shop and HUD card were checked with a Nascent Soul character's herbs.
+- 2026-12-29 [WU-840] The village book and the title plaque have the framed border; settings rows sit clear of the frame.
+- 2026-12-29 [C-594] Rumours point to the marsh road's ferryman, lantern seller and recruiter, and to work for loose cultivators.
+- 2026-12-29 [WU-841] A fight has one rating everywhere, and the mission board lists the work you can do before deadly fights.
+- 2026-12-29 [WU-842] Greyed-out menu rows say why they are unavailable.
+- 2026-12-29 [SIM-383] The time-skip card says what happened instead of only "...and 5 more in the log".
+- 2026-12-29 [GFX-551] Menu hint lines name only the buttons of the device you are using.
 - 2026-12-29 [GFX-549] Your name on the HUD is never cut short; a long realm label wraps under it.
 - 2026-12-29 [GFX-550] Nine late-game herbs have their own icons.
 - 2026-12-29 [SIM-382] The test crafter follows the hint to places where their craft opens a story.

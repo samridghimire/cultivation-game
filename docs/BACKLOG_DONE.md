@@ -6,6 +6,21 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-29 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-832 | world-ui | Trial card and journal ladder show a rank's rewards as Stipend / Duty / Treasury rows (3 wares, '+N more'); planner opened walkthrough 20: reads well. Row icons: small, no task. |
+| C-591 | content | Three once-only marsh road happenings: the corpse ferry, the Blood Lotus recruiter, the lantern hag. Fuzz lines -> QA-321. |
+| WU-830 | world-ui | Creation pre-fills a generated, non-reserved name; Reroll Fate and a sex change reroll it unless typed (planner opened walkthrough 02). |
+| SIM-377 | systems | GameData rejects a data NPC within 15 years of their lifespan; Gong 78 -> 55, Pei, Ku, Heng lowered; fixed '1 days' in a sect duty line. |
+| WU-831 | world-ui | Walkthrough shots 11-18 (fight, report, fishing, shop, bag, sheet, teacher, night); fixed '1 spirit stones' and '~0 days' pace line. Elder Mo goal -> SIM-378; bag, sheet -> WU-834; fight staging -> WU-835. |
+| GFX-541 | world-ui | Breakthrough window: pack wood plank title, Theme Wood frame (`ui_stage_frame`), full-width stage, pack player sprite. Figure's look, realm card -> GFX-544. |
+| WU-829 | world-ui | Family stand spots keep a plate's reach clear of ponds (unit test). Render -> QA-317. |
+| C-590 | content | Result lines for the 11 chores that had none (herbs, boar, roof, odd jobs, firewood, deadfall, crates, stalls, ledgers, lanterns, water). |
+| SIM-375 | systems | TimeSkip.progress_line: the meditation/seclusion card adds 'about N more days at this spot' (planner opened walkthrough 06: reads well). |
+| GFX-540 | world-ui | Rain, snow, autumn leaves, spring petals and rain splashes from the pack's FX/Particle sheets (fx_rain, fx_rain_floor, fx_leaf, fx_leaf_pink, fx_snow); code squares as fallback. White snow on pale ground -> GFX-543. |
+| SIM-376 | systems | A bought qi-pill goal rests 30 days, a far goal rests on odd days: stay-rogue first friend never -> d44 (10/10), seeds differ, d90 earned 77-89 (median 79, target 80), new days median 16 (target 17). Balance check -> planner 13:10. |
+| C-589 | content | Three once-only Fallen Star Market road happenings: the salt caravan, the bone reader, the stone swap. Who meets them -> QA-321. |
+| WU-828 | world-ui | Journal Today moves a card below the fold instead of cutting it; plates hide behind a dialogue's dim backdrop. Azure gate stele repeats the banner's name (scenery): dropped. |
+| WU-827 | world-ui | TimeSkip.deed_summary: a deed of 1+ days shows a result card (result line, stones, items, favour); the time-skip overlay holds Milestone banners. Reviewer: no card for 0-day deeds. Banner-hold test -> QA-321. |
+| GFX-539 | world-ui | Pack FX: slash over the struck figure (heavy variant), aura on a breakthrough, smoke on a failure; reduced motion holds a frame. Renders, element colour -> GFX-543. |
 | QA-316 | qa | Core Formation fuzz profile; every fuzz message checked for doubled words, '1 days', empty parens, '+0', snake_case; fixed 'in 1 days' sect notices and '+0 favor'. Card-line sweep at Qi Refining -> QA-321. |
 | SIM-371 | systems | Demonic newcomer's 90 days measured: longest stretch <=12 in 9/10, Blood Lotus joined 10/10 by d60, no righteous-only line. Report goal from Qingshi, marsh road line -> SIM-373/SIM-374. |
 | WU-826 | world-ui | tests/sim/screenshot_walkthrough.gd shoots 12 moments of a new game; creation hides the title cultivator behind the panel. Chore result card, meditation gains, milestone banner -> WU-827; journal order, Azure arrival, dream plates -> WU-828; breakthrough look -> GFX-541. |
