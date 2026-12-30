@@ -1755,7 +1755,10 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 	for n: Interactable in nodes:
 		if n.visible and n.is_stall() and not n.is_person() and not n.label_drawn():
 			blockers.append(LabelFade.stall_rect(n.position, n.size))  # WU-803: a stall's art blocks even when its own plate is hidden
-		if not n.visible or not n.label_drawn():
+		# GFX-559: a place whose plate is hidden only by distance still takes its spot, so people and the plates
+		# around it lay out the same as with the plate showing.
+		var far_hidden := n.visible and not n.is_person() and n.label_fade <= 0.0 and n.label_text() != "" and n.label_offscreen == false
+		if not n.visible or not (n.label_drawn() or far_hidden):
 			continue
 		if n.is_person():  # WU-803: deed givers (Copyist Ye) are people too
 			if view.intersects(n.drawn_label_rect(view)):

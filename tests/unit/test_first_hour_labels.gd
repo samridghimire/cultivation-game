@@ -321,9 +321,9 @@ func test_place_label_alpha_near_far_hinted_and_toggle() -> void:
 	place.display_name = "Village Clinic"
 	place.position = Vector2.ZERO
 	assert_eq(place.label_alpha(Vector2(Interactable.PLACE_NEAR - 1.0, 0)), 1.0)
-	assert_true(is_equal_approx(place.label_alpha(Vector2(Interactable.PLACE_FAR + 50.0, 0)), Interactable.PLACE_FAR_ALPHA))
-	var mid := place.label_alpha(Vector2(320, 0))
-	assert_true(mid > Interactable.PLACE_FAR_ALPHA and mid < 1.0, str(mid))
+	assert_eq(place.label_alpha(Vector2(Interactable.PLACE_FAR + 50.0, 0)), 0.0)  # GFX-559: hidden beyond 8 tiles
+	var mid := place.label_alpha(Vector2(224, 0))
+	assert_true(mid > 0.0 and mid < 1.0, str(mid))
 	place.hinted = true
 	assert_eq(place.label_alpha(Vector2(900, 0)), 1.0)
 	place.hinted = false
@@ -332,6 +332,10 @@ func test_place_label_alpha_near_far_hinted_and_toggle() -> void:
 	Settings.set_value("show_all_labels", false)
 	assert_true(place.label_alpha(Vector2(900, 0)) < 1.0)
 	place.free()
+	var exit := TravelPoint.new()
+	exit.display_name = "Road north"
+	assert_eq(exit.label_alpha(Vector2(320, 0)), 1.0, "a region exit shows from 10 tiles")  # GFX-559
+	exit.free()
 
 
 func test_spread_on_screen_moves_a_label_out_of_a_hud_rect() -> void:

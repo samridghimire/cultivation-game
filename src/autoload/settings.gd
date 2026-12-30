@@ -37,7 +37,7 @@ const DEFAULTS := {
 	"auto_cast": false,
 	# The gold "!" over the place your first next step names (GFX-274).
 	"guide_marker": true,
-	# Every place name at full strength instead of fading with distance (GFX-025).
+	# Every place name always shown instead of only the near ones (GFX-025, GFX-559).
 	"show_all_labels": false,
 	# Banner card with the year's review on each new year (WU-031).
 	"yearly_recap": true,

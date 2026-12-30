@@ -45,8 +45,9 @@ const ROAMER_FEET_PAD := 6.0  ## GFX-303: px a beast's art runs past its box bel
 ## Added to the name label's position; World.spread_labels lifts labels that would overlap (WU-087).
 var label_offset := Vector2.ZERO
 const LABEL_FONT_SIZE := 14
-const PLACE_NEAR := 220.0
-const PLACE_FAR := 420.0
+## GFX-559: a place name is full within 6 tiles of the player, fades out by 8 tiles and is hidden beyond.
+const PLACE_NEAR := 192.0
+const PLACE_FAR := 256.0
 const PLACE_FAR_ALPHA := 0.35
 ## WU-549: labels sharing a row keep at least this many px between them.
 const LABEL_MIN_GAP := 12.0
@@ -534,12 +535,12 @@ func label_drawn() -> bool:
 
 
 ## How visible the name label is for a player standing at `player_pos` (parent coordinates).
-## Places are full strength within PLACE_NEAR px and fade to PLACE_FAR_ALPHA at PLACE_FAR px (GFX-025),
+## Places are full strength within PLACE_NEAR px and fade to nothing at PLACE_FAR px (GFX-025, GFX-559); region exits always show,
 ## except hinted or highlighted ones and with the "Show all place names" setting. NPC labels override this (GFX-015).
 func label_alpha(player_pos: Vector2) -> float:
-	if hinted or highlighted or Settings.get_value("show_all_labels"):
+	if hinted or highlighted or self is TravelPoint or Settings.get_value("show_all_labels"):
 		return 1.0
-	return lerpf(PLACE_FAR_ALPHA, 1.0, proximity_alpha(position.distance_to(player_pos), PLACE_NEAR, PLACE_FAR))
+	return proximity_alpha(position.distance_to(player_pos), PLACE_NEAR, PLACE_FAR)
 
 
 ## 1 within `near`, 0 beyond `far`, linear between (GFX-015).
