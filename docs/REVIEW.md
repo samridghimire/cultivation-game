@@ -3,26 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: d0aad61a
+Last reviewed commit: c64c5d11
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-29 (reviewer): reviewed 854ed375..2e6cc7d1 (SIM-370, SIM-374, C-592, GFX-544, GFX-545, SIM-380, SIM-379,
-  GFX-547, WU-836; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets
-  (GFX-545 uses already-listed Ninja Adventure item icons); no SAVE_VERSION change.
-  - Checked: SIM-370 only reorders lines naming another region > 3 route days away (no road counts as far) and adds a
-    local explore/sect-work line only when nothing actionable is left. SIM-380's item_plural uses |delta| so losses read
-    "-2 ... Pills"; the bottleneck pace line drops the years-left clause (the sheet's "cultivating at" branch still says
-    "ready now (N yr left ...)", cosmetic). SIM-374/379 are sim-policy only. GFX-544 moves sprite_key into PlayerLook
-    (Player delegates); GFX-547 is a one-line panel->card style swap in 20 screens. WU-836's ellipsis label is
-    MOUSE_FILTER_PASS so the row still gets the click.
-  - Fixed: C-592's three Blood Lotus happenings were gated only by sect_only + max_alignment -30, but Azure Cloud
-    (min -100) and the Pavilion (min -500) both keep members at -30, so an Azure or Pavilion disciple in the marsh met
-    "a senior of the Blood Lotus" and earned contribution for their own sect. Added an optional encounter `sect` field
-    (sect id; Exploration.realm_allows, validated in GameData, documented in the encounters _doc) and set it to
-    blood_lotus_sect on the three; test added. C-594's rumours for them should carry the same gate if rumors allow it.
-  - Notes (not filed): SIM-370 skipped its 10-seed before/after (QA-322 owns it); no balance --check this round.
-    Renders (GFX-544/545/547, WU-836) not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-29 (reviewer, 2nd run): reviewed 2e6cc7d1..bfb12274 (SIM-367, GFX-548, WU-837 were in the last [PLAN]; new:
   WU-835, C-584, SIM-381, WU-838, WU-839; [PLAN]/[REVIEW] skipped). Main green, 6442 passed. No BACKLOG/CHANGELOG edits
   by workers; no new binary assets; no SAVE_VERSION change.
@@ -83,4 +66,19 @@ Last reviewed commit: d0aad61a
     (about 32x30) inside a 28 px key bar; overflow unverified. Most renders (WU-846 07b/07c, WU-843/847 hearts, GFX-555,
     GFX-554) were left unopened by their workers and not re-viewed by me. SIM-389 missed its 3-of-5 target (seed traces in
     its Follow-ups); SIM-365/389 change sim actions with no balance --check yet (QA-323 owns it).
+  - Filed: nothing.
+- 2026-12-30 (reviewer, 2nd run): reviewed d0aad61a..c64c5d11 (C-596, WU-845, SIM-368, SIM-391, QA-325, WU-848, GFX-557,
+  SIM-384, SIM-395, C-597, WU-849, QA-326; [PLAN]/[REVIEW] skipped). Main green, 6484 passed. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-849: the HUD's _on_breakthrough waits on the window's `closed` while attempting, so outcome_was_shown is set
+    before it is read and consumed; refusals and tribulations still close at once and keep the card/banner. SIM-395: no
+    caller passes carries_hp yet, so a costly Easy fight now always reads Easy (planner default); trial lines bypass the
+    Easy/Fair prefix in fight_text, _short_fight and the HUD fair_fight_line. SIM-391: Rumors.lines passes the world day,
+    so the season filter applies in game; validation rejects unknown/empty seasons. C-596's three foes are Foundation
+    enemies (elk stage 0, ghost and chieftain stage 2, matching the min_stage 2 gates). C-597: Sun's max_price 150 holds;
+    the Apothecary rect clears every other Qingshi place. WU-848: _finish() refits the log after a skip.
+  - Notes (not filed): SIM-395 and SIM-384 did not run/refresh tools/balance.sh (SIM-384 reports a diff it left for QA-323).
+    C-597's Apothecary stocks every dear untagged item (up to 7,000,000-stone Void pills) in the starting village, as Sun
+    did before (worker follow-up). "Apothecary Hu" shares the surname with Widow Hu and Porters' Foreman Hu in Qingshi
+    (cosmetic). WU-845's main_menu shot shows a grey strip at the bottom (worker follow-up). Renders not re-viewed by me.
   - Filed: nothing.

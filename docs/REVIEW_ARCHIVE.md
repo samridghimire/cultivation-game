@@ -4266,3 +4266,20 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     and WU-832/833 left their renders as follow-ups. Renders not re-viewed by me.
   - Filed: nothing.
 
+- 2026-12-29 (reviewer): reviewed 854ed375..2e6cc7d1 (SIM-370, SIM-374, C-592, GFX-544, GFX-545, SIM-380, SIM-379,
+  GFX-547, WU-836; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets
+  (GFX-545 uses already-listed Ninja Adventure item icons); no SAVE_VERSION change.
+  - Checked: SIM-370 only reorders lines naming another region > 3 route days away (no road counts as far) and adds a
+    local explore/sect-work line only when nothing actionable is left. SIM-380's item_plural uses |delta| so losses read
+    "-2 ... Pills"; the bottleneck pace line drops the years-left clause (the sheet's "cultivating at" branch still says
+    "ready now (N yr left ...)", cosmetic). SIM-374/379 are sim-policy only. GFX-544 moves sprite_key into PlayerLook
+    (Player delegates); GFX-547 is a one-line panel->card style swap in 20 screens. WU-836's ellipsis label is
+    MOUSE_FILTER_PASS so the row still gets the click.
+  - Fixed: C-592's three Blood Lotus happenings were gated only by sect_only + max_alignment -30, but Azure Cloud
+    (min -100) and the Pavilion (min -500) both keep members at -30, so an Azure or Pavilion disciple in the marsh met
+    "a senior of the Blood Lotus" and earned contribution for their own sect. Added an optional encounter `sect` field
+    (sect id; Exploration.realm_allows, validated in GameData, documented in the encounters _doc) and set it to
+    blood_lotus_sect on the three; test added. C-594's rumours for them should carry the same gate if rumors allow it.
+  - Notes (not filed): SIM-370 skipped its 10-seed before/after (QA-322 owns it); no balance --check this round.
+    Renders (GFX-544/545/547, WU-836) not re-viewed by me.
+  - Filed: nothing.
