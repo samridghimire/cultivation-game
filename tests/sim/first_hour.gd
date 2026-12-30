@@ -3217,6 +3217,16 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				continue  # SIM-259: a contest goal with no training step has nothing to press (inside 30 days the odds/prep lines carry the advice); the sim moved on to the next card line
 			var key := RegEx.create_from_string("\\d+").sub(line, "N", true)
 			key = key.substr(0, 70)
+			# SIM-368: a cure the purse cannot pay ends in "Or rest" (SIM-098): the player rests anyway, so the line is not unactionable.
+			# An affordable cure on the card goes with the week's action (a mission took the week first and the cure waited, SIM-310): treat now.
+			if line.begins_with("Treat your injuries") and c.alive and not c.injuries.is_empty() and not line.contains("rest or meditate"):
+				if Guidance.heal_source(c, gs.data, gs.current_region, gs.world_flags).contains(" (you have "):
+					continue
+				var cure := {"healed": 0}
+				_heal_before_fighting(gs, c, cure)
+				if int(cure["healed"]) > 0:
+					hints_log["acted"]["heal"] = int(hints_log["acted"].get("heal", 0)) + 1
+					continue
 			hints_log["unmatched"][key] = int(hints_log["unmatched"].get(key, 0)) + 1
 		if record_weeks:
 			var top: Array[String] = []
