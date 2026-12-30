@@ -2915,9 +2915,9 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 				if not Sects.needs_report(c):
 					acted = "sect_report"
 					acted_line = "(card) sect_report"
-		# SIM-382: a crafter reads "Explore <place>: new stories" as the place with a happening for their trade (SIM-367 ranks those
+		# SIM-382, SIM-384: anyone (crafter or not) reads "Explore <place>: new stories" as the place with a happening for their trade (SIM-367 ranks those
 		# first) and goes every fortnight; behind the friend lend/court weeks below it fired 7 times in 5 alchemist-years.
-		if acted == "" and hints_policy and c.alive and c.injuries.is_empty() and not c.professions.is_empty() and day - int(done.get("last_fresh_day", -999)) >= 7:
+		if acted == "" and hints_policy and c.alive and c.injuries.is_empty() and day - int(done.get("last_fresh_day", -999)) >= 7:
 			var craft_lines: Array[String] = _next_steps(gs, c, day)
 			for ranked_line: String in Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
 				craft_lines.append(ranked_line)  # below the card: a player opens the Journal's Today tab (as the fortnightly stories pass does)
