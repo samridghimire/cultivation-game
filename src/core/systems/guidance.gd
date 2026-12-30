@@ -1792,6 +1792,10 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 		var rogue_earn := rogue_earning_hint(c, data, flags, region_id, today)  # SIM-363: below the card's goals, so no ranking test moves
 		if rogue_earn != "" and not out.has(rogue_earn) and not rogue_earn.begins_with("Headman Zhou"):
 			out.append(rogue_earn)
+	if today >= 0 and c.is_rogue() and out.size() < ROGUE_BOUNTY_MAX_LINES:
+		var paid := rogue_bounty_hint(c, data, region_id, today)  # SIM-387
+		if paid != "" and not out.has(paid):
+			out.append(paid)
 	if today >= 0 and not _has_work_hint(out):
 		var purse := empty_purse_hint(c, data, region_id, today, flags)
 		if purse != "":
@@ -4699,6 +4703,26 @@ static func rogue_earning_hint(c: CharacterData, data: GameData, flags: Dictiona
 		return earn  # the headman line stays whole (the sim and the player follow it as is)
 	var tail := earn.trim_prefix("Short on stones: ")
 	return "Saving for %s (%d stones at %s, you have %d): %s" % [goal["name"], goal["price"], goal["where"], stones, tail]
+
+
+const ROGUE_BOUNTY_MAX_LINES := 3  ## SIM-387: the paid-work line joins a card holding fewer lines than this.
+
+
+## SIM-387: a sect-less player's paid work: the nearest posted bounty (this region first, then neighbours) that Combat rates
+## at BOUNTY_LEVER_FLOOR or better: "Bounty board (Qingshi Village): Wolf, 35 stones." "" for a sect member, no posting, or
+## only Deadly postings. Pure.
+static func rogue_bounty_hint(c: CharacterData, data: GameData, region_id: String, today: int) -> String:
+	if today < 0 or not c.is_rogue() or not c.bounty.is_empty():
+		return ""
+	for b: Dictionary in Bounties.offers(c, data, today, region_id):
+		var where := String(b["region"])
+		if not (where == region_id or Exploration.is_nearby(data, region_id, where)) or Bounties.check_take(c, data, String(b["id"]), today) != "":
+			continue
+		var enemy: Dictionary = data.enemies.get(String(b.get("enemy", "")), {})
+		if enemy.is_empty() or Combat.win_chance(c, data, enemy) < BOUNTY_LEVER_FLOOR:
+			continue
+		return "Bounty board (%s): %s, %d stones." % [_region_name(data, where), enemy.get("name", b["enemy"]), Bounties.paid_stones(c, data, b)]
+	return ""
 
 
 const ROGUE_GOAL_REST := 14  ## SIM-369: days the "You can afford" line rests after it shows.

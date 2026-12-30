@@ -1864,6 +1864,28 @@ func test_fair_fights_look_past_an_unfair_first_bounty() -> void:
 	assert_eq(bounty_enemies, [String(d.enemies["wild_boar"]["name"])])
 
 
+## SIM-387: a rogue's card names a doable posting on the bounty board; a disciple and a rogue facing only Deadly foes get none.
+func test_rogue_bounty_hint() -> void:
+	var d := GameData.load_from_dir()
+	var c := _fighter()
+	c.sect = {}
+	var base := {"region": "qingshi_village", "reward_stones": 10, "days": 30, "cooldown_days": 30, "text": "x"}
+	var hard := base.duplicate()
+	hard["id"] = "test_hard_bounty"
+	hard["enemy"] = "stone_hide_boar_king"
+	var easy := base.duplicate()
+	easy["id"] = "test_easy_bounty"
+	easy["enemy"] = "wild_boar"
+	d.bounties = {"test_hard_bounty": hard, "test_easy_bounty": easy}
+	var line := Guidance.rogue_bounty_hint(c, d, "qingshi_village", c.age_days)
+	assert_true(line.begins_with("Bounty board (") and line.contains(String(d.enemies["wild_boar"]["name"])), line)
+	assert_true(line.contains("stones"), line)
+	var member := _fighter()
+	assert_eq(Guidance.rogue_bounty_hint(member, d, "qingshi_village", member.age_days), "", "a disciple gets no paid-work line")
+	d.bounties = {"test_hard_bounty": hard}
+	assert_eq(Guidance.rogue_bounty_hint(c, d, "qingshi_village", c.age_days), "", "only Deadly postings: no line")
+
+
 func test_fairer_fight_note() -> void:
 	assert_eq(Guidance.fairer_fight_note([], "Wolf"), "")
 	var entries: Array = [{"text": "Bounty: Wolf in Marsh (Even, 50 in 100)", "enemy": "Wolf"}]
