@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-29 13:10
+- 8 landed since 07:10 (C-584, WU-835, SIM-381, WU-838, WU-839, SIM-382, GFX-550, GFX-549). Reviewer last at bfb12274
+  (bounded SIM-381's hp cache, filed nothing).
+- Planner re-ran the 30-shot walkthrough on 20372910 and opened 02, 03, 05, 10, 13, 14, 16, 17, 20, 21, 23, 24, 26, 30.
+  WU-838/839/GFX-549 fixes read right. New: WU-841 (spec file; 'Fair fight' on the card vs 'Easy ... costly' in the
+  report, mission board 'Deadly 0' and Deadly fights listed first), SIM-383 (7-day card with only '...and 5 more in the
+  log'), WU-842 (greyed rows without a reason), WU-843, GFX-552, SIM-384, C-595 (cheap hp cure after the boar), QA-324.
+  Merchant Sun still sells far-region herbs (shot 16): C-593 stays top content.
+- No balance run this round; QA-323's --check now also covers SIM-381.
+
 ## Planner 2026-12-29 07:10
 - 8 landed since 01:10 (SIM-380, SIM-379, GFX-545, GFX-547, WU-836, WU-837, GFX-548, SIM-367 part 1). Reviewer last at
   2e6cc7d1 (added an encounter `sect` field for C-592 itself, filed nothing).

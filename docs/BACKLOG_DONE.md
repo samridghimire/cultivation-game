@@ -3,9 +3,19 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-29 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-30 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-833 | world-ui | A speakerless dialogue node hides the speaker row; node field `scene` (+ `night`) draws an EncounterScene strip; the dream shows the village at night (planner opened walkthrough 03: reads well). |
+| GFX-543 | world-ui | DuelStage.element tints the slash with the striking technique's element colour; pack snow flakes tinted grey-blue. Renders and flags -> WU-835. |
+| QA-299 | qa | Dropped 2026-12-29 19:10 (planner): owed renders/traces of older rounds, superseded by the planner's walkthrough re-runs and later QA tasks; QA had landed nothing for 36h under the long queue. |
+| QA-302 | qa | Dropped 2026-12-29 19:10 (planner): owed renders/traces of older rounds, superseded by the planner's walkthrough re-runs and later QA tasks; QA had landed nothing for 36h under the long queue. |
+| QA-306 | qa | Dropped 2026-12-29 19:10 (planner): owed renders/traces of older rounds, superseded by the planner's walkthrough re-runs and later QA tasks; QA had landed nothing for 36h under the long queue. |
+| QA-308 | qa | Dropped 2026-12-29 19:10 (planner): owed renders/traces of older rounds, superseded by the planner's walkthrough re-runs and later QA tasks; QA had landed nothing for 36h under the long queue. |
+| QA-314 | qa | Dropped 2026-12-29 19:10 (planner): owed renders/traces of older rounds, superseded by the planner's walkthrough re-runs and later QA tasks; QA had landed nothing for 36h under the long queue. |
+| QA-315 | qa | Dropped 2026-12-29 19:10 (planner): owed renders/traces of older rounds, superseded by the planner's walkthrough re-runs and later QA tasks; QA had landed nothing for 36h under the long queue. |
+| QA-317 | qa | Dropped 2026-12-29 19:10 (planner): owed renders/traces of older rounds, superseded by the planner's walkthrough re-runs and later QA tasks; QA had landed nothing for 36h under the long queue. |
+| QA-318 | qa | Dropped 2026-12-29 19:10 (planner): owed renders/traces of older rounds, superseded by the planner's walkthrough re-runs and later QA tasks; QA had landed nothing for 36h under the long queue. |
 | WU-832 | world-ui | Trial card and journal ladder show a rank's rewards as Stipend / Duty / Treasury rows (3 wares, '+N more'); planner opened walkthrough 20: reads well. Row icons: small, no task. |
 | C-591 | content | Three once-only marsh road happenings: the corpse ferry, the Blood Lotus recruiter, the lantern hag. Fuzz lines -> QA-321. |
 | WU-830 | world-ui | Creation pre-fills a generated, non-reserved name; Reroll Fate and a sex change reroll it unless typed (planner opened walkthrough 02). |

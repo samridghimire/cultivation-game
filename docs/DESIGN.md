@@ -246,6 +246,11 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   joins a fight once per 180 days per clan (the in-law first), striking like a grateful NPC. Never against their own clan,
   never in spars or sect contests. Say if alliances should stay gifts only.
 
+### Planner defaults 2026-12-30 (say if any is wrong)
+- Merchant Sun is a village store (C-597): his shelf caps at 150 stones. Pills and manuals above that (Foundation and Core
+  pills, late refinement pills) are sold by a sect treasury or a town merchant within about 6 days' travel of Qingshi, so
+  no one is stranded. Say if the village should keep selling everything.
+
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*
 1. **(F-005d) Pacing**: a sensible player reaches Core Formation at ~20 and Nascent Soul at ~36; content currently stops at Core. How long should each realm take? *QA-066 (2026-10-15): the curious sim waits ~45 days at the Qi Refining bottleneck and makes ~2 Foundation attempts at 38-55% with no pill (it costs 300 stones; players hold ~170). Agents added a small "lessons from failure" bonus (FOUND-003, +3% per failure, cap 9%) and taught the sim to save: 6 of 10 sim players now afford the pill (QA-072). QA-076: a player who keeps earning for up to 120 days at the bottleneck affords the pill in every seed that was short, so today the pill costs about 2-4 extra months. The pill price stays as is until you set the pacing.*

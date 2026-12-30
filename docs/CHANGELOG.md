@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-29 [SIM-372] A Doctor short of stones is pointed to odd jobs in their profession.
+- 2026-12-29 [C-593] Merchant Sun's village stock is pinned by a test: he sells no herbs, ore or beast parts.
+- 2026-12-29 [WU-843] A favour gain on a chore's result card shows a heart.
+- 2026-12-29 [WU-844] Greyed-out rows show their reason inline, and the message log steps aside for the days-pass card.
+- 2026-12-29 [SIM-365] A rogue cultivator is pointed to a better spot to cultivate when one is close.
+- 2026-12-29 [QA-324] Removed an unused sect hall shop menu; the first fight's screenshot has its title.
+- 2026-12-29 [GFX-553] The title scene's cultivator stands whole on the grass and the pavilion sits on its ridge.
+- 2026-12-29 [SIM-385] A cultivator two realms above a wandering beast is no longer told to fight it.
+- 2026-12-29 [SIM-386] Rumours about a sect's own happenings reach only that sect's members, and only at the right stage.
+- 2026-12-29 [SIM-373] The next-steps card no longer says "Court X: 0 more" when no proposal can open.
 - 2026-12-29 [GFX-552] The late-game bag, shop and HUD card were checked with a Nascent Soul character's herbs.
 - 2026-12-29 [WU-840] The village book and the title plaque have the framed border; settings rows sit clear of the frame.
 - 2026-12-29 [C-594] Rumours point to the marsh road's ferryman, lantern seller and recruiter, and to work for loose cultivators.

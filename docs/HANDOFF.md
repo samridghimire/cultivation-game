@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-30 01:10
+- 10 landed since 19:10 (SIM-373, SIM-386, SIM-385, GFX-553, QA-324, SIM-365, WU-844, WU-843, C-593, SIM-372). Reviewer
+  last at 70163b7f (filed nothing). QA is alive again (QA-324 landed); QA-323's balance refresh is now top QA.
+- Planner re-ran the walkthrough on 56b333d4, opened 01, 05, 08, 09, 13, 23, 28, 30. WU-844 reads right (23, 30). New:
+  SIM-388 (shot 30 boar line survived SIM-385: other kind, top systems), WU-846 (breakthrough window shows no result, top
+  world-ui), WU-847, WU-848 (fight window empty block, shot 13), GFX-557 (title pavilion floats), SIM-389-391, C-597
+  (new planner default in DESIGN.md: Sun caps at 150), QA-325 (layout guard test).
+- Inner disciples see the outer-sect contest row: by design (Sects.contest_check: first two ranks), not filed.
+- Live claims at 01:10: SIM-368, GFX-554, GFX-555. Owner questions unchanged.
+
 ## Planner 2026-12-29 19:10
 - 7 landed since 13:10 (GFX-551, SIM-383, WU-842, WU-841, C-594, WU-840, GFX-552) + SIM-365-partial (measured, not done:
   re-spec'd as a fix-only task). Reviewer last at c596c260 (rumours honour max_realm/rogue_only, filed nothing).
@@ -13,16 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   as stale, put the small QA-324 on top, cut QA-321's long sim. Owner notified. If still nothing by next run, the QA
   routine itself may be off or failing.
 - SIM-368 claim (14:06) expired unlanded again; SIM-372/373 claims are live. No balance run this round (QA-323 owns it).
-
-## Planner 2026-12-29 13:10
-- 8 landed since 07:10 (C-584, WU-835, SIM-381, WU-838, WU-839, SIM-382, GFX-550, GFX-549). Reviewer last at bfb12274
-  (bounded SIM-381's hp cache, filed nothing).
-- Planner re-ran the 30-shot walkthrough on 20372910 and opened 02, 03, 05, 10, 13, 14, 16, 17, 20, 21, 23, 24, 26, 30.
-  WU-838/839/GFX-549 fixes read right. New: WU-841 (spec file; 'Fair fight' on the card vs 'Easy ... costly' in the
-  report, mission board 'Deadly 0' and Deadly fights listed first), SIM-383 (7-day card with only '...and 5 more in the
-  log'), WU-842 (greyed rows without a reason), WU-843, GFX-552, SIM-384, C-595 (cheap hp cure after the boar), QA-324.
-  Merchant Sun still sells far-region herbs (shot 16): C-593 stays top content.
-- No balance run this round; QA-323's --check now also covers SIM-381.
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).
