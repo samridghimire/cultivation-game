@@ -4344,10 +4344,37 @@ func _build_shots(gs: Node) -> void:
 	_build_deck_shots(gs)
 	_build_effect_shots(gs)
 	_build_letter_shots(gs)
+	_build_unshot_screens(gs)  # WU-845
 	var menu_source := _find_menu_source()
 	if menu_source != null:
 		var menu: Control = hud.get("_choice_menu")
 		shots.append({"name": "choice_menu", "open": func() -> void: menu.open_for(menu_source), "close": menu.close})
+
+
+## WU-845: the calendar, the load-game screen (two saves), the village book and the main menu, which had no shot.
+func _build_unshot_screens(gs: Node) -> void:
+	_screen("calendar", "open_calendar")
+	var sm: Node = root.get_node("SaveManager")
+	var load_screen: Control = hud.call("_load_screen_node")
+	shots.append({"name": "load_game", "open": func() -> void:
+		sm.call("save_game", "shot_slot_a")
+		sm.call("save_game", "shot_slot_b")
+		load_screen.open(), "close": func() -> void:
+		load_screen.close()
+		sm.call("delete_save", "shot_slot_a")
+		sm.call("delete_save", "shot_slot_b")})
+	var book: Control = hud.get("_village_book")
+	shots.append({"name": "village_book", "open": book.open, "close": book.close})
+	var holder := Node.new()
+	root.add_child(holder)
+	shots.append({"name": "main_menu", "open": func() -> void:
+		# the title shows alone: no world, HUD labels or leftover pause menu behind it
+		world.visible = false
+		hud.visible = false
+		holder.add_child(load("res://src/ui/main_menu.tscn").instantiate()), "close": func() -> void:
+		holder.get_child(0).queue_free()
+		world.visible = true
+		hud.visible = true})
 
 
 ## SIM-188: a real seeded `Combat.resolve` for the screens shot: the first enemy (in file order) the screens
