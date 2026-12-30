@@ -358,7 +358,7 @@ static func check_gift(c: CharacterData, other: CharacterData, favor: int, item_
 	if gift_value(data, item_id) <= 0:
 		return "%s has no use for that." % other.name
 	if favor >= gift_cap(data, birthday_like) and gift_taste(data, other.id, item_id, festivals) >= 0:
-		return "%s politely declines. Gifts alone will not win more of their heart." % other.name
+		return "%s politely declines. Gifts alone will not win more of %s heart." % [other.name, Text.their(other.gender)]
 	return ""
 
 

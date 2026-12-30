@@ -875,7 +875,7 @@ static func is_rival(c: CharacterData, people: Dictionary, flags: Dictionary, np
 ## "Your rival, <where they stand>. " for the Look text (WU-141).
 ## WU-151: `attitude` (Rivals.attitude) adds "; they hold a grudge" etc. when it has words.
 static func rival_look_prefix(c: CharacterData, rival: CharacterData, attitude: String = "") -> String:
-	var feeling := Rivals.attitude_text(attitude)
+	var feeling := Rivals.attitude_text(attitude, rival.gender)
 	return "Your rival, %s%s. " % [Rivals.relation_text(c, rival), "" if feeling == "" else "; " + feeling]
 
 

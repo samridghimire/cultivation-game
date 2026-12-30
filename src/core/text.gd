@@ -59,3 +59,29 @@ static func their(gender: String) -> String:
 		"male":
 			return "his"
 	return "their"
+
+
+## SIM-401: subject pronoun for a named person: "she" (female), "he" (male), "they" (unknown or other).
+static func they(gender: String) -> String:
+	match gender:
+		"female":
+			return "she"
+		"male":
+			return "he"
+	return "they"
+
+
+## SIM-401: object pronoun for a named person: "her", "him" or "them".
+static func them(gender: String) -> String:
+	match gender:
+		"female":
+			return "her"
+		"male":
+			return "him"
+	return "them"
+
+
+## SIM-401: a verb agreeing with `they(gender)`: `plural_form` for "they", `singular_form` for she/he
+## (third("reach", "reaches", g), third("are", "is", g)).
+static func third(plural_form: String, singular_form: String, gender: String) -> String:
+	return plural_form if they(gender) == "they" else singular_form

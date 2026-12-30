@@ -329,7 +329,7 @@ func test_journal_rival_line_shows_attitude() -> void:
 	assert_false(_rival_rows(c, flags, people)[0]["text"].contains(";"))
 	c.grudges["gen_rival"] = 10
 	rows = Guidance.journal(c, data(), flags, 0, "qingshi_village", 1.0, people, [], null, {"gen_rival": 50}).filter(func(e: Dictionary) -> bool: return String(e["text"]).begins_with("Rival: "))
-	assert_true(String(rows[0]["text"]).ends_with("; they hold a grudge)"), rows[0]["text"])
+	assert_true(String(rows[0]["text"]).ends_with("; he holds a grudge)"), rows[0]["text"])
 	assert_true(plain != "")
 
 

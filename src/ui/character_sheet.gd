@@ -711,7 +711,7 @@ static func rival_line(c: CharacterData, data: GameData, people: Dictionary, fav
 	if not r.alive:
 		return "%s has died." % r.name
 	var relation := Rivals.relation_text(c, r)
-	var feeling := Rivals.attitude_text(Rivals.attitude(c, r, int(favor.get(r.id, 0)), data))
+	var feeling := Rivals.attitude_text(Rivals.attitude(c, r, int(favor.get(r.id, 0)), data), r.gender)
 	if feeling != "":
 		relation += "; " + feeling
 	var where := Rivals.where_text(r, data, region_id)  # WU-174: only when the rival is elsewhere

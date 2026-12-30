@@ -94,7 +94,8 @@ func test_rival_look_prefix_adds_the_attitude() -> void:
 	var c := new_character()
 	var rival := new_character()
 	rival.realm_index = c.realm_index + 1
-	assert_eq(NPC_SCRIPT.rival_look_prefix(c, rival, "bitter"), "Your rival, far ahead of you; they hold a grudge. ")
+	rival.gender = "female"
+	assert_eq(NPC_SCRIPT.rival_look_prefix(c, rival, "bitter"), "Your rival, far ahead of you; she holds a grudge. ")
 	assert_eq(NPC_SCRIPT.rival_look_prefix(c, rival, "friendly"), "Your rival, far ahead of you; a friendly rivalry. ")
 	assert_eq(NPC_SCRIPT.rival_look_prefix(c, rival, "proud"), "Your rival, far ahead of you. ")
 

@@ -128,10 +128,10 @@ static func attitudes_of(encounter: Dictionary) -> Array[String]:
 
 
 ## The journal wording of an `attitude`; "" for the default "proud".
-static func attitude_text(attitude: String) -> String:
+static func attitude_text(attitude: String, gender: String = "") -> String:
 	match attitude:
 		"bitter":
-			return "they hold a grudge"
+			return "%s %s a grudge" % [Text.they(gender), Text.third("hold", "holds", gender)]
 		"friendly":
 			return "a friendly rivalry"
 	return ""

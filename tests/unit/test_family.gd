@@ -412,3 +412,36 @@ func test_named_pronouns() -> void:
 	assert_eq(Text.their("male"), "his")
 	assert_eq(Text.their(""), "their")
 	assert_eq(Folk.lend_verb(data(), "xiao_ling").contains("their "), false)
+
+
+## SIM-401: more named-person lines read her/his/their by the NPC's gender.
+func test_named_pronouns_rest() -> void:
+	assert_eq(Text.they("female"), "she")
+	assert_eq(Text.they("male"), "he")
+	assert_eq(Text.they(""), "they")
+	assert_eq(Text.them("female"), "her")
+	assert_eq(Text.them("male"), "him")
+	assert_eq(Text.them(""), "them")
+	assert_eq(Text.third("are", "is", "male"), "is")
+	assert_eq(Text.third("are", "is", ""), "are")
+	var he := _person("male", "player")
+	var f := _person("female", "npc_a")
+	var m := _person("male", "npc_b")
+	var d := data()
+	var item := ""
+	for id: String in d.items:
+		if Family.gift_value(d, id) > 0:
+			item = id
+			break
+	var giver := _person("male", "giver")
+	giver.add_item(item, 3)
+	var gift := Family.check_gift(giver, f, 100, item, d)
+	assert_true(not gift.contains("declines") or gift.contains("her heart"), "gift refusal: " + gift)
+	assert_false(gift.contains(" their "), gift)
+	assert_eq(Rivals.attitude_text("bitter", "female"), "she holds a grudge")
+	assert_eq(Rivals.attitude_text("bitter", "male"), "he holds a grudge")
+	assert_eq(Rivals.attitude_text("bitter"), "they hold a grudge")
+	assert_eq(Mentorship.graduation_line(data(), "nobody", "Lin", "Fist", "female"), "Lin lowers her hands. \"Nothing left I can show you of Fist.\"")
+	he.sect = {}
+	assert_eq(FriendInvite.decline_reason(he, data(), m), "npc_b shakes his head.")
+	assert_eq(FriendInvite.decline_reason(he, data(), f), "npc_a shakes her head.")

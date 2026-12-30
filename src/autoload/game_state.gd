@@ -557,7 +557,7 @@ func _check_rival_surpassed() -> void:
 		world_flags[Rivals.SURPASSED_FLAG] = true
 		Rivals.spur(rival, data)
 		last_surpassed_rival = rival.name
-		EventBus.post("You have surpassed %s. Whatever they once said of you, no one repeats it now." % rival.name, "progress")
+		EventBus.post("You have surpassed %s. Whatever %s once said of you, no one repeats it now." % [rival.name, Text.they(rival.gender)], "progress")
 		check_milestones()
 
 
@@ -2874,7 +2874,7 @@ func send_congratulations(npc_id: String) -> void:
 		return
 	var npc: CharacterData = npcs[npc_id]
 	if Npcs.region_of(npc, data) == current_region:
-		EventBus.post("%s is here: congratulate them in person." % npc.name, "family")
+		EventBus.post("%s is here: congratulate %s in person." % [npc.name, Text.them(npc.gender)], "family")
 		return
 	var gain := FolkNews.congratulate_by_letter(player, data, npc_id, GameClock.total_days)
 	if gain <= 0:
@@ -3226,7 +3226,7 @@ func dual_cultivate(spouse_id: String, days: int, location_density: float = 1.0)
 		return
 	player.last_meditated_day = GameClock.total_days + days
 	npc_favor[spouse_id] = Family.add_spouse_favor(data, int(npc_favor.get(spouse_id, 0)), result["favor"])
-	EventBus.post("You and %s cultivate together for %s. You gather %d qi; they gather %d." % [spouse.name, Calendar.format_duration(days), int(result["qi_gained"]), int(result["spouse_qi"])])
+	EventBus.post("You and %s cultivate together for %s. You gather %d qi; %s %s %d." % [spouse.name, Calendar.format_duration(days), int(result["qi_gained"]), Text.they(spouse.gender), Text.third("gather", "gathers", spouse.gender), int(result["spouse_qi"])])
 	if result["stages_gained"] > 0:
 		EventBus.post("Your cultivation rises to %s!" % Cultivation.realm_label(player, data), "progress")
 	if result["spouse_stages"] > 0:
@@ -3683,7 +3683,7 @@ func _graduate(npc_id: String, tech_id: String) -> String:
 	world_flags[flag] = true
 	npc_favor[npc_id] = mini(100, int(npc_favor.get(npc_id, 0)) + int(Mentorship.teacher_bout_terms(data)["graduation_favor"]))
 	var tech_name: String = (data.techniques[tech_id] as TechniqueDef).name
-	return "Word reaches %s that you have mastered %s. %s" % [npc.name, tech_name, Mentorship.graduation_line(data, npc_id, npc.name, tech_name)]
+	return "Word reaches %s that you have mastered %s. %s" % [npc.name, tech_name, Mentorship.graduation_line(data, npc_id, npc.name, tech_name, npc.gender)]
 
 
 ## TEACH-004: remember who taught each style learned from a villager just now (`known_before` = styles known before).
@@ -3867,7 +3867,7 @@ func treat_npc(npc_id: String) -> void:
 	var injury_name := Injuries.injury_name(data, result["injury"])
 	var outcome := "it is fully healed" if result["healed"] else "%s left" % Calendar.format_duration(patient.injuries[result["injury"]])
 	var owed := Karma.on_kindness(player, data, npc_id, "treat_npc")
-	var debt := ", they owe you" if owed > 0 else ""
+	var debt := ", %s %s you" % [Text.they(patient.gender), Text.third("owe", "owes", patient.gender)] if owed > 0 else ""
 	var gains: Array[String] = []  # QA-316: no "+0 favor" / "alignment +0" in the line
 	if treated != 0:
 		gains.append("%+d favor" % treated)
@@ -5729,13 +5729,19 @@ func letter_request(npc_id: String) -> Dictionary:
 	return Letters.open_request(player, npc_id, GameClock.total_days)
 
 
+## SIM-401: the gender of NPC `npc_id` ("" when unknown).
+func _gender_of(npc_id: String) -> String:
+	var n: CharacterData = npcs.get(npc_id)
+	return n.gender if n != null else ""
+
+
 func check_letter_request(npc_id: String) -> String:
 	var npc: CharacterData = npcs.get(npc_id)
 	if npc == null or not npc.alive:
 		return "They are gone."
 	var npc_region := Npcs.region_of(npc, data)
 	if npc_region != current_region:
-		return "They are in %s; give it to them in person." % String(data.regions.get(npc_region, {}).get("name", npc_region))
+		return "%s %s in %s; give it to %s in person." % [Text.they(npc.gender).capitalize(), Text.third("are", "is", npc.gender), String(data.regions.get(npc_region, {}).get("name", npc_region)), Text.them(npc.gender)]
 	return Letters.check_answer(player, data, npc_id, GameClock.total_days)
 
 
@@ -5756,7 +5762,7 @@ func answer_letter_request(npc_id: String) -> void:
 	if Folk.is_folk_source(String(req.get("source", "letter"))):
 		EventBus.post("You give %s %d %s. (%s)" % [npcs[npc_id].name, int(req["count"]), Items.item_plural(data, String(req["item"]), int(req["count"])), ", ".join(notes)], "progress")
 	else:
-		EventBus.post("You give %s the %s they asked for. (%s)" % [npcs[npc_id].name, item_name, ", ".join(notes)], "progress")
+		EventBus.post("You give %s the %s %s asked for. (%s)" % [npcs[npc_id].name, item_name, Text.they(npcs[npc_id].gender), ", ".join(notes)], "progress")
 	EventBus.player_changed.emit()
 
 
@@ -6223,7 +6229,7 @@ func _on_days_advanced(days: int) -> void:
 			var asker: CharacterData = npcs[String(event["npc_id"])]
 			var wanted := FriendAid.open_ask(player, data, asker, world_flags, GameClock.total_days)
 			if wanted != "":
-				EventBus.post("%s stands at the gate of %s and needs a %s. Give it to them within %d days." % [asker.name, String(event.get("realm", "a new realm")), String(data.items.get(wanted, {}).get("name", wanted)), int(FriendAid.rules(data).get("expire_days", 60))], "info")
+				EventBus.post("%s stands at the gate of %s and needs a %s. Give it to %s within %d days." % [asker.name, String(event.get("realm", "a new realm")), String(data.items.get(wanted, {}).get("name", wanted)), Text.them(asker.gender), int(FriendAid.rules(data).get("expire_days", 60))], "info")
 			continue
 		var party := _celebration_for(event)
 		if party["kind"] != "":
@@ -6343,7 +6349,7 @@ func _on_days_advanced(days: int) -> void:
 	for i in months:
 		var asked := Folk.monthly_request(player, npcs, data, rng, current_region, npc_favor, GameClock.total_days, world_flags)
 		if not asked.is_empty():
-			EventBus.post(String(asked["text"]) + " (Give it to them in person within %d days.)" % int(Folk.request_rules(data).get("days", 20)), "info")
+			EventBus.post(String(asked["text"]) + " (Give it to %s in person within %d days.)" % [Text.them(_gender_of(String(asked.get("npc_id", "")))), int(Folk.request_rules(data).get("days", 20))], "info")
 		var small_id := FolkNews.roll_small_news(player, data, npc_favor, npcs, rng, GameClock.total_days)  # FOLK-062
 		if small_id != "":
 			EventBus.post("%s has news. Visit or write to congratulate %s." % [npcs[small_id].name, npcs[small_id].name], "info", "", false, small_id)

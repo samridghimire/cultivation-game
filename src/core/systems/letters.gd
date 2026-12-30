@@ -343,7 +343,7 @@ static func request_lines(c: CharacterData, data: GameData, npcs: Dictionary, to
 			continue
 		var region: Dictionary = data.regions.get(Npcs.region_of(npc, data), {})
 		if Folk.is_folk_source(String(req.get("source", "letter"))):
-			out.append("%s asked you for %d %s (%d days left; they are in %s)." % [npc.name, int(req["count"]), Items.item_plural(data, String(req["item"]), int(req["count"])), int(req["until"]) - today, String(region.get("name", "their home"))])
+			out.append("%s asked you for %d %s (%d days left; %s %s in %s)." % [npc.name, int(req["count"]), Items.item_plural(data, String(req["item"]), int(req["count"])), int(req["until"]) - today, Text.they(npc.gender), Text.third("are", "is", npc.gender), String(region.get("name", "their home"))])
 			continue
 		out.append("%s asked for %d %s in a letter (%d days left; give it in person in %s)." % [npc.name, int(req["count"]), _item_name(data, String(req["item"])), int(req["until"]) - today, String(region.get("name", "their home"))])
 	return out

@@ -27,14 +27,14 @@ static func offered(player: CharacterData, data: GameData, flags: Dictionary, np
 static func decline_reason(player: CharacterData, data: GameData, npc: CharacterData) -> String:
 	var sect_id := String(player.sect.get("id", ""))
 	if not data.sects.has(sect_id):
-		return "%s shakes their head." % npc.name
+		return "%s shakes %s head." % [npc.name, Text.their(npc.gender)]
 	var sect: SectDef = data.sects[sect_id]
 	if npc.realm_index < data.realm_index_of(sect.min_realm):
 		return "%s sighs. \"The %s wants more cultivation than I have yet. Ask me again when I am stronger.\"" % [npc.name, sect.name]
 	if npc.alignment < sect.min_alignment:
 		return "%s looks away. \"The %s would never take someone with my past, %s.\"" % [npc.name, sect.name, player.name]
 	if npc.alignment > sect.max_alignment:
-		return "%s shakes their head. \"The %s is not for a heart as soft as mine, %s.\"" % [npc.name, sect.name, player.name]
+		return "%s shakes %s head. \"The %s is not for a heart as soft as mine, %s.\"" % [npc.name, Text.their(npc.gender), sect.name, player.name]
 	return ""
 
 
@@ -64,7 +64,7 @@ static func waiting_reason(player: CharacterData, data: GameData, flags: Diction
 		var line := "%s would join the %s once you are rank %d" % [npc.name, sect.name, need]
 		return line if line.length() <= 72 else "%s would join once you are rank %d" % [npc.name, need]
 	if npc.realm_index < data.realm_index_of(sect.min_realm):
-		return "%s would join once they reach %s" % [npc.name, data.realms[data.realm_index_of(sect.min_realm)].name]
+		return "%s would join once %s %s %s" % [npc.name, Text.they(npc.gender), Text.third("reach", "reaches", npc.gender), data.realms[data.realm_index_of(sect.min_realm)].name]
 	return ""
 
 

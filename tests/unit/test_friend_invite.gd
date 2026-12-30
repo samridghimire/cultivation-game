@@ -276,7 +276,7 @@ func test_waiting_reason_rank_realm_and_empty() -> void:
 	assert_eq(FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 30), "", "below the Friend tier")
 	gs.player.sect["rank"] = 1
 	npc.realm_index = 0
-	assert_true(FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 60).contains("once they reach"))
+	assert_true(FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 60).contains(" reach"))
 	npc.realm_index = 1
 	gs.world_flags[FriendInvite.flag_key("xiao_ling")] = true
 	assert_eq(FriendInvite.waiting_reason(gs.player, gs.data, gs.world_flags, npc, 60), "")

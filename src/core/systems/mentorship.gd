@@ -28,11 +28,11 @@ static func graduation_flag(npc_id: String, tech_id: String) -> String:
 
 
 ## The teacher's farewell for a mastered style: the npc's own `graduation_line` or a generic one.
-static func graduation_line(data: GameData, npc_id: String, npc_name: String, tech_name: String) -> String:
+static func graduation_line(data: GameData, npc_id: String, npc_name: String, tech_name: String, gender: String = "") -> String:
 	var own := String(data.npcs.get(npc_id, {}).get("graduation_line", ""))
 	if own != "":
 		return own
-	return "%s lowers their hands. \"Nothing left I can show you of %s.\"" % [npc_name, tech_name]
+	return "%s lowers %s hands. \"Nothing left I can show you of %s.\"" % [npc_name, Text.their(gender), tech_name]
 
 
 ## The first technique id `c` knows, has not mastered, and villager `npc_id` teaches (a non-method style), else "".
@@ -225,7 +225,7 @@ static func check_pointers(c: CharacterData, npc: CharacterData, favor: int, dat
 	if npc.age_years() < int(data.family.get("adult_age", 16)):
 		return "%s is too young to teach anyone." % npc.name
 	if not is_senior(c, npc):
-		return "%s is no stronger than you; there is nothing to learn from them yet." % npc.name
+		return "%s is no stronger than you; there is nothing to learn from %s yet." % [npc.name, Text.them(npc.gender)]
 	var min_favor := _min_favor(c, npc, rules)
 	if favor < min_favor:
 		return "%s does not know you well enough (favor %d/%d). Chats and gifts raise it.%s" % [npc.name, favor, min_favor, _taste_note(data, flags, npc)]
@@ -234,7 +234,8 @@ static func check_pointers(c: CharacterData, npc: CharacterData, favor: int, dat
 		return "%s already pointed out your flaws recently (%d days)." % [npc.name, left]
 	if pointer_technique(c, npc, data) == "":
 		var hint := Guidance.first_combat_hint(c, data, region_id)
-		return "You have no technique they could correct yet. " + hint if hint != "" else "You have no technique they could correct yet; find a technique manual first."
+		var they := Text.they(npc.gender)
+		return "You have no technique %s could correct yet. " % they + hint if hint != "" else "You have no technique %s could correct yet; find a technique manual first." % they
 	return ""
 
 
@@ -298,7 +299,7 @@ static func check_spar(c: CharacterData, npc: CharacterData, favor: int, data: G
 		if npc.realm_index < 1:
 			return "%s does not cultivate." % npc.name
 		if absi(npc.realm_index - c.realm_index) > int(rules.get("max_realm_gap", 1)):
-			return "%s would not cross hands with someone so far from their own realm." % npc.name
+			return "%s would not cross hands with someone so far from %s own realm." % [npc.name, Text.their(npc.gender)]
 	if npc.id == c.rival:
 		# RIVAL-012: a rival answers any challenge, unless they are too bitter for a bout.
 		if Rivals.attitude(c, npc, favor, data) == "bitter":

@@ -12623,7 +12623,7 @@ static func _rival_entry(out: Array[Dictionary], c: CharacterData, data: GameDat
 		tone = "warning"
 	elif rival.realm_index < c.realm_index or rival.stage < c.stage:
 		tone = "normal"
-	var feeling := Rivals.attitude_text(Rivals.attitude(c, rival, int(favor.get(rival.id, 0)), data))
+	var feeling := Rivals.attitude_text(Rivals.attitude(c, rival, int(favor.get(rival.id, 0)), data), rival.gender)
 	var relation := Rivals.relation_text(c, rival)
 	if feeling != "":
 		relation += "; " + feeling
