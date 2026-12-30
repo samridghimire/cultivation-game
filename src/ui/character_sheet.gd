@@ -96,15 +96,6 @@ func _init() -> void:
 	_equip_row = HBoxContainer.new()
 	_equip_row.add_theme_constant_override("separation", 8)
 	box.add_child(_equip_row)
-	var tactic_row := HBoxContainer.new()
-	tactic_row.add_theme_constant_override("separation", 12)
-	box.add_child(tactic_row)
-	_tactic_button = UIStyle.button("Tactic: Steady", _cycle_tactic)
-	_tactic_button.name = "TacticButton"
-	tactic_row.add_child(_tactic_button)
-	_tactic_blurb = UIStyle.label("", 14, UIStyle.HINT)
-	_tactic_blurb.name = "TacticBlurb"
-	tactic_row.add_child(_tactic_blurb)
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 8)
 	box.add_child(spacer)
@@ -114,6 +105,12 @@ func _init() -> void:
 	box.add_child(_action_row)
 	_recharge = UIStyle.button("Recharge artifact", func(): GameState.recharge_artifact())
 	_action_row.add_child(_recharge)
+	_tactic_button = UIStyle.button("Tactic: Steady", _cycle_tactic)
+	_tactic_button.name = "TacticButton"
+	_action_row.add_child(_tactic_button)
+	_tactic_blurb = UIStyle.label("", 14, UIStyle.HINT)
+	_tactic_blurb.name = "TacticBlurb"
+	_action_row.add_child(_tactic_blurb)
 	_train_children = UIStyle.button("Train children", func(): EventBus.child_training_requested.emit())
 	_action_row.add_child(_train_children)
 	_family_button = UIStyle.button("Family tree", func(): EventBus.family_requested.emit())

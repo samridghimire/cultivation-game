@@ -182,7 +182,7 @@ func close() -> void:
 func choice_buttons() -> Array[Button]:
 	var out: Array[Button] = []
 	for child in _choices.get_children():
-		if child is Button:
+		if child is Button and child.name != "TacticRow":  # WU-855: the tactic row is not a choice
 			out.append(child)
 	return out
 
