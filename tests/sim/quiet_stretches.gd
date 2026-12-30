@@ -121,6 +121,7 @@ func _run() -> void:
 	FirstHour.sect_report = true
 	FirstHour.follow_card = not args.has("--no-friend-lines")  # SIM-374: the hints player acts on the card's friend lines (congratulate, spar, lend)
 	FirstHour.friend_extras = not args.has("--no-friend-lines")
+	FirstHour.mission_first = not args.has("--no-mission-first")  # SIM-389: opt out to measure the before
 	FirstHour.stay_rogue = args.has("--stay-rogue")  # SIM-360: the hints player never joins a sect
 	FirstHour.trial_log = args.has("--trial-log")  # SIM-030: print each sect trial attempt
 	for policy in ["default", "curious", "hints"]:

@@ -252,6 +252,7 @@ static var weekly_extras := false
 static var friend_extras := false
 ## SIM-057: a player who reads the card also attends the year-end gathering, delves a fair secret realm floor and crafts once.
 static var follow_card := false
+static var mission_first := false  # SIM-389: the hints player works a card mission line before the friend passes
 ## SIM-130: stones a gearless rogue saves before the sim stops taking headman errands for them.
 const GEAR_SAVING_STONES := 30
 static var hints_log := {"acted": {}, "idle_weeks": 0, "weeks": 0, "unmatched": {}}
@@ -2936,6 +2937,12 @@ static func _hints_month(gs: Node, c: CharacterData, done: Dictionary, today: in
 					if acted != "":
 						acted_line = goal_line
 					break
+		# SIM-389: a disciple whose card says 'Goal: Finish a sect mission' or 'Mission: <name>' works it before visiting friends (SIM-373's
+		# trace: weeks of 'Sit with <NPC>' while the mission stayed on the card). A Deadly or unrated fight is skipped so the sim cannot loop.
+		if acted == "" and hints_policy and mission_first and c.alive and not c.is_rogue() and c.injuries.is_empty():
+			acted = _act_on_mission_line(gs, c, done, day)
+			if acted != "":
+				acted_line = "(card) " + acted
 		if acted == "" and follow_card and c.alive:
 			acted = _follow_friend_line(gs, c, done, day)  # SIM-058
 			if acted != "":
@@ -3856,6 +3863,40 @@ static var hidden_errands: Array[String] = []
 ## `_refresh`: the goal line, the hunt line, the season one-left line near the village, then the first 2 hints.
 static func visible_lines(gs: Node, c: CharacterData, day: int) -> PackedStringArray:
 	return Guidance.visible_next_steps(c, gs.data, gs.clan, gs.hint_density(), gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, gs.season_tasks(), 2, gs.world_events)
+
+
+## SIM-389: takes the sect mission the card's first mission line names (a 'Mission: <name>' line, or the goal's 'Finish a sect mission'
+## by Guidance.best_mission). Walks to the sect hall first; skips a Deadly or unrated fight. Returns "mission" or "".
+static func _act_on_mission_line(gs: Node, c: CharacterData, done: Dictionary, day: int) -> String:
+	var card: Array[String] = _next_steps(gs, c, day)
+	for ranked_line: String in Guidance.hints(c, gs.data, gs.hint_density(), 5, gs.npcs, gs.world_flags, gs.current_region, day, gs.npc_favor, false, gs.world_events):
+		card.append(ranked_line)
+	var pick := ""
+	for line: String in card:
+		if line.begins_with("Goal: Finish a sect mission"):
+			pick = Guidance.best_mission(c, gs.data, gs.world_flags)
+			break
+		if line.begins_with("Mission: ") or line.begins_with("Sect mission: "):
+			var want := line.trim_prefix("Sect mission: ").trim_prefix("Mission: ")
+			var at := want.find(" (+")
+			if at > 0:
+				want = want.substr(0, at)
+			for id: String in Sects.available_missions(c, gs.data, gs.world_flags):
+				var mname := String(gs.data.sect_missions[id]["name"])
+				if mname == want or mname.begins_with(want):
+					pick = id
+			break
+	if pick == "":
+		return ""
+	if String(gs.data.sect_missions[pick].get("enemy", "")) != "" and Sects.mission_danger(c, gs.data, pick) in ["Deadly", ""]:
+		return ""
+	var home := Sects.home_region(gs.data, String(c.sect["id"]))
+	if home != "" and gs.current_region != home:
+		_walk_to(gs, c, home)
+	if not c.alive or Sects.check_mission(c, gs.data, pick, gs.world_flags, gs.current_region) != "":
+		return ""
+	_take_one_mission(gs, c, done, {}, [] as Array[Dictionary], pick, day)
+	return "mission"
 
 
 ## SIM-010: what the HUD's Next steps card lists (see visible_lines), with the sect rank/duty/contest lines first.
