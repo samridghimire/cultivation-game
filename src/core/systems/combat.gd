@@ -68,7 +68,57 @@ static func stats(c: CharacterData, data: GameData) -> Dictionary:
 		var mult := Buffs.multiplier(c, key)
 		if mult != 1.0:
 			s[key] = maxi(1, roundi(s[key] * mult))
+	var tm := tactic_mults(c, data)  # SIM-396: the standing tactic, after every other bonus
+	for key in ["attack", "defense", "speed"]:
+		var tmult := float(tm.get(key, 1.0))
+		if tmult != 1.0:
+			s[key] = maxi(1 if key != "defense" else 0, roundi(s[key] * tmult))
 	return s
+
+
+## SIM-396: the character's tactic as {attack, defense, speed} multipliers (steady when the id is unknown).
+static func tactic_mults(c: CharacterData, data: GameData) -> Dictionary:
+	var t: Dictionary = data.combat_tactics.get(c.combat_tactic, data.combat_tactics.get("steady", {}))
+	return {"attack": float(t.get("attack", 1.0)), "defense": float(t.get("defense", 1.0)), "speed": float(t.get("speed", 1.0))}
+
+
+## SIM-396: win_chance with `tactic` set on the character for the rating; the tactic is restored afterwards.
+static func win_chance_with(c: CharacterData, data: GameData, enemy: Dictionary, tactic: String, samples: int = RATING_SAMPLES) -> float:
+	var old := c.combat_tactic
+	c.combat_tactic = tactic
+	var chance := win_chance(c, data, enemy, samples)
+	c.combat_tactic = old
+	return chance
+
+
+## SIM-396: the tactic with the best win chance against `enemy`. Ties go to steady, then guard. A quick pass first;
+## the full sample count only when two tactics are within 0.05.
+static func best_tactic(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+	var order: Array = []
+	for tid in ["steady", "guard", "press"]:
+		if data.combat_tactics.has(tid):
+			order.append(tid)
+	for tid in data.combat_tactics:
+		if not order.has(tid):
+			order.append(tid)
+	var chances := {}
+	for tid in order:
+		chances[tid] = win_chance_with(c, data, enemy, tid, QUICK_SAMPLES)
+	if _top_two_close(chances):
+		for tid in order:
+			chances[tid] = win_chance_with(c, data, enemy, tid, RATING_SAMPLES)
+	var best: String = order[0]
+	for tid in order:
+		if float(chances[tid]) > float(chances[best]) + 0.0001:
+			best = tid
+	return best
+
+
+static func _top_two_close(chances: Dictionary) -> bool:
+	var vals: Array = chances.values()
+	vals.sort()
+	vals.reverse()
+	return vals.size() >= 2 and float(vals[0]) - float(vals[1]) < 0.05
 
 
 ## Combat stats of an enemy definition. The flat hp/attack/defense/speed in
@@ -196,7 +246,8 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 	p["attack"] = maxi(1, roundi(p["attack"] * player_form))
 	e["attack"] = maxi(1, roundi(e["attack"] * enemy_form))
 	if not quiet:
-		lines.append("You face %s. (You: %d hp, %d atk. Foe: %d hp, %d atk.)" % [foe, player_hp, p["attack"], enemy_hp, e["attack"]])
+		var phrase := String(data.combat_tactics.get(c.combat_tactic, {}).get("log_phrase", ""))
+		lines.append("You face %s%s. (You: %d hp, %d atk. Foe: %d hp, %d atk.)" % [foe, (", " + phrase) if phrase != "" else "", player_hp, p["attack"], enemy_hp, e["attack"]])
 	if player_form - enemy_form >= data.combat_form_spread and data.combat_form_spread > 0.0:
 		if not quiet:
 			lines.append("Your qi flows smoothly today; %s seems off balance." % foe)

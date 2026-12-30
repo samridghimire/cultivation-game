@@ -101,6 +101,8 @@ var enemy_realm_training: Array = []
 ## Each side's attack in a fight is multiplied by a random form in
 ## [1 - spread, 1 + spread], so close fights are not foregone conclusions.
 var combat_form_spread := 0.0
+## SIM-396: fight tactics from enemies.json (id -> {name, attack, defense, speed, blurb, log_phrase}); steady is always there.
+var combat_tactics: Dictionary = {"steady": {"name": "Steady", "attack": 1.0, "defense": 1.0, "speed": 1.0, "blurb": "", "log_phrase": ""}}
 ## NPCFOE-001 (enemies.json person_foes): generated/named people fight stronger.
 var person_foe_power_mult := 1.0
 var person_foe_stage_floor := 0
@@ -392,6 +394,8 @@ func _load(dir: String) -> void:
 	enemy_technique_level = int(foes.get("enemy_technique_level", enemy_technique_level))
 	enemy_realm_training = foes.get("realm_training", [])
 	combat_form_spread = float(foes.get("form_spread", combat_form_spread))
+	if foes.has("tactics"):
+		combat_tactics = foes["tactics"]
 	var person_foes: Dictionary = foes.get("person_foes", {})
 	person_foe_power_mult = float(person_foes.get("power_mult", 1.0))
 	person_foe_stage_floor = int(person_foes.get("stage_floor", 0))
@@ -1149,6 +1153,22 @@ func _validate_world() -> void:
 func _validate_combat() -> void:
 	if combat_form_spread < 0.0 or combat_form_spread >= 1.0:
 		load_errors.append("enemies.json form_spread must be in [0, 1)")
+	if not combat_tactics.has("steady"):
+		load_errors.append("enemies.json tactics must include steady")
+	for tid in combat_tactics:
+		var t: Dictionary = combat_tactics[tid]
+		if String(t.get("name", "")).is_empty():
+			load_errors.append("enemies.json tactic '%s' needs a name" % tid)
+		for key in ["attack", "defense", "speed"]:
+			var v := float(t.get(key, 1.0))
+			if v < 0.5 or v > 2.0:
+				load_errors.append("enemies.json tactic '%s' %s must be in [0.5, 2.0]" % [tid, key])
+			if tid == "steady" and v != 1.0:
+				load_errors.append("enemies.json tactic steady must keep %s at 1.0" % key)
+		if String(t.get("blurb", "")).length() > 60:
+			load_errors.append("enemies.json tactic '%s' blurb is over 60 chars" % tid)
+		if String(t.get("log_phrase", "")).length() > 30:
+			load_errors.append("enemies.json tactic '%s' log_phrase is over 30 chars" % tid)
 	if person_foe_power_mult < 1.0 or person_foe_power_mult > 2.0:
 		load_errors.append("enemies.json person_foes power_mult must be in [1.0, 2.0]")
 	if person_foe_stage_floor < -3 or person_foe_stage_floor > 0:

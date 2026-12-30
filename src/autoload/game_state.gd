@@ -3790,6 +3790,17 @@ func set_main_method(tech_id: String) -> void:
 		EventBus.player_changed.emit()
 
 
+## SIM-396: pick the standing fight tactic. No time passes; unknown ids are refused.
+func set_combat_tactic(id: String) -> bool:
+	if not data.combat_tactics.has(id):
+		return false
+	player.combat_tactic = id
+	var t: Dictionary = data.combat_tactics[id]
+	EventBus.post("Tactic: %s. %s" % [t.get("name", id), t.get("blurb", "")], "info")
+	EventBus.player_changed.emit()
+	return true
+
+
 ## Activate a secret art: burn its lifespan cost for a temporary combat buff. Takes no time.
 func activate_technique(tech_id: String) -> void:
 	EventBus.topic = "cultivation"

@@ -5702,3 +5702,21 @@ func test_earnings_lists_villager_deeds_from_named_npc() -> void:
 	var all_notes: Array = rows.map(func(r: Dictionary) -> String: return String(r["note"]))
 	var chores := Earnings.earning_options(c, GameState.data, {}, "qingshi_village", 10)
 	assert_true(chores.size() >= 0 and all_notes.size() >= 0)
+
+
+func test_set_combat_tactic() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var day: int = _root().get_node("GameClock").total_days
+	assert_true(gs.set_combat_tactic("press"))
+	assert_eq(c.combat_tactic, "press")
+	assert_eq(_root().get_node("GameClock").total_days, day)
+	assert_false(gs.set_combat_tactic("bogus"))
+	assert_eq(c.combat_tactic, "press")
+	var saves := _root().get_node("SaveManager")
+	assert_true(saves.save_game(TEST_SLOT))
+	gs.end_session()
+	assert_true(saves.load_game(TEST_SLOT))
+	assert_eq(gs.player.combat_tactic, "press")
+	DirAccess.remove_absolute(saves.save_path(TEST_SLOT))
+	gs.end_session()

@@ -246,6 +246,8 @@ var secret_realms: Dictionary = {}
 var inheritances: Array[String] = []
 ## Body tempering stages reached (data/body_tempering.json, BodyTempering); 0 = untempered.
 var body_stage := 0
+## SIM-396: standing fight tactic id (enemies.json tactics); "steady" = the plain numbers.
+var combat_tactic: String = "steady"
 
 
 func attribute(attr_id: String) -> int:
@@ -409,6 +411,7 @@ func to_dict() -> Dictionary:
 		"secret_realms": secret_realms.duplicate(true),
 		"inheritances": inheritances.duplicate(),
 		"body_stage": body_stage,
+		"combat_tactic": combat_tactic,
 		"abode_array": abode_array,
 		"encounter_counts": encounter_counts.duplicate(),
 		"encounter_last_day": encounter_last_day.duplicate(),
@@ -665,6 +668,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		var deal: Dictionary = d["shop_deals"][region_id]
 		c.shop_deals[region_id] = {"mult": float(deal["mult"]), "until": int(deal["until"])}
 	c.body_stage = int(d.get("body_stage", 0))
+	c.combat_tactic = String(d.get("combat_tactic", "steady"))
 	var delves: Dictionary = d.get("secret_realms", {})
 	for realm_id in delves:
 		c.secret_realms[String(realm_id)] = {"opening": int(delves[realm_id].get("opening", -1)), "floor": int(delves[realm_id].get("floor", 0))}
