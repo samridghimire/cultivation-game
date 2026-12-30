@@ -241,3 +241,16 @@ func test_technique_strike_never_collapsed() -> void:
 	assert_true(bool(plan[7]["keep"]))
 	assert_true(bool(plan[9]["keep"]))
 	assert_false(bool(plan[3]["keep"]))
+
+
+## WU-852: the short log works on a real Combat.resolve log (not just a hand-made fixture).
+func test_real_boar_fight_short_log() -> void:
+	var c := new_character()
+	var res := Combat.resolve(c, data(), data().enemies["wild_boar"], seeded_rng(3))
+	var lines: PackedStringArray = res["log"]
+	var r := _report(false)
+	r.show_fight("Wild Boar", true, lines, "", PackedStringArray(), res["trace"], int(res["player_max_hp"]), int(res["enemy_max_hp"]))
+	assert_true(_row_count(r) < lines.size(), "shown %d of %d" % [_row_count(r), lines.size()])
+	assert_true(_text(r).contains("exchanges"), "run summary")
+	assert_true(r._blows_button.visible, "Full log button")
+	_done(r)

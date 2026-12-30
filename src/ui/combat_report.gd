@@ -311,15 +311,15 @@ func _grow_log(lines: int) -> void:
 
 
 ## WU-851: a line worth keeping in the short log: anything but a plain exchange
-## ("You strike for 7. (Foe: 26 hp)" / "Foe charges you for 9. (You: 31 hp)"), i.e. technique and
-## element strikes, solid/crushing/glancing blows, crits, dodges, barriers, talismans, allies.
+## ("You strike for 7. (Foe: 26 hp)" / "Foe charges you for 9. (You: 31 hp)"; WU-852: also with a blow word,
+## "You strike: a solid blow for 7."), i.e. technique and element strikes, crits, dodges, barriers, talismans, allies.
 static func is_plain_exchange(line: String) -> bool:
 	if not (line.contains(" for ") and line.contains(" hp)")):
 		return false
-	for marker in [" with ", "critically", "blow", "evade", "barrier", "burn", "hurl", "owes you", "heal", "injur"]:
+	for marker in [" with ", "critically", "evade", "barrier", "burn", "hurl", "owes you", "heal", "injur"]:
 		if line.contains(marker):
 			return false
-	return line.begins_with("You strike for ") or line.contains("(You: ")
+	return line.begins_with("You strike") or line.contains("(You: ")
 
 
 ## Per line: {keep, pre}. The opening, the closing, the last two lines and every special line are kept; a run of
