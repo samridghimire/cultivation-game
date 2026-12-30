@@ -94,3 +94,64 @@ func test_chore_card_and_days_pass_card_keep_off_the_log() -> void:
 				assert_false(c.get_global_rect().intersects(log_panel.get_global_rect()), "card %s overlaps the log %s" % [c.get_global_rect(), log_panel.get_global_rect()])
 	skip.call("close")
 	_done(hud)
+
+
+## QA-326: the fight window at full log (a long fight, spoils, advice, rating), both the grown playback state and the finished one.
+func test_fight_window_full_log() -> void:
+	var hud := await _build()
+	var report: Control = hud.get("_combat_report")
+	var lines := PackedStringArray()
+	var trace: Array = []
+	for i in 40:
+		lines.append("Round %d: you strike the Gray Boar for %d damage; it gores you for %d." % [i + 1, 3 + i, 2 + i])
+		trace.append([100 - i, 120 - i])
+	var spoils := PackedStringArray(["Boar Tusk x2", "Boar Hide", "Spirit Grass x3"])
+	report.call("show_fight", "Gray Boar", true, lines, "Rest and eat before the next fight.", spoils, trace, 100, 120, false, "Fair fight", "", [])
+	await _check("fight window (playing, grown)", report)
+	report.call("skip")
+	await _check("fight window (finished)", report)
+	report.call("show_fight", "Gray Boar", false, lines, "Rest and eat before the next fight.", spoils)
+	await _check("fight window (defeat, no bars)", report)
+	report.call("skip")
+	report.visible = false
+	_done(hud)
+
+
+## QA-326: the sect hall menu for a member (overview, mission board, lecture, outing, ...).
+func test_sect_hall_menu_for_a_member() -> void:
+	var hud := await _build()
+	var gs: Node = _tree().root.get_node("GameState")
+	gs.player.sect = {"id": "azure_cloud_sect", "rank": 1, "contribution": 40}
+	var hall: Interactable = load("res://src/world/interactables/sect_hall.gd").new()
+	hall.sect = "azure_cloud_sect"
+	hall.display_name = "Azure Cloud Hall"
+	_tree().root.add_child(hall)
+	var menu: Control = hud.get("_choice_menu")
+	menu.call("open_for", hall)
+	await _check("sect hall menu", menu)
+	menu.call("close")
+	hall.queue_free()
+	_done(hud)
+
+
+## QA-326: a friend's menu with every row, the courtship and proposal rows greyed.
+func test_friend_menu_with_marriage_rows_greyed() -> void:
+	var hud := await _build()
+	var gs: Node = _tree().root.get_node("GameState")
+	gs.player.gender = "male"
+	gs.npc_favor["xiao_ling"] = int(gs.data.family["courtship"]["min_favor"])
+	var npc: Node = load("res://src/world/interactables/npc.gd").new()
+	npc.npc_id = "xiao_ling"
+	npc.display_name = "Xiao Ling"
+	_tree().root.add_child(npc)
+	var greyed := 0
+	for o: Dictionary in npc.get_options():
+		if (String(o["label"]).begins_with("Court ") or String(o["label"]).begins_with("Propose ")) and bool(o.get("disabled", false)):
+			greyed += 1
+	assert_gt(greyed, 0, "the staged friend shows greyed marriage rows")
+	var menu: Control = hud.get("_choice_menu")
+	menu.call("open_for", npc)
+	await _check("friend menu", menu)
+	menu.call("close")
+	npc.queue_free()
+	_done(hud)
