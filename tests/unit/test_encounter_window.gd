@@ -175,3 +175,24 @@ func test_five_choices_fit_720_high() -> void:
 	window.free()
 	gs.data.encounters.erase("test_window_five")
 	_cleanup(gs)
+
+
+## WU-855: the encounter's fight choice gets a tactic row that cycles in place and re-rates.
+func test_tactic_row_cycles_and_rerates() -> void:
+	var enc := {"id": "test_window_fight", "tags": ["test_window_tag"], "weight": 1, "kind": "neutral", "days": 1, "text": "A fox.",
+		"choices": [{"label": "Drive it off", "enemy": "mist_fox"}, {"label": "Leave"}]}
+	var gs := _start(enc)
+	var win := EncounterWindow.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(win)
+	win.open()
+	var row := win._choices.get_node_or_null("TacticRow") as Button
+	assert_true(row != null, "tactic row above the fight choice")
+	assert_true(row.text.begins_with("Tactic: Steady (odds "), row.text)
+	assert_eq(win._choices.get_child(0), row)
+	row.pressed.emit()
+	assert_eq(gs.player.combat_tactic, "press")
+	var row2 := win._choices.get_node_or_null("TacticRow") as Button
+	assert_true(row2.text.begins_with("Tactic: Press (odds "), row2.text)
+	gs.data.encounters.erase("test_window_fight")
+	win.free()
+	gs.end_session()

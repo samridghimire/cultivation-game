@@ -82,6 +82,20 @@ static func tactic_mults(c: CharacterData, data: GameData) -> Dictionary:
 	return {"attack": float(t.get("attack", 1.0)), "defense": float(t.get("defense", 1.0)), "speed": float(t.get("speed", 1.0))}
 
 
+## WU-855: the tactic after `id` in the data order (steady, press, guard), wrapping; steady for an unknown id.
+static func next_tactic(data: GameData, id: String) -> String:
+	var ids: Array = data.combat_tactics.keys()
+	var i := ids.find(id)
+	return String(ids[(i + 1) % ids.size()]) if i >= 0 else "steady"
+
+
+## WU-855: " (Press)" for a non-steady tactic of `c`, else "" (for odds lines).
+static func tactic_suffix(c: CharacterData, data: GameData) -> String:
+	if c.combat_tactic == "steady" or not data.combat_tactics.has(c.combat_tactic):
+		return ""
+	return " (%s)" % String(data.combat_tactics[c.combat_tactic].get("name", c.combat_tactic))
+
+
 ## SIM-396: win_chance with `tactic` set on the character for the rating; the tactic is restored afterwards.
 static func win_chance_with(c: CharacterData, data: GameData, enemy: Dictionary, tactic: String, samples: int = RATING_SAMPLES) -> float:
 	var old := c.combat_tactic

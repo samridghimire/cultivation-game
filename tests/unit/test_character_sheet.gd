@@ -358,3 +358,24 @@ func test_item_note_plurals() -> void:
 	assert_true(", ".join(two).contains("+2 Qi Gathering Pills"), ", ".join(two))
 	var one := Effects.apply(c, gs.data, {"items": {"qi_gathering_pill": 1}}, {})
 	assert_true(", ".join(one).contains("+1 Qi Gathering Pill") and not ", ".join(one).contains("Pills"), ", ".join(one))
+
+
+## WU-855: the Combat section's tactic button cycles steady -> press -> guard -> steady and persists.
+func test_sheet_tactic_button_cycles() -> void:
+	var gs := _game_state()
+	var c := CharacterFactory.create("Han Wen", gs.data, seeded_rng(77), "male")
+	gs.start_session(c)
+	var sheet := CharacterSheet.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(sheet)
+	sheet.open()
+	assert_eq(sheet._tactic_button.text, "Tactic: Steady")
+	sheet._tactic_button.pressed.emit()
+	assert_eq(c.combat_tactic, "press")
+	assert_eq(sheet._tactic_button.text, "Tactic: Press")
+	assert_true(sheet._tactic_blurb.text != "", "blurb shown")
+	sheet._tactic_button.pressed.emit()
+	assert_eq(c.combat_tactic, "guard")
+	sheet._tactic_button.pressed.emit()
+	assert_eq(c.combat_tactic, "steady")
+	assert_eq(Combat.next_tactic(gs.data, "nonsense"), "steady")
+	sheet.free()

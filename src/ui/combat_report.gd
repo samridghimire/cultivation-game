@@ -113,7 +113,7 @@ func _init() -> void:
 static func rating_line(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
 	if bool(enemy.get("friendly", false)):
 		return ""
-	return "Your odds before the fight: %s." % UIStyle.odds_text(c, data, enemy, bool(enemy.get("lethal", false)))
+	return "Your odds before the fight%s: %s." % [Combat.tactic_suffix(c, data), UIStyle.odds_text(c, data, enemy, bool(enemy.get("lethal", false)))]
 
 
 ## "Xiao Ling fights at your side" for the report header ("" when nobody came).

@@ -127,7 +127,11 @@ func open() -> void:
 	_footer.visible = has_tags(choices)
 	_footer.text = tags_footer(InputConfig.current_label("toggle_help"))
 	var any_enabled := false
+	var row_done := false
 	for choice in choices:
+		if not row_done and bool(choice.get("fight", false)) and not bool(choice.get("disabled", false)) and float(choice.get("chance", -1.0)) >= 0.0 and not bool(choice.get("roll", false)):
+			_choices.add_child(_tactic_row(float(choice["chance"])))
+			row_done = true
 		var label := choice_label(choice) + fight_suffix(choice)
 		if choice.get("fight", false):
 			label = Warnings.append_to(GameState.player, label)
@@ -142,6 +146,29 @@ func open() -> void:
 		_choices.add_child(leave)
 	visible = true
 	_focus_first.call_deferred()
+
+
+## WU-855: the row above the first fight choice: 'Tactic: Press (odds 72 in 100) ◂▸'. Accept or left/right cycles it;
+## the choices are rebuilt (re-rated for the new tactic) and focus stays on the row.
+func _tactic_row(chance: float) -> Button:
+	var t: Dictionary = GameState.data.combat_tactics.get(GameState.player.combat_tactic, {})
+	var b := UIStyle.button("Tactic: %s (odds %d in 100) ◂▸" % [String(t.get("name", GameState.player.combat_tactic)), roundi(chance * 100.0)], _cycle_tactic)
+	b.name = "TacticRow"
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.tooltip_text = String(t.get("blurb", ""))
+	b.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev.is_action_pressed("ui_left") or ev.is_action_pressed("ui_right"):
+			b.accept_event()
+			_cycle_tactic())
+	return b
+
+
+func _cycle_tactic() -> void:
+	GameState.set_combat_tactic(Combat.next_tactic(GameState.data, GameState.player.combat_tactic))
+	open()
+	var row := _choices.get_node_or_null("TacticRow") as Button
+	if row != null:
+		row.grab_focus.call_deferred()
 
 
 func close() -> void:

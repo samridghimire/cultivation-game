@@ -50,6 +50,8 @@ var _gear_box: VBoxContainer
 var _attr_label: Label
 var _gear_stats: Label
 var _train_children: Button
+var _tactic_button: Button
+var _tactic_blurb: Label
 var _family_button: Button
 ## Beast whose Release button awaits its confirming second press (FH-015).
 var _release_confirm := ""
@@ -94,6 +96,15 @@ func _init() -> void:
 	_equip_row = HBoxContainer.new()
 	_equip_row.add_theme_constant_override("separation", 8)
 	box.add_child(_equip_row)
+	var tactic_row := HBoxContainer.new()
+	tactic_row.add_theme_constant_override("separation", 12)
+	box.add_child(tactic_row)
+	_tactic_button = UIStyle.button("Tactic: Steady", _cycle_tactic)
+	_tactic_button.name = "TacticButton"
+	tactic_row.add_child(_tactic_button)
+	_tactic_blurb = UIStyle.label("", 14, UIStyle.HINT)
+	_tactic_blurb.name = "TacticBlurb"
+	tactic_row.add_child(_tactic_blurb)
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 8)
 	box.add_child(spacer)
@@ -458,6 +469,7 @@ func _rebuild() -> void:
 		for line in Beasts.describe(p, data):
 			t += "  %s\n" % line
 	_rebuild_equip_row()
+	_refresh_tactic()
 	_train_children.visible = not ChildTrainingScreen.living_children(p, GameState.npcs).is_empty()
 	_family_button.visible = not (p.parents.is_empty() and p.spouses.is_empty() and p.children.is_empty())
 	if Injuries.has_any(p):
@@ -813,6 +825,20 @@ static func bloodline_bonus_text(data: GameData, bloodline_id: String) -> String
 
 
 ## "Feed <beast>" and Release buttons for spirit beast companions.
+## WU-855: the Combat section's tactic button shows the standing tactic and its blurb.
+func _refresh_tactic() -> void:
+	var t: Dictionary = GameState.data.combat_tactics.get(GameState.player.combat_tactic, {})
+	_tactic_button.text = "Tactic: %s" % String(t.get("name", GameState.player.combat_tactic))
+	_tactic_blurb.text = String(t.get("blurb", ""))
+
+
+func _cycle_tactic() -> void:
+	GameState.set_combat_tactic(Combat.next_tactic(GameState.data, GameState.player.combat_tactic))
+	_refresh_tactic()
+	if is_inside_tree() and not _tactic_button.has_focus():
+		_tactic_button.grab_focus()
+
+
 func _rebuild_equip_row() -> void:
 	for child in _equip_row.get_children():
 		_equip_row.remove_child(child)
