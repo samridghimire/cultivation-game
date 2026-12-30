@@ -173,13 +173,13 @@ func test_sect_and_min_stage() -> void:
 func test_blood_lotus_rumours_data() -> void:
 	var d := GameData.load_from_dir()
 	assert_eq(d.load_errors.size(), 0)
-	for id in ["tell_bloodlotus_leech_pool", "tell_bloodlotus_cell_whisper", "tell_bloodlotus_shared_hunt"]:
+	for id in ["tell_bloodlotus_first_leech_pool", "tell_bloodlotus_first_cell_whisper", "tell_bloodlotus_first_shared_hunt"]:
 		assert_eq(String(d.rumors[id]["sect"]), "blood_lotus_sect")
 	var c := _qi()
 	c.sect = {"id": "azure_cloud_sect"}
-	assert_false("tell_bloodlotus_leech_pool" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))
+	assert_false("tell_bloodlotus_first_leech_pool" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))
 	c.sect = {"id": "blood_lotus_sect"}
-	assert_true("tell_bloodlotus_leech_pool" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))
+	assert_true("tell_bloodlotus_first_leech_pool" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))
 	assert_false("tell_marsh_loose_bounty_tip" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))
 
 
@@ -204,6 +204,18 @@ func test_unknown_season_rejected() -> void:
 	d.rumors["bad"] = {"id": "bad", "text": "x", "season": "Monsoon"}
 	d._validate_rumors()
 	assert_true(", ".join(d.load_errors).contains("Monsoon"))
+
+
+func test_blood_lotus_rumours_match_encounters() -> void:
+	var d := GameData.load_from_dir()
+	for id in ["leech_pool", "cell_whisper", "shared_hunt"]:
+		var enc: Dictionary = d.encounters.get("bloodlotus_first_" + id, {})
+		assert_false(enc.is_empty(), id)
+		var r: Dictionary = d.rumors["tell_bloodlotus_first_" + id]
+		assert_eq(String(r["blocked_by_flag"]), String(enc["blocked_by_flag"]), "flag " + id)
+		assert_eq(String(r["max_realm"]), String(enc["max_realm"]), "realm " + id)
+		assert_eq(String(r["sect"]), String(enc["sect"]), "sect " + id)
+		assert_eq(r["region"], (enc["regions"] as Array)[0], "region " + id)
 
 
 func test_tell_rumor_seasons_match_encounter() -> void:
