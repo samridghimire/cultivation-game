@@ -11529,6 +11529,7 @@ static func _fair_fights_uncached(c: CharacterData, data: GameData, flags: Dicti
 	_goal_way_fight(found, c, data, flags, today, region_id, rated < FAIR_FIGHT_MAX_RATED)
 	var kept := _keep_trial(found, FAIR_FIGHTS_MAX)
 	_add_even_prep(kept, c, data, region_id, today, flags)
+	_add_tactic_clause(kept, c, data)
 	return kept
 
 
@@ -12283,6 +12284,28 @@ static func _rate_fight(found: Array[Dictionary], c: CharacterData, data: GameDa
 	found.append({"text": fight_text({"chance": chance, "hp_left": hp_left, "kind": kind, "enemy": String(enemy.get("name", ""))}, label), "chance": chance, "hp_left": hp_left, "kind": kind, "enemy": String(enemy.get("name", "")), "stones": stones, "short": short, "days": days, "walkup": kind == "roamer" and days == 0, "enemy_id": String(enemy.get("id", "")), "worth": spoils_worth(data, enemy), "label": label, "phrase": phrase})
 
 
+## SIM-397: the first fight line rated below Easy (EASY_FIGHT_CHANCE) and not Deadly (0.15) whose best tactic beats
+## the player's by TACTIC_HINT_GAIN gets "tactic": "(Guard: 84 in 100)", appended to its text. Once per card;
+## best_tactic runs for that one line only.
+const TACTIC_HINT_GAIN := 0.1
+
+static func _add_tactic_clause(entries: Array[Dictionary], c: CharacterData, data: GameData) -> void:
+	for e: Dictionary in entries:
+		var chance := float(e.get("chance", 0.0))
+		var foe: Dictionary = data.enemies.get(String(e.get("enemy_id", "")), {})
+		if foe.is_empty() or chance < 0.15 or chance >= EASY_FIGHT_CHANCE:
+			continue
+		var best := Combat.best_tactic(c, data, foe)
+		if best != c.combat_tactic:
+			var now := Combat.win_chance_with(c, data, foe, c.combat_tactic)
+			var then := Combat.win_chance_with(c, data, foe, best)
+			if then - now >= TACTIC_HINT_GAIN:
+				var clause := "(%s: %d in 100)" % [String(data.combat_tactics.get(best, {}).get("name", best)), roundi(then * 100.0)]
+				e["tactic"] = clause
+				e["text"] = "%s %s" % [e["text"], clause]
+		return
+
+
 ## GUIDE-276: an Even fight (FAIR_FIGHT_MIN_CHANCE <= chance < EASY_FIGHT_CHANCE) gets "prep", one short clause
 ## naming the quickest way to tip it ("eat Boar Meat Stew first"), appended to its journal text; Easy fights and
 ## fights with no step stay plain. The HUD appends "prep" to its short line (`with_worth`).
@@ -12426,7 +12449,10 @@ static func with_worth(short_line: String, entry: Dictionary) -> String:
 		var full := "%s · %s" % [short_line, worth]
 		line = full if full.length() <= 60 else short_line
 	var prep := String(entry.get("prep", ""))
-	return "%s, %s" % [line, prep] if prep != "" and short_line.begins_with("Fair fight") else line
+	if prep != "" and short_line.begins_with("Fair fight"):
+		line = "%s, %s" % [line, prep]
+	var tactic := String(entry.get("tactic", ""))
+	return "%s %s" % [line, tactic] if tactic != "" and short_line.begins_with("Fair fight") else line
 
 
 ## Spirit stones in a reward/effects dict's `items`, 0 when none.

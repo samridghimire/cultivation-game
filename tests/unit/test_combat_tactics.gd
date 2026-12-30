@@ -96,3 +96,38 @@ func test_tactics_block_without_steady_is_a_load_error() -> void:
 	d.combat_tactics = saved
 	d.load_errors.resize(errors_before)
 	assert_gt(added, 0)
+
+
+## SIM-397: the card's fight line names a better tactic, once, only on a rated (not Easy, not Deadly) line.
+func _tactic_entry(c: CharacterData, foe: Dictionary) -> Array[Dictionary]:
+	data().enemies[foe["id"]] = foe
+	var chance := Combat.win_chance(c, data(), foe)
+	var entries: Array[Dictionary] = [{"text": "Fair fight: %s" % foe["name"], "chance": chance, "enemy_id": foe["id"]}]
+	Guidance._add_tactic_clause(entries, c, data())
+	data().enemies.erase(foe["id"])
+	return entries
+
+
+func test_hint_names_press_for_a_glass_foe() -> void:
+	var c := _qr3()
+	var foe := {"id": "t_glass2", "name": "Glass Foe", "realm": "mortal", "stage": 2, "hp": 120, "attack": 45, "defense": 15}
+	var e := _tactic_entry(c, foe)
+	assert_true(String(e[0].get("tactic", "")).begins_with("(Press: "), "got %s" % [e[0]])
+	assert_true(String(e[0]["text"]).ends_with(String(e[0]["tactic"])))
+
+
+func test_hint_names_guard_for_a_heavy_hitter() -> void:
+	var c := _qr3()
+	var foe := {"id": "t_heavy2", "name": "Heavy Foe", "realm": "mortal", "stage": 2, "hp": 240, "attack": 35, "defense": -30}
+	var e := _tactic_entry(c, foe)
+	assert_true(String(e[0].get("tactic", "")).begins_with("(Guard: "), "got %s" % [e[0]])
+
+
+func test_hint_absent_on_an_easy_fight() -> void:
+	var c := _qr3()
+	c.realm_index = 2
+	var boar: Dictionary = data().enemies["wild_boar"]
+	var entries: Array[Dictionary] = [{"text": "Easy fight: boar", "chance": 0.97, "enemy_id": "wild_boar"}]
+	Guidance._add_tactic_clause(entries, c, data())
+	assert_false(entries[0].has("tactic"))
+	assert_true(not boar.is_empty())
