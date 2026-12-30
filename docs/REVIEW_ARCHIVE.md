@@ -4251,3 +4251,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     water). SIM-376 misses its acceptance by a hair (d90 earned 79 vs 80, new days 16 vs 17); WU-831's follow-ups (first_night
     card still says "Talk to Elder Mo" after meeting him; bag sale-price wording) are for the planner. Renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-28 (reviewer, 4th run): reviewed 8e4fc0b5..854ed375 (C-591, WU-832, GFX-543, WU-833, SIM-378, GFX-542, WU-834;
+  [PLAN]/[REVIEW] skipped). Main green at 854ed375, 6423 passed. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (GFX-542's ui_card_frame reuses the listed Theme Wood nine_path_panel_2); no SAVE_VERSION change.
+  - Checked: C-591's three marsh happenings set their met_ flags in every choice; paper_lantern/beast_blood exist and the
+    recruiter's `requires.max_alignment` is a handled key. SIM-378's past_elder_mo uses the existing MET_FLAG; the
+    realm-whole cut only acts on "…" cuts. WU-833 validates `scene` against Dialogue.SCENES (test keeps it equal to
+    LOOK_BACKDROPS). GFX-542's card_style caches the repainted texture but returns a fresh StyleBox per call, so the HUD
+    status card's 8 px margin override stays local. WU-834 keeps exactly one money line; "each" only for stacks.
+    GFX-543 falls back to white for an elementless/unknown technique.
+  - Notes (not filed): WU-833's night strip draws 14 stars over the dream whose text says "a sky with no stars" (the
+    spec asked for stars; a starless option for the dream node, or a text tweak, is the planner's call). WU-832 always
+    shows a perk row ("your standing in the sect rises") where the old line was hidden for a perk-less rank. GFX-543
+    and WU-832/833 left their renders as follow-ups. Renders not re-viewed by me.
+  - Filed: nothing.
+

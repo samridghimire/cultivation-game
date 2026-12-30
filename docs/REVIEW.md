@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 70163b7f
+Last reviewed commit: d0aad61a
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-28 (reviewer, 4th run): reviewed 8e4fc0b5..854ed375 (C-591, WU-832, GFX-543, WU-833, SIM-378, GFX-542, WU-834;
-  [PLAN]/[REVIEW] skipped). Main green at 854ed375, 6423 passed. No BACKLOG/CHANGELOG edits by workers; no new binary
-  assets (GFX-542's ui_card_frame reuses the listed Theme Wood nine_path_panel_2); no SAVE_VERSION change.
-  - Checked: C-591's three marsh happenings set their met_ flags in every choice; paper_lantern/beast_blood exist and the
-    recruiter's `requires.max_alignment` is a handled key. SIM-378's past_elder_mo uses the existing MET_FLAG; the
-    realm-whole cut only acts on "…" cuts. WU-833 validates `scene` against Dialogue.SCENES (test keeps it equal to
-    LOOK_BACKDROPS). GFX-542's card_style caches the repainted texture but returns a fresh StyleBox per call, so the HUD
-    status card's 8 px margin override stays local. WU-834 keeps exactly one money line; "each" only for stacks.
-    GFX-543 falls back to white for an elementless/unknown technique.
-  - Notes (not filed): WU-833's night strip draws 14 stars over the dream whose text says "a sky with no stars" (the
-    spec asked for stars; a starless option for the dream node, or a text tweak, is the planner's call). WU-832 always
-    shows a perk row ("your standing in the sect rises") where the old line was hidden for a perk-less rank. GFX-543
-    and WU-832/833 left their renders as follow-ups. Renders not re-viewed by me.
-  - Filed: nothing.
-
 - 2026-12-29 (reviewer): reviewed 854ed375..2e6cc7d1 (SIM-370, SIM-374, C-592, GFX-544, GFX-545, SIM-380, SIM-379,
   GFX-547, WU-836; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new binary assets
   (GFX-545 uses already-listed Ninja Adventure item icons); no SAVE_VERSION change.
@@ -81,4 +66,21 @@ Last reviewed commit: 70163b7f
     baseline already drifts in untouched sections, so the planner should schedule a refresh). The Blood Lotus rumours have
     no min_realm (the encounters need Qi Refining; a sect member is at least that in practice). The title motes still rise
     from figure_top() (the code figure's head) in sprite mode; the render looked right. Renders not re-viewed by me.
+  - Filed: nothing.
+- 2026-12-30 (reviewer): reviewed 70163b7f..d0aad61a (QA-324, SIM-365, WU-844, WU-843, C-593, SIM-372, GFX-554, SIM-389,
+  GFX-555, WU-847, SIM-388, WU-846; [PLAN]/[REVIEW] skipped). Main green; 6470 passed after my fix. No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (GFX-554's pad glyphs and WU-843's IconHeart are files of the listed CC0 Ninja
+  Adventure pack); no SAVE_VERSION change.
+  - Checked: WU-846's Esc/B during the FX skips and stays on the outcome, Continue closes; a death closes the window via
+    _close_screens before the outcome shows, a refusal/tribulation still closes at once. WU-844's log hide is re-evaluated
+    in _update_modal on time-skip open/close. GFX-554's hint_label connects controls_changed only while in the tree.
+    SIM-388 keeps an accepted "Your hunt". SIM-372 only fires for a profession with no recipe in the data.
+  - Fixed: WU-843's reward_icon marked any favour line containing "lose" as a loss, so "grows closer" / "a close friend"
+    rows got the dimmed heart; now a whole-word lose/lost (plus "(-" and "less of you"); test added.
+  - Notes (not filed): after WU-846 the player reads the result in the window, presses Continue, then the HUD still opens
+    the realm card (success) or the GFX-260 failed-gate card with the same qi-lost/injury lines: a double result card;
+    whether to drop the failed-gate card when the window showed it is the planner's call. GFX-554 draws pad glyphs at 2x
+    (about 32x30) inside a 28 px key bar; overflow unverified. Most renders (WU-846 07b/07c, WU-843/847 hearts, GFX-555,
+    GFX-554) were left unopened by their workers and not re-viewed by me. SIM-389 missed its 3-of-5 target (seed traces in
+    its Follow-ups); SIM-365/389 change sim actions with no balance --check yet (QA-323 owns it).
   - Filed: nothing.

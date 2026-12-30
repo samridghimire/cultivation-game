@@ -401,6 +401,10 @@ func test_favour_rows_get_a_heart() -> void:
 	var s := TimeSkip.deed_summary(base, "Mend the roof", "Hu bows.", PackedStringArray(["Widow Hu thinks better of you (+3 favor).", "Old Ma cools (-2 favor)."]), data)
 	assert_eq(Array(s["icons"]), ["", "ui_heart", "ui_heart_lost"])
 	assert_true(Sprites.texture("ui_heart") != null)
+	# REVIEW: "closer"/"close friend" contain "lose" but are gains; a whole-word "lose" is a loss.
+	assert_eq(TimeSkip.reward_icon("Wen grows closer (+5 favor).", data), "ui_heart")
+	assert_eq(TimeSkip.reward_icon("A close friend now: Wen (favor 60).", data), "ui_heart")
+	assert_eq(TimeSkip.reward_icon("You lose Wen's favor.", data), "ui_heart_lost")
 	var overlay := TimeSkipOverlay.new()
 	_root().add_child(overlay)
 	overlay.show_skip(s)
