@@ -191,3 +191,26 @@ func test_season_trend() -> void:
 	assert_eq(Items.season_trend(d, "spirit_herb", "Spring"), -1)
 	assert_eq(Items.season_trend(d, "spirit_herb", ""), 0)
 	assert_eq(Items.season_trend(d, "iron_essence", "winter"), 0)
+
+
+## C-597: Merchant Sun is a village store (nothing above 150 stones); the dear pills are sold at the Village Apothecary,
+## and the Foundation Establishment pill is sold within 6 route days of Qingshi.
+func test_merchant_sun_sells_nothing_dear_and_the_foundation_pill_is_near() -> void:
+	var d := data()
+	var sun := {}
+	for p: Dictionary in d.regions["qingshi_village"]["places"]:
+		if p.get("display_name", "") == "Merchant Sun":
+			sun = p
+	assert_eq(int(sun.get("max_price", 0)), 150)
+	for id in Items.shop_stock(d, int(sun["max_price"]), sun.get("stock_tags", [])):
+		assert_true(int(d.items[id]["price"]) <= 150, "%s is dear for Sun" % id)
+	var c := new_character()
+	var found := false
+	for rid: String in d.regions:
+		var days := 0 if rid == "qingshi_village" else Guidance.route_days(c, d, "qingshi_village", rid, true)
+		if days < 0 or days > 6:
+			continue
+		for p: Dictionary in d.regions[rid]["places"]:
+			if p.get("type", "") == "merchant" and Items.merchant_sells(d, d.items["foundation_establishment_pill"], p.get("stock_tags", []), int(p.get("max_price", 0))):
+				found = true
+	assert_true(found, "no shop within 6 days sells the Foundation Establishment pill")

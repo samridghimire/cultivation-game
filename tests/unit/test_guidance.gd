@@ -2211,7 +2211,7 @@ func test_core_road_cannot_afford() -> void:
 	assert_true(_has(goals, "Reach Core Formation:"))
 	var odds := roundi(Cultivation.breakthrough_chance(c, data()) * 100)
 	assert_true(_has(goals, "breakthrough (%d percent)." % odds))
-	assert_true(_has(goals, "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village)."))
+	assert_true(_has(goals, "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Village Apothecary (Qingshi Village)."))
 	assert_eq(Guidance.pill_buy_line(c, data(), "qingshi_village"), "")
 
 
@@ -2223,7 +2223,7 @@ func test_foundation_middle_fight_goal_met_still_has_acts() -> void:
 	var flags := {Guidance.beat_realm_flag("foundation_establishment"): true}
 	var goals := Guidance.goals(c, data(), flags, null, 1.0, "qingshi_village", 100)
 	assert_true(_has(goals, "Reach Core Formation: about "))
-	assert_true(_has(goals, "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 40. Sold at Merchant Sun (Qingshi Village)."))
+	assert_true(_has(goals, "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 40. Sold at Village Apothecary (Qingshi Village)."))
 	assert_true(Guidance.hud_goal_text(c, data(), flags, "qingshi_village", 100) != "", "the Goal row is never empty")
 
 
@@ -2239,21 +2239,21 @@ func test_core_road_saving_line_names_months_of_work() -> void:
 	var months := ceili(2980.0 / ((per_day + (board if board > 0.5 else 0.0)) * 30.0))
 	var part := " plus the bounty board (about %d a day)" % roundi(board) if board > 0.5 else ""
 	var expect := " At the best pay here (%s, %.1f stones a day)%s that is about %d months of work." % [String(rows[0]["place"]), per_day, part, months]
-	assert_eq(Guidance.pill_saving_goal(c, data(), "qingshi_village", {}, 0), "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village)." + expect)
-	assert_eq(Guidance.pill_saving_goal(c, data()), "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Merchant Sun (Qingshi Village).", "no region, no clause")
+	assert_eq(Guidance.pill_saving_goal(c, data(), "qingshi_village", {}, 0), "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Village Apothecary (Qingshi Village)." + expect)
+	assert_eq(Guidance.pill_saving_goal(c, data()), "Save for a Core Forming Pill (+25 percent): 3000 stones, you have 20. Sold at Village Apothecary (Qingshi Village).", "no region, no clause")
 	assert_false(Guidance.pill_saving_goal(c, data(), "qingshi_village").contains("months"), "no world day, no clause")
 	c.bounty_cooldowns["roadside_rogue_bounty"] = 100  # REVIEW: cooldowns are world days, so a hunt on cooldown at day 0 is left out
 	var cooled := Earnings.bounty_cooldown_rate(c, data(), "qingshi_village", 0)
 	assert_true(cooled <= board, "a hunt on cooldown does not add to the board")
 	var rich := _foundation_late(3200)
-	assert_eq(Guidance.pill_saving_goal(rich, data(), "qingshi_village"), "Save for a Core Forming Pill (+25 percent): 3000 stones, you can afford it now. Sold at Merchant Sun (Qingshi Village).")
+	assert_eq(Guidance.pill_saving_goal(rich, data(), "qingshi_village"), "Save for a Core Forming Pill (+25 percent): 3000 stones, you can afford it now. Sold at Village Apothecary (Qingshi Village).")
 
 
 func test_core_road_can_buy() -> void:
 	var c := _foundation_late(3200)
-	assert_eq(Guidance.pill_buy_line(c, data(), "qingshi_village"), "Buy a Core Forming Pill at Merchant Sun (3000 stones): +25 percent to break through.")
-	assert_eq(Guidance.pill_buy_line(c, data(), "misty_forest"), "Buy Core Forming Pill at Merchant Sun in Qingshi Village (3 days, 3000 stones).")
-	assert_eq(Guidance.pill_saving_goal(c, data(), "qingshi_village"), "Save for a Core Forming Pill (+25 percent): 3000 stones, you can afford it now. Sold at Merchant Sun (Qingshi Village).")
+	assert_eq(Guidance.pill_buy_line(c, data(), "qingshi_village"), "Buy Core Forming Pill at Village Apothecary (3000 stones): +25 percent.")
+	assert_eq(Guidance.pill_buy_line(c, data(), "misty_forest"), "Buy Core Forming Pill at Village Apothecary in Qingshi Village (3 days, 3000 stones).")
+	assert_eq(Guidance.pill_saving_goal(c, data(), "qingshi_village"), "Save for a Core Forming Pill (+25 percent): 3000 stones, you can afford it now. Sold at Village Apothecary (Qingshi Village).")
 
 
 func test_core_road_pill_held() -> void:
@@ -9201,7 +9201,7 @@ func test_pill_buy_line_in_top_three() -> void:
 	var d := data()
 	var c := _qr(7, 400)
 	var line := Guidance.pill_buy_line(c, d, "qingshi_village")
-	assert_true(line.begins_with("Buy Foundation Establishment Pill at Merchant Sun"), line)
+	assert_true(line.begins_with("Buy Foundation Establishment Pill at Village Apothecary"), line)
 	assert_true(line.contains("(300 stones)"), line)
 	var card := Guidance.hints(c, d, 1.0, 12, {}, {}, "qingshi_village", 100)
 	assert_true(card.slice(0, 3).has(line), str(card.slice(0, 3)))
