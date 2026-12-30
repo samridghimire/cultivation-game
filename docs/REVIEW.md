@@ -3,23 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: c64c5d11
+Last reviewed commit: 27e3c9c2
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-29 (reviewer, 2nd run): reviewed 2e6cc7d1..bfb12274 (SIM-367, GFX-548, WU-837 were in the last [PLAN]; new:
-  WU-835, C-584, SIM-381, WU-838, WU-839; [PLAN]/[REVIEW] skipped). Main green, 6442 passed. No BACKLOG/CHANGELOG edits
-  by workers; no new binary assets; no SAVE_VERSION change.
-  - Checked: C-584's 11 ridge tell_ rumours: every blocked_by_flag is the encounter's own once-flag and the realm gates
-    match. SIM-381's expected_hp_left shares win_chance's key, so a rated fight costs no extra sims; all three rating
-    paths store hp. WU-839 hides other-sect Join rows for members only; the treasury row opens MissionBoard.open("shop").
-    WU-835's hold_at is a test/screenshot hook only; blow() resets the hold.
-  - Fixed: SIM-381's _hp_cache was only cleared in _store_rating, so a run of bounded-rating misses (_remember_miss
-    clears _chance_cache) let it grow past CHANCE_CACHE_MAX; _remember_miss clears it too.
-  - Notes (not filed): SIM-381 did not run tools/balance.sh (its Follow-up; the hints sim reads 'Easy fight' lines, so
-    the planner should schedule a --check). The encounter window's fight choices use odds_wording without the cost
-    clause (only odds_text gets it). SectHall.shop_options() is now unused by get_options(). The C-584 rumours for
-    seasonal happenings are not season-gated (same as the older forest tell_ rumours). Renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-29 (reviewer, 3rd run): reviewed bfb12274..c596c260 (SIM-382, GFX-550, GFX-549, GFX-551, SIM-383, WU-842,
   WU-841, C-594; [PLAN]/[REVIEW] skipped). Main green, 6454 passed after the fix. No BACKLOG/CHANGELOG edits by workers; no new binary
   assets (GFX-550 remaps existing pack sprites); no SAVE_VERSION change.
@@ -82,3 +68,17 @@ Last reviewed commit: c64c5d11
     did before (worker follow-up). "Apothecary Hu" shares the surname with Widow Hu and Porters' Foreman Hu in Qingshi
     (cosmetic). WU-845's main_menu shot shows a grey strip at the bottom (worker follow-up). Renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-30 (reviewer, 3rd run): reviewed c64c5d11..27e3c9c2 (GFX-559, SIM-387, WU-851 were in the last [PLAN]; new:
+  GFX-558, SIM-396, WU-852, WU-853, SIM-390, C-600; [PLAN]/[REVIEW] skipped). Main green, 6504 passed. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change (combat_tactic loads as steady by default).
+  - Checked: SIM-396's tactic multiplies Combat.stats last, so rating_key (built from stats) splits the win-chance cache
+    by tactic with no new key part; steady is validated at 1.0, so default fights and the baseline do not move;
+    win_chance_with restores the tactic. WU-851/852's short plan always keeps the opening and last three lines, so
+    every collapsed run ends in a kept line that carries its summary; "Full log" resets _short. GFX-558's chip glyph is
+    rebuilt on every _refresh_key_hints (target change, device switch). GFX-559 keeps far-hidden plates in the
+    declutter layout; exits always show. C-600's rename leaves no "Apothecary Hu" in data/src/tests; Cui is a
+    names.json surname. WU-853 is a harness + test change only.
+  - Notes (not filed): SIM-387's rogue_bounty_hint runs win_chance per posting until one rates (cached). SIM-390/SIM-387 changed card lines without a
+    balance --check (their Follow-ups; the planner should schedule one). best_tactic has no caller yet (WU-855).
+    Renders (GFX-558/559 shots, WU-851/852/853 walkthrough 12-14) not re-viewed by me.
+  - Fixed: nothing. Filed: nothing.

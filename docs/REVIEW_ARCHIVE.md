@@ -4283,3 +4283,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
   - Notes (not filed): SIM-370 skipped its 10-seed before/after (QA-322 owns it); no balance --check this round.
     Renders (GFX-544/545/547, WU-836) not re-viewed by me.
   - Filed: nothing.
+- 2026-12-29 (reviewer, 2nd run): reviewed 2e6cc7d1..bfb12274 (SIM-367, GFX-548, WU-837 were in the last [PLAN]; new:
+  WU-835, C-584, SIM-381, WU-838, WU-839; [PLAN]/[REVIEW] skipped). Main green, 6442 passed. No BACKLOG/CHANGELOG edits
+  by workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: C-584's 11 ridge tell_ rumours: every blocked_by_flag is the encounter's own once-flag and the realm gates
+    match. SIM-381's expected_hp_left shares win_chance's key, so a rated fight costs no extra sims; all three rating
+    paths store hp. WU-839 hides other-sect Join rows for members only; the treasury row opens MissionBoard.open("shop").
+    WU-835's hold_at is a test/screenshot hook only; blow() resets the hold.
+  - Fixed: SIM-381's _hp_cache was only cleared in _store_rating, so a run of bounded-rating misses (_remember_miss
+    clears _chance_cache) let it grow past CHANCE_CACHE_MAX; _remember_miss clears it too.
+  - Notes (not filed): SIM-381 did not run tools/balance.sh (its Follow-up; the hints sim reads 'Easy fight' lines, so
+    the planner should schedule a --check). The encounter window's fight choices use odds_wording without the cost
+    clause (only odds_text gets it). SectHall.shop_options() is now unused by get_options(). The C-584 rumours for
+    seasonal happenings are not season-gated (same as the older forest tell_ rumours). Renders not re-viewed by me.
+  - Filed: nothing.
