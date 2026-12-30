@@ -204,7 +204,7 @@ func test_board_shows_colored_danger_for_fight_missions() -> void:
 			assert_false(String(b.get_meta("label")).contains("["), String(b.get_meta("label")))
 			continue
 		fights += 1
-		var text := _without_pay(String(b.get_meta("label"))).get_slice(" · fair at ", 0).get_slice(", costly: ", 0).trim_suffix("]") + "]"  # SIM-381: an Easy row may carry a cost clause; SIM-197: Deadly rows may end with " · fair at <Stage>"; WU-751: and the pay
+		var text := _without_pay(String(b.get_meta("label"))).get_slice(" · fair at ", 0).get_slice(", close: ", 0).trim_suffix("]") + "]"  # SIM-381: an Easy row may carry a cost clause; SIM-197: Deadly rows may end with " · fair at <Stage>"; WU-751: and the pay
 		var lbl := String(b.get_meta("label"))
 		var word_ok := lbl.contains("[%s, " % ("Easy" if danger == "Weak" else danger)) or lbl.contains("[Fair, ")  # WU-841: costly Easy reads Fair
 		assert_true(word_ok and (text.ends_with(" in 100]") or text.ends_with(" in 100, to the death]")), lbl)

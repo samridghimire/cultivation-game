@@ -1443,6 +1443,8 @@ static func fair_fight_line(entries: Array, font: Font = null, font_size: int = 
 		return ""
 	var best: Dictionary = entries[0]
 	var enemy := String(best.get("enemy", ""))
+	if String(best.get("kind", "")) == "trial" and String(best.get("text", "")).begins_with("Sect trial for "):
+		return String(best["text"])  # SIM-395: a promotion trial reads as one, never "Easy fight"
 	var prefix := Guidance.fair_fight_prefix(best)
 	if enemy == "" or not best.has("chance"):
 		return "%s: %s" % [prefix, String(best.get("text", ""))]

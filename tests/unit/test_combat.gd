@@ -618,7 +618,7 @@ func test_expected_hp_left_and_cost_clause() -> void:
 	assert_true(left < 1.0)
 	var clause := Combat.odds_cost_clause(c, data(), boar)
 	if left < Combat.COSTLY_HP_LEFT:
-		assert_true(clause.begins_with("costly: expect to end near "), clause)
+		assert_true(clause.begins_with("close: you would finish near "), clause)
 		assert_true(clause.ends_with(" hp"), clause)
 	else:
 		assert_eq(clause, "")
@@ -629,9 +629,9 @@ func test_expected_hp_left_and_cost_clause() -> void:
 
 
 func test_cost_clause_for_rounds_to_five() -> void:
-	assert_eq(Combat.cost_clause_for(0.2, 50), "costly: expect to end near 10 of 50 hp")
+	assert_eq(Combat.cost_clause_for(0.2, 50), "close: you would finish near 10 of 50 hp")
 	assert_eq(Combat.cost_clause_for(0.5, 50), "")
-	assert_eq(Combat.cost_clause_for(0.0, 50), "costly: expect to end near 5 of 50 hp")
+	assert_eq(Combat.cost_clause_for(0.0, 50), "close: you would finish near 5 of 50 hp")
 
 
 func test_expected_hp_left_adds_no_sims_after_win_chance() -> void:
@@ -648,23 +648,23 @@ func test_expected_hp_left_adds_no_sims_after_win_chance() -> void:
 	assert_eq(Combat.win_chance(c, data(), boar), chance)
 
 
-func test_fair_fight_prefix_costly_easy_is_fair() -> void:
-	assert_eq(Guidance.fair_fight_prefix({"chance": 0.96, "hp_left": 0.2}), "Fair fight")
+func test_fair_fight_prefix_costly_easy_is_fair() -> void:  # SIM-395: fights start at full hp, so a cost clause no longer downgrades
+	assert_eq(Guidance.fair_fight_prefix({"chance": 0.96, "hp_left": 0.2}), "Easy fight")
 	assert_eq(Guidance.fair_fight_prefix({"chance": 0.96, "hp_left": 0.8}), "Easy fight")
 	assert_eq(Guidance.fair_fight_prefix({"chance": 0.96}), "Easy fight")
 
 
 func test_odds_wording_appends_cost() -> void:
-	assert_eq(UIStyle.odds_wording(0.96, false, "costly: expect to end near 10 of 50 hp"), "Fair, 96 in 100, costly: expect to end near 10 of 50 hp")
+	assert_eq(UIStyle.odds_wording(0.96, false, "close: you would finish near 10 of 50 hp"), "Easy, 96 in 100, close: you would finish near 10 of 50 hp")
 	assert_eq(UIStyle.odds_wording(0.96, false), "Easy, 96 in 100")
 
 
 func test_odds_label_one_rule() -> void:  # WU-841
-	assert_eq(Combat.odds_label_for(0.96, "costly: expect to end near 20 of 50 hp"), "Fair")
+	assert_eq(Combat.odds_label_for(0.96, "close: you would finish near 20 of 50 hp"), "Easy")  # SIM-395
+	assert_eq(Combat.odds_label_for(0.96, "close: you would finish near 20 of 50 hp", true), "Fair", "a tournament bout carries hp")
 	assert_eq(Combat.odds_label_for(0.96, ""), "Easy")
 	assert_eq(Combat.odds_label_for(0.04, ""), "Deadly")
 	assert_eq(Combat.odds_label_for(0.8, ""), "Even")
-	var cost := "costly: expect to end near 20 of 50 hp"
-	var fair := Guidance.fair_fight_prefix({"chance": 0.96, "hp_left": 0.4}) == "Fair fight"
-	assert_eq(fair, Combat.odds_label_for(0.96, cost) == "Fair")
-	assert_true(UIStyle.odds_wording(0.96, false, cost).begins_with("Fair, 96 in 100, costly"))
+	var cost := "close: you would finish near 20 of 50 hp"
+	assert_eq(Guidance.fair_fight_prefix({"chance": 0.96, "hp_left": 0.4}), "Easy fight")
+	assert_true(UIStyle.odds_wording(0.96, false, cost).begins_with("Easy, 96 in 100, close"))

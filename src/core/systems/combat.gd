@@ -684,7 +684,7 @@ const COSTLY_HP_LEFT := 0.5
 const COSTLY_MIN_CHANCE := 0.9
 
 
-## SIM-381: "" when the expected hp left is >= COSTLY_HP_LEFT, else "costly: expect to end near N of M hp" (N to 5).
+## SIM-381: "" when the expected hp left is >= COSTLY_HP_LEFT, else "close: you would finish near N of M hp" (N to 5).
 static func odds_cost_clause(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
 	if win_chance(c, data, enemy) < COSTLY_MIN_CHANCE:  # only an "Easy" rating needs the warning
 		return ""
@@ -698,7 +698,7 @@ static func odds_cost_clause(c: CharacterData, data: GameData, enemy: Dictionary
 static func cost_clause_for(hp_left: float, max_hp: int) -> String:
 	if hp_left >= COSTLY_HP_LEFT:
 		return ""
-	return "costly: expect to end near %d of %d hp" % [maxi(5, roundi(hp_left * max_hp / 5.0) * 5), max_hp]
+	return "close: you would finish near %d of %d hp" % [maxi(5, roundi(hp_left * max_hp / 5.0) * 5), max_hp]  # SIM-395
 
 
 ## PERF-028: remembers that a bounded rating gave up (value unused; the key carries the arguments).
@@ -751,10 +751,11 @@ static func danger_label(c: CharacterData, data: GameData, enemy: Dictionary) ->
 	return label_for_chance(win_chance(c, data, enemy))
 
 
-## WU-841: the one rating word for a fight: odds_word, except a costly Easy fight (cost clause given) is "Fair".
-static func odds_label_for(chance: float, cost: String) -> String:
+## WU-841: the one rating word for a fight: odds_word. SIM-395: a fight starts at full hp (only tournament bouts carry hp),
+## so a cost clause no longer downgrades Easy; only a bout that `carries_hp` reads "Fair" when it is costly.
+static func odds_label_for(chance: float, cost: String, carries_hp: bool = false) -> String:
 	var w := odds_word(chance)
-	return "Fair" if w == "Easy" and cost != "" else w
+	return "Fair" if carries_hp and w == "Easy" and cost != "" else w
 
 
 ## WU-841: odds_label_for the fight of `c` against `enemy` (the word the card, report and windows all use).

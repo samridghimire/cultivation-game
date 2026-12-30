@@ -1782,7 +1782,9 @@ func test_fair_fights_list_an_open_sect_trial() -> void:
 	var fights := Guidance.fair_fights(c, data(), {"chore_boar_done": true}, c.age_days, "")
 	var trials := fights.filter(func(f: Dictionary) -> bool: return f["kind"] == "trial")
 	assert_eq(trials.size(), 1, "the open trial is listed")
-	assert_true(String(trials[0]["text"]).contains("Sect trial: Inner Disciple"))
+	assert_true(String(trials[0]["text"]).begins_with("Sect trial for Inner Disciple: "), String(trials[0]["text"]))  # SIM-395
+	assert_true(Guidance.short_fight_line(String(trials[0]["text"]), data()).begins_with("Sect trial for Inner Disciple: "))
+	assert_false(String(trials[0]["text"]).contains("Easy fight"))
 	assert_true(String(trials[0]["short"]).contains("sect trial"), "GUIDE-207: the trial carries a where-label")
 
 

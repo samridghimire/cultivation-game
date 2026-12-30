@@ -1121,6 +1121,10 @@ static func _short_days(duration: String) -> String:
 ## Withered Bone Marsh (9 days, 99 in 100)". Drops the chore giver, then the region, until it fits; "" when `line` is no fight line.
 static func _short_fight(line: String, data: GameData) -> String:
 	var re := RegEx.new()
+	re.compile("^Sect trial for (.+?): (.+) \\((\\d+) in 100\\)$")  # SIM-395
+	var tm := re.search(line)
+	if tm != null:
+		return "Sect trial for %s: %s · %s%%" % [tm.get_string(1), tm.get_string(2), tm.get_string(3)]
 	re.compile("^(Easy fight|Fair fight): (.+) \\((?:(.+), )?(\\d+) in 100\\)$")
 	var m := re.search(line)
 	if m == null:
@@ -12165,6 +12169,8 @@ static func fair_fight_prefix(entry: Dictionary) -> String:
 
 ## GUIDE-216: "Fair fight: <label> (80 in 100)": the one wording for the journal text, so HUD and journal agree.
 static func fight_text(entry: Dictionary, label: String) -> String:
+	if String(entry.get("kind", "")) == "trial" and label.begins_with("Sect trial: "):  # SIM-395: a promotion, not a chore fight
+		return "Sect trial for %s: %s (%d in 100)" % [label.trim_prefix("Sect trial: "), String(entry.get("enemy", "")), roundi(float(entry.get("chance", 0.0)) * 100.0)]
 	return "%s: %s (%d in 100)" % [fair_fight_prefix(entry), label, roundi(float(entry.get("chance", 0.0)) * 100.0)]
 
 
@@ -12211,7 +12217,7 @@ static func _rate_fight(found: Array[Dictionary], c: CharacterData, data: GameDa
 	if chance < FAIR_FIGHT_MIN_CHANCE:
 		return
 	var hp_left := Combat.expected_hp_left(c, data, enemy)
-	found.append({"text": fight_text({"chance": chance, "hp_left": hp_left}, label), "chance": chance, "hp_left": hp_left, "kind": kind, "enemy": String(enemy.get("name", "")), "stones": stones, "short": short, "days": days, "walkup": kind == "roamer" and days == 0, "enemy_id": String(enemy.get("id", "")), "worth": spoils_worth(data, enemy), "label": label, "phrase": phrase})
+	found.append({"text": fight_text({"chance": chance, "hp_left": hp_left, "kind": kind, "enemy": String(enemy.get("name", ""))}, label), "chance": chance, "hp_left": hp_left, "kind": kind, "enemy": String(enemy.get("name", "")), "stones": stones, "short": short, "days": days, "walkup": kind == "roamer" and days == 0, "enemy_id": String(enemy.get("id", "")), "worth": spoils_worth(data, enemy), "label": label, "phrase": phrase})
 
 
 ## GUIDE-276: an Even fight (FAIR_FIGHT_MIN_CHANCE <= chance < EASY_FIGHT_CHANCE) gets "prep", one short clause
