@@ -361,7 +361,7 @@ static func card_style() -> StyleBox:
 	var tb := StyleBoxTexture.new()
 	tb.texture = _card_texture
 	tb.set_texture_margin_all(float(Sprites.margin("ui_card_frame", 5) * CARD_SCALE))
-	tb.set_content_margin_all(12)
+	tb.set_content_margin_all(float(Sprites.margin("ui_card_frame", 5) * CARD_SCALE + 4))  # GFX-555: text clears the 10 px border by 4 px
 	tb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	tb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	return tb

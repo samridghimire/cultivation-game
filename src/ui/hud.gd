@@ -3521,7 +3521,7 @@ const COVER_PLATE_H := 30.0  ## the name plate drawn above a place
 static func panel_rects_for(view: Vector2) -> Dictionary:
 	return {
 		"status": Rect2(16, 16, 340, 200),
-		"guide": Rect2(view.x - 356.0, 16, 340, 190),
+		"guide": Rect2(view.x - 360.0, 16, 344, 190),
 		"log": Rect2(16, view.y - 120.0, 400, 104),
 		"key_bar": Rect2(view.x - 720.0, view.y - 36.0, 704, 28),  # WU-795: the live bar is 701x28 at (view.x-717, view.y-36)
 	}
