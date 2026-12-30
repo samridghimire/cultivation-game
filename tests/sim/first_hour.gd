@@ -52,6 +52,10 @@ static var hints_at_done := {}
 static var hints_at_seed := 0
 const HINT_RANK_PREFIXES: Array[String] = ["Home to Qingshi (", "Meditate beside ", "Write to ", "Congratulate ", "Sit with ", "Make a friend", "Become friends", "Grow closer", "Practise ", " can teach you ", "You know no fighting style", "Autumn outing to ", "Year-end gathering: attend", "Explore ", "Invite ", "Bring ", " needs a", "Buy a"]  # SIM-061: friend-request and first-gear lines; SIM-048: friend and practice lines added
 static var fight_origin := "other"
+## SIM-399: when true the sim player sets Combat.best_tactic as each fight starts (combat_started fires just before the roll).
+static var use_tactics := false
+static var tactic_log := {"fights": 0, "switched": 0}
+static var _tactics_gs: Node = null
 ## QA-116: the curious player follows GUIDE-065's thin-defence hint (see _follow_defence_hint).
 static var follow_defence := false
 ## QA-116: per seed, what following the hint did: {"trips": travels to another region, "armor": bought, "manual": bought}.
@@ -311,11 +315,23 @@ static var _memo := {}
 
 
 static func play_cached(gs: Node, clock: Node, seed_value: int, months: int, curious: bool = false, no_help: bool = false, wait_for_pill: int = 0) -> Dictionary:
-	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, start_realm, start_profession, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, spiteful, sect_method, stay_rogue, body_art, season_hunt, trial_report, sect_report, core_report, activity_report, qi_probe]
+	var key := [seed_value, months, curious, no_help, wait_for_pill, tend, follow_defence, practise_hint, attempt_trials, heal_injuries, heal_far, village, spar_hint, chat_teacher, season_tasks, mission_monthly, steward_chores, steward_max_days, min_mission_odds, chase_best_mission, buy_qi, buy_qi_travel, hints_policy, demonic_path, enter_contests, prepare_policy, start_region, start_realm, start_profession, join_sect_id, shop_armor, spend_contribution, qi_pill_cap, far_qi, recharge_first, hint_missions, spiteful, use_tactics, sect_method, stay_rogue, body_art, season_hunt, trial_report, sect_report, core_report, activity_report, qi_probe]
 	if not _memo.has(key):
 		_memo[key] = play(gs, clock, seed_value, months, curious, Callable(), no_help, wait_for_pill)
 		gs.end_session()
 	return _memo[key]
+
+
+## SIM-399: combat_started handler; a no-op unless `use_tactics`. Rates every tactic against the foe about to be fought.
+static func _pick_tactic(enemy: Dictionary) -> void:
+	if not use_tactics or _tactics_gs == null or _tactics_gs.player == null:
+		return
+	var pc: CharacterData = _tactics_gs.player
+	var best := Combat.best_tactic(pc, _tactics_gs.data, enemy)
+	tactic_log["fights"] += 1
+	if best != pc.combat_tactic:
+		tactic_log["switched"] += 1
+		pc.combat_tactic = best
 
 
 static func play(gs: Node, clock: Node, seed_value: int, months: int, curious: bool = false, month_hook: Callable = Callable(), no_help: bool = false, wait_for_pill: int = 0) -> Dictionary:
@@ -342,6 +358,9 @@ static func play(gs: Node, clock: Node, seed_value: int, months: int, curious: b
 		gs.join_sect(join_sect_id)
 	var bus: Node = gs.get_node("/root/EventBus")
 	bus.clear_history()
+	_tactics_gs = gs
+	if not bus.combat_started.is_connected(_pick_tactic):
+		bus.combat_started.connect(_pick_tactic)
 	var out := {"layer_day": {}, "sect_day": -1, "rank_day": -1, "month_lines": [], "injuries": 0, "player": c, "kinds": [], "kind_sets": [], "stones": [], "realms": [], "first_win_day": -1, "first_style_day": -1, "first_win_enemy": "", "breaks": [], "bottleneck_day": {}, "waited_days": 0, "road": [], "contribution": [], "bottleneck_stones": -1, "month_days": [], "foe_wins": []}
 	bounty_log["seen"] = {}
 	press_log = {"presses": 0, "first": {}}

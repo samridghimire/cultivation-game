@@ -1,6 +1,6 @@
 extends SceneTree
 ## First-hour sim (QA-016): scripted newcomers in Qingshi Village (tests/sim/first_hour.gd).
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--floor-trace] [--hints-at=D,D] [--stale] [--early]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--floor-trace] [--hints-at=D,D] [--stale] [--early] [--tactics]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const FORCED_ODDS := 0.2
@@ -236,6 +236,8 @@ func _run() -> void:
 	FirstHour.heal_log = {"healed": 0, "stones": 0}
 	FirstHour.min_mission_odds = 0.0 if args.has("--blind-missions") else 0.4  # QA-141
 	FirstHour.chase_best_mission = not args.has("--one-mission")  # QA-134
+	FirstHour.use_tactics = args.has("--tactics")  # SIM-399: fight with Combat.best_tactic
+	FirstHour.tactic_log = {"fights": 0, "switched": 0}
 	FirstHour.shop_armor = curious and not args.has("--no-armor")  # QA-140
 	FirstHour.armor_log = {"day": -1, "sold": 0, "stones_from_sales": 0, "trips": 0}
 	FirstHour.buy_qi = curious and args.has("--buy-qi")  # QA-144
@@ -543,6 +545,8 @@ func _run() -> void:
 			first_styles.append(r["first_style_day"])
 		gs.end_session()
 	print("Medians (day): QR1 %.0f, QR3 %.0f, QR9 %.0f (%d/%d seeds reached it), sect %.0f; injuries %.0f; fights won %.0f, lost %.0f, fled %.0f; %.1f log lines/month" % [_median(layers[1]), _median(layers[3]), _median(layers[9]), layers[9].size(), seeds, _median(sects), _median(injuries), _median(won), _median(lost), _median(fled), _median(lines)])
+	if FirstHour.use_tactics:
+		print("Tactics (SIM-399): %d fights rated, %d switched away from the standing tactic" % [FirstHour.tactic_log["fights"], FirstHour.tactic_log["switched"]])
 	print("First win: median day %.0f, seeds with no win in %d months: %d; first-win foes: %s; median style day %.0f (%d seeds)" % [_median(first_wins), months, no_win, str(win_enemies), _median(first_styles), first_styles.size()])
 	if curious:
 		print("Sect trials: Inner Disciple median day %.0f (%d/%d seeds); trials won %d, lost %d; stones at the last month: median %.0f" % [_median(rank_days), rank_days.size(), seeds, trials_won, trials_lost, _median(final_stones)])
