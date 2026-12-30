@@ -23,7 +23,9 @@ const RANGES: Array[Dictionary] = [
 	{"base": 168, "amp": 11.0, "freq": 2.8, "phase": 4.4, "color": Color(0.06, 0.06, 0.14)},
 ]
 const MOON_POS := Vector2i(262, 38)
-const PAVILION_X := 214
+const PAVILION_X := 146
+## GFX-557: the pavilion crowns a peak of the middle range (nearer than the far ridge it used to float above).
+const PAVILION_RANGE := 1
 const FIGURE_X := 158
 const ROCK_GROUND := 184
 ## Pines stay right of the menu column (backdrop x < 110 sits behind the plaque and buttons).
@@ -261,9 +263,9 @@ static func _rect(img: Image, x: int, y: int, w: int, h: int, c: Color) -> void:
 
 ## Two-tier pavilion with upturned eaves, two red pillars and a lit window, on the middle range.
 static func _paint_pavilion(img: Image) -> void:
-	var base := ridge_row(0, PAVILION_X)
+	var base := ridge_row(PAVILION_RANGE, PAVILION_X)
 	for x in range(PAVILION_X - 9, PAVILION_X + 10):
-		base = mini(base, ridge_row(0, x))
+		base = mini(base, ridge_row(PAVILION_RANGE, x))
 	var roof := Color(0.10, 0.08, 0.16)
 	var pillar := Color(0.72, 0.16, 0.14)
 	var win := Color(1.0, 0.85, 0.40)
@@ -271,7 +273,7 @@ static func _paint_pavilion(img: Image) -> void:
 	_rect(img, PAVILION_X - 8, floor_y, 17, 2, Color(0.08, 0.07, 0.12))
 	# GFX-553: a retaining wall from the platform down to the ridge in every column, so the pavilion sits on the crest, not above it.
 	for x in range(PAVILION_X - 8, PAVILION_X + 9):
-		_rect(img, x, floor_y + 2, 1, maxi(ridge_row(0, x) - floor_y, 1) + 2, RANGES[0]["color"])
+		_rect(img, x, floor_y + 2, 1, maxi(ridge_row(PAVILION_RANGE, x) - floor_y, 1) + 2, RANGES[PAVILION_RANGE]["color"])
 	_rect(img, PAVILION_X - 6, floor_y - 7, 2, 7, pillar)
 	_rect(img, PAVILION_X + 5, floor_y - 7, 2, 7, pillar)
 	_rect(img, PAVILION_X - 3, floor_y - 5, 6, 5, Color(0.14, 0.11, 0.18))
@@ -326,9 +328,9 @@ static func _paint_pines(img: Image) -> void:
 
 ## Row of the pavilion floor (the window pixel sits 3 rows above it).
 static func pavilion_floor_y() -> int:
-	var base := ridge_row(0, PAVILION_X)
+	var base := ridge_row(PAVILION_RANGE, PAVILION_X)
 	for x in range(PAVILION_X - 9, PAVILION_X + 10):
-		base = mini(base, ridge_row(0, x))
+		base = mini(base, ridge_row(PAVILION_RANGE, x))
 	return base + 2
 
 
