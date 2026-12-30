@@ -155,3 +155,32 @@ func test_friend_menu_with_marriage_rows_greyed() -> void:
 	menu.call("close")
 	npc.queue_free()
 	_done(hud)
+
+
+## WU-853: after a breakthrough outcome and Continue no part of the window stays visible, and an encounter
+## window opened next shows no other modal frame behind it.
+func test_encounter_has_no_ghost_frame() -> void:
+	var hud := await _build()
+	var gs: Node = _tree().root.get_node("GameState")
+	var bt: BreakthroughScreen = hud.get("_breakthrough")
+	bt.open()
+	bt.debug_show_outcome(false, 120)
+	await _tree().process_frame
+	bt.call("_on_continue")
+	await _tree().process_frame
+	assert_false(bt.is_visible_in_tree(), "breakthrough window hides after Continue")
+	gs.pending_encounter = "road_overturned_cart"
+	var enc: Control = hud.get("_encounter")
+	enc.open()
+	await _tree().process_frame
+	await _tree().process_frame
+	assert_true(enc.is_visible_in_tree(), "encounter window is open")
+	var ghosts: Array[String] = []
+	var modals: Array = hud.get("_screens").values()
+	modals.append(bt)
+	for m: Variant in modals:
+		var c := m as Control
+		if c != null and c != enc and c.is_visible_in_tree():
+			ghosts.append("%s %s" % [c.name, c.get_global_rect()])
+	assert_true(ghosts.is_empty(), "other modal frames visible behind the encounter: %s" % [ghosts])
+	_done(hud)

@@ -168,7 +168,7 @@ func _build() -> void:
 			var stage: Control = hud.get("_breakthrough").get("_stage")
 			stage.call("debug_set_phase", 1.4 * (0.55 + 0.2), fx[1])
 			hud.get("_breakthrough").call("debug_show_outcome", fx[1], 120), "close": func() -> void:
-			hud.get("_breakthrough").close()})
+			hud.get("_breakthrough").call("_on_continue")})  # WU-853: close() alone keeps an outcome up; Continue is what the player presses
 	shots.append({"name": "next_steps", "open": func() -> void:
 		hud.get("_banner").visible = false
 		hud.get("_screens")["toggle_journal"].open(), "close": func() -> void:
