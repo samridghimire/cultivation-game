@@ -401,3 +401,14 @@ func test_favor_progress_for_names_friendship_steps_when_not_courtable() -> void
 	me.parents.append("aunt")
 	assert_true(Family.is_close_kin(me, aunt, {"aunt": aunt}))
 	assert_eq(Family.favor_progress_for(me, aunt, 90, d, {"aunt": aunt}), "favor 90", "past the last tier")
+
+
+## SIM-394: refusals and lend-a-hand verbs use the named person's own pronoun.
+func test_named_pronouns() -> void:
+	var he := _person("male", "player")
+	var she := _person("female", "npc_a")
+	assert_true(Family.check_proposal(he, she, 30, "wife", data()).contains("bind her life"))
+	assert_eq(Text.their("female"), "her")
+	assert_eq(Text.their("male"), "his")
+	assert_eq(Text.their(""), "their")
+	assert_eq(Folk.lend_verb(data(), "xiao_ling").contains("their "), false)

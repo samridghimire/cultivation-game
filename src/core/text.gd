@@ -49,3 +49,13 @@ static func plural(noun: String, count: int) -> String:
 	if lower.ends_with("y") and noun.length() >= 2 and not "aeiou".contains(lower.substr(lower.length() - 2, 1)):
 		return noun.left(noun.length() - 1) + "ies"
 	return noun + "s"
+
+
+## SIM-394: possessive pronoun for a named person: "her" (female), "his" (male), "their" (unknown or other).
+static func their(gender: String) -> String:
+	match gender:
+		"female":
+			return "her"
+		"male":
+			return "his"
+	return "their"

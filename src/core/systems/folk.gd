@@ -2346,7 +2346,10 @@ static func validate_spots(npc: Dictionary, data: GameData) -> Array[String]:
 static func lend_verb(data: GameData, npc_id: String) -> String:
 	var verbs: Dictionary = data.family.get("lend_a_hand", {}).get("verbs", {})
 	var activity := String(data.npcs.get(npc_id, {}).get("activity", ""))
-	return String(verbs.get(activity, verbs.get("", "with their chores")))
+	var verb := String(verbs.get(activity, verbs.get("", "with their chores")))
+	var gender := String(data.npcs.get(npc_id, {}).get("gender", ""))
+	var obj := "her" if gender == "female" else ("him" if gender == "male" else "them")
+	return verb.replace("their ", Text.their(gender) + " ").replace(" them ", " " + obj + " ")
 
 
 ## GUIDE-343: days until `c` may lend `npc` a hand again (0 when the weekly cooldown has run out). `flags` holds the lend_<id> days.

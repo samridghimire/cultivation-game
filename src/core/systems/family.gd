@@ -392,7 +392,7 @@ static func check_proposal(c: CharacterData, other: CharacterData, favor: int, r
 		return "You cannot take another %s." % rank_name(data, c.gender, rank).to_lower()
 	var rules: Dictionary = data.family.get("proposal", {})
 	if favor < int(rules.get("min_favor", 0)):
-		return "%s is not ready to bind their life to yours." % other.name
+		return "%s is not ready to bind %s life to yours." % [other.name, Text.their(other.gender)]
 	if absi(c.realm_index - other.realm_index) > int(rules.get("max_realm_gap", 99)):
 		return "The gap between your cultivation realms is too wide for %s." % other.name
 	if absi(c.alignment - other.alignment) > int(rules.get("max_alignment_gap", 2000)):
