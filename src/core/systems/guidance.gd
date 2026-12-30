@@ -4837,6 +4837,17 @@ static func empty_purse_hint(c: CharacterData, data: GameData, region_id: String
 	return "Short on stones: %s at %s, about %d a day." % [verb, best["place"], n]
 
 
+const ODD_JOBS_POOR_STONES := 30  ## SIM-372: a recipe-less profession hears its work income below this many stones
+
+
+## SIM-372: does any recipe in the data belong to `prof_id`?
+static func _prof_has_recipes(data: GameData, prof_id: String) -> bool:
+	for recipe: Dictionary in data.recipes.values():
+		if String(recipe.get("profession", "")) == prof_id:
+			return true
+	return false
+
+
 ## GUIDE-047: a broke crafter (nothing craftable, too few stones for any recipe in rank) hears
 ## what odd jobs in their craft pay a month. "" when they hold enough stones or practise no craft.
 static func _odd_jobs_hint(c: CharacterData, data: GameData, region_id: String) -> String:
@@ -4846,6 +4857,7 @@ static func _odd_jobs_hint(c: CharacterData, data: GameData, region_id: String) 
 		if not c.professions.has(prof_id):
 			continue
 		var cheapest := -1
+		var known_none := Alchemy.known_recipes(c, data, prof_id).is_empty() and not _prof_has_recipes(data, prof_id)
 		for recipe_id: String in Alchemy.known_recipes(c, data, prof_id):
 			if int(data.recipes[recipe_id].get("min_rank", 0)) > Professions.rank_of(c, prof_id):
 				continue
@@ -4853,6 +4865,10 @@ static func _odd_jobs_hint(c: CharacterData, data: GameData, region_id: String) 
 			if cheapest < 0 or cost < cheapest:
 				cheapest = cost
 		if cheapest < 0:
+			## SIM-372: a craft with no recipe in rank (the Doctor heals, it does not refine) lives on its work income:
+			## name it, so a new Doctor does not sit on 10 stones with an empty card.
+			if known_none and c.item_count("spirit_stone") < ODD_JOBS_POOR_STONES:
+				return "Short of stones? Odd jobs as %s at the %s pay about %d a month." % [data.professions[prof_id].name, workshop_place(data, region_id), Professions.work_preview(c, data, prof_id, Calendar.DAYS_PER_MONTH)["income"]]
 			continue
 		if c.item_count("spirit_stone") >= cheapest:
 			return ""

@@ -3264,6 +3264,19 @@ func test_odd_jobs_hint_for_a_broke_crafter() -> void:
 	assert_eq(Guidance._odd_jobs_hint(c, data(), "qingshi_village"), "", "no craft")
 
 
+## SIM-372: a Doctor has no recipes, so the odd-jobs line is how the card names its work income.
+func test_odd_jobs_hint_for_a_doctor_without_recipes() -> void:
+	var c := _crafter()
+	c.professions["doctor"] = {"rank": 0, "xp": 0.0}
+	c.inventory = {"spirit_stone": 10}
+	var income: int = Professions.work_preview(c, data(), "doctor", Calendar.DAYS_PER_MONTH)["income"]
+	assert_true(income > 0)
+	assert_true(Guidance._odd_jobs_hint(c, data(), "qingshi_village").begins_with("Short of stones? Odd jobs as Doctor"))
+	assert_true(Guidance._odd_jobs_hint(c, data(), "qingshi_village").contains("%d a month" % income))
+	c.inventory = {"spirit_stone": 500}
+	assert_eq(Guidance._odd_jobs_hint(c, data(), "qingshi_village"), "", "well-off doctor hears nothing")
+
+
 ## GUIDE-050: holding the herbs (but no stones) is not "short of stones".
 func test_odd_jobs_hint_counts_only_the_shortfall() -> void:
 	var c := _crafter()
