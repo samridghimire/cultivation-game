@@ -25,6 +25,7 @@ var _deposit_box: HBoxContainer
 var _list: VBoxContainer
 var _name: Label
 var _info: Label
+var _favor_slot: VBoxContainer  # WU-847
 var _status: Label
 var _actions: VBoxContainer
 var _close_button: Button
@@ -107,6 +108,8 @@ func _init() -> void:
 	details.add_child(_name)
 	_info = _wrapped(UIStyle.label("", 15, Color(0.75, 0.75, 0.75)))
 	details.add_child(_info)
+	_favor_slot = VBoxContainer.new()
+	details.add_child(_favor_slot)
 	_status = _wrapped(UIStyle.label("", 15, UIStyle.CATEGORY_COLORS["warning"]))
 	details.add_child(_status)
 	_actions = VBoxContainer.new()
@@ -502,6 +505,9 @@ func _show_details() -> void:
 	for child in _actions.get_children():
 		_actions.remove_child(child)
 		child.queue_free()
+	for child in _favor_slot.get_children():
+		_favor_slot.remove_child(child)
+		child.queue_free()
 	var id := _selected.substr(2)
 	if _selected.begins_with("b:") and clan != null:
 		_show_building(id)
@@ -517,7 +523,7 @@ func _show_details() -> void:
 		lines.append("You, %s" % Cultivation.realm_label(p, data))
 	else:
 		lines.append(Npcs.describe(person, data))
-		lines.append("Favor: %d" % int(GameState.npc_favor.get(id, 0)))
+		_favor_slot.add_child(HudIcons.favor_row(int(GameState.npc_favor.get(id, 0)), GameState.friendship_hearts(id), GameState.friendship_tier_count()))
 	_status.text = ""
 	if _selected.begins_with("m:"):
 		lines.insert(0, "Rank: %s" % Clans.rank_name(data, String(clan.members[id]), person.gender))

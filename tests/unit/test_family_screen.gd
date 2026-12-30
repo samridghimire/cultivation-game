@@ -37,7 +37,7 @@ func test_person_lines() -> void:
 	me.children = [son.id] as Array[String]
 	var lines := FamilyScreen.person_lines(me, son, data(), people, {"son": 12}, null)
 	assert_true(lines[0].ends_with("age 8"), lines[0])
-	assert_true(lines.has("Favor: 12"), str(lines))
+	assert_false(lines.has("Favor: 12"), "favour is a heart row now (WU-847)")
 	assert_true(lines.has("Training: none"), str(lines))
 	son.alive = false
 	son.cause_of_death = "fell in battle"
@@ -79,6 +79,12 @@ func test_screen_lists_family_and_names_an_heir() -> void:
 	assert_true(screen._actions.get_node_or_null("Training") == null, "no training for a spouse")
 	screen._select(daughter.id)
 	assert_true(screen._info.text.contains("Training: none"), screen._info.text)
+	assert_true(screen._favor_slot.get_node_or_null("FavorRow") == null, "no favour field, no heart row (WU-847)")
+	gs.npc_favor[daughter.id] = 25
+	screen._select(daughter.id)
+	var favor_row := screen._favor_slot.get_node_or_null("FavorRow")
+	assert_true(favor_row != null and favor_row.get_node_or_null("Hearts") != null, "favour 25 shows the heart row")
+	assert_true(favor_row.get_child(1).text == "Favor: 25", "the number stays as text")
 	assert_true(screen._actions.get_node_or_null("Training") != null)
 	var heir := screen._actions.get_node("NameHeir") as Button
 	assert_false(heir.disabled, heir.tooltip_text)

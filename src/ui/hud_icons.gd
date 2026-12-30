@@ -274,6 +274,21 @@ static func draw_calendar_kind(ci: CanvasItem, kind: String, rect: Rect2, season
 	ci.draw_texture_rect(tex, rect, false)
 
 
+## WU-847: the heart row plus "Favor: N" text, the same hearts the friend menu shows (`filled` of `count`).
+static func favor_row(favor: int, filled: int, count: int) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "FavorRow"
+	row.add_theme_constant_override("separation", 8)
+	var tex := TextureRect.new()
+	tex.name = "Hearts"
+	tex.texture = hearts(count, filled, 3)
+	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tex.stretch_mode = TextureRect.STRETCH_KEEP
+	row.add_child(tex)
+	row.add_child(UIStyle.label("Favor: %d" % favor, 15, Color(0.85, 0.75, 0.6)))
+	return row
+
+
 ## A row of `count` pixel hearts, the first `filled` red and the rest dark (WU-418); each heart is 5 px wide
 ## with 1 px between, scaled by `px`.
 static func hearts(count: int, filled: int, px: int = 2) -> Texture2D:

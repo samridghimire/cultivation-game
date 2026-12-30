@@ -22,6 +22,7 @@ var _name: Label
 var _portrait: PortraitBox
 var _relation: Label
 var _info: Label
+var _favor_slot: VBoxContainer  # WU-847: holds the heart row when the person has favour
 var _actions: HBoxContainer
 var _sect_actions: VBoxContainer
 var _scroll: ScrollContainer  # WU-820: the people list's scroll
@@ -67,6 +68,8 @@ func _init() -> void:
 	_info = UIStyle.label("", 15, Color(0.85, 0.85, 0.85))
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(_info)
+	_favor_slot = VBoxContainer.new()
+	details.add_child(_favor_slot)
 	_actions = HBoxContainer.new()
 	_actions.add_theme_constant_override("separation", 8)
 	details.add_child(_actions)
@@ -234,8 +237,6 @@ static func person_lines(c: CharacterData, person: CharacterData, data: GameData
 	var sect := Sects.member_text(person, data)
 	if sect != "":
 		lines.append("%s%s" % [sect.left(1).to_upper(), sect.substr(1)])
-	if favor.has(person.id):
-		lines.append("Favor: %d" % int(favor[person.id]))
 	if clan != null and clan.members.has(person.id):
 		var rank := Clans.rank_name(data, String(clan.members[person.id]), person.gender)
 		if Clans.heir(clan, c, people, data) == person.id:
@@ -362,7 +363,7 @@ func _show_details() -> void:
 	var data := GameState.data
 	for b in _list.find_children("*", "Button", true, false):
 		(b as Button).set_pressed_no_signal(b.name == _selected)
-	for row in [_actions, _sect_actions]:
+	for row in [_actions, _sect_actions, _favor_slot]:
 		for child in row.get_children():
 			row.remove_child(child)
 			child.queue_free()
@@ -378,6 +379,8 @@ func _show_details() -> void:
 	_portrait.set_portrait(portrait_of(person))
 	_portrait.modulate = Color.WHITE if person.alive else Color(1, 1, 1, 0.5)
 	_info.text = "\n".join(person_lines(p, person, data, GameState.npcs, GameState.npc_favor, GameState.clan))
+	if person.alive and GameState.npc_favor.has(person.id):
+		_favor_slot.add_child(HudIcons.favor_row(int(GameState.npc_favor[person.id]), GameState.friendship_hearts(person.id), GameState.friendship_tier_count()))
 	if not person.alive:
 		return
 	if p.children.has(person.id) or Children.is_grandchild(p, person.id, GameState.npcs):  # SIM-352
