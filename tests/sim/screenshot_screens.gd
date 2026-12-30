@@ -4365,7 +4365,9 @@ func _build_unshot_screens(gs: Node) -> void:
 		sm.call("delete_save", "shot_slot_b")})
 	var book: Control = hud.get("_village_book")
 	shots.append({"name": "village_book", "open": book.open, "close": book.close})
-	var holder := Node.new()
+	# WU-850: a CanvasLayer ignores the root canvas transform an earlier shot's camera/shake left behind
+	# (a plain Node holder shifted the menu up 32 px and showed the clear colour as a grey strip).
+	var holder := CanvasLayer.new()
 	root.add_child(holder)
 	shots.append({"name": "main_menu", "open": func() -> void:
 		# the title shows alone: no world, HUD labels or leftover pause menu behind it

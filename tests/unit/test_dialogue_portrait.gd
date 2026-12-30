@@ -83,3 +83,19 @@ func test_every_zoom_frames_a_pack_face() -> void:
 	fig.set_portrait(PixelFigure.frame({"robe": Color.RED, "sash": Color.WHITE}, "down", 0))
 	assert_true(fig.get_theme_stylebox("panel") == before, "a placeholder figure keeps its look")
 	fig.free()
+
+
+## WU-850: the portrait sits beside the header (above the option rows), so the rows get the menu's full width.
+func test_choice_menu_portrait_is_in_header_not_a_side_column() -> void:
+	var menu := ChoiceMenu.new()
+	_tree().root.add_child(menu)
+	menu.open_for(FaceSource.new())
+	await _tree().process_frame
+	await _tree().process_frame
+	var portrait: Control = menu.get("_portrait")
+	var button := menu.get_viewport().gui_get_focus_owner() as Button
+	assert_true(button != null)
+	assert_true(portrait.get_global_rect().end.y <= button.get_global_rect().position.y + 1.0, "portrait is above the rows")
+	assert_true(button.size.x > menu.size.x - 60.0, "rows use the menu's full width")
+	menu.close()
+	menu.queue_free()

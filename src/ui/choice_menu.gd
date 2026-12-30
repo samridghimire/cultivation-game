@@ -29,24 +29,28 @@ func _init() -> void:
 	add_theme_stylebox_override("panel", UIStyle.card_style())
 	custom_minimum_size = Vector2(440, 0)
 	visible = false
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	add_child(row)
-	_portrait = PortraitBox.new()
-	row.add_child(_portrait)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)  # WU-568: no gap between the rule and the first row
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(box)
+	add_child(box)
 	_strip = EncounterScene.new()
 	_strip.custom_minimum_size = Vector2(0, STRIP_HEIGHT)
 	_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_strip.visible = false
 	box.add_child(_strip)
+	# WU-850: the portrait sits beside the name / hearts header; the option rows below use the full width.
+	var head_row := HBoxContainer.new()
+	head_row.add_theme_constant_override("separation", 12)
+	box.add_child(head_row)
+	_portrait = PortraitBox.new()
+	head_row.add_child(_portrait)
+	var head := VBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head_row.add_child(head)
 	_title = UIStyle.label("", 22, UIStyle.ACCENT)
-	box.add_child(_title)
+	head.add_child(_title)
 	# A rule under the title so it does not read as one of the options (WU-161).
-	box.add_child(HSeparator.new())
+	head.add_child(HSeparator.new())
 	# WU-418: friendship tier name and heart row under a villager's name.
 	_friend_row = HBoxContainer.new()
 	_friend_row.add_theme_constant_override("separation", 8)
@@ -57,13 +61,13 @@ func _init() -> void:
 	_friend_row.add_child(_friend_hearts)
 	_friend_label = UIStyle.label("", 15, Color(0.85, 0.75, 0.6))
 	_friend_row.add_child(_friend_label)
-	box.add_child(_friend_row)
+	head.add_child(_friend_row)
 	_likes_label = UIStyle.label("", 14, Color(0.7, 0.8, 0.7))
 	_likes_label.visible = false
-	box.add_child(_likes_label)
+	head.add_child(_likes_label)
 	_teach_box = VBoxContainer.new()
 	_teach_box.visible = false
-	box.add_child(_teach_box)
+	head.add_child(_teach_box)
 	# Long menus (a sect's whole shop) scroll instead of running off the screen (WU-065).
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
