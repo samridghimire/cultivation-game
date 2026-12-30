@@ -1321,6 +1321,14 @@ func _validate_rumors() -> void:
 			load_errors.append("%s has unknown sect '%s'" % [label, r["sect"]])
 		if r.has("min_stage") and (not r["min_stage"] is int and not r["min_stage"] is float or not r.has("min_realm")):
 			load_errors.append("%s min_stage needs a number and a min_realm" % label)
+		if r.has("season"):
+			var rs: Variant = r["season"]
+			var names: Array = rs if rs is Array else [rs]
+			if names.is_empty():
+				load_errors.append("%s has an empty season list" % label)
+			for n: Variant in names:
+				if not (n is String) or not Exploration.SEASON_NAMES.has(n):
+					load_errors.append("%s has unknown season '%s'" % [label, n])
 		if r.has("rogue_only") and not r["rogue_only"] is bool:
 			load_errors.append("%s rogue_only must be a bool" % label)
 		if r.has("about_inheritance") and not inheritances.has(String(r["about_inheritance"])):

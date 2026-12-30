@@ -181,3 +181,42 @@ func test_blood_lotus_rumours_data() -> void:
 	c.sect = {"id": "blood_lotus_sect"}
 	assert_true("tell_bloodlotus_leech_pool" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))
 	assert_false("tell_marsh_loose_bounty_tip" in Rumors.eligible(c, d, {}, "withered_bone_marsh"))
+
+
+func test_season_filter() -> void:
+	var d := _rd([
+		{"id": "w", "text": "W", "season": "winter"},
+		{"id": "sa", "text": "SA", "season": ["summer", "autumn"]},
+		{"id": "any", "text": "A"},
+	])
+	var winter_day := 10 * Calendar.DAYS_PER_MONTH  # month 11
+	var summer_day := 4 * Calendar.DAYS_PER_MONTH  # month 5
+	assert_eq(Calendar.season_of(winter_day), "Winter")
+	assert_eq(Calendar.season_of(summer_day), "Summer")
+	assert_eq(Rumors.eligible(_qi(), d, {}, "azure_peak", winter_day) as Array, ["any", "w"])
+	assert_eq(Rumors.eligible(_qi(), d, {}, "azure_peak", summer_day) as Array, ["any", "sa"])
+	assert_eq(Rumors.eligible(_qi(), d, {}, "azure_peak") as Array, ["any", "sa", "w"])
+
+
+func test_unknown_season_rejected() -> void:
+	var d := GameData.load_from_dir()
+	d.load_errors.clear()
+	d.rumors["bad"] = {"id": "bad", "text": "x", "season": "Monsoon"}
+	d._validate_rumors()
+	assert_true(", ".join(d.load_errors).contains("Monsoon"))
+
+
+func test_tell_rumor_seasons_match_encounter() -> void:
+	var d := GameData.load_from_dir()
+	var checked := 0
+	for id: String in d.rumors:
+		if not id.begins_with("tell_"):
+			continue
+		var enc: Dictionary = d.encounters.get(id.substr(5), {})
+		if enc.is_empty():
+			continue
+		checked += 1
+		var rs: Variant = d.rumors[id].get("season", [])
+		var got: Array = rs if rs is Array else [rs]
+		assert_eq(got, enc.get("seasons", []), "season of %s" % id)
+	assert_true(checked > 50)

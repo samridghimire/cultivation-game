@@ -7,8 +7,11 @@ extends RefCounted
 ## Ids (sorted) of the rumors the character can hear in `region_id`.
 static func eligible(c: CharacterData, data: GameData, flags: Dictionary, region_id: String, today: int = -1) -> Array[String]:
 	var ids: Array[String] = []
+	var season := Calendar.season_of(today) if today >= 0 else ""
 	for r: Dictionary in data.rumors.values():
 		if r.has("region") and String(r["region"]) != region_id:
+			continue
+		if season != "" and r.has("season") and not season_matches(r, season):
 			continue
 		if r.has("min_realm") and c.realm_index < data.realm_index_of(String(r["min_realm"])):
 			continue
@@ -31,6 +34,13 @@ static func eligible(c: CharacterData, data: GameData, flags: Dictionary, region
 		ids.append(String(r["id"]))
 	ids.sort()
 	return ids
+
+
+## Whether a rumor's optional `season` (one name or a list, lowercase) includes `season` (any case).
+static func season_matches(r: Dictionary, season: String) -> bool:
+	var v: Variant = r.get("season", [])
+	var names: Array = v if v is Array else [v]
+	return names.has(season.to_lower())
 
 
 ## RUMOR-003: whether the place a rumor is about is already found or lost, so the
