@@ -49,6 +49,29 @@ func test_log_shrinks_to_content() -> void:
 	settings.set_value("animate_fights", old)
 
 
+## WU-848: while a fight plays, the log starts at four rows and grows with each revealed line.
+func test_log_grows_with_lines_while_playing() -> void:
+	var settings: Node = (Engine.get_main_loop() as SceneTree).root.get_node("Settings")
+	var old: Variant = settings.get_value("animate_fights")
+	settings.set_value("animate_fights", true)
+	var r := CombatReport.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(r)
+	var lines := PackedStringArray()
+	var trace: Array = []
+	for i in 10:
+		lines.append("Round %d: you strike the boar for 5." % (i + 1))
+		trace.append([100, 100 - 5 * (i + 1)])
+	r.show_fight("Boar", true, lines, "", PackedStringArray(), trace, 100, 100, false)
+	assert_true(r.playing, "playing")
+	assert_eq(r._log.custom_minimum_size.y, CombatReport.log_height(CombatReport.PLAY_MIN_ROWS), "starts at four rows")
+	for i in 7:
+		r.tick()
+	assert_eq(r._log.custom_minimum_size.y, CombatReport.log_height(7), "grows with seven lines")
+	r.skip()
+	r.queue_free()
+	settings.set_value("animate_fights", old)
+
+
 func test_bar_text() -> void:  # WU-741
 	assert_eq(CombatReport.bar_text(176, 200), "176 / 200")
 	assert_eq(CombatReport.bar_text(-4, 90), "0 / 90")

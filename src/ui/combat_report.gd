@@ -44,6 +44,9 @@ var _noted: bool = false  # advice/spoils already in the log
 var _blows_button: Button
 
 const TICK_SECONDS: float = 0.25
+## WU-848: rows the log holds from the first blow; it grows with each line up to the planned height.
+const PLAY_MIN_ROWS := 4
+var _planned_log: float = 0.0
 
 
 func _init() -> void:
@@ -222,6 +225,7 @@ func show_fight(enemy_name: String, victory: bool, lines: PackedStringArray, adv
 	_blows_button.visible = false
 	var shown_rows := (summary.size() + 1) if _collapsed else lines.size()
 	_log.custom_minimum_size.y = minf(log_height(shown_rows + spoils.size() + (4 if advice != "" else 0)), log_room(get_viewport_rect().size.y if is_inside_tree() else 800.0))
+	_planned_log = _log.custom_minimum_size.y
 	_shown = 0
 	var has_bars := trace.size() >= lines.size() and not trace.is_empty() and player_max > 0 and enemy_max > 0
 	_player_bar.get_parent().visible = has_bars
@@ -240,6 +244,7 @@ func show_fight(enemy_name: String, victory: bool, lines: PackedStringArray, adv
 	visible = true
 	_devour_button.visible = false
 	if playing:
+		_log.custom_minimum_size.y = minf(log_height(PLAY_MIN_ROWS), _planned_log)  # WU-848: grows with the lines
 		_close_button.disabled = true
 		_skip_button.visible = true
 		_timer.start()
@@ -267,6 +272,8 @@ func _reveal(i: int, sound: bool = true) -> void:
 	else:
 		line = styled_line(line)
 	_log.append_text(line + "\n")
+	if playing:
+		_grow_log(i + 1)
 	if i < _trace.size() and _player_bar.get_parent().visible:
 		_set_bar(_player_bar, int(_trace[i][0]), int(_player_bar.get_meta("max")))
 		_set_bar(_enemy_bar, int(_trace[i][1]), int(_enemy_bar.get_meta("max")))
@@ -280,6 +287,11 @@ func _reveal(i: int, sound: bool = true) -> void:
 			_stage.show_blow(DuelStage.blow_info(prev, _trace[i], _lines[i]), DuelStage.technique_of(_lines[i]))
 	if sound and _is_hit(_lines[i]):
 		Audio.play(_sound_for_line(_lines[i]))
+
+
+## WU-848: the log fits the `lines` revealed so far (at least PLAY_MIN_ROWS), never past its planned height.
+func _grow_log(lines: int) -> void:
+	_log.custom_minimum_size.y = minf(log_height(maxi(lines, PLAY_MIN_ROWS)), maxf(_planned_log, log_height(PLAY_MIN_ROWS)))
 
 
 ## The last log line: larger, bold, in the result color.
