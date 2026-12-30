@@ -330,3 +330,37 @@ func test_festival_goods_in_season_only() -> void:
 	assert_true(Items.merchant_sells(d, d.items["qi_gathering_pill"], [], 0, month1), "ordinary goods unchanged")
 	assert_eq(Items.festival_problem(d, {"id": "x", "festival": "nope"}) == "", false, "unknown festival id is an error")
 	assert_eq(Items.festival_problem(d, zongzi), "")
+
+
+## SIM-400: a deed that asks for a profession is hidden without it, greyed below its rank, usable at it.
+func test_profession_gated_deed() -> void:
+	var d := data()
+	d.deeds["t_house_call"] = {"id": "t_house_call", "name": "Set a villager's bones", "context": "bandit_camp", "days": 1,
+		"requires": {"profession": {"id": "doctor", "min_rank": 1}}, "effects": {"items": {"spirit_stone": 5}}}
+	var c := new_character()
+	var listed := func(ch: CharacterData) -> Dictionary:
+		for o in Deeds.options(ch, d, "bandit_camp", {}):
+			if o["deed"]["id"] == "t_house_call":
+				return o
+		return {}
+	assert_true(listed.call(c).is_empty(), "hidden without the profession")
+	assert_true(Deeds.check(c, d, d.deeds["t_house_call"], {}).begins_with("Needs "))
+	c.professions["doctor"] = {"rank": 0, "xp": 0.0}
+	var o: Dictionary = listed.call(c)
+	assert_true(o["disabled"])
+	assert_true(String(o["reason"]).begins_with("Needs "), o["reason"])
+	c.professions["doctor"] = {"rank": 1, "xp": 0.0}
+	assert_false(listed.call(c)["disabled"])
+	var before := c.item_count("spirit_stone")
+	assert_true(Deeds.perform(c, d, "t_house_call", {})["ok"])
+	assert_eq(c.item_count("spirit_stone"), before + 5)
+	d.deeds["t_bad1"] = {"id": "t_bad1", "context": "x", "days": 1, "requires": {"profession": {"id": "nope"}}, "effects": {}}
+	d.deeds["t_bad2"] = {"id": "t_bad2", "context": "x", "days": 1, "requires": {"profession": {"id": "doctor", "min_rank": -1}}, "effects": {}}
+	var errs := Deeds.validate(d)
+	var n := 0
+	for e in errs:
+		if "t_bad" in e:
+			n += 1
+	assert_eq(n, 2, str(errs))
+	for k in ["t_house_call", "t_bad1", "t_bad2"]:
+		d.deeds.erase(k)

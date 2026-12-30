@@ -4895,6 +4895,10 @@ static func _odd_jobs_hint(c: CharacterData, data: GameData, region_id: String, 
 		if cheapest < 0:
 			## SIM-372: a craft with no recipe in rank (the Doctor heals, it does not refine) lives on its work income:
 			## name it, so a new Doctor does not sit on 10 stones with an empty card.
+			if known_none and today >= 0:
+				var call := _house_call_line(c, data, prof_id, region_id, flags, today)
+				if call != "":
+					return call
 			if known_none and today >= 0 and c.item_count("spirit_stone") < _doctor_saving_target(c, data, region_id, flags):
 				var job := _best_work_job(c, data, region_id, flags, today)
 				if job != "":
@@ -4906,6 +4910,26 @@ static func _odd_jobs_hint(c: CharacterData, data: GameData, region_id: String, 
 			return ""
 		var income: int = Professions.work_preview(c, data, prof_id, Calendar.DAYS_PER_MONTH)["income"]
 		return "Short of stones? Odd jobs as %s at the %s pay about %d a month." % [data.professions[prof_id].name, workshop_place(data, region_id), income]
+	return ""
+
+
+## SIM-400: "House call: <deed> (2 days, 8 stones)" for a deed of this region's places that asks for `prof_id`
+## and can be done now, else "".
+static func _house_call_line(c: CharacterData, data: GameData, prof_id: String, region_id: String, flags: Dictionary, today: int) -> String:
+	for place: Dictionary in data.regions.get(region_id, {}).get("places", []):
+		var context := String(place.get("deed_context", ""))
+		if context == "":
+			continue
+		for deed: Dictionary in Deeds.available(data, context, flags):
+			var need: Variant = deed.get("requires", {}).get("profession", {})
+			if not need is Dictionary or String(need.get("id", "")) != prof_id or Deeds.check(c, data, deed, flags, today) != "":
+				continue
+			var days := int(deed.get("days", 0))
+			var stones := int(deed.get("effects", {}).get("items", {}).get("spirit_stone", 0))
+			var tail := "%d day%s" % [days, "" if days == 1 else "s"]
+			if stones > 0:
+				tail += ", %d stones" % stones
+			return "House call: %s (%s)" % [String(deed.get("name", "")), tail]
 	return ""
 
 

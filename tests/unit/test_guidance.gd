@@ -3289,6 +3289,25 @@ func test_odd_jobs_hint_for_a_broke_crafter() -> void:
 
 
 ## SIM-372: a Doctor has no recipes, so the odd-jobs line is how the card names its work income.
+## SIM-400: a Doctor hears an available house call first; a non-Doctor never does.
+func test_odd_jobs_hint_names_a_house_call() -> void:
+	var d := data()
+	var ctx := ""
+	for place: Dictionary in d.regions["qingshi_village"]["places"]:
+		if String(place.get("deed_context", "")) != "":
+			ctx = String(place["deed_context"])
+			break
+	assert_true(ctx != "")
+	d.deeds["t_call"] = {"id": "t_call", "name": "Set a farmer's arm", "context": ctx, "days": 2,
+		"requires": {"profession": {"id": "doctor"}}, "effects": {"items": {"spirit_stone": 8}}}
+	var c := _crafter()
+	c.inventory = {"spirit_stone": 10}
+	assert_false(Guidance._odd_jobs_hint(c, d, "qingshi_village", {}, 10).begins_with("House call"))
+	c.professions["doctor"] = {"rank": 0, "xp": 0.0}
+	assert_eq(Guidance._odd_jobs_hint(c, d, "qingshi_village", {}, 10), "House call: Set a farmer's arm (2 days, 8 stones)")
+	d.deeds.erase("t_call")
+
+
 func test_odd_jobs_hint_for_a_doctor_without_recipes() -> void:
 	var c := _crafter()
 	c.professions["doctor"] = {"rank": 0, "xp": 0.0}

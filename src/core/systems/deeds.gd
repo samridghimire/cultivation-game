@@ -39,11 +39,33 @@ static func check(c: CharacterData, data: GameData, deed: Dictionary, flags: Dic
 		var left := cooldown_left(c, deed, today)
 		if left > 0:
 			return "You did this recently. Try again in %d days." % left
+	var prof_need := _profession_need(deed)
+	if not prof_need.is_empty():
+		var prof_id := String(prof_need["id"])
+		if not data.professions.has(prof_id):
+			return "Needs a profession."
+		if not c.professions.has(prof_id):
+			return "Needs %s." % String(data.professions[prof_id].name)
+		var min_rank := int(prof_need.get("min_rank", 0))
+		if Professions.rank_of(c, prof_id) < min_rank:
+			return "Needs %s %s." % [String(data.profession_rank_names[clampi(min_rank, 0, Professions.max_rank(data))]), String(data.professions[prof_id].name)]
 	var need := String(deed.get("requires", {}).get("sect", ""))
 	if need != "":
 		if c.is_rogue() or (need != "any" and String(c.sect["id"]) != need):
 			return "Only disciples of the %s may do this." % String(data.sects[need].name) if data.sects.has(need) else "Only sect disciples may do this."
 	return Exploration.check_choice(c, data, deed, flags, today)
+
+
+## SIM-400: `requires.profession` ({id, min_rank}) of `deed`, {} when it has none.
+static func _profession_need(deed: Dictionary) -> Dictionary:
+	var v: Variant = deed.get("requires", {}).get("profession", {})
+	return v if v is Dictionary else {}
+
+
+## SIM-400: false when `deed` needs a profession `c` has not taken up (the menu hides it then).
+static func visible_to(c: CharacterData, deed: Dictionary) -> bool:
+	var need := _profession_need(deed)
+	return need.is_empty() or c.professions.has(String(need.get("id", "")))
 
 
 ## Days until `deed` can be repeated (0 when ready, once-only or no cooldown).
@@ -61,6 +83,8 @@ static func cooldown_left(c: CharacterData, deed: Dictionary, today: int) -> int
 static func options(c: CharacterData, data: GameData, context: String, flags: Dictionary, today: int = 0) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for deed in available(data, context, flags):
+		if not visible_to(c, deed):
+			continue
 		var reason := check(c, data, deed, flags, today)
 		var enemy_id := String(deed.get("enemy", ""))
 		var danger := Appraisal.danger_text(c, data, data.enemies[enemy_id]) if data.enemies.has(enemy_id) else ""
@@ -82,10 +106,16 @@ static func validate(data: GameData) -> PackedStringArray:
 			errors.append("Deed '%s' needs cooldown_days >= 1" % deed["id"])
 		var req: Dictionary = deed.get("requires", {})
 		for key in req:
-			if not key in ["min_realm", "min_alignment", "max_alignment", "flag", "sect"]:
+			if not key in ["min_realm", "min_alignment", "max_alignment", "flag", "sect", "profession"]:
 				errors.append("Deed '%s' has unknown requirement '%s'" % [deed["id"], key])
 		if req.has("sect") and String(req["sect"]) != "any" and not data.sects.has(String(req["sect"])):
 			errors.append("Deed '%s' has unknown sect '%s'" % [deed["id"], req["sect"]])
+		if req.has("profession"):
+			var pr: Variant = req["profession"]
+			if not pr is Dictionary or not data.professions.has(String(pr.get("id", ""))):
+				errors.append("Deed '%s' has unknown profession requirement" % deed["id"])
+			elif int(pr.get("min_rank", 0)) < 0 or int(pr.get("min_rank", 0)) > Professions.max_rank(data):
+				errors.append("Deed '%s' has a bad profession min_rank" % deed["id"])
 		if req.has("min_realm") and data.realm_index_of(String(req["min_realm"])) < 0:
 			errors.append("Deed '%s' has unknown min_realm '%s'" % [deed["id"], req["min_realm"]])
 	return errors
