@@ -126,6 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open(tab: String = "missions") -> void:
 	_selected = ""
+	_fold_open = false
 	_offer_item = ""
 	_tab = tab
 	var pill := breakthrough_pill_id(GameState.player, GameState.data)
@@ -476,12 +477,43 @@ func _rebuild_shop() -> void:
 	_show_details()
 
 
+## WU-854: the first unmet requirement of a mission as a short phrase for its row ("need 3 Spirit Herb",
+## "again in 12 days"); "" when it can be taken or the reason is not an item or a wait (the details say it).
+static func unmet_reason(p: CharacterData, data: GameData, mission_id: String, flags: Dictionary = {}) -> String:
+	if not data.sect_missions.has(mission_id) or Sects.check_mission(p, data, mission_id, flags) == "":
+		return ""
+	var wait := Sects.mission_cooldown_left(p, mission_id)
+	if wait > 0:
+		return "again in %s" % Calendar.format_duration(wait)
+	var needed: Dictionary = data.sect_missions[mission_id].get("requires", {}).get("items", {})
+	for item_id: String in needed:
+		if p.item_count(item_id) < int(needed[item_id]):
+			return "need %d %s" % [int(needed[item_id]), Items.item_plural(data, item_id, int(needed[item_id]))]
+	return ""
+
+
+## WU-854: the Deadly fight missions (they fold into one row at the bottom of the board), in list order.
+static func deadly_ids(p: CharacterData, data: GameData, ids: Array[String], keep_id: String = "") -> Array[String]:
+	var out: Array[String] = []
+	for mission_id in ids:
+		if mission_id != keep_id and Sects.mission_danger(p, data, mission_id) == "Deadly":
+			out.append(mission_id)
+	return out
+
+
+const FOLD_ID := "beyond_strength"
+var _fold_open := false
+
+
 ## WU-770: a mission row's name part: name, the sect's call, cooldown, (have/need). Odds and pay are their own columns.
 static func name_part(p: CharacterData, data: GameData, mission_id: String, call_id: String, call_left: int, flags: Dictionary = {}) -> String:
 	var mission: Dictionary = data.sect_missions[mission_id]
 	var label := String(mission["name"])
 	if mission_id == call_id:
 		label += " (the sect's call: %s left)" % Text.count_of(call_left, "day")
+	var why := unmet_reason(p, data, mission_id, flags)  # WU-854: a greyed row says why, in place of the bare count
+	if why != "":
+		return label + " (%s)" % why
 	var wait := Sects.mission_cooldown_left(p, mission_id)
 	if wait > 0:
 		label += " (in %s)" % Calendar.format_duration(wait)
@@ -580,16 +612,26 @@ func _rebuild_missions() -> void:
 	else:
 		call_id = ""
 	var best := Guidance.best_mission(p, data, GameState.world_flags)
-	if not ids.has(_selected):
-		_selected = best if ids.has(best) else ""
-		for mission_id in ids:
-			if _selected == "" and Sects.check_mission(p, data, mission_id, GameState.world_flags) == "":
-				_selected = mission_id
-		if _selected == "" and not ids.is_empty():
-			_selected = ids[0]
+	if not ids.has(_selected) and _selected != FOLD_ID:
+		_selected = best if ids.has(best) and Sects.mission_danger(p, data, best) != "Deadly" else ""
 	if ids.is_empty():
 		_add_hint("No missions are posted for you. Only sect disciples receive sect missions.")
+	var deadly := deadly_ids(p, data, ids, call_id)  # WU-854
+	var shown: Array[String] = []
 	for mission_id in ids:
+		if not deadly.has(mission_id):
+			shown.append(mission_id)
+	if _fold_open:
+		shown.append_array(deadly)
+	if _selected != FOLD_ID and not shown.has(_selected):
+		_selected = ""
+		for mission_id in shown:
+			if Sects.check_mission(p, data, mission_id, GameState.world_flags) == "":
+				_selected = mission_id
+				break
+		if _selected == "" and not shown.is_empty():
+			_selected = shown[0]
+	for mission_id in shown:
 		var label := label_for(p, data, mission_id, call_id, call_left, best, GameState.world_flags)
 		var danger := Sects.mission_danger(p, data, mission_id)
 		var ok := Sects.check_mission(p, data, mission_id, GameState.world_flags) == ""
@@ -598,7 +640,25 @@ func _rebuild_missions() -> void:
 		if danger != "":
 			UIStyle.tint_button_text(row, UIStyle.row_danger_color(danger))
 		_columnise(row, row_parts(p, data, mission_id, call_id, call_left, best, GameState.world_flags), ok)
+	if not deadly.is_empty():
+		var fold := UIStyle.button("%s Beyond your strength (%d)" % ["v" if _fold_open else ">", deadly.size()], _toggle_fold)
+		fold.name = FOLD_ID
+		UIStyle.style_list_row(fold)
+		fold.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		fold.focus_entered.connect(_select.bind(FOLD_ID))
+		UIStyle.tint_button_text(fold, UIStyle.danger_color("Deadly"))
+		_list.add_child(fold)
 	_show_details()
+
+
+## WU-854: press the fold row to show or hide the Deadly missions; focus stays on it.
+func _toggle_fold() -> void:
+	_fold_open = not _fold_open
+	_selected = FOLD_ID
+	_rebuild()
+	var fold := _list.get_node_or_null(FOLD_ID) as Button
+	if fold != null and fold.is_inside_tree():
+		fold.grab_focus()
 
 
 ## WU-772: width of the name column of a mission row (the list minus margins, the odds and pay columns and gaps).
@@ -754,6 +814,13 @@ func _show_details() -> void:
 	var mission: Dictionary = data.sect_missions.get(_selected, {})
 	for c in [_name, _info, _description, _requirements, _rewards, _status, _take_button]:
 		c.visible = not mission.is_empty()
+	if _selected == FOLD_ID:  # WU-854
+		_name.visible = true
+		_name.text = "Beyond your strength"
+		_description.visible = true
+		_description.text = "Deadly means you would almost surely lose: the foe is far beyond you. A mission's foe is always fought and a loss can cost your life, so these stay folded. Press to show or hide them."
+		_danger.visible = false
+		return
 	var danger := Sects.mission_danger(p, data, _selected) if not mission.is_empty() else ""
 	_danger.visible = danger != ""
 	_danger.text = Warnings.append_to(p, danger_text(danger)) if danger != "" else ""

@@ -84,7 +84,7 @@ func test_board_lists_missions_and_takes_one() -> void:
 	board._rebuild()
 	var ids := Sects.available_missions(gs.player, data())
 	var buttons := board.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return ids.has(String(b.name)))
-	assert_eq(buttons.size(), ids.size())
+	assert_eq(buttons.size(), ids.size() - MissionBoard.deadly_ids(gs.player, data(), ids).size())  # WU-854: Deadly folds
 	var best := Guidance.best_mission(gs.player, data(), gs.world_flags)
 	var first: String = best if best != "" else MissionBoard.ordered(gs.player, data(), gs.world_flags, ids)[0]
 	assert_eq(board._selected, first, "the best-pay mission, else the first takeable one, is preselected")
@@ -195,6 +195,7 @@ func test_board_shows_colored_danger_for_fight_missions() -> void:
 	var c := _disciple()
 	gs.start_session(c)
 	var board := MissionBoard.new()
+	board._fold_open = true  # WU-854: Deadly rows sit behind the fold
 	board._rebuild()
 	var fights := 0
 	for mission_id in Sects.available_missions(gs.player, data()):
@@ -756,3 +757,30 @@ func test_deadly_fights_sort_after_doable_and_tag_has_no_zero() -> void:  # WU-8
 			assert_true(not seen_deadly, "a doable row after a Deadly fight: %s" % id)
 		var parts := MissionBoard.row_parts(c, d, id, "", -1, id)
 		assert_true(not String(parts["odds"]).ends_with(" 0"), "odds tag %s" % parts["odds"])
+
+
+## WU-854: Deadly fights fold into one bottom row; greyed rows say why.
+func test_deadly_missions_fold_and_greyed_rows_give_reasons() -> void:
+	var gs := _root().get_node("GameState")
+	var c := _disciple()
+	gs.start_session(c)
+	var board := MissionBoard.new()
+	board._rebuild()
+	var ids := Sects.available_missions(gs.player, data(), gs.world_flags)
+	var deadly := MissionBoard.deadly_ids(gs.player, data(), ids)
+	assert_false(deadly.is_empty(), "a QR1 disciple has Deadly fights on the board")
+	for mission_id in deadly:
+		assert_true(board._list.find_child(mission_id, true, false) == null, "%s is folded" % mission_id)
+	var fold := board._list.find_child(MissionBoard.FOLD_ID, true, false) as Button
+	assert_true(fold != null)
+	assert_true(fold.text.contains("(%d)" % deadly.size()), fold.text)
+	assert_eq(board._list.get_children().back(), fold, "the fold row is last")
+	fold.pressed.emit()
+	assert_true(board._list.find_child(deadly[0], true, false) != null, "pressing the fold opens it")
+	assert_eq(board._selected, MissionBoard.FOLD_ID, "focus stays on the fold row")
+	board._toggle_fold()
+	assert_true(board._list.find_child(deadly[0], true, false) == null, "a second press folds it")
+	board.free()
+	var herbs := MissionBoard.unmet_reason(gs.player, data(), "gather_spirit_herbs", gs.world_flags)
+	assert_true(herbs.begins_with("need "), herbs)
+	assert_true(MissionBoard.name_part(gs.player, data(), "gather_spirit_herbs", "", -1, gs.world_flags).contains("(%s)" % herbs))
