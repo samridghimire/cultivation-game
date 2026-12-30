@@ -214,3 +214,28 @@ func test_merchant_sun_sells_nothing_dear_and_the_foundation_pill_is_near() -> v
 			if p.get("type", "") == "merchant" and Items.merchant_sells(d, d.items["foundation_establishment_pill"], p.get("stock_tags", []), int(p.get("max_price", 0))):
 				found = true
 	assert_true(found, "no shop within 6 days sells the Foundation Establishment pill")
+
+
+## C-600: no Qingshi seller lists an item above 5000 stones, the Apothecary keeper has an original surname, and every
+## item that is sold anywhere is still sold somewhere (checked against the Apothecary's cut).
+func test_qingshi_apothecary_sells_only_what_a_villager_can_use() -> void:
+	var d := data()
+	var apothecary := {}
+	for p: Dictionary in d.regions["qingshi_village"]["places"]:
+		if p.get("type", "") != "merchant":
+			continue
+		for id in Items.shop_stock(d, int(p.get("max_price", 0)), p.get("stock_tags", [])):
+			assert_true(int(d.items[id]["price"]) <= 5000, "%s is dear for %s" % [id, p.get("display_name", "")])
+		if p.get("display_name", "") == "Village Apothecary":
+			apothecary = p
+	assert_eq(String(apothecary.get("keeper", "")), "Apothecary Cui")
+	for item: Dictionary in d.items.values():
+		var elsewhere := false
+		var anywhere := false
+		for rid: String in d.regions:
+			for p: Dictionary in d.regions[rid].get("places", []):
+				if p.get("type", "") == "merchant" and Items.merchant_sells(d, item, p.get("stock_tags", []), int(p.get("max_price", 0))):
+					anywhere = true
+					if p.get("display_name", "") != "Village Apothecary":
+						elsewhere = true
+		assert_true(elsewhere or not anywhere, "%s lost its only seller" % item["id"])
