@@ -25,6 +25,13 @@ var _stage: BreakthroughStage
 var _attempting := false  ## from Attempt until the window closes
 var _outcome := 0  ## 1 success, -1 failure once breakthrough_attempted fired
 var _tracking := false
+var _details := ""  ## WU-846: the lines GameState emits with the result (lifespan, qi lost, injury)
+var _result_realm := ""
+var _outcome_box: VBoxContainer
+var _outcome_title: Label
+var _outcome_lines: Label
+var _continue_button: Button
+var _shown_outcome := false
 var _scroll: ScrollContainer  ## WU-632: everything between the title and the buttons; shrinks to fit short viewports
 var _content: VBoxContainer
 var _button_row: HBoxContainer
@@ -55,7 +62,7 @@ func _init() -> void:
 	var inner := box
 	box = _content
 	_stage = BreakthroughStage.new()
-	_stage.attempt_finished.connect(close)
+	_stage.attempt_finished.connect(_on_stage_finished)
 	_stage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(_stage)
 	_blurb = UIStyle.label("", 15, UIStyle.HINT)
@@ -77,6 +84,18 @@ func _init() -> void:
 	_vision_outcome.custom_minimum_size = Vector2(520, 0)
 	_vision_outcome.visible = false
 	_vision_box.add_child(_vision_outcome)
+	_outcome_box = VBoxContainer.new()
+	_outcome_box.add_theme_constant_override("separation", 6)
+	_outcome_box.visible = false
+	box.add_child(_outcome_box)
+	_outcome_title = UIStyle.label("", 26, UIStyle.ACCENT)
+	_outcome_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_outcome_title.custom_minimum_size = Vector2(520, 0)
+	_outcome_box.add_child(_outcome_title)
+	_outcome_lines = UIStyle.label("", 16)
+	_outcome_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_outcome_lines.custom_minimum_size = Vector2(520, 0)
+	_outcome_box.add_child(_outcome_lines)
 	_chance = UIStyle.label("", 24, UIStyle.ACCENT)  # WU-757: the odds stand out
 	box.add_child(_chance)
 	_terms = UIStyle.label("", 16)
@@ -100,6 +119,10 @@ func _init() -> void:
 	_later_button = UIStyle.button("Not yet", close)
 	_later_button.name = "NotYet"
 	row.add_child(_later_button)
+	_continue_button = UIStyle.button("Continue", _on_continue)
+	_continue_button.name = "Continue"
+	_continue_button.visible = false
+	row.add_child(_continue_button)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -141,9 +164,51 @@ func is_attempting() -> bool:
 	return _attempting
 
 
-func _on_attempted(success: bool, _realm_name: String) -> void:
+func _on_attempted(success: bool, realm_name: String) -> void:
 	if _attempting:
 		_outcome = 1 if success else -1
+		_result_realm = realm_name
+
+
+func _on_details(text: String) -> void:
+	if _attempting:
+		_details = text
+
+
+## WU-846: swaps the chance block for what happened. Success names the realm, lifespan and qi cap;
+## failure names the qi lost (read from the player's qi) and any injury.
+func show_outcome(success: bool, realm_name: String, details: String, qi_cap: float) -> void:
+	_shown_outcome = true
+	for c: Control in [_chance, _terms, _risk, _hint, _pills, _vision_box, _blurb]:
+		c.visible = false
+	_outcome_box.visible = true
+	if success:
+		_outcome_title.text = "%s reached" % realm_name
+		_outcome_title.add_theme_color_override("font_color", UIStyle.ACCENT)
+		var lines: PackedStringArray = []
+		if details != "":
+			lines.append(details)
+		lines.append("Qi cap %d" % roundi(qi_cap))
+		_outcome_lines.text = "\n".join(lines)
+		_outcome_lines.add_theme_color_override("font_color", Color.WHITE)
+	else:
+		_outcome_title.text = "The breakthrough fails"
+		_outcome_title.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["danger"])
+		_outcome_lines.text = details
+		_outcome_lines.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["danger"])
+	_attempt_button.visible = false
+	_later_button.visible = false
+	_continue_button.visible = true
+	_continue_button.disabled = false
+	_fit.call_deferred()
+	_continue_button.grab_focus.call_deferred()
+
+
+## Test/walkthrough hook: the outcome as if the attempt just ended.
+func debug_show_outcome(success: bool, qi_lost: int) -> void:
+	var details := "Lifespan +50 years" if success else "Qi lost: %d of %d." % [qi_lost, qi_lost * 2]
+	var next := GameState.data.realms[mini(GameState.player.realm_index + 1, GameState.data.realms.size() - 1)]
+	show_outcome(success, next.name, details, next.qi_required(0))
 
 
 ## "Base (Foundation Establishment)  +35%" per term; negatives read "-N%".
@@ -193,6 +258,12 @@ func open() -> void:
 	_vision_outcome.visible = false
 	_attempt_button.text = "Attempt"
 	_attempting = false
+	_shown_outcome = false
+	_details = ""
+	_outcome_box.visible = false
+	_continue_button.visible = false
+	_attempt_button.visible = true
+	_later_button.visible = true
 	_attempt_button.disabled = false
 	_later_button.disabled = false
 	_refresh()
@@ -313,13 +384,33 @@ func _attempt() -> void:
 	_outcome = 0
 	if not EventBus.breakthrough_attempted.is_connected(_on_attempted):
 		EventBus.breakthrough_attempted.connect(_on_attempted)
+	if not EventBus.breakthrough_details.is_connected(_on_details):
+		EventBus.breakthrough_details.connect(_on_details)
+	_details = ""
 	_attempt_button.disabled = true
 	_later_button.disabled = true
 	GameState.attempt_breakthrough()
 	if _outcome == 0 or not visible or GameState.player == null:
 		close()  # refused, or a tribulation took over: close at once as before
 		return
-	_stage.play_attempt(_outcome > 0)
+	var ok := _outcome > 0
+	var pl := GameState.player
+	var realm: RealmDef = GameState.data.realms[pl.realm_index]
+	show_outcome(ok, _result_realm, _details, realm.qi_required(pl.stage))
+	_stage.play_attempt(ok)
+
+
+## The beat ended: the window stays up on the outcome until Continue; with no outcome shown it closes as before.
+func _on_stage_finished() -> void:
+	if not _shown_outcome:
+		close()
+
+
+func _on_continue() -> void:
+	if _stage.is_playing():
+		_stage.skip()
+	_shown_outcome = false
+	close()
 
 
 func close() -> void:
@@ -327,7 +418,8 @@ func close() -> void:
 		return
 	if _stage.is_playing():
 		_stage.skip()
-		return  # the stage's finish closes the window again
+		if _shown_outcome:
+			return  # stay on the outcome; Continue closes
 	visible = false
 	_attempting = false
 	closed.emit()

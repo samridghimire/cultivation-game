@@ -164,7 +164,8 @@ func _build() -> void:
 			hud.get("_banner").visible = false
 			hud.get("_breakthrough").open()
 			var stage: Control = hud.get("_breakthrough").get("_stage")
-			stage.call("debug_set_phase", 1.4 * (0.55 + 0.2), fx[1]), "close": func() -> void:
+			stage.call("debug_set_phase", 1.4 * (0.55 + 0.2), fx[1])
+			hud.get("_breakthrough").call("debug_show_outcome", fx[1], 120), "close": func() -> void:
 			hud.get("_breakthrough").close()})
 	shots.append({"name": "next_steps", "open": func() -> void:
 		hud.get("_banner").visible = false

@@ -70,6 +70,11 @@ func test_window_stays_until_the_beat_ends() -> void:
 	assert_true(screen.visible)
 	assert_true(screen._attempt_button.disabled)
 	screen._stage._process(2.0)
+	# WU-846: the beat ends on the outcome; Continue closes the window
+	assert_true(screen.visible)
+	assert_eq(fired[0], 0)
+	assert_true(screen._outcome_box.visible)
+	screen._continue_button.pressed.emit()
 	assert_false(screen.visible)
 	assert_eq(fired[0], 1)
 	host.queue_free()

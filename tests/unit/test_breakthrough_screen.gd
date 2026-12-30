@@ -81,7 +81,37 @@ func test_focus_never_starts_on_attempt_and_closed_fires() -> void:
 	if screen._stage.is_playing():  # GFX-258: the beat plays first; a skip ends it
 		assert_eq(fired[0], 1)
 		screen._stage.skip()
+		# WU-846: the window stays up on the outcome until Continue
+		assert_eq(fired[0], 1)
+		assert_true(screen._outcome_box.visible, "outcome block shown")
+		assert_false(screen._chance.visible, "chance block gone")
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		assert_eq(screen.get_viewport().gui_get_focus_owner(), screen._continue_button)
+		screen._continue_button.pressed.emit()
 	assert_eq(fired[0], 2)
+	host.queue_free()
+
+
+func test_outcome_block_success_and_failure() -> void:
+	_bottleneck(false)
+	var host := Control.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(host)
+	var screen := BreakthroughScreen.new()
+	host.add_child(screen)
+	screen.open()
+	screen.show_outcome(true, "Foundation Establishment", "Lifespan +50 years", 1234.0)
+	assert_true(screen._outcome_title.text.begins_with("Foundation Establishment"), "names the realm")
+	assert_true(screen._outcome_lines.text.contains("Lifespan +50 years"))
+	assert_true(screen._continue_button.visible)
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	assert_eq(screen.get_viewport().gui_get_focus_owner(), screen._continue_button)
+	screen.open()
+	screen.show_outcome(false, "Foundation Establishment", "Qi lost: 90 of 100.", 0.0)
+	assert_true(screen._outcome_lines.text.contains("Qi lost: 90"), "names the qi lost")
+	var fired := [0]
+	screen.closed.connect(func() -> void: fired[0] += 1)
+	screen._continue_button.pressed.emit()
+	assert_eq(fired[0], 1)
 	host.queue_free()
 
 
