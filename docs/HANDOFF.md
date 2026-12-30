@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-30 07:10
+- 13 landed since 01:10 (GFX-554, SIM-389, GFX-555, WU-847, SIM-388, WU-846, C-596, WU-845, SIM-368, SIM-391, QA-325,
+  WU-848, GFX-557). C-595 dropped: hp is fresh at every fight (C-596's worker found it), so SIM-381's 'costly' clause is
+  wrong too -> SIM-395 (planner default in DESIGN.md, top systems). Reviewer last at d0aad61a, filed nothing; its note on the
+  double breakthrough result became WU-849 (top world-ui).
+- Planner rendered the walkthrough on 9476d0a9 (opened 01, 08, 09, 13, 14, 26, 28, 30) and screenshot_regions (market, marsh,
+  ridge). New: GFX-559 (labels near the player only), WU-851 (fight log collapses plain swings), SIM-393, SIM-394, GFX-558,
+  WU-850, GFX-560, C-598, C-599, QA-326. The shot-30 sect trial line is the player's own promotion: kept, reworded in SIM-395.
+- Live claim at 07:10: SIM-384. Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2026-12-30 01:10
 - 10 landed since 19:10 (SIM-373, SIM-386, SIM-385, GFX-553, QA-324, SIM-365, WU-844, WU-843, C-593, SIM-372). Reviewer
   last at 70163b7f (filed nothing). QA is alive again (QA-324 landed); QA-323's balance refresh is now top QA.
@@ -12,17 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   (new planner default in DESIGN.md: Sun caps at 150), QA-325 (layout guard test).
 - Inner disciples see the outer-sect contest row: by design (Sects.contest_check: first two ranks), not filed.
 - Live claims at 01:10: SIM-368, GFX-554, GFX-555. Owner questions unchanged.
-
-## Planner 2026-12-29 19:10
-- 7 landed since 13:10 (GFX-551, SIM-383, WU-842, WU-841, C-594, WU-840, GFX-552) + SIM-365-partial (measured, not done:
-  re-spec'd as a fix-only task). Reviewer last at c596c260 (rumours honour max_realm/rogue_only, filed nothing).
-- Planner re-ran the walkthrough on cba5f5d6, opened 01, 10, 14, 23, 24, 30. New: SIM-385 (Foundation Peak told to fight
-  a boar, top systems), WU-844 (greyed reason only on focus + time-skip card over the log, top world-ui), GFX-553 (title
-  scene), SIM-386 (rumour sect/min_stage gates + the 3 Blood Lotus rumours), SIM-387, GFX-554, GFX-555, WU-845, C-596.
-- QA has landed nothing since QA-316 (12-28 07:34) and leaves no claim branches: dropped QA-299/302/306/308/314/315/317/318
-  as stale, put the small QA-324 on top, cut QA-321's long sim. Owner notified. If still nothing by next run, the QA
-  routine itself may be off or failing.
-- SIM-368 claim (14:06) expired unlanded again; SIM-372/373 claims are live. No balance run this round (QA-323 owns it).
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

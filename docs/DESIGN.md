@@ -250,6 +250,10 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
 - Merchant Sun is a village store (C-597): his shelf caps at 150 stones. Pills and manuals above that (Foundation and Core
   pills, late refinement pills) are sold by a sect treasury or a town merchant within about 6 days' travel of Qingshi, so
   no one is stranded. Say if the village should keep selling everything.
+- Player hp is fresh at the start of every fight (only tournament bouts carry it), as the game does today. So the odds
+  line rates the win chance alone: a close win notes the hp you would finish on, but is no longer downgraded from Easy to
+  Fair or called "costly" (SIM-395). If you want hp and wounds to carry between fights (rest or remedies to heal), say so:
+  that would bring back a cheap village remedy (the dropped C-595).
 
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*

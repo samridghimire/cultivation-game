@@ -2,6 +2,19 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-30 [GFX-557] The title scene's pavilion stands on a mountain peak instead of floating above the ridge.
+- 2026-12-30 [WU-848] The fight window's log grows with the fight instead of leaving an empty block.
+- 2026-12-30 [QA-325] A test keeps the walkthrough's breakthrough window, menus and result cards inside the screen.
+- 2026-12-30 [SIM-391] Rumours about seasonal happenings are heard only in their season.
+- 2026-12-30 [SIM-368] The test player now treats an injury it can afford, so no 'Treat your injuries' line goes unanswered.
+- 2026-12-30 [WU-845] The calendar, load game, village book and main menu screens were checked at 1280x800.
+- 2026-12-30 [C-596] The Qingshi bounty board posts three jobs for a Foundation cultivator.
+- 2026-12-30 [WU-846] The breakthrough window shows what happened: the realm reached or the qi lost.
+- 2026-12-30 [SIM-388] A Foundation cultivator is no longer told to take mortal-beast chores or bounties.
+- 2026-12-30 [WU-847] The family and clan screens show favour as hearts.
+- 2026-12-30 [GFX-555] Text in framed windows sits clear of the border.
+- 2026-12-30 [SIM-389] The test sect disciple works its missions before visiting friends.
+- 2026-12-30 [GFX-554] Gamepad prompts use the art pack's button icons and switch when you change device.
 - 2026-12-29 [SIM-372] A Doctor short of stones is pointed to odd jobs in their profession.
 - 2026-12-29 [C-593] Merchant Sun's village stock is pinned by a test: he sells no herbs, ore or beast parts.
 - 2026-12-29 [WU-843] A favour gain on a chore's result card shows a heart.

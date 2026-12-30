@@ -6,6 +6,20 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-30 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-548 | world-ui | UIStyle.key_cap_style: raised keyboard caps, round amber pad caps, amber edge on the interact prompt. Pad render, pack glyphs, hint lines -> GFX-551. |
+| WU-837 | world-ui | Result card hides the bar when done, item/stone icon per reward row, word-cut title. Planner render 07:10 (shot 05): the reward text runs one letter per line -> WU-838 (top fix). |
+| WU-836 | world-ui | Walkthrough shots 21-28 (sect hall, missions, treasury, crafting, techniques, friend, revive, winter); techniques row ellipsis. Hall menu, duty wording -> WU-839; HUD name cut -> GFX-549. |
+| GFX-547 | world-ui | card_style() on 20 more windows (dialogue, encounter, choice, report, crafting, techniques, family, clan, settings, ...); the stage figure's grey hair is the sprite's own colour. village_book, plaque, renders -> WU-840. |
+| SIM-379 | systems | The hints sim reports at the hall before friend lines: 'Report at' on the card at azure_peak 20+ days -> 1 row per seed; longest stretches 20/25/18/21/23. |
+| SIM-380 | systems | Item plurals in deed/loot/spoils notes (Items.item_plural); the bottleneck pace line says 'ready to break through (N%)' without years left. |
+| GFX-545 | world-ui | Own tinted pack icons for 12 early herbs (planner opened walkthrough 14: reads well). Late herbs -> GFX-550. |
+| GFX-544 | world-ui | PlayerLook.sprite_key shared by Player and the breakthrough stage (sex/sect sheet). Planner re-render 01:10: same Villager3 sprite, but the hair reads grey on the stage -> GFX-547. |
+| C-592 | content | Three once-only Blood Lotus first-season happenings in the marsh (leech pool, Reed Hall captive, rival's hunt), sect_only, max_alignment -30. Who meets them, tell rumours -> QA-322, C-594. |
+| SIM-374 | systems | quiet_stretches' hints player acts on spar, lend-a-hand, congratulate and court lines (`--no-friend-lines` opts out); seeds 1/3/5 longest stretch 13/19/20 -> 21/37/25 (honest, friend walks are long). Favor-tier 'new' marks -> SIM-379. |
+| SIM-370 | systems | Part 1: Guidance._far_lines_last puts person lines >3 route days away below local ones, adds a local explore/sect-work line when only idle lines are left. Before/after, 'Report at' at azure_peak -> SIM-379. |
+| WU-834 | world-ui | Bag: one money line per item ('Sells for N each at ...' / 'no merchant buys it'); Attributes in the sheet's left column, above the fold (planner opened walkthrough 15/16: read well). |
+| GFX-542 | world-ui | UIStyle.card_style(): nine_path_panel_2 border at 2x for HUD status/Next steps/log cards, bag, sheet, shop, journal, trial card, breakthrough panel. Other modals -> GFX-547. |
+| SIM-378 | systems | past_elder_mo also true on npc_met_elder_mo or Basic Breathing known; HUD short hint never cuts a realm name (planner walkthrough 18: 'Goal: Learn your first technique'). |
 | WU-833 | world-ui | A speakerless dialogue node hides the speaker row; node field `scene` (+ `night`) draws an EncounterScene strip; the dream shows the village at night (planner opened walkthrough 03: reads well). |
 | GFX-543 | world-ui | DuelStage.element tints the slash with the striking technique's element colour; pack snow flakes tinted grey-blue. Renders and flags -> WU-835. |
 | QA-299 | qa | Dropped 2026-12-29 19:10 (planner): owed renders/traces of older rounds, superseded by the planner's walkthrough re-runs and later QA tasks; QA had landed nothing for 36h under the long queue. |
