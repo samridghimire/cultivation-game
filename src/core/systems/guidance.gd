@@ -12204,8 +12204,8 @@ static func fair_fight_before(a: Dictionary, b: Dictionary) -> bool:
 
 static func _rate_fight(found: Array[Dictionary], c: CharacterData, data: GameData, enemy: Dictionary, kind: String, label: String, stones: int = 0, short: String = "", days: int = 0, phrase: String = "") -> void:
 	# SIM-385: a wander-in foe two realms below the player (a mortal beast for a Foundation cultivator; Qi Refining still hunts it) is no fight worth a line; an open season hunt
-	# names it through the season-task line instead.
-	if (kind == "explore" or kind == "roamer") and data.realm_index_of(String(enemy.get("realm", "mortal"))) + 2 <= c.realm_index:
+	# names it through the season-task line instead. SIM-388: the same rule covers a village chore or a bounty against such a foe.
+	if (kind == "explore" or kind == "roamer" or kind == "deed" or kind == "bounty") and not label.begins_with("Your hunt") and data.realm_index_of(String(enemy.get("realm", "mortal"))) + 2 <= c.realm_index:
 		return
 	var chance := Combat.win_chance_at_least(c, data, enemy, FAIR_FIGHT_MIN_CHANCE, Combat.RATING_SAMPLES, fair_quick_margin)
 	if chance < FAIR_FIGHT_MIN_CHANCE:

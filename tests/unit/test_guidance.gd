@@ -11187,6 +11187,27 @@ func test_fair_fights_hide_foes_two_realms_below() -> void:
 		assert_false(f["kind"] in ["explore", "roamer"] and data().realm_index_of(String(data().enemies[String(f["enemy_id"])].get("realm", "mortal"))) == 0, "no mortal beast line for Foundation: %s" % f["text"])
 
 
+## SIM-388: chores and bounties against a mortal beast make no fight line for Foundation; Qi Refining 1 and mortals keep them.
+func test_fair_fights_hide_chores_and_bounties_two_realms_below() -> void:
+	var c := _fresh()
+	c.sect = {}
+	c.techniques = {}
+	_rest_yard_dogs(c, c.age_days)
+	var d := data()
+	var count_deed := func(realm: int) -> int:
+		c.realm_index = realm
+		var n := 0
+		for f in Guidance.fair_fights(c, d, {}, c.age_days, "qingshi_village"):
+			if f["kind"] in ["deed", "bounty"] and String(f["enemy"]) == "Wild Boar":
+				n += 1
+		return n
+	assert_true(int(count_deed.call(0)) + int(count_deed.call(1)) >= 1, "mortal / Qi Refining keep the boar chore")
+	c.realm_index = 2
+	for f in Guidance.fair_fights(c, d, {}, c.age_days, "qingshi_village"):
+		if f["kind"] in ["deed", "bounty"]:
+			assert_false(d.realm_index_of(String(d.enemies[String(f["enemy_id"])].get("realm", "mortal"))) + 2 <= 2, "no mortal foe chore/bounty for Foundation: %s" % f["text"])
+
+
 ## SIM-365: a rogue's card names a clearly better qi spot a few route days away; a disciple's hall line covers it.
 func test_rogue_spot_worth_rule() -> void:
 	var rogue := new_character()
