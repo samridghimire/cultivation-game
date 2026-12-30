@@ -6,6 +6,14 @@
 		{"id": "ninja_adventure", "name": "Ninja Adventure Asset Pack", "author": "Pixel-boy & AAA", "license": "CC0", "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack"}
 	],
 	"sprites": {
+		"pad_a": {"path": "res://assets/third_party/ninja_adventure/Ui/Input/Gamepad/ButtonA/Idle.png", "pack": "ninja_adventure"},
+		"pad_b": {"path": "res://assets/third_party/ninja_adventure/Ui/Input/Gamepad/ButtonB/Idle.png", "pack": "ninja_adventure"},
+		"pad_x": {"path": "res://assets/third_party/ninja_adventure/Ui/Input/Gamepad/ButtonX/Idle.png", "pack": "ninja_adventure"},
+		"pad_y": {"path": "res://assets/third_party/ninja_adventure/Ui/Input/Gamepad/ButtonY/ButtonY.png", "pack": "ninja_adventure"},
+		"pad_lb": {"path": "res://assets/third_party/ninja_adventure/Ui/Input/Gamepad/ButtonLB.png", "pack": "ninja_adventure"},
+		"pad_rb": {"path": "res://assets/third_party/ninja_adventure/Ui/Input/Gamepad/ButtonRB.png", "pack": "ninja_adventure"},
+		"pad_lt": {"path": "res://assets/third_party/ninja_adventure/Ui/Input/Gamepad/ButtonLT.png", "pack": "ninja_adventure"},
+		"pad_rt": {"path": "res://assets/third_party/ninja_adventure/Ui/Input/Gamepad/ButtonRT.png", "pack": "ninja_adventure"},
 		"player_idle_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [0, 0, 16, 16], "pack": "ninja_adventure"},
 		"player_attack_down": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [0, 64, 16, 16], "pack": "ninja_adventure"},
 		"player_idle_up": {"path": "res://assets/third_party/ninja_adventure/Actor/Character/Villager3/SpriteSheet.png", "region": [16, 0, 16, 16], "pack": "ninja_adventure"},

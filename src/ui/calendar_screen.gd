@@ -76,7 +76,7 @@ func _init() -> void:
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.custom_minimum_size = Vector2(940, 84)
 	box.add_child(_detail)
-	var hint := UIStyle.label(InputConfig.hint("PgUp/PgDn: switch month", "LB/RB: switch month"), 14, DIM)
+	var hint := UIStyle.hint_label("PgUp/PgDn: switch month", "LB/RB: switch month", 14, DIM)
 	box.add_child(hint)
 	_close_button = UIStyle.button("Close", close)
 	box.add_child(_close_button)

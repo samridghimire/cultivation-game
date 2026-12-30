@@ -97,7 +97,7 @@ func _init() -> void:
 	right.add_theme_constant_override("separation", 4)
 	columns.add_child(right)
 	right.add_child(details_scroll)
-	scroll_hint = UIStyle.label(InputConfig.hint("[PgUp/PgDn]: scroll", "Right stick: scroll"), 14, Color(0.6, 0.6, 0.6))
+	scroll_hint = UIStyle.hint_label("[PgUp/PgDn]: scroll", "Right stick: scroll", 14, Color(0.6, 0.6, 0.6))
 	right.add_child(scroll_hint)
 	var details := VBoxContainer.new()
 	details.custom_minimum_size = Vector2(320, 0)

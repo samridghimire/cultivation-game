@@ -3954,5 +3954,12 @@ class KeyCaps extends Control:
 		var fs := bar.get_theme_font_size("font_size")
 		var sb := bar.get_theme_stylebox("normal")
 		var mr := sb.get_margin(SIDE_RIGHT) if sb != null else 0.0
-		for r in UIStyle.key_cap_rects(font, fs, bar.text, size.x, mr, size.y):
+		var names := UIStyle.key_cap_names(bar.text)
+		var rects := UIStyle.key_cap_rects(font, fs, bar.text, size.x, mr, size.y)
+		for i in rects.size():
+			var r := rects[i]
 			draw_style_box(UIStyle.key_cap_style(InputConfig.last_input_joypad, r.size.y), r)
+			var glyph := UIStyle.pad_glyph(names[i]) if InputConfig.last_input_joypad and i < names.size() else null
+			if glyph != null:  # GFX-554: the pack's button sprite replaces the drawn cap
+				var gs := glyph.get_size() * 2.0
+				draw_texture_rect(glyph, Rect2(r.get_center() - gs / 2.0, gs), false)

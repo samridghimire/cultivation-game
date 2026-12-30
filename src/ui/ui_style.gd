@@ -467,6 +467,18 @@ static func label(text: String = "", font_size: int = 16, color: Color = Color.W
 	return l
 
 
+## GFX-554: a label whose text is InputConfig.hint(keyboard, pad) and follows a device switch while the screen is open.
+static func hint_label(keyboard: String, pad: String, font_size: int = 14, color: Color = Color.WHITE) -> Label:
+	var l := label(InputConfig.hint(keyboard, pad), font_size, color)
+	var refresh := func() -> void: l.text = InputConfig.hint(keyboard, pad)
+	# Connected only while in the tree, so a freed label never leaves a dead lambda behind.
+	l.tree_entered.connect(func() -> void: InputConfig.controls_changed.connect(refresh))
+	l.tree_exiting.connect(func() -> void:
+		if InputConfig.controls_changed.is_connected(refresh):
+			InputConfig.controls_changed.disconnect(refresh))
+	return l
+
+
 static func button(text: String, on_pressed: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -498,6 +510,25 @@ static func key_cap_style(pad: bool, height: float = 20.0) -> StyleBoxFlat:
 		sb.border_color = Color(0.52, 0.53, 0.60, 0.9)
 	sb.set_corner_radius_all(int(height / 2.0) if pad else 3)
 	return sb
+
+
+## GFX-554: the names inside each "[X]" of `text`, in order.
+static func key_cap_names(text: String) -> Array[String]:
+	var out: Array[String] = []
+	var from := 0
+	while true:
+		var a := text.find("[", from)
+		var b := text.find("]", a)
+		if a < 0 or b < 0:
+			break
+		out.append(text.substr(a + 1, b - a - 1))
+		from = b + 1
+	return out
+
+
+## GFX-554: the pack's gamepad button sprite for a pad label ("A", "LB", ...), null when it has none (code cap stays).
+static func pad_glyph(label_name: String) -> Texture2D:
+	return Sprites.texture("pad_" + label_name.to_lower()) if label_name in ["A", "B", "X", "Y", "LB", "RB", "LT", "RT"] else null
 
 
 ## GFX-099: rects (in the label's local space, right-aligned with `margin_right`) of each "[X]" key in `text`,
