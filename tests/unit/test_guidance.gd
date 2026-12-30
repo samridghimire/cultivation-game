@@ -11293,3 +11293,15 @@ func test_rogue_faster_spot_uses_the_low_threshold() -> void:
 	var saved := days - days_best - 2 * away
 	var want := Guidance._rogue_spot_worth(c, 1.0, float(best["density"]), away, saved) or saved >= maxi(Guidance.FASTER_SPOT_MIN_SAVED, days / 3)
 	assert_eq(not Guidance._faster_spot(c, d, 1.0, "qingshi_village", {}, days).is_empty(), want)
+
+
+func test_contest_training_names_an_art_when_nothing_else_applies() -> void:  # SIM-393
+	var d := GameData.load_from_dir()
+	var c := _training_member(d, 600)  # no treasury goal; at the best qi spot there is no better one
+	var day := _training_day(d)
+	c.techniques["iron_fist"] = {"level": 1, "xp": 0.0}
+	var art := Techniques.practice_target(c, d)
+	assert_eq(art, "iron_fist")
+	var line := Guidance.contest_training_hint(c, d, day, {}, "azure_peak")
+	assert_true(line.begins_with("Train for the contest: %s (" % d.techniques[art].name), line)
+	assert_eq(Guidance.contest_training_hint(c, d, day + 180, {}, "azure_peak"), "")  # the odds lines take over

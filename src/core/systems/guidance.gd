@@ -2326,6 +2326,12 @@ static func contest_training_hint(c: CharacterData, data: GameData, today: int, 
 		if not spot.is_empty() and float(spot["density"]) > float(here["density"]) * 1.2 and String(spot.get("name", "")) != "":
 			var there := "" if String(spot["region"]) == region_id else " in " + Exploration.region_name(data, String(spot["region"]))
 			return "Train for the contest: meditate at %s%s" % [String(spot["name"]), there]
+	# 4. SIM-393: nothing else applies, so name the art to practise (the card never leaves the contest goal without a step).
+	var art := Techniques.practice_target(c, data)
+	if art != "" and Techniques.knows(c, art) and data.techniques.has(art):
+		var art_days := Techniques.days_to_next(c, data, art)
+		if art_days > 0:
+			return "Train for the contest: %s (%s)" % [data.techniques[art].name, Calendar.format_duration(art_days)]
 	return ""
 
 
