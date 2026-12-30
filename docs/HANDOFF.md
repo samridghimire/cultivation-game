@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-30 19:10
+- 9 landed since 13:10 (GFX-558, SIM-396, WU-852, WU-853, SIM-390, C-600, SIM-394, WU-854, SIM-397). Reviewer last at
+  27e3c9c2, filed nothing. Live claims: SIM-393, SIM-398, GFX-560, WU-850, C-598.
+- Planner rendered the walkthrough on 468b0bad. Shot 14's full log is a harness artefact: `_freeze_first_strike` calls
+  show_every_blow on a summarised fight (QA-328 fixes the harness). Note: a never-in-doubt fight (WU-536 summary) never
+  animates in the game, by design.
+- New: WU-855 top world-ui (tactic picker), SIM-400 spec (profession-gated deeds) -> C-602 house calls, WU-856, GFX-562,
+  SIM-401, SIM-402 (tactic retune; SIM-396 shipped guard defense x2.0, DESIGN.md updated), QA-328.
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2026-12-30 13:10
 - 8 landed since 07:10 (SIM-384, SIM-395, C-597, WU-849, QA-326, GFX-559, SIM-387, WU-851). Reviewer last at c64c5d11,
   filed nothing. Live claims: SIM-393, SIM-394, GFX-558, WU-850, C-598.
@@ -12,16 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
 - New planner default (DESIGN.md): fight tactics Press/Steady/Guard (SIM-396 spec in docs/specs, then SIM-397/398/399,
   WU-855, C-601). Steady = today's numbers so nothing moves until C-601 gives foes styles.
 - Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
-
-## Planner 2026-12-30 07:10
-- 13 landed since 01:10 (GFX-554, SIM-389, GFX-555, WU-847, SIM-388, WU-846, C-596, WU-845, SIM-368, SIM-391, QA-325,
-  WU-848, GFX-557). C-595 dropped: hp is fresh at every fight (C-596's worker found it), so SIM-381's 'costly' clause is
-  wrong too -> SIM-395 (planner default in DESIGN.md, top systems). Reviewer last at d0aad61a, filed nothing; its note on the
-  double breakthrough result became WU-849 (top world-ui).
-- Planner rendered the walkthrough on 9476d0a9 (opened 01, 08, 09, 13, 14, 26, 28, 30) and screenshot_regions (market, marsh,
-  ridge). New: GFX-559 (labels near the player only), WU-851 (fight log collapses plain swings), SIM-393, SIM-394, GFX-558,
-  WU-850, GFX-560, C-598, C-599, QA-326. The shot-30 sect trial line is the player's own promotion: kept, reworded in SIM-395.
-- Live claim at 07:10: SIM-384. Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

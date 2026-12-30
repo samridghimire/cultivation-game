@@ -6,6 +6,17 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-30 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-385 | systems | explore/roamer fight lines skip foes two realms below. Planner render 01:10: shot 30 still says "Easy fight: Wild Boar · 100%" (another kind) -> SIM-388 (top). |
+| SIM-386 | systems | Rumours honour optional `sect` and `min_stage`; three Blood Lotus tell_ rumours; min_stage 3 on the loose-cultivator ones. |
+| SIM-373 | systems | The sim takes the first-technique goal first; no "Court X: 0 more" when no station fits. Target (6/10 seeds <= 14 days) not met: friend lines beat the mission goal -> SIM-389. |
+| GFX-552 | world-ui | screenshot_screens.gd --late-bag-shot (Nascent Soul, twelve late herbs): bag, shop Sell tab and HUD card read; no code fix needed. |
+| WU-840 | world-ui | village_book and the main-menu plaque use card_style(); settings rows clear the frame border. card_style content margin vs border -> GFX-555; missing screens shots -> WU-845. |
+| C-594 | content | Six tell_ rumours (corpse ferry, lantern hag, Blood Lotus recruiter, three loose-cultivator jobs). Reviewer: rumours now honour max_realm and rogue_only. Sect gate for the C-592 three, min_stage -> SIM-386. |
+| WU-841 | world-ui | Combat.odds_label: a costly Easy fight reads Fair on the card, report, encounter window and board; 'Deadly' without '0'; Deadly fights sort after doable missions. Planner render 19:10: shots 14 and 24 agree. |
+| WU-842 | world-ui | Greyed info rows carry a reason; the fuzz test fails on a disabled row with neither reason nor parenthetical. Planner render 19:10: the reason only shows on focus, the contest row reads bare (shot 23) -> WU-844. |
+| SIM-383 | systems | Time-skip card fills free slots with the first uncategorized entries (deduped, cut at 90 chars); never only the count line; GOT_AWAY 'then slips the hook'. Planner render 19:10: shot 30 card names what happened; it covers the log -> WU-844. |
+| GFX-551 | world-ui | InputConfig.hint(keyboard, pad) picks the last-used device's text in shop, scroll footers, calendar, creation, credits. Pack pad glyphs, refresh on device switch -> GFX-554. |
+| GFX-549 | world-ui | RealmDef.stage_short pill (full label as tooltip); name never ellipsised, pill wraps under it (HFlowContainer). Planner render 13:10: shot 30 whole. Card width -> GFX-552. |
 | GFX-550 | world-ui | Nine late-game herbs get their own tinted pack icons (data/sprites.json). Unrendered -> GFX-552. |
 | SIM-382 | systems | Verdict (a): the hints sim's crafter takes the explore line weekly before friend lines; alchemist craft happenings by d365 median 0 -> 3. Everyone else -> SIM-384. |
 | WU-839 | world-ui | Sect hall: one 'Sect treasury (N contribution)' row, no other-sect Join rows for members, 'duty done'. Planner render 13:10: shot 23 fits; greyed contest row without reason -> WU-842. |

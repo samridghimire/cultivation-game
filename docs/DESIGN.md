@@ -255,7 +255,8 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   Fair or called "costly" (SIM-395). If you want hp and wounds to carry between fights (rest or remedies to heal), say so:
   that would bring back a cheap village remedy (the dropped C-595).
 - Fight tactics (2026-12-30 13:10, SIM-396): combat stays auto-resolved, but the player keeps one standing tactic: Press
-  (attack x1.25, defense x0.75), Steady (today's numbers, the default) or Guard (attack x0.8, defense x1.35), changed any
+  (shipped attack x1.2, defense x0.8), Steady (today's numbers, the default) or Guard (shipped attack x0.9, defense x2.0: the
+  damage formula barely moves with defense, so the planned x1.35 never helped; SIM-402 retunes once foes have styles), changed any
   time from the character sheet or a fight prompt, and the odds line rates the fight under it. Later, foes get a fighting
   style (brute, swift, armored) that one tactic counters (SIM-398, C-601). This is the "auto-resolved with strategy"
   answer to the open combat-style question, kept small. Say if you want real turn-based or action combat instead, or no tactics.

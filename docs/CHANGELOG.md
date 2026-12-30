@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-30 [SIM-397] When another fight tactic would do clearly better, the next-steps line names it with its odds.
+- 2026-12-30 [WU-854] The sect mission board lists work you can do first; fights beyond you fold into one row at the bottom.
+- 2026-12-30 [SIM-394] Named villagers are called her or his, not their, when you lend a hand or propose.
+- 2026-12-30 [C-600] The Qingshi Village Apothecary sells pills up to 5000 stones, kept by Apothecary Cui.
+- 2026-12-30 [SIM-390] A Doctor short of stones is pointed to the best-paying job nearby.
+- 2026-12-30 [WU-853] No leftover window frame shows behind a road happening in the screenshots.
+- 2026-12-30 [WU-852] The short fight log now works on real fights.
+- 2026-12-30 [SIM-396] Fight tactics: Press, Steady or Guard change how you fight (picker coming).
+- 2026-12-30 [GFX-558] Gamepad button icons fit the key bar, and the interact prompt shows the pad button.
 - 2026-12-30 [WU-851] The fight log sums up runs of plain swings in one line; "Full log" shows every blow.
 - 2026-12-30 [SIM-387] A sect-less cultivator with little to do is pointed to a bounty they can win.
 - 2026-12-30 [GFX-559] Place names show only near the player (the "Show all place names" setting brings them all back).
