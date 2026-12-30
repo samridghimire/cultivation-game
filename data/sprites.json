@@ -217,6 +217,8 @@
 		"decor_rock_withered_bone_marsh_winter": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [160, 192, 16, 16], "pack": "ninja_adventure", "recolor": {"from": ["ffffff", "f2eaf1", "b8dce5"], "to": ["6c7378", "5b6368", "5b6368"], "rows": [0, 16], "top_rows": [0, 7], "top_to": ["f6f8fa", "e6eaee", "e4ecf0"]}},
 		"place_well_stone": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [288, 144, 16, 16], "pack": "ninja_adventure"},
 		"decor_stone": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [288, 144, 16, 16], "pack": "ninja_adventure"},
+		"floor_stone": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [80, 16, 16, 16], "pack": "ninja_adventure"},
+		"floor_stone_cracked": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetTemple.png", "region": [96, 16, 16, 16], "pack": "ninja_adventure"},
 		"decor_stone_alt": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [273, 272, 14, 14], "pack": "ninja_adventure"},
 		"place_meditation": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [0, 135, 30, 19], "pack": "ninja_adventure"},
 		"place_meditation_misty_forest": {"path": "res://assets/third_party/ninja_adventure/Backgrounds/Tilesets/TilesetNature.png", "region": [33, 135, 30, 19], "pack": "ninja_adventure"},

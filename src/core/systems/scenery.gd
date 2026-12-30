@@ -2540,6 +2540,35 @@ static func court_marks(top: Rect2, gaps: Array, seed_value: int) -> Dictionary:
 		scorches.append({"pos": c, "rays": rays})
 	var split := Rect2(top.position.x + top.size.x * rng.randf_range(0.3, 0.7), top.position.y + top.size.y * 0.45, 30.0, 22.0)
 	return {"flags": flags, "scorches": scorches, "split": split}
+## GFX-560: the landings of a boardwalk whose two runs meet offset (one ends and the next starts inside a short cross piece `V`, taller than wide):
+## each is V's x range from the higher run's top to the lower run's bottom, so the joint is one solid platform. Pure; `paths` are [x, y, w, h].
+static func boardwalk_landings(paths: Array) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for r: Variant in paths:
+		rects.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])))
+	var out: Array[Rect2] = []
+	for v: Rect2 in rects:
+		if v.size.x >= v.size.y:
+			continue
+		var ends_in: Variant = null
+		var starts_in: Variant = null
+		for h: Rect2 in rects:
+			if h.size.x < h.size.y:
+				continue
+			if h.end.x > v.position.x and h.end.x <= v.end.x and h.end.y > v.position.y and h.position.y < v.end.y:
+				ends_in = h
+			if h.position.x >= v.position.x and h.position.x < v.end.x and h.end.y > v.position.y and h.position.y < v.end.y:
+				starts_in = h
+		if ends_in == null or starts_in == null:
+			continue
+		var a: Rect2 = ends_in
+		var b: Rect2 = starts_in
+		var top := minf(v.position.y, minf(a.position.y, b.position.y))
+		var bottom := maxf(v.end.y, maxf(a.end.y, b.end.y))
+		out.append(Rect2(v.position.x, top, v.size.x, bottom - top))
+	return out
+
+
 const HIGH_CRAG_MAX := 8
 const HIGH_DRIFT_MAX := 12
 const HIGH_PINE_MAX := 8

@@ -1984,6 +1984,9 @@ func _draw() -> void:
 			_draw_road(rect, path_color, GroundTiles.ground_season(_season, map) == "Winter")
 			if _season == "Summer" and dirt_style:
 				draw_rect(rect, SummerTouches.ROAD_TINT)  # GFX-300: sun-bleached
+	if str(map.get("ground_style", "")) == "bog" and str(map.get("water", "clear")) == "murky":
+		for lr: Rect2 in Scenery.boardwalk_landings(map.get("paths", [])):
+			_draw_boardwalk_landing(lr, GroundTiles.ground_season(_season, map) == "Winter")  # GFX-560
 	_draw_yard_ground()
 	var winter_snow := Scenery.is_snowy(_season) and not bool(map.get("no_snow", false))
 	var snow_layout: Dictionary = WinterSnow.layout(_region, map_size) if winter_snow else {}
@@ -3513,7 +3516,8 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 func _draw_court_marks(top: Rect2, snowy: bool) -> void:
 	var marks := Scenery.court_marks(top, _terrace_gaps(), hash(str(_region.get("id", "")) + "|court"))
 	var flag := Color("a8aeb4") if not snowy else Color("7d8a9b")  # GFX-491: cooler and darker in Winter so the flags read on pale snow
-	for f: Dictionary in marks["flags"]:
+	var paved := _draw_court_floor(top, snowy, marks["flags"])  # GFX-560: a continuous pack stone floor; the old loose flags are the fallback
+	for f: Dictionary in ([] if paved else marks["flags"]):
 		var fr: Rect2 = f["rect"]
 		draw_rect(fr, Scenery.terrace_flag_shade(flag, int(f["seed"])))
 		draw_rect(Rect2(fr.position.x, fr.end.y - 2.0, fr.size.x, 2.0), Color(0.1, 0.12, 0.16, 0.35))  # joint shadow
@@ -3529,10 +3533,38 @@ func _draw_court_marks(top: Rect2, snowy: bool) -> void:
 	draw_rect(sp, Color("2b2d33"))
 	draw_rect(Rect2(sp.position.x, sp.position.y, sp.size.x, 2.0), Color("4a4d55"))
 	draw_polyline(PackedVector2Array([Vector2(sp.position.x + 14.0, sp.position.y), Vector2(sp.position.x + 11.0, sp.position.y + 9.0), Vector2(sp.position.x + 17.0, sp.position.y + 14.0), Vector2(sp.position.x + 13.0, sp.end.y)]), Color("0b0b0e"), 2.0)
-	if snowy:
+	if snowy and not paved:
 		for f: Dictionary in marks["flags"]:
 			var fr2: Rect2 = f["rect"]
 			draw_rect(Rect2(fr2.position.x + 3.0, fr2.position.y + 2.0, fr2.size.x * 0.5, 3.0), Color(0.95, 0.97, 1.0, 0.3))
+
+
+## GFX-560: tiles the pack's paving over a court terrace top, edge to edge (integer scale, no gaps); the old flag rects, where the
+## seed marked one, get the cracked variant so the thunder-worn look stays. False (nothing drawn) when the sprites are unmapped.
+func _draw_court_floor(top: Rect2, snowy: bool, flags: Array) -> bool:
+	var plain := Sprites.first(["floor_stone"])
+	if plain == null:
+		return false
+	var cracked := Sprites.first(["floor_stone_cracked"])
+	var tint := Color(0.72, 0.76, 0.86) if not snowy else Color(0.62, 0.68, 0.8)  # the pack's warm sand, cooled to ridge stone
+	var step := plain.get_size() * float(Sprites.scale())
+	var y := top.position.y
+	while y < top.end.y:
+		var h := minf(step.y, top.end.y - y)
+		var x := top.position.x
+		while x < top.end.x:
+			var w := minf(step.x, top.end.x - x)
+			var cell := Rect2(x, y, w, h)
+			var tex := plain
+			if cracked != null:
+				for f: Dictionary in flags:
+					if (f["rect"] as Rect2).intersects(cell.grow(-2.0)) and int(f["seed"]) % 3 == 0:
+						tex = cracked
+						break
+			draw_texture_rect_region(tex, cell, Rect2(0, 0, w / step.x * tex.get_width(), h / step.y * tex.get_height()), tint)
+			x += step.x
+		y += step.y
+	return true
 
 
 ## GFX-489: `map.high.cliff_bands`: short cliff faces that give open ground a level change.
@@ -4693,6 +4725,26 @@ func _draw_road(rect: Rect2, base: Color, snowy: bool) -> void:
 				draw_rect(v, base)
 				if snowy:  # a 2-4 px snow bank along the verge
 					draw_colored_polygon(Scenery.snow_bank(v, hash("%s|%s|bank" % [_region.get("id", ""), v])), Color(snow, 0.9))
+
+
+## GFX-560: a solid plank platform over a boardwalk joint: boards across, a dark frame, a lit top edge and four sunk corner posts.
+func _draw_boardwalk_landing(r: Rect2, snowy: bool) -> void:
+	var wood := Color("7a5a38")
+	draw_rect(r.grow(2.0), Color("2b2118"))
+	var y := r.position.y
+	var i := 0
+	while y < r.end.y:
+		var h := minf(7.0, r.end.y - y)
+		var c := wood.lightened(0.05 * float(i % 3)) if i % 5 != 3 else wood.darkened(0.12)
+		draw_rect(Rect2(r.position.x, y, r.size.x, h - 1.0), c)
+		draw_rect(Rect2(r.position.x, y, r.size.x, 1.0), c.lightened(0.15))
+		y += 7.0
+		i += 1
+	if snowy:
+		draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 2.0), Color(0.93, 0.95, 1.0, 0.85))
+	for pp: Vector2 in [r.position, Vector2(r.end.x - 4.0, r.position.y), Vector2(r.position.x, r.end.y - 7.0), Vector2(r.end.x - 4.0, r.end.y - 7.0)]:
+		draw_rect(Rect2(pp + Vector2(-1, -1), Vector2(6, 8)), Color("2b2118"))
+		draw_rect(Rect2(pp, Vector2(4, 2)), Color("6a5030"))
 
 
 ## GFX-146: the murky region water colour (boardwalk gaps and missing boards show it, darkened by the caller).

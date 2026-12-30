@@ -1757,3 +1757,21 @@ func test_generated_props_marsh_racks_and_training_yard() -> void:
 	assert_true(int(count.call("azure_peak", ["weapon_rack", "practice_post", "drum"])) >= 4, "azure training props")
 	for id in ["drying_rack", "weapon_rack", "practice_post", "drum"]:
 		assert_true(Scenery.PROP_IDS.has(id) and Scenery.GENERATED_PROP_IDS.has(id), id)
+
+
+## GFX-560: the marsh boardwalk's offset joint becomes one landing covering both run ends; straight roads and T-joins get none.
+func test_boardwalk_landing_covers_offset_joint() -> void:
+	var paths: Array = data().regions["withered_bone_marsh"]["map"]["paths"]
+	var lands := Scenery.boardwalk_landings(paths)
+	assert_eq(lands.size(), 1, "one joint")
+	var l: Rect2 = lands[0]
+	assert_true(l.encloses(Rect2(590, 470, 30, 60)), "west run end inside")
+	assert_true(l.encloses(Rect2(620, 520, 30, 60)), "east run start inside")
+	assert_eq(Scenery.boardwalk_landings([[0, 100, 500, 60]]).size(), 0, "a straight road has none")
+	assert_eq(Scenery.boardwalk_landings([[0, 100, 500, 60], [200, 0, 50, 300]]).size(), 0, "a T-join has none")
+
+
+## GFX-560: the ridge court floor tiles are mapped to the pack.
+func test_court_floor_sprites_mapped() -> void:
+	for k in ["floor_stone", "floor_stone_cracked"]:
+		assert_true(Sprites.first([k]) != null, k)
