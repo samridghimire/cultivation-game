@@ -22,15 +22,31 @@ func _errors_after(mutate: Callable) -> Array:
 
 
 func test_shipped_bounties_validate() -> void:
-	assert_eq(data().bounties.size(), 20)
+	assert_eq(data().bounties.size(), 23)
 	var puppet: Dictionary = data().bounties["marsh_corpse_puppet_bounty"]
 	assert_eq(puppet["min_realm"], "qi_refining", "C-081: the marsh posts a Qi Refining bounty")
-	assert_eq(int(_count_in("qingshi_village")), 4, "C-064/C-218/C-228: Qingshi posts four bounties")
+	assert_eq(int(_count_in("qingshi_village")), 7, "C-064/C-218/C-228/C-596: Qingshi posts four Qi Refining-era and three Foundation bounties")
 	var regions := {}
 	for b: Dictionary in data().bounties.values():
 		regions[b["region"]] = int(regions.get(b["region"], 0)) + 1
 	assert_eq(regions.size(), data().regions.size(), "every region posts a bounty")
 	assert_eq(_errors_after(func(_d: GameData) -> void: pass), [])
+
+
+func test_qingshi_foundation_postings() -> void:
+	## C-596: a Foundation cultivator back home finds work; a Qi Refining one sees none of it.
+	var ids := ["roadside_rogue_bounty", "moon_ridge_elk_bounty", "market_road_chieftain_bounty", "founders_well_ghost_bounty"]
+	var f := _qi(4)
+	f.realm_index = data().realm_index_of("foundation_establishment")
+	f.stage = 4
+	var offered := Bounties.offers(f, data(), 0).filter(func(b: Dictionary) -> bool: return b["region"] == "qingshi_village").map(func(b: Dictionary) -> String: return b["id"])
+	assert_true(offered.size() >= 1, "a Foundation player in Qingshi has a doable posting: %s" % str(offered))
+	var q := _qi(9)
+	var qi_ids := Bounties.offers(q, data(), 0).map(func(b: Dictionary) -> String: return b["id"])
+	for id: String in ids:
+		assert_true(data().bounties.has(id), id)
+		assert_eq(data().bounties[id]["min_realm"], "foundation_establishment", id)
+		assert_false(qi_ids.has(id), "%s is hidden from Qi Refining" % id)
 
 
 func test_core_bounties_pay_the_core_band() -> void:
