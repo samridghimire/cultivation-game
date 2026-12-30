@@ -252,3 +252,34 @@ func test_fit_height() -> void:
 	assert_eq(BreakthroughScreen.fit_height(300.0, 720.0, 120.0), 300.0)
 	assert_eq(BreakthroughScreen.fit_height(700.0, 720.0, 120.0), 552.0)
 	assert_eq(BreakthroughScreen.fit_height(700.0, 200.0, 120.0), 120.0)
+
+
+func test_outcome_holds_surpassed_line_and_notices() -> void:  # WU-849
+	_bottleneck(false)
+	var host := Control.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(host)
+	var screen := BreakthroughScreen.new()
+	host.add_child(screen)
+	screen.open()
+	screen.show_outcome(true, "Foundation Establishment", "Lifespan +50 years", 1234.0, ["You have surpassed Rival Lin.", "New: Alchemy"])
+	assert_true(screen.outcome_was_shown)
+	assert_true(screen._outcome_lines.text.contains("surpassed Rival Lin"))
+	assert_true(screen._outcome_lines.text.contains("New: Alchemy"))
+	assert_true(screen._continue_button.size_flags_horizontal & Control.SIZE_EXPAND_FILL != 0, "Continue spans the panel")
+	host.queue_free()
+
+
+func test_hud_skips_card_when_window_showed_outcome() -> void:  # WU-849
+	_bottleneck(false)
+	var hud: Node = load("res://src/ui/hud.gd").new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(hud)
+	var bt: BreakthroughScreen = hud._breakthrough
+	bt.outcome_was_shown = true
+	hud._on_breakthrough(true, "Foundation Establishment")
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	assert_false(hud._realm_card.visible, "no second card after the window's result")
+	assert_false(bt.outcome_was_shown, "flag consumed")
+	hud._on_breakthrough(true, "Foundation Establishment")
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	assert_true(hud._realm_card.visible, "a breakthrough without the window still opens the card")
+	hud.queue_free()

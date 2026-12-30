@@ -397,6 +397,7 @@ func _make_tribulation() -> TribulationScreen:  # PERF-034: built on first use
 func _make_breakthrough() -> BreakthroughScreen:  # PERF-034: built on first use
 	var c := BreakthroughScreen.new()
 	c.closed.connect(_update_modal)
+	c.notice_source = _notices_since
 	_breakthrough_n = c
 	add_child(UIStyle.centered(c))
 	return c
@@ -3249,6 +3250,11 @@ func _on_breakthrough(success: bool, realm_name: String) -> void:
 	_breakthrough_details = ""
 	var surpassed := GameState.last_surpassed_rival
 	GameState.last_surpassed_rival = ""
+	if _breakthrough.outcome_was_shown:
+		# WU-849: the window already showed the result; no second card.
+		_breakthrough.outcome_was_shown = false
+		_breakthrough_frame = -1
+		return
 	if success:
 		_show_realm_card.call_deferred(realm_name, details, surpassed)
 		return
@@ -3930,6 +3936,14 @@ func _on_region_changed_refresh(_id: String) -> void:
 func _on_player_respawned(_anchor_id: String, _lives: int) -> void:
 	_refresh()
 	_open_pending_respawn()
+
+
+func _notices_since(since: int) -> Array:
+	var out: Array = []
+	for entry in _recent_notices:
+		if int(entry[0]) >= since - 1:
+			out.append(String(entry[1]))
+	return out
 
 
 func _on_breakthrough_details(text: String) -> void:

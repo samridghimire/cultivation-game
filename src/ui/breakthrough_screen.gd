@@ -32,6 +32,8 @@ var _outcome_title: Label
 var _outcome_lines: Label
 var _continue_button: Button
 var _shown_outcome := false
+var outcome_was_shown := false  ## WU-849: the last attempt's result went through this window (the HUD skips its card)
+var notice_source: Callable = Callable()  ## WU-849: (since_frame) -> Array of "New" notice texts, set by the HUD
 var _scroll: ScrollContainer  ## WU-632: everything between the title and the buttons; shrinks to fit short viewports
 var _content: VBoxContainer
 var _button_row: HBoxContainer
@@ -122,6 +124,7 @@ func _init() -> void:
 	_continue_button = UIStyle.button("Continue", _on_continue)
 	_continue_button.name = "Continue"
 	_continue_button.visible = false
+	_continue_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # WU-849: spans the panel
 	row.add_child(_continue_button)
 
 
@@ -177,8 +180,9 @@ func _on_details(text: String) -> void:
 
 ## WU-846: swaps the chance block for what happened. Success names the realm, lifespan and qi cap;
 ## failure names the qi lost (read from the player's qi) and any injury.
-func show_outcome(success: bool, realm_name: String, details: String, qi_cap: float) -> void:
+func show_outcome(success: bool, realm_name: String, details: String, qi_cap: float, extras: Array = []) -> void:
 	_shown_outcome = true
+	outcome_was_shown = true
 	for c: Control in [_chance, _terms, _risk, _hint, _pills, _vision_box, _blurb]:
 		c.visible = false
 	_outcome_box.visible = true
@@ -189,6 +193,8 @@ func show_outcome(success: bool, realm_name: String, details: String, qi_cap: fl
 		if details != "":
 			lines.append(details)
 		lines.append("Qi cap %d" % roundi(qi_cap))
+		for e in extras:
+			lines.append(String(e))
 		_outcome_lines.text = "\n".join(lines)
 		_outcome_lines.add_theme_color_override("font_color", Color.WHITE)
 	else:
@@ -387,6 +393,8 @@ func _attempt() -> void:
 	if not EventBus.breakthrough_details.is_connected(_on_details):
 		EventBus.breakthrough_details.connect(_on_details)
 	_details = ""
+	outcome_was_shown = false
+	var since := Engine.get_process_frames()
 	_attempt_button.disabled = true
 	_later_button.disabled = true
 	GameState.attempt_breakthrough()
@@ -396,8 +404,23 @@ func _attempt() -> void:
 	var ok := _outcome > 0
 	var pl := GameState.player
 	var realm: RealmDef = GameState.data.realms[pl.realm_index]
-	show_outcome(ok, _result_realm, _details, realm.qi_required(pl.stage))
+	show_outcome(ok, _result_realm, _details, realm.qi_required(pl.stage), _outcome_extras(ok, since))
 	_stage.play_attempt(ok)
+
+
+## WU-849: what only the realm card used to show: the rival surpassed and up to 3 "New" notices.
+func _outcome_extras(ok: bool, since: int) -> Array:
+	var extras: Array = []
+	if not ok:
+		return extras
+	if GameState.last_surpassed_rival != "":
+		extras.append(GameState.last_surpassed_rival)
+	if notice_source.is_valid() and int(Settings.get_value("hud_hints")) > 0:
+		for n in notice_source.call(since):
+			if extras.size() >= 4:
+				break
+			extras.append("New: %s" % n)
+	return extras
 
 
 ## The beat ended: the window stays up on the outcome until Continue; with no outcome shown it closes as before.
