@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-30 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| GFX-550 | world-ui | Nine late-game herbs get their own tinted pack icons (data/sprites.json). Unrendered -> GFX-552. |
+| SIM-382 | systems | Verdict (a): the hints sim's crafter takes the explore line weekly before friend lines; alchemist craft happenings by d365 median 0 -> 3. Everyone else -> SIM-384. |
+| WU-839 | world-ui | Sect hall: one 'Sect treasury (N contribution)' row, no other-sect Join rows for members, 'duty done'. Planner render 13:10: shot 23 fits; greyed contest row without reason -> WU-842. |
+| WU-838 | world-ui | Result card reward rows on one line (no per-glyph wrap), 2x icons. Planner render 13:10: shot 05 reads across. Favour heart -> WU-843. |
+| SIM-381 | systems | Combat.expected_hp_left + odds_cost_clause: Easy ratings add 'costly: expect to end near N of M hp'; Guidance calls a costly win 'Fair fight'. Card/report mismatch -> WU-841; --check -> QA-323. |
+| WU-835 | world-ui | DuelStage.hold_at test hook; walkthrough first_fight shows the element slash; shots 07b breakthrough aura, 07c fail smoke. Staging title, 09 smoke -> QA-324. |
+| C-584 | content | 11 ridge tell_ rumours for the C-582 happenings and six more, gated by realm and each encounter's once-flag. Season gate -> QA-324. |
+| SIM-367 | systems | Part 1: Exploration.craft_open + x10 weight for open one-off craft happenings, craft places up to 14 route days, quiet_stretches --craft counts all 22; alchemist 0/0/1 of 22 met (target >= 3 not met) -> SIM-382; balance check -> QA-323. |
 | GFX-548 | world-ui | UIStyle.key_cap_style: raised keyboard caps, round amber pad caps, amber edge on the interact prompt. Pad render, pack glyphs, hint lines -> GFX-551. |
 | WU-837 | world-ui | Result card hides the bar when done, item/stone icon per reward row, word-cut title. Planner render 07:10 (shot 05): the reward text runs one letter per line -> WU-838 (top fix). |
 | WU-836 | world-ui | Walkthrough shots 21-28 (sect hall, missions, treasury, crafting, techniques, friend, revive, winter); techniques row ellipsis. Hall menu, duty wording -> WU-839; HUD name cut -> GFX-549. |

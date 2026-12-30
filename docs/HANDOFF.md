@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-30 13:10
+- 8 landed since 07:10 (SIM-384, SIM-395, C-597, WU-849, QA-326, GFX-559, SIM-387, WU-851). Reviewer last at c64c5d11,
+  filed nothing. Live claims: SIM-393, SIM-394, GFX-558, WU-850, C-598.
+- Planner rendered the walkthrough on 95a8639a (opened 03, 09, 10, 12, 14, 16, 18, 24) and the marsh. Shot 14 still shows
+  all 13 swings despite WU-851 -> WU-852 (top world-ui). Shot 12 has a ghost frame the size of the breakthrough window
+  behind the encounter -> WU-853. Shot 24: five Deadly rows lead the mission board -> WU-854.
+- New planner default (DESIGN.md): fight tactics Press/Steady/Guard (SIM-396 spec in docs/specs, then SIM-397/398/399,
+  WU-855, C-601). Steady = today's numbers so nothing moves until C-601 gives foes styles.
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2026-12-30 07:10
 - 13 landed since 01:10 (GFX-554, SIM-389, GFX-555, WU-847, SIM-388, WU-846, C-596, WU-845, SIM-368, SIM-391, QA-325,
   WU-848, GFX-557). C-595 dropped: hp is fresh at every fight (C-596's worker found it), so SIM-381's 'costly' clause is
@@ -12,16 +22,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   ridge). New: GFX-559 (labels near the player only), WU-851 (fight log collapses plain swings), SIM-393, SIM-394, GFX-558,
   WU-850, GFX-560, C-598, C-599, QA-326. The shot-30 sect trial line is the player's own promotion: kept, reworded in SIM-395.
 - Live claim at 07:10: SIM-384. Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
-
-## Planner 2026-12-30 01:10
-- 10 landed since 19:10 (SIM-373, SIM-386, SIM-385, GFX-553, QA-324, SIM-365, WU-844, WU-843, C-593, SIM-372). Reviewer
-  last at 70163b7f (filed nothing). QA is alive again (QA-324 landed); QA-323's balance refresh is now top QA.
-- Planner re-ran the walkthrough on 56b333d4, opened 01, 05, 08, 09, 13, 23, 28, 30. WU-844 reads right (23, 30). New:
-  SIM-388 (shot 30 boar line survived SIM-385: other kind, top systems), WU-846 (breakthrough window shows no result, top
-  world-ui), WU-847, WU-848 (fight window empty block, shot 13), GFX-557 (title pavilion floats), SIM-389-391, C-597
-  (new planner default in DESIGN.md: Sun caps at 150), QA-325 (layout guard test).
-- Inner disciples see the outer-sect contest row: by design (Sects.contest_check: first two ranks), not filed.
-- Live claims at 01:10: SIM-368, GFX-554, GFX-555. Owner questions unchanged.
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).

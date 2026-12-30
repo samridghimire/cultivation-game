@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-30 01:10
+- 10 landed since 19:10 (SIM-373, SIM-386, SIM-385, GFX-553, QA-324, SIM-365, WU-844, WU-843, C-593, SIM-372). Reviewer
+  last at 70163b7f (filed nothing). QA is alive again (QA-324 landed); QA-323's balance refresh is now top QA.
+- Planner re-ran the walkthrough on 56b333d4, opened 01, 05, 08, 09, 13, 23, 28, 30. WU-844 reads right (23, 30). New:
+  SIM-388 (shot 30 boar line survived SIM-385: other kind, top systems), WU-846 (breakthrough window shows no result, top
+  world-ui), WU-847, WU-848 (fight window empty block, shot 13), GFX-557 (title pavilion floats), SIM-389-391, C-597
+  (new planner default in DESIGN.md: Sun caps at 150), QA-325 (layout guard test).
+- Inner disciples see the outer-sect contest row: by design (Sects.contest_check: first two ranks), not filed.
+- Live claims at 01:10: SIM-368, GFX-554, GFX-555. Owner questions unchanged.
+
 ## Planner 2026-12-29 19:10
 - 7 landed since 13:10 (GFX-551, SIM-383, WU-842, WU-841, C-594, WU-840, GFX-552) + SIM-365-partial (measured, not done:
   re-spec'd as a fix-only task). Reviewer last at c596c260 (rumours honour max_realm/rogue_only, filed nothing).

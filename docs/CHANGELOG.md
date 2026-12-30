@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-30 [WU-851] The fight log sums up runs of plain swings in one line; "Full log" shows every blow.
+- 2026-12-30 [SIM-387] A sect-less cultivator with little to do is pointed to a bounty they can win.
+- 2026-12-30 [GFX-559] Place names show only near the player (the "Show all place names" setting brings them all back).
+- 2026-12-30 [QA-326] The layout test now covers the fight window, the sect hall menu and a friend menu.
+- 2026-12-30 [WU-849] A breakthrough shows one result: the window, without a second card after it.
+- 2026-12-30 [C-597] Merchant Sun sells only village goods up to 150 stones; a new Village Apothecary in Qingshi sells the dear pills.
+- 2026-12-30 [SIM-395] A sure win reads Easy even when it would leave you hurt; a sect trial reads as a promotion trial.
+- 2026-12-30 [SIM-384] The test player looks for new stories every week.
 - 2026-12-30 [GFX-557] The title scene's pavilion stands on a mountain peak instead of floating above the ridge.
 - 2026-12-30 [WU-848] The fight window's log grows with the fight instead of leaving an empty block.
 - 2026-12-30 [QA-325] A test keeps the walkthrough's breakthrough window, menus and result cards inside the screen.
