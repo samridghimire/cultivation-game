@@ -103,6 +103,8 @@ var enemy_realm_training: Array = []
 var combat_form_spread := 0.0
 ## SIM-396: fight tactics from enemies.json (id -> {name, attack, defense, speed, blurb, log_phrase}); steady is always there.
 var combat_tactics: Dictionary = {"steady": {"name": "Steady", "attack": 1.0, "defense": 1.0, "speed": 1.0, "blurb": "", "log_phrase": ""}}
+## SIM-398: foe styles from enemies.json (id -> {attack, defense, speed, hp multipliers, counter tactic id}).
+var combat_styles: Dictionary = {}
 ## NPCFOE-001 (enemies.json person_foes): generated/named people fight stronger.
 var person_foe_power_mult := 1.0
 var person_foe_stage_floor := 0
@@ -396,6 +398,7 @@ func _load(dir: String) -> void:
 	combat_form_spread = float(foes.get("form_spread", combat_form_spread))
 	if foes.has("tactics"):
 		combat_tactics = foes["tactics"]
+	combat_styles = foes.get("styles", {})
 	var person_foes: Dictionary = foes.get("person_foes", {})
 	person_foe_power_mult = float(person_foes.get("power_mult", 1.0))
 	person_foe_stage_floor = int(person_foes.get("stage_floor", 0))
@@ -1169,6 +1172,14 @@ func _validate_combat() -> void:
 			load_errors.append("enemies.json tactic '%s' blurb is over 60 chars" % tid)
 		if String(t.get("log_phrase", "")).length() > 30:
 			load_errors.append("enemies.json tactic '%s' log_phrase is over 30 chars" % tid)
+	for sid in combat_styles:
+		var st: Dictionary = combat_styles[sid]
+		for key in ["attack", "defense", "speed", "hp"]:
+			var sv := float(st.get(key, 1.0))
+			if sv < 0.5 or sv > 2.0:
+				load_errors.append("enemies.json style '%s' %s must be in [0.5, 2.0]" % [sid, key])
+		if not combat_tactics.has(String(st.get("counter", ""))):
+			load_errors.append("enemies.json style '%s' counter must be a tactic id" % sid)
 	if person_foe_power_mult < 1.0 or person_foe_power_mult > 2.0:
 		load_errors.append("enemies.json person_foes power_mult must be in [1.0, 2.0]")
 	if person_foe_stage_floor < -3 or person_foe_stage_floor > 0:
@@ -1275,6 +1286,8 @@ func _validate_combat() -> void:
 				for verb: Variant in sv:
 					if not (verb is String) or String(verb) == "" or String(verb).length() > 40:
 						load_errors.append("enemies.json %s: strike_verbs must be non-empty strings of at most 40 characters" % enemy["id"])
+		if enemy.has("style") and not combat_styles.has(String(enemy["style"])):
+			load_errors.append("enemies.json %s: unknown style '%s'" % [enemy["id"], enemy["style"]])
 		if enemy.has("power_mult"):
 			var pm: Variant = enemy["power_mult"]
 			if (typeof(pm) != TYPE_INT and typeof(pm) != TYPE_FLOAT) or float(pm) < 0.5 or float(pm) > 1.5:

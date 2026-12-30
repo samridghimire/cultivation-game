@@ -7,6 +7,11 @@
     "press": {"name": "Press", "attack": 1.2, "defense": 0.8, "speed": 1.0, "blurb": "Strike hard, guard little.", "log_phrase": "pressing hard"},
     "guard": {"name": "Guard", "attack": 0.9, "defense": 2.0, "speed": 1.0, "blurb": "Give ground and wait for openings.", "log_phrase": "on guard"}
   },
+  "styles": {
+    "brute": {"attack": 1.15, "defense": 0.9, "counter": "guard"},
+    "swift": {"speed": 1.2, "hp": 0.9, "counter": "steady"},
+    "armored": {"defense": 1.25, "speed": 0.9, "counter": "press"}
+  },
   "person_foes": {"power_mult": 1.25, "stage_floor": -1},
   "realm_training": [{}, {"attack": 7, "defense": 6, "max_hp": 26}, {"attack": 10, "defense": 10, "max_hp": 40}, {"attack": 13, "defense": 13, "max_hp": 52}, {"attack": 16, "defense": 16, "max_hp": 64}, {"attack": 19, "defense": 19, "max_hp": 76}, {"attack": 22, "defense": 22, "max_hp": 88}, {"attack": 22, "defense": 22, "max_hp": 88}, {"attack": 22, "defense": 22, "max_hp": 88}, {"attack": 22, "defense": 22, "max_hp": 88}],
   "defeat_stone_loss": 0.2,

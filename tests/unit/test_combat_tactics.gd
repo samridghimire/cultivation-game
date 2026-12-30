@@ -131,3 +131,64 @@ func test_hint_absent_on_an_easy_fight() -> void:
 	Guidance._add_tactic_clause(entries, c, data())
 	assert_false(entries[0].has("tactic"))
 	assert_true(not boar.is_empty())
+
+
+# --- SIM-398: foe styles ---
+
+func _plain() -> Dictionary:
+	return {"id": "t_plain", "name": "Wild Boar", "realm": "mortal", "stage": 2, "hp": 40, "attack": 10, "defense": 5}
+
+
+func test_brute_hits_harder_and_guards_less() -> void:
+	var plain := Combat.enemy_stats(_plain(), data())
+	var f := _plain()
+	f["style"] = "brute"
+	var brute := Combat.enemy_stats(f, data())
+	assert_true(brute["attack"] > plain["attack"])
+	assert_true(brute["defense"] < plain["defense"])
+
+
+func test_swift_and_armored_stats() -> void:
+	var plain := Combat.enemy_stats(_plain(), data())
+	var f := _plain()
+	f["style"] = "swift"
+	var swift := Combat.enemy_stats(f, data())
+	assert_true(swift["speed"] >= plain["speed"])
+	assert_true(swift["max_hp"] <= plain["max_hp"])
+	f["style"] = "armored"
+	var armored := Combat.enemy_stats(f, data())
+	assert_true(armored["defense"] > plain["defense"])
+	assert_true(armored["speed"] <= plain["speed"])
+
+
+func test_tactic_counter_map() -> void:
+	assert_eq(Combat.tactic_counter("brute", data()), "guard")
+	assert_eq(Combat.tactic_counter("armored", data()), "press")
+	assert_eq(Combat.tactic_counter("swift", data()), "steady")
+	assert_eq(Combat.tactic_counter("", data()), "")
+
+
+func test_loss_advice_clause_present_and_absent() -> void:
+	var c := _qr3()
+	var f := _plain()
+	f["style"] = "brute"
+	var lost := {"victory": false, "draw": false, "escaped": false}
+	assert_true(Combat.loss_advice(c, data(), f, lost).begins_with("It fights like a brute: try Guard."))
+	c.combat_tactic = "guard"
+	assert_false(Combat.loss_advice(c, data(), f, lost).contains("fights like"))
+	assert_false(Combat.loss_advice(_qr3(), data(), _plain(), lost).contains("fights like"))
+
+
+func test_style_line_once_for_styled_foes_only() -> void:
+	var f := _plain()
+	f["style"] = "armored"
+	var r := Combat.resolve(_qr3(), data(), f, seeded_rng())
+	assert_eq(String(r["log"][1]), "The Wild Boar fights like an armored.")
+	var n := 0
+	for line in r["log"]:
+		if String(line).contains("fights like"):
+			n += 1
+	assert_eq(n, 1)
+	var plain := Combat.resolve(_qr3(), data(), _plain(), seeded_rng())
+	for line in plain["log"]:
+		assert_false(String(line).contains("fights like"))

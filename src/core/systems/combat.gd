@@ -141,6 +141,12 @@ static func enemy_stats(enemy: Dictionary, data: GameData) -> Dictionary:
 		s["max_hp"] = maxi(1, roundi(s["max_hp"] * data.person_foe_power_mult))
 		s["attack"] = maxi(1, roundi(s["attack"] * data.person_foe_power_mult))
 		s["defense"] = maxi(0, roundi(s["defense"] * data.person_foe_power_mult))
+	var style: Dictionary = data.combat_styles.get(String(enemy.get("style", "")), {})  # SIM-398
+	if not style.is_empty():
+		s["max_hp"] = maxi(1, roundi(s["max_hp"] * float(style.get("hp", 1.0))))
+		s["attack"] = maxi(1, roundi(s["attack"] * float(style.get("attack", 1.0))))
+		s["defense"] = maxi(0, roundi(s["defense"] * float(style.get("defense", 1.0))))
+		s["speed"] = roundi(s["speed"] * float(style.get("speed", 1.0)))
 	s["max_hp"] = maxi(1, s["max_hp"] + int(enemy.get("hp", 0)))
 	s["attack"] = maxi(1, s["attack"] + int(enemy.get("attack", 0)))
 	s["defense"] = maxi(0, s["defense"] + int(enemy.get("defense", 0)))
@@ -150,6 +156,16 @@ static func enemy_stats(enemy: Dictionary, data: GameData) -> Dictionary:
 		s["max_hp"] = maxi(1, roundi(s["max_hp"] * (1.0 - weaken)))
 		s["attack"] = maxi(1, roundi(s["attack"] * (1.0 - weaken)))
 	return s
+
+
+## SIM-398: the tactic that answers a foe style ("" for no or unknown style).
+static func tactic_counter(style: String, data: GameData) -> String:
+	return String(data.combat_styles.get(style, {}).get("counter", ""))
+
+
+## SIM-398: "brute" -> "a brute" (the style id as the fight text names it).
+static func style_phrase(style: String) -> String:
+	return Text.a(style)
 
 
 ## The enemies.json realm_training entry for `realm_index` (the last entry
@@ -248,6 +264,8 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 	if not quiet:
 		var phrase := String(data.combat_tactics.get(c.combat_tactic, {}).get("log_phrase", ""))
 		lines.append("You face %s%s. (You: %d hp, %d atk. Foe: %d hp, %d atk.)" % [foe, (", " + phrase) if phrase != "" else "", player_hp, p["attack"], enemy_hp, e["attack"]])
+	if not quiet and data.combat_styles.has(String(enemy.get("style", ""))):
+		lines.append("%s fights like %s." % [foe_cap, style_phrase(String(enemy["style"]))])
 	if player_form - enemy_form >= data.combat_form_spread and data.combat_form_spread > 0.0:
 		if not quiet:
 			lines.append("Your qi flows smoothly today; %s seems off balance." % foe)
@@ -556,6 +574,11 @@ static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, res
 	var foe_cap := foe.left(1).to_upper() + foe.substr(1)
 	var advice: String
 	var kind := odds_kind(c, data, enemy)
+	var style := String(enemy.get("style", ""))  # SIM-398
+	var counter := tactic_counter(style, data)
+	var prefix := ""
+	if counter != "" and c.combat_tactic != counter:
+		prefix = "It fights like %s: try %s. " % [style_phrase(style), String(data.combat_tactics.get(counter, {}).get("name", counter))]
 	if kind == "far":
 		advice = "%s is far above you; grow stronger before facing it again." % foe_cap
 	elif kind == "hits":
@@ -577,7 +600,7 @@ static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, res
 		if c.item_count(item_id) > 0 and CombatTalismans.is_combat_talisman(data, item_id) and not c.readied_talismans.has(item_id):
 			advice += " Readied talismans can turn a fight."
 			break
-	return advice
+	return prefix + advice
 
 
 ## Cache of win_chance results (PERF-001), keyed by fight_fingerprint + enemy + samples.
