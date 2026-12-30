@@ -1785,7 +1785,7 @@ static func hints(c: CharacterData, data: GameData, density: float = 1.0, limit:
 	if herb != "" and not out.has(herb):
 		out.append(herb)
 	elif herb == "":
-		var odd_jobs: String = String(step_memo["odd_jobs"]) if step_memo.has("odd_jobs") else _odd_jobs_hint(c, data, region_id)
+		var odd_jobs: String = String(step_memo["odd_jobs"]) if step_memo.has("odd_jobs") else _odd_jobs_hint(c, data, region_id, flags, today)
 		if odd_jobs != "":
 			out.append(odd_jobs)
 	if today >= 0 and not _has_work_hint(out):
@@ -4273,7 +4273,7 @@ static func has_in_region_step(c: CharacterData, data: GameData, people: Diction
 		return true
 	if _step_line(precomputed, "herb", func() -> String: return herb_here_hint(c, data, region_id, today)) != "":
 		return true
-	return _step_line(precomputed, "odd_jobs", func() -> String: return _odd_jobs_hint(c, data, region_id)) != ""
+	return _step_line(precomputed, "odd_jobs", func() -> String: return _odd_jobs_hint(c, data, region_id, flags, today)) != ""
 
 
 ## SIM-270: one hint line of the in-region check, read from `memo` when `hints()` already computed it (keys: fighting,
@@ -4878,7 +4878,7 @@ static func _prof_has_recipes(data: GameData, prof_id: String) -> bool:
 
 ## GUIDE-047: a broke crafter (nothing craftable, too few stones for any recipe in rank) hears
 ## what odd jobs in their craft pay a month. "" when they hold enough stones or practise no craft.
-static func _odd_jobs_hint(c: CharacterData, data: GameData, region_id: String) -> String:
+static func _odd_jobs_hint(c: CharacterData, data: GameData, region_id: String, flags: Dictionary = {}, today: int = -1) -> String:
 	if not craftable_now(c, data).is_empty():
 		return ""
 	for prof_id: String in data.professions:
@@ -4895,6 +4895,10 @@ static func _odd_jobs_hint(c: CharacterData, data: GameData, region_id: String) 
 		if cheapest < 0:
 			## SIM-372: a craft with no recipe in rank (the Doctor heals, it does not refine) lives on its work income:
 			## name it, so a new Doctor does not sit on 10 stones with an empty card.
+			if known_none and today >= 0 and c.item_count("spirit_stone") < _doctor_saving_target(c, data, region_id, flags):
+				var job := _best_work_job(c, data, region_id, flags, today)
+				if job != "":
+					return job
 			if known_none and c.item_count("spirit_stone") < ODD_JOBS_POOR_STONES:
 				return "Short of stones? Odd jobs as %s at the %s pay about %d a month." % [data.professions[prof_id].name, workshop_place(data, region_id), Professions.work_preview(c, data, prof_id, Calendar.DAYS_PER_MONTH)["income"]]
 			continue
@@ -4903,6 +4907,41 @@ static func _odd_jobs_hint(c: CharacterData, data: GameData, region_id: String) 
 		var income: int = Professions.work_preview(c, data, prof_id, Calendar.DAYS_PER_MONTH)["income"]
 		return "Short of stones? Odd jobs as %s at the %s pay about %d a month." % [data.professions[prof_id].name, workshop_place(data, region_id), income]
 	return ""
+
+
+const DOCTOR_DEFAULT_TARGET := 100  ## SIM-390: stones a Doctor works towards when no pill or manual is in view
+const DOCTOR_JOB_DAYS := 3  ## SIM-390: farthest route days a named job may lie
+
+
+## SIM-390: the stones a recipe-less crafter saves towards: the next realm pill's price, else the next body manual's, else 100.
+static func _doctor_saving_target(c: CharacterData, data: GameData, region_id: String, flags: Dictionary) -> int:
+	if _pill_goal_applies(c, data):
+		var pill := next_realm_pill(c, data)
+		if not pill.is_empty() and int(pill.get("price", 0)) > 0:
+			return int(pill["price"])
+	var manual := _body_manual_merchant(c, data, region_id)
+	if not manual.is_empty():
+		return merchant_price(c, data, region_id, String(manual["item_id"]), _season_in(flags))
+	return DOCTOR_DEFAULT_TARGET
+
+
+## SIM-390: "Short of stones? Best pay within 3 days: <job>, about N a day." naming the best paying row here or on a
+## near route (a far row names its days). "" when nothing pays.
+static func _best_work_job(c: CharacterData, data: GameData, region_id: String, flags: Dictionary, today: int) -> String:
+	var best := {}
+	for r: Dictionary in Earnings.earning_options(c, data, flags, region_id, today):
+		if String(r["kind"]) in ["bounty", "craft"]:
+			continue
+		best = r
+		break
+	var far := Earnings.far_row(c, data, flags, region_id, today)
+	if not far.is_empty() and int(far["days"]) <= DOCTOR_JOB_DAYS and (best.is_empty() or float(far["per_day"]) > float(best["per_day"])):
+		best = far
+	if best.is_empty():
+		return ""
+	var n := maxi(1, roundi(float(best["per_day"])))
+	var days := " (%d days away)" % int(best["days"]) if String(best["kind"]) == "far" else ""
+	return "Short of stones? Best pay within %d days: %s at %s%s, about %d a day." % [DOCTOR_JOB_DAYS, String(best["note"]), String(best["place"]), days, n]
 
 
 ## GUIDE-044: the newcomer's workshop hint names a month's pay when a Doctor profession exists.

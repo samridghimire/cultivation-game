@@ -3302,6 +3302,23 @@ func test_odd_jobs_hint_for_a_doctor_without_recipes() -> void:
 
 
 ## GUIDE-050: holding the herbs (but no stones) is not "short of stones".
+func test_odd_jobs_hint_names_a_doctors_best_job() -> void:
+	var c := _crafter()
+	c.professions["doctor"] = {"rank": 0, "xp": 0.0}
+	c.inventory = {"spirit_stone": 0}
+	var flags := {}
+	var today := 10
+	var target := Guidance._doctor_saving_target(c, data(), "qingshi_village", flags)
+	assert_true(target > 0, "a saving target (%d)" % target)
+	var rows := Earnings.earning_options(c, data(), flags, "qingshi_village", today)
+	assert_false(rows.is_empty(), "rows: " + str(rows))
+	var hint := Guidance._odd_jobs_hint(c, data(), "qingshi_village", flags, today)
+	assert_true(hint.begins_with("Short of stones? Best pay within 3 days:"), hint)
+	assert_true(hint.contains(" a day."))
+	c.inventory = {"spirit_stone": target + 100}
+	assert_eq(Guidance._odd_jobs_hint(c, data(), "qingshi_village", flags, today), "", "enough stones: no job line")
+
+
 func test_odd_jobs_hint_counts_only_the_shortfall() -> void:
 	var c := _crafter()
 	c.professions["alchemist"] = {"rank": 0, "xp": 0.0}

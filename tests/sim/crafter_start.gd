@@ -260,11 +260,12 @@ func _print_ledger(seed_value: int, r: Dictionary) -> void:
 
 
 func _print_ledger_medians(rows: Array) -> void:
-	var cols := {"bought": [], "sold": [], "commission": [], "oddjob": []}
+	var cols := {"bought": [], "sold": [], "commission": [], "oddjob": [], "chores": []}
 	for ledger: Dictionary in rows:
-		for kind: String in cols:
+		for kind: String in ["bought", "sold", "commission", "oddjob"]:
 			cols[kind].append(_ledger_total(ledger, kind))
-	print("  QA-130 medians (stones): spent buying %d, earned selling %d, commission pay %d, odd-job pay %d" % [_median(cols["bought"]), _median(cols["sold"]), _median(cols["commission"]), _median(cols["oddjob"])])
+		cols["chores"].append(_ledger_total(ledger, "oddjob") + _ledger_total(ledger, "chore"))  # SIM-390: odd jobs plus deed pay (the sim takes no deeds yet)
+	print("  QA-130 medians (stones): spent buying %d, earned selling %d, commission pay %d, odd-job pay %d, chores %d" % [_median(cols["bought"]), _median(cols["sold"]), _median(cols["commission"]), _median(cols["oddjob"]), _median(cols["chores"])])
 
 
 ## QA-107: notes new orders in the pack and closes the ones that left it (delivered or lapsed).
