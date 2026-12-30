@@ -531,6 +531,11 @@ static func pad_glyph(label_name: String) -> Texture2D:
 	return Sprites.texture("pad_" + label_name.to_lower()) if label_name in ["A", "B", "X", "Y", "LB", "RB", "LT", "RT"] else null
 
 
+## GFX-558: the largest integer scale (at least 1) at which a glyph of `glyph_h` px fits `box_h` minus 4 px.
+static func glyph_scale(glyph_h: float, box_h: float) -> int:
+	return maxi(1, int(floor((box_h - 4.0) / maxf(glyph_h, 1.0))))
+
+
 ## GFX-099: rects (in the label's local space, right-aligned with `margin_right`) of each "[X]" key in `text`,
 ## so the key bar can draw them as small key caps.
 static func key_cap_rects(font: Font, font_size: int, text: String, width: float, margin_right: float, height: float) -> Array[Rect2]:

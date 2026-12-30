@@ -118,6 +118,8 @@ func _build_world(gs: Node) -> void:
 
 func _build() -> void:
 	root.get_node("Settings").set("persist", false)
+	if "--pad" in OS.get_cmdline_user_args():  # GFX-558: shoot with the pad as the last device
+		root.get_node("InputConfig").set("last_input_joypad", true)
 	var gs: Node = root.get_node("GameState")
 	holder = Node.new()
 	root.add_child(holder)

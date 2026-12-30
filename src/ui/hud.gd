@@ -86,6 +86,7 @@ var _qi_text: Label
 var _currency: Label
 var _last_message_msec := 0
 var _prompt: Label
+var _pad_chip_margin: float = 6.0
 var _backdrop: ColorRect  ## GFX-017: dims the world behind any open modal.
 var _key_bar: Label
 var _target_name := ""
@@ -2173,6 +2174,39 @@ func _on_target_changed(display_name: String) -> void:
 	_place_prompt()  # WU-478: the chip follows its target at once, not at the next modal change
 
 
+## GFX-558: with a pad as the last device the interact chip shows the pack's button sprite instead of "[A]".
+func _refresh_prompt_glyph() -> void:
+	var old := _prompt.get_node_or_null("PadGlyph")
+	if old != null:
+		_prompt.remove_child(old)
+		old.free()
+	if _target_name == "" or not InputConfig.last_input_joypad:
+		return
+	var glyph := UIStyle.pad_glyph(InputConfig.current_label("interact"))
+	if glyph == null:
+		return
+	var sc := UIStyle.glyph_scale(glyph.get_size().y, 26.0)
+	var gs := glyph.get_size() * float(sc)
+	_prompt.text = _target_name
+	var tr := TextureRect.new()
+	tr.name = "PadGlyph"
+	tr.texture = glyph
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.custom_minimum_size = gs
+	tr.size = gs
+	tr.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	tr.position = Vector2(9, (_prompt.size.y - gs.y) / 2.0)
+	tr.offset_left = 9.0
+	tr.offset_right = 9.0 + gs.x
+	tr.offset_top = -gs.y / 2.0
+	tr.offset_bottom = gs.y / 2.0
+	_prompt.add_child(tr)
+	_pad_chip_margin = 9.0 + gs.x + 6.0
+
+
 ## Rebuilds the key bar and the interact prompt from the current bindings.
 func _refresh_key_hints() -> void:
 	if _key_bar == null or _prompt == null:
@@ -2180,6 +2214,7 @@ func _refresh_key_hints() -> void:
 	_key_bar.text = InputConfig.key_bar_text(KEY_HINTS)
 	_key_bar.visible = bool(Settings.get_value("key_help")) and (_status_panel == null or _status_panel.visible)
 	_prompt.text = "[%s] %s" % [InputConfig.current_label("interact"), _target_name] if _target_name != "" else ""
+	_refresh_prompt_glyph()
 	# A dark backdrop keeps the prompt readable over place labels (WU-087).
 	if _target_name != "":
 		var bg := StyleBoxFlat.new()
@@ -2188,6 +2223,8 @@ func _refresh_key_hints() -> void:
 		bg.set_corner_radius_all(4)
 		bg.border_color = Color(0.82, 0.68, 0.40, 0.7)
 		bg.border_width_left = 3  # GFX-548: an amber edge marks it as the key prompt
+		if _prompt.get_node_or_null("PadGlyph") != null:
+			bg.content_margin_left = _pad_chip_margin
 		_prompt.add_theme_stylebox_override("normal", bg)
 	else:
 		_prompt.remove_theme_stylebox_override("normal")
@@ -3977,5 +4014,5 @@ class KeyCaps extends Control:
 			draw_style_box(UIStyle.key_cap_style(InputConfig.last_input_joypad, r.size.y), r)
 			var glyph := UIStyle.pad_glyph(names[i]) if InputConfig.last_input_joypad and i < names.size() else null
 			if glyph != null:  # GFX-554: the pack's button sprite replaces the drawn cap
-				var gs := glyph.get_size() * 2.0
+				var gs := glyph.get_size() * float(UIStyle.glyph_scale(glyph.get_size().y, r.size.y))  # GFX-558
 				draw_texture_rect(glyph, Rect2(r.get_center() - gs / 2.0, gs), false)
