@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 27e3c9c2
+Last reviewed commit: 7897caa5
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-29 (reviewer, 3rd run): reviewed bfb12274..c596c260 (SIM-382, GFX-550, GFX-549, GFX-551, SIM-383, WU-842,
-  WU-841, C-594; [PLAN]/[REVIEW] skipped). Main green, 6454 passed after the fix. No BACKLOG/CHANGELOG edits by workers; no new binary
-  assets (GFX-550 remaps existing pack sprites); no SAVE_VERSION change.
-  - Checked: WU-841's odds_label_for is used by the card, odds_wording, encounter choices (new 'cost' key) and the board
-    row; fair_fight_prefix applies the same rule; Deadly fights sort after doable non-fight missions. SIM-383 never shows
-    debug lines and never a card of only the count line; nothing matched the old GOT_AWAY text. GFX-549's pill keeps the
-    full label as a tooltip. WU-842's reasons are static strings. SIM-382 is sim-only.
-  - Fixed: Rumors.eligible ignored `max_realm` (undocumented, unvalidated), so 23 rumours (C-594's six and older seasonal
-    tell_ ones) kept telling a Foundation player about Qi Refining happenings they can never meet, and C-594's three
-    rogue_only happenings ("Loose cultivators charge for work") were told to sect disciples. Rumours now honour
-    `max_realm` and a new `rogue_only` (documented in the rumors _doc, validated); the three loose_ rumours carry it. Tests.
-  - Notes (not filed): GFX-551's hints are picked when the screen is built, not refreshed on a device switch. GFX-549's
-    unellipsised name can widen the card (its follow-up: render). C-594's rumours ignore the encounters' min_stage 3.
-    Renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-29 (reviewer, 4th run): reviewed c596c260..70163b7f (SIM-365-partial, WU-840, GFX-552, SIM-373, SIM-386, SIM-385,
   GFX-553; [PLAN]/[REVIEW] skipped). Main green, 6458 passed. No BACKLOG/CHANGELOG edits by workers; no new binary assets;
   no SAVE_VERSION change.
@@ -82,3 +67,21 @@ Last reviewed commit: 27e3c9c2
     balance --check (their Follow-ups; the planner should schedule one). best_tactic has no caller yet (WU-855).
     Renders (GFX-558/559 shots, WU-851/852/853 walkthrough 12-14) not re-viewed by me.
   - Fixed: nothing. Filed: nothing.
+- 2026-12-30 (reviewer, 4th run): reviewed 27e3c9c2..7897caa5 (SIM-394, WU-854, SIM-397, WU-850, GFX-560, SIM-398, C-599,
+  SIM-400, WU-856, SIM-401, WU-855; [PLAN]/[REVIEW] skipped). Main green, 6524 passed (+1 test of mine). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (GFX-560 maps two TilesetTemple tiles of the listed Ninja Adventure pack); no
+  SAVE_VERSION change.
+  - Checked: SIM-397's tactic clause goes on one line per card; fair_fights' memo key holds c.to_dict(), so a tactic
+    change re-rates. SIM-398's styles are validated (multipliers, counter id, enemy style id) and no foe has one yet, so
+    the baseline does not move. WU-855's encounter row re-runs open() (children queue_freed, not freed, inside the
+    pressed callback) and stays out of choice_buttons(); the sheet button is in the focusable action row. WU-854's
+    fold row hides Take (no mission selected) and never folds the sect's call. SIM-401's Text.they/third read "they
+    are" for unknown genders. SIM-400's other Deeds.available callers in guidance/earnings all gate on Deeds.check, which
+    refuses a missing profession.
+  - Fixed: SIM-400 hid profession-gated deeds only in Deeds.options (place menus); a named villager's errand menu
+    (npc.gd, Deeds.available) would still list a Doctor's house call to everyone, failing on press. npc.gd now skips
+    deeds that are not Deeds.visible_to the player; test in test_npc_acquaintance_menu.gd. Matters once C-602 lands.
+  - Notes (not filed): WU-854/855/856 renders (walkthrough 24, tactic row) were not taken by their workers and not
+    re-viewed by me; the encounter tactic row label ('... ◂▸') may be long at 720p. C-599 has no tell_ rumours (worker
+    follow-up). The threat prompt and bounty rows have no tactic picker (WU-855 follow-up).
+  - Filed: nothing.

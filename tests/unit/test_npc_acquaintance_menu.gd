@@ -134,3 +134,19 @@ func test_matches_first_like() -> void:
 	assert_true(Family.matches_first_like(d, "herbalist_lan", herb_id), "tag like")
 	assert_false(Family.matches_first_like(d, "herbalist_lan", "moon_cake"))
 	assert_false(Family.matches_first_like(d, "nobody", "moon_cake"))
+
+
+## SIM-400 review: a named villager's errand menu hides a profession-gated deed from a player without the profession.
+func test_named_npc_hides_profession_gated_deed() -> void:
+	var gs: Node = _root().get_node("GameState")
+	var c := _start(gs)
+	var deed := {"id": "test_house_call", "name": "Test house call", "context": "hunter_ma_errand", "days": 1,
+		"requires": {"profession": {"id": "doctor"}}, "effects": {"items": {"spirit_stone": 3}}}
+	gs.data.deeds["test_house_call"] = deed
+	var menu := _npc_menu("hunter_ma")
+	assert_true(_find(menu.get_options(), "Test house call").is_empty(), "hidden from a non-Doctor")
+	c.professions["doctor"] = {"rank": 0, "xp": 0}
+	assert_false(_find(menu.get_options(), "Test house call").is_empty(), "shown to a Doctor")
+	gs.data.deeds.erase("test_house_call")
+	menu.free()
+	gs.end_session()

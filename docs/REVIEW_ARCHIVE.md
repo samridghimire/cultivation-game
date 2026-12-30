@@ -4297,3 +4297,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     clause (only odds_text gets it). SectHall.shop_options() is now unused by get_options(). The C-584 rumours for
     seasonal happenings are not season-gated (same as the older forest tell_ rumours). Renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-29 (reviewer, 3rd run): reviewed bfb12274..c596c260 (SIM-382, GFX-550, GFX-549, GFX-551, SIM-383, WU-842,
+  WU-841, C-594; [PLAN]/[REVIEW] skipped). Main green, 6454 passed after the fix. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (GFX-550 remaps existing pack sprites); no SAVE_VERSION change.
+  - Checked: WU-841's odds_label_for is used by the card, odds_wording, encounter choices (new 'cost' key) and the board
+    row; fair_fight_prefix applies the same rule; Deadly fights sort after doable non-fight missions. SIM-383 never shows
+    debug lines and never a card of only the count line; nothing matched the old GOT_AWAY text. GFX-549's pill keeps the
+    full label as a tooltip. WU-842's reasons are static strings. SIM-382 is sim-only.
+  - Fixed: Rumors.eligible ignored `max_realm` (undocumented, unvalidated), so 23 rumours (C-594's six and older seasonal
+    tell_ ones) kept telling a Foundation player about Qi Refining happenings they can never meet, and C-594's three
+    rogue_only happenings ("Loose cultivators charge for work") were told to sect disciples. Rumours now honour
+    `max_realm` and a new `rogue_only` (documented in the rumors _doc, validated); the three loose_ rumours carry it. Tests.
+  - Notes (not filed): GFX-551's hints are picked when the screen is built, not refreshed on a device switch. GFX-549's
+    unellipsised name can widen the card (its follow-up: render). C-594's rumours ignore the encounters' min_stage 3.
+    Renders not re-viewed by me.
+  - Filed: nothing.
