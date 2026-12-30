@@ -783,4 +783,16 @@ func test_deadly_missions_fold_and_greyed_rows_give_reasons() -> void:
 	board.free()
 	var herbs := MissionBoard.unmet_reason(gs.player, data(), "gather_spirit_herbs", gs.world_flags)
 	assert_true(herbs.begins_with("need "), herbs)
-	assert_true(MissionBoard.name_part(gs.player, data(), "gather_spirit_herbs", "", -1, gs.world_flags).contains("(%s)" % herbs))
+	assert_true(not MissionBoard.name_part(gs.player, data(), "gather_spirit_herbs", "", -1, gs.world_flags).contains("need"), "WU-856: the need is the caption, not the name")
+	assert_true(MissionBoard.caption_for(gs.player, data(), "gather_spirit_herbs", gs.world_flags).begins_with(herbs))
+	assert_true(MissionBoard.caption_for(gs.player, data(), "gather_spirit_herbs", gs.world_flags).contains("(have "))
+	var row_board := MissionBoard.new()
+	row_board._rebuild()
+	var herb_row := row_board._list.find_child("gather_spirit_herbs", true, false)
+	if herb_row != null:
+		var title := herb_row.find_child("NameCol", true, false) as Label
+		assert_eq(title.autowrap_mode, TextServer.AUTOWRAP_OFF, "WU-856: the title never wraps")
+		assert_false(title.text.contains("\n"))
+		var cap := herb_row.find_child("CaptionCol", true, false) as Label
+		assert_true(cap != null and cap.text.contains("need"), "the caption names the need")
+	row_board.free()

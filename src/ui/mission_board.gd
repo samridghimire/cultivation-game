@@ -511,9 +511,8 @@ static func name_part(p: CharacterData, data: GameData, mission_id: String, call
 	var label := String(mission["name"])
 	if mission_id == call_id:
 		label += " (the sect's call: %s left)" % Text.count_of(call_left, "day")
-	var why := unmet_reason(p, data, mission_id, flags)  # WU-854: a greyed row says why, in place of the bare count
-	if why != "":
-		return label + " (%s)" % why
+	if unmet_reason(p, data, mission_id, flags) != "":  # WU-856: a greyed row's reason is its caption line, not part of the name
+		return label
 	var wait := Sects.mission_cooldown_left(p, mission_id)
 	if wait > 0:
 		label += " (in %s)" % Calendar.format_duration(wait)
@@ -524,6 +523,18 @@ static func name_part(p: CharacterData, data: GameData, mission_id: String, call
 				label += " (%d/%d)" % [p.item_count(item_id), int(needed[item_id])]
 				break
 	return label
+
+
+## WU-856: the small dim second line of a row: the unmet need with what you hold ("need 2 Cold Iron (have 0)"), or "".
+static func caption_for(p: CharacterData, data: GameData, mission_id: String, flags: Dictionary = {}) -> String:
+	var why := unmet_reason(p, data, mission_id, flags)
+	if why == "" or not why.begins_with("need "):
+		return why
+	var needed: Dictionary = data.sect_missions[mission_id].get("requires", {}).get("items", {})
+	for item_id: String in needed:
+		if p.item_count(item_id) < int(needed[item_id]):
+			return "%s (have %d)" % [why, p.item_count(item_id)]
+	return why
 
 
 ## WU-770: the row as columns: name part, short odds tag ("Easy 100", " !" when the Artifact is low), pay ("+210"), best-pay flag.
@@ -541,7 +552,7 @@ static func row_parts(p: CharacterData, data: GameData, mission_id: String, call
 			odds += " !"
 		color = UIStyle.row_danger_color(danger)
 	var pay := int(mission.get("contribution", 0))
-	return {"name": name_part(p, data, mission_id, call_id, call_left, flags), "odds": odds, "odds_color": color,
+	return {"caption": caption_for(p, data, mission_id, flags), "name": name_part(p, data, mission_id, call_id, call_left, flags), "odds": odds, "odds_color": color,
 		"pay": "+%d" % pay if pay > 0 else "", "best": mission_id == best_id}
 
 
@@ -676,19 +687,27 @@ func _columnise(row: Button, parts: Dictionary, available: bool) -> void:
 	row.tooltip_text = row.text
 	row.text = ""
 	row.custom_minimum_size.y = 34
+	var caption_text := String(parts.get("caption", ""))
+	var outer := VBoxContainer.new()  # WU-856: line 1 = name + odds + pay, line 2 = a small dim caption
+	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outer.alignment = BoxContainer.ALIGNMENT_CENTER
+	outer.add_theme_constant_override("separation", 0)
 	var box := HBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 6)
+	outer.add_child(box)
 	var name_color: Color = row.get_theme_color("font_color") if row.has_theme_color_override("font_color") else Color.WHITE
 	var name_label := UIStyle.label(String(parts["name"]), 18, name_color if not available else Color.WHITE)
 	name_label.name = "NameCol"
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # WU-772: wrap, never cut
+	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF  # WU-856: one line, ellipsis when too wide (the details keep the full name)
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.tooltip_text = String(parts["name"])
 	name_label.custom_minimum_size.x = 60.0
-	var name_lines := name_lines_needed(String(parts["name"]), name_label.get_theme_font("font"))
-	if name_lines > 1:
-		row.custom_minimum_size.y = maxf(34.0, name_lines * 24.0 + 10.0)
+	if caption_text != "":
+		row.custom_minimum_size.y = 50
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	box.add_child(name_label)
@@ -708,7 +727,15 @@ func _columnise(row: Button, parts: Dictionary, available: bool) -> void:
 		pay.text += " *"
 		pay.tooltip_text = "Best pay"
 	box.add_child(pay)
-	row.add_child(box)
+	if caption_text != "":
+		var cap := UIStyle.label(caption_text, 13, UIStyle.ROW_DIM)
+		cap.name = "CaptionCol"
+		cap.autowrap_mode = TextServer.AUTOWRAP_OFF
+		cap.clip_text = true
+		cap.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		outer.add_child(cap)
+	row.add_child(outer)
 
 
 func _rebuild_ranks() -> void:
