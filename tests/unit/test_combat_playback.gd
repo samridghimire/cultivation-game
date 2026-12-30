@@ -200,3 +200,44 @@ func test_rating_line_matches_hud_odds() -> void:
 	var expect := UIStyle.odds_text(c, gd, enemy, true)
 	assert_eq(CombatReport.rating_line(c, gd, enemy), "Your odds before the fight: %s." % expect)
 	assert_true(expect.ends_with("to the death"))
+
+
+func _plain_fight(exchanges: int) -> PackedStringArray:
+	var l := PackedStringArray(["You face the Wild Boar. (You: 60 hp, 9 atk. Foe: 40 hp, 7 atk.)"])
+	for i in exchanges:
+		l.append("You strike for 7. (The Wild Boar: %d hp)" % (40 - 7 * (i + 1)))
+		l.append("The Wild Boar charges you for 3. (You: %d hp)" % (60 - 3 * (i + 1)))
+	l.append("The Wild Boar collapses.")
+	return l
+
+
+func _row_count(r: CombatReport) -> int:
+	return _text(r).strip_edges().split("\n").size()
+
+
+## WU-851: a 12-exchange plain fight reads in at most 6 lines; "Full log" shows all 26.
+func test_plain_fight_short_log_and_full_log() -> void:
+	var r := _report(false)
+	var lines := _plain_fight(12)
+	var trace: Array = []
+	for i in lines.size():
+		trace.append([20, 10])
+	r.show_fight("Boar", true, lines, "", PackedStringArray(), trace, 20, 10)
+	assert_true(_row_count(r) <= 6, "short log: %d" % _row_count(r))
+	assert_true(_text(r).contains("exchanges: you deal"))
+	assert_true(_text(r).contains("collapses"))
+	assert_true(r._blows_button.visible, "Full log button")
+	r.show_every_blow()
+	assert_eq(_row_count(r), lines.size())
+	assert_false(_text(r).contains("exchanges: you deal"))
+	_done(r)
+
+
+func test_technique_strike_never_collapsed() -> void:
+	var lines := _plain_fight(8)
+	lines.insert(7, "You strike with Flowing Palm: a solid blow for 12. (The Wild Boar: 9 hp)")
+	lines.insert(9, "The Wild Boar evades your strike.")
+	var plan := CombatReport.short_plan(lines)
+	assert_true(bool(plan[7]["keep"]))
+	assert_true(bool(plan[9]["keep"]))
+	assert_false(bool(plan[3]["keep"]))

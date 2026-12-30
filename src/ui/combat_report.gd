@@ -42,6 +42,10 @@ var summary: Array[String] = []
 var _collapsed: bool = false
 var _noted: bool = false  # advice/spoils already in the log
 var _blows_button: Button
+## WU-851: the log tells the fight, not every swing; plain runs collapse into one line until "Full log".
+var _short: bool = false
+var _plan: Array = []
+var _log_rows: int = 0
 
 const TICK_SECONDS: float = 0.25
 ## WU-848: rows the log holds from the first blow; it grows with each line up to the planned height.
@@ -89,7 +93,7 @@ func _init() -> void:
 	_devour_button.name = "Devour"
 	UIStyle.tint_button_text(_devour_button, UIStyle.CATEGORY_COLORS["danger"])
 	box.add_child(_devour_button)
-	_blows_button = UIStyle.button("Show every blow", show_every_blow)
+	_blows_button = UIStyle.button("Full log", show_every_blow)
 	_blows_button.name = "ShowBlows"
 	_blows_button.visible = false
 	box.add_child(_blows_button)
@@ -222,8 +226,11 @@ func show_fight(enemy_name: String, victory: bool, lines: PackedStringArray, adv
 	_noted = false
 	_spar_lines = PackedStringArray()
 	_collapsed = not summary.is_empty() and not lines.is_empty()
+	_plan = short_plan(lines)
+	_short = not _collapsed and plan_collapses(_plan)
+	_log_rows = 0
 	_blows_button.visible = false
-	var shown_rows := (summary.size() + 1) if _collapsed else lines.size()
+	var shown_rows := (summary.size() + 1) if _collapsed else (plan_rows(_plan) if _short else lines.size())
 	_log.custom_minimum_size.y = minf(log_height(shown_rows + spoils.size() + (4 if advice != "" else 0)), log_room(get_viewport_rect().size.y if is_inside_tree() else 800.0))
 	_planned_log = _log.custom_minimum_size.y
 	_shown = 0
@@ -271,9 +278,18 @@ func _reveal(i: int, sound: bool = true) -> void:
 		line = finishing_line(line, _color)
 	else:
 		line = styled_line(line)
-	_log.append_text(line + "\n")
+	if _short:
+		var pre: String = _plan[i]["pre"]
+		if pre != "":
+			_log.append_text(pre + "\n")
+			_log_rows += 1
+		if not bool(_plan[i]["keep"]):
+			line = ""
+	if line != "" or not _short:
+		_log.append_text(line + "\n")
+		_log_rows += 1
 	if playing:
-		_grow_log(i + 1)
+		_grow_log(_log_rows)
 	if i < _trace.size() and _player_bar.get_parent().visible:
 		_set_bar(_player_bar, int(_trace[i][0]), int(_player_bar.get_meta("max")))
 		_set_bar(_enemy_bar, int(_trace[i][1]), int(_enemy_bar.get_meta("max")))
@@ -292,6 +308,82 @@ func _reveal(i: int, sound: bool = true) -> void:
 ## WU-848: the log fits the `lines` revealed so far (at least PLAY_MIN_ROWS), never past its planned height.
 func _grow_log(lines: int) -> void:
 	_log.custom_minimum_size.y = minf(log_height(maxi(lines, PLAY_MIN_ROWS)), maxf(_planned_log, log_height(PLAY_MIN_ROWS)))
+
+
+## WU-851: a line worth keeping in the short log: anything but a plain exchange
+## ("You strike for 7. (Foe: 26 hp)" / "Foe charges you for 9. (You: 31 hp)"), i.e. technique and
+## element strikes, solid/crushing/glancing blows, crits, dodges, barriers, talismans, allies.
+static func is_plain_exchange(line: String) -> bool:
+	if not (line.contains(" for ") and line.contains(" hp)")):
+		return false
+	for marker in [" with ", "critically", "blow", "evade", "barrier", "burn", "hurl", "owes you", "heal", "injur"]:
+		if line.contains(marker):
+			return false
+	return line.begins_with("You strike for ") or line.contains("(You: ")
+
+
+## Per line: {keep, pre}. The opening, the closing, the last two lines and every special line are kept; a run of
+## 2+ plain lines before a kept line is replaced by `pre`, "N exchanges: you deal X, take Y (You: hp)".
+static func short_plan(lines: PackedStringArray) -> Array:
+	var plan: Array = []
+	var n := lines.size()
+	var run: Array[int] = []
+	for i in n:
+		var plain := i > 0 and i < n - 1 and i < n - 3 and is_plain_exchange(lines[i])
+		if plain:
+			run.append(i)
+			plan.append({"keep": false, "pre": ""})
+			continue
+		var pre := ""
+		if run.size() >= 2:
+			pre = _run_summary(lines, run)
+		elif run.size() == 1:
+			plan[run[0]]["keep"] = true
+		run = []
+		plan.append({"keep": true, "pre": pre})
+	return plan
+
+
+static func _run_summary(lines: PackedStringArray, run: Array[int]) -> String:
+	var dealt := 0
+	var taken := 0
+	var hp := ""
+	var you_n := 0
+	var foe_n := 0
+	var re := RegEx.new()
+	re.compile(" for (\\d+)\\.")
+	for i in run:
+		var m := re.search(lines[i])
+		var dmg := int(m.get_string(1)) if m != null else 0
+		if lines[i].begins_with("You "):
+			dealt += dmg
+			you_n += 1
+		else:
+			taken += dmg
+			foe_n += 1
+			var at := lines[i].rfind("(You: ")
+			if at >= 0:
+				hp = lines[i].substr(at + 1).trim_suffix(")")
+	var text := "%d exchanges: you deal %d, take %d" % [maxi(you_n, foe_n), dealt, taken]
+	if hp != "":
+		text += " (%s)" % hp
+	return "[color=#aaaaaa]%s[/color]" % text
+
+
+## True when the plan hides at least one line.
+static func plan_collapses(plan: Array) -> bool:
+	for e: Dictionary in plan:
+		if not bool(e["keep"]):
+			return true
+	return false
+
+
+## Log rows the short plan shows.
+static func plan_rows(plan: Array) -> int:
+	var rows := 0
+	for e: Dictionary in plan:
+		rows += (1 if bool(e["keep"]) else 0) + (1 if String(e["pre"]) != "" else 0)
+	return rows
 
 
 ## The last log line: larger, bold, in the result color.
@@ -352,13 +444,16 @@ func _render_summary() -> void:
 	_reveal(_shown, false)
 	_shown = _lines.size()
 	_blows_button.visible = true
+	_blows_button.text = "Show every blow"
 
 
 ## Expands the short report into the full blow-by-blow in place.
 func show_every_blow() -> void:
-	if not _collapsed:
+	if not _collapsed and not _short:
 		return
 	_collapsed = false
+	_short = false
+	_log_rows = 0
 	_blows_button.visible = false
 	_log.clear()
 	_noted = false
@@ -409,6 +504,9 @@ func _finish() -> void:
 	_timer.stop()
 	_skip_button.visible = false
 	_close_button.disabled = false
+	if _short:
+		_blows_button.text = "Full log"
+		_blows_button.visible = true
 	if _stage.visible:
 		_stage.show_end_pose(_victory, _friendly, was_playing, lethal)
 	_append_endnotes()
