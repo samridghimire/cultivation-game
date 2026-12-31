@@ -6,6 +6,16 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-31 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-390 | systems | A recipe-less Doctor below its saving target hears the best-paying job within 3 route days; crafter_start --ledger gains a chores column. Ledger runs -> QA-328; Doctor deeds -> SIM-400/C-602. |
+| WU-853 | world-ui | The ghost frame was the walkthrough harness (it closed the breakthrough window without Continue); harness presses Continue; test_encounter_has_no_ghost_frame. Planner render 19:10: shot 12 clean. |
+| WU-852 | world-ui | is_plain_exchange treats blow words as routine, so real fight logs collapse; test from a real boar fight. Planner render 19:10: shot 14 still full because the harness expands summarised fights -> QA-328. |
+| SIM-396 | systems | Fight tactics: enemies.json `tactics` (shipped press 1.2/0.8, guard 0.9/2.0), CharacterData.combat_tactic (default steady), Combat.win_chance_with/best_tactic, GameState.set_combat_tactic, opening line names a non-steady tactic. Picker -> WU-855; tuning -> SIM-402. |
+| GFX-558 | world-ui | Pad glyphs at the largest integer scale that fits the key bar; the interact chip shows the pack button sprite on pad; walkthrough --pad. Pad renders -> QA-328. |
+| WU-851 | world-ui | CombatReport.short_plan: plain exchange runs collapse into 'N exchanges: ...' with a 'Full log' button. Planner render 13:10: shot 14 still shows all 13 swings -> WU-852. |
+| SIM-387 | systems | Guidance.rogue_bounty_hint: a sect-less player on a card under 3 lines gets the first bounty rated at the floor or better. quiet_stretches --stay-rogue -> QA-327; --check -> QA-323. |
+| GFX-559 | world-ui | Place names full within 6 tiles, fade by 8; exits and hinted places always show; the existing show_all_labels setting restores the old look. Renders -> QA-327. |
+| QA-326 | qa | Layout guard covers the fight window (full log, spoils, advice), the sect hall menu and a friend menu; no layout bug found. |
+| WU-849 | world-ui | The breakthrough window holds the surpassed-rival line and New notices; the HUD skips the realm/failed-gate card when the window showed it. Planner render 13:10: shot 09 shows one result. Ghost frame in shot 12 -> WU-853. |
 | C-597 | content | Sun max_price 150; a new Qingshi Village Apothecary stocks the 38 dear untagged items. Stocks 7,000,000-stone pills, keeper's surname clashes -> C-600. |
 | SIM-395 | systems | Combat.odds_label_for(carries_hp): the cost clause only downgrades where hp carries ('close: you would finish near N of M hp'); sect trial lines read 'Sect trial for <rank>'. --check -> QA-323. |
 | SIM-384 | systems | The hints sim takes the weekly explore line for everyone; longest quiet stretch 20-23 days (was 16-28). Baseline diff -> QA-323. |

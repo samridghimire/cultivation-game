@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-31 [WU-863] A happening's picture shows the sky its words describe: dusk, moonlight, a starless dream or a storm.
+- 2026-12-31 [GFX-569] Camp happenings have a flickering campfire.
+- 2026-12-31 [C-601] Early foes fight in a style (brute, swift or armored) that one tactic counters.
+- 2026-12-31 [WU-862] The Foes page lists the rivals you have fought, and bounty hunts say how their foe fights.
+- 2026-12-31 [C-603] Qingshi gossip points at the Foundation happenings and the new bounties.
+- 2026-12-31 [GFX-568] A place's name sits right under its own building.
+- 2026-12-31 [SIM-412] Once unsealed, the artifact's Appraising Eye reads how every foe fights.
+- 2026-12-31 [SIM-413] The tactic row says what a loss would cost you under that tactic.
+- 2026-12-31 [SIM-411] An Auto tactic fights with the counter of any foe whose style you know.
+- 2026-12-31 [GFX-567] Azure Peak's mountain path is lined with stone lanterns.
 - 2026-12-31 [GFX-566] Road happenings about a cart show a tipped cart, and camp happenings a tent.
 - 2026-12-31 [QA-323] The balance baseline is refreshed against the current game.
 - 2026-12-31 [WU-861] A wild beast's Look says how often you beat it and how it fights, once you have fought it.
