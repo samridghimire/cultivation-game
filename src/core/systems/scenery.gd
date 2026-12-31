@@ -1610,6 +1610,9 @@ static func path_tiles(region: Dictionary, path_rect: Rect2, weather: String = "
 		var walk := width * 0.58
 		var margin := (width - walk) * 0.5
 		var drift := minf(3.0, maxf(margin - 1.0, 0.0))
+		var straight := not along_x  # GFX-564: a north-south boardwalk is one straight walkway: no drift, no ragged boards
+		if straight:
+			drift = 0.0
 		var wob_pos: Array[float] = []
 		var wob_val: Array[float] = []
 		var wp := 0.0
@@ -1649,6 +1652,9 @@ static func path_tiles(region: Dictionary, path_rect: Rect2, weather: String = "
 			var centre_off := lerpf(wob_val[wi], wob_val[wi + 1], (mid - wob_pos[wi]) / 60.0)
 			var jitter_a := float(rng.randi_range(0, 1))
 			var jitter_b := float(rng.randi_range(0, 1))
+			if straight:
+				jitter_a = 0.0
+				jitter_b = 0.0
 			var across0 := margin + centre_off + jitter_a
 			var board_l := l - 1.0
 			var board_shade := rng.randf() * 2.0 - 1.0
@@ -1656,11 +1662,13 @@ static func path_tiles(region: Dictionary, path_rect: Rect2, weather: String = "
 			# with a wider gap, its shade is re-mixed, and every ~8-12th board is a snapped half board.
 			var ph := absi(hash(Vector2i(int(pos * 2.0), int(len_total))))
 			board_l = maxf(board_l - float(ph % 4) * 0.75, 3.0)
+			if straight:
+				board_l = l - 1.0
 			board_shade = float((ph / 7) % 21 - 10) / 10.0
 			if pflag == "" and ph % 10 == 3:
 				pflag = "dark"
 			var across_w := walk - jitter_a - jitter_b
-			if pflag == "" and (ph / 13) % 10 == 0:
+			if pflag == "" and (ph / 13) % 10 == 0 and not straight:
 				across_w *= 0.55  # a snapped half board
 			var board := _road_rect(path_rect, along_x, pos, across0, board_l, across_w)
 			out.append({"kind": "plank", "rect": board, "shade": board_shade, "flag": pflag})

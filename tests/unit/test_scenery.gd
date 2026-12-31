@@ -1786,3 +1786,22 @@ func test_terrace_paved_flag() -> void:
 		if lm is Dictionary and str(lm.get("kind", "")) == "terrace" and bool(lm.get("paved", false)):
 			paved += 1
 	assert_eq(paved, 2)
+
+
+## GFX-564: the marsh's north-south boardwalk is one straight walkway: every plank has the same width and cross offset.
+func test_marsh_north_boardwalk_is_straight() -> void:
+	var region: Dictionary = data().regions["withered_bone_marsh"]
+	var rect := Rect2(900, 0, 50, 530)
+	var widths := {}
+	var offsets := {}
+	var count := 0
+	for t: Dictionary in Scenery.path_tiles(region, rect):
+		if str(t["kind"]) != "plank":
+			continue
+		var r: Rect2 = t["rect"]
+		widths[r.size.x] = true
+		offsets[r.position.x] = true
+		count += 1
+	assert_true(count > 20, "has planks")
+	assert_eq(widths.size(), 1, "one walkway width")
+	assert_eq(offsets.size(), 1, "one cross offset")
