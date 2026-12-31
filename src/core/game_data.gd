@@ -57,7 +57,8 @@ var herb_lore: Dictionary = {}  # GATHER-001: regions.json "herb_lore" (HerbLore
 var weather_effects: Dictionary = {}  # WEATHER-002: regions.json "weather_effects"
 ## ENC-014: encounters.json `figure` values (what the encounter strip draws).
 const NAMED_NPC_MIN_YEARS_LEFT := 15  # SIM-377: a named person starts with at least this many years of lifespan left
-const MAX_SCENE_PROPS := 4  # GFX-561: encounters.json scene_props
+const MAX_SCENE_PROPS := 4
+const DRAWN_SCENE_PROPS: Array[String] = ["cart_tipped"]  # GFX-566: scene_props ids drawn in code, not from a sprite  # GFX-561: encounters.json scene_props
 const ENCOUNTER_FIGURES: Array = ["none", "beast", "robed", "villager", "child", "elder", "spirit", "treasure", "corpse"]
 ## GFX-106: valid items.json `icon` values (ItemIcon must have a glyph and body colour for each; a unit test checks).
 const ITEM_ICON_KINDS: PackedStringArray = ["pill", "herb", "ore", "beast_material", "spirit_stone", "weapon", "armor", "accessory", "talisman", "manual", "scroll", "fish", "pouch", "food", "drink", "lantern", "incense", "charm", "kite", "thread", "trophy", "meat", "grain"]
@@ -341,7 +342,7 @@ func _load(dir: String) -> void:
 				load_errors.append("encounter %s: scene_props must be a list of at most %d" % [encounter["id"], MAX_SCENE_PROPS])
 			else:
 				for prop: Variant in props:
-					if not (prop is Dictionary) or not sprite_ids.has(String((prop as Dictionary).get("id", ""))):
+					if not (prop is Dictionary) or not (sprite_ids.has(String((prop as Dictionary).get("id", ""))) or String((prop as Dictionary).get("id", "")) in DRAWN_SCENE_PROPS):
 						load_errors.append("encounter %s: scene_props entry %s has no known sprite id" % [encounter["id"], prop])
 					elif (prop as Dictionary).has("x") and not (float(prop["x"]) >= 0.0 and float(prop["x"]) <= 1.0):
 						load_errors.append("encounter %s: scene_props x must be 0-1" % encounter["id"])

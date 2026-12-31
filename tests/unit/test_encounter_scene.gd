@@ -150,9 +150,21 @@ func test_scene_props_resolve_and_are_read() -> void:
 		with_props += 1
 		assert_true((enc["scene_props"] as Array).size() <= GameData.MAX_SCENE_PROPS, id)
 		for p: Dictionary in EncounterScene.props_of(enc):
-			assert_true(Sprites.texture(String(p["id"])) != null, "%s prop %s" % [id, p["id"]])
+			assert_true(Sprites.texture(String(p["id"])) != null or String(p["id"]) in GameData.DRAWN_SCENE_PROPS, "%s prop %s" % [id, p["id"]])
 	assert_true(with_props >= 10, "ten encounters carry props")
 	var cart: Array = EncounterScene.props_of(data.encounters["road_overturned_cart"])
 	assert_eq(cart.size(), 3)
 	assert_eq(EncounterScene.props_of({"scene_props": [{"id": "prop_crate"}]})[0]["x"], 0.5)
 	assert_eq(EncounterScene.props_of({}).size(), 0)
+
+
+func test_cart_and_tent_props() -> void:  # GFX-566
+	var data := GameData.load_from_dir()
+	var ids: Array = []
+	for p: Dictionary in EncounterScene.props_of(data.encounters["road_overturned_cart"]):
+		ids.append(p["id"])
+	assert_true("cart_tipped" in ids, "the overturned cart draws a cart")
+	assert_true(Sprites.texture("prop_tent") != null, "the camp tent is mapped")
+	var camp: Array = EncounterScene.props_of(data.encounters["road_rogue_campfire"])
+	assert_eq(camp[0]["id"], "prop_tent")
+	assert_true(data.load_errors.is_empty(), str(data.load_errors))

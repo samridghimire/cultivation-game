@@ -131,6 +131,9 @@ func props() -> Array:
 ## GFX-561: pack props standing on the ground line, at an integer scale (2x for small sprites, 1x for 32 px ones).
 func _draw_props(base_y: float) -> void:
 	for entry: Dictionary in _props:
+		if String(entry["id"]) == "cart_tipped":
+			_draw_cart_tipped(clampf(float(entry["x"]) * size.x, 40.0, size.x - 40.0), base_y)
+			continue
 		var tex := Sprites.texture(String(entry["id"]))
 		if tex == null:
 			continue
@@ -139,6 +142,30 @@ func _draw_props(base_y: float) -> void:
 		var h := tex.get_height() * z
 		var cx := clampf(float(entry["x"]) * size.x, w / 2.0, size.x - w / 2.0)
 		draw_texture_rect(tex, Rect2(Vector2(cx - w / 2.0, base_y - h), Vector2(w, h)), false)
+
+
+## GFX-566: a cart tipped on its side (the pack has none): bed on its side, one wheel in the air, a broken shaft.
+## Integer 2 px units, the pack's browns.
+func _draw_cart_tipped(cx: float, base_y: float) -> void:
+	var dark := Color("4a3022")
+	var mid := Color("755636")
+	var light := Color("8a6a48")
+	var ox := cx - 32.0
+	var oy := base_y - 36.0
+	draw_rect(Rect2(ox, oy + 8, 40, 28), dark)  # the bed, tipped: its open side faces the viewer
+	draw_rect(Rect2(ox + 2, oy + 10, 36, 24), mid)
+	for i in 3:
+		draw_rect(Rect2(ox + 2, oy + 14 + i * 8, 36, 2), dark)  # planks
+	draw_rect(Rect2(ox + 2, oy + 10, 36, 2), light)
+	draw_rect(Rect2(ox + 38, oy + 30, 26, 4), mid)  # the shaft, snapped, lying on the ground
+	draw_rect(Rect2(ox + 38, oy + 30, 26, 2), light)
+	draw_rect(Rect2(ox + 60, oy + 32, 6, 4), dark)
+	var hub := Vector2(ox + 46.0, oy + 14.0)  # the wheel that stayed up
+	draw_arc(hub, 12.0, 0.0, TAU, 20, dark, 4.0)
+	draw_arc(hub, 12.0, 0.0, TAU, 20, light, 2.0)
+	draw_line(hub + Vector2(-12, 0), hub + Vector2(12, 0), dark, 2.0)
+	draw_line(hub + Vector2(0, -12), hub + Vector2(0, 12), dark, 2.0)
+	draw_rect(Rect2(hub - Vector2(2, 2), Vector2(4, 4)), dark)
 
 
 ## WU-495: snow on the strip whatever the day's weather.
