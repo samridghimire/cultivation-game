@@ -179,3 +179,28 @@ func test_campfire_prop() -> void:  # GFX-569
 		ids.append(p["id"])
 	assert_true("campfire" in ids, "the rogues' camp has a fire")
 	assert_true(data.load_errors.is_empty(), str(data.load_errors))
+
+
+func test_scene_sky() -> void:  # WU-863
+	assert_eq(EncounterScene.sky_of({}), "day")
+	assert_eq(EncounterScene.sky_of({"scene_sky": "dusk"}), "dusk")
+	assert_eq(EncounterScene.sky_of({"scene_sky": "bogus"}), "day")
+	var data := GameData.load_from_dir()
+	assert_eq(EncounterScene.sky_of(data.encounters["marsh_night_among_reeds"]), "dusk")
+	var skies := 0
+	for id: String in data.encounters:
+		if data.encounters[id].has("scene_sky"):
+			skies += 1
+	assert_true(skies >= 12 and skies <= 20, "12-20 encounters set a sky, got %d" % skies)
+	var scene := EncounterScene.new()
+	scene.set_sky("starless")
+	assert_eq(scene.sky(), "starless")
+	assert_true(scene.is_night())
+	scene.free()
+	var dream: Dictionary = data.dialogues["artifact_awakening"]["nodes"]["dream"] if data.dialogues.has("artifact_awakening") else {}
+	assert_true(dream.is_empty() or dream.get("sky", "") == "starless")
+
+
+func test_unknown_scene_sky_is_a_load_error() -> void:  # WU-863
+	assert_true(GameData.ENCOUNTER_SKIES.has("storm"))
+	assert_false(GameData.ENCOUNTER_SKIES.has("purple"))

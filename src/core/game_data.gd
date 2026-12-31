@@ -58,6 +58,7 @@ var weather_effects: Dictionary = {}  # WEATHER-002: regions.json "weather_effec
 ## ENC-014: encounters.json `figure` values (what the encounter strip draws).
 const NAMED_NPC_MIN_YEARS_LEFT := 15  # SIM-377: a named person starts with at least this many years of lifespan left
 const MAX_SCENE_PROPS := 4
+const ENCOUNTER_SKIES: Array[String] = ["day", "dusk", "night", "moonlit", "starless", "storm"]  # WU-863: encounters.json scene_sky
 const DRAWN_SCENE_PROPS: Array[String] = ["cart_tipped", "campfire"]  # GFX-569 campfire; GFX-566: scene_props ids drawn in code, not from a sprite  # GFX-561: encounters.json scene_props
 const ENCOUNTER_FIGURES: Array = ["none", "beast", "robed", "villager", "child", "elder", "spirit", "treasure", "corpse"]
 ## GFX-106: valid items.json `icon` values (ItemIcon must have a glyph and body colour for each; a unit test checks).
@@ -333,6 +334,8 @@ func _load(dir: String) -> void:
 		encounters[encounter["id"]] = encounter
 		if encounter.has("scene") and not (encounter["scene"] is String and (PlaceLooks.EXPLORE_LOOKS.has(String(encounter["scene"])) or PlaceLooks.ENCOUNTER_SCENES.has(String(encounter["scene"])) or encounter["scene"] == PlaceLooks.VILLAGE_SCENE)):
 			load_errors.append("encounter %s: scene %s is not one of %s, %s or village" % [encounter["id"], encounter["scene"], PlaceLooks.EXPLORE_LOOKS, PlaceLooks.ENCOUNTER_SCENES])
+		if encounter.has("scene_sky") and not ENCOUNTER_SKIES.has(String(encounter["scene_sky"])):
+			load_errors.append("encounter %s: scene_sky %s is not one of %s" % [encounter["id"], encounter["scene_sky"], ENCOUNTER_SKIES])
 		if encounter.has("scene_props"):
 			if sprite_ids.is_empty():
 				var sprite_file := _read(dir, "sprites.json")

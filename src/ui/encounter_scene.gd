@@ -22,7 +22,7 @@ const CORPSE_LOOK := {"robe": Color("5a4a40"), "sash": Color("3a2f2f")}
 var _figure: String = "player"
 var _props: Array = []  # GFX-561: the encounter's scene_props [{id, x}]
 var _snowing: bool = false
-var _night: bool = false  # WU-833: the dream's strip under a night sky
+var _sky: String = "day"  # WU-863: day, dusk, night, moonlit, starless or storm
 var _force_snow: bool = false  # WU-495: the season card's winter strip
 
 
@@ -106,6 +106,7 @@ func show_encounter(enc: Dictionary, look: String = "") -> void:
 	_foe_id = String(enc.get("id", ""))
 	set_process(_props_have("campfire") and not bool(Settings.get_value("reduce_motion")))  # GFX-569: only a fire animates
 	_foe_beast = _figure == "beast"
+	_sky = sky_of(enc)
 	_snowing = _force_snow or GameState.data != null and WorldScript.weather_today(GameState.data, GameState.current_region, GameClock.total_days) == "snow"
 	queue_redraw()
 
@@ -217,14 +218,28 @@ func set_snow(on: bool) -> void:
 	queue_redraw()
 
 
-## WU-833: a dark sky with a few still stars over the strip (static, so reduced motion needs nothing).
-func set_night(on: bool) -> void:
-	_night = on
+## WU-863: an encounter's `scene_sky` (GameData.ENCOUNTER_SKIES), "day" when it names none.
+static func sky_of(enc: Dictionary) -> String:
+	var sky := String(enc.get("scene_sky", "day"))
+	return sky if GameData.ENCOUNTER_SKIES.has(sky) else "day"
+
+
+func set_sky(sky: String) -> void:
+	_sky = sky if GameData.ENCOUNTER_SKIES.has(sky) else "day"
 	queue_redraw()
 
 
+func sky() -> String:
+	return _sky
+
+
+## WU-833: a night sky with still stars over the strip (static, so reduced motion needs nothing).
+func set_night(on: bool) -> void:
+	set_sky("night" if on else "day")
+
+
 func is_night() -> bool:
-	return _night
+	return _sky in ["night", "moonlit", "starless"]
 
 
 func figure() -> String:
@@ -265,11 +280,34 @@ func _draw() -> void:
 	elif _snowing:
 		for p: Vector2 in particles(size.x, size.y):
 			draw_rect(Rect2(p, Vector2(2, 2)), Color(1, 1, 1, 0.85))
-	if _night:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.14, 0.6))
-		for i in 14:
-			var star := Vector2(unit_hash("star", i * 2) * size.x, unit_hash("star", i * 2 + 1) * size.y * 0.45)
-			draw_rect(Rect2(star, Vector2(2, 2)), Color(1, 0.97, 0.85, 0.9))
+	_draw_sky_overlay()
+
+
+## WU-863: the sky's mood over the strip. dusk = warm orange to violet; night/moonlit = stars (moonlit adds
+## a moon); starless = the night colours without stars; storm = dark grey with rain.
+func _draw_sky_overlay() -> void:
+	var sky_h := size.y * 0.7
+	match _sky:
+		"dusk":
+			var top := Color(0.35, 0.18, 0.5, 0.5)
+			var low := Color(1.0, 0.55, 0.2, 0.4)
+			draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, sky_h), Vector2(0, sky_h)]), PackedColorArray([top, top, low, low]))
+			draw_rect(Rect2(0, sky_h, size.x, size.y - sky_h), Color(0.3, 0.15, 0.2, 0.25))
+		"night", "moonlit", "starless":
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.14, 0.6))
+			if _sky != "starless":
+				for i in 14:
+					var star := Vector2(unit_hash("star", i * 2) * size.x, unit_hash("star", i * 2 + 1) * size.y * 0.45)
+					draw_rect(Rect2(star, Vector2(2, 2)), Color(1, 0.97, 0.85, 0.9))
+			if _sky == "moonlit":
+				var moon := Vector2(size.x * 0.82, size.y * 0.22)
+				draw_circle(moon, 11.0, Color(0.93, 0.94, 0.85, 0.95))
+				draw_circle(moon + Vector2(4, -2), 9.0, Color(0.02, 0.03, 0.14, 0.45))
+		"storm":
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.13, 0.16, 0.55))
+			if not is_raining():
+				for p: Vector2 in particles(size.x, size.y):
+					draw_line(p, p + Vector2(-2, 7), Color(0.75, 0.85, 0.95, 0.6), 1.0)
 
 
 func _draw_treasure(feet: Vector2) -> void:

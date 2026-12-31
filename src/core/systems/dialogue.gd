@@ -6,7 +6,7 @@ extends RefCounted
 ## A dialogue file: {"id", "entries": [{"node", "if"}], "nodes": {node_id: node}}.
 ## The first entry whose "if" passes is where a conversation starts.
 ## node: {"text", "speaker" (optional), "scene" (optional, WU-833: an encounter scene id from SCENES drawn as a strip
-##        above the text), "night" (optional bool, the strip under a night sky), "choices": [choice]}
+##        above the text), "night" (optional bool, the strip under a night sky), "sky" (optional, WU-863: day/dusk/night/moonlit/starless/storm, wins over night), "choices": [choice]}
 ## choice: {"label", "next" (node id; "" or "end" ends), "if", "effects",
 ##          "favor" (int, change in this NPC's favor), "days",
 ##          "show_locked" (bool: show disabled with a reason instead of hiding),
@@ -65,6 +65,7 @@ static func view(dialogue: Dictionary, node_id: String, ctx: Dictionary) -> Dict
 		"text": format(node.get("text", ""), ctx),
 		"scene": String(node.get("scene", "")),
 		"night": bool(node.get("night", false)),
+		"sky": String(node.get("sky", "")),
 		"choices": choices,
 	}
 

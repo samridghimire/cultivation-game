@@ -117,6 +117,8 @@ func open() -> void:
 	if scene_id != "":
 		_scene.show_encounter({}, scene_id)
 		_scene.set_night(bool(view.get("night", false)))
+		if String(view.get("sky", "")) != "":
+			_scene.set_sky(String(view["sky"]))
 	if not _source_has_portrait:
 		_apply_portrait(SpeakerPortrait.texture_for(String(view["speaker"])))
 	_text.text = view["text"]
