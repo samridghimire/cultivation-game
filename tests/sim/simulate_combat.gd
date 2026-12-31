@@ -2,7 +2,8 @@ extends SceneTree
 ## Combat balance sim (QA-007): a typical player (see combat_balance.gd) at the
 ## realm where each enemy first appears vs that enemy, plus a realm-by-enemy
 ## win-rate grid. Flags enemies that are trivial or unbeatable where they appear.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_combat.gd -- [samples]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_combat.gd -- [samples] [--styles]
+## --styles (SIM-403): only print the per-style table (every styled foe Mortal..Foundation under steady/press/guard).
 
 const Balance := preload("res://tests/sim/combat_balance.gd")
 ## Realms shown in the grid (Mortal .. this index).
@@ -15,8 +16,15 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var samples := int(args[0]) if args.size() > 0 else 200
+	var samples := 200
+	for arg in args:
+		if arg.is_valid_int():
+			samples = int(arg)
 	var data := GameData.load_from_dir()
+	if args.has("--styles"):
+		_print_styles(data, samples)
+		quit()
+		return
 	print("Combat balance, %d fights per cell. Typical player: attributes 10, Iron Fist + Stone Skin, best buyable gear." % samples)
 	print("")
 	print("Where each enemy first appears (typical player entering the realm / at its peak / entering with talismans; bare player entering):")
@@ -63,3 +71,13 @@ func _run() -> void:
 		var up := Balance.win_rate(Balance.veteran_player(data, realm, peak), data, Balance.plain_enemy(data, realm + 1, 0), samples)
 		print(line + "   next realm: %3d%%   arts: %s" % [roundi(up * 100), ", ".join(Balance.loadout(data, realm))])
 	quit()
+
+
+## SIM-403: the per-style table.
+func _print_styles(data: GameData, samples: int) -> void:
+	print("Per-style table, %d samples. Typical player at each foe's realm-fit gate; win %% under steady / press / guard." % samples)
+	var rows := Balance.style_rows(data, samples)
+	for r: Dictionary in rows:
+		print("  %-24s %-8s %-14s s%d  steady %3d%%  press %3d%%  guard %3d%%  best %-6s %s" % [r["enemy"], r["style"], data.realms[r["realm"]].name.substr(0, 14), r["stage"], roundi(r["steady"] * 100), roundi(r["press"] * 100), roundi(r["guard"] * 100), r["best"], "ok" if r["ok"] else ""])
+	for line in Balance.style_summary(rows, data):
+		print(line)

@@ -1,6 +1,6 @@
 extends SceneTree
 ## First-hour sim (QA-016): scripted newcomers in Qingshi Village (tests/sim/first_hour.gd).
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--floor-trace] [--hints-at=D,D] [--stale] [--early] [--tactics]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/simulate_first_hour.gd -- [seeds] [months]  [--curious] [--trace] [--zero] [--forced] [--injury-origins] [--odds-bands] [--qi-pill-cap=N] [--deaths] [--recharge] [--hint-missions] [--rating-check] [--firsts] [--floor-trace] [--hints-at=D,D] [--stale] [--early] [--no-tactics]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const FORCED_ODDS := 0.2
@@ -236,7 +236,7 @@ func _run() -> void:
 	FirstHour.heal_log = {"healed": 0, "stones": 0}
 	FirstHour.min_mission_odds = 0.0 if args.has("--blind-missions") else 0.4  # QA-141
 	FirstHour.chase_best_mission = not args.has("--one-mission")  # QA-134
-	FirstHour.use_tactics = args.has("--tactics")  # SIM-399: fight with Combat.best_tactic
+	FirstHour.use_tactics = not args.has("--no-tactics")  # SIM-399/SIM-403: fight with Combat.best_tactic unless --no-tactics
 	FirstHour.tactic_log = {"fights": 0, "switched": 0}
 	FirstHour.shop_armor = curious and not args.has("--no-armor")  # QA-140
 	FirstHour.armor_log = {"day": -1, "sold": 0, "stones_from_sales": 0, "trips": 0}
@@ -277,7 +277,7 @@ func _run() -> void:
 			pass
 		elif a.begins_with("--qi-pill-cap="):
 			FirstHour.qi_pill_cap = int(a.substr(14))  # QA-150
-		elif a != "--curious" and a != "--trace" and a != "--zero" and a != "--forced" and a != "--no-trial" and a != "--no-heal" and a != "--no-spar-hint" and a != "--chat-teacher" and a != "--blind-missions" and a != "--one-mission" and a != "--long-hints" and a != "--buy-qi" and a != "--spend-contribution" and a != "--no-armor" and a != "--far-qi" and a != "--injury-origins" and a != "--odds-bands" and a != "--deaths" and a != "--recharge" and a != "--hint-missions" and a != "--sect-method" and a != "--rogue" and a != "--rating-check":
+		elif a != "--curious" and a != "--trace" and a != "--zero" and a != "--forced" and a != "--no-trial" and a != "--no-heal" and a != "--no-spar-hint" and a != "--chat-teacher" and a != "--blind-missions" and a != "--one-mission" and a != "--long-hints" and a != "--buy-qi" and a != "--spend-contribution" and a != "--no-armor" and a != "--far-qi" and a != "--injury-origins" and a != "--odds-bands" and a != "--deaths" and a != "--recharge" and a != "--hint-missions" and a != "--sect-method" and a != "--rogue" and a != "--rating-check" and a != "--no-tactics" and a != "--tactics":
 			nums.append(int(a))
 	var seeds := nums[0] if nums.size() > 0 else 30
 	var months := nums[1] if nums.size() > 1 else 12

@@ -377,3 +377,54 @@ static func _add_roamers(data: GameData, out: Array[Dictionary]) -> void:
 			min_idx = maxi(0, data.realm_index_of(String(ret.get("min_realm", "mortal")))) if ret.has("min_realm") else min_idx
 			if data.enemies.has(String(ret.get("enemy", ""))):
 				out.append({"enemy": String(ret["enemy"]), "source": "great roamer return " + region_id, "realm_index": min_idx, "stage": 0, "forced": false, "optional": true})
+
+
+## SIM-403: one row per styled foe from Mortal to Foundation: the first appearance's realm-fit probe (a typical player at the gate)
+## rated under steady / press / guard. Rows: {enemy, style, realm, stage, steady, press, guard, best, ok}.
+## `ok` = the best tactic is the style's counter (a tie within 0.5 point counts for the counter).
+static func style_rows(data: GameData, samples: int, last_realm: int = 2) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var done := {}
+	for a: Dictionary in appearances(data):
+		var enemy_id := String(a["enemy"])
+		var enemy: Dictionary = data.enemies.get(enemy_id, {})
+		var style := String(enemy.get("style", ""))
+		if style == "" or done.has(enemy_id) or int(a["realm_index"]) > last_realm:
+			continue
+		done[enemy_id] = true
+		var realm: int = a["realm_index"]
+		var stage: int = a.get("stage", 0)
+		var foe := _scaled(data, enemy, realm, stage, a.get("scaled", false))
+		var player := typical_player(data, realm, stage)
+		var rates := {}
+		for tid in ["steady", "press", "guard"]:
+			rates[tid] = Combat.win_chance_with(player, data, foe, tid, samples)
+		var counter := Combat.tactic_counter(style, data)
+		var best := "steady"
+		for tid in ["steady", "press", "guard"]:
+			if rates[tid] > rates[best] + 0.0001:
+				best = tid
+		if counter != "" and rates.has(counter) and rates[counter] >= rates[best] - 0.005:
+			best = counter
+		rows.append({"enemy": enemy_id, "style": style, "realm": realm, "stage": stage, "steady": rates["steady"], "press": rates["press"], "guard": rates["guard"], "best": best, "ok": best == counter})
+	return rows
+
+
+## SIM-403: one summary line per style: 'brute: counter beats steady by 10+ on N of M; best on K of M'.
+static func style_summary(rows: Array[Dictionary], data: GameData) -> Array[String]:
+	var out: Array[String] = []
+	for style: String in data.combat_styles:
+		var total := 0
+		var beats := 0
+		var best_n := 0
+		var counter := Combat.tactic_counter(style, data)
+		for r: Dictionary in rows:
+			if r["style"] != style:
+				continue
+			total += 1
+			if counter != "" and float(r[counter]) - float(r["steady"]) >= 0.10 - 0.0001:
+				beats += 1
+			if r["ok"]:
+				best_n += 1
+		out.append("%s: counter (%s) beats steady by 10+ on %d of %d; best on %d of %d" % [style, counter, beats, total, best_n, total])
+	return out

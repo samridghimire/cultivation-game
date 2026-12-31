@@ -216,3 +216,17 @@ func test_rated_odds_match_real_fights() -> void:
 				if Combat.resolve(c, data(), enemy, rng)["victory"]:
 					wins += 1
 			assert_true(absf(rated - wins / 500.0) <= 0.10, "%s stage %d: rated %.2f vs real %.2f" % [kind, stage, rated, wins / 500.0])
+
+
+## SIM-403: the per-style table lists styled foes with rates in 0..1 and a summary line per style.
+func test_style_rows_and_summary() -> void:
+	var gd: GameData = data()
+	var rows := Balance.style_rows(gd, 20)
+	assert_true(rows.size() > 0, "styled foes appear in the table")
+	for r: Dictionary in rows:
+		assert_true(["brute", "swift", "armored"].has(r["style"]), "row has a style")
+		assert_true(float(r["steady"]) >= 0.0 and float(r["guard"]) <= 1.0, "rates are fractions")
+		assert_true(["steady", "press", "guard"].has(r["best"]), "best is a fighting tactic")
+	var lines := Balance.style_summary(rows, gd)
+	assert_eq(lines.size(), gd.combat_styles.size(), "one summary line per style")
+	assert_true(String(lines[0]).contains(" of "), "summary reads 'N of M'")
