@@ -1183,6 +1183,10 @@ func _validate_combat() -> void:
 				load_errors.append("enemies.json tactic '%s' %s must be in [0.5, 2.0]" % [tid, key])
 			if tid == "steady" and v != 1.0:
 				load_errors.append("enemies.json tactic steady must keep %s at 1.0" % key)
+		for key in ["loss_stones_mult", "loss_injury_mult"]:
+			var lv := float(t.get(key, 1.0))
+			if lv < 0.25 or lv > 2.0:
+				load_errors.append("enemies.json tactic '%s' %s must be in [0.25, 2.0]" % [tid, key])
 		if String(t.get("blurb", "")).length() > 60:
 			load_errors.append("enemies.json tactic '%s' blurb is over 60 chars" % tid)
 		if String(t.get("log_phrase", "")).length() > 30:

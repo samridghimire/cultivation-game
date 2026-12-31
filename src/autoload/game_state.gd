@@ -5272,7 +5272,7 @@ func fight_enemy(enemy: Dictionary, start_hp: int = -1, prefix: String = "") -> 
 			if stir != "":
 				_artifact_spoils_day = stir_day
 				last_fight_spoils.append(stir)
-	var advice := Combat.loss_advice(player, data, enemy, result)
+	var advice := Combat.loss_advice(player, data, enemy, result, outcome)
 	if advice != "" and not result["victory"] and not bool(enemy.get("friendly", false)):
 		advice += Guidance.fairer_fight_note(Guidance.fair_fights(player, data, world_flags, GameClock.total_days, current_region, npcs, npc_favor), String(enemy.get("name", "")))
 	last_fight_friendly = bool(enemy.get("friendly", false))

@@ -82,6 +82,12 @@ static func tactic_mults(c: CharacterData, data: GameData) -> Dictionary:
 	return {"attack": float(t.get("attack", 1.0)), "defense": float(t.get("defense", 1.0)), "speed": float(t.get("speed", 1.0))}
 
 
+## SIM-410: the standing tactic's loss multiplier for `key` ("loss_stones_mult" or "loss_injury_mult"), default 1.0.
+static func tactic_loss_mult(c: CharacterData, data: GameData, key: String) -> float:
+	var t: Dictionary = data.combat_tactics.get(c.combat_tactic, data.combat_tactics.get("steady", {}))
+	return float(t.get(key, 1.0))
+
+
 ## WU-855: the tactic after `id` in the data order (steady, press, guard), wrapping; steady for an unknown id.
 static func next_tactic(data: GameData, id: String) -> String:
 	var ids: Array = data.combat_tactics.keys()
@@ -526,7 +532,7 @@ static func _outcome(c: CharacterData, data: GameData, enemy: Dictionary, enemy_
 		c.add_item("spirit_stone", -lost)
 		notes.append("-%d Spirit Stone" % lost)
 	# A friendly spar (SPAR-001) never injures.
-	var injury := "" if enemy.get("friendly", false) else Injuries.roll(c, data, "combat_defeat", rng)
+	var injury := "" if enemy.get("friendly", false) else Injuries.roll(c, data, "combat_defeat", rng, tactic_loss_mult(c, data, "loss_injury_mult"))
 	if injury != "":
 		notes.append("Injured: %s" % Injuries.injury_name(data, injury))
 	return {"notes": notes, "died": false, "cause": "", "days": 1, "injury": injury}
@@ -536,14 +542,14 @@ static func _outcome(c: CharacterData, data: GameData, enemy: Dictionary, enemy_
 static func defeat_stones_lost(c: CharacterData, data: GameData, enemy: Dictionary) -> int:
 	if enemy.get("spar", false):
 		return 0
-	return int(c.item_count("spirit_stone") * data.defeat_stone_loss)
+	return maxi(0, int(floor(c.item_count("spirit_stone") * data.defeat_stone_loss * tactic_loss_mult(c, data, "loss_stones_mult"))))
 
 
 ## SIM-235: what losing to `enemy` would cost, read from the same rules `_outcome` applies:
 ## {stones, injury (the heaviest-weight combat_defeat entry `c`'s realm can roll, or ""), days}.
 static func loss_cost(c: CharacterData, data: GameData, enemy: Dictionary) -> Dictionary:
 	var injury := ""
-	if not enemy.get("friendly", false) and Injuries.chance(c, data, "combat_defeat") > 0.0:
+	if not enemy.get("friendly", false) and Injuries.chance(c, data, "combat_defeat", tactic_loss_mult(c, data, "loss_injury_mult")) > 0.0:
 		injury = String(Injuries.likeliest(data, c, "combat_defeat").get("id", ""))
 	var days := int(data.injuries.get(injury, {}).get("heal_days", 0)) if injury != "" else 0
 	return {"stones": defeat_stones_lost(c, data, enemy), "injury": injury, "days": days}
@@ -556,7 +562,7 @@ static func loss_cost_text(c: CharacterData, data: GameData, enemy: Dictionary) 
 	if int(cost["stones"]) > 0:
 		parts.append("-%d %s" % [cost["stones"], "stone" if int(cost["stones"]) == 1 else "stones"])
 	if int(cost["days"]) > 0:
-		var pct := roundi(Injuries.chance(c, data, "combat_defeat") * 100)  # SIM-241: the real chance, not the worst case
+		var pct := roundi(Injuries.chance(c, data, "combat_defeat", tactic_loss_mult(c, data, "loss_injury_mult")) * 100)  # SIM-241: the real chance, not the worst case
 		parts.append("%sinjured ~%d days" % ["" if pct >= 100 else "%d in 100 " % maxi(pct, 1), cost["days"]])
 	return "a loss: " + ", ".join(parts) if not parts.is_empty() else ""
 
@@ -601,7 +607,7 @@ static func odds_reason(c: CharacterData, data: GameData, enemy: Dictionary) -> 
 ## One or two sentences on why a fight was lost ("" after a victory, draw or
 ## escape): the biggest gap between the two sides, plus a nudge toward unreadied
 ## combat talismans the player carries.
-static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, result: Dictionary) -> String:
+static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, result: Dictionary, outcome: Dictionary = {}) -> String:
 	if result.get("victory", false) or result.get("draw", false) or result.get("escaped", false):
 		return ""
 	var foe := foe_name(enemy)
@@ -634,6 +640,12 @@ static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, res
 		if c.item_count(item_id) > 0 and CombatTalismans.is_combat_talisman(data, item_id) and not c.readied_talismans.has(item_id):
 			advice += " Readied talismans can turn a fight."
 			break
+	# SIM-410: say so when a cautious tactic cut what the loss took.
+	if tactic_loss_mult(c, data, "loss_stones_mult") < 1.0 and not enemy.get("spar", false):
+		for note in outcome.get("notes", []):
+			if String(note).ends_with("Spirit Stone"):
+				advice += " (%s halved your losses.)" % String(data.combat_tactics.get(c.combat_tactic, {}).get("name", c.combat_tactic))
+				break
 	return prefix + advice
 
 

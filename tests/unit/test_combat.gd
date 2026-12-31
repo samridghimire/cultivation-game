@@ -75,6 +75,78 @@ func test_nonlethal_defeat_costs_stones_and_injures() -> void:
 	assert_true(c.injuries.has(outcome["injury"]), "a non-lethal defeat at average fortune always injures")
 
 
+func _lost_stones(tactic: String, seed_value: int = 3) -> int:
+	var c := new_character()
+	c.inventory = {"spirit_stone": 100}
+	c.combat_tactic = tactic
+	Combat.apply_outcome(c, data(), data().enemies["mountain_bandit"], {"victory": false, "draw": false}, {}, seeded_rng(seed_value))
+	return 100 - c.item_count("spirit_stone")
+
+
+func test_tactic_changes_stones_lost_on_defeat() -> void:  # SIM-410
+	assert_eq(_lost_stones("steady"), 20)
+	assert_eq(_lost_stones("guard"), 10)
+	assert_eq(_lost_stones("press"), 25)
+
+
+func test_tactic_scales_injury_chance() -> void:  # SIM-410
+	var c := new_character()
+	c.attributes["fortune"] = 10
+	c.combat_tactic = "steady"
+	var base := Injuries.chance(c, data(), "combat_defeat")
+	c.combat_tactic = "guard"
+	var enemy: Dictionary = data().enemies["mountain_bandit"]
+	var injured := 0
+	var steady_injured := 0
+	for i in 200:
+		var g := new_character()
+		g.inventory = {"spirit_stone": 10}
+		g.attributes["fortune"] = 10
+		g.combat_tactic = "guard"
+		if Combat.apply_outcome(g, data(), enemy, {"victory": false, "draw": false}, {}, seeded_rng(i))["injury"] != "":
+			injured += 1
+		var s := new_character()
+		s.inventory = {"spirit_stone": 10}
+		s.attributes["fortune"] = 10
+		if Combat.apply_outcome(s, data(), enemy, {"victory": false, "draw": false}, {}, seeded_rng(i))["injury"] != "":
+			steady_injured += 1
+	assert_true(base > 0.0)
+	assert_true(injured < steady_injured or base >= 1.0 and injured <= steady_injured, "guard injures less: %d vs %d" % [injured, steady_injured])
+
+
+func test_tactic_does_not_change_lethal_defeat_or_spar() -> void:  # SIM-410
+	var c := new_character()
+	c.combat_tactic = "guard"
+	assert_true(Combat.apply_outcome(c, data(), data().enemies["mist_wolf"], {"victory": false, "draw": false}, {}, seeded_rng())["died"])
+	var spar: Dictionary = data().enemies["mountain_bandit"].duplicate()
+	spar["spar"] = true
+	c.inventory = {"spirit_stone": 100}
+	assert_eq(Combat.defeat_stones_lost(c, data(), spar), 0)
+
+
+func test_loss_advice_names_guard_halving() -> void:  # SIM-410
+	var c := new_character()
+	c.combat_tactic = "guard"
+	var enemy: Dictionary = data().enemies["mountain_bandit"]
+	var lost := {"victory": false, "draw": false}
+	assert_true(Combat.loss_advice(c, data(), enemy, lost, {"notes": PackedStringArray(["-5 Spirit Stone"])}).contains("Guard halved your losses"))
+	assert_false(Combat.loss_advice(c, data(), enemy, lost, {"notes": PackedStringArray()}).contains("halved"))
+
+
+func test_validation_rejects_bad_loss_mult() -> void:  # SIM-410
+	var d := data()
+	d.load_errors = []
+	d.combat_tactics["guard"]["loss_stones_mult"] = 3.0
+	d._validate_combat()
+	var found := false
+	for e in d.load_errors:
+		if String(e).contains("loss_stones_mult"):
+			found = true
+	d.combat_tactics["guard"]["loss_stones_mult"] = 0.5
+	d.load_errors = []
+	assert_true(found)
+
+
 func test_friendly_defeat_never_injures() -> void:
 	var enemy: Dictionary = data().enemies["mountain_bandit"].duplicate()
 	enemy["spar"] = true
