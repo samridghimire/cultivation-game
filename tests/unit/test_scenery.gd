@@ -1805,3 +1805,18 @@ func test_marsh_north_boardwalk_is_straight() -> void:
 	assert_true(count > 20, "has planks")
 	assert_eq(widths.size(), 1, "one walkway width")
 	assert_eq(offsets.size(), 1, "one cross offset")
+
+
+func test_lawn_lanterns_spots_and_validation() -> void:
+	var data := GameData.load_from_dir()
+	var spots := Scenery.lawn_lantern_spots(data.regions["azure_peak"])
+	assert_true(spots.size() >= 3 and spots.size() <= Scenery.LAWN_LANTERN_MAX, "Azure Peak's lawn has a lantern row")
+	var bounds := Rect2(0, 0, 1600, 1000)
+	assert_eq(Scenery.lawn_lanterns_error([[100, 100]], bounds), "")
+	assert_true(Scenery.lawn_lanterns_error([[5000, 100]], bounds) != "", "outside the map")
+	assert_true(Scenery.lawn_lanterns_error("x", bounds) != "", "not a list")
+	var many: Array = []
+	for i in Scenery.LAWN_LANTERN_MAX + 1:
+		many.append([100, 100 + i])
+	assert_true(Scenery.lawn_lanterns_error(many, bounds) != "", "too many")
+	assert_eq(Scenery.lawn_lantern_spots({"map": {}}).size(), 0)

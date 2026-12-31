@@ -2227,13 +2227,41 @@ static func _road_rect(path_rect: Rect2, along_x: bool, along: float, across: fl
 ## GFX-113: map.high (a sect on a mountain): rail (bool: a carved rail round the sect hall court), wisps (int 0-8 drifting cloud wisps)
 ## lean_pines (int 0-8 pines leaning out over the top cliffs), crags (GFX-123, int 0-8 rock outcrops) drifts (int 0-12 snow drift patches) and peak (GFX-205, bool: PeakDressing cliff faces, terraces, stairs, pine clusters and mist), cliff_blocks (GFX-379, int 0-8: the first N crags draw as pack cliff blocks), court_crags (GFX-485, int 0-8: that many extra crags stand along the back edge of the map.landmarks terraces, clear of places, paths and solid landmarks), cloud_sea (GFX-487, int 0-8 like the others but read as a strength: 0 = no pale cloud-sea fade below the clouds landmark, 8 = full, default 8; `_draw_clouds`),
 ## cliff_bands (GFX-489, list of up to 4 {x, y, w}: a short cliff face w px long (150-300), top-left at x, y, drawn like a terrace face; see `cliff_band_rects`).
-const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks", "court_crags", "cloud_sea", "cliff_bands", "plateau_clumps"]
+const HIGH_KEYS: PackedStringArray = ["rail", "wisps", "lean_pines", "crags", "drifts", "peak", "cliff_blocks", "court_crags", "cloud_sea", "cliff_bands", "plateau_clumps", "lawn_lanterns"]
+## lawn_lanterns (GFX-567, list of up to 8 [x, y]: a stone lantern stands with its foot at x, y on open ground, drawn like the hall court's corner lanterns; see `lawn_lantern_spots`).
+const LAWN_LANTERN_MAX := 8
 ## plateau_clumps (GFX-491, list of up to 4 {x, y, n}: n (3-6) pines scattered round x, y on open ground; see `plateau_pines`).
 const PLATEAU_CLUMP_MAX := 4
 const CLIFF_BAND_MAX := 4
 const CLIFF_BAND_FACE := 30.0
 const CLIFF_BAND_MIN_W := 150.0
 const CLIFF_BAND_MAX_W := 300.0
+
+
+## GFX-567: the stone lantern spots of a `map.high.lawn_lanterns` region (foot positions), at most LAWN_LANTERN_MAX, bad entries skipped.
+static func lawn_lantern_spots(region: Dictionary) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var high: Variant = region.get("map", {}).get("high", null)
+	if not high is Dictionary or not high.get("lawn_lanterns", []) is Array:
+		return out
+	for p: Variant in high.get("lawn_lanterns", []):
+		if p is Array and p.size() == 2 and out.size() < LAWN_LANTERN_MAX:
+			out.append(Vector2(float(p[0]), float(p[1])))
+	return out
+
+
+## GFX-567: why a `lawn_lanterns` value is bad ("" when fine): a list of <= LAWN_LANTERN_MAX numeric [x, y] inside `bounds`.
+static func lawn_lanterns_error(value: Variant, bounds: Rect2) -> String:
+	if not value is Array:
+		return "must be a list of [x, y]"
+	if (value as Array).size() > LAWN_LANTERN_MAX:
+		return "has more than %d lanterns" % LAWN_LANTERN_MAX
+	for p: Variant in value:
+		if not (p is Array and p.size() == 2 and (p[0] is float or p[0] is int) and (p[1] is float or p[1] is int)):
+			return "entries must be [x, y] numbers"
+		if not bounds.has_point(Vector2(float(p[0]), float(p[1]))):
+			return "entry %s lies outside the map" % str(p)
+	return ""
 
 
 ## GFX-489: the cliff-face bands of a `map.high` region as world rects (w x CLIFF_BAND_FACE), in list order.
@@ -2886,6 +2914,11 @@ static func validate(data: GameData) -> PackedStringArray:
 						var why := cliff_bands_error(high[key], Rect2(Vector2.ZERO, Vector2(float(bw[0]), float(bw[1]))).grow(-RELIEF_BORDER))
 						if why != "":
 							errors.append("Region '%s' map.high.cliff_bands %s" % [region["id"], why])
+					elif key == "lawn_lanterns":
+						var lw: Variant = region["map"].get("size", [1600, 1000])
+						var lwhy := lawn_lanterns_error(high[key], Rect2(Vector2.ZERO, Vector2(float(lw[0]), float(lw[1]))).grow(-RELIEF_BORDER))
+						if lwhy != "":
+							errors.append("Region '%s' map.high.lawn_lanterns %s" % [region["id"], lwhy])
 					elif key == "plateau_clumps":
 						var pw: Variant = region["map"].get("size", [1600, 1000])
 						var pwhy := plateau_clumps_error(high[key], Rect2(Vector2.ZERO, Vector2(float(pw[0]), float(pw[1]))).grow(-RELIEF_BORDER))

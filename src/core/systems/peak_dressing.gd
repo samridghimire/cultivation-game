@@ -10,6 +10,7 @@ const CLIFF_SIDE_DEPTH := 26.0
 const MAX_TERRACES := 5
 const MAX_STAIRS := 2
 const PINE_CLUSTERS := 3
+const MAX_BOULDERS := 3  ## GFX-567: at most three stones at the ledge foot, not a dotted row
 const LEDGE_Y := 430.0  # GFX-210: the rock ledge band north of the road (road y 470..530 on Azure Peak)
 const LEDGE_H := 18.0
 const LEDGE_X0 := 60.0
@@ -161,7 +162,7 @@ static func _ledges(region: Dictionary, rng: RandomNumberGenerator, forbid: Arra
 	# boulders at the ledge foot, in the meadow just north of the band (the road hugs its south side)
 	var led: Array = out["ledges"]
 	var tries := 0
-	while (out["boulders"] as Array).size() < 7 and tries < 200 and not led.is_empty():
+	while (out["boulders"] as Array).size() < MAX_BOULDERS and tries < 200 and not led.is_empty():
 		tries += 1
 		var l: Rect2 = (led[rng.randi() % led.size()] as Dictionary)["rect"]
 		var rad := rng.randf_range(6.0, 11.0)

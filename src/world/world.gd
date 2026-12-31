@@ -5133,6 +5133,9 @@ func _draw_peak_ground(map: Dictionary) -> void:
 	var winter := GroundTiles.ground_season(_season, map) == "Winter"
 	var rock := Color(String(map.get("decor", {}).get("rock_color", "a3adb5")))
 	_draw_peak_ledge(rock, winter)
+	for lp: Vector2 in Scenery.lawn_lantern_spots(_region):  # GFX-567: stone lanterns line the walk from the path to the stair
+		PlaceArt.ellipse(self, lp + Vector2(0, 8), Vector2(7, 2.5), Color(0, 0, 0, 0.25))
+		SectCourt.draw_stone_lantern(self, lp, Scenery.is_snowy(_season) and not bool(map.get("no_snow", false)))
 	for c: Dictionary in _peak["cliffs"]:
 		var r: Rect2 = c["rect"]
 		var rng := RandomNumberGenerator.new()

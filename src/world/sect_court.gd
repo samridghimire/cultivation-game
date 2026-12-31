@@ -390,12 +390,7 @@ static func _draw_terrace_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy
 		ci.draw_rect(Rect2(c.x - 6.0, c.y - 9.0, 12.0, 7.0), base.lightened(0.1))
 		ci.draw_rect(Rect2(c.x - 3.0, c.y - 7.0, 6.0, 3.0), Color("f2c75c"))
 	for c: Vector2 in terrace_court_props(court):  # GFX-147: stone lanterns at the corners
-		ci.draw_rect(Rect2(c.x - 4.0, c.y + 6.0, 8.0, 3.0), mortar)
-		ci.draw_rect(Rect2(c.x - 2.0, c.y - 1.0, 4.0, 7.0), base.darkened(0.2))
-		ci.draw_rect(Rect2(c.x - 5.0, c.y - 7.0, 10.0, 6.0), base.lightened(0.08))
-		ci.draw_rect(Rect2(c.x - 2.0, c.y - 5.0, 4.0, 3.0), Color("f2c75c"))
-		if snowy:
-			ci.draw_rect(Rect2(c.x - 5.0, c.y - 9.0, 10.0, 3.0), Color("f4f8fb"))
+		draw_stone_lantern(ci, c, snowy)
 	if snowy:  # a ragged snow edge, thicker on the north side and in drifts, not a straight bar
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(str(court) + "|snow")
@@ -415,6 +410,18 @@ static func _draw_terrace_court(ci: CanvasItem, hall: Rect2, court: Rect2, snowy
 				ey += h + rng.randf_range(2.0, 8.0)
 		for i in int(court.size.x / 28.0):
 			ci.draw_rect(Rect2(court.position.x + 8.0 + i * 28.0, court.end.y + 3.0, 6.0, 4.0), Color("d6e6ef"))
+
+
+## GFX-147/567: a small stone lantern, its centre at `c` (plinth 6-9 px below, lit lamp above); snow cap in Winter.
+static func draw_stone_lantern(ci: CanvasItem, c: Vector2, snowy: bool) -> void:
+	var base := Color("a9a69b") if not snowy else Color("a2a7ac")
+	var mortar := base.darkened(0.22)
+	ci.draw_rect(Rect2(c.x - 4.0, c.y + 6.0, 8.0, 3.0), mortar)
+	ci.draw_rect(Rect2(c.x - 2.0, c.y - 1.0, 4.0, 7.0), base.darkened(0.2))
+	ci.draw_rect(Rect2(c.x - 5.0, c.y - 7.0, 10.0, 6.0), base.lightened(0.08))
+	ci.draw_rect(Rect2(c.x - 2.0, c.y - 5.0, 4.0, 3.0), Color("f2c75c"))
+	if snowy:
+		ci.draw_rect(Rect2(c.x - 5.0, c.y - 9.0, 10.0, 3.0), Color("f4f8fb"))
 
 
 ## GFX-151: the terrace court's worn paving. {flags: [{rect, seed}] rows of 3-4 flag widths (24..40 px) offset row to row
