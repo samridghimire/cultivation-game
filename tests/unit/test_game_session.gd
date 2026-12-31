@@ -5730,3 +5730,15 @@ func test_set_combat_tactic() -> void:
 	assert_eq(gs.player.combat_tactic, "press")
 	DirAccess.remove_absolute(saves.save_path(TEST_SLOT))
 	gs.end_session()
+
+
+func test_new_game_starts_on_auto_but_saves_keep_tactic() -> void:
+	var gs := _game_state()
+	var c := CharacterFactory.create("Fresh", gs.data, seeded_rng(77))
+	gs.start_new_game(c)
+	assert_eq(gs.player.combat_tactic, "auto")
+	var d: Dictionary = gs.player.to_dict()
+	d.erase("combat_tactic")
+	assert_eq(CharacterData.from_dict(d).combat_tactic, "steady", "old saves keep steady")
+	d["combat_tactic"] = "press"
+	assert_eq(CharacterData.from_dict(d).combat_tactic, "press")

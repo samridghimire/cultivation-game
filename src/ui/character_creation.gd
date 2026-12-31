@@ -462,7 +462,7 @@ func _begin() -> void:
 	var given := _name_edit.text.strip_edges()
 	Names.apply(_candidate, _surname_edit.text, given if given != "" else "Nameless")
 	_candidate.gender = _selected_gender()
-	GameState.start_session(_candidate)
+	GameState.start_new_game(_candidate)
 	get_tree().change_scene_to_file(WORLD)
 
 

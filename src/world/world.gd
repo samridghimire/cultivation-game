@@ -133,7 +133,7 @@ func _ready() -> void:
 	(func() -> void: StartupLaps.lap("world _ready..first frame")).call_deferred()
 	if not GameState.has_session():
 		GameState.rng.randomize()
-		GameState.start_session(CharacterFactory.create("Debug Disciple", GameState.data, GameState.rng))
+		GameState.start_new_game(CharacterFactory.create("Debug Disciple", GameState.data, GameState.rng))
 	_region = GameState.data.regions.get(GameState.current_region, {})
 	var map: Dictionary = _region.get("map", {})
 	map_size = _vec(map.get("size", [map_size.x, map_size.y]))

@@ -139,6 +139,13 @@ func has_session() -> bool:
 	return player != null
 
 
+## SIM-414: a brand-new character starts on Auto tactics (loaded saves keep their own).
+func start_new_game(character: CharacterData) -> void:
+	if data.combat_tactics.has("auto"):
+		character.combat_tactic = "auto"
+	start_session(character)
+
+
 func start_session(character: CharacterData) -> void:
 	_practice_days = {}  # LOG-009
 	_practice_month = -1
