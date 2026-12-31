@@ -172,3 +172,19 @@ func test_board_has_tactic_cycle_row() -> void:
 			after.append(float(o["chance"]))
 	assert_eq(after.size(), before.size())
 	gs.player.combat_tactic = "steady"
+
+
+## Review of WU-857: the tactic row's odds are those of the top-listed hunt (the rows are sorted by chance).
+func test_board_tactic_row_rates_the_top_hunt() -> void:
+	var gs := _start()
+	gs.player.combat_tactic = "steady"
+	var options: Array[Dictionary] = _board().get_options()
+	var cycle := _find(options, "Tactic:")
+	assert_false(cycle.is_empty(), "tactic row present")
+	var top: Dictionary = {}
+	for o: Dictionary in options:
+		if o.has("chance"):
+			top = o
+			break
+	assert_false(top.is_empty())
+	assert_true(String(cycle["label"]).contains("odds %d in 100" % roundi(float(top["chance"]) * 100.0)), String(cycle["label"]))

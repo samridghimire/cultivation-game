@@ -3,26 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: d991d79b
+Last reviewed commit: 554ef609
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-30 (reviewer): reviewed 70163b7f..d0aad61a (QA-324, SIM-365, WU-844, WU-843, C-593, SIM-372, GFX-554, SIM-389,
-  GFX-555, WU-847, SIM-388, WU-846; [PLAN]/[REVIEW] skipped). Main green; 6470 passed after my fix. No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets (GFX-554's pad glyphs and WU-843's IconHeart are files of the listed CC0 Ninja
-  Adventure pack); no SAVE_VERSION change.
-  - Checked: WU-846's Esc/B during the FX skips and stays on the outcome, Continue closes; a death closes the window via
-    _close_screens before the outcome shows, a refusal/tribulation still closes at once. WU-844's log hide is re-evaluated
-    in _update_modal on time-skip open/close. GFX-554's hint_label connects controls_changed only while in the tree.
-    SIM-388 keeps an accepted "Your hunt". SIM-372 only fires for a profession with no recipe in the data.
-  - Fixed: WU-843's reward_icon marked any favour line containing "lose" as a loss, so "grows closer" / "a close friend"
-    rows got the dimmed heart; now a whole-word lose/lost (plus "(-" and "less of you"); test added.
-  - Notes (not filed): after WU-846 the player reads the result in the window, presses Continue, then the HUD still opens
-    the realm card (success) or the GFX-260 failed-gate card with the same qi-lost/injury lines: a double result card;
-    whether to drop the failed-gate card when the window showed it is the planner's call. GFX-554 draws pad glyphs at 2x
-    (about 32x30) inside a 28 px key bar; overflow unverified. Most renders (WU-846 07b/07c, WU-843/847 hearts, GFX-555,
-    GFX-554) were left unopened by their workers and not re-viewed by me. SIM-389 missed its 3-of-5 target (seed traces in
-    its Follow-ups); SIM-365/389 change sim actions with no balance --check yet (QA-323 owns it).
-  - Filed: nothing.
 - 2026-12-30 (reviewer, 2nd run): reviewed d0aad61a..c64c5d11 (C-596, WU-845, SIM-368, SIM-391, QA-325, WU-848, GFX-557,
   SIM-384, SIM-395, C-597, WU-849, QA-326; [PLAN]/[REVIEW] skipped). Main green, 6484 passed. No BACKLOG/CHANGELOG edits by
   workers; no new binary assets; no SAVE_VERSION change.
@@ -84,4 +67,20 @@ Last reviewed commit: d991d79b
   - Notes (not filed): an escaped or drawn fight shows the foe's style in the fight log but does not mark it known for
     SIM-404 (no style exists before C-601; the planner may want "fought" to include escapes). GFX-561, GFX-562 and WU-858
     renders were not taken by their workers and not re-viewed by me; GFX-562 did not do spec item 2 (plate below its building).
+  - Filed: nothing.
+- 2026-12-31 (reviewer, 2nd run): reviewed d991d79b..554ef609 (WU-857, WU-860, GFX-563, GFX-564, SIM-410, GFX-565;
+  [PLAN]/[REVIEW] skipped). Main green (6544 + 1 new test of mine). No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (GFX-563 paves with the existing TilesetTemple court floor); no SAVE_VERSION change.
+  - Checked: SIM-410's loss multipliers are validated (0.25-2.0, default 1.0), steady has none, so default fights and the
+    baseline do not move; the stone loss floors to >= 0 and Press at 1.25 x defeat_stone_loss 0.2 never exceeds the purse;
+    loss_cost/loss_cost_text and _outcome read the same multiplier. GFX-564 still draws the same rng values on straight
+    boardwalks, so later scenery stays deterministic. GFX-565 records the home offset right before the layout passes and
+    clamps places only (people yield). WU-857's cycle row consumes ui_left/right, is not a choice row, and refocuses
+    itself after the rebuild (gamepad OK).
+  - Fixed: WU-857's bounty-board Tactic row rated Bounties.offers()[0] (unsorted, and recomputed a second time) while the
+    hunt rows are sorted by chance, so its "odds N in 100" matched no visible row (seen: 3 in 100 above a better top hunt).
+    It now rates the top-listed hunt (rows carry their foe); test_board_tactic_row_rates_the_top_hunt.
+  - Notes (not filed): SIM-410's advice says "halved" whatever the multiplier (true for Guard 0.5 today), and only when
+    stones were lost. GFX-565 clamping can let two place plates overlap again after spread_labels (spec items 2/3 are
+    worker follow-ups). WU-857/WU-860/GFX-564/GFX-565 renders were not taken by their workers and not re-viewed by me.
   - Filed: nothing.
