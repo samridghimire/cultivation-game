@@ -437,6 +437,54 @@ static func _yield_place_labels(nodes: Array) -> void:
 			other.label_offset.y += dy
 
 
+## GFX-568: the rect a place's pack sprite is drawn in (parent coordinates), or an empty rect for code-drawn places.
+static func sprite_rect(node: Interactable) -> Rect2:
+	if node.is_person() or node.art_kind == "travel":
+		return Rect2()
+	var art := Sprites.first(node.sprite_keys())
+	if art == null:
+		return Rect2()
+	var tex_size := art.get_size()
+	var k := maxi(1, int(minf(node.size.x / tex_size.x, node.size.y / tex_size.y)))
+	if node.art_kind == "meditation" or node.art_kind == "secret_realm_seal":
+		k = mini(k, Sprites.scale())
+	return Rect2(node.position - tex_size * k / 2.0, tex_size * k)
+
+
+## GFX-568: a sprite place's plate is centred PLATE_BELOW_SPRITE px under its sprite; a hand-set regions.json
+## label_offset wins, and code-drawn places keep their usual offset.
+const PLATE_BELOW_SPRITE := 4.0
+
+static func home_plates_under_sprites(nodes: Array) -> void:
+	for node: Interactable in nodes:
+		if node.is_person() or node.label_offset != Vector2.ZERO or node.label_text() == "":
+			continue
+		var r := sprite_rect(node)
+		if r.size == Vector2.ZERO:
+			continue
+		var h := label_text_size(node.label_text()).y
+		node.label_offset.y = r.end.y + PLATE_BELOW_SPRITE + h * 0.8 - node.position.y - node.label_base_y()
+		node._label_target = node.label_offset
+
+
+## GFX-568: a person whose feet stand inside a place's sprite rect keeps their plate above their head, off the place's home spot.
+static func lift_plates_inside_sprites(nodes: Array) -> void:
+	var rects: Array[Rect2] = []
+	for node: Interactable in nodes:
+		var r := sprite_rect(node)
+		if r.size != Vector2.ZERO:
+			rects.append(r)
+	for node: Interactable in nodes:
+		if not node.is_person():
+			continue
+		var feet := Vector2(node.position.x, node.position.y + node.size.y / 2.0)
+		for r in rects:
+			if r.has_point(feet):
+				node.label_offset.y = minf(node.label_offset.y, 0.0)
+				node._label_target = node.label_offset
+				break
+
+
 ## GFX-565: a place plate sits on its own sprite: layout passes may move it at most PLATE_HOME_MAX px from its home spot
 ## (people walk, places do not: a person plate that meets it moves instead, see World._declutter_npc_plates).
 static func keep_place_plates_home(nodes: Array) -> void:

@@ -1345,6 +1345,7 @@ func _build_npcs() -> void:
 	_build_generated_npcs()
 	_sync_lecture_mate_node()
 	var all: Array = get_children().filter(func(n: Node) -> bool: return n is Interactable)
+	Interactable.home_plates_under_sprites(all)  # GFX-568
 	for hn: Interactable in all:
 		hn.home_label_offset = hn.label_offset  # GFX-565: a place plate never strays far from this
 	Interactable.clear_person_labels(all, Scenery.landmark_rects(_region))  # WU-511, GFX-303
@@ -1353,6 +1354,7 @@ func _build_npcs() -> void:
 	Interactable.clamp_labels(all, Rect2(Vector2.ZERO, map_size))
 	Interactable.clear_player_labels(all, Rect2(player.position - Vector2(16, 34), Vector2(32, 50)), Rect2(Vector2.ZERO, map_size))  # GFX-201
 	Interactable.keep_place_plates_home(all)  # GFX-565
+	Interactable.lift_plates_inside_sprites(all)  # GFX-568
 	Interactable.sync_person_labels(all)  # WU-555
 
 

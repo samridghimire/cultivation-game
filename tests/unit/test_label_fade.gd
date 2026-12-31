@@ -224,3 +224,44 @@ func test_place_plate_stays_near_home() -> void:  # GFX-565
 	Interactable.keep_place_plates_home([n])
 	assert_eq(n.label_offset, Vector2(0, 8))
 	n.free()
+
+
+## GFX-568: a sprite place's plate home is centred 4 px under its sprite; label_offset wins; code-drawn places keep theirs.
+func _sprite_place(offset: Vector2 = Vector2.ZERO) -> Interactable:
+	var n := Interactable.new()
+	n.art_kind = "meditation"
+	n.display_name = "Rock Seat"
+	n.size = Vector2(80, 60)
+	n.position = Vector2(400, 300)
+	n.label_offset = offset
+	return n
+
+
+func test_plate_home_under_sprite() -> void:
+	var n := _sprite_place()
+	var r := Interactable.sprite_rect(n)
+	assert_true(r.size != Vector2.ZERO)
+	Interactable.home_plates_under_sprites([n])
+	assert_true(absf(n.label_rect().position.y - (r.end.y + 4.0)) < 0.5, "plate top is 4 px under the sprite")
+	n.free()
+
+
+func test_label_offset_overrides_plate_home() -> void:
+	var n := _sprite_place(Vector2(0, 80))
+	Interactable.home_plates_under_sprites([n])
+	assert_eq(n.label_offset, Vector2(0, 80))
+	n.free()
+
+
+func test_person_inside_place_gets_plate_above_head() -> void:
+	var place := _sprite_place()
+	var person := Interactable.new()
+	person.art_kind = "npc"
+	person.set_script(load("res://src/world/interactables/npc.gd"))
+	person.size = Vector2(30, 30)
+	person.position = place.position
+	person.label_offset = Vector2(0, 40)
+	Interactable.lift_plates_inside_sprites([place, person])
+	assert_true(person.label_offset.y <= 0.0)
+	place.free()
+	person.free()
