@@ -211,6 +211,9 @@ func _start() -> void:
 	if OS.get_cmdline_user_args().has("--late-realms"):
 		_start_late_realms(gs)
 		return
+	if OS.get_cmdline_user_args().has("--foes-shot"):
+		_start_foes_shot(gs)
+		return
 	if OS.get_cmdline_user_args().has("--debts-shot"):
 		_start_debts_shot(gs)
 		return
@@ -919,6 +922,25 @@ func _start_craft_shots(gs: Node) -> void:
 
 
 ## WU-163: journal and character sheet for a Foundation Establishment Peak and a Core Formation Early character.
+## WU-859: append `-- --foes-shot` for the journal's Foes page of a Qi Refining character (foes_journal.png).
+func _start_foes_shot(gs: Node) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var c := CharacterFactory.create("Lin Ren", gs.data, rng, "male")
+	gs.start_session(c)
+	gs.pending_event = ""
+	c.realm_index = 1
+	c.wins_by_foe = {"wild_boar": 3, "mist_wolf": 2}
+	c.losses_by_foe = {"mist_wolf": 1, "crag_goat": 1}
+	world = load("res://src/world/world.tscn").instantiate()
+	root.add_child(world)
+	hud = world.get_node("HUD")
+	var journal: Control = hud.get("_screens")["toggle_journal"]
+	shots.append({"name": "foes_journal", "open": func() -> void:
+		journal.open()
+		journal.set_page("foes"), "close": journal.close})
+
+
 func _start_late_realms(gs: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5

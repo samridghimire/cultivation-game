@@ -17,12 +17,13 @@ var _scroll: ScrollContainer
 var _cards: VBoxContainer
 ## WU-458: the Today page (first) and which page shows.
 const BLOCK_CAP := 5  ## WU-517: rows per Today block
-const PAGES: Array[String] = ["today", "sect", "journal"]  # WU-605: "sect" only shows for members
+const PAGES: Array[String] = ["today", "sect", "journal", "foes"]  # WU-605: "sect" only shows for members
 var _page := "today"
 var _built: Dictionary = {}  ## PERF-037: page -> true once built since open()
 var _today: VBoxContainer
 const TREASURY_SHOWN := 8  ## WU-613: rows shown before "+N more", so This month fits the first screen
 var _sect: VBoxContainer  ## WU-605: the Sect page
+var _foes: VBoxContainer  ## WU-859: the Foes page
 var _almanac := PackedStringArray()  ## WU-513: the almanac lines shown under the Today date
 var _tabs: HBoxContainer
 ## Every card's text joined, for tests and search.
@@ -72,6 +73,10 @@ func _init() -> void:
 	_cards.add_theme_constant_override("separation", 8)
 	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pages.add_child(_cards)
+	_foes = VBoxContainer.new()
+	_foes.add_theme_constant_override("separation", 6)
+	_foes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pages.add_child(_foes)
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 16)
 	box.add_child(footer)
@@ -95,7 +100,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if (_tabs.get_node("Tab_" + PAGES[i]) as Button).visible:
 				break
 		set_page(PAGES[i])
-		(_tabs.get_node("Tab_" + _page) as Button).grab_focus()
+		if not _focus_first_foe():
+			(_tabs.get_node("Tab_" + _page) as Button).grab_focus()
 
 
 ## Shows "today" or "journal".
@@ -105,6 +111,7 @@ func set_page(page: String) -> void:
 	_today.visible = page == "today"
 	_sect.visible = page == "sect"
 	_cards.visible = page == "journal"
+	_foes.visible = page == "foes"
 	for tab in _tabs.get_children():
 		if tab.name == "CalendarTab":
 			continue
@@ -113,6 +120,18 @@ func set_page(page: String) -> void:
 	# WU-613: a tab that holds the focus ring follows the page (open() then set_page("sect") used to leave it on Today).
 	if is_inside_tree() and get_viewport().gui_get_focus_owner() in _tabs.get_children():
 		(_tabs.get_node("Tab_" + page) as Button).grab_focus()
+	_focus_first_foe()
+
+
+## WU-859: on the Foes page the pad lands on the first row so the stick scrolls; false when there is none.
+func _focus_first_foe() -> bool:
+	if _page != "foes" or not is_inside_tree():
+		return false
+	for c in _foes.get_children():
+		if c is Button:
+			(c as Button).grab_focus()
+			return true
+	return false
 
 
 func _process(delta: float) -> void:
@@ -141,6 +160,8 @@ func _ensure_page(page: String) -> void:
 			_build_today(GameState.today_lines(), GameState.season_tasks(), GameState.season_reward_line(), GameState.earning_lines_here(), GameState.people_today_lines(), GameState.almanac_lines())
 		"sect":
 			_build_sect()
+		"foes":
+			_build_foes()
 		"journal":
 			var list := entries()
 			_text.clear()
@@ -859,6 +880,84 @@ func _today_row(line: String, tex: Texture2D, meta: String) -> HBoxContainer:
 	text.text = line
 	row.add_child(text)
 	return row
+
+
+## WU-859: one row per foe fought, from wins_by_foe / losses_by_foe / fought_foes (when it exists).
+## Each is {id, name, wins, losses, realm_index, realm_name, enemy}, newest realm first, then by name.
+## Person foes (keyed by NPC id, not in enemies.json) are skipped.
+static func foe_rows(c: CharacterData, data: GameData) -> Array:
+	var ids := {}
+	for id: String in c.wins_by_foe:
+		ids[id] = true
+	for id: String in c.losses_by_foe:
+		ids[id] = true
+	var fought: Variant = c.get("fought_foes")
+	if fought is Dictionary or fought is Array:
+		for id: Variant in fought:
+			ids[String(id)] = true
+	var rows: Array = []
+	for id: String in ids:
+		if not data.enemies.has(id):
+			continue
+		var enemy: Dictionary = data.enemies[id]
+		var ri := maxi(0, data.realm_index_of(String(enemy.get("realm", "mortal"))))
+		rows.append({"id": id, "name": String(enemy.get("name", id)), "wins": int(c.wins_by_foe.get(id, 0)),
+			"losses": int(c.losses_by_foe.get(id, 0)), "realm_index": ri, "realm_name": data.realms[ri].name, "enemy": enemy})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a["realm_index"] != b["realm_index"]:
+			return int(a["realm_index"]) > int(b["realm_index"])
+		return String(a["name"]) < String(b["name"]))
+	return rows
+
+
+func _build_foes() -> void:
+	_built["foes"] = true
+	for c in _foes.get_children():
+		_foes.remove_child(c)
+		c.queue_free()
+	var p := GameState.player
+	var rows := foe_rows(p, GameState.data)
+	if rows.is_empty():
+		var empty := UIStyle.label("No foes yet. Your first fight will be written here.", 16, DIM)
+		empty.name = "FoesEmpty"
+		_foes.add_child(empty)
+		return
+	var realm := -1
+	for r: Dictionary in rows:
+		if int(r["realm_index"]) != realm:
+			realm = int(r["realm_index"])
+			_foes.add_child(UIStyle.label(String(r["realm_name"]), 18, UIStyle.ACCENT))
+		var enemy: Dictionary = r["enemy"]
+		var line1 := "%s · won %d, lost %d" % [r["name"], r["wins"], r["losses"]]
+		var bits := PackedStringArray()
+		var clause := Combat.style_clause(p, GameState.data, enemy)
+		if clause != "":
+			bits.append(clause)
+		var chance := Combat.win_chance_with(p, GameState.data, enemy, p.combat_tactic)
+		bits.append("odds now %d in 100" % roundi(chance * 100.0))
+		var line2 := " · ".join(bits)
+		var btn := Button.new()
+		btn.name = "Foe_" + String(r["id"])
+		btn.focus_mode = Control.FOCUS_ALL
+		btn.flat = true
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.custom_minimum_size = Vector2(0, 50)
+		btn.set_meta("line1", line1)
+		btn.set_meta("line2", line2)
+		var vb := VBoxContainer.new()
+		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+		vb.add_theme_constant_override("separation", 0)
+		var l1 := UIStyle.label(line1, 17)
+		var l2 := UIStyle.label(line2, 14, DIM)
+		l1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l2.clip_text = true
+		vb.add_child(l1)
+		vb.add_child(l2)
+		btn.add_child(vb)
+		btn.focus_entered.connect(show_row.bind(btn))
+		_foes.add_child(btn)
 
 
 func _build_cards(list: Array) -> void:

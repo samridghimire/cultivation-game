@@ -375,3 +375,61 @@ func test_season_rows_from_game_state_have_distinct_icons() -> void:
 	for k in by_kind:
 		assert_false(seen.has(by_kind[k]), "icon for %s is its own texture" % k)
 		seen.append(by_kind[k])
+
+
+func _foes_journal() -> Array:
+	var root: Node = Engine.get_main_loop().root
+	var gs: Node = root.get_node("GameState")
+	gs.start_session(new_character())
+	gs.pending_event = ""
+	var hud: CanvasLayer = load("res://src/ui/hud.tscn").instantiate()
+	root.add_child(hud)
+	await root.get_tree().process_frame
+	return [gs, hud.get("_screens").get("toggle_journal"), hud]
+
+
+func test_foes_page_rows_counts_and_realm_headers() -> void:
+	var g: Array = await _foes_journal()
+	var gs: Node = g[0]
+	var journal: JournalScreen = g[1]
+	gs.player.wins_by_foe = {"wild_boar": 3}
+	gs.player.losses_by_foe = {"mist_wolf": 1, "not_an_enemy": 2}
+	var rows := JournalScreen.foe_rows(gs.player, gs.data)
+	assert_eq(rows.size(), 2, "unknown ids are skipped")
+	assert_eq(String(rows[0]["id"]), "mist_wolf", "newest realm first")
+	journal.open()
+	journal.set_page("foes")
+	assert_true(journal._foes.visible)
+	var boar := journal._foes.get_node("Foe_wild_boar") as Button
+	assert_true(String(boar.get_meta("line1")).contains("won 3, lost 0"))
+	assert_true(String(boar.get_meta("line2")).contains("odds now"))
+	var wolf := journal._foes.get_node("Foe_mist_wolf") as Button
+	assert_true(String(wolf.get_meta("line1")).contains("won 0, lost 1"))
+	var headers := PackedStringArray()
+	for l in journal._foes.get_children():
+		if l is Label:
+			headers.append((l as Label).text)
+	assert_eq(headers.size(), 2)
+	assert_eq(headers[1], gs.data.realms[0].name)
+	assert_true(journal.get_viewport().gui_get_focus_owner() is Button and journal._foes.is_ancestor_of(journal.get_viewport().gui_get_focus_owner()), "first row has focus")
+	journal.close()
+	(g[2] as Node).free()
+
+
+func test_foes_page_styled_foe_clause_and_empty_state() -> void:
+	var g: Array = await _foes_journal()
+	var gs: Node = g[0]
+	var journal: JournalScreen = g[1]
+	journal.open()
+	journal.set_page("foes")
+	assert_true(journal._foes.get_node("FoesEmpty").text.begins_with("No foes yet."))
+	journal.close()
+	gs.data.enemies["wild_boar"]["style"] = "brute"
+	gs.player.wins_by_foe = {"wild_boar": 1}
+	journal.open()
+	journal.set_page("foes")
+	var boar := journal._foes.get_node("Foe_wild_boar") as Button
+	assert_true(String(boar.get_meta("line2")).contains("counters it"), String(boar.get_meta("line2")))
+	gs.data.enemies["wild_boar"].erase("style")
+	journal.close()
+	(g[2] as Node).free()
