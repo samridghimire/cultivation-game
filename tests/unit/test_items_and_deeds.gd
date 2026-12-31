@@ -252,6 +252,8 @@ func test_deed_validation() -> void:
 	d.enemies = data().enemies
 	d.realms = data().realms
 	d.sects = data().sects
+	d.professions = data().professions
+	d.profession_rank_names = data().profession_rank_names
 	d.deeds = {"a": {"id": "a", "enemy": "nobody", "requires": {"min_realm": "nowhere", "height": 3}, "effects": {}}}
 	assert_eq(Deeds.validate(d).size(), 3)
 	d.deeds = data().deeds
@@ -364,3 +366,43 @@ func test_profession_gated_deed() -> void:
 	assert_eq(n, 2, str(errs))
 	for k in ["t_house_call", "t_bad1", "t_bad2"]:
 		d.deeds.erase(k)
+
+
+## C-602: every Doctor house call resolves to a region place; non-Doctors see none; rank gates grey the rest.
+func test_doctor_house_calls() -> void:
+	var d := data()
+	var calls: Array = []
+	for deed in d.deeds.values():
+		if String(deed.get("requires", {}).get("profession", {}).get("id", "")) == "doctor":
+			calls.append(deed)
+	assert_eq(calls.size(), 5)
+	var contexts: Dictionary = {}
+	for region in d.regions.values():
+		for place in region.get("places", []):
+			if place.has("deed_context"):
+				contexts[String(place["deed_context"])] = true
+	for deed in calls:
+		assert_true(contexts.has(String(deed["context"])), "no place for %s" % deed["id"])
+		assert_true(String(deed.get("result", "")).length() <= 140)
+	var c := new_character()
+	for deed in calls:
+		for o in Deeds.options(c, d, String(deed["context"]), {}):
+			assert_false(String(o["deed"]["id"]).begins_with("hc_"), "non-Doctor sees %s" % o["deed"]["id"])
+	c.professions["doctor"] = {"rank": 0, "xp": 0.0}
+	var enabled := 0
+	var greyed := 0
+	var seen: Dictionary = {}
+	for deed in calls:
+		if seen.has(deed["context"]):
+			continue
+		seen[deed["context"]] = true
+		for o in Deeds.options(c, d, String(deed["context"]), {}):
+			if not String(o["deed"]["id"]).begins_with("hc_"):
+				continue
+			if o["disabled"]:
+				greyed += 1
+				assert_true(String(o["reason"]).begins_with("Needs "))
+			else:
+				enabled += 1
+	assert_eq(enabled, 3)
+	assert_eq(greyed, 2)

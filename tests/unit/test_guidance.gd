@@ -3327,6 +3327,8 @@ func test_odd_jobs_hint_names_a_doctors_best_job() -> void:
 	c.inventory = {"spirit_stone": 0}
 	var flags := {}
 	var today := 10
+	for deed_id: String in ["hc_fevered_child", "hc_festering_cut", "hc_old_cough"]:
+		c.deed_days[deed_id] = today  # C-602: the house calls are resting, so the job line names the best pay
 	var target := Guidance._doctor_saving_target(c, data(), "qingshi_village", flags)
 	assert_true(target > 0, "a saving target (%d)" % target)
 	var rows := Earnings.earning_options(c, data(), flags, "qingshi_village", today)

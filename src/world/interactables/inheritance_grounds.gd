@@ -149,7 +149,7 @@ func get_options() -> Array[Dictionary]:
 		var def := Inheritances.inheritance(data, id)
 		if today < int(def.get("appears_years", 0)) * Calendar.DAYS_PER_YEAR:
 			continue  # undiscovered grounds stay hidden
-		options.append({"label": "%s: %s" % [def["name"], Inheritances.status_text(c, data, id, today, GameState.world_flags)], "action": func(): pass, "disabled": true})
+		options.append({"label": "%s: %s" % [def["name"], Inheritances.status_text(c, data, id, today, GameState.world_flags)], "action": func(): pass, "disabled": true, "reason": "A status line, not an action."})
 		var attempt := attempt_option(c, data, id, today)
 		if not attempt.is_empty():
 			options.append(attempt)

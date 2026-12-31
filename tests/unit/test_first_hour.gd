@@ -43,7 +43,7 @@ func test_headman_chores_pay_once() -> void:
 	c.realm_index = 1
 	var places: Array = gs.data.regions["qingshi_village"]["places"].filter(func(p: Dictionary) -> bool: return p.get("deed_context", "") == "headman")
 	assert_eq(places.size(), 1, "Headman Zhou stands in Qingshi Village")
-	var chores := Deeds.available(gs.data, "headman", gs.world_flags)
+	var chores := Deeds.available(gs.data, "headman", gs.world_flags).filter(func(dd: Dictionary) -> bool: return Deeds.visible_to(c, dd))  # C-602: house calls need a Doctor
 	assert_eq(chores.size(), 6, "three one-time chores, two errands and the extortion")
 	var stones := c.item_count("spirit_stone")
 	gs.perform_deed("chore_gather_herbs")
@@ -52,7 +52,7 @@ func test_headman_chores_pay_once() -> void:
 	gs.perform_deed("chore_widow_roof")
 	gs.perform_deed("chore_drive_off_boar")
 	assert_true(gs.world_flags.get("chore_boar_done", false), "a newcomer beats the boar")
-	assert_eq(Deeds.available(gs.data, "headman", gs.world_flags).map(func(dd: Dictionary) -> String: return dd["id"]), ["extort_headman", "chore_odd_jobs", "chore_haul_water"], "one-time chores once; errands stay")
+	assert_eq(Deeds.available(gs.data, "headman", gs.world_flags).filter(func(dd: Dictionary) -> bool: return Deeds.visible_to(c, dd)).map(func(dd: Dictionary) -> String: return dd["id"]), ["extort_headman", "chore_odd_jobs", "chore_haul_water"], "one-time chores once; errands stay")
 	assert_gt(c.alignment, 0)
 	gs.end_session()
 
