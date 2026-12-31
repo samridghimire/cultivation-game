@@ -410,3 +410,14 @@ func test_details_hold_no_sold_at_text_while_all_sources_closed() -> void:
 			bad += 1
 	assert_eq(bad, 0, "no visible 'Sold at' label while All sources is closed")
 	layer.queue_free()
+
+
+func test_output_detail_names_description_count_and_effect() -> void:  # WU-864
+	var c := new_character()
+	c.inventory = {}
+	c.add_item("qi_gathering_pill", 2)
+	var recipe: Dictionary = data().recipes["qi_gathering_pill"]
+	var t := CraftingScreen.output_detail(c, data(), recipe["output"])
+	assert_true(t.contains(str(data().items["qi_gathering_pill"]["description"])))
+	assert_true(t.contains("You have 2"))
+	assert_true(t.contains("Using it:"))

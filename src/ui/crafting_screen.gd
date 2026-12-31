@@ -19,6 +19,10 @@ var _where: VBoxContainer
 var _all_toggle: Button
 var _all_sources: Label
 var _output: Label
+var _out_card: HBoxContainer
+var _out_icon: TextureRect
+var _out_detail: Label
+var _great_detail: Label
 var _odds: Label
 var _status: Label
 var _actions: HBoxContainer
@@ -80,6 +84,24 @@ func _init() -> void:
 	details.add_child(_output)
 	_odds = _wrapped(UIStyle.label("", 16))
 	details.add_child(_odds)
+	_out_card = HBoxContainer.new()  # WU-864: what you are making
+	_out_card.name = "OutputCard"
+	_out_card.add_theme_constant_override("separation", 10)
+	details.add_child(_out_card)
+	_out_icon = TextureRect.new()
+	_out_icon.name = "OutIcon"
+	_out_icon.custom_minimum_size = Vector2(64, 64)
+	_out_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_out_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_out_icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_out_card.add_child(_out_icon)
+	_out_detail = _wrapped(UIStyle.label("", 14, Color(0.8, 0.8, 0.8)))
+	_out_detail.name = "OutDetail"
+	_out_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_out_card.add_child(_out_detail)
+	_great_detail = _wrapped(UIStyle.label("", 13, Color(0.65, 0.65, 0.65)))
+	_great_detail.name = "GreatDetail"
+	details.add_child(_great_detail)
 	_status = _wrapped(UIStyle.label("", 15, UIStyle.CATEGORY_COLORS["warning"]))
 	_status.name = "Reason"
 	right.add_child(_all_toggle)  # WU-784: pinned below the scrolling details, never cut
@@ -259,6 +281,19 @@ static func output_text(data: GameData, output: Dictionary) -> String:
 	return "%dx %s" % [int(output.get("count", 1)), data.items[output["item"]].get("name", output["item"])]
 
 
+## WU-864: name, one-line description, 'You have N' and what using it does, for a recipe output.
+static func output_detail(c: CharacterData, data: GameData, output: Dictionary) -> String:
+	var id := str(output["item"])
+	var item: Dictionary = data.items.get(id, {})
+	var lines := PackedStringArray([str(item.get("name", id)), str(item.get("description", ""))])
+	lines.append("You have %d" % c.item_count(id))
+	if item.get("usable", false):
+		var fx := Items.describe_effects(item.get("effects", {}), data, c)
+		if not fx.is_empty():
+			lines.append("Using it: " + ", ".join(fx))
+	return "\n".join(lines)
+
+
 const READY_SUFFIX := " (ready)"
 
 
@@ -336,7 +371,7 @@ func _show_details() -> void:
 		_actions.remove_child(child)
 		child.queue_free()
 	var recipe: Dictionary = data.recipes.get(_selected, {})
-	for c in [_name, _info, _ingredients, _where, _all_toggle, _output, _odds, _status]:
+	for c in [_name, _info, _ingredients, _where, _all_toggle, _output, _odds, _out_card, _great_detail, _status]:
 		c.visible = not recipe.is_empty()
 	if recipe.is_empty():
 		_all_sources.visible = false  # WU-793: it was shown by this loop on every selection
@@ -364,6 +399,11 @@ func _show_details() -> void:
 	if recipe.has("great_output"):
 		odds += "   Great: %d%%" % roundi(Alchemy.great_chance(p, data, _selected) * 100)
 	_odds.text = odds
+	_out_icon.texture = ItemRow.framed(ItemIcon.for_id(data, str(recipe["output"]["item"])))
+	_out_icon.custom_minimum_size = Vector2(64, 64)
+	_out_detail.text = output_detail(p, data, recipe["output"])
+	_great_detail.visible = recipe.has("great_output")
+	_great_detail.text = "Great: " + output_detail(p, data, recipe["great_output"]).replace("\n", " - ") if recipe.has("great_output") else ""
 	if scroll_item != "":
 		_odds.text = "You carry a scroll for this recipe but have not studied it yet."
 		var study := UIStyle.button("Study scroll", _study.bind(scroll_item))

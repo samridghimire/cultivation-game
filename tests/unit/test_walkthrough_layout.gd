@@ -184,3 +184,15 @@ func test_encounter_has_no_ghost_frame() -> void:
 			ghosts.append("%s %s" % [c.name, c.get_global_rect()])
 	assert_true(ghosts.is_empty(), "other modal frames visible behind the encounter: %s" % [ghosts])
 	_done(hud)
+
+
+func test_crafting_window_fits() -> void:  # WU-864
+	var hud := await _build()
+	var gs: Node = _tree().root.get_node("GameState")
+	gs.player.add_item("qi_gathering_pill", 3)
+	var screen: Control = CraftingScreen.new()
+	hud.add_child(screen)
+	screen.call("open")
+	await _check("crafting", screen)
+	screen.queue_free()
+	_done(hud)
