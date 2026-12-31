@@ -3354,10 +3354,17 @@ func _draw_frost_ledge_ground() -> void:
 		var sz := _vec(place.get("size", [100, 70]))
 		var c := _vec(place["pos"])
 		var seed_value := int(c.x) * 13 + int(c.y) * 7
-		var rim := Scenery.rock_polygon(c, maxf(sz.x, sz.y) * 0.78, seed_value)
-		draw_colored_polygon(rim, Color(0.86, 0.92, 0.97, 0.9) if winter else Color(0.80, 0.87, 0.93, 0.85))
-		var stone := Scenery.rock_polygon(c + Vector2(0, 3), maxf(sz.x, sz.y) * 0.66, seed_value + 5)
-		draw_colored_polygon(stone, Color(0.66, 0.71, 0.76, 0.95) if not winter else Color(0.74, 0.8, 0.86, 0.95))
+		var rim := Scenery.rock_polygon(c, maxf(sz.x, sz.y) * 0.56, seed_value)  # GFX-563: a tight rim, not a pale halo
+		draw_colored_polygon(rim, Color(0.30, 0.36, 0.42, 0.95))
+		var stone := Scenery.rock_polygon(c + Vector2(0, -2), maxf(sz.x, sz.y) * 0.5, seed_value + 5)
+		draw_colored_polygon(stone, Color(0.62, 0.68, 0.74, 1.0) if not winter else Color(0.78, 0.84, 0.9, 1.0))
+		draw_colored_polygon(Scenery.rock_polygon(c + Vector2(0, -5), maxf(sz.x, sz.y) * 0.36, seed_value + 9), Color(0.74, 0.8, 0.86, 1.0))
+		for cr: Array in [[-34.0, 6.0, 12.0, 6.0], [32.0, 10.0, 10.0, 5.0], [-18.0, -22.0, 9.0, 4.5], [26.0, -20.0, 11.0, 5.5]]:  # ice crystals at the rim
+			var b := c + Vector2(float(cr[0]), float(cr[1]))
+			var hh: float = cr[2]
+			var ww: float = cr[3]
+			draw_colored_polygon(PackedVector2Array([b + Vector2(-ww, 0), b + Vector2(0, -hh * 1.8), b + Vector2(ww, 0)]), Color("bfe8f5"))
+			draw_colored_polygon(PackedVector2Array([b + Vector2(0, -hh * 1.8), b + Vector2(ww, 0), b + Vector2(0, 0)]), Color("8fcde6"))
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_value
 		for k in 7:
@@ -3547,6 +3554,8 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 	var top := Rect2(r.position, Vector2(r.size.x, r.size.y - face_h))
 	var snowy := Scenery.is_snowy(_season) and not bool(_region.get("map", {}).get("no_snow", false))
 	_draw_terrace_top(top, snowy, bool(lm.get("court", false)))
+	if bool(lm.get("paved", false)) and not bool(lm.get("court", false)):
+		_draw_court_floor(top.grow_individual(-7.0, 0.0, -7.0, 0.0), snowy, [])  # GFX-563: a plain stone court (no thunder marks), inside the slope shading
 	draw_rect(Rect2(top.position.x, top.end.y - 2.0, top.size.x, 2.0), Color(1, 1, 1, 0.55))  # the bright front lip, over the face's top edge
 	_draw_cliff_face(Rect2(r.position.x, top.end.y, r.size.x, face_h), snowy)
 	for sx: Variant in lm.get("stairs_x", []):

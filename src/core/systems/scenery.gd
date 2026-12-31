@@ -3026,6 +3026,8 @@ static func _validate_terrace(region_id: String, lm: Dictionary) -> PackedString
 		errors.append("Region '%s' terrace face_h must be 16-96 and less than its height" % region_id)
 	if lm.has("court") and not lm["court"] is bool:
 		errors.append("Region '%s' terrace court must be a bool" % region_id)  # GFX-489
+	if lm.has("paved") and not lm["paved"] is bool:
+		errors.append("Region '%s' terrace paved must be a bool" % region_id)  # GFX-563
 	if lm.has("stairs_x"):
 		if not lm["stairs_x"] is Array:
 			errors.append("Region '%s' terrace stairs_x must be a list" % region_id)

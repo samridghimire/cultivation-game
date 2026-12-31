@@ -1775,3 +1775,14 @@ func test_boardwalk_landing_covers_offset_joint() -> void:
 func test_court_floor_sprites_mapped() -> void:
 	for k in ["floor_stone", "floor_stone_cracked"]:
 		assert_true(Sprites.first([k]) != null, k)
+
+
+## GFX-563: a terrace's `paved` flag must be a bool; Azure Peak's two hall terraces are paved.
+func test_terrace_paved_flag() -> void:
+	assert_eq(Scenery._validate_terrace("r", {"size": [200, 100], "paved": true}).size(), 0)
+	assert_eq(Scenery._validate_terrace("r", {"size": [200, 100], "paved": "yes"}).size(), 1)
+	var paved := 0
+	for lm: Variant in data().regions["azure_peak"]["map"].get("landmarks", []):
+		if lm is Dictionary and str(lm.get("kind", "")) == "terrace" and bool(lm.get("paved", false)):
+			paved += 1
+	assert_eq(paved, 2)
