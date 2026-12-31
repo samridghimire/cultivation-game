@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-31 [GFX-566] Road happenings about a cart show a tipped cart, and camp happenings a tent.
+- 2026-12-31 [QA-323] The balance baseline is refreshed against the current game.
+- 2026-12-31 [WU-861] A wild beast's Look says how often you beat it and how it fights, once you have fought it.
+- 2026-12-31 [WU-859] The Journal has a Foes page: every foe you have fought, your record and your odds now.
+- 2026-12-31 [SIM-409] Rival cultivators fight in a style from their strongest root, and a fled or drawn fight also teaches a style.
+- 2026-12-31 [GFX-565] Place names stay on their own building instead of drifting onto the next one.
+- 2026-12-31 [SIM-410] Guard halves what a lost fight costs you; Press makes it a quarter worse.
+- 2026-12-31 [GFX-564] The marsh's north boardwalk is one straight walkway.
 - 2026-12-31 [GFX-563] Azure Peak looks like a sect: a paved hall court, an ice ledge and fewer boulders on the lawn.
 - 2026-12-31 [WU-860] Short sect mission rows sit centred, and wrapped notice lines indent under their bullet.
 - 2026-12-31 [WU-857] Pick your fight tactic on a blocking beast's prompt and on the bounty board too.

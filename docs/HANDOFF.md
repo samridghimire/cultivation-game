@@ -3,6 +3,16 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-31 13:10
+- 8 landed since 07:10 (GFX-564, SIM-410, GFX-565, SIM-409, WU-859, WU-861, QA-323, GFX-566). Reviewer last at 554ef609,
+  fixed the bounty-board tactic row. Live claims: C-601 (11:25, second try), SIM-411, GFX-567; C-602's claim expired.
+- Systems and world-ui had no unblocked task left besides claims. New: SIM-413 (loss cost on the tactic row, spec),
+  SIM-412 (Appraising Eye reads styles, spec), SIM-414 (Auto default); WU-862 (rivals on Foes page + board styles, spec),
+  GFX-568 (plate home under sprite, spec), GFX-569, WU-863, WU-864; QA-329 (baseline after SIM-409 + 0/10 road happenings).
+- Walkthrough rendered on 6c96f42a (03, 12, 13, 14, 18, 21, 26, 30). The tactics chain still hangs on C-601: if its
+  second claim also expires, split it into two content tasks (Mortal + Qi Refining foes first).
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2026-12-31 07:10
 - 8 landed since 01:10 (GFX-562, GFX-561, SIM-404, SIM-393, WU-858, WU-857, WU-860, GFX-563). Reviewer last at d991d79b,
   fixed WU-858's submenu reset and GFX-562's lift. Live claims: C-601 (03:25, near expiry), GFX-564.
@@ -11,15 +21,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   bounty board (GFX-565, top world-ui).
 - Systems were all gated on C-601: SIM-409 freed (no C-601 dependency) and spec'd; new SIM-410 (loss cost by tactic) and
   SIM-411 (Auto tactic), planner defaults in DESIGN.md. QA landed nothing for 24h: QA-323 trimmed to the baseline refresh.
-- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
-
-## Planner 2026-12-31 01:10
-- 10 landed since 19:10 (GFX-560, WU-850, SIM-398, C-599, SIM-400, WU-856, SIM-401, WU-855, SIM-399, C-598). Reviewer last
-  at 7897caa5, fixed npc.gd (profession-gated deeds). Live claims: SIM-393, GFX-561, GFX-562.
-- Planner rendered the walkthrough on 71cee8ef and all regions. Azure Peak reads as a meadow (GFX-563), the marsh's north
-  boardwalk as stacked crates (GFX-564), shot 28 has two long greyed Propose rows (WU-858), shots 24/30 text fixes (WU-860).
-- Tactics chain: C-601 (styles on ~47 foes, spec) -> SIM-403 (per-style table, --tactics default) -> SIM-402 (retune);
-  SIM-404 (style known only after fighting it) -> WU-859 (Foes page), SIM-409 (rivals get styles). C-602 -> SIM-406.
 - Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
 
 ## Test and sim tools

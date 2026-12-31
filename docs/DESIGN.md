@@ -271,6 +271,11 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   Rival and other person foes take a style from their strongest root element (fire/metal brute, earth armored,
   water/wood swift).
 
+- (Planner 13:10) Once the Creation Artifact's Appraising Eye is unsealed, every foe's style counts as known, so the eye
+  pays off in fights too (SIM-412). Say if styles should only ever be learned by fighting.
+- (Planner 13:10) New characters start on the Auto tactic (SIM-414): it fights Steady until a foe's style is known, then
+  its counter. Old saves keep their tactic. Say if new players should pick a tactic themselves first.
+
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*
 1. **(F-005d) Pacing**: a sensible player reaches Core Formation at ~20 and Nascent Soul at ~36; content currently stops at Core. How long should each realm take? *QA-066 (2026-10-15): the curious sim waits ~45 days at the Qi Refining bottleneck and makes ~2 Foundation attempts at 38-55% with no pill (it costs 300 stones; players hold ~170). Agents added a small "lessons from failure" bonus (FOUND-003, +3% per failure, cap 9%) and taught the sim to save: 6 of 10 sim players now afford the pill (QA-072). QA-076: a player who keeps earning for up to 120 days at the bottleneck affords the pill in every seed that was short, so today the pill costs about 2-4 extra months. The pill price stays as is until you set the pacing.*

@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-31 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-597 | content | Sun max_price 150; a new Qingshi Village Apothecary stocks the 38 dear untagged items. Stocks 7,000,000-stone pills, keeper's surname clashes -> C-600. |
+| SIM-395 | systems | Combat.odds_label_for(carries_hp): the cost clause only downgrades where hp carries ('close: you would finish near N of M hp'); sect trial lines read 'Sect trial for <rank>'. --check -> QA-323. |
+| SIM-384 | systems | The hints sim takes the weekly explore line for everyone; longest quiet stretch 20-23 days (was 16-28). Baseline diff -> QA-323. |
+| GFX-557 | world-ui | The title pavilion crowns a middle-range peak (PAVILION_RANGE), wall in that range's colour. Planner render 07:10 (shot 01): it stands on the crest; accepted. |
+| WU-848 | world-ui | The fight log starts at four rows and grows with each line. Planner render 07:10 (shots 13/14): reads right. |
+| QA-325 | qa | tests/unit/test_walkthrough_layout.gd: breakthrough window, headman menu, chore/days-pass card fit 1280x800 with no clipped label. Fight window, sect hall and friend menus -> QA-326. |
+| SIM-391 | systems | Optional rumors.json `season` (validated, honoured by Rumors.eligible), set on every seasonal tell_ rumour. The bloodlotus_* rumours match no encounter id -> C-598. |
+| SIM-368 | systems | Verdict (a): the hints sim now treats an affordable local cure it skipped; unactionable injury rows 2 -> 0 over 10 seeds x 365 days. |
 | WU-845 | world-ui | screenshot_screens.gd shoots calendar, load game (two saves), village book and main menu; all fit at 1280x800. Main-menu grey strip under the backdrop (harness only?) -> WU-850. |
 | C-596 | content | Three Foundation bounties at the Qingshi board (Moon-Ridge Elk 100, bandit chieftain 115, drowned shade 120). |
 | WU-846 | world-ui | The breakthrough window replaces the chance list with the outcome (realm, lifespan, qi cap / fail, qi lost) and one Continue. Planner render 07:10 (08/09): reads right. Double result card after it -> WU-849 (top). |
