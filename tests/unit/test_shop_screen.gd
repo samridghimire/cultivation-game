@@ -563,3 +563,12 @@ func test_trade_button_says_one_spirit_stone_not_stones() -> void:
 	screen.close()
 	screen.free()
 	gs.end_session()
+
+
+func test_have_line_shows_count_and_sell_back() -> void:  # WU-867
+	var c := new_character()
+	c.inventory = {"qi_gathering_pill": 2}
+	var line := ShopScreen.have_line(c, data(), "qi_gathering_pill", true)
+	assert_true(line.contains("You have 2"))
+	assert_true(line.contains("Sells back for %d" % Items.sell_price(data(), "qi_gathering_pill", "")))
+	assert_false(ShopScreen.have_line(c, data(), "qi_gathering_pill", false).contains("Sells back"))

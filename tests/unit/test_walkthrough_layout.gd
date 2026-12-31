@@ -196,3 +196,13 @@ func test_crafting_window_fits() -> void:  # WU-864
 	await _check("crafting", screen)
 	screen.queue_free()
 	_done(hud)
+
+
+func test_shop_window_fits() -> void:  # WU-867
+	var hud := await _build()
+	var screen: Control = ShopScreen.new()
+	hud.add_child(screen)
+	screen.call("open", "Merchant")
+	await _check("shop", screen)
+	screen.queue_free()
+	_done(hud)

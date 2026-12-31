@@ -19,6 +19,8 @@ var _sell_tab: Button
 var _list: VBoxContainer
 var _scroll: ScrollContainer
 var _name: Label
+var _icon: TextureRect
+var _have_line: Label
 var _description: Label
 var _season_line: Label
 var _trend_line: Label
@@ -138,10 +140,23 @@ func _init() -> void:
 	details.custom_minimum_size = Vector2(340, 0)
 	details.add_theme_constant_override("separation", 8)
 	columns.add_child(details)
-	_name = UIStyle.label("", 20, UIStyle.ACCENT)
-	details.add_child(_name)
+	var head := HBoxContainer.new()  # WU-867: icon at 2x beside the name
+	head.add_theme_constant_override("separation", 10)
+	details.add_child(head)
+	_icon = TextureRect.new()
+	_icon.name = "ItemIcon"
+	_icon.custom_minimum_size = Vector2(64, 64)
+	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	head.add_child(_icon)
+	_name = _wrapped(UIStyle.label("", 20, UIStyle.ACCENT))
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_name)
 	_description = _wrapped(UIStyle.label("", 16))
 	details.add_child(_description)
+	_have_line = UIStyle.label("", 15, Color(0.75, 0.75, 0.75))
+	_have_line.name = "HaveLine"
+	details.add_child(_have_line)
 	_trend_line = _wrapped(UIStyle.label("", 15, Color(0.75, 0.75, 0.75)))
 	_trend_line.name = "TrendLine"
 	details.add_child(_trend_line)
@@ -187,6 +202,14 @@ func _init() -> void:
 	_close_button = UIStyle.button("Close", close)
 	box.add_child(_close_button)
 	EventBus.player_changed.connect(_on_player_changed_rebuild)
+
+
+## WU-867: "You have N" plus, when this merchant buys the item, what it sells back for.
+static func have_line(c: CharacterData, data: GameData, item_id: String, sells_back: bool, season: String = "") -> String:
+	var line := "You have %d" % c.item_count(item_id)
+	if sells_back:
+		line += "   Sells back for %d" % Items.sell_price(data, item_id, season)
+	return line
 
 
 const UNAFFORDABLE_PRICE := Color("ddcab0")  ## WU-704: price badge colour when you lack the stones
@@ -771,7 +794,7 @@ func _show_details() -> void:
 	var p := GameState.player
 	var data := GameState.data
 	var item: Dictionary = data.items.get(_selected, {})
-	for c in [_name, _description, _effects, _compare, _quantity_label, _trade_button]:
+	for c in [_name, _icon, _have_line, _description, _effects, _compare, _quantity_label, _trade_button]:
 		c.visible = not item.is_empty()
 	if item.is_empty():
 		return
@@ -782,6 +805,10 @@ func _show_details() -> void:
 		if note != "" and not row_fits(base + note):
 			_name.text += note
 	_description.text = String(item.get("description", ""))
+	_icon.texture = ItemRow.framed(ItemIcon.for_id(data, _selected))
+	_icon.custom_minimum_size = Vector2(64, 64)
+	_have_line.visible = true
+	_have_line.text = have_line(p, data, _selected, Items.merchant_buys(data, _selected, _stock_tags, _buy_tags), GameState.price_season())
 	_trend_line.text = trend_text(Items.season_trend(data, _selected, GameState.price_season()), GameState.price_season())
 	_trend_line.visible = _trend_line.text != ""
 	var lines := Items.describe_effects(item.get("effects", {}), data, GameState.player)
