@@ -192,3 +192,20 @@ func test_plate_nudges_off_a_hud_panel_rect() -> void:  # WU-819
 	assert_false(Rect2(plate.position + Vector2(0, dy), plate.size).intersects(panel[0]))
 	var boxed: Array[Rect2] = [Rect2(0, 0, 400, 400)]
 	assert_eq(LabelFade.nudge_clear(plate, boxed, 40.0), 0.0, "boxed in stays put (then fades)")
+
+
+func test_separate_plates_moves_then_hides() -> void:  # GFX-562
+	var a := Rect2(0, 0, 100, 20)
+	var b := Rect2(10, 10, 100, 20)  # overlaps a by 10 px: lifts 12 px and clears... a is above, so it cannot
+	var r1 := LabelFade.separate_plates([a, b], [0, 0], [false, false])
+	assert_true(not LabelFade._hits_any(Rect2(b.position + Vector2(0, float(r1["dy"][1])), b.size), [a]) or bool(r1["hidden"][1]))
+	var c := Rect2(0, 100, 100, 20)
+	var d := Rect2(20, 105, 100, 20)  # lifting up 4..12 px still hits c? c ends at 120, d starts 105: yes
+	var r2 := LabelFade.separate_plates([c, d], [1, 0], [false, false])
+	assert_true(bool(r2["hidden"][1]))  # the lower priority hides when it cannot fit
+	assert_true(not bool(r2["hidden"][0]))
+	var r3 := LabelFade.separate_plates([Rect2(0, 0, 50, 20), Rect2(0, 30, 50, 20), Rect2(0, 40, 50, 20)], [0, 0, 0], [false, false, false])
+	assert_true(not bool(r3["hidden"][0]) and not bool(r3["hidden"][1]))
+	var r4 := LabelFade.separate_plates([c, d], [0, 0], [false, true])
+	assert_true(not bool(r4["hidden"][1]), "the pinned plate is kept")
+	assert_true(bool(r4["hidden"][0]))

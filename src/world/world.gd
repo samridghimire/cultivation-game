@@ -1718,6 +1718,7 @@ func _spread_on_screen() -> void:
 		seats.append(cr)
 	Interactable.spread_on_screen(nodes, view, occupied, player.position if player != null else Vector2.ZERO, seats)
 	_declutter_npc_plates(nodes, view)
+	_separate_shown_plates(nodes, view)
 	_fade_labels(nodes, view, chip_world)
 
 
@@ -1808,6 +1809,46 @@ func _declutter_npc_plates(nodes: Array, view: Rect2) -> void:
 			if n.visible and n.label_drawn():
 				plates.append(to_screen * n.drawn_label_rect(view))
 		_beast_arrow.plate_rects = plates
+
+## GFX-562: last pass: no two shown plates overlap (the later moves up, else the lower-priority one hides).
+func _separate_shown_plates(nodes: Array, view: Rect2) -> void:
+	var shown: Array[Interactable] = []
+	var rects: Array[Rect2] = []
+	var prio: Array[int] = []
+	var pinned: Array[bool] = []
+	var nearest: Interactable = null
+	var best := INF
+	for n: Interactable in nodes:
+		if not n.visible or not n.label_drawn():
+			continue
+		if player != null:
+			var d := n.position.distance_squared_to(player.position)
+			if d < best:
+				best = d
+				nearest = n
+		shown.append(n)
+	# Places first, then people (draw order), exits and the goal person always stay.
+	shown.sort_custom(func(a: Interactable, b: Interactable) -> bool: return int(a.is_person()) < int(b.is_person()))
+	for n: Interactable in shown:
+		rects.append(n.drawn_label_rect(view))
+		prio.append(1 if n.is_person() else 0)
+		pinned.append(n == nearest or n is TravelPoint or n.goal_target or n.is_person())  # people were laid out by _declutter_npc_plates: only places move
+	var res := LabelFade.separate_plates(rects, prio, pinned)
+	var dys: Array = res["dy"]
+	var hid: Array = res["hidden"]
+	for i in shown.size():
+		if bool(hid[i]):
+			shown[i].crowd_hidden = true
+		elif float(dys[i]) != 0.0:
+			var lifted := Rect2(rects[i].position + Vector2(0.0, float(dys[i])), rects[i].size)
+			var on_body := false
+			for p: Interactable in nodes:  # a lift must never put a place plate over a person's body
+				if p.visible and p.is_person() and lifted.intersects(Interactable.person_figure_rect(p)):
+					on_body = true
+					break
+			if not on_body:
+				shown[i].screen_lift += float(dys[i])
+
 
 ## WU-823: place plates follow people's rule: slide clear of an opaque HUD card, then stay inside the screen.
 func _keep_place_plates_whole(nodes: Array, view: Rect2) -> void:

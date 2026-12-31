@@ -189,3 +189,45 @@ static func stall_rect(center: Vector2, size: Vector2) -> Rect2:
 ## world coordinates: a name plate keeps off it, not only off the door.
 static func building_rect(center: Vector2, size: Vector2) -> Rect2:
 	return Rect2(center - size / 2.0 - Vector2(0, 12.0), size + Vector2(0, 18.0))
+
+
+## GFX-562: final plate layout. `rects` are the shown plates in draw order (people after places); `priority` ranks each
+## (higher is kept: people over places); `pinned[i]` plates (the nearest interactable, exits) never move or hide.
+## A plate that overlaps an already placed one moves up in 4 px steps (at most 3), else the lower-priority one hides.
+## Returns {"dy": Array[float], "hidden": Array[bool]} in the input order.
+static func separate_plates(rects: Array[Rect2], priority: Array[int], pinned: Array[bool]) -> Dictionary:
+	var n := rects.size()
+	var dy: Array[float] = []
+	var hidden: Array[bool] = []
+	dy.resize(n)
+	hidden.resize(n)
+	for i in n:
+		dy[i] = 0.0
+		hidden[i] = false
+	# Placed in order of importance: pinned first, then higher priority, then draw order.
+	var order: Array[int] = []
+	for i in n:
+		order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		if pinned[a] != pinned[b]:
+			return pinned[a]
+		if priority[a] != priority[b]:
+			return priority[a] > priority[b]
+		return a < b)
+	var placed: Array[Rect2] = []
+	for i: int in order:
+		var r := rects[i]
+		if pinned[i]:
+			placed.append(r)
+			continue
+		var done := false
+		for step in 4:  # 0 = in place, then up 4, 8, 12 px
+			var moved := Rect2(r.position + Vector2(0.0, -4.0 * float(step)), r.size)
+			if not _hits_any(moved, placed):
+				dy[i] = -4.0 * float(step)
+				placed.append(moved)
+				done = true
+				break
+		if not done:
+			hidden[i] = true
+	return {"dy": dy, "hidden": hidden}
