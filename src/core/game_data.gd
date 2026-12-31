@@ -58,7 +58,7 @@ var weather_effects: Dictionary = {}  # WEATHER-002: regions.json "weather_effec
 ## ENC-014: encounters.json `figure` values (what the encounter strip draws).
 const NAMED_NPC_MIN_YEARS_LEFT := 15  # SIM-377: a named person starts with at least this many years of lifespan left
 const MAX_SCENE_PROPS := 4
-const DRAWN_SCENE_PROPS: Array[String] = ["cart_tipped"]  # GFX-566: scene_props ids drawn in code, not from a sprite  # GFX-561: encounters.json scene_props
+const DRAWN_SCENE_PROPS: Array[String] = ["cart_tipped", "campfire"]  # GFX-569 campfire; GFX-566: scene_props ids drawn in code, not from a sprite  # GFX-561: encounters.json scene_props
 const ENCOUNTER_FIGURES: Array = ["none", "beast", "robed", "villager", "child", "elder", "spirit", "treasure", "corpse"]
 ## GFX-106: valid items.json `icon` values (ItemIcon must have a glyph and body colour for each; a unit test checks).
 const ITEM_ICON_KINDS: PackedStringArray = ["pill", "herb", "ore", "beast_material", "spirit_stone", "weapon", "armor", "accessory", "talisman", "manual", "scroll", "fish", "pouch", "food", "drink", "lantern", "incense", "charm", "kite", "thread", "trophy", "meat", "grain"]

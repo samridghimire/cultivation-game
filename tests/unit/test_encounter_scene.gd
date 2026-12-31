@@ -168,3 +168,14 @@ func test_cart_and_tent_props() -> void:  # GFX-566
 	var camp: Array = EncounterScene.props_of(data.encounters["road_rogue_campfire"])
 	assert_eq(camp[0]["id"], "prop_tent")
 	assert_true(data.load_errors.is_empty(), str(data.load_errors))
+
+
+func test_campfire_prop() -> void:  # GFX-569
+	var data := GameData.load_from_dir()
+	assert_true(Sprites.texture("fx_flame") != null, "the flame strip is mapped")
+	assert_eq(Sprites.frame_count("fx_flame"), 6)
+	var ids: Array = []
+	for p: Dictionary in EncounterScene.props_of(data.encounters["road_rogue_campfire"]):
+		ids.append(p["id"])
+	assert_true("campfire" in ids, "the rogues' camp has a fire")
+	assert_true(data.load_errors.is_empty(), str(data.load_errors))

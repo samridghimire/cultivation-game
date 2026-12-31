@@ -104,6 +104,7 @@ func show_encounter(enc: Dictionary, look: String = "") -> void:
 	_figure = figure_of(enc)
 	_props = props_of(enc)
 	_foe_id = String(enc.get("id", ""))
+	set_process(_props_have("campfire") and not bool(Settings.get_value("reduce_motion")))  # GFX-569: only a fire animates
 	_foe_beast = _figure == "beast"
 	_snowing = _force_snow or GameState.data != null and WorldScript.weather_today(GameState.data, GameState.current_region, GameClock.total_days) == "snow"
 	queue_redraw()
@@ -128,11 +129,25 @@ func props() -> Array:
 	return _props
 
 
+func _props_have(id: String) -> bool:
+	for entry: Dictionary in _props:
+		if String(entry["id"]) == id:
+			return true
+	return false
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
 ## GFX-561: pack props standing on the ground line, at an integer scale (2x for small sprites, 1x for 32 px ones).
 func _draw_props(base_y: float) -> void:
 	for entry: Dictionary in _props:
 		if String(entry["id"]) == "cart_tipped":
 			_draw_cart_tipped(clampf(float(entry["x"]) * size.x, 40.0, size.x - 40.0), base_y)
+			continue
+		if String(entry["id"]) == "campfire":
+			_draw_campfire(clampf(float(entry["x"]) * size.x, 40.0, size.x - 40.0), base_y)
 			continue
 		var tex := Sprites.texture(String(entry["id"]))
 		if tex == null:
@@ -142,6 +157,33 @@ func _draw_props(base_y: float) -> void:
 		var h := tex.get_height() * z
 		var cx := clampf(float(entry["x"]) * size.x, w / 2.0, size.x - w / 2.0)
 		draw_texture_rect(tex, Rect2(Vector2(cx - w / 2.0, base_y - h), Vector2(w, h)), false)
+
+
+## GFX-569: a ring of camp stones with the pack's flame on a pile of logs; the flame flickers unless reduced motion is on
+## (then it holds its first frame; _process is off).
+func _draw_campfire(cx: float, base_y: float) -> void:
+	var stone_dark := Color("4a4a52")
+	var stone := Color("8a8a94")
+	var stone_lit := Color("b0b0ba")
+	var wood := Color("4a3022")
+	var ox := cx - 24.0
+	var oy := base_y - 12.0
+	draw_rect(Rect2(ox + 6, oy + 2, 36, 8), Color("2a1a14"))  # the ash bed
+	draw_rect(Rect2(ox + 12, oy, 24, 4), wood)  # logs
+	draw_rect(Rect2(ox + 14, oy - 2, 20, 2), Color("755636"))
+	var n := Sprites.frame_count("fx_flame")
+	var idx := 0 if bool(Settings.get_value("reduce_motion")) else int(Time.get_ticks_msec() / 1000.0 * Sprites.fps("fx_flame"))
+	var tex := Sprites.frame("fx_flame", idx % n)
+	if tex != null:
+		var z := 4.0
+		var w := tex.get_width() * z
+		var h := tex.get_height() * z
+		draw_texture_rect(tex, Rect2(Vector2(cx - w / 2.0, oy + 2.0 - h), Vector2(w, h)), false)
+	for i in 8:  # the ring of stones, 6 px blocks
+		var sx := ox + 2.0 + i * 5.0
+		var front := i % 2 == 0
+		draw_rect(Rect2(sx, oy + 6 + (4 if front else 0), 6, 6), stone_dark)
+		draw_rect(Rect2(sx, oy + 6 + (4 if front else 0), 6, 4), stone if front else stone_lit)
 
 
 ## GFX-566: a cart tipped on its side (the pack has none): bed on its side, one wheel in the air, a broken shaft.
