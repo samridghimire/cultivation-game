@@ -44,6 +44,9 @@ var _pulse_time := 0.0
 const ROAMER_FEET_PAD := 6.0  ## GFX-303: px a beast's art runs past its box below the feet.
 ## Added to the name label's position; World.spread_labels lifts labels that would overlap (WU-087).
 var label_offset := Vector2.ZERO
+## GFX-565: the label offset before the layout passes (regions.json label_offset); a place plate stays within PLATE_HOME_MAX of it.
+var home_label_offset := Vector2.ZERO
+const PLATE_HOME_MAX := 12.0
 const LABEL_FONT_SIZE := 14
 ## GFX-559: a place name is full within 6 tiles of the player, fades out by 8 tiles and is hidden beyond.
 const PLACE_NEAR := 192.0
@@ -432,6 +435,18 @@ static func _yield_place_labels(nodes: Array) -> void:
 				continue
 			var dy := mine.position.y - 2.0 - theirs.end.y if theirs.get_center().y < mine.get_center().y else mine.end.y + 2.0 - theirs.position.y
 			other.label_offset.y += dy
+
+
+## GFX-565: a place plate sits on its own sprite: layout passes may move it at most PLATE_HOME_MAX px from its home spot
+## (people walk, places do not: a person plate that meets it moves instead, see World._declutter_npc_plates).
+static func keep_place_plates_home(nodes: Array) -> void:
+	for node: Interactable in nodes:
+		if node.is_person() or node.label_text() == "":
+			continue
+		var d := node.label_offset - node.home_label_offset
+		if d.length() > PLATE_HOME_MAX:
+			node.label_offset = node.home_label_offset + d.limit_length(PLATE_HOME_MAX)
+			node._label_target = node.label_offset
 
 
 ## WU-555: call once after spread/clamp so a person's eased target starts at the laid-out offset.

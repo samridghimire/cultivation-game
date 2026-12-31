@@ -209,3 +209,18 @@ func test_separate_plates_moves_then_hides() -> void:  # GFX-562
 	var r4 := LabelFade.separate_plates([c, d], [0, 0], [false, true])
 	assert_true(not bool(r4["hidden"][1]), "the pinned plate is kept")
 	assert_true(bool(r4["hidden"][0]))
+
+
+func test_place_plate_stays_near_home() -> void:  # GFX-565
+	var n := Interactable.new()
+	n.size = Vector2(60, 60)
+	n.display_name = "Village Apothecary"
+	n.home_label_offset = Vector2(0, 3)
+	n.label_offset = Vector2(0, 78)  # a layout pass pushed it 75 px down
+	Interactable.keep_place_plates_home([n])
+	assert_true((n.label_offset - n.home_label_offset).length() <= Interactable.PLATE_HOME_MAX + 0.01)
+	assert_true(n.label_offset.y > 3.0, "still moved toward the layout's choice")
+	n.label_offset = Vector2(0, 8)
+	Interactable.keep_place_plates_home([n])
+	assert_eq(n.label_offset, Vector2(0, 8))
+	n.free()
