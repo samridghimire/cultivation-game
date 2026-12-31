@@ -82,7 +82,7 @@ static func effective_tactic(c: CharacterData, data: GameData, enemy: Dictionary
 	if c.combat_tactic != "auto":
 		return c.combat_tactic
 	var style := String(enemy.get("style", ""))
-	if style != "" and style_known(c, String(enemy.get("id", enemy.get("name", "")))):
+	if style != "" and style_seen(c, data, String(enemy.get("id", enemy.get("name", "")))):
 		var counter := tactic_counter(style, data)
 		if counter != "" and counter != "auto":
 			return counter
@@ -210,16 +210,24 @@ static func style_known(c: CharacterData, enemy_id: String) -> bool:
 	return c.wins_by_foe.has(enemy_id) or c.losses_by_foe.has(enemy_id) or c.fought_foes.has(enemy_id)
 
 
+## SIM-412: a foe's style counts as seen once you fought it or the unsealed Appraising Eye reads it.
+static func style_seen(c: CharacterData, data: GameData, enemy_id: String) -> bool:
+	return style_known(c, enemy_id) or (Appraisal.is_available(c) and Appraisal.check(c, data) == "")
+
+
 ## SIM-404: "" for a plain foe; "fights like a brute: Guard counters it" once the foe is known;
 ## "style unknown until you fight it" before that.
 static func style_clause(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
 	var style := String(enemy.get("style", ""))
 	if style == "":
 		return ""
-	if not style_known(c, String(enemy.get("id", enemy.get("name", "")))):
+	var enemy_id := String(enemy.get("id", enemy.get("name", "")))
+	if not style_seen(c, data, enemy_id):
 		return "style unknown until you fight it"
 	var counter := tactic_counter(style, data)
 	var clause := "fights like %s" % style_phrase(style)
+	if not style_known(c, enemy_id):
+		clause = "the Eye reads it: " + clause  # SIM-412
 	if counter != "":
 		clause += ": %s counters it" % String(data.combat_tactics.get(counter, {}).get("name", counter))
 	return clause

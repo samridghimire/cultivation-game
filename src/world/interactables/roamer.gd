@@ -125,7 +125,7 @@ static func look_line(c: CharacterData, data: GameData, foe_id: String) -> Strin
 ## WU-861: a 1-letter style tag ("B" brute) for the map label once the style is known, else "".
 static func style_tag(c: CharacterData, foe_id: String, data: GameData) -> String:
 	var style := String(data.enemies.get(foe_id, {}).get("style", ""))
-	if style == "" or not Combat.style_known(c, foe_id):
+	if style == "" or not Combat.style_seen(c, data, foe_id):
 		return ""
 	return style.substr(0, 1).to_upper()
 

@@ -152,3 +152,20 @@ func test_auto_validation_and_save() -> void:  # SIM-411
 	var c := new_character()
 	c.combat_tactic = "auto"
 	assert_eq(CharacterData.from_dict(c.to_dict()).combat_tactic, "auto")
+
+
+func test_eye_reads_style_when_unsealed() -> void:  # SIM-412
+	var c := _qr3()
+	var foe := _styled()
+	assert_eq(Combat.style_clause(c, data(), foe), "style unknown until you fight it")
+	assert_false(Combat.style_seen(c, data(), "t_brute"))
+	c.artifact_functions.append(Appraisal.FUNCTION)
+	assert_true(Combat.style_seen(c, data(), "t_brute"))
+	assert_false(Combat.style_known(c, "t_brute"))
+	var clause := Combat.style_clause(c, data(), foe)
+	assert_true(clause.begins_with("the Eye reads it: fights like a brute"), clause)
+	assert_true(clause.length() <= 64, clause)
+	c.combat_tactic = "auto"
+	assert_eq(Combat.effective_tactic(c, data(), foe), "guard")
+	c.wins_by_foe["t_brute"] = 1
+	assert_eq(Combat.style_clause(c, data(), foe), "fights like a brute: Guard counters it")
