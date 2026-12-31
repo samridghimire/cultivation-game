@@ -433,3 +433,28 @@ func test_foes_page_styled_foe_clause_and_empty_state() -> void:
 	gs.data.enemies["wild_boar"].erase("style")
 	journal.close()
 	(g[2] as Node).free()
+
+
+func test_foes_page_lists_people_with_style_and_skips_removed() -> void:
+	var g: Array = await _foes_journal()
+	var gs: Node = g[0]
+	var journal: JournalScreen = g[1]
+	var npc := CharacterData.new()
+	npc.id = "rival_wu"
+	npc.name = "Wu Tanjian"
+	npc.realm_index = 0
+	npc.spiritual_roots = {"metal": 8}
+	gs.npcs["rival_wu"] = npc
+	gs.player.rival = "rival_wu"
+	gs.player.losses_by_foe = {"rival_wu": 1, "gone_npc": 2}
+	journal.open()
+	journal.set_page("foes")
+	assert_true(journal._foes.get_node_or_null("FoesPeople") != null, "People header")
+	var row := journal._foes.get_node("Foe_rival_wu") as Button
+	assert_true(String(row.get_meta("line1")).contains("Wu Tanjian (rival)"), String(row.get_meta("line1")))
+	assert_true(String(row.get_meta("line1")).contains("lost 1"))
+	assert_true(String(row.get_meta("line2")).contains("odds now"), String(row.get_meta("line2")))
+	assert_true(journal._foes.get_node_or_null("Foe_gone_npc") == null, "removed NPC skipped")
+	journal.close()
+	gs.npcs.erase("rival_wu")
+	(g[2] as Node).free()

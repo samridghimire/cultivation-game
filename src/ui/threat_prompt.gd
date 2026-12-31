@@ -23,7 +23,7 @@ func menu_options() -> Array[Dictionary]:
 		"label": "Fight it (%s, %d%% to win)" % [UIStyle.fight_label(GameState.player, GameState.data, enemy, false), pct],
 		"action": GameState.face_threat.bind(true),
 		# ENC-009 also senses non-lethal foes: losing those costs no life, so no final-death warning.
-		"description": GameState.threat_fight_description(_enemy_id),
+		"description": GameState.threat_fight_description(_enemy_id) + Combat.style_sentence(GameState.player, GameState.data, enemy),
 	})
 	return options
 

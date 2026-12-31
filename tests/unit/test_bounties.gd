@@ -550,3 +550,31 @@ func test_hunt_label_one_shape() -> void:
 	var board: GDScript = load("res://src/world/interactables/bounty_board.gd")
 	assert_eq(board.hunt_label("Boar", 0.0, "Misty Forest", " (3 days away)", "143 stones (+30%)", true), "[Deadly] Boar · Misty Forest (3 days away) · 143 stones (+30%) · 0 in 100, to the death")
 	assert_eq(board.hunt_label("Wolf", 0.95, "Qingshi", " (here)", "20 stones", false), "[Easy] Wolf · here · 20 stones · 95 in 100")
+
+
+func test_board_hunt_description_names_the_foe_style() -> void:
+	var gs := _gs()
+	var c := _qi(3)
+	gs.start_session(c)
+	var had := {}
+	for k: String in gs.data.enemies:
+		had[k] = gs.data.enemies[k].get("style", null)
+		gs.data.enemies[k]["style"] = "brute"
+	var board: Node = load("res://src/world/interactables/bounty_board.gd").new()
+	var hunts: Array = board.get_options().filter(func(o: Dictionary) -> bool: return o.has("foe"))
+	assert_false(hunts.is_empty())
+	assert_true(String(hunts[0]["description"]).contains("until you fight it"), String(hunts[0]["description"]))
+	var foe: Dictionary = hunts[0]["foe"]
+	c.wins_by_foe[String(foe.get("id", foe.get("name", "")))] = 1
+	var again: Array = board.get_options().filter(func(o: Dictionary) -> bool: return o.has("foe"))
+	var found := false
+	for o: Dictionary in again:
+		if String(o["description"]).contains("counters it"):
+			found = true
+	assert_true(found, "a known foe shows its counter")
+	for k: String in had:  # shared data: restore
+		if had[k] == null:
+			gs.data.enemies[k].erase("style")
+		else:
+			gs.data.enemies[k]["style"] = had[k]
+	gs.end_session()

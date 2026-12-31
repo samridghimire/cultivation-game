@@ -910,6 +910,30 @@ static func foe_rows(c: CharacterData, data: GameData) -> Array:
 	return rows
 
 
+## WU-862: person foes (rivals, duellists): ids fought that are not in enemies.json but are living NPCs.
+## Each is {id, name, wins, losses, enemy, rival}, sorted by name. Removed NPCs are skipped.
+static func person_foe_rows(c: CharacterData, data: GameData, npcs: Dictionary) -> Array:
+	var ids := {}
+	for id: String in c.wins_by_foe:
+		ids[id] = true
+	for id: String in c.losses_by_foe:
+		ids[id] = true
+	var fought: Variant = c.get("fought_foes")
+	if fought is Dictionary or fought is Array:
+		for id: Variant in fought:
+			ids[String(id)] = true
+	var rows: Array = []
+	for id: String in ids:
+		if data.enemies.has(id) or not npcs.has(id):
+			continue
+		var npc: CharacterData = npcs[id]
+		var enemy := Karma.npc_enemy(npc, data, c)
+		rows.append({"id": id, "name": npc.name, "wins": int(c.wins_by_foe.get(id, 0)),
+			"losses": int(c.losses_by_foe.get(id, 0)), "enemy": enemy, "rival": c.rival == id})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["name"]) < String(b["name"]))
+	return rows
+
+
 func _build_foes() -> void:
 	_built["foes"] = true
 	for c in _foes.get_children():
@@ -917,47 +941,58 @@ func _build_foes() -> void:
 		c.queue_free()
 	var p := GameState.player
 	var rows := foe_rows(p, GameState.data)
-	if rows.is_empty():
+	var people := person_foe_rows(p, GameState.data, GameState.npcs)
+	if rows.is_empty() and people.is_empty():
 		var empty := UIStyle.label("No foes yet. Your first fight will be written here.", 16, DIM)
 		empty.name = "FoesEmpty"
 		_foes.add_child(empty)
 		return
+	if not people.is_empty():
+		var ph := UIStyle.label("People", 18, UIStyle.ACCENT)
+		ph.name = "FoesPeople"
+		_foes.add_child(ph)
+		for r: Dictionary in people:
+			_add_foe_row(p, r)
 	var realm := -1
 	for r: Dictionary in rows:
 		if int(r["realm_index"]) != realm:
 			realm = int(r["realm_index"])
 			_foes.add_child(UIStyle.label(String(r["realm_name"]), 18, UIStyle.ACCENT))
-		var enemy: Dictionary = r["enemy"]
-		var line1 := "%s · won %d, lost %d" % [r["name"], r["wins"], r["losses"]]
-		var bits := PackedStringArray()
-		var clause := Combat.style_clause(p, GameState.data, enemy)
-		if clause != "":
-			bits.append(clause)
-		var chance := Combat.win_chance_with(p, GameState.data, enemy, p.combat_tactic)
-		bits.append("odds now %d in 100" % roundi(chance * 100.0))
-		var line2 := " · ".join(bits)
-		var btn := Button.new()
-		btn.name = "Foe_" + String(r["id"])
-		btn.focus_mode = Control.FOCUS_ALL
-		btn.flat = true
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(0, 50)
-		btn.set_meta("line1", line1)
-		btn.set_meta("line2", line2)
-		var vb := VBoxContainer.new()
-		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
-		vb.add_theme_constant_override("separation", 0)
-		var l1 := UIStyle.label(line1, 17)
-		var l2 := UIStyle.label(line2, 14, DIM)
-		l1.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l2.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l2.clip_text = true
-		vb.add_child(l1)
-		vb.add_child(l2)
-		btn.add_child(vb)
-		btn.focus_entered.connect(show_row.bind(btn))
-		_foes.add_child(btn)
+		_add_foe_row(p, r)
+
+
+func _add_foe_row(p: CharacterData, r: Dictionary) -> void:
+	var enemy: Dictionary = r["enemy"]
+	var line1 := "%s%s · won %d, lost %d" % [r["name"], " (rival)" if bool(r.get("rival", false)) else "", r["wins"], r["losses"]]
+	var bits := PackedStringArray()
+	var clause := Combat.style_clause(p, GameState.data, enemy)
+	if clause != "":
+		bits.append(clause)
+	var chance := Combat.win_chance_with(p, GameState.data, enemy, p.combat_tactic)
+	bits.append("odds now %d in 100" % roundi(chance * 100.0))
+	var line2 := " · ".join(bits)
+	var btn := Button.new()
+	btn.name = "Foe_" + String(r["id"])
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.flat = true
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.custom_minimum_size = Vector2(0, 50)
+	btn.set_meta("line1", line1)
+	btn.set_meta("line2", line2)
+	var vb := VBoxContainer.new()
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	vb.add_theme_constant_override("separation", 0)
+	var l1 := UIStyle.label(line1, 17)
+	var l2 := UIStyle.label(line2, 14, DIM)
+	l1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l2.clip_text = true
+	vb.add_child(l1)
+	vb.add_child(l2)
+	btn.add_child(vb)
+	btn.focus_entered.connect(show_row.bind(btn))
+	_foes.add_child(btn)
 
 
 func _build_cards(list: Array) -> void:

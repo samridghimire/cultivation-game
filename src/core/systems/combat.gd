@@ -215,6 +215,14 @@ static func style_seen(c: CharacterData, data: GameData, enemy_id: String) -> bo
 	return style_known(c, enemy_id) or (Appraisal.is_available(c) and Appraisal.check(c, data) == "")
 
 
+## WU-862: the clause as a sentence for a description: " Fights like a brute: Guard counters it." ("" without a style).
+static func style_sentence(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+	var clause := style_clause(c, data, enemy)
+	if clause == "":
+		return ""
+	return " " + clause.substr(0, 1).to_upper() + clause.substr(1) + "."
+
+
 ## SIM-404: "" for a plain foe; "fights like a brute: Guard counters it" once the foe is known;
 ## "style unknown until you fight it" before that.
 static func style_clause(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
