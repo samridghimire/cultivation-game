@@ -2,6 +2,14 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-31 [GFX-563] Azure Peak looks like a sect: a paved hall court, an ice ledge and fewer boulders on the lawn.
+- 2026-12-31 [WU-860] Short sect mission rows sit centred, and wrapped notice lines indent under their bullet.
+- 2026-12-31 [WU-857] Pick your fight tactic on a blocking beast's prompt and on the bounty board too.
+- 2026-12-31 [WU-858] One 'Propose' row that says what it still needs, with a wife/concubine choice when both are open.
+- 2026-12-31 [SIM-393] While training for the sect contest, the next steps name an art to practise.
+- 2026-12-31 [SIM-404] Know your foe: a foe's fighting style and its counter show once you have fought it.
+- 2026-12-31 [GFX-561] Road happenings show their props (sacks, crates, barrels) beside the people.
+- 2026-12-31 [GFX-562] Place names no longer sit on top of each other.
 - 2026-12-30 [C-598] The Blood Lotus rumours now point at their real happenings and stop once you have met them.
 - 2026-12-30 [SIM-399] The first-hour sim can fight with the best tactic (--tactics), for measuring.
 - 2026-12-30 [WU-855] Pick your fight tactic on the character sheet or right on a happening's fight choice, with the odds re-rated.

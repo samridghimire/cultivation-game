@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-30 19:10
+- 9 landed since 13:10 (GFX-558, SIM-396, WU-852, WU-853, SIM-390, C-600, SIM-394, WU-854, SIM-397). Reviewer last at
+  27e3c9c2, filed nothing. Live claims: SIM-393, SIM-398, GFX-560, WU-850, C-598.
+- Planner rendered the walkthrough on 468b0bad. Shot 14's full log is a harness artefact: `_freeze_first_strike` calls
+  show_every_blow on a summarised fight (QA-328 fixes the harness). Note: a never-in-doubt fight (WU-536 summary) never
+  animates in the game, by design.
+- New: WU-855 top world-ui (tactic picker), SIM-400 spec (profession-gated deeds) -> C-602 house calls, WU-856, GFX-562,
+  SIM-401, SIM-402 (tactic retune; SIM-396 shipped guard defense x2.0, DESIGN.md updated), QA-328.
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2026-12-30 13:10
 - 8 landed since 07:10 (SIM-384, SIM-395, C-597, WU-849, QA-326, GFX-559, SIM-387, WU-851). Reviewer last at c64c5d11,
   filed nothing. Live claims: SIM-393, SIM-394, GFX-558, WU-850, C-598.

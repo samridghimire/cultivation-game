@@ -261,6 +261,16 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
   style (brute, swift, armored) that one tactic counters (SIM-398, C-601). This is the "auto-resolved with strategy"
   answer to the open combat-style question, kept small. Say if you want real turn-based or action combat instead, or no tactics.
 
+### Planner defaults 2026-12-31 (say if any is wrong)
+- Tactics also change what a lost fight costs (SIM-410): Guard halves the stones lost and the injury chance, Press makes
+  both 1.25x, Steady is unchanged. So Guard is the safe choice against an unknown foe and Press a gamble, not only an odds
+  modifier. Say if a tactic should only move the odds.
+- An Auto tactic (SIM-411) fights with the counter of a foe whose style you know, Steady otherwise, so a player who does
+  not want to micro-manage still benefits from what they learned.
+- Any real fight teaches a foe's style, including one you fled or drew (SIM-409); spars and friendly bouts do not.
+  Rival and other person foes take a style from their strongest root element (fire/metal brute, earth armored,
+  water/wood swift).
+
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*
 1. **(F-005d) Pacing**: a sensible player reaches Core Formation at ~20 and Nascent Soul at ~36; content currently stops at Core. How long should each realm take? *QA-066 (2026-10-15): the curious sim waits ~45 days at the Qi Refining bottleneck and makes ~2 Foundation attempts at 38-55% with no pill (it costs 300 stones; players hold ~170). Agents added a small "lessons from failure" bonus (FOUND-003, +3% per failure, cap 9%) and taught the sim to save: 6 of 10 sim players now afford the pill (QA-072). QA-076: a player who keeps earning for up to 120 days at the bottleneck affords the pill in every seed that was short, so today the pill costs about 2-4 extra months. The pill price stays as is until you set the pacing.*

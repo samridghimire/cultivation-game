@@ -3,9 +3,17 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-30 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2026-12-31 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-845 | world-ui | screenshot_screens.gd shoots calendar, load game (two saves), village book and main menu; all fit at 1280x800. Main-menu grey strip under the backdrop (harness only?) -> WU-850. |
+| C-596 | content | Three Foundation bounties at the Qingshi board (Moon-Ridge Elk 100, bandit chieftain 115, drowned shade 120). |
+| WU-846 | world-ui | The breakthrough window replaces the chance list with the outcome (realm, lifespan, qi cap / fail, qi lost) and one Continue. Planner render 07:10 (08/09): reads right. Double result card after it -> WU-849 (top). |
+| SIM-388 | systems | _rate_fight drops deed and bounty fights two realms below the player (an accepted hunt stays). Planner render 07:10 (shot 30): the boar line is gone; the card now leads with the sect trial as 'Easy fight' -> SIM-395. |
+| WU-847 | world-ui | Family and clan screens show the heart row (HudIcons.favor_row) with the favour number. |
+| GFX-555 | world-ui | card_style content margin = border + 4 (14); HUD guide card 344 wide. Planner render 07:10 (26, 28, 30): text clear of the frame. |
+| SIM-389 | systems | The hints sim works its sect mission before friend lines; Blood Lotus longest stretch 81/28/76/80/33 -> 40/27/33/40/42 (target 3 of 5 <= 30 not met). Contest goal step -> SIM-393. |
+| GFX-554 | world-ui | UIStyle.hint_label follows controls_changed; the hint bar draws pack pad glyphs (pad_*). Interact chip and the 2x glyph in a 28 px bar -> GFX-558. |
 | C-595 | content | Dropped 2026-12-30 07:10 (planner): premise wrong. Player hp is fresh at every fight (only tournament bouts carry it), so an hp remedy does nothing. The 'costly' odds clause it relied on -> SIM-395. |
 | SIM-372 | systems | A recipe-less profession (Doctor) hears the odd-jobs line below 30 stones: Doctor d90 stones 10 -> 29, stuck weeks 12 -> 1. Past 30 stones + chore ledger -> SIM-390. |
 | C-593 | content | Premise out of date: Sun sells no herb/ore/beast material; a data test pins his village stock. His untagged shelf still sells Core-tier pills -> C-597. |
