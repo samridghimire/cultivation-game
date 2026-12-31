@@ -4344,3 +4344,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     GFX-554) were left unopened by their workers and not re-viewed by me. SIM-389 missed its 3-of-5 target (seed traces in
     its Follow-ups); SIM-365/389 change sim actions with no balance --check yet (QA-323 owns it).
   - Filed: nothing.
+- 2026-12-30 (reviewer, 2nd run): reviewed d0aad61a..c64c5d11 (C-596, WU-845, SIM-368, SIM-391, QA-325, WU-848, GFX-557,
+  SIM-384, SIM-395, C-597, WU-849, QA-326; [PLAN]/[REVIEW] skipped). Main green, 6484 passed. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change.
+  - Checked: WU-849: the HUD's _on_breakthrough waits on the window's `closed` while attempting, so outcome_was_shown is set
+    before it is read and consumed; refusals and tribulations still close at once and keep the card/banner. SIM-395: no
+    caller passes carries_hp yet, so a costly Easy fight now always reads Easy (planner default); trial lines bypass the
+    Easy/Fair prefix in fight_text, _short_fight and the HUD fair_fight_line. SIM-391: Rumors.lines passes the world day,
+    so the season filter applies in game; validation rejects unknown/empty seasons. C-596's three foes are Foundation
+    enemies (elk stage 0, ghost and chieftain stage 2, matching the min_stage 2 gates). C-597: Sun's max_price 150 holds;
+    the Apothecary rect clears every other Qingshi place. WU-848: _finish() refits the log after a skip.
+  - Notes (not filed): SIM-395 and SIM-384 did not run/refresh tools/balance.sh (SIM-384 reports a diff it left for QA-323).
+    C-597's Apothecary stocks every dear untagged item (up to 7,000,000-stone Void pills) in the starting village, as Sun
+    did before (worker follow-up). "Apothecary Hu" shares the surname with Widow Hu and Porters' Foreman Hu in Qingshi
+    (cosmetic). WU-845's main_menu shot shows a grey strip at the bottom (worker follow-up). Renders not re-viewed by me.
+  - Filed: nothing.
