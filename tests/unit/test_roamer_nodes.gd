@@ -283,3 +283,22 @@ func test_marsh_roamer_off_water_and_plates() -> void:
 				assert_false(r.has_point(c.position), "roamer %s at %s inside %s" % [c.display_name, c.position, r])
 	world.free()
 	gs.end_session()
+
+
+func test_look_line_known_unknown_plain() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var data: GameData = gs.data
+	var c := CharacterFactory.create("Lin Ren", data, seeded_rng(), "male")
+	var style: String = String(data.combat_styles.keys()[0])
+	data.enemies["t_styled"] = {"id": "t_styled", "name": "Test Beast", "style": style}
+	data.enemies["t_plain"] = {"id": "t_plain", "name": "Plain Beast"}
+	assert_eq(Roamer.look_line(c, data, "t_plain"), "")
+	assert_eq(Roamer.look_line(c, data, "t_styled"), "Test Beast · style unknown until you fight it")
+	assert_eq(Roamer.style_tag(c, "t_styled", data), "")
+	c.wins_by_foe["t_styled"] = 3
+	c.losses_by_foe["t_styled"] = 1
+	var line := Roamer.look_line(c, data, "t_styled")
+	assert_true(line.begins_with("Test Beast · won 3, lost 1 · fights like"), line)
+	assert_eq(Roamer.style_tag(c, "t_styled", data), style.substr(0, 1).to_upper())
+	data.enemies.erase("t_styled")
+	data.enemies.erase("t_plain")

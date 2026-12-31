@@ -71,6 +71,10 @@ func _update_name() -> void:
 	if GameState.has_session() and GameState.data.enemies.has(enemy_id):
 		threat = Wildlife.threat(GameState.player, GameState.data, enemy_id)
 	display_name = label_for(String(def.get("name", enemy_id)), threat, great)
+	if GameState.has_session():
+		var tag := style_tag(GameState.player, enemy_id, GameState.data)
+		if tag != "":
+			display_name += " [%s]" % tag
 	_redraw_label()
 
 
@@ -105,6 +109,27 @@ func danger_color() -> Color:
 	return UIStyle.danger_color(Wildlife.threat(GameState.player, GameState.data, enemy_id))
 
 
+## WU-861: "Wild Boar · won 3, lost 1 · fights like a brute: Guard counters it" once you have
+## fought it, "<name> · style unknown until you fight it" for an unmet styled beast, "" for a plain foe.
+static func look_line(c: CharacterData, data: GameData, foe_id: String) -> String:
+	var enemy: Dictionary = data.enemies.get(foe_id, {})
+	var clause := Combat.style_clause(c, data, enemy)
+	if clause == "":
+		return ""
+	var line := String(enemy.get("name", foe_id))
+	if Combat.style_known(c, foe_id):
+		line += " · won %d, lost %d" % [int(c.wins_by_foe.get(foe_id, 0)), int(c.losses_by_foe.get(foe_id, 0))]
+	return "%s · %s" % [line, clause]
+
+
+## WU-861: a 1-letter style tag ("B" brute) for the map label once the style is known, else "".
+static func style_tag(c: CharacterData, foe_id: String, data: GameData) -> String:
+	var style := String(data.enemies.get(foe_id, {}).get("style", ""))
+	if style == "" or not Combat.style_known(c, foe_id):
+		return ""
+	return style.substr(0, 1).to_upper()
+
+
 func label_text() -> String:
 	return display_name
 
@@ -118,6 +143,9 @@ func get_options() -> Array[Dictionary]:
 	charged = false
 	var desc := "Take the beast on now."
 	if GameState.has_session():
+		var look := look_line(GameState.player, GameState.data, enemy_id)
+		if look != "":
+			desc = look + ". " + desc
 		var notes := Wildlife.quarry_notes(GameState.player, GameState.data, enemy_id)
 		if notes != "":
 			desc += " " + notes + "."
