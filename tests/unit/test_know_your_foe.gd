@@ -98,3 +98,57 @@ func test_draw_marks_style_known_but_spar_does_not() -> void:
 	assert_false(c.losses_by_foe.has("t_wall"), "a draw is not a loss")
 	assert_eq(CharacterData.from_dict(c.to_dict()).fought_foes, c.fought_foes)
 	gs.end_session()
+
+
+func test_auto_tactic_resolves_by_known_style() -> void:  # SIM-411
+	var c := _qr3()
+	var foe := _styled()
+	c.combat_tactic = "auto"
+	assert_eq(Combat.effective_tactic(c, data(), foe), "steady")  # unknown style
+	c.losses_by_foe["t_brute"] = 1
+	assert_eq(Combat.effective_tactic(c, data(), foe), "guard")  # known brute
+	var plain := {"id": "t_plain", "name": "Plain", "realm": "mortal", "stage": 1, "hp": 50, "attack": 5, "defense": 0}
+	assert_eq(Combat.effective_tactic(c, data(), plain), "steady")
+	c.combat_tactic = "press"
+	assert_eq(Combat.effective_tactic(c, data(), foe), "press")
+
+
+func test_auto_rates_and_fights_like_guard_when_known() -> void:  # SIM-411
+	var c := _qr3()
+	var foe := _styled()
+	c.losses_by_foe["t_brute"] = 1
+	assert_eq(Combat.win_chance_with(c, data(), foe, "auto"), Combat.win_chance_with(c, data(), foe, "guard"))
+	c.combat_tactic = "auto"
+	var r := Combat.resolve(c, data(), foe, seeded_rng())
+	assert_true(String(r["log"][0] if r.has("log") and r["log"] is Array else str(r)).contains("on guard") or str(r).contains("on guard"))
+	assert_eq(c.combat_tactic, "auto")
+	var unknown := _qr3()
+	assert_eq(Combat.win_chance_with(unknown, data(), foe, "auto"), Combat.win_chance_with(unknown, data(), foe, "steady"))
+
+
+func test_auto_loss_cost_and_best_tactic_skips_auto() -> void:  # SIM-411
+	var c := _qr3()
+	c.inventory = {"spirit_stone": 100}
+	var foe := _styled()
+	c.combat_tactic = "auto"
+	assert_eq(Combat.defeat_stones_lost(c, data(), foe), 20)
+	c.losses_by_foe["t_brute"] = 1
+	assert_eq(Combat.defeat_stones_lost(c, data(), foe), 10)
+	assert_false(Combat.best_tactic(c, data(), foe) == "auto")
+
+
+func test_auto_validation_and_save() -> void:  # SIM-411
+	var d := data()
+	d.load_errors = []
+	d.combat_tactics["auto"]["attack"] = 1.0
+	d._validate_combat()
+	var found := false
+	for e in d.load_errors:
+		if String(e).contains("auto must not have"):
+			found = true
+	d.combat_tactics["auto"].erase("attack")
+	d.load_errors = []
+	assert_true(found)
+	var c := new_character()
+	c.combat_tactic = "auto"
+	assert_eq(CharacterData.from_dict(c.to_dict()).combat_tactic, "auto")

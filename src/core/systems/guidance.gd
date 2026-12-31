@@ -12328,6 +12328,8 @@ static func _add_tactic_clause(entries: Array[Dictionary], c: CharacterData, dat
 		if String(foe.get("style", "")) != "" and not Combat.style_known(c, String(e.get("enemy_id", ""))):
 			continue  # SIM-404: an unknown style must not leak through the clause
 		var best := Combat.best_tactic(c, data, foe)
+		if c.combat_tactic == "auto" and best == Combat.effective_tactic(c, data, foe):
+			return  # SIM-411: auto already picks the best
 		if best != c.combat_tactic:
 			var now := Combat.win_chance_with(c, data, foe, c.combat_tactic)
 			var then := Combat.win_chance_with(c, data, foe, best)

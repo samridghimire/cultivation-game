@@ -1180,6 +1180,10 @@ func _validate_combat() -> void:
 		var t: Dictionary = combat_tactics[tid]
 		if String(t.get("name", "")).is_empty():
 			load_errors.append("enemies.json tactic '%s' needs a name" % tid)
+		if tid == "auto":  # SIM-411
+			for key in ["attack", "defense", "speed", "loss_stones_mult", "loss_injury_mult"]:
+				if t.has(key):
+					load_errors.append("enemies.json tactic auto must not have %s" % key)
 		for key in ["attack", "defense", "speed"]:
 			var v := float(t.get(key, 1.0))
 			if v < 0.5 or v > 2.0:

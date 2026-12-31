@@ -76,15 +76,37 @@ static func stats(c: CharacterData, data: GameData) -> Dictionary:
 	return s
 
 
+## SIM-411: the tactic a fight against `enemy` actually uses: `auto` becomes the foe style's counter once that style
+## is known, else steady; any other tactic is itself. With no enemy, auto reads as steady.
+static func effective_tactic(c: CharacterData, data: GameData, enemy: Dictionary = {}) -> String:
+	if c.combat_tactic != "auto":
+		return c.combat_tactic
+	var style := String(enemy.get("style", ""))
+	if style != "" and style_known(c, String(enemy.get("id", enemy.get("name", "")))):
+		var counter := tactic_counter(style, data)
+		if counter != "" and counter != "auto":
+			return counter
+	return "steady"
+
+
+## SIM-411: stats() as fought against `enemy`, with an auto tactic resolved.
+static func stats_vs(c: CharacterData, data: GameData, enemy: Dictionary = {}) -> Dictionary:
+	var old := c.combat_tactic
+	c.combat_tactic = effective_tactic(c, data, enemy)
+	var s := stats(c, data)
+	c.combat_tactic = old
+	return s
+
+
 ## SIM-396: the character's tactic as {attack, defense, speed} multipliers (steady when the id is unknown).
 static func tactic_mults(c: CharacterData, data: GameData) -> Dictionary:
-	var t: Dictionary = data.combat_tactics.get(c.combat_tactic, data.combat_tactics.get("steady", {}))
+	var t: Dictionary = data.combat_tactics.get(c.combat_tactic, data.combat_tactics.get("steady", {}))  # "auto" carries no multipliers: see stats_vs
 	return {"attack": float(t.get("attack", 1.0)), "defense": float(t.get("defense", 1.0)), "speed": float(t.get("speed", 1.0))}
 
 
 ## SIM-410: the standing tactic's loss multiplier for `key` ("loss_stones_mult" or "loss_injury_mult"), default 1.0.
-static func tactic_loss_mult(c: CharacterData, data: GameData, key: String) -> float:
-	var t: Dictionary = data.combat_tactics.get(c.combat_tactic, data.combat_tactics.get("steady", {}))
+static func tactic_loss_mult(c: CharacterData, data: GameData, key: String, enemy: Dictionary = {}) -> float:
+	var t: Dictionary = data.combat_tactics.get(effective_tactic(c, data, enemy), data.combat_tactics.get("steady", {}))
 	return float(t.get(key, 1.0))
 
 
@@ -119,7 +141,7 @@ static func best_tactic(c: CharacterData, data: GameData, enemy: Dictionary) -> 
 		if data.combat_tactics.has(tid):
 			order.append(tid)
 	for tid in data.combat_tactics:
-		if not order.has(tid):
+		if not order.has(tid) and tid != "auto":  # SIM-411: auto is a chooser, not a fighting stance
 			order.append(tid)
 	var chances := {}
 	for tid in order:
@@ -286,7 +308,7 @@ const STRIKE_VERBS: Dictionary = {
 ## defeat into an escape. Does not modify `c`.
 ## `allies`: [{name, damage}] opening blows from grateful NPCs (RIV-001f).
 static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: RandomNumberGenerator, allies: Array = [], start_hp: int = -1, quiet: bool = false, pre_p: Dictionary = {}, pre_e: Dictionary = {}) -> Dictionary:
-	var p := stats(c, data) if pre_p.is_empty() else pre_p.duplicate()
+	var p := stats_vs(c, data, enemy) if pre_p.is_empty() else pre_p.duplicate()
 	var e := enemy_stats(enemy, data) if pre_e.is_empty() else pre_e.duplicate()
 	var foe := foe_name(enemy)
 	var foe_cap := foe.left(1).to_upper() + foe.substr(1)
@@ -302,7 +324,10 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 	p["attack"] = maxi(1, roundi(p["attack"] * player_form))
 	e["attack"] = maxi(1, roundi(e["attack"] * enemy_form))
 	if not quiet:
-		var phrase := String(data.combat_tactics.get(c.combat_tactic, {}).get("log_phrase", ""))
+		var eff_tactic := effective_tactic(c, data, enemy)
+		var phrase := String(data.combat_tactics.get(eff_tactic, {}).get("log_phrase", ""))
+		if phrase != "" and c.combat_tactic == "auto":
+			phrase += " (auto)"
 		lines.append("You face %s%s. (You: %d hp, %d atk. Foe: %d hp, %d atk.)" % [foe, (", " + phrase) if phrase != "" else "", player_hp, p["attack"], enemy_hp, e["attack"]])
 	if not quiet and data.combat_styles.has(String(enemy.get("style", ""))):
 		lines.append("%s fights like %s." % [foe_cap, style_phrase(String(enemy["style"]))])
@@ -532,7 +557,7 @@ static func _outcome(c: CharacterData, data: GameData, enemy: Dictionary, enemy_
 		c.add_item("spirit_stone", -lost)
 		notes.append("-%d Spirit Stone" % lost)
 	# A friendly spar (SPAR-001) never injures.
-	var injury := "" if enemy.get("friendly", false) else Injuries.roll(c, data, "combat_defeat", rng, tactic_loss_mult(c, data, "loss_injury_mult"))
+	var injury := "" if enemy.get("friendly", false) else Injuries.roll(c, data, "combat_defeat", rng, tactic_loss_mult(c, data, "loss_injury_mult", enemy))
 	if injury != "":
 		notes.append("Injured: %s" % Injuries.injury_name(data, injury))
 	return {"notes": notes, "died": false, "cause": "", "days": 1, "injury": injury}
@@ -542,14 +567,14 @@ static func _outcome(c: CharacterData, data: GameData, enemy: Dictionary, enemy_
 static func defeat_stones_lost(c: CharacterData, data: GameData, enemy: Dictionary) -> int:
 	if enemy.get("spar", false):
 		return 0
-	return maxi(0, int(floor(c.item_count("spirit_stone") * data.defeat_stone_loss * tactic_loss_mult(c, data, "loss_stones_mult"))))
+	return maxi(0, int(floor(c.item_count("spirit_stone") * data.defeat_stone_loss * tactic_loss_mult(c, data, "loss_stones_mult", enemy))))
 
 
 ## SIM-235: what losing to `enemy` would cost, read from the same rules `_outcome` applies:
 ## {stones, injury (the heaviest-weight combat_defeat entry `c`'s realm can roll, or ""), days}.
 static func loss_cost(c: CharacterData, data: GameData, enemy: Dictionary) -> Dictionary:
 	var injury := ""
-	if not enemy.get("friendly", false) and Injuries.chance(c, data, "combat_defeat", tactic_loss_mult(c, data, "loss_injury_mult")) > 0.0:
+	if not enemy.get("friendly", false) and Injuries.chance(c, data, "combat_defeat", tactic_loss_mult(c, data, "loss_injury_mult", enemy)) > 0.0:
 		injury = String(Injuries.likeliest(data, c, "combat_defeat").get("id", ""))
 	var days := int(data.injuries.get(injury, {}).get("heal_days", 0)) if injury != "" else 0
 	return {"stones": defeat_stones_lost(c, data, enemy), "injury": injury, "days": days}
@@ -562,14 +587,14 @@ static func loss_cost_text(c: CharacterData, data: GameData, enemy: Dictionary) 
 	if int(cost["stones"]) > 0:
 		parts.append("-%d %s" % [cost["stones"], "stone" if int(cost["stones"]) == 1 else "stones"])
 	if int(cost["days"]) > 0:
-		var pct := roundi(Injuries.chance(c, data, "combat_defeat", tactic_loss_mult(c, data, "loss_injury_mult")) * 100)  # SIM-241: the real chance, not the worst case
+		var pct := roundi(Injuries.chance(c, data, "combat_defeat", tactic_loss_mult(c, data, "loss_injury_mult", enemy)) * 100)  # SIM-241: the real chance, not the worst case
 		parts.append("%sinjured ~%d days" % ["" if pct >= 100 else "%d in 100 " % maxi(pct, 1), cost["days"]])
 	return "a loss: " + ", ".join(parts) if not parts.is_empty() else ""
 
 
 ## FIGHT-002: "far", "hits", "scratch" or "" - the biggest gap between the player and `enemy`.
 static func odds_kind(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
-	var p := stats(c, data)
+	var p := stats_vs(c, data, enemy)
 	var e := enemy_stats(enemy, data)
 	var enemy_realm := maxi(0, data.realm_index_of(enemy.get("realm", "mortal")))
 	var enemy_stage := int(enemy.get("stage", 0))
@@ -617,7 +642,7 @@ static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, res
 	var style := String(enemy.get("style", ""))  # SIM-398
 	var counter := tactic_counter(style, data)
 	var prefix := ""
-	if counter != "" and c.combat_tactic != counter:
+	if counter != "" and effective_tactic(c, data, enemy) != counter:
 		prefix = "It fights like %s: try %s. " % [style_phrase(style), String(data.combat_tactics.get(counter, {}).get("name", counter))]
 	if kind == "far":
 		advice = "%s is far above you; grow stronger before facing it again." % foe_cap
@@ -641,10 +666,10 @@ static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, res
 			advice += " Readied talismans can turn a fight."
 			break
 	# SIM-410: say so when a cautious tactic cut what the loss took.
-	if tactic_loss_mult(c, data, "loss_stones_mult") < 1.0 and not enemy.get("spar", false):
+	if tactic_loss_mult(c, data, "loss_stones_mult", enemy) < 1.0 and not enemy.get("spar", false):
 		for note in outcome.get("notes", []):
 			if String(note).ends_with("Spirit Stone"):
-				advice += " (%s halved your losses.)" % String(data.combat_tactics.get(c.combat_tactic, {}).get("name", c.combat_tactic))
+				advice += " (%s halved your losses.)" % String(data.combat_tactics.get(effective_tactic(c, data, enemy), {}).get("name", c.combat_tactic))
 				break
 	return prefix + advice
 
@@ -679,8 +704,8 @@ static func fight_fingerprint(c: CharacterData) -> String:
 ## PERF-029: what a quiet fight reads of `c`: its combat stats (rounded to 0.01) and the readied talismans that can
 ## fire (kind and strength come from the item id). Technique names only colour the log, so two players that differ
 ## only in a stat-neutral field (a technique level that moves no stat, alignment, dao...) share a key and a rating.
-static func rating_key(c: CharacterData, data: GameData) -> String:
-	var s := stats(c, data)
+static func rating_key(c: CharacterData, data: GameData, enemy: Dictionary = {}) -> String:
+	var s := stats_vs(c, data, enemy)
 	var parts: Array = []
 	for key in ["max_hp", "attack", "defense", "speed", "crit"]:
 		parts.append("%s=%s" % [key, snappedf(float(s.get(key, 0)), 0.01)])
@@ -717,14 +742,14 @@ const QUICK_SAMPLES := 40
 ## a private fixed-seed rng (so it is stable and never touches game rng).
 ## Results are memoised per fight_fingerprint, so repeated ratings are free.
 static func win_chance(c: CharacterData, data: GameData, enemy: Dictionary, samples: int = RATING_SAMPLES) -> float:
-	var key := "%d|%d|%s|%s" % [data.get_instance_id(), samples, str(enemy), rating_key(c, data)]
+	var key := "%d|%d|%s|%s" % [data.get_instance_id(), samples, str(enemy), rating_key(c, data, enemy)]
 	if _chance_cache.has(key):
 		return _chance_cache[key]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var wins := 0
 	var hp_sum := 0.0
-	var pre_p := stats(c, data)
+	var pre_p := stats_vs(c, data, enemy)
 	var pre_e := enemy_stats(enemy, data)
 	for i in samples:
 		var r := resolve(c, data, enemy, rng, [], -1, true, pre_p, pre_e)
@@ -744,7 +769,7 @@ static func win_chance(c: CharacterData, data: GameData, enemy: Dictionary, samp
 ## GUIDE-259: with `quick_margin` > 0 it also gives up after the first QUICK_SAMPLES fights (the same rng stream, so
 ## a prefix of the full rating) when their win rate lies more than `quick_margin` below `floor_chance`.
 static func win_chance_at_least(c: CharacterData, data: GameData, enemy: Dictionary, floor_chance: float, samples: int = RATING_SAMPLES, quick_margin: float = 0.0) -> float:
-	var key := "%d|%d|%s|%s" % [data.get_instance_id(), samples, str(enemy), rating_key(c, data)]
+	var key := "%d|%d|%s|%s" % [data.get_instance_id(), samples, str(enemy), rating_key(c, data, enemy)]
 	if _chance_cache.has(key):
 		return _chance_cache[key]
 	# PERF-028: a rejection is deterministic for these exact arguments, so it is remembered too (same -1.0 as the run gives).
@@ -754,7 +779,7 @@ static func win_chance_at_least(c: CharacterData, data: GameData, enemy: Diction
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var wins := 0
-	var pre_p := stats(c, data)
+	var pre_p := stats_vs(c, data, enemy)
 	var pre_e := enemy_stats(enemy, data)
 	var hp_sum := 0.0
 	for i in samples:
@@ -791,7 +816,7 @@ static func _store_rating(key: String, chance: float, hp_left: float) -> void:
 ## SIM-381: mean player_hp / player_max_hp over the winning samples of win_chance's fixed-seed simulation
 ## (0.0 if no wins). Shares win_chance's cache key, so a rated fight costs no extra sims.
 static func expected_hp_left(c: CharacterData, data: GameData, enemy: Dictionary, samples: int = RATING_SAMPLES) -> float:
-	var key := "%d|%d|%s|%s" % [data.get_instance_id(), samples, str(enemy), rating_key(c, data)]
+	var key := "%d|%d|%s|%s" % [data.get_instance_id(), samples, str(enemy), rating_key(c, data, enemy)]
 	if not _hp_cache.has(key):
 		_chance_cache.erase(key)
 		win_chance(c, data, enemy, samples)
@@ -833,7 +858,7 @@ static func _remember_miss(miss_key: String) -> void:
 ## fights (a prefix of the full rating's rng stream) decide whether the full rating runs. Returns the exact full-rating
 ## chance when the quick win rate lies within `margin` of the band, else -1.0 (not cached; the exact one if cached).
 static func win_chance_in_band(c: CharacterData, data: GameData, enemy: Dictionary, low: float, high: float, margin: float) -> float:
-	var key := "%d|%d|%s|%s" % [data.get_instance_id(), RATING_SAMPLES, str(enemy), rating_key(c, data)]
+	var key := "%d|%d|%s|%s" % [data.get_instance_id(), RATING_SAMPLES, str(enemy), rating_key(c, data, enemy)]
 	if _chance_cache.has(key):
 		return _chance_cache[key]
 	var miss_key := "%s|band%s|%s|%s" % [key, low, high, margin]  # PERF-028: see win_chance_at_least
@@ -841,7 +866,7 @@ static func win_chance_in_band(c: CharacterData, data: GameData, enemy: Dictiona
 		return -1.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	var pre_p := stats(c, data)
+	var pre_p := stats_vs(c, data, enemy)
 	var pre_e := enemy_stats(enemy, data)
 	var wins := 0
 	var hp_sum := 0.0

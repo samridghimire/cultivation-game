@@ -376,6 +376,8 @@ func test_sheet_tactic_button_cycles() -> void:
 	sheet._tactic_button.pressed.emit()
 	assert_eq(c.combat_tactic, "guard")
 	sheet._tactic_button.pressed.emit()
+	assert_eq(c.combat_tactic, "auto")  # SIM-411
+	sheet._tactic_button.pressed.emit()
 	assert_eq(c.combat_tactic, "steady")
 	assert_eq(Combat.next_tactic(gs.data, "nonsense"), "steady")
 	sheet.free()
