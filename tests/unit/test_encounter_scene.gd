@@ -138,3 +138,21 @@ func test_spirit_sheet_resolves() -> void:
 	assert_true(sheet.size() > 0, "spirit_sheet is mapped")
 	assert_true(Sprites.beast_frame(sheet, 0) != null, "the spirit sheet loads")
 	assert_eq(EncounterScene.figure_of({"figure": "spirit"}), "spirit")
+
+
+func test_scene_props_resolve_and_are_read() -> void:
+	var data := GameData.load_from_dir()
+	var with_props := 0
+	for id: String in data.encounters:
+		var enc: Dictionary = data.encounters[id]
+		if not enc.has("scene_props"):
+			continue
+		with_props += 1
+		assert_true((enc["scene_props"] as Array).size() <= GameData.MAX_SCENE_PROPS, id)
+		for p: Dictionary in EncounterScene.props_of(enc):
+			assert_true(Sprites.texture(String(p["id"])) != null, "%s prop %s" % [id, p["id"]])
+	assert_true(with_props >= 10, "ten encounters carry props")
+	var cart: Array = EncounterScene.props_of(data.encounters["road_overturned_cart"])
+	assert_eq(cart.size(), 3)
+	assert_eq(EncounterScene.props_of({"scene_props": [{"id": "prop_crate"}]})[0]["x"], 0.5)
+	assert_eq(EncounterScene.props_of({}).size(), 0)

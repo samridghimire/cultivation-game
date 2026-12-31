@@ -20,6 +20,7 @@ const SPIRIT_LOOK := {"robe": Color("cfe8f0"), "sash": Color("ffffff"), "hair": 
 const CORPSE_LOOK := {"robe": Color("5a4a40"), "sash": Color("3a2f2f")}
 
 var _figure: String = "player"
+var _props: Array = []  # GFX-561: the encounter's scene_props [{id, x}]
 var _snowing: bool = false
 var _night: bool = false  # WU-833: the dream's strip under a night sky
 var _force_snow: bool = false  # WU-495: the season card's winter strip
@@ -101,10 +102,43 @@ func show_encounter(enc: Dictionary, look: String = "") -> void:
 	look_kind = peaks_kind(street_kind(marsh_kind(backdrop_for_look(look), silhouette_for(GameState.current_region)), silhouette_for(GameState.current_region)), silhouette_for(GameState.current_region))
 	cliff_face = look == "cliff"
 	_figure = figure_of(enc)
+	_props = props_of(enc)
 	_foe_id = String(enc.get("id", ""))
 	_foe_beast = _figure == "beast"
 	_snowing = _force_snow or GameState.data != null and WorldScript.weather_today(GameState.data, GameState.current_region, GameClock.total_days) == "snow"
 	queue_redraw()
+
+
+## GFX-561: the encounter's scene_props as [{id, x}] (x defaults to an even spread, clamped 0-1; at most MAX_SCENE_PROPS).
+static func props_of(enc: Dictionary) -> Array:
+	var out: Array = []
+	var raw: Variant = enc.get("scene_props", [])
+	if not (raw is Array):
+		return out
+	var list: Array = raw
+	for i in mini(list.size(), GameData.MAX_SCENE_PROPS):
+		if list[i] is Dictionary:
+			var entry: Dictionary = list[i]
+			var x := clampf(float(entry.get("x", (i + 1.0) / (list.size() + 1.0))), 0.0, 1.0)
+			out.append({"id": String(entry.get("id", "")), "x": x})
+	return out
+
+
+func props() -> Array:
+	return _props
+
+
+## GFX-561: pack props standing on the ground line, at an integer scale (2x for small sprites, 1x for 32 px ones).
+func _draw_props(base_y: float) -> void:
+	for entry: Dictionary in _props:
+		var tex := Sprites.texture(String(entry["id"]))
+		if tex == null:
+			continue
+		var z := 2.0 if tex.get_width() <= 16 else 1.0
+		var w := tex.get_width() * z
+		var h := tex.get_height() * z
+		var cx := clampf(float(entry["x"]) * size.x, w / 2.0, size.x - w / 2.0)
+		draw_texture_rect(tex, Rect2(Vector2(cx - w / 2.0, base_y - h), Vector2(w, h)), false)
 
 
 ## WU-495: snow on the strip whatever the day's weather.
@@ -139,6 +173,7 @@ static func particles(width: float, height: float, count: int = 40) -> Array:
 func _draw() -> void:
 	_draw_ground()
 	var feet := Vector2(size.x * 0.5, size.y - 18.0)
+	_draw_props(feet.y)
 	draw_set_transform(feet, 0.0, Vector2(1.0, 0.28))
 	draw_circle(Vector2.ZERO, 22.0, Color(0, 0, 0, 0.35))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -57,6 +57,7 @@ var herb_lore: Dictionary = {}  # GATHER-001: regions.json "herb_lore" (HerbLore
 var weather_effects: Dictionary = {}  # WEATHER-002: regions.json "weather_effects"
 ## ENC-014: encounters.json `figure` values (what the encounter strip draws).
 const NAMED_NPC_MIN_YEARS_LEFT := 15  # SIM-377: a named person starts with at least this many years of lifespan left
+const MAX_SCENE_PROPS := 4  # GFX-561: encounters.json scene_props
 const ENCOUNTER_FIGURES: Array = ["none", "beast", "robed", "villager", "child", "elder", "spirit", "treasure", "corpse"]
 ## GFX-106: valid items.json `icon` values (ItemIcon must have a glyph and body colour for each; a unit test checks).
 const ITEM_ICON_KINDS: PackedStringArray = ["pill", "herb", "ore", "beast_material", "spirit_stone", "weapon", "armor", "accessory", "talisman", "manual", "scroll", "fish", "pouch", "food", "drink", "lantern", "incense", "charm", "kite", "thread", "trophy", "meat", "grain"]
@@ -325,10 +326,24 @@ func _load(dir: String) -> void:
 	else:
 		load_errors.append("encounters.json rest_days must be an int >= 0")
 	encounter_sense_below_chance = float(encounter_file.get("sense_below_chance", 0.2))
+	var sprite_ids: Dictionary = {}  # GFX-561: read lazily for the scene_props check
 	for encounter in encounter_file.get("encounters", []):
 		encounters[encounter["id"]] = encounter
 		if encounter.has("scene") and not (encounter["scene"] is String and (PlaceLooks.EXPLORE_LOOKS.has(String(encounter["scene"])) or PlaceLooks.ENCOUNTER_SCENES.has(String(encounter["scene"])) or encounter["scene"] == PlaceLooks.VILLAGE_SCENE)):
 			load_errors.append("encounter %s: scene %s is not one of %s, %s or village" % [encounter["id"], encounter["scene"], PlaceLooks.EXPLORE_LOOKS, PlaceLooks.ENCOUNTER_SCENES])
+		if encounter.has("scene_props"):
+			if sprite_ids.is_empty():
+				var sprite_file := _read(dir, "sprites.json")
+				sprite_ids = (sprite_file.get("sprites", {}) as Dictionary) if sprite_file.get("sprites") is Dictionary else {}
+			var props: Variant = encounter["scene_props"]
+			if not (props is Array) or (props as Array).size() > MAX_SCENE_PROPS:
+				load_errors.append("encounter %s: scene_props must be a list of at most %d" % [encounter["id"], MAX_SCENE_PROPS])
+			else:
+				for prop: Variant in props:
+					if not (prop is Dictionary) or not sprite_ids.has(String((prop as Dictionary).get("id", ""))):
+						load_errors.append("encounter %s: scene_props entry %s has no known sprite id" % [encounter["id"], prop])
+					elif (prop as Dictionary).has("x") and not (float(prop["x"]) >= 0.0 and float(prop["x"]) <= 1.0):
+						load_errors.append("encounter %s: scene_props x must be 0-1" % encounter["id"])
 		if encounter.has("figure") and not (encounter["figure"] is String and String(encounter["figure"]) in ENCOUNTER_FIGURES):
 			load_errors.append("encounter %s: figure %s is not one of %s" % [encounter["id"], encounter["figure"], ENCOUNTER_FIGURES])
 
