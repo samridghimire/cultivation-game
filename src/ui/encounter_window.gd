@@ -130,7 +130,7 @@ func open() -> void:
 	var row_done := false
 	for choice in choices:
 		if not row_done and bool(choice.get("fight", false)) and not bool(choice.get("disabled", false)) and float(choice.get("chance", -1.0)) >= 0.0 and not bool(choice.get("roll", false)):
-			_choices.add_child(_tactic_row(float(choice["chance"])))
+			_choices.add_child(_tactic_row(float(choice["chance"]), choice.get("foe", {}) as Dictionary))
 			row_done = true
 		var label := choice_label(choice) + fight_suffix(choice)
 		if choice.get("fight", false):
@@ -150,9 +150,9 @@ func open() -> void:
 
 ## WU-855: the row above the first fight choice: 'Tactic: Press (odds 72 in 100) ◂▸'. Accept or left/right cycles it;
 ## the choices are rebuilt (re-rated for the new tactic) and focus stays on the row.
-func _tactic_row(chance: float) -> Button:
+func _tactic_row(chance: float, foe: Dictionary = {}) -> Button:
 	var t: Dictionary = GameState.data.combat_tactics.get(GameState.player.combat_tactic, {})
-	var b := UIStyle.button("Tactic: %s (odds %d in 100) ◂▸" % [String(t.get("name", GameState.player.combat_tactic)), roundi(chance * 100.0)], _cycle_tactic)
+	var b := UIStyle.button(Combat.tactic_row_label(GameState.player, GameState.data, foe) + " ◂▸" if not foe.is_empty() else "Tactic: %s \u00b7 %d in 100 ◂▸" % [String(t.get("name", GameState.player.combat_tactic)), roundi(chance * 100.0)], _cycle_tactic)
 	b.name = "TacticRow"
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.tooltip_text = String(t.get("blurb", ""))

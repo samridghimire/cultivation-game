@@ -592,6 +592,25 @@ static func loss_cost_text(c: CharacterData, data: GameData, enemy: Dictionary) 
 	return "a loss: " + ", ".join(parts) if not parts.is_empty() else ""
 
 
+## SIM-413: the tactic row text for a fight against `enemy`: 'Tactic: Guard · 84 in 100 · a loss: -3 stones'. The loss part
+## is dropped for a spar or friendly bout; a lethal foe says '· a loss may kill you'. Kept to 60 chars (the injury part goes first).
+static func tactic_row_label(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+	var t: Dictionary = data.combat_tactics.get(c.combat_tactic, {})  # the row names the chosen tactic (Auto stays Auto)
+	var head := "Tactic: %s \u00b7 %d in 100" % [String(t.get("name", c.combat_tactic)), roundi(win_chance(c, data, enemy) * 100.0)]
+	if bool(enemy.get("lethal", false)):
+		return head + " \u00b7 a loss may kill you"
+	if bool(enemy.get("spar", false)) or bool(enemy.get("friendly", false)):
+		return head
+	var loss := loss_cost_text(c, data, enemy)
+	if loss == "":
+		return head
+	if (head + " \u00b7 " + loss).length() > 60:
+		loss = loss.get_slice(", ", 0)
+		if loss.contains("injured"):
+			return head
+	return head + " \u00b7 " + loss
+
+
 ## FIGHT-002: "far", "hits", "scratch" or "" - the biggest gap between the player and `enemy`.
 static func odds_kind(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
 	var p := stats_vs(c, data, enemy)
@@ -665,12 +684,28 @@ static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, res
 		if c.item_count(item_id) > 0 and CombatTalismans.is_combat_talisman(data, item_id) and not c.readied_talismans.has(item_id):
 			advice += " Readied talismans can turn a fight."
 			break
-	# SIM-410: say so when a cautious tactic cut what the loss took.
-	if tactic_loss_mult(c, data, "loss_stones_mult", enemy) < 1.0 and not enemy.get("spar", false):
+	# SIM-410/413: say so when a tactic changed what the loss took, reading the multiplier.
+	var stones_mult := tactic_loss_mult(c, data, "loss_stones_mult", enemy)
+	var injury_mult := tactic_loss_mult(c, data, "loss_injury_mult", enemy)
+	var mult := stones_mult
+	var applied := false
+	if not enemy.get("spar", false):
 		for note in outcome.get("notes", []):
 			if String(note).ends_with("Spirit Stone"):
-				advice += " (%s halved your losses.)" % String(data.combat_tactics.get(effective_tactic(c, data, enemy), {}).get("name", c.combat_tactic))
-				break
+				applied = true
+	if not applied and injury_mult != 1.0:
+		for note in outcome.get("notes", []):
+			if String(note).begins_with("Injured:"):
+				applied = true
+				mult = injury_mult
+	if applied and mult != 1.0:
+		var tname := String(data.combat_tactics.get(effective_tactic(c, data, enemy), {}).get("name", c.combat_tactic))
+		if is_equal_approx(mult, 0.5):
+			advice += " (%s halved your losses.)" % tname
+		elif mult < 1.0:
+			advice += " (%s cut your losses to %d%%.)" % [tname, roundi(mult * 100.0)]
+		else:
+			advice += " (%s made your losses heavier.)" % tname
 	return prefix + advice
 
 

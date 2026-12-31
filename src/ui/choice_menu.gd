@@ -257,9 +257,8 @@ func _cycle(option: Dictionary) -> void:
 static func tactic_option(enemy: Dictionary) -> Dictionary:
 	var c: CharacterData = GameState.player
 	var t: Dictionary = GameState.data.combat_tactics.get(c.combat_tactic, {})
-	var chance := Combat.win_chance(c, GameState.data, enemy)
 	return {
-		"label": "Tactic: %s (odds %d in 100) \u25c2\u25b8" % [String(t.get("name", c.combat_tactic)), roundi(chance * 100.0)],
+		"label": Combat.tactic_row_label(c, GameState.data, enemy) + " \u25c2\u25b8",
 		"description": String(t.get("blurb", "")),
 		"cycle": func() -> void: GameState.set_combat_tactic(Combat.next_tactic(GameState.data, GameState.player.combat_tactic)),
 		"action": func() -> void: pass,

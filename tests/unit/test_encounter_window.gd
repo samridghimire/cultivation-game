@@ -187,12 +187,12 @@ func test_tactic_row_cycles_and_rerates() -> void:
 	win.open()
 	var row := win._choices.get_node_or_null("TacticRow") as Button
 	assert_true(row != null, "tactic row above the fight choice")
-	assert_true(row.text.begins_with("Tactic: Steady (odds "), row.text)
+	assert_true(row.text.begins_with("Tactic: Steady \u00b7 "), row.text)
 	assert_eq(win._choices.get_child(0), row)
 	row.pressed.emit()
 	assert_eq(gs.player.combat_tactic, "press")
 	var row2 := win._choices.get_node_or_null("TacticRow") as Button
-	assert_true(row2.text.begins_with("Tactic: Press (odds "), row2.text)
+	assert_true(row2.text.begins_with("Tactic: Press \u00b7 "), row2.text)
 	gs.data.encounters.erase("test_window_fight")
 	win.free()
 	gs.end_session()

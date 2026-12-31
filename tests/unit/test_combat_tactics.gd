@@ -192,3 +192,36 @@ func test_style_line_once_for_styled_foes_only() -> void:
 	var plain := Combat.resolve(_qr3(), data(), _plain(), seeded_rng())
 	for line in plain["log"]:
 		assert_false(String(line).contains("fights like"))
+
+
+func test_tactic_row_label_shows_loss() -> void:  # SIM-413
+	var c := _qr3()
+	c.combat_tactic = "guard"
+	c.inventory = {"spirit_stone": 40}
+	var foe := {"id": "t_foe", "name": "Foe", "realm": "mortal", "stage": 2, "hp": 100, "attack": 20, "defense": 0}
+	var label := Combat.tactic_row_label(c, data(), foe)
+	assert_true(label.begins_with("Tactic: Guard \u00b7 "), label)
+	assert_true(label.contains("\u00b7 a loss: -"), label)
+	assert_true(label.length() <= 60, label)
+	var spar := foe.duplicate()
+	spar["spar"] = true
+	assert_false(Combat.tactic_row_label(c, data(), spar).contains("a loss"))
+	var lethal := foe.duplicate()
+	lethal["lethal"] = true
+	assert_true(Combat.tactic_row_label(c, data(), lethal).ends_with("a loss may kill you"))
+
+
+func test_loss_advice_reads_multiplier() -> void:  # SIM-413
+	var c := _qr3()
+	var d := data()
+	var foe := {"id": "t_foe", "name": "Foe", "realm": "mortal", "stage": 2, "hp": 100, "attack": 20, "defense": 0}
+	var lost := {"victory": false, "draw": false}
+	var out := {"notes": PackedStringArray(["-5 Spirit Stone"])}
+	c.combat_tactic = "guard"
+	d.combat_tactics["guard"]["loss_stones_mult"] = 0.5
+	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("Guard halved your losses"))
+	d.combat_tactics["guard"]["loss_stones_mult"] = 0.7
+	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("Guard cut your losses to 70%"))
+	d.combat_tactics["guard"]["loss_stones_mult"] = 1.25
+	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("Guard made your losses heavier"))
+	d.combat_tactics["guard"]["loss_stones_mult"] = 0.5

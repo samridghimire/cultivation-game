@@ -187,4 +187,4 @@ func test_board_tactic_row_rates_the_top_hunt() -> void:
 			top = o
 			break
 	assert_false(top.is_empty())
-	assert_true(String(cycle["label"]).contains("odds %d in 100" % roundi(float(top["chance"]) * 100.0)), String(cycle["label"]))
+	assert_true(String(cycle["label"]).contains("%d in 100" % roundi(float(top["chance"]) * 100.0)), String(cycle["label"]))
