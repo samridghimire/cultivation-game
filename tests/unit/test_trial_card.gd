@@ -303,3 +303,27 @@ func test_perk_rows_split_and_more() -> void:  # WU-832
 	var none := TrialCard.rows_from_perks("Outer", PackedStringArray())
 	assert_eq(none.size(), 1)
 	assert_true(String(none[0]["text"]).contains("your standing in the sect rises"))
+
+
+## WU-865: the trial card carries a focusable tactic row that re-rates the odds line when cycled.
+func test_trial_card_has_cycling_tactic_row() -> void:
+	var out: Array = []
+	var gs := _setup(out)
+	var hud: CanvasLayer = out[0]
+	await _frames()
+	var card := TrialCard.new()
+	hud.add_child(card)
+	assert_true(card.open(gs.player, gs.data))
+	await _frames()
+	var row := card.tactic_row()
+	assert_true(row != null, "tactic row exists")
+	assert_true(row.focus_mode != Control.FOCUS_NONE)
+	var before := row.text
+	var tactic_before: String = gs.player.combat_tactic
+	row.pressed.emit()
+	await _frames()
+	var row2 := card.tactic_row()
+	assert_true(row2.text != before, "text changes after cycling: " + before)
+	assert_true(gs.player.combat_tactic != tactic_before)
+	assert_true(card._step_button.is_visible_in_tree())
+	_teardown(gs, hud)

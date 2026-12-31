@@ -24,6 +24,8 @@ var _perk_box: VBoxContainer  # WU-832: the rank's rewards as Stipend / Duty / T
 var _step_button: Button
 var _wait_button: Button
 var arena: TrialArena
+var _tactic_slot: VBoxContainer  # WU-865: holds the tactic row
+var _enemy: Dictionary = {}
 
 
 func _init() -> void:
@@ -62,6 +64,9 @@ func _init() -> void:
 	_perk_box = VBoxContainer.new()
 	_perk_box.name = "PerkRows"
 	box.add_child(_perk_box)
+	_tactic_slot = VBoxContainer.new()
+	_tactic_slot.name = "TacticSlot"
+	box.add_child(_tactic_slot)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
@@ -112,6 +117,7 @@ func open(c: CharacterData, data: GameData, color: Color = UIStyle.ACCENT) -> bo
 	var sect: SectDef = data.sects[c.sect["id"]]
 	var next := Sects.next_rank(c, data)
 	var enemy := Sects.trial_foe(c, data)
+	_enemy = enemy
 	var chance := Combat.win_chance(c, data, enemy)  # once, on open: never on the frame loop
 	_title.text = sect.name
 	_title.add_theme_color_override("font_color", color)
@@ -138,6 +144,7 @@ func open(c: CharacterData, data: GameData, color: Color = UIStyle.ACCENT) -> bo
 	_perks.visible = false  # the rows replace the comma wall; _perks stays the plain text for the log and tests
 	_step_button.visible = true
 	_wait_button.text = "Not yet"
+	_fill_tactic_row()
 	visible = true
 	if default_to_wait(chance):
 		_wait_button.grab_focus.call_deferred()
@@ -357,3 +364,27 @@ class TrialArena extends SectCard.SectVignette:
 			draw_rect(Rect2(336, 84, 4, 22), Color(0.75, 0.6, 0.4))  # sword lowered, point down
 		else:
 			draw_rect(Rect2(332, 78, 22, 4), Color(0.75, 0.6, 0.4))  # wooden sword
+
+
+## WU-865: the cycling tactic row above the buttons; the odds line re-rates after a change.
+func _fill_tactic_row() -> void:
+	for ch in _tactic_slot.get_children():
+		_tactic_slot.remove_child(ch)
+		ch.queue_free()  # it may be the button whose press is running this
+	_tactic_slot.add_child(TacticRow.build(0.0, _enemy, _cycle_tactic))
+
+
+func _cycle_tactic() -> void:
+	TacticRow.cycle()
+	var chance := Combat.win_chance(GameState.player, GameState.data, _enemy)
+	var lessons := lessons_line(GameState.player, GameState.data)
+	_odds.text = odds_line(chance) + ("\n" + lessons if lessons != "" else "")
+	_odds.add_theme_color_override("font_color", odds_color(chance))
+	_fill_tactic_row()
+	var row := _tactic_slot.get_node_or_null(TacticRow.ROW_NAME) as Button
+	if row != null and is_inside_tree():
+		row.grab_focus.call_deferred()
+
+
+func tactic_row() -> Button:
+	return _tactic_slot.get_node_or_null(TacticRow.ROW_NAME) as Button

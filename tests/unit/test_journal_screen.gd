@@ -400,7 +400,9 @@ func test_foes_page_rows_counts_and_realm_headers() -> void:
 	journal.open()
 	journal.set_page("foes")
 	assert_true(journal._foes.visible)
+	assert_true(journal.get_viewport().gui_get_focus_owner() is Button and journal._foes.is_ancestor_of(journal.get_viewport().gui_get_focus_owner()), "first row has focus")
 	var boar := journal._foes.get_node("Foe_wild_boar") as Button
+	await _wait_odds(journal)
 	assert_true(String(boar.get_meta("line1")).contains("won 3, lost 0"))
 	assert_true(String(boar.get_meta("line2")).contains("odds now"))
 	var wolf := journal._foes.get_node("Foe_mist_wolf") as Button
@@ -411,7 +413,6 @@ func test_foes_page_rows_counts_and_realm_headers() -> void:
 			headers.append((l as Label).text)
 	assert_eq(headers.size(), 2)
 	assert_eq(headers[1], gs.data.realms[0].name)
-	assert_true(journal.get_viewport().gui_get_focus_owner() is Button and journal._foes.is_ancestor_of(journal.get_viewport().gui_get_focus_owner()), "first row has focus")
 	journal.close()
 	(g[2] as Node).free()
 
@@ -429,6 +430,7 @@ func test_foes_page_styled_foe_clause_and_empty_state() -> void:
 	journal.open()
 	journal.set_page("foes")
 	var boar := journal._foes.get_node("Foe_wild_boar") as Button
+	await _wait_odds(journal)
 	assert_true(String(boar.get_meta("line2")).contains("counters it"), String(boar.get_meta("line2")))
 	gs.data.enemies["wild_boar"].erase("style")
 	journal.close()
@@ -451,10 +453,50 @@ func test_foes_page_lists_people_with_style_and_skips_removed() -> void:
 	journal.set_page("foes")
 	assert_true(journal._foes.get_node_or_null("FoesPeople") != null, "People header")
 	var row := journal._foes.get_node("Foe_rival_wu") as Button
+	await _wait_odds(journal)
 	assert_true(String(row.get_meta("line1")).contains("Wu Tanjian (rival)"), String(row.get_meta("line1")))
 	assert_true(String(row.get_meta("line1")).contains("lost 1"))
 	assert_true(String(row.get_meta("line2")).contains("odds now"), String(row.get_meta("line2")))
 	assert_true(journal._foes.get_node_or_null("Foe_gone_npc") == null, "removed NPC skipped")
 	journal.close()
 	gs.npcs.erase("rival_wu")
+	(g[2] as Node).free()
+
+
+## WU-865: waits until the Foes page has rated every row.
+func _wait_odds(journal: JournalScreen) -> void:
+	for _i in 60:
+		if journal._pending_odds.is_empty():
+			break
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	await (Engine.get_main_loop() as SceneTree).process_frame
+
+
+func test_foes_page_names_show_at_once_and_odds_fill_lazily() -> void:
+	var g: Array = await _foes_journal()
+	var gs: Node = g[0]
+	var journal: JournalScreen = g[1]
+	var wins := {}
+	for id: String in gs.data.enemies:
+		wins[id] = 1
+		if wins.size() >= 40:
+			break
+	gs.player.wins_by_foe = wins
+	journal.open()
+	journal.set_page("foes")
+	var first := journal._foes.get_child(journal._foes.get_child_count() - 1)
+	assert_true(first != null)
+	var rows := 0
+	for ch in journal._foes.get_children():
+		if ch is Button:
+			rows += 1
+			assert_true(String(ch.get_meta("line1")).contains("won 1"), "name is there at once")
+	assert_eq(rows, wins.size())
+	assert_true(journal._pending_odds.size() > 0, "odds are not all rated in the opening frame")
+	await _wait_odds(journal)
+	assert_eq(journal._pending_odds.size(), 0)
+	for ch in journal._foes.get_children():
+		if ch is Button:
+			assert_true(String(ch.get_meta("line2")).contains("odds now"))
+	journal.close()
 	(g[2] as Node).free()

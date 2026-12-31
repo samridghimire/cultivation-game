@@ -151,20 +151,11 @@ func open() -> void:
 ## WU-855: the row above the first fight choice: 'Tactic: Press (odds 72 in 100) ◂▸'. Accept or left/right cycles it;
 ## the choices are rebuilt (re-rated for the new tactic) and focus stays on the row.
 func _tactic_row(chance: float, foe: Dictionary = {}) -> Button:
-	var t: Dictionary = GameState.data.combat_tactics.get(GameState.player.combat_tactic, {})
-	var b := UIStyle.button(Combat.tactic_row_label(GameState.player, GameState.data, foe) + " ◂▸" if not foe.is_empty() else "Tactic: %s \u00b7 %d in 100 ◂▸" % [String(t.get("name", GameState.player.combat_tactic)), roundi(chance * 100.0)], _cycle_tactic)
-	b.name = "TacticRow"
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.tooltip_text = String(t.get("blurb", ""))
-	b.gui_input.connect(func(ev: InputEvent) -> void:
-		if ev.is_action_pressed("ui_left") or ev.is_action_pressed("ui_right"):
-			b.accept_event()
-			_cycle_tactic())
-	return b
+	return TacticRow.build(chance, foe, _cycle_tactic)
 
 
 func _cycle_tactic() -> void:
-	GameState.set_combat_tactic(Combat.next_tactic(GameState.data, GameState.player.combat_tactic))
+	TacticRow.cycle()
 	open()
 	var row := _choices.get_node_or_null("TacticRow") as Button
 	if row != null:

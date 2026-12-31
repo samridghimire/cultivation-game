@@ -934,8 +934,16 @@ static func person_foe_rows(c: CharacterData, data: GameData, npcs: Dictionary) 
 	return rows
 
 
+## WU-865: rows still waiting for their 'odds now' part, and how many are rated per frame.
+var _pending_odds: Array[Dictionary] = []
+var _foes_gen: int = 0
+const ODDS_PER_FRAME := 3
+
+
 func _build_foes() -> void:
 	_built["foes"] = true
+	_pending_odds.clear()
+	_foes_gen += 1
 	for c in _foes.get_children():
 		_foes.remove_child(c)
 		c.queue_free()
@@ -959,6 +967,29 @@ func _build_foes() -> void:
 			realm = int(r["realm_index"])
 			_foes.add_child(UIStyle.label(String(r["realm_name"]), 18, UIStyle.ACCENT))
 		_add_foe_row(p, r)
+	_fill_foe_odds.call_deferred(_foes_gen)
+
+
+## WU-865: rates a few pending foe rows per frame so opening the page never blocks on dozens of rating sims.
+func _fill_foe_odds(gen: int) -> void:
+	while not _pending_odds.is_empty():
+		if gen != _foes_gen or not is_inside_tree():
+			return
+		for _i in ODDS_PER_FRAME:
+			if _pending_odds.is_empty():
+				break
+			var it: Dictionary = _pending_odds.pop_front()
+			var btn := it["btn"] as Button
+			if not is_instance_valid(btn):
+				continue
+			var p := GameState.player
+			var chance := Combat.win_chance_with(p, GameState.data, it["enemy"] as Dictionary, p.combat_tactic)
+			var bits: PackedStringArray = it["bits"]
+			bits.append("odds now %d in 100" % roundi(chance * 100.0))
+			var line2 := " · ".join(bits)
+			(it["l2"] as Label).text = line2
+			btn.set_meta("line2", line2)
+		await get_tree().process_frame
 
 
 func _add_foe_row(p: CharacterData, r: Dictionary) -> void:
@@ -968,9 +999,7 @@ func _add_foe_row(p: CharacterData, r: Dictionary) -> void:
 	var clause := Combat.style_clause(p, GameState.data, enemy)
 	if clause != "":
 		bits.append(clause)
-	var chance := Combat.win_chance_with(p, GameState.data, enemy, p.combat_tactic)
-	bits.append("odds now %d in 100" % roundi(chance * 100.0))
-	var line2 := " · ".join(bits)
+	var line2 := " · ".join(bits)  # WU-865: the odds part is filled lazily (_fill_foe_odds)
 	var btn := Button.new()
 	btn.name = "Foe_" + String(r["id"])
 	btn.focus_mode = Control.FOCUS_ALL
@@ -993,6 +1022,7 @@ func _add_foe_row(p: CharacterData, r: Dictionary) -> void:
 	btn.add_child(vb)
 	btn.focus_entered.connect(show_row.bind(btn))
 	_foes.add_child(btn)
+	_pending_odds.append({"btn": btn, "l2": l2, "enemy": enemy, "bits": bits})
 
 
 func _build_cards(list: Array) -> void:
