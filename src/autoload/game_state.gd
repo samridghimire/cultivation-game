@@ -5290,6 +5290,9 @@ func fight_enemy(enemy: Dictionary, start_hp: int = -1, prefix: String = "") -> 
 		if result["victory"] and not bool(enemy.get("friendly", false)):
 			var foe_key := String(enemy.get("id", enemy.get("name", "")))
 			player.wins_by_foe[foe_key] = int(player.wins_by_foe.get(foe_key, 0)) + 1
+		if not result["victory"] and not result.get("draw", false) and not result.get("escaped", false) and not bool(enemy.get("friendly", false)):
+			var lost_key := String(enemy.get("id", enemy.get("name", "")))  # SIM-404
+			player.losses_by_foe[lost_key] = int(player.losses_by_foe.get(lost_key, 0)) + 1
 		if result["victory"] and not bool(enemy.get("friendly", false)) and String(enemy.get("realm", "")) != "":
 			world_flags[Guidance.beat_realm_flag(String(enemy["realm"]))] = true
 	EventBus.combat_finished.emit(enemy.get("name", "enemy"), result["victory"], result["log"])

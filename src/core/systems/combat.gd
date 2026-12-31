@@ -177,6 +177,26 @@ static func tactic_counter(style: String, data: GameData) -> String:
 	return String(data.combat_styles.get(style, {}).get("counter", ""))
 
 
+## SIM-404: true once the player has fought `enemy_id` (won or lost), so its style is no secret.
+static func style_known(c: CharacterData, enemy_id: String) -> bool:
+	return c.wins_by_foe.has(enemy_id) or c.losses_by_foe.has(enemy_id)
+
+
+## SIM-404: "" for a plain foe; "fights like a brute: Guard counters it" once the foe is known;
+## "style unknown until you fight it" before that.
+static func style_clause(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+	var style := String(enemy.get("style", ""))
+	if style == "":
+		return ""
+	if not style_known(c, String(enemy.get("id", enemy.get("name", "")))):
+		return "style unknown until you fight it"
+	var counter := tactic_counter(style, data)
+	var clause := "fights like %s" % style_phrase(style)
+	if counter != "":
+		clause += ": %s counters it" % String(data.combat_tactics.get(counter, {}).get("name", counter))
+	return clause
+
+
 ## SIM-398: "brute" -> "a brute" (the style id as the fight text names it).
 static func style_phrase(style: String) -> String:
 	return Text.a(style)

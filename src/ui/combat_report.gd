@@ -113,7 +113,9 @@ func _init() -> void:
 static func rating_line(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
 	if bool(enemy.get("friendly", false)):
 		return ""
-	return "Your odds before the fight%s: %s." % [Combat.tactic_suffix(c, data), UIStyle.odds_text(c, data, enemy, bool(enemy.get("lethal", false)))]
+	var line := "Your odds before the fight%s: %s." % [Combat.tactic_suffix(c, data), UIStyle.odds_text(c, data, enemy, bool(enemy.get("lethal", false)))]
+	var clause := Combat.style_clause(c, data, enemy)  # SIM-404
+	return line if clause == "" else "%s · %s" % [line, clause]
 
 
 ## "Xiao Ling fights at your side" for the report header ("" when nobody came).

@@ -618,6 +618,16 @@ func test_lost_fight_names_a_fairer_fight() -> void:
 	gs.end_session()
 
 
+func test_lost_fight_records_losses_by_foe() -> void:
+	var c := _start()
+	var gs := _game_state()
+	var foe := {"id": "t_lost", "name": "Test Foe", "realm": "tribulation", "stage": 5, "hp": 90000, "attack": 90000, "defense": 90000, "speed": 50, "techniques": [], "rewards": {}}
+	gs.fight_enemy(foe)
+	assert_eq(int(c.losses_by_foe.get("t_lost", 0)), 1)
+	assert_true(Combat.style_known(c, "t_lost"))
+	gs.end_session()
+
+
 func test_lost_fight_posts_advice() -> void:
 	var c := _start()
 	var gs := _game_state()
