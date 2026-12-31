@@ -31,6 +31,10 @@ var _trace: Array = []
 var _shown: int = 0
 var _color: Color = Color.WHITE
 var _victory: bool = false
+var style_learned: String = ""  ## WU-866: a foe style this fight revealed; set before show_fight
+var _counter_box: VBoxContainer
+var _counter_line: Label
+var _counter_buttons: HBoxContainer
 var _advice: String = ""
 var _spoils: PackedStringArray = PackedStringArray()
 var playing: bool = false
@@ -100,6 +104,17 @@ func _init() -> void:
 	_skip_button = UIStyle.button("Skip", skip)
 	_skip_button.name = "Skip"
 	box.add_child(_skip_button)
+	_counter_box = VBoxContainer.new()
+	_counter_box.name = "CounterHint"
+	_counter_box.visible = false
+	box.add_child(_counter_box)
+	_counter_line = UIStyle.label("", 15, UIStyle.ACCENT)
+	_counter_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_counter_line.custom_minimum_size = Vector2(596, 0)
+	_counter_box.add_child(_counter_line)
+	_counter_buttons = HBoxContainer.new()
+	_counter_buttons.add_theme_constant_override("separation", 12)
+	_counter_box.add_child(_counter_buttons)
 	_close_button = UIStyle.button("Continue", close)
 	box.add_child(_close_button)
 	_timer = Timer.new()
@@ -514,6 +529,7 @@ func _finish() -> void:
 	_append_endnotes()
 	fit_log()
 	_show_devour(_victory)
+	_show_counter_hint()
 	_close_button.grab_focus.call_deferred()
 
 
@@ -540,6 +556,50 @@ func _show_devour(victory: bool) -> void:
 	_devour_button.tooltip_text = reason
 	if reason != "":
 		_devour_button.text += " (%s)" % reason
+
+
+## WU-866: the counter line for a style this fight just taught, with 'Use <counter>' / 'Use Auto' buttons.
+## Pure part: the line, or "" when nothing should show (no style, no counter, or the counter already stands).
+static func counter_line(c: CharacterData, data: GameData, style: String) -> String:
+	var counter := Combat.tactic_counter(style, data)
+	if style == "" or counter == "" or c.combat_tactic == counter:
+		return ""
+	var name := String(data.combat_tactics.get(counter, {}).get("name", counter))
+	var line := "It fights like %s: %s counters it." % [Combat.style_phrase(style), name]
+	if c.combat_tactic == "auto":
+		line += " (Auto will use it next time.)"
+	return line
+
+
+func _show_counter_hint() -> void:
+	for ch in _counter_buttons.get_children():
+		_counter_buttons.remove_child(ch)
+		ch.queue_free()
+	var line := counter_line(GameState.player, GameState.data, style_learned) if not _friendly else ""
+	_counter_box.visible = line != ""
+	if line == "":
+		return
+	_counter_line.text = line
+	if GameState.player.combat_tactic == "auto":
+		return
+	var counter := Combat.tactic_counter(style_learned, GameState.data)
+	var cname := String(GameState.data.combat_tactics.get(counter, {}).get("name", counter))
+	var use := UIStyle.button("Use %s" % cname, _set_tactic.bind(counter))
+	use.name = "UseCounter"
+	_counter_buttons.add_child(use)
+	if GameState.data.combat_tactics.has("auto"):
+		var auto := UIStyle.button("Use Auto", _set_tactic.bind("auto"))
+		auto.name = "UseAuto"
+		_counter_buttons.add_child(auto)
+
+
+func _set_tactic(id: String) -> void:
+	GameState.set_combat_tactic(id)
+	for ch in _counter_buttons.get_children():
+		_counter_buttons.remove_child(ch)
+		ch.queue_free()
+	_counter_line.text = "Tactic set: %s." % String(GameState.data.combat_tactics.get(id, {}).get("name", id))
+	_close_button.grab_focus.call_deferred()
 
 
 func _devour() -> void:

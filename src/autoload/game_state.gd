@@ -37,6 +37,7 @@ var last_fight_friendly: bool = false
 var last_fight_summary: Array[String] = []
 ## Reward notes of the last won fight ("+8 Spirit Stone"...), shown in the combat report.
 var last_fight_spoils: PackedStringArray = PackedStringArray()
+var last_fight_style_learned: String = ""  ## WU-866: the foe style id this fight revealed for the first time ("" = none)
 var hunt_ally: Dictionary = {}  ## WILD-016: the village hunters' strike for the next fight ({} = none).
 var last_fight_companion: String = ""  ## WU-413: name of the friend who fought beside you in the last fight ("" = none).
 ## Last fight's playback data from Combat.resolve: trace, player_max_hp, enemy_max_hp (WU-036).
@@ -5211,6 +5212,8 @@ func fight_enemy(enemy: Dictionary, start_hp: int = -1, prefix: String = "") -> 
 		return false
 	devour_target = {}
 	last_fight_spoils = PackedStringArray()
+	last_fight_style_learned = ""
+	var style_known_before := Combat.style_known(player, String(enemy.get("id", enemy.get("name", ""))))
 	last_fight_companion = ""
 	var allies: Array = []
 	var companion_id := ""
@@ -5302,6 +5305,9 @@ func fight_enemy(enemy: Dictionary, start_hp: int = -1, prefix: String = "") -> 
 			player.losses_by_foe[lost_key] = int(player.losses_by_foe.get(lost_key, 0)) + 1
 		if not result["victory"] and (result.get("draw", false) or result.get("escaped", false)) and not bool(enemy.get("friendly", false)):
 			player.fought_foes[String(enemy.get("id", enemy.get("name", "")))] = true  # SIM-409
+		if String(enemy.get("style", "")) != "" and not style_known_before and not bool(enemy.get("friendly", false)) \
+				and Combat.style_known(player, String(enemy.get("id", enemy.get("name", "")))):
+			last_fight_style_learned = String(enemy["style"])  # WU-866: the fight window offers the counter
 		if result["victory"] and not bool(enemy.get("friendly", false)) and String(enemy.get("realm", "")) != "":
 			world_flags[Guidance.beat_realm_flag(String(enemy["realm"]))] = true
 	EventBus.combat_finished.emit(enemy.get("name", "enemy"), result["victory"], result["log"])
