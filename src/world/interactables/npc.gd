@@ -33,6 +33,7 @@ const WALK_SPEED := 5.0
 var _just_ended := false
 ## True while the hostile-act entries are shown instead of the normal menu.
 var _hostile := false
+var _proposing := false
 ## True while the menu shows the gift picker instead of the main entries.
 var _gift_mode := false
 ## "" (main entries), "teach" or "give": the child pickers (FAM-004c).
@@ -945,6 +946,8 @@ func is_available() -> bool:
 func get_options() -> Array[Dictionary]:
 	if _hostile:
 		return _hostile_options()
+	if _proposing:
+		return _proposing_options()
 	if _gift_mode:
 		return _gift_options()
 	if _child_mode == "teach":
@@ -1305,6 +1308,33 @@ func _on_body_exited(body: Node2D) -> void:
 	super(body)
 	if body is Player:
 		_hostile = false
+		_proposing = false
+
+
+## WU-858: the form submenu of the single Propose row (only the ranks the system allows).
+func _proposing_options() -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	var p := GameState.player
+	var data := GameState.data
+	var npc: CharacterData = GameState.npcs.get(npc_id)
+	if p == null or npc == null or not npc.alive:
+		_proposing = false
+		return options
+	var favor := int(GameState.npc_favor.get(npc_id, 0))
+	for rank in Family.proposal_ranks(p, npc, favor, data, GameState.npcs):
+		var label := "As your %s" % Family.rank_name(data, p.gender, rank).to_lower()
+		options.append({"label": label, "action": _commit_propose.bind(rank)})
+	options.append({"label": "Back", "action": _set_proposing.bind(false), "keep_open": true})
+	return options
+
+
+func _set_proposing(on: bool) -> void:
+	_proposing = on
+
+
+func _commit_propose(rank: String) -> void:
+	_proposing = false
+	GameState.propose(npc_id, rank)
 
 
 func _set_hostile(on: bool) -> void:
@@ -1333,10 +1363,15 @@ func _courtship_options() -> Array[Dictionary]:
 	var label := "Court %s (%s, favor %d)" % [npc.name, Calendar.format_duration(days), favor]
 	var reason := Family.check_court(p, npc, favor, data, GameState.npcs)
 	options.append(_entry(label, reason, GameState.court.bind(npc_id)))
-	for rank in Family.ranks(data, p.gender):
-		label = "Propose to %s as your %s" % [npc.name, Family.rank_name(data, p.gender, rank).to_lower()]
-		reason = Family.check_proposal(p, npc, favor, rank, data, GameState.npcs)
-		options.append(_entry(label, reason, GameState.propose.bind(npc_id, rank)))
+	var open_ranks := Family.proposal_ranks(p, npc, favor, data, GameState.npcs)
+	label = "Propose to %s..." % npc.name
+	if open_ranks.is_empty():
+		options.append(_entry(label, Family.propose_reason(p, npc, favor, data, GameState.npcs), GameState.propose.bind(npc_id, "")))
+	elif open_ranks.size() == 1:
+		label = "Propose to %s as your %s" % [npc.name, Family.rank_name(data, p.gender, open_ranks[0]).to_lower()]
+		options.append(_entry(label, "", GameState.propose.bind(npc_id, open_ranks[0])))
+	else:
+		options.append({"label": label, "action": _set_proposing.bind(true), "keep_open": true})
 	return options
 
 

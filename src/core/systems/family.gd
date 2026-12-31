@@ -403,6 +403,31 @@ static func check_proposal(c: CharacterData, other: CharacterData, favor: int, r
 	return ""
 
 
+## WU-858: the ranks `other` would accept a proposal for right now.
+static func proposal_ranks(c: CharacterData, other: CharacterData, favor: int, data: GameData, people: Dictionary = {}) -> Array[String]:
+	var out: Array[String] = []
+	for rank: String in ranks(data, c.gender):
+		if check_proposal(c, other, favor, rank, data, people) == "":
+			out.append(rank)
+	return out
+
+
+## WU-858: one actionable reason no proposal can be made yet, or "" if some rank is open.
+## A favor shortfall names the numbers ("needs favor 25/60"); otherwise the first rank's refusal.
+static func propose_reason(c: CharacterData, other: CharacterData, favor: int, data: GameData, people: Dictionary = {}) -> String:
+	var first := ""
+	for rank: String in ranks(data, c.gender):
+		var reason := check_proposal(c, other, favor, rank, data, people)
+		if reason == "":
+			return ""
+		if first == "":
+			first = reason
+	var need := int(data.family.get("proposal", {}).get("min_favor", 0))
+	if check_partner(c, other, data, people) == "" and favor < need:
+		return "needs favor %d/%d" % [favor, need]
+	return first
+
+
 ## Proposes to `other` for `rank` and marries them on success.
 ## Returns {ok, reason, days}.
 static func propose(c: CharacterData, other: CharacterData, favor: int, rank: String, data: GameData, people: Dictionary = {}) -> Dictionary:

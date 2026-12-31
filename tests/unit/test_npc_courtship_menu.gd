@@ -37,14 +37,20 @@ func test_named_npc_court_and_propose_follow_favor() -> void:
 	assert_false(entries[0]["disabled"], "court unlocks at min_favor")
 	assert_true(String(entries[0]["label"]).contains("favor 20"), entries[0]["label"])
 	assert_true(entries[1]["disabled"], "proposal still needs more favor")
+	assert_eq(entries.size(), 2, "WU-858: one Propose row")
+	assert_true(String(entries[1]["reason"]).contains("20/60"), entries[1]["reason"])
 	var before := int(gs.npc_favor["xiao_ling"])
 	(entries[0]["action"] as Callable).call()
 	assert_gt(int(gs.npc_favor["xiao_ling"]), before, "courting raises favor")
 	gs.npc_favor["xiao_ling"] = 60
 	entries = _family_entries(menu)
-	assert_true(String(entries[1]["label"]).contains("wife"), entries[1]["label"])
-	assert_false(entries[1]["disabled"], entries[1]["label"])
+	assert_eq(entries.size(), 2, "still one Propose row")
+	assert_false(bool(entries[1].get("disabled", false)), entries[1]["label"])
 	(entries[1]["action"] as Callable).call()
+	var forms: Array = menu.get_options()
+	assert_true(String(forms[0]["label"]).contains("wife"), str(forms))
+	assert_eq(String(forms[forms.size() - 1]["label"]), "Back")
+	(forms[0]["action"] as Callable).call()
 	assert_true(gs.player.spouses.has("xiao_ling"), "proposal accepted")
 	assert_eq(_family_entries(menu).size(), 0, "no courting your own spouse")
 	menu.free()
@@ -62,7 +68,7 @@ func test_generated_npc_offers_entries_and_ineligible_ones_do_not() -> void:
 	assert_eq(_family_entries(menu).size(), 0, "stranger: hidden at favor 0")
 	gs.npc_favor[man.id] = 20
 	var entries := _family_entries(menu)
-	assert_eq(entries.size(), 1 + Family.ranks(gs.data, "female").size(), str(entries))
+	assert_eq(entries.size(), 2, str(entries))
 	man.gender = "female"
 	assert_eq(_family_entries(menu).size(), 0, "partner_genders rule hides the entries")
 	man.gender = "male"
