@@ -4312,3 +4312,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     unellipsised name can widen the card (its follow-up: render). C-594's rumours ignore the encounters' min_stage 3.
     Renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-29 (reviewer, 4th run): reviewed c596c260..70163b7f (SIM-365-partial, WU-840, GFX-552, SIM-373, SIM-386, SIM-385,
+  GFX-553; [PLAN]/[REVIEW] skipped). Main green, 6458 passed. No BACKLOG/CHANGELOG edits by workers; no new binary assets;
+  no SAVE_VERSION change.
+  - Checked: SIM-386's three Blood Lotus rumours are blocked by their encounters' own once-flags (each choice sets it) and
+    share the encounters' sect/region/realm gates; min_stage only applies inside min_realm, as for encounters, and is
+    validated to need one. SIM-385's two-realm gap only touches explore/roamer kinds (trial, mission, deed, bounty, rival
+    lines keep rating weaker foes) and every enemy has a realm. SIM-373's court skip only drops a past-the-bar person no
+    station fits, so the next courtable person is named instead. GFX-553: build_scene skips the code rock only when both
+    pack figure and pack foreground exist; every sprite/foreground fallback combination still paints a figure.
+  - Fixed: nothing.
+  - Notes (not filed): SIM-373 and SIM-385 did not run tools/balance.sh / quiet_stretches (hint-only; SIM-373 reports the
+    baseline already drifts in untouched sections, so the planner should schedule a refresh). The Blood Lotus rumours have
+    no min_realm (the encounters need Qi Refining; a sect member is at least that in practice). The title motes still rise
+    from figure_top() (the code figure's head) in sprite mode; the render looked right. Renders not re-viewed by me.
+  - Filed: nothing.

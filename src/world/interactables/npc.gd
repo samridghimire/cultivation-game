@@ -997,6 +997,7 @@ func get_options() -> Array[Dictionary]:
 func on_menu_closed() -> void:
 	_gift_mode = false
 	_child_mode = ""
+	_proposing = false
 
 
 ## " (festival: favor x2)" while a festival boosts favor in `region_id` (WU-072).

@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 7897caa5
+Last reviewed commit: d991d79b
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-29 (reviewer, 4th run): reviewed c596c260..70163b7f (SIM-365-partial, WU-840, GFX-552, SIM-373, SIM-386, SIM-385,
-  GFX-553; [PLAN]/[REVIEW] skipped). Main green, 6458 passed. No BACKLOG/CHANGELOG edits by workers; no new binary assets;
-  no SAVE_VERSION change.
-  - Checked: SIM-386's three Blood Lotus rumours are blocked by their encounters' own once-flags (each choice sets it) and
-    share the encounters' sect/region/realm gates; min_stage only applies inside min_realm, as for encounters, and is
-    validated to need one. SIM-385's two-realm gap only touches explore/roamer kinds (trial, mission, deed, bounty, rival
-    lines keep rating weaker foes) and every enemy has a realm. SIM-373's court skip only drops a past-the-bar person no
-    station fits, so the next courtable person is named instead. GFX-553: build_scene skips the code rock only when both
-    pack figure and pack foreground exist; every sprite/foreground fallback combination still paints a figure.
-  - Fixed: nothing.
-  - Notes (not filed): SIM-373 and SIM-385 did not run tools/balance.sh / quiet_stretches (hint-only; SIM-373 reports the
-    baseline already drifts in untouched sections, so the planner should schedule a refresh). The Blood Lotus rumours have
-    no min_realm (the encounters need Qi Refining; a sect member is at least that in practice). The title motes still rise
-    from figure_top() (the code figure's head) in sprite mode; the render looked right. Renders not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-30 (reviewer): reviewed 70163b7f..d0aad61a (QA-324, SIM-365, WU-844, WU-843, C-593, SIM-372, GFX-554, SIM-389,
   GFX-555, WU-847, SIM-388, WU-846; [PLAN]/[REVIEW] skipped). Main green; 6470 passed after my fix. No BACKLOG/CHANGELOG
   edits by workers; no new binary assets (GFX-554's pad glyphs and WU-843's IconHeart are files of the listed CC0 Ninja
@@ -84,4 +69,19 @@ Last reviewed commit: 7897caa5
   - Notes (not filed): WU-854/855/856 renders (walkthrough 24, tactic row) were not taken by their workers and not
     re-viewed by me; the encounter tactic row label ('... ◂▸') may be long at 720p. C-599 has no tell_ rumours (worker
     follow-up). The threat prompt and bounty rows have no tactic picker (WU-855 follow-up).
+  - Filed: nothing.
+- 2026-12-31 (reviewer): reviewed 7897caa5..d991d79b (SIM-399, C-598, GFX-562, GFX-561, SIM-404, SIM-393, WU-858;
+  [PLAN]/[REVIEW] skipped). Main green; 6533 passed after my fixes. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-561's props are
+  existing sprites.json ids); no SAVE_VERSION change (SIM-404's losses_by_foe has a from_dict default and is in the
+  every-field save test).
+  - Checked: SIM-404 records a loss only on a real defeat (not draw/escape/friendly) and keys it like wins_by_foe (every
+    enemy has an id); the guidance tactic clause skips an unknown styled foe, so the style does not leak before a fight.
+    C-598's renamed rumours keep the encounters' flags/gates (pinned by a test). GFX-561 validates scene_props ids/x and
+    documents them in _doc. SIM-393's art line only shows for a known art with days left. SIM-399 is opt-in, baseline unchanged.
+  - Fixed: WU-858's propose form submenu (_proposing) was not reset by on_menu_closed, so closing the menu with Esc/B and
+    reopening it on the same NPC opened straight into "As your wife / Back"; now reset there (test added). GFX-562: a
+    place plate whose lift would land on a person's body was left overlapping the other plate; it now hides, as the spec says.
+  - Notes (not filed): an escaped or drawn fight shows the foe's style in the fight log but does not mark it known for
+    SIM-404 (no style exists before C-601; the planner may want "fought" to include escapes). GFX-561, GFX-562 and WU-858
+    renders were not taken by their workers and not re-viewed by me; GFX-562 did not do spec item 2 (plate below its building).
   - Filed: nothing.

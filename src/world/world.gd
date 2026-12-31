@@ -1846,7 +1846,9 @@ func _separate_shown_plates(nodes: Array, view: Rect2) -> void:
 				if p.visible and p.is_person() and lifted.intersects(Interactable.person_figure_rect(p)):
 					on_body = true
 					break
-			if not on_body:
+			if on_body:
+				shown[i].crowd_hidden = true  # it cannot stay where it overlaps a plate, nor lift onto a body
+			else:
 				shown[i].screen_lift += float(dys[i])
 
 
