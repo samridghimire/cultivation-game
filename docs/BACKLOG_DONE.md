@@ -6,6 +6,14 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2026-12-30 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| C-595 | content | Dropped 2026-12-30 07:10 (planner): premise wrong. Player hp is fresh at every fight (only tournament bouts carry it), so an hp remedy does nothing. The 'costly' odds clause it relied on -> SIM-395. |
+| SIM-372 | systems | A recipe-less profession (Doctor) hears the odd-jobs line below 30 stones: Doctor d90 stones 10 -> 29, stuck weeks 12 -> 1. Past 30 stones + chore ledger -> SIM-390. |
+| C-593 | content | Premise out of date: Sun sells no herb/ore/beast material; a data test pins his village stock. His untagged shelf still sells Core-tier pills -> C-597. |
+| WU-843 | world-ui | Favour rows on the deed result card show the pack heart (dimmed for a loss). Family/clan Favor lines, render 28 -> WU-847. |
+| WU-844 | world-ui | ChoiceMenu.row_label appends (reason) to a disabled row; the log fades under the days-pass card. Planner render 01:10: shots 23 and 30 read right. |
+| SIM-365 | systems | Guidance._faster_spot for rogues (1.3x within 3 route days or 20+ days saved); the test rogue walks home and forages: longest stretch 58/32/32 -> 28/28/14. Balance check -> QA-323. |
+| QA-324 | qa | SectHall.shop_options deleted; first_fight shot titled; rumours have no season field -> SIM-391. Shot 09 opened by the planner 01:10 -> WU-846. |
+| GFX-553 | world-ui | Title: the pack cultivator stands on the grass at 2x, the pavilion gets a retaining wall. Planner render 01:10: whole figure, reads as the chibi subject; accepted. |
 | SIM-385 | systems | explore/roamer fight lines skip foes two realms below. Planner render 01:10: shot 30 still says "Easy fight: Wild Boar · 100%" (another kind) -> SIM-388 (top). |
 | SIM-386 | systems | Rumours honour optional `sect` and `min_stage`; three Blood Lotus tell_ rumours; min_stage 3 on the loose-cultivator ones. |
 | SIM-373 | systems | The sim takes the first-technique goal first; no "Court X: 0 more" when no station fits. Target (6/10 seeds <= 14 days) not met: friend lines beat the mission goal -> SIM-389. |

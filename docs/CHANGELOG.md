@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2026-12-30 [C-598] The Blood Lotus rumours now point at their real happenings and stop once you have met them.
+- 2026-12-30 [SIM-399] The first-hour sim can fight with the best tactic (--tactics), for measuring.
+- 2026-12-30 [WU-855] Pick your fight tactic on the character sheet or right on a happening's fight choice, with the odds re-rated.
+- 2026-12-30 [SIM-401] Named villagers are called she or he across family, friend, mentor, letter and rival lines.
+- 2026-12-30 [WU-856] Sect mission rows show the name on one line and what you still need in a small caption.
+- 2026-12-30 [SIM-400] Some deeds now need a profession and rank (a Doctor's house calls are coming).
+- 2026-12-30 [C-599] Three new happenings in Qingshi for a cultivator who has reached Foundation.
+- 2026-12-30 [SIM-398] Foes can fight in a style (brute, swift, armored) that one tactic counters.
+- 2026-12-30 [WU-850] A friend's portrait sits beside their name, so the menu rows use the full width.
+- 2026-12-30 [GFX-560] The ridge's Thunder-Struck Terrace is paved and the marsh boardwalk meets in one landing.
 - 2026-12-30 [SIM-397] When another fight tactic would do clearly better, the next-steps line names it with its odds.
 - 2026-12-30 [WU-854] The sect mission board lists work you can do first; fights beyond you fold into one row at the bottom.
 - 2026-12-30 [SIM-394] Named villagers are called her or his, not their, when you lend a hand or propose.

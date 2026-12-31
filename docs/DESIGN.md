@@ -89,7 +89,7 @@ Every great cultivation protagonist has something that sets them apart. Ours is 
 | Attributes (Constitution, Comprehension, Spirit, Fortune, Charisma) | ✅ (rare +1 encounters: C-082) | `data/attributes.json` |
 | Breakthroughs with risk, pills that boost odds | ✅ (risk line on the attempt, breakthrough window with pills, stones vs price and realm blurb: FOUND-002, WU-134/140/142; realm card: WU-137; lessons from failures: FOUND-003) | `Cultivation.attempt_breakthrough` |
 | Lifespan, death by old age, burning/extending lifespan | ✅ | `Cultivation`, `GameState._on_days_advanced` |
-| Alignment (Demonic … Righteous) and deeds (with cooldowns) | ✅ | `data/alignment.json`, `data/deeds.json` |
+| Alignment (Demonic … Righteous) and deeds (with cooldowns; `requires.profession` hides a deed from other professions, SIM-400) | ✅ | `data/alignment.json`, `data/deeds.json` |
 | Sects (join/leave, requirements, ranks with realm/stage gates, contribution, missions, trials/stipends/duties, monthly elder lecture) | ✅ (shop: G-008c; rank UI: G-011b; lecture at the sect hall; join card WU-602; report/welcome SECT-032/WU-604, journal Sect page WU-605, lecture card WU-606, map home WU-607, hall overview WU-608, sect goal ladder SECT-035, friends hear the news FOLK-046; first promotion not reached in year 1 by the sim (SIM-028, SECT-036 fixing), sect_joined/sect_promoted signals SECT-031) | `data/sects.json`, `Sects` |
 | Sects, first promotion (SECT-039, SECT-041, SECT-050/051) | ✅ rank 1 is won only as champion of the yearly outer contest (SECT-050, owner answer); the card counts down to it with your odds (SECT-051). Sim entry and timing next (SIM-093, C-472) | `data/sects.json`, `data/enemies.json` |
 | Sect contest and rank ladder (SECT-038/042/043/044) | ✅ yearly outer-sect contest (rounds until a loss, per-round power_mults, once a year even after rejoining, rival in the last round), rank-1 goal rows, calendar entries, contest card and hall stage | `data/sects.json`, `Sects` |
@@ -106,7 +106,7 @@ Every great cultivation protagonist has something that sets them apart. Ours is 
 | Creation Artifact: lives, anchors, respawn, recharge, functions (storage) | ✅ (artifact screen: O) | `data/artifact.json`, `CreationArtifact` |
 | Data-driven regions (6), travel, exploration encounters | ✅ (choice window: W-004d; choices that check an attribute or profession, tagged "[Comprehension 12]": CHOICE-001/002, WU-146; Dangerous lethal foes are sensed first and prompted: slip away or fight) | `data/regions.json`, `data/encounters.json`, `Exploration` |
 | Injuries (from breakthroughs and combat) | ✅ | `data/injuries.json`, `Injuries` |
-| Combat (auto-resolved) and techniques | ✅ techniques named in the log, playback with hp bars, spoils and loss advice in the report | `Combat`, `Techniques`, `data/enemies.json`, `data/techniques.json` |
+| Combat (auto-resolved) and techniques | ✅ techniques named in the log, playback with hp bars, spoils and loss advice in the report; standing tactic Press/Steady/Guard picked on the sheet or an encounter's fight row (SIM-396, WU-855); foe styles brute/swift/armored with a counter tactic (SIM-398, data only until C-601) | `Combat`, `Techniques`, `data/enemies.json`, `data/techniques.json` |
 | NPCs (named + generated), aging, monthly sim | ✅ | `data/npcs.json`, `Npcs`, `Names` |
 | Dialogue (incl. favor errands for five named NPCs, C-011) | ✅ (dialogue window) | `Dialogue`, `data/dialogue/` |
 | Mentorship: pointers from senior NPCs, friendly spars | ✅ (NPC menu) | `data/family.json` mentorship, `Mentorship` |

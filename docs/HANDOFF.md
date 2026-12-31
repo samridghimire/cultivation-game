@@ -3,6 +3,15 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2026-12-31 01:10
+- 10 landed since 19:10 (GFX-560, WU-850, SIM-398, C-599, SIM-400, WU-856, SIM-401, WU-855, SIM-399, C-598). Reviewer last
+  at 7897caa5, fixed npc.gd (profession-gated deeds). Live claims: SIM-393, GFX-561, GFX-562.
+- Planner rendered the walkthrough on 71cee8ef and all regions. Azure Peak reads as a meadow (GFX-563), the marsh's north
+  boardwalk as stacked crates (GFX-564), shot 28 has two long greyed Propose rows (WU-858), shots 24/30 text fixes (WU-860).
+- Tactics chain: C-601 (styles on ~47 foes, spec) -> SIM-403 (per-style table, --tactics default) -> SIM-402 (retune);
+  SIM-404 (style known only after fighting it) -> WU-859 (Foes page), SIM-409 (rivals get styles). C-602 -> SIM-406.
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2026-12-30 19:10
 - 9 landed since 13:10 (GFX-558, SIM-396, WU-852, WU-853, SIM-390, C-600, SIM-394, WU-854, SIM-397). Reviewer last at
   27e3c9c2, filed nothing. Live claims: SIM-393, SIM-398, GFX-560, WU-850, C-598.
@@ -11,16 +20,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   animates in the game, by design.
 - New: WU-855 top world-ui (tactic picker), SIM-400 spec (profession-gated deeds) -> C-602 house calls, WU-856, GFX-562,
   SIM-401, SIM-402 (tactic retune; SIM-396 shipped guard defense x2.0, DESIGN.md updated), QA-328.
-- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
-
-## Planner 2026-12-30 13:10
-- 8 landed since 07:10 (SIM-384, SIM-395, C-597, WU-849, QA-326, GFX-559, SIM-387, WU-851). Reviewer last at c64c5d11,
-  filed nothing. Live claims: SIM-393, SIM-394, GFX-558, WU-850, C-598.
-- Planner rendered the walkthrough on 95a8639a (opened 03, 09, 10, 12, 14, 16, 18, 24) and the marsh. Shot 14 still shows
-  all 13 swings despite WU-851 -> WU-852 (top world-ui). Shot 12 has a ghost frame the size of the breakthrough window
-  behind the encounter -> WU-853. Shot 24: five Deadly rows lead the mission board -> WU-854.
-- New planner default (DESIGN.md): fight tactics Press/Steady/Guard (SIM-396 spec in docs/specs, then SIM-397/398/399,
-  WU-855, C-601). Steady = today's numbers so nothing moves until C-601 gives foes styles.
 - Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
 
 ## Test and sim tools
