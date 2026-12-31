@@ -1201,6 +1201,16 @@ func _validate_combat() -> void:
 			load_errors.append("enemies.json tactic '%s' blurb is over 60 chars" % tid)
 		if String(t.get("log_phrase", "")).length() > 30:
 			load_errors.append("enemies.json tactic '%s' log_phrase is over 30 chars" % tid)
+		for pkey in ["strike_phrases", "ward_phrases"]:  # SIM-415
+			if not t.has(pkey):
+				continue
+			var plist: Variant = t[pkey]
+			if not (plist is Array) or (plist as Array).is_empty() or (plist as Array).size() > 3:
+				load_errors.append("enemies.json tactic '%s' %s must be an array of 1-3 strings" % [tid, pkey])
+				continue
+			for ph in plist:
+				if not (ph is String) or String(ph).is_empty() or String(ph).length() > 40:
+					load_errors.append("enemies.json tactic '%s' %s entries must be non-empty strings of <= 40 chars" % [tid, pkey])
 	for sid in combat_styles:
 		var st: Dictionary = combat_styles[sid]
 		for key in ["attack", "defense", "speed", "hp"]:
@@ -1209,6 +1219,10 @@ func _validate_combat() -> void:
 				load_errors.append("enemies.json style '%s' %s must be in [0.5, 2.0]" % [sid, key])
 		if not combat_tactics.has(String(st.get("counter", ""))):
 			load_errors.append("enemies.json style '%s' counter must be a tactic id" % sid)
+		if st.has("countered_line"):  # SIM-415
+			var cl: Variant = st["countered_line"]
+			if not (cl is String) or String(cl).is_empty() or String(cl).length() > 100:
+				load_errors.append("enemies.json style '%s' countered_line must be a non-empty string of <= 100 chars" % sid)
 	if person_foe_power_mult < 1.0 or person_foe_power_mult > 2.0:
 		load_errors.append("enemies.json person_foes power_mult must be in [1.0, 2.0]")
 	for el in person_foe_style_by_element:  # SIM-409

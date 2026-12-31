@@ -308,6 +308,14 @@ static func defeat_line(enemy: Dictionary, foe_cap: String, day: int = 0) -> Str
 	return line.replace("{foe}", foe_cap)
 
 
+## SIM-415: the tactic's flavour phrase for a fight round (index only, never the rng); "" off-rounds or when none.
+static func _tactic_phrase(tactic: Dictionary, key: String, rounds: int, glue: String) -> String:
+	var arr: Variant = tactic.get(key, [])
+	if rounds % 3 != 1 or not (arr is Array) or (arr as Array).is_empty():
+		return ""
+	return glue + String((arr as Array)[(rounds / 3) % (arr as Array).size()])
+
+
 const STRIKE_VERBS: Dictionary = {
 	"wolf|fox|dog|leopard|tiger|wildcat|alpha": ["bites you", "lunges at your throat"],
 	"boar|rhino|ram|tusker|elk|stag|goat": ["gores you", "charges you"],
@@ -347,6 +355,9 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 		lines.append("You face %s%s. (You: %d hp, %d atk. Foe: %d hp, %d atk.)" % [foe, (", " + phrase) if phrase != "" else "", player_hp, p["attack"], enemy_hp, e["attack"]])
 	if not quiet and data.combat_styles.has(String(enemy.get("style", ""))):
 		lines.append("%s fights like %s." % [foe_cap, style_phrase(String(enemy["style"]))])
+		var countered := String(data.combat_styles[String(enemy["style"])].get("countered_line", ""))  # SIM-415
+		if countered != "" and effective_tactic(c, data, enemy) == tactic_counter(String(enemy["style"]), data):
+			lines.append(countered)
 	if player_form - enemy_form >= data.combat_form_spread and data.combat_form_spread > 0.0:
 		if not quiet:
 			lines.append("Your qi flows smoothly today; %s seems off balance." % foe)
@@ -385,6 +396,7 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 			trace.append([player_hp, maxi(enemy_hp, 0)])
 	while not quiet and trace.size() < lines.size():
 		trace.append([player_hp, maxi(enemy_hp, 0)])
+	var tactic_def: Dictionary = {} if quiet else data.combat_tactics.get(effective_tactic(c, data, enemy), {})
 	var rounds := 0
 	var best_blow := {"damage": 0, "word": ""}
 	while rounds < MAX_ROUNDS and player_hp > 0 and enemy_hp > 0:
@@ -405,7 +417,7 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 				else:
 					var move := "" if player_moves.is_empty() else " with " + player_moves[(rounds - 1) % player_moves.size()]
 					if not quiet:
-						lines.append("You strike%s%s%s for %d. (%s: %d hp)" % [move, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(e["max_hp"])), hit["damage"], foe_cap, maxi(enemy_hp, 0)])
+						lines.append("You strike%s%s%s%s for %d. (%s: %d hp)" % [move, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(e["max_hp"])), _tactic_phrase(tactic_def, "strike_phrases", rounds, ", "), hit["damage"], foe_cap, maxi(enemy_hp, 0)])
 			else:
 				var absorbed := mini(shield, int(hit["damage"]))
 				shield -= absorbed
@@ -420,7 +432,9 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 					if not quiet:
 						var named := not enemy_moves.is_empty() and (rounds == 1 or bool(hit["crit"]) or rounds % 3 == 0)
 						var how: String = "attacks with " + enemy_moves[(rounds - 1) % enemy_moves.size()] if named else strike_verb(enemy, rounds)
-						lines.append("%s %s%s%s for %d. (You: %d hp)" % [foe_cap, how, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(p["max_hp"])), hit["damage"], maxi(player_hp, 0)])
+						var foe_line := "%s %s%s%s for %d. (You: %d hp)" % [foe_cap, how, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(p["max_hp"])), hit["damage"], maxi(player_hp, 0)]
+						var ward := _tactic_phrase(tactic_def, "ward_phrases", rounds, "; ")
+						lines.append(foe_line + ward if foe_line.length() + ward.length() <= 120 else foe_line)  # SIM-415: keep lines <= 120 chars
 			if not quiet:
 				trace.append([maxi(player_hp, 0), maxi(enemy_hp, 0)])
 	var victory := enemy_hp <= 0
