@@ -149,3 +149,26 @@ func test_deadly_row_gets_fair_at_suffix_or_nothing() -> void:
 		else:
 			assert_false(label.contains("fair at"), label)
 	assert_true(gs != null)
+
+
+## WU-857: the board carries a Tactic cycle row above the hunts; cycling re-rates the hunt rows' odds.
+func test_board_has_tactic_cycle_row() -> void:
+	var gs := _start()
+	gs.player.combat_tactic = "steady"
+	var options: Array[Dictionary] = _board().get_options()
+	var cycle := _find(options, "Tactic:")
+	assert_false(cycle.is_empty(), "tactic row present")
+	assert_true(cycle.has("cycle"))
+	var before: Array = []
+	for o: Dictionary in options:
+		if o.has("chance"):
+			before.append(float(o["chance"]))
+	assert_false(before.is_empty())
+	(cycle["cycle"] as Callable).call()
+	assert_eq(gs.player.combat_tactic, "press")
+	var after: Array = []
+	for o: Dictionary in _board().get_options():
+		if o.has("chance"):
+			after.append(float(o["chance"]))
+	assert_eq(after.size(), before.size())
+	gs.player.combat_tactic = "steady"

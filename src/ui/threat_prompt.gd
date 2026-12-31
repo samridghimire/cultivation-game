@@ -18,6 +18,7 @@ func menu_options() -> Array[Dictionary]:
 	var pct := roundi(Combat.win_chance(GameState.player, GameState.data, enemy) * 100.0)
 	var options: Array[Dictionary] = []
 	options.append({"label": "Slip away (1 day)", "action": GameState.face_threat.bind(false)})
+	options.append(ChoiceMenu.tactic_option(enemy))  # WU-857: above the Fight row
 	options.append({
 		"label": "Fight it (%s, %d%% to win)" % [UIStyle.fight_label(GameState.player, GameState.data, enemy, false), pct],
 		"action": GameState.face_threat.bind(true),

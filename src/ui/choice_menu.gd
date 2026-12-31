@@ -23,6 +23,7 @@ var _friend_label: Label
 var _friend_hearts: TextureRect
 var _likes_label: Label  ## WU-539
 var _teach_box: VBoxContainer  ## WU-537: the "Teaches:" lines under the friend row
+var _refocus_cycle := false  ## WU-857: after a cycle row is used the rebuilt menu keeps focus on it
 
 
 func _init() -> void:
@@ -204,6 +205,8 @@ func _rebuild() -> void:
 		_buttons.add_child(UIStyle.label("There is nothing to do here.", 16))
 	for option in options:
 		var b := UIStyle.button(row_label(option), _choose.bind(option))
+		if option.has("cycle"):
+			_make_cycle_row(b, option)
 		if option.get("icon") is Texture2D:
 			ItemIcon.apply(b, option["icon"])
 		b.disabled = option.get("disabled", false)
@@ -231,6 +234,49 @@ func _rebuild() -> void:
 	_description.visible = false  # WU-739: the info row shows only while it has text (the first focus fills it)
 	_fit_scroll.call_deferred()
 	_focus_first.call_deferred()
+
+
+## WU-857: a cycle row (option `cycle: Callable`) is not a choice: accept or left/right calls it (it changes some state,
+## e.g. the combat tactic), the menu is rebuilt from its source (so other rows re-rate) and focus stays on the row.
+func _make_cycle_row(b: Button, option: Dictionary) -> void:
+	b.name = "CycleRow"
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev.is_action_pressed("ui_left") or ev.is_action_pressed("ui_right"):
+			b.accept_event()
+			_cycle(option))
+
+
+func _cycle(option: Dictionary) -> void:
+	(option["cycle"] as Callable).call()
+	_refocus_cycle = true
+	_rebuild()
+
+
+## WU-857: the 'Tactic: Press (odds 72 in 100) ◂▸' cycle row for fights against `enemy`.
+static func tactic_option(enemy: Dictionary) -> Dictionary:
+	var c: CharacterData = GameState.player
+	var t: Dictionary = GameState.data.combat_tactics.get(c.combat_tactic, {})
+	var chance := Combat.win_chance(c, GameState.data, enemy)
+	return {
+		"label": "Tactic: %s (odds %d in 100) \u25c2\u25b8" % [String(t.get("name", c.combat_tactic)), roundi(chance * 100.0)],
+		"description": String(t.get("blurb", "")),
+		"cycle": func() -> void: GameState.set_combat_tactic(Combat.next_tactic(GameState.data, GameState.player.combat_tactic)),
+		"action": func() -> void: pass,
+	}
+
+
+## Rows that are choices (not the cycle row, nor Leave), for tests.
+func choice_rows() -> Array[Button]:
+	var out: Array[Button] = []
+	for child in _buttons.get_children():
+		if child is Button and child.name != "CycleRow" and not child.is_queued_for_deletion():
+			out.append(child)
+	return out
+
+
+func cycle_row() -> Button:
+	return _buttons.get_node_or_null("CycleRow") as Button
 
 
 ## WU-844: a greyed row names its reason inline (like dialogue choices), unless the label already ends in a parenthetical.
@@ -277,6 +323,9 @@ func _show_line(text: String, warn: bool, option: Dictionary = {}) -> void:
 func _choose(option: Dictionary) -> void:
 	if option.get("disabled", false):
 		return
+	if option.has("cycle"):
+		_cycle(option)
+		return
 	(option["action"] as Callable).call()
 	if option.get("keep_open", false) and visible and GameState.player.alive:
 		_rebuild()
@@ -285,6 +334,12 @@ func _choose(option: Dictionary) -> void:
 
 
 func _focus_first() -> void:
+	if _refocus_cycle:
+		_refocus_cycle = false
+		var row := cycle_row()
+		if row != null:
+			row.grab_focus()
+			return
 	for child in _buttons.get_children():
 		if child is Button and not child.disabled and not child.is_queued_for_deletion():
 			child.grab_focus()

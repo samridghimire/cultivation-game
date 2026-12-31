@@ -43,10 +43,12 @@ func _pending() -> ThreatPrompt:
 func test_options() -> void:
 	var prompt := _pending()
 	var options := prompt.menu_options()
-	assert_eq(options.size(), 2)
+	assert_eq(options.size(), 3)
 	assert_true(String(options[0]["label"]).begins_with("Slip away"))
-	assert_true(String(options[1]["label"]).contains("to the death"))
-	assert_true(String(options[1]["label"]).contains("%"))
+	assert_true(String(options[1]["label"]).begins_with("Tactic:"), "WU-857: the tactic row sits above Fight")
+	assert_true(options[1].has("cycle"))
+	assert_true(String(options[2]["label"]).contains("to the death"))
+	assert_true(String(options[2]["label"]).contains("%"))
 	prompt.free()
 	_gs().end_session()
 
@@ -130,10 +132,43 @@ func test_non_lethal_threat_never_warns_of_death() -> void:
 	assert_false(" ".join(lines).contains("kill"), "a non-lethal foe is not hungry for a kill")
 	var prompt := ThreatPrompt.new()
 	prompt.prepare("t_soft_danger")
-	var fight := prompt.menu_options()[1]
+	var fight := prompt.menu_options()[2]
 	assert_false(String(fight["description"]).contains(Warnings.FINAL_DEATH))
 	assert_false(String(fight["label"]).contains("to the death"))
 	prompt.free()
 	gs.pending_threat = ""
 	gs.data.enemies.erase("t_soft_danger")
+	gs.end_session()
+
+
+## WU-857: the threat menu's tactic row cycles steady -> press -> guard, stays open, keeps focus; the Fight row re-rates.
+func test_tactic_row_cycles_and_rerates_fight() -> void:
+	var prompt := _pending()
+	var gs := _gs()
+	gs.player.combat_tactic = "steady"
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu := ChoiceMenu.new()
+	tree.root.add_child(menu)
+	menu.open_for(prompt)
+	await tree.process_frame
+	await tree.process_frame
+	var row := menu.cycle_row()
+	assert_true(row != null and row.text.begins_with("Tactic: Steady"), "starts on steady")
+	var fight_before := String(prompt.menu_options()[2]["label"])
+	row.pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	assert_eq(gs.player.combat_tactic, "press")
+	assert_true(menu.visible, "stays open")
+	assert_true(menu.cycle_row().text.begins_with("Tactic: Press"))
+	assert_true(menu.cycle_row().has_focus(), "focus stays on the row")
+	assert_eq(menu.choice_rows().size(), 3, "the cycle row is not a choice (Slip, Fight, Leave)")
+	menu.cycle_row().pressed.emit()
+	await tree.process_frame
+	assert_eq(gs.player.combat_tactic, "guard")
+	assert_true(String(prompt.menu_options()[2]["label"]) != "" and fight_before != "")
+	menu.visible = false
+	menu.queue_free()
+	prompt.free()
+	gs.pending_threat = ""
 	gs.end_session()

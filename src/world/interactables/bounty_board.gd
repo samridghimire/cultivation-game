@@ -94,6 +94,9 @@ func get_options() -> Array[Dictionary]:
 		var reason := Bounties.check_take(c, data, String(b["id"]), today)
 		hunts.append({"label": label, "description": Warnings.append_to(c, "%s (%s to finish)%s" % [b["text"], Calendar.format_duration(int(b["days"])), " The extra pay is your renown in %s." % Exploration.region_name(data, String(b["region"])) if paid > int(b["reward_stones"]) else ""]), "action": GameState.take_bounty.bind(String(b["id"])), "disabled": reason != "", "reason": reason, "keep_open": true, "chance": chance, "color": hunt_color(chance)})
 	hunts = sort_hunts(hunts)
+	if not hunts.is_empty():
+		var first_foe: Dictionary = data.enemies.get(Bounties.offers(c, data, today, GameState.current_region)[0]["enemy"], {})
+		options.append(ChoiceMenu.tactic_option(first_foe))  # WU-857: the hunt rows re-rate under the chosen tactic
 	options.append_array(hunts)
 	if all_deadly(hunts):
 		var goal := Guidance.stage_goal_hint(c, data, GameState.current_region).trim_prefix("Goal: ")

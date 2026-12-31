@@ -61,7 +61,7 @@ func test_threat_prompt_warns() -> void:
 		c.artifact_lives = lives
 		var prompt := ThreatPrompt.new()
 		prompt.prepare("mist_wolf")
-		var fight := prompt.menu_options()[1]
+		var fight := prompt.menu_options()[2]
 		assert_eq(String(fight["description"]).contains(Warnings.FINAL_DEATH), lives == 0)
 		prompt.free()
 		gs.end_session()
