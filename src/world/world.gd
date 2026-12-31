@@ -1837,7 +1837,7 @@ func _separate_shown_plates(nodes: Array, view: Rect2) -> void:
 	for n: Interactable in shown:
 		rects.append(n.drawn_label_rect(view))
 		prio.append(1 if n.is_person() else 0)
-		pinned.append(n == nearest or n is TravelPoint or n.goal_target or n.is_person())  # people were laid out by _declutter_npc_plates: only places move
+		pinned.append(n == nearest or n is TravelPoint or n.goal_target)  # GFX-570: people outrank places but two people's plates never overlap either (the later lifts, else hides)
 	var res := LabelFade.separate_plates(rects, prio, pinned)
 	var dys: Array = res["dy"]
 	var hid: Array = res["hidden"]
@@ -1848,7 +1848,7 @@ func _separate_shown_plates(nodes: Array, view: Rect2) -> void:
 			var lifted := Rect2(rects[i].position + Vector2(0.0, float(dys[i])), rects[i].size)
 			var on_body := false
 			for p: Interactable in nodes:  # a lift must never put a place plate over a person's body
-				if p.visible and p.is_person() and lifted.intersects(Interactable.person_figure_rect(p)):
+				if p != shown[i] and p.visible and p.is_person() and lifted.intersects(Interactable.person_figure_rect(p)):
 					on_body = true
 					break
 			if on_body:

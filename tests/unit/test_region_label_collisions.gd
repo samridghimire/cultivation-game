@@ -160,3 +160,35 @@ func test_drill_sect_for_a_hall_without_a_sect_key() -> void:
 	rival.home_region = twin.home_region
 	var two := {"a": twin, "b": rival}
 	assert_eq(SectCourt.drill_sect_id(hall, twin.home_region, two), "", "two sects claim one region")
+
+
+## GFX-570: two people who end up side by side after a time skip or respawn never wear overlapping plates.
+func test_people_plates_never_overlap_after_they_move_together() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var gs := tree.root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Wanderer", gs.data, seeded_rng(3)))
+	gs.current_region = "qingshi_village"
+	var world: Node = load("res://src/world/world.tscn").instantiate()
+	tree.root.add_child(world)
+	for i in 4:
+		await tree.process_frame
+	var folk: Array[Interactable] = []
+	for node in world.get_children():
+		if node is Interactable and (node as Interactable).is_person() and (node as Interactable).get("npc_id") != null:
+			folk.append(node as Interactable)
+	assert_true(folk.size() >= 3, "Qingshi has people")
+	var base := folk[0].position
+	for k in 3:  # three people stand within a few px of each other
+		folk[k].position = base + Vector2(8.0 * k, 0.0)
+		folk[k].set("home", folk[k].position)
+	world.call("_spread_on_screen")
+	var view: Rect2 = world.get_canvas_transform().affine_inverse() * world.get_viewport_rect()
+	var rects: Array[Rect2] = []
+	for n: Interactable in folk:
+		if n.visible and n.label_drawn() and not n.label_covered and view.intersects(n.drawn_label_rect(view)):
+			rects.append(n.drawn_label_rect(view))
+	for i in rects.size():
+		for j in range(i + 1, rects.size()):
+			assert_false(rects[i].intersects(rects[j]), "person plates %d and %d overlap" % [i, j])
+	world.queue_free()
+	gs.end_session()
