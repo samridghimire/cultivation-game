@@ -4359,3 +4359,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     did before (worker follow-up). "Apothecary Hu" shares the surname with Widow Hu and Porters' Foreman Hu in Qingshi
     (cosmetic). WU-845's main_menu shot shows a grey strip at the bottom (worker follow-up). Renders not re-viewed by me.
   - Filed: nothing.
+- 2026-12-30 (reviewer, 3rd run): reviewed c64c5d11..27e3c9c2 (GFX-559, SIM-387, WU-851 were in the last [PLAN]; new:
+  GFX-558, SIM-396, WU-852, WU-853, SIM-390, C-600; [PLAN]/[REVIEW] skipped). Main green, 6504 passed. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets; no SAVE_VERSION change (combat_tactic loads as steady by default).
+  - Checked: SIM-396's tactic multiplies Combat.stats last, so rating_key (built from stats) splits the win-chance cache
+    by tactic with no new key part; steady is validated at 1.0, so default fights and the baseline do not move;
+    win_chance_with restores the tactic. WU-851/852's short plan always keeps the opening and last three lines, so
+    every collapsed run ends in a kept line that carries its summary; "Full log" resets _short. GFX-558's chip glyph is
+    rebuilt on every _refresh_key_hints (target change, device switch). GFX-559 keeps far-hidden plates in the
+    declutter layout; exits always show. C-600's rename leaves no "Apothecary Hu" in data/src/tests; Cui is a
+    names.json surname. WU-853 is a harness + test change only.
+  - Notes (not filed): SIM-387's rogue_bounty_hint runs win_chance per posting until one rates (cached). SIM-390/SIM-387 changed card lines without a
+    balance --check (their Follow-ups; the planner should schedule one). best_tactic has no caller yet (WU-855).
+    Renders (GFX-558/559 shots, WU-851/852/853 walkthrough 12-14) not re-viewed by me.
+  - Fixed: nothing. Filed: nothing.
