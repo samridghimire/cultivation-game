@@ -185,7 +185,7 @@ static func tactic_counter(style: String, data: GameData) -> String:
 
 ## SIM-404: true once the player has fought `enemy_id` (won or lost), so its style is no secret.
 static func style_known(c: CharacterData, enemy_id: String) -> bool:
-	return c.wins_by_foe.has(enemy_id) or c.losses_by_foe.has(enemy_id)
+	return c.wins_by_foe.has(enemy_id) or c.losses_by_foe.has(enemy_id) or c.fought_foes.has(enemy_id)
 
 
 ## SIM-404: "" for a plain foe; "fights like a brute: Guard counters it" once the foe is known;

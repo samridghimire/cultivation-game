@@ -91,7 +91,7 @@ static func npc_enemy(npc: CharacterData, data: GameData, player: CharacterData 
 	if player != null and player.realm_index == npc.realm_index and data.person_foe_stage_floor != 0:
 		var peak := maxi(0, data.realms[npc.realm_index].stage_names.size() - 1)
 		stage = maxi(stage, mini(player.stage + data.person_foe_stage_floor, peak))
-	return {
+	var foe := {
 		"person": true,
 		"id": npc.id,
 		"name": npc.name,
@@ -102,6 +102,23 @@ static func npc_enemy(npc: CharacterData, data: GameData, player: CharacterData 
 		"techniques": npc.techniques.keys(),
 		"rewards": {},
 	}
+	var style := person_style(npc, data)
+	if style != "":
+		foe["style"] = style
+	return foe
+
+
+## SIM-409: the fighting style from an NPC's strongest root ("" when rootless or unmapped).
+## Ties go to the first of metal, wood, water, fire, earth.
+static func person_style(npc: CharacterData, data: GameData) -> String:
+	var best := ""
+	var best_val := 0
+	for el in ["metal", "wood", "water", "fire", "earth"]:
+		var v := int(npc.spiritual_roots.get(el, 0))
+		if v > best_val:
+			best_val = v
+			best = el
+	return String(data.person_foe_style_by_element.get(best, "")) if best != "" else ""
 
 
 ## Applies `act_id` after its fight (if any) ended with `won`. Changes `c`

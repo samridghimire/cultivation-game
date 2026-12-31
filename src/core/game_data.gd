@@ -108,6 +108,7 @@ var combat_tactics: Dictionary = {"steady": {"name": "Steady", "attack": 1.0, "d
 var combat_styles: Dictionary = {}
 ## NPCFOE-001 (enemies.json person_foes): generated/named people fight stronger.
 var person_foe_power_mult := 1.0
+var person_foe_style_by_element: Dictionary = {}  # SIM-409
 var person_foe_stage_floor := 0
 ## Fraction of spirit stones lost when beaten by a non-lethal enemy.
 var defeat_stone_loss := 0.2
@@ -417,6 +418,7 @@ func _load(dir: String) -> void:
 	var person_foes: Dictionary = foes.get("person_foes", {})
 	person_foe_power_mult = float(person_foes.get("power_mult", 1.0))
 	person_foe_stage_floor = int(person_foes.get("stage_floor", 0))
+	person_foe_style_by_element = person_foes.get("style_by_element", {})
 	defeat_stone_loss = float(foes.get("defeat_stone_loss", defeat_stone_loss))
 	for enemy in foes.get("enemies", []):
 		enemies[enemy["id"]] = enemy
@@ -1201,6 +1203,11 @@ func _validate_combat() -> void:
 			load_errors.append("enemies.json style '%s' counter must be a tactic id" % sid)
 	if person_foe_power_mult < 1.0 or person_foe_power_mult > 2.0:
 		load_errors.append("enemies.json person_foes power_mult must be in [1.0, 2.0]")
+	for el in person_foe_style_by_element:  # SIM-409
+		if not root_elements.any(func(e): return e["id"] == String(el)):
+			load_errors.append("enemies.json person_foes style_by_element key '%s' is not a root element" % el)
+		if not combat_styles.has(String(person_foe_style_by_element[el])):
+			load_errors.append("enemies.json person_foes style_by_element '%s' is not a style id" % el)
 	if person_foe_stage_floor < -3 or person_foe_stage_floor > 0:
 		load_errors.append("enemies.json person_foes stage_floor must be in [-3, 0]")
 	for entry in enemy_realm_training:

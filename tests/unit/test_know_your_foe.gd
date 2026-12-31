@@ -50,3 +50,51 @@ func test_card_clause_hidden_until_style_known() -> void:
 	Guidance._add_tactic_clause(entries2, c, data())
 	data().enemies.erase("t_brute")
 	assert_true(entries2[0].has("tactic"), "clause after one loss: %s" % [entries2[0]])
+
+
+func _rooted_npc(roots: Dictionary) -> CharacterData:
+	var n := new_character()
+	n.id = "t_rooted"
+	n.name = "Rooted"
+	n.spiritual_roots = roots
+	return n
+
+
+func test_person_foe_style_from_strongest_root() -> void:
+	var d := data()
+	assert_eq(String(Karma.npc_enemy(_rooted_npc({"fire": 60, "water": 20}), d).get("style", "")), "brute")
+	assert_eq(String(Karma.npc_enemy(_rooted_npc({"earth": 50}), d).get("style", "")), "armored")
+	assert_eq(String(Karma.npc_enemy(_rooted_npc({"water": 50, "wood": 50}), d).get("style", "")), "swift", "tie: wood before water, both swift")
+	assert_eq(String(Karma.npc_enemy(_rooted_npc({"metal": 40, "fire": 40}), d).get("style", "")), "brute")
+	var plain := Karma.npc_enemy(_rooted_npc({}), d)
+	assert_false(plain.has("style"))
+
+
+func test_style_by_element_validation() -> void:
+	var d := data()
+	var saved: Dictionary = d.person_foe_style_by_element
+	var errs := d.load_errors.size()
+	d.person_foe_style_by_element = {"fire": "nimble"}
+	d._validate()
+	assert_true(d.load_errors.size() > errs)
+	d.load_errors.resize(errs)
+	d.person_foe_style_by_element = saved
+
+
+func test_draw_marks_style_known_but_spar_does_not() -> void:
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var c := CharacterFactory.create("Integration", gs.data, seeded_rng(4242))
+	c.spiritual_roots = {"fire": 80}
+	gs.start_session(c)
+	var foe := {"id": "t_wall", "name": "Wall", "realm": "mortal", "stage": 0, "hp": 900000, "attack": -100, "defense": 900000, "style": "armored", "techniques": [], "rewards": {}}
+	assert_false(Combat.style_known(c, "t_wall"))
+	var spar := foe.duplicate()
+	spar["spar"] = true
+	gs.fight_enemy(spar)
+	assert_false(Combat.style_known(c, "t_wall"), "a spar teaches nothing")
+	gs.fight_enemy(foe)
+	assert_true(Combat.style_known(c, "t_wall"), "a draw or escape marks the style known")
+	assert_true(Combat.style_clause(c, gs.data, foe).contains("Press counters"))
+	assert_false(c.losses_by_foe.has("t_wall"), "a draw is not a loss")
+	assert_eq(CharacterData.from_dict(c.to_dict()).fought_foes, c.fought_foes)
+	gs.end_session()
