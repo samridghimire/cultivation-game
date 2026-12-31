@@ -67,6 +67,7 @@ func test_stat_copies_keep_the_old_win_chances() -> void:
 		var d: GameData = m[2]
 		for i in (OLD_FOES[sect_id] as Array).size():
 			var old := Sects.trial_opponent(d, String(OLD_FOES[sect_id][i]), float(Sects.contest_round(c, d, i)["power_mult"]))
+			old.erase("style")  # C-601: the copies are plain stat blocks; the styled originals are not what they copy
 			var now := Sects.contest_opponent(c, d, i, 0)
 			assert_eq(Combat.win_chance(c, d, now, 200), Combat.win_chance(c, d, old, 200), "%s round %d" % [sect_id, i + 1])
 		(m[0] as Node).end_session()

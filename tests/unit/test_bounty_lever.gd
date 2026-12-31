@@ -91,6 +91,7 @@ func _art_gear_fixture() -> GameData:
 	var foe: Dictionary = d.enemies["iron_back_boar"].duplicate(true)
 	foe["hp"] = -34.0
 	foe["attack"] = -12.0
+	foe.erase("style")  # C-601: the pinned odds are for the plain foe
 	d.enemies["iron_back_boar"] = foe
 	return d
 
