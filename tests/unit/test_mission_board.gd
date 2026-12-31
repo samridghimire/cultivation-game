@@ -793,6 +793,9 @@ func test_deadly_missions_fold_and_greyed_rows_give_reasons() -> void:
 		var title := herb_row.find_child("NameCol", true, false) as Label
 		assert_eq(title.autowrap_mode, TextServer.AUTOWRAP_OFF, "WU-856: the title never wraps")
 		assert_false(title.text.contains("\n"))
+		var outer := title.get_parent().get_parent() as VBoxContainer
+		assert_eq(outer.anchor_bottom, 1.0, "WU-860: the row's content fills it so a one-line title centres")
+		assert_eq(outer.alignment, BoxContainer.ALIGNMENT_CENTER)
 		var cap := herb_row.find_child("CaptionCol", true, false) as Label
 		assert_true(cap != null and cap.text.contains("need"), "the caption names the need")
 	row_board.free()

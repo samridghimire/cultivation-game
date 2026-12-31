@@ -42,6 +42,16 @@ func test_title_and_line_cap() -> void:
 	card.free()
 
 
+func test_bullet_rows_hang_indent() -> void:  # WU-860: wrapped text stays in its own label beside the bullet
+	var card := DigestCard.new()
+	card.show_digest(DIGEST)
+	var row := card._lines.get_child(0) as HBoxContainer
+	assert_eq(row.get_child_count(), 2, "bullet + text label")
+	var text := row.get_child(1) as Label
+	assert_true(text.autowrap_mode != TextServer.AUTOWRAP_OFF, "the text label wraps")
+	card.free()
+
+
 func test_closes_on_input() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var card := DigestCard.new()

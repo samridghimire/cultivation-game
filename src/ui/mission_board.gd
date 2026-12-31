@@ -689,7 +689,11 @@ func _columnise(row: Button, parts: Dictionary, available: bool) -> void:
 	row.custom_minimum_size.y = 34
 	var caption_text := String(parts.get("caption", ""))
 	var outer := VBoxContainer.new()  # WU-856: line 1 = name + odds + pay, line 2 = a small dim caption
-	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	outer.set_anchors_preset(Control.PRESET_FULL_RECT)  # WU-860: fill the row so ALIGNMENT_CENTER centres a one-line row
+	outer.offset_left = 8
+	outer.offset_right = -8
+	outer.offset_top = 0
+	outer.offset_bottom = 0
 	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	outer.alignment = BoxContainer.ALIGNMENT_CENTER
 	outer.add_theme_constant_override("separation", 0)
