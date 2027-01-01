@@ -1472,6 +1472,17 @@ static func contest_round(c: CharacterData, data: GameData, index: int) -> Dicti
 		"power_mult": float(mults[index]) if index < mults.size() else 1.0}
 
 
+## SIM-430: the foe of the run's next round (run["index"]) joins `c.watched_foes`, so its style counts as seen.
+## Returns the id added ("" on no next round, no id, or already watched).
+static func watch_next_foe(c: CharacterData, data: GameData, run: Dictionary, total_days: int) -> String:
+	var foe := contest_opponent(c, data, int(run.get("index", 0)), total_days)
+	var id := String(foe.get("id", ""))
+	if id == "" or c.watched_foes.has(id):
+		return ""
+	c.watched_foes.append(id)
+	return id
+
+
 ## SECT-063: round `index` of `c`'s contest as a named fellow disciple: `trial_opponent` plus a seeded personal "name"
 ## (same sect, year and round give the same person; no reserved or NPC name, none repeated within the year), the enemy's
 ## display name as "style" and "proper_name". A beast entrant keeps its data name. {} when there is no such round.

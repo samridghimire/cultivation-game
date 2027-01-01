@@ -4139,8 +4139,22 @@ func fight_contest_bout() -> Dictionary:
 	contest_run["index"] = index + 1
 	if next_def.is_empty():
 		_finish_sect_contest()
+	else:
+		_watch_next_contest_foe()
 	_contest_busy = false
 	return info
+
+
+## SIM-430: after a won bout you watch the next foe fight from the stands; its style counts as seen.
+func _watch_next_contest_foe() -> void:
+	var id := Sects.watch_next_foe(player, data, contest_run, GameClock.total_days)
+	if id == "":
+		return
+	var foe := Sects.contest_opponent(player, data, int(contest_run["index"]), GameClock.total_days)
+	if String(foe.get("style", "")) == "" or String(data.enemies.get(id, {}).get("style", "")) == "":
+		return
+	var line := "From the stands you watched %s fight: %s." % [Sects.contest_foe_short(foe), Combat.style_clause(player, data, data.enemies[id])]
+	EventBus.post(line.substr(0, 120), "info")
 
 
 ## WU-874: the foe of the bout that comes next in the run under way ({} with no run or no round left).

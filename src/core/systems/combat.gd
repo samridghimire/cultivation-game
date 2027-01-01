@@ -205,9 +205,9 @@ static func tactic_counter(style: String, data: GameData) -> String:
 	return String(data.combat_styles.get(style, {}).get("counter", ""))
 
 
-## SIM-404: true once the player has fought `enemy_id` (won or lost), so its style is no secret.
+## SIM-404: true once the player has fought (won or lost) or watched (SIM-430) `enemy_id`, so its style is no secret.
 static func style_known(c: CharacterData, enemy_id: String) -> bool:
-	return c.wins_by_foe.has(enemy_id) or c.losses_by_foe.has(enemy_id) or c.fought_foes.has(enemy_id)
+	return c.wins_by_foe.has(enemy_id) or c.losses_by_foe.has(enemy_id) or c.fought_foes.has(enemy_id) or c.watched_foes.has(enemy_id)
 
 
 ## SIM-412: a foe's style counts as seen once you fought it or the unsealed Appraising Eye reads it.

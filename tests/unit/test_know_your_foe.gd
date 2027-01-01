@@ -169,3 +169,16 @@ func test_eye_reads_style_when_unsealed() -> void:  # SIM-412
 	assert_eq(Combat.effective_tactic(c, data(), foe), "guard")
 	c.wins_by_foe["t_brute"] = 1
 	assert_eq(Combat.style_clause(c, data(), foe), "fights like a brute: Guard counters it")
+
+
+func test_watched_foe_counts_as_known() -> void:  # SIM-430
+	var c := _qr3()
+	assert_false(Combat.style_known(c, "t_brute"))
+	c.watched_foes.append("t_brute")
+	assert_true(Combat.style_known(c, "t_brute"))
+	assert_eq(Combat.style_clause(c, data(), _styled()), "fights like a brute: Guard counters it")
+	var back := CharacterData.from_dict(c.to_dict())
+	assert_eq(back.watched_foes, c.watched_foes)
+	var d := c.to_dict()
+	d.erase("watched_foes")
+	assert_eq(CharacterData.from_dict(d).watched_foes.size(), 0)
