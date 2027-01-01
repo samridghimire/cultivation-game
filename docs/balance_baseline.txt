@@ -135,8 +135,8 @@ Curious player, 10 seeds, 36 months
      6      2    5.0    1     151  Qi Refining, 6th Layer
      6      3    5.2    3     205  Qi Refining, 8th Layer
      6      4    5.0    0     390  Qi Refining, 9th Layer
-     6      5    5.2    1     285  Foundation Establishment, Early
-     6      6    4.8    1     444  Foundation Establishment, Early
+     6      5    5.2    2     367  Foundation Establishment, Early
+     6      6    4.5    0     528  Foundation Establishment, Early
      7      1    5.3    8     186  Qi Refining, 4th Layer
      7      2    5.0    1     231  Qi Refining, 7th Layer
      7      3    5.5    4     171  Qi Refining, 9th Layer
@@ -166,8 +166,8 @@ Medians per 6-month block: distinct kinds / seeds with a new feature / stones
   months  7-12: 6.0 kinds, 8 of 10 seeds new feature, 231 stones
   months 13-18: 5.3 kinds, 7 of 10 seeds new feature, 177 stones
   months 19-24: 5.0 kinds, 2 of 10 seeds new feature, 319 stones [nothing new]
-  months 25-30: 5.2 kinds, 2 of 10 seeds new feature, 285 stones [nothing new]
-  months 31-36: 4.8 kinds, 2 of 10 seeds new feature, 366 stones [nothing new]
+  months 25-30: 5.2 kinds, 2 of 10 seeds new feature, 367 stones [nothing new]
+  months 31-36: 4.8 kinds, 1 of 10 seeds new feature, 366 stones [nothing new]
 Seeds whose life ended before month 36: none
 Guard (QA-054): at most 1 of 10 seeds may end early: ok
 First month each feature was used (median over seeds that used it):
@@ -306,19 +306,21 @@ Per foe (QA-091): fights, wins, real win %, mean rated %, deaths, started by mis
   Elder Mo                   108 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/108
   mountain_bandit             75 fights  75 wins  real 100%  rated 100%  deaths  0  75/0/0/0
   den_wolf                    69 fights  67 wins  real  97%  rated  98%  deaths  0  69/0/0/0
-  wild_boar                   51 fights  51 wins  real 100%  rated  99%  deaths  0  0/0/0/51
   crag_goat                   51 fights  51 wins  real 100%  rated 100%  deaths  0  51/0/0/0
+  wild_boar                   51 fights  51 wins  real 100%  rated  99%  deaths  0  0/0/0/51
   drunk_bully_disciple        50 fights  50 wins  real 100%  rated  97%  deaths  0  0/0/21/29
   blood_lotus_raider          28 fights  27 wins  real  96%  rated  94%  deaths  0  28/0/0/0
   village_boxer               20 fights  18 wins  real  90%  rated  94%  deaths  0  0/0/0/20
   Xiong Lanruo                17 fights   0 wins  real   0%  rated   1%  deaths  0  0/0/0/17
   Ning Yifeng                 12 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/1/11
   sect_senior_tester           9 fights   9 wins  real 100%  rated  99%  deaths  0  0/0/0/9
+  moon_ridge_elk               8 fights   6 wins  real  75%  rated  53%  deaths  0  7/0/0/1
   salt_road_captain            2 fights   2 wins  real 100%  rated 100%  deaths  0  0/0/2/0
   mist_fox                     2 fights   2 wins  real 100%  rated 100%  deaths  0  0/0/0/2
   black_ferry_ringleader       1 fights   1 wins  real 100%  rated  99%  deaths  0  0/0/1/0
   Wenren Yuan                  1 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/1
   Murong Jue                   1 fights   0 wins  real   0%  rated   2%  deaths  0  0/0/0/1
+  blood_lotus_vanguard         1 fights   1 wins  real 100%  rated  52%  deaths  0  1/0/0/0
 Artifact lives (QA-091): seed, recharges bought, lives at the end
   seed  1 bought 2 lives at end 2
   seed  2 bought 2 lives at end 3
@@ -438,8 +440,8 @@ Curious player, 10 seeds, 36 months
      6      2    5.0    1     151  Qi Refining, 6th Layer
      6      3    5.2    3     205  Qi Refining, 8th Layer
      6      4    5.0    0     390  Qi Refining, 9th Layer
-     6      5    5.2    1     285  Foundation Establishment, Early
-     6      6    4.8    1     444  Foundation Establishment, Early
+     6      5    5.2    2     367  Foundation Establishment, Early
+     6      6    4.5    0     528  Foundation Establishment, Early
      7      1    5.3    8     186  Qi Refining, 4th Layer
      7      2    5.0    1     231  Qi Refining, 7th Layer
      7      3    5.5    4     171  Qi Refining, 9th Layer
@@ -469,8 +471,8 @@ Medians per 6-month block: distinct kinds / seeds with a new feature / stones
   months  7-12: 6.0 kinds, 8 of 10 seeds new feature, 231 stones
   months 13-18: 5.3 kinds, 7 of 10 seeds new feature, 177 stones
   months 19-24: 5.0 kinds, 2 of 10 seeds new feature, 268 stones [nothing new]
-  months 25-30: 5.2 kinds, 2 of 10 seeds new feature, 285 stones [nothing new]
-  months 31-36: 4.8 kinds, 2 of 10 seeds new feature, 366 stones [nothing new]
+  months 25-30: 5.2 kinds, 2 of 10 seeds new feature, 367 stones [nothing new]
+  months 31-36: 4.8 kinds, 1 of 10 seeds new feature, 366 stones [nothing new]
 Seeds whose life ended before month 36: none
 Guard (QA-054): at most 1 of 10 seeds may end early: ok
 First month each feature was used (median over seeds that used it):
@@ -609,19 +611,21 @@ Per foe (QA-091): fights, wins, real win %, mean rated %, deaths, started by mis
   Elder Mo                   109 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/109
   mountain_bandit             75 fights  75 wins  real 100%  rated 100%  deaths  0  75/0/0/0
   den_wolf                    69 fights  67 wins  real  97%  rated  98%  deaths  0  69/0/0/0
-  wild_boar                   51 fights  51 wins  real 100%  rated  99%  deaths  0  0/0/0/51
   crag_goat                   51 fights  51 wins  real 100%  rated 100%  deaths  0  51/0/0/0
+  wild_boar                   51 fights  51 wins  real 100%  rated  99%  deaths  0  0/0/0/51
   drunk_bully_disciple        49 fights  49 wins  real 100%  rated  97%  deaths  0  0/0/21/28
   blood_lotus_raider          30 fights  29 wins  real  96%  rated  95%  deaths  0  30/0/0/0
   village_boxer               20 fights  18 wins  real  90%  rated  94%  deaths  0  0/0/0/20
   Xiong Lanruo                17 fights   0 wins  real   0%  rated   1%  deaths  0  0/0/0/17
   Ning Yifeng                 12 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/1/11
   sect_senior_tester           9 fights   9 wins  real 100%  rated  99%  deaths  0  0/0/0/9
+  moon_ridge_elk               8 fights   6 wins  real  75%  rated  53%  deaths  0  7/0/0/1
   salt_road_captain            2 fights   2 wins  real 100%  rated 100%  deaths  0  0/0/2/0
   mist_fox                     2 fights   2 wins  real 100%  rated 100%  deaths  0  0/0/0/2
   black_ferry_ringleader       1 fights   1 wins  real 100%  rated  99%  deaths  0  0/0/1/0
   Wenren Yuan                  1 fights   0 wins  real   0%  rated   0%  deaths  0  0/0/0/1
   Murong Jue                   1 fights   0 wins  real   0%  rated   2%  deaths  0  0/0/0/1
+  blood_lotus_vanguard         1 fights   1 wins  real 100%  rated  52%  deaths  0  1/0/0/0
 Artifact lives (QA-091): seed, recharges bought, lives at the end
   seed  1 bought 2 lives at end 2
   seed  2 bought 2 lives at end 3
@@ -707,8 +711,8 @@ Pacing (QA-156): QR9 median day 1500 (10 seeds), Foundation median day 1500 (10 
 
 Early inheritances, curious player, 10 seeds, 36 months
 Per inheritance (10 seeds): seeds that could pass every non-fight trial, median month, median rated odds of the final fight then (claiming retries the non-lethal fight until won, so the odds only decide the month the policy tries), seeds that claimed it, seeds lost to the deadline
-  fist_saint_grave       misty_forest             deadline y15 passable  5/10  month 1  odds 0%  claimed 5 (median month 10)  lost 0
-      never passable; blocking trial at the end: { "Stone of Endurance": 5 }
+  fist_saint_grave       misty_forest             deadline y15 passable  6/10  month 1  odds 0%  claimed 6 (median month 10)  lost 0
+      never passable; blocking trial at the end: { "Stone of Endurance": 4 }
   village_founder_well   qingshi_village          deadline y12 passable 10/10  month 1  odds 0%  claimed 10 (median month 8)  lost 0
   reed_hermit_hut        withered_bone_marsh      deadline y10 passable  4/10  month 18  odds 100%  claimed 4 (median month 18)  lost 0
       never passable; blocking trial at the end: { "Silence of the Reeds": 6 }
@@ -882,8 +886,8 @@ Rival story, curious policy, 10 seeds, 36 months (cells: player/rival realm+stag
   seed  5  met day 49  surpassed day never  news 2  rival encounters 13  qi6/qi6 qi8/fo0 fo0/fo0 fo0/fo0 fo0/fo0 fo0/fo0
            attitude  p p p f f f
            bouts won 0, lost 0, first win month -
-  seed  6  met day 50  surpassed day never  news 2  rival encounters 19  qi2/qi5 qi5/qi8 qi7/fo0 qi8/fo0 fo0/fo0 fo0/fo0
-           attitude  p p p p p f
+  seed  6  met day 50  surpassed day never  news 2  rival encounters 20  qi2/qi5 qi5/qi8 qi7/fo0 qi8/fo0 fo0/fo0 fo0/fo0
+           attitude  p p p p f f
            bouts won 0, lost 0, first win month -
   seed  7  met day 50  surpassed day never  news 2  rival encounters 14  qi3/qi6 qi6/fo0 qi8/fo0 fo0/fo0 fo0/fo0 fo0/fo0
            attitude  p f f f f f
@@ -896,8 +900,8 @@ Rival story, curious policy, 10 seeds, 36 months (cells: player/rival realm+stag
            bouts won 0, lost 0, first win month -
   seed 10  met day 50  surpassed day never  news 2  rival encounters 14  qi3/qi5 qi5/qi8 qi7/qi8 qi8/fo0 fo0/fo0 fo0/fo0
            attitude  p p p p f f
-  summary: met 10/10 (median day 50), surpassed 0/10 (median day -, under a year 0), news lines 20, rival encounters 152
-  attitude at checkpoints (60 with a living rival): proud 30 (50%), friendly 30 (50%), bitter 0 (0%)
+  summary: met 10/10 (median day 50), surpassed 0/10 (median day -, under a year 0), news lines 20, rival encounters 153
+  attitude at checkpoints (60 with a living rival): proud 29 (48%), friendly 31 (52%), bitter 0 (0%)
   rival_shares_insight: met 12 (friendly 12)
   rival_spoils_gathering: met 0 (never)
   rival_public_challenge: met 10 (proud 10)
@@ -937,16 +941,16 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Qi Refini azure_cloud_raider     mission answer_blood_lotus_c forced                   entry  93%  peak 100%  talisman 100%  bare   0%  veteran on appearance  99%  OK
   Qi Refini azure_crane            bounty azure_crane_bounty    evadable                 entry  59%  peak  88%  talisman  93%  bare   0%  veteran on appearance  82%  OK
   Qi Refini azure_crane            encounter mountain_azure_cra evadable                 entry  59%  peak  88%  talisman  93%  bare   0%  veteran on appearance  82%  OK
-  Qi Refini azure_outer_novice     contest azure_cloud_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare  24%  veteran on appearance 100%  TRIVIAL
-  Qi Refini azure_outer_senior     contest azure_cloud_sect rou evadable                 entry  80%  peak 100%  talisman 100%  bare   0%  veteran on appearance  93%  OK
-  Qi Refini azure_outer_swordsman  contest azure_cloud_sect rou evadable                 entry  97%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Qi Refini azure_outer_novice     contest azure_cloud_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare  13%  veteran on appearance 100%  TRIVIAL
+  Qi Refini azure_outer_senior     contest azure_cloud_sect rou evadable                 entry  81%  peak 100%  talisman 100%  bare   0%  veteran on appearance  92%  OK
+  Qi Refini azure_outer_swordsman  contest azure_cloud_sect rou evadable                 entry  95%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Qi Refini bandit_lord            choice city_red_door/Kick th forced                   entry  30%  peak 100%  talisman  94%  bare   0%  veteran on appearance  61%  HARD
   Qi Refini black_ferry_ringleader bounty black_ferry_ringleade evadable                 entry  99%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Qi Refini blood_lotus_raider     mission answer_azure_call    forced                   entry  93%  peak 100%  talisman 100%  bare   0%  veteran on appearance  99%  OK
   Qi Refini blood_lotus_scout      encounter marsh_blood_lotus_ evadable                 entry  59%  peak  95%  talisman  96%  bare   0%  veteran on appearance  93%  OK
-  Qi Refini blood_outer_novice     contest blood_lotus_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare  24%  veteran on appearance 100%  TRIVIAL
-  Qi Refini blood_outer_pitfighter contest blood_lotus_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare   1%  veteran on appearance 100%  TRIVIAL
-  Qi Refini blood_outer_reaver     contest blood_lotus_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare  13%  veteran on appearance 100%  TRIVIAL
+  Qi Refini blood_outer_novice     contest blood_lotus_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare  13%  veteran on appearance 100%  TRIVIAL
+  Qi Refini blood_outer_pitfighter contest blood_lotus_sect rou evadable                 entry  99%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Qi Refini blood_outer_reaver     contest blood_lotus_sect rou evadable                 entry 100%  peak 100%  talisman 100%  bare   7%  veteran on appearance 100%  TRIVIAL
   Qi Refini bog_leech_swarm        choice marsh_loose_bounty_ti forced                   entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
   Qi Refini bog_prince_toad        great roamer return withered evadable                 entry   0%  peak  93%  talisman  14%  bare   0%  veteran on appearance   3%  HARD
   Qi Refini caravan_raider         choice forest_hunted_spirit_ forced                   entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
@@ -1001,8 +1005,8 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Qi Refini mountain_bandit        mission escort_mortal_villag forced                   entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
   Qi Refini mountain_bandit        mission guard_pavilion_carav forced                   entry 100%  peak 100%  talisman 100%  bare 100%  veteran on appearance 100%  TRIVIAL
   Qi Refini outer_disciple_bully   choice mountain_bullied_juni forced                   entry  78%  peak 100%  talisman 100%  bare   0%  veteran on appearance  99%  OK
-  Qi Refini pavilion_outer_clerk   contest myriad_treasure_pavi evadable                 entry 100%  peak 100%  talisman 100%  bare  24%  veteran on appearance 100%  TRIVIAL
-  Qi Refini pavilion_outer_warden  contest myriad_treasure_pavi evadable                 entry 100%  peak 100%  talisman 100%  bare  40%  veteran on appearance 100%  TRIVIAL
+  Qi Refini pavilion_outer_clerk   contest myriad_treasure_pavi evadable                 entry 100%  peak 100%  talisman 100%  bare  35%  veteran on appearance 100%  TRIVIAL
+  Qi Refini pavilion_outer_warden  contest myriad_treasure_pavi evadable                 entry 100%  peak 100%  talisman 100%  bare  30%  veteran on appearance 100%  TRIVIAL
   Qi Refini quillback_porcupine    encounter forest_quillback_p forced                   entry 100%  peak 100%  talisman 100%  bare   3%  veteran on appearance 100%  TRIVIAL
   Qi Refini quillback_porcupine    roamer azure_peak            evadable                 entry  83%  peak 100%  talisman 100%  bare   0%  veteran on appearance  95%  OK
   Qi Refini quillback_porcupine    roamer withered_bone_marsh   evadable                 entry  83%  peak 100%  talisman 100%  bare   0%  veteran on appearance  95%  OK
@@ -1054,7 +1058,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio blood_lotus_vanguard   mission answer_azure_call_se forced                   entry  91%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio blood_pit_champion     contest blood_lotus_sect inn evadable                 entry  55%  peak  99%  talisman  97%  bare   0%  veteran on appearance  98%  OK
   Foundatio blood_pit_champion     trial blood_lotus_sect rank  forced                   entry  55%  peak  99%  talisman  97%  bare   0%  veteran on appearance  98%  OK
-  Foundatio broken_crown_crane     great roamer return azure_pe evadable                 entry  66%  peak 100%  talisman  99%  bare   0%  veteran on appearance  99%  OK
+  Foundatio broken_crown_crane     great roamer return azure_pe evadable                 entry  63%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio bronze_corpse_puppet   encounter ruins_bronze_puppe evadable                 entry  38%  peak  68%  talisman  87%  bare   0%  veteran on appearance  98%  HARD
   Foundatio bronze_corpse_puppet   realm fallen_star_vault floo forced                   entry   7%  peak  68%  talisman  44%  bare   0%  veteran on appearance  63%  HARD
   Foundatio bronze_corpse_puppet   trial corpse_lord_altar stag forced                   entry   7%  peak  68%  talisman  44%  bare   0%  veteran on appearance  63%  HARD
@@ -1088,7 +1092,7 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio grey_fang_alpha        mission break_grey_fang_toll forced                   entry  66%  peak  98%  talisman  98%  bare   0%  veteran on appearance 100%  OK
   Foundatio grey_fang_alpha        mission cull_grey_fang_pack  forced                   entry  66%  peak  98%  talisman  98%  bare   0%  veteran on appearance 100%  OK
   Foundatio grey_fang_alpha        roamer myriad_peaks_ridge    evadable                 entry  40%  peak  98%  talisman  95%  bare   0%  veteran on appearance  99%  HARD
-  Foundatio ice_soul_spider        encounter forest_ice_spider  evadable                 entry  41%  peak  67%  talisman  93%  bare   0%  veteran on appearance  98%  HARD
+  Foundatio ice_soul_spider        encounter forest_ice_spider  evadable                 entry  48%  peak  67%  talisman  95%  bare   0%  veteran on appearance 100%  HARD
   Foundatio iron_horn_rhino        bounty iron_horn_rhino_bount evadable                 entry  49%  peak  49%  talisman  89%  bare   0%  veteran on appearance  99%  HARD
   Foundatio iron_horn_rhino        encounter mountain_iron_rhin evadable                 entry  24%  peak  49%  talisman  74%  bare   0%  veteran on appearance  91%  HARD
   Foundatio iron_horn_rhino        encounter tide_rhino_stamped evadable                 entry  24%  peak  49%  talisman  74%  bare   0%  veteran on appearance  91%  HARD
@@ -1104,14 +1108,14 @@ Where each enemy first appears (typical player entering the realm / at its peak 
   Foundatio mist_shrouded_leopard  encounter forest_mist_leopar forced                   entry  72%  peak  99%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio mist_shrouded_leopard  roamer misty_forest          evadable                 entry  72%  peak  99%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio mist_shrouded_leopard  roamer withered_bone_marsh   evadable                 entry  72%  peak  99%  talisman 100%  bare   0%  veteran on appearance 100%  OK
-  Foundatio moon_ridge_elk         bounty moon_ridge_elk_bounty evadable                 entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
-  Foundatio moon_ridge_elk         choice azure_foundation_alph forced                   entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
-  Foundatio moon_ridge_elk         choice village_beast_at_the_ forced                   entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
-  Foundatio moon_ridge_elk         choice village_fh_family_beg forced                   entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
-  Foundatio moon_ridge_elk         encounter forest_moon_elk    forced                   entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
-  Foundatio moon_ridge_elk         mission turn_the_moon_ridge_ forced                   entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
-  Foundatio moon_ridge_elk         roamer azure_peak            evadable                 entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
-  Foundatio moon_ridge_elk         roamer myriad_peaks_ridge    evadable                 entry  79%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio moon_ridge_elk         bounty moon_ridge_elk_bounty evadable                 entry  90%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio moon_ridge_elk         choice azure_foundation_alph forced                   entry  90%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio moon_ridge_elk         choice village_beast_at_the_ forced                   entry  90%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio moon_ridge_elk         choice village_fh_family_beg forced                   entry  90%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio moon_ridge_elk         encounter forest_moon_elk    forced                   entry  90%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio moon_ridge_elk         mission turn_the_moon_ridge_ forced                   entry  90%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio moon_ridge_elk         roamer azure_peak            evadable                 entry  90%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
+  Foundatio moon_ridge_elk         roamer myriad_peaks_ridge    evadable                 entry  90%  peak 100%  talisman 100%  bare   0%  veteran on appearance 100%  OK
   Foundatio old_bog_king_toad      great roamer return withered evadable                 entry  51%  peak  98%  talisman  97%  bare   0%  veteran on appearance  97%  OK
   Foundatio pavilion_inner_collector contest myriad_treasure_pavi evadable                 entry  14%  peak  80%  talisman  76%  bare   0%  veteran on appearance  82%  HARD
   Foundatio pavilion_treasure_guardian choice market_foundation_col forced                   entry  32%  peak  97%  talisman  95%  bare   0%  veteran on appearance  96%  HARD
@@ -1281,7 +1285,7 @@ Win rate at stage 0 of each realm (no talismans):
   bandit_lord                    0%        30%       100%       100%       100%
   fog_antler_stag                0%        97%       100%       100%       100%
   quillback_porcupine            0%        83%       100%       100%       100%
-  moon_ridge_elk                 0%         0%        79%       100%       100%
+  moon_ridge_elk                 0%         0%        90%       100%       100%
   salt_road_captain              0%        90%       100%       100%       100%
   black_ferry_ringleader         0%         8%       100%       100%       100%
   mist_python                    0%         2%       100%       100%       100%
@@ -1307,7 +1311,7 @@ Win rate at stage 0 of each realm (no talismans):
   jade_python_great              0%         0%         0%        54%       100%
   flame_tailed_fox               0%         0%        24%       100%       100%
   iron_horn_rhino                0%         0%         2%       100%       100%
-  ice_soul_spider                0%         0%         5%       100%       100%
+  ice_soul_spider                0%         0%         9%       100%       100%
   sword_madman                   0%         0%         3%       100%       100%
   azure_cloud_enforcer           0%         0%        12%       100%       100%
   blood_lotus_executioner         0%         0%         2%       100%       100%
@@ -1372,7 +1376,7 @@ Win rate at stage 0 of each realm (no talismans):
   thunder_horn_ram               0%         0%        57%       100%       100%
   storm_crowned_ram_elder         0%         0%         0%        32%       100%
   old_bog_king_toad              0%         0%        51%       100%       100%
-  broken_crown_crane             0%         0%        66%       100%       100%
+  broken_crown_crane             0%         0%        63%       100%       100%
   cracked_horn_ram               0%         0%        46%       100%       100%
   mire_scale_caiman              0%         0%        81%       100%       100%
   mist_shrouded_leopard          0%         0%        72%       100%       100%
@@ -1384,11 +1388,11 @@ Win rate at stage 0 of each realm (no talismans):
   gale_hawk                      0%         0%         0%        28%       100%
   mire_serpent                   0%         0%         0%        65%       100%
   azure_outer_novice             0%       100%       100%       100%       100%
-  azure_outer_swordsman          0%        97%       100%       100%       100%
-  azure_outer_senior             0%        80%       100%       100%       100%
+  azure_outer_swordsman          0%        95%       100%       100%       100%
+  azure_outer_senior             0%        81%       100%       100%       100%
   blood_outer_novice             0%       100%       100%       100%       100%
   blood_outer_reaver             0%       100%       100%       100%       100%
-  blood_outer_pitfighter         0%       100%       100%       100%       100%
+  blood_outer_pitfighter         0%        99%       100%       100%       100%
   pavilion_outer_clerk           0%       100%       100%       100%       100%
   pavilion_outer_warden          0%       100%       100%       100%       100%
   azure_inner_enforcer           0%         0%        12%       100%       100%
@@ -1707,55 +1711,55 @@ Crafter start: new blacksmith in Qingshi Village, 5 seeds, 365 days
 
 Crafter start: new talisman_master in Qingshi Village, 5 seeds, 365 days
   seed  d30  d90 d180  crafted  comm(got/del)  rank  renown  gather% craft% meditate%  stuck-wk (faded)  curious(d30/d90/d180)  realm d90 | d180 | d365 (curious)  cult-hint-steps
-     1    2    2   31      219      6/5         5      25       7%    72%       20%         0 (    0)  19/102/167  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  17
-     2   10    0   38      217      9/7         5      35      13%    76%        9%         0 (    0)  34/75/132  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 5th Layer | Qi Refining, 7th Layer)  130
-     3    4    7    1      179     11/10        4      50      20%    64%       15%         0 (    0)  26/80/184  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  35
-     4   42   42   69      191     13/13        4      65       9%    70%       19%         0 (    0)  26/55/129  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 4th Layer | Qi Refining, 5th Layer)  14
-     5   41   43  187      306      9/8         5      40       4%    90%        5%         0 (    0)  26/78/161  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 5th Layer | Qi Refining, 7th Layer | Qi Refining, 9th Layer)  140
-  medians: stones d30/d90/d180 10/7/38 (curious 26/78/161), crafted 217, commissions got 9 delivered 8, rank 5, renown 40
-  medians: days gathering 9% / crafting 72% / meditating 15%; weeks stuck (no hint, nothing to craft, nothing to deliver) median 0, max 0; of those the craft-now hint had faded (rank 2) in 0%
-  medians past day 180: stones d180 -> d365 38 -> 453, crafts in days 181-365 174 (28.2 a month), weeks stuck after d180 median 0 max 0
+     1   62   73  235      254      3/1         5      44       1%    69%       28%         0 (    0)  19/102/167  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  12
+     2   34   63  183      238      3/2         5      52       1%    79%       18%         0 (    0)  34/75/132  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 5th Layer | Qi Refining, 7th Layer)  153
+     3    1   28  112      224      3/1         5      44       2%    74%       22%         0 (    0)  26/80/184  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  9
+     4   35   55  199      194      4/3         5      57       2%    69%       28%         0 (    0)  26/55/129  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 4th Layer | Qi Refining, 5th Layer)  12
+     5   37  123  374      280      1/0         5      45       2%    83%       14%         0 (    0)  26/78/161  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 5th Layer | Qi Refining, 7th Layer | Qi Refining, 9th Layer)  150
+  medians: stones d30/d90/d180 35/63/199 (curious 26/78/161), crafted 238, commissions got 3 delivered 1, rank 5, renown 45
+  medians: days gathering 2% / crafting 74% / meditating 22%; weeks stuck (no hint, nothing to craft, nothing to deliver) median 0, max 0; of those the craft-now hint had faded (rank 2) in 0%
+  medians past day 180: stones d180 -> d365 199 -> 693, crafts in days 181-365 166 (26.9 a month), weeks stuck after d180 median 0 max 0
   QA-111: order walks off; trips to a neighbouring region per seed: median 0, max 0
   QA-117: buy hint followed; seeds that never crafted: 0 of 5
   QA-119: encounter road_talisman_peddler met 0 times in 0 of 5 seeds
   QA-108: seeds past Mortal by day 120: 5 of 5 (nudge followed)
-  steps where the top hint is about cultivating or a breakthrough: median 35, max 140
+  steps where the top hint is about cultivating or a breakthrough: median 12, max 153
 
 ## crafter crafts: array_master (seeds 1-5, 365 days)
 
 Crafter start: new array_master in Qingshi Village, 5 seeds, 365 days
   seed  d30  d90 d180  crafted  comm(got/del)  rank  renown  gather% craft% meditate%  stuck-wk (faded)  curious(d30/d90/d180)  realm d90 | d180 | d365 (curious)  cult-hint-steps
-     1   14   36   68       54     10/9         0      45      54%    24%       20%         0 (    0)  19/102/167  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  12
-     2   10   21   75       47     13/12        0      60      61%    29%        9%         0 (    0)  34/75/132  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 5th Layer | Qi Refining, 7th Layer)  94
-     3   70  129  152       30      9/8         1      40      54%    25%       19%         0 (    0)  26/80/184  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  11
-     4   44   66   88       45      9/9         0      45      52%    22%       24%         0 (    0)  26/55/129  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 4th Layer | Qi Refining, 5th Layer)  11
-     5   24   97  183       48     15/13        1      65      57%    27%       14%         0 (    0)  26/78/161  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 5th Layer | Qi Refining, 7th Layer | Qi Refining, 9th Layer)  96
-  medians: stones d30/d90/d180 24/66/88 (curious 26/78/161), crafted 47, commissions got 10 delivered 9, rank 0, renown 45
-  medians: days gathering 54% / crafting 25% / meditating 19%; weeks stuck (no hint, nothing to craft, nothing to deliver) median 0, max 0; of those the craft-now hint had faded (rank 2) in 0%
-  medians past day 180: stones d180 -> d365 88 -> 370, crafts in days 181-365 33 (5.4 a month), weeks stuck after d180 median 0 max 0
+     1   33   87  225       37     14/12        2      60      54%    25%       20%         0 (    0)  19/102/167  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  9
+     2   44  146  218       55     14/13        2      65      59%    26%       13%         0 (    0)  34/75/132  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 5th Layer | Qi Refining, 7th Layer)  95
+     3   20   30   83       42     11/10        1      50      55%    25%       18%         0 (    0)  26/80/184  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  8
+     4   82  103  156       40     14/14        2      70      50%    25%       24%         0 (    0)  26/55/129  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 4th Layer | Qi Refining, 5th Layer)  11
+     5   11   21  137       51     13/12        2      60      58%    32%        9%         0 (    0)  26/78/161  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 5th Layer | Qi Refining, 7th Layer | Qi Refining, 9th Layer)  95
+  medians: stones d30/d90/d180 33/87/156 (curious 26/78/161), crafted 42, commissions got 14 delivered 12, rank 2, renown 60
+  medians: days gathering 55% / crafting 25% / meditating 18%; weeks stuck (no hint, nothing to craft, nothing to deliver) median 0, max 0; of those the craft-now hint had faded (rank 2) in 0%
+  medians past day 180: stones d180 -> d365 156 -> 405, crafts in days 181-365 28 (4.5 a month), weeks stuck after d180 median 0 max 0
   QA-111: order walks off; trips to a neighbouring region per seed: median 0, max 0
   QA-117: buy hint followed; seeds that never crafted: 0 of 5
   QA-119: encounter road_talisman_peddler met 0 times in 0 of 5 seeds
   QA-108: seeds past Mortal by day 120: 5 of 5 (nudge followed)
-  steps where the top hint is about cultivating or a breakthrough: median 12, max 96
+  steps where the top hint is about cultivating or a breakthrough: median 11, max 95
 
 ## crafter crafts: beast_tamer (seeds 1-5, 365 days)
 
 Crafter start: new beast_tamer in Qingshi Village, 5 seeds, 365 days
   seed  d30  d90 d180  crafted  comm(got/del)  rank  renown  gather% craft% meditate%  stuck-wk (faded)  curious(d30/d90/d180)  realm d90 | d180 | d365 (curious)  cult-hint-steps
-     1   54   65  264       48     21/19        2      95      56%    26%       16%         0 (    0)  19/102/167  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  9
-     2   10   39   90       37     15/13        2      65      57%    33%        9%         0 (    0)  34/75/132  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 5th Layer | Qi Refining, 7th Layer)  95
-     3   32   64  187       44     19/17        2      85      59%    25%       15%         0 (    0)  26/80/184  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  8
-     4   42   42  138       45     16/14        2      70      54%    25%       19%         0 (    0)  26/55/129  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 4th Layer | Qi Refining, 5th Layer)  11
-     5   32  155  284       79     26/25        3     125      59%    35%        5%         0 (    0)  26/78/161  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 5th Layer | Qi Refining, 7th Layer | Qi Refining, 9th Layer)  102
-  medians: stones d30/d90/d180 32/64/187 (curious 26/78/161), crafted 45, commissions got 19 delivered 17, rank 2, renown 85
-  medians: days gathering 57% / crafting 26% / meditating 15%; weeks stuck (no hint, nothing to craft, nothing to deliver) median 0, max 0; of those the craft-now hint had faded (rank 2) in 0%
-  medians past day 180: stones d180 -> d365 187 -> 483, crafts in days 181-365 25 (4.1 a month), weeks stuck after d180 median 0 max 0
+     1   62   95  279       43     21/18        3      90      55%    24%       20%         0 (    0)  19/102/167  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  9
+     2   30   69  288       59     21/19        3      95      55%    31%       12%         0 (    0)  34/75/132  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 5th Layer | Qi Refining, 7th Layer)  106
+     3   30   30   92       17      7/6         2      30      56%    20%       22%         0 (    0)  26/80/184  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 3rd Layer | Qi Refining, 5th Layer)  12
+     4   30   40  139       47     16/14        3      70      51%    25%       23%         0 (    0)  26/55/129  Mortal | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 2nd Layer | Qi Refining, 4th Layer | Qi Refining, 5th Layer)  12
+     5   62  157  316       74     22/22        3     110      56%    33%        9%         0 (    0)  26/78/161  Qi Refining, 1st Layer | Qi Refining, 1st Layer | Qi Refining, 1st Layer (Qi Refining, 5th Layer | Qi Refining, 7th Layer | Qi Refining, 9th Layer)  107
+  medians: stones d30/d90/d180 30/69/279 (curious 26/78/161), crafted 47, commissions got 21 delivered 18, rank 3, renown 90
+  medians: days gathering 55% / crafting 25% / meditating 20%; weeks stuck (no hint, nothing to craft, nothing to deliver) median 0, max 0; of those the craft-now hint had faded (rank 2) in 0%
+  medians past day 180: stones d180 -> d365 279 -> 641, crafts in days 181-365 34 (5.5 a month), weeks stuck after d180 median 0 max 0
   QA-111: order walks off; trips to a neighbouring region per seed: median 0, max 0
   QA-117: buy hint followed; seeds that never crafted: 0 of 5
   QA-119: encounter road_talisman_peddler met 0 times in 0 of 5 seeds
   QA-108: seeds past Mortal by day 120: 5 of 5 (nudge followed)
-  steps where the top hint is about cultivating or a breakthrough: median 11, max 102
+  steps where the top hint is about cultivating or a breakthrough: median 12, max 107
 
 ## quiet stretches (seeds 1-10, 365 days)
 
@@ -1996,39 +2000,39 @@ SUMMARY (10 seeds, 730 days): median day the first child came of age 122, median
 
 First Foundation Establishment year: 10 seeds, sensed threats: slip away
   region / variant               won  lost  fled  injur  lives  stones  stage
-  qingshi_village rogue             2     0     0      0      0     153      0
-      met 17 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 17 fights rated <50%: 0, 50-75%: 0, 75-95%: 0, >95%: 17
-  qingshi_village sect              8     0     0      0      0     311      0
-      met 74 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 74 fights rated <50%: 0, 50-75%: 1, 75-95%: 0, >95%: 73
-  misty_forest rogue                4     1     0      0      0     196      0
-      met 58 foes in all, evaded 6; stage by month 3/6/12: 0/0/0; 52 fights rated <50%: 1, 50-75%: 0, 75-95%: 23, >95%: 28
-  misty_forest sect                11     0     0      0      0     537      0
-      met 120 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 117 fights rated <50%: 0, 50-75%: 0, 75-95%: 26, >95%: 91
+  qingshi_village rogue             2     0     0      0      0     150      0
+      met 18 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 18 fights rated <50%: 0, 50-75%: 1, 75-95%: 0, >95%: 17
+  qingshi_village sect              8     0     0      0      0     299      0
+      met 75 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 75 fights rated <50%: 1, 50-75%: 4, 75-95%: 0, >95%: 70
+  misty_forest rogue                4     1     0      0      0     184      0
+      met 63 foes in all, evaded 9; stage by month 3/6/12: 0/0/0; 54 fights rated <50%: 0, 50-75%: 3, 75-95%: 23, >95%: 28
+  misty_forest sect                11     1     0      0      0     480      0
+      met 116 foes in all, evaded 9; stage by month 3/6/12: 0/0/0; 107 fights rated <50%: 0, 50-75%: 2, 75-95%: 22, >95%: 83
   fallen_star_market rogue          3     0     0      0      0     140      0
       met 36 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 36 fights rated <50%: 0, 50-75%: 8, 75-95%: 4, >95%: 24
-  fallen_star_market sect           8     0     0      0      0     221      0
-      met 80 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 80 fights rated <50%: 0, 50-75%: 7, 75-95%: 1, >95%: 72
-  azure_peak rogue                  3     0     0      0      0     212      0
-      met 35 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 32 fights rated <50%: 1, 50-75%: 0, 75-95%: 11, >95%: 20
-  azure_peak sect                   8     1     0      0      0     384      0
-      met 82 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 81 fights rated <50%: 0, 50-75%: 1, 75-95%: 11, >95%: 69
+  fallen_star_market sect           8     1     0      0      0     363      0
+      met 75 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 75 fights rated <50%: 0, 50-75%: 7, 75-95%: 1, >95%: 67
+  azure_peak rogue                  4     0     0      0      0     219      0
+      met 39 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 37 fights rated <50%: 0, 50-75%: 1, 75-95%: 14, >95%: 22
+  azure_peak sect                   9     1     0      0      0     360      0
+      met 98 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 94 fights rated <50%: 0, 50-75%: 5, 75-95%: 18, >95%: 71
   withered_bone_marsh rogue         6     0     0      0      0     405      0
       met 67 foes in all, evaded 8; stage by month 3/6/12: 0/0/0; 59 fights rated <50%: 2, 50-75%: 0, 75-95%: 39, >95%: 18
-  withered_bone_marsh sect         11     1     0      0      0     610      0
-      met 107 foes in all, evaded 7; stage by month 3/6/12: 0/0/0; 100 fights rated <50%: 1, 50-75%: 1, 75-95%: 22, >95%: 76
-  myriad_peaks_ridge rogue          4     0     0      0      0     260      0
-      met 40 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 40 fights rated <50%: 1, 50-75%: 0, 75-95%: 17, >95%: 22
-  myriad_peaks_ridge sect          10     0     0      0      0     512      0
-      met 100 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 100 fights rated <50%: 1, 50-75%: 1, 75-95%: 15, >95%: 83
-  median of all runs: won 5 lost 0 fled 0 injuries 0 lives 0 stones 261 stage 0
-  runs with no artifact life spent: 110 of 120
-  rated odds of every fight fought (all runs): 788 fights rated <50%: 7, 50-75%: 19, 75-95%: 169, >95%: 593
-  foe report (fights rated >95%): moon_ridge_elk 396, rogue_cultivator 73, mist_fox 36, blood_lotus_vanguard 24, bandit_lord 21, caravan_raider 16, drowned_venom_husk 14, bandit_chieftain 4
+  withered_bone_marsh sect         11     1     0      0      0     557      0
+      met 110 foes in all, evaded 12; stage by month 3/6/12: 0/0/0; 98 fights rated <50%: 1, 50-75%: 2, 75-95%: 30, >95%: 65
+  myriad_peaks_ridge rogue          3     0     0      0      0     232      0
+      met 34 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 34 fights rated <50%: 0, 50-75%: 1, 75-95%: 15, >95%: 18
+  myriad_peaks_ridge sect          10     0     0      0      0     464      0
+      met 102 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 102 fights rated <50%: 0, 50-75%: 5, 75-95%: 19, >95%: 78
+  median of all runs: won 5 lost 0 fled 0 injuries 0 lives 0 stones 276 stage 0
+  runs with no artifact life spent: 109 of 120
+  rated odds of every fight fought (all runs): 789 fights rated <50%: 4, 50-75%: 39, 75-95%: 185, >95%: 561
+  foe report (fights rated >95%): moon_ridge_elk 372, rogue_cultivator 74, mist_fox 39, blood_lotus_vanguard 25, bandit_lord 17, caravan_raider 16, drowned_venom_husk 9, stone_hide_boar_king 1
   fights by source (SIM-305):  source | fights | <50% | 50-75 | 75-95 | >95
-    encounter      226      0     15     90    121
-    mission        331      0      4      2    325
-    threat         231      7      0     77    147
-        <50%:    4  moon_ridge_elk (Foundation Establishment s0 vs player Foundation Establishment s0)
+    encounter      245      1     15    110    119
+        <50%:    1  moon_ridge_elk (Foundation Establishment s0 vs player Foundation Establishment s0)
+    mission        324      0     17      3    304
+    threat         220      3      7     72    138
         <50%:    3  corpse_refiner_puppets (Foundation Establishment s0 vs player Foundation Establishment s0)
   median win share of fought fights: 100%
 
@@ -2036,43 +2040,44 @@ First Foundation Establishment year: 10 seeds, sensed threats: slip away
 
 First Foundation Establishment year: 10 seeds, sensed threats: fight
   region / variant               won  lost  fled  injur  lives  stones  stage
-  qingshi_village rogue             2     0     0      0      0     153      0
-      met 17 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 17 fights rated <50%: 0, 50-75%: 0, 75-95%: 0, >95%: 17
-  qingshi_village sect              8     0     0      0      0     311      0
-      met 74 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 74 fights rated <50%: 0, 50-75%: 1, 75-95%: 0, >95%: 73
-  misty_forest rogue                4     1     0      0      0     203      0
-      met 60 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 58 fights rated <50%: 8, 50-75%: 2, 75-95%: 21, >95%: 27
-  misty_forest sect                11     1     0      0      0     537      0
-      met 125 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 123 fights rated <50%: 4, 50-75%: 2, 75-95%: 26, >95%: 91
+  qingshi_village rogue             2     0     0      0      0     150      0
+      met 18 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 18 fights rated <50%: 0, 50-75%: 1, 75-95%: 0, >95%: 17
+  qingshi_village sect              8     0     0      0      0     299      0
+      met 75 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 75 fights rated <50%: 1, 50-75%: 4, 75-95%: 0, >95%: 70
+  misty_forest rogue                4     2     0      0      0     184      0
+      met 62 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 58 fights rated <50%: 3, 50-75%: 2, 75-95%: 23, >95%: 30
+  misty_forest sect                11     1     0      0      0     480      0
+      met 114 foes in all, evaded 3; stage by month 3/6/12: 0/0/0; 111 fights rated <50%: 3, 50-75%: 2, 75-95%: 22, >95%: 84
   fallen_star_market rogue          3     0     0      0      0     140      0
       met 36 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 36 fights rated <50%: 0, 50-75%: 8, 75-95%: 4, >95%: 24
-  fallen_star_market sect           8     0     0      0      0     221      0
-      met 80 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 80 fights rated <50%: 0, 50-75%: 7, 75-95%: 1, >95%: 72
-  azure_peak rogue                  3     0     0      0      0     212      0
-      met 35 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 34 fights rated <50%: 2, 50-75%: 0, 75-95%: 11, >95%: 21
-  azure_peak sect                   8     1     0      0      0     384      0
-      met 79 foes in all, evaded 1; stage by month 3/6/12: 0/0/0; 78 fights rated <50%: 4, 50-75%: 1, 75-95%: 9, >95%: 64
+  fallen_star_market sect           8     1     0      0      0     363      0
+      met 75 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 75 fights rated <50%: 0, 50-75%: 7, 75-95%: 1, >95%: 67
+  azure_peak rogue                  4     0     0      0      0     219      0
+      met 39 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 39 fights rated <50%: 1, 50-75%: 1, 75-95%: 14, >95%: 23
+  azure_peak sect                   9     1     0      0      0     360      0
+      met 95 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 93 fights rated <50%: 2, 50-75%: 3, 75-95%: 18, >95%: 70
   withered_bone_marsh rogue         6     0     0      0      0     405      0
       met 67 foes in all, evaded 5; stage by month 3/6/12: 0/0/0; 62 fights rated <50%: 5, 50-75%: 0, 75-95%: 39, >95%: 18
-  withered_bone_marsh sect         11     1     0      0      0     610      0
-      met 108 foes in all, evaded 7; stage by month 3/6/12: 0/0/0; 101 fights rated <50%: 1, 50-75%: 1, 75-95%: 22, >95%: 77
-  myriad_peaks_ridge rogue          4     0     0      0      0     260      0
-      met 40 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 40 fights rated <50%: 1, 50-75%: 0, 75-95%: 17, >95%: 22
-  myriad_peaks_ridge sect          10     0     0      0      0     512      0
-      met 100 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 100 fights rated <50%: 1, 50-75%: 1, 75-95%: 15, >95%: 83
-  median of all runs: won 5 lost 0 fled 0 injuries 0 lives 0 stones 261 stage 0
+  withered_bone_marsh sect         11     2     0      0      0     553      0
+      met 101 foes in all, evaded 7; stage by month 3/6/12: 0/0/0; 94 fights rated <50%: 3, 50-75%: 3, 75-95%: 27, >95%: 61
+  myriad_peaks_ridge rogue          3     0     0      0      0     232      0
+      met 34 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 34 fights rated <50%: 0, 50-75%: 1, 75-95%: 15, >95%: 18
+  myriad_peaks_ridge sect          10     0     0      0      0     464      0
+      met 102 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 102 fights rated <50%: 0, 50-75%: 5, 75-95%: 19, >95%: 78
+  median of all runs: won 5 lost 0 fled 0 injuries 0 lives 0 stones 263 stage 0
   runs with no artifact life spent: 107 of 120
-  rated odds of every fight fought (all runs): 803 fights rated <50%: 26, 50-75%: 23, 75-95%: 165, >95%: 589
-  foe report (fights rated >95%): moon_ridge_elk 390, rogue_cultivator 74, mist_fox 36, blood_lotus_vanguard 24, bandit_lord 21, caravan_raider 17, drowned_venom_husk 14, bandit_chieftain 4
+  rated odds of every fight fought (all runs): 797 fights rated <50%: 18, 50-75%: 37, 75-95%: 182, >95%: 560
+  foe report (fights rated >95%): moon_ridge_elk 371, rogue_cultivator 73, mist_fox 40, blood_lotus_vanguard 25, bandit_lord 17, caravan_raider 16, drowned_venom_husk 9, stone_hide_boar_king 1
   fights by source (SIM-305):  source | fights | <50% | 50-75 | 75-95 | >95
-    encounter      225      0     15     88    122
-    mission        326      0      4      2    320
-    threat         252     26      4     75    147
-        <50%:   14  moon_ridge_elk (Foundation Establishment s0 vs player Foundation Establishment s0)
-        <50%:    5  stone_hide_boar_king (Foundation Establishment s0 vs player Foundation Establishment s0)
-        <50%:    4  corpse_refiner_puppets (Foundation Establishment s0 vs player Foundation Establishment s0)
-        <50%:    2  drowned_venom_husk (Foundation Establishment s0 vs player Foundation Establishment s0)
+    encounter      245      1     15    109    120
+        <50%:    1  moon_ridge_elk (Foundation Establishment s0 vs player Foundation Establishment s0)
+    mission        323      0     17      3    303
+    threat         229     17      5     70    137
+        <50%:    7  moon_ridge_elk (Foundation Establishment s0 vs player Foundation Establishment s0)
+        <50%:    7  corpse_refiner_puppets (Foundation Establishment s0 vs player Foundation Establishment s0)
+        <50%:    1  stone_hide_boar_king (Foundation Establishment s0 vs player Foundation Establishment s0)
         <50%:    1  cloud_eagle (Foundation Establishment s0 vs player Foundation Establishment s0)
+        <50%:    1  drowned_venom_husk (Foundation Establishment s0 vs player Foundation Establishment s0)
   median win share of fought fights: 100%
 
 ## first Core Formation year (seeds 1-10)
@@ -2081,7 +2086,7 @@ First Core Formation year: 10 seeds, sensed threats: slip away
   region / variant               won  lost  fled  injur  lives  stones  stage
   qingshi_village rogue             1     0     0      0      0      93      0
       met 10 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 10 fights rated <50%: 0, 50-75%: 0, 75-95%: 0, >95%: 10
-  qingshi_village sect              1     0     0      0      0     165      0
+  qingshi_village sect              1     0     0      0      0     139      0
       met 10 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 10 fights rated <50%: 0, 50-75%: 0, 75-95%: 0, >95%: 10
   misty_forest rogue                4     0     0      0      0    2901      0
       met 42 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 40 fights rated <50%: 0, 50-75%: 0, 75-95%: 29, >95%: 11
@@ -2091,8 +2096,8 @@ First Core Formation year: 10 seeds, sensed threats: slip away
       met 26 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 26 fights rated <50%: 0, 50-75%: 0, 75-95%: 0, >95%: 26
   fallen_star_market sect           2     0     0      0      0     314      0
       met 26 foes in all, evaded 0; stage by month 3/6/12: 0/0/0; 26 fights rated <50%: 0, 50-75%: 0, 75-95%: 0, >95%: 26
-  azure_peak rogue                  4     0     0      0      0    1595      0
-      met 35 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 33 fights rated <50%: 0, 50-75%: 4, 75-95%: 14, >95%: 15
+  azure_peak rogue                  3     0     0      0      0    2013      0
+      met 32 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 30 fights rated <50%: 0, 50-75%: 3, 75-95%: 11, >95%: 16
   azure_peak sect                   2     0     0      0      0    1071      0
       met 26 foes in all, evaded 4; stage by month 3/6/12: 0/0/0; 22 fights rated <50%: 0, 50-75%: 2, 75-95%: 9, >95%: 11
   withered_bone_marsh rogue         4     1     0      0      0    3179      0
@@ -2104,12 +2109,12 @@ First Core Formation year: 10 seeds, sensed threats: slip away
   myriad_peaks_ridge sect           1     0     0      0      0     657      0
       met 18 foes in all, evaded 2; stage by month 3/6/12: 0/0/0; 16 fights rated <50%: 0, 50-75%: 3, 75-95%: 8, >95%: 5
   median of all runs: won 2 lost 0 fled 0 injuries 0 lives 0 stones 473 stage 0
-  runs with no artifact life spent: 116 of 120
-  rated odds of every fight fought (all runs): 338 fights rated <50%: 0, 50-75%: 10, 75-95%: 163, >95%: 165
-  foe report (fights rated >95%): mist_fox 43, bandit_lord 35, moon_ridge_elk 27, pavilion_treasure_guardian 17, myriad_poison_toad 15, storm_wildcat 8, drowned_venom_husk 5, mire_serpent 5
+  runs with no artifact life spent: 117 of 120
+  rated odds of every fight fought (all runs): 335 fights rated <50%: 0, 50-75%: 9, 75-95%: 160, >95%: 166
+  foe report (fights rated >95%): mist_fox 42, bandit_lord 35, moon_ridge_elk 27, pavilion_treasure_guardian 17, myriad_poison_toad 15, storm_wildcat 8, drowned_venom_husk 5, mire_serpent 5
   fights by source (SIM-305):  source | fights | <50% | 50-75 | 75-95 | >95
-    encounter      233      0     10     75    148
-    threat         105      0      0     88     17
+    encounter      231      0      9     75    147
+    threat         104      0      0     85     19
   median win share of fought fights: 100%
 
 ## first hour, curious practiser (seeds 1-10, 12 months)
@@ -2252,7 +2257,7 @@ seed 2 first_stage day 41
 seed 2 friend_tier2 day 133
 seed 3 first_win day 10
 seed 3 first_stage day 41
-seed 3 friend_tier2 day 540
+seed 3 friend_tier2 day 544
 seed 4 first_win day 10
 seed 4 first_stage day 41
 seed 4 friend_tier2 day 360
@@ -2279,11 +2284,11 @@ first hour in presses (hints player, seeds 1-10, 24 months, start withered_bone_
   first_stage            10/10             20             32             41             83
   first_win              10/10              3              3             10             10
   first_friend           10/10             41             50             93            112
-  friend_tier2           10/10             68            213            154            540
-  close_friend            9/10             99            252            243            632
+  friend_tier2           10/10             68            216            154            544
+  close_friend            9/10             99            255            243            633
   sworn_friend            7/10            218            255            663            707
-  first_lesson            9/10             99            252            243            632
-  first_friend_scene      9/10             62            213            140            540
+  first_lesson            9/10             99            255            243            633
+  first_friend_scene      9/10             62            216            140            544
   first_technique        10/10              3              3             10             10
   first_gear             10/10             20             32             41             83
   first_breakthrough     10/10             20             32             41             83
