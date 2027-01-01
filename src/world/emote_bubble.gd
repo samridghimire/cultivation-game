@@ -50,7 +50,34 @@ func _base_y() -> float:
 	return base_position.y
 
 
+## GFX-573: the craft bubble is bigger (20x20 frame) so its icon is drawn at 16x16, with a craft-coloured rim.
+const CRAFT_FRAME := 20
+const CRAFT_ICON := 16
+
+
+## The rect the craft icon fills, in local coordinates (tests read it).
+static func craft_icon_rect() -> Rect2:
+	return Rect2(Vector2(-CRAFT_ICON / 2.0, -CRAFT_FRAME + 2), Vector2(CRAFT_ICON, CRAFT_ICON))
+
+
+func _draw_craft() -> void:
+	var rim: Color = UIStyle.CATEGORY_COLORS["craft"]
+	var line := Color("2b2118")
+	var f := Rect2(Vector2(-CRAFT_FRAME / 2.0, -CRAFT_FRAME), Vector2(CRAFT_FRAME, CRAFT_FRAME))
+	draw_rect(f.grow(1.0), line)
+	draw_rect(f, rim)
+	draw_rect(f.grow(-2.0), Color("fbf8f0"))
+	draw_rect(Rect2(Vector2(-2, 0), Vector2(4, 1)), line)  # tail
+	draw_rect(Rect2(Vector2(-1, 1), Vector2(2, 1)), line)
+	draw_rect(Rect2(Vector2(-2, -1), Vector2(4, 1)), rim)
+	if icon != null:
+		draw_texture_rect(icon, craft_icon_rect(), false)
+
+
 func _draw() -> void:
+	if kind == "craft":
+		_draw_craft()
+		return
 	var o := Vector2(-SIZE / 2.0, -SIZE)
 	var line := Color("2b2118")
 	var white := Color("fbf8f0")
@@ -97,9 +124,6 @@ func _draw() -> void:
 			draw_rect(Rect2(o + Vector2(5, 3), Vector2(1, 1)), star)
 			draw_rect(Rect2(o + Vector2(10, 3), Vector2(1, 1)), star)
 			draw_rect(Rect2(o + Vector2(7, 4), Vector2(2, 2)), white)
-		"craft":  # WU-876: the craft's item icon in place of a glyph
-			if icon != null:
-				draw_texture_rect(icon, Rect2(o + Vector2(3, 1), Vector2(10, 10)), false)
 		_:  # lesson: "!"
 			var gold2 := Color("c9871a")
 			draw_rect(Rect2(o + Vector2(7, 2), Vector2(2, 5)), gold2)

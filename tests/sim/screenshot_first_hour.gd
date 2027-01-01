@@ -16,6 +16,7 @@ extends SceneTree
 ## WU-687: `--journal-today` (1280x720 and 1280x800): journal_today.png with a season task done, a friend request and a commission.
 ## WU-639/WU-694: `-- --season-tasks` day 3 (or 3 days into `--season=`) with one non-jetty task done: world leaf markers and the HUD's season line: season_tasks.png.
 ## GFX-342: `-- --gender=female` starts a woman (pack sheet and face).
+## GFX-573: `--prof=<id>` starts with that profession at rank 0 (craft job markers, e.g. `--prof=doctor --focus=headman`).
 ## WU-640: `-- --reduce-motion` turns the reduce_motion setting on for any shot.
 ## GFX-262: `-- --friend-rose=<npc_id>` plays the friend's light column in their region: friend_rose.png.
 ## WU-655: `--friend-news-far=<npc_id>` queues that friend's news and opens the journal page from azure_peak: friend_news_far.png.
@@ -145,6 +146,9 @@ func _start() -> void:
 	rng.seed = 3
 	var gender := "female" if OS.get_cmdline_user_args().has("--gender=female") else "male"  # GFX-342
 	var c := CharacterFactory.create("Lin Ren", gs.data, rng, gender)
+	for arg in OS.get_cmdline_user_args():  # GFX-573: --prof=<id> starts with that profession at rank 0
+		if arg.begins_with("--prof=") and gs.data.professions.has(arg.substr(7)):
+			c.professions[arg.substr(7)] = {"rank": 0, "xp": 0.0}
 	gs.start_session(c)
 	for arg in OS.get_cmdline_user_args():  # GFX-037: start on a season's first day
 		if arg.begins_with("--season="):

@@ -16,6 +16,7 @@ const CATEGORY_COLORS := {
 	"people": Color("e8a0b4"),
 	"almanac": Color("9ad0c8"),
 	"artifact": Color("c9b8f0"),
+	"craft": Color("4fb8a0"),  # GFX-573: the craft job bubble's rim
 }
 ## Colors for Combat.danger_label ratings.
 const DANGER_COLORS := {

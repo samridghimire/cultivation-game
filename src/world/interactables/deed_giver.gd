@@ -53,7 +53,7 @@ func refresh_craft_marker() -> void:
 		_craft_bubble = EmoteBubble.make("craft", 0.0)
 		_craft_bubble.set_meta("craft", craft)
 		_craft_bubble.icon = ItemIcon.for_profession(GameState.data, craft)
-		_craft_bubble.base_position = Vector2(size.x / 2.0, -6.0)
+		_craft_bubble.base_position = Vector2(size.x / 2.0, -12.0)  # GFX-573: lifted so the bigger bubble clears the name plate
 		add_child(_craft_bubble)
 
 

@@ -55,3 +55,23 @@ func test_every_profession_icon_item_exists() -> void:
 	var gs: Node = _root().get_node("GameState")
 	for def: ProfessionDef in gs.data.professions.values():
 		assert_true(def.icon_item != "" and gs.data.items.has(def.icon_item), def.id)
+
+
+## GFX-573: the craft icon is drawn at least 16x16 and the rim is the craft colour.
+func test_craft_bubble_icon_is_16_px() -> void:
+	var r := EmoteBubble.craft_icon_rect()
+	assert_true(r.size.x >= 16.0 and r.size.y >= 16.0, "icon rect %s" % r.size)
+	assert_true(UIStyle.CATEGORY_COLORS.has("craft"))
+	var gs: Node = _root().get_node("GameState")
+	var c := CharacterFactory.create("Healer", gs.data, seeded_rng())
+	c.professions["doctor"] = {"rank": 0, "xp": 0}
+	gs.start_session(c)
+	var g := _giver()
+	g.refresh_craft_marker()
+	var b: EmoteBubble = null
+	for ch in g.get_children():
+		if ch is EmoteBubble:
+			b = ch
+	assert_true(b != null and b.icon != null and b.icon.get_size().x > 0.0)
+	g.queue_free()
+	gs.end_session()
