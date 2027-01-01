@@ -64,6 +64,9 @@ func _process(_d: float) -> bool:
 
 
 ## WU-835: stops the report's timer and steps it to the first line where a blow lands, then freezes the stage mid-slash.
+var collapsed_args: Array = []  # QA-328: show_fight arguments of a summarised fight, set by _freeze_first_strike
+
+
 func _freeze_first_strike() -> void:
 	var report: Control = hud.get("_combat_report")
 	(report.get("_timer") as Timer).stop()
@@ -71,6 +74,10 @@ func _freeze_first_strike() -> void:
 	var stage: Control = report.get("_stage")
 	var duel: GDScript = load("res://src/ui/duel_stage.gd")  # by path: the class name does not compile under -s
 	if report.get("_collapsed"):  # a short fight is summarised: expand it, then replay it from the top by hand
+		# QA-328: remember how show_fight opened it, so shot 14 can restore the summarised report a player sees
+		collapsed_args = [str((report.get("_foe_name") as Label).text), bool(report.get("_victory")), report.get("_lines"),
+				str(report.get("_advice")), report.get("_spoils"), trace, int(report.get("_player_bar").get_meta("max")),
+				int(report.get("_enemy_bar").get_meta("max")), bool(report.get("_friendly")), str((report.get("_rated") as Label).text), "wild_boar", []]
 		report.call("show_every_blow")
 		report.get("_log").call("clear")
 		report.set("_shown", 0)
@@ -135,7 +142,7 @@ func _build() -> void:
 		holder.add_child(load("res://src/ui/character_creation.tscn").instantiate()), "close": func() -> void:
 		holder.get_child(0).queue_free()})
 	shots.append({"name": "qingshi_arrival", "open": func() -> void:
-		gs.start_session(c)
+		gs.start_new_game(c)  # QA-328: a real new character starts on the Auto tactic
 		gs.arrival_banner_pending = true
 		_build_world(gs), "close": func() -> void: pass})
 	shots[-1]["settle"] = 40
@@ -217,7 +224,10 @@ func _second_half(gs: Node, c: CharacterData) -> void:
 		hud.get("_banner").visible = false
 		gs.fight("wild_boar"), "mid": _freeze_first_strike, "close": func() -> void: pass, "settle": 10})  # WU-835: frozen mid-slash of the first landed blow
 	shots.append({"name": "fight_report", "open": func() -> void:
-		hud.get("_combat_report").skip(), "close": func() -> void:
+		var report: Control = hud.get("_combat_report")
+		if not collapsed_args.is_empty():  # QA-328: back to the summarised report, as show_fight left it
+			report.callv("show_fight", collapsed_args)
+		report.skip(), "close": func() -> void:
 		hud.get("_combat_report").close()
 		hud.get("_respawn").close()
 		hud.get("_banner").visible = false})
