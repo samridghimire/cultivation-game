@@ -9,8 +9,9 @@ const MIN_BANDS := 3
 const MAX_BANDS := 5
 const MIN_SPEED := 8.0
 const MAX_SPEED := 15.0
-const ALPHA_MIN := 0.13
-const ALPHA_MAX := 0.24
+const ALPHA_MIN := 0.32  # GFX-575: 0.13-0.24 x 0.6 was invisible on dark ground
+const ALPHA_MAX := 0.5
+const AMBIENT_MIST := 0.45  # a region whose ambient is mist but names no map.mist (the marsh): lighter than the forest
 const MAX_DRAWN_ALPHA := 0.4  # WU-521: a fog day reads as mist but never hides labels or the player
 
 var _bands: Array[Dictionary] = []
@@ -24,12 +25,20 @@ static func enabled(mist: float) -> bool:
 	return mist >= MIN_MIST
 
 
+## GFX-575: the mist a region's map dict asks for: map.mist, else AMBIENT_MIST when its ambient is mist, else 0 (none).
+static func region_mist(map: Dictionary) -> float:
+	if map.has("mist"):
+		return clampf(float(map["mist"]), 0.0, 1.0)
+	var amb: Dictionary = map.get("ambient", {})
+	return AMBIENT_MIST if amb.values().has("mist") else 0.0
+
+
 ## GFX-118: fog days make the bands about 2x denser (alpha scales with the returned strength).
 static func strength(mist: float, fog_day: bool) -> float:
 	return mist * (2.0 if fog_day else 1.0)
 
 
-## Band layout: [{y, h, w, x0, speed, alpha}], 3-5 bands. alpha is 0.13-0.24 x mist; speed 8-15 px/s.
+## Band layout: [{y, h, w, x0, speed, alpha}], 3-5 bands. alpha is ALPHA_MIN-ALPHA_MAX x mist; speed 8-15 px/s.
 static func layout(region_id: String, mist: float, map_size: Vector2) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not enabled(mist):

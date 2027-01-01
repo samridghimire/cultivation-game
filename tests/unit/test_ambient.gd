@@ -159,10 +159,22 @@ func test_mist_bands_layout() -> void:
 	assert_true(a.size() >= 3 and a.size() <= 5)
 	assert_eq(a, MistBands.layout("misty_forest", 0.6, Vector2(1600, 1000)), "stable per region")
 	for b in a:
-		assert_true(float(b["alpha"]) >= 0.13 * 0.6 - 0.0001 and float(b["alpha"]) <= 0.24 * 0.6 + 0.0001)
+		assert_true(float(b["alpha"]) >= MistBands.ALPHA_MIN * 0.6 - 0.0001 and float(b["alpha"]) <= MistBands.ALPHA_MAX * 0.6 + 0.0001)
 		assert_true(float(b["speed"]) >= 8.0 and float(b["speed"]) <= 15.0)
 	assert_true(MistBands.layout("qingshi_village", 0.4, Vector2(1600, 1000)).is_empty())
 	assert_true(MistBands.layout("qingshi_village", 1.0, Vector2(1600, 1000)).size() >= 3)
+
+
+## GFX-575: the forest's clear-weather bands are readable, the marsh's lighter, the village has none.
+func test_mist_region_strength_visible() -> void:
+	var regions: Dictionary = GameData.load_from_dir().regions
+	var forest := MistBands.region_mist(regions["misty_forest"]["map"])
+	var marsh := MistBands.region_mist(regions["withered_bone_marsh"]["map"])
+	assert_eq(MistBands.region_mist(regions["qingshi_village"]["map"]), 0.0)
+	assert_true(marsh > 0.0 and marsh < forest, "marsh lighter")
+	for m: float in [forest, marsh]:
+		for b in MistBands.layout("x", MistBands.strength(m, false), Vector2(1600, 1000)):
+			assert_true(float(b["alpha"]) >= 0.12, "visible over dark ground: %s" % b["alpha"])
 
 
 func test_mist_band_wraps() -> void:
