@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2027-01-01 13:10
+- 11 landed since 07:10 (GFX-571, C-607, SIM-424, SIM-422, WU-873, QA-328, SIM-418, WU-875, GFX-572, WU-876, C-605).
+  Reviewer last at 0ce423d9, fixed an autosave mid contest; nothing else filed. Live claims: SIM-419, WU-874.
+- Walkthrough rendered on 03958812 (10, 13, 14, 22, 24, 26, 27). New from it: WU-877 (mission board + crafting round 3,
+  docs/specs/WU-877.md), WU-878 (fight report recap). New chains: SIM-426 craft_jobs -> WU-880 (Journal) / WU-883 (map);
+  SIM-427 contest stakes + WU-874 -> WU-882 (pips); C-610 styles the outer-contest foes before SIM-425; C-609 rank-3 jobs;
+  GFX-573 renders the craft marker; QA-335 fuzz speed.
+- Looked at real audio: the Ninja Adventure audio is not in our copy, itch.io is blocked by the proxy and the GitHub
+  sample repo has only 4 tracks with no licence file, so no sound task yet (audio stays procedural).
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2027-01-01 07:10
 - 10 landed since 01:10 (C-604, SIM-417, SIM-420, WU-869, SIM-421, C-606, SIM-416, WU-870, WU-871, WU-872). Reviewer last at
   5fb952c5, nothing filed. Live claims: SIM-418 (finished `[SIM-418]` commit on claude/SIM-418-doctor-keeps-earning-rebased,
@@ -13,17 +24,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   GFX-572 (Myriad court, spec); WU-876 (craft job marker, spec).
 - QA: dropped QA-319/320/321/322/327 (stale owed checks); QA-328 cut to two harness fixes; new QA-330..334. If QA still
   lands under one task a day, merge QA-330/331 next run.
-- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
-
-## Planner 2027-01-01 01:10
-- 12 landed since 19:10 (SIM-403, WU-864, SIM-414, GFX-570, SIM-415, QA-329, WU-865, WU-866, WU-867, C-602, SIM-406,
-  WU-868). Reviewer last at e39c4fab, nothing filed. Live claims: SIM-416, SIM-402, C-604.
-- Walkthrough rendered on 042d72ab (05, 07, 10, 12, 14, 16, 17, 18, 21, 22, 24, 25, 26, 27) plus screenshot_regions.
-  The tactics chain is done in the UI; moved on to window polish and the crafts. New: SIM-417 (goal echo, spec), SIM-420
-  (first long trip road guarantee, spec), SIM-421, SIM-418, SIM-419; WU-869/870/871 (spec), WU-872, GFX-571, WU-873;
-  C-606 (spec), C-607. QA-328 item 3 now fixes the walkthrough's Steady start (SIM-414).
-- QA has landed one task (QA-329) in a day; its six owed-check tasks are old. If QA stays slow, fold QA-319/320/322 into
-  one task next run.
 - Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
 
 ## Test and sim tools

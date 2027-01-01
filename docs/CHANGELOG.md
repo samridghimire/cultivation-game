@@ -2,6 +2,17 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2027-01-01 [C-605] The Foundation beasts (moon-ridge elk, ice-soul spider, broken-crown crane) now have fighting styles.
+- 2027-01-01 [WU-876] A villager with paid work for your craft shows the craft's icon over their head.
+- 2027-01-01 [GFX-572] Myriad Peaks Ridge's court gets weapon racks, a practice post, banners, a fallen stele and weeds.
+- 2027-01-01 [SIM-418] A Doctor keeps earning from house calls past the first few (measured; no change needed).
+- 2027-01-01 [WU-875] The Techniques window is narrower and says 'Foundation tier'; the crafting card centres its picture.
+- 2027-01-01 [QA-328] The walkthrough's fight shots show what a player really sees.
+- 2027-01-01 [WU-873] Mission rows show the item you need, how many you carry, and reward pictures.
+- 2027-01-01 [SIM-422] The sect contest runs one bout at a time under the hood, ready for a pause between bouts.
+- 2027-01-01 [SIM-424] The tactic row says what Auto picked and how much Guard saves on a loss.
+- 2027-01-01 [C-607] Beast Tamers get paid odd jobs: a stubborn ox, a raiding fox, reed-herons and spirit mules.
+- 2027-01-01 [GFX-571] The market's name plates no longer sit on each other or on roofs.
 - 2027-01-01 [WU-872] A pill whose qi would be wasted at your bottleneck needs a second press to use.
 - 2027-01-01 [WU-871] Pick your tactic on the sect contest entry card.
 - 2027-01-01 [WU-870] The sect treasury shows item pictures, costs in a column, and what you are short.

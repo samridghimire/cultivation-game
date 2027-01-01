@@ -6,6 +6,17 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2027-01-01 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-413 | systems | Combat.tactic_row_label 'Tactic: Guard · 84 in 100 · a loss: -3 stones' (spar: no loss part; lethal: 'a loss may kill you'); choice menu and encounter window share it; loss_advice names the real multiplier. |
+| SIM-411 | systems | Auto tactic: Combat.effective_tactic resolves to the known style's counter, else steady; stats, rating key, loss multipliers and advice use it; best_tactic skips auto. |
+| GFX-567 | world-ui | Azure Peak: five stone lanterns line the Mountain Path (map.high.lawn_lanterns), at most three ledge-foot boulders. Planner render 19:10 shot 21: reads. |
+| GFX-566 | world-ui | scene_props accepts code-drawn `cart_tipped` (GameData.DRAWN_SCENE_PROPS) on four cart happenings; prop_tent on two camp happenings. Planner render 13:10 (shot 12): a tipped cart beside the farmer. Flame -> GFX-569. |
+| QA-323 | qa | Baseline refreshed on 44d5da37 (before SIM-409/SIM-410); per-section causes by suspect list. SIM-409's rival styles -> QA-329. |
+| WU-861 | world-ui | A roamer's fight option names 'won N, lost M' and its style clause once fought ('style unknown' before); map label gets a 1-letter style tag. Bounty quarry -> WU-862. |
+| WU-859 | world-ui | Journal 'Foes' tab: one row per foe fought under realm headers, 'won N, lost M', style clause, odds now. Person foes skipped -> WU-862. |
+| SIM-409 | systems | enemies.json person_foes.style_by_element; Karma.npc_enemy gives rivals a style from their strongest root; CharacterData.fought_foes (saved) counts draws and escapes. Baseline diff -> QA-329. |
+| GFX-565 | world-ui | Interactable.keep_place_plates_home: a place plate moves at most 12 px from home. Planner render 13:10 (shot 30): the apothecary plate no longer sits on the bounty board. Spec items 2/3 -> GFX-568. |
+| SIM-410 | systems | Tactic loss_stones_mult / loss_injury_mult (guard 0.5/0.5, press 1.25/1.25) in defeat outcome and loss preview; advice notes Guard. 'Halved' wording -> SIM-413. |
+| GFX-564 | world-ui | Vertical bog boardwalks keep constant width and offset (test_marsh_north_boardwalk_is_straight). Spring/winter render -> QA-329. |
 | QA-319 | qa | Dropped by the planner 2027-01-01 07:10: stale owed checks from 2026-12-28..30 (QA landed one task a day); the checks still worth doing moved into QA-330/QA-331. |
 | QA-320 | qa | Dropped by the planner 2027-01-01 07:10: stale owed checks from 2026-12-28..30 (QA landed one task a day); the checks still worth doing moved into QA-330/QA-331. |
 | QA-321 | qa | Dropped by the planner 2027-01-01 07:10: stale owed checks from 2026-12-28..30 (QA landed one task a day); the checks still worth doing moved into QA-330/QA-331. |

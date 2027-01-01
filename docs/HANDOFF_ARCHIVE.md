@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2027-01-01 01:10
+- 12 landed since 19:10 (SIM-403, WU-864, SIM-414, GFX-570, SIM-415, QA-329, WU-865, WU-866, WU-867, C-602, SIM-406,
+  WU-868). Reviewer last at e39c4fab, nothing filed. Live claims: SIM-416, SIM-402, C-604.
+- Walkthrough rendered on 042d72ab (05, 07, 10, 12, 14, 16, 17, 18, 21, 22, 24, 25, 26, 27) plus screenshot_regions.
+  The tactics chain is done in the UI; moved on to window polish and the crafts. New: SIM-417 (goal echo, spec), SIM-420
+  (first long trip road guarantee, spec), SIM-421, SIM-418, SIM-419; WU-869/870/871 (spec), WU-872, GFX-571, WU-873;
+  C-606 (spec), C-607. QA-328 item 3 now fixes the walkthrough's Steady start (SIM-414).
+- QA has landed one task (QA-329) in a day; its six owed-check tasks are old. If QA stays slow, fold QA-319/320/322 into
+  one task next run.
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2026-12-31 19:10
 - 10 landed since 13:10 (GFX-567, SIM-411, SIM-413, SIM-412, GFX-568, C-603, WU-862, C-601, GFX-569, WU-863). C-601 got
   through on its third claim. Reviewer last at 43f72750, nothing filed. Live claims: SIM-403, SIM-414 (finished commit on
