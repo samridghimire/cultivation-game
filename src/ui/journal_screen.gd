@@ -767,7 +767,12 @@ static func craft_rows(jobs: Array) -> Array[Dictionary]:
 		elif not ready and waiting < 3 and out.size() < BLOCK_CAP:
 			waiting += 1
 			var d := int(j["days_left"])
-			out.append({"text": "%s, %s: %s (in %d %s)" % [j["giver"], j["region"], j["name"], d, "day" if d == 1 else "days"], "ready": false, "prof": String(j["profession"])})
+			# SIM-428: a job that waits on items (or another reason), not on its cooldown, says why instead of "in 0 days"
+			var why := String(j.get("needs", "")) if d <= 0 else ""
+			if d <= 0 and why == "":
+				why = String(j.get("reason", ""))
+			var tail := " - " + why if why != "" else " (in %d %s)" % [d, "day" if d == 1 else "days"]
+			out.append({"text": "%s, %s: %s%s" % [j["giver"], j["region"], j["name"], tail], "ready": false, "prof": String(j["profession"])})
 		else:
 			cut += 1
 	if cut > 0:

@@ -323,3 +323,10 @@ func test_craft_rows_order_and_cap() -> void:
 	assert_eq(rows[1]["text"], "G0, R: D0 (in 6 days)")
 	assert_eq(rows.size(), 5)  # 1 ready + 3 waiting rows, then '+4 more'
 	assert_eq(int(rows[4]["more"]), 4)
+
+
+## SIM-428 x WU-880: a job waiting on items reads the need, not "in 0 days".
+func test_craft_rows_item_need() -> void:
+	var rows := JournalScreen.craft_rows([{"ready": false, "giver": "Zhou", "region": "Qingshi", "name": "Arm", "days_left": 0,
+		"profession": "doctor", "needs": "Bring 1 Bone-Setting Salve (have 0).", "reason": "Bring 1 Bone-Setting Salve (have 0)."}])
+	assert_eq(rows[0]["text"], "Zhou, Qingshi: Arm - Bring 1 Bone-Setting Salve (have 0).")

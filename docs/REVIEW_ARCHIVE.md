@@ -4422,3 +4422,17 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     stones were lost. GFX-565 clamping can let two place plates overlap again after spread_labels (spec items 2/3 are
     worker follow-ups). WU-857/WU-860/GFX-564/GFX-565 renders were not taken by their workers and not re-viewed by me.
   - Filed: nothing.
+- 2026-12-31 (reviewer, 3rd run): reviewed 554ef609..43f72750 (SIM-409, WU-859, WU-861, QA-323, GFX-566, GFX-567, SIM-411,
+  SIM-413, SIM-412, GFX-568, C-603; [PLAN]/[REVIEW] skipped). Main green, 6565 passed. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets (GFX-566 maps a tileset_camp region of the listed Ninja Adventure pack); no SAVE_VERSION change
+  (CharacterData.fought_foes saved with a {} default).
+  - Checked: SIM-411's Auto goes through stats_vs everywhere a fight is rated or resolved, and rating_key takes the enemy,
+    so the win-chance cache splits by the resolved tactic; plain Combat.stats() reads auto as 1.0 (steady). loss_advice
+    runs before fight_enemy records the loss, so an Auto loss to an unknown style is judged as the steady fight it was
+    (no false "Guard halved your losses"). SIM-412's style_seen leaves style_known for the won/lost counts. SIM-409's
+    style_by_element is validated (root ids, style ids). WU-859's Foes rows are focusable and the page grabs the first.
+    C-603's blocked_by flags exist on the three FH encounters.
+  - Notes (not filed): the Foes page runs win_chance_with per foe on first build (cached; could stall with many foes).
+    C-603's chieftain/ghost board rumours show from FE stage 0 though both bounties need min_stage 2. WU-861's map tag only
+    refreshes on _update_name. SIM-409/412 left the balance refresh to QA-329. Renders not re-viewed by me.
+  - Fixed: enemies.json _doc ("absent = 1.0 and no floor" had drifted behind the SIM-409 text). Filed: nothing.

@@ -3,23 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 00d2fb65
+Last reviewed commit: add11c81
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-31 (reviewer, 3rd run): reviewed 554ef609..43f72750 (SIM-409, WU-859, WU-861, QA-323, GFX-566, GFX-567, SIM-411,
-  SIM-413, SIM-412, GFX-568, C-603; [PLAN]/[REVIEW] skipped). Main green, 6565 passed. No BACKLOG/CHANGELOG edits by workers; no new
-  binary assets (GFX-566 maps a tileset_camp region of the listed Ninja Adventure pack); no SAVE_VERSION change
-  (CharacterData.fought_foes saved with a {} default).
-  - Checked: SIM-411's Auto goes through stats_vs everywhere a fight is rated or resolved, and rating_key takes the enemy,
-    so the win-chance cache splits by the resolved tactic; plain Combat.stats() reads auto as 1.0 (steady). loss_advice
-    runs before fight_enemy records the loss, so an Auto loss to an unknown style is judged as the steady fight it was
-    (no false "Guard halved your losses"). SIM-412's style_seen leaves style_known for the won/lost counts. SIM-409's
-    style_by_element is validated (root ids, style ids). WU-859's Foes rows are focusable and the page grabs the first.
-    C-603's blocked_by flags exist on the three FH encounters.
-  - Notes (not filed): the Foes page runs win_chance_with per foe on first build (cached; could stall with many foes).
-    C-603's chieftain/ghost board rumours show from FE stage 0 though both bounties need min_stage 2. WU-861's map tag only
-    refreshes on _update_name. SIM-409/412 left the balance refresh to QA-329. Renders not re-viewed by me.
-  - Fixed: enemies.json _doc ("absent = 1.0 and no floor" had drifted behind the SIM-409 text). Filed: nothing.
 - 2026-12-31 (reviewer, 4th run): reviewed 43f72750..e39c4fab (WU-862, C-601, GFX-569, WU-863, SIM-403, WU-864, SIM-414,
   GFX-570, SIM-415, QA-329, WU-865; [PLAN]/[REVIEW] skipped). Main green, 6588 passed. No BACKLOG/CHANGELOG edits by
   workers; no new binary assets (GFX-569's fx_flame reuses the listed Fire.png); no SAVE_VERSION change (SIM-414 only sets
@@ -81,4 +67,18 @@ Last reviewed commit: 00d2fb65
   - Notes (not filed): craft_jobs_ready_in rescans every region per call (WU-883 should call craft_jobs once per map
     build). C-605 (elk 79 -> 90) and SIM-419 (deed pay/cooldowns) skipped balance.sh; SIM-419 reports Array Master
     ~138% and Doctor ~150% of the Alchemist at d90 (planner call). WU-874/876/878 and GFX-572 renders were not re-viewed.
+  - Filed: nothing.
+- 2027-01-01 (reviewer, 4th run): reviewed 00d2fb65..add11c81 (C-610, SIM-423, GFX-573, WU-880, SIM-425, SIM-430, SIM-428,
+  GFX-574, C-612, WU-884; [PLAN]/[REVIEW] skipped). Main green, 6670 passed after my fix. No BACKLOG/CHANGELOG edits by workers; no new binary assets;
+  no SAVE_VERSION change (SIM-430's CharacterData.watched_foes is saved with a [] default, tested).
+  - Checked: SIM-430 only watches after a won bout with a round left, dedupes, and style_known reads watched_foes.
+    SIM-428 validates requires.items (known id, int >= 1), check() reports the first missing item, perform() consumes
+    them only after check passes; its test restores the mutated deed. GFX-574's reed ring is seeded and cheap (world
+    redraws on events, not per frame). WU-884's Duty label only applies to item-less deliver missions. C-612 is data +
+    tests, C-610 data (odds listed in the commit), SIM-423/SIM-425 tests/sim only.
+  - Fixed: WU-880 x SIM-428: a craft job that waits on items (days_left 0, not ready) showed "(in 0 days)" in the
+    Journal's Craft work block; it now shows the need ("... - Bring 1 Bone-Setting Salve (have 0).") (test_craft_rows_item_need).
+    No data deed uses requires.items yet (C-613), so no player saw it.
+  - Notes (not filed): C-612 skipped the crafter d90 sim and balance.sh; SIM-431/planner should check Alchemist and
+    Blacksmith pay at d90. WU-880/GFX-574 renders were taken by WU-884/GFX-574 workers, not re-viewed by me.
   - Filed: nothing.
