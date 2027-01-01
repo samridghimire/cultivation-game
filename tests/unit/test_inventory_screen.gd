@@ -257,3 +257,30 @@ func test_qi_worth_line_uses_scaled_qi_in_foundation() -> void:
 	assert_true(qi < 80.0, "Foundation scales fixed qi down")
 	var line := InventoryScreen.qi_worth_line(c, data, "spirit_herb", "qingshi_village", {})
 	assert_eq(line, "Worth about %s of meditation here" % Calendar.format_duration(maxi(1, ceili(qi / rate))))
+
+
+func test_wasteful_qi_pill_needs_two_presses() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs := root.get_node("GameState")
+	var c := new_character()
+	gs.start_session(c)
+	c.inventory = {"qi_gathering_pill": 2}
+	var inv := InventoryScreen.new()
+	root.add_child(inv)
+	inv.open()
+	inv._select("qi_gathering_pill")
+	assert_false(InventoryScreen.wastes_qi(c, gs.data, "qi_gathering_pill"), "fits: plain Use")
+	assert_eq(inv._use_button.text, "Use")
+	inv._use_selected()
+	assert_eq(c.item_count("qi_gathering_pill"), 1, "fitting pill uses on one press")
+	c.qi += Cultivation.qi_to_bottleneck(c, gs.data)
+	inv._show_details()
+	assert_true(InventoryScreen.wastes_qi(c, gs.data, "qi_gathering_pill"))
+	assert_eq(inv._use_button.text, "Use anyway (qi wasted)")
+	inv._use_selected()
+	assert_eq(c.item_count("qi_gathering_pill"), 1, "first press only arms")
+	assert_eq(inv._use_button.text, "Press again to waste it")
+	inv._use_selected()
+	assert_eq(c.item_count("qi_gathering_pill"), 0, "second press uses it")
+	inv.free()
+	gs.end_session()

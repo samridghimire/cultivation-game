@@ -299,9 +299,11 @@ func _show_details() -> void:
 	_use_button.visible = bool(item.get("usable", false)) or equippable
 	if _use_armed != _selected:
 		_use_armed = ""
-	_use_button.text = "Equip" if equippable else "Use"
+	var wasteful := _selected != "" and not equippable and wastes_qi(GameState.player, data, _selected)
+	_use_button.text = "Equip" if equippable else ("Use anyway (qi wasted)" if wasteful else "Use")
+	_effects.add_theme_color_override("font_color", UIStyle.CATEGORY_COLORS["warning"] if wasteful else UIStyle.CATEGORY_COLORS["progress"])
 	if _use_armed != "":
-		_use_button.text = "%s? Press again" % _use_warning(_selected)
+		_use_button.text = _armed_text(_selected)
 	# Show why an item can't be used now (e.g. nothing to heal) instead of a failed use.
 	var reason := ""
 	if equippable:
@@ -396,7 +398,7 @@ func _use_selected() -> void:
 	var warning := _use_warning(_selected)
 	if warning != "" and _use_armed != _selected:
 		_use_armed = _selected
-		_use_button.text = "%s? Press again" % warning
+		_use_button.text = _armed_text(_selected)
 		return
 	_use_armed = ""
 	if Equipment.is_equipment(GameState.data, _selected):
@@ -407,9 +409,25 @@ func _use_selected() -> void:
 	_focus_selected.call_deferred()
 
 
+## WU-872: true for a qi-only item of which less than half its qi fits before the breakthrough.
+static func wastes_qi(c: CharacterData, data: GameData, item_id: String) -> bool:
+	var fx: Dictionary = data.items.get(item_id, {}).get("effects", {})
+	if float(fx.get("qi", 0.0)) <= 0.0 or fx.size() != 1:
+		return false
+	var qi := Cultivation.fixed_qi(c, data, float(fx["qi"]))
+	return qi > 0.0 and Guidance.usable_qi(c, data, item_id) < qi * 0.5
+
+
+func _armed_text(item_id: String) -> String:
+	var w := _use_warning(item_id)
+	return "Press again to waste it" if w == "Waste qi" else "%s? Press again" % w
+
+
 ## What the selected item's Use/Equip would cost irreversibly ("" = nothing).
 func _use_warning(item_id: String) -> String:
 	var data := GameState.data
+	if not Equipment.is_equipment(data, item_id) and wastes_qi(GameState.player, data, item_id):
+		return "Waste qi"
 	if Equipment.is_equipment(data, item_id):
 		var risk := Equipment.equip_warning(GameState.player, data, item_id)
 		return "" if risk == "" else "Equip (%s)" % risk
