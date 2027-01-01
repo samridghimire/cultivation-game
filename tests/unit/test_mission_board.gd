@@ -851,3 +851,27 @@ func test_treasury_tab_fits_the_screen() -> void:
 	assert_true(bottom <= 800.0, "Buy button bottom %s" % bottom)
 	assert_true(board._close_button.get_global_rect().end.y <= 800.0, "Close button fits")
 	board.free()
+
+
+func test_delivery_row_shows_item_icon_and_green_have_when_enough() -> void:
+	var c := _disciple()
+	c.stage = 3
+	var parts := MissionBoard.need_parts(c, data(), "herb_hall_tithe")
+	assert_eq(parts["item"], "spirit_herb")
+	assert_false(bool(parts["enough"]))
+	assert_true(String(parts["text"]).begins_with("need 3 "), String(parts["text"]))
+	assert_true(MissionBoard.need_parts(c, data(), "no_such_mission").is_empty())
+	var board := MissionBoard.new()
+	var row_parts := MissionBoard.row_parts(c, data(), "herb_hall_tithe", "", -1, "")
+	var row := Button.new()
+	board.add_child(row)
+	board._columnise(row, row_parts, false)
+	assert_true(row.find_child("NeedIcon", true, false) is TextureRect, "a delivery row has a TextureRect")
+	assert_eq((row.find_child("HaveCol", true, false) as Label).get_theme_color("font_color"), UIStyle.ROW_DIM)
+	c.add_item("spirit_herb", 3)
+	var row2 := Button.new()
+	board.add_child(row2)
+	board._columnise(row2, MissionBoard.row_parts(c, data(), "herb_hall_tithe", "", -1, ""), true)
+	var have := row2.find_child("HaveCol", true, false) as Label
+	assert_true(have != null and have.get_theme_color("font_color").g > 0.8 and have.get_theme_color("font_color").r < 0.6, "green when enough")
+	board.free()

@@ -112,6 +112,10 @@ func _init() -> void:
 	details.add_child(_danger)
 	_rewards = _wrapped(UIStyle.label("", 16, UIStyle.CATEGORY_COLORS["progress"]))
 	details.add_child(_rewards)
+	_reward_icons = HBoxContainer.new()
+	_reward_icons.name = "RewardIcons"
+	_reward_icons.add_theme_constant_override("separation", 10)
+	details.add_child(_reward_icons)
 	_status = _wrapped(UIStyle.label("", 15, UIStyle.CATEGORY_COLORS["warning"]))
 	details.add_child(_status)
 	_take_button = UIStyle.button("Take mission", _act)
@@ -581,6 +585,7 @@ static func deadly_ids(p: CharacterData, data: GameData, ids: Array[String], kee
 const FOLD_ID := "beyond_strength"
 var _fold_open := false
 var _icon: TextureRect
+var _reward_icons: HBoxContainer  # WU-873: one 24 px icon + count per item reward
 
 
 ## WU-770: a mission row's name part: name, the sect's call, cooldown, (have/need). Odds and pay are their own columns.
@@ -615,6 +620,30 @@ static func caption_for(p: CharacterData, data: GameData, mission_id: String, fl
 	return why
 
 
+## WU-873: a delivery row's need line as parts: the item, "need 5 Spirit Herbs", "(have 2)" and whether enough is carried.
+## {} when the mission is not a delivery or its wait is the reason it is greyed.
+static func need_parts(p: CharacterData, data: GameData, mission_id: String, flags: Dictionary = {}) -> Dictionary:
+	var mission: Dictionary = data.sect_missions.get(mission_id, {})
+	if String(mission.get("kind", "")) != "deliver":
+		return {}
+	var why := unmet_reason(p, data, mission_id, flags)
+	if why != "" and not why.begins_with("need "):
+		return {}
+	var needed: Dictionary = mission.get("requires", {}).get("items", {})
+	if needed.is_empty():
+		return {}
+	var pick := ""
+	for item_id: String in needed:
+		if pick == "":
+			pick = item_id
+		if p.item_count(item_id) < int(needed[item_id]):
+			pick = item_id
+			break
+	var count := int(needed[pick])
+	return {"item": pick, "text": "need %d %s" % [count, Items.item_plural(data, pick, count)],
+		"have": "(have %d)" % p.item_count(pick), "enough": p.item_count(pick) >= count}
+
+
 ## WU-770: the row as columns: name part, short odds tag ("Easy 100", " !" when the Artifact is low), pay ("+210"), best-pay flag.
 static func row_parts(p: CharacterData, data: GameData, mission_id: String, call_id: String, call_left: int, best_id: String, flags: Dictionary = {}) -> Dictionary:
 	var mission: Dictionary = data.sect_missions[mission_id]
@@ -630,7 +659,8 @@ static func row_parts(p: CharacterData, data: GameData, mission_id: String, call
 			odds += " !"
 		color = UIStyle.row_danger_color(danger)
 	var pay := int(mission.get("contribution", 0))
-	return {"caption": caption_for(p, data, mission_id, flags), "name": name_part(p, data, mission_id, call_id, call_left, flags), "odds": odds, "odds_color": color,
+	var need := need_parts(p, data, mission_id, flags)
+	return {"caption": caption_for(p, data, mission_id, flags) if need.is_empty() else String(need["text"]), "need": need, "name": name_part(p, data, mission_id, call_id, call_left, flags), "odds": odds, "odds_color": color,
 		"pay": "+%d" % pay if pay > 0 else "", "best": mission_id == best_id}
 
 
@@ -816,8 +846,37 @@ func _columnise(row: Button, parts: Dictionary, available: bool) -> void:
 		cap.clip_text = true
 		cap.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		outer.add_child(cap)
+		var need: Dictionary = parts.get("need", {})
+		if need.is_empty():
+			outer.add_child(cap)
+		else:  # WU-873: icon, "need 5 Spirit Herbs", "(have 0)" (green once enough is carried)
+			var cap_box := HBoxContainer.new()
+			cap_box.name = "NeedLine"
+			cap_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cap_box.add_theme_constant_override("separation", 4)
+			cap_box.add_child(_small_icon(String(need["item"]), 24))
+			cap_box.add_child(cap)
+			var have := UIStyle.label(String(need["have"]), 13, Color(0.45, 0.85, 0.45) if bool(need["enough"]) else UIStyle.ROW_DIM)
+			have.name = "HaveCol"
+			have.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cap_box.add_child(have)
+			outer.add_child(cap_box)
 	row.add_child(outer)
+
+
+## WU-873: a small item icon (`px` square), an empty spacer-less rect when the item has no sprite.
+func _small_icon(item_id: String, px: int) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.name = "NeedIcon"
+	icon.texture = ItemRow.framed(ItemIcon.for_id(GameState.data, item_id))
+	icon.custom_minimum_size = Vector2(px, px)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.tooltip_text = String(GameState.data.items.get(item_id, {}).get("name", ""))
+	return icon
 
 
 func _rebuild_ranks() -> void:
@@ -912,6 +971,7 @@ static func loss_text(c: CharacterData, mission_id: String) -> String:
 
 func _show_details() -> void:
 	_icon.visible = false
+	_fill_reward_icons({})
 	if _tab == "shop":
 		_show_shop_details()
 		return
@@ -960,12 +1020,26 @@ func _show_details() -> void:
 	var rewards := reward_lines(p, data, mission)
 	_rewards.visible = not rewards.is_empty()
 	_rewards.text = "Rewards:\n  " + "\n  ".join(rewards)
+	_fill_reward_icons(mission.get("rewards", {}).get("items", {}))
 	var reason := Sects.check_mission(p, data, _selected, GameState.world_flags)
 	var cooldown := int(mission.get("cooldown_days", 0))
 	_status.text = reason
 	if reason == "" and cooldown > 0:
 		_status.text = "Offered again %s after you take it." % Calendar.format_duration(cooldown)
 	_take_button.disabled = reason != ""
+
+
+## WU-873: icon + "x2" per item reward under the Rewards text (empty = hidden).
+func _fill_reward_icons(items: Dictionary) -> void:
+	for c in _reward_icons.get_children():
+		_reward_icons.remove_child(c)
+		c.queue_free()
+	_reward_icons.visible = not items.is_empty()
+	for item_id: String in items:
+		_reward_icons.add_child(_small_icon(item_id, 24))
+		var count := UIStyle.label("x%d" % int(items[item_id]), 15, UIStyle.CATEGORY_COLORS["progress"])
+		count.name = "RewardCount"
+		_reward_icons.add_child(count)
 
 
 func _show_shop_details() -> void:
