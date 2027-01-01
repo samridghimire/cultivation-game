@@ -309,6 +309,21 @@ static func defeat_line(enemy: Dictionary, foe_cap: String, day: int = 0) -> Str
 
 
 ## SIM-415: the tactic's flavour phrase for a fight round (index only, never the rng); "" off-rounds or when none.
+## SIM-415/421: the longest fight-log line a tactic flourish may make.
+const MAX_LOG_LINE := 120
+
+
+## SIM-421: how a loss multiplier reads: 0.5 'halved', 0.75 'cut by a quarter', 1.25 'a quarter worse', else 'x0.8'.
+static func loss_mult_phrase(mult: float) -> String:
+	if is_equal_approx(mult, 0.5):
+		return "halved"
+	if is_equal_approx(mult, 0.75):
+		return "cut by a quarter"
+	if is_equal_approx(mult, 1.25):
+		return "a quarter worse"
+	return "x%s" % str(snappedf(mult, 0.01))
+
+
 static func _tactic_phrase(tactic: Dictionary, key: String, rounds: int, glue: String) -> String:
 	var arr: Variant = tactic.get(key, [])
 	if rounds % 3 != 1 or not (arr is Array) or (arr as Array).is_empty():
@@ -417,7 +432,10 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 				else:
 					var move := "" if player_moves.is_empty() else " with " + player_moves[(rounds - 1) % player_moves.size()]
 					if not quiet:
-						lines.append("You strike%s%s%s%s for %d. (%s: %d hp)" % [move, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(e["max_hp"])), _tactic_phrase(tactic_def, "strike_phrases", rounds, ", "), hit["damage"], foe_cap, maxi(enemy_hp, 0)])
+						var strike_line := "You strike%s%s%s%s for %d. (%s: %d hp)" % [move, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(e["max_hp"])), _tactic_phrase(tactic_def, "strike_phrases", rounds, ", "), hit["damage"], foe_cap, maxi(enemy_hp, 0)]
+						if strike_line.length() > MAX_LOG_LINE:  # SIM-421: drop the flourish, as the ward phrase does
+							strike_line = "You strike%s%s%s for %d. (%s: %d hp)" % [move, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(e["max_hp"])), hit["damage"], foe_cap, maxi(enemy_hp, 0)]
+						lines.append(strike_line)
 			else:
 				var absorbed := mini(shield, int(hit["damage"]))
 				shield -= absorbed
@@ -434,7 +452,7 @@ static func resolve(c: CharacterData, data: GameData, enemy: Dictionary, rng: Ra
 						var how: String = "attacks with " + enemy_moves[(rounds - 1) % enemy_moves.size()] if named else strike_verb(enemy, rounds)
 						var foe_line := "%s %s%s%s for %d. (You: %d hp)" % [foe_cap, how, " critically" if hit["crit"] else "", blow_phrase(int(hit["damage"]), int(p["max_hp"])), hit["damage"], maxi(player_hp, 0)]
 						var ward := _tactic_phrase(tactic_def, "ward_phrases", rounds, "; ")
-						lines.append(foe_line + ward if foe_line.length() + ward.length() <= 120 else foe_line)  # SIM-415: keep lines <= 120 chars
+						lines.append(foe_line + ward if foe_line.length() + ward.length() <= MAX_LOG_LINE else foe_line)  # SIM-415: keep lines <= 120 chars
 			if not quiet:
 				trace.append([maxi(player_hp, 0), maxi(enemy_hp, 0)])
 	var victory := enemy_hp <= 0
@@ -730,12 +748,7 @@ static func loss_advice(c: CharacterData, data: GameData, enemy: Dictionary, res
 				mult = injury_mult
 	if applied and mult != 1.0:
 		var tname := String(data.combat_tactics.get(effective_tactic(c, data, enemy), {}).get("name", c.combat_tactic))
-		if is_equal_approx(mult, 0.5):
-			advice += " (%s halved your losses.)" % tname
-		elif mult < 1.0:
-			advice += " (%s cut your losses to %d%%.)" % [tname, roundi(mult * 100.0)]
-		else:
-			advice += " (%s made your losses heavier.)" % tname
+		advice += " (%s: losses %s.)" % [tname, loss_mult_phrase(mult)]
 	return prefix + advice
 
 

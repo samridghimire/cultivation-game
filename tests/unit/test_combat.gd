@@ -129,7 +129,7 @@ func test_loss_advice_names_guard_halving() -> void:  # SIM-410
 	c.combat_tactic = "guard"
 	var enemy: Dictionary = data().enemies["mountain_bandit"]
 	var lost := {"victory": false, "draw": false}
-	assert_true(Combat.loss_advice(c, data(), enemy, lost, {"notes": PackedStringArray(["-5 Spirit Stone"])}).contains("Guard halved your losses"))
+	assert_true(Combat.loss_advice(c, data(), enemy, lost, {"notes": PackedStringArray(["-5 Spirit Stone"])}).contains("Guard: losses halved"))
 	assert_false(Combat.loss_advice(c, data(), enemy, lost, {"notes": PackedStringArray()}).contains("halved"))
 
 

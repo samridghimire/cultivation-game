@@ -219,9 +219,26 @@ func test_loss_advice_reads_multiplier() -> void:  # SIM-413
 	var out := {"notes": PackedStringArray(["-5 Spirit Stone"])}
 	c.combat_tactic = "guard"
 	d.combat_tactics["guard"]["loss_stones_mult"] = 0.5
-	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("Guard halved your losses"))
+	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("Guard: losses halved"))
 	d.combat_tactics["guard"]["loss_stones_mult"] = 0.7
-	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("Guard cut your losses to 70%"))
+	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("Guard: losses x0.7"))
+	d.combat_tactics["guard"]["loss_stones_mult"] = 0.75
+	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("losses cut by a quarter"))
 	d.combat_tactics["guard"]["loss_stones_mult"] = 1.25
-	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("Guard made your losses heavier"))
+	assert_true(Combat.loss_advice(c, d, foe, lost, out).contains("Guard: losses a quarter worse"))
 	d.combat_tactics["guard"]["loss_stones_mult"] = 0.5
+
+
+## SIM-421: a strike line over the cap comes back without its flourish.
+func test_long_strike_line_drops_flourish() -> void:
+	var c := _qr3()
+	var d := data()
+	d.combat_tactics["press"]["strike_phrases"] = ["x".repeat(40)]
+	c.combat_tactic = "press"
+	d.combat_tactics["press"]["log_phrase"] = ""
+	var foe := {"id": "t_foe", "name": "Long Named Foe Of The Ninth Hollow Mountain Pass", "realm": "mortal", "stage": 1, "hp": 400, "attack": 1, "defense": 0}
+	var res := Combat.resolve(c, d, foe, seeded_rng(3))
+	for line in res["log"]:
+		if String(line).begins_with("You strike"):
+			assert_true(String(line).length() <= Combat.MAX_LOG_LINE, String(line))
+			assert_false(String(line).contains("xxxx"), "the flourish is dropped on a long line")
