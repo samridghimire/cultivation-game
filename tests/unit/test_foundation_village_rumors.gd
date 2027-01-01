@@ -14,6 +14,7 @@ const IDS: Array[String] = [
 func test_foundation_hears_each_and_qi_refining_none() -> void:
 	var fh := new_character()
 	fh.realm_index = 2
+	fh.stage = 2
 	var qi := new_character()
 	qi.realm_index = 1
 	var heard := Rumors.eligible(fh, data(), {}, "qingshi_village") as Array
@@ -32,3 +33,14 @@ func test_tell_rumours_go_quiet_once_met() -> void:
 	var heard := Rumors.eligible(fh, data(), flags, "qingshi_village") as Array
 	assert_false(heard.has("tell_village_fh_family_begs_protection"))
 	assert_true(heard.has("tell_village_fh_headman_blesses_field"))
+
+
+func test_board_rumours_share_their_bounties_min_stage() -> void:
+	for id: String in IDS:
+		if not id.begins_with("board_"):
+			continue
+		var enemy_bounty := id.trim_prefix("board_").trim_suffix("_talk") + "_bounty"
+		assert_true(data().bounties.has(enemy_bounty), "%s has bounty %s" % [id, enemy_bounty])
+		var b: Dictionary = data().bounties.get(enemy_bounty, {})
+		var r: Dictionary = data().rumors[id]
+		assert_eq(int(r.get("min_stage", 0)), int(b.get("min_stage", 0)), "%s min_stage matches %s" % [id, enemy_bounty])

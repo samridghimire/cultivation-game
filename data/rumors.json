@@ -172,7 +172,7 @@
     {"id": "tell_village_fh_headman_blesses_field", "region": "qingshi_village", "min_realm": "foundation_establishment", "blocked_by_flag": "met_village_fh_headman_blesses_field", "text": "The headman's new well waits for its first bucket. He wants a cultivator to bless the water."},
     {"id": "tell_village_fh_childhood_friend_returns", "region": "qingshi_village", "min_realm": "foundation_establishment", "blocked_by_flag": "met_village_fh_childhood_friend_returns", "text": "A thin traveller in grey is back, carrying a dead man's satchel and a heavy conscience."},
     {"id": "board_moon_ridge_elk_talk", "region": "qingshi_village", "min_realm": "foundation_establishment", "max_realm": "foundation_establishment", "text": "Herders are frightened of the pale elk. The bounty board pays well for turning it back."},
-    {"id": "board_market_road_chieftain_talk", "region": "qingshi_village", "min_realm": "foundation_establishment", "max_realm": "foundation_establishment", "text": "The salt carts have stopped coming. Merchants pooled stones at the board for the bandit chieftain."},
-    {"id": "board_founders_well_ghost_talk", "region": "qingshi_village", "min_realm": "foundation_establishment", "max_realm": "foundation_establishment", "text": "Something wet climbs out of the founder's well at night. The village has pinned a bounty to the board."}
+    {"id": "board_market_road_chieftain_talk", "region": "qingshi_village", "min_realm": "foundation_establishment", "min_stage": 2, "max_realm": "foundation_establishment", "text": "The salt carts have stopped coming. Merchants pooled stones at the board for the bandit chieftain."},
+    {"id": "board_founders_well_ghost_talk", "region": "qingshi_village", "min_realm": "foundation_establishment", "min_stage": 2, "max_realm": "foundation_establishment", "text": "Something wet climbs out of the founder's well at night. The village has pinned a bounty to the board."}
   ]
 }
