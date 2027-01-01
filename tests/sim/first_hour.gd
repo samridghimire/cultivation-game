@@ -5263,7 +5263,10 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 			if contest_trace:
 				_print_contest_trace(gs, c, "before")
 			var won_before := LifeStats.get_stat(c, "contest_rounds_won")
-			gs.enter_sect_contest()
+			if contest_tactics:
+				_contest_with_tactics(gs, c)
+			else:
+				gs.enter_sect_contest()
 			if contest_trace:
 				print("CONTEST_TRACE result seed_day %d rounds_won %d champion_total %d" % [gs.get_node("/root/GameClock").total_days, LifeStats.get_stat(c, "contest_rounds_won") - won_before, LifeStats.get_stat(c, "contest_wins")])
 			return "contest"
@@ -5272,6 +5275,24 @@ static func _act_on_hint(gs: Node, c: CharacterData, done: Dictionary, line: Str
 		gs.cultivate(7, gs.hint_density())
 		return "meditate"
 	return "" if gs.get_node("/root/GameClock").total_days == day_before else "other"
+
+
+## SIM-425: when true the contest is fought bout by bout and the player picks Combat.best_tactic against each next foe
+## (off: one tactic for the whole contest, as enter_sect_contest does).
+static var contest_tactics := false
+
+
+static func _contest_with_tactics(gs: Node, c: CharacterData) -> void:
+	if not gs.begin_sect_contest():
+		return
+	while gs.contest_in_progress():
+		var idx := int(gs.contest_run["index"])
+		var round_def := Sects.contest_round(c, gs.data, idx)
+		if not round_def.is_empty():
+			var best := Combat.best_tactic(c, gs.data, gs._contest_foe(idx, round_def))
+			if best != c.combat_tactic:
+				c.combat_tactic = best
+		gs.fight_contest_bout()
 
 
 ## SIM-228: when true, every contest entry prints each round's foe, its realm/stage and the player's win odds (CONTEST_TRACE lines).

@@ -7,7 +7,7 @@ extends SceneTree
 ## Days are counted from the day the character joined (a mortal cannot join before the first breakthrough, so "day 0" is that day); "reported" is days after joining.
 ## SIM-029: also prints, per seed, the day (after joining, checked at each month end) each SECT-035 goal row (report, lecture, mission, rank 1)
 ## was first seen done, or "never" with the hints player's top hint line at the end of the run.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/sect_year.gd -- [seeds] [days] [--sects=a,b,c] [--contest-odds] [--ladder-report] [--week-trace] [--no-contest]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/sect_year.gd -- [seeds] [days] [--sects=a,b,c] [--contest-odds] [--ladder-report] [--week-trace] [--no-contest] [--contest-tactics]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const DEFAULT_SECTS: Array[String] = ["azure_cloud_sect", "blood_lotus_sect", "myriad_treasure_pavilion"]
@@ -37,6 +37,7 @@ func _run() -> void:
 	FirstHour.mission_report_on = args.has("--mission-report")  # SECT-041: why rank-0 missions were not taken, per sect
 	var duty_report := args.has("--duty-report")  # SECT-047: months held, met and short per rank
 	var ladder := args.has("--ladder-report")  # SIM-035: promotions, trial odds when contribution was ready, rank-2 months/duty, inner contests
+	FirstHour.contest_tactics = args.has("--contest-tactics")  # SIM-425: best tactic before each contest bout
 	FirstHour.enter_contests = not args.has("--no-contest")  # SIM-093: the hints player enters the contest by default
 	var injury_rep := args.has("--injury-report")  # SIM-098: every injury taken, its cure price, the purse, the day it healed
 	FirstHour.injury_report = injury_rep
