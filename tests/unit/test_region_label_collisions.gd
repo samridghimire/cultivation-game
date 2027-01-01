@@ -192,3 +192,39 @@ func test_people_plates_never_overlap_after_they_move_together() -> void:
 			assert_false(rects[i].intersects(rects[j]), "person plates %d and %d overlap" % [i, j])
 	world.queue_free()
 	gs.end_session()
+
+
+## GFX-571: in the busiest region, no two shown plates overlap and no person's plate sits on a building sprite.
+func test_market_person_plates_clear_of_each_other_and_buildings() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var gs := tree.root.get_node("GameState")
+	gs.start_session(CharacterFactory.create("Wanderer", gs.data, seeded_rng(3)))
+	gs.current_region = "fallen_star_market"
+	var world: Node = load("res://src/world/world.tscn").instantiate()
+	tree.root.add_child(world)
+	for i in 4:
+		await tree.process_frame
+	world.call("_spread_on_screen")
+	var view: Rect2 = world.get_canvas_transform().affine_inverse() * world.get_viewport_rect()
+	var shown: Array[Interactable] = []
+	var places: Array[Interactable] = []
+	for node in world.get_children():
+		if node is Interactable:
+			var n := node as Interactable
+			if n.is_person():
+				if n.visible and n.label_drawn() and not n.label_covered and view.intersects(n.drawn_label_rect(view)):
+					shown.append(n)
+			elif Interactable.sprite_rect(n).size != Vector2.ZERO:
+				places.append(n)
+	var bad: Array[String] = []
+	for i in shown.size():
+		var r := shown[i].drawn_label_rect(view)
+		for j in range(i + 1, shown.size()):
+			if r.grow(Interactable.PLATE_PAD).intersects(shown[j].drawn_label_rect(view).grow(Interactable.PLATE_PAD)):
+				bad.append("'%s' x '%s'" % [shown[i].label_text(), shown[j].label_text()])
+		for p in places:
+			if r.intersects(Interactable.sprite_rect(p)):
+				bad.append("'%s' on %s" % [shown[i].label_text(), p.label_text()])
+	world.queue_free()
+	gs.end_session()
+	assert_true(bad.is_empty(), "market plates: %s" % "; ".join(bad))
