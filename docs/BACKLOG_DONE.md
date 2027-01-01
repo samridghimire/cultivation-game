@@ -3,9 +3,21 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2026-12-31 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2027-01-01 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-855 | world-ui | Sheet 'Tactic: X' button with blurb; fight odds line names a non-steady tactic; encounter fight choices get a cycling 'Tactic: X (odds N in 100)' row. Threat prompt and bounty board -> WU-857. Planner render 01:10: shot 18 reads. |
+| SIM-401 | systems | Text.they/them/third; named-NPC strings in family, friend_invite, mentorship, letters, rivals and game_state read she/he. |
+| WU-856 | world-ui | Mission rows: one-line title with ellipsis, first unmet need as a dim caption. Planner render 01:10 (shot 24) reads; one-line rows sit low -> WU-860. |
+| SIM-400 | systems | Deeds `requires.profession` {id, min_rank}: hidden without it, greyed below rank; odd-jobs hint names a house call first. Reviewer fixed npc.gd's errand menu. Deeds -> C-602. |
+| C-599 | content | Three once-only Qingshi Foundation happenings (family begs protection, headman's field blessing, childhood friend returns). Rumours -> C-603. |
+| SIM-398 | systems | enemies.json styles brute/swift/armored (optional per enemy), Combat.tactic_counter, loss_advice clause, one style line in the fight log. No foe styled yet -> C-601. |
+| WU-850 | world-ui | main_menu shot strip was the harness (holder now a CanvasLayer); ChoiceMenu portrait sits beside the name/hearts header. Planner render 01:10: shot 28 reads. |
+| GFX-560 | world-ui | Ridge court paved edge to edge (TilesetTemple, cracked variant); marsh boardwalk joint is one landing (Scenery.boardwalk_landings). North marsh walk -> GFX-564. |
+| SIM-397 | systems | Guidance._add_tactic_clause: a below-Easy, non-Deadly card fight line gets '(Guard: 84 in 100)' when Combat.best_tactic beats the player's tactic by 10+ points; once per card; the HUD short line too. |
+| WU-854 | world-ui | Deadly fight missions fold into one 'Beyond your strength (N)' row at the bottom; greyed rows show their first unmet need inline. Planner render 19:10: shot 24 needs wrap mid-title -> WU-856; fold row unrendered -> QA-328. |
+| SIM-394 | systems | Text.their(gender): the proposal refusal and lend-a-hand verb say her/his. Planner render 19:10: shot 28 reads 'with her chores'. Other strings -> SIM-401. |
+| C-600 | content | Village Apothecary max_price 5000 (no item lost its only seller); keeper renamed Apothecary Cui. Data test. |
 | SIM-390 | systems | A recipe-less Doctor below its saving target hears the best-paying job within 3 route days; crafter_start --ledger gains a chores column. Ledger runs -> QA-328; Doctor deeds -> SIM-400/C-602. |
 | WU-853 | world-ui | The ghost frame was the walkthrough harness (it closed the breakthrough window without Continue); harness presses Continue; test_encounter_has_no_ghost_frame. Planner render 19:10: shot 12 clean. |
 | WU-852 | world-ui | is_plain_exchange treats blow words as routine, so real fight logs collapse; test from a real boar fight. Planner render 19:10: shot 14 still full because the harness expands summarised fights -> QA-328. |

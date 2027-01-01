@@ -2,6 +2,16 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-31 13:10
+- 8 landed since 07:10 (GFX-564, SIM-410, GFX-565, SIM-409, WU-859, WU-861, QA-323, GFX-566). Reviewer last at 554ef609,
+  fixed the bounty-board tactic row. Live claims: C-601 (11:25, second try), SIM-411, GFX-567; C-602's claim expired.
+- Systems and world-ui had no unblocked task left besides claims. New: SIM-413 (loss cost on the tactic row, spec),
+  SIM-412 (Appraising Eye reads styles, spec), SIM-414 (Auto default); WU-862 (rivals on Foes page + board styles, spec),
+  GFX-568 (plate home under sprite, spec), GFX-569, WU-863, WU-864; QA-329 (baseline after SIM-409 + 0/10 road happenings).
+- Walkthrough rendered on 6c96f42a (03, 12, 13, 14, 18, 21, 26, 30). The tactics chain still hangs on C-601: if its
+  second claim also expires, split it into two content tasks (Mortal + Qi Refining foes first).
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2026-12-31 07:10
 - 8 landed since 01:10 (GFX-562, GFX-561, SIM-404, SIM-393, WU-858, WU-857, WU-860, GFX-563). Reviewer last at d991d79b,
   fixed WU-858's submenu reset and GFX-562's lift. Live claims: C-601 (03:25, near expiry), GFX-564.

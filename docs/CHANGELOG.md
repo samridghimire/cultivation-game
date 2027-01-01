@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2027-01-01 [WU-868] The Techniques window shows each art's level, its next bonus and progress at a glance.
+- 2027-01-01 [SIM-406] A Doctor's house calls now pay close to what the other crafts earn.
+- 2027-01-01 [C-602] A Doctor gets house calls: the headman, a woodcutter and the market foreman send for you.
+- 2027-01-01 [WU-867] The shop shows the item's picture, how many you have and what it sells back for.
+- 2026-12-31 [WU-866] After your first fight with a styled foe, the fight window offers its counter tactic in one press.
+- 2026-12-31 [WU-865] Pick your tactic on the sect trial card; the Journal's Foes page opens at once.
+- 2026-12-31 [QA-329] The balance baseline is refreshed after rival styles and tactics.
+- 2026-12-31 [SIM-415] Press and Guard show in the blow-by-blow, and a countered style says so.
+- 2026-12-31 [GFX-570] Two people standing together no longer have overlapping name plates.
+- 2026-12-31 [SIM-414] New characters start on the Auto tactic.
+- 2026-12-31 [WU-864] The Alchemy and Forge windows show the item you are making and what it does.
+- 2026-12-31 [SIM-403] The fight sims measure every tactic against every fighting style.
 - 2026-12-31 [WU-863] A happening's picture shows the sky its words describe: dusk, moonlight, a starless dream or a storm.
 - 2026-12-31 [GFX-569] Camp happenings have a flickering campfire.
 - 2026-12-31 [C-601] Early foes fight in a style (brute, swift or armored) that one tactic counters.
