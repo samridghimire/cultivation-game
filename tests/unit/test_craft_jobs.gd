@@ -72,3 +72,42 @@ func test_ready_in_matches_rows() -> void:
 	assert_eq(Deeds.craft_jobs_ready_in(c, _gd(), {}, 0, rid), want)
 	assert_true(want > 0)
 	_end()
+
+
+func test_requires_items_gates_consumes_and_validates() -> void:  # SIM-428
+	var c := _start(["doctor"])
+	var gd := _gd()
+	var deed_id := String(Deeds.craft_jobs(c, gd, {}, 0)[0]["deed_id"])
+	var deed: Dictionary = gd.deeds[deed_id]
+	var had_req: bool = deed.has("requires")
+	var old_req: Dictionary = (deed["requires"] as Dictionary).duplicate(true) if had_req else {}
+	var req: Dictionary = deed.get("requires", {})
+	req["items"] = {"bone_setting_salve": 1}
+	deed["requires"] = req
+	assert_eq(Deeds.check(c, gd, deed, {}, 0), "Bring 1 Bone-Setting Salve (have 0).")
+	var row: Dictionary = {}
+	for r: Dictionary in Deeds.craft_jobs(c, gd, {}, 0):
+		if String(r["deed_id"]) == deed_id:
+			row = r
+			break
+	assert_eq(String(row["needs"]), "Bring 1 Bone-Setting Salve (have 0).")
+	assert_false(bool(row["ready"]))
+	assert_false(bool(Deeds.perform(c, gd, deed_id, {}, 0)["ok"]))
+	c.add_item("bone_setting_salve", 1)
+	assert_eq(Deeds.check(c, gd, deed, {}, 0), "")
+	for r: Dictionary in Deeds.craft_jobs(c, gd, {}, 0):
+		if String(r["deed_id"]) == deed_id:
+			assert_true(bool(r["ready"]))
+			assert_eq(String(r["needs"]), "")
+	assert_true(bool(Deeds.perform(c, gd, deed_id, {}, 0)["ok"]))
+	assert_eq(c.item_count("bone_setting_salve"), 0)
+	req["items"] = {"nope_item": 1}
+	assert_true(Deeds.validate(gd).size() > 0)
+	req["items"] = {"bone_setting_salve": 0}
+	assert_true(Deeds.validate(gd).size() > 0)
+	if had_req:
+		deed["requires"] = old_req
+	else:
+		deed.erase("requires")
+	assert_eq(Deeds.validate(gd).size(), 0)
+	_end()

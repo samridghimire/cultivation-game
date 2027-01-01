@@ -53,7 +53,22 @@ static func check(c: CharacterData, data: GameData, deed: Dictionary, flags: Dic
 	if need != "":
 		if c.is_rogue() or (need != "any" and String(c.sect["id"]) != need):
 			return "Only disciples of the %s may do this." % String(data.sects[need].name) if data.sects.has(need) else "Only sect disciples may do this."
+	var bring := _missing_items(c, data, deed)
+	if bring != "":
+		return bring
 	return Exploration.check_choice(c, data, deed, flags, today)
+
+
+## SIM-428: 'Bring 1 Bone-Setting Salve (have 0).' for the first of `requires.items` that `c` lacks, else "".
+static func _missing_items(c: CharacterData, data: GameData, deed: Dictionary) -> String:
+	var items: Dictionary = deed.get("requires", {}).get("items", {})
+	for item_id: String in items:
+		var need := int(items[item_id])
+		var have := c.item_count(item_id)
+		if have < need:
+			var label := String(data.items.get(item_id, {}).get("name", item_id))
+			return "Bring %d %s (have %d)." % [need, Text.plural(label, need), have]
+	return ""
 
 
 ## SIM-400: `requires.profession` ({id, min_rank}) of `deed`, {} when it has none.
@@ -102,7 +117,8 @@ static func craft_jobs(c: CharacterData, data: GameData, flags: Dictionary, toda
 				var reason := check(c, data, deed, flags, today)
 				rows.append({"deed_id": String(deed.get("id", "")), "name": String(deed.get("name", "")), "giver": String(giver["name"]),
 					"region_id": region_id, "region": Places.short_region_name(data, region_id), "profession": prof_id,
-					"ready": reason == "", "days_left": cooldown_left(c, deed, today), "reason": reason})
+					"ready": reason == "", "days_left": cooldown_left(c, deed, today), "reason": reason,
+					"needs": _missing_items(c, data, deed)})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a["ready"]) != bool(b["ready"]):
 			return bool(a["ready"])
@@ -159,7 +175,7 @@ static func validate(data: GameData) -> PackedStringArray:
 			errors.append("Deed '%s' needs cooldown_days >= 1" % deed["id"])
 		var req: Dictionary = deed.get("requires", {})
 		for key in req:
-			if not key in ["min_realm", "min_alignment", "max_alignment", "flag", "sect", "profession"]:
+			if not key in ["min_realm", "min_alignment", "max_alignment", "flag", "sect", "profession", "items"]:
 				errors.append("Deed '%s' has unknown requirement '%s'" % [deed["id"], key])
 		if req.has("sect") and String(req["sect"]) != "any" and not data.sects.has(String(req["sect"])):
 			errors.append("Deed '%s' has unknown sect '%s'" % [deed["id"], req["sect"]])
@@ -169,6 +185,16 @@ static func validate(data: GameData) -> PackedStringArray:
 				errors.append("Deed '%s' has unknown profession requirement" % deed["id"])
 			elif int(pr.get("min_rank", 0)) < 0 or int(pr.get("min_rank", 0)) > Professions.max_rank(data):
 				errors.append("Deed '%s' has a bad profession min_rank" % deed["id"])
+		if req.has("items"):
+			var ri: Variant = req["items"]
+			if not ri is Dictionary or (ri as Dictionary).is_empty():
+				errors.append("Deed '%s' requires.items must be a non-empty dictionary" % deed["id"])
+			else:
+				for item_id: String in ri:
+					if not data.items.has(item_id):
+						errors.append("Deed '%s' requires unknown item '%s'" % [deed["id"], item_id])
+					elif typeof(ri[item_id]) not in [TYPE_INT, TYPE_FLOAT] or int(ri[item_id]) < 1 or float(ri[item_id]) != float(int(ri[item_id])):
+						errors.append("Deed '%s' requires.items count for '%s' must be an int >= 1" % [deed["id"], item_id])
 		if req.has("min_realm") and data.realm_index_of(String(req["min_realm"])) < 0:
 			errors.append("Deed '%s' has unknown min_realm '%s'" % [deed["id"], req["min_realm"]])
 	return errors
@@ -184,6 +210,9 @@ static func perform(c: CharacterData, data: GameData, deed_id: String, flags: Di
 	var reason := check(c, data, deed, flags, today)
 	if reason != "":
 		return {"ok": false, "reason": reason, "notes": PackedStringArray(), "days": 0}
+	var bring: Dictionary = deed.get("requires", {}).get("items", {})
+	for item_id: String in bring:  # SIM-428: the crafted thing is handed over
+		c.add_item(item_id, -int(bring[item_id]))
 	var notes := Effects.apply(c, data, effects, flags)
 	if deed.has("cooldown_days") or bool(deed.get("once", false)):
 		c.deed_days[deed_id] = today
