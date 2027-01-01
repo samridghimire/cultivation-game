@@ -2872,6 +2872,20 @@ func test_drop_goal_echoes() -> void:
 	assert_eq(Array(Guidance.drop_goal_echoes("", hints)), Array(hints))
 
 
+## SIM-417: the goal's region name and the hint's short form count as one word.
+func test_drop_goal_echoes_region_short_name() -> void:
+	var gd: GameData = data()
+	var goal := "Goal: Talk to Elder Mo in Qingshi Village"
+	var echo := "Ask Elder Mo in Qingshi where to begin"
+	var hints := PackedStringArray([echo, "Visit the market"])
+	assert_eq(Array(Guidance.drop_goal_echoes(goal, hints, gd)), ["Visit the market"])
+	var other := PackedStringArray(["Lend Elder Mo a hand"])
+	assert_eq(Array(Guidance.drop_goal_echoes(goal, other, gd)), Array(other))
+	# no data: old behaviour keeps the shortened echo
+	assert_eq(Array(Guidance.drop_goal_echoes(goal, PackedStringArray([echo]))), [echo])
+	assert_eq(Array(Guidance.drop_goal_echoes("Goal: Win your first fight", hints, gd)), Array(hints))
+
+
 ## SIM-198: the goal's own step is not repeated as a bullet; a different step stays.
 func test_drop_goal_echoes_same_action() -> void:
 	var goal := "Goal: Report at the Azure Cloud Hall in Azure Cloud Sect (2d)"
@@ -8843,7 +8857,7 @@ func test_visible_next_steps_matches_the_hud() -> void:
 	if one_left != "":
 		expected.append(one_left)
 	var hints := Guidance.hints(c, d, density, 4, {}, {}, region, day, {}, true)
-	var shown: Array = Guidance.drop_goal_echoes(goal, hints).slice(0, 2)
+	var shown: Array = Guidance.drop_goal_echoes(goal, hints, d).slice(0, 2)
 	# GUIDE-338: a visible "Season task" hint replaces the soft status line (the HUD does the same).
 	for h: String in shown:
 		if h.begins_with("Season task") and one_left.contains(" tasks "):

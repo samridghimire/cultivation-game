@@ -9696,7 +9696,7 @@ static func same_action(a: String, b: String) -> bool:
 ## GUIDE-031: `hints` without the ones that only repeat the goal. The goal's capitalized words after
 ## its first word ("Talk to Elder Mo" -> Elder, Mo) name its subject; a hint containing all of them
 ## as whole words is dropped. A goal without such words drops nothing.
-static func drop_goal_echoes(goal: String, hints: PackedStringArray) -> PackedStringArray:
+static func drop_goal_echoes(goal: String, hints: PackedStringArray, data: GameData = null) -> PackedStringArray:
 	if goal.contains("Learn your first technique"):  # GUIDE-354: the generic technique tip repeats this goal
 		var rest: PackedStringArray = []
 		for h in hints:
@@ -9711,6 +9711,11 @@ static func drop_goal_echoes(goal: String, hints: PackedStringArray) -> PackedSt
 				rest2.append(h)
 		hints = rest2
 	var text := goal.trim_prefix("Goal: ")
+	if data != null:  # SIM-417: a region's full name and its short form are one word group ("Qingshi Village" -> "Qingshi")
+		for rid: String in data.regions:
+			var rname := String(data.regions[rid].get("name", ""))
+			if rname != "" and text.contains(rname):
+				text = text.replace(rname, Places.short_region_name(data, rid))
 	var key_words: PackedStringArray = []
 	var words := text.split(" ", false)
 	for i in range(1, words.size()):
@@ -13538,7 +13543,7 @@ static func visible_next_steps(c: CharacterData, data: GameData, clan: ClanData,
 		out.append(hunt)
 	var season := season_status_line(data, region_id, season_tasks, SeasonTasks.season_name(today))
 	var hints := hints(c, data, density, hint_count + 2, people, flags, region_id, today, favor, true, events)
-	var shown: PackedStringArray = drop_goal_echoes(goal, hints).slice(0, hint_count)
+	var shown: PackedStringArray = drop_goal_echoes(goal, hints, data).slice(0, hint_count)
 	var one := one_season_line(season, shown)
 	if String(one["season"]) != "":
 		out.append(String(one["season"]))

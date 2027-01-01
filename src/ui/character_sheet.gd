@@ -421,7 +421,7 @@ func _rebuild() -> void:
 	var density := GameState.hint_density()
 	var all_hints := Guidance.hints(p, data, density, 6, GameState.npcs, GameState.world_flags, GameState.current_region, GameClock.total_days, GameState.npc_favor, false, GameState.world_events)
 	var goal := Guidance.goal_line(p, data, GameState.world_flags, GameState.clan, density, GameState.current_region, GameClock.total_days, GameState.npcs, GameState.npc_favor)
-	var hints := next_step_rows(p, all_hints, goal, 4)
+	var hints := next_step_rows(p, Guidance.drop_goal_echoes(goal, all_hints, data), goal, 4)  # SIM-417
 	if not hints.is_empty():
 		t += "[color=#%s]Next steps[/color]\n" % accent
 		t += next_steps_text(hints, InputConfig.current_label("toggle_journal")) + "\n"
