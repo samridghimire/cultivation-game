@@ -540,6 +540,18 @@ func test_rich_doctor_still_sees_ready_house_call() -> void:
 	assert_true(found, "a ready house call is listed for a Doctor holding 100 stones")
 
 
+## SIM-419: a rank-0 Talisman Master / Array Master sees a ready tm_ / am_ deed on the Earning-here card.
+func test_talisman_and_array_work_on_the_earnings_card() -> void:
+	for pair in [["talisman_master", "tm_"], ["array_master", "am_"]]:
+		var c := new_character()
+		c.professions[pair[0]] = {"rank": 0, "xp": 0.0}
+		var found := false
+		for r in Earnings.earning_options(c, data(), {}, "qingshi_village", 0):
+			if r["kind"] == "chore" and String(_deed_id_named(String(r["note"]))).begins_with(pair[1]):
+				found = true
+		assert_true(found, "a ready %s deed is listed for a rank-0 %s" % [pair[1], pair[0]])
+
+
 func _deed_id_named(deed_name: String) -> String:
 	for id: String in data().deeds:
 		if String(data().deeds[id].get("name", "")) == deed_name:
