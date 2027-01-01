@@ -80,6 +80,47 @@ static func craft_offer(c: CharacterData, data: GameData, context: String, flags
 	return ""
 
 
+## SIM-426: every craft job `c` could take up across the world: one row per deed hanging on a craft `c` practises
+## at a deed giver in any region, {deed_id, name, giver, region_id, region, profession, ready, days_left, reason}.
+## Deeds above `c`'s craft rank are left out (not work for them yet). Ready first, then fewest days left, then region.
+static func craft_jobs(c: CharacterData, data: GameData, flags: Dictionary, today: int) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	for region_id: String in data.regions:
+		for giver: Dictionary in Earnings.deed_givers(data, region_id, flags, today):
+			for deed in available(data, String(giver["context"]), flags):
+				var need := _profession_need(deed)
+				if need.is_empty() or not visible_to(c, deed):
+					continue
+				var prof_id := String(need.get("id", ""))
+				if Professions.rank_of(c, prof_id) < int(need.get("min_rank", 0)):
+					continue
+				var key := "%s|%s|%s" % [region_id, String(giver["name"]), String(deed.get("id", ""))]
+				if seen.has(key):
+					continue
+				seen[key] = true
+				var reason := check(c, data, deed, flags, today)
+				rows.append({"deed_id": String(deed.get("id", "")), "name": String(deed.get("name", "")), "giver": String(giver["name"]),
+					"region_id": region_id, "region": Places.short_region_name(data, region_id), "profession": prof_id,
+					"ready": reason == "", "days_left": cooldown_left(c, deed, today), "reason": reason})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if bool(a["ready"]) != bool(b["ready"]):
+			return bool(a["ready"])
+		if int(a["days_left"]) != int(b["days_left"]):
+			return int(a["days_left"]) < int(b["days_left"])
+		return String(a["region"]) < String(b["region"]))
+	return rows
+
+
+## SIM-426: how many of `craft_jobs` are ready to do in `region_id` (for the map).
+static func craft_jobs_ready_in(c: CharacterData, data: GameData, flags: Dictionary, today: int, region_id: String) -> int:
+	var n := 0
+	for row: Dictionary in craft_jobs(c, data, flags, today):
+		if bool(row["ready"]) and String(row["region_id"]) == region_id:
+			n += 1
+	return n
+
+
 ## Days until `deed` can be repeated (0 when ready, once-only or no cooldown).
 static func cooldown_left(c: CharacterData, deed: Dictionary, today: int) -> int:
 	var id := String(deed.get("id", ""))
