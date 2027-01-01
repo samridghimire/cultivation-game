@@ -2,6 +2,18 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2027-01-01 [SIM-425] Measured: picking the best tactic before each contest bout won more rounds than one fixed tactic (small sample).
+- 2027-01-01 [WU-880] The Journal's Today page lists your craft work: ready jobs first, then the ones still waiting.
+- 2027-01-01 [GFX-573] The craft-job bubble is bigger, with a clear craft icon and a teal rim.
+- 2027-01-01 [SIM-423] A Beast Tamer's odd jobs pay about what an Alchemist earns (measured; no change needed).
+- 2027-01-01 [C-610] The outer sect contest's opponents fight like brutes, swift fighters or armored guards.
+- 2027-01-01 [WU-878] After a fight the report recaps your odds in one short line instead of contradicting itself.
+- 2027-01-01 [SIM-427] The game can say what is at stake before the next contest bout (prizes banked and next).
+- 2027-01-01 [WU-877] Mission rows always show what they need; the crafting card's picture is no longer clipped.
+- 2027-01-01 [SIM-426] The game can list every craft job in the world for your crafts, ready ones first.
+- 2027-01-01 [QA-333] A guard test checks that every craft job has a real giver and a reachable rank.
+- 2027-01-01 [WU-874] Between sect contest bouts you catch your breath: see the next foe, change tactic, or bow out.
+- 2027-01-01 [SIM-419] Talisman work pays like the other crafts.
 - 2027-01-01 [C-605] The Foundation beasts (moon-ridge elk, ice-soul spider, broken-crown crane) now have fighting styles.
 - 2027-01-01 [WU-876] A villager with paid work for your craft shows the craft's icon over their head.
 - 2027-01-01 [GFX-572] Myriad Peaks Ridge's court gets weapon racks, a practice post, banners, a fallen stele and weeds.

@@ -2,6 +2,18 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2027-01-01 07:10
+- 10 landed since 01:10 (C-604, SIM-417, SIM-420, WU-869, SIM-421, C-606, SIM-416, WU-870, WU-871, WU-872). Reviewer last at
+  5fb952c5, nothing filed. Live claims: SIM-418 (finished `[SIM-418]` commit on claude/SIM-418-doctor-keeps-earning-rebased,
+  not on main), SIM-402 (WIP on claude/SIM-402-tactics-retry), GFX-571.
+- Walkthrough rendered on 53a87e27 (05, 13, 16, 17, 18, 22, 24, 25, 26, 27) plus screenshot_regions (qingshi, misty, myriad).
+  New: SIM-422 (contest one bout at a time, docs/specs/SIM-422.md) -> WU-874 (between-bout card) -> C-608 (crowd lines) and
+  SIM-425 (does it matter, sim); SIM-424 (tactic row names Auto's pick, spec); SIM-423; WU-875 (windows round 2, spec);
+  GFX-572 (Myriad court, spec); WU-876 (craft job marker, spec).
+- QA: dropped QA-319/320/321/322/327 (stale owed checks); QA-328 cut to two harness fixes; new QA-330..334. If QA still
+  lands under one task a day, merge QA-330/331 next run.
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2027-01-01 01:10
 - 12 landed since 19:10 (SIM-403, WU-864, SIM-414, GFX-570, SIM-415, QA-329, WU-865, WU-866, WU-867, C-602, SIM-406,
   WU-868). Reviewer last at e39c4fab, nothing filed. Live claims: SIM-416, SIM-402, C-604.

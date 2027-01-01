@@ -3,6 +3,17 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2027-01-01 19:10
+- 12 landed since 13:10 (SIM-419, WU-874, QA-333, SIM-426, WU-877, SIM-427, WU-878, C-610, SIM-423, GFX-573, WU-880,
+  SIM-425). Reviewer last at 00d2fb65, nothing filed; its notes became SIM-429 (array pay) and a WU-883 perf note.
+  Live claim: WU-883.
+- Walkthrough on ffe8d42c (14, 24, 26, 28-30, 11) and screenshot_regions (marsh, azure, misty). New: WU-884 (render the
+  between-bout card and Journal craft block, crafting great line, 'Duty' label; spec), GFX-574 (marsh floor; spec), GFX-575
+  (visible mist), WU-887 (map round 2), WU-886. Systems: SIM-430 (watched contest foes; spec), SIM-428 (deed requires.items;
+  spec), SIM-429, SIM-431. Content: C-612 (Alchemist/Blacksmith jobs; spec), C-611 (inner contest styles), C-613. QA-336, QA-337.
+- SIM-425's 'Azure/Blood never enter' is the 400-day window (contest months 3/6 fall in year 2), not a bug; QA-336 runs 540 days.
+- Planner defaults 2027-01-01 added to DESIGN.md. Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2027-01-01 13:10
 - 11 landed since 07:10 (GFX-571, C-607, SIM-424, SIM-422, WU-873, QA-328, SIM-418, WU-875, GFX-572, WU-876, C-605).
   Reviewer last at 0ce423d9, fixed an autosave mid contest; nothing else filed. Live claims: SIM-419, WU-874.
@@ -12,18 +23,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   GFX-573 renders the craft marker; QA-335 fuzz speed.
 - Looked at real audio: the Ninja Adventure audio is not in our copy, itch.io is blocked by the proxy and the GitHub
   sample repo has only 4 tracks with no licence file, so no sound task yet (audio stays procedural).
-- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
-
-## Planner 2027-01-01 07:10
-- 10 landed since 01:10 (C-604, SIM-417, SIM-420, WU-869, SIM-421, C-606, SIM-416, WU-870, WU-871, WU-872). Reviewer last at
-  5fb952c5, nothing filed. Live claims: SIM-418 (finished `[SIM-418]` commit on claude/SIM-418-doctor-keeps-earning-rebased,
-  not on main), SIM-402 (WIP on claude/SIM-402-tactics-retry), GFX-571.
-- Walkthrough rendered on 53a87e27 (05, 13, 16, 17, 18, 22, 24, 25, 26, 27) plus screenshot_regions (qingshi, misty, myriad).
-  New: SIM-422 (contest one bout at a time, docs/specs/SIM-422.md) -> WU-874 (between-bout card) -> C-608 (crowd lines) and
-  SIM-425 (does it matter, sim); SIM-424 (tactic row names Auto's pick, spec); SIM-423; WU-875 (windows round 2, spec);
-  GFX-572 (Myriad court, spec); WU-876 (craft job marker, spec).
-- QA: dropped QA-319/320/321/322/327 (stale owed checks); QA-328 cut to two harness fixes; new QA-330..334. If QA still
-  lands under one task a day, merge QA-330/331 next run.
 - Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
 
 ## Test and sim tools

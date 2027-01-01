@@ -6,6 +6,18 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2027-01-01 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-415 | systems | Press/Guard strike and ward phrases every third round, countered_line per style; text only. 120-char cap for strike lines -> SIM-421. |
+| GFX-570 | world-ui | Overlapping person plates: the later lifts up to 12 px, else hides; only nearest/exit/goal plates pinned. Market plates -> GFX-571. |
+| SIM-414 | systems | GameState.start_new_game sets combat_tactic auto; saves keep theirs; sims stay steady. Walkthrough harness still Steady -> QA-328 (3). |
+| WU-864 | world-ui | Alchemy/Forge output card: 64px icon, name, description, 'You have N', effect; great-success dim line. Planner render 01:10: icon clips, name twice -> WU-869. |
+| SIM-403 | systems | combat_balance --styles table (brute counter +10 on 7/14, swift 0/17, armored 9/12); first-hour sim fights with tactics by default (QR3 median 255 -> 173). |
+| WU-863 | world-ui | encounters.json `scene_sky` (day/dusk/night/moonlit/starless/storm), validated; EncounterScene draws dusk, moon, starless night and storm; dialogue nodes take a sky (intro dream starless); 20 encounters set one. Planner render 19:10 shot 03: the dream strip is starless. |
+| GFX-569 | world-ui | Scene prop 'campfire': pack Fire.png frames over a code-drawn stone ring, flickers unless reduce_motion; road_caravan_fire and road_rogue_campfire. |
+| C-601 | content | 47 early foes get a style (15 brute, 19 swift, 13 armored); wild_boar/mountain_bandit/young_mist_wolf softened so first-hour odds hold; test_foe_styles.gd; baseline refreshed. Hints player's early losses rose (1 -> 3) -> SIM-416. |
+| WU-862 | world-ui | Foes page 'People' section (rivals/duellists: record, style clause, odds now); bounty board hunts and the threat prompt end with the style sentence. |
+| C-603 | content | Six Qingshi Foundation rumours: three tell_village_fh_* gated by each encounter's flag, three board_* for the C-596 bounties. Board rumours ignore the bounties' min_stage -> C-604 item 3. |
+| GFX-568 | world-ui | Sprite places centre their plate 4 px below the sprite (label_offset still wins); a person standing inside a place's sprite keeps their plate above their head. |
+| SIM-412 | systems | Combat.style_seen = style_known or the unsealed Appraising Eye; Auto, style_clause, roamer tag and guidance use it ('the Eye reads it: ...'). |
 | SIM-413 | systems | Combat.tactic_row_label 'Tactic: Guard · 84 in 100 · a loss: -3 stones' (spar: no loss part; lethal: 'a loss may kill you'); choice menu and encounter window share it; loss_advice names the real multiplier. |
 | SIM-411 | systems | Auto tactic: Combat.effective_tactic resolves to the known style's counter, else steady; stats, rating key, loss multipliers and advice use it; best_tactic skips auto. |
 | GFX-567 | world-ui | Azure Peak: five stone lanterns line the Mountain Path (map.high.lawn_lanterns), at most three ledge-foot boulders. Planner render 19:10 shot 21: reads. |
