@@ -137,6 +137,7 @@ var _combat_report: CombatReport:
 			_combat_report_n = _make_combat_report()
 		return _combat_report_n
 var _fight_rating: String = ""
+var _fight_recap: String = ""  ## WU-878
 var _fight_enemy: Dictionary = {}
 var _dialogue_n: DialogueWindow  # PERF-035: built on first use
 var _dialogue: DialogueWindow:
@@ -2332,6 +2333,7 @@ func _on_player_died(cause: String) -> void:
 ## The rating is read before the fight, while hp and qi are still whole (WU-104).
 func _on_combat_started(enemy: Dictionary) -> void:
 	_fight_rating = CombatReport.rating_line(GameState.player, GameState.data, enemy)
+	_fight_recap = CombatReport.recap_line(GameState.player, GameState.data, enemy)
 	_fight_enemy = enemy
 
 
@@ -2344,10 +2346,12 @@ func _on_combat_finished(enemy_name: String, victory: bool, lines: PackedStringA
 	_combat_report.summary = GameState.last_fight_summary
 	_combat_report.lethal = bool(_fight_enemy.get("lethal", false))
 	_combat_report.style_learned = GameState.last_fight_style_learned
+	_combat_report.recap = _fight_recap
 	_combat_report.show_fight(enemy_name, victory, lines, GameState.last_loss_advice, GameState.last_fight_spoils,
 			GameState.last_fight_playback.get("trace", []), int(GameState.last_fight_playback.get("player_max", 0)), int(GameState.last_fight_playback.get("enemy_max", 0)), GameState.last_fight_friendly, _fight_rating,
 			str(_fight_enemy.get("id", "")), _fight_enemy.get("tags", []))
 	_fight_rating = ""
+	_fight_recap = ""
 	_fight_enemy = {}
 	_update_modal()
 

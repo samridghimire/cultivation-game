@@ -82,3 +82,33 @@ func test_bar_text_color() -> void:  # WU-743
 	assert_eq(CombatReport.bar_text_color(0.0), Color.WHITE, "white over the empty track")
 	assert_true(CombatReport.bar_text_is_dark(0.5))
 	assert_false(CombatReport.bar_text_is_dark(0.49))
+
+
+## WU-878: the resolved report shows a short recap, no hp or style clause, and no slash FX over the foe.
+func test_recap_line_is_short() -> void:
+	var gd := GameData.new()
+	var c := CharacterData.new()
+	var enemy := {"id": "x", "name": "Foe", "hp": 10, "attack": 1, "defense": 0, "realm": "mortal"}
+	var line := CombatReport.recap_line(c, gd, enemy)
+	assert_true(line.begins_with("Your odds were "))
+	assert_false(line.contains(" · ") or line.contains("hp"))
+	enemy["friendly"] = true
+	assert_eq(CombatReport.recap_line(c, gd, enemy), "")
+
+
+func test_finished_report_shows_recap_and_no_fx() -> void:
+	var settings: Node = (Engine.get_main_loop() as SceneTree).root.get_node("Settings")
+	var old: Variant = settings.get_value("animate_fights")
+	settings.set_value("animate_fights", false)
+	var r := CombatReport.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(r)
+	r.recap = "Your odds were Easy (95 in 100) on Auto."
+	r.show_fight("Boar", true, PackedStringArray(["Round 1: a.", "Round 2: b."]), "", PackedStringArray(), [[40, 30], [38, 0]], 40, 30, false, "Your odds before the fight: Easy, 95 in 100, close: you would finish near 25 of 50 hp.")
+	assert_eq(r._rated.text, r.recap)
+	assert_false(r._stage.has_active_fx())
+	r._stage.blow(1)
+	assert_true(r._stage.has_active_fx())
+	r._stage.clear_fx()
+	assert_false(r._stage.has_active_fx())
+	r.queue_free()
+	settings.set_value("animate_fights", old)

@@ -32,6 +32,8 @@ var _shown: int = 0
 var _color: Color = Color.WHITE
 var _victory: bool = false
 var style_learned: String = ""  ## WU-866: a foe style this fight revealed; set before show_fight
+## WU-878: the short odds recap shown once the fight has resolved ("" = keep the rating line); set before show_fight
+var recap: String = ""
 var _counter_box: VBoxContainer
 var _counter_line: Label
 var _counter_buttons: HBoxContainer
@@ -121,6 +123,16 @@ func _init() -> void:
 	_timer.wait_time = TICK_SECONDS
 	_timer.timeout.connect(tick)
 	add_child(_timer)
+
+
+## WU-878: "Your odds were Easy (95 in 100) on Auto." for the resolved report (no hp, no style clause); "" for a friendly spar.
+static func recap_line(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+	if bool(enemy.get("friendly", false)):
+		return ""
+	var chance := Combat.win_chance(c, data, enemy)
+	var line := "Your odds were %s (%d in 100)" % [Combat.odds_label_for(chance, ""), roundi(chance * 100.0)]
+	var tactic := Combat.tactic_suffix(c, data).strip_edges().trim_prefix("(").trim_suffix(")")
+	return line + (" on %s." % tactic if tactic != "" else ".")
 
 
 ## "Your odds before the fight: Even, 55 in 100." from the enemy as the fight began
@@ -521,6 +533,10 @@ func _finish() -> void:
 	_timer.stop()
 	_skip_button.visible = false
 	_close_button.disabled = false
+	if recap != "" and not _friendly:
+		_rated.text = recap
+		_rated.visible = true
+	_stage.clear_fx()
 	if _short:
 		_blows_button.text = "Full log"
 		_blows_button.visible = true

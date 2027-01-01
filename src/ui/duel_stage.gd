@@ -344,6 +344,18 @@ func _end_fx(who: int) -> void:
 	queue_redraw()
 
 
+## WU-878: true while a slash FX is drawn over either fighter.
+func has_active_fx() -> bool:
+	return _fx_start[0] >= 0.0 or _fx_start[1] >= 0.0
+
+
+## WU-878: drops any slash FX (the last frame shows the beaten foe clean).
+func clear_fx() -> void:
+	_fx_start = [-1.0, -1.0]
+	_fx_hold = -1.0
+	queue_redraw()
+
+
 ## The texture of the slash over `who` `elapsed` seconds in, or null (none playing, over, or sprite missing).
 func fx_texture(who: int, elapsed: float) -> Texture2D:
 	if _fx_start[who] < 0.0:
