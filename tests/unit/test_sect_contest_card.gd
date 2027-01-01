@@ -224,3 +224,24 @@ func test_champion_card_only_after_a_full_win() -> void:
 			card.back_button().pressed.emit()
 	assert_true(saw_champion, "champion card shown after a full win")
 	_teardown(gs, hud)
+
+
+func test_entry_card_has_a_tactic_row_that_cycles() -> void:
+	var out: Array = []
+	var gs := _setup(out)
+	var hud: CanvasLayer = out[0]
+	await _frames()
+	var card: SectContestCard = hud.get("_sect_contest_card")
+	assert_true(card.open(gs.player, gs.data, gs.get_node("/root/GameClock").total_days))
+	var row := card.tactic_row()
+	assert_true(row != null, "entry card has a TacticRow")
+	var before: String = gs.player.combat_tactic
+	row.pressed.emit()
+	assert_true(gs.player.combat_tactic != before, "pressing the row changes the tactic")
+	await _frames()
+	assert_true(card.tactic_row() != null and card.tactic_row().text.contains("Tactic:"))
+	card.open_result("Azure Cloud Sect", {"round": 1, "rounds": 3, "won": true, "foe": "Boxer", "prize": {}, "next_foe": "Second", "next_chance": 0.5})
+	assert_true(card.tactic_row() == null, "result cards have no row: the bouts are already fought")
+	card.open_champion("Azure Cloud Sect", {}, false)
+	assert_true(card.tactic_row() == null)
+	_teardown(gs, hud)

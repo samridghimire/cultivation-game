@@ -20,6 +20,8 @@ var _row_text: PackedStringArray = PackedStringArray()
 var _ladder: Label
 var _odds: Label
 var _note: Label
+var _tactic_slot: VBoxContainer  ## WU-871: holds the tactic row (entry mode only)
+var _foe: Dictionary = {}  ## the first bout's foe, for re-rating
 var _enter_button: Button
 var _back_button: Button
 
@@ -55,6 +57,9 @@ func _init() -> void:
 	box.add_child(_rows)
 	_ladder = _wrapped(box, 18)
 	_odds = _wrapped(box, 18)
+	_tactic_slot = VBoxContainer.new()
+	_tactic_slot.name = "TacticSlot"
+	box.add_child(_tactic_slot)
 	_note = _wrapped(box, 16, Color(0.75, 0.85, 0.7))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -134,6 +139,8 @@ func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.A
 	var chance := Combat.win_chance(c, data, foe)  # once, on open
 	_odds.text = "First bout vs %s. %s" % [Sects.contest_foe_short(foe) if not foe.is_empty() else "a rival", TrialCard.odds_line(chance)]
 	_odds.add_theme_color_override("font_color", TrialCard.odds_color(chance))
+	_foe = foe
+	_fill_tactic_row()
 	_note.text = TrialCard.SAFE_LINE + " You fight until you lose; each win pays its prize."
 	var judge_line := SectCard._elder_line(String(c.sect["id"]), "contest_open")  # C-480
 	if judge_line != "":
@@ -166,6 +173,7 @@ func open_result(sect_name: String, info: Dictionary, color: Color = UIStyle.ACC
 	_arena.mode = "won" if bool(info.get("won", false)) else "lost"
 	_odds.text = ""
 	_odds.remove_theme_color_override("font_color")
+	_clear_tactic_row()
 	if bool(info.get("won", false)) and String(info.get("next_foe", "")) != "":
 		_odds.text = "Next: %s. %s" % [String(info.get("next_foe_label", info["next_foe"])), TrialCard.odds_line(float(info.get("next_chance", 0.0)))]
 		if bool(info.get("next_rival", false)):
@@ -219,6 +227,7 @@ func open_champion(sect_name: String, total: Dictionary, news: bool, color: Colo
 	_arena.mode = "champion"
 	_odds.text = ""
 	_odds.remove_theme_color_override("font_color")
+	_clear_tactic_row()
 	_note.text = ""
 	_enter_button.visible = false
 	_back_button.text = "OK"
@@ -257,6 +266,37 @@ func _set_rows(lines: PackedStringArray) -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(WRAP_WIDTH, 0)
 		_rows.add_child(l)
+
+
+## WU-871: the cycling tactic row under the odds line. Result cards have none: every bout is already fought by then.
+func _clear_tactic_row() -> void:
+	_foe = {}
+	for ch in _tactic_slot.get_children():
+		_tactic_slot.remove_child(ch)
+		ch.queue_free()
+
+
+func _fill_tactic_row() -> void:
+	for ch in _tactic_slot.get_children():
+		_tactic_slot.remove_child(ch)
+		ch.queue_free()  # it may be the button whose press is running this
+	if not _foe.is_empty():
+		_tactic_slot.add_child(TacticRow.build(0.0, _foe, _cycle_tactic))
+
+
+func _cycle_tactic() -> void:
+	TacticRow.cycle()
+	var chance := Combat.win_chance(GameState.player, GameState.data, _foe)
+	_odds.text = "First bout vs %s. %s" % [Sects.contest_foe_short(_foe), TrialCard.odds_line(chance)]
+	_odds.add_theme_color_override("font_color", TrialCard.odds_color(chance))
+	_fill_tactic_row()
+	var row := tactic_row()
+	if row != null and is_inside_tree():
+		row.grab_focus.call_deferred()
+
+
+func tactic_row() -> Button:
+	return _tactic_slot.get_node_or_null(TacticRow.ROW_NAME) as Button
 
 
 func arena() -> ContestArena:
