@@ -442,3 +442,19 @@ func test_output_card_icon_sits_inside_the_card() -> void:  # WU-875
 	assert_true(screen._out_icon.size_flags_vertical == Control.SIZE_SHRINK_CENTER)
 	assert_true(screen._out_card.custom_minimum_size.y >= screen._out_icon.custom_minimum_size.y + 8.0)
 	screen.free()
+
+
+func test_great_line_sits_inside_output_card() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var gs := root.get_node("GameState")
+	gs.start_session(new_character())
+	var screen := CraftingScreen.new()
+	root.add_child(screen)
+	screen.open("alchemist")
+	(screen.find_child("qi_gathering_pill", true, false) as Button).pressed.emit()
+	var detail := screen.find_child("OutDetail", true, false) as Label
+	assert_true(detail.text.contains("\nGreat: "), detail.text)
+	assert_false(detail.text.contains("flawless"), "no flavour text in the great line")
+	assert_true(detail.text.count("\n") <= 3, "card stays short: " + detail.text)
+	assert_false((screen.find_child("GreatDetail", true, false) as Label).visible)
+	screen.free()

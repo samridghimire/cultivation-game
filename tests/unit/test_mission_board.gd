@@ -897,3 +897,15 @@ func test_need_caption_has_width_and_item_reward_shows_once() -> void:
 	var count := board.find_child("RewardCount", true, false) as Label
 	assert_true(count.text.contains("Spirit Stone"), count.text)
 	board.free()
+
+
+func test_itemless_deliver_reads_duty() -> void:
+	var m: Dictionary = data().sect_missions["sweep_the_cloud_stair"]
+	assert_true(MissionBoard.info_text(_disciple(), data(), m).begins_with("Duty"))
+	var g: Dictionary = data().sect_missions["deliver_cold_iron"]
+	assert_true(MissionBoard.info_text(_disciple(), data(), g).begins_with("Delivery"))
+	assert_eq(MissionBoard.kind_label({"kind": "gather"}), "Gathering")
+	for id in data().sect_missions:
+		var mm: Dictionary = data().sect_missions[id]
+		if mm.get("kind", "") == "deliver" and (mm.get("requires", {}) as Dictionary).get("items", {}).is_empty():
+			assert_eq(MissionBoard.kind_label(mm), "Duty", id)

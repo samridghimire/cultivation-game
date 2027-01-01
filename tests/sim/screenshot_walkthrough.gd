@@ -275,6 +275,7 @@ func _second_half(gs: Node, c: CharacterData) -> void:
 
 ## WU-836: sect life and crafts (hall, board, treasury, alchemy, arts, a friend's menu, the artifact's revival, winter).
 func _sect_life(gs: Node, c: CharacterData) -> void:
+	var saved_days := 0
 	shots.append({"name": "sect_joined", "open": func() -> void:
 		_clear_overlays()
 		var hall: Node = null
@@ -284,6 +285,38 @@ func _sect_life(gs: Node, c: CharacterData) -> void:
 				break
 		assert(hall != null, "no sect hall at Azure Peak")
 		hud.get("_choice_menu").open_for(hall), "close": func() -> void: hud.get("_choice_menu").close()})
+	shots.append({"name": "between_bouts", "open": func() -> void:  # WU-884: the card after round 1 of the outer contest
+		_clear_overlays()
+		var clock: Node = root.get_node("GameClock")
+		saved_days = clock.total_days
+		c.sect["reported"] = true
+		clock.total_days = (int(gs.data.sects[str(c.sect["id"])].contest["month"]) - 1) * Calendar.DAYS_PER_MONTH
+		var won := false
+		for seed_try in 40:  # first seeded run whose round 1 is a win
+			gs.rng.seed = 100 + seed_try
+			if gs.begin_sect_contest():
+				var info: Dictionary = gs.fight_contest_bout()
+				if bool(info.get("won", false)) and bool(info.get("more", false)):
+					won = true
+					break
+				gs.withdraw_from_sect_contest()
+		assert(won, "no seeded winning first bout")
+		var moments: Array = hud.get("_pending_moments")  # a promotion from the prize would sit in front of the card
+		for i in range(moments.size() - 1, -1, -1):
+			if String((moments[i] as Dictionary).get("kind", "")) == "sect_promoted":
+				moments.remove_at(i)
+		, "mid": func() -> void:  # the fight report comes first; its Continue reveals the between-bout card
+		var report: Control = hud.get("_combat_report")
+		if report.visible:
+			report.call("_finish")
+			report.close()
+		var sect_card: Control = hud.get("_sect_card")  # a queued promotion card can sit in front
+		if sect_card.visible:
+			sect_card.call("close")
+		, "close": func() -> void:
+		gs.withdraw_from_sect_contest()
+		hud.get("_sect_contest_card").call("close")
+		root.get_node("GameClock").total_days = saved_days})
 	shots.append({"name": "mission_board", "open": func() -> void:
 		hud.get("_mission_board").open("missions"), "close": func() -> void: hud.get("_mission_board").close()})
 	shots.append({"name": "sect_treasury", "open": func() -> void:
@@ -294,6 +327,19 @@ func _sect_life(gs: Node, c: CharacterData) -> void:
 		c.add_item("spirit_herb", 6)
 		c.add_item("dew_grass", 3)
 		hud.get("_crafting").open("alchemist"), "close": func() -> void: hud.get("_crafting").close()})
+	shots.append({"name": "journal_craft_work", "open": func() -> void:  # WU-884: Doctor rank 0 only for this shot
+		_clear_overlays()
+		c.professions["doctor"] = {"rank": 0, "xp": 0.0}
+		var journal: Node = hud.get("_screens")["toggle_journal"]
+		journal.open()
+		journal.call("set_page", "today"), "mid": func() -> void:
+		var journal: Node = hud.get("_screens")["toggle_journal"]
+		var hdr: Node = journal.find_child("CraftHeader", true, false)
+		if hdr != null:
+			var sc: ScrollContainer = journal.get("_scroll")
+			sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value), "close": func() -> void:
+		hud.get("_screens")["toggle_journal"].close()
+		c.professions.erase("doctor")})
 	shots.append({"name": "techniques", "open": func() -> void:
 		for tech_id in ["metal_edge_sword", "rippling_moon_sword"]:
 			if gs.data.techniques.has(tech_id):

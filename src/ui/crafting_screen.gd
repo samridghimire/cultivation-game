@@ -295,6 +295,16 @@ static func output_detail(c: CharacterData, data: GameData, output: Dictionary) 
 	return "\n".join(lines)
 
 
+## WU-884: the card's great line is just what the better item does ("Great: +5.7 qi"); its name is already in the
+## "Great success" line and its flavour text would push the Refine buttons off the column.
+static func great_effects_line(c: CharacterData, data: GameData, output: Dictionary) -> String:
+	var item: Dictionary = data.items.get(str(output["item"]), {})
+	if not item.get("usable", false):
+		return ""
+	var fx := Items.describe_effects(item.get("effects", {}), data, c)
+	return "" if fx.is_empty() else "Great: " + ", ".join(fx)
+
+
 const READY_SUFFIX := " (ready)"
 
 
@@ -404,8 +414,13 @@ func _show_details() -> void:
 	_out_icon.custom_minimum_size = Vector2(64, 64)
 	_out_card.custom_minimum_size.y = _out_icon.custom_minimum_size.y + 8.0  # WU-869/875: icon plus 8 px, never clipped
 	_out_detail.text = output_detail(p, data, recipe["output"])
-	_great_detail.visible = recipe.has("great_output")
-	_great_detail.text = "Great: " + output_detail(p, data, recipe["great_output"]).replace("\n", " - ") if recipe.has("great_output") else ""
+	# WU-884: the great line lives inside the output card, so it grows the card instead of being cut at the fold
+	if recipe.has("great_output"):
+		var great := great_effects_line(p, data, recipe["great_output"])
+		if great != "":
+			_out_detail.text += "\n" + great
+	_great_detail.visible = false
+	_great_detail.text = ""
 	if scroll_item != "":
 		_odds.text = "You carry a scroll for this recipe but have not studied it yet."
 		var study := UIStyle.button("Study scroll", _study.bind(scroll_item))

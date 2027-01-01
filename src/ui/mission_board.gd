@@ -163,11 +163,19 @@ func close() -> void:
 	closed.emit()
 
 
+## WU-884: an item-less deliver mission is a chore, not a delivery, so it reads "Duty".
+static func kind_label(mission: Dictionary) -> String:
+	var kind := String(mission.get("kind", ""))
+	if kind == "deliver" and (mission.get("requires", {}) as Dictionary).get("items", {}).is_empty():
+		return "Duty"
+	return String(KIND_NAMES.get(kind, kind.capitalize()))
+
+
 ## "Hunt  |  takes 5 days  |  +80 contribution" summary line for a mission
 ## (plus the minimum rank in `c`'s sect, if any).
 static func info_text(c: CharacterData, data: GameData, mission: Dictionary) -> String:
 	var parts: PackedStringArray = [
-		KIND_NAMES.get(String(mission.get("kind", "")), String(mission.get("kind", "")).capitalize()),
+		kind_label(mission),
 		"takes %s" % Calendar.format_duration(int(mission.get("days", 1))),
 		"+%d contribution" % int(mission.get("contribution", 0)),
 	]
