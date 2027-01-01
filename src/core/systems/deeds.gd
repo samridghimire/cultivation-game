@@ -68,6 +68,18 @@ static func visible_to(c: CharacterData, deed: Dictionary) -> bool:
 	return need.is_empty() or c.professions.has(String(need.get("id", "")))
 
 
+## WU-876: the profession id of the first deed at `context` that hangs on a craft `c` practises and can do now
+## (rank met, cooldown passed, every other requirement met), "" when there is none.
+static func craft_offer(c: CharacterData, data: GameData, context: String, flags: Dictionary, today: int = 0) -> String:
+	for deed in available(data, context, flags):
+		var need := _profession_need(deed)
+		if need.is_empty() or not visible_to(c, deed):
+			continue
+		if check(c, data, deed, flags, today) == "":
+			return String(need.get("id", ""))
+	return ""
+
+
 ## Days until `deed` can be repeated (0 when ready, once-only or no cooldown).
 static func cooldown_left(c: CharacterData, deed: Dictionary, today: int) -> int:
 	var id := String(deed.get("id", ""))

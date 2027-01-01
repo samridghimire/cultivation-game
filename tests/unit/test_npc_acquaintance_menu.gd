@@ -144,9 +144,9 @@ func test_named_npc_hides_profession_gated_deed() -> void:
 		"requires": {"profession": {"id": "doctor"}}, "effects": {"items": {"spirit_stone": 3}}}
 	gs.data.deeds["test_house_call"] = deed
 	var menu := _npc_menu("hunter_ma")
-	assert_true(_find(menu.get_options(), "Test house call").is_empty(), "hidden from a non-Doctor")
+	assert_true(_find(menu.get_options(), "Doctor: Test house call").is_empty(), "hidden from a non-Doctor")
 	c.professions["doctor"] = {"rank": 0, "xp": 0}
-	assert_false(_find(menu.get_options(), "Test house call").is_empty(), "shown to a Doctor")
+	assert_false(_find(menu.get_options(), "Doctor: Test house call").is_empty(), "shown to a Doctor")
 	gs.data.deeds.erase("test_house_call")
 	menu.free()
 	gs.end_session()

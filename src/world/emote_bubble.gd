@@ -6,11 +6,13 @@ extends Node2D
 
 const SIZE := 16
 const RISE := 4.0
-const KINDS: PackedStringArray = ["love", "happy", "sweat", "lesson", "news", "own_news"]
+const KINDS: PackedStringArray = ["love", "happy", "sweat", "lesson", "news", "own_news", "craft"]
 
 var kind := "love"
 ## Seconds the bubble shows; 0 or less = persistent (the "!" lesson bubble).
 var lifetime := 1.6
+## WU-876: the craft glyph drawn inside a "craft" bubble.
+var icon: Texture2D = null
 var _age := 0.0
 var _animate := true
 
@@ -95,6 +97,9 @@ func _draw() -> void:
 			draw_rect(Rect2(o + Vector2(5, 3), Vector2(1, 1)), star)
 			draw_rect(Rect2(o + Vector2(10, 3), Vector2(1, 1)), star)
 			draw_rect(Rect2(o + Vector2(7, 4), Vector2(2, 2)), white)
+		"craft":  # WU-876: the craft's item icon in place of a glyph
+			if icon != null:
+				draw_texture_rect(icon, Rect2(o + Vector2(3, 1), Vector2(10, 10)), false)
 		_:  # lesson: "!"
 			var gold2 := Color("c9871a")
 			draw_rect(Rect2(o + Vector2(7, 2), Vector2(2, 5)), gold2)

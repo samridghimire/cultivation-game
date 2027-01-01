@@ -547,6 +547,8 @@ func _validate() -> void:
 	for def: ProfessionDef in professions.values():
 		if not attr_ids.has(def.primary_attribute):
 			load_errors.append("Profession '%s' has unknown primary_attribute '%s'" % [def.id, def.primary_attribute])
+		if def.icon_item != "" and not items.has(def.icon_item):
+			load_errors.append("Profession '%s' has unknown icon_item '%s'" % [def.id, def.icon_item])
 	for def: SectDef in sects.values():
 		if realm_index_of(def.min_realm) < 0:
 			load_errors.append("Sect '%s' has unknown min_realm '%s'" % [def.id, def.min_realm])

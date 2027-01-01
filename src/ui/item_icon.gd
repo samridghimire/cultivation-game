@@ -176,6 +176,14 @@ static func for_id(data: GameData, item_id: String) -> Texture2D:
 	return texture(item_id, data.items[item_id])
 
 
+## WU-876: the icon standing for a profession (its icon_item), null when it has none.
+static func for_profession(data: GameData, prof_id: String) -> Texture2D:
+	if not data.professions.has(prof_id):
+		return null
+	var def: ProfessionDef = data.professions[prof_id]
+	return for_id(data, def.icon_item) if def.icon_item != "" else null
+
+
 ## WU-463: a greyscale copy of `tex` (shape kept, colour gone) for things not yet owned.
 static func greyscale(tex: Texture2D) -> Texture2D:
 	var img := tex.get_image()

@@ -370,6 +370,16 @@ static func congratulate_first(options: Array[Dictionary], label: String, pendin
 	return out
 
 
+## WU-876: the profession whose job hangs on this giver for the player now ("" = none).
+func craft_job_profession() -> String:
+	if GameState.player == null or GameState.data == null or not GameState.data.npcs.has(npc_id):
+		return ""
+	var ctx := String((GameState.data.npcs[npc_id] as Dictionary).get("deed_context", ""))
+	if ctx == "":
+		return ""
+	return Deeds.craft_offer(GameState.player, GameState.data, ctx, GameState.world_flags, GameClock.total_days)
+
+
 ## WU-486: keep the persistent "!" bubble in step with lesson_waiting() (hidden while a modal is open).
 func refresh_lesson_bubble() -> void:
 	if not is_inside_tree():
@@ -377,11 +387,20 @@ func refresh_lesson_bubble() -> void:
 	var news := news_waiting()
 	var want := not _modal_open and (news or lesson_waiting())
 	var kind := "own_news" if own_news_waiting() else ("news" if news else "lesson")  # WU-629
-	if _lesson_bubble != null and is_instance_valid(_lesson_bubble) and _lesson_bubble.kind != kind:
+	var craft := ""
+	if not news and not lesson_waiting():  # WU-876: a plain "!" keeps priority over the craft marker
+		craft = craft_job_profession()
+		if craft != "":
+			kind = "craft"
+			want = not _modal_open
+	if _lesson_bubble != null and is_instance_valid(_lesson_bubble) and (_lesson_bubble.kind != kind or String(_lesson_bubble.get_meta("craft", "")) != craft):
 		_lesson_bubble.queue_free()
 		_lesson_bubble = null
 	if want and (_lesson_bubble == null or not is_instance_valid(_lesson_bubble)):
 		_lesson_bubble = EmoteBubble.make(kind, 0.0)
+		_lesson_bubble.set_meta("craft", craft)
+		if craft != "":
+			_lesson_bubble.icon = ItemIcon.for_profession(GameState.data, craft)
 		_lesson_bubble.base_position = Vector2(size.x / 2.0, -22.0 + 16.0)
 		add_child(_lesson_bubble)
 	elif not want and _lesson_bubble != null and is_instance_valid(_lesson_bubble):
@@ -972,7 +991,15 @@ func get_options() -> Array[Dictionary]:
 			var needed_flag := String((deed.get("requires", {}) as Dictionary).get("flag", ""))
 			if needed_flag != "" and not GameState.world_flags.get(needed_flag, false):
 				continue  # C-370: a teacher's last errand stays hidden until its flag is set
-			options.append({"label": deed["name"], "action": GameState.perform_deed.bind(deed["id"])})
+			var row := {"label": deed["name"], "action": GameState.perform_deed.bind(deed["id"])}
+			var prof_need: Variant = (deed.get("requires", {}) as Dictionary).get("profession", null)
+			if prof_need is Dictionary and GameState.data.professions.has(String(prof_need.get("id", ""))):
+				var pdef: ProfessionDef = GameState.data.professions[String(prof_need["id"])]  # WU-876: craft name and icon lead the row
+				row["label"] = "%s: %s" % [pdef.name, deed["name"]]
+				var ico := ItemIcon.for_profession(GameState.data, pdef.id)
+				if ico != null:
+					row["icon"] = ico
+			options.append(row)
 	if GameState.can_congratulate(npc_id):  # FOLK-050
 		options.append({"label": "Congratulate %s" % String(GameState.npcs[npc_id].name), "action": GameState.congratulate.bind(npc_id)})
 	if GameState.can_give_aid(npc_id):  # FOLK-054
