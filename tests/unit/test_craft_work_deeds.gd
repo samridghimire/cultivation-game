@@ -1,0 +1,51 @@
+extends TestCase
+## C-606: Talisman Master and Array Master work for hire.
+
+const TM := ["tm_granary_wards", "tm_sleepless_child", "tm_market_warehouse"]
+const AM := ["am_rain_terrace", "am_wolf_boundary", "am_cracked_node"]
+
+
+func _enabled(c: CharacterData, id: String) -> int:
+	## 1 enabled, 0 greyed, -1 not shown.
+	var deed: Dictionary = data().deeds[id]
+	for o in Deeds.options(c, data(), String(deed["context"]), {}, 0):
+		if String(o["deed"]["id"]) == id:
+			return 0 if bool(o["disabled"]) else 1
+	return -1
+
+
+func test_deeds_exist_and_contexts_have_other_deeds() -> void:
+	for id in TM + AM:
+		assert_true(data().deeds.has(id), id)
+		var ctx := String(data().deeds[id]["context"])
+		var n := 0
+		for dd in data().deeds.values():
+			if String(dd["context"]) == ctx:
+				n += 1
+		assert_true(n > 1, "context %s has other deeds" % ctx)
+
+
+func test_non_practitioner_sees_none() -> void:
+	var c := new_character()
+	for id in TM + AM:
+		assert_eq(_enabled(c, id), -1, id)
+
+
+func test_talisman_master_ranks() -> void:
+	var c := new_character()
+	c.professions["talisman_master"] = {"rank": 0, "xp": 0.0}
+	assert_eq(_enabled(c, TM[0]), 1)
+	assert_eq(_enabled(c, TM[1]), 1)
+	assert_true(_enabled(c, TM[2]) != 1, "rank 1 deed not enabled at rank 0")
+	for id in AM:
+		assert_eq(_enabled(c, id), -1, id)
+
+
+func test_array_master_ranks() -> void:
+	var c := new_character()
+	c.professions["array_master"] = {"rank": 0, "xp": 0.0}
+	assert_eq(_enabled(c, AM[0]), 1)
+	assert_eq(_enabled(c, AM[1]), 1)
+	assert_true(_enabled(c, AM[2]) != 1, "rank 2 deed not enabled at rank 0")
+	for id in TM:
+		assert_eq(_enabled(c, id), -1, id)
