@@ -504,3 +504,32 @@ func test_bounty_row_needs_a_takeable_hunt() -> void:
 	var qr := new_character()
 	var kinds := _kinds(Earnings.earning_options(qr, d, {}, "qingshi_village", 0))
 	assert_false(kinds.has("bounty"), "a day-1 newcomer: no Foundation bounty, and no Qi Refining one rates 50")
+
+
+## SIM-406: a Doctor's house call is repeatable paid work like any chore, so it can head the Earning-here card; other characters never see it.
+func test_doctor_house_call_on_the_earnings_card() -> void:
+	var doc := new_character()
+	doc.professions["doctor"] = {"rank": 0, "xp": 0.0}
+	var rows := Earnings.earning_options(doc, data(), {}, "qingshi_village", 0)
+	var chore := {}
+	for r in rows:
+		if r["kind"] == "chore":
+			chore = r
+	assert_false(chore.is_empty(), "a chore row")
+	assert_true(String(data().deeds.get(_deed_id_named(String(chore["note"])), {}).get("id", "")).begins_with("hc_"), "best chore is a house call: %s" % String(chore["note"]))
+	var plain := new_character()
+	for r in Earnings.earning_options(plain, data(), {}, "qingshi_village", 0):
+		assert_false(String(r.get("note", "")).begins_with("Tend the") or String(r.get("note", "")).begins_with("Lance") or String(r.get("note", "")).begins_with("Listen"), "no house call for a non-Doctor")
+	# Just done: the cooldown hides it again.
+	doc.deed_days["hc_fevered_child"] = 0
+	doc.deed_days["hc_festering_cut"] = 0
+	doc.deed_days["hc_old_cough"] = 0
+	for r in Earnings.earning_options(doc, data(), {}, "qingshi_village", 1):
+		assert_false(String(r.get("note", "")).begins_with("Tend the headman"), "on cooldown")
+
+
+func _deed_id_named(deed_name: String) -> String:
+	for id: String in data().deeds:
+		if String(data().deeds[id].get("name", "")) == deed_name:
+			return id
+	return ""

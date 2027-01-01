@@ -260,12 +260,12 @@ func _print_ledger(seed_value: int, r: Dictionary) -> void:
 
 
 func _print_ledger_medians(rows: Array) -> void:
-	var cols := {"bought": [], "sold": [], "commission": [], "oddjob": [], "chores": []}
+	var cols := {"bought": [], "sold": [], "commission": [], "oddjob": [], "deed": [], "chores": []}
 	for ledger: Dictionary in rows:
-		for kind: String in ["bought", "sold", "commission", "oddjob"]:
+		for kind: String in ["bought", "sold", "commission", "oddjob", "deed"]:
 			cols[kind].append(_ledger_total(ledger, kind))
-		cols["chores"].append(_ledger_total(ledger, "oddjob") + _ledger_total(ledger, "chore"))  # SIM-390: odd jobs plus deed pay (the sim takes no deeds yet)
-	print("  QA-130 medians (stones): spent buying %d, earned selling %d, commission pay %d, odd-job pay %d, chores %d" % [_median(cols["bought"]), _median(cols["sold"]), _median(cols["commission"]), _median(cols["oddjob"]), _median(cols["chores"])])
+		cols["chores"].append(_ledger_total(ledger, "oddjob") + _ledger_total(ledger, "chore") + _ledger_total(ledger, "deed"))  # SIM-390/406: odd jobs plus deed pay
+	print("  QA-130 medians (stones): spent buying %d, earned selling %d, commission pay %d, odd-job pay %d, deed pay %d, chores %d" % [_median(cols["bought"]), _median(cols["sold"]), _median(cols["commission"]), _median(cols["oddjob"]), _median(cols["deed"]), _median(cols["chores"])])
 
 
 ## QA-107: notes new orders in the pack and closes the ones that left it (delivered or lapsed).
@@ -407,6 +407,8 @@ func _act(c: CharacterData) -> String:
 		_buy_for_hint(c)
 	var recipe_id := _best_craftable(c)
 	if recipe_id == "" and _follow_jobs and _has_odd_jobs_hint(c):
+		if _take_house_call(c):  # SIM-406: a paid deed that needs this craft comes before plain odd jobs
+			return "meditate"
 		var stones := c.item_count("spirit_stone")
 		_gs.work_profession(_prof, 30)
 		_note("oddjob", _prof, c.item_count("spirit_stone") - stones)
@@ -426,10 +428,33 @@ func _act(c: CharacterData) -> String:
 	return "stuck" if Guidance.herb_here_hint(c, _gs.data, REGION) == "" else "meditate"
 
 
+## SIM-406: performs the best paid deed here whose `requires.profession` is the followed craft (a Doctor's house call) and is open now.
+## The pay lands in the ledger as "deed". False when none is open.
+func _take_house_call(c: CharacterData) -> bool:
+	var best := ""
+	var best_stones := 0
+	for giver: Dictionary in Earnings.deed_givers(_gs.data, _gs.current_region, _gs.world_flags, _clock.total_days):
+		for opt: Dictionary in Deeds.options(c, _gs.data, String(giver["context"]), _gs.world_flags, _clock.total_days):
+			var deed: Dictionary = opt["deed"]
+			var need: Variant = deed.get("requires", {}).get("profession", null)
+			if opt["disabled"] or not need is Dictionary or String(need.get("id", "")) != _prof:
+				continue
+			var stones := int(deed.get("effects", {}).get("items", {}).get("spirit_stone", 0))
+			if stones > best_stones:
+				best_stones = stones
+				best = String(deed["id"])
+	if best == "":
+		return false
+	var had := c.item_count("spirit_stone")
+	_gs.perform_deed(best)
+	_note("deed", best, c.item_count("spirit_stone") - had)
+	return true
+
+
 ## QA-127: is GUIDE-047's odd-jobs line among the hints?
 func _has_odd_jobs_hint(c: CharacterData) -> bool:
 	for h in Guidance.hints(c, _gs.data, 1.0, 8, {}, _gs.world_flags, REGION, _clock.total_days):
-		if String(h).begins_with("Short of stones? Odd jobs"):
+		if String(h).begins_with("Short of stones? Odd jobs") or String(h).begins_with("House call:"):  # SIM-406: SIM-400's house-call line
 			return true
 	return false
 
