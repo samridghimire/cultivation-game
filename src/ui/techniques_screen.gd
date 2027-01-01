@@ -20,6 +20,8 @@ var _name: Label
 var _info: Label
 var _description: Label
 var _bonuses: Label
+var _levels: Label
+var _taught: Label
 var _mastery: Label
 var _payoff: Label
 var _xp_bar: ProgressBar
@@ -67,6 +69,10 @@ func _init() -> void:
 	_bonuses = UIStyle.label("", 15, UIStyle.CATEGORY_COLORS["progress"])
 	_bonuses.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(_bonuses)
+	_levels = UIStyle.label("", 15)
+	_levels.name = "Levels"
+	_levels.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.add_child(_levels)
 	_mastery = UIStyle.label("", 15)
 	_mastery.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(_mastery)
@@ -74,6 +80,10 @@ func _init() -> void:
 	_payoff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_payoff.visible = false
 	details.add_child(_payoff)
+	_taught = UIStyle.label("", 14, UIStyle.WOOD_HIGHLIGHT)
+	_taught.name = "TaughtBy"
+	_taught.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.add_child(_taught)
 	_xp_bar = ProgressBar.new()
 	_xp_bar.custom_minimum_size = Vector2(420, 14)
 	_xp_bar.show_percentage = false
@@ -268,8 +278,7 @@ func _add_entry(tech_id: String) -> void:
 	# GFX-378: the "Taught by" line lives inside its row (second line, smaller), so it is clearly that row's.
 	var lines := Mentorship.taught_by_lines(p, tech_id, data, GameState.world_flags, GameClock.total_days)
 	var mark := realm_mark(p, data, tech_id)  # WU-738: the realm mark leads, "Taught by" is trimmed first
-	if mark != "":
-		lines.insert(0, mark)
+	lines = row_caption_lines(mark, lines)
 	if not lines.is_empty():
 		b.custom_minimum_size.y = b.custom_minimum_size.y + 18.0 if lines_n > 1 else 58.0
 		var l := UIStyle.label(" · ".join(lines), 13, UIStyle.CATEGORY_COLORS["warning"] if mark != "" else (UIStyle.WOOD_HIGHLIGHT if lines[0].ends_with("ready") else UIStyle.WOOD_DIM))
@@ -286,6 +295,32 @@ func _add_entry(tech_id: String) -> void:
 		l.offset_bottom = -8.0
 		b.add_child(l)
 	_list.add_child(b)
+
+
+## WU-868: a row's caption is one short line: the realm mark, else just the status after the '\u00b7' of the first "Taught by" line
+## (the teacher's name and the rest live in the detail panel).
+static func row_caption_lines(mark: String, taught: PackedStringArray) -> PackedStringArray:
+	if mark != "":
+		return PackedStringArray([mark])
+	if taught.is_empty():
+		return PackedStringArray()
+	var parts := taught[0].split(" \u00b7 ")
+	return PackedStringArray([parts[parts.size() - 1].substr(0, 1).to_upper() + parts[parts.size() - 1].substr(1) if parts.size() > 1 else taught[0]])
+
+
+## WU-868: "Now (Lv 1): +3 attack. Next (Lv 2): +6 attack." for a known, non-method art with per-level bonuses; "" otherwise.
+static func levels_text(c: CharacterData, data: GameData, tech_id: String) -> String:
+	var def: TechniqueDef = data.techniques.get(tech_id)
+	if def == null or def.is_method() or not Techniques.knows(c, tech_id):
+		return ""
+	var lvl := Techniques.level(c, tech_id)
+	var now := Techniques.describe_bonuses_at(c, data, tech_id, lvl)
+	if now == "":
+		return ""
+	var text := "Now (Lv %d): %s" % [lvl, now]
+	if lvl < def.max_level:
+		text += "\nNext (Lv %d): %s" % [lvl + 1, Techniques.describe_bonuses_at(c, data, tech_id, lvl + 1)]
+	return text
 
 
 ## WU-738: "Lv 2 of 3 for Foundation" when a known combat/body art is below the level typical for the realm, else "".
@@ -383,6 +418,10 @@ func _show_details() -> void:
 	var def: TechniqueDef = data.techniques.get(_selected)
 	for c in [_name, _info, _description, _bonuses, _mastery, _xp_bar]:
 		c.visible = def != null
+	_levels.text = ""
+	_levels.visible = false
+	_taught.text = ""
+	_taught.visible = false
 	_payoff.visible = false
 	if def == null:
 		return
@@ -394,6 +433,11 @@ func _show_details() -> void:
 	if is_main:
 		_info.text += "  |  your main method"
 	_description.text = def.description
+	_levels.text = levels_text(p, data, def.id)
+	_levels.visible = _levels.text != ""
+	var taught := Mentorship.taught_by_lines(p, def.id, data, GameState.world_flags, GameClock.total_days)
+	_taught.text = "\n".join(taught)
+	_taught.visible = not taught.is_empty()
 	var bonuses := method_text(p, data, def.id)
 	if def.id == data.starter_method and not Techniques.knows(p, def.id):
 		_bonuses.text = bonuses
@@ -403,13 +447,13 @@ func _show_details() -> void:
 		_bonuses.text = bonuses
 		var lvl := Techniques.level(p, def.id)
 		if Techniques.is_mastered(p, data, def.id):
-			_mastery.text = "Level %d / %d (mastered)" % [lvl, def.max_level]
+			_mastery.text = "Lv %d of %d (mastered)" % [lvl, def.max_level]
 			_xp_bar.max_value = 1.0
 			_xp_bar.value = 1.0
 		else:
 			var needed := def.xp_to_next(lvl)
 			var have := float(p.techniques[def.id]["xp"])
-			_mastery.text = "Level %d / %d   %d / %d practice to Lv %d   ~%.1f per day" % [lvl, def.max_level, int(have), int(needed), lvl + 1, Techniques.xp_per_day(p)]
+			_mastery.text = "Lv %d of %d   %d / %d practice to Lv %d   ~%.1f per day" % [lvl, def.max_level, int(have), int(needed), lvl + 1, Techniques.xp_per_day(p)]
 			var to_next := Techniques.days_to_next(p, data, def.id)
 			if to_next > 0:
 				_mastery.text += ", %s to level %d" % [Text.count_of(to_next, "day"), lvl + 1]

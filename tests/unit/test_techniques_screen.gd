@@ -265,3 +265,21 @@ func test_second_line_ellipsizes_and_has_tooltip() -> void:
 	assert_eq(l.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS)
 	assert_eq(l.tooltip_text, l.text)
 	screen.free()
+
+
+## WU-868: a combat art's detail shows 'Lv 1 of 10', now and next level lines; the row caption is one short line.
+func test_combat_art_detail_levels_and_short_caption() -> void:
+	var gs := _root().get_node("GameState")
+	var c := new_character()
+	c.techniques = {"iron_fist": {"level": 1, "xp": 0.0}}
+	gs.start_session(c)
+	var screen := TechniquesScreen.new()
+	screen._rebuild()
+	screen._select("iron_fist")
+	assert_true(screen._mastery.text.begins_with("Lv 1 of 10"), screen._mastery.text)
+	assert_true(screen._levels.text.contains("Now (Lv 1)") and screen._levels.text.contains("Next (Lv 2)"), screen._levels.text)
+	assert_eq(TechniquesScreen.levels_text(c, data(), "basic_breathing"), "", "methods keep their detail")
+	screen.free()
+	var cap := TechniquesScreen.row_caption_lines("", PackedStringArray(["Taught by Hunter Ma \u00b7 practice day ready"]))
+	assert_eq(cap[0], "Practice day ready")
+	assert_eq(TechniquesScreen.row_caption_lines("Lv 1 of 3 for Foundation", PackedStringArray(["x"])).size(), 1)

@@ -206,3 +206,15 @@ func test_shop_window_fits() -> void:  # WU-867
 	await _check("shop", screen)
 	screen.queue_free()
 	_done(hud)
+
+
+func test_techniques_window_fits() -> void:  # WU-868
+	var hud := await _build()
+	var gs: Node = _tree().root.get_node("GameState")
+	gs.player.techniques["iron_fist"] = {"level": 1, "xp": 0.0}
+	var screen: Control = TechniquesScreen.new()
+	hud.add_child(screen)
+	screen.call("open")
+	await _check("techniques", screen)
+	screen.queue_free()
+	_done(hud)
