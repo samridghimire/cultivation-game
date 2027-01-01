@@ -3059,6 +3059,24 @@ static func validate(data: GameData) -> PackedStringArray:
 	return errors
 
 
+## GFX-572: the kinds a terrace's `court_props` entry may be.
+const COURT_PROP_KINDS: PackedStringArray = ["weapon_rack", "practice_post", "banner_pole", "fallen_stele", "weeds"]
+const COURT_PROP_MAX := 24
+
+
+## GFX-572: a terrace's `court_props` as [{kind, foot}] (foot in world px; entries are x/y offsets from the terrace's top-left
+## corner). At most COURT_PROP_MAX, bad entries skipped. `lm` is the terrace landmark.
+static func court_props(lm: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not lm.get("court_props", []) is Array or not _is_pair(lm.get("pos")) or not _is_pair(lm.get("size")):
+		return out
+	var origin := Vector2(float(lm["pos"][0]) - float(lm["size"][0]) / 2.0, float(lm["pos"][1]) - float(lm["size"][1]) / 2.0)
+	for e: Variant in lm.get("court_props", []):
+		if e is Dictionary and COURT_PROP_KINDS.has(String(e.get("kind", ""))) and e.has("x") and e.has("y") and out.size() < COURT_PROP_MAX:
+			out.append({"kind": String(e["kind"]), "foot": origin + Vector2(float(e["x"]), float(e["y"]))})
+	return out
+
+
 ## GFX-473: a `terrace` landmark's face_h (16..96, default 32) and stairs_x (offsets from the left edge, inside the width).
 static func _validate_terrace(region_id: String, lm: Dictionary) -> PackedStringArray:
 	var errors: PackedStringArray = []
@@ -3069,6 +3087,16 @@ static func _validate_terrace(region_id: String, lm: Dictionary) -> PackedString
 		errors.append("Region '%s' terrace court must be a bool" % region_id)  # GFX-489
 	if lm.has("paved") and not lm["paved"] is bool:
 		errors.append("Region '%s' terrace paved must be a bool" % region_id)  # GFX-563
+	if lm.has("court_props"):  # GFX-572
+		if not lm["court_props"] is Array or (lm["court_props"] as Array).size() > COURT_PROP_MAX:
+			errors.append("Region '%s' terrace court_props must be a list of at most %d" % [region_id, COURT_PROP_MAX])
+		else:
+			var top_h := float(lm["size"][1]) - face_h
+			for e: Variant in lm["court_props"]:
+				if not (e is Dictionary and COURT_PROP_KINDS.has(String(e.get("kind", ""))) and (e.get("x") is float or e.get("x") is int) and (e.get("y") is float or e.get("y") is int)):
+					errors.append("Region '%s' terrace court_props entries need kind (%s) and numeric x, y" % [region_id, ", ".join(COURT_PROP_KINDS)])
+				elif float(e["x"]) < 0.0 or float(e["x"]) > float(lm["size"][0]) or float(e["y"]) < 0.0 or float(e["y"]) > top_h:
+					errors.append("Region '%s' terrace court_props entry %s lies off the terrace top" % [region_id, str(e)])
 	if lm.has("stairs_x"):
 		if not lm["stairs_x"] is Array:
 			errors.append("Region '%s' terrace stairs_x must be a list" % region_id)

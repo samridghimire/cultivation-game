@@ -3559,6 +3559,7 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 	var top := Rect2(r.position, Vector2(r.size.x, r.size.y - face_h))
 	var snowy := Scenery.is_snowy(_season) and not bool(_region.get("map", {}).get("no_snow", false))
 	_draw_terrace_top(top, snowy, bool(lm.get("court", false)))
+	_draw_court_props(lm, snowy)
 	if bool(lm.get("paved", false)) and not bool(lm.get("court", false)):
 		_draw_court_floor(top.grow_individual(-7.0, 0.0, -7.0, 0.0), snowy, [])  # GFX-563: a plain stone court (no thunder marks), inside the slope shading
 	draw_rect(Rect2(top.position.x, top.end.y - 2.0, top.size.x, 2.0), Color(1, 1, 1, 0.55))  # the bright front lip, over the face's top edge
@@ -3566,6 +3567,48 @@ func _draw_terrace(lm: Dictionary, r: Rect2) -> void:
 	for sx: Variant in lm.get("stairs_x", []):
 		var gap := Rect2(r.position.x + float(sx) - 24.0, top.end.y - 4.0, 48.0, face_h + 14.0)
 		_draw_steps(gap)
+
+
+## GFX-572: a terrace's `court_props` (weapon racks, practice posts, banner poles, a toppled stele, weeds) drawn in code, feet on the flags.
+func _draw_court_props(lm: Dictionary, snowy: bool) -> void:
+	var rid := str(_region.get("id", ""))
+	for cp: Dictionary in Scenery.court_props(lm):
+		var f: Vector2 = cp["foot"]
+		match String(cp["kind"]):
+			"weapon_rack":
+				PlaceArt.ellipse(self, f + Vector2(0, -3), Vector2(16, 3), Color(0, 0, 0, 0.22))
+				_draw_generated_prop("weapon_rack", Rect2(f - Vector2(20, 36), Vector2(40, 38)))
+			"practice_post":
+				PlaceArt.ellipse(self, f + Vector2(0, -3), Vector2(11, 3), Color(0, 0, 0, 0.22))
+				_draw_generated_prop("practice_post", Rect2(f - Vector2(12, 40), Vector2(24, 42)))
+			"banner_pole":
+				PlaceArt.ellipse(self, f, Vector2(7, 2.5), Color(0, 0, 0, 0.25))
+				draw_rect(Rect2(f.x - 4.0, f.y - 3.0, 8.0, 3.0), Color("6f787e"))
+				draw_rect(Rect2(f.x - 1.0, f.y - 58.0, 2.0, 56.0), Color("4a3524"))
+				draw_rect(Rect2(f.x - 1.0, f.y - 59.0, 2.0, 2.0), Color("c9b27c"))
+				# a faded, frayed sect banner hanging from the crossbar
+				draw_rect(Rect2(f.x - 7.0, f.y - 55.0, 14.0, 2.0), Color("4a3524"))
+				draw_rect(Rect2(f.x - 6.0, f.y - 53.0, 12.0, 20.0), Color("7d4a45"))
+				draw_rect(Rect2(f.x - 6.0, f.y - 53.0, 2.0, 20.0), Color("8e5a52"))
+				draw_rect(Rect2(f.x - 1.0, f.y - 46.0, 3.0, 5.0), Color("c9b27c"))
+				draw_colored_polygon(PackedVector2Array([Vector2(f.x - 6.0, f.y - 33.0), Vector2(f.x - 3.0, f.y - 29.0), Vector2(f.x, f.y - 33.0), Vector2(f.x + 3.0, f.y - 30.0), Vector2(f.x + 6.0, f.y - 33.0)]), Color("7d4a45"))
+			"fallen_stele":
+				PlaceArt.ellipse(self, f + Vector2(0, -2), Vector2(24, 5), Color(0, 0, 0, 0.3))
+				var slab := Color("8a8f94") if not snowy else Color("9aa3ab")
+				draw_colored_polygon(PackedVector2Array([Vector2(f.x - 26.0, f.y - 8.0), Vector2(f.x + 22.0, f.y - 16.0), Vector2(f.x + 26.0, f.y - 6.0), Vector2(f.x - 22.0, f.y + 1.0)]), slab.darkened(0.25))
+				draw_colored_polygon(PackedVector2Array([Vector2(f.x - 26.0, f.y - 8.0), Vector2(f.x + 22.0, f.y - 16.0), Vector2(f.x + 23.0, f.y - 12.0), Vector2(f.x - 25.0, f.y - 4.0)]), slab.lightened(0.1))
+				for i in 4:  # worn carved characters
+					draw_rect(Rect2(f.x - 16.0 + float(i) * 9.0, f.y - 10.0 + float(i) * -1.5, 4.0, 3.0), slab.darkened(0.4))
+				draw_line(Vector2(f.x + 2.0, f.y - 14.0), Vector2(f.x - 2.0, f.y - 2.0), Color("2b2d33"), 2.0)  # the crack
+				draw_rect(Rect2(f.x + 22.0, f.y - 5.0, 8.0, 5.0), slab.darkened(0.3))  # the broken-off chip
+			"weeds":
+				var tex := Sprites.for_place("decor_grass", rid, _season)
+				if tex != null:
+					var px := tex.get_size() * float(Sprites.scale())
+					draw_texture_rect(tex, Rect2(f - Vector2(px.x / 2.0, px.y), px), false, Color(0.82, 0.86, 0.6))
+				else:
+					draw_line(f, f + Vector2(-3, -7), Color("7f8a56"), 2.0)
+					draw_line(f, f + Vector2(3, -6), Color("7f8a56"), 2.0)
 
 
 ## GFX-489: a `court: true` terrace top: worn gappy stone flags, lightning scorch streaks and one split, blackened stone;

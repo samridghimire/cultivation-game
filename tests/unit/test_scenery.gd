@@ -1820,3 +1820,29 @@ func test_lawn_lanterns_spots_and_validation() -> void:
 		many.append([100, 100 + i])
 	assert_true(Scenery.lawn_lanterns_error(many, bounds) != "", "too many")
 	assert_eq(Scenery.lawn_lantern_spots({"map": {}}).size(), 0)
+
+
+func test_court_props_ridge_dressing_and_validation() -> void:
+	var data := GameData.load_from_dir()
+	var terrace: Dictionary = {}
+	for lm: Dictionary in data.regions["myriad_peaks_ridge"]["map"]["landmarks"]:
+		if String(lm["kind"]) == "terrace" and bool(lm.get("court", false)):
+			terrace = lm
+	var props := Scenery.court_props(terrace)
+	var kinds := {}
+	for p: Dictionary in props:
+		kinds[p["kind"]] = int(kinds.get(p["kind"], 0)) + 1
+	assert_true(int(kinds.get("weapon_rack", 0)) + int(kinds.get("practice_post", 0)) >= 3, "a row of racks and posts")
+	assert_eq(int(kinds.get("banner_pole", 0)), 2, "two banner poles flank the stairs")
+	assert_eq(int(kinds.get("fallen_stele", 0)), 1, "one toppled stele")
+	var gather := Vector2(760, 200)
+	for p: Dictionary in props:
+		if p["kind"] != "weeds":
+			assert_true((p["foot"] as Vector2).distance_to(gather) > 40.0, "the gather spot stays clear")
+	assert_eq(Scenery._validate_terrace("r", terrace).size(), 0, "ridge terrace validates")
+	var bad := terrace.duplicate(true)
+	bad["court_props"] = [{"kind": "cannon", "x": 10, "y": 10}]
+	assert_true(Scenery._validate_terrace("r", bad).size() > 0, "unknown kind rejected")
+	bad["court_props"] = [{"kind": "weeds", "x": 10, "y": 900}]
+	assert_true(Scenery._validate_terrace("r", bad).size() > 0, "off the terrace top rejected")
+	assert_eq(Scenery.court_props(data.regions["azure_peak"]["map"]["landmarks"][0]).size(), 0, "other terraces have none")
