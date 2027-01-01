@@ -405,10 +405,10 @@ func _act(c: CharacterData) -> String:
 		return "meditate"
 	if _follow_buy and Guidance.buy_ingredient_hint(c, _gs.data, REGION) != "":
 		_buy_for_hint(c)
+	if _follow_jobs and _take_house_call(c):  # SIM-418: any open house call whose cooldown has passed, poor or not (--no-jobs turns it off)
+		return "meditate"
 	var recipe_id := _best_craftable(c)
 	if recipe_id == "" and _follow_jobs and _has_odd_jobs_hint(c):
-		if _take_house_call(c):  # SIM-406: a paid deed that needs this craft comes before plain odd jobs
-			return "meditate"
 		var stones := c.item_count("spirit_stone")
 		_gs.work_profession(_prof, 30)
 		_note("oddjob", _prof, c.item_count("spirit_stone") - stones)

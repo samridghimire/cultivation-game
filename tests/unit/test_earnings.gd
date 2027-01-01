@@ -528,6 +528,18 @@ func test_doctor_house_call_on_the_earnings_card() -> void:
 		assert_false(String(r.get("note", "")).begins_with("Tend the headman"), "on cooldown")
 
 
+## SIM-418: a rank-0 Doctor who is not poor still sees a ready house call on the Earning-here card.
+func test_rich_doctor_still_sees_ready_house_call() -> void:
+	var doc := new_character()
+	doc.professions["doctor"] = {"rank": 0, "xp": 0.0}
+	doc.add_item("spirit_stone", 100)
+	var found := false
+	for r in Earnings.earning_options(doc, data(), {}, "qingshi_village", 0):
+		if r["kind"] == "chore" and String(data().deeds.get(_deed_id_named(String(r["note"])), {}).get("id", "")).begins_with("hc_"):
+			found = true
+	assert_true(found, "a ready house call is listed for a Doctor holding 100 stones")
+
+
 func _deed_id_named(deed_name: String) -> String:
 	for id: String in data().deeds:
 		if String(data().deeds[id].get("name", "")) == deed_name:
