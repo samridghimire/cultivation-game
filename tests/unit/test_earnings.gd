@@ -540,9 +540,9 @@ func test_rich_doctor_still_sees_ready_house_call() -> void:
 	assert_true(found, "a ready house call is listed for a Doctor holding 100 stones")
 
 
-## SIM-419: a rank-0 Talisman Master / Array Master sees a ready tm_ / am_ deed on the Earning-here card.
+## SIM-419/423: a rank-0 Talisman Master / Array Master / Beast Tamer sees a ready tm_ / am_ deed on the Earning-here card.
 func test_talisman_and_array_work_on_the_earnings_card() -> void:
-	for pair in [["talisman_master", "tm_"], ["array_master", "am_"]]:
+	for pair in [["talisman_master", "tm_"], ["array_master", "am_"], ["beast_tamer", "bt_"]]:
 		var c := new_character()
 		c.professions[pair[0]] = {"rank": 0, "xp": 0.0}
 		var found := false
