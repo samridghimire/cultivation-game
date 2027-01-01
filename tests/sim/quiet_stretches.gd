@@ -12,7 +12,7 @@ extends SceneTree
 ## three longest stretches with the actions of the months they sit in.
 ## SIM-022: --breakdown also prints, per seed and as medians, the days and qi per activity (from the GameState action on
 ## the call stack) from day 0 to Foundation (or the end of the run) and the days stuck at the Qi Refining peak.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year] [--months=A-B] [--mission-trace] [--skip-trace] [--years] [--stay-rogue] [--trace-card]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year] [--months=A-B] [--mission-trace] [--skip-trace] [--years] [--stay-rogue] [--trace-card] [--trace-fights]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stones_earned"]
@@ -124,6 +124,9 @@ func _run() -> void:
 	FirstHour.mission_first = not args.has("--no-mission-first")  # SIM-389: opt out to measure the before
 	FirstHour.stay_rogue = args.has("--stay-rogue")  # SIM-360: the hints player never joins a sect
 	FirstHour.trial_log = args.has("--trial-log")  # SIM-030: print each sect trial attempt
+	if args.has("--trace-fights"):
+		root.get_node("EventBus").combat_started.connect(_on_trace_fight_start)
+		root.get_node("EventBus").combat_finished.connect(_on_trace_fight_end)
 	for policy in ["default", "curious", "hints"]:
 		if hints_only and policy != "hints":
 			continue
@@ -144,6 +147,23 @@ func _run() -> void:
 			if _breakdown:
 				_print_breakdown()
 	quit(0)
+
+
+## SIM-416: --trace-fights prints one line per real fight: day, foe, style, tactic used, rated chance, the hint line acted on, result.
+var _trace_fight_line := ""
+
+
+func _on_trace_fight_start(enemy: Dictionary) -> void:
+	if enemy.get("spar", false):
+		return
+	var gs: Node = root.get_node("GameState")
+	_trace_fight_line = "day %d foe %s style %s tactic %s rated %.0f%% via '%s'" % [root.get_node("GameClock").total_days, String(enemy.get("id", "?")), String(enemy.get("style", "")), Combat.effective_tactic(gs.player, gs.data, enemy), Combat.win_chance(gs.player, gs.data, enemy) * 100.0, FirstHour.trace_line]
+
+
+func _on_trace_fight_end(_name: String, victory: bool, _log: PackedStringArray) -> void:
+	if _trace_fight_line != "":
+		print("FIGHT ", _trace_fight_line, " -> ", "won" if victory else "LOST")
+		_trace_fight_line = ""
 
 
 ## SIM-010: what the hints player did, and the Next-steps lines it could not act on most often.

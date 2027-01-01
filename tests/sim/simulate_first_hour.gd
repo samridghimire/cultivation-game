@@ -277,10 +277,11 @@ func _run() -> void:
 			pass
 		elif a.begins_with("--qi-pill-cap="):
 			FirstHour.qi_pill_cap = int(a.substr(14))  # QA-150
-		elif a != "--curious" and a != "--trace" and a != "--zero" and a != "--forced" and a != "--no-trial" and a != "--no-heal" and a != "--no-spar-hint" and a != "--chat-teacher" and a != "--blind-missions" and a != "--one-mission" and a != "--long-hints" and a != "--buy-qi" and a != "--spend-contribution" and a != "--no-armor" and a != "--far-qi" and a != "--injury-origins" and a != "--odds-bands" and a != "--deaths" and a != "--recharge" and a != "--hint-missions" and a != "--sect-method" and a != "--rogue" and a != "--rating-check" and a != "--no-tactics" and a != "--tactics":
+		elif a != "--curious" and a != "--trace" and a != "--zero" and a != "--forced" and a != "--no-trial" and a != "--no-heal" and a != "--no-spar-hint" and a != "--chat-teacher" and a != "--blind-missions" and a != "--one-mission" and a != "--long-hints" and a != "--buy-qi" and a != "--spend-contribution" and a != "--no-armor" and a != "--far-qi" and a != "--injury-origins" and a != "--odds-bands" and a != "--deaths" and a != "--recharge" and a != "--hint-missions" and a != "--sect-method" and a != "--rogue" and a != "--rating-check" and a != "--no-tactics" and a != "--trace-fights" and a != "--tactics":
 			nums.append(int(a))
 	var seeds := nums[0] if nums.size() > 0 else 30
 	var months := nums[1] if nums.size() > 1 else 12
+	var trace_pending := {"line": ""}  # a Dictionary: lambdas capture plain locals by value
 	var gs: Node = root.get_node("GameState")
 	var clock: Node = root.get_node("GameClock")
 	var layers := {1: [], 3: [], 9: []}
@@ -363,6 +364,15 @@ func _run() -> void:
 			var row: Dictionary = forced_rows[forced_rows.size() - 1]
 			row["outcome"] = "won" if victory else "lost"
 			row["new_injury"] = gs.player.injuries.size() > int(row["hurt"])
+		var trace_fights := args.has("--trace-fights")  # SIM-416: one line per real fight: seed, day, foe, style, tactic, rated chance, result, hint line
+		var on_trace_start := func(enemy: Dictionary) -> void:
+			if enemy.get("spar", false):
+				return
+			trace_pending["line"] = "seed %d day %d foe %s style %s tactic %s rated %.0f%% via '%s'" % [s, clock.total_days, String(enemy.get("id", "?")), String(enemy.get("style", "")), Combat.effective_tactic(gs.player, gs.data, enemy), Combat.win_chance(gs.player, gs.data, enemy) * 100.0, FirstHour.trace_line]
+		var on_trace_end := func(_n: String, victory: bool, _l: PackedStringArray) -> void:
+			if trace_pending["line"] != "":
+				print("FIGHT ", trace_pending["line"], " -> ", "won" if victory else "LOST")
+				trace_pending["line"] = ""
 		var on_band_start := func(enemy: Dictionary) -> void:
 			band_rows.append({"month": (clock.total_days - 1) / Calendar.DAYS_PER_MONTH, "odds": Combat.win_chance(gs.player, gs.data, enemy), "stage": gs.player.stage + 1})
 		var on_move_start := func(enemy: Dictionary) -> void:
@@ -411,6 +421,9 @@ func _run() -> void:
 			root.get_node("EventBus").combat_finished.connect(on_rating_end)
 		if odds_bands:
 			root.get_node("EventBus").combat_started.connect(on_band_start)
+		if trace_fights:
+			root.get_node("EventBus").combat_started.connect(on_trace_start)
+			root.get_node("EventBus").combat_finished.connect(on_trace_end)
 		if forced:
 			root.get_node("EventBus").combat_started.connect(on_forced_start)
 			root.get_node("EventBus").combat_finished.connect(on_forced_end)
@@ -494,6 +507,9 @@ func _run() -> void:
 			root.get_node("EventBus").combat_finished.disconnect(on_rating_end)
 		if odds_bands:
 			root.get_node("EventBus").combat_started.disconnect(on_band_start)
+		if trace_fights:
+			root.get_node("EventBus").combat_started.disconnect(on_trace_start)
+			root.get_node("EventBus").combat_finished.disconnect(on_trace_end)
 		if forced:
 			root.get_node("EventBus").combat_started.disconnect(on_forced_start)
 			root.get_node("EventBus").combat_finished.disconnect(on_forced_end)
