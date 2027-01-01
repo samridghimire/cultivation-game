@@ -242,3 +242,29 @@ func test_long_strike_line_drops_flourish() -> void:
 		if String(line).begins_with("You strike"):
 			assert_true(String(line).length() <= Combat.MAX_LOG_LINE, String(line))
 			assert_false(String(line).contains("xxxx"), "the flourish is dropped on a long line")
+
+
+func test_tactic_row_names_auto_pick_and_loss_phrase() -> void:  # SIM-424
+	var c := _qr3()
+	c.combat_tactic = "auto"
+	c.inventory = {"spirit_stone": 40}
+	var foe := {"id": "t_brute", "name": "Brute", "realm": "mortal", "stage": 2, "hp": 100, "attack": 20, "defense": 0, "style": "brute"}
+	assert_true(Combat.tactic_row_label(c, data(), foe).begins_with("Tactic: Auto \u00b7"), "unknown style")
+	c.fought_foes["t_brute"] = true
+	var counter := Combat.effective_tactic(c, data(), foe)
+	assert_true(counter != "steady")
+	var label := Combat.tactic_row_label(c, data(), foe)
+	assert_true(label.begins_with("Tactic: Auto (%s) \u00b7" % String(data().combat_tactics[counter]["name"])), label)
+	c.combat_tactic = "guard"
+	assert_true(Combat.loss_cost_text(c, data(), foe).contains("(halved)"), Combat.loss_cost_text(c, data(), foe))
+	assert_eq(Combat.loss_mult_short(1.0), "")
+	assert_eq(Combat.loss_mult_short(0.5), "halved")
+	assert_eq(Combat.loss_mult_short(1.25), "+25%")
+	assert_eq(Combat.loss_mult_short(0.75), "-25%")
+	assert_eq(Combat.loss_mult_short(0.8), "x0.8")
+	for fid in data().enemies:
+		var e: Dictionary = data().enemies[fid].duplicate()
+		e["id"] = fid
+		for tid in data().combat_tactics:
+			c.combat_tactic = tid
+			assert_true(Combat.tactic_row_label(c, data(), e).length() <= 60, "%s/%s" % [fid, tid])

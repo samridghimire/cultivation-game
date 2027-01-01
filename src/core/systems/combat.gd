@@ -323,6 +323,19 @@ static func loss_mult_phrase(mult: float) -> String:
 	return "x%s" % str(snappedf(mult, 0.01))
 
 
+## SIM-424: the short form of a loss multiplier for the tactic row: 'halved', '+25%', '-25%', 'x0.8', '' for 1.0.
+static func loss_mult_short(mult: float) -> String:
+	if is_equal_approx(mult, 1.0):
+		return ""
+	if is_equal_approx(mult, 0.5):
+		return "halved"
+	if is_equal_approx(mult, 1.25):
+		return "+25%"
+	if is_equal_approx(mult, 0.75):
+		return "-25%"
+	return "x%s" % str(snappedf(mult, 0.01))
+
+
 ## SIM-415: the tactic's flavour phrase for a fight round (index only, never the rng); "" off-rounds or when none.
 static func _tactic_phrase(tactic: Dictionary, key: String, rounds: int, glue: String) -> String:
 	var arr: Variant = tactic.get(key, [])
@@ -629,7 +642,7 @@ static func loss_cost(c: CharacterData, data: GameData, enemy: Dictionary) -> Di
 
 
 ## SIM-235: "a loss: -3 stones, injured ~60 days" for a lost duel against `enemy`; "" when a loss costs nothing.
-static func loss_cost_text(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
+static func loss_cost_text(c: CharacterData, data: GameData, enemy: Dictionary, with_mult: bool = true) -> String:
 	var cost := loss_cost(c, data, enemy)
 	var parts: PackedStringArray = []
 	if int(cost["stones"]) > 0:
@@ -637,14 +650,26 @@ static func loss_cost_text(c: CharacterData, data: GameData, enemy: Dictionary) 
 	if int(cost["days"]) > 0:
 		var pct := roundi(Injuries.chance(c, data, "combat_defeat", tactic_loss_mult(c, data, "loss_injury_mult", enemy)) * 100)  # SIM-241: the real chance, not the worst case
 		parts.append("%sinjured ~%d days" % ["" if pct >= 100 else "%d in 100 " % maxi(pct, 1), cost["days"]])
-	return "a loss: " + ", ".join(parts) if not parts.is_empty() else ""
+	if parts.is_empty():
+		return ""
+	var text := "a loss: " + ", ".join(parts)
+	if with_mult and int(cost["stones"]) > 0:  # SIM-424: what the tactic does to the stone loss
+		var short := loss_mult_short(tactic_loss_mult(c, data, "loss_stones_mult", enemy))
+		if short != "":
+			text += " (%s)" % short
+	return text
 
 
 ## SIM-413: the tactic row text for a fight against `enemy`: 'Tactic: Guard · 84 in 100 · a loss: -3 stones'. The loss part
 ## is dropped for a spar or friendly bout; a lethal foe says '· a loss may kill you'. Kept to 60 chars (the injury part goes first).
 static func tactic_row_label(c: CharacterData, data: GameData, enemy: Dictionary) -> String:
 	var t: Dictionary = data.combat_tactics.get(c.combat_tactic, {})  # the row names the chosen tactic (Auto stays Auto)
-	var head := "Tactic: %s \u00b7 %d in 100" % [String(t.get("name", c.combat_tactic)), roundi(win_chance(c, data, enemy) * 100.0)]
+	var tname := String(t.get("name", c.combat_tactic))
+	if c.combat_tactic == "auto":  # SIM-424: say what Auto picked against this foe
+		var picked := effective_tactic(c, data, enemy)
+		if picked != "steady":
+			tname += " (%s)" % String(data.combat_tactics.get(picked, {}).get("name", picked))
+	var head := "Tactic: %s \u00b7 %d in 100" % [tname, roundi(win_chance(c, data, enemy) * 100.0)]
 	if bool(enemy.get("lethal", false)):
 		return head + " \u00b7 a loss may kill you"
 	if bool(enemy.get("spar", false)) or bool(enemy.get("friendly", false)):
@@ -652,6 +677,8 @@ static func tactic_row_label(c: CharacterData, data: GameData, enemy: Dictionary
 	var loss := loss_cost_text(c, data, enemy)
 	if loss == "":
 		return head
+	if (head + " \u00b7 " + loss).length() > 60:
+		loss = loss_cost_text(c, data, enemy, false)  # drop the short phrase first
 	if (head + " \u00b7 " + loss).length() > 60:
 		loss = loss.get_slice(", ", 0)
 		if loss.contains("injured"):
