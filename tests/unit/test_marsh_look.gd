@@ -140,3 +140,25 @@ func test_damp_patches_and_dark_ponds() -> void:
 	for lm: Dictionary in region["map"]["landmarks"]:
 		if str(lm.get("kind", "")) == "pond":
 			assert_true(Color(str(lm["color"])).get_luminance() < ground.get_luminance() - 0.04, "pond water darker than the ground")
+
+
+## GFX-574: reed rings on the marsh's pond landmarks are seeded, 4-10 per pond and clear of paths, places and the jetty.
+func test_pond_reed_ring() -> void:
+	var region := _bone_marsh()
+	var a := Scenery.pond_reed_ring(region)
+	var b := Scenery.pond_reed_ring(region)
+	assert_eq(a.size(), b.size(), "deterministic")
+	var ponds := 0
+	for lm: Dictionary in region["map"]["landmarks"]:
+		if lm["kind"] == "pond":
+			ponds += 1
+	assert_true(a.size() >= ponds * 4 - ponds and a.size() <= ponds * 10, "about 4-10 tufts per pond, got %d for %d ponds" % [a.size(), ponds])
+	for i in a.size():
+		assert_eq(a[i]["pos"], b[i]["pos"], "same positions")
+		for r in region["map"]["paths"]:
+			assert_false(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])).grow(24.0).has_point(a[i]["pos"]), "tuft near a path")
+		for lm: Dictionary in region["map"]["landmarks"]:
+			if lm["kind"] == "jetty":
+				var jr := Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - Vector2(float(lm["size"][0]), float(lm["size"][1])) / 2.0, Vector2(float(lm["size"][0]), float(lm["size"][1])))
+				assert_false(jr.grow(24.0).has_point(a[i]["pos"]), "tuft near the jetty")
+	assert_true(Scenery.pond_reed_ring({"id": "qingshi_village", "map": {"landmarks": region["map"]["landmarks"]}}).is_empty(), "other regions get none")

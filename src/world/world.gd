@@ -2845,7 +2845,7 @@ func _draw_marsh_life(map: Dictionary) -> void:
 		draw_line(rp + Vector2(-2, 0), rp + Vector2(-2 + rl * 1.5, -rh * 0.6), reed_col.lightened(0.1), 1.0)
 		if winter:
 			draw_rect(Rect2(rp + Vector2(rl - 1.5, -rh - 1.0), Vector2(4, 2)), Color("f4f8ff"))
-	for f: Dictionary in _marsh.get("fringe", []):
+	for f: Dictionary in _marsh.get("fringe", []) + Scenery.pond_reed_ring(_region):  # GFX-574: reeds ring the pond landmarks too
 		var fb: Vector2 = f["pos"]
 		var fh: float = f["h"]
 		var fl: float = f["lean"]

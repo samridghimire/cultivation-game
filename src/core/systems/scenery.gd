@@ -3911,6 +3911,56 @@ static func pool_rim(pts: PackedVector2Array, center: Vector2, rim_seed: int) ->
 	return out
 
 
+## GFX-574: a ring of 4-10 reed tufts on the bank of every pond landmark in a `wild_look: reeds` region, seeded by the
+## region id and the pond's position. No tuft lies within 24 px of a path, a place, an abode, a jetty or another landmark.
+## Returns [{"pos": Vector2, "h": float, "lean": float}]; empty for any other region.
+static func pond_reed_ring(region: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var map: Dictionary = region.get("map", {})
+	if str(map.get("wild_look", "")) != "reeds":
+		return out
+	var avoid: Array[Rect2] = []
+	for r in map.get("paths", []):
+		avoid.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])).grow(24.0))
+	for p: Dictionary in region.get("places", []) + region.get("abodes", []):
+		var pos: Array = p.get("pos", [0, 0])
+		var sz: Array = p.get("size", [64, 64])
+		avoid.append(Rect2(Vector2(float(pos[0]), float(pos[1])) - Vector2(float(sz[0]), float(sz[1])) / 2.0, Vector2(float(sz[0]), float(sz[1]))).grow(24.0))
+	for lm: Dictionary in map.get("landmarks", []):
+		if str(lm.get("kind", "")) == "pond":
+			continue
+		var lp: Array = lm.get("pos", [0, 0])
+		var ls: Array = lm.get("size", [32, 32])
+		avoid.append(Rect2(Vector2(float(lp[0]), float(lp[1])) - Vector2(float(ls[0]), float(ls[1])) / 2.0, Vector2(float(ls[0]), float(ls[1]))).grow(24.0))
+	for lm: Dictionary in map.get("landmarks", []):
+		if str(lm.get("kind", "")) != "pond":
+			continue
+		var c := Vector2(float(lm["pos"][0]), float(lm["pos"][1]))
+		var half := Vector2(float(lm["size"][0]), float(lm["size"][1])) / 2.0
+		var pseed := hash(str(lm["pos"]))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(str(region.get("id", "")) + "|reedring|" + str(lm["pos"]))
+		var want := rng.randi_range(4, 10)
+		var made := 0
+		for i in want * 4:
+			if made >= want:
+				break
+			var ang := rng.randf() * TAU
+			var dir := Vector2(cos(ang), sin(ang))
+			var at := c + dir * half * pond_edge(ang, pseed) * rng.randf_range(1.02, 1.12)
+			var foot := Rect2(at - Vector2(4, 12), Vector2(8, 14))
+			var hit := false
+			for a in avoid:
+				if a.intersects(foot):
+					hit = true
+					break
+			if hit:
+				continue
+			out.append({"pos": at, "h": rng.randf_range(8.0, 14.0), "lean": rng.randf_range(-3.0, 3.0)})
+			made += 1
+	return out
+
+
 ## GFX-125: shallow pools, reed clumps and lily pads of a bog region's ground. Pure and seeded: the same seed and size
 ## give the same output, and no pool or clump touches a keepout rect (roads, places, landmarks, arrival ring).
 ## Returns {"pools": [{"pts": PackedVector2Array, "center": Vector2, "rect": Rect2, "lilies": Array[Dictionary]}],
