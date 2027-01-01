@@ -2,6 +2,16 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2027-01-01 [WU-872] A pill whose qi would be wasted at your bottleneck needs a second press to use.
+- 2027-01-01 [WU-871] Pick your tactic on the sect contest entry card.
+- 2027-01-01 [WU-870] The sect treasury shows item pictures, costs in a column, and what you are short.
+- 2027-01-01 [C-606] Talisman Masters and Array Masters get paid odd jobs from villagers, the market and the sect steward.
+- 2027-01-01 [SIM-416] The first-hour sims can trace every fight; the early losses after foe styles are gone.
+- 2027-01-01 [SIM-421] Tactic advice says exactly how much a loss is cut or raised.
+- 2027-01-01 [WU-869] Mission, crafting, shop and technique windows fit what they show.
+- 2027-01-01 [SIM-420] Your first long trip always meets something on the road.
+- 2027-01-01 [SIM-417] Next steps no longer repeat the goal in other words.
+- 2027-01-01 [C-604] Foe descriptions hint at how each one fights.
 - 2027-01-01 [WU-868] The Techniques window shows each art's level, its next bonus and progress at a glance.
 - 2027-01-01 [SIM-406] A Doctor's house calls now pay close to what the other crafts earn.
 - 2027-01-01 [C-602] A Doctor gets house calls: the headman, a woodcutter and the market foreman send for you.

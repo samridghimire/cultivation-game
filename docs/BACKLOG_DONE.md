@@ -6,6 +6,21 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2027-01-01 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| QA-319 | qa | Dropped by the planner 2027-01-01 07:10: stale owed checks from 2026-12-28..30 (QA landed one task a day); the checks still worth doing moved into QA-330/QA-331. |
+| QA-320 | qa | Dropped by the planner 2027-01-01 07:10: stale owed checks from 2026-12-28..30 (QA landed one task a day); the checks still worth doing moved into QA-330/QA-331. |
+| QA-321 | qa | Dropped by the planner 2027-01-01 07:10: stale owed checks from 2026-12-28..30 (QA landed one task a day); the checks still worth doing moved into QA-330/QA-331. |
+| QA-322 | qa | Dropped by the planner 2027-01-01 07:10: stale owed checks from 2026-12-28..30 (QA landed one task a day); the checks still worth doing moved into QA-330/QA-331. |
+| QA-327 | qa | Dropped by the planner 2027-01-01 07:10: stale owed checks from 2026-12-28..30 (QA landed one task a day); the checks still worth doing moved into QA-330/QA-331. |
+| GFX-563 | world-ui | Azure Peak's two hall terraces paved (terrace `paved` flag, TilesetTemple); Frost Ledge is a tight stone ledge with ice; fewer lawn boulders. Planner render 07:10 (shot 21): reads as a sect. Rest -> GFX-567. |
+| WU-860 | world-ui | One-line mission rows centred; digest bullets hang-indent, pinned by a test. Planner render 07:10 (24, 30): both read right. |
+| WU-857 | world-ui | ChoiceMenu cycle rows; 'Tactic: X (odds N in 100)' on the threat prompt and the bounty board. Renders owed -> QA-328 (4). |
+| WU-858 | world-ui | Family.proposal_ranks/propose_reason: one 'Propose to X...' row, greyed with 'needs favor N/M' or a wife/concubine submenu. Reviewer fixed the submenu reset. Planner render 07:10 (shot 28): one row, reads right. |
+| SIM-393 | systems | contest_training_hint: 'Train for the contest: <art> (N days)' when nothing else applies. Demonic 5 seeds x 365 days: longest quiet stretch <= 24 days on every seed. |
+| SIM-404 | systems | CharacterData.losses_by_foe (saved); Combat.style_known/style_clause; the odds line names a known foe's style and counter; the tactic clause stays quiet for unknown styled foes. Escapes/draws -> SIM-409; Foes page -> WU-859. |
+| GFX-561 | world-ui | encounters.json `scene_props` (validated sprite ids, x) drawn between ground and figure; ten encounters carry pack props. Planner render 07:10 (shot 12): sacks and barrels, no cart -> GFX-566. |
+| GFX-562 | world-ui | LabelFade.separate_plates lifts an overlapping place plate up to 12 px, else hides it. Planner render 07:10 (shot 30): plates no longer overlap, but the apothecary and board plates sit on the wrong sprites -> GFX-565. |
+| C-598 | content | The three Blood Lotus tell_ rumours renamed tell_bloodlotus_first_* to match their C-592 encounters; the SIM-391 season test covers them; gates pinned by a test. |
+| SIM-399 | systems | first_hour.gd --tactics (Combat.best_tactic before each fight). 5 seeds, 6 months: lost 1 -> 0 median, QR3 day 200 -> 189, first Mist Wolf win 331 -> 284. Kept opt-in; default + per-style table -> SIM-403. |
 | WU-855 | world-ui | Sheet 'Tactic: X' button with blurb; fight odds line names a non-steady tactic; encounter fight choices get a cycling 'Tactic: X (odds N in 100)' row. Threat prompt and bounty board -> WU-857. Planner render 01:10: shot 18 reads. |
 | SIM-401 | systems | Text.they/them/third; named-NPC strings in family, friend_invite, mentorship, letters, rivals and game_state read she/he. |
 | WU-856 | world-ui | Mission rows: one-line title with ellipsis, first unmet need as a dim caption. Planner render 01:10 (shot 24) reads; one-line rows sit low -> WU-860. |

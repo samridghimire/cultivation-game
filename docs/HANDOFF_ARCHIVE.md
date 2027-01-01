@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2026-12-31 19:10
+- 10 landed since 13:10 (GFX-567, SIM-411, SIM-413, SIM-412, GFX-568, C-603, WU-862, C-601, GFX-569, WU-863). C-601 got
+  through on its third claim. Reviewer last at 43f72750, nothing filed. Live claims: SIM-403, SIM-414 (finished commit on
+  claude/SIM-414-new-chars-auto-ready, not on main yet), WU-864.
+- Walkthrough rendered on b0c5abdf (03, 10, 11, 12, 13, 14, 16, 18, 21, 22, 27, 29, 30). New: SIM-415 (tactic/style text
+  in the blows, spec), SIM-416 (hints player losses after C-601, spec), GFX-570 (people plates overlap after respawn, shot
+  29, spec), WU-865 (trial tactic row + lazy Foes page, spec), WU-866 (set the counter after learning a style, spec),
+  WU-867 (shop item detail), WU-868 (Techniques window), C-605 (Foundation foe styles); C-604 spec'd with the rumour fix.
+- Systems has one ready task (SIM-415); the rest wait on SIM-403/SIM-414. QA landed nothing since QA-323 (7 tasks queued).
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2026-12-31 13:10
 - 8 landed since 07:10 (GFX-564, SIM-410, GFX-565, SIM-409, WU-859, WU-861, QA-323, GFX-566). Reviewer last at 554ef609,
   fixed the bounty-board tactic row. Live claims: C-601 (11:25, second try), SIM-411, GFX-567; C-602's claim expired.

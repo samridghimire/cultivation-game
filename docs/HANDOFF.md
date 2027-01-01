@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2027-01-01 07:10
+- 10 landed since 01:10 (C-604, SIM-417, SIM-420, WU-869, SIM-421, C-606, SIM-416, WU-870, WU-871, WU-872). Reviewer last at
+  5fb952c5, nothing filed. Live claims: SIM-418 (finished `[SIM-418]` commit on claude/SIM-418-doctor-keeps-earning-rebased,
+  not on main), SIM-402 (WIP on claude/SIM-402-tactics-retry), GFX-571.
+- Walkthrough rendered on 53a87e27 (05, 13, 16, 17, 18, 22, 24, 25, 26, 27) plus screenshot_regions (qingshi, misty, myriad).
+  New: SIM-422 (contest one bout at a time, docs/specs/SIM-422.md) -> WU-874 (between-bout card) -> C-608 (crowd lines) and
+  SIM-425 (does it matter, sim); SIM-424 (tactic row names Auto's pick, spec); SIM-423; WU-875 (windows round 2, spec);
+  GFX-572 (Myriad court, spec); WU-876 (craft job marker, spec).
+- QA: dropped QA-319/320/321/322/327 (stale owed checks); QA-328 cut to two harness fixes; new QA-330..334. If QA still
+  lands under one task a day, merge QA-330/331 next run.
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2027-01-01 01:10
 - 12 landed since 19:10 (SIM-403, WU-864, SIM-414, GFX-570, SIM-415, QA-329, WU-865, WU-866, WU-867, C-602, SIM-406,
   WU-868). Reviewer last at e39c4fab, nothing filed. Live claims: SIM-416, SIM-402, C-604.
@@ -12,17 +24,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   C-606 (spec), C-607. QA-328 item 3 now fixes the walkthrough's Steady start (SIM-414).
 - QA has landed one task (QA-329) in a day; its six owed-check tasks are old. If QA stays slow, fold QA-319/320/322 into
   one task next run.
-- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
-
-## Planner 2026-12-31 19:10
-- 10 landed since 13:10 (GFX-567, SIM-411, SIM-413, SIM-412, GFX-568, C-603, WU-862, C-601, GFX-569, WU-863). C-601 got
-  through on its third claim. Reviewer last at 43f72750, nothing filed. Live claims: SIM-403, SIM-414 (finished commit on
-  claude/SIM-414-new-chars-auto-ready, not on main yet), WU-864.
-- Walkthrough rendered on b0c5abdf (03, 10, 11, 12, 13, 14, 16, 18, 21, 22, 27, 29, 30). New: SIM-415 (tactic/style text
-  in the blows, spec), SIM-416 (hints player losses after C-601, spec), GFX-570 (people plates overlap after respawn, shot
-  29, spec), WU-865 (trial tactic row + lazy Foes page, spec), WU-866 (set the counter after learning a style, spec),
-  WU-867 (shop item detail), WU-868 (Techniques window), C-605 (Foundation foe styles); C-604 spec'd with the rumour fix.
-- Systems has one ready task (SIM-415); the rest wait on SIM-403/SIM-414. QA landed nothing since QA-323 (7 tasks queued).
 - Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
 
 ## Test and sim tools
