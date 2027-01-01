@@ -518,7 +518,8 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 			here.append(line)
 	# WU-509: no empty main card; the date heading moves to the first card that has lines.
 	var asked := Guidance.asked_of_you(GameState.player, GameState.data, GameState.npcs, GameState.current_region, GameClock.total_days)
-	var main_empty: bool = tasks.is_empty() and asked.is_empty() and here.is_empty() and village.is_empty() and not lines.is_empty()
+	var craft := craft_rows(Deeds.craft_jobs(GameState.player, GameState.data, GameState.world_flags, GameClock.total_days))
+	var main_empty: bool = tasks.is_empty() and asked.is_empty() and craft.is_empty() and here.is_empty() and village.is_empty() and not lines.is_empty()
 	# WU-723: far from the season tasks' region they fold into one dim line, and Earning here comes first.
 	var away := -1
 	if not tasks.is_empty() and GameState.current_region != SeasonTasks.REGION:
@@ -585,6 +586,7 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 				inner.add_child(pad)
 		if asked.size() > BLOCK_CAP:
 			inner.add_child(_more_label(asked.size() - BLOCK_CAP))
+	_craft_block(inner, craft)
 	_block(inner, "VillageBlock", "Around the village", village, null, "today_row")
 	if not main_empty:
 		_today.add_child(card)
@@ -750,6 +752,47 @@ func _block(inner: VBoxContainer, block_name: String, title: String, lines: Pack
 		blk.add_child(_today_row(lines[i], line_icon(lines[i]), meta))
 	if lines.size() > BLOCK_CAP:
 		blk.add_child(_more_label(lines.size() - BLOCK_CAP))
+
+
+## WU-880: the Today rows for `Deeds.craft_jobs` output: ready ones first, then up to 3 waiting ones, at most BLOCK_CAP
+## rows. [{text, ready, prof}] plus a trailing {more: N} when rows were cut.
+static func craft_rows(jobs: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var waiting := 0
+	var cut := 0
+	for j: Dictionary in jobs:
+		var ready := bool(j["ready"])
+		if ready and out.size() < BLOCK_CAP:
+			out.append({"text": "%s, %s: %s (ready)" % [j["giver"], j["region"], j["name"]], "ready": true, "prof": String(j["profession"])})
+		elif not ready and waiting < 3 and out.size() < BLOCK_CAP:
+			waiting += 1
+			var d := int(j["days_left"])
+			out.append({"text": "%s, %s: %s (in %d %s)" % [j["giver"], j["region"], j["name"], d, "day" if d == 1 else "days"], "ready": false, "prof": String(j["profession"])})
+		else:
+			cut += 1
+	if cut > 0:
+		out.append({"more": cut})
+	return out
+
+
+## WU-880: the 'Craft work' block: labels only, no focus.
+func _craft_block(inner: VBoxContainer, rows: Array[Dictionary]) -> void:
+	if rows.is_empty():
+		return
+	var ch := UIStyle.label("Craft work", 15, UIStyle.ACCENT)
+	ch.name = "CraftHeader"
+	inner.add_child(ch)
+	for r: Dictionary in rows:
+		if r.has("more"):
+			inner.add_child(_more_label(int(r["more"])))
+			continue
+		var row := _today_row(String(r["text"]), ItemIcon.for_profession(GameState.data, String(r["prof"])), "craft_row")
+		row.set_meta("craft_ready", bool(r["ready"]))
+		if not bool(r["ready"]):
+			for c in row.get_children():
+				if c is RichTextLabel:
+					(c as RichTextLabel).add_theme_color_override("default_color", DIM)
+		inner.add_child(row)
 
 
 func _more_label(n: int) -> Label:

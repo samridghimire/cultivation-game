@@ -278,3 +278,48 @@ func test_main_card_first_and_fold_gap() -> void:
 	assert_eq(JournalScreen.fold_gap([0.0, 300.0], [290.0, 330.0], 340.0), 0.0)  # whole inside
 	assert_eq(JournalScreen.fold_gap([0.0, 400.0], [390.0, 500.0], 340.0), 0.0)  # starts below the fold
 	assert_eq(JournalScreen.fold_gap([0.0], [500.0], 340.0), 0.0)  # the first card is never moved
+
+
+## WU-880: the Craft work block lists a Doctor's ready call; a character with no craft job deeds gets none.
+func test_craft_work_block() -> void:
+	var root: Node = Engine.get_main_loop().root
+	var gs: Node = root.get_node("GameState")
+	var c := CharacterFactory.create("Healer", gs.data, seeded_rng())
+	c.professions["doctor"] = {"rank": 0, "xp": 0}
+	gs.start_session(c)
+	var s := JournalScreen.new()
+	root.add_child(s)
+	s._build_today(PackedStringArray())
+	var head := s._today.find_child("CraftHeader", true, false)
+	assert_true(head != null, "a Doctor sees Craft work")
+	var rows := s._today.find_children("*", "HBoxContainer", true, false).filter(func(n: Node) -> bool: return n.has_meta("craft_row"))
+	assert_true(rows.size() > 0 and rows.size() <= JournalScreen.BLOCK_CAP)
+	assert_true(bool(rows[0].get_meta("craft_ready")))
+	var text := ""
+	for ch in rows[0].get_children():
+		if ch is RichTextLabel:
+			text = (ch as RichTextLabel).text
+	assert_true(text.contains("Headman Zhou") and text.ends_with("(ready)"), text)
+	s.queue_free()
+	var plain := CharacterFactory.create("Plain", gs.data, seeded_rng())
+	gs.start_session(plain)
+	var s2 := JournalScreen.new()
+	root.add_child(s2)
+	s2._build_today(PackedStringArray())
+	assert_true(s2._today.find_child("CraftHeader", true, false) == null, "no craft, no section")
+	s2.queue_free()
+	gs.end_session()
+
+
+func test_craft_rows_order_and_cap() -> void:
+	var jobs: Array = []
+	for i in 3:
+		jobs.append({"ready": false, "giver": "G%d" % i, "region": "R", "name": "D%d" % i, "days_left": 6, "profession": "doctor"})
+	jobs.insert(0, {"ready": true, "giver": "Zhou", "region": "Qingshi", "name": "Arm", "days_left": 0, "profession": "doctor"})
+	for i in 4:
+		jobs.append({"ready": false, "giver": "X%d" % i, "region": "R", "name": "E", "days_left": 9, "profession": "doctor"})
+	var rows := JournalScreen.craft_rows(jobs)
+	assert_eq(rows[0]["text"], "Zhou, Qingshi: Arm (ready)")
+	assert_eq(rows[1]["text"], "G0, R: D0 (in 6 days)")
+	assert_eq(rows.size(), 5)  # 1 ready + 3 waiting rows, then '+4 more'
+	assert_eq(int(rows[4]["more"]), 4)
