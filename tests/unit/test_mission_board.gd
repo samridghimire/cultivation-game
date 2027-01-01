@@ -799,3 +799,55 @@ func test_deadly_missions_fold_and_greyed_rows_give_reasons() -> void:
 		var cap := herb_row.find_child("CaptionCol", true, false) as Label
 		assert_true(cap != null and cap.text.contains("need"), "the caption names the need")
 	row_board.free()
+
+
+func test_treasury_rows_show_icon_name_and_cost() -> void:
+	var c := _disciple()
+	c.sect["contribution"] = 20
+	var board := _treasury_board(c)
+	var row := board._list.find_child("qi_gathering_pill", true, false) as Button
+	assert_true(row != null, "pill row")
+	var icon := row.find_child("RowIcon", true, false) as TextureRect
+	assert_true(icon != null, "row icon")
+	assert_true(icon.texture != null, "the pill has a sprite")
+	assert_eq((row.find_child("CostCol", true, false) as Label).text, "15 contrib.")
+	assert_false((row.find_child("NameCol", true, false) as Label).text.contains("(15)"), "cost is its own column")
+	assert_true(String(row.get_meta("label")).contains("(15)"), "full label kept")
+	board.free()
+
+
+func test_treasury_detail_has_icon_description_and_carry_count() -> void:
+	var c := _disciple()
+	c.sect["contribution"] = 40
+	c.add_item("qi_gathering_pill", 2)
+	var board := _treasury_board(c)
+	board._select("qi_gathering_pill")
+	assert_true(board._icon.visible and board._icon.texture != null, "64 px icon in the header")
+	assert_eq(board._icon.custom_minimum_size, Vector2(64, 64))
+	assert_true(board._info.text.contains("you carry 2"), board._info.text)
+	assert_eq(board._description.text, String(data().items["qi_gathering_pill"]["description"]))
+	board._set_tab("missions")
+	assert_false(board._icon.visible, "no icon on the missions tab")
+	board.free()
+
+
+func test_treasury_unaffordable_buy_names_shortfall() -> void:
+	var c := _disciple()
+	c.sect["contribution"] = 5
+	var board := _treasury_board(c)
+	board._select("qi_gathering_pill")
+	assert_true(board._take_button.disabled)
+	assert_eq(board._take_button.text, "Buy (need 10 more contribution)")
+	board.free()
+
+
+func test_treasury_tab_fits_the_screen() -> void:
+	var c := _disciple()
+	c.sect["contribution"] = 20
+	var board := _treasury_board(c)
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var bottom := board._take_button.get_global_rect().end.y
+	assert_true(bottom <= 800.0, "Buy button bottom %s" % bottom)
+	assert_true(board._close_button.get_global_rect().end.y <= 800.0, "Close button fits")
+	board.free()

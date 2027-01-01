@@ -83,8 +83,20 @@ func _init() -> void:
 	details.custom_minimum_size = Vector2(440, 0)
 	details.add_theme_constant_override("separation", 8)
 	columns.add_child(details)
-	_name = UIStyle.label("", 20, UIStyle.ACCENT)
-	details.add_child(_name)
+	var head := HBoxContainer.new()  # WU-870: the shop's header, 64 px icon beside the name (treasury wares)
+	head.add_theme_constant_override("separation", 10)
+	details.add_child(head)
+	_icon = TextureRect.new()
+	_icon.name = "ItemIcon"
+	_icon.custom_minimum_size = Vector2(64, 64)
+	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icon.visible = false
+	head.add_child(_icon)
+	_name = _wrapped(UIStyle.label("", 20, UIStyle.ACCENT))
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_name)
 	_info = _wrapped(UIStyle.label("", 15, Color(0.75, 0.75, 0.75)))
 	details.add_child(_info)
 	_description = _wrapped(UIStyle.label("", 16))
@@ -269,6 +281,17 @@ static func shop_info_text(c: CharacterData, data: GameData, entry: Dictionary) 
 	if owned > 0:
 		parts.append("you carry %d" % owned)
 	return "  |  ".join(parts)
+
+
+## WU-870: the Buy button's text: "Buy", or what a ware that is too dear still needs ("Buy (need 85 more contribution)").
+static func buy_text(c: CharacterData, data: GameData, item_id: String) -> String:
+	var entry := Sects.shop_entry(c, data, item_id)
+	if entry.is_empty() or c.is_rogue():
+		return "Buy"
+	var short := int(entry.get("contribution", 0)) - Sects.contribution_balance(c)
+	if short > 0 and int(c.sect["rank"]) >= int(entry.get("min_rank", 0)):
+		return "Buy (need %d more contribution)" % short
+	return "Buy"
 
 
 ## What a shop item does: its effects, or its equipment slot and stats.
@@ -475,8 +498,60 @@ func _rebuild_shop() -> void:
 		_add_hint("The sect treasury has nothing to offer you.")
 	for item_id in ids:
 		var label := shop_label(p, data, item_id)
-		_add_entry(item_id, label, Sects.check_purchase(p, data, item_id) == "", Items.cure_tag(p, data, item_id))
+		var ok := Sects.check_purchase(p, data, item_id) == ""
+		_add_entry(item_id, label, ok, Items.cure_tag(p, data, item_id))
+		var row := _list.find_child(item_id, true, false) as Button
+		if row != null:
+			_columnise_shop_row(row, p, data, item_id, label, ok)
 	_show_details()
+
+
+## WU-870: the row's text as columns: 32 px item icon, name (with its tags), and the contribution cost at the right edge.
+## The full label (with the cost) stays in the tooltip and meta "label".
+func _columnise_shop_row(row: Button, p: CharacterData, data: GameData, item_id: String, label: String, available: bool) -> void:
+	var cost := int(Sects.shop_entry(p, data, item_id).get("contribution", 0))
+	var cost_text := "(%d)" % cost
+	var name_text := label.replace(" " + cost_text, "")
+	row.set_meta("label", label)
+	row.tooltip_text = label
+	row.text = ""
+	row.custom_minimum_size.y = 42
+	var box := HBoxContainer.new()
+	box.name = "ShopCols"
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 8
+	box.offset_right = -8
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 8)
+	var icon := TextureRect.new()
+	icon.name = "RowIcon"
+	icon.texture = ItemRow.framed(ItemIcon.for_id(data, item_id))
+	icon.custom_minimum_size = Vector2(32, 32)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(icon)
+	var name_color: Color = row.get_theme_color("font_color") if row.has_theme_color_override("font_color") else Color.WHITE
+	var name_label := UIStyle.label(name_text, 17, name_color if not available else Color.WHITE)
+	name_label.name = "NameCol"
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.custom_minimum_size.x = 60.0
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box.add_child(name_label)
+	var cost_label := UIStyle.label("%d contrib." % cost, 16, UIStyle.ACCENT if available else UIStyle.ROW_DIM)
+	cost_label.name = "CostCol"
+	cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box.add_child(cost_label)
+	row.add_child(box)
 
 
 ## WU-854: the first unmet requirement of a mission as a short phrase for its row ("need 3 Spirit Herb",
@@ -505,6 +580,7 @@ static func deadly_ids(p: CharacterData, data: GameData, ids: Array[String], kee
 
 const FOLD_ID := "beyond_strength"
 var _fold_open := false
+var _icon: TextureRect
 
 
 ## WU-770: a mission row's name part: name, the sect's call, cooldown, (have/need). Odds and pay are their own columns.
@@ -835,6 +911,7 @@ static func loss_text(c: CharacterData, mission_id: String) -> String:
 
 
 func _show_details() -> void:
+	_icon.visible = false
 	if _tab == "shop":
 		_show_shop_details()
 		return
@@ -902,6 +979,8 @@ func _show_shop_details() -> void:
 		return
 	var item: Dictionary = data.items.get(_selected, {})
 	_name.text = String(item.get("name", _selected))
+	_icon.texture = ItemRow.framed(ItemIcon.for_id(data, _selected))
+	_icon.visible = _icon.texture != null
 	_info.text = shop_info_text(p, data, entry)
 	_description.text = String(item.get("description", ""))
 	_requirements.visible = false
@@ -911,7 +990,7 @@ func _show_shop_details() -> void:
 	var reason := Sects.check_purchase(p, data, _selected)
 	_status.text = reason
 	_status.visible = reason != ""
-	_take_button.text = "Buy"
+	_take_button.text = buy_text(p, data, _selected)
 	_take_button.disabled = reason != ""
 	_update_offer()
 
