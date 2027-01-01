@@ -285,7 +285,7 @@ static func output_text(data: GameData, output: Dictionary) -> String:
 static func output_detail(c: CharacterData, data: GameData, output: Dictionary) -> String:
 	var id := str(output["item"])
 	var item: Dictionary = data.items.get(id, {})
-	var lines := PackedStringArray([str(item.get("name", id)), str(item.get("description", ""))])
+	var lines := PackedStringArray([str(item.get("description", ""))])  # WU-869: the column heading already names it
 	lines.append("You have %d" % c.item_count(id))
 	if item.get("usable", false):
 		var fx := Items.describe_effects(item.get("effects", {}), data, c)
@@ -401,6 +401,7 @@ func _show_details() -> void:
 	_odds.text = odds
 	_out_icon.texture = ItemRow.framed(ItemIcon.for_id(data, str(recipe["output"]["item"])))
 	_out_icon.custom_minimum_size = Vector2(64, 64)
+	_out_card.custom_minimum_size.y = 72.0  # WU-869: icon plus padding, never clipped
 	_out_detail.text = output_detail(p, data, recipe["output"])
 	_great_detail.visible = recipe.has("great_output")
 	_great_detail.text = "Great: " + output_detail(p, data, recipe["great_output"]).replace("\n", " - ") if recipe.has("great_output") else ""

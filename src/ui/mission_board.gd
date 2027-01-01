@@ -72,6 +72,8 @@ func _init() -> void:
 	scroll.custom_minimum_size = Vector2(LIST_WIDTH, LIST_ROWS_HEIGHT)  # WU-822: whole rows
 	scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true  # WU-869: focusing the fold row scrolls it fully into view
+	scroll.name = "ListScroll"
 	columns.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL

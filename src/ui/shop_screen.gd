@@ -838,7 +838,7 @@ func _show_details() -> void:
 	var most := max_quantity(p, data, _selected, _selling, _faction, GameState.buy_multiplier(_selected), GameState.price_season())
 	_quantity = clampi(_quantity, 1, maxi(most, 1))
 	var unit := unit_price(p, data, _selected, _selling, _faction, GameState.buy_multiplier(_selected), GameState.price_season())
-	_quantity_label.text = "x%d  (you have %d)" % [_quantity, p.item_count(_selected)]
+	_quantity_label.text = "x%d" % _quantity
 	_recharge_warn.text = "" if _selling else recharge_warning(p, data, unit * _quantity)
 	_recharge_warn.visible = _recharge_warn.text != ""
 	var total := unit * _quantity

@@ -277,7 +277,7 @@ func _add_entry(tech_id: String) -> void:
 	b.focus_entered.connect(_select.bind(tech_id))
 	# GFX-378: the "Taught by" line lives inside its row (second line, smaller), so it is clearly that row's.
 	var lines := Mentorship.taught_by_lines(p, tech_id, data, GameState.world_flags, GameClock.total_days)
-	var mark := realm_mark(p, data, tech_id)  # WU-738: the realm mark leads, "Taught by" is trimmed first
+	var mark := realm_mark_short(p, data, tech_id)  # WU-738/869: the realm mark leads, "Taught by" is trimmed first
 	lines = row_caption_lines(mark, lines)
 	if not lines.is_empty():
 		b.custom_minimum_size.y = b.custom_minimum_size.y + 18.0 if lines_n > 1 else 58.0
@@ -321,6 +321,13 @@ static func levels_text(c: CharacterData, data: GameData, tech_id: String) -> St
 	if lvl < def.max_level:
 		text += "\nNext (Lv %d): %s" % [lvl + 1, Techniques.describe_bonuses_at(c, data, tech_id, lvl + 1)]
 	return text
+
+
+## WU-869: the one-line row caption, "Lv 1/5 · Foundation tier" (the detail keeps realm_mark's long form).
+static func realm_mark_short(c: CharacterData, data: GameData, tech_id: String) -> String:
+	if realm_mark(c, data, tech_id) == "":
+		return ""
+	return "Lv %d/%d · %s tier" % [Techniques.level(c, tech_id), Techniques.typical_level(data, c.realm_index, tech_id), data.realms[c.realm_index].name]
 
 
 ## WU-738: "Lv 2 of 3 for Foundation" when a known combat/body art is below the level typical for the realm, else "".

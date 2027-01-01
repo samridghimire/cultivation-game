@@ -421,3 +421,10 @@ func test_output_detail_names_description_count_and_effect() -> void:  # WU-864
 	assert_true(t.contains(str(data().items["qi_gathering_pill"]["description"])))
 	assert_true(t.contains("You have 2"))
 	assert_true(t.contains("Using it:"))
+
+
+func test_output_detail_does_not_repeat_the_name() -> void:  # WU-869
+	var c := new_character()
+	var recipe: Dictionary = data().recipes["qi_gathering_pill"]
+	var t := CraftingScreen.output_detail(c, data(), recipe["output"])
+	assert_false(t.begins_with(str(data().items["qi_gathering_pill"]["name"])), t)

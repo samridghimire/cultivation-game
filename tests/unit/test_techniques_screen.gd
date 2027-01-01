@@ -283,3 +283,13 @@ func test_combat_art_detail_levels_and_short_caption() -> void:
 	var cap := TechniquesScreen.row_caption_lines("", PackedStringArray(["Taught by Hunter Ma \u00b7 practice day ready"]))
 	assert_eq(cap[0], "Practice day ready")
 	assert_eq(TechniquesScreen.row_caption_lines("Lv 1 of 3 for Foundation", PackedStringArray(["x"])).size(), 1)
+
+
+func test_row_caption_is_short_form() -> void:  # WU-869
+	var c := new_character()
+	c.techniques = {"stone_skin": {"level": 2, "xp": 0.0}}
+	c.realm_index = 1
+	var s := TechniquesScreen.realm_mark_short(c, data(), "stone_skin")
+	assert_true(s.begins_with("Lv 2/3"), s)
+	assert_false(s.contains(" of "), s)
+	assert_eq(TechniquesScreen.realm_mark_short(c, data(), "iron_fist"), "")
