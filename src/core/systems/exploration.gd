@@ -323,6 +323,12 @@ static func road_encounter(c: CharacterData, data: GameData, days: int, flags: D
 			return false
 		return true
 	var pool := eligible_encounters(c, data, data.road["encounter_tags"], flags, null, 1.0, season, "", 0, ok, day)
+	if pool.is_empty() and guaranteed:
+		# SIM-420: the first long trip must meet the road: fall back to the road pool without the
+		# road_regions / weather gates (every other gate, flags and realm included, still applies).
+		var plain := func(e: Dictionary) -> bool:
+			return not Folk.uses(e)
+		pool = eligible_encounters(c, data, data.road["encounter_tags"], flags, null, 1.0, season, "", 0, plain, day)
 	var total := 0.0
 	for entry in pool:
 		if entry["encounter"].has("road_regions"):

@@ -614,6 +614,18 @@ func test_first_long_trip_and_guaranteed_encounter() -> void:
 	assert_true(Exploration.road_encounter(c, d, 10, {}, seeded_rng(1), "Spring", -1, "", "", true).is_empty())
 
 
+## SIM-420: a guaranteed first-long call still finds an encounter when the only eligible ones are gated elsewhere.
+func test_guaranteed_road_falls_back_past_region_gates() -> void:
+	var d := GameData.load_from_dir()
+	d.road = {"chance_per_day": 0.0, "max_chance": 0.0, "first_long_trip_days": 5, "encounter_tags": ["road"]}
+	d.encounters = {"far": {"id": "far", "tags": ["road"], "weight": 1, "kind": "neutral", "text": "Far.", "road_regions": ["nowhere_region"]},
+		"locked": {"id": "locked", "tags": ["road"], "weight": 1, "kind": "neutral", "text": "Locked.", "requires_flag": "never_set"}}
+	var c := new_character()
+	for seed_value in range(10):
+		assert_eq(String(Exploration.road_encounter(c, d, 10, {}, seeded_rng(seed_value), "Spring", -1, "a", "b", true).get("id", "")), "far")
+	assert_true(Exploration.road_encounter(c, d, 10, {}, seeded_rng(1), "Spring", -1, "a", "b", false).is_empty(), "the normal roll keeps its gates")
+
+
 func test_road_data_is_valid() -> void:
 	var d := GameData.load_from_dir()
 	assert_true(d.load_errors.is_empty(), str(d.load_errors))
