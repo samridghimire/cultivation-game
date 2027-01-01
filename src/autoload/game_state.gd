@@ -157,6 +157,7 @@ func start_session(character: CharacterData) -> void:
 	CreationArtifact.ensure(player, data)
 	_reset_artifact_line()
 	world_flags = {}
+	contest_run = {}
 	buy_hints = {}  # SHOP-002: a new character inherits no remembered errands
 	auctions = {}
 	devour_target = {}
@@ -204,6 +205,7 @@ func end_session() -> void:
 	Platform.set_rich_presence("")
 	EventBus.topic = ""
 	player = null
+	contest_run = {}
 	world_flags = {}
 	auctions = {}
 	devour_target = {}
@@ -4061,48 +4063,101 @@ func offer_sect_contest() -> void:
 ## SECT-038: enter the yearly outer-sect contest: never-lethal bouts against the listed foes in order until a loss;
 ## each round won pays its prize. Once per year.
 func enter_sect_contest() -> void:
+	if begin_sect_contest():
+		while contest_in_progress():
+			fight_contest_bout()
+
+
+## SIM-422: session state of a contest under way ({} when none): index, won, kind, beaten_by.
+var contest_run: Dictionary = {}
+var _contest_busy: bool = false  # true while a bout or the closing runs, so _can_act lets them act
+
+
+func contest_in_progress() -> bool:
+	return not contest_run.is_empty()
+
+
+## SIM-422: enter the contest (checks, entry post); the bouts follow via fight_contest_bout().
+func begin_sect_contest() -> bool:
 	EventBus.topic = "sect"
 	if not _can_act():
-		return
+		return false
 	var reason := Sects.check_contest(player, data, GameClock.total_days)
 	if reason != "":
 		EventBus.post(reason, "warning")
 		EventBus.player_changed.emit()
-		return
+		return false
 	var contest_kind := Sects.contest_kind(player, data)
 	Sects.enter_contest(player, data, GameClock.total_days)
 	var sect: SectDef = data.sects[player.sect["id"]]
 	EventBus.post("You enter the %s's %s." % [sect.name, Sects.contest_name(player, data)])
-	var won := 0
-	var index := 0
-	var beaten_by := ""  # SIM-146: the foe who ended the run
-	while true:
-		var round_def := Sects.contest_round(player, data, index)
-		if round_def.is_empty():
-			break
-		var foe := _contest_foe(index, round_def)
-		if not fight_enemy(foe):
-			beaten_by = Sects.contest_foe_short(foe)
-			EventBus.sect_contest_bout.emit(String(player.sect["id"]), {"round": index + 1, "rounds": int(Sects.contest_def(player, data).get("rounds", 0)), "won": false,
-				"foe": String(foe.get("name", "your foe")), "foe_label": Sects.contest_foe_label(foe), "prize": {}, "next_foe": "", "rival": foe.has("person"), "foe_person": (Rivals.rival_of(player, npcs).id if foe.has("person") and Rivals.rival_of(player, npcs) != null else "")})
-			if foe.has("person"):
-				_note_contest_rival(false)
-			break
-		won += 1
-		var prize: Dictionary = round_def["prize"]
-		var promoted := Sects.pay_contest_prize(player, data, prize)
-		var next_def := Sects.contest_round(player, data, index + 1)
-		var next_foe := _contest_foe(index + 1, next_def) if not next_def.is_empty() else {}
-		EventBus.sect_contest_bout.emit(String(player.sect["id"]), {"round": index + 1, "rounds": int(Sects.contest_def(player, data).get("rounds", 0)), "won": true,
-			"foe": String(foe.get("name", "your foe")), "foe_label": Sects.contest_foe_label(foe), "prize": prize, "next_foe": String(next_foe.get("name", "")), "next_foe_label": Sects.contest_foe_label(next_foe),
-			"rival": foe.has("person"), "foe_person": (Rivals.rival_of(player, npcs).id if foe.has("person") and Rivals.rival_of(player, npcs) != null else ""), "next_rival": next_foe.has("person"),
-			"next_chance": Combat.win_chance(player, data, next_foe) if not next_foe.is_empty() else 0.0})
-		EventBus.post("Round %d won against %s. (+%d contribution, +%d spirit stones)" % [index + 1, Sects.contest_foe_label(foe) if foe.has("name") else "your foe", int(prize.get("contribution", 0)), int(prize.get("spirit_stones", 0))], "progress")
-		if promoted:
-			_post_promotion()  # RV-SECT038: a prize that crosses a rank threshold is announced like a mission's
+	contest_run = {"index": 0, "won": 0, "kind": contest_kind, "beaten_by": ""}
+	return true
+
+
+## SIM-422: fight the next round with the current tactic. Returns the emitted bout info ({} with no run);
+## adds "more" (another round follows). The run closes after a loss or the last round.
+func fight_contest_bout() -> Dictionary:
+	if contest_run.is_empty():
+		return {}
+	EventBus.topic = "sect"
+	_contest_busy = true
+	var index := int(contest_run["index"])
+	var round_def := Sects.contest_round(player, data, index)
+	if round_def.is_empty():
+		_finish_sect_contest()
+		_contest_busy = false
+		return {}
+	var rounds := int(Sects.contest_def(player, data).get("rounds", 0))
+	var foe := _contest_foe(index, round_def)
+	var info: Dictionary = {}
+	if not fight_enemy(foe):
+		contest_run["beaten_by"] = Sects.contest_foe_short(foe)  # SIM-146: the foe who ended the run
+		info = {"round": index + 1, "rounds": rounds, "won": false,
+			"foe": String(foe.get("name", "your foe")), "foe_label": Sects.contest_foe_label(foe), "prize": {}, "next_foe": "", "rival": foe.has("person"), "foe_person": (Rivals.rival_of(player, npcs).id if foe.has("person") and Rivals.rival_of(player, npcs) != null else ""), "more": false}
+		EventBus.sect_contest_bout.emit(String(player.sect["id"]), info)
 		if foe.has("person"):
-			_note_contest_rival(true)
-		index += 1
+			_note_contest_rival(false)
+		_finish_sect_contest()
+		_contest_busy = false
+		return info
+	contest_run["won"] = int(contest_run["won"]) + 1
+	var prize: Dictionary = round_def["prize"]
+	var promoted := Sects.pay_contest_prize(player, data, prize)
+	var next_def := Sects.contest_round(player, data, index + 1)
+	var next_foe := _contest_foe(index + 1, next_def) if not next_def.is_empty() else {}
+	info = {"round": index + 1, "rounds": rounds, "won": true,
+		"foe": String(foe.get("name", "your foe")), "foe_label": Sects.contest_foe_label(foe), "prize": prize, "next_foe": String(next_foe.get("name", "")), "next_foe_label": Sects.contest_foe_label(next_foe),
+		"rival": foe.has("person"), "foe_person": (Rivals.rival_of(player, npcs).id if foe.has("person") and Rivals.rival_of(player, npcs) != null else ""), "next_rival": next_foe.has("person"),
+		"next_chance": Combat.win_chance(player, data, next_foe) if not next_foe.is_empty() else 0.0, "more": not next_def.is_empty()}
+	EventBus.sect_contest_bout.emit(String(player.sect["id"]), info)
+	EventBus.post("Round %d won against %s. (+%d contribution, +%d spirit stones)" % [index + 1, Sects.contest_foe_label(foe) if foe.has("name") else "your foe", int(prize.get("contribution", 0)), int(prize.get("spirit_stones", 0))], "progress")
+	if promoted:
+		_post_promotion()  # RV-SECT038: a prize that crosses a rank threshold is announced like a mission's
+	if foe.has("person"):
+		_note_contest_rival(true)
+	contest_run["index"] = index + 1
+	if next_def.is_empty():
+		_finish_sect_contest()
+	_contest_busy = false
+	return info
+
+
+## SIM-422: leave the contest between bouts; the rounds won so far count, never as champion.
+func withdraw_from_sect_contest() -> void:
+	if contest_run.is_empty():
+		return
+	EventBus.topic = "sect"
+	_contest_busy = true
+	_finish_sect_contest(true)
+	_contest_busy = false
+
+
+func _finish_sect_contest(withdrew: bool = false) -> void:
+	var won := int(contest_run.get("won", 0))
+	var contest_kind := String(contest_run.get("kind", "outer"))
+	var beaten_by := String(contest_run.get("beaten_by", ""))
+	contest_run = {}
 	var champion := Sects.record_contest(player, data, won, int(Sects.contest_def(player, data).get("rounds", 0)), GameClock.total_days, contest_kind, beaten_by)
 	if champion:
 		FolkNews.queue(player, data, npc_favor, "contest")  # FOLK-049: friends cheer a champion
@@ -4111,10 +4166,12 @@ func enter_sect_contest() -> void:
 			EventBus.post("Champion of the outer-sect contest: you are now %s of %s." % [won_sect.rank_name(int(player.sect["rank"])), won_sect.name], "progress")
 			_sync_announced_rank()
 			EventBus.sect_promoted.emit(String(player.sect["id"]), int(player.sect["rank"]))
-	if won == 0:
+	if won == 0 and not withdrew:
 		EventBus.post("You fall in the first round of the contest. Next year, perhaps.", "warning")
 	elif champion:
 		EventBus.post("You win every round of the contest!", "progress")
+	elif withdrew:
+		EventBus.post("You bow out after %d round%s. The contest is over for this year." % [won, "" if won == 1 else "s"], "warning")
 	else:
 		EventBus.post("You are beaten after %d round%s. The contest is over for this year." % [won, "" if won == 1 else "s"], "warning")
 	EventBus.player_changed.emit()
@@ -5636,6 +5693,7 @@ func to_save_dict() -> Dictionary:
 	return {
 		"player": player.to_dict(),
 		"world_flags": world_flags.duplicate(),
+		"contest_run": contest_run.duplicate(),  # SIM-422: optional, {} when none
 		"auctions": auctions.duplicate(true),
 		"world_events": world_events.duplicate(true),
 		"region": current_region,
@@ -5681,6 +5739,7 @@ func load_save_dict(d: Dictionary) -> void:
 	_reset_artifact_line()
 	buy_hints = _load_buy_hints(d.get("buy_hints", {}))  # SHOP-004: optional key, old saves load with {}
 	world_flags = d.get("world_flags", {})
+	contest_run = d.get("contest_run", {})
 	Effects.migrate_legacy_timed(world_flags, int(d.get("clock", {}).get("total_days", 0)))
 	auctions = d.get("auctions", {})
 	world_events = []
@@ -5785,6 +5844,9 @@ func answer_letter_request(npc_id: String) -> void:
 
 
 func _can_act() -> bool:
+	if not contest_run.is_empty() and not _contest_busy:  # SIM-422: only next bout / withdraw mid-contest
+		EventBus.post("The contest is still under way.", "warning")
+		return false
 	if player != null and player.ascended:
 		EventBus.post("You have ascended.", "warning")
 		return false
