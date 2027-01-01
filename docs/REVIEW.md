@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 5fb952c5
+Last reviewed commit: 0ce423d9
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-31 (reviewer): reviewed 7897caa5..d991d79b (SIM-399, C-598, GFX-562, GFX-561, SIM-404, SIM-393, WU-858;
-  [PLAN]/[REVIEW] skipped). Main green; 6533 passed after my fixes. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-561's props are
-  existing sprites.json ids); no SAVE_VERSION change (SIM-404's losses_by_foe has a from_dict default and is in the
-  every-field save test).
-  - Checked: SIM-404 records a loss only on a real defeat (not draw/escape/friendly) and keys it like wins_by_foe (every
-    enemy has an id); the guidance tactic clause skips an unknown styled foe, so the style does not leak before a fight.
-    C-598's renamed rumours keep the encounters' flags/gates (pinned by a test). GFX-561 validates scene_props ids/x and
-    documents them in _doc. SIM-393's art line only shows for a known art with days left. SIM-399 is opt-in, baseline unchanged.
-  - Fixed: WU-858's propose form submenu (_proposing) was not reset by on_menu_closed, so closing the menu with Esc/B and
-    reopening it on the same NPC opened straight into "As your wife / Back"; now reset there (test added). GFX-562: a
-    place plate whose lift would land on a person's body was left overlapping the other plate; it now hides, as the spec says.
-  - Notes (not filed): an escaped or drawn fight shows the foe's style in the fight log but does not mark it known for
-    SIM-404 (no style exists before C-601; the planner may want "fought" to include escapes). GFX-561, GFX-562 and WU-858
-    renders were not taken by their workers and not re-viewed by me; GFX-562 did not do spec item 2 (plate below its building).
-  - Filed: nothing.
 - 2026-12-31 (reviewer, 2nd run): reviewed d991d79b..554ef609 (WU-857, WU-860, GFX-563, GFX-564, SIM-410, GFX-565;
   [PLAN]/[REVIEW] skipped). Main green (6544 + 1 new test of mine). No BACKLOG/CHANGELOG edits by workers; no new binary
   assets (GFX-563 paves with the existing TilesetTemple court floor); no SAVE_VERSION change.
@@ -82,3 +67,17 @@ Last reviewed commit: 5fb952c5
     skipped the --trace-first-long sim, the 10/10 re-run, the GameState unable-arrival test and balance.sh --check
     (worker follow-ups; the planner may re-file). C-602 hangs the calls on existing deed givers (no patient NPCs).
   - Filed: nothing.
+- 2027-01-01 (reviewer, 2nd run): reviewed 5fb952c5..0ce423d9 (C-606, SIM-416, WU-870, WU-871, WU-872, GFX-571, C-607,
+  SIM-424, SIM-422, WU-873, QA-328; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
+  binary assets; 6628 passed after my fix; no SAVE_VERSION change (SIM-422's contest_run is an optional key with a {} default, no bump needed).
+  - Checked: SIM-422 keeps enter_sect_contest's posts, signals and rng order (next_foe and next_chance are computed as
+    before; "more" is the only new key); _contest_busy lets the bout's own fight_enemy/_pass_time act past the guard.
+    SIM-424's short phrase is dropped before the injury part when the row passes 60 chars; the exploration loss caption
+    gets it too (spec). WU-873's need line only replaces the caption for delivery rows; WU-872's double press only for
+    qi-only items. C-606/C-607 are data + tests; GFX-571 a test pinning the market render; QA-328/SIM-416 harness only.
+  - Fixed: SIM-422: fight_enemy passes the bout's days, so a bout crossing a month ran the monthly autosave with a
+    half-run contest_run; loading that autosave refused every action ('The contest is still under way.') with no UI to
+    go on. SaveManager.autosave now skips while contest_in_progress() (test_no_autosave_mid_contest).
+  - Filed: a note on WU-874 (reopen the between-bout card when a manual save with a run loads).
+  - Notes (not filed): WU-870/WU-873/C-607 renders were not taken by their workers and not re-viewed by me; C-607's
+    reed-heron job hangs on marsh_captive (the worker explains why). SIM-423/SIM-419 own the craft pay checks.

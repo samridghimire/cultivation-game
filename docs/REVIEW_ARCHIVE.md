@@ -4391,3 +4391,18 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     re-viewed by me; the encounter tactic row label ('... ◂▸') may be long at 720p. C-599 has no tell_ rumours (worker
     follow-up). The threat prompt and bounty rows have no tactic picker (WU-855 follow-up).
   - Filed: nothing.
+- 2026-12-31 (reviewer): reviewed 7897caa5..d991d79b (SIM-399, C-598, GFX-562, GFX-561, SIM-404, SIM-393, WU-858;
+  [PLAN]/[REVIEW] skipped). Main green; 6533 passed after my fixes. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-561's props are
+  existing sprites.json ids); no SAVE_VERSION change (SIM-404's losses_by_foe has a from_dict default and is in the
+  every-field save test).
+  - Checked: SIM-404 records a loss only on a real defeat (not draw/escape/friendly) and keys it like wins_by_foe (every
+    enemy has an id); the guidance tactic clause skips an unknown styled foe, so the style does not leak before a fight.
+    C-598's renamed rumours keep the encounters' flags/gates (pinned by a test). GFX-561 validates scene_props ids/x and
+    documents them in _doc. SIM-393's art line only shows for a known art with days left. SIM-399 is opt-in, baseline unchanged.
+  - Fixed: WU-858's propose form submenu (_proposing) was not reset by on_menu_closed, so closing the menu with Esc/B and
+    reopening it on the same NPC opened straight into "As your wife / Back"; now reset there (test added). GFX-562: a
+    place plate whose lift would land on a person's body was left overlapping the other plate; it now hides, as the spec says.
+  - Notes (not filed): an escaped or drawn fight shows the foe's style in the fight log but does not mark it known for
+    SIM-404 (no style exists before C-601; the planner may want "fought" to include escapes). GFX-561, GFX-562 and WU-858
+    renders were not taken by their workers and not re-viewed by me; GFX-562 did not do spec item 2 (plate below its building).
+  - Filed: nothing.

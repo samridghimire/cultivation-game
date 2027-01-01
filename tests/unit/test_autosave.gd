@@ -131,3 +131,17 @@ func test_disabled_flag_writes_nothing() -> void:
 	assert_false(saves.has_save("autosave"))
 	saves.autosave_enabled = true
 	_cleanup(gs, saves)
+
+
+## Review of SIM-422: a contest bout can cross a month (monthly autosave); a half-run contest must not be autosaved,
+## or the loaded game refuses every action with no way to go on.
+func test_no_autosave_mid_contest() -> void:
+	var s := _setup()
+	var gs: Node = s[0]
+	var saves: Node = s[1]
+	gs.contest_run = {"index": 1, "won": 1, "kind": "outer", "beaten_by": ""}
+	assert_false(saves.autosave(true), "no autosave while a contest is under way")
+	assert_false(saves.has_save("autosave"))
+	gs.contest_run = {}
+	assert_true(saves.autosave(true), "saves again once the contest is over")
+	_cleanup(gs, saves)

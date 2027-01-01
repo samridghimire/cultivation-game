@@ -239,12 +239,14 @@ func _write_atomic(path: String, text: String) -> bool:
 
 
 ## Silent save to the autosave slot. Skipped when the setting is off, the player
-## is dead, an encounter is pending, or it already ran today (unless `force`,
+## is dead, an encounter or a sect contest is under way, or it already ran today (unless `force`,
 ## used when the window closes). Returns whether it saved.
 func autosave(force: bool = false) -> bool:
 	if not autosave_enabled or not GameState.has_session() or not GameState.player.alive:
 		return false
 	if not bool(Settings.get_value("autosave")) or GameState.pending_encounter != "":
+		return false
+	if GameState.contest_in_progress():  # SIM-422 review: a bout crossing a month must not save a half-run contest
 		return false
 	if not force and _last_autosave_day == GameClock.total_days:
 		return false
