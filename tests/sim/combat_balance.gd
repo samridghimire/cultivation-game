@@ -382,14 +382,14 @@ static func _add_roamers(data: GameData, out: Array[Dictionary]) -> void:
 ## SIM-403: one row per styled foe from Mortal to Foundation: the first appearance's realm-fit probe (a typical player at the gate)
 ## rated under steady / press / guard. Rows: {enemy, style, realm, stage, steady, press, guard, best, ok}.
 ## `ok` = the best tactic is the style's counter (a tie within 0.5 point counts for the counter).
-static func style_rows(data: GameData, samples: int, last_realm: int = 2) -> Array[Dictionary]:
+static func style_rows(data: GameData, samples: int, last_realm: int = 2, plain: bool = false) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var done := {}
 	for a: Dictionary in appearances(data):
 		var enemy_id := String(a["enemy"])
 		var enemy: Dictionary = data.enemies.get(enemy_id, {})
 		var style := String(enemy.get("style", ""))
-		if style == "" or done.has(enemy_id) or int(a["realm_index"]) > last_realm:
+		if (style == "") != plain or done.has(enemy_id) or int(a["realm_index"]) > last_realm:
 			continue
 		done[enemy_id] = true
 		var realm: int = a["realm_index"]

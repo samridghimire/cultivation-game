@@ -4,13 +4,13 @@
   "form_spread": 0.25,
   "tactics": {
     "steady": {"name": "Steady", "attack": 1.0, "defense": 1.0, "speed": 1.0, "blurb": "Fight as you were taught.", "log_phrase": ""},
-    "press": {"name": "Press", "attack": 1.2, "defense": 0.8, "strike_phrases": ["pressing in", "without letting up", "giving no ground"], "speed": 1.0, "loss_stones_mult": 1.25, "loss_injury_mult": 1.25, "blurb": "Strike hard, guard little. A loss costs more.", "log_phrase": "pressing hard"},
-    "guard": {"name": "Guard", "attack": 0.9, "defense": 2.0, "strike_phrases": ["from behind your guard", "at an opening"], "ward_phrases": ["you take most of it on your guard", "you turn part of it aside"], "speed": 1.0, "loss_stones_mult": 0.5, "loss_injury_mult": 0.5, "blurb": "Give ground and wait for openings. A loss costs half.", "log_phrase": "on guard"},
+    "press": {"name": "Press", "attack": 1.1, "defense": 0.8, "strike_phrases": ["pressing in", "without letting up", "giving no ground"], "speed": 1.0, "loss_stones_mult": 1.25, "loss_injury_mult": 1.25, "blurb": "Strike hard, guard little. A loss costs more.", "log_phrase": "pressing hard"},
+    "guard": {"name": "Guard", "attack": 0.9, "defense": 1.6, "strike_phrases": ["from behind your guard", "at an opening"], "ward_phrases": ["you take most of it on your guard", "you turn part of it aside"], "speed": 1.0, "loss_stones_mult": 0.5, "loss_injury_mult": 0.5, "blurb": "Give ground and wait for openings. A loss costs half.", "log_phrase": "on guard"},
     "auto": {"name": "Auto", "blurb": "Use the counter once you know a foe's style.", "log_phrase": ""}
   },
   "styles": {
     "brute": {"attack": 1.15, "defense": 0.9, "counter": "guard", "countered_line": "Your guard soaks up its charges."},
-    "swift": {"speed": 1.2, "hp": 0.9, "counter": "steady", "countered_line": "You keep your footing and match its speed."},
+    "swift": {"speed": 1.2, "hp": 0.9, "counter": "guard", "countered_line": "You give ground and let its speed spend itself on your guard."},
     "armored": {"defense": 1.25, "speed": 0.9, "counter": "press", "countered_line": "You strike hard enough to find the gaps in its hide."}
   },
   "person_foes": {"power_mult": 1.25, "stage_floor": -1, "style_by_element": {"fire": "brute", "metal": "brute", "earth": "armored", "water": "swift", "wood": "swift"}},

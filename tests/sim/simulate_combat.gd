@@ -81,3 +81,19 @@ func _print_styles(data: GameData, samples: int) -> void:
 		print("  %-24s %-8s %-14s s%d  steady %3d%%  press %3d%%  guard %3d%%  best %-6s %s" % [r["enemy"], r["style"], data.realms[r["realm"]].name.substr(0, 14), r["stage"], roundi(r["steady"] * 100), roundi(r["press"] * 100), roundi(r["guard"] * 100), r["best"], "ok" if r["ok"] else ""])
 	for line in Balance.style_summary(rows, data):
 		print(line)
+	# SIM-402: plain foes (no style): Steady should be best or within 5 points; and how often each tactic is best overall.
+	var plain_rows := Balance.style_rows(data, samples, 2, true)
+	var steady_ok := 0
+	var mixed := rows + plain_rows
+	var best_n := {"steady": 0, "press": 0, "guard": 0}
+	for r: Dictionary in plain_rows:
+		if float(r["steady"]) >= maxf(float(r["press"]), float(r["guard"])) - 0.05 + 0.0001:
+			steady_ok += 1
+	for r: Dictionary in mixed:
+		var b := "steady"
+		for tid in ["press", "guard"]:
+			if float(r[tid]) > float(r[b]) + 0.0001:
+				b = tid
+		best_n[b] += 1
+	print("plain foes: steady best or within 5 on %d of %d" % [steady_ok, plain_rows.size()])
+	print("best tactic over all %d foes: steady %d, press %d, guard %d" % [mixed.size(), best_n["steady"], best_n["press"], best_n["guard"]])

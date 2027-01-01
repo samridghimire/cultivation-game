@@ -17,12 +17,13 @@ func test_press_and_guard_scale_stats() -> void:
 	var steady := Combat.stats(c, data())
 	c.combat_tactic = "press"
 	var press := Combat.stats(c, data())
-	assert_eq(press["attack"], roundi(steady["attack"] * 1.2))
-	assert_eq(press["defense"], roundi(steady["defense"] * 0.8))
+	var tactics: Dictionary = data().combat_tactics
+	assert_eq(press["attack"], roundi(steady["attack"] * float(tactics["press"]["attack"])))
+	assert_eq(press["defense"], roundi(steady["defense"] * float(tactics["press"]["defense"])))
 	c.combat_tactic = "guard"
 	var guard := Combat.stats(c, data())
-	assert_eq(guard["attack"], roundi(steady["attack"] * 0.9))
-	assert_eq(guard["defense"], roundi(steady["defense"] * 2.0))
+	assert_eq(guard["attack"], roundi(steady["attack"] * float(tactics["guard"]["attack"])))
+	assert_eq(guard["defense"], roundi(steady["defense"] * float(tactics["guard"]["defense"])))
 	assert_eq(guard["max_hp"], steady["max_hp"])
 
 
@@ -110,7 +111,7 @@ func _tactic_entry(c: CharacterData, foe: Dictionary) -> Array[Dictionary]:
 
 func test_hint_names_press_for_a_glass_foe() -> void:
 	var c := _qr3()
-	var foe := {"id": "t_glass2", "name": "Glass Foe", "realm": "mortal", "stage": 2, "hp": 120, "attack": 45, "defense": 15}
+	var foe := {"id": "t_glass2", "name": "Glass Foe", "realm": "mortal", "stage": 2, "hp": 80, "attack": 45, "defense": 30}
 	var e := _tactic_entry(c, foe)
 	assert_true(String(e[0].get("tactic", "")).begins_with("(Press: "), "got %s" % [e[0]])
 	assert_true(String(e[0]["text"]).ends_with(String(e[0]["tactic"])))
@@ -118,7 +119,7 @@ func test_hint_names_press_for_a_glass_foe() -> void:
 
 func test_hint_names_guard_for_a_heavy_hitter() -> void:
 	var c := _qr3()
-	var foe := {"id": "t_heavy2", "name": "Heavy Foe", "realm": "mortal", "stage": 2, "hp": 240, "attack": 35, "defense": -30}
+	var foe := {"id": "t_heavy2", "name": "Heavy Foe", "realm": "mortal", "stage": 2, "hp": 250, "attack": 35, "defense": -30}
 	var e := _tactic_entry(c, foe)
 	assert_true(String(e[0].get("tactic", "")).begins_with("(Guard: "), "got %s" % [e[0]])
 
@@ -164,7 +165,7 @@ func test_swift_and_armored_stats() -> void:
 func test_tactic_counter_map() -> void:
 	assert_eq(Combat.tactic_counter("brute", data()), "guard")
 	assert_eq(Combat.tactic_counter("armored", data()), "press")
-	assert_eq(Combat.tactic_counter("swift", data()), "steady")
+	assert_eq(Combat.tactic_counter("swift", data()), "guard")
 	assert_eq(Combat.tactic_counter("", data()), "")
 
 
