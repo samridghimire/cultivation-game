@@ -3,27 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: e39c4fab
+Last reviewed commit: 5fb952c5
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-30 (reviewer, 4th run): reviewed 27e3c9c2..7897caa5 (SIM-394, WU-854, SIM-397, WU-850, GFX-560, SIM-398, C-599,
-  SIM-400, WU-856, SIM-401, WU-855; [PLAN]/[REVIEW] skipped). Main green, 6524 passed (+1 test of mine). No BACKLOG/CHANGELOG
-  edits by workers; no new binary assets (GFX-560 maps two TilesetTemple tiles of the listed Ninja Adventure pack); no
-  SAVE_VERSION change.
-  - Checked: SIM-397's tactic clause goes on one line per card; fair_fights' memo key holds c.to_dict(), so a tactic
-    change re-rates. SIM-398's styles are validated (multipliers, counter id, enemy style id) and no foe has one yet, so
-    the baseline does not move. WU-855's encounter row re-runs open() (children queue_freed, not freed, inside the
-    pressed callback) and stays out of choice_buttons(); the sheet button is in the focusable action row. WU-854's
-    fold row hides Take (no mission selected) and never folds the sect's call. SIM-401's Text.they/third read "they
-    are" for unknown genders. SIM-400's other Deeds.available callers in guidance/earnings all gate on Deeds.check, which
-    refuses a missing profession.
-  - Fixed: SIM-400 hid profession-gated deeds only in Deeds.options (place menus); a named villager's errand menu
-    (npc.gd, Deeds.available) would still list a Doctor's house call to everyone, failing on press. npc.gd now skips
-    deeds that are not Deeds.visible_to the player; test in test_npc_acquaintance_menu.gd. Matters once C-602 lands.
-  - Notes (not filed): WU-854/855/856 renders (walkthrough 24, tactic row) were not taken by their workers and not
-    re-viewed by me; the encounter tactic row label ('... ◂▸') may be long at 720p. C-599 has no tell_ rumours (worker
-    follow-up). The threat prompt and bounty rows have no tactic picker (WU-855 follow-up).
-  - Filed: nothing.
 - 2026-12-31 (reviewer): reviewed 7897caa5..d991d79b (SIM-399, C-598, GFX-562, GFX-561, SIM-404, SIM-393, WU-858;
   [PLAN]/[REVIEW] skipped). Main green; 6533 passed after my fixes. No BACKLOG/CHANGELOG edits by workers; no new binary assets (GFX-561's props are
   existing sprites.json ids); no SAVE_VERSION change (SIM-404's losses_by_foe has a from_dict default and is in the
@@ -84,3 +66,19 @@ Last reviewed commit: e39c4fab
     The Foes page keeps rating rows while hidden (cheap, cached). Renders for WU-862/WU-863/WU-864 were not taken by their
     workers and not re-viewed by me. C-601 notes the hints player's early losses rose (1 -> 3); QA-329 refreshed the baseline.
   - Fixed: nothing. Filed: nothing.
+- 2027-01-01 (reviewer): reviewed e39c4fab..5fb952c5 (WU-866, WU-867, C-602, SIM-406, WU-868, C-604, SIM-417, SIM-420,
+  WU-869, SIM-421; [PLAN]/[REVIEW] skipped). Main green, 6606 passed. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets; no SAVE_VERSION change (WU-866's last_fight_style_learned is session-only, like last_fight_spoils).
+  - Checked: WU-866 sets the learned style only on a first real (non-friendly) fight and the report's buttons sit in the
+    focusable column above Continue; on Auto it only shows the line. SIM-417 swaps a region's full name for
+    Places.short_region_name before the key-word pass; the sheet now drops echoes too. SIM-420's fallback keeps every
+    gate but road_regions/weather and only runs for guaranteed calls, so non-first-long rng draws are unchanged.
+    SIM-421's loss_mult_phrase replaces the three branches; strike lines > 120 chars drop the flourish. C-602's house
+    calls are profession-gated (the npc.gd Deeds.visible_to fix from my 12-30 run covers errand menus). C-604's rumour
+    min_stage and style hints are data only, pinned by tests.
+  - Fixed: SIM-421 put MAX_LOG_LINE/loss_mult_phrase between _tactic_phrase and its doc comment; moved the comment back.
+  - Notes (not filed): WU-869's row caption uses the full realm name ("Lv 2/3 · Foundation Establishment tier"), longer
+    than the spec's "Foundation tier"; WU-866/867/868/869 and SIM-417 renders were not taken by their workers. SIM-420
+    skipped the --trace-first-long sim, the 10/10 re-run, the GameState unable-arrival test and balance.sh --check
+    (worker follow-ups; the planner may re-file). C-602 hangs the calls on existing deed givers (no patient NPCs).
+  - Filed: nothing.

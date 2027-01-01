@@ -308,7 +308,6 @@ static func defeat_line(enemy: Dictionary, foe_cap: String, day: int = 0) -> Str
 	return line.replace("{foe}", foe_cap)
 
 
-## SIM-415: the tactic's flavour phrase for a fight round (index only, never the rng); "" off-rounds or when none.
 ## SIM-415/421: the longest fight-log line a tactic flourish may make.
 const MAX_LOG_LINE := 120
 
@@ -324,6 +323,7 @@ static func loss_mult_phrase(mult: float) -> String:
 	return "x%s" % str(snappedf(mult, 0.01))
 
 
+## SIM-415: the tactic's flavour phrase for a fight round (index only, never the rng); "" off-rounds or when none.
 static func _tactic_phrase(tactic: Dictionary, key: String, rounds: int, glue: String) -> String:
 	var arr: Variant = tactic.get(key, [])
 	if rounds % 3 != 1 or not (arr is Array) or (arr as Array).is_empty():

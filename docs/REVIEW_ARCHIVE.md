@@ -4373,3 +4373,21 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     balance --check (their Follow-ups; the planner should schedule one). best_tactic has no caller yet (WU-855).
     Renders (GFX-558/559 shots, WU-851/852/853 walkthrough 12-14) not re-viewed by me.
   - Fixed: nothing. Filed: nothing.
+- 2026-12-30 (reviewer, 4th run): reviewed 27e3c9c2..7897caa5 (SIM-394, WU-854, SIM-397, WU-850, GFX-560, SIM-398, C-599,
+  SIM-400, WU-856, SIM-401, WU-855; [PLAN]/[REVIEW] skipped). Main green, 6524 passed (+1 test of mine). No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (GFX-560 maps two TilesetTemple tiles of the listed Ninja Adventure pack); no
+  SAVE_VERSION change.
+  - Checked: SIM-397's tactic clause goes on one line per card; fair_fights' memo key holds c.to_dict(), so a tactic
+    change re-rates. SIM-398's styles are validated (multipliers, counter id, enemy style id) and no foe has one yet, so
+    the baseline does not move. WU-855's encounter row re-runs open() (children queue_freed, not freed, inside the
+    pressed callback) and stays out of choice_buttons(); the sheet button is in the focusable action row. WU-854's
+    fold row hides Take (no mission selected) and never folds the sect's call. SIM-401's Text.they/third read "they
+    are" for unknown genders. SIM-400's other Deeds.available callers in guidance/earnings all gate on Deeds.check, which
+    refuses a missing profession.
+  - Fixed: SIM-400 hid profession-gated deeds only in Deeds.options (place menus); a named villager's errand menu
+    (npc.gd, Deeds.available) would still list a Doctor's house call to everyone, failing on press. npc.gd now skips
+    deeds that are not Deeds.visible_to the player; test in test_npc_acquaintance_menu.gd. Matters once C-602 lands.
+  - Notes (not filed): WU-854/855/856 renders (walkthrough 24, tactic row) were not taken by their workers and not
+    re-viewed by me; the encounter tactic row label ('... ◂▸') may be long at 720p. C-599 has no tell_ rumours (worker
+    follow-up). The threat prompt and bounty rows have no tactic picker (WU-855 follow-up).
+  - Filed: nothing.
