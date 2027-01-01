@@ -57,7 +57,7 @@ func _init() -> void:
 	right.add_theme_constant_override("separation", 8)
 	columns.add_child(right)
 	var details_scroll := ScrollContainer.new()
-	details_scroll.custom_minimum_size = Vector2(440, 330)
+	details_scroll.custom_minimum_size = Vector2(440, 380)
 	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right.add_child(details_scroll)
 	var details := VBoxContainer.new()
@@ -141,7 +141,7 @@ func close() -> void:
 	closed.emit()
 
 
-## "2 / 3 Spirit Grass" style lines, one per ingredient, plus whether all are held.
+## "3 Spirit Grass (have 2)" style lines, one per ingredient, plus whether all are held.
 ## A missing ingredient that grows somewhere gets " - grows at <place>" (WU-206; "found at"
 ## for non-herbs such as ores, WU-201);
 ## `region_id` makes the current region's place win; `today` (>= 0) respects seasons (GUIDE-048).
@@ -149,7 +149,8 @@ static func ingredient_lines(c: CharacterData, data: GameData, recipe_id: String
 	var lines: PackedStringArray = []
 	var ingredients: Dictionary = data.recipes[recipe_id]["ingredients"]
 	for item_id in ingredients:
-		var line := "%d / %d %s" % [c.item_count(item_id), int(ingredients[item_id]), data.items[item_id].get("name", item_id)]
+		var need := int(ingredients[item_id])
+		var line := "%d %s (have %d)" % [need, Items.item_plural(data, item_id, need), c.item_count(item_id)]
 		if c.item_count(item_id) < int(ingredients[item_id]):
 			var source := Guidance.source_phrase(c, data, item_id, region_id, today)
 			if source != "" and source != "sold by merchants":

@@ -624,7 +624,7 @@ static func caption_for(p: CharacterData, data: GameData, mission_id: String, fl
 ## {} when the mission is not a delivery or its wait is the reason it is greyed.
 static func need_parts(p: CharacterData, data: GameData, mission_id: String, flags: Dictionary = {}) -> Dictionary:
 	var mission: Dictionary = data.sect_missions.get(mission_id, {})
-	if String(mission.get("kind", "")) != "deliver":
+	if not ["deliver", "gather"].has(String(mission.get("kind", ""))):
 		return {}
 	var why := unmet_reason(p, data, mission_id, flags)
 	if why != "" and not why.begins_with("need "):
@@ -709,12 +709,16 @@ static func label_for(p: CharacterData, data: GameData, mission_id: String, call
 
 
 ## WU-751: the detail's reward lines, the contribution pay first, then the item/stone/alignment rewards.
-static func reward_lines(p: CharacterData, data: GameData, mission: Dictionary) -> PackedStringArray:
+static func reward_lines(p: CharacterData, data: GameData, mission: Dictionary, skip_items: bool = false) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	var pay := int(mission.get("contribution", 0))
 	if pay > 0:
 		lines.append("+%d contribution" % pay)
-	lines.append_array(Items.describe_effects(mission.get("rewards", {}), data, p))
+	var rewards: Dictionary = mission.get("rewards", {})
+	if skip_items:  # WU-877: the icon row names the items
+		rewards = rewards.duplicate()
+		rewards.erase("items")
+	lines.append_array(Items.describe_effects(rewards, data, p))
 	return lines
 
 
@@ -778,9 +782,13 @@ func _reveal_cut_fold() -> void:
 	var scroll := _list.get_parent() as ScrollContainer
 	if fold == null or scroll == null or not fold.is_inside_tree():
 		return
+	var focused := get_viewport().gui_get_focus_owner() as Control if is_inside_tree() else null
+	var top_limit := scroll.scroll_vertical
+	if focused != null and _list.is_ancestor_of(focused):  # WU-877: never push the focused row out of the top
+		top_limit = int(focused.position.y)
 	var bottom := fold.position.y + fold.size.y - scroll.scroll_vertical
 	if fold.position.y - scroll.scroll_vertical < scroll.size.y and bottom > scroll.size.y:
-		scroll.scroll_vertical += int(ceil(bottom - scroll.size.y))
+		scroll.scroll_vertical = mini(scroll.scroll_vertical + int(ceil(bottom - scroll.size.y)), top_limit)
 
 
 ## WU-854: press the fold row to show or hide the Deadly missions; focus stays on it.
@@ -859,6 +867,8 @@ func _columnise(row: Button, parts: Dictionary, available: bool) -> void:
 		cap.clip_text = true
 		cap.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # WU-877: a clipped label has no minimum width
+		cap.tooltip_text = caption_text
 		var need: Dictionary = parts.get("need", {})
 		if need.is_empty():
 			outer.add_child(cap)
@@ -1030,7 +1040,7 @@ func _show_details() -> void:
 	var reqs := requirement_lines(p, data, mission, GameState.current_region, GameClock.total_days)
 	_requirements.visible = not reqs.is_empty()
 	_requirements.text = "Requires:\n  " + "\n  ".join(coloured_requirement_lines(p, data, mission, reqs))
-	var rewards := reward_lines(p, data, mission)
+	var rewards := reward_lines(p, data, mission, true)
 	_rewards.visible = not rewards.is_empty()
 	_rewards.text = "Rewards:\n  " + "\n  ".join(rewards)
 	_fill_reward_icons(mission.get("rewards", {}).get("items", {}))
@@ -1050,7 +1060,7 @@ func _fill_reward_icons(items: Dictionary) -> void:
 	_reward_icons.visible = not items.is_empty()
 	for item_id: String in items:
 		_reward_icons.add_child(_small_icon(item_id, 24))
-		var count := UIStyle.label("x%d" % int(items[item_id]), 15, UIStyle.CATEGORY_COLORS["progress"])
+		var count := UIStyle.label("%d %s" % [int(items[item_id]), Items.item_plural(GameState.data, item_id, int(items[item_id]))], 15, UIStyle.CATEGORY_COLORS["progress"])
 		count.name = "RewardCount"
 		_reward_icons.add_child(count)
 

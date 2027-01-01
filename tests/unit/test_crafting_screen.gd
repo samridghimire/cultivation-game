@@ -1,7 +1,7 @@
 extends TestCase
 
 
-func test_ingredient_lines_show_have_over_need() -> void:
+func test_ingredient_lines_show_need_and_have() -> void:
 	var c := new_character()
 	c.inventory = {}
 	var recipe: Dictionary = data().recipes["qi_gathering_pill"]
@@ -9,7 +9,8 @@ func test_ingredient_lines_show_have_over_need() -> void:
 	c.add_item(item_id, 1)
 	var lines := CraftingScreen.ingredient_lines(c, data(), "qi_gathering_pill")
 	assert_eq(lines.size(), recipe["ingredients"].size())
-	assert_true(lines[0].begins_with("1 / %d " % int(recipe["ingredients"][item_id])))
+	assert_true(lines[0].begins_with("%d " % int(recipe["ingredients"][item_id])))
+	assert_true(lines[0].contains("(have 1)"), lines[0])
 
 
 func test_output_text_uses_item_name() -> void:

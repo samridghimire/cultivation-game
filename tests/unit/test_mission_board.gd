@@ -875,3 +875,25 @@ func test_delivery_row_shows_item_icon_and_green_have_when_enough() -> void:
 	var have := row2.find_child("HaveCol", true, false) as Label
 	assert_true(have != null and have.get_theme_color("font_color").g > 0.8 and have.get_theme_color("font_color").r < 0.6, "green when enough")
 	board.free()
+
+
+## WU-877: the need caption keeps its width, a gather row gets the icon too, an item reward shows once.
+func test_need_caption_has_width_and_item_reward_shows_once() -> void:
+	var c := _disciple()
+	var gather := MissionBoard.need_parts(c, data(), "gather_spirit_herbs")
+	assert_false(gather.is_empty(), "a gather mission that needs items gets the icon row")
+	var board := MissionBoard.new()
+	var row := Button.new()
+	board.add_child(row)
+	board._columnise(row, MissionBoard.row_parts(c, data(), "gather_spirit_herbs", "", -1, ""), true)
+	var cap := row.find_child("CaptionCol", true, false) as Label
+	assert_true(cap != null and cap.size_flags_horizontal & Control.SIZE_EXPAND_FILL != 0, "caption expands")
+	assert_true(cap.text.begins_with("need "), cap.text)
+	var mission: Dictionary = data().sect_missions["gather_spirit_herbs"]
+	for line in MissionBoard.reward_lines(c, data(), mission, true):
+		assert_false(line.contains("Spirit Stone"), "the icon row names the stones: " + line)
+	assert_true(Array(MissionBoard.reward_lines(c, data(), mission)).any(func(l: String) -> bool: return l.contains("Spirit Stone")))
+	board._fill_reward_icons(mission["rewards"]["items"])
+	var count := board.find_child("RewardCount", true, false) as Label
+	assert_true(count.text.contains("Spirit Stone"), count.text)
+	board.free()
