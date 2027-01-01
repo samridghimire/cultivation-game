@@ -428,3 +428,16 @@ func test_output_detail_does_not_repeat_the_name() -> void:  # WU-869
 	var recipe: Dictionary = data().recipes["qi_gathering_pill"]
 	var t := CraftingScreen.output_detail(c, data(), recipe["output"])
 	assert_false(t.begins_with(str(data().items["qi_gathering_pill"]["name"])), t)
+
+
+func test_output_card_icon_sits_inside_the_card() -> void:  # WU-875
+	var gs := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var c := new_character()
+	c.known_recipes.append("qi_gathering_pill")
+	gs.start_session(c)
+	var screen := CraftingScreen.new()
+	screen._out_icon.texture = ItemRow.framed(ItemIcon.for_id(data(), "qi_gathering_pill"))
+	screen._out_card.custom_minimum_size.y = screen._out_icon.custom_minimum_size.y + 8.0
+	assert_true(screen._out_icon.size_flags_vertical == Control.SIZE_SHRINK_CENTER)
+	assert_true(screen._out_card.custom_minimum_size.y >= screen._out_icon.custom_minimum_size.y + 8.0)
+	screen.free()

@@ -12,7 +12,7 @@ const LIST_MIN_WIDTH := 420.0
 const ROW_EXTRA := 150.0  # icon, margins and the Lv badge beside the name
 const ROW_FONT := 18
 const ROW_FONT_SMALL := 15
-const PANEL_WIDTH := 1100.0
+const PANEL_WIDTH := 920.0
 const KIND_NAMES := {"cultivation": "Cultivation Art", "combat": "Combat Art", "body": "Body Tempering", "method": "Cultivation Method"}
 
 var _list: VBoxContainer
@@ -229,9 +229,10 @@ func _add_entry(tech_id: String) -> void:
 	var p := GameState.player
 	var data := GameState.data
 	var def: TechniqueDef = data.techniques[tech_id]
-	var suffix := "Lv %d" % Techniques.level(p, tech_id) if Techniques.knows(p, tech_id) else "(manual)"
+	# WU-875: the row caption already says "Lv 1/5 · Foundation tier", so the right-hand tag drops its "Lv N"
+	var suffix := "" if Techniques.knows(p, tech_id) and realm_mark(p, data, tech_id) != "" else ("Lv %d" % Techniques.level(p, tech_id) if Techniques.knows(p, tech_id) else "(manual)")
 	if def.is_method() and Techniques.main_method(p, data) == tech_id:
-		suffix = "(main)" if not Techniques.knows(p, tech_id) else suffix + "  (main)"
+		suffix = "(main)" if suffix == "" or not Techniques.knows(p, tech_id) else suffix + "  (main)"
 	var b := UIStyle.button(def.name, _select.bind(tech_id))
 	b.name = tech_id
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -327,7 +328,7 @@ static func levels_text(c: CharacterData, data: GameData, tech_id: String) -> St
 static func realm_mark_short(c: CharacterData, data: GameData, tech_id: String) -> String:
 	if realm_mark(c, data, tech_id) == "":
 		return ""
-	return "Lv %d/%d · %s tier" % [Techniques.level(c, tech_id), Techniques.typical_level(data, c.realm_index, tech_id), data.realms[c.realm_index].name]
+	return "Lv %d/%d · %s tier" % [Techniques.level(c, tech_id), Techniques.typical_level(data, c.realm_index, tech_id), data.realms[c.realm_index].short_label()]
 
 
 ## WU-738: "Lv 2 of 3 for Foundation" when a known combat/body art is below the level typical for the realm, else "".

@@ -525,6 +525,8 @@ func _validate() -> void:
 			load_errors.append("Realm '%s': failure_injury_chance must be 0..1" % realm.id)
 		if realm.description.strip_edges() == "":
 			load_errors.append("Realm '%s' has no description" % realm.id)
+		if realm.short_name.length() > 14:
+			load_errors.append("Realm '%s': short_name must be at most 14 characters" % realm.id)
 	for deed_id: String in deeds:  # C-380: favor {npc: int}, result <= 140 chars
 		var deed: Dictionary = deeds[deed_id]
 		for npc_id: String in (deed.get("favor", {}) as Dictionary):

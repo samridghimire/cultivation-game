@@ -293,3 +293,22 @@ func test_row_caption_is_short_form() -> void:  # WU-869
 	assert_true(s.begins_with("Lv 2/3"), s)
 	assert_false(s.contains(" of "), s)
 	assert_eq(TechniquesScreen.realm_mark_short(c, data(), "iron_fist"), "")
+
+
+func test_caption_uses_short_realm_name_and_no_lv_tag() -> void:  # WU-875
+	var c := new_character()
+	c.techniques = {"stone_skin": {"level": 1, "xp": 0.0}}
+	c.realm_index = data().realm_index_of("foundation_establishment")
+	var s := TechniquesScreen.realm_mark_short(c, data(), "stone_skin")
+	assert_true(s.ends_with("Foundation tier"), s)
+	assert_eq(data().realms[c.realm_index].short_label(), "Foundation")
+	assert_eq(data().realms[1].short_label(), "Qi Refining", "short names stay whole")
+	var gs := _root().get_node("GameState")
+	gs.start_session(c)
+	var screen := TechniquesScreen.new()
+	screen._rebuild()
+	var row := screen._list.get_node_or_null("stone_skin")
+	if row != null and TechniquesScreen.realm_mark(c, data(), "stone_skin") != "":
+		assert_eq((row.get_node("Badge") as Label).text, "", "the Lv tag repeats the caption")
+	assert_true(TechniquesScreen.PANEL_WIDTH <= 940.0)
+	screen.free()

@@ -93,7 +93,7 @@ func _init() -> void:
 	_out_icon.custom_minimum_size = Vector2(64, 64)
 	_out_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_out_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_out_icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_out_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER  # WU-875: centred in the card, never pushed below its head
 	_out_card.add_child(_out_icon)
 	_out_detail = _wrapped(UIStyle.label("", 14, Color(0.8, 0.8, 0.8)))
 	_out_detail.name = "OutDetail"
@@ -401,7 +401,7 @@ func _show_details() -> void:
 	_odds.text = odds
 	_out_icon.texture = ItemRow.framed(ItemIcon.for_id(data, str(recipe["output"]["item"])))
 	_out_icon.custom_minimum_size = Vector2(64, 64)
-	_out_card.custom_minimum_size.y = 72.0  # WU-869: icon plus padding, never clipped
+	_out_card.custom_minimum_size.y = _out_icon.custom_minimum_size.y + 8.0  # WU-869/875: icon plus 8 px, never clipped
 	_out_detail.text = output_detail(p, data, recipe["output"])
 	_great_detail.visible = recipe.has("great_output")
 	_great_detail.text = "Great: " + output_detail(p, data, recipe["great_output"]).replace("\n", " - ") if recipe.has("great_output") else ""

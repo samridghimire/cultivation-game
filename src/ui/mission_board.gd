@@ -767,7 +767,20 @@ func _rebuild_missions() -> void:
 		fold.focus_entered.connect(_select.bind(FOLD_ID))
 		UIStyle.tint_button_text(fold, UIStyle.danger_color("Deadly"))
 		_list.add_child(fold)
+		_reveal_cut_fold.call_deferred()
 	_show_details()
+
+
+## WU-875: rows differ in height, so the list edge can cut the fold row in half at first open; scroll just far
+## enough that a partly visible fold row shows whole (a row wholly below the edge stays where it is).
+func _reveal_cut_fold() -> void:
+	var fold := _list.get_node_or_null(FOLD_ID) as Button
+	var scroll := _list.get_parent() as ScrollContainer
+	if fold == null or scroll == null or not fold.is_inside_tree():
+		return
+	var bottom := fold.position.y + fold.size.y - scroll.scroll_vertical
+	if fold.position.y - scroll.scroll_vertical < scroll.size.y and bottom > scroll.size.y:
+		scroll.scroll_vertical += int(ceil(bottom - scroll.size.y))
 
 
 ## WU-854: press the fold row to show or hide the Deadly missions; focus stays on it.
