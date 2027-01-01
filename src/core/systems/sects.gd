@@ -1653,6 +1653,56 @@ static func pay_contest_prize(c: CharacterData, data: GameData, prize: Dictionar
 	return false
 
 
+## SIM-427: what is at stake before the next bout of a contest under way (`run` is GameState.contest_run); {} when none.
+## {round (1-based next round), rounds, banked_stones, banked_contribution, next_stones, next_contribution, champion, rank_on_win}.
+static func contest_stakes(c: CharacterData, data: GameData, run: Dictionary) -> Dictionary:
+	if run.is_empty():
+		return {}
+	var contest := contest_def(c, data)
+	var rounds := int(contest.get("rounds", 0))
+	var index := int(run.get("index", 0))
+	if rounds <= 0 or index < 0 or index >= rounds:
+		return {}
+	var prizes: Array = contest.get("prizes", [])
+	var banked_stones := 0
+	var banked_contribution := 0
+	for i in mini(index, prizes.size()):
+		banked_stones += int((prizes[i] as Dictionary).get("spirit_stones", 0))
+		banked_contribution += int((prizes[i] as Dictionary).get("contribution", 0))
+	var next_prize: Dictionary = prizes[index] if index < prizes.size() else {}
+	var champion := index == rounds - 1
+	var rank_name := ""
+	if champion and String(run.get("kind", "outer")) == "outer" and next_by_contest(c, data) and _realm_reason(c, data, next_rank(c, data)) == "":
+		rank_name = String((data.sects[c.sect["id"]] as SectDef).ranks[next_rank(c, data)].get("name", ""))
+	return {"round": index + 1, "rounds": rounds, "banked_stones": banked_stones, "banked_contribution": banked_contribution,
+		"next_stones": int(next_prize.get("spirit_stones", 0)), "next_contribution": int(next_prize.get("contribution", 0)),
+		"champion": champion, "rank_on_win": rank_name}
+
+
+## SIM-427: one line for contest_stakes (<= 120 chars; the rank clause goes first when too long); '' for {}.
+static func stakes_line(stakes: Dictionary) -> String:
+	if stakes.is_empty():
+		return ""
+	var line := "Round %d of %d. Won so far: %d stones, %d contribution. Next win: +%d stones, +%d contribution." % [
+		int(stakes["round"]), int(stakes["rounds"]), int(stakes["banked_stones"]), int(stakes["banked_contribution"]),
+		int(stakes["next_stones"]), int(stakes["next_contribution"])]
+	if bool(stakes.get("champion", false)):
+		var rank_name := String(stakes.get("rank_on_win", ""))
+		var short_head := "Round %d of %d. Won: %d stones, %d contribution. Next win: +%d stones, +%d contribution." % [
+			int(stakes["round"]), int(stakes["rounds"]), int(stakes["banked_stones"]), int(stakes["banked_contribution"]),
+			int(stakes["next_stones"]), int(stakes["next_contribution"])]
+		var candidates: Array[String] = []
+		if rank_name != "":
+			candidates.append(line + " Win it and you are champion (%s)." % rank_name)
+			candidates.append(short_head + " Win it: champion (%s)." % rank_name)
+		candidates.append(line + " Win it and you are champion.")
+		candidates.append(short_head + " Win it: champion.")
+		for candidate: String in candidates:
+			if candidate.length() <= 120:
+				return candidate
+	return line
+
+
 ## Load errors for the sects.json `contest` blocks.
 static func validate_contests(data: GameData) -> PackedStringArray:
 	var errors := PackedStringArray()
