@@ -280,8 +280,9 @@ func test_between_bouts_card_has_row_and_buttons() -> void:
 	var card: SectContestCard = r[2]
 	card.enter_button().pressed.emit()
 	await _frames(6)
-	if not await _settle_to_between(hud, card):
-		assert_false(gs.contest_in_progress(), "no between card only when the first bout was lost")
+	var settled: bool = await _settle_to_between(hud, card)
+	assert_true(settled, "the seeded first bout is won, so the between-bout card shows")  # reviewer: assert, never guard
+	if not settled:
 		_teardown(gs, hud)
 		return
 	assert_true(gs.contest_in_progress())
@@ -315,7 +316,9 @@ func test_next_bout_fights_round_two() -> void:
 	var card: SectContestCard = r[2]
 	card.enter_button().pressed.emit()
 	await _frames(6)
-	if not await _settle_to_between(hud, card):
+	var settled: bool = await _settle_to_between(hud, card)
+	assert_true(settled, "the seeded first bout is won, so the between-bout card shows")  # reviewer: assert, never guard
+	if not settled:
 		_teardown(gs, hud)
 		return
 	card.enter_button().pressed.emit()  # Next bout

@@ -4406,3 +4406,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     SIM-404 (no style exists before C-601; the planner may want "fought" to include escapes). GFX-561, GFX-562 and WU-858
     renders were not taken by their workers and not re-viewed by me; GFX-562 did not do spec item 2 (plate below its building).
   - Filed: nothing.
+- 2026-12-31 (reviewer, 2nd run): reviewed d991d79b..554ef609 (WU-857, WU-860, GFX-563, GFX-564, SIM-410, GFX-565;
+  [PLAN]/[REVIEW] skipped). Main green (6544 + 1 new test of mine). No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (GFX-563 paves with the existing TilesetTemple court floor); no SAVE_VERSION change.
+  - Checked: SIM-410's loss multipliers are validated (0.25-2.0, default 1.0), steady has none, so default fights and the
+    baseline do not move; the stone loss floors to >= 0 and Press at 1.25 x defeat_stone_loss 0.2 never exceeds the purse;
+    loss_cost/loss_cost_text and _outcome read the same multiplier. GFX-564 still draws the same rng values on straight
+    boardwalks, so later scenery stays deterministic. GFX-565 records the home offset right before the layout passes and
+    clamps places only (people yield). WU-857's cycle row consumes ui_left/right, is not a choice row, and refocuses
+    itself after the rebuild (gamepad OK).
+  - Fixed: WU-857's bounty-board Tactic row rated Bounties.offers()[0] (unsorted, and recomputed a second time) while the
+    hunt rows are sorted by chance, so its "odds N in 100" matched no visible row (seen: 3 in 100 above a better top hunt).
+    It now rates the top-listed hunt (rows carry their foe); test_board_tactic_row_rates_the_top_hunt.
+  - Notes (not filed): SIM-410's advice says "halved" whatever the multiplier (true for Guard 0.5 today), and only when
+    stones were lost. GFX-565 clamping can let two place plates overlap again after spread_labels (spec items 2/3 are
+    worker follow-ups). WU-857/WU-860/GFX-564/GFX-565 renders were not taken by their workers and not re-viewed by me.
+  - Filed: nothing.

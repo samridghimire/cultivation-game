@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: 0ce423d9
+Last reviewed commit: 00d2fb65
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-31 (reviewer, 2nd run): reviewed d991d79b..554ef609 (WU-857, WU-860, GFX-563, GFX-564, SIM-410, GFX-565;
-  [PLAN]/[REVIEW] skipped). Main green (6544 + 1 new test of mine). No BACKLOG/CHANGELOG edits by workers; no new binary
-  assets (GFX-563 paves with the existing TilesetTemple court floor); no SAVE_VERSION change.
-  - Checked: SIM-410's loss multipliers are validated (0.25-2.0, default 1.0), steady has none, so default fights and the
-    baseline do not move; the stone loss floors to >= 0 and Press at 1.25 x defeat_stone_loss 0.2 never exceeds the purse;
-    loss_cost/loss_cost_text and _outcome read the same multiplier. GFX-564 still draws the same rng values on straight
-    boardwalks, so later scenery stays deterministic. GFX-565 records the home offset right before the layout passes and
-    clamps places only (people yield). WU-857's cycle row consumes ui_left/right, is not a choice row, and refocuses
-    itself after the rebuild (gamepad OK).
-  - Fixed: WU-857's bounty-board Tactic row rated Bounties.offers()[0] (unsorted, and recomputed a second time) while the
-    hunt rows are sorted by chance, so its "odds N in 100" matched no visible row (seen: 3 in 100 above a better top hunt).
-    It now rates the top-listed hunt (rows carry their foe); test_board_tactic_row_rates_the_top_hunt.
-  - Notes (not filed): SIM-410's advice says "halved" whatever the multiplier (true for Guard 0.5 today), and only when
-    stones were lost. GFX-565 clamping can let two place plates overlap again after spread_labels (spec items 2/3 are
-    worker follow-ups). WU-857/WU-860/GFX-564/GFX-565 renders were not taken by their workers and not re-viewed by me.
-  - Filed: nothing.
 - 2026-12-31 (reviewer, 3rd run): reviewed 554ef609..43f72750 (SIM-409, WU-859, WU-861, QA-323, GFX-566, GFX-567, SIM-411,
   SIM-413, SIM-412, GFX-568, C-603; [PLAN]/[REVIEW] skipped). Main green, 6565 passed. No BACKLOG/CHANGELOG edits by workers; no new
   binary assets (GFX-566 maps a tileset_camp region of the listed Ninja Adventure pack); no SAVE_VERSION change
@@ -81,3 +65,20 @@ Last reviewed commit: 0ce423d9
   - Filed: a note on WU-874 (reopen the between-bout card when a manual save with a run loads).
   - Notes (not filed): WU-870/WU-873/C-607 renders were not taken by their workers and not re-viewed by me; C-607's
     reed-heron job hangs on marsh_captive (the worker explains why). SIM-423/SIM-419 own the craft pay checks.
+- 2027-01-01 (reviewer, 3rd run): reviewed 0ce423d9..00d2fb65 (WU-875, SIM-418, GFX-572, WU-876, C-605, SIM-419, WU-874,
+  QA-333, SIM-426, WU-877, SIM-427, WU-878; [PLAN]/[REVIEW] skipped). Main green, 6656 passed. No BACKLOG/CHANGELOG edits by
+  workers; no new binary assets (WU-876 draws existing item icons, GFX-572 draws in code + the pack's decor_grass); no
+  SAVE_VERSION change (WU-874 reuses SIM-422's saved contest_run; professions/realms gain optional validated fields).
+  - Checked: WU-874 does my 12-31 note: HUD._ready (loads reload the scene) and a closed card with no pending moments
+    reopen the between-bout card while contest_in_progress(); Esc/B asks before bowing out, focus lands on Next bout / No.
+    SIM-427's banked prizes sum prizes[0..index) and rank_on_win is outer-only; stakes_line drops the rank clause first.
+    SIM-426 skips rank-gated rows and dedupes giver/deed per region. WU-876's NPC "!" keeps priority over the craft
+    bubble, refreshed on modal close and day change. WU-878's recap is read at combat_started (before hp moves) and
+    the last frame clears the slash FX. WU-877's fold reveal never scrolls the focused row above the top.
+  - Fixed: WU-874's two HUD tests returned early (no assert) if the first bout was lost; the seeded bout is won, so they
+    now assert it. GFX-572 drew court_props before a paved terrace's floor, so props on a `paved` terrace would be paved
+    over (only the court terrace has props today); props now draw after the floor.
+  - Notes (not filed): craft_jobs_ready_in rescans every region per call (WU-883 should call craft_jobs once per map
+    build). C-605 (elk 79 -> 90) and SIM-419 (deed pay/cooldowns) skipped balance.sh; SIM-419 reports Array Master
+    ~138% and Doctor ~150% of the Alchemist at d90 (planner call). WU-874/876/878 and GFX-572 renders were not re-viewed.
+  - Filed: nothing.
