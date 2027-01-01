@@ -46,12 +46,12 @@ func test_performed_row_is_on_cooldown() -> void:
 	_end()
 
 
-func test_no_craft_no_rows_and_two_crafts_both() -> void:
+func test_alchemist_rows_and_two_crafts_both() -> void:
 	var c := _start(["alchemist"])
 	var n := 0
 	for r: Dictionary in Deeds.craft_jobs(c, _gd(), {}, 0):
 		n += 1
-	assert_eq(n, 0, "an Alchemist has no job deeds")
+	assert_eq(n, 2, "a rank-0 Alchemist sees its two rank-0 jobs (C-612)")
 	c.professions["doctor"] = {"rank": 0, "xp": 0}
 	c.professions["talisman_master"] = {"rank": 0, "xp": 0}
 	var seen: Dictionary = {}
