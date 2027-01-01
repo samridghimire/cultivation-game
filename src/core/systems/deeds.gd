@@ -95,6 +95,20 @@ static func craft_offer(c: CharacterData, data: GameData, context: String, flags
 	return ""
 
 
+const REGULAR_AFTER := 2  ## SIM-431: finished jobs for one giver before the 3rd pays extra
+const REGULAR_BONUS := 0.2
+
+
+## SIM-431: the giver context of a craft deed ("" for any deed that hangs on no profession).
+static func craft_client_context(deed: Dictionary) -> String:
+	return String(deed.get("context", "")) if not _profession_need(deed).is_empty() else ""
+
+
+## SIM-431: true once `c` has finished REGULAR_AFTER craft jobs for the giver `context`.
+static func is_regular_client(c: CharacterData, context: String) -> bool:
+	return int(c.craft_clients.get(context, 0)) >= REGULAR_AFTER
+
+
 ## SIM-426: every craft job `c` could take up across the world: one row per deed hanging on a craft `c` practises
 ## at a deed giver in any region, {deed_id, name, giver, region_id, region, profession, ready, days_left, reason}.
 ## Deeds above `c`'s craft rank are left out (not work for them yet). Ready first, then fewest days left, then region.
@@ -118,7 +132,8 @@ static func craft_jobs(c: CharacterData, data: GameData, flags: Dictionary, toda
 				rows.append({"deed_id": String(deed.get("id", "")), "name": String(deed.get("name", "")), "giver": String(giver["name"]),
 					"region_id": region_id, "region": Places.short_region_name(data, region_id), "profession": prof_id,
 					"ready": reason == "", "days_left": cooldown_left(c, deed, today), "reason": reason,
-					"needs": _missing_items(c, data, deed)})
+					"needs": _missing_items(c, data, deed),
+					"regular": is_regular_client(c, String(deed.get("context", "")))})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a["ready"]) != bool(b["ready"]):
 			return bool(a["ready"])
@@ -214,6 +229,14 @@ static func perform(c: CharacterData, data: GameData, deed_id: String, flags: Di
 	for item_id: String in bring:  # SIM-428: the crafted thing is handed over
 		c.add_item(item_id, -int(bring[item_id]))
 	var notes := Effects.apply(c, data, effects, flags)
+	var client := craft_client_context(deed)  # SIM-431: a regular client pays a little more
+	if client != "":
+		var base := int((effects.get("items", {}) as Dictionary).get("spirit_stone", 0))
+		if base > 0 and is_regular_client(c, client):
+			var extra := maxi(1, roundi(base * REGULAR_BONUS))
+			c.add_item("spirit_stone", extra)
+			notes.append("a regular client: +%d stones" % extra)
+		c.craft_clients[client] = int(c.craft_clients.get(client, 0)) + 1
 	if deed.has("cooldown_days") or bool(deed.get("once", false)):
 		c.deed_days[deed_id] = today
 	return {"ok": true, "reason": "", "notes": notes, "days": int(deed.get("days", 0))}

@@ -80,6 +80,7 @@ func test_every_character_field_survives_a_save() -> void:
 	c.mission_cooldowns = {"x_mission": 400}
 	c.mission_losses = {"x_mission": 390}
 	c.deed_days = {"help_villager": 12}
+	c.craft_clients = {"headman": 3}
 	c.life_stats = {"fights_won": 3}
 	c.wins_by_foe = {"wild_boar": 4}
 	c.losses_by_foe = {"wild_boar": 1}

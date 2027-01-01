@@ -111,3 +111,47 @@ func test_requires_items_gates_consumes_and_validates() -> void:  # SIM-428
 		deed.erase("requires")
 	assert_eq(Deeds.validate(gd).size(), 0)
 	_end()
+
+
+## SIM-431: the 3rd finished job for one giver pays +20%, counts only on success, and saves.
+func test_regular_client_bonus_and_save() -> void:
+	var c := _start(["alchemist", "doctor", "blacksmith", "talisman_master", "array_master"])
+	var gd := _gd()
+	var deed := {}
+	for id: String in gd.deeds:
+		var d: Dictionary = gd.deeds[id]
+		if Deeds.craft_client_context(d) != "" and not d.get("requires", {}).has("items") \
+				and int(d.get("requires", {}).get("profession", {}).get("min_rank", 0)) == 0 \
+				and int((d.get("effects", {}).get("items", {}) as Dictionary).get("spirit_stone", 0)) >= 5:
+			deed = d
+			break
+	assert_false(deed.is_empty())
+	var ctx := String(deed["context"])
+	var base := int(deed["effects"]["items"]["spirit_stone"])
+	var bonus := maxi(1, roundi(base * 0.2))
+	assert_false(Deeds.perform(c, gd, "no_such_deed", {}, 0)["ok"])
+	assert_eq(int(c.craft_clients.get(ctx, 0)), 0, "a failed perform counts nothing")
+	var day := 0
+	var before := c.item_count("spirit_stone")
+	for i in 2:
+		assert_true(Deeds.perform(c, gd, String(deed["id"]), {}, day)["ok"])
+		day += int(deed.get("cooldown_days", 0)) + 1
+	assert_eq(c.item_count("spirit_stone") - before, base * 2)
+	before = c.item_count("spirit_stone")
+	var r := Deeds.perform(c, gd, String(deed["id"]), {}, day)
+	assert_true(r["ok"])
+	assert_eq(c.item_count("spirit_stone") - before, base + bonus)
+	assert_true(", ".join(r["notes"]).contains("a regular client: +%d stones" % bonus))
+	assert_eq(int(c.craft_clients[ctx]), 3)
+	var back := CharacterData.from_dict(c.to_dict())
+	assert_eq(int(back.craft_clients[ctx]), 3)
+	var d2 := c.to_dict()
+	d2.erase("craft_clients")
+	assert_true(CharacterData.from_dict(d2).craft_clients.is_empty())
+	var regular := false
+	day += int(deed.get("cooldown_days", 0)) + 1
+	for row: Dictionary in Deeds.craft_jobs(c, gd, {}, day):
+		if String(row["deed_id"]) == String(deed["id"]):
+			regular = bool(row["regular"])
+	assert_true(regular)
+	_end()

@@ -174,6 +174,7 @@ var season_start_sets: int = -1  # seasons_completed.size() at the last season s
 var season_start_stats: Dictionary = {}  # life_stats at the last season start (SEASON-012)
 var season_start_day: int = -1  # GameClock day of that snapshot; -1 = none yet (old saves)
 var milestones: Array[String] = []  # earned Milestones ids
+var craft_clients: Dictionary = {}  # SIM-431: giver context -> finished craft jobs
 var deed_days: Dictionary = {}  # deed id -> GameClock day it was last done
 ## Inheritance id -> trial stages passed (W-006, Inheritances).
 var trial_progress: Dictionary = {}
@@ -353,6 +354,7 @@ func to_dict() -> Dictionary:
 		"mission_cooldowns": mission_cooldowns.duplicate(),
 		"mission_losses": mission_losses.duplicate(),
 		"deed_days": deed_days.duplicate(),
+		"craft_clients": craft_clients.duplicate(),
 		"life_stats": life_stats.duplicate(),
 		"wins_by_foe": wins_by_foe.duplicate(),
 		"losses_by_foe": losses_by_foe.duplicate(),
@@ -570,6 +572,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.mission_cooldowns = _int_values(d.get("mission_cooldowns", {}))
 	c.mission_losses = _int_values(d.get("mission_losses", {}))
 	c.deed_days = _int_values(d.get("deed_days", {}))
+	c.craft_clients = _int_values(d.get("craft_clients", {}))
 	c.life_stats = _int_values(d.get("life_stats", {}))
 	c.wins_by_foe = _int_values(d.get("wins_by_foe", {}))
 	c.losses_by_foe = _int_values(d.get("losses_by_foe", {}))
