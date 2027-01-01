@@ -520,6 +520,8 @@ func _make_sect_contest_card() -> SectContestCard:  # PERF-034: built on first u
 	var c := SectContestCard.new()  # WU-611
 	c.closed.connect(_on_sect_contest_card_closed)
 	c.confirmed.connect(_on_sect_contest_confirmed)
+	c.next_bout.connect(_on_sect_contest_next_bout)
+	c.bow_out.connect(_on_sect_contest_bow_out)
 	_sect_contest_card_n = c
 	add_child(UIStyle.centered(c))
 	return c
@@ -667,6 +669,7 @@ func _ready() -> void:
 	_build_death_screen()
 	_show_load_recap()
 	_show_start_arrival()
+	resume_contest_card.call_deferred()  # WU-874: a saved contest run shows its between-bout card
 
 	EventBus.player_changed.connect(_refresh)
 	EventBus.session_started.connect(_refresh)
@@ -3048,14 +3051,49 @@ func _on_sect_contest_bout(sect_id: String, info: Dictionary) -> void:
 
 
 func _on_sect_contest_confirmed() -> void:
-	GameState.enter_sect_contest()
-	if _contest_return:  # back to the hall menu after the last result
+	if GameState.begin_sect_contest():  # WU-874: one bout now; the result card offers the next
+		GameState.fight_contest_bout()
+	_after_contest_step()
+	_update_modal()
+
+
+## WU-874: "Next bout" on a between-bout card.
+func _on_sect_contest_next_bout() -> void:
+	GameState.fight_contest_bout()
+	_after_contest_step()
+	_update_modal()
+
+
+## WU-874: a confirmed "Bow out".
+func _on_sect_contest_bow_out() -> void:
+	GameState.withdraw_from_sect_contest()
+	_after_contest_step()
+	_update_modal()
+
+
+## Once the run is over, queue the return to the hall menu after the last result.
+func _after_contest_step() -> void:
+	if not GameState.contest_in_progress() and _contest_return:
 		_pending_moments.append({"kind": "trial_return", "to": "hall"})
 		_contest_return = false
+
+
+## WU-874: a contest run under way (a loaded save, a rebuilt HUD) shows its between-bout card again.
+func resume_contest_card() -> void:
+	if not GameState.contest_in_progress() or _up(_sect_contest_card_n) or GameState.player.is_rogue():
+		return
+	var sid := String(GameState.player.sect.get("id", ""))
+	var info := GameState.contest_between_info()
+	if info.is_empty() or not GameState.data.sects.has(sid):
+		return
+	_close_screens()
+	_sect_contest_card.open_result(GameState.data.sects[sid].name, info, _sect_color(sid))
 	_update_modal()
 
 
 func _on_sect_contest_card_closed() -> void:
+	if GameState.contest_in_progress() and _pending_moments.is_empty() and not _sect_contest_card.visible:
+		resume_contest_card.call_deferred()  # WU-874: a run under way never loses its card
 	if _pending_moments.is_empty() and _contest_return:
 		_return_from_trial("hall")
 		_contest_return = false

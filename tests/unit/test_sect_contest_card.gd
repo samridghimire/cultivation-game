@@ -245,3 +245,97 @@ func test_entry_card_has_a_tactic_row_that_cycles() -> void:
 	card.open_champion("Azure Cloud Sect", {}, false)
 	assert_true(card.tactic_row() == null)
 	_teardown(gs, hud)
+
+
+## WU-874: one bout at a time. Confirming fights round 1 only; the card shows the next foe's row and both buttons.
+func _between_card(out: Array) -> Array:
+	var gs := _setup(out)
+	var hud: CanvasLayer = out[0]
+	await _frames()
+	var card: SectContestCard = hud.get("_sect_contest_card")
+	gs.offer_sect_contest()
+	await _frames()
+	return [gs, hud, card]
+
+
+func _settle_to_between(hud: CanvasLayer, card: SectContestCard) -> bool:
+	var report: Control = hud.get("_combat_report")
+	for i in 20:
+		if report.visible:
+			report.call("_finish")
+			report.close()
+		elif (hud.get("_dialogue") as Control).visible:
+			hud.get("_dialogue").close()
+		elif card.visible and card.is_between():
+			return true
+		await _frames(3)
+	return false
+
+
+func test_between_bouts_card_has_row_and_buttons() -> void:
+	var out: Array = []
+	var r: Array = await _between_card(out)
+	var gs: Node = r[0]
+	var hud: CanvasLayer = r[1]
+	var card: SectContestCard = r[2]
+	card.enter_button().pressed.emit()
+	await _frames(6)
+	if not await _settle_to_between(hud, card):
+		assert_false(gs.contest_in_progress(), "no between card only when the first bout was lost")
+		_teardown(gs, hud)
+		return
+	assert_true(gs.contest_in_progress())
+	assert_eq(int(gs.contest_run["index"]), 1, "one bout fought")
+	assert_true(card.tactic_row() != null, "the next foe's tactic row")
+	assert_eq(card.enter_button().text, "Next bout")
+	assert_eq(card.back_button().text, "Bow out")
+	var before: String = gs.player.combat_tactic
+	card.tactic_row().pressed.emit()
+	assert_true(gs.player.combat_tactic != before, "the row cycles the tactic")
+	# Esc/B asks first; No keeps the card, Yes ends the run with 1 round won.
+	card.back_button().pressed.emit()
+	assert_true(card.is_confirming() and card.all_text().contains("Bow out of the contest?"))
+	assert_eq(card.back_button().text, "No")
+	card.back_button().pressed.emit()
+	assert_false(card.is_confirming())
+	assert_true(gs.contest_in_progress())
+	card.back_button().pressed.emit()
+	card.enter_button().pressed.emit()  # Yes
+	await _frames(4)
+	assert_false(gs.contest_in_progress())
+	assert_eq(int(gs.player.contest_record.get("outer", {}).get("last_rounds_won", -1)), 1, "1 round won")
+	_teardown(gs, hud)
+
+
+func test_next_bout_fights_round_two() -> void:
+	var out: Array = []
+	var r: Array = await _between_card(out)
+	var gs: Node = r[0]
+	var hud: CanvasLayer = r[1]
+	var card: SectContestCard = r[2]
+	card.enter_button().pressed.emit()
+	await _frames(6)
+	if not await _settle_to_between(hud, card):
+		_teardown(gs, hud)
+		return
+	card.enter_button().pressed.emit()  # Next bout
+	await _frames(4)
+	assert_true(int(gs.contest_run.get("index", 2)) >= 2 or not gs.contest_in_progress(), "round 2 was fought")
+	_teardown(gs, hud)
+
+
+func test_a_saved_run_reopens_the_between_card() -> void:
+	var out: Array = []
+	var gs := _setup(out)
+	var hud: CanvasLayer = out[0]
+	await _frames()
+	gs.begin_sect_contest()
+	gs.contest_run["index"] = 1
+	gs.contest_run["won"] = 1
+	hud.call("resume_contest_card")
+	await _frames(3)
+	var card: SectContestCard = hud.get("_sect_contest_card")
+	assert_true(card.visible and card.is_between(), "card reopens for a run under way")
+	assert_true(card.all_text().contains("The contest goes on"), card.all_text())
+	assert_true(card.tactic_row() != null)
+	_teardown(gs, hud)

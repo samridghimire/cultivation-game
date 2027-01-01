@@ -4143,6 +4143,27 @@ func fight_contest_bout() -> Dictionary:
 	return info
 
 
+## WU-874: the foe of the bout that comes next in the run under way ({} with no run or no round left).
+func contest_next_foe() -> Dictionary:
+	if contest_run.is_empty():
+		return {}
+	var index := int(contest_run["index"])
+	var round_def := Sects.contest_round(player, data, index)
+	return _contest_foe(index, round_def) if not round_def.is_empty() else {}
+
+
+## WU-874: the between-bout card's info for a run under way (after a load or a reopened HUD): the same keys a won bout
+## emits, with "resumed" set and no prize ({} with no run).
+func contest_between_info() -> Dictionary:
+	var next_foe := contest_next_foe()
+	if next_foe.is_empty():
+		return {}
+	var rounds := int(Sects.contest_def(player, data).get("rounds", 0))
+	return {"round": int(contest_run["index"]), "rounds": rounds, "won": true, "resumed": true, "foe": "", "prize": {},
+		"next_foe": String(next_foe.get("name", "")), "next_foe_label": Sects.contest_foe_label(next_foe), "next_rival": next_foe.has("person"),
+		"next_chance": Combat.win_chance(player, data, next_foe), "more": true}
+
+
 ## SIM-422: leave the contest between bouts; the rounds won so far count, never as champion.
 func withdraw_from_sect_contest() -> void:
 	if contest_run.is_empty():

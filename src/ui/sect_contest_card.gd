@@ -8,6 +8,8 @@ extends PanelContainer
 
 signal closed
 signal confirmed
+signal next_bout  ## WU-874: "Next bout" on a between-bout card
+signal bow_out  ## WU-874: confirmed "Bow out" on a between-bout card
 
 const WRAP_WIDTH := 520
 
@@ -24,6 +26,9 @@ var _tactic_slot: VBoxContainer  ## WU-871: holds the tactic row (entry mode onl
 var _foe: Dictionary = {}  ## the first bout's foe, for re-rating
 var _enter_button: Button
 var _back_button: Button
+var _between := false  ## WU-874: a won bout with another to come: Next bout / Bow out
+var _confirming := false  ## WU-874: the 'Bow out of the contest?' question is up
+var _next_label := ""  ## WU-874: the next foe's label for the odds line
 
 
 func _init() -> void:
@@ -67,7 +72,7 @@ func _init() -> void:
 	box.add_child(row)
 	_enter_button = UIStyle.button("Enter the contest", _on_enter)
 	row.add_child(_enter_button)
-	_back_button = UIStyle.button("Not yet", close)
+	_back_button = UIStyle.button("Not yet", _on_back)
 	row.add_child(_back_button)
 
 
@@ -121,6 +126,9 @@ static func ladder_lines(c: CharacterData, data: GameData, next_index: int = 0, 
 func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.ACCENT, rival: CharacterData = null) -> bool:
 	if Sects.check_contest(c, data, today) != "":
 		return false
+	_between = false
+	_confirming = false
+	_tactic_slot.visible = true
 	var sect: SectDef = data.sects[c.sect["id"]]
 	_style(sect.name, color)
 	_subtitle.text = "%s %s" % [sect.name, Sects.contest_name(c, data)]
@@ -157,6 +165,8 @@ func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.A
 
 ## Result mode for one bout. `info`: round (1-based), rounds, won, foe, prize, next_foe ("" when none), next_chance.
 func open_result(sect_name: String, info: Dictionary, color: Color = UIStyle.ACCENT) -> void:
+	_between = bool(info.get("won", false)) and bool(info.get("more", false))
+	_confirming = false
 	_style(sect_name, color)
 	_subtitle.text = result_subtitle(info)
 	_set_rows(PackedStringArray())
@@ -181,8 +191,80 @@ func open_result(sect_name: String, info: Dictionary, color: Color = UIStyle.ACC
 	_note.text = ""
 	_enter_button.visible = false
 	_back_button.text = "OK"
+	if _between:
+		_show_between(info)
 	visible = true
+	if _between:
+		_enter_button.grab_focus.call_deferred()
+	else:
+		_back_button.grab_focus.call_deferred()
+
+
+## WU-874: the between-bout layout: the next foe's tactic row (re-rates), its style line, Next bout / Bow out.
+func _show_between(info: Dictionary) -> void:
+	_next_label = String(info.get("next_foe_label", info.get("next_foe", "")))
+	_foe = GameState.contest_next_foe() if GameState.contest_in_progress() else {}
+	if not _foe.is_empty():
+		_odds.text = "Next: %s. %s" % [_next_label, TrialCard.odds_line(Combat.win_chance(GameState.player, GameState.data, _foe))]
+		if bool(info.get("next_rival", false)):
+			_odds.text = rival_line(String(info["next_foe"])) + "\n" + _odds.text
+		_fill_tactic_row()
+		_note.text = _style_note()
+	_enter_button.text = "Next bout"
+	_enter_button.visible = true
+	_back_button.text = "Bow out"
+
+
+## WU-874: 'It fights like a brute: Guard counters it.' once the next foe's style is seen, else "".
+func _style_note() -> String:
+	var style := String(_foe.get("style", ""))
+	if style == "" or GameState.player == null:
+		return ""
+	var enemy_id := String(_foe.get("id", _foe.get("name", "")))
+	if not Combat.style_seen(GameState.player, GameState.data, enemy_id):
+		return ""
+	var counter := Combat.tactic_counter(style, GameState.data)
+	var line := "It fights like %s" % Combat.style_phrase(style)
+	if counter != "":
+		line += ": %s counters it" % String(GameState.data.combat_tactics.get(counter, {}).get("name", counter))
+	return line + "."
+
+
+func is_between() -> bool:
+	return _between
+
+
+func is_confirming() -> bool:
+	return _confirming
+
+
+## WU-874: 'Bow out of the contest? Yes / No', focus on No.
+func _ask_bow_out() -> void:
+	_confirming = true
+	_tactic_slot.visible = false
+	_note.text = "Bow out of the contest? The rounds you have won still count."
+	_enter_button.text = "Yes"
+	_back_button.text = "No"
 	_back_button.grab_focus.call_deferred()
+
+
+func _cancel_bow_out() -> void:
+	_confirming = false
+	_tactic_slot.visible = true
+	_note.text = _style_note()
+	_enter_button.text = "Next bout"
+	_back_button.text = "Bow out"
+	_enter_button.grab_focus.call_deferred()
+
+
+func _on_back() -> void:
+	if _between:
+		if _confirming:
+			_cancel_bow_out()
+		else:
+			_ask_bow_out()
+		return
+	close()
 
 
 ## GFX-256: the sum of every round's prize. Pure.
@@ -214,6 +296,9 @@ static func champion_text(total: Dictionary, news: bool) -> String:
 
 ## GFX-256: the champion moment. Opens only after a full win (the HUD queues it from the last bout).
 func open_champion(sect_name: String, total: Dictionary, news: bool, color: Color = UIStyle.ACCENT) -> void:
+	_between = false
+	_confirming = false
+	_tactic_slot.visible = true
 	_style(sect_name, color)
 	_subtitle.text = champion_title(sect_name)
 	_set_rows(PackedStringArray())
@@ -245,6 +330,8 @@ static func result_text(info: Dictionary) -> String:
 		foe = "Your rival " + foe
 	if not bool(info.get("won", false)):
 		return "%s beats you. You placed in round %d." % [foe, int(info.get("round", 1))]
+	if bool(info.get("resumed", false)):
+		return "The contest goes on. You have won %d of %d rounds." % [int(info.get("round", 0)), int(info.get("rounds", 1))]
 	var line := "You defeat %s. Prize: %s." % [foe, prize_text(info.get("prize", {}))]
 	if String(info.get("next_foe", "")) == "":
 		line += " You have won every round!"
@@ -287,7 +374,10 @@ func _fill_tactic_row() -> void:
 func _cycle_tactic() -> void:
 	TacticRow.cycle()
 	var chance := Combat.win_chance(GameState.player, GameState.data, _foe)
-	_odds.text = "First bout vs %s. %s" % [Sects.contest_foe_short(_foe), TrialCard.odds_line(chance)]
+	if _between:
+		_odds.text = "Next: %s. %s" % [_next_label, TrialCard.odds_line(chance)]
+	else:
+		_odds.text = "First bout vs %s. %s" % [Sects.contest_foe_short(_foe), TrialCard.odds_line(chance)]
 	_odds.add_theme_color_override("font_color", TrialCard.odds_color(chance))
 	_fill_tactic_row()
 	var row := tactic_row()
@@ -312,6 +402,18 @@ func _style(sect_name: String, color: Color) -> void:
 
 func _on_enter() -> void:
 	if not visible:
+		return
+	if _between:
+		visible = false
+		var bowing := _confirming
+		_between = false
+		_confirming = false
+		_tactic_slot.visible = true
+		if bowing:
+			bow_out.emit()
+		else:
+			next_bout.emit()
+		closed.emit()
 		return
 	visible = false
 	confirmed.emit()
@@ -340,7 +442,7 @@ func all_text() -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		close()
+		_on_back()
 
 
 ## GFX-254: the contest stage at 2x (480x128): a plank platform with sect banners and spectators, you facing the round's foe.
