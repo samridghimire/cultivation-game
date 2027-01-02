@@ -620,6 +620,8 @@ func _run() -> void:
 		if full.begins_with("Qi Refining, ") and full.length() > 16:
 			label = "QR" + full.substr(13, 1)
 		stage_counts[label] = int(stage_counts.get(label, 0)) + 1
+	# QA-337: a plain (not --curious) run is the pure-meditation floor player: it never takes missions or chores (missions live in
+	# first_hour.gd _curious_month), so 0 here is by design, not a wrong probe. The curious run shows the real earner (m06 1094, m12 2960).
 	print("Sect contribution (QA-146): m06 median %.0f, m12 median %.0f; stage at m12: %s" % [_median(contrib6), _median(contrib12), str(stage_counts)])
 	print("Stones at the QR9 bottleneck (QA-146): median %.0f (%d/%d seeds reached it)" % [_median(pill_stones), pill_stones.size(), seeds])
 	print("Bounties (QA-146), offered by region (ids once per seed): %s; taken (times): %s" % [str(FirstHour.bounty_log["offered"]), str(FirstHour.bounty_log["taken"])])
