@@ -1940,6 +1940,38 @@ func _fade_labels(nodes: Array, view: Rect2, chip: Rect2) -> void:
 			var is_place: bool = not (node.get("npc_id") != null or node is Roamer)
 			a = minf(a, LabelFade.panel_alpha(node.drawn_label_rect(view), _hud_world_rects, is_place))
 		node.set_label_player_alpha(a)
+	_cap_crowded_plates(nodes)
+
+
+## GFX-577: at most PLATES_AT_ONCE unpinned plates show; pinned = goal, exits, the highlighted target and the nearest interactable.
+const PLATES_AT_ONCE := 8
+
+
+func _cap_crowded_plates(nodes: Array) -> void:
+	if player == null:
+		return
+	var shown: Array[Interactable] = []
+	var dists: Array[float] = []
+	var pinned: Array[bool] = []
+	var nearest: Interactable = null
+	var best := INF
+	for n: Interactable in nodes:
+		if not n.label_drawn():
+			continue
+		var d := n.position.distance_squared_to(player.position)
+		if d < best:
+			best = d
+			nearest = n
+		shown.append(n)
+		dists.append(d)
+	for n: Interactable in shown:
+		pinned.append(n == nearest or n is TravelPoint or n.goal_target or n.highlighted or n.hinted)
+	var keep := LabelFade.crowd_keep(dists, pinned, PLATES_AT_ONCE)
+	for i in shown.size():
+		shown[i].set_crowd_faded(not keep[i])
+	for n: Interactable in nodes:  # plates hidden for other reasons return to the normal state
+		if not n.label_drawn() and n.crowd_cap < 1.0:
+			n.set_crowd_faded(false)
 
 
 func _limit_camera() -> void:

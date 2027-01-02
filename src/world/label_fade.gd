@@ -231,3 +231,17 @@ static func separate_plates(rects: Array[Rect2], priority: Array[int], pinned: A
 		if not done:
 			hidden[i] = true
 	return {"dy": dy, "hidden": hidden}
+
+
+## GFX-577: which plates stay shown: every pinned one, plus the `max_unpinned` nearest of the rest.
+static func crowd_keep(dists: Array[float], pinned: Array[bool], max_unpinned: int) -> Array[bool]:
+	var out: Array[bool] = []
+	var order: Array[int] = []
+	for i in dists.size():
+		out.append(pinned[i])
+		if not pinned[i]:
+			order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool: return dists[a] < dists[b])
+	for k in mini(max_unpinned, order.size()):
+		out[order[k]] = true
+	return out

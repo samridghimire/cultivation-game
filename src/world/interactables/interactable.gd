@@ -194,8 +194,39 @@ func prompt_text() -> String:
 
 ## WU-508: sets the label layer's alpha (faded over the player, hidden under the [E] chip).
 func set_label_player_alpha(a: float) -> void:
+	_base_label_alpha = a
+	_apply_label_alpha()
+
+
+## GFX-577: the plate's alpha is the base alpha (player overlap, chip, panels) times the crowd factor below.
+var _base_label_alpha := 1.0
+var crowd_cap := 1.0  ## GFX-577: 1 = shown, 0 = faded out because 8 nearer plates are up
+var _cap_tween: Tween = null
+
+
+func _apply_label_alpha() -> void:
+	var a := _base_label_alpha * crowd_cap
 	if _label_node != null and not is_equal_approx(_label_node.modulate.a, a):
 		_label_node.modulate.a = a
+
+
+## GFX-577: fades the plate out (or back in) over 0.15 s; instant with reduce_motion or outside the tree.
+func set_crowd_faded(faded: bool) -> void:
+	var target := 0.0 if faded else 1.0
+	if is_equal_approx(crowd_cap, target) and _cap_tween == null:
+		return
+	if _cap_tween != null and _cap_tween.is_valid():
+		_cap_tween.kill()
+	_cap_tween = null
+	if not is_inside_tree() or Settings.get_value("reduce_motion"):
+		crowd_cap = target
+		_apply_label_alpha()
+		return
+	_cap_tween = create_tween()
+	_cap_tween.tween_method(func(v: float) -> void:
+		crowd_cap = v
+		_apply_label_alpha(), crowd_cap, target, 0.15)
+	_cap_tween.finished.connect(func() -> void: _cap_tween = null)
 
 
 ## The color of the name label (NPCs override it, WU-138).
