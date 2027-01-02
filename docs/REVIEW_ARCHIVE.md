@@ -4451,3 +4451,19 @@ Older review entries moved out of docs/REVIEW.md. Historical only.
     The Foes page keeps rating rows while hidden (cheap, cached). Renders for WU-862/WU-863/WU-864 were not taken by their
     workers and not re-viewed by me. C-601 notes the hints player's early losses rose (1 -> 3); QA-329 refreshed the baseline.
   - Fixed: nothing. Filed: nothing.
+- 2027-01-01 (reviewer): reviewed e39c4fab..5fb952c5 (WU-866, WU-867, C-602, SIM-406, WU-868, C-604, SIM-417, SIM-420,
+  WU-869, SIM-421; [PLAN]/[REVIEW] skipped). Main green, 6606 passed. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets; no SAVE_VERSION change (WU-866's last_fight_style_learned is session-only, like last_fight_spoils).
+  - Checked: WU-866 sets the learned style only on a first real (non-friendly) fight and the report's buttons sit in the
+    focusable column above Continue; on Auto it only shows the line. SIM-417 swaps a region's full name for
+    Places.short_region_name before the key-word pass; the sheet now drops echoes too. SIM-420's fallback keeps every
+    gate but road_regions/weather and only runs for guaranteed calls, so non-first-long rng draws are unchanged.
+    SIM-421's loss_mult_phrase replaces the three branches; strike lines > 120 chars drop the flourish. C-602's house
+    calls are profession-gated (the npc.gd Deeds.visible_to fix from my 12-30 run covers errand menus). C-604's rumour
+    min_stage and style hints are data only, pinned by tests.
+  - Fixed: SIM-421 put MAX_LOG_LINE/loss_mult_phrase between _tactic_phrase and its doc comment; moved the comment back.
+  - Notes (not filed): WU-869's row caption uses the full realm name ("Lv 2/3 · Foundation Establishment tier"), longer
+    than the spec's "Foundation tier"; WU-866/867/868/869 and SIM-417 renders were not taken by their workers. SIM-420
+    skipped the --trace-first-long sim, the 10/10 re-run, the GameState unable-arrival test and balance.sh --check
+    (worker follow-ups; the planner may re-file). C-602 hangs the calls on existing deed givers (no patient NPCs).
+  - Filed: nothing.

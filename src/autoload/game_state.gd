@@ -4320,8 +4320,6 @@ func join_outing() -> void:
 	SaveManager.autosave()
 
 
-## SECT-058: attend the sect's year-end gathering at the home hall (sects.json `year_end`): contribution, favor with
-## every sect-mate friend present, one day.
 ## SIM-438: watch the outer disciples spar before the contest (1 day): the round-1 foe's style becomes known.
 func watch_ring() -> void:
 	EventBus.topic = "sect"
@@ -4337,6 +4335,8 @@ func watch_ring() -> void:
 	_pass_time(1, "Watching the ring", 1)
 
 
+## SECT-058: attend the sect's year-end gathering at the home hall (sects.json `year_end`): contribution, favor with
+## every sect-mate friend present, one day.
 func attend_year_end() -> void:
 	EventBus.topic = "sect"
 	if not _can_act():

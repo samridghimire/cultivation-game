@@ -3,25 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: aaf881b5
+Last reviewed commit: bc402046
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2027-01-01 (reviewer): reviewed e39c4fab..5fb952c5 (WU-866, WU-867, C-602, SIM-406, WU-868, C-604, SIM-417, SIM-420,
-  WU-869, SIM-421; [PLAN]/[REVIEW] skipped). Main green, 6606 passed. No BACKLOG/CHANGELOG edits by workers; no new binary
-  assets; no SAVE_VERSION change (WU-866's last_fight_style_learned is session-only, like last_fight_spoils).
-  - Checked: WU-866 sets the learned style only on a first real (non-friendly) fight and the report's buttons sit in the
-    focusable column above Continue; on Auto it only shows the line. SIM-417 swaps a region's full name for
-    Places.short_region_name before the key-word pass; the sheet now drops echoes too. SIM-420's fallback keeps every
-    gate but road_regions/weather and only runs for guaranteed calls, so non-first-long rng draws are unchanged.
-    SIM-421's loss_mult_phrase replaces the three branches; strike lines > 120 chars drop the flourish. C-602's house
-    calls are profession-gated (the npc.gd Deeds.visible_to fix from my 12-30 run covers errand menus). C-604's rumour
-    min_stage and style hints are data only, pinned by tests.
-  - Fixed: SIM-421 put MAX_LOG_LINE/loss_mult_phrase between _tactic_phrase and its doc comment; moved the comment back.
-  - Notes (not filed): WU-869's row caption uses the full realm name ("Lv 2/3 · Foundation Establishment tier"), longer
-    than the spec's "Foundation tier"; WU-866/867/868/869 and SIM-417 renders were not taken by their workers. SIM-420
-    skipped the --trace-first-long sim, the 10/10 re-run, the GameState unable-arrival test and balance.sh --check
-    (worker follow-ups; the planner may re-file). C-602 hangs the calls on existing deed givers (no patient NPCs).
-  - Filed: nothing.
 - 2027-01-01 (reviewer, 2nd run): reviewed 5fb952c5..0ce423d9 (C-606, SIM-416, WU-870, WU-871, WU-872, GFX-571, C-607,
   SIM-424, SIM-422, WU-873, QA-328; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG edits by workers; no new
   binary assets; 6628 passed after my fix; no SAVE_VERSION change (SIM-422's contest_run is an optional key with a {} default, no bump needed).
@@ -81,4 +65,21 @@ Last reviewed commit: aaf881b5
   - Notes (not filed): renders owed and not re-viewed: WU-882 between-bout pips, WU-883 map with a Doctor, GFX-576 marsh
     reeds. Deeds.craft_job_caption has no UI caller yet (WU-889). SIM-402 left tactics partly saturated (owner question).
     SIM-433 reports Array Master/Blacksmith ~54-63% of the Alchemist at d180 (planner call).
+  - Filed: nothing.
+- 2027-01-02 (reviewer, 2nd run): reviewed aaf881b5..bc402046 (SIM-437, GFX-577, QA-337, C-613, SIM-435, SIM-439,
+  WU-887, WU-888, SIM-438, C-614, GFX-578, SIM-440, WU-892; [PLAN]/[REVIEW] skipped). Main green. No BACKLOG/CHANGELOG
+  edits by workers; no new binary assets (C-614 icons tint existing ninja_adventure tiles); no SAVE_VERSION change
+  (SIM-438's CharacterData.ring_watched_year is saved with a -1 default).
+  - Checked: SIM-435 moves the display title to foe["title"] so contest foes keep their combat style; contest_run stores
+    no foe dict. SIM-438 gates on the 14 days before the contest, once per contest year, and skips watched/plain foes
+    (no contest is in month 1, so the window never crosses a year). SIM-439 only posts jobs that came off cooldown in
+    the days just passed, outside the current region, with needs met. SIM-437 only finds data.npcs givers (the headman
+    case is SIM-442). WU-888's style_line has the three states; WU-887's focused road redraws on selection.
+    C-614/SIM-440 are data, sim-measured (Pavilion r1 power_mult 1.0 -> 1.4).
+  - Fixed: SIM-438 put watch_ring between attend_year_end and its SECT-058 doc comment; moved the comment back.
+    GFX-577's set_crowd_faded killed and restarted its 0.15 s tween on every re-spread call, even when already fading to
+    the same target; it now leaves a running tween to that target alone.
+  - Notes (not filed): SIM-440 reports balance.sh --check drift vs the baseline from earlier commits (planner to
+    refresh); SIM-435/GFX-577/WU-888 renders were not taken by their workers; GFX-578 ledges still thin (worker
+    follow-up).
   - Filed: nothing.

@@ -202,6 +202,7 @@ func set_label_player_alpha(a: float) -> void:
 var _base_label_alpha := 1.0
 var crowd_cap := 1.0  ## GFX-577: 1 = shown, 0 = faded out because 8 nearer plates are up
 var _cap_tween: Tween = null
+var _cap_target := 1.0
 
 
 func _apply_label_alpha() -> void:
@@ -215,6 +216,9 @@ func set_crowd_faded(faded: bool) -> void:
 	var target := 0.0 if faded else 1.0
 	if is_equal_approx(crowd_cap, target) and _cap_tween == null:
 		return
+	if _cap_tween != null and _cap_tween.is_valid() and is_equal_approx(_cap_target, target):
+		return  # REVIEW: already fading there; restarting on every re-spread would never let it finish
+	_cap_target = target
 	if _cap_tween != null and _cap_tween.is_valid():
 		_cap_tween.kill()
 	_cap_tween = null
