@@ -3098,6 +3098,9 @@ func _draw_relief(map: Dictionary) -> void:
 		rng.seed = int(it["seed"])
 		match it["kind"]:
 			"ledge":
+				if str(map.get("ground_style", "")) == "scree":  # GFX-578: an alpine ledge reads as a raised step (lit top, dark face)
+					_draw_rock_band(r, int(it["seed"]), rock, winter, px)
+					continue
 				if _draw_rock_cluster(r, int(it["seed"]), false):
 					continue  # GFX-345: a few pack stones, not a flat grey bar
 				_draw_rock_band(r, int(it["seed"]), rock, winter, px)
@@ -5166,6 +5169,17 @@ func _decor_sprite(d: Dictionary) -> Texture2D:
 	return Sprites.for_place("decor_" + kind, str(_region.get("id", "")), _season)
 
 
+## GFX-578: a conifer built from the pack pine tile: wide foot tier, two narrower tiers stacked above it.
+func _draw_conifer(tex: Texture2D, p: Vector2, z: float) -> void:
+	var tiers := Scenery.conifer_tiers("pine", _region.get("map", {}))
+	var sz := tex.get_size() * z
+	for i in tiers:
+		var f := 1.0 - 0.22 * float(i)
+		var s := sz * f
+		var base_y := p.y - sz.y * 0.5 * float(i)
+		draw_texture_rect(tex, Rect2(Vector2(p.x - s.x / 2.0, base_y - s.y), s), false)
+
+
 func _draw_decor(d: Dictionary) -> void:
 	var p: Vector2 = d["pos"]
 	var k: float = d["scale"]
@@ -5183,6 +5197,9 @@ func _draw_decor(d: Dictionary) -> void:
 					tex = small
 					z = 1.0
 		var sz := tex.get_size() * z
+		if d["kind"] == "tree" and Scenery.conifer_tiers(str(d.get("tree_kind", "round")), _region.get("map", {})) > 1:
+			_draw_conifer(tex, p, z)  # GFX-578: stacked pine tiers make a cone, not a lump
+			return
 		draw_texture_rect(tex, Rect2(p - Vector2(sz.x / 2.0, sz.y), sz), false, Scenery.grass_tint(_season, _region) if d["kind"] == "grass" else Color.WHITE)
 		return
 	match d["kind"]:

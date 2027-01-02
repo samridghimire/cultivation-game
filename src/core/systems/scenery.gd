@@ -20,7 +20,7 @@ const TREE_KINDS: PackedStringArray = ["round", "pine", "willow", "dead", "bambo
 const MAX_CLUSTERS := 12
 const CLUSTER_RADIUS := 60.0
 ## Decor keys beyond DEFAULTS' counts and colours.
-const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "floor_patches", "lush_dead", "rock_ring", "rock_bias", "rock_kinds", "grass_clump", "grass_tint", "grass_tint_autumn", "grass_tint_winter"]
+const EXTRA_KEYS: PackedStringArray = ["tree_kinds", "blossoms", "clusters", "groves", "undergrowth_kinds", "rock_clusters", "edge_belt", "canopy_masses", "floor_patches", "lush_dead", "rock_ring", "rock_bias", "rock_kinds", "grass_clump", "grass_tint", "grass_tint_autumn", "grass_tint_winter", "conifer_tiers"]
 ## map.decor.undergrowth_kinds (GFX-144): weights for what grows under groves (filler kinds; logs always come on top).
 const UNDERGROWTH_KINDS: PackedStringArray = ["fern", "bush", "mushroom", "reed", "stone"]
 const DEFAULT_UNDERGROWTH := {"fern": 6.0, "bush": 4.0}
@@ -2979,6 +2979,9 @@ static func validate(data: GameData) -> PackedStringArray:
 			elif key == "blossoms":
 				if not decor[key] is bool:
 					errors.append("Region '%s' map.decor.blossoms must be true or false" % region["id"])
+			elif key == "conifer_tiers":
+				if not (decor[key] is float or decor[key] is int) or int(decor[key]) < 1 or int(decor[key]) > 4:
+					errors.append("Region '%s' map.decor.conifer_tiers must be 1-4" % region["id"])
 			elif key == "lush_dead":
 				if not decor[key] is bool:
 					errors.append("Region '%s' map.decor.lush_dead must be true or false" % region["id"])
@@ -5191,3 +5194,11 @@ static func house_variant(lm: Dictionary) -> int:
 	if lm.has("house_variant"):
 		return clampi(int(lm["house_variant"]), 0, HOUSE_VARIANTS - 1)
 	return absi(hash(str(lm.get("pos", [0, 0])))) % HOUSE_VARIANTS
+
+
+## GFX-578: how many stacked tiers a pack pine/fir is drawn with in this region (1 = the plain tile).
+## Data: map.decor.conifer_tiers (default 1); only pine and fir kinds stack.
+static func conifer_tiers(tree_kind: String, map: Dictionary) -> int:
+	if tree_kind != "pine" and tree_kind != "fir":
+		return 1
+	return clampi(int(map.get("decor", {}).get("conifer_tiers", 1)), 1, 4)
