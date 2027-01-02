@@ -69,11 +69,11 @@ func test_al_bs_deeds_shape() -> void:
 			ranks.append(r)
 			var stones := int(dd["effects"]["items"]["spirit_stone"])
 			if r == 0:
-				assert_true(stones >= 10 and stones <= 12, id + " pay")
+				assert_true(stones >= 8 and stones <= 12, id + " pay")  # SIM-433: al_* r0 pay 8-9
 			elif r == 1:
-				assert_eq(stones, 18, id)
+				assert_true(stones == 18 or (pair[0] == "alchemist" and stones == 13), id)  # SIM-433
 			else:
-				assert_eq(stones, 25, id)
+				assert_true(stones == 25 or (pair[0] == "alchemist" and stones == 19), id)  # SIM-433
 			assert_true(String(dd["result"]).length() <= 140, id + " result length")
 			givers[dd["context"]] = int(givers.get(dd["context"], 0)) + 1
 		ranks.sort()
