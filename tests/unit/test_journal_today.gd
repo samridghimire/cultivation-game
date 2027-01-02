@@ -299,7 +299,9 @@ func test_craft_work_block() -> void:
 	for ch in rows[0].get_children():
 		if ch is RichTextLabel:
 			text = (ch as RichTextLabel).text
-	assert_true(text.contains("Headman Zhou") and text.ends_with("(ready)"), text)
+	assert_true(text.ends_with("(ready)"), text)
+	var giver_rows := s._today.find_children("*", "HBoxContainer", true, false).filter(func(n: Node) -> bool: return n.has_meta("craft_giver"))
+	assert_true(giver_rows.size() > 0, "a header row per giver")
 	s.queue_free()
 	var plain := CharacterFactory.create("Plain", gs.data, seeded_rng())
 	gs.start_session(plain)
@@ -311,22 +313,37 @@ func test_craft_work_block() -> void:
 	gs.end_session()
 
 
-func test_craft_rows_order_and_cap() -> void:
+func test_craft_rows_group_by_giver() -> void:
 	var jobs: Array = []
 	for i in 3:
-		jobs.append({"ready": false, "giver": "G%d" % i, "region": "R", "name": "D%d" % i, "days_left": 6, "profession": "doctor"})
-	jobs.insert(0, {"ready": true, "giver": "Zhou", "region": "Qingshi", "name": "Arm", "days_left": 0, "profession": "doctor"})
+		jobs.append({"ready": true, "giver": "Zhou", "region": "Qingshi", "name": "J%d" % i, "days_left": 0, "profession": "doctor", "regular": true})
+	jobs.append({"ready": false, "giver": "Hu", "region": "Fallen Star", "name": "W", "days_left": 6, "profession": "doctor"})
 	for i in 4:
 		jobs.append({"ready": false, "giver": "X%d" % i, "region": "R", "name": "E", "days_left": 9, "profession": "doctor"})
 	var rows := JournalScreen.craft_rows(jobs)
-	assert_eq(rows[0]["text"], "Zhou, Qingshi: Arm (ready)")
-	assert_eq(rows[1]["text"], "G0, R: D0 (in 6 days)")
-	assert_eq(rows.size(), 5)  # 1 ready + 3 waiting rows, then '+4 more'
-	assert_eq(int(rows[4]["more"]), 4)
+	assert_eq(rows[0]["header"], "Zhou, Qingshi · 3 ready · regular")
+	assert_eq(rows[1]["text"], "J0 (ready)")
+	assert_eq(rows[3]["text"], "J2 (ready)")
+	assert_eq(rows[4]["header"], "Hu, Fallen Star")
+	assert_eq(rows[5]["text"], "W (in 6 days)")
+	assert_eq(rows[6]["header"], "X0, R")  # third giver is the last shown
+	assert_eq(int(rows[rows.size() - 1]["more"]), 3)  # X1..X3 are '+3 more'
+
+
+func test_fold_gap_is_capped() -> void:
+	assert_eq(JournalScreen.fold_gap([0.0, 200.0], [190.0, 700.0], 440.0), 0.0)  # a 240 px gap is no help
+
+
+const DEED_GIVER := preload("res://src/world/interactables/deed_giver.gd")
+
+
+func test_craft_row_label_regular() -> void:
+	assert_eq(DEED_GIVER.craft_row_label("Doctor", "Tend X", false), "Doctor: Tend X")
+	assert_eq(DEED_GIVER.craft_row_label("Doctor", "Tend X", true), "Doctor: Tend X · regular +20%")
 
 
 ## SIM-428 x WU-880: a job waiting on items reads the need, not "in 0 days".
 func test_craft_rows_item_need() -> void:
 	var rows := JournalScreen.craft_rows([{"ready": false, "giver": "Zhou", "region": "Qingshi", "name": "Arm", "days_left": 0,
 		"profession": "doctor", "needs": "Bring 1 Bone-Setting Salve (have 0).", "reason": "Bring 1 Bone-Setting Salve (have 0)."}])
-	assert_eq(rows[0]["text"], "Zhou, Qingshi: Arm - Bring 1 Bone-Setting Salve (have 0).")
+	assert_eq(rows[1]["text"], "Arm - Bring 1 Bone-Setting Salve (have 0).")

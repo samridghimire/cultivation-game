@@ -116,6 +116,14 @@ func is_available() -> bool:
 	return hidden_by_flag == "" or not Effects.flag_active(GameState.world_flags, hidden_by_flag, GameClock.total_days)
 
 
+## WU-889: 'Doctor: <deed>', with ' · regular +20%' when the giver is a regular client (SIM-431).
+static func craft_row_label(craft: String, label: String, regular: bool) -> String:
+	var text := "%s: %s" % [craft, label]
+	if regular:
+		text += " · regular +%d%%" % roundi(Deeds.REGULAR_BONUS * 100.0)
+	return text
+
+
 func get_options() -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
 	for entry in Deeds.options(GameState.player, GameState.data, deed_context, GameState.world_flags, GameClock.total_days):
@@ -127,7 +135,7 @@ func get_options() -> Array[Dictionary]:
 		var prof_need: Variant = (deed.get("requires", {}) as Dictionary).get("profession", null)
 		if prof_need is Dictionary and GameState.data.professions.has(String(prof_need.get("id", ""))):
 			var pdef: ProfessionDef = GameState.data.professions[String(prof_need["id"])]  # WU-876: craft name and icon lead the row
-			row["label"] = "%s: %s" % [pdef.name, label]
+			row["label"] = craft_row_label(pdef.name, label, Deeds.is_regular_client(GameState.player, deed_context))
 			var ico := ItemIcon.for_profession(GameState.data, pdef.id)
 			if ico != null:
 				row["icon"] = ico
