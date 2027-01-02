@@ -12,7 +12,7 @@ extends SceneTree
 ## three longest stretches with the actions of the months they sit in.
 ## SIM-022: --breakdown also prints, per seed and as medians, the days and qi per activity (from the GameState action on
 ## the call stack) from day 0 to Foundation (or the end of the run) and the days stuck at the Qi Refining peak.
-## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year] [--months=A-B] [--mission-trace] [--skip-trace] [--years] [--stay-rogue] [--trace-card] [--trace-fights]
+## Usage: tools/godot.sh --headless --path . -s res://tests/sim/quiet_stretches.gd -- [seeds] [days] [--profile] [--breakdown] [--trace-breakthrough] [--patient-breakthrough] [--trace-work] [--late-year] [--months=A-B] [--mission-trace] [--skip-trace] [--years] [--stay-rogue] [--trace-card] [--trace-hints] [--trace-fights]
 
 const FirstHour := preload("res://tests/sim/first_hour.gd")
 const SKIPPED_STATS: Array[String] = ["days_in_seclusion", "qi_gathered", "stones_earned"]
@@ -29,6 +29,8 @@ var args_trace_explore := false
 ## SIM-362: --trace-card prints, for every stretch of more than 7 quiet days, the day, region and the Next steps card
 ## (goal line + 2 hints, as the HUD shows them) at each clock jump inside it: why had the player nothing new to do?
 var args_trace_card := false
+## SIM-443: --trace-hints prints, on the first clock jump of each month (seeds 1-3), the Next steps card (goal + first two hints).
+var args_trace_hints := false
 ## SIM-256: the C-539 and C-540 happenings (--mid-qr prints which each seed met).
 const MID_QR_IDS: Array[String] = ["village_feud_judgement", "forest_moulting_serpent", "road_forged_manual_page", "waterfall_bottleneck_insight", "village_junior_pointers", "road_nesting_bird_herb", "qingshi_appraiser_test", "road_fallen_senior", "misty_forest_lost_pilgrim", "road_toll_collector_boar", "azure_cliff_rope_mender", "azure_junior_stance_drill", "azure_ledge_hawk_egg", "azure_pilgrim_tea_hut", "market_apprentice_bellows", "market_sealed_pill_bottle", "marsh_fever_doctor_call", "marsh_sunk_cache", "ridge_ruin_hidden_cellar", "ridge_ruin_inscribed_lintel"]
 ## SIM-266: the eight C-542 craft happenings (--craft prints which each seed met and how many it resolved with the craft choice).
@@ -98,6 +100,7 @@ func _run() -> void:
 	args_trace_encounters = args.has("--trace-encounters")
 	args_trace_explore = args.has("--trace-explore")
 	args_trace_card = args.has("--trace-card")
+	args_trace_hints = args.has("--trace-hints")
 	args_late_year = args.has("--late-year")
 	for a2 in args:
 		if a2.begins_with("--only-seed="):
@@ -475,6 +478,20 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 				return
 			var rel_c: int = int(clock.total_days) - int(log["day0"])
 			card_rows.append([rel_c, gs.current_region, Array(FirstHour.visible_lines(gs, gs.player, int(clock.total_days)))])
+		var hint_month := [-1]  # SIM-443
+		var on_hints := func(_n: int) -> void:
+			if not args_trace_hints or s > 3 or gs.player == null or int(log["day0"]) < 0:
+				return
+			var rel_h: int = int(clock.total_days) - int(log["day0"])
+			var mo: int = rel_h / 30
+			if mo == int(hint_month[0]):
+				return
+			hint_month[0] = mo
+			print("  hints seed %d day %d (month %d) %s: %s" % [s, rel_h, mo + 1, gs.current_region, " | ".join(FirstHour.visible_lines(gs, gs.player, int(clock.total_days)))])
+			if mo >= 7:  # months 8-12: the whole ranked list, to see what is ready but not shown
+				var all_h := Guidance.hints(gs.player, gs.data, gs.hint_density(), 8, gs.npcs, gs.world_flags, gs.current_region, int(clock.total_days), gs.npc_favor, true, gs.world_events)
+				print("    all hints: %s" % " | ".join(all_h))
+		clock.days_advanced.connect(on_hints)
 		clock.days_advanced.connect(on_card)
 		clock.days_advanced.connect(on_trace)
 		clock.days_advanced.connect(on_trace_qi)
@@ -487,6 +504,7 @@ func _policy(seeds: int, days: int, curious: bool) -> void:
 			print("  fresh-explore days seed %d (place: new/dry): %s" % [s, str(FirstHour.fresh_explore_log)])
 		clock.days_advanced.disconnect(on_days)
 		clock.days_advanced.disconnect(on_breakdown)
+		clock.days_advanced.disconnect(on_hints)
 		clock.days_advanced.disconnect(on_card)
 		clock.days_advanced.disconnect(on_trace)
 		clock.days_advanced.disconnect(on_trace_qi)
