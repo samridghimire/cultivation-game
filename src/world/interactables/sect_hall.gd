@@ -50,6 +50,8 @@ func get_options() -> Array[Dictionary]:
 		if not Sects.contest_def(player, GameState.data).is_empty():
 			var contest_reason := Sects.check_contest(player, GameState.data, GameClock.total_days)
 			options.append({"label": "Enter the %s" % Sects.contest_name(player, GameState.data), "action": GameState.offer_sect_contest, "disabled": contest_reason != "", "reason": contest_reason})
+		if Sects.check_watch_ring(player, GameState.data, GameClock.total_days) == "":  # SIM-438
+			options.append({"label": "Watch the outer disciples spar (1 day)", "action": GameState.watch_ring, "keep_open": true})
 		var trial := trial_option()
 		if not trial.is_empty():
 			options.append(trial)

@@ -1483,6 +1483,35 @@ static func watch_next_foe(c: CharacterData, data: GameData, run: Dictionary, to
 	return id
 
 
+## SIM-438: "" when the player may watch the round-1 foe spar now (the 14 days before the contest, a styled foe not yet
+## watched, once a year), else the reason.
+static func check_watch_ring(c: CharacterData, data: GameData, total_days: int) -> String:
+	if c.sect.is_empty() or needs_report(c):
+		return "Report to the hall first."
+	var until := days_until_contest(c, data, total_days)
+	if until < 0 or until > 14:
+		return "The disciples only spar openly before the contest."
+	var year := Calendar.year_of(total_days + until)
+	if c.ring_watched_year == year:
+		return "You have watched them spar this year."
+	var foe := contest_opponent(c, data, 0, total_days)
+	if foe.is_empty() or String(foe.get("style", "")) == "":
+		return "There is nothing to learn from them."
+	if c.watched_foes.has(String(foe.get("id", ""))):
+		return "You already know how they fight."
+	return ""
+
+
+## SIM-438: watch the round-1 foe spar; it joins watched_foes. Returns the foe dict ({} when refused).
+static func watch_ring(c: CharacterData, data: GameData, total_days: int) -> Dictionary:
+	if check_watch_ring(c, data, total_days) != "":
+		return {}
+	var foe := contest_opponent(c, data, 0, total_days)
+	c.watched_foes.append(String(foe["id"]))
+	c.ring_watched_year = Calendar.year_of(total_days + days_until_contest(c, data, total_days))
+	return foe
+
+
 ## SECT-063: round `index` of `c`'s contest as a named fellow disciple: `trial_opponent` plus a seeded personal "name"
 ## (same sect, year and round give the same person; no reserved or NPC name, none repeated within the year), the enemy's
 ## display name as "title" (the combat "style" is kept) and "proper_name". A beast entrant keeps its data name. {} when there is no such round.

@@ -163,6 +163,7 @@ var mission_losses: Dictionary = {}
 var commissions: Array = []
 var life_stats: Dictionary = {}  # LifeStats key -> count
 var wins_by_foe: Dictionary = {}  # GUIDE-240: enemy id -> fights won against it (saved)
+var ring_watched_year: int = -1  # SIM-438: the year you last watched the outer disciples spar before the contest (saved)
 var watched_foes: Array[String] = []  # SIM-430: enemy ids whose contest bouts you watched from the stands (saved)
 var fought_foes: Dictionary = {}  # SIM-409: enemy id -> true after a draw or escape (saved)
 var losses_by_foe: Dictionary = {}  # SIM-404: enemy id -> fights lost against it (saved)
@@ -360,6 +361,7 @@ func to_dict() -> Dictionary:
 		"losses_by_foe": losses_by_foe.duplicate(),
 		"fought_foes": fought_foes.duplicate(),
 		"watched_foes": watched_foes.duplicate(),
+		"ring_watched_year": ring_watched_year,
 		"year_start_stats": year_start_stats.duplicate(),
 		"year_start_year": year_start_year,
 		"last_meditated_day": last_meditated_day,
@@ -577,6 +579,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.wins_by_foe = _int_values(d.get("wins_by_foe", {}))
 	c.losses_by_foe = _int_values(d.get("losses_by_foe", {}))
 	c.fought_foes = d.get("fought_foes", {}).duplicate()
+	c.ring_watched_year = int(d.get("ring_watched_year", -1))
 	c.watched_foes.clear()
 	for w: Variant in d.get("watched_foes", []):
 		c.watched_foes.append(String(w))

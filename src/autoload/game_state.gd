@@ -4322,6 +4322,21 @@ func join_outing() -> void:
 
 ## SECT-058: attend the sect's year-end gathering at the home hall (sects.json `year_end`): contribution, favor with
 ## every sect-mate friend present, one day.
+## SIM-438: watch the outer disciples spar before the contest (1 day): the round-1 foe's style becomes known.
+func watch_ring() -> void:
+	EventBus.topic = "sect"
+	if not _can_act():
+		return
+	var reason := Sects.check_watch_ring(player, data, GameClock.total_days)
+	if reason != "":
+		EventBus.post(reason, "warning")
+		return
+	var foe := Sects.watch_ring(player, data, GameClock.total_days)
+	var line := "You watch %s spar: %s." % [Sects.contest_foe_short(foe), Combat.style_clause(player, data, foe)]
+	EventBus.post(line.substr(0, 120), "progress")
+	_pass_time(1, "Watching the ring", 1)
+
+
 func attend_year_end() -> void:
 	EventBus.topic = "sect"
 	if not _can_act():
