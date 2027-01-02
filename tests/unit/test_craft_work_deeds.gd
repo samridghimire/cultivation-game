@@ -71,7 +71,11 @@ func test_al_bs_deeds_shape() -> void:
 			if r == 0:
 				assert_true(stones >= 8 and stones <= 12, id + " pay")  # SIM-433: al_* r0 pay 8-9
 			elif r == 1:
-				assert_true(stones == 18 or (pair[0] == "alchemist" and stones == 13), id)  # SIM-433
+				# C-613: a job that asks for an item adds its price + ~30% to the base 18.
+				var bonus: int = 0
+				if dd["requires"].has("items"):
+					bonus = {"al_rat_bane": 20, "bs_carrying_frames": 42}[id]
+				assert_eq(stones, (13 if pair[0] == "alchemist" else 18) + bonus, id)  # SIM-433 base
 			else:
 				assert_true(stones == 25 or (pair[0] == "alchemist" and stones == 19), id)  # SIM-433
 			assert_true(String(dd["result"]).length() <= 140, id + " result length")

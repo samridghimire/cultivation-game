@@ -188,3 +188,25 @@ func test_craft_job_caption() -> void:
 	assert_eq(Deeds.craft_job_caption({"ready": false, "days_left": 3}), "in 3 days")
 	assert_eq(Deeds.craft_job_caption({"ready": false, "days_left": 1}), "in 1 day")
 	assert_eq(Deeds.craft_job_caption({"ready": false, "needs": "Bring 1 Salve (have 0)."}), "Bring 1 Salve (have 0).")
+
+
+## C-613: every job that asks for items asks for something its own craft makes at or below the job's rank.
+func test_required_items_are_made_by_the_jobs_craft() -> void:
+	var gd := _gd()
+	var n: int = 0
+	for deed_id: String in gd.deeds:
+		var req: Dictionary = (gd.deeds[deed_id] as Dictionary).get("requires", {})
+		if not req.has("items") or not req.has("profession"):
+			continue
+		var prof: Dictionary = req["profession"]
+		for item_id: String in (req["items"] as Dictionary):
+			var ok: bool = false
+			for rid: String in gd.recipes:
+				var rec: Dictionary = gd.recipes[rid]
+				if String(rec.get("profession", "")) == String(prof["id"]) \
+						and int(rec.get("min_rank", 0)) <= int(prof.get("min_rank", 0)) \
+						and String((rec["output"] as Dictionary).get("item", "")) == item_id:
+					ok = true
+			assert_true(ok, "%s needs %s which its craft cannot make at that rank" % [deed_id, item_id])
+			n += 1
+	assert_true(n >= 5, "five crafts ask for their own work")

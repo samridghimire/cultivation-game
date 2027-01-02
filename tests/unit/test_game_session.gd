@@ -5750,6 +5750,7 @@ func test_craft_job_for_named_giver_raises_favor() -> void:
 	var gs := _game_state()
 	c.professions["alchemist"] = {"rank": 1, "xp": 0.0}
 	var before := int(gs.npc_favor.get("farmer_tian", 0))
+	c.add_item("qi_gathering_pill", 1)  # C-613: the job asks for one
 	gs.perform_deed("al_rat_bane")
 	assert_eq(int(gs.npc_favor.get("farmer_tian", 0)), before + Deeds.CRAFT_FAVOR)
 	assert_eq(Deeds.craft_giver_npc(gs.data, gs.data.deeds["al_rat_bane"]), "farmer_tian")
