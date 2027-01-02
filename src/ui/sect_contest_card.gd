@@ -19,6 +19,7 @@ var _subtitle: Label
 var _arena: ContestArena
 var _rows: VBoxContainer  ## GFX-254: one row per round
 var _row_text: PackedStringArray = PackedStringArray()
+var _foe_caption: Label  ## WU-888: the foe's name row under the stage art (never over the fighters)
 var _ladder: Label
 var _odds: Label
 var _note: Label
@@ -61,6 +62,9 @@ func _init() -> void:
 	var arena_row := CenterContainer.new()
 	arena_row.add_child(_arena)
 	box.add_child(arena_row)
+	_foe_caption = _wrapped(box, 16, Color(0.95, 0.9, 0.8))
+	_foe_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_foe_caption.visible = false
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 2)
 	box.add_child(_rows)
@@ -85,6 +89,17 @@ func _init() -> void:
 	row.add_child(_enter_button)
 	_back_button = UIStyle.button("Not yet", _on_back)
 	row.add_child(_back_button)
+
+
+## WU-888: the foe's name goes in its own row under the art; the arena draws no plate over the fighters.
+func _set_foe_caption(text: String) -> void:
+	_foe_caption.text = text
+	_arena.foe_name = text  # stored for tests; drawn only when plate_in_art
+	_foe_caption.visible = text != ""
+
+
+func foe_caption() -> Label:
+	return _foe_caption
 
 
 func _wrapped(box: Control, size: int, color: Color = Color.WHITE) -> Label:
@@ -155,7 +170,7 @@ func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.A
 	var foe := Sects.contest_opponent(c, data, 0, today)
 	if rival_round(c, data, rival, 0):  # a one-round contest
 		foe = Karma.npc_enemy(rival, data, c)
-	_arena.set_foe_name(rival.name if rival_round(c, data, rival, 0) else (Sects.contest_foe_label(foe) if not foe.is_empty() else ""))
+	_set_foe_caption(rival.name if rival_round(c, data, rival, 0) else (Sects.contest_foe_label(foe) if not foe.is_empty() else ""))
 	var chance := Combat.win_chance(c, data, foe)  # once, on open
 	_odds.text = "First bout vs %s. %s" % [Sects.contest_foe_short(foe) if not foe.is_empty() else "a rival", TrialCard.odds_line(chance)]
 	_odds.add_theme_color_override("font_color", TrialCard.odds_color(chance))
@@ -192,7 +207,7 @@ func open_result(sect_name: String, info: Dictionary, color: Color = UIStyle.ACC
 	else:
 		_arena.color = color
 	_arena.set_foe(rival_person)
-	_arena.set_foe_name(String(info.get("foe_label", info.get("foe", ""))))
+	_set_foe_caption(String(info.get("foe_label", info.get("foe", ""))))
 	_arena.mode = "won" if bool(info.get("won", false)) else "lost"
 	_odds.text = ""
 	_odds.remove_theme_color_override("font_color")
@@ -229,19 +244,29 @@ func _show_between(info: Dictionary) -> void:
 	_fill_pips(int(info.get("round", 0)), int(info.get("rounds", 0)))
 
 
-## WU-874: 'It fights like a brute: Guard counters it.' once the next foe's style is seen, else "".
+## WU-874/WU-888: the next foe's style line in three states: watched from the stands, styled but unseen, plain ("").
 func _style_note() -> String:
 	var style := String(_foe.get("style", ""))
 	if style == "" or GameState.player == null:
 		return ""
-	var enemy_id := String(_foe.get("id", _foe.get("name", "")))
-	if not Combat.style_seen(GameState.player, GameState.data, enemy_id):
+	return style_line(GameState.player, GameState.data, _foe)
+
+
+## WU-888: 'From the stands: Taishi Hanyan fights like a brute: Guard counters it.' for a watched foe,
+## 'Taishi Hanyan fights like ...' for one you fought or the Eye reads, 'You have not seen Taishi Hanyan fight.' for an
+## unseen styled foe, "" for a plain foe. Pure.
+static func style_line(c: CharacterData, data: GameData, foe: Dictionary) -> String:
+	var style := String(foe.get("style", ""))
+	if style == "":
 		return ""
-	var counter := Combat.tactic_counter(style, GameState.data)
-	var line := "It fights like %s" % Combat.style_phrase(style)
-	if counter != "":
-		line += ": %s counters it" % String(GameState.data.combat_tactics.get(counter, {}).get("name", counter))
-	return line + "."
+	var who := Sects.contest_foe_short(foe)
+	var enemy_id := String(foe.get("id", foe.get("name", "")))
+	if not Combat.style_seen(c, data, enemy_id):
+		return "You have not seen %s fight." % who
+	var clause := Combat.style_clause(c, data, foe)
+	if c.watched_foes.has(enemy_id) and not (c.wins_by_foe.has(enemy_id) or c.losses_by_foe.has(enemy_id) or c.fought_foes.has(enemy_id)):
+		return "From the stands: %s %s." % [who, clause]
+	return "%s %s." % [who, clause.trim_prefix("the Eye reads it: ")]
 
 
 ## WU-882: "won" / "next" / "ahead" per round after `won` rounds of `rounds` are won. Pure.
@@ -419,7 +444,7 @@ func open_champion(sect_name: String, total: Dictionary, news: bool, color: Colo
 	else:
 		_arena.color = color
 	_arena.set_foe(null)
-	_arena.set_foe_name("")
+	_set_foe_caption("")
 	_arena.mode = "champion"
 	_odds.text = ""
 	_odds.remove_theme_color_override("font_color")
@@ -562,6 +587,7 @@ class ContestArena extends SectCard.SectVignette:
 	var foe_look: Dictionary = {}  ## empty = a disciple in the sect's darker colour
 	var rival_name := ""
 	var foe_seed := "foe"  ## WU-717: picks the foe's pooled pack sheet (the rival's id)
+	var plate_in_art := false  ## WU-888: the name is a row under the art now
 	var foe_name := ""  ## WU-718: the plate under the foe, "Gao Ming, Azure Sword Style" ("" = no plate)
 
 	func _init() -> void:
@@ -645,7 +671,8 @@ class ContestArena extends SectCard.SectVignette:
 				draw_figure(self, foe, px + 200, 84, 4.0, "left", false, foe_prefix)
 				draw_rect(Rect2(px + 126, 56, 22, 4), sword)
 				draw_rect(Rect2(px + 152, 56, 22, 4), sword)
-		_draw_plate(float(px + (214 if mode == "won" else 200)))
+		if plate_in_art:
+			_draw_plate(float(px + (214 if mode == "won" else 200)))
 
 
 	## GFX-256: you alone at the platform's centre, sword raised, both banners flying, spectators' arms up, petals falling.

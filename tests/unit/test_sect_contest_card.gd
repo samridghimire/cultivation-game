@@ -288,6 +288,10 @@ func test_between_bouts_card_has_row_and_buttons() -> void:
 	assert_true(gs.contest_in_progress())
 	assert_eq(int(gs.contest_run["index"]), 1, "one bout fought")
 	assert_true(card.tactic_row() != null, "the next foe's tactic row")
+	# WU-888: the foe's name is its own row under the art, clear of the stage.
+	var cap: Label = card.foe_caption()
+	assert_true(cap.visible and cap.text != "", "the foe caption shows")
+	assert_false(cap.get_global_rect().intersects(card.arena().get_global_rect()), "caption clear of the stage art")
 	assert_eq(card.enter_button().text, "Next bout")
 	assert_eq(card.back_button().text, "Bow out")
 	var before: String = gs.player.combat_tactic
@@ -380,3 +384,16 @@ func test_pulse_skipped_with_reduce_motion() -> void:
 		assert_eq(card.pip_pulsed(), not on, "pulse runs only without reduce_motion")
 		card.free()
 	Settings.set_value("reduce_motion", old)
+
+
+func test_style_line_three_states() -> void:  # WU-888
+	var data := GameData.new()
+	var c := CharacterData.new()
+	var foe := {"id": "wu888_foe", "name": "Taishi Hanyan", "title": "Taishi Hanyan", "proper_name": true, "style": "brute"}
+	assert_eq(SectContestCard.style_line(c, data, foe), "You have not seen Taishi Hanyan fight.")
+	c.watched_foes.append("wu888_foe")
+	var watched := SectContestCard.style_line(c, data, foe)
+	assert_true(watched.begins_with("From the stands: Taishi Hanyan fights like a brute"), watched)
+	c.fought_foes["wu888_foe"] = true
+	assert_false(SectContestCard.style_line(c, data, foe).begins_with("From the stands"))
+	assert_eq(SectContestCard.style_line(c, data, {"id": "x", "name": "Boxer"}), "", "a plain foe has no line")
