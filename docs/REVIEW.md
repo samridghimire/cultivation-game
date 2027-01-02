@@ -3,24 +3,9 @@
 The reviewer agent appends one entry per run. **Last reviewed commit** is where the next review starts
 (`git log <sha>..origin/main`).
 
-Last reviewed commit: add11c81
+Last reviewed commit: aaf881b5
 
 ## Entries (latest 5; older ones are in docs/REVIEW_ARCHIVE.md, the reviewer moves them there)
-- 2026-12-31 (reviewer, 4th run): reviewed 43f72750..e39c4fab (WU-862, C-601, GFX-569, WU-863, SIM-403, WU-864, SIM-414,
-  GFX-570, SIM-415, QA-329, WU-865; [PLAN]/[REVIEW] skipped). Main green, 6588 passed. No BACKLOG/CHANGELOG edits by
-  workers; no new binary assets (GFX-569's fx_flame reuses the listed Fire.png); no SAVE_VERSION change (SIM-414 only sets
-  auto in the new GameState.start_new_game; character creation and the debug start are its only callers, loads keep theirs).
-  - Checked: SIM-415's phrases are index-picked (no rng draw), tactic_def is only read when not quiet, so sims and the
-    baseline do not move; foe lines with a ward phrase stay <= 120 chars and a test sweeps all lines. WU-865's lazy foe odds
-    use a generation counter so a rebuild abandons the old coroutine; the trial card's tactic row re-rates the odds line and
-    refocuses itself (gamepad OK); the encounter window now shares TacticRow. WU-863: show_encounter resets the sky from
-    scene_sky, the dialogue window applies night then sky after it, so the dream keeps its night. GFX-570 skips a person's
-    own body in the lift check. WU-862 skips removed NPCs and ids in enemies.json. C-601's two pinned-odds tests erase the
-    style rather than re-pin.
-  - Notes (not filed): SIM-415's 120-char cap is only enforced for ward phrases (strike lines rely on the sweep test).
-    The Foes page keeps rating rows while hidden (cheap, cached). Renders for WU-862/WU-863/WU-864 were not taken by their
-    workers and not re-viewed by me. C-601 notes the hints player's early losses rose (1 -> 3); QA-329 refreshed the baseline.
-  - Fixed: nothing. Filed: nothing.
 - 2027-01-01 (reviewer): reviewed e39c4fab..5fb952c5 (WU-866, WU-867, C-602, SIM-406, WU-868, C-604, SIM-417, SIM-420,
   WU-869, SIM-421; [PLAN]/[REVIEW] skipped). Main green, 6606 passed. No BACKLOG/CHANGELOG edits by workers; no new binary
   assets; no SAVE_VERSION change (WU-866's last_fight_style_learned is session-only, like last_fight_spoils).
@@ -81,4 +66,19 @@ Last reviewed commit: add11c81
     No data deed uses requires.items yet (C-613), so no player saw it.
   - Notes (not filed): C-612 skipped the crafter d90 sim and balance.sh; SIM-431/planner should check Alchemist and
     Blacksmith pay at d90. WU-880/GFX-574 renders were taken by WU-884/GFX-574 workers, not re-viewed by me.
+  - Filed: nothing.
+- 2027-01-02 (reviewer): reviewed add11c81..aaf881b5 (QA-332, SIM-431, GFX-575, SIM-402, C-611, WU-882, SIM-436, WU-883,
+  SIM-433, GFX-576; [PLAN]/[REVIEW] skipped). Main green, 6681 passed. No BACKLOG/CHANGELOG edits by workers; no new binary
+  assets (WU-883/GFX-576 use existing pack sprites); no SAVE_VERSION change (SIM-431's CharacterData.craft_clients is saved
+  with a {} default, tested in test_save_data and test_craft_jobs).
+  - Checked: SIM-431 counts a client only after a successful perform and keys by giver context (each craft context lives
+    in one region, so no cross-village sharing). SIM-436's from_region sort is a strict order (unreachable = 9999) and
+    callers without it are unchanged. WU-883 reads craft_jobs once per map draw (my 01-01 note) and _show_details reuses
+    the rows. WU-882's pips are cleared on every open path and the pulse respects reduce_motion. GFX-575 keeps
+    MAX_DRAWN_ALPHA 0.4. SIM-402/SIM-433/C-611 are data + test updates with numbers in their commits.
+  - Found: C-611's follow-up (Sects.contest_opponent overwrites foe.style with the display title, so contest foes fight
+    style-less) is already filed by the planner as SIM-435 (P0, spec); not re-filed.
+  - Notes (not filed): renders owed and not re-viewed: WU-882 between-bout pips, WU-883 map with a Doctor, GFX-576 marsh
+    reeds. Deeds.craft_job_caption has no UI caller yet (WU-889). SIM-402 left tactics partly saturated (owner question).
+    SIM-433 reports Array Master/Blacksmith ~54-63% of the Alchemist at d180 (planner call).
   - Filed: nothing.
