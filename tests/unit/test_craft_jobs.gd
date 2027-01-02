@@ -261,3 +261,44 @@ func test_regular_call_posts_once_through_game_state() -> void:
 			n += 1
 	assert_eq(n, 1)
 	_end()
+
+
+## C-614: the Doctor prepares remedies as well as making house calls.
+func test_doctor_recipes_exist_and_use_real_ingredients() -> void:
+	var gd := _gd()
+	var ranks: Array = []
+	for rid: String in gd.recipes:
+		var rec: Dictionary = gd.recipes[rid]
+		if String(rec.get("profession", "")) != "doctor":
+			continue
+		ranks.append(int(rec.get("min_rank", 0)))
+		for ing: String in (rec["ingredients"] as Dictionary):
+			assert_true(gd.items.has(ing), "%s ingredient %s" % [rid, ing])
+		assert_true(gd.items.has(String((rec["output"] as Dictionary)["item"])), rid)
+	ranks.sort()
+	assert_eq(ranks, [0, 1, 2])
+
+
+func test_doctor_rank0_recipe_made_from_qingshi_forage() -> void:
+	var gd := _gd()
+	var rec: Dictionary = gd.recipes["fever_poultice"]
+	assert_true(bool(rec.get("starter", false)))
+	var forage: Array = []
+	var q: Dictionary = gd.regions["qingshi_village"]
+	for e: Dictionary in (q["forage"] as Dictionary).get("items", []):
+		forage.append(String(e["item"]))
+	for ing: String in (rec["ingredients"] as Dictionary):
+		assert_true(forage.has(ing), "%s is foraged in Qingshi" % ing)
+
+
+func test_doctor_sees_rank0_recipe_at_workshop() -> void:
+	var c := _start(["doctor"])
+	assert_true(Alchemy.known_recipes(c, _gd(), "doctor").has("fever_poultice"))
+	_end()
+
+
+func test_rank1_doctor_job_needs_a_poultice() -> void:
+	var gd := _gd()
+	var deed: Dictionary = gd.deeds["hc_forest_hunter"]
+	assert_eq(int((deed["requires"]["items"] as Dictionary)["fever_poultice"]), 1)
+	assert_eq(int(deed["effects"]["items"]["spirit_stone"]), 21)

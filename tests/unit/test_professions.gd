@@ -121,10 +121,11 @@ func test_rank_up_line_points_to_scroll() -> void:
 	assert_true(line.contains("is now within your skill; find its recipe scroll."), line)
 
 
-func test_rank_up_line_doctor_empty() -> void:
+func test_rank_up_line_doctor_names_remedy() -> void:
 	var c := new_character()
 	_set_rank(c, "doctor", 2)
-	assert_eq(Professions.rank_up_line(c, data(), "doctor"), "")
+	# C-614: the Doctor has remedies now, so the line names the rank-2 one
+	assert_eq(Professions.rank_up_line(c, data(), "doctor"), "You can now refine Lung-Clearing Decoction.")
 
 
 func test_next_unknown_recipe_skips_known_and_too_high() -> void:

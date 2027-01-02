@@ -3314,15 +3314,33 @@ func test_odd_jobs_hint_names_a_house_call() -> void:
 	assert_true(ctx != "")
 	d.deeds["t_call"] = {"id": "t_call", "name": "Set a farmer's arm", "context": ctx, "days": 2,
 		"requires": {"profession": {"id": "doctor"}}, "effects": {"items": {"spirit_stone": 8}}}
+	var saved := _strip_doctor_recipes()
 	var c := _crafter()
 	c.inventory = {"spirit_stone": 10}
 	assert_false(Guidance._odd_jobs_hint(c, d, "qingshi_village", {}, 10).begins_with("House call"))
 	c.professions["doctor"] = {"rank": 0, "xp": 0.0}
 	assert_eq(Guidance._odd_jobs_hint(c, d, "qingshi_village", {}, 10), "House call: Set a farmer's arm (2 days, 8 stones)")
 	d.deeds.erase("t_call")
+	_restore_recipes(saved)
+
+
+## C-614: the Doctor has remedies now; these tests cover the "craft with no recipe" branch, so take them out for a moment.
+func _strip_doctor_recipes() -> Dictionary:
+	var saved := {}
+	for rid: String in data().recipes.keys():
+		if String(data().recipes[rid].get("profession", "")) == "doctor":
+			saved[rid] = data().recipes[rid]
+			data().recipes.erase(rid)
+	return saved
+
+
+func _restore_recipes(saved: Dictionary) -> void:
+	for rid: String in saved:
+		data().recipes[rid] = saved[rid]
 
 
 func test_odd_jobs_hint_for_a_doctor_without_recipes() -> void:
+	var saved := _strip_doctor_recipes()
 	var c := _crafter()
 	c.professions["doctor"] = {"rank": 0, "xp": 0.0}
 	c.inventory = {"spirit_stone": 10}
@@ -3332,10 +3350,12 @@ func test_odd_jobs_hint_for_a_doctor_without_recipes() -> void:
 	assert_true(Guidance._odd_jobs_hint(c, data(), "qingshi_village").contains("%d a month" % income))
 	c.inventory = {"spirit_stone": 500}
 	assert_eq(Guidance._odd_jobs_hint(c, data(), "qingshi_village"), "", "well-off doctor hears nothing")
+	_restore_recipes(saved)
 
 
 ## GUIDE-050: holding the herbs (but no stones) is not "short of stones".
 func test_odd_jobs_hint_names_a_doctors_best_job() -> void:
+	var saved := _strip_doctor_recipes()
 	var c := _crafter()
 	c.professions["doctor"] = {"rank": 0, "xp": 0.0}
 	c.inventory = {"spirit_stone": 0}
@@ -3352,6 +3372,7 @@ func test_odd_jobs_hint_names_a_doctors_best_job() -> void:
 	assert_true(hint.contains(" a day."))
 	c.inventory = {"spirit_stone": target + 100}
 	assert_eq(Guidance._odd_jobs_hint(c, data(), "qingshi_village", flags, today), "", "enough stones: no job line")
+	_restore_recipes(saved)
 
 
 func test_odd_jobs_hint_counts_only_the_shortfall() -> void:
