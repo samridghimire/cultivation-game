@@ -37,9 +37,11 @@ const MARK_COLORS := {
 	"letter": Color("f0b27a"),
 	"rival": Color("d9694f"),
 	"bounty": UIStyle.DANGER_COLORS["Risky"],
+	"craft": Color("5fc9b0"),
 }
 
 var _canvas: Control
+var _craft_rows: Array = []  ## WU-883: Deeds.craft_jobs, read once per map draw
 var _name: Label
 var _info: Label
 var details_scroll: ScrollContainer  ## WU-731
@@ -565,7 +567,7 @@ static func realm_when(def: Dictionary, total_days: int) -> String:
 ## What `c` has or what is going on in `region_id`: [{kind, text}] with kind
 ## a MARK_COLORS key. `people` are the NPCs, `events` the active world events,
 ## `flags` the world flags (an unexplored discovery hint needs them).
-static func region_marks(c: CharacterData, data: GameData, people: Dictionary, events: Array, total_days: int, region_id: String, current_region: String = "", flags: Dictionary = {}) -> Array[Dictionary]:
+static func region_marks(c: CharacterData, data: GameData, people: Dictionary, events: Array, total_days: int, region_id: String, current_region: String = "", flags: Dictionary = {}, craft_rows: Array = []) -> Array[Dictionary]:
 	var marks: Array[Dictionary] = []
 	if is_unexplored(c, region_id, current_region):
 		return marks
@@ -602,7 +604,26 @@ static func region_marks(c: CharacterData, data: GameData, people: Dictionary, e
 	for req in Letters.requests_in_region(c, data, people, region_id, total_days):
 		marks.append({"kind": "letter", "text": "Letter: %s asked for %d %s (%s left)" % [req["name"], req["count"], Items.item_plural(data, String(req["item_id"]), int(req["count"])), Text.count_of(int(req["days_left"]), "day")]})
 	marks.append_array(bounty_marks(c, data, total_days, region_id))
+	var craft := craft_mark(data, craft_rows, region_id)
+	if not craft.is_empty():
+		marks.append(craft)
 	return marks
+
+
+## WU-883: the 'Craft work: 2 ready (Doctor)' mark of a region from `Deeds.craft_jobs` rows (computed once per map build); {} when none are ready there.
+static func craft_mark(data: GameData, rows: Array, region_id: String) -> Dictionary:
+	var n := 0
+	var profs := PackedStringArray()
+	for row: Dictionary in rows:
+		if bool(row["ready"]) and String(row["region_id"]) == region_id:
+			n += 1
+			var prof: ProfessionDef = data.professions.get(String(row["profession"]))
+			var pname := prof.name if prof != null else String(row["profession"])
+			if not profs.has(pname):
+				profs.append(pname)
+	if n == 0:
+		return {}
+	return {"kind": "craft", "text": "Craft work: %d ready (%s)" % [n, ", ".join(profs)]}
 
 
 ## Bounty marks (WU-147): your hunt in its region, else up to 2 hunts you could take here.
@@ -1113,6 +1134,7 @@ func _draw_map() -> void:
 	var data := GameState.data
 	if data == null:
 		return
+	_craft_rows = Deeds.craft_jobs(GameState.player, data, GameState.world_flags, GameClock.total_days)
 	_draw_land(data)
 	var font := ThemeDB.fallback_font
 	var texts := {}
@@ -1169,7 +1191,7 @@ func _draw_map() -> void:
 				_canvas.draw_texture_rect(HudIcons.map_mark("leaf"), Rect2(x, y, GLYPH_SIZE, GLYPH_SIZE), false)
 				x += GLYPH_SIZE + 2.0
 		var kinds: Array = []
-		for mark in region_marks(GameState.player, data, GameState.npcs, GameState.world_events, GameClock.total_days, region_id, GameState.current_region, GameState.world_flags):
+		for mark in region_marks(GameState.player, data, GameState.npcs, GameState.world_events, GameClock.total_days, region_id, GameState.current_region, GameState.world_flags, _craft_rows):
 			if not kinds.has(mark["kind"]):
 				kinds.append(mark["kind"])
 		var shown := mini(kinds.size(), MAX_MARK_ICONS)  # GFX-461: small pack icons, at most 5, then "+N"
@@ -1286,7 +1308,7 @@ func _show_details() -> void:
 		foes_text = foes_bbcode(Exploration.outlook(GameState.player, data, tags, GameState.world_flags, Calendar.season_of(GameClock.total_days), _selected, GameClock.total_days, GameState.folk_ok_callable(_selected))["foes"])
 	_foes.text = foes_text
 	_foes.visible = foes_text != ""
-	var marks := region_marks(GameState.player, data, GameState.npcs, GameState.world_events, GameClock.total_days, _selected, GameState.current_region, GameState.world_flags)
+	var marks := region_marks(GameState.player, data, GameState.npcs, GameState.world_events, GameClock.total_days, _selected, GameState.current_region, GameState.world_flags, _craft_rows)
 	_marks.visible = not marks.is_empty()
 	_marks.clear()
 	for i in marks.size():  # GFX-461: each row starts with its kind's icon (the coloured bullet when none)

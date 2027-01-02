@@ -751,3 +751,25 @@ func test_tip_panel_follows_focus() -> void:
 	screen.close()
 	screen.free()
 	gs.end_session()
+
+
+func test_craft_mark_lists_ready_work_per_region() -> void:
+	var c := new_character()
+	c.professions["doctor"] = {"rank": 0, "xp": 0}
+	var rows := Deeds.craft_jobs(c, data(), {}, 0)
+	assert_true(rows.size() > 0)
+	var region_id := String(rows[0]["region_id"])
+	var mark := WorldMapScreen.craft_mark(data(), rows, region_id)
+	assert_eq(String(mark["kind"]), "craft")
+	assert_true(String(mark["text"]).begins_with("Craft work: "), String(mark["text"]))
+	assert_true(String(mark["text"]).contains("(Doctor)"), String(mark["text"]))
+	assert_true(WorldMapScreen.craft_mark(data(), rows, "no_such_region").is_empty())
+	var marks := WorldMapScreen.region_marks(c, data(), {}, [], 0, region_id, region_id, {}, rows)
+	assert_true(marks.any(func(m: Dictionary) -> bool: return m["kind"] == "craft"))
+
+
+func test_no_craft_means_no_craft_mark() -> void:
+	var c := new_character()
+	var rows := Deeds.craft_jobs(c, data(), {}, 0)
+	for region_id: String in data().regions:
+		assert_true(WorldMapScreen.craft_mark(data(), rows, region_id).is_empty(), region_id)

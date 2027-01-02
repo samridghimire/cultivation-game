@@ -466,6 +466,7 @@
 		"journal_season": {"path": "res://assets/third_party/ninja_adventure/Items/Other/Clover.png", "pack": "ninja_adventure"},
 		"mark_kind_letter": {"path": "res://assets/third_party/ninja_adventure/Items/Other/Letter.png", "pack": "ninja_adventure"},
 		"mark_kind_family": {"path": "res://assets/third_party/ninja_adventure/Items/Potion/Heart.png", "pack": "ninja_adventure"},
+		"mark_kind_craft": {"path": "res://assets/third_party/ninja_adventure/Items/Potion/Medipack.png", "pack": "ninja_adventure"},
 		"mark_kind_anchor": {"path": "res://assets/third_party/ninja_adventure/Items/Resource/GemYellow.png", "pack": "ninja_adventure"},
 		"icon_pill": {"path": "res://assets/third_party/ninja_adventure/Items/Potion/LifePot.png", "pack": "ninja_adventure"},
 		"icon_herb": {"path": "res://assets/third_party/ninja_adventure/Items/Resource/Plant.png", "pack": "ninja_adventure"},

@@ -77,6 +77,7 @@ const MARKS := {
 	"kind_discovery": {"colors": {"a": Color("f2f0a0"), "b": Color("ffffe0"), "c": Color("c0a83a")}, "rows": ["............", ".....oo.....", ".....oao....", "....oabao...", "ooooobbaoooo", "oaabbbaaaaao", ".ooabaaaaoo.", "...oaaaaco..", "..oaacocaco.", "..oaco.oaco.", "...oo...oo..", "............"]},
 	"kind_letter": {"colors": {"a": Color("f0b27a"), "b": Color("fcdcb8"), "c": Color("a8683a")}, "rows": ["............", "............", "..oooooooo..", ".obbbbbbbbo.", ".oabbaabbao.", ".oaaaaaaaao.", ".oaoaaaaoao.", ".oaaoaaoaao.", ".oaaaooaaco.", ".oooooooooo.", "............", "............"]},
 	"kind_rival": {"colors": {"a": Color("d9694f"), "b": Color("f8b8a8"), "c": Color("8a2a1a")}, "rows": ["............", "oo........oo", "oao......oao", ".oao....oao.", "..oao..oao..", "...oaooao...", "....oaao....", "....oaao....", "...oaooao...", "..oao..oao..", ".oao....oao.", "oo........oo"]},
+	"kind_craft": {"colors": {"a": Color("5fc9b0"), "b": Color("e8f7f2"), "c": Color("2f6f60")}, "rows": ["............", "....oooo....", "....oaao....", ".....oo.....", "....oaao....", "...oabbao...", "..oabbbbao..", "..oabbbbao..", "..oaabbaao..", "...oaaaao...", "....oooo....", "............"]},
 	"kind_bounty": {"colors": {"a": Color("e8e0d0"), "b": Color("ffffff"), "c": Color("8a8a88")}, "rows": ["............", "...oooooo...", "..oabbbbao..", "..oabaabao..", "..oaoaaoao..", "..oaaaaaao..", "...oaooao...", "....oaao....", "..oooaaooo..", ".oc.oooo.co.", "..oo....oo..", "............"]},
 }
 
