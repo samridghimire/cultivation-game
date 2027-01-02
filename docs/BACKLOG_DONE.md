@@ -6,6 +6,16 @@ the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md
 ## Finished 2026-10-07 to 2027-01-01 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| SIM-420 | systems | A guaranteed first-long trip falls back to the road pool without road_regions/weather gates; the flag survives an unable arrival. Trace + 10/10 re-run owed -> QA-331. |
+| SIM-417 | systems | drop_goal_echoes matches a region's short name ('Qingshi Village' goal vs 'Qingshi' hint); HUD, Next steps and the sheet drop echoes. Planner render 07:10 (shot 05): no echo. |
+| C-604 | content | 41 styled foes' descriptions gain a physical tell (no style words); board_* rumours' min_stage pinned to their bounties'; test_enemy_text.gd. |
+| WU-868 | world-ui | Techniques window: one-line row captions, Now/Next level bonuses and 'Lv N of M' in the detail. Planner render 01:10: shot 27 reads; caption wording -> WU-869. |
+| SIM-406 | systems | crafter_start sim Doctor takes house calls; festering cut 8->10, fevered child 10->12 stones: Doctor d90 46 vs Alchemist 63. Calls never repeat in the sim -> SIM-418. |
+| C-602 | content | Five Doctor house calls (hc_*, rank 0/0/0/1/2) on the headman, woodcutter Bai and Porters' Foreman Hu; test_doctor_house_calls. Other crafts -> C-606, C-607. |
+| WU-867 | world-ui | Shop detail: 64px icon beside the name, 'You have N   Sells back for N'. Planner render 01:10: shot 16 reads; 'you have' twice -> WU-869. |
+| WU-866 | world-ui | Fight report: 'It fights like a brute: Guard counters it.' with Use Guard / Use Auto after the first real fight with a styled foe. Planner render 01:10: shot 14 shows it. |
+| WU-865 | world-ui | Trial card gets the shared TacticRow (odds re-rate); the Foes page rates odds three rows a frame. Contest skipped -> WU-871. |
+| QA-329 | qa | Baseline refreshed after SIM-409/SIM-399/SIM-414; road encounters 0/10 is the explore-only default policy (no code change); curious first-long 6/10 -> SIM-420. |
 | SIM-415 | systems | Press/Guard strike and ward phrases every third round, countered_line per style; text only. 120-char cap for strike lines -> SIM-421. |
 | GFX-570 | world-ui | Overlapping person plates: the later lifts up to 12 px, else hides; only nearest/exit/goal plates pinned. Market plates -> GFX-571. |
 | SIM-414 | systems | GameState.start_new_game sets combat_tactic auto; saves keep theirs; sims stay steady. Walkthrough harness still Steady -> QA-328 (3). |

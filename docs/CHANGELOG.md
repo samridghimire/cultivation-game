@@ -2,6 +2,15 @@
 
 One line per merged change, newest first: `YYYY-MM-DD [task-id] summary`.
 
+- 2027-01-01 [SIM-402] Fight tactics retuned: Press is a smaller gamble (attack x1.1) and Guard a lighter shell (defense x1.6); Guard now counters swift foes.
+- 2027-01-01 [GFX-575] You can see the mist in Misty Forest and the marsh.
+- 2027-01-01 [SIM-431] A giver you have done two craft jobs for becomes a regular client and pays 20% more from the third.
+- 2027-01-01 [QA-332] Balance baseline refreshed after the craft-work round.
+- 2027-01-01 [WU-884] The crafting card's great-success line is no longer cut off; a sect chore with nothing to deliver reads 'Duty'.
+- 2027-01-01 [C-612] Alchemists and Blacksmiths get odd jobs from the headman, villagers, the woodcutter, the porters and the sect steward.
+- 2027-01-01 [GFX-574] Reeds grow round the marsh ponds.
+- 2027-01-01 [SIM-428] Craft jobs can ask you to bring something you made (engine only for now).
+- 2027-01-01 [SIM-430] After winning a contest bout you have watched your next opponent fight, so you know their style.
 - 2027-01-01 [SIM-425] Measured: picking the best tactic before each contest bout won more rounds than one fixed tactic (small sample).
 - 2027-01-01 [WU-880] The Journal's Today page lists your craft work: ready jobs first, then the ones still waiting.
 - 2027-01-01 [GFX-573] The craft-job bubble is bigger, with a clear craft icon and a teal rim.

@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2027-01-01 13:10
+- 11 landed since 07:10 (GFX-571, C-607, SIM-424, SIM-422, WU-873, QA-328, SIM-418, WU-875, GFX-572, WU-876, C-605).
+  Reviewer last at 0ce423d9, fixed an autosave mid contest; nothing else filed. Live claims: SIM-419, WU-874.
+- Walkthrough rendered on 03958812 (10, 13, 14, 22, 24, 26, 27). New from it: WU-877 (mission board + crafting round 3,
+  docs/specs/WU-877.md), WU-878 (fight report recap). New chains: SIM-426 craft_jobs -> WU-880 (Journal) / WU-883 (map);
+  SIM-427 contest stakes + WU-874 -> WU-882 (pips); C-610 styles the outer-contest foes before SIM-425; C-609 rank-3 jobs;
+  GFX-573 renders the craft marker; QA-335 fuzz speed.
+- Looked at real audio: the Ninja Adventure audio is not in our copy, itch.io is blocked by the proxy and the GitHub
+  sample repo has only 4 tracks with no licence file, so no sound task yet (audio stays procedural).
+- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2027-01-01 07:10
 - 10 landed since 01:10 (C-604, SIM-417, SIM-420, WU-869, SIM-421, C-606, SIM-416, WU-870, WU-871, WU-872). Reviewer last at
   5fb952c5, nothing filed. Live claims: SIM-418 (finished `[SIM-418]` commit on claude/SIM-418-doctor-keeps-earning-rebased,

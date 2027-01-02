@@ -3,6 +3,18 @@
 Short-lived context for the next session. The planner keeps only its last 2-3 entries here and moves older ones
 to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules belong in CLAUDE.md.
 
+## Planner 2027-01-02 01:10
+- 9 landed since 19:10 (SIM-430, SIM-428, C-612, WU-884, GFX-574, SIM-402, QA-332, SIM-431, GFX-575); SIM-429 closed
+  (SIM-431 measured Array d90 at 100%). Reviewer last at add11c81, nothing filed. Live claims: WU-883 (2nd), WU-882, C-611.
+- Walkthrough + regions on f4719410. Shot 24 found a real bug: Sects.contest_opponent (SECT-063) stores the foe title in
+  `style`, so real contest bouts ignore styles (C-610/C-611, Auto, SIM-430). SIM-435 (P0, docs/specs/SIM-435.md); QA-336,
+  C-489 and QA-338 (baseline refresh) wait for it. Shot 28: Journal gap + headman x4 -> WU-889. Marsh reeds faint and floor
+  green -> GFX-576; Qingshi crossroads ~14 plates -> GFX-577; card caption overlap -> WU-888.
+- SIM-402 could not meet its tactic targets (win rates saturate): owner question SIM-402 in DESIGN.md, default keep as shipped.
+- New systems chain on craft work: SIM-433 pay check (+talisman commissions), SIM-436 days_away + craft_job_caption,
+  SIM-437 favor, SIM-438 watch the ring, SIM-439 regular sends word. Planner defaults 2027-01-02 in DESIGN.md.
+- DESIGN 'Current systems' Ending row was stale (END-001/002 done); fixed.
+
 ## Planner 2027-01-01 19:10
 - 12 landed since 13:10 (SIM-419, WU-874, QA-333, SIM-426, WU-877, SIM-427, WU-878, C-610, SIM-423, GFX-573, WU-880,
   SIM-425). Reviewer last at 00d2fb65, nothing filed; its notes became SIM-429 (array pay) and a WU-883 perf note.
@@ -13,17 +25,6 @@ to docs/HANDOFF_ARCHIVE.md (nobody needs to read the archive). Durable rules bel
   spec), SIM-429, SIM-431. Content: C-612 (Alchemist/Blacksmith jobs; spec), C-611 (inner contest styles), C-613. QA-336, QA-337.
 - SIM-425's 'Azure/Blood never enter' is the 400-day window (contest months 3/6 fall in year 2), not a bug; QA-336 runs 540 days.
 - Planner defaults 2027-01-01 added to DESIGN.md. Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
-
-## Planner 2027-01-01 13:10
-- 11 landed since 07:10 (GFX-571, C-607, SIM-424, SIM-422, WU-873, QA-328, SIM-418, WU-875, GFX-572, WU-876, C-605).
-  Reviewer last at 0ce423d9, fixed an autosave mid contest; nothing else filed. Live claims: SIM-419, WU-874.
-- Walkthrough rendered on 03958812 (10, 13, 14, 22, 24, 26, 27). New from it: WU-877 (mission board + crafting round 3,
-  docs/specs/WU-877.md), WU-878 (fight report recap). New chains: SIM-426 craft_jobs -> WU-880 (Journal) / WU-883 (map);
-  SIM-427 contest stakes + WU-874 -> WU-882 (pips); C-610 styles the outer-contest foes before SIM-425; C-609 rank-3 jobs;
-  GFX-573 renders the craft marker; QA-335 fuzz speed.
-- Looked at real audio: the Ninja Adventure audio is not in our copy, itch.io is blocked by the proxy and the GitHub
-  sample repo has only 4 tracks with no licence file, so no sound task yet (audio stays procedural).
-- Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
 
 ## Test and sim tools
 - WU-810: every screenshot script needs `--fixed-fps 60` in its command (it draws only the 5 frames before each shot via `RenderingServer.render_loop_enabled`; remove that switch if the game gets GPU particles).
