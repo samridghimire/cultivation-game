@@ -600,9 +600,13 @@ func _build_today(lines: PackedStringArray, tasks: Array = [], reward_line: Stri
 
 ## WU-828: the gap that pushes a card wholly below the fold when it would be cut by it: `tops`/`bottoms` are the cards' y
 ## ranges in the list, `view_h` the visible height. 0 when no card straddles the fold (or the straddler is the first card).
+const FOLD_GAP_MAX := 48.0
 static func fold_gap(tops: Array, bottoms: Array, view_h: float) -> float:
 	for i in range(1, tops.size()):
 		if float(tops[i]) < view_h and float(bottoms[i]) > view_h:
+			# WU-889: a big gap is an empty page worse than a cut card (the scroll reaches it): leave it
+			if view_h - float(tops[i]) + 4.0 > FOLD_GAP_MAX:
+				return 0.0
 			return view_h - float(tops[i]) + 4.0
 	return 0.0
 
@@ -754,30 +758,60 @@ func _block(inner: VBoxContainer, block_name: String, title: String, lines: Pack
 		blk.add_child(_more_label(lines.size() - BLOCK_CAP))
 
 
-## WU-880: the Today rows for `Deeds.craft_jobs` output: ready ones first, then up to 3 waiting ones, at most BLOCK_CAP
-## rows. [{text, ready, prof}] plus a trailing {more: N} when rows were cut.
+## WU-880/WU-889: the Today rows for `Deeds.craft_jobs` output, grouped by giver: ready ones first. Per giver one header row
+## {header, prof, ready_n} ('Headman Zhou, Qingshi · 3 ready', ' · regular' for a regular client), then one indented job row
+## {text, ready, prof} each. At most CRAFT_GIVERS givers and CRAFT_JOBS_PER_GIVER jobs each, then a trailing {more: N}.
+const CRAFT_GIVERS := 3
+const CRAFT_JOBS_PER_GIVER := 4
 static func craft_rows(jobs: Array) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var waiting := 0
-	var cut := 0
+	var order: Array[String] = []
+	var groups: Dictionary = {}
 	for j: Dictionary in jobs:
-		var ready := bool(j["ready"])
-		if ready and out.size() < BLOCK_CAP:
-			out.append({"text": "%s, %s: %s (ready)" % [j["giver"], j["region"], j["name"]], "ready": true, "prof": String(j["profession"])})
-		elif not ready and waiting < 3 and out.size() < BLOCK_CAP:
-			waiting += 1
-			var d := int(j["days_left"])
-			# SIM-428: a job that waits on items (or another reason), not on its cooldown, says why instead of "in 0 days"
-			var why := String(j.get("needs", "")) if d <= 0 else ""
-			if d <= 0 and why == "":
-				why = String(j.get("reason", ""))
-			var tail := " - " + why if why != "" else " (in %d %s)" % [d, "day" if d == 1 else "days"]
-			out.append({"text": "%s, %s: %s%s" % [j["giver"], j["region"], j["name"], tail], "ready": false, "prof": String(j["profession"])})
-		else:
-			cut += 1
+		var key := "%s|%s" % [j["giver"], j["region"]]
+		if not groups.has(key):
+			groups[key] = []
+			order.append(key)
+		(groups[key] as Array).append(j)
+	var out: Array[Dictionary] = []
+	var cut := 0
+	for gi in order.size():
+		var list: Array = groups[order[gi]]
+		if gi >= CRAFT_GIVERS:
+			cut += list.size()
+			continue
+		var first: Dictionary = list[0]
+		var ready_n := 0
+		var regular := false
+		for j: Dictionary in list:
+			if bool(j["ready"]):
+				ready_n += 1
+			regular = regular or bool(j.get("regular", false))
+		var head := "%s, %s" % [first["giver"], first["region"]]
+		if ready_n > 0:
+			head += " · %d ready" % ready_n
+		if regular:
+			head += " · regular"
+		out.append({"header": head, "prof": String(first["profession"]), "ready_n": ready_n})
+		for ji in list.size():
+			if ji >= CRAFT_JOBS_PER_GIVER:
+				cut += 1
+				continue
+			out.append(_craft_job_row(list[ji]))
 	if cut > 0:
 		out.append({"more": cut})
 	return out
+
+
+static func _craft_job_row(j: Dictionary) -> Dictionary:
+	if bool(j["ready"]):
+		return {"text": "%s (ready)" % j["name"], "ready": true, "prof": String(j["profession"])}
+	var d := int(j["days_left"])
+	# SIM-428: a job that waits on items (or another reason), not on its cooldown, says why instead of "in 0 days"
+	var why := String(j.get("needs", "")) if d <= 0 else ""
+	if d <= 0 and why == "":
+		why = String(j.get("reason", ""))
+	var tail := " - " + why if why != "" else " (in %d %s)" % [d, "day" if d == 1 else "days"]
+	return {"text": "%s%s" % [j["name"], tail], "ready": false, "prof": String(j["profession"])}
 
 
 ## WU-880: the 'Craft work' block: labels only, no focus.
@@ -791,13 +825,17 @@ func _craft_block(inner: VBoxContainer, rows: Array[Dictionary]) -> void:
 		if r.has("more"):
 			inner.add_child(_more_label(int(r["more"])))
 			continue
-		var row := _today_row(String(r["text"]), ItemIcon.for_profession(GameState.data, String(r["prof"])), "craft_row")
+		if r.has("header"):
+			var hrow := _today_row(String(r["header"]), ItemIcon.for_profession(GameState.data, String(r["prof"])), "craft_giver")
+			hrow.set_meta("craft_ready_n", int(r["ready_n"]))
+			inner.add_child(hrow)
+			continue
+		var row := _today_row(String(r["text"]), null, "craft_row")
 		row.set_meta("craft_ready", bool(r["ready"]))
-		if not bool(r["ready"]):
-			for c in row.get_children():
-				if c is RichTextLabel:
-					(c as RichTextLabel).add_theme_color_override("default_color", DIM)
-		inner.add_child(row)
+		for c in row.get_children():
+			if c is RichTextLabel and not bool(r["ready"]):
+				(c as RichTextLabel).add_theme_color_override("default_color", DIM)
+		inner.add_child(row)  # the empty 24 px icon slot indents it under its giver's header
 
 
 func _more_label(n: int) -> Label:
