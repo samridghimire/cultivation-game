@@ -49,6 +49,27 @@ func test_log_shrinks_to_content() -> void:
 	settings.set_value("animate_fights", old)
 
 
+## WU-892: a 3-line report card is shorter than a 12-line one, and both fit 1280x800.
+func test_card_height_follows_lines() -> void:
+	var settings: Node = (Engine.get_main_loop() as SceneTree).root.get_node("Settings")
+	var old: Variant = settings.get_value("animate_fights")
+	settings.set_value("animate_fights", false)
+	var heights: Array[float] = []
+	for n in [3, 12]:
+		var r := CombatReport.new()
+		(Engine.get_main_loop() as SceneTree).root.add_child(r)
+		var lines := PackedStringArray()
+		for i in n:
+			lines.append("Round %d: you strike the boar." % (i + 1))
+		r.show_fight("Boar", true, lines, "", PackedStringArray(), [], 0, 0, false)
+		r.show_every_blow()
+		heights.append(r._log.custom_minimum_size.y)
+		assert_true(r._log.custom_minimum_size.y <= CombatReport.log_room(800.0) + 1.0, "%d lines fit 1280x800" % n)
+		r.queue_free()
+	assert_true(heights[0] < heights[1], "3-line card is shorter: %s vs %s" % [heights[0], heights[1]])
+	settings.set_value("animate_fights", old)
+
+
 ## WU-848: while a fight plays, the log starts at four rows and grows with each revealed line.
 func test_log_grows_with_lines_while_playing() -> void:
 	var settings: Node = (Engine.get_main_loop() as SceneTree).root.get_node("Settings")

@@ -80,6 +80,8 @@ func _freeze_first_strike() -> void:
 				int(report.get("_enemy_bar").get_meta("max")), bool(report.get("_friendly")), str((report.get("_rated") as Label).text), "wild_boar", []]
 		report.call("show_every_blow")
 		report.get("_log").call("clear")
+		report.call("_grow_log", 0)  # WU-892: show_every_blow sized the log for the whole fight; a mid-fight card fits its lines
+		(report.get("_counter_box") as Control).visible = false
 		report.set("_shown", 0)
 		report.set("playing", true)
 		report.get("_stage").call("reset_pose")
