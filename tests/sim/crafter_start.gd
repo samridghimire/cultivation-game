@@ -33,6 +33,9 @@ var _follow_nudge := true  ## QA-108
 var _follow_buy := true  ## QA-117
 var _buy_any := false  ## QA-130 (--buy-any)
 var _ledger_mode := false  ## QA-130
+var _first_job_mode := false  ## SIM-445 (--first-job)
+var _first_job_day := -1  ## SIM-445: day (1 = first) of the first house call done this life, -1 = none
+var _life_start := 0  ## SIM-445: clock day this life began
 var _ledger := {}  ## QA-130: "kind:item@region" -> stones (negative = spent) for this life
 var _follow_walk := false  ## QA-111 (--walk)
 var _trips := 0  ## QA-111: walks to a neighbouring region this life
@@ -76,6 +79,7 @@ func _run() -> void:
 	_follow_jobs = not args.has("--no-jobs")
 	_follow_walk = args.has("--walk")
 	_ledger_mode = args.has("--ledger")
+	_first_job_mode = args.has("--first-job")
 	_buy_any = args.has("--buy-any")
 	_buy_travel = args.has("--buy-travel")
 	for a in args:
@@ -95,6 +99,7 @@ func _run() -> void:
 	print("  seed  d30  d90 d180  crafted  comm(got/del)  rank  renown  gather% craft% meditate%  stuck-wk (faded)  curious(d30/d90/d180)  realm d90 | d180 | d365 (curious)  cult-hint-steps")
 	var cols := {"d30": [], "d90": [], "r120": [], "d180": [], "crafted": [], "got": [], "delivered": [], "rank": [], "renown": [], "gather": [], "craft": [], "meditate": [], "stuck": [], "faded": [], "c30": [], "c90": [], "c180": [], "d365": [], "hint": [], "post": [], "stuck_post": [], "rank_gap": [], "trips": [], "buy_trips": []}
 	var ledger_rows: Array = []
+	var first_jobs: Array = []
 	for s in range(1, seeds + 1):
 		var base: Dictionary = FirstHour.play(_gs, _clock, s, maxi(6, days / 30), true)
 		var cur: Array = base["stones"]
@@ -102,6 +107,9 @@ func _run() -> void:
 		var total := float(maxi(1, r["gather_days"] + r["craft_days"] + r["meditate_days"]))
 		var cur_realms: Array = base["realms"]
 		var realm_cols := "%s | %s | %s (%s | %s | %s)" % [r["realm90"], r["realm180"], r["realm365"], _at(cur_realms, 2), _at(cur_realms, 5), _at(cur_realms, 11)]
+		if _first_job_mode:
+			print("    SIM-445 seed %d first finished craft job: day %d" % [s, r["first_job"]])
+			first_jobs.append(r["first_job"])
 		if _ledger_mode:
 			_print_ledger(s, r)
 			ledger_rows.append(r["ledger"])
@@ -136,6 +144,8 @@ func _run() -> void:
 	if _buy_travel:
 		print("  QA-124: buy trips to a far market per seed: median %d, max %d" % [_median(cols["buy_trips"]), cols["buy_trips"].max()])
 	print("  QA-117: buy hint %s; seeds that never crafted: %d of %d" % ["followed" if _follow_buy else "ignored", never, seeds])
+	if _first_job_mode:
+		print("  SIM-445: %s first craft job, median day %d (-1 = never), worst %d" % [_prof, _median(first_jobs), first_jobs.max()])
 	if _ledger_mode:
 		_print_ledger_medians(ledger_rows)
 	var met_ids: Array = _met.keys()
@@ -166,6 +176,8 @@ func _crafter(seed_value: int, days: int) -> Dictionary:
 	Alchemy.grant_rank_recipes(c, _gs.data)
 	var start: int = _clock.total_days
 	var start_stones := c.item_count("spirit_stone")
+	_life_start = _clock.total_days
+	_first_job_day = -1
 	_trips = 0
 	_buy_trips = 0
 	if _gs.current_region != REGION:
@@ -215,6 +227,7 @@ func _crafter(seed_value: int, days: int) -> Dictionary:
 	out["trips"] = _trips
 	out["buy_trips"] = _buy_trips
 	out["ledger"] = _ledger.duplicate()
+	out["first_job"] = _first_job_day
 	out["held"] = _held_goods(c)
 	if _orders_mode:
 		_track_orders(c, seed_value, start)
@@ -448,6 +461,8 @@ func _take_house_call(c: CharacterData) -> bool:
 	var had := c.item_count("spirit_stone")
 	_gs.perform_deed(best)
 	_note("deed", best, c.item_count("spirit_stone") - had)
+	if _first_job_day < 0:
+		_first_job_day = _clock.total_days - _life_start + 1
 	return true
 
 
