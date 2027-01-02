@@ -5416,7 +5416,8 @@ func fight_enemy(enemy: Dictionary, start_hp: int = -1, prefix: String = "") -> 
 			player.fought_foes[String(enemy.get("id", enemy.get("name", "")))] = true  # SIM-409
 		if String(enemy.get("style", "")) != "" and not style_known_before and not bool(enemy.get("friendly", false)) \
 				and Combat.style_known(player, String(enemy.get("id", enemy.get("name", "")))):
-			last_fight_style_learned = String(enemy["style"])  # WU-866: the fight window offers the counter
+			if data.combat_styles.has(String(enemy["style"])):  # SIM-435
+				last_fight_style_learned = String(enemy["style"])  # WU-866: the fight window offers the counter
 		if result["victory"] and not bool(enemy.get("friendly", false)) and String(enemy.get("realm", "")) != "":
 			world_flags[Guidance.beat_realm_flag(String(enemy["realm"]))] = true
 	EventBus.combat_finished.emit(enemy.get("name", "enemy"), result["victory"], result["log"])

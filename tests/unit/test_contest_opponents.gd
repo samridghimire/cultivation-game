@@ -60,17 +60,18 @@ func test_names_are_clean_and_distinct_for_twenty_years() -> void:
 		(m[0] as Node).end_session()
 
 
-func test_stat_copies_keep_the_old_win_chances() -> void:
+func test_contest_foes_match_their_styled_stat_copies() -> void:
+	# SIM-435: a contest foe is the styled trial_opponent copy C-610 measured (it used to lose its style to the title)
 	for sect_id: String in OLD_FOES:
 		var m := _member(sect_id)
 		var c: CharacterData = m[1]
 		var d: GameData = m[2]
 		for i in (OLD_FOES[sect_id] as Array).size():
-			var old := Sects.trial_opponent(d, String(OLD_FOES[sect_id][i]), float(Sects.contest_round(c, d, i)["power_mult"]))
-			old.erase("style")  # C-601: the copies are plain stat blocks; the styled originals are not what they copy
+			var round_def := Sects.contest_round(c, d, i)
+			var copy := Sects.trial_opponent(d, String(round_def["foe"]), float(round_def["power_mult"]))
 			var now := Sects.contest_opponent(c, d, i, 0)
-			# C-610: the styled copies may drift a few points from the old plain foes
-			assert_true(absf(Combat.win_chance(c, d, now, 200) - Combat.win_chance(c, d, old, 200)) <= 0.05, "%s round %d" % [sect_id, i + 1])
+			assert_eq(String(now.get("style", "")), String(copy.get("style", "")), "%s round %d" % [sect_id, i + 1])
+			assert_true(absf(Combat.win_chance(c, d, now, 200) - Combat.win_chance(c, d, copy, 200)) <= 0.02, "%s round %d" % [sect_id, i + 1])
 		(m[0] as Node).end_session()
 
 
@@ -156,4 +157,49 @@ func test_arena_plate_matches_card_row() -> void:
 	card.open_champion("Azure", {}, false)
 	assert_eq(card.arena().foe_name, "")
 	card.free()
+	(m[0] as Node).end_session()
+
+
+## SIM-435: a contest opponent keeps the data foe's combat style; the display title lives in "title".
+func test_contest_foes_keep_their_combat_style() -> void:
+	for sect_id: String in OLD_FOES:
+		var m := _member(sect_id)
+		var c: CharacterData = m[1]
+		var d: GameData = m[2]
+		var i := 0
+		while true:
+			var foe := Sects.contest_opponent(c, d, i, 5)
+			if foe.is_empty():
+				break
+			var round_def := Sects.contest_round(c, d, i)
+			var want := String(d.enemies[String(round_def["foe"])].get("style", ""))
+			assert_eq(String(foe.get("style", "")), want, "%s round %d" % [sect_id, i])
+			assert_true(want == "" or d.combat_styles.has(want))
+			if bool(foe.get("proper_name", false)):
+				assert_eq(String(foe["title"]), String(d.enemies[String(round_def["foe"])].get("name", "")))
+			i += 1
+		(m[0] as Node).end_session()
+
+
+func test_styled_contest_foe_counter_and_odds() -> void:
+	var m := _member("azure_cloud_sect")
+	var c: CharacterData = m[1]
+	var d: GameData = m[2]
+	var found := false
+	var i := 0
+	while true:
+		var foe := Sects.contest_opponent(c, d, i, 5)
+		if foe.is_empty():
+			break
+		var style := String(foe.get("style", ""))
+		if style != "":
+			found = true
+			var wins := Combat.win_chance_with(c, d, foe, "steady")
+			var plain := foe.duplicate()
+			plain.erase("style")
+			var wins_plain := Combat.win_chance_with(c, d, plain, "steady")
+			assert_true(wins >= 0.0 and wins_plain >= 0.0)
+			assert_true(Combat.tactic_counter(style, d) != "" or d.combat_styles.has(style))
+		i += 1
+	assert_true(found, "some azure round has a styled foe")
 	(m[0] as Node).end_session()

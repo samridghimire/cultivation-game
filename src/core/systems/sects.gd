@@ -1485,7 +1485,7 @@ static func watch_next_foe(c: CharacterData, data: GameData, run: Dictionary, to
 
 ## SECT-063: round `index` of `c`'s contest as a named fellow disciple: `trial_opponent` plus a seeded personal "name"
 ## (same sect, year and round give the same person; no reserved or NPC name, none repeated within the year), the enemy's
-## display name as "style" and "proper_name". A beast entrant keeps its data name. {} when there is no such round.
+## display name as "title" (the combat "style" is kept) and "proper_name". A beast entrant keeps its data name. {} when there is no such round.
 static func contest_opponent(c: CharacterData, data: GameData, index: int, total_days: int) -> Dictionary:
 	var round_def := contest_round(c, data, index)
 	if round_def.is_empty():
@@ -1513,7 +1513,7 @@ static func contest_opponent(c: CharacterData, data: GameData, index: int, total
 			gender = Names.roll_gender(data, rng)
 			full = Names.roll_full_name(data, gender, rng)
 		taken.append(full)
-	foe["style"] = String(foe.get("name", "Disciple"))
+	foe["title"] = String(foe.get("name", "Disciple"))  # SIM-435: "style" stays the combat style
 	foe["name"] = full
 	foe["gender"] = gender
 	foe["proper_name"] = true
@@ -1522,7 +1522,7 @@ static func contest_opponent(c: CharacterData, data: GameData, index: int, total
 
 ## SECT-063: "Gao Ming, Azure Cloud Sword Disciple" (card rows, bout results).
 static func contest_foe_label(foe: Dictionary) -> String:
-	var style := String(foe.get("style", ""))
+	var style := String(foe.get("title", ""))
 	return String(foe.get("name", "")) + (", " + style if style != "" and bool(foe.get("proper_name", false)) else "")
 
 
