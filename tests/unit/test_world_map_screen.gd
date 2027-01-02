@@ -348,7 +348,7 @@ func test_details_list_what_merchants_sell() -> void:
 	assert_eq(screen._shops.text, "", "unexplored regions stay hidden")
 	gs.current_region = "fallen_star_market"
 	screen._select("fallen_star_market")
-	assert_true(screen._shops.text.contains("Heavenforge Smithy · weapons and armor"), screen._shops.text)
+	assert_true(screen._shops.text.contains("Heavenforge Smithy · Weapons and Armor"), screen._shops.text)
 	assert_true(screen._places.text.contains("more"), "places are capped: " + screen._places.text)
 	screen.close()
 	screen.free()

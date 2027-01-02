@@ -17,6 +17,7 @@ const NODE_HEIGHT := 22.0  # WU-778: one line, so the vignette above shows
 const MARGIN := Vector4(84, 26, 30, 56)
 const GLYPH_SIZE := 24.0
 const DANGER_NAMES: PackedStringArray = ["Safe", "Low", "Moderate", "High", "Deadly"]
+const FOCUS_ROUTE_COLOR := Color(0.85, 0.3, 0.1, 1.0)  ## WU-887
 const ROUTE_COLOR := Color(0.3, 0.2, 0.12, 0.85)
 const LOCKED_COLOR := Color(0.7, 0.14, 0.1, 0.9)
 ## GFX-108: paper and ink of the painted map.
@@ -183,7 +184,10 @@ static func shop_rows(data: GameData, region_id: String, today: int = 0, events:
 		if out.size() >= SHOP_CAP:
 			break
 		var goods := Guidance.merchant_goods_list(p)
-		var text := ", ".join(goods.slice(0, 2)) if not goods.is_empty() else "pills and sundries"
+		var shown := PackedStringArray()
+		for g: String in goods.slice(0, 2):
+			shown.append(title_words(g))
+		var text := ", ".join(shown) if not shown.is_empty() else "Pills and sundries"
 		if goods.size() > 2:
 			text += " +%d" % (goods.size() - 2)
 		var row := "%s · %s" % [p.get("display_name", "Merchant"), text]
@@ -193,6 +197,42 @@ static func shop_rows(data: GameData, region_id: String, today: int = 0, events:
 	if shops.size() > SHOP_CAP:
 		out.append("+%d more shops" % (shops.size() - SHOP_CAP))
 	return out
+
+
+## WU-887: "purple cloud mushroom" -> "Purple Cloud Mushroom" (small joining words stay lower case).
+static func title_words(text: String) -> String:
+	var out := PackedStringArray()
+	for w: String in text.split(" ", false):
+		out.append(w if w in ["and", "of", "the"] and not out.is_empty() else w.substr(0, 1).to_upper() + w.substr(1))
+	return " ".join(out)
+
+
+## WU-887: the road drawn brighter: the direct route from `from_id` to the focused region, as its
+## sorted id pair, or [] when there is none (you are there, or no road joins them).
+static func focused_route(data: GameData, from_id: String, selected: String) -> Array:
+	if from_id == selected:
+		return []
+	for route: Dictionary in data.regions.get(from_id, {}).get("routes", []):
+		if String(route.get("to", "")) == selected:
+			return [from_id, selected] if from_id < selected else [selected, from_id]
+	return []
+
+
+## WU-887: the one-line legend of a plate's icon row ("Here: shop, teacher, market day").
+static func icon_legend(data: GameData, region_id: String, day: int, kinds: Array) -> String:
+	var names := PackedStringArray()
+	for place: Dictionary in data.regions.get(region_id, {}).get("places", []):
+		var t := String(place.get("type", ""))
+		var word := {"merchant": "shop", "teacher": "teacher", "sect_hall": "sect hall"}.get(t, "") as String
+		if word != "" and not names.has(word):
+			names.append(word)
+	if not open_markets(data, region_id, day).is_empty():
+		names.append("market day")
+	for k: Variant in kinds:
+		var w := String(k).replace("_", " ")
+		if not names.has(w):
+			names.append(w)
+	return "Here: " + ", ".join(names) if not names.is_empty() else ""
 
 
 ## WU-528: names joined by commas, at most `cap` then "+N more".
@@ -1024,12 +1064,12 @@ func _draw_vignette(kind: String, p: Vector2, sc: float, faded: bool) -> void:
 
 
 ## GFX-192: a dashed road from a to b (4 px on, 3 px off, 2 px thick).
-func _draw_dashed(a: Vector2, b: Vector2, col: Color) -> void:
+func _draw_dashed(a: Vector2, b: Vector2, col: Color, width: float = 2.0) -> void:
 	var len := a.distance_to(b)
 	var dir := (b - a).normalized()
 	var t := 0.0
 	while t < len:
-		_canvas.draw_line(a + dir * t, a + dir * minf(t + 4.0, len), col, 2.0)
+		_canvas.draw_line(a + dir * t, a + dir * minf(t + 4.0, len), col, width)
 		t += 7.0
 
 
@@ -1037,6 +1077,7 @@ func _draw_dashed(a: Vector2, b: Vector2, col: Color) -> void:
 ## Open roads are brown dots; realm-gated ones are faint thin red dashes with a small padlock at the midpoint.
 func _draw_roads(data: GameData) -> void:
 	var drawn := {}
+	var focus := focused_route(data, GameState.current_region, _selected)
 	for region_id in _positions:
 		for route: Dictionary in data.regions[region_id].get("routes", []):
 			var to: String = route.get("to", "")
@@ -1048,6 +1089,8 @@ func _draw_roads(data: GameData) -> void:
 			if seg.size() == 2:
 				if _route_gated(data, region_id, to):
 					_draw_gated_road(seg[0], seg[1])
+				elif [region_id, to] == focus or [to, region_id] == focus:
+					_draw_dashed(seg[0], seg[1], FOCUS_ROUTE_COLOR, 4.0)  # WU-887
 				else:
 					_draw_dashed(seg[0], seg[1], ROUTE_COLOR)
 
@@ -1324,6 +1367,15 @@ func _show_details() -> void:
 		_marks.visible = true  # WU-645: one line each of what waits at home
 		_marks.append_text(("\n" if not marks.is_empty() else "") + "\n".join(Guidance.home_waiting(GameState.player, data, GameState.npcs, GameClock.total_days)))
 	_routes.text = "\n".join(route_lines(GameState.player, data, GameState.current_region, _selected))
+	if not unexplored:
+		var kinds: Array = []
+		for mark in marks:
+			if not kinds.has(mark["kind"]):
+				kinds.append(mark["kind"])
+		var legend := icon_legend(data, _selected, GameClock.total_days, kinds)
+		if legend != "":
+			_routes.text += "\n" + legend
+	_canvas.queue_redraw()  # WU-887: the focused road follows the selection
 
 
 func _focus_selected() -> void:

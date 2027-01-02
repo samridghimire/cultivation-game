@@ -257,3 +257,29 @@ func test_icon_rows_clear_vignettes() -> void:
 		var row := Rect2(span.x, rects[id].end.y + 3.0, span.y - span.x, WorldMapScreen.GLYPH_SIZE)
 		for box: Rect2 in others:
 			assert_false(box.intersects(row), "%s icon row hits a vignette" % id)
+
+
+## WU-887: the focused road is the direct one from here, and only that one.
+func test_focused_route_is_the_direct_road() -> void:
+	var d := data()
+	var from := "qingshi_village"
+	var to := String((d.regions[from]["routes"] as Array)[0]["to"])
+	var key := WorldMapScreen.focused_route(d, from, to)
+	assert_eq(key.size(), 2)
+	assert_true(key.has(from) and key.has(to))
+	assert_eq(WorldMapScreen.focused_route(d, from, from).size(), 0, "no road to yourself")
+
+
+## WU-887: item names in shop lines are capitalised, and the icon legend names what the row shows.
+func test_shop_rows_capitalised_and_legend() -> void:
+	assert_eq(WorldMapScreen.title_words("purple cloud mushroom"), "Purple Cloud Mushroom")
+	assert_eq(WorldMapScreen.title_words("weapons and armor"), "Weapons and Armor")
+	var d := data()
+	for id: String in d.regions:
+		for row in WorldMapScreen.shop_rows(d, id, 0, []):
+			var goods := String(row).get_slice(" · ", 1)
+			if goods != "" and not goods.begins_with("+"):
+				assert_eq(goods.substr(0, 1), goods.substr(0, 1).to_upper(), "%s: %s" % [id, row])
+	var legend := WorldMapScreen.icon_legend(d, "qingshi_village", 0, ["sect", "craft"])
+	assert_true(legend.begins_with("Here: "), legend)
+	assert_true(legend.contains("craft"))
