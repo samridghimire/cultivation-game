@@ -342,3 +342,41 @@ func test_a_saved_run_reopens_the_between_card() -> void:
 	assert_true(card.all_text().contains("The contest goes on"), card.all_text())
 	assert_true(card.tactic_row() != null)
 	_teardown(gs, hud)
+
+
+## WU-882: the round pips read won / next / ahead, with the stakes line under them.
+func test_pip_states_pure() -> void:
+	assert_eq(Array(SectContestCard.pip_states(1, 3)), ["won", "next", "ahead"])
+	assert_eq(Array(SectContestCard.pip_states(0, 2)), ["next", "ahead"])
+
+
+func test_between_card_shows_pips_and_stakes() -> void:
+	var out: Array = []
+	var r: Array = await _between_card(out)
+	var gs: Node = r[0]
+	var hud: CanvasLayer = r[1]
+	var card: SectContestCard = r[2]
+	var rounds: int = int(Sects.contest_def(gs.player, gs.data).get("rounds", 0))
+	gs.contest_run = {"index": 1, "won": 1, "kind": "outer", "beaten_by": ""}  # round 1 won, as after a bout
+	card.open_result("Azure Cloud Sect", {"round": 1, "rounds": rounds, "won": true, "more": true, "foe": "Boar", "prize": {},
+		"next_foe": "Boar", "next_chance": 0.5})
+	assert_true(card.is_between())
+	assert_eq(card.pip_count(), rounds, "one pip per round")
+	assert_true(rounds >= 2)
+	assert_eq(card.pip_state(0), "won")
+	assert_eq(card.pip_state(1), "next")
+	assert_eq(card.pip_state(rounds - 1), "next" if rounds == 2 else "ahead")
+	assert_true(card.stakes_text().begins_with("Round 2 of %d" % rounds), card.stakes_text())
+	gs.contest_run = {}
+	_teardown(gs, hud)
+
+
+func test_pulse_skipped_with_reduce_motion() -> void:
+	var old: Variant = Settings.get_value("reduce_motion")
+	for on in [true, false]:
+		Settings.set_value("reduce_motion", on)
+		var card := SectContestCard.new()
+		card.call("_fill_pips", 1, 3)
+		assert_eq(card.pip_pulsed(), not on, "pulse runs only without reduce_motion")
+		card.free()
+	Settings.set_value("reduce_motion", old)

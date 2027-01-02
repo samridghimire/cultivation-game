@@ -28,6 +28,10 @@ var _enter_button: Button
 var _back_button: Button
 var _between := false  ## WU-874: a won bout with another to come: Next bout / Bow out
 var _confirming := false  ## WU-874: the 'Bow out of the contest?' question is up
+var _pips: HBoxContainer  ## WU-882: the round ladder of the between-bout card
+var _stakes: Label
+var _pip_tween: Tween
+var _pip_pulsed := false  ## WU-882: the next pip's pulse ran (false under reduce_motion)
 var _next_label := ""  ## WU-874: the next foe's label for the odds line
 
 
@@ -61,6 +65,13 @@ func _init() -> void:
 	_rows.add_theme_constant_override("separation", 2)
 	box.add_child(_rows)
 	_ladder = _wrapped(box, 18)
+	_pips = HBoxContainer.new()
+	_pips.name = "Pips"
+	_pips.alignment = BoxContainer.ALIGNMENT_CENTER
+	_pips.add_theme_constant_override("separation", 10)
+	_pips.visible = false
+	box.add_child(_pips)
+	_stakes = _wrapped(box, 16, Color(0.8, 0.8, 0.7))
 	_odds = _wrapped(box, 18)
 	_tactic_slot = VBoxContainer.new()
 	_tactic_slot.name = "TacticSlot"
@@ -128,6 +139,7 @@ func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.A
 		return false
 	_between = false
 	_confirming = false
+	_clear_pips()
 	_tactic_slot.visible = true
 	var sect: SectDef = data.sects[c.sect["id"]]
 	_style(sect.name, color)
@@ -167,6 +179,7 @@ func open(c: CharacterData, data: GameData, today: int, color: Color = UIStyle.A
 func open_result(sect_name: String, info: Dictionary, color: Color = UIStyle.ACCENT) -> void:
 	_between = bool(info.get("won", false)) and bool(info.get("more", false))
 	_confirming = false
+	_clear_pips()
 	_style(sect_name, color)
 	_subtitle.text = result_subtitle(info)
 	_set_rows(PackedStringArray())
@@ -213,6 +226,7 @@ func _show_between(info: Dictionary) -> void:
 	_enter_button.text = "Next bout"
 	_enter_button.visible = true
 	_back_button.text = "Bow out"
+	_fill_pips(int(info.get("round", 0)), int(info.get("rounds", 0)))
 
 
 ## WU-874: 'It fights like a brute: Guard counters it.' once the next foe's style is seen, else "".
@@ -228,6 +242,102 @@ func _style_note() -> String:
 	if counter != "":
 		line += ": %s counters it" % String(GameState.data.combat_tactics.get(counter, {}).get("name", counter))
 	return line + "."
+
+
+## WU-882: "won" / "next" / "ahead" per round after `won` rounds of `rounds` are won. Pure.
+static func pip_states(won: int, rounds: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	for i in rounds:
+		out.append("won" if i < won else ("next" if i == won else "ahead"))
+	return out
+
+
+static func reduce_motion() -> bool:
+	return bool(Settings.get_value("reduce_motion"))
+
+
+func _clear_pips() -> void:
+	if _pip_tween != null:
+		_pip_tween.kill()
+		_pip_tween = null
+	_pip_pulsed = false
+	for child in _pips.get_children():
+		_pips.remove_child(child)
+		child.queue_free()
+	_pips.visible = false
+	_stakes.text = ""
+
+
+func pip_count() -> int:
+	return _pips.get_child_count() if _pips.visible else 0
+
+
+## "won" / "next" / "ahead" for pip `i` (tests read it).
+func pip_state(i: int) -> String:
+	return String(_pips.get_child(i).get_meta("state", ""))
+
+
+func pip_pulsed() -> bool:
+	return _pip_pulsed
+
+
+func stakes_text() -> String:
+	return _stakes.text
+
+
+func _fill_pips(won: int, rounds: int) -> void:
+	_clear_pips()
+	if rounds <= 0:
+		return
+	var states := pip_states(won, rounds)
+	var sect_color := _banner.color
+	for i in rounds:
+		var pip := PanelContainer.new()
+		pip.set_meta("state", states[i])
+		pip.custom_minimum_size = Vector2(44, 34)
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(6)
+		sb.set_border_width_all(2)
+		sb.set_content_margin_all(3)
+		match states[i]:
+			"won":
+				sb.bg_color = sect_color.darkened(0.25)
+				sb.border_color = sect_color
+			"next":
+				sb.bg_color = Color(0.12, 0.12, 0.16)
+				sb.border_color = UIStyle.ACCENT
+			_:
+				sb.bg_color = Color(0.1, 0.1, 0.12, 0.7)
+				sb.border_color = Color(0.3, 0.3, 0.34)
+		pip.add_theme_stylebox_override("panel", sb)
+		var inner := HBoxContainer.new()
+		inner.alignment = BoxContainer.ALIGNMENT_CENTER
+		inner.add_theme_constant_override("separation", 3)
+		pip.add_child(inner)
+		var text := "\u2713" if states[i] == "won" else str(i + 1)
+		var label := UIStyle.label(text, 18, Color.WHITE if states[i] != "ahead" else Color(0.5, 0.5, 0.55))
+		inner.add_child(label)
+		if i == rounds - 1:
+			var crown := TextureRect.new()
+			crown.texture = Sprites.texture("icon_trophy")
+			crown.custom_minimum_size = Vector2(16, 16)
+			crown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			crown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			crown.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			if states[i] == "ahead":
+				crown.modulate = Color(1, 1, 1, 0.5)
+			inner.add_child(crown)
+		_pips.add_child(pip)
+		if states[i] == "next" and not reduce_motion():
+			_pip_pulsed = true
+			if not is_inside_tree():
+				continue
+			_pip_tween = pip.create_tween()
+			_pip_tween.tween_property(pip, "modulate:a", 0.45, 0.35)
+			_pip_tween.tween_property(pip, "modulate:a", 1.0, 0.35)
+	_pips.visible = true
+	if GameState.player != null and GameState.contest_in_progress():
+		_stakes.text = Sects.stakes_line(Sects.contest_stakes(GameState.player, GameState.data, GameState.contest_run))
 
 
 func is_between() -> bool:
@@ -297,6 +407,7 @@ static func champion_text(total: Dictionary, news: bool) -> String:
 ## GFX-256: the champion moment. Opens only after a full win (the HUD queues it from the last bout).
 func open_champion(sect_name: String, total: Dictionary, news: bool, color: Color = UIStyle.ACCENT) -> void:
 	_between = false
+	_clear_pips()
 	_confirming = false
 	_tactic_slot.visible = true
 	_style(sect_name, color)
