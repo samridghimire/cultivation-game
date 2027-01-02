@@ -184,6 +184,30 @@ static func craft_job_caption(row: Dictionary) -> String:
 	return String(row.get("reason", "not ready"))
 
 
+## SIM-439: regular clients whose craft job came off cooldown in (day_before, today]: one row per job,
+## {deed_id, giver, region_id, region, text}. Skips jobs in `here_region` (the bubble already shows), jobs whose
+## `needs` are unmet, and anything not ready today. No rng.
+static func regular_calls_due(c: CharacterData, data: GameData, flags: Dictionary, day_before: int, today: int, here_region: String = "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for row: Dictionary in craft_jobs(c, data, flags, today):
+		if not bool(row["regular"]) or not bool(row["ready"]) or String(row["needs"]) != "":
+			continue
+		if String(row["region_id"]) == here_region:
+			continue
+		var deed: Dictionary = data.deeds.get(String(row["deed_id"]), {})
+		var id := String(row["deed_id"])
+		var cooldown := int(deed.get("cooldown_days", 0))
+		if cooldown <= 0 or bool(deed.get("once", false)) or not c.deed_days.has(id):
+			continue
+		var ready_day := int(c.deed_days[id]) + cooldown
+		if ready_day <= day_before or ready_day > today:
+			continue
+		out.append({"deed_id": id, "giver": String(row["giver"]), "region_id": String(row["region_id"]), "region": String(row["region"]),
+			"text": "%s in %s has work for a %s again: %s." % [String(row["giver"]), String(row["region"]),
+				(data.professions[String(row["profession"])] as ProfessionDef).name, String(row["name"])]})
+	return out
+
+
 ## SIM-426: how many of `craft_jobs` are ready to do in `region_id` (for the map).
 static func craft_jobs_ready_in(c: CharacterData, data: GameData, flags: Dictionary, today: int, region_id: String) -> int:
 	var n := 0

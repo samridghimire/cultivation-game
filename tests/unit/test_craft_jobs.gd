@@ -210,3 +210,54 @@ func test_required_items_are_made_by_the_jobs_craft() -> void:
 			assert_true(ok, "%s needs %s which its craft cannot make at that rank" % [deed_id, item_id])
 			n += 1
 	assert_true(n >= 5, "five crafts ask for their own work")
+
+
+
+## SIM-439: a regular client's ready-again word.
+func test_regular_calls_due() -> void:
+	var c := _start(["doctor"])
+	var gd := _gd()
+	var row := Deeds.craft_jobs(c, gd, {}, 0)[0]
+	var id := String(row["deed_id"])
+	var deed: Dictionary = gd.deeds[id]
+	var cd := int(deed.get("cooldown_days", 0))
+	assert_true(cd > 0)
+	c.deed_days[id] = 0
+	assert_eq(Deeds.regular_calls_due(c, gd, {}, 0, cd, "").size(), 0, "not a regular yet")
+	c.craft_clients[Deeds.craft_client_context(deed)] = Deeds.REGULAR_AFTER
+	var due := Deeds.regular_calls_due(c, gd, {}, cd - 1, cd, "")
+	var found := 0
+	for d: Dictionary in due:
+		if String(d["deed_id"]) == id:
+			found += 1
+			assert_true(String(d["text"]).contains(String(row["giver"])) and String(d["text"]).contains("has work for"))
+	assert_eq(found, 1)
+	for d: Dictionary in Deeds.regular_calls_due(c, gd, {}, cd, cd + 5, ""):
+		assert_true(String(d["deed_id"]) != id, "returned only on the crossing day")
+	for d: Dictionary in Deeds.regular_calls_due(c, gd, {}, cd - 1, cd, String(row["region_id"])):
+		assert_true(String(d["deed_id"]) != id, "not while standing there")
+	_end()
+
+
+func test_regular_call_posts_once_through_game_state() -> void:
+	var c := _start(["doctor"])
+	var gs: Node = (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
+	var gd := _gd()
+	var row := Deeds.craft_jobs(c, gd, {}, GameClock.total_days)[0]
+	var id := String(row["deed_id"])
+	var deed: Dictionary = gd.deeds[id]
+	var cd := int(deed.get("cooldown_days", 0))
+	gs.current_region = "azure_peak" if String(row["region_id"]) != "azure_peak" else "qingshi_village"
+	c.craft_clients[Deeds.craft_client_context(deed)] = Deeds.REGULAR_AFTER
+	c.deed_days[id] = GameClock.total_days
+	var lines: Array = []
+	var cb := func(text: String, _cat: String) -> void: lines.append(text)
+	EventBus.message_posted.connect(cb)
+	GameClock.advance(cd + 1)
+	EventBus.message_posted.disconnect(cb)
+	var n := 0
+	for l: String in lines:
+		if l.contains("has work for") and l.contains(String(row["giver"])):
+			n += 1
+	assert_eq(n, 1)
+	_end()

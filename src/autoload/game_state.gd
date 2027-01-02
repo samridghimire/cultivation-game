@@ -6303,6 +6303,8 @@ func _on_days_advanced(days: int) -> void:
 		world_flags["year_end_noted_year"] = Calendar.year_of(GameClock.total_days)
 		EventBus.post("A notice from the sect: " + year_end_notice, "info", "sect")
 		EventBus.sect_notice.emit(year_end_notice)
+	for call_row in Deeds.regular_calls_due(player, data, world_flags, GameClock.total_days - days, GameClock.total_days, current_region):  # SIM-439
+		EventBus.post(String(call_row["text"]), "info", "world")
 	var action_topic := EventBus.topic
 	EventBus.topic = "cultivation"
 	var age_before := player.age_days
