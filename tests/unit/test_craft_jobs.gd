@@ -155,3 +155,36 @@ func test_regular_client_bonus_and_save() -> void:
 			regular = bool(row["regular"])
 	assert_true(regular)
 	_end()
+
+
+## SIM-436: from_region adds days_away and puts work near the player first.
+func test_from_region_orders_by_distance() -> void:
+	var c := _start(["doctor"])
+	var gd := _gd()
+	var plain := Deeds.craft_jobs(c, gd, {}, 0)
+	assert_false(plain[0].has("days_away"), "no from_region keeps the old rows")
+	var rows := Deeds.craft_jobs(c, gd, {}, 0, "azure_peak")
+	assert_eq(rows.size(), plain.size())
+	var last := -1
+	var seen_qingshi := false
+	for r: Dictionary in rows:
+		if not bool(r["ready"]):
+			continue
+		var d := int(r["days_away"])
+		if String(r["region_id"]) == "azure_peak":
+			assert_eq(d, 0)
+		elif String(r["region_id"]) == "qingshi_village":
+			seen_qingshi = true
+			assert_eq(d, Guidance.route_days(c, gd, "azure_peak", "qingshi_village"))
+		assert_true(d >= last or d < 0, "ready rows sorted by distance")
+		last = d
+	assert_true(seen_qingshi)
+	_end()
+
+
+func test_craft_job_caption() -> void:
+	assert_eq(Deeds.craft_job_caption({"ready": true, "days_away": 0}), "ready")
+	assert_eq(Deeds.craft_job_caption({"ready": true, "days_away": 10}), "ready · 10 days away")
+	assert_eq(Deeds.craft_job_caption({"ready": false, "days_left": 3}), "in 3 days")
+	assert_eq(Deeds.craft_job_caption({"ready": false, "days_left": 1}), "in 1 day")
+	assert_eq(Deeds.craft_job_caption({"ready": false, "needs": "Bring 1 Salve (have 0)."}), "Bring 1 Salve (have 0).")

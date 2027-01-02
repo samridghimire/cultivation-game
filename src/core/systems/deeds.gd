@@ -112,7 +112,9 @@ static func is_regular_client(c: CharacterData, context: String) -> bool:
 ## SIM-426: every craft job `c` could take up across the world: one row per deed hanging on a craft `c` practises
 ## at a deed giver in any region, {deed_id, name, giver, region_id, region, profession, ready, days_left, reason}.
 ## Deeds above `c`'s craft rank are left out (not work for them yet). Ready first, then fewest days left, then region.
-static func craft_jobs(c: CharacterData, data: GameData, flags: Dictionary, today: int) -> Array[Dictionary]:
+## SIM-436: with `from_region` set every row also carries `days_away` (0 in that region, else the route days, -1 when
+## unreachable) and the order is: ready here, ready elsewhere by days_away, then waiting rows as before.
+static func craft_jobs(c: CharacterData, data: GameData, flags: Dictionary, today: int, from_region: String = "") -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var seen: Dictionary = {}
 	for region_id: String in data.regions:
@@ -134,13 +136,38 @@ static func craft_jobs(c: CharacterData, data: GameData, flags: Dictionary, toda
 					"ready": reason == "", "days_left": cooldown_left(c, deed, today), "reason": reason,
 					"needs": _missing_items(c, data, deed),
 					"regular": is_regular_client(c, String(deed.get("context", "")))})
+				if from_region != "":
+					rows[rows.size() - 1]["days_away"] = 0 if region_id == from_region else Guidance.route_days(c, data, from_region, region_id)
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if bool(a["ready"]) != bool(b["ready"]):
 			return bool(a["ready"])
+		if from_region != "" and bool(a["ready"]):
+			var da := int(a["days_away"])
+			var db := int(b["days_away"])
+			da = 9999 if da < 0 else da
+			db = 9999 if db < 0 else db
+			if da != db:
+				return da < db
 		if int(a["days_left"]) != int(b["days_left"]):
 			return int(a["days_left"]) < int(b["days_left"])
 		return String(a["region"]) < String(b["region"]))
 	return rows
+
+
+## SIM-436: one shared wording for a `craft_jobs` row: 'ready', 'ready · 10 days away', 'in 3 days' or the need text.
+static func craft_job_caption(row: Dictionary) -> String:
+	var needs := String(row.get("needs", ""))
+	if needs != "":
+		return needs
+	if bool(row.get("ready", false)):
+		var away := int(row.get("days_away", 0))
+		if away > 0:
+			return "ready · %d %s away" % [away, "day" if away == 1 else "days"]
+		return "ready"
+	var d := int(row.get("days_left", 0))
+	if d > 0:
+		return "in %d %s" % [d, "day" if d == 1 else "days"]
+	return String(row.get("reason", "not ready"))
 
 
 ## SIM-426: how many of `craft_jobs` are ready to do in `region_id` (for the map).
