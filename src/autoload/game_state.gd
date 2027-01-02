@@ -780,6 +780,9 @@ func perform_deed(deed_id: String) -> void:
 	var favor_notes := _deed_favor(deed)
 	if not favor_notes.is_empty():
 		result["notes"].append_array(favor_notes)
+	var friend := _craft_favor(deed)  # SIM-437
+	if friend != "":
+		result["notes"].append("%s thinks better of you" % friend)
 	if float((deed.get("effects", {}) as Dictionary).get("alignment", 0)) > 0.0:
 		_gain_renown("righteous_deed")
 	EventBus.post("%s. (%s)" % [deed["name"], ", ".join(result["notes"])], "karma")
@@ -793,6 +796,20 @@ func perform_deed(deed_id: String) -> void:
 	_skip_deed = {"name": String(deed["name"]), "result": String(deed.get("result", "")), "notes": result["notes"]}
 	# REVIEW: an instant deed (donate, rob: 0 days) keeps its log lines only, no "... 0 days" card
 	_pass_time(result["days"], String(deed["name"]) if int(result["days"]) > 0 else "")
+
+
+## SIM-437: finishing craft work for a named NPC giver raises their favor by CRAFT_FAVOR; returns their name when it rose.
+func _craft_favor(deed: Dictionary) -> String:
+	var npc_id := Deeds.craft_giver_npc(data, deed)
+	var npc: CharacterData = npcs.get(npc_id) if npc_id != "" else null
+	if npc == null:
+		return ""
+	var before := int(npc_favor.get(npc_id, 0))
+	var after := clampi(before + Deeds.CRAFT_FAVOR, -100, 100)
+	if after == before:
+		return ""
+	npc_favor[npc_id] = after
+	return npc.name
 
 
 ## C-380: a deed's `favor` {npc_id: delta} changes named villagers' favor; the notes say whom.

@@ -97,11 +97,25 @@ static func craft_offer(c: CharacterData, data: GameData, context: String, flags
 
 const REGULAR_AFTER := 2  ## SIM-431: finished jobs for one giver before the 3rd pays extra
 const REGULAR_BONUS := 0.2
+## SIM-437: favor a named NPC giver gains per finished craft job.
+const CRAFT_FAVOR := 3
 
 
 ## SIM-431: the giver context of a craft deed ("" for any deed that hangs on no profession).
 static func craft_client_context(deed: Dictionary) -> String:
 	return String(deed.get("context", "")) if not _profession_need(deed).is_empty() else ""
+
+
+## SIM-437: the named NPC (an entry of data.npcs whose `deed_context` is the deed's context) a craft job is done for;
+## "" for a non-craft deed and for place givers (boards, the headman's seat) that are no data.npcs entry.
+static func craft_giver_npc(data: GameData, deed: Dictionary) -> String:
+	var ctx := craft_client_context(deed)
+	if ctx == "":
+		return ""
+	for npc_id: String in data.npcs:
+		if String((data.npcs[npc_id] as Dictionary).get("deed_context", "")) == ctx:
+			return npc_id
+	return ""
 
 
 ## SIM-431: true once `c` has finished REGULAR_AFTER craft jobs for the giver `context`.

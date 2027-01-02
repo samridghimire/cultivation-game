@@ -5742,3 +5742,30 @@ func test_new_game_starts_on_auto_but_saves_keep_tactic() -> void:
 	assert_eq(CharacterData.from_dict(d).combat_tactic, "steady", "old saves keep steady")
 	d["combat_tactic"] = "press"
 	assert_eq(CharacterData.from_dict(d).combat_tactic, "press")
+
+
+## SIM-437: craft work for a named NPC giver (data.npcs deed_context) raises their favor by 3; place givers and failures do not.
+func test_craft_job_for_named_giver_raises_favor() -> void:
+	var c := _start()
+	var gs := _game_state()
+	c.professions["alchemist"] = {"rank": 1, "xp": 0.0}
+	var before := int(gs.npc_favor.get("farmer_tian", 0))
+	gs.perform_deed("al_rat_bane")
+	assert_eq(int(gs.npc_favor.get("farmer_tian", 0)), before + Deeds.CRAFT_FAVOR)
+	assert_eq(Deeds.craft_giver_npc(gs.data, gs.data.deeds["al_rat_bane"]), "farmer_tian")
+
+
+func test_craft_job_place_giver_and_failure_give_no_favor() -> void:
+	var c := _start()
+	var gs := _game_state()
+	c.professions["doctor"] = {"rank": 0, "xp": 0.0}
+	var snapshot: Dictionary = gs.npc_favor.duplicate()
+	assert_eq(Deeds.craft_giver_npc(gs.data, gs.data.deeds["hc_fevered_child"]), "", "the headman seat is no data.npcs entry")
+	assert_eq(Deeds.craft_giver_npc(gs.data, gs.data.deeds["hc_market_fume"]), "", "a place board")
+	assert_eq(Deeds.craft_giver_npc(gs.data, gs.data.deeds["help_villager"]), "", "not a craft deed")
+	gs.perform_deed("hc_fevered_child")
+	assert_eq(gs.npc_favor, snapshot)
+	var c2 := _start()  # no craft practised: the job is refused
+	gs.perform_deed("al_rat_bane")
+	assert_eq(int(gs.npc_favor.get("farmer_tian", 0)), 0)
+	assert_true(c2 != null)
