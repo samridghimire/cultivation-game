@@ -1,7 +1,52 @@
 # Changelog archive
 
-Entries before 2026-12-05, moved out of docs/CHANGELOG.md. Newest first.
+Entries before 2026-12-06, moved out of docs/CHANGELOG.md. Newest first.
 
+- 2026-12-05 [GFX-323] Every villager and disciple now wears a look that fits a xianxia world.
+- 2026-12-05 [GFX-318] You stand facing your last direction when you stop, and strike with a real attack frame in duels.
+- 2026-12-05 [LIFE-003] The character sheet and the next-steps card tell you when your pace means old age comes before the next realm.
+- 2026-12-05 [GFX-319] Misty Forest's trees, groves and rocks are drawn from the pixel-art pack, by season.
+- 2026-12-05 [SIM-087] The test player meditates at the Foundation gate instead of walking to season tasks (sim only).
+- 2026-12-05 [GFX-321] People you talk to show their face portrait in conversation.
+- 2026-12-05 [GFX-322] Qingshi's trees no longer hide exits, fields or paths; Elder Mo's name plate shows again.
+- 2026-12-05 [C-467] Fourteen people you meet by trade now have their own names (Merchant Sun, Pedlar Feng, Clerk Han ...).
+- 2026-12-05 [PERF-039] The next-steps card rebuilds faster.
+- 2026-12-05 [GFX-320] People in every region and sect disciples are drawn in pixel art from the pack.
+- 2026-12-05 [END-002] Ascending shows an epilogue screen that sums up your life.
+- 2026-12-05 [WORLD-008] A new place in a region no longer moves every villager to a new spot.
+- 2026-12-05 [LIFE-002] Body arts and the new Evergreen Pine Breathing method add years to your life.
+- 2026-12-05 [QA-257] Balance baseline refreshed after the Village Smithy and root-grade breakthrough odds (measurement).
+- 2026-12-05 [NAME-001] Generated characters never carry the name of a famous novel protagonist.
+- 2026-12-05 [WU-710] Screenshot flag for checking villagers' trade plates up close (tooling).
+- 2026-12-05 [GFX-005] Menu panels and item icons use the pixel-art pack.
+- 2026-12-05 [END-001] At the top of the ladder a cultivator can attempt Ascension; success ends the life (the epilogue screen comes next).
+- 2026-12-05 [GUIDE-354] The card no longer repeats its goal in a hint line or asks you to practise when a dated task is due.
+- 2026-12-05 [GFX-004] Qingshi's villagers are drawn in pixel art from the Ninja Adventure pack.
+- 2026-12-05 [F-005e] A better spiritual root makes every breakthrough easier (Heavenly +10%, Pseudo -10%); character creation shows it.
+- 2026-12-05 [GFX-003] Qingshi's trees, rocks and cottages are pixel art that changes with the seasons.
+- 2026-12-05 [C-466] Longer lifespans per realm: Foundation 250 years, Core 800, Nascent Soul 3000 and on up.
+- 2026-12-05 [C-447] Qingshi has a Village Smithy with starter weapons and armor, including a 25-stone Wooden Practice Sword.
+- 2026-12-05 [GFX-002] The player is drawn in pixel art from the Ninja Adventure pack, walking in four directions.
+- 2026-12-05 [SIM-086] The hints test player now follows the Foundation pill line (measurement).
+- 2026-12-05 [SIM-085] With spare stones and something useful sold nearby, the card names the best buy.
+- 2026-12-05 [C-463] Every region's nameless villagers show a trade up close (Farmer, Hawker, Herb Picker, Reed-Cutter, Stonecutter).
+- 2026-12-05 [SIM-076] From Qi Refining 7th Layer the card names where to buy the Foundation pill, how far and for how much.
+- 2026-12-05 [C-461] Carver Ku, a bone-carver, is a new friend to make in the Withered Bone Marsh.
+- 2026-12-05 [GFX-315] Fallen Star Market's bare earth grows grass and flowers in spring and summer.
+- 2026-12-05 [GFX-316] Myriad Peaks Ridge in leaf: flowers on the scree in spring and summer, moss in autumn.
+- 2026-12-05 [GUIDE-353] The card no longer suggests a fighting style you cannot reach or pay for.
+- 2026-12-05 [WU-709] The marsh Scroll Seller's stall moved off the boardwalk rail.
+- 2026-12-05 [PERF-038] The HUD status panel builds faster.
+- 2026-12-05 [C-460] Forager Pu, a mushroom forager, is a new friend to make in Misty Forest.
+- 2026-12-05 [GUIDE-351] The no-style card line says where to get a first fighting style and what it costs.
+- 2026-12-05 [GUIDE-352] A season task in another region names that region and the road days.
+- 2026-12-05 [SIM-083] Fight odds checked against 300 real bouts per foe: the HUD's rating is true.
+- 2026-12-05 [WU-708] A lost delve card has a red title.
+- 2026-12-05 [GFX-314] Misty Forest's dead trees are in leaf in spring and summer; the unbuilt jetty no longer shows black squares.
+- 2026-12-05 [WU-706] Nobody stands on Hunter Ma at the start: he works beside the Bounty Board.
+- 2026-12-05 [GFX-313] Myriad Peaks Ridge in four seasons: the green months tint the scree toward moss.
+- 2026-12-05 [WU-707] Misty Forest's unnamed villagers show their trade up close: "Name (Forager)".
+- 2026-12-05 [C-462] Encounter text no longer guesses a villager's pronouns.
 - 2026-12-04 [C-459] Misty Forest's charcoal stall and the marsh's peddler skiff now sell pills, light armor and (marsh) a manual for 40-90 stones.
 - 2026-12-04 [GUIDE-350] The open-realm line names floor 1's guardian and its odds before you walk there.
 - 2026-12-04 [SIM-082] The 97-day walk traced: the test player's delve and season walks no longer double back.

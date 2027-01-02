@@ -291,6 +291,13 @@ The owner answered the long-blocked questions below. Planner: turn these into sp
 - **(SIM-438)** In the two weeks before your sect's contest you may spend a day watching the outer disciples spar; you then
   know your first opponent's style. Once per contest year.
 - **(SIM-439)** A regular client sends word (one log line) when their job is ready again, unless you are already in their region.
+- **(SIM-442)** Headman Zhou becomes an ordinary villager (name, likes, birthday, friendship) who still hands out the
+  village chores and craft jobs, so craft work for him also makes a friend.
+- **(SIM-441)** At day 180 every craft should earn 70-130% of the Alchemist, as at day 90; the lagging Array Master and
+  Blacksmith are raised, nobody is cut.
+- **(C-614)** A Doctor prepares remedies (three recipes) as well as making house calls, so Doctor jobs can ask for one.
+- **(SIM-440)** Contest odds targets stay SECT-043's now that foes fight in style: round 1 60-90 in 100 for a typical
+  entrant, the final 25-60.
 
 ## Open design questions (for the human)
 **Most urgent (2026-10-07 planner):** these three decide what the agents build next. *All three answered 2026-12-05, see "Owner answers 2026-12-05" above.*

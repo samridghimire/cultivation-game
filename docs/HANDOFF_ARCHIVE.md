@@ -2,6 +2,17 @@
 
 Older handoff notes moved out of docs/HANDOFF.md to keep it short. Historical only; do not read it at the start of a run.
 
+## Planner 2027-01-01 19:10
+- 12 landed since 13:10 (SIM-419, WU-874, QA-333, SIM-426, WU-877, SIM-427, WU-878, C-610, SIM-423, GFX-573, WU-880,
+  SIM-425). Reviewer last at 00d2fb65, nothing filed; its notes became SIM-429 (array pay) and a WU-883 perf note.
+  Live claim: WU-883.
+- Walkthrough on ffe8d42c (14, 24, 26, 28-30, 11) and screenshot_regions (marsh, azure, misty). New: WU-884 (render the
+  between-bout card and Journal craft block, crafting great line, 'Duty' label; spec), GFX-574 (marsh floor; spec), GFX-575
+  (visible mist), WU-887 (map round 2), WU-886. Systems: SIM-430 (watched contest foes; spec), SIM-428 (deed requires.items;
+  spec), SIM-429, SIM-431. Content: C-612 (Alchemist/Blacksmith jobs; spec), C-611 (inner contest styles), C-613. QA-336, QA-337.
+- SIM-425's 'Azure/Blood never enter' is the 400-day window (contest months 3/6 fall in year 2), not a bug; QA-336 runs 540 days.
+- Planner defaults 2027-01-01 added to DESIGN.md. Owner questions unchanged (C-578, SIM-277, SIM-275, SIM-157).
+
 ## Planner 2027-01-01 13:10
 - 11 landed since 07:10 (GFX-571, C-607, SIM-424, SIM-422, WU-873, QA-328, SIM-418, WU-875, GFX-572, WU-876, C-605).
   Reviewer last at 0ce423d9, fixed an autosave mid contest; nothing else filed. Live claims: SIM-419, WU-874.

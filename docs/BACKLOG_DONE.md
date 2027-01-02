@@ -3,9 +3,21 @@
 Tasks finished before 2026-10-07, moved out of docs/BACKLOG.md by the planner to keep the work queue short. The CHANGELOG has
 the player-facing summary of each. Newer finished tasks are listed in BACKLOG.md "Done" until the planner archives them.
 
-## Finished 2026-10-07 to 2027-01-01 (moved from BACKLOG.md, newest first)
+## Finished 2026-10-07 to 2027-01-02 (moved from BACKLOG.md, newest first)
 | id | role | task |
 |---|---|---|
+| WU-873 | world-ui | Delivery mission rows get the item icon, 'need N Item' and a green-when-enough 'have N'; Rewards get icon + count. Planner render 13:10 (shot 24): the need text collapses on icon rows and stones show twice -> WU-877. |
+| SIM-422 | systems | GameState.begin_sect_contest / fight_contest_bout / withdraw_from_sect_contest / contest_in_progress with a saved contest_run; enter_sect_contest loops them (same posts and rng). Reviewer: autosave skips a running contest. UI -> WU-874. |
+| SIM-424 | systems | The tactic row names what Auto picked and the loss multiplier of the tactic in use (short phrase dropped past 60 chars). |
+| C-607 | content | Beast Tamer jobs: bt_stubborn_ox (headman), bt_raiding_fox (woodcutter), bt_reed_herons (marsh_captive, rank 1), bt_spirit_mules (porter_foreman, rank 2); pay matched to C-606. Sim pay -> SIM-423. |
+| GFX-571 | world-ui | Fallen Star Market render: no shown person plates overlap or sit on a building; regression test pins it. |
+| WU-872 | world-ui | Qi-only items with under half their qi fitting read 'Use anyway (qi wasted)' and need a second press; detail turns warning-coloured. Planner render 07:10 (shot 17): reads. |
+| WU-871 | world-ui | Contest entry card gets the shared TacticRow (re-rates the first bout). Bouts all fight before any card shows -> SIM-422 + WU-874. |
+| WU-870 | world-ui | Treasury rows: 32 px icon, name, '15 contrib.' column; 64 px detail icon; Buy names the shortfall. Planner render 07:10 (shot 25): reads. |
+| SIM-416 | systems | --trace-fights for simulate_first_hour.gd and quiet_stretches.gd; hints player now loses 0 fights in the first 6 months (the C-601 '3 lost' is gone after SIM-403/414). No tuning needed. |
+| C-606 | content | Six craft-gated deeds: tm_granary_wards, tm_sleepless_child, tm_market_warehouse, am_rain_terrace, am_wolf_boundary, am_cracked_node; test_craft_work_deeds.gd. Sim pay check -> SIM-419. |
+| SIM-421 | systems | Combat.loss_mult_phrase words the loss multiplier (halved / cut by a quarter / ...); strike lines over 120 chars drop the flourish. loss_cost_text unchanged (60-char budget). |
+| WU-869 | world-ui | Mission list scroll follows focus; crafting output card 72 px, no repeated name; shop quantity 'x1'; technique caption 'Lv 1/5 · <realm> tier'. Planner render 07:10: 16/24 read; 26 icon still clips, 27 uses the long realm name -> WU-875. |
 | SIM-420 | systems | A guaranteed first-long trip falls back to the road pool without road_regions/weather gates; the flag survives an unable arrival. Trace + 10/10 re-run owed -> QA-331. |
 | SIM-417 | systems | drop_goal_echoes matches a region's short name ('Qingshi Village' goal vs 'Qingshi' hint); HUD, Next steps and the sheet drop echoes. Planner render 07:10 (shot 05): no echo. |
 | C-604 | content | 41 styled foes' descriptions gain a physical tell (no style words); board_* rumours' min_stage pinned to their bounties'; test_enemy_text.gd. |
