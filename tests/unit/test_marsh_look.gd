@@ -152,7 +152,7 @@ func test_pond_reed_ring() -> void:
 	for lm: Dictionary in region["map"]["landmarks"]:
 		if lm["kind"] == "pond":
 			ponds += 1
-	assert_true(a.size() >= ponds * 4 - ponds and a.size() <= ponds * 10, "about 4-10 tufts per pond, got %d for %d ponds" % [a.size(), ponds])
+	assert_true(a.size() >= ponds * 5 and a.size() <= ponds * 12, "about 6-12 tufts per pond, got %d for %d ponds" % [a.size(), ponds])
 	for i in a.size():
 		assert_eq(a[i]["pos"], b[i]["pos"], "same positions")
 		for r in region["map"]["paths"]:
@@ -162,3 +162,17 @@ func test_pond_reed_ring() -> void:
 				var jr := Rect2(Vector2(float(lm["pos"][0]), float(lm["pos"][1])) - Vector2(float(lm["size"][0]), float(lm["size"][1])) / 2.0, Vector2(float(lm["size"][0]), float(lm["size"][1])))
 				assert_false(jr.grow(24.0).has_point(a[i]["pos"]), "tuft near the jetty")
 	assert_true(Scenery.pond_reed_ring({"id": "qingshi_village", "map": {"landmarks": region["map"]["landmarks"]}}).is_empty(), "other regions get none")
+
+
+## GFX-576: the marsh floor is olive-brown, clearly less green than Qingshi's grass.
+func test_marsh_floor_differs_from_qingshi() -> void:
+	var marsh := Color(str(_bone_marsh()["map"]["ground"]))
+	var qingshi := Color(str(data().regions["qingshi_village"]["map"]["ground"]))
+	assert_true(marsh.g < qingshi.g - 0.15, "marsh green channel clearly lower")
+	assert_true(marsh.r > marsh.g * 0.95, "marsh leans brown, not green")
+	var img := GroundTiles.ground_image(marsh, "withered_bone_marsh", Vector2i(128, 128), false, "Summer", "bog", [], 1.0, {})
+	var g := 0.0
+	for y in 128:
+		for x in 128:
+			g += img.get_pixel(x, y).g
+	assert_true(g / 16384.0 < qingshi.g - 0.12, "rendered marsh floor less green than Qingshi's base")

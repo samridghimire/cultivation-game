@@ -3911,7 +3911,7 @@ static func pool_rim(pts: PackedVector2Array, center: Vector2, rim_seed: int) ->
 	return out
 
 
-## GFX-574: a ring of 4-10 reed tufts on the bank of every pond landmark in a `wild_look: reeds` region, seeded by the
+## GFX-574: a ring of 6-12 reed tufts on the bank of every pond landmark in a `wild_look: reeds` region, seeded by the
 ## region id and the pond's position. No tuft lies within 24 px of a path, a place, an abode, a jetty or another landmark.
 ## Returns [{"pos": Vector2, "h": float, "lean": float}]; empty for any other region.
 static func pond_reed_ring(region: Dictionary) -> Array[Dictionary]:
@@ -3940,7 +3940,7 @@ static func pond_reed_ring(region: Dictionary) -> Array[Dictionary]:
 		var pseed := hash(str(lm["pos"]))
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(str(region.get("id", "")) + "|reedring|" + str(lm["pos"]))
-		var want := rng.randi_range(4, 10)
+		var want := rng.randi_range(6, 12)  # GFX-576: sprite tufts, a few more per pond
 		var made := 0
 		for i in want * 4:
 			if made >= want:
@@ -3956,7 +3956,7 @@ static func pond_reed_ring(region: Dictionary) -> Array[Dictionary]:
 					break
 			if hit:
 				continue
-			out.append({"pos": at, "h": rng.randf_range(8.0, 14.0), "lean": rng.randf_range(-3.0, 3.0)})
+			out.append({"pos": at, "h": rng.randf_range(8.0, 14.0), "lean": rng.randf_range(-3.0, 3.0), "ring": true})
 			made += 1
 	return out
 
